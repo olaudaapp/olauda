@@ -30,7 +30,7 @@ const SENDGRID_FROM = process.env.SENDGRID_FROM || process.env.SMTP_FROM || 'no-
 
 const GEMINI_API_KEY = "***REMOVED***";
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
-const geminiModel = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+const geminiModel = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
 
 
