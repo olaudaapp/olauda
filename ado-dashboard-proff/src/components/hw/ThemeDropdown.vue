@@ -38,7 +38,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { Sun, Moon, SunMoon, ChevronDown, Check } from 'lucide-vue-next';
 // ich importiere theme von der composable
-import { useTheme, type ThemeMode } from '../../composables/useTheme';
+import { useTheme, type ThemeMode } from '@/composables/useTheme';
 
 // ich definiere die werte und den text der dropdown optionen
 const themeOptions: { val: ThemeMode, label: string }[] = [
