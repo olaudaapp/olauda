@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  onBeforeUnmount,
+  ref,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue';
 import {
   ArrowUp,
   AudioLines,
@@ -39,14 +48,14 @@ import {
   developmentMockLiveSteps,
 } from '@/modules/chat/mockData';
 
-const USE_MOCK_DATA = import.meta.env.DEV;
+const USE_MOCK_DATA = false;
 
 const { copy } = useClipboard();
 
 const router = useRouter();
 const windowWidth = useWindowSize().width;
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const dots = useAnimatedEllipsis();
 
 const { user, profile, joinGame, initializeAuth } = useAuth();
@@ -236,6 +245,11 @@ const autoResize = async () => {
   textarea.style.height = `${targetHeight}px`;
 };
 
+const onInput = (e: Event) => {
+  userInput.value = (e.target as HTMLTextAreaElement).value;
+  void autoResize();
+};
+
 const scrollToBottom = () => {
   if (chatContainer.value) {
     chatContainer.value.scrollTo({
@@ -333,6 +347,12 @@ async function handleReport(message: UIMessage, reason: string) {
 const isListening = ref(false);
 let recognition: any = null;
 
+onBeforeUnmount(() => {
+  if (recognition && isListening.value) {
+    recognition.stop();
+  }
+});
+
 const toggleSpeechRecognition = () => {
   const SpeechRecognition =
     (window as any).SpeechRecognition ||
@@ -349,7 +369,7 @@ const toggleSpeechRecognition = () => {
   }
 
   recognition = new SpeechRecognition();
-  recognition.lang = 'en-US';
+  recognition.lang = locale.value.startsWith('de') ? 'de-DE' : 'en-US';
   recognition.interimResults = true;
   recognition.continuous = false;
 
@@ -766,11 +786,11 @@ function formatDuration(ms?: number): string {
             <textarea
               id="user-input"
               ref="textareaRef"
-              v-model="userInput"
+              :value="userInput"
               rows="1"
               placeholder="Ask Natural Intelligence"
               class="w-full py-2 px-3 bg-transparent rounded-none border-none outline-none shadow-none text-on-ghost text-base/6 placeholder:text-on-ghost-subtle resize-none overflow-y-auto max-h-60 block box-border m-0 custom-scrollbar"
-              @input="autoResize"
+              @input="onInput"
               @keydown.enter.exact.prevent="send"
             ></textarea>
 
@@ -858,7 +878,7 @@ function formatDuration(ms?: number): string {
                     />
                   </BaseTooltip>
                   <BaseTooltip
-                    v-else-if="!userInput"
+                    v-else-if="!userInput || isListening"
                     key="voice"
                     content="Use voice"
                     placement="bottom"
@@ -879,6 +899,7 @@ function formatDuration(ms?: number): string {
                       :icon="ArrowUp"
                       variant="action"
                       type="submit"
+                      @click.prevent="send"
                     />
                   </BaseTooltip>
                 </Transition>
