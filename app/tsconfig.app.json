@@ -32,5 +32,8 @@
     "src/**/*.tsx",
     "src/**/*.vue",
     "components.d.ts"
+  ],
+  "exclude": [
+    "src/service-worker.ts"
   ]
 }
