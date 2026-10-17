@@ -4,7 +4,6 @@
     "back": "Zurück",
     "cancel": "Abbrechen",
     "clear": "Leeren",
-    "close": "Schließen",
     "confirm": "Bestätigen",
     "continue": "Weiter",
     "copy": "Kopieren",
@@ -165,7 +164,6 @@
     "system": "System",
     "theme": "Design"
   },
-  "title": "Olauda",
   "titles": {
     "abbr": {
       "mr": "Hr.",
@@ -178,15 +176,13 @@
     "task": "Neue Aufgabe",
     "expand": "Ausklappen",
     "groups": "Gruppen",
-    "home": "Start",
     "private": "Private Aufgaben",
     "schedule": "Stundenplan",
     "search": "Suchen",
     "tasks": "Aufgaben",
     "dashboard": "Dashboard",
     "create": "Gruppe erstellen",
-    "toggle": "Seitenleiste ein-/ausblenden",
-    "others": "weitere"
+    "toggle": "Seitenleiste ein-/ausblenden"
   },
   "tab_bar": {
     "label": "Hauptnavigation",

@@ -1,4 +1,3 @@
-import { ANNOUNCEMENT_MAX_CHARS } from '@/modules/announcements/types';
 import { addDays, isoDate } from '@/modules/schedule/utils/weekday';
 import { formatTimeOfDay } from '@/common/utils/timeOfDay';
 import type {
@@ -23,11 +22,7 @@ export interface SystemAnnouncementDraft {
 export type DraftField = 'content' | 'start' | 'end';
 
 export type DraftError =
-  | 'text_missing'
-  | 'text_too_long'
-  | 'date_missing'
-  | 'start_in_past'
-  | 'end_before_start';
+  'text_missing' | 'date_missing' | 'start_in_past' | 'end_before_start';
 
 export type DraftResult =
   | { ok: true; request: SaveSystemAnnouncementRequest }
@@ -84,10 +79,6 @@ export function toSaveRequest(
 ): DraftResult {
   const content = draft.content.trim();
   if (!content) return { ok: false, field: 'content', error: 'text_missing' };
-  // Counted in code points, as the server counts characters.
-  if ([...content].length > ANNOUNCEMENT_MAX_CHARS) {
-    return { ok: false, field: 'content', error: 'text_too_long' };
-  }
 
   const request: SaveSystemAnnouncementRequest = {
     content,

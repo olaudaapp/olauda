@@ -1,11 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  createApp,
-  effectScope,
-  reactive,
-  toRefs,
-  type EffectScope,
-} from 'vue';
+import { createApp, effectScope, type EffectScope } from 'vue';
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import type { Todo } from '@/modules/todos/types';
 import { useTodos } from './useTodos';
@@ -29,10 +23,6 @@ vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 vi.mock('@/common/composables/useToast', () => ({
   useToast: () => ({ error: vi.fn() }),
 }));
-vi.mock('@/modules/account/stores/useUserStore', () => ({
-  useUserStore: () => reactive({ user: { id: 'user-1' } }),
-}));
-vi.mock('pinia', () => ({ storeToRefs: toRefs }));
 vi.mock('@/shell/stores/useConfirmModal', () => ({
   useConfirmModal: () => ({ ask: vi.fn() }),
 }));

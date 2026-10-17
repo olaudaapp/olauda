@@ -98,7 +98,6 @@
       }
     },
     "notes": {
-      "no_notes": "No notes",
       "note": "Note",
       "placeholder": "Add a note…"
     },
@@ -181,7 +180,6 @@
     "new_task": "New Task",
     "no_tasks": "No private tasks",
     "only_visible_to_you": "Only visible to you",
-    "requires_account": "You must be logged in to use private tasks.",
     "title": "Private Tasks",
     "form": {
       "new_title": "New Private Task",

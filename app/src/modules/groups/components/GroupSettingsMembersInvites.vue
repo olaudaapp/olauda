@@ -28,14 +28,11 @@ async function inviteMember() {
   loadingInvite.value = true;
   try {
     const res = await createInvite(groupId);
-    if (res.ok && res.token) {
+    if (res.ok) {
       inviteModal.open({ groupId: groupId, token: res.token });
     } else {
-      toast.error(res.error || t('groups.errors.create_invite'));
+      toast.error(res.error);
     }
-  } catch (err) {
-    console.error('Failed to generate invite link:', err);
-    toast.error(t('groups.errors.create_invite'));
   } finally {
     loadingInvite.value = false;
   }

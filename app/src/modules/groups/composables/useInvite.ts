@@ -5,11 +5,14 @@ import i18n from '@/i18n';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
+type InviteResult<T> = ({ ok: true } & T) | { ok: false; error: string };
+
 /** Creating an invite link, and reading and accepting one someone shared. */
 export function useInvite() {
   async function createInvite(
     groupId: string,
-  ): Promise<{ ok: boolean; token?: string; error?: string }> {
+    fallbackError = i18n.global.t('groups.errors.create_invite'),
+  ): Promise<InviteResult<{ token: string }>> {
     try {
       const { token } = await unwrap(
         api.POST('/groups/{group_id}/invites', {
@@ -23,10 +26,7 @@ export function useInvite() {
     } catch (error: unknown) {
       return {
         ok: false,
-        error: apiErrorMessage(
-          error,
-          i18n.global.t('groups.errors.create_invite'),
-        ),
+        error: apiErrorMessage(error, fallbackError),
       };
     }
   }
@@ -57,12 +57,9 @@ export function useInvite() {
     }
   }
 
-  async function acceptInvite(token: string): Promise<{
-    ok: boolean;
-    groupId?: string;
-    alreadyMember?: boolean;
-    error?: string;
-  }> {
+  async function acceptInvite(
+    token: string,
+  ): Promise<InviteResult<{ groupId: string; alreadyMember: boolean }>> {
     try {
       const { groupId, alreadyMember } = await unwrap(
         api.POST('/invites/{token}/accept', { params: { path: { token } } }),

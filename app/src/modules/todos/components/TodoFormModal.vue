@@ -56,7 +56,6 @@ const save = useMutation({
 const submitting = save.isPending;
 
 const titleError = ref('');
-const descriptionError = ref('');
 const submitError = ref('');
 const titleInputRef = ref<HTMLInputElement | null>(null);
 
@@ -66,23 +65,10 @@ onMounted(() => {
 
 async function submit() {
   titleError.value = '';
-  descriptionError.value = '';
   submitError.value = '';
 
   if (!title.value.trim()) {
     titleError.value = t('tasks.errors.title_missing');
-    return;
-  }
-  if (title.value.trim().length > TITLE_MAX_LENGTH) {
-    titleError.value = t('tasks.errors.title_too_long', {
-      max: TITLE_MAX_LENGTH,
-    });
-    return;
-  }
-  if (description.value.trim().length > DESCRIPTION_MAX_LENGTH) {
-    descriptionError.value = t('tasks.errors.description_too_long', {
-      max: DESCRIPTION_MAX_LENGTH,
-    });
     return;
   }
 
@@ -129,10 +115,7 @@ async function submit() {
           />
         </BaseFormGroup>
 
-        <BaseFormGroup
-          id="private-task-description-input"
-          :error="descriptionError"
-        >
+        <BaseFormGroup id="private-task-description-input">
           <BaseLabel for="private-task-description-input" :required="false">{{
             t('tasks.list.task_form.description')
           }}</BaseLabel>

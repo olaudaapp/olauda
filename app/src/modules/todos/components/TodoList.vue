@@ -32,7 +32,6 @@ const { t } = useI18n();
 const todoFormModal = useTodoFormModal();
 
 const {
-  user,
   displayPrivateTasks,
   loading,
   openMenuId,
@@ -124,12 +123,11 @@ const reorder = useDragReorder(listRef, {
 const { isDragging: isReordering } = reorder;
 
 function handleItemDoubleClick(task: Todo, event: MouseEvent) {
-  if (!user.value) return;
   if ((event.target as HTMLElement).closest(IGNORED_REGIONS)) return;
   togglePrivateTaskCompletion(task);
 }
 
-/** After the page header: the login or privacy notice, then the list. */
+/** After the page header: the privacy notice, then the list. */
 const NOTICE_ENTRANCE_ORDER = 1;
 const LIST_ENTRANCE_ORDER = 2;
 const SKELETON_COUNT = 10;
@@ -158,16 +156,8 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
 
 <template>
   <div class="private-task-app-integrated flex flex-col">
-    <div
-      v-if="!user"
-      class="private-task-header animate-enter p-8 text-center"
-      :style="{ '--enter-delay': entranceDelay(NOTICE_ENTRANCE_ORDER) }"
-    >
-      <p>{{ t('tasks.private_tasks.requires_account') }}</p>
-    </div>
-
     <BaseNotice
-      :show="!!user && !privacyNotice.isDismissed.value"
+      :show="!privacyNotice.isDismissed.value"
       :icon="LockIcon"
       class="mt-4 w-full max-w-192 mx-auto"
       :style="{ '--enter-delay': entranceDelay(NOTICE_ENTRANCE_ORDER) }"
@@ -176,7 +166,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
       {{ t('tasks.private_tasks.only_visible_to_you') }}
     </BaseNotice>
 
-    <div v-if="user" class="private-task-list relative flex flex-1 flex-col">
+    <div class="private-task-list relative flex flex-1 flex-col">
       <!-- Taken out of the flow while it fades, so the cards arriving in its
            place overlap it instead of waiting below it. -->
       <Transition

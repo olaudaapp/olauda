@@ -2,7 +2,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage, apiErrorStatus } from '@/api/errors';
+import { apiErrorMessage } from '@/api/errors';
 import type { ScheduleConfigDto, ScheduleLessonDto } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
@@ -16,9 +16,6 @@ import type {
 import { isUuid } from '@/common/utils/uuid';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 import { timetableQuery } from '@/modules/schedule/utils/scheduleQueries';
-
-/** Answered while the API runs without the schedule editor. */
-const METHOD_NOT_ALLOWED = 405;
 
 function scheduleLessonPayload(lesson: Lesson): ScheduleLessonDto {
   const isDalton = lesson.isDalton === true;
@@ -86,11 +83,7 @@ export function useGroupScheduleAdmin() {
       await save.mutateAsync({ lessons: updatedLessons, config });
       return true;
     } catch (error) {
-      toast.error(
-        apiErrorStatus(error) === METHOD_NOT_ALLOWED
-          ? t('schedule.errors.save_unavailable')
-          : apiErrorMessage(error, t('schedule.errors.save')),
-      );
+      toast.error(apiErrorMessage(error, t('schedule.errors.save')));
       return false;
     }
   }

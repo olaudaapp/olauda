@@ -79,17 +79,17 @@ async function handleJoin() {
   joining.value = true;
   try {
     const res = await acceptInvite(props.token);
-    if (res.ok && res.alreadyMember && res.groupId) {
+    if (!res.ok) {
+      toast.error(res.error);
+    } else if (res.alreadyMember) {
       await openExistingGroup(res.groupId);
-    } else if (res.ok && res.groupId) {
+    } else {
       clearPendingInvite();
       // The router sends a member who still has courses to pick to the setup.
       await router.push({
         name: 'group-dashboard',
         params: { groupId: res.groupId },
       });
-    } else {
-      toast.error(res.error ?? t('groups.errors.join'));
     }
   } finally {
     joining.value = false;

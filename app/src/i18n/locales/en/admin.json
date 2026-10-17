@@ -214,7 +214,6 @@
       "reset_mfa": "Reset Two-Factor Authentication"
     },
     "details": {
-      "title": "User details",
       "back": "Users",
       "not_found": "This user does not exist (anymore).",
       "facts": {
@@ -420,7 +419,6 @@
       "schedule": "Schedule",
       "errors": {
         "text_missing": "The info can't be empty.",
-        "text_too_long": "The info can have at most {max} characters.",
         "date_missing": "Enter a date and time.",
         "start_in_past": "The start has to be in the future.",
         "end_before_start": "The end has to be after the start."
@@ -539,8 +537,7 @@
       "changes": "Changes",
       "permissions": "Permissions",
       "codeSent": "Code sent",
-      "reportId": "Report",
-      "targetUserId": "Affected account"
+      "reportId": "Report"
     },
     "values": {
       "reason": {

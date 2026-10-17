@@ -214,7 +214,6 @@
       "reset_mfa": "Zwei-Faktor-Authentifizierung zurücksetzen"
     },
     "details": {
-      "title": "Benutzerdetails",
       "back": "Benutzer",
       "not_found": "Diesen Benutzer gibt es nicht (mehr).",
       "facts": {
@@ -420,7 +419,6 @@
       "schedule": "Planen",
       "errors": {
         "text_missing": "Die Info darf nicht leer sein.",
-        "text_too_long": "Die Info darf höchstens {max} Zeichen lang sein.",
         "date_missing": "Gib Datum und Uhrzeit an.",
         "start_in_past": "Der Start muss in der Zukunft liegen.",
         "end_before_start": "Das Ende muss nach dem Start liegen."
@@ -539,8 +537,7 @@
       "changes": "Änderungen",
       "permissions": "Berechtigungen",
       "codeSent": "Code gesendet",
-      "reportId": "Meldung",
-      "targetUserId": "Betroffenes Konto"
+      "reportId": "Meldung"
     },
     "values": {
       "reason": {
