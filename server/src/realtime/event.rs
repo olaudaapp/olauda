@@ -150,6 +150,15 @@ impl Notice {
         }
     }
 
+    /// A change to which groups an account belongs to, or who belongs to a
+    /// group: the superadmin area lists both.
+    pub const fn admin_memberships() -> [Self; 2] {
+        [
+            Self::admin(AdminTopic::Users),
+            Self::admin(AdminTopic::Groups),
+        ]
+    }
+
     /// Tells every stream that notices may have been lost.
     pub(super) const fn resync() -> Self {
         Self {
@@ -223,6 +232,21 @@ mod tests {
             Event::Admin {
                 topic: AdminTopic::Reports
             }
+        );
+    }
+
+    #[test]
+    fn membership_changes_reach_both_admin_lists() {
+        assert_eq!(
+            Notice::admin_memberships().map(|notice| notice.event()),
+            [
+                Event::Admin {
+                    topic: AdminTopic::Users
+                },
+                Event::Admin {
+                    topic: AdminTopic::Groups
+                },
+            ]
         );
     }
 

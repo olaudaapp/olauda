@@ -14,7 +14,7 @@ use crate::{
     config::Config,
     error::{AppError, AppResult},
     oauth::dto::LinkedProviderDto,
-    realtime::event::publish,
+    realtime::event::{AdminTopic, Notice, publish},
     reauth::service::{GoogleReauth, ReauthService},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
@@ -545,6 +545,7 @@ impl OAuthService {
             .record(&mut *tx)
             .await?;
 
+        publish(&mut *tx, [Notice::admin(AdminTopic::Users)]).await?;
         tx.commit().await?;
 
         self.auth()

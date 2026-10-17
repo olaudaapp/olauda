@@ -25,7 +25,7 @@ use crate::{
         recovery_codes::RecoveryCodeHasher,
         second_factor::{self, CodeCheck, SecondFactorKeys, SecondFactorProof, Verified},
     },
-    realtime::event::{AccountTopic, Notice, publish},
+    realtime::event::{AccountTopic, AdminTopic, Notice, publish},
     reauth::service::confirm_password,
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
@@ -300,7 +300,11 @@ impl AuthService {
             .await?;
 
         // The account's other devices list the new session.
-        publish(&mut *tx, [security_changed(user_id)]).await?;
+        publish(
+            &mut *tx,
+            [security_changed(user_id), Notice::admin(AdminTopic::Users)],
+        )
+        .await?;
         tx.commit().await?;
 
         Ok(jar)
@@ -535,7 +539,10 @@ impl AuthService {
             .record(&mut *tx)
             .await?;
 
-        publish(&mut *tx, [security_changed(user_id)]).await?;
+        let notices = [security_changed(user_id)]
+            .into_iter()
+            .chain(Notice::admin_memberships());
+        publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
         let opts = self.config.base_cookie_options();
@@ -604,6 +611,7 @@ impl AuthService {
             .record(&mut *tx)
             .await?;
 
+        publish(&mut *tx, [Notice::admin(AdminTopic::Users)]).await?;
         tx.commit().await?;
 
         // A new account has no second factor and cannot have been banned yet.

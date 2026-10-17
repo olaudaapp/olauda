@@ -16,7 +16,7 @@ use crate::{
         jwt::now_secs,
     },
     error::{AppError, AppResult, AuthFailure},
-    realtime::event::publish,
+    realtime::event::{AdminTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
@@ -182,7 +182,11 @@ impl MfaService {
             .await?;
         // Only once the other sessions are revoked, so their open streams
         // recheck them and end instead of seeing them still active.
-        publish(&mut *tx, [security_changed(user_id)]).await?;
+        publish(
+            &mut *tx,
+            [security_changed(user_id), Notice::admin(AdminTopic::Users)],
+        )
+        .await?;
         tx.commit().await?;
 
         security_notice::notify(
@@ -269,7 +273,11 @@ impl MfaService {
             .await?;
         // Only once the other sessions are revoked, so their open streams
         // recheck them and end instead of seeing them still active.
-        publish(&mut *tx, [security_changed(user_id)]).await?;
+        publish(
+            &mut *tx,
+            [security_changed(user_id), Notice::admin(AdminTopic::Users)],
+        )
+        .await?;
         tx.commit().await?;
 
         security_notice::notify(

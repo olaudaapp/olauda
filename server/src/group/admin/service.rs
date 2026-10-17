@@ -120,23 +120,14 @@ fn validate_category(group_type: GroupType, category: SubjectCategory) -> AppRes
 
 /// A change to who belongs to the group or how, which also changes what the
 /// affected member sees of it.
-fn membership_changed(tenant_id: Uuid, member: Uuid) -> [Notice; 2] {
+fn membership_changed(tenant_id: Uuid, member: Uuid) -> [Notice; 4] {
+    let [admin_users, admin_groups] = Notice::admin_memberships();
     [
         Notice::group(tenant_id, GroupTopic::Members),
         Notice::account(member, AccountTopic::Groups),
+        admin_users,
+        admin_groups,
     ]
-}
-
-/// The superadmin area lists memberships, so a superadmin's change to one
-/// reaches it. Owners only change their own group, which that area does not
-/// show as a change.
-fn admin_views_of(caller: Caller) -> impl Iterator<Item = Notice> {
-    caller
-        .is_superadmin
-        .then_some([AdminTopic::Users, AdminTopic::Groups])
-        .into_iter()
-        .flatten()
-        .map(Notice::admin)
 }
 
 const MAX_SCHEDULE_TEXT_CHARS: usize = 100;
@@ -466,10 +457,7 @@ impl GroupAdminService {
             .await?;
         }
 
-        let notices = membership_changed(tenant_id, target)
-            .into_iter()
-            .chain(admin_views_of(caller));
-        publish(&mut *tx, notices).await?;
+        publish(&mut *tx, membership_changed(tenant_id, target)).await?;
         tx.commit().await?;
 
         Ok(())
@@ -682,7 +670,7 @@ impl GroupAdminService {
             Notice::account(previous_owner, AccountTopic::Groups),
         ]
         .into_iter()
-        .chain(admin_views_of(caller));
+        .chain(Notice::admin_memberships());
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
@@ -776,7 +764,8 @@ impl GroupAdminService {
         let notices = [Some(GroupTopic::Settings), schedule_changed]
             .into_iter()
             .flatten()
-            .map(|topic| Notice::group(tenant_id, topic));
+            .map(|topic| Notice::group(tenant_id, topic))
+            .chain([Notice::admin(AdminTopic::Groups)]);
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
@@ -877,7 +866,8 @@ impl GroupAdminService {
 
         let notices = members
             .into_iter()
-            .map(|member| Notice::account(member, AccountTopic::Groups));
+            .map(|member| Notice::account(member, AccountTopic::Groups))
+            .chain(Notice::admin_memberships());
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
@@ -1646,25 +1636,11 @@ mod tests {
     use crate::common::school_week::WeekStart;
 
     #[test]
-    fn only_superadmin_membership_changes_reach_the_admin_area() {
-        let owner = Caller {
-            user_id: Uuid::nil(),
-            is_superadmin: false,
-            moderate_members_role: Role::Admin,
-        };
-        let superadmin = Caller {
-            is_superadmin: true,
-            ..owner
-        };
+    fn every_membership_change_reaches_the_admin_area() {
+        let notices = membership_changed(Uuid::nil(), Uuid::nil());
 
-        assert_eq!(admin_views_of(owner).count(), 0);
-        assert_eq!(
-            admin_views_of(superadmin).collect::<Vec<_>>(),
-            [
-                Notice::admin(AdminTopic::Users),
-                Notice::admin(AdminTopic::Groups)
-            ]
-        );
+        assert!(notices.contains(&Notice::admin(AdminTopic::Users)));
+        assert!(notices.contains(&Notice::admin(AdminTopic::Groups)));
     }
 
     #[test]

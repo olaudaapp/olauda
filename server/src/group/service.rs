@@ -144,7 +144,10 @@ impl GroupService {
             .record(&mut *tx)
             .await?;
 
-        publish(&mut *tx, [Notice::account(user_id, AccountTopic::Groups)]).await?;
+        let notices = [Notice::account(user_id, AccountTopic::Groups)]
+            .into_iter()
+            .chain(Notice::admin_memberships());
+        publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
         Ok(group_id)
@@ -314,7 +317,9 @@ impl GroupService {
             [
                 Notice::account(user_id, AccountTopic::Groups),
                 Notice::group(group_id, GroupTopic::Members),
-            ],
+            ]
+            .into_iter()
+            .chain(Notice::admin_memberships()),
         )
         .await?;
         tx.commit().await?;
@@ -537,7 +542,9 @@ impl GroupService {
             [
                 Notice::account(user_id, AccountTopic::Groups),
                 Notice::group(group_id, GroupTopic::Members),
-            ],
+            ]
+            .into_iter()
+            .chain(Notice::admin_memberships()),
         )
         .await?;
         tx.commit().await?;
