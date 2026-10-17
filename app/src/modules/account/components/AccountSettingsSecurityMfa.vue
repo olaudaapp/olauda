@@ -26,6 +26,9 @@ const toast = useToast();
 const confirmModal = useConfirmModal();
 
 const {
+  statusLoaded,
+  statusLoadFailed,
+  reloadStatus,
   mfaEnabled,
   recoveryCodesLeft,
   mfaError,
@@ -234,6 +237,20 @@ onUnmounted(() => {
       @done="newRecoveryCodes = null"
     />
 
+    <div v-else-if="statusLoadFailed" class="flex justify-center">
+      <BaseButton variant="ghost" @click="reloadStatus">
+        {{ t('auth.sessions.actions.retry') }}
+      </BaseButton>
+    </div>
+
+    <div v-else-if="!statusLoaded" class="flex items-center gap-2 p-3 mx-auto">
+      <BaseSkeleton width="11" height="11" class="shrink-0" />
+      <div class="flex flex-col gap-2">
+        <BaseSkeleton width="32" height="4" />
+        <BaseSkeleton width="12" height="4" />
+      </div>
+    </div>
+
     <template v-else-if="!setupMode">
       <div class="flex items-center gap-2 p-3 mx-auto">
         <div
@@ -260,7 +277,7 @@ onUnmounted(() => {
     </template>
 
     <BaseButton
-      v-if="!mfaEnabled && !setupMode && !newRecoveryCodes"
+      v-if="statusLoaded && !mfaEnabled && !setupMode && !newRecoveryCodes"
       :disabled="loading"
       variant="action"
       full

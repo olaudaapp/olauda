@@ -7123,6 +7123,7 @@
           "EMAIL_NOT_VERIFIED",
           "SECOND_FACTOR_REQUIRED",
           "INVALID_SECOND_FACTOR",
+          "EMAIL_CODE_EXHAUSTED",
           "LAST_SIGN_IN_METHOD",
           "REAUTH_REQUIRED",
           "REAUTH_LOCKED",

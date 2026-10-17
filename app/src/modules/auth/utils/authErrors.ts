@@ -12,6 +12,7 @@ const MESSAGE_KEYS: Partial<Record<ErrorCode, string>> = {
   INVALID_CREDENTIALS: 'auth.errors.invalid_credentials',
   EMAIL_ALREADY_REGISTERED: 'auth.errors.email_taken',
   EMAIL_CODE_THROTTLED: 'auth.errors.email_throttled',
+  EMAIL_CODE_EXHAUSTED: 'auth.errors.code_exhausted',
   LAST_SIGN_IN_METHOD: 'auth.errors.last_sign_in_method',
   REGISTRATION_PAUSED: 'auth.errors.registration_paused',
   SHUTDOWN: 'auth.errors.shutdown',

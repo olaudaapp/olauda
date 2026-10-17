@@ -2,7 +2,7 @@ import { ref, toValue, type MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import { apiErrorMessage } from '@/api/errors';
+import { apiErrorCode, apiErrorMessage } from '@/api/errors';
 import { uploadTaskFile } from '@/api/files';
 import { processImageBeforeUpload } from '@/modules/tasks/utils/imageConversion';
 import { useToast } from '@/common/composables/useToast';
@@ -209,7 +209,16 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
         });
         progressToast.settle(uploadError.value, { type: 'warning' });
       } else {
-        uploadError.value = t('tasks.images.errors.upload');
+        // The picker filters by name and type; only the server sees whether
+        // the content really is one of the accepted kinds.
+        const unsupported = results.some(
+          (result) =>
+            result.status === 'rejected' &&
+            apiErrorCode(result.reason) === 'UNSUPPORTED_FILE',
+        );
+        uploadError.value = unsupported
+          ? t('tasks.images.errors.file_unsupported')
+          : t('tasks.images.errors.upload');
         progressToast.settle(uploadError.value, { type: 'error' });
       }
     } catch {

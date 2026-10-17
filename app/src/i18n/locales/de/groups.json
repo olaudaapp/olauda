@@ -99,9 +99,6 @@
         "remove_title": "Mitglieder entfernen",
         "remove_text": "Auf seiner Seite entfernst du ein Mitglied aus der Gruppe. Auch hier kannst du nur Mitglieder entfernen, die unter dir stehen. Der Besitzer kann nicht entfernt werden."
       },
-      "list": {
-        "empty": "Keine Mitglieder gefunden."
-      },
       "actions": {
         "remove": "Aus Gruppe entfernen",
         "mute": "Stummschalten",

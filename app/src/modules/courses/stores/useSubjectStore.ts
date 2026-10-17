@@ -28,6 +28,7 @@ export const useSubjectStore = defineStore('subjectStore', () => {
 
   const subjects = computed<Subject[]>(() => query.data.value ?? []);
   const loading = computed(() => query.isLoading.value);
+  const loadFailed = computed(() => query.isLoadingError.value);
 
   /** Resolves once the group's subjects are known, or failed to load. */
   async function loadSubjects(target: string): Promise<void> {
@@ -61,6 +62,7 @@ export const useSubjectStore = defineStore('subjectStore', () => {
     groupId,
     subjects,
     loading,
+    loadFailed,
     loadSubjects,
     daltonSubjects,
     groupType,

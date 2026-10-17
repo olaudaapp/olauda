@@ -206,6 +206,7 @@ export function useGroupMembers() {
     members,
     membersLoaded: query.isSuccess,
     loadingMembers: query.isFetching,
+    membersLoadFailed: query.isLoadingError,
     loadMembers: () => void query.refetch(),
     assignRole,
     removeMember,
