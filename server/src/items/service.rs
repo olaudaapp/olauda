@@ -10,7 +10,7 @@ use crate::{
         item_type::ItemType,
         policy::ItemActor,
     },
-    realtime::event::{GroupTopic, Notice, publish},
+    realtime::event::{AdminTopic, GroupTopic, Notice, publish},
     state::AppState,
 };
 use chrono::{DateTime, Utc};
@@ -445,7 +445,14 @@ impl ItemsService {
         .execute(&mut *tx)
         .await?;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
+        publish(
+            &mut *tx,
+            [
+                Notice::group(tenant_id, GroupTopic::Tasks),
+                Notice::admin(AdminTopic::Groups),
+            ],
+        )
+        .await?;
         tx.commit().await?;
 
         Ok(row.id)
@@ -685,7 +692,14 @@ impl ItemsService {
         .execute(&mut *tx)
         .await?;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
+        publish(
+            &mut *tx,
+            [
+                Notice::group(tenant_id, GroupTopic::Tasks),
+                Notice::admin(AdminTopic::Groups),
+            ],
+        )
+        .await?;
         tx.commit().await?;
 
         Ok(())
