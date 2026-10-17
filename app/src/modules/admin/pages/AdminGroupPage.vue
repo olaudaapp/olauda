@@ -2,12 +2,10 @@
 import { computed, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { ChevronLeft } from '@lucide/vue';
+import { ArrowUpRight, ChevronLeft, ScrollText } from '@lucide/vue';
 import { useAdminGroup } from '@/modules/admin/composables/useAdminGroup';
 import { useAdminGroupActions } from '@/modules/admin/composables/useAdminGroupActions';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
-import AdminGroupActions from '@/modules/admin/components/AdminGroupActions.vue';
-import AdminEventLogLink from '@/modules/admin/components/AdminEventLogLink.vue';
 import GroupDeleteModal from '@/modules/groups/components/GroupDeleteModal.vue';
 
 const I18N_BASE = 'admin.groups.details';
@@ -51,13 +49,6 @@ const facts = computed(() => {
 function leave() {
   if (router.options.history.state.back) router.back();
   else void router.push({ name: 'admin-groups' });
-}
-
-function openGroup() {
-  void router.push({
-    name: 'group-dashboard',
-    params: { groupId: props.groupId },
-  });
 }
 
 async function onConfirmDelete() {
@@ -134,19 +125,76 @@ watchEffect(() => {
         </div>
       </dl>
 
-      <section class="flex flex-col gap-3">
-        <h3>{{ t(`${I18N_BASE}.manage.title`) }}</h3>
-        <AdminGroupActions
-          :group="group"
-          :pending-action="pendingAction"
-          @open="openGroup"
-          @invite="invite"
-          @toggle-ban="toggleBan"
-          @delete="requestDelete"
-        />
+      <section class="flex flex-col max-md:-mx-6">
+        <BaseList
+          :to="{
+            name: 'group-dashboard',
+            params: { groupId: props.groupId },
+          }"
+        >
+          <template #icon>
+            <ArrowUpRight :size="20" :stroke-width="1.8" />
+          </template>
+          <template #label>
+            {{ t(`${I18N_BASE}.open`) }}
+          </template>
+        </BaseList>
+
+        <BaseList
+          :to="{ name: 'admin-log', query: { groupId: group.id } }"
+          :separator="false"
+        >
+          <template #icon>
+            <ScrollText :size="20" :stroke-width="1.8" />
+          </template>
+          <template #label>{{ t('admin.log.title') }}</template>
+        </BaseList>
       </section>
 
-      <AdminEventLogLink :filter="{ groupId: group.id }" />
+      <section class="flex flex-col gap-2">
+        <BaseButton
+          form
+          surface
+          :loading="pendingAction === 'invite'"
+          :disabled="pendingAction !== null"
+          @click="invite"
+        >
+          {{ t('auth.groups.invite.invite_members') }}
+        </BaseButton>
+
+        <BaseButton
+          v-if="group.bannedAt"
+          form
+          variant="ghost"
+          surface
+          :loading="pendingAction === 'unban'"
+          :disabled="pendingAction !== null"
+          @click="toggleBan"
+        >
+          {{ t(`${I18N_BASE}.unban`) }}
+        </BaseButton>
+
+        <BaseButton
+          v-else
+          form
+          variant="danger"
+          :loading="pendingAction === 'ban'"
+          :disabled="pendingAction !== null"
+          @click="toggleBan"
+        >
+          {{ t(`${I18N_BASE}.ban`) }}
+        </BaseButton>
+
+        <BaseButton
+          form
+          variant="danger"
+          :loading="pendingAction === 'delete'"
+          :disabled="pendingAction !== null"
+          @click="requestDelete"
+        >
+          {{ t(`${I18N_BASE}.delete`) }}
+        </BaseButton>
+      </section>
     </div>
   </div>
 

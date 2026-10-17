@@ -99,7 +99,7 @@ function getInviteUrl(token: string): string {
         variant="action"
         :loading="loadingInvite"
         :icon="UserRoundPlus"
-        class="gap-2 shrink-0"
+        class="gap-2"
         @click="inviteMember"
       >
         {{ t('groups.settings.members.invite_links.generate_button') }}

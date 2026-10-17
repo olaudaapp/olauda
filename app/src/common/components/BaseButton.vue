@@ -94,7 +94,7 @@ defineExpose({
       full
         ? 'w-full justify-center font-semibold'
         : [
-            variant === 'input' ? 'font-normal' : 'font-medium',
+            variant === 'input' ? 'font-normal' : 'font-medium shrink-0',
             form ? 'max-md:w-full max-md:justify-center md:w-fit' : 'w-fit',
           ],
       size === 'xs'

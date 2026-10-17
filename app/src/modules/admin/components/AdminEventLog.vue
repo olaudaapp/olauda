@@ -153,21 +153,20 @@ watch(params, () => {
           :ref="measureRow"
           :data-index="virtualRow.index"
         >
-          <h4
+          <h3
             v-if="row?.kind === 'day'"
-            class="pt-4 pb-1.5 text-sm font-semibold text-on-ghost-muted"
+            class="pt-6 pb-2"
             :class="{ 'pt-0!': virtualRow.index === 0 }"
           >
             <time :datetime="row.dateKey">
               {{ dayLabel(row.date) }}
             </time>
-          </h4>
+          </h3>
           <div
             v-else-if="row?.kind === 'entry'"
-            class="px-4 py-3 bg-surface border-x border-t border-ghost-border"
+            class="py-3 border-t border-ghost-border"
             :class="{
-              'rounded-t-xl': row.isFirstOfDay,
-              'rounded-b-xl border-b': row.isLastOfDay,
+              'border-none': row.isFirstOfDay,
             }"
           >
             <AdminEventLogEntry

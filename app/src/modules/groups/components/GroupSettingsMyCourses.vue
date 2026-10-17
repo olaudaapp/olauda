@@ -109,7 +109,6 @@ async function redoSetup() {
       <BaseButton
         v-if="courseSubjects.length > 0"
         form
-        class="shrink-0"
         :icon="RotateCcw"
         :loading="redoing"
         :disabled="redoing || saving"

@@ -296,7 +296,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'invite-member',
-        label: t('auth.groups.invite.invite_button_header'),
+        label: t('auth.groups.invite.invite_members'),
         description: t('search.descriptions.invite_member'),
         kind: 'action',
         icon: UserRoundPlus,

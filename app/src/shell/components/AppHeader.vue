@@ -217,7 +217,7 @@ defineExpose({ groupButton: groupButtonRef });
             :disabled="pending"
             @click="inviteToActiveGroup"
           >
-            {{ t('auth.groups.invite.invite_button_header') }}
+            {{ t('auth.groups.invite.invite_members') }}
           </BaseMenuButton>
 
           <BaseMenuButton

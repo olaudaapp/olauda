@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type { CurrentUserDto } from '@/api/schema';
+import { renewSession } from '@/modules/auth/utils/sessionQueries';
 
 /**
  * Everything about the signed-in account. A change to how it signs in
@@ -17,12 +18,19 @@ export const accountKeys = {
   providers: () => [...accountKeys.all, 'providers'] as const,
 };
 
+/**
+ * `null` is final only once a refresh failed too, so a refetch after the
+ * access token lapsed never takes a signed-in user for signed out.
+ */
+async function fetchCurrentUser(): Promise<CurrentUserDto | null> {
+  const user = await unwrap(api.GET('/auth/me'));
+  if (user || !(await renewSession())) return user;
+  return unwrap(api.GET('/auth/me'));
+}
+
 /** The signed-in user, or `null` without a session. */
 export const currentUserQuery = () =>
-  queryOptions({
-    queryKey: accountKeys.me(),
-    queryFn: (): Promise<CurrentUserDto | null> => unwrap(api.GET('/auth/me')),
-  });
+  queryOptions({ queryKey: accountKeys.me(), queryFn: fetchCurrentUser });
 
 export const mfaStatusQuery = () =>
   queryOptions({

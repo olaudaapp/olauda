@@ -226,26 +226,11 @@
         "groups": "Gruppen"
       },
       "manage": {
-        "title": "Kontoverwaltung",
         "superadmin_hint": "Superadmins können weder gebannt noch gelöscht werden.",
-        "ban": {
-          "label": "Benutzer bannen",
-          "hint": "Meldet den Benutzer auf allen Geräten ab und verhindert jede weitere Anmeldung.",
-          "button": "Bannen"
-        },
-        "unban": {
-          "label": "Bann aufheben",
-          "hint": "Der Benutzer kann sich danach wieder anmelden.",
-          "button": "Entbannen"
-        },
-        "reset_mfa": {
-          "label": "Zwei-Faktor-Authentifizierung zurücksetzen",
-          "hint": "Nur für bestätigte Supportanfragen, wenn Authenticator und Wiederherstellungscodes verloren sind.",
-          "button": "Zurücksetzen"
-        },
+        "ban": "Bannen",
+        "unban": "Entbannen",
+        "reset_mfa": "Zwei-Faktor-Authentifizierung zurücksetzen",
         "delete": {
-          "label": "Benutzer löschen",
-          "hint": "Löscht das Konto und alle zugehörigen Daten unwiderruflich.",
           "button": "Löschen",
           "owns_group": "Nicht möglich, solange der Benutzer Besitzer einer Gruppe ist. Übertrage zuerst den Besitz."
         }
@@ -257,7 +242,7 @@
     },
     "ban_modal": {
       "title": "Benutzer bannen?",
-      "content": "{email} wird gebannt und auf allen Geräten abgemeldet."
+      "content": "{email} wird auf allen Geräten abgemeldet und jede weitere Anmeldung verhindert."
     },
     "unban_modal": {
       "title": "Benutzer entbannen?",
@@ -341,38 +326,14 @@
         "tasks": "Aufgaben",
         "banned_since": "Gebannt seit"
       },
-      "manage": {
-        "title": "Gruppenverwaltung",
-        "open": {
-          "label": "Gruppe öffnen",
-          "hint": "Zeigt die Gruppe so, wie ihre Mitglieder sie sehen, mit Besitzerrechten.",
-          "button": "Öffnen"
-        },
-        "invite": {
-          "label": "Einladungslink erstellen",
-          "hint": "Ein Link, mit dem du oder jemand anderes der Gruppe beitreten kann.",
-          "button": "Erstellen"
-        },
-        "ban": {
-          "label": "Gruppe bannen",
-          "hint": "Niemand außer Superadmins kann die Gruppe öffnen oder ihr beitreten. Nichts wird gelöscht.",
-          "button": "Bannen"
-        },
-        "unban": {
-          "label": "Bann aufheben",
-          "hint": "Die Mitglieder können die Gruppe danach wieder öffnen.",
-          "button": "Entbannen"
-        },
-        "delete": {
-          "label": "Gruppe löschen",
-          "hint": "Löscht die Gruppe mit allen Inhalten und Mitgliedschaften unwiderruflich.",
-          "button": "Löschen"
-        }
-      }
+      "open": "Gruppe öffnen",
+      "ban": "Bannen",
+      "unban": "Bann aufheben",
+      "delete": "Gruppe löschen"
     },
     "ban_modal": {
       "title": "Gruppe bannen?",
-      "content": "Niemand kann „{name}“ mehr öffnen, bis du den Bann aufhebst. Mitglieder und Inhalte bleiben erhalten."
+      "content": "Niemand außer Superadmins kann „{name}“ öffnen oder beitreten, bis du den Bann aufhebst. Nichts wird gelöscht."
     },
     "unban_modal": {
       "title": "Bann aufheben?",
@@ -438,11 +399,6 @@
   "log": {
     "title": "Protokoll",
     "hint": "Sicherheitsereignisse werden 90 Tage aufbewahrt, Aktivität 30 Tage.",
-    "scoped_hint": {
-      "user": "Alles, was dieser Benutzer getan hat und was mit seinem Konto geschehen ist.",
-      "group": "Die Sicherheitsereignisse dieser Gruppe, etwa Beitritte, Rollenwechsel und Admin-Aktionen."
-    },
-    "open": "Protokoll anzeigen",
     "empty": "Noch keine Einträge.",
     "empty_filtered": "Keine Einträge passen zu diesen Filtern.",
     "sources": {

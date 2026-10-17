@@ -60,11 +60,11 @@ const device = computed(() =>
 
 <template>
   <div class="flex items-baseline justify-between gap-3">
-    <span class="min-w-0 break-words">
+    <span class="flex items-center gap-1 min-w-0 break-words">
       <Shield
         v-if="entry.source === 'security'"
-        :size="14"
-        class="inline mr-1 align-[-2px] text-on-ghost-muted"
+        :size="20"
+        class="text-on-ghost-muted"
         :aria-label="t('admin.log.sources.security')"
       />
       <button
@@ -77,7 +77,7 @@ const device = computed(() =>
       </button>
       <span
         v-if="entry.outcome === 'failure'"
-        class="ml-1.5 text-xs font-semibold text-danger"
+        class="text-xs font-semibold text-danger"
       >
         {{ t('admin.log.outcomes.failure') }}
       </span>
