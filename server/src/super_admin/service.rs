@@ -417,7 +417,14 @@ impl SuperAdminService {
             .record(&mut *tx)
             .await?;
 
-        publish(&mut *tx, [Notice::group(group_id, GroupTopic::Settings)]).await?;
+        publish(
+            &mut *tx,
+            [
+                Notice::group(group_id, GroupTopic::Settings),
+                Notice::admin(AdminTopic::Groups),
+            ],
+        )
+        .await?;
         tx.commit().await?;
 
         Ok(())
@@ -447,7 +454,14 @@ impl SuperAdminService {
             .record(&mut *tx)
             .await?;
 
-        publish(&mut *tx, [Notice::group(group_id, GroupTopic::Settings)]).await?;
+        publish(
+            &mut *tx,
+            [
+                Notice::group(group_id, GroupTopic::Settings),
+                Notice::admin(AdminTopic::Groups),
+            ],
+        )
+        .await?;
         tx.commit().await?;
 
         Ok(())
@@ -489,7 +503,11 @@ impl SuperAdminService {
 
         let notices = members
             .into_iter()
-            .map(|member| Notice::account(member, AccountTopic::Groups));
+            .map(|member| Notice::account(member, AccountTopic::Groups))
+            .chain([
+                Notice::admin(AdminTopic::Groups),
+                Notice::admin(AdminTopic::Users),
+            ]);
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
@@ -660,7 +678,14 @@ impl SuperAdminService {
         self.tokens
             .revoke_all_for_user(&mut *tx, target_id, ADMIN_REVOKE, None)
             .await?;
-        publish(&mut *tx, [security_changed(target_id)]).await?;
+        publish(
+            &mut *tx,
+            [
+                security_changed(target_id),
+                Notice::admin(AdminTopic::Users),
+            ],
+        )
+        .await?;
         tx.commit().await?;
 
         Ok(())
@@ -715,7 +740,14 @@ impl SuperAdminService {
             .record(&mut *tx)
             .await?;
 
-        publish(&mut *tx, [security_changed(target_id)]).await?;
+        publish(
+            &mut *tx,
+            [
+                security_changed(target_id),
+                Notice::admin(AdminTopic::Users),
+            ],
+        )
+        .await?;
         tx.commit().await?;
 
         security_notice::notify(
@@ -770,7 +802,15 @@ impl SuperAdminService {
             .record(&mut *tx)
             .await?;
 
-        publish(&mut *tx, [security_changed(target_id)]).await?;
+        publish(
+            &mut *tx,
+            [
+                security_changed(target_id),
+                Notice::admin(AdminTopic::Users),
+                Notice::admin(AdminTopic::Groups),
+            ],
+        )
+        .await?;
         tx.commit().await?;
 
         Ok(())

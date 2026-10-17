@@ -77,8 +77,10 @@ pub enum PlatformTopic {
 pub enum AdminTopic {
     /// Reported content waiting for a decision.
     Reports,
-    /// Accounts: bans, unbans and their recovery.
+    /// Accounts: bans, unbans, recovery, deletion and their memberships.
     Users,
+    /// Groups: bans, deletion and their members.
+    Groups,
 }
 
 /// Who an event is for.
