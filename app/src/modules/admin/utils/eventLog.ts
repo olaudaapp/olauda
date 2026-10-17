@@ -74,3 +74,11 @@ export function eventLogRows(entries: readonly EventLogEntry[]): EventLogRow[] {
     })),
   ]);
 }
+
+/**
+ * Whether the log has only its newest page loaded. Only then is it kept
+ * current: refetching a deeper log would reload every page scrolled through.
+ */
+export function isNewestPage(data: { pages: readonly unknown[] } | undefined) {
+  return (data?.pages.length ?? 0) <= 1;
+}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { EventLogEntry } from '@/modules/admin/types';
-import { eventLogRows, isDateKey, localDayStart } from './eventLog';
+import {
+  eventLogRows,
+  isDateKey,
+  isNewestPage,
+  localDayStart,
+} from './eventLog';
 
 function entry(id: string, createdAt: Date): EventLogEntry {
   return {
@@ -69,5 +74,16 @@ describe('isDateKey', () => {
     expect(isDateKey('2026-13-40')).toBe(false);
     expect(isDateKey('11.10.2026')).toBe(false);
     expect(isDateKey('2026-10-11T00:00')).toBe(false);
+  });
+});
+
+describe('isNewestPage', () => {
+  it('holds while only the newest page is loaded, or nothing yet', () => {
+    expect(isNewestPage(undefined)).toBe(true);
+    expect(isNewestPage({ pages: [[]] })).toBe(true);
+  });
+
+  it('stops once the log is scrolled to a deeper page', () => {
+    expect(isNewestPage({ pages: [[], []] })).toBe(false);
   });
 });
