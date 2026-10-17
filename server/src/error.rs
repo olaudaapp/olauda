@@ -212,6 +212,7 @@ pub enum ErrorCode {
     EmailNotVerified,
     SecondFactorRequired,
     InvalidSecondFactor,
+    EmailCodeExhausted,
     LastSignInMethod,
     ReauthRequired,
     ReauthLocked,
@@ -452,6 +453,11 @@ pub enum AuthFailure {
     #[error("The code is incorrect.")]
     InvalidSecondFactor,
 
+    /// The emailed code took too many wrong guesses and was used up; only a
+    /// new code can continue.
+    #[error("Too many attempts. Please request a new code.")]
+    EmailCodeExhausted,
+
     /// The change would leave the account without any way to sign in.
     #[error("Your account needs at least one other way to sign in.")]
     LastSignInMethod,
@@ -463,9 +469,10 @@ impl AuthFailure {
     fn status(self) -> StatusCode {
         match self {
             Self::InvalidCredentials | Self::EmailNotVerified => StatusCode::UNAUTHORIZED,
-            Self::IncorrectPassword | Self::SecondFactorRequired | Self::InvalidSecondFactor => {
-                StatusCode::BAD_REQUEST
-            }
+            Self::IncorrectPassword
+            | Self::SecondFactorRequired
+            | Self::InvalidSecondFactor
+            | Self::EmailCodeExhausted => StatusCode::BAD_REQUEST,
             Self::EmailAlreadyRegistered | Self::LastSignInMethod => StatusCode::CONFLICT,
         }
     }
@@ -478,6 +485,7 @@ impl AuthFailure {
             Self::EmailNotVerified => ErrorCode::EmailNotVerified,
             Self::SecondFactorRequired => ErrorCode::SecondFactorRequired,
             Self::InvalidSecondFactor => ErrorCode::InvalidSecondFactor,
+            Self::EmailCodeExhausted => ErrorCode::EmailCodeExhausted,
             Self::LastSignInMethod => ErrorCode::LastSignInMethod,
         }
     }

@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  RefreshCw,
-  UserRoundPlus,
-  Ban,
-  Search,
-  UsersRound,
-  MicOff,
-} from '@lucide/vue';
+import { RefreshCw, UserRoundPlus, Ban, Search, MicOff } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import type { GroupMember } from '@/modules/groups/types';
@@ -69,7 +62,12 @@ function formatRelativeTime(dateStr: string | undefined): string {
   }
 }
 
-const { members, loadingMembers: loading, loadMembers } = useGroupMembers();
+const {
+  members,
+  loadingMembers: loading,
+  membersLoadFailed,
+  loadMembers,
+} = useGroupMembers();
 const { roleLabels } = useGroupMemberRoles();
 
 const { checkPermission } = useGroups();
@@ -173,13 +171,13 @@ const groupId = useGroupPageId();
     <div v-if="loading && members.length === 0" class="flex justify-center p-8">
       <BaseSpinner />
     </div>
-    <BaseEmptyState
-      v-else-if="members.length === 0"
-      class="flex-1"
-      :icon="UsersRound"
+    <BaseLoadError
+      v-else-if="membersLoadFailed"
+      class="w-full max-w-200 mx-auto"
+      @retry="loadMembers"
     >
-      {{ t('groups.settings.members.list.empty') }}
-    </BaseEmptyState>
+      {{ t('groups.settings.members.errors.load') }}
+    </BaseLoadError>
 
     <div v-else class="flex w-full max-w-200 flex-1 flex-col mx-auto">
       <div class="mb-4">

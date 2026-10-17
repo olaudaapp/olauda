@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import api, { unwrap } from '@/api/client';
 import type { SetPasswordErrors } from '@/modules/auth/types';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { apiErrorStatus } from '@/api/errors';
+import { apiErrorCode, apiErrorStatus } from '@/api/errors';
 import { authErrorMessage } from '@/modules/auth/utils/authErrors';
 import { EMAIL_CODE_LENGTH } from '@/modules/auth/utils/emailCode';
 import { isStrongPassword } from '@/modules/auth/utils/password';
@@ -80,9 +80,9 @@ export function useSetPassword(onSuccess: () => void) {
       onSuccess();
     } catch (e: unknown) {
       // The password passed the same checks as on the server, so a refusal
-      // can only be the code.
+      // without a reason is about the code.
       error.value =
-        apiErrorStatus(e) === BAD_REQUEST
+        apiErrorStatus(e) === BAD_REQUEST && !apiErrorCode(e)
           ? t('auth.errors.code_invalid')
           : authErrorMessage(e, t('auth.set_password.errors.set'));
     }

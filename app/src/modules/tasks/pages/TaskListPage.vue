@@ -83,6 +83,17 @@ const {
   reloadList,
 } = useTasks();
 
+const emptyListMessage = computed(() => {
+  if (filteredItems.value.length) {
+    return canCreate.value
+      ? t('tasks.list.tasks.view.no_tasks_in_view_message')
+      : t('tasks.list.tasks.view.no_tasks_in_view_message_read_only');
+  }
+  return canCreate.value
+    ? t('tasks.list.tasks.view.no_tasks_message')
+    : t('tasks.list.tasks.view.no_tasks_message_read_only');
+});
+
 const visibleItems = computed(() =>
   limitedItems.value.filter((item) => !dismissedItems.has(item.id)),
 );
@@ -395,11 +406,7 @@ onDeactivated(() => {
         @animationend="handleEmptyStateAnimationEnd"
       >
         {{ t('tasks.list.tasks.view.no_tasks') }}
-        <template #message>{{
-          filteredItems.length
-            ? t('tasks.list.tasks.view.no_tasks_in_view_message')
-            : t('tasks.list.tasks.view.no_tasks_message')
-        }}</template>
+        <template #message>{{ emptyListMessage }}</template>
         <template #primary-action-label>{{
           t('tasks.list.create_task')
         }}</template>

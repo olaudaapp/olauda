@@ -98,6 +98,7 @@ export function useTodos() {
     ),
   );
   const loading = query.isPending;
+  const loadFailed = query.isLoadingError;
 
   const openMenuId = ref<string | null>(null);
 
@@ -174,6 +175,8 @@ export function useTodos() {
   return {
     displayPrivateTasks,
     loading,
+    loadFailed,
+    reload: () => query.refetch(),
     openMenuId,
     togglePrivateTaskCompletion,
     duplicatePrivateTask,

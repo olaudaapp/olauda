@@ -209,6 +209,13 @@ function goBack() {
         <BaseSpinner />
       </div>
 
+      <BaseLoadError
+        v-else-if="subjectStore.loadFailed"
+        @retry="subjectStore.loadSubjects(groupId)"
+      >
+        {{ t('groups.settings.subjects.errors.load') }}
+      </BaseLoadError>
+
       <div
         v-else
         :key="step"
@@ -282,7 +289,9 @@ function goBack() {
         variant="action"
         class="w-full"
         :loading="saving"
-        :disabled="saving || loading || hasOpenLessons"
+        :disabled="
+          saving || loading || subjectStore.loadFailed || hasOpenLessons
+        "
       >
         {{ submitLabel }}
       </BaseButton>

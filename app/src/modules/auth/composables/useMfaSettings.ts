@@ -8,12 +8,16 @@ import {
   accountKeys,
   mfaStatusQuery,
 } from '@/modules/account/utils/accountQueries';
+import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { mfaFailure, type MfaResult } from './useMfa';
 
 /** Turning two-factor authentication on and off in the account settings. */
 export function useMfaSettings() {
   const queryClient = useQueryClient();
   const status = useQuery(mfaStatusQuery());
+  useLoadErrorToast(status, (error) =>
+    apiErrorMessage(error, i18n.global.t('auth.mfa.errors.load')),
+  );
   const mfaError = ref<string | null>(null);
 
   // Every change ends the other sessions and shows in the profile, so the
@@ -66,6 +70,9 @@ export function useMfaSettings() {
   }
 
   return {
+    statusLoaded: computed(() => status.data.value !== undefined),
+    statusLoadFailed: status.isLoadingError,
+    reloadStatus: () => status.refetch(),
     mfaEnabled: computed(() => status.data.value?.mfaEnabled ?? false),
     recoveryCodesLeft: computed(
       () => status.data.value?.recoveryCodesLeft ?? null,

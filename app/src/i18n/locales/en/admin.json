@@ -546,7 +546,9 @@
         "banned": "Banned",
         "no_password": "No password set",
         "unmuted": "Lifted manually",
-        "promoted": "Promoted"
+        "promoted": "Promoted",
+        "google_account_mismatch": "Different Google account",
+        "passkey_rejected": "Passkey rejected"
       },
       "method": {
         "password": "Password",
@@ -651,6 +653,17 @@
         },
         "schedule": {
           "replace": "Replaced the timetable"
+        },
+        "course": {
+          "create": "Added a course",
+          "update": "Edited a course",
+          "delete": "Deleted a course"
+        }
+      },
+      "schedule": {
+        "sub": {
+          "create": "Added a schedule change",
+          "update": "Edited a schedule change"
         }
       }
     },

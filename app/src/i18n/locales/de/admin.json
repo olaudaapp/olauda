@@ -546,7 +546,9 @@
         "banned": "Gebannt",
         "no_password": "Kein Passwort festgelegt",
         "unmuted": "Manuell aufgehoben",
-        "promoted": "Befördert"
+        "promoted": "Befördert",
+        "google_account_mismatch": "Anderes Google-Konto",
+        "passkey_rejected": "Passkey abgelehnt"
       },
       "method": {
         "password": "Passwort",
@@ -651,6 +653,17 @@
         },
         "schedule": {
           "replace": "Stundenplan ersetzt"
+        },
+        "course": {
+          "create": "Kurs angelegt",
+          "update": "Kurs bearbeitet",
+          "delete": "Kurs gelöscht"
+        }
+      },
+      "schedule": {
+        "sub": {
+          "create": "Stundenplanänderung angelegt",
+          "update": "Stundenplanänderung bearbeitet"
         }
       }
     },

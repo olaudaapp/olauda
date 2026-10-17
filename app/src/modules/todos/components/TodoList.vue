@@ -34,6 +34,8 @@ const todoFormModal = useTodoFormModal();
 const {
   displayPrivateTasks,
   loading,
+  loadFailed,
+  reload,
   openMenuId,
   togglePrivateTaskCompletion,
   duplicatePrivateTask,
@@ -203,8 +205,17 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
       </Transition>
 
       <template v-if="!showSkeleton">
+        <BaseLoadError
+          v-if="loadFailed"
+          class="mt-4 w-full max-w-192 mx-auto animate-enter"
+          :style="{ '--enter-delay': entranceDelay(LIST_ENTRANCE_ORDER) }"
+          @retry="reload"
+        >
+          {{ t('tasks.private_tasks.errors.load') }}
+        </BaseLoadError>
+
         <BaseEmptyState
-          v-if="displayPrivateTasks.length === 0"
+          v-else-if="displayPrivateTasks.length === 0"
           class="flex-1 p-12 text-center text-on-ghost-muted"
           :class="{ 'animate-enter': !emptyStateEntered }"
           :style="{ '--enter-delay': entranceDelay(LIST_ENTRANCE_ORDER) }"

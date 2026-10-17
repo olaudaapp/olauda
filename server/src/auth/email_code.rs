@@ -12,7 +12,7 @@
 use crate::{
     common::send_limit::{MAIL_LIMITS, longest_window, retry_after},
     config::{PASSWORD_RESET_CODE_TTL, chrono_ttl},
-    error::{AppError, AppResult},
+    error::{AppError, AppResult, AuthFailure},
 };
 use chrono::{TimeDelta, Utc};
 use serde::Deserialize;
@@ -157,9 +157,7 @@ pub async fn redeem(db: &PgPool, email: &str, code: &EmailCode) -> AppResult<()>
         .execute(&mut *tx)
         .await?;
         tx.commit().await?;
-        return Err(AppError::BadRequest(
-            "Too many attempts. Please request a new code.".into(),
-        ));
+        return Err(AuthFailure::EmailCodeExhausted.into());
     }
 
     if pr.expires_at < Utc::now() {

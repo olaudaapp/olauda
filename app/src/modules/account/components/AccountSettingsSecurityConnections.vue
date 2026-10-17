@@ -32,7 +32,7 @@ async function handleUnlink() {
   await queryClient.invalidateQueries({ queryKey: accountKeys.all });
   actionLoading.value = false;
 
-  if (!result.ok) toast.error(result.error);
+  if (!result.ok && result.error) toast.error(result.error);
 }
 
 async function handleLink() {
@@ -43,7 +43,7 @@ async function handleLink() {
   // On success the page is already navigating to Google.
   if (!result.ok) {
     actionLoading.value = false;
-    toast.error(result.error);
+    if (result.error) toast.error(result.error);
   }
 }
 </script>

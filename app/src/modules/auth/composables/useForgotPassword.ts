@@ -2,6 +2,7 @@ import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage, apiErrorStatus } from '@/api/errors';
+import { authErrorMessage } from '@/modules/auth/utils/authErrors';
 import { useCooldown } from './useCooldown';
 import type { ForgotPasswordErrors } from '@/modules/auth/types';
 import {
@@ -101,7 +102,7 @@ export function useForgotPassword(
       ));
       step.value = 'password';
     } catch (e: unknown) {
-      error.value = apiErrorMessage(e, t('auth.errors.code_invalid'));
+      error.value = authErrorMessage(e, t('auth.errors.code_invalid'));
     }
   }
 

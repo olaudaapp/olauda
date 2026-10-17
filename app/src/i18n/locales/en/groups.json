@@ -99,9 +99,6 @@
         "remove_title": "Remove Members",
         "remove_text": "Remove a member from the group on their page. Here too, you can only remove members below you. The owner cannot be removed."
       },
-      "list": {
-        "empty": "No members found."
-      },
       "actions": {
         "remove": "Remove from Group",
         "mute": "Mute",
