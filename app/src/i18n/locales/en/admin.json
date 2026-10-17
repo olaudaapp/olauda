@@ -226,26 +226,11 @@
         "groups": "Groups"
       },
       "manage": {
-        "title": "Account management",
         "superadmin_hint": "Superadmins can be neither banned nor deleted.",
-        "ban": {
-          "label": "Ban user",
-          "hint": "Signs the user out on all devices and blocks every further sign-in.",
-          "button": "Ban"
-        },
-        "unban": {
-          "label": "Lift ban",
-          "hint": "The user will be able to sign in again.",
-          "button": "Unban"
-        },
-        "reset_mfa": {
-          "label": "Reset two-factor authentication",
-          "hint": "Only for verified support requests, when both authenticator and recovery codes are lost.",
-          "button": "Reset"
-        },
+        "ban": "Ban",
+        "unban": "Unban",
+        "reset_mfa": "Reset 2-Factor Authentication",
         "delete": {
-          "label": "Delete user",
-          "hint": "Permanently deletes the account and all associated data.",
           "button": "Delete",
           "owns_group": "Not possible while the user owns a group. Transfer the ownership first."
         }
@@ -257,7 +242,7 @@
     },
     "ban_modal": {
       "title": "Ban user?",
-      "content": "{email} will be banned and signed out on all devices."
+      "content": "{email} will be signed out on all devices and every further sign-in blocked."
     },
     "unban_modal": {
       "title": "Unban user?",
@@ -341,38 +326,14 @@
         "tasks": "Tasks",
         "banned_since": "Banned since"
       },
-      "manage": {
-        "title": "Group management",
-        "open": {
-          "label": "Open group",
-          "hint": "Shows the group as its members see it, with owner rights.",
-          "button": "Open"
-        },
-        "invite": {
-          "label": "Create invite link",
-          "hint": "A link that lets you or someone else join the group.",
-          "button": "Create"
-        },
-        "ban": {
-          "label": "Ban group",
-          "hint": "Nobody but superadmins can open or join the group. Nothing is deleted.",
-          "button": "Ban"
-        },
-        "unban": {
-          "label": "Lift ban",
-          "hint": "The members will be able to open the group again.",
-          "button": "Unban"
-        },
-        "delete": {
-          "label": "Delete group",
-          "hint": "Permanently deletes the group with all its content and memberships.",
-          "button": "Delete"
-        }
-      }
+      "open": "Open group",
+      "ban": "Ban",
+      "unban": "Lift Ban",
+      "delete": "Delete Group"
     },
     "ban_modal": {
       "title": "Ban group?",
-      "content": "Nobody can open “{name}” until you lift the ban. Members and content are kept."
+      "content": "Nobody but superadmins can open or join “{name}” until you lift the ban. Nothing is deleted."
     },
     "unban_modal": {
       "title": "Lift ban?",
@@ -438,11 +399,6 @@
   "log": {
     "title": "Log",
     "hint": "Security events are kept for 90 days, activity for 30 days.",
-    "scoped_hint": {
-      "user": "Everything this user did and everything that happened to their account.",
-      "group": "This group's security events, such as joins, role changes and admin actions."
-    },
-    "open": "Open Log",
     "empty": "No entries yet.",
     "empty_filtered": "No entries match these filters.",
     "sources": {

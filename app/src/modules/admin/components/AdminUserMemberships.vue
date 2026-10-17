@@ -34,14 +34,11 @@ function roleOptions(current: MemberRole, assignable: MemberRole[]) {
   <p v-if="!memberships.length" class="text-sm text-on-ghost-muted m-0">
     {{ t('admin.users.details.no_groups') }}
   </p>
-  <ul
-    v-else
-    class="m-0 p-0 list-none rounded-xl border border-ghost-border bg-surface shadow-input divide-y divide-ghost-border"
-  >
+  <ul v-else class="m-0 p-0 list-none divide-y divide-ghost-border">
     <li
       v-for="m in memberships"
       :key="m.groupId"
-      class="flex items-center justify-between gap-3 px-4 py-3"
+      class="flex items-center justify-between gap-3 py-3"
     >
       <div class="min-w-0">
         <RouterLink
@@ -56,7 +53,7 @@ function roleOptions(current: MemberRole, assignable: MemberRole[]) {
           </template>
         </div>
       </div>
-      <div class="w-40 shrink-0">
+      <div class="w-32 shrink-0">
         <BaseSelect
           :model-value="m.role"
           :options="roleOptions(m.role, m.assignableRoles)"

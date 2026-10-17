@@ -210,6 +210,7 @@ function openImage(index: number) {
           v-model="dueLocal"
           :min="minDateKey"
           :max="maxDateKey"
+          shortcuts
           :aria-describedby="dueDateError ? 'dueDate-error' : undefined"
         />
       </BaseFormGroup>

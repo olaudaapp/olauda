@@ -5,8 +5,13 @@ import type { GroupStatusDto } from '@/api/schema';
 
 export const sessionKey = ['session'] as const;
 
-/** Whether the refresh cookie still holds a session the server renewed. */
-async function renewSession(): Promise<boolean> {
+/**
+ * Whether the refresh cookie still holds a session the server renewed. The
+ * endpoints that answer signed-out visitors only see the access token, which
+ * lapses long before the session does, so they ask this before taking an
+ * empty answer as final.
+ */
+export async function renewSession(): Promise<boolean> {
   try {
     await refreshSession();
     return true;
@@ -17,10 +22,9 @@ async function renewSession(): Promise<boolean> {
 }
 
 /**
- * The status only sees the access token, which lapses long before the
- * session does: "not authenticated" is final only once a refresh failed too.
- * Every load of the status goes through here, so a refetch can never take a
- * signed-in user for signed out.
+ * "Not authenticated" is final only once a refresh failed too. Every load of
+ * the status goes through here, so a refetch can never take a signed-in user
+ * for signed out.
  */
 async function fetchSessionStatus(): Promise<GroupStatusDto> {
   const status = await unwrap(api.GET('/groups/status'));

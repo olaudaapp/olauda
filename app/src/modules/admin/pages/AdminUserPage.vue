@@ -2,12 +2,10 @@
 import { computed, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { ChevronLeft } from '@lucide/vue';
+import { ChevronLeft, ScrollText } from '@lucide/vue';
 import { useAdminUser } from '@/modules/admin/composables/useAdminUser';
 import { useAdminUserActions } from '@/modules/admin/composables/useAdminUserActions';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
-import AdminUserActions from '@/modules/admin/components/AdminUserActions.vue';
-import AdminEventLogLink from '@/modules/admin/components/AdminEventLogLink.vue';
 import AdminUserMemberships from '@/modules/admin/components/AdminUserMemberships.vue';
 
 const I18N_BASE = 'admin.users.details';
@@ -127,16 +125,75 @@ watchEffect(() => {
         </div>
       </dl>
 
-      <section class="flex flex-col gap-3">
-        <h3>{{ t(`${I18N_BASE}.manage.title`) }}</h3>
-        <AdminUserActions
-          :user="user"
-          :owns-group="ownsGroup"
-          :pending-action="pendingAction"
-          @toggle-ban="toggleBan"
-          @reset-mfa="resetMfa"
-          @delete="onDelete"
-        />
+      <section class="flex flex-col max-md:-mx-6">
+        <BaseList
+          :to="{ name: 'admin-log', query: { userId: user.id } }"
+          :separator="false"
+        >
+          <template #icon>
+            <ScrollText :size="20" :stroke-width="1.8" />
+          </template>
+          <template #label>{{ t('admin.log.title') }}</template>
+        </BaseList>
+      </section>
+
+      <section class="flex flex-col gap-2">
+        <p
+          v-if="user.isSuperadmin"
+          :class="{ 'border-b border-ghost-border': user.mfaEnabled }"
+        >
+          {{ t(`${I18N_BASE}.manage.superadmin_hint`) }}
+        </p>
+
+        <BaseButton
+          v-if="user.mfaEnabled"
+          form
+          variant="ghost"
+          surface
+          :loading="pendingAction === 'reset_mfa'"
+          :disabled="pendingAction !== null"
+          @click="resetMfa"
+        >
+          {{ t(`${I18N_BASE}.manage.reset_mfa`) }}
+        </BaseButton>
+
+        <BaseButton
+          v-if="!user.isSuperadmin && user.isBanned"
+          form
+          variant="ghost"
+          surface
+          :loading="pendingAction === 'unban'"
+          :disabled="pendingAction !== null"
+          @click="toggleBan"
+        >
+          {{ t(`${I18N_BASE}.manage.unban`) }}
+        </BaseButton>
+
+        <BaseButton
+          v-else-if="!user.isSuperadmin"
+          form
+          variant="danger"
+          :loading="pendingAction === 'ban'"
+          :disabled="pendingAction !== null"
+          @click="toggleBan"
+        >
+          {{ t(`${I18N_BASE}.manage.ban`) }}
+        </BaseButton>
+
+        <div v-if="!user.isSuperadmin" class="flex flex-col gap-2">
+          <BaseButton
+            form
+            variant="danger"
+            :loading="pendingAction === 'delete'"
+            :disabled="ownsGroup || pendingAction !== null"
+            @click="onDelete"
+          >
+            {{ t(`${I18N_BASE}.manage.delete.button`) }}
+          </BaseButton>
+          <p v-if="ownsGroup" class="m-0! text-sm text-on-ghost-muted">
+            {{ t(`${I18N_BASE}.manage.delete.owns_group`) }}
+          </p>
+        </div>
       </section>
 
       <section class="flex flex-col gap-3">
@@ -147,8 +204,6 @@ watchEffect(() => {
           @change-role="changeRole"
         />
       </section>
-
-      <AdminEventLogLink :filter="{ userId: user.id }" />
     </div>
   </div>
 </template>

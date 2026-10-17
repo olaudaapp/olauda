@@ -162,13 +162,7 @@ function confirmRemove(ban: boolean) {
                 }}
               </p>
             </div>
-            <BaseButton
-              form
-              class="shrink-0"
-              variant="ghost"
-              surface
-              @click="toggleMute"
-            >
+            <BaseButton form variant="ghost" surface @click="toggleMute">
               {{
                 member.muted
                   ? t('groups.settings.members.actions.unmute')
@@ -193,12 +187,7 @@ function confirmRemove(ban: boolean) {
                 }}
               </p>
             </div>
-            <BaseButton
-              form
-              class="shrink-0"
-              variant="danger"
-              @click="isRemoving = true"
-            >
+            <BaseButton form variant="danger" @click="isRemoving = true">
               {{ t('groups.settings.members.remove_modal.submit_button') }}
             </BaseButton>
           </li>

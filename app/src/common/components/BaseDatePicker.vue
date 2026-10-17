@@ -21,6 +21,8 @@ const props = withDefaults(
     disabled?: boolean;
     /** Shown while no day is picked. */
     placeholder?: string;
+    /** Offers "Tomorrow" and "Next week" and names those days and today relative to now. */
+    shortcuts?: boolean;
   }>(),
   {
     title: undefined,
@@ -28,6 +30,7 @@ const props = withDefaults(
     max: undefined,
     disabled: false,
     placeholder: undefined,
+    shortcuts: false,
   },
 );
 
@@ -133,7 +136,8 @@ const relativeLabel = computed(() => {
   };
 });
 
-const shortcuts = computed(() => {
+const shortcutOptions = computed(() => {
+  if (!props.shortcuts) return [];
   const now = new Date();
   return [
     { label: relativeLabel.value(1, 'day'), key: toKey(addDays(now, 1)) },
@@ -141,11 +145,12 @@ const shortcuts = computed(() => {
   ].filter((s) => !isDisabled(s.key));
 });
 
-const selectedRelativeLabel = computed(() =>
-  model.value === todayKey
+const selectedRelativeLabel = computed(() => {
+  if (!props.shortcuts) return undefined;
+  return model.value === todayKey
     ? relativeLabel.value(0, 'day')
-    : shortcuts.value.find((s) => s.key === model.value)?.label,
-);
+    : shortcutOptions.value.find((s) => s.key === model.value)?.label;
+});
 
 const displayLabel = computed(() =>
   model.value
@@ -262,9 +267,9 @@ const onGridKeydown = (e: KeyboardEvent) => {
       >
         <!-- Stop Escape here so it closes only the picker, not a parent modal -->
         <div class="flex flex-col gap-2 p-1" @keydown.esc.stop="close">
-          <div v-if="shortcuts.length" class="flex flex-wrap gap-1.5">
+          <div v-if="shortcutOptions.length" class="flex flex-wrap gap-1.5">
             <BaseButton
-              v-for="s in shortcuts"
+              v-for="s in shortcutOptions"
               :key="s.key"
               type="button"
               size="sm"

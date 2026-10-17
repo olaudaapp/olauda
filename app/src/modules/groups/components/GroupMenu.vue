@@ -92,7 +92,7 @@ function leave(group: UserGroup) {
           :disabled="pending"
           @click="invite(group)"
         >
-          {{ t('auth.groups.invite.invite_button_header') }}
+          {{ t('auth.groups.invite.invite_members') }}
         </BaseMenuButton>
 
         <BaseMenuButton :icon="Settings" @click="openSettings(group)">
