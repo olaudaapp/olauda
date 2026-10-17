@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { QueryClient } from '@tanstack/vue-query';
-import { eventLogQuery, serverMetricsQuery } from './adminQueries';
+import {
+  environmentManager,
+  focusManager,
+  QueryClient,
+  useInfiniteQuery,
+} from '@tanstack/vue-query';
+import { effectScope } from 'vue';
+import { adminKeys, eventLogQuery, serverMetricsQuery } from './adminQueries';
 
 const { GET } = vi.hoisted(() => ({ GET: vi.fn() }));
 
@@ -62,5 +68,63 @@ describe('the event log', () => {
       params: { query: { order: 'desc', cursor: 'page-2' } },
     });
     expect(log.pages).toHaveLength(2);
+  });
+});
+
+describe('the event log', () => {
+  const filter = { order: 'desc' as const };
+  const page = (cursor?: string) => ({
+    items: [],
+    nextCursor: cursor,
+    total: 0,
+  });
+
+  /** Mounts the log as `useEventLog` does, until the returned stop is called. */
+  function mountLog() {
+    const scope = effectScope();
+    scope.run(() => useInfiniteQuery(() => eventLogQuery(filter), client));
+    return () => scope.stop();
+  }
+
+  it('refreshes its newest page on invalidation, but not once scrolled', async () => {
+    GET.mockResolvedValue(page('next'));
+    const stop = mountLog();
+    await vi.waitFor(() =>
+      expect(client.getQueryData(eventLogQuery(filter).queryKey)).toBeDefined(),
+    );
+
+    await client.invalidateQueries({ queryKey: adminKeys.events() });
+    expect(GET).toHaveBeenCalledTimes(2);
+
+    client.setQueryData(eventLogQuery(filter).queryKey, {
+      pages: [page('next'), page()],
+      pageParams: [undefined, 'next'],
+    });
+    await client.invalidateQueries({ queryKey: adminKeys.events() });
+    expect(GET).toHaveBeenCalledTimes(2);
+
+    stop();
+  });
+
+  it('polls its newest page while it is shown', async () => {
+    // Node has no window, which TanStack Query takes for a server: no timers.
+    environmentManager.setIsServer(() => false);
+    vi.useFakeTimers();
+    focusManager.setFocused(true);
+    try {
+      GET.mockResolvedValue(page());
+      const stop = mountLog();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(GET).toHaveBeenCalledTimes(1);
+
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(GET).toHaveBeenCalledTimes(2);
+
+      stop();
+    } finally {
+      focusManager.setFocused(undefined);
+      vi.useRealTimers();
+      environmentManager.setIsServer(() => typeof window === 'undefined');
+    }
   });
 });

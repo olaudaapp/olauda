@@ -124,13 +124,6 @@ export function useEventLog() {
     computed(() => ({
       ...eventLogQuery(apiQuery.value),
       placeholderData: keepPreviousData,
-      // Any refetch of an infinite query reloads every page scrolled through,
-      // one after the other, and that includes invalidations, which ignore
-      // `staleTime`. So a filter's log loads by itself only until it has
-      // data; after that only `reload` and scrolling on fetch, as a disabled
-      // query skips focus, reconnect, mount and invalidation refetches.
-      enabled: () => (cached: { state: { data: unknown } }) =>
-        cached.state.data === undefined,
     })),
   );
 

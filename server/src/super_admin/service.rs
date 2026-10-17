@@ -35,8 +35,8 @@ const DAILY_ACTIVITY_DAYS: i32 = 30;
 /// The longest whole number of weeks inside the 30 days of activity that are kept.
 const WEEKLY_RHYTHM_WEEKS: i32 = 4;
 
-/// The server's load as Hetzner measures it, read live on every request: the
-/// overview is opened rarely enough to stay far below the API's rate limit.
+/// The server's load as Hetzner measures it, read on every request. The
+/// overview polls it, so each open overview costs two Hetzner calls per poll.
 pub async fn read_server_metrics(
     hetzner: &HetznerCloud,
     range: MetricsRange,
@@ -60,8 +60,8 @@ pub async fn read_server_metrics(
     })
 }
 
-/// Resend's numbers, read live like the server metrics: the overview is
-/// opened far too rarely to need a cache.
+/// Resend's numbers, read on every request. The overview polls them slowly,
+/// and the reads share the sending client's rate limiter.
 pub async fn read_email_activity(email: &EmailService) -> AppResult<EmailActivityDto> {
     let days = DAILY_ACTIVITY_DAYS.unsigned_abs();
     Ok(email.activity(days).await.map_err(resend_failure)?.into())

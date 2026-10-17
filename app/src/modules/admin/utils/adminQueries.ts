@@ -11,6 +11,7 @@ import type {
   MetricsRange,
 } from '@/modules/admin/types';
 import { announcementKeys } from '@/modules/announcements/utils/announcementQueries';
+import { isNewestPage } from './eventLog';
 
 /**
  * Everything the superadmin area loads. A change to an account or a group
@@ -61,16 +62,27 @@ export function invalidateSystemAnnouncements(queryClient: QueryClient) {
   ]);
 }
 
+/**
+ * The overview's figures that move with use, and the server's load, are
+ * polled while the page is visible. Polling pauses in the background by
+ * default, so a hidden tab costs nothing.
+ */
+const LIVE_POLL_MS = 60_000;
+/** Figures that move slowly: daily totals and the mail statistics. */
+const SLOW_POLL_MS = 300_000;
+
 export const adminStatsQuery = () =>
   queryOptions({
     queryKey: adminKeys.statsSummary(),
     queryFn: ({ signal }) => unwrap(api.GET('/admin/stats', { signal })),
+    refetchInterval: LIVE_POLL_MS,
   });
 
 export const dailyActivityQuery = () =>
   queryOptions({
     queryKey: adminKeys.dailyActivity(),
     queryFn: ({ signal }) => unwrap(api.GET('/admin/stats/daily', { signal })),
+    refetchInterval: SLOW_POLL_MS,
   });
 
 export const weeklyRhythmQuery = () =>
@@ -78,6 +90,7 @@ export const weeklyRhythmQuery = () =>
     queryKey: adminKeys.weeklyRhythm(),
     queryFn: ({ signal }) =>
       unwrap(api.GET('/admin/stats/weekly-rhythm', { signal })),
+    refetchInterval: SLOW_POLL_MS,
   });
 
 export const accountSecurityQuery = () =>
@@ -85,6 +98,7 @@ export const accountSecurityQuery = () =>
     queryKey: adminKeys.accountSecurity(),
     queryFn: ({ signal }) =>
       unwrap(api.GET('/admin/stats/account-security', { signal })),
+    refetchInterval: SLOW_POLL_MS,
   });
 
 export const serverMetricsQuery = (range: MetricsRange) =>
@@ -97,6 +111,7 @@ export const serverMetricsQuery = (range: MetricsRange) =>
           signal,
         }),
       ),
+    refetchInterval: LIVE_POLL_MS,
   });
 
 export const emailActivityQuery = () =>
@@ -104,24 +119,41 @@ export const emailActivityQuery = () =>
     queryKey: adminKeys.emailActivity(),
     queryFn: ({ signal }) =>
       unwrap(api.GET('/admin/emails/activity', { signal })),
+    refetchInterval: SLOW_POLL_MS,
   });
 
 export const emailQuotaQuery = () =>
   queryOptions({
     queryKey: adminKeys.emailQuota(),
     queryFn: ({ signal }) => unwrap(api.GET('/admin/emails/quota', { signal })),
+    refetchInterval: SLOW_POLL_MS,
   });
 
 export const cleanupJobsQuery = () =>
   queryOptions({
     queryKey: adminKeys.cleanupJobs(),
     queryFn: ({ signal }) => unwrap(api.GET('/admin/cleanup-jobs', { signal })),
+    refetchInterval: LIVE_POLL_MS,
   });
 
-/** The log from its newest (or oldest) entry on, a page per cursor. */
+/** How often the newest entries are checked while the log is shown. */
+const NEWEST_POLL_MS = 15_000;
+
+/**
+ * The log from its newest (or oldest) entry on, a page per cursor. Only the
+ * newest page is kept current: a disabled query neither polls nor refetches
+ * on focus, mount or invalidation, and a refetch of a deeper log would reload
+ * every page scrolled through, one after the other.
+ */
 export const eventLogQuery = (query: EventLogQuery) =>
   infiniteQueryOptions({
     queryKey: adminKeys.eventLog(query),
+    // Vue Query reads `enabled` as a getter, so the check takes the query one
+    // call deeper, where TanStack Query passes it.
+    enabled:
+      () => (cached: { state: { data?: { pages: readonly unknown[] } } }) =>
+        isNewestPage(cached.state.data),
+    refetchInterval: NEWEST_POLL_MS,
     queryFn: ({ pageParam, signal }) =>
       unwrap(
         api.GET('/admin/events', {
