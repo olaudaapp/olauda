@@ -272,13 +272,6 @@ async function handleDelete() {
   }
 }
 
-function goToSubject(id: string) {
-  void router.push({
-    name: 'group-admin',
-    params: { groupId: groupId.value, tab: 'subjects', subTab: id },
-  });
-}
-
 function openCreateModal() {
   showCreateModal.value = true;
 }
@@ -466,9 +459,11 @@ async function handleDeleteCourse(courseId: string) {
           <BaseList
             v-for="(sub, index) in filteredSubjects"
             :key="sub.id"
-            class="cursor-pointer"
             :separator="index !== filteredSubjects.length - 1"
-            @click="goToSubject(sub.id)"
+            :to="{
+              name: 'group-admin',
+              params: { groupId, tab: 'subjects', subTab: sub.id },
+            }"
           >
             <template #label>{{ subjectLabel(sub.name, t, i18n.te) }}</template>
             <template #desc>

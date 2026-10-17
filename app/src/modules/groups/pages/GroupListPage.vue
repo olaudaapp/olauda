@@ -112,7 +112,6 @@ const GROUPS_LIST_ENTRANCE_ORDER = 2;
           <BaseList
             :separator="index !== userGroups.length - 1"
             :disabled="navigatingGroupId === group.id"
-            :chevron="false"
             @click="navigateToGroup(group.id)"
           >
             <template #icon>

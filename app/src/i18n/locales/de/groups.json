@@ -91,13 +91,13 @@
         "tooltip": "Übersicht des Mitgliedermenüs",
         "headline": "Verwalte Mitglieder deiner Gruppe",
         "list_title": "Mitgliedsliste",
-        "list_text": "Hier siehst du alle Mitglieder deiner Gruppe mit ihrer Rolle (Besitzer, Admin, Moderator, Mitglied). Um die Daten der Nutzer zu schützen, wird ein automatisch generierter Alias angezeigt. Dein eigener Eintrag ist mit „Du“ markiert.",
+        "list_text": "Hier siehst du alle Mitglieder deiner Gruppe mit ihrer Rolle (Besitzer, Admin, Moderator, Mitglied). Um die Daten der Nutzer zu schützen, wird ein automatisch generierter Alias angezeigt. Dein eigener Eintrag ist mit „Du“ markiert. Wähle ein Mitglied aus, um seine Details zu sehen und es zu verwalten.",
         "role_title": "Rollen ändern",
-        "role_text": "Das Dropdown neben jedem Mitglied zeigt dessen aktuelle Rolle. Du kannst nur Mitglieder verwalten, die unter dir stehen, und nur Rollen vergeben, die unter deiner eigenen liegen – alles andere ist ausgegraut. Deine eigene Rolle kannst du jederzeit herabsetzen. Der Besitzer und Superadmins dürfen alles. Wählen sie bei jemandem „Besitzer“, wird der Besitz übertragen und der bisherige Besitzer wird Admin.",
+        "role_text": "Die Rolle eines Mitglieds änderst du auf seiner Seite. Du kannst nur Mitglieder verwalten, die unter dir stehen, und nur Rollen vergeben, die unter deiner eigenen liegen – alles andere ist ausgegraut. Deine eigene Rolle kannst du jederzeit herabsetzen. Der Besitzer und Superadmins dürfen alles. Wählen sie bei jemandem „Besitzer“, wird der Besitz übertragen und der bisherige Besitzer wird Admin.",
         "mute_title": "Mitglieder stummschalten",
-        "mute_text": "Mit dem Mikrofon-Symbol schaltest du ein Mitglied mit der Rolle Mitglied stumm. Ein stummgeschaltetes Mitglied kann weiterhin alles in der Gruppe lesen, aber nichts erstellen, bearbeiten oder löschen, keine Dateien hochladen und niemanden einladen. Verlassen und erneutes Beitreten hebt die Stummschaltung nicht auf, eine höhere Rolle schon. Ob ein Mitglied stummgeschaltet ist, sehen nur diejenigen, die es stummschalten dürfen.",
+        "mute_text": "Auf seiner Seite schaltest du ein Mitglied mit der Rolle Mitglied stumm. Ein stummgeschaltetes Mitglied kann weiterhin alles in der Gruppe lesen, aber nichts erstellen, bearbeiten oder löschen, keine Dateien hochladen und niemanden einladen. Verlassen und erneutes Beitreten hebt die Stummschaltung nicht auf, eine höhere Rolle schon. Ob ein Mitglied stummgeschaltet ist, sehen nur diejenigen, die es stummschalten dürfen.",
         "remove_title": "Mitglieder entfernen",
-        "remove_text": "Um ein Mitglied aus der Gruppe zu entfernen, klicke auf das entsprechende Symbol neben dem Dropdown-Menü. Auch hier kannst du nur Mitglieder entfernen, die unter dir stehen. Der Besitzer kann nicht entfernt werden."
+        "remove_text": "Auf seiner Seite entfernst du ein Mitglied aus der Gruppe. Auch hier kannst du nur Mitglieder entfernen, die unter dir stehen. Der Besitzer kann nicht entfernt werden."
       },
       "list": {
         "empty": "Keine Mitglieder gefunden."
@@ -106,6 +106,22 @@
         "remove": "Aus Gruppe entfernen",
         "mute": "Stummschalten",
         "unmute": "Stummschaltung aufheben"
+      },
+      "detail": {
+        "title": "Mitglied",
+        "role": "Rolle",
+        "joined_on": "Mitglied seit",
+        "manage": "Verwalten",
+        "role_hint": "Legt fest, was {name} in dieser Gruppe darf.",
+        "mute": {
+          "label": "Stummschaltung",
+          "hint": "{name} kann weiterhin alles lesen, aber nichts erstellen oder ändern.",
+          "hint_muted": "{name} ist stummgeschaltet und kann die Gruppe nur lesen."
+        },
+        "remove_hint": "{name} kann mit einem Einladungslink wieder beitreten, außer du sperrst die Person zusätzlich.",
+        "not_found": "Kein Mitglied",
+        "not_found_message": "Diese Person ist kein Mitglied der Gruppe mehr.",
+        "show_all": "Alle Mitglieder anzeigen"
       },
       "ban_list": {
         "title": "Gesperrte Nutzer",

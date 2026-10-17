@@ -3,6 +3,8 @@ import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
 import type { Task } from '@/modules/tasks/types';
 import { formatDate as formatRelativeDate } from '@/common/utils/formatDate';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { groupMemberRoute } from '@/modules/groups/utils/routes';
 
 const props = defineProps<{
   open: boolean;
@@ -10,9 +12,10 @@ const props = defineProps<{
   isSuperAdmin?: boolean;
 }>();
 
-defineEmits(['cancel']);
+const emit = defineEmits<{ cancel: [] }>();
 
 const { t } = useI18n();
+const groupId = useGroupPageId();
 
 function formatDate(iso: string | undefined): string {
   if (!iso) return t('tasks.list.tasks.menu.info_modal.not_edited');
@@ -30,7 +33,7 @@ const showUpdated = computed(() => {
 </script>
 
 <template>
-  <BaseModal :open="open" sheet @cancel="$emit('cancel')">
+  <BaseModal :open="open" sheet @cancel="emit('cancel')">
     <template #title>
       {{ t('tasks.list.tasks.menu.info_modal.title') }}
     </template>
@@ -63,7 +66,15 @@ const showUpdated = computed(() => {
             {{ t('tasks.list.tasks.menu.info_modal.created_by') }}
           </dt>
           <dd class="text-base text-on-ghost font-medium">
-            {{ item?.createdByName || t('common.selection.unknown') }}
+            <BaseLink
+              v-if="item?.createdBy && item.createdByName"
+              :to="groupMemberRoute(groupId, item.createdBy)"
+              @click="emit('cancel')"
+              >{{ item.createdByName }}</BaseLink
+            >
+            <template v-else>{{
+              item?.createdByName || t('common.selection.unknown')
+            }}</template>
             <span
               v-if="isSuperAdmin && item?.createdByEmail"
               class="text-on-ghost-muted text-sm ml-0.5"

@@ -132,11 +132,6 @@ watch(
   },
 );
 
-function selectTab(id: string) {
-  transitionDirection.value = 'forward';
-  activeTab.value = id;
-}
-
 function goBack() {
   transitionDirection.value = 'backward';
   if (route.params.subTab) {
@@ -167,7 +162,7 @@ useHeaderOverlay(() =>
             v-for="(item, index) in navItems"
             :key="item.id"
             :separator="index !== navItems.length - 1"
-            @click="selectTab(item.id)"
+            :to="{ name: 'account-settings', params: { tab: item.id } }"
           >
             <template #icon>
               <component :is="item.icon" :size="20" :stroke-width="1.8" />

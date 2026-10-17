@@ -28,5 +28,5 @@ export function useReturnRoute(
     void router.push(returnTo ?? toValue(fallback));
   }
 
-  return { leave };
+  return { leave, canReturn: returnTo !== undefined };
 }
