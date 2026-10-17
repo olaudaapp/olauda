@@ -3,7 +3,6 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
-import { ANNOUNCEMENT_MAX_CHARS } from '@/modules/announcements/types';
 import {
   draftFrom,
   toSaveRequest,
@@ -47,9 +46,7 @@ export function useSystemAnnouncementForm(
     const result = toSaveRequest(draft, new Date());
     if (!result.ok) {
       fieldErrors.value = {
-        [result.field]: t(`admin.announcements.form.errors.${result.error}`, {
-          max: ANNOUNCEMENT_MAX_CHARS,
-        }),
+        [result.field]: t(`admin.announcements.form.errors.${result.error}`),
       };
       return false;
     }

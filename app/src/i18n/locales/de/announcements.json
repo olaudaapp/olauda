@@ -11,8 +11,7 @@
   },
   "form": {
     "errors": {
-      "text_missing": "Die Ankündigung darf nicht leer sein.",
-      "text_too_long": "Die Ankündigung darf höchstens {max} Zeichen lang sein."
+      "text_missing": "Die Ankündigung darf nicht leer sein."
     },
     "title": "Neue Ankündigung",
     "content_label": "Ankündigung",

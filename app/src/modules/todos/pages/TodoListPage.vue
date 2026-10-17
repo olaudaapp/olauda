@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
 import TodoList from '@/modules/todos/components/TodoList.vue';
 import { Plus } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
@@ -11,9 +9,6 @@ const t = i18n.t.bind(i18n);
 const tm = i18n.tm.bind(i18n);
 
 const privateTaskFormModal = useTodoFormModal();
-
-const userStore = useUserStore();
-const { user } = storeToRefs(userStore);
 </script>
 
 <template>
@@ -46,7 +41,6 @@ const { user } = storeToRefs(userStore);
             placement="bottom"
           >
             <BaseButton
-              v-if="user"
               variant="action"
               :icon="Plus"
               icon-classes="size-6"

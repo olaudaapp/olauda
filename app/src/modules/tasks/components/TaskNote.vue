@@ -62,10 +62,7 @@ watch(
         v-if="!editing"
         class="text-on-ghost text-base whitespace-pre-wrap break-words"
       >
-        <span v-if="note">{{ note }}</span>
-        <span v-else class="note-placeholder text-on-ghost-muted italic">{{
-          t('tasks.list.notes.no_notes')
-        }}</span>
+        {{ note }}
       </div>
 
       <div v-else>

@@ -1,6 +1,5 @@
 import { computed, ref, shallowReactive } from 'vue';
 import { useEventListener } from '@vueuse/core';
-import { storeToRefs } from 'pinia';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { useI18n } from 'vue-i18n';
 import api, { unwrap } from '@/api/client';
@@ -8,7 +7,6 @@ import { apiErrorMessage } from '@/api/errors';
 import { useKeyedSync } from '@/common/composables/useKeyedSync';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useToast } from '@/common/composables/useToast';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { Todo } from '@/modules/todos/types';
 import { positionBetween, sortTodos } from '@/modules/todos/utils/todoOrder';
@@ -22,11 +20,8 @@ export function useTodos() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const confirmModal = useConfirmModal();
-  const { user } = storeToRefs(useUserStore());
 
-  const query = useQuery(
-    computed(() => ({ ...todosQuery(), enabled: !!user.value })),
-  );
+  const query = useQuery(todosQuery());
   useLoadErrorToast(query, (error) =>
     apiErrorMessage(error, t('tasks.private_tasks.errors.load')),
   );
@@ -91,9 +86,8 @@ export function useTodos() {
     },
   });
 
-  const displayPrivateTasks = computed(() => {
-    if (!user.value) return [];
-    return sortTodos(
+  const displayPrivateTasks = computed(() =>
+    sortTodos(
       (query.data.value ?? [])
         .filter((todo) => !removed.has(todo.id))
         .map((todo) => ({
@@ -101,9 +95,9 @@ export function useTodos() {
           completed: completion.pendingValue(todo.id) ?? todo.completed,
           position: movedPositions.get(todo.id) ?? todo.position,
         })),
-    );
-  });
-  const loading = computed(() => !!user.value && query.isPending.value);
+    ),
+  );
+  const loading = query.isPending;
 
   const openMenuId = ref<string | null>(null);
 
@@ -178,7 +172,6 @@ export function useTodos() {
   };
 
   return {
-    user,
     displayPrivateTasks,
     loading,
     openMenuId,

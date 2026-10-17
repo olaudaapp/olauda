@@ -62,16 +62,17 @@ async function regenerate() {
 
   regenerating.value = true;
   try {
-    const res = await createInvite(props.groupId);
-    if (res.ok && res.token) {
+    const res = await createInvite(
+      props.groupId,
+      t('groups.errors.renew_invite'),
+    );
+    if (res.ok) {
       currentToken.value = res.token;
       copied.value = false;
       toast.success(t('groups.success.renew_invite'));
     } else {
-      toast.error(res.error || t('groups.errors.renew_invite'));
+      toast.error(res.error);
     }
-  } catch {
-    toast.error(t('groups.errors.renew_invite'));
   } finally {
     regenerating.value = false;
   }

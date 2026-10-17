@@ -49,17 +49,6 @@ describe('validation', () => {
     });
   });
 
-  it('counts characters, not UTF-16 units', () => {
-    expect(toSaveRequest(draft({ content: '😀'.repeat(160) }), now).ok).toBe(
-      true,
-    );
-    expect(toSaveRequest(draft({ content: 'a'.repeat(161) }), now)).toEqual({
-      ok: false,
-      field: 'content',
-      error: 'text_too_long',
-    });
-  });
-
   it('needs a start in the future when scheduled', () => {
     const past = draft({ scheduled: true, startTime: '14:00' });
     expect(toSaveRequest(past, now)).toEqual({

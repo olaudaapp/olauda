@@ -68,12 +68,6 @@ async function submit() {
     contentError.value = t('announcements.form.errors.text_missing');
     return;
   }
-  if (annContent.value.trim().length > ANNOUNCEMENT_MAX_CHARS) {
-    contentError.value = t('announcements.form.errors.text_too_long', {
-      max: ANNOUNCEMENT_MAX_CHARS,
-    });
-    return;
-  }
 
   try {
     await publish.mutateAsync({

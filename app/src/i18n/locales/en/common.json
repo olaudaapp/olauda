@@ -4,7 +4,6 @@
     "back": "Back",
     "cancel": "Cancel",
     "clear": "Clear",
-    "close": "Close",
     "confirm": "Confirm",
     "continue": "Continue",
     "copy": "Copy",
@@ -165,7 +164,6 @@
     "system": "System",
     "theme": "Theme"
   },
-  "title": "Olauda",
   "titles": {
     "abbr": {
       "mr": "Mr.",
@@ -178,15 +176,13 @@
     "task": "New Task",
     "expand": "Expand",
     "groups": "Groups",
-    "home": "Home",
     "private": "Private Tasks",
     "schedule": "Schedule",
     "search": "Search",
     "tasks": "Tasks",
     "dashboard": "Dashboard",
     "create": "Create Group",
-    "toggle": "Toggle Sidebar",
-    "others": "others"
+    "toggle": "Toggle Sidebar"
   },
   "tab_bar": {
     "label": "Main navigation",

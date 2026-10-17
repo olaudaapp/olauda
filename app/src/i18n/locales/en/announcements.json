@@ -11,8 +11,7 @@
   },
   "form": {
     "errors": {
-      "text_missing": "The announcement can't be empty.",
-      "text_too_long": "The announcement can have at most {max} characters."
+      "text_missing": "The announcement can't be empty."
     },
     "title": "New Announcement",
     "content_label": "Announcement",

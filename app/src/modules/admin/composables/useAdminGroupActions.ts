@@ -32,10 +32,10 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
     inviting.value = true;
     try {
       const res = await createInvite(target.id);
-      if (res.ok && res.token) {
+      if (res.ok) {
         inviteModal.open({ groupId: target.id, token: res.token });
       } else {
-        toast.error(res.error ?? t('groups.errors.create_invite'));
+        toast.error(res.error);
       }
     } finally {
       inviting.value = false;
