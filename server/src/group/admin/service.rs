@@ -17,7 +17,7 @@ use crate::{
         member_policy::{self, Actor, Caller, Target},
         service::{avatar_in_use_on_conflict, lock_group_owner, role_from_db},
     },
-    realtime::event::{AccountTopic, GroupTopic, Notice, publish},
+    realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
     schedule::dto::{CourseDto, SubjectDto, SubstitutionDto},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
@@ -125,6 +125,18 @@ fn membership_changed(tenant_id: Uuid, member: Uuid) -> [Notice; 2] {
         Notice::group(tenant_id, GroupTopic::Members),
         Notice::account(member, AccountTopic::Groups),
     ]
+}
+
+/// The superadmin area lists memberships, so a superadmin's change to one
+/// reaches it. Owners only change their own group, which that area does not
+/// show as a change.
+fn admin_views_of(caller: Caller) -> impl Iterator<Item = Notice> {
+    caller
+        .is_superadmin
+        .then_some([AdminTopic::Users, AdminTopic::Groups])
+        .into_iter()
+        .flatten()
+        .map(Notice::admin)
 }
 
 const MAX_SCHEDULE_TEXT_CHARS: usize = 100;
@@ -454,7 +466,10 @@ impl GroupAdminService {
             .await?;
         }
 
-        publish(&mut *tx, membership_changed(tenant_id, target)).await?;
+        let notices = membership_changed(tenant_id, target)
+            .into_iter()
+            .chain(admin_views_of(caller));
+        publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
         Ok(())
@@ -660,16 +675,15 @@ impl GroupAdminService {
         )
         .await?;
 
-        publish(
-            &mut *tx,
-            [
-                Notice::group(tenant_id, GroupTopic::Members),
-                Notice::group(tenant_id, GroupTopic::Settings),
-                Notice::account(target, AccountTopic::Groups),
-                Notice::account(previous_owner, AccountTopic::Groups),
-            ],
-        )
-        .await?;
+        let notices = [
+            Notice::group(tenant_id, GroupTopic::Members),
+            Notice::group(tenant_id, GroupTopic::Settings),
+            Notice::account(target, AccountTopic::Groups),
+            Notice::account(previous_owner, AccountTopic::Groups),
+        ]
+        .into_iter()
+        .chain(admin_views_of(caller));
+        publish(&mut *tx, notices).await?;
         tx.commit().await?;
 
         Ok(())
@@ -1630,6 +1644,28 @@ async fn realign_course_types<'e>(
 mod tests {
     use super::*;
     use crate::common::school_week::WeekStart;
+
+    #[test]
+    fn only_superadmin_membership_changes_reach_the_admin_area() {
+        let owner = Caller {
+            user_id: Uuid::nil(),
+            is_superadmin: false,
+            moderate_members_role: Role::Admin,
+        };
+        let superadmin = Caller {
+            is_superadmin: true,
+            ..owner
+        };
+
+        assert_eq!(admin_views_of(owner).count(), 0);
+        assert_eq!(
+            admin_views_of(superadmin).collect::<Vec<_>>(),
+            [
+                Notice::admin(AdminTopic::Users),
+                Notice::admin(AdminTopic::Groups)
+            ]
+        );
+    }
 
     #[test]
     fn dalton_lessons_cannot_point_at_a_subject_or_course() {

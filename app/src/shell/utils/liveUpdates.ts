@@ -60,17 +60,37 @@ const ACCOUNT_INVALIDATIONS: Record<AccountTopic, InvalidateQueryFilters[]> = {
 
 const PLATFORM_INVALIDATIONS: Record<PlatformTopic, InvalidateQueryFilters[]> =
   {
-    systemAnnouncements: [{ queryKey: announcementKeys.system() }],
+    systemAnnouncements: [
+      { queryKey: announcementKeys.system() },
+      { queryKey: adminKeys.systemAnnouncements() },
+    ],
     // Only superadmins stay signed in during a shutdown, on its controls.
-    access: [{ queryKey: adminKeys.accessControls() }],
+    access: [
+      { queryKey: adminKeys.accessControls() },
+      { queryKey: adminKeys.events() },
+    ],
   };
 
+/**
+ * The event log records every change of the superadmin area, so each of
+ * them reloads it along with what it changed.
+ */
 const ADMIN_INVALIDATIONS: Record<AdminTopic, InvalidateQueryFilters[]> = {
   reports: [
     { queryKey: adminKeys.reports() },
     { queryKey: adminKeys.statsSummary() },
+    { queryKey: adminKeys.events() },
   ],
-  users: [{ queryKey: adminKeys.users() }, { queryKey: adminKeys.stats() }],
+  users: [
+    { queryKey: adminKeys.users() },
+    { queryKey: adminKeys.stats() },
+    { queryKey: adminKeys.events() },
+  ],
+  groups: [
+    { queryKey: adminKeys.groups() },
+    { queryKey: adminKeys.stats() },
+    { queryKey: adminKeys.events() },
+  ],
 };
 
 /** The queries that may show what an event says changed. */

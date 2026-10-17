@@ -2423,7 +2423,7 @@ export interface components {
          * @description A part of the superadmin area.
          * @enum {string}
          */
-        AdminTopic: "reports" | "users";
+        AdminTopic: "reports" | "users" | "groups";
         AdminUserDto: {
             /** Format: uuid */
             id: string;

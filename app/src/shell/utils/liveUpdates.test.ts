@@ -13,9 +13,13 @@ const CACHED: QueryKey[] = [
   ['todos'],
   ['taskMarks', 'checks'],
   ['systemAnnouncements'],
+  ['admin', 'system-announcements'],
+  ['admin', 'access-controls'],
   ['admin', 'reports'],
   ['admin', 'stats', 'summary'],
   ['admin', 'users', 'list', { page: 1 }],
+  ['admin', 'groups', 'list', { page: 1 }],
+  ['admin', 'events', { page: 1 }],
   ['groups', GROUP, 'tasks', 'list', { archived: false }],
   ['groups', GROUP, 'schedule', 'lessons'],
   ['groups', GROUP, 'members', 'list'],
@@ -100,17 +104,40 @@ describe('invalidationsFor', () => {
     ]);
   });
 
-  it('reloads the reports and their count for superadmins', () => {
+  it('reloads the reports, their count and the event log for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'reports' })).toEqual([
       ['admin', 'reports'],
       ['admin', 'stats', 'summary'],
+      ['admin', 'events', { page: 1 }],
     ]);
   });
 
-  it('reloads the accounts and the statistics for superadmins', () => {
+  it('reloads the accounts, the statistics and the event log for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'users' })).toEqual([
       ['admin', 'stats', 'summary'],
       ['admin', 'users', 'list', { page: 1 }],
+      ['admin', 'events', { page: 1 }],
+    ]);
+  });
+
+  it('reloads the groups, the statistics and the event log for superadmins', () => {
+    expect(invalidatedBy({ scope: 'admin', topic: 'groups' })).toEqual([
+      ['admin', 'stats', 'summary'],
+      ['admin', 'groups', 'list', { page: 1 }],
+      ['admin', 'events', { page: 1 }],
+    ]);
+  });
+
+  it('reloads the system announcements of superadmins when they change', () => {
+    expect(
+      invalidatedBy({ scope: 'platform', topic: 'systemAnnouncements' }),
+    ).toEqual([['systemAnnouncements'], ['admin', 'system-announcements']]);
+  });
+
+  it('reloads the access controls of superadmins when they change', () => {
+    expect(invalidatedBy({ scope: 'platform', topic: 'access' })).toEqual([
+      ['admin', 'access-controls'],
+      ['admin', 'events', { page: 1 }],
     ]);
   });
 
