@@ -14,6 +14,7 @@ import { useEventListener } from '@vueuse/core';
 import { useQueryClient } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
+import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCourses';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useToast } from '@/common/composables/useToast';
@@ -44,6 +45,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   const route = useRoute();
   const router = useRouter();
   const subjectStore = useSubjectStore();
+  const { userSubjectsFirst } = useEnrolledCourses();
   const taskFormModal = useTaskFormModal();
   const { user, isLoggedIn } = storeToRefs(useUserStore());
   const groupId = useGroupPageId();
@@ -199,7 +201,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
 
   const subjectOptions = computed(() => [
     { label: t('tasks.list.allsubjects'), value: '' },
-    ...subjectStore.subjects.map((s) => ({
+    ...userSubjectsFirst(subjectStore.subjects).map((s) => ({
       label: subjectLabel(s.name, t, te),
       value: s.id,
     })),

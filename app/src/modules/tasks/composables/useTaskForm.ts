@@ -62,7 +62,8 @@ export function useTaskForm(
   const te = (key: string) => i18n.te(key);
 
   const subjectStore = useSubjectStore();
-  const { enrolledCourseForSubjectId } = useEnrolledCourses();
+  const { enrolledCourseForSubjectId, userSubjectsFirst } =
+    useEnrolledCourses();
   const { findGroup, activeGroupId, userGroups } = useGroups();
   const groupId = ref(initialGroupId);
   const targetGroup = computed(() => findGroup(groupId.value));
@@ -292,7 +293,7 @@ export function useTaskForm(
   });
 
   const subjectOptions = computed(() => [
-    ...selectableSubjects.value.map((s) => ({
+    ...userSubjectsFirst(selectableSubjects.value).map((s) => ({
       label: subjectLabel(s.name, t, te),
       value: s.id,
     })),

@@ -4,10 +4,12 @@ import {
   type Course,
 } from '@/modules/courses/stores/useSubjectStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
+import { takenSubjectsFirst } from '@/modules/courses/utils/subjectOrder';
 
 /**
  * Resolves the course the current user attends per subject so that course
- * dropdowns can preselect it instead of starting out empty.
+ * dropdowns can preselect it instead of starting out empty, and subject
+ * dropdowns can lead with the user's subjects.
  */
 export function useEnrolledCourses() {
   const subjectStore = useSubjectStore();
@@ -29,6 +31,17 @@ export function useEnrolledCourses() {
     return bySubject;
   });
 
+  /** Subject selects offer the user's own subjects first. */
+  function userSubjectsFirst<Subject extends { id: string; category: string }>(
+    subjects: readonly Subject[],
+  ): Subject[] {
+    if (!userStore.user) return [...subjects];
+    return takenSubjectsFirst(
+      subjects,
+      new Set(enrolledCourseBySubjectId.value.keys()),
+    );
+  }
+
   function enrolledCourseForSubjectId(
     subjectId: string | null | undefined,
   ): Course | undefined {
@@ -39,5 +52,6 @@ export function useEnrolledCourses() {
   return {
     enrolledCourseBySubjectId,
     enrolledCourseForSubjectId,
+    userSubjectsFirst,
   };
 }
