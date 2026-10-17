@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, watch, type CSSProperties } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { RouterLink, type RouteLocationRaw } from 'vue-router';
 import { ChevronRight, ChevronsUpDown } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import type { UnitOption } from './BaseSelect.vue';
@@ -12,7 +13,7 @@ const props = withDefaults(
   defineProps<{
     disabled?: boolean;
     separator?: boolean;
-    chevron?: boolean;
+    to?: RouteLocationRaw;
     select?: boolean;
     toggle?: boolean;
     /** Only used with `select`. */
@@ -26,7 +27,7 @@ const props = withDefaults(
   {
     disabled: false,
     separator: true,
-    chevron: true,
+    to: undefined,
     select: false,
     toggle: false,
     options: () => [],
@@ -91,16 +92,19 @@ function selectOption(value: string) {
 </script>
 
 <template>
-  <button
+  <component
+    :is="to ? RouterLink : 'button'"
     ref="triggerRef"
     v-wave
     v-bind="$attrs"
-    class="relative group flex items-center w-full gap-2 py-3 px-6 md:p-3.5 md:pr-6 md:rounded-2xl bg-transparent cursor-pointer text-left transition-hover hover:bg-ghost-hover active:bg-ghost-hover disabled:opacity-50"
+    :to="to"
+    class="relative group flex items-center w-full py-3 px-6 md:p-3.5 md:pr-6 md:rounded-2xl bg-transparent cursor-pointer text-left transition-hover hover:bg-ghost-hover active:bg-ghost-hover disabled:opacity-50"
     :class="[
       $slots.icon ? '' : 'md:pl-6',
+      $slots.icon && $slots.desc ? 'gap-4' : 'gap-2',
       { 'bg-ghost-hover': select && isOpen },
     ]"
-    :disabled="disabled"
+    :disabled="to ? undefined : disabled"
     :role="toggle ? 'switch' : undefined"
     :aria-checked="toggle ? checked : undefined"
     :aria-haspopup="select ? 'menu' : undefined"
@@ -141,10 +145,18 @@ function selectOption(value: string) {
       <ChevronsUpDown :size="20" />
     </span>
 
+    <span
+      v-else-if="$slots.value"
+      class="flex items-center gap-1 shrink-0 text-on-ghost-muted"
+    >
+      <slot name="value"></slot>
+      <ChevronRight v-if="to" :size="20" />
+    </span>
+
     <BaseToggle v-else-if="toggle" :model-value="checked" decorative />
 
-    <ChevronRight v-else-if="chevron" :size="20" class="text-on-ghost-muted" />
-  </button>
+    <ChevronRight v-else-if="to" :size="20" class="text-on-ghost-muted" />
+  </component>
 
   <div
     v-if="separator"
@@ -153,7 +165,7 @@ function selectOption(value: string) {
     :class="
       $slots.icon
         ? $slots.desc
-          ? 'ml-18 md:ml-15.5'
+          ? 'ml-20 md:ml-17.5'
           : 'ml-17 md:ml-14.5'
         : 'ml-6'
     "

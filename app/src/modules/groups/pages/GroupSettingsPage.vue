@@ -18,6 +18,7 @@ import { useReturnRoute } from '@/common/composables/useReturnRoute';
 import type { NavListItem } from '@/common/types';
 
 import GroupSettingsMembers from '@/modules/groups/components/GroupSettingsMembers.vue';
+import GroupSettingsMembersDetail from '@/modules/groups/components/GroupSettingsMembersDetail.vue';
 import GroupSettingsMembersBanned from '@/modules/groups/components/GroupSettingsMembersBanned.vue';
 import GroupSettingsMembersInvites from '@/modules/groups/components/GroupSettingsMembersInvites.vue';
 import GroupSettingsPermissions from '@/modules/groups/components/GroupSettingsPermissions.vue';
@@ -35,13 +36,28 @@ const { t } = useI18n();
 const groupId = useGroupPageId();
 
 // Returning to a settings page would bounce between the two pages' back buttons.
-const { leave: leaveSettings } = useReturnRoute(
+const { leave: leaveSettings, canReturn } = useReturnRoute(
   () => ({
     name: 'group-dashboard',
     params: { groupId },
   }),
   ['group-admin', 'account-settings'],
 );
+
+// A detail opened from another page, such as a member opened from a task,
+// steps back to that page rather than into the settings around it.
+const enteredAtDetail = !!route.params.subTab;
+const entryPath = route.fullPath;
+
+const MEMBER_SUBPAGES = new Set(['banned', 'invites']);
+const memberUserId = computed(() => {
+  const subTab = route.params.subTab;
+  return route.params.tab === 'members' &&
+    typeof subTab === 'string' &&
+    !MEMBER_SUBPAGES.has(subTab)
+    ? subTab
+    : null;
+});
 
 const activeTab = computed<string>({
   get() {
@@ -120,6 +136,9 @@ const activeTabLabel = computed(() => {
   if (route.params.tab === 'members' && route.params.subTab === 'invites') {
     return t('groups.settings.members.invite_links.title');
   }
+  if (memberUserId.value) {
+    return t('groups.settings.members.detail.title');
+  }
   const item = navItems.value.find((n) => n.id === activeTab.value);
   return item ? item.label : '';
 });
@@ -146,12 +165,11 @@ watch(
   },
 );
 
-function selectTab(id: string) {
-  transitionDirection.value = 'forward';
-  activeTab.value = id;
-}
-
 function goBack() {
+  if (enteredAtDetail && canReturn && route.fullPath === entryPath) {
+    leaveSettings();
+    return;
+  }
   transitionDirection.value = 'backward';
   if (route.params.subTab) {
     void router.push({
@@ -181,7 +199,7 @@ useHeaderOverlay(() =>
             v-for="(item, index) in navItems"
             :key="item.id"
             :separator="index !== navItems.length - 1"
-            @click="selectTab(item.id)"
+            :to="{ name: 'group-admin', params: { groupId, tab: item.id } }"
           >
             <template #icon>
               <component :is="item.icon" :size="20" :stroke-width="1.8" />
@@ -201,6 +219,11 @@ useHeaderOverlay(() =>
 
           <GroupSettingsMembers
             v-if="activeTab === 'members' && !route.params.subTab"
+          />
+
+          <GroupSettingsMembersDetail
+            v-else-if="memberUserId"
+            :user-id="memberUserId"
           />
 
           <GroupSettingsMembersBanned

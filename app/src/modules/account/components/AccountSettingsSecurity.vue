@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, type RouteLocationNamedRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { KeyRound, Link2, MonitorSmartphone, ShieldCheck } from '@lucide/vue';
 import AccountSettingsSecurityMfa from './AccountSettingsSecurityMfa.vue';
@@ -11,22 +11,18 @@ import AccountSettingsSecurityPasskeys from './AccountSettingsSecurityPasskeys.v
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 
 const route = useRoute();
-const router = useRouter();
 const { t } = useI18n();
 
 const subTab = computed(() => route.params.subTab as string | undefined);
 
-function openSubTab(id: string) {
-  void router.push({
-    name: 'account-settings',
-    params: { tab: 'security', subTab: id },
-  });
+function subTabRoute(id: string): RouteLocationNamedRaw {
+  return { name: 'account-settings', params: { tab: 'security', subTab: id } };
 }
 </script>
 
 <template>
   <div v-if="!subTab" class="flex flex-col max-w-200 mx-auto max-md:-mx-6">
-    <BaseList @click="openSubTab('password')">
+    <BaseList :to="subTabRoute('password')">
       <template #icon>
         <KeyRound :size="20" :stroke-width="1.8" />
       </template>
@@ -35,7 +31,7 @@ function openSubTab(id: string) {
       </template>
     </BaseList>
 
-    <BaseList @click="openSubTab('passkeys')">
+    <BaseList :to="subTabRoute('passkeys')">
       <template #icon>
         <component :is="passkeyIcon" :size="20" :stroke-width="1.8" />
       </template>
@@ -44,7 +40,7 @@ function openSubTab(id: string) {
       </template>
     </BaseList>
 
-    <BaseList @click="openSubTab('two-factor')">
+    <BaseList :to="subTabRoute('two-factor')">
       <template #icon>
         <ShieldCheck :size="20" :stroke-width="1.8" />
       </template>
@@ -53,7 +49,7 @@ function openSubTab(id: string) {
       </template>
     </BaseList>
 
-    <BaseList @click="openSubTab('connected-accounts')">
+    <BaseList :to="subTabRoute('connected-accounts')">
       <template #icon>
         <Link2 :size="20" :stroke-width="1.8" />
       </template>
@@ -62,7 +58,7 @@ function openSubTab(id: string) {
       </template>
     </BaseList>
 
-    <BaseList :separator="false" @click="openSubTab('sessions')">
+    <BaseList :separator="false" :to="subTabRoute('sessions')">
       <template #icon>
         <MonitorSmartphone :size="20" :stroke-width="1.8" />
       </template>

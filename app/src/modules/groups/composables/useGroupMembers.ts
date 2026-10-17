@@ -8,7 +8,11 @@ import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useGroupPageId } from './useGroupPageId';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroupSettingsAccess } from './useGroupSettingsAccess';
-import type { AssignableMemberRole, GroupMember } from '@/modules/groups/types';
+import type {
+  AssignableMemberRole,
+  GroupMember,
+  MemberRole,
+} from '@/modules/groups/types';
 import {
   groupKeys,
   groupMembersQuery,
@@ -152,8 +156,15 @@ export function useGroupMembers() {
     roleChange.mutate({ userId, role });
   }
 
-  function removeMember(userId: string, ban: boolean) {
-    removal.mutate({ userId, ban });
+  /** Choosing the owner role hands the group over to the member. */
+  function assignRole(member: GroupMember, role: MemberRole) {
+    if (role === member.role) return;
+    if (role === 'owner') void transferOwnership(member.userId);
+    else void changeRole(member.userId, role);
+  }
+
+  function removeMember(userId: string, ban: boolean, onRemoved?: () => void) {
+    removal.mutate({ userId, ban }, { onSuccess: onRemoved });
   }
 
   function setMuted(userId: string, muted: boolean) {
@@ -193,11 +204,11 @@ export function useGroupMembers() {
 
   return {
     members,
+    membersLoaded: query.isSuccess,
     loadingMembers: query.isFetching,
     loadMembers: () => void query.refetch(),
-    changeRole,
+    assignRole,
     removeMember,
     setMuted,
-    transferOwnership,
   };
 }
