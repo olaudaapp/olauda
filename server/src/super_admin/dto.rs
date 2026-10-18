@@ -153,6 +153,8 @@ pub struct StatsDto {
     pub admin_count: i64,
     pub banned_count: i64,
     pub new_users_this_week: i64,
+    /// Accounts that opened the app in the last 7 days, the same measure as
+    /// the account activity breakdown.
     pub active_users_this_week: i64,
     pub item_count: i64,
     pub new_items_this_week: i64,
@@ -198,6 +200,21 @@ pub struct GoogleBreakdown {
     pub linked: i64,
     /// No password: the account signs in with Google or a passkey only.
     pub google_only: i64,
+}
+
+/// Every account, superadmins included, by when it last opened the app. The
+/// parts are disjoint: an account counts only in the most recent window it
+/// was active in, so they add up to the total.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AccountActivityDto {
+    pub last_day: i64,
+    /// Active in the last 7 days, but not in the last 24 hours.
+    pub last_week: i64,
+    /// Active in the last 4 weeks, but not in the last 7 days.
+    pub last_four_weeks: i64,
+    /// Not active in the last 4 weeks, or never.
+    pub inactive: i64,
 }
 
 pub const HOURS_PER_DAY: usize = 24;
@@ -318,15 +335,12 @@ pub struct UserMembershipDto {
     pub assignable_roles: Vec<MemberRole>,
 }
 
-/// The emails Resend sent per day and what became of them, over the same days
-/// as the daily activity.
+/// The emails Resend sent per day and how many of them failed to arrive, over
+/// the same days as the daily activity.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct EmailActivityDto {
     pub days: Vec<DailyEmailsDto>,
-    pub delivered: u64,
-    pub bounced: u64,
-    pub failed: u64,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -334,6 +348,8 @@ pub struct EmailActivityDto {
 pub struct DailyEmailsDto {
     pub day: NaiveDate,
     pub sent: u64,
+    /// Bounced, or refused before delivery was tried.
+    pub undelivered: u64,
 }
 
 impl From<EmailActivity> for EmailActivityDto {
@@ -345,11 +361,9 @@ impl From<EmailActivity> for EmailActivityDto {
                 .map(|d| DailyEmailsDto {
                     day: d.day,
                     sent: d.sent,
+                    undelivered: d.undelivered,
                 })
                 .collect(),
-            delivered: activity.outcomes.delivered,
-            bounced: activity.outcomes.bounced,
-            failed: activity.outcomes.failed,
         }
     }
 }

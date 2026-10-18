@@ -20,7 +20,6 @@
     },
     "accounts": {
       "title": "Accounts",
-      "summary": "{count} account | {count} accounts",
       "second_factor": {
         "title": "Two-factor and passkeys",
         "neither": "Neither",
@@ -33,6 +32,13 @@
         "not_linked": "Without Google",
         "linked": "Linked to Google",
         "google_only": "Google only, no password"
+      },
+      "activity": {
+        "title": "Last active",
+        "last_day": "In the last 24 hours",
+        "last_week": "1 to 7 days ago",
+        "last_four_weeks": "1 to 4 weeks ago",
+        "inactive": "Not in over 4 weeks"
       }
     },
     "chart": {
@@ -44,17 +50,18 @@
       "new_tasks": "New tasks per day",
       "failed_logins": "Failed logins per day",
       "total": "Total: {count}",
-      "average": "Avg. {value} per day"
+      "average": "Avg. {value} per day",
+      "series_summary": {
+        "average": "Average",
+        "total": "Total"
+      }
     },
+    "chart_hint": "Use the arrow keys to step through the values.",
+    "no_data": "No data",
     "emails": {
-      "sent": "Emails sent per day",
-      "outcomes": {
-        "title": "Email delivery",
-        "summary": "{count} email delivered or rejected | {count} emails delivered or rejected",
-        "delivered": "Delivered",
-        "bounced": "Bounced",
-        "failed": "Failed"
-      },
+      "title": "Emails per day",
+      "sent": "Sent",
+      "undelivered": "Not delivered",
       "quota": {
         "title": "Emails this month",
         "of_limit": "of {limit}",
@@ -72,6 +79,8 @@
       "title": "Weekly rhythm",
       "chart": "Active users per hour",
       "slot": "{day}, {hours}: avg. {value}",
+      "time": "{day}, {hours}",
+      "average": "avg. {value}",
       "busiest": "Busiest: {day}, {hours}",
       "empty": "No app opens yet",
       "less": "Less",
@@ -86,7 +95,6 @@
         "7d": "7 days",
         "30d": "30 days"
       },
-      "average": "Average",
       "cpu": "CPU usage",
       "usage": "Usage",
       "network": "Network",

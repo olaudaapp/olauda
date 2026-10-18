@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COUNT(*) FILTER (WHERE last_open >= now() - interval '1 day') AS \"last_day!\",\n                      COUNT(*) FILTER (WHERE last_open < now() - interval '1 day'\n                                         AND last_open >= now() - make_interval(days => $1)) AS \"last_week!\",\n                      COUNT(*) FILTER (WHERE last_open < now() - make_interval(days => $1)) AS \"last_four_weeks!\",\n                      COUNT(*) FILTER (WHERE last_open IS NULL) AS \"inactive!\"\n               FROM users u\n               CROSS JOIN LATERAL (SELECT MAX(a.created_at) AS last_open\n                                   FROM user_activity a\n                                   WHERE a.user_id = u.id AND a.type = 'page:load'\n                                     AND a.created_at >= now() - make_interval(weeks => $2)) activity",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last_day!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "last_week!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "last_four_weeks!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "inactive!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "93c6a68bdc283a575a3191491c1d559c3287f266773e46cdf9ead64abf760ed9"
+}

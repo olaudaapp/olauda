@@ -8,12 +8,24 @@ on:
       - '.github/workflows/deploy-server.yaml'
   workflow_dispatch:
 
+# Deploys run one at a time and a waiting one gives way to a newer push, so
+# `latest` always ends on the newest commit, never on one that finished later.
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}-server
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yaml
+    permissions:
+      contents: read
+
   build-and-deploy:
+    needs: ci
     runs-on: ubuntu-latest
     permissions:
       contents: read

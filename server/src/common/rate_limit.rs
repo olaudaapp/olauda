@@ -101,6 +101,25 @@ pub fn uploads() -> ClientRateLimit {
     per_client(60, Duration::from_secs(2))
 }
 
+/// For routes that create content in a group or a private list. 50 per minute
+/// per client: a whole class behind one school NAT never gets near it, while a
+/// spam script is throttled to under one per second. Each route takes its own
+/// limiter, so filling one kind of content leaves the others untouched.
+pub fn content_creation() -> ClientRateLimit {
+    per_client(50, Duration::from_millis(1200))
+}
+
+/// A class sets up its group once, so the burst covers a school creating its
+/// classes on the same day, while a script gets ten groups an hour.
+pub fn group_creation() -> ClientRateLimit {
+    per_client(10, Duration::from_secs(6 * 60))
+}
+
+/// Every report lands in the superadmins' queue, which a flood would bury.
+pub fn reports() -> ClientRateLimit {
+    per_client(10, Duration::from_secs(60))
+}
+
 /// For routes that email an address the caller names. Registration has no
 /// fixed recipient a per-address limit could hold on to, so this is what
 /// bounds how much mail one client can make us send. The burst lets a class

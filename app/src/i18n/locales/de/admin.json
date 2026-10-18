@@ -20,7 +20,6 @@
     },
     "accounts": {
       "title": "Konten",
-      "summary": "{count} Konto | {count} Konten",
       "second_factor": {
         "title": "Zwei-Faktor und Passkeys",
         "neither": "Weder noch",
@@ -33,6 +32,13 @@
         "not_linked": "Ohne Google",
         "linked": "Mit Google verknüpft",
         "google_only": "Nur Google, ohne Passwort"
+      },
+      "activity": {
+        "title": "Zuletzt aktiv",
+        "last_day": "In den letzten 24 Stunden",
+        "last_week": "Vor 1 bis 7 Tagen",
+        "last_four_weeks": "Vor 1 bis 4 Wochen",
+        "inactive": "Seit über 4 Wochen nicht"
       }
     },
     "chart": {
@@ -44,17 +50,18 @@
       "new_tasks": "Neue Aufgaben pro Tag",
       "failed_logins": "Fehlgeschlagene Anmeldungen pro Tag",
       "total": "Gesamt: {count}",
-      "average": "Ø {value} pro Tag"
+      "average": "Ø {value} pro Tag",
+      "series_summary": {
+        "average": "Durchschnitt",
+        "total": "Gesamt"
+      }
     },
+    "chart_hint": "Mit den Pfeiltasten gehst du durch die einzelnen Werte.",
+    "no_data": "Keine Daten",
     "emails": {
-      "sent": "Gesendete E-Mails pro Tag",
-      "outcomes": {
-        "title": "E-Mail-Zustellung",
-        "summary": "{count} E-Mail zugestellt oder abgelehnt | {count} E-Mails zugestellt oder abgelehnt",
-        "delivered": "Zugestellt",
-        "bounced": "Unzustellbar (Bounce)",
-        "failed": "Fehlgeschlagen"
-      },
+      "title": "E-Mails pro Tag",
+      "sent": "Gesendet",
+      "undelivered": "Nicht zugestellt",
       "quota": {
         "title": "E-Mails diesen Monat",
         "of_limit": "von {limit}",
@@ -72,6 +79,8 @@
       "title": "Wochenrhythmus",
       "chart": "Aktive Benutzer pro Stunde",
       "slot": "{day}, {hours}: Ø {value}",
+      "time": "{day}, {hours}",
+      "average": "Ø {value}",
       "busiest": "Am meisten los: {day}, {hours}",
       "empty": "Noch keine Aufrufe",
       "less": "Weniger",
@@ -86,7 +95,6 @@
         "7d": "7 Tage",
         "30d": "30 Tage"
       },
-      "average": "Durchschnitt",
       "cpu": "CPU-Auslastung",
       "usage": "Auslastung",
       "network": "Netzwerk",
