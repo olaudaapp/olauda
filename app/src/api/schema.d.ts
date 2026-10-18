@@ -2629,7 +2629,9 @@ export interface components {
             /** Format: int64 */
             activeUsers: number;
             /** Format: int64 */
-            failedLogins: number;
+            signIns: number;
+            /** Format: int64 */
+            failedSignIns: number;
         };
         DailyEmailsDto: {
             /** Format: date */

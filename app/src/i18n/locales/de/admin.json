@@ -48,8 +48,11 @@
       "new_users": "Neue Benutzer pro Tag",
       "new_groups": "Neue Gruppen pro Tag",
       "new_tasks": "Neue Aufgaben pro Tag",
-      "failed_logins": "Fehlgeschlagene Anmeldungen pro Tag",
+      "sign_ins": "Anmeldungen pro Tag",
+      "sign_ins_failed": "Fehlgeschlagen",
+      "sign_ins_succeeded": "Erfolgreich",
       "total": "Gesamt: {count}",
+      "share": "{total} · {label}: {share}",
       "average": "Ø {value} pro Tag",
       "series_summary": {
         "average": "Durchschnitt",

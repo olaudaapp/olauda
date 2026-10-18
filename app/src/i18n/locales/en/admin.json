@@ -48,8 +48,11 @@
       "new_users": "New users per day",
       "new_groups": "New groups per day",
       "new_tasks": "New tasks per day",
-      "failed_logins": "Failed logins per day",
+      "sign_ins": "Sign-ins per day",
+      "sign_ins_failed": "Failed",
+      "sign_ins_succeeded": "Successful",
       "total": "Total: {count}",
+      "share": "{total} · {label}: {share}",
       "average": "Avg. {value} per day",
       "series_summary": {
         "average": "Average",

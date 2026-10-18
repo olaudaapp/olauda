@@ -17,8 +17,9 @@ import { useEmailStats } from '@/modules/admin/composables/useEmailStats';
 import type { DailyMetric } from '@/modules/admin/types';
 
 interface DailyChart {
-  metric: DailyMetric;
   i18nKey: string;
+  /** Stacked bottom up; a single series is named by the chart's title. */
+  series: readonly { metric: DailyMetric; i18nKey?: string; color?: string }[];
   summary?: DailySummary;
 }
 
@@ -45,22 +46,45 @@ const headlineStats = computed(() =>
 
 // Paired for the two-column grid: usage, growth, then content and security.
 const dailyCharts: readonly DailyChart[] = [
-  { metric: 'appOpens', i18nKey: 'app_opens' },
-  { metric: 'activeUsers', i18nKey: 'active_users', summary: 'average' },
-  { metric: 'newUsers', i18nKey: 'new_users' },
-  { metric: 'newGroups', i18nKey: 'new_groups' },
-  { metric: 'newItems', i18nKey: 'new_tasks' },
-  { metric: 'failedLogins', i18nKey: 'failed_logins' },
+  { i18nKey: 'app_opens', series: [{ metric: 'appOpens' }] },
+  {
+    i18nKey: 'active_users',
+    series: [{ metric: 'activeUsers' }],
+    summary: 'average',
+  },
+  { i18nKey: 'new_users', series: [{ metric: 'newUsers' }] },
+  { i18nKey: 'new_groups', series: [{ metric: 'newGroups' }] },
+  { i18nKey: 'new_tasks', series: [{ metric: 'newItems' }] },
+  {
+    i18nKey: 'sign_ins',
+    series: [
+      {
+        metric: 'failedSignIns',
+        i18nKey: 'sign_ins_failed',
+        color: 'bg-danger',
+      },
+      { metric: 'signIns', i18nKey: 'sign_ins_succeeded' },
+    ],
+    summary: 'share',
+  },
 ];
 
+const days = computed(() => dailyActivity.value.map((d) => d.day));
+
 const charts = computed(() =>
-  dailyCharts.map((chart) => ({
-    ...chart,
-    points: dailyActivity.value.map((d) => ({
-      day: d.day,
-      value: d[chart.metric],
-    })),
-  })),
+  dailyCharts.map((chart) => {
+    const title = t(`admin.overview.chart.${chart.i18nKey}`);
+    return {
+      key: chart.i18nKey,
+      title,
+      summary: chart.summary,
+      series: chart.series.map((s) => ({
+        label: s.i18nKey ? t(`admin.overview.chart.${s.i18nKey}`) : title,
+        color: s.color,
+        values: dailyActivity.value.map((d) => d[s.metric]),
+      })),
+    };
+  }),
 );
 </script>
 
@@ -130,9 +154,10 @@ const charts = computed(() =>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <AdminDailyBarChart
           v-for="chart in charts"
-          :key="chart.metric"
-          :title="t(`admin.overview.chart.${chart.i18nKey}`)"
-          :points="chart.points"
+          :key="chart.key"
+          :title="chart.title"
+          :days="days"
+          :series="chart.series"
           :summary="chart.summary"
         />
         <AdminEmailActivity

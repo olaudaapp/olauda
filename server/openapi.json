@@ -6944,7 +6944,8 @@
           "newItems",
           "appOpens",
           "activeUsers",
-          "failedLogins"
+          "signIns",
+          "failedSignIns"
         ],
         "properties": {
           "day": {
@@ -6971,7 +6972,11 @@
             "type": "integer",
             "format": "int64"
           },
-          "failedLogins": {
+          "signIns": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "failedSignIns": {
             "type": "integer",
             "format": "int64"
           }
