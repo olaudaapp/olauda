@@ -3,6 +3,15 @@ use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
+/// What the user agent leaves out about the device the app was opened on.
+#[derive(Debug, Default, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PageLoadDto {
+    /// iPadOS Safari presents itself as a Mac; a touch screen tells them apart.
+    #[serde(default)]
+    pub touch_screen: bool,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdatePersonalizationDto {

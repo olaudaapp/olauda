@@ -3545,6 +3545,22 @@
           "user"
         ],
         "operationId": "log_page_load",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PageLoadDto"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -4929,6 +4945,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AccountActivityDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/stats/clients": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "get_client_stats",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientStatsDto"
                 }
               }
             }
@@ -6609,6 +6655,34 @@
           }
         }
       },
+      "BrowserKind": {
+        "type": "string",
+        "enum": [
+          "chrome",
+          "safari",
+          "firefox",
+          "edge",
+          "samsung_internet",
+          "opera",
+          "other"
+        ]
+      },
+      "BrowserOpens": {
+        "type": "object",
+        "required": [
+          "browser",
+          "opens"
+        ],
+        "properties": {
+          "browser": {
+            "$ref": "#/components/schemas/BrowserKind"
+          },
+          "opens": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ChangeMemberRoleDto": {
         "type": "object",
         "required": [
@@ -6660,6 +6734,28 @@
           "overdueCount": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "ClientStatsDto": {
+        "type": "object",
+        "description": "App opens of the last 30 days by what they came from, every kind listed\nwith zero where it had none.",
+        "required": [
+          "devices",
+          "browsers"
+        ],
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceOpens"
+            }
+          },
+          "browsers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrowserOpens"
+            }
           }
         }
       },
@@ -7022,6 +7118,30 @@
         "type": "string",
         "format": "binary",
         "description": "The ZIP the export downloads as."
+      },
+      "DeviceKind": {
+        "type": "string",
+        "enum": [
+          "phone",
+          "tablet",
+          "desktop"
+        ]
+      },
+      "DeviceOpens": {
+        "type": "object",
+        "required": [
+          "device",
+          "opens"
+        ],
+        "properties": {
+          "device": {
+            "$ref": "#/components/schemas/DeviceKind"
+          },
+          "opens": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "DismissibleNotice": {
         "type": "string",
@@ -8420,6 +8540,16 @@
           "success",
           "failure"
         ]
+      },
+      "PageLoadDto": {
+        "type": "object",
+        "description": "What the user agent leaves out about the device the app was opened on.",
+        "properties": {
+          "touchScreen": {
+            "type": "boolean",
+            "description": "iPadOS Safari presents itself as a Mac; a touch screen tells them apart."
+          }
+        }
       },
       "PasskeyChallengeDto": {
         "type": "object",

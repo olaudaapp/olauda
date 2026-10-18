@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowUp } from '@lucide/vue';
+import AdminCategoryBarChart from '@/modules/admin/components/AdminCategoryBarChart.vue';
 import AdminDailyBarChart from '@/modules/admin/components/AdminDailyBarChart.vue';
 import AdminAccessControls from '@/modules/admin/components/AdminAccessControls.vue';
 import AdminCleanupJobs from '@/modules/admin/components/AdminCleanupJobs.vue';
@@ -15,6 +16,7 @@ import AdminTimeSeriesChart, {
 } from '@/modules/admin/components/AdminTimeSeriesChart.vue';
 import { useAdminStats } from '@/modules/admin/composables/useAdminStats';
 import { useEmailStats } from '@/modules/admin/composables/useEmailStats';
+import { rankedBrowsers } from '@/modules/admin/utils/clientStats';
 import { localMidnight } from '@/modules/admin/utils/emailActivity';
 import type { DailyMetric } from '@/modules/admin/types';
 
@@ -24,7 +26,8 @@ interface DailyLineChart {
   summary: SeriesSummary;
 }
 
-const { stats, dailyActivity, weeklyRhythm, loadingStats } = useAdminStats();
+const { stats, dailyActivity, weeklyRhythm, clientStats, loadingStats } =
+  useAdminStats();
 const { activity: emailActivity, quota: emailQuota } = useEmailStats();
 const { t, n } = useI18n();
 
@@ -91,6 +94,24 @@ const signInSeries = computed(() => [
     values: dailyActivity.value.map((d) => d.signIns),
   },
 ]);
+
+const deviceBars = computed(() =>
+  (clientStats.value?.devices ?? []).map(({ device, opens }) => ({
+    key: device,
+    label: t(`admin.overview.chart.devices_${device}`),
+    value: opens,
+  })),
+);
+
+const browserBars = computed(() =>
+  rankedBrowsers(clientStats.value?.browsers ?? []).map(
+    ({ browser, opens }) => ({
+      key: browser,
+      label: t(`admin.overview.chart.browsers_${browser}`),
+      value: opens,
+    }),
+  ),
+);
 </script>
 
 <template>
@@ -166,6 +187,7 @@ const signInSeries = computed(() => [
           :end="timestamps.at(-1) ?? 0"
           :format="formatCount"
           daily
+          whole
           :summary="chart.summary"
         />
         <AdminDailyBarChart
@@ -174,6 +196,16 @@ const signInSeries = computed(() => [
           :series="signInSeries"
           summary="share"
         />
+        <template v-if="clientStats">
+          <AdminCategoryBarChart
+            :title="t('admin.overview.chart.devices')"
+            :bars="deviceBars"
+          />
+          <AdminCategoryBarChart
+            :title="t('admin.overview.chart.browsers')"
+            :bars="browserBars"
+          />
+        </template>
         <AdminEmailActivity
           v-if="emailActivity"
           class="md:col-span-2"

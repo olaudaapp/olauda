@@ -84,6 +84,21 @@ pub async fn get_account_security(
 
 #[utoipa::path(
     get,
+    path = "/admin/stats/clients",
+    tag = "admin",
+    responses((status = 200, body = ClientStatsDto)),
+)]
+pub async fn get_client_stats(
+    State(s): State<AppState>,
+    _: SuperAdmin,
+) -> AppResult<Json<ClientStatsDto>> {
+    Ok(Json(
+        SuperAdminService::from_state(&s).get_client_stats().await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
     path = "/admin/stats/account-activity",
     tag = "admin",
     responses((status = 200, body = AccountActivityDto)),

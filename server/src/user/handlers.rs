@@ -200,20 +200,24 @@ pub async fn remove_visibility(
     post,
     path = "/user/activity/pageload",
     tag = "user",
+    request_body = Option<PageLoadDto>,
     responses((status = 204)),
 )]
 pub async fn log_page_load(
     State(s): State<AppState>,
     user: AuthUser,
     headers: HeaderMap,
+    // Optional, so clients from before the body still log their app opens.
+    dto: Option<Json<PageLoadDto>>,
 ) -> AppResult<StatusCode> {
     let ua = headers
         .get(header::USER_AGENT)
         .and_then(|v| v.to_str().ok())
         .unwrap_or("unknown");
+    let Json(dto) = dto.unwrap_or_default();
 
     UserService::from_state(&s)
-        .log_page_load(user.user_id, ua)
+        .log_page_load(user.user_id, ua, dto.touch_screen)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

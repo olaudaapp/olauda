@@ -41,7 +41,11 @@ function reloadApp() {
 function logPageload() {
   if (pageloadLogged || !user.value) return;
   pageloadLogged = true;
-  unwrap(api.POST('/user/activity/pageload')).catch(() => {
+  unwrap(
+    api.POST('/user/activity/pageload', {
+      body: { touchScreen: navigator.maxTouchPoints > 1 },
+    }),
+  ).catch(() => {
     pageloadLogged = false;
   });
 }

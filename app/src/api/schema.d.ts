@@ -1986,6 +1986,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/stats/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_client_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/server-metrics": {
         parameters: {
             query?: never;
@@ -2512,6 +2528,13 @@ export interface components {
             /** Format: date-time */
             bannedAt: string;
         };
+        /** @enum {string} */
+        BrowserKind: "chrome" | "safari" | "firefox" | "edge" | "samsung_internet" | "opera" | "other";
+        BrowserOpens: {
+            browser: components["schemas"]["BrowserKind"];
+            /** Format: int64 */
+            opens: number;
+        };
         ChangeMemberRoleDto: {
             role: components["schemas"]["Role"];
         };
@@ -2530,6 +2553,14 @@ export interface components {
             job: string;
             /** Format: int64 */
             overdueCount: number;
+        };
+        /**
+         * @description App opens of the last 30 days by what they came from, every kind listed
+         *     with zero where it had none.
+         */
+        ClientStatsDto: {
+            devices: components["schemas"]["DeviceOpens"][];
+            browsers: components["schemas"]["BrowserOpens"][];
         };
         ConfirmSignUpDto: {
             email: string;
@@ -2652,6 +2683,13 @@ export interface components {
          * @description The ZIP the export downloads as.
          */
         DataArchive: Blob;
+        /** @enum {string} */
+        DeviceKind: "phone" | "tablet" | "desktop";
+        DeviceOpens: {
+            device: components["schemas"]["DeviceKind"];
+            /** Format: int64 */
+            opens: number;
+        };
         /**
          * @description Hints a user can hide for good. Each page keeps its own entry, so hiding a
          *     hint on one page leaves it in place on the others.
@@ -3129,6 +3167,11 @@ export interface components {
         NowMarkerTime: "remaining" | "duration";
         /** @enum {string} */
         Outcome: "success" | "failure";
+        /** @description What the user agent leaves out about the device the app was opened on. */
+        PageLoadDto: {
+            /** @description iPadOS Safari presents itself as a Mac; a touch screen tells them apart. */
+            touchScreen?: boolean;
+        };
         /**
          * @description A started passkey check: the options for the browser and the id to finish
          *     it with.
@@ -3773,10 +3816,13 @@ export type AnnouncementDto = components['schemas']['AnnouncementDto'];
 export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];
 export type BannedMemberDto = components['schemas']['BannedMemberDto'];
+export type BrowserKind = components['schemas']['BrowserKind'];
+export type BrowserOpens = components['schemas']['BrowserOpens'];
 export type ChangeMemberRoleDto = components['schemas']['ChangeMemberRoleDto'];
 export type ChangeMembershipRoleDto = components['schemas']['ChangeMembershipRoleDto'];
 export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
 export type CleanupJobDto = components['schemas']['CleanupJobDto'];
+export type ClientStatsDto = components['schemas']['ClientStatsDto'];
 export type ConfirmSignUpDto = components['schemas']['ConfirmSignUpDto'];
 export type CourseDto = components['schemas']['CourseDto'];
 export type CourseSelectionDto = components['schemas']['CourseSelectionDto'];
@@ -3793,6 +3839,8 @@ export type DailyActivityDto = components['schemas']['DailyActivityDto'];
 export type DailyEmailsDto = components['schemas']['DailyEmailsDto'];
 export type DashboardPreferencesDto = components['schemas']['DashboardPreferencesDto'];
 export type DataArchive = components['schemas']['DataArchive'];
+export type DeviceKind = components['schemas']['DeviceKind'];
+export type DeviceOpens = components['schemas']['DeviceOpens'];
 export type DismissibleNotice = components['schemas']['DismissibleNotice'];
 export type EditorNoteDto = components['schemas']['EditorNoteDto'];
 export type EmailActivityDto = components['schemas']['EmailActivityDto'];
@@ -3843,6 +3891,7 @@ export type MfaStatusDto = components['schemas']['MfaStatusDto'];
 export type MoveTodoDto = components['schemas']['MoveTodoDto'];
 export type NowMarkerTime = components['schemas']['NowMarkerTime'];
 export type Outcome = components['schemas']['Outcome'];
+export type PageLoadDto = components['schemas']['PageLoadDto'];
 export type PasskeyChallengeDto = components['schemas']['PasskeyChallengeDto'];
 export type PasskeyList = components['schemas']['PasskeyList'];
 export type PasskeyReauthDto = components['schemas']['PasskeyReauthDto'];
@@ -6722,7 +6771,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PageLoadDto"] | null;
+            };
+        };
         responses: {
             /** @description No Content */
             204: {
@@ -7939,6 +7992,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountActivityDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_client_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientStatsDto"];
                 };
             };
             /** @description The request failed */
