@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ZoomIn, ZoomOut } from '@lucide/vue';
+import { useInputMode } from '@/common/composables/useInputMode';
 
 const props = defineProps<{
   open: boolean;
@@ -14,6 +15,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const { inputMode } = useInputMode();
 
 const originalWidth = ref(0);
 const originalHeight = ref(0);
@@ -231,7 +233,7 @@ function applyCrop() {
         </div>
 
         <p class="text-xs text-on-ghost-muted text-center m-0">
-          {{ t('groups.settings.general.avatar.cropper.hint') }}
+          {{ t(`groups.settings.general.avatar.cropper.hint.${inputMode}`) }}
         </p>
       </div>
     </template>

@@ -3,10 +3,12 @@ import TodoList from '@/modules/todos/components/TodoList.vue';
 import { Plus } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
+import { useInputMode } from '@/common/composables/useInputMode';
 
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const tm = i18n.tm.bind(i18n);
+const { forInputMode } = useInputMode();
 
 const privateTaskFormModal = useTodoFormModal();
 </script>
@@ -31,7 +33,7 @@ const privateTaskFormModal = useTodoFormModal();
               <!-- eslint-disable-next-line vue/no-v-html -- bundled translation markup, not user input -->
               <h3 v-html="section.title"></h3>
               <!-- eslint-disable-next-line vue/no-v-html -- bundled translation markup, not user input -->
-              <p v-html="section.text"></p>
+              <p v-html="forInputMode(section.text)"></p>
             </template>
           </BaseInfoButton>
         </template>

@@ -32,7 +32,10 @@
         "description": "Optionally choose a group picture",
         "cropper": {
           "title": "Adjust image",
-          "hint": "Drag the image to position it. Use the mouse wheel or the slider to zoom.",
+          "hint": {
+            "mouse": "Drag the image to position it. Scroll or use the slider to zoom.",
+            "touch": "Drag the image to position it. Use the slider to zoom."
+          },
           "image_alt": "Image to crop"
         }
       },
