@@ -12,9 +12,19 @@ import AdminWeeklyRhythmHeatmap from '@/modules/admin/components/AdminWeeklyRhyt
 import AdminAccounts from '@/modules/admin/components/AdminAccounts.vue';
 import AdminEmailActivity from '@/modules/admin/components/AdminEmailActivity.vue';
 import AdminEmailQuota from '@/modules/admin/components/AdminEmailQuota.vue';
+import AdminTimeSeriesChart, {
+  type SeriesSummary,
+} from '@/modules/admin/components/AdminTimeSeriesChart.vue';
 import { useAdminStats } from '@/modules/admin/composables/useAdminStats';
 import { useEmailStats } from '@/modules/admin/composables/useEmailStats';
+import { localMidnight } from '@/modules/admin/utils/emailActivity';
 import type { DailyMetric } from '@/modules/admin/types';
+
+interface DailyLineChart {
+  metric: DailyMetric;
+  i18nKey: string;
+  summary: SeriesSummary;
+}
 
 interface DailyChart {
   i18nKey: string;
@@ -25,7 +35,7 @@ interface DailyChart {
 
 const { stats, dailyActivity, weeklyRhythm, loadingStats } = useAdminStats();
 const { activity: emailActivity, quota: emailQuota } = useEmailStats();
-const { t } = useI18n();
+const { t, n } = useI18n();
 
 const headlineStats = computed(() =>
   stats.value
@@ -44,14 +54,14 @@ const headlineStats = computed(() =>
     : [],
 );
 
-// Paired for the two-column grid: usage, growth, then content and security.
+// Usage goes on from day to day, so it reads as a line; growth, content and
+// security are separate events, counted as bars. Both pair up in the grid.
+const dailyLineCharts: readonly DailyLineChart[] = [
+  { metric: 'appOpens', i18nKey: 'app_opens', summary: 'total' },
+  { metric: 'activeUsers', i18nKey: 'active_users', summary: 'average' },
+];
+
 const dailyCharts: readonly DailyChart[] = [
-  { i18nKey: 'app_opens', series: [{ metric: 'appOpens' }] },
-  {
-    i18nKey: 'active_users',
-    series: [{ metric: 'activeUsers' }],
-    summary: 'average',
-  },
   { i18nKey: 'new_users', series: [{ metric: 'newUsers' }] },
   { i18nKey: 'new_groups', series: [{ metric: 'newGroups' }] },
   { i18nKey: 'new_tasks', series: [{ metric: 'newItems' }] },
@@ -70,6 +80,26 @@ const dailyCharts: readonly DailyChart[] = [
 ];
 
 const days = computed(() => dailyActivity.value.map((d) => d.day));
+const timestamps = computed(() => days.value.map(localMidnight));
+
+const formatUsage = (value: number) => n(value, { maximumFractionDigits: 1 });
+
+const lineCharts = computed(() =>
+  dailyLineCharts.map((chart) => ({
+    key: chart.i18nKey,
+    title: t(`admin.overview.chart.${chart.i18nKey}`),
+    summary: chart.summary,
+    series: [
+      {
+        label: t(`admin.overview.chart.${chart.i18nKey}_series`),
+        points: dailyActivity.value.map((d, i) => ({
+          timestamp: timestamps.value[i]!,
+          value: d[chart.metric],
+        })),
+      },
+    ],
+  })),
+);
 
 const charts = computed(() =>
   dailyCharts.map((chart) => {
@@ -152,6 +182,17 @@ const charts = computed(() =>
     <section class="flex flex-col gap-3">
       <h3>{{ t('admin.overview.chart.title') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <AdminTimeSeriesChart
+          v-for="chart in lineCharts"
+          :key="chart.key"
+          :title="chart.title"
+          :series="chart.series"
+          :start="timestamps[0] ?? 0"
+          :end="timestamps.at(-1) ?? 0"
+          :format="formatUsage"
+          daily
+          :summary="chart.summary"
+        />
         <AdminDailyBarChart
           v-for="chart in charts"
           :key="chart.key"
