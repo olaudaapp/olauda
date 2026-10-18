@@ -1,12 +1,20 @@
 name: CI
 
+# Pushes to main are checked by the deploy workflows, which call this one and
+# deploy only once it passes; a change to this file checks itself.
 on:
   pull_request:
   push:
     branches: ["main"]
+    paths:
+      - '.github/workflows/ci.yaml'
+  workflow_call:
 
+# A called run sees its caller's context, so only pull requests share a group:
+# a newer push to one supersedes its previous run, while every run that gates a
+# deploy gets a group of its own and is never cancelled.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:
