@@ -252,6 +252,10 @@
           "title": "Manage members",
           "description": "Remove and ban/unban members, view and revoke invite links"
         },
+        "mute_members": {
+          "title": "Mute members",
+          "description": "Mute and unmute members"
+        },
         "edit_other_content": {
           "title": "Edit content",
           "description": "Edit tasks from members"

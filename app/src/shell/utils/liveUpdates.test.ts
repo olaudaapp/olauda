@@ -56,6 +56,12 @@ describe('invalidationsFor', () => {
     ).toEqual([['session'], ['groups', GROUP, 'members', 'list']]);
   });
 
+  it('reloads the member list when the permissions changed', () => {
+    expect(
+      invalidatedBy({ scope: 'group', groupId: GROUP, topic: 'settings' }),
+    ).toEqual([['session'], ['groups', GROUP, 'members', 'list']]);
+  });
+
   it('reloads the views a course choice filters, and the profile', () => {
     expect(
       invalidatedBy({ scope: 'group', groupId: GROUP, topic: 'courses' }),

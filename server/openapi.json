@@ -7653,6 +7653,7 @@
           "manage_schedule_changes",
           "manage_announcements",
           "moderate_members",
+          "mute_members",
           "edit_other_content",
           "delete_other_content",
           "invite_members"
@@ -7683,6 +7684,9 @@
             "$ref": "#/components/schemas/Role"
           },
           "moderate_members": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "mute_members": {
             "$ref": "#/components/schemas/Role"
           },
           "edit_other_content": {
@@ -8491,6 +8495,7 @@
           "manage_schedule_changes",
           "manage_announcements",
           "moderate_members",
+          "mute_members",
           "edit_other_content",
           "delete_other_content",
           "invite_members"
@@ -9789,6 +9794,7 @@
                 "manage_schedule_changes",
                 "manage_announcements",
                 "moderate_members",
+                "mute_members",
                 "edit_other_content",
                 "delete_other_content",
                 "invite_members"
