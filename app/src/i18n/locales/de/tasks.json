@@ -17,11 +17,14 @@
         },
         {
           "title": "Aufgaben hinzufügen",
-          "text": "Um eine Aufgabe hinzuzufügen, klicke auf das <strong>+</strong> und wähle den passenden <strong>Typ</strong> (Hausaufgabe, Dalton oder Prüfung) aus. Trage nun einen <strong>Titel</strong>, der die Aufgabe kurz beschreibt, ein und wähle <strong>Fach</strong> sowie <strong>Datum</strong> aus. Optional kannst du genauere Details in der <strong>Beschreibung</strong> hinzufügen oder dazugehörige <strong>Medien</strong> wie Tafelbilder, Musterlösungen, Notizen, Lernzettel o. ä. hochladen. Unterstützt werden Bilder, PDFs und Office-Dateien."
+          "text": "Um eine Aufgabe hinzuzufügen, wähle das <strong>+</strong> und dann den passenden <strong>Typ</strong> (Hausaufgabe, Dalton oder Prüfung) aus. Trage nun einen <strong>Titel</strong>, der die Aufgabe kurz beschreibt, ein und wähle <strong>Fach</strong> sowie <strong>Datum</strong> aus. Optional kannst du genauere Details in der <strong>Beschreibung</strong> hinzufügen oder dazugehörige <strong>Medien</strong> wie Tafelbilder, Musterlösungen, Notizen, Lernzettel o. ä. hochladen. Unterstützt werden Bilder, PDFs und Office-Dateien."
         },
         {
           "title": "Medien hochladen",
-          "text": "Du kannst auch bei Aufgaben, die von anderen erstellt wurden, Dateien hochladen, selbst wenn du sie nicht bearbeiten darfst. Öffne dafür die Aufgabe, klicke auf das <strong>3-Punkte-Menü</strong>, wähle <strong>Bilder hinzufügen</strong> und dann die gewünschten Dateien aus. Um deine hochgeladenen Dateien zu entfernen, klicke mit der <strong>rechten Maustaste</strong> darauf oder <strong>halte</strong> sie <strong>gedrückt</strong> und wähle im Menü <strong>Löschen</strong> aus."
+          "text": {
+            "mouse": "Du kannst auch bei Aufgaben, die von anderen erstellt wurden, Dateien hochladen, selbst wenn du sie nicht bearbeiten darfst. Öffne dafür die Aufgabe, wähle im <strong>3-Punkte-Menü</strong> <strong>Bilder hinzufügen</strong> und dann die gewünschten Dateien aus. Um eine hochgeladene Datei zu entfernen, klicke mit der <strong>rechten Maustaste</strong> darauf und wähle <strong>Löschen</strong> aus.",
+            "touch": "Du kannst auch bei Aufgaben, die von anderen erstellt wurden, Dateien hochladen, selbst wenn du sie nicht bearbeiten darfst. Öffne dafür die Aufgabe, wähle im <strong>3-Punkte-Menü</strong> <strong>Bilder hinzufügen</strong> und dann die gewünschten Dateien aus. Um eine hochgeladene Datei zu entfernen, <strong>halte</strong> sie <strong>gedrückt</strong> und wähle <strong>Löschen</strong> aus."
+          }
         },
         {
           "title": "Abgeschlossene Aufgaben tracken",
@@ -172,7 +175,10 @@
         },
         {
           "title": "Reihenfolge",
-          "text": "Sortiere deine Aufgaben nach Wichtigkeit. Bewege sie durch <strong>gedrückt halten und ziehen</strong> oder über das <strong>Menü</strong> in der Liste nach oben oder nach unten. So siehst du deine Prioritäten auf den ersten Blick."
+          "text": {
+            "mouse": "Sortiere deine Aufgaben nach Wichtigkeit. Bewege sie durch <strong>Ziehen</strong> oder über das <strong>Menü</strong> in der Liste nach oben oder nach unten. So siehst du deine Prioritäten auf den ersten Blick.",
+            "touch": "Sortiere deine Aufgaben nach Wichtigkeit. Bewege sie durch <strong>Gedrückthalten und Ziehen</strong> oder über das <strong>Menü</strong> in der Liste nach oben oder nach unten. So siehst du deine Prioritäten auf den ersten Blick."
+          }
         },
         {
           "title": "Sicherheit",

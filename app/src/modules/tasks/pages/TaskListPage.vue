@@ -21,6 +21,7 @@ import {
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
 import { useDueSections } from '@/modules/tasks/composables/useDueSections';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useInputMode } from '@/common/composables/useInputMode';
 
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
 import TaskCard from '@/modules/tasks/components/TaskCard.vue';
@@ -35,6 +36,7 @@ const showFilterModal = ref(false);
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const tm = i18n.tm.bind(i18n);
+const { forInputMode } = useInputMode();
 
 const { activeGroupDaltonEnabled } = useGroups();
 
@@ -220,7 +222,7 @@ onDeactivated(() => {
               <!-- eslint-disable-next-line vue/no-v-html -- bundled translation markup, not user input -->
               <h3 v-html="section.title"></h3>
               <!-- eslint-disable-next-line vue/no-v-html -- bundled translation markup, not user input -->
-              <p v-html="section.text"></p>
+              <p v-html="forInputMode(section.text)"></p>
             </template>
           </BaseInfoButton>
         </template>

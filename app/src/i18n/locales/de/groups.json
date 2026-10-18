@@ -32,7 +32,10 @@
         "description": "Wähle optional ein Gruppenbild",
         "cropper": {
           "title": "Bild anpassen",
-          "hint": "Zieh das Bild zum Ausrichten. Benutze das Mausrad oder den Schieberegler zum Zoomen.",
+          "hint": {
+            "mouse": "Zieh das Bild zum Ausrichten. Scrolle oder benutze den Schieberegler zum Zoomen.",
+            "touch": "Zieh das Bild zum Ausrichten. Benutze den Schieberegler zum Zoomen."
+          },
           "image_alt": "Bild zum Zuschneiden"
         }
       },

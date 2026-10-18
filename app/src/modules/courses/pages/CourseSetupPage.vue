@@ -11,6 +11,7 @@ import {
 import { useCourseSetup } from '@/modules/courses/composables/useCourseSetup';
 import { usePersonalization } from '@/modules/account/composables/usePersonalization';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useInputMode } from '@/common/composables/useInputMode';
 import { apiErrorMessage } from '@/api/errors';
 import { entranceDelay } from '@/common/utils/entrance';
 import CourseLevelPicker from '@/modules/courses/components/CourseLevelPicker.vue';
@@ -29,6 +30,7 @@ const groupId = useGroupPageId();
 const subjectStore = useSubjectStore();
 const userStore = useUserStore();
 const { setPersonalization } = usePersonalization();
+const { inputMode } = useInputMode();
 const scrollLayoutToTop = inject(SCROLL_LAYOUT_TO_TOP, () =>
   window.scrollTo({ top: 0, behavior: 'instant' }),
 );
@@ -113,7 +115,7 @@ const description = computed(() => {
   if (!isAbitur.value) return t('auth.courses.description_creation');
   return isLessonStep.value
     ? t('auth.courses.description_lessons')
-    : t('auth.courses.description_levels');
+    : t(`auth.courses.description_levels.${inputMode.value}`);
 });
 
 const submitLabel = computed(() =>
