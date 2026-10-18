@@ -51,9 +51,8 @@
       "sign_ins": "Sign-ins",
       "sign_ins_failed": "Failed",
       "sign_ins_succeeded": "Successful",
-      "total": "Total: {count}",
+      "total": "{count}",
       "average": "Avg. {value}",
-      "average_per_day": "Avg. {value} per day",
       "share": "{total} · {label}: {share}",
       "series_summary": {
         "average": "Average",

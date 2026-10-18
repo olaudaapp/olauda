@@ -241,12 +241,7 @@ const headerSummary = computed(() => {
   if (props.summary === 'total') {
     return t('admin.overview.chart.total', { count: value });
   }
-  return t(
-    props.daily
-      ? 'admin.overview.chart.average_per_day'
-      : 'admin.overview.chart.average',
-    { value },
-  );
+  return t('admin.overview.chart.average', { value });
 });
 
 /** Every series at one instant, with the value's height in the plot where there is one. */

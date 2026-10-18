@@ -51,9 +51,8 @@
       "sign_ins": "Anmeldungen",
       "sign_ins_failed": "Fehlgeschlagen",
       "sign_ins_succeeded": "Erfolgreich",
-      "total": "Gesamt: {count}",
+      "total": "{count}",
       "average": "Ø {value}",
-      "average_per_day": "Ø {value} pro Tag",
       "share": "{total} · {label}: {share}",
       "series_summary": {
         "average": "Durchschnitt",
