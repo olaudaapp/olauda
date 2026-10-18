@@ -85,66 +85,92 @@ export function sectorPath(radius: number, { start, fraction }: PieArc) {
 }
 
 export interface PieLabelGeometry {
-  /** Where the leader line starts, a little clear of the slice. */
-  lineStart: number;
-  /** Where the leader line bends towards its label. */
-  elbow: number;
-  /** How far from the centre the label's line ends sideways. */
-  arm: number;
-  /** The least vertical distance between two labels on one side. */
-  lineHeight: number;
-  /** How far up and down from the centre labels may go. */
-  maxOffset: number;
+  radius: number;
+  /** How far the leader line reaches out of the pie, at the least. */
+  lineLength: number;
+  /** Room between the end of the line and its label. */
+  gap: number;
+  /** The height of a label. */
+  labelHeight: number;
 }
 
 export interface PieLabel {
-  side: 'left' | 'right';
-  /** The leader line, from the slice to the label. */
-  line: [Point, Point, Point];
-  /** Where the label's text starts (right) or ends (left). */
-  anchor: Point;
+  /** The leader line, from the rim straight out along the slice's middle. */
+  line: [Point, Point];
+  /** Where the label is centred, just beyond the end of its line. */
+  center: Point;
 }
 
+export interface PieLabelLayout {
+  labels: PieLabel[];
+  /** How far the pie and its labels reach from the centre, sideways and up or down. */
+  halfWidth: number;
+  halfHeight: number;
+}
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+const overlaps = (a: Box, b: Box) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** A label can only move outwards one step at a time; beyond this many, it may overlap. */
+const MAX_LABEL_STEPS = 8;
+
 /**
- * Places a label for each arc outside the pie, beside the middle of its slice,
- * and joins them with leader lines. Labels on one side that would overlap are
- * pushed down, and back up where that took the lowest past `maxOffset`.
+ * Places a label of the given width outside the pie for each arc, on the line
+ * from the centre through the middle of its slice, so every leader line points
+ * at the centre. A label that would overlap one placed before it moves further
+ * out along that line, one label height at a time.
  */
 export function pieLabels(
-  arcs: readonly PieArc[],
+  arcs: readonly { arc: PieArc; width: number }[],
   geometry: PieLabelGeometry,
-): PieLabel[] {
-  const { lineStart, elbow, arm, lineHeight, maxOffset } = geometry;
-  const placed = arcs.map((arc) => {
+): PieLabelLayout {
+  const { radius, lineLength, gap, labelHeight } = geometry;
+  const boxes: Box[] = [];
+  let halfWidth = radius;
+  let halfHeight = radius;
+
+  const labels = arcs.map(({ arc, width }): PieLabel => {
     const middle = arc.start + arc.fraction / 2;
-    const bend = pointOnCircle(elbow, middle);
-    return {
-      side: bend.x < 0 ? ('left' as const) : ('right' as const),
-      start: pointOnCircle(lineStart, middle),
-      bend,
-      y: bend.y,
+    const direction = pointOnCircle(1, middle);
+    const placeAt = (reach: number) => {
+      const end = pointOnCircle(reach, middle);
+      // Moving the label's centre by half its size along the line's direction
+      // keeps its edge facing the pie at the same distance from the line's end.
+      const center = {
+        x: end.x + direction.x * (width / 2 + gap),
+        y: end.y + direction.y * (labelHeight / 2 + gap),
+      };
+      const box = {
+        left: center.x - width / 2,
+        right: center.x + width / 2,
+        top: center.y - labelHeight / 2,
+        bottom: center.y + labelHeight / 2,
+      };
+      return { end, center, box };
     };
+
+    let placed = placeAt(radius + lineLength);
+    for (
+      let step = 1;
+      step <= MAX_LABEL_STEPS && boxes.some((b) => overlaps(b, placed.box));
+      step++
+    ) {
+      placed = placeAt(radius + lineLength + step * labelHeight);
+    }
+
+    const { end, center, box } = placed;
+    boxes.push(box);
+    halfWidth = Math.max(halfWidth, -box.left, box.right);
+    halfHeight = Math.max(halfHeight, -box.top, box.bottom);
+    return { line: [pointOnCircle(radius, middle), end], center };
   });
 
-  for (const side of ['left', 'right'] as const) {
-    const column = placed
-      .filter((label) => label.side === side)
-      .sort((a, b) => a.y - b.y);
-    for (let i = 1; i < column.length; i++) {
-      column[i]!.y = Math.max(column[i]!.y, column[i - 1]!.y + lineHeight);
-    }
-    const last = column.at(-1);
-    if (last && last.y > maxOffset) {
-      last.y = maxOffset;
-      for (let i = column.length - 2; i >= 0; i--) {
-        column[i]!.y = Math.min(column[i]!.y, column[i + 1]!.y - lineHeight);
-      }
-    }
-  }
-
-  return placed.map(({ side, start, bend, y }) => {
-    const x = side === 'left' ? -arm : arm;
-    const end = { x, y };
-    return { side, line: [start, { x: bend.x, y }, end], anchor: end };
-  });
+  return { labels, halfWidth, halfHeight };
 }

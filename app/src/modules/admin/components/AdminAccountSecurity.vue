@@ -20,8 +20,6 @@ const charts = computed(() => {
     value,
   });
 
-  // From the strongest protection to none, and from the most reliance on
-  // Google to none: the blues fade along that order.
   return [
     {
       key: 'second_factor',

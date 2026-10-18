@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef, watch, type CSSProperties } from 'vue';
+import { usePreferredReducedMotion } from '@vueuse/core';
 import {
   autoUpdate,
   flip,
@@ -40,13 +41,42 @@ const reference = computed<VirtualElement | null>(() => {
   };
 });
 
+// Positioned in the document rather than the viewport, so scrolling carries
+// the tooltip along instead of making it trail behind.
 const { floatingStyles, isPositioned } = useFloating(reference, tooltipRef, {
   open: () => props.anchor !== null,
-  strategy: 'fixed',
+  strategy: 'absolute',
   placement: 'top',
   whileElementsMounted: autoUpdate,
   middleware: [offset(10), flip(), shift({ padding: 8 })],
 });
+
+const reducedMotion = usePreferredReducedMotion();
+const trailing = ref(false);
+
+// The tooltip glides after the pointer from one point to the next, but appears
+// where it belongs: the transition starts only once the first position has
+// been painted, two frames on.
+watch(isPositioned, (positioned) => {
+  trailing.value = false;
+  if (!positioned) return;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      trailing.value = isPositioned.value;
+    }),
+  );
+});
+
+// Inline, so it overrides the fade's classes; it fades as they do.
+const tooltipStyles = computed<CSSProperties>(() =>
+  trailing.value && reducedMotion.value !== 'reduce'
+    ? {
+        ...floatingStyles.value,
+        transition:
+          'opacity 100ms ease-out, transform var(--duration-tooltip-trail) var(--ease-tooltip-trail)',
+      }
+    : floatingStyles.value,
+);
 </script>
 
 <!-- The chart announces the same values itself, so the tooltip is hidden from
@@ -64,7 +94,7 @@ const { floatingStyles, isPositioned } = useFloating(reference, tooltipRef, {
         ref="tooltip"
         class="z-(--z-tooltip) pointer-events-none rounded-lg border border-ghost-border bg-surface px-2.5 py-1.5 text-xs shadow-menu tabular-nums whitespace-nowrap"
         :class="{ invisible: !isPositioned }"
-        :style="floatingStyles"
+        :style="tooltipStyles"
         aria-hidden="true"
       >
         <slot />

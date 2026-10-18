@@ -6,6 +6,7 @@ import {
   rampShare,
   roundedPercents,
   sectorPath,
+  type PieLabel,
   type PieLabelGeometry,
 } from './pieChart';
 
@@ -90,55 +91,51 @@ describe('sectorPath', () => {
 
 describe('pieLabels', () => {
   const geometry: PieLabelGeometry = {
-    lineStart: 10,
-    elbow: 20,
-    arm: 30,
-    lineHeight: 8,
-    maxOffset: 24,
+    radius: 10,
+    lineLength: 5,
+    gap: 2,
+    labelHeight: 6,
   };
 
-  it('puts each label on the side of its slice', () => {
-    const labels = pieLabels(
-      [
-        { start: 0, fraction: 0.5 },
-        { start: 0.5, fraction: 0.5 },
-      ],
+  it('runs every leader line straight out from the centre', () => {
+    const { labels } = pieLabels(
+      [{ arc: { start: 0, fraction: 0.3 }, width: 8 }],
       geometry,
     );
-    expect(labels.map((label) => label.side)).toEqual(['right', 'left']);
-    expect(labels[0]!.anchor).toEqual({ x: 30, y: expect.closeTo(0) });
-    expect(labels[1]!.anchor.x).toBe(-30);
-  });
-
-  it('pushes labels that would overlap apart', () => {
-    const labels = pieLabels(
-      [
-        { start: 0.24, fraction: 0.01 },
-        { start: 0.25, fraction: 0.01 },
-      ],
-      geometry,
-    );
-    const [first, second] = labels.map((label) => label.anchor.y);
-    expect(second! - first!).toBeCloseTo(8);
-  });
-
-  it('moves labels back up that were pushed past the bottom', () => {
-    const labels = pieLabels(
-      [
-        { start: 0.4, fraction: 0.02 },
-        { start: 0.42, fraction: 0.02 },
-        { start: 0.44, fraction: 0.02 },
-      ],
-      geometry,
-    );
-    expect(labels.map((label) => label.anchor.y)).toEqual([8, 16, 24]);
-  });
-
-  it('bends the leader line onto the height of its label', () => {
-    const [label] = pieLabels([{ start: 0, fraction: 0.25 }], geometry);
-    const [start, bend, end] = label!.line;
+    const [start, end] = labels[0]!.line;
     expect(Math.hypot(start.x, start.y)).toBeCloseTo(10);
-    expect(bend.y).toBe(end.y);
-    expect(end).toEqual(label!.anchor);
+    expect(Math.hypot(end.x, end.y)).toBeCloseTo(15);
+    expect(start.y / start.x).toBeCloseTo(end.y / end.x);
+  });
+
+  it('puts the label just beyond the end of its line', () => {
+    const { labels } = pieLabels(
+      [{ arc: { start: 0, fraction: 0.5 }, width: 8 }],
+      geometry,
+    );
+    expect(labels[0]!.center.x).toBeCloseTo(15 + 4 + 2);
+    expect(labels[0]!.center.y).toBeCloseTo(0);
+  });
+
+  it('moves a label that would overlap another further out', () => {
+    const { labels } = pieLabels(
+      [
+        { arc: { start: 0, fraction: 0.02 }, width: 8 },
+        { arc: { start: 0.02, fraction: 0.02 }, width: 8 },
+      ],
+      geometry,
+    );
+    const reach = ({ line: [, end] }: PieLabel) => Math.hypot(end.x, end.y);
+    expect(reach(labels[0]!)).toBeCloseTo(15);
+    expect(reach(labels[1]!)).toBeGreaterThan(15);
+  });
+
+  it('measures how far pie and labels reach', () => {
+    const { halfWidth, halfHeight } = pieLabels(
+      [{ arc: { start: 0, fraction: 0.5 }, width: 8 }],
+      geometry,
+    );
+    expect(halfWidth).toBeCloseTo(25);
+    expect(halfHeight).toBe(10);
   });
 });
