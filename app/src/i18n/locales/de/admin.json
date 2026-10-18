@@ -13,19 +13,29 @@
   },
   "overview": {
     "title": "Übersicht",
-    "attention": {
-      "shutdown": "Der Shutdown ist aktiv",
-      "registration_paused": "Registrierungen sind pausiert",
-      "cleanup_jobs_overdue": "{count} Bereinigungsjob ist überfällig | {count} Bereinigungsjobs sind überfällig",
-      "email_quota": "{used} von {limit} E-Mails diesen Monat verbraucht"
+    "banner": {
+      "shutdown": {
+        "title": "Der Shutdown ist aktiv",
+        "hint": "Gerade können nur Superadmins Olauda nutzen."
+      },
+      "registration_paused": {
+        "title": "Registrierungen sind pausiert",
+        "hint": "Gerade kann niemand ein neues Konto erstellen."
+      }
+    },
+    "status": {
+      "resets_in": "Wird heute zurückgesetzt | Wird morgen zurückgesetzt | Wird in {count} Tagen zurückgesetzt",
+      "no_limit": "Kein Monatslimit",
+      "server_average": "Durchschnitt der letzten Stunde"
     },
     "stats": {
       "users": "Benutzer",
+      "groups": "Gruppen",
       "active_week": "Aktiv",
       "tasks": "Aufgaben",
       "banned": "Gebannt",
       "pending_sign_ups": "Unbestätigt",
-      "last_week": "letzte 7 Tage"
+      "last_week": "7 Tage"
     },
     "accounts": {
       "title": "Konten",
@@ -431,6 +441,9 @@
       "load": "Die Infos konnten nicht geladen werden.",
       "delete": "Die Info konnte nicht gelöscht werden.",
       "save": "Die Info konnte nicht gespeichert werden."
+    },
+    "success": {
+      "save": "Info gespeichert."
     }
   },
   "log": {

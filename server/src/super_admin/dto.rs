@@ -157,6 +157,8 @@ pub struct StatsDto {
     /// Accounts that opened the app in the last 7 days, the same measure as
     /// the account activity breakdown.
     pub active_users_this_week: i64,
+    pub group_count: i64,
+    pub new_groups_this_week: i64,
     pub item_count: i64,
     pub new_items_this_week: i64,
     pub report_count: i64,

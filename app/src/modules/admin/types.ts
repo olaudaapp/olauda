@@ -12,6 +12,7 @@ import type {
   Outcome,
   ReportDto,
   SaveSystemAnnouncementDto,
+  ServerMetricsDto,
   StatsDto,
   UserMembershipDto,
   WeeklyRhythmDto,
@@ -72,6 +73,9 @@ export type EmailActivity = EmailActivityDto;
 
 /** Emails used in the current month of the Resend plan. */
 export type EmailQuota = EmailQuotaDto;
+
+/** The server's load over a window, as Hetzner measures it. */
+export type ServerMetrics = ServerMetricsDto;
 
 export type MetricsRange =
   operations['get_server_metrics']['parameters']['query']['range'];
