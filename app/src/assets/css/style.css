@@ -112,6 +112,9 @@
   --ease-sidebar-collapse: cubic-bezier(0.32, 0, 0.67, 1);
 
   --duration-page-push: 400ms;
+
+  --duration-tooltip-trail: 350ms;
+  --ease-tooltip-trail: cubic-bezier(0.22, 1, 0.36, 1);
   --page-push-shift: -20%;
 
   --header-height: calc(var(--spacing) * 12);

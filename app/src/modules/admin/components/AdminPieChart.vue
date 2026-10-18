@@ -20,35 +20,23 @@ export interface PieSlice {
 
 const props = defineProps<{
   title: string;
-  /**
-   * Disjoint parts of one whole, drawn clockwise from the top. Ordered from the
-   * one that matters most to the one that matters least: the colours run from
-   * the strongest blue to the softest in that order.
-   */
+  /** Disjoint parts of one whole; the pie orders them by size. */
   slices: PieSlice[];
 }>();
 
 const { t, n, locale } = useI18n();
 
 // Fixed pixel geometry, so the percentages keep the size of the text around them.
-const RADIUS = 56;
-const ELBOW = RADIUS + 12;
 const LABEL_GEOMETRY = {
-  lineStart: RADIUS + 4,
-  elbow: ELBOW,
-  arm: RADIUS + 24,
-  lineHeight: 14,
-  maxOffset: ELBOW,
+  radius: 56,
+  lineLength: 12,
+  gap: 3,
+  labelHeight: 14,
 };
-const LABEL_GAP = 4;
-const LABEL_WIDTH = 44;
-const VIEW_WIDTH = 2 * (LABEL_GEOMETRY.arm + LABEL_GAP + LABEL_WIDTH);
-const VIEW_HEIGHT =
-  2 * (LABEL_GEOMETRY.maxOffset + LABEL_GEOMETRY.lineHeight / 2);
-/** How far the slice pointed at moves out of the pie. */
-const POP_OUT = 3;
+/** Roughly how wide a character of a percentage is at `text-xs`. */
+const LABEL_CHAR_WIDTH = 7;
 /** How far from the centre a tooltip points into its slice. */
-const ANCHOR_RADIUS = RADIUS * 0.6;
+const ANCHOR_RADIUS = LABEL_GEOMETRY.radius * 0.6;
 
 const svgRef = useTemplateRef('svg');
 const activeIndex = ref<number | null>(null);
@@ -61,12 +49,15 @@ const percentFormat = computed(
     }),
 );
 
+// Largest first from 12 o'clock, clockwise down to the smallest. The blues
+// follow the same order, so pie, colours and legend all read alike.
 const shares = computed(() => {
-  const arcs = pieArcs(props.slices.map((slice) => slice.value));
+  const sorted = props.slices.toSorted((a, b) => b.value - a.value);
+  const arcs = pieArcs(sorted.map((slice) => slice.value));
   const percents = roundedPercents(arcs.map((arc) => arc.fraction));
   const format = percentFormat.value;
 
-  return props.slices.map((slice, i) => {
+  return sorted.map((slice, i) => {
     const arc = arcs[i]!;
     const percent = percents[i]!;
     return {
@@ -77,33 +68,40 @@ const shares = computed(() => {
         percent || !arc.fraction
           ? format.format(percent / 100)
           : `<${format.format(0.01)}`,
-      color: `color-mix(in oklch, var(--color-chart-strong) ${rampShare(i, props.slices.length)}%, var(--color-chart-soft))`,
+      color: `color-mix(in oklch, var(--color-chart-strong) ${rampShare(i, sorted.length)}%, var(--color-chart-soft))`,
     };
   });
 });
 
 /** The slices that take up room, the ones the pointer and keyboard can reach. */
-const drawn = computed(() => {
-  const visible = shares.value.filter((share) => share.arc.fraction > 0);
-  const labels = pieLabels(
-    visible.map((share) => share.arc),
-    LABEL_GEOMETRY,
-  );
-  return visible.map((share, i) => {
-    const label = labels[i]!;
-    const middle = share.arc.start + share.arc.fraction / 2;
-    const pop = pointOnCircle(POP_OUT, middle);
-    return {
+const drawn = computed(() =>
+  shares.value
+    .filter((share) => share.arc.fraction > 0)
+    .map((share) => ({
       ...share,
-      middle,
-      path: sectorPath(RADIUS, share.arc),
-      popOut: `translate(${pop.x}px, ${pop.y}px)`,
-      line: label.line.map(({ x, y }) => `${x},${y}`).join(' '),
-      labelX: label.anchor.x + (label.side === 'left' ? -LABEL_GAP : LABEL_GAP),
-      labelY: label.anchor.y,
-      textAnchor: label.side === 'left' ? 'end' : 'start',
-    };
-  });
+      middle: share.arc.start + share.arc.fraction / 2,
+      path: sectorPath(LABEL_GEOMETRY.radius, share.arc),
+      labelWidth: share.percent.length * LABEL_CHAR_WIDTH,
+    })),
+);
+
+const layout = computed(() =>
+  pieLabels(
+    drawn.value.map(({ arc, labelWidth }) => ({ arc, width: labelWidth })),
+    LABEL_GEOMETRY,
+  ),
+);
+
+// Centred on the pie, and as large as the labels need on any side.
+const view = computed(() => {
+  const { halfWidth, halfHeight } = layout.value;
+  return {
+    halfWidth,
+    halfHeight,
+    width: 2 * halfWidth,
+    height: 2 * halfHeight,
+    box: `${-halfWidth} ${-halfHeight} ${2 * halfWidth} ${2 * halfHeight}`,
+  };
 });
 
 const activeKey = computed(() =>
@@ -122,11 +120,12 @@ const describe = (index: number) => {
 
 function anchorOf(index: number) {
   const rect = svgRef.value!.getBoundingClientRect();
-  const scale = rect.width / VIEW_WIDTH;
+  const { width, halfWidth, halfHeight } = view.value;
+  const scale = rect.width / width;
   const point = pointOnCircle(ANCHOR_RADIUS, drawn.value[index]!.middle);
   return {
-    x: rect.left + (VIEW_WIDTH / 2 + point.x) * scale,
-    y: rect.top + (VIEW_HEIGHT / 2 + point.y) * scale,
+    x: rect.left + (halfWidth + point.x) * scale,
+    y: rect.top + (halfHeight + point.y) * scale,
   };
 }
 </script>
@@ -148,43 +147,54 @@ function anchorOf(index: number) {
         <svg
           ref="svg"
           class="max-w-full h-auto shrink-0"
-          :width="VIEW_WIDTH"
-          :height="VIEW_HEIGHT"
-          :viewBox="`${-VIEW_WIDTH / 2} ${-VIEW_HEIGHT / 2} ${VIEW_WIDTH} ${VIEW_HEIGHT}`"
+          :width="view.width"
+          :height="view.height"
+          :viewBox="view.box"
         >
           <template v-if="drawn.length">
-            <!-- The surface-coloured outline parts neighbouring slices whose
-                 blues alone are too alike to tell apart. -->
+            <!-- Outlined in its own colour, so anti-aliasing leaves no hairline
+                 of the background between neighbouring slices. -->
             <path
               v-for="(slice, i) in drawn"
               :key="slice.key"
               :d="slice.path"
-              class="stroke-surface stroke-2 transition-transform duration-150 ease-out motion-reduce:transition-none"
               stroke-linejoin="round"
-              :style="{
-                fill: slice.color,
-                transform: activeIndex === i ? slice.popOut : undefined,
-              }"
+              :style="{ fill: slice.color, stroke: slice.color }"
               @pointerenter="activeIndex = i"
             />
-            <g v-for="slice in drawn" :key="slice.key">
-              <polyline
-                :points="slice.line"
-                class="fill-none stroke-on-ghost-subtle"
+            <line
+              v-for="(label, i) in layout.labels"
+              :key="drawn[i]!.key"
+              :x1="label.line[0].x"
+              :y1="label.line[0].y"
+              :x2="label.line[1].x"
+              :y2="label.line[1].y"
+              class="stroke-on-ghost-subtle"
+            />
+            <!-- Labels of neighbouring thin slices sit one behind the other on
+                 lines that all point at the centre; a backing in the surface
+                 colour keeps a line from crossing the label in front. -->
+            <g v-for="(label, i) in layout.labels" :key="drawn[i]!.key">
+              <rect
+                :x="label.center.x - drawn[i]!.labelWidth / 2"
+                :y="label.center.y - LABEL_GEOMETRY.labelHeight / 2"
+                :width="drawn[i]!.labelWidth"
+                :height="LABEL_GEOMETRY.labelHeight"
+                class="fill-surface"
               />
               <text
-                :x="slice.labelX"
-                :y="slice.labelY"
-                :text-anchor="slice.textAnchor"
+                :x="label.center.x"
+                :y="label.center.y"
+                text-anchor="middle"
                 dominant-baseline="central"
                 class="fill-on-ghost text-xs font-medium tabular-nums"
               >
-                {{ slice.percent }}
+                {{ drawn[i]!.percent }}
               </text>
             </g>
           </template>
           <template v-else>
-            <circle :r="RADIUS" class="fill-ghost-border" />
+            <circle :r="LABEL_GEOMETRY.radius" class="fill-ghost-border" />
             <text
               text-anchor="middle"
               dominant-baseline="central"

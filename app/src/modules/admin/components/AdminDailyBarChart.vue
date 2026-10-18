@@ -100,13 +100,8 @@ function anchorOf(index: number) {
                  so empty days get a flat stub and others at least the radius. -->
             <div
               :ref="(el) => (bars[i] = el as HTMLElement | null)"
-              class="w-full bg-accent transition-opacity"
-              :class="[
-                point.value ? 'rounded-t min-h-1' : 'h-px',
-                activeIndex === null || activeIndex === i
-                  ? 'opacity-100'
-                  : 'opacity-40',
-              ]"
+              class="w-full bg-accent"
+              :class="point.value ? 'rounded-t min-h-1' : 'h-px'"
               :style="
                 point.value
                   ? { height: `${(point.value / maxValue) * 100}%` }

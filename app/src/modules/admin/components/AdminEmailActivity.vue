@@ -17,7 +17,6 @@ const sentPerDay = computed(() =>
   props.activity.days.map(({ day, sent }) => ({ day, value: sent })),
 );
 
-// From the outcome that went right to the one that went most wrong.
 const outcomes = computed<PieSlice[]>(() => {
   const { delivered, bounced, failed } = props.activity;
   const slices = [
