@@ -135,7 +135,10 @@ impl SuperAdminService {
     pub async fn get_stats(&self) -> AppResult<StatsDto> {
         let row = sqlx::query!(
             r#"SELECT u.total AS "user_count!",
-                      u.new_recently AS "new_users!", u.active_recently AS "active_users!",
+                      u.new_recently AS "new_users!",
+                      (SELECT COUNT(DISTINCT user_id) FROM user_activity
+                       WHERE type = 'page:load'
+                         AND created_at >= now() - make_interval(days => $2)) AS "active_users!",
                       i.total AS "item_count!", i.new_recently AS "new_items!",
                       (SELECT COUNT(*) FROM user_roles
                        WHERE tenant_id IS NULL AND role_id = $1) AS "admin_count!",
@@ -144,8 +147,7 @@ impl SuperAdminService {
                       (SELECT COUNT(DISTINCT email) FROM verifications
                        WHERE expires_at > now()) AS "pending_sign_ups!"
                FROM (SELECT COUNT(*) AS total,
-                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently,
-                            COUNT(*) FILTER (WHERE last_login_at >= now() - make_interval(days => $2)) AS active_recently
+                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
                      FROM users) u,
                     (SELECT COUNT(*) AS total,
                             COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
