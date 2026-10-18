@@ -2,9 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowUp } from '@lucide/vue';
-import AdminDailyBarChart, {
-  type DailySummary,
-} from '@/modules/admin/components/AdminDailyBarChart.vue';
+import AdminDailyBarChart from '@/modules/admin/components/AdminDailyBarChart.vue';
 import AdminAccessControls from '@/modules/admin/components/AdminAccessControls.vue';
 import AdminCleanupJobs from '@/modules/admin/components/AdminCleanupJobs.vue';
 import AdminServerMetrics from '@/modules/admin/components/AdminServerMetrics.vue';
@@ -24,13 +22,6 @@ interface DailyLineChart {
   metric: DailyMetric;
   i18nKey: string;
   summary: SeriesSummary;
-}
-
-interface DailyChart {
-  i18nKey: string;
-  /** Stacked bottom up; a single series is named by the chart's title. */
-  series: readonly { metric: DailyMetric; i18nKey?: string; color?: string }[];
-  summary?: DailySummary;
 }
 
 const { stats, dailyActivity, weeklyRhythm, loadingStats } = useAdminStats();
@@ -54,68 +45,52 @@ const headlineStats = computed(() =>
     : [],
 );
 
-// Usage goes on from day to day, so it reads as a line; growth, content and
-// security are separate events, counted as bars. Both pair up in the grid.
+// Paired for the two-column grid: usage, growth, then content and security.
+// Sign-ins stay bars, because their stacked outcomes only add up as bars.
 const dailyLineCharts: readonly DailyLineChart[] = [
   { metric: 'appOpens', i18nKey: 'app_opens', summary: 'total' },
   { metric: 'activeUsers', i18nKey: 'active_users', summary: 'average' },
-];
-
-const dailyCharts: readonly DailyChart[] = [
-  { i18nKey: 'new_users', series: [{ metric: 'newUsers' }] },
-  { i18nKey: 'new_groups', series: [{ metric: 'newGroups' }] },
-  { i18nKey: 'new_tasks', series: [{ metric: 'newItems' }] },
-  {
-    i18nKey: 'sign_ins',
-    series: [
-      {
-        metric: 'failedSignIns',
-        i18nKey: 'sign_ins_failed',
-        color: 'bg-danger',
-      },
-      { metric: 'signIns', i18nKey: 'sign_ins_succeeded' },
-    ],
-    summary: 'share',
-  },
+  { metric: 'newUsers', i18nKey: 'new_users', summary: 'total' },
+  { metric: 'newGroups', i18nKey: 'new_groups', summary: 'total' },
+  { metric: 'newItems', i18nKey: 'new_tasks', summary: 'total' },
 ];
 
 const days = computed(() => dailyActivity.value.map((d) => d.day));
 const timestamps = computed(() => days.value.map(localMidnight));
 
-const formatUsage = (value: number) => n(value, { maximumFractionDigits: 1 });
+const formatCount = (value: number) => n(value, { maximumFractionDigits: 1 });
 
 const lineCharts = computed(() =>
-  dailyLineCharts.map((chart) => ({
-    key: chart.i18nKey,
-    title: t(`admin.overview.chart.${chart.i18nKey}`),
-    summary: chart.summary,
-    series: [
-      {
-        label: t(`admin.overview.chart.${chart.i18nKey}_series`),
-        points: dailyActivity.value.map((d, i) => ({
-          timestamp: timestamps.value[i]!,
-          value: d[chart.metric],
-        })),
-      },
-    ],
-  })),
-);
-
-const charts = computed(() =>
-  dailyCharts.map((chart) => {
+  dailyLineCharts.map((chart) => {
     const title = t(`admin.overview.chart.${chart.i18nKey}`);
     return {
       key: chart.i18nKey,
       title,
       summary: chart.summary,
-      series: chart.series.map((s) => ({
-        label: s.i18nKey ? t(`admin.overview.chart.${s.i18nKey}`) : title,
-        color: s.color,
-        values: dailyActivity.value.map((d) => d[s.metric]),
-      })),
+      series: [
+        {
+          label: title,
+          points: dailyActivity.value.map((d, i) => ({
+            timestamp: timestamps.value[i]!,
+            value: d[chart.metric],
+          })),
+        },
+      ],
     };
   }),
 );
+
+const signInSeries = computed(() => [
+  {
+    label: t('admin.overview.chart.sign_ins_failed'),
+    color: 'bg-danger',
+    values: dailyActivity.value.map((d) => d.failedSignIns),
+  },
+  {
+    label: t('admin.overview.chart.sign_ins_succeeded'),
+    values: dailyActivity.value.map((d) => d.signIns),
+  },
+]);
 </script>
 
 <template>
@@ -189,17 +164,15 @@ const charts = computed(() =>
           :series="chart.series"
           :start="timestamps[0] ?? 0"
           :end="timestamps.at(-1) ?? 0"
-          :format="formatUsage"
+          :format="formatCount"
           daily
           :summary="chart.summary"
         />
         <AdminDailyBarChart
-          v-for="chart in charts"
-          :key="chart.key"
-          :title="chart.title"
+          :title="t('admin.overview.chart.sign_ins')"
           :days="days"
-          :series="chart.series"
-          :summary="chart.summary"
+          :series="signInSeries"
+          summary="share"
         />
         <AdminEmailActivity
           v-if="emailActivity"

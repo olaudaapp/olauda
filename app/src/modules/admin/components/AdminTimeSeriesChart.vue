@@ -25,7 +25,7 @@ const props = withDefaults(
     /** The window in Unix seconds, so the axis spans it even where data is missing. */
     start: number;
     end: number;
-    /** A fixed top of the scale, e.g. 200 % for two vCPUs, marked on the chart; scaled to the data otherwise. */
+    /** A fixed top of the scale, e.g. 200 % for two vCPUs; the highest value otherwise. */
     max?: number;
     format: (value: number) => string;
     /** Each point is a whole day at its local midnight, so no clock time is shown for it. */
@@ -48,8 +48,6 @@ const styleOf = (index: number) => SERIES_STYLES[index % SERIES_STYLES.length]!;
 // strokes keep their width through `vector-effect`.
 const VIEW_WIDTH = 1000;
 const VIEW_HEIGHT = 100;
-/** Room above the highest value on a data-scaled chart, so the line never grazes the top. */
-const AUTO_SCALE_HEADROOM = 1.15;
 const HOUR_SECONDS = 60 * 60;
 const DAY_SECONDS = 24 * HOUR_SECONDS;
 const WEEK_SECONDS = 7 * DAY_SECONDS;
@@ -61,16 +59,18 @@ const plotRef = ref<HTMLElement | null>(null);
 const { width: plotWidth } = useElementSize(plotRef);
 const activeIndex = ref<number | null>(null);
 
-const scaleMax = computed(() => {
-  if (props.max) return props.max;
+// Like the bar charts, the top of the scale is marked with a dashed line and its value.
+const scaleTop = computed(() => {
+  if (props.max != null) return props.max;
   let highest = 0;
   for (const { points } of props.series) {
     for (const { value } of points) {
       if (value != null && value > highest) highest = value;
     }
   }
-  return highest > 0 ? highest * AUTO_SCALE_HEADROOM : 1;
+  return highest;
 });
+const scaleMax = computed(() => scaleTop.value || 1);
 
 const toX = (timestamp: number) =>
   ((timestamp - props.start) / (props.end - props.start)) * VIEW_WIDTH;
@@ -222,6 +222,7 @@ const summarize = computed(() =>
   props.summary === 'total' ? totalOf : averageOf,
 );
 
+// A single series needs no legend: its summary stands next to the title.
 const legend = computed(() =>
   props.series.map(({ label, points }, i) => ({
     label,
@@ -231,6 +232,22 @@ const legend = computed(() =>
     ),
   })),
 );
+
+const headerSummary = computed(() => {
+  if (legend.value.length !== 1) {
+    return t(`admin.overview.chart.series_summary.${props.summary}`);
+  }
+  const value = legend.value[0]!.summary;
+  if (props.summary === 'total') {
+    return t('admin.overview.chart.total', { count: value });
+  }
+  return t(
+    props.daily
+      ? 'admin.overview.chart.average_per_day'
+      : 'admin.overview.chart.average',
+    { value },
+  );
+});
 
 /** Every series at one instant, with the value's height in the plot where there is one. */
 function samplesAt(index: number) {
@@ -271,10 +288,7 @@ function anchorOf(index: number) {
 </script>
 
 <template>
-  <AdminChartCard
-    :title="title"
-    :summary="t(`admin.overview.chart.series_summary.${summary}`)"
-  >
+  <AdminChartCard :title="title" :summary="headerSummary">
     <AdminChartPlot
       v-model:active="activeIndex"
       :label="title"
@@ -286,26 +300,20 @@ function anchorOf(index: number) {
         <div
           ref="plotRef"
           class="relative h-24 border-b border-ghost-border"
-          :class="{ 'mt-4': max }"
+          :class="{ 'mt-4': scaleTop }"
           @pointermove="onPointerMove"
           @pointerdown="onPointerMove"
         >
-          <template v-if="max">
+          <template v-if="scaleTop">
             <div
               class="absolute inset-x-0 top-0 border-t border-dashed border-ghost-border"
             />
             <span
-              class="absolute bottom-full left-0 mb-0.5 text-2xs text-on-ghost-subtle"
+              class="absolute bottom-full left-0 mb-0.5 text-2xs text-on-ghost-subtle tabular-nums"
             >
-              {{ format(max) }}
+              {{ format(scaleTop) }}
             </span>
           </template>
-          <div
-            v-for="tick in ticks"
-            :key="tick.timestamp"
-            class="absolute inset-y-0 w-px bg-ghost-border/60"
-            :style="{ left: tick.left }"
-          />
           <svg
             class="absolute inset-0 size-full overflow-visible"
             :viewBox="`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`"
@@ -353,21 +361,29 @@ function anchorOf(index: number) {
 
       <template #tooltip="{ index }">
         <div class="text-on-ghost-muted">{{ formatTimeAt(index) }}</div>
-        <div
-          v-for="sample in samplesAt(index)"
-          :key="sample.label"
-          class="flex items-center gap-2"
-        >
-          <AdminChartSwatch class="bg-current" :class="sample.color" />
-          <span class="font-semibold text-on-ghost">{{
-            sample.formatted
-          }}</span>
-          <span class="text-on-ghost-muted">{{ sample.label }}</span>
+        <div v-if="series.length === 1" class="font-semibold text-on-ghost">
+          {{ samplesAt(index)[0]!.formatted }}
         </div>
+        <template v-else>
+          <div
+            v-for="sample in samplesAt(index)"
+            :key="sample.label"
+            class="flex items-center gap-2"
+          >
+            <AdminChartSwatch class="bg-current" :class="sample.color" />
+            <span class="font-semibold text-on-ghost">{{
+              sample.formatted
+            }}</span>
+            <span class="text-on-ghost-muted">{{ sample.label }}</span>
+          </div>
+        </template>
       </template>
     </AdminChartPlot>
 
-    <ul class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm">
+    <ul
+      v-if="legend.length > 1"
+      class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm"
+    >
       <li
         v-for="item in legend"
         :key="item.label"
