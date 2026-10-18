@@ -112,8 +112,8 @@
       "title": "Automatic cleanup",
       "ok": "OK",
       "all_ok": "All OK",
-      "jobs_overdue": "Overdue jobs: {count}",
-      "overdue": "Overdue: {count}",
+      "jobs_overdue": "{count} Overdue jobs",
+      "overdue": "{count} Overdue",
       "retry": "Try Again",
       "jobs": {
         "cleanup-refresh-tokens": {
@@ -172,10 +172,9 @@
         "hint": "Nobody can create a new account, including with Google. Confirmation links already sent only work again once the pause ends."
       },
       "shutdown": {
-        "label": "Shutdown mode",
+        "label": "Shutdown",
         "hint": "Only superadmins can use Olauda. Everyone else is sent to the sign-in page but stays signed in and can carry on right after."
       },
-      "registration_held": "Always closed in shutdown mode.",
       "shutdown_modal": {
         "title": "Turn on shutdown mode?",
         "content": "Everyone except superadmins immediately loses access to Olauda and can neither sign in nor sign up.",

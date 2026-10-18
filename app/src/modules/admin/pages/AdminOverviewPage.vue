@@ -127,7 +127,7 @@ const charts = computed(() =>
 
     <section class="flex flex-col gap-3">
       <h3>{{ t('admin.overview.chart.title') }}</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <AdminDailyBarChart
           v-for="chart in charts"
           :key="chart.metric"

@@ -36,7 +36,7 @@ const overdueJobCount = computed(
       <span
         v-if="!loading && !failed && rows.length"
         class="shrink-0 text-sm font-semibold"
-        :class="overdueJobCount ? 'text-warn' : 'text-accent'"
+        :class="overdueJobCount ? 'text-danger' : 'text-success'"
       >
         {{
           overdueJobCount
@@ -46,9 +46,7 @@ const overdueJobCount = computed(
       </span>
     </header>
 
-    <div
-      class="rounded-xl border border-ghost-border bg-surface shadow-input p-4"
-    >
+    <div>
       <div v-if="loading" class="flex justify-center p-4">
         <BaseSpinner on="ghost" size="20px" />
       </div>
@@ -64,17 +62,17 @@ const overdueJobCount = computed(
           <li
             v-for="row in rows"
             :key="row.job"
-            class="flex items-baseline justify-between gap-3 py-1.5 text-sm border-b border-ghost-border last:border-b-0 md:[&:nth-last-child(-n+2)]:border-b-0"
+            class="flex items-baseline justify-between gap-3 py-2 text-sm border-b border-ghost-border last:border-b-0 md:[&:nth-last-child(-n+2)]:border-b-0"
           >
-            <span class="min-w-0">
+            <span class="flex flex-wrap gap-x-1 min-w-0">
               <span class="font-semibold">{{ row.label }}</span>
               <span v-if="row.rule" class="text-on-ghost-muted">
-                · {{ row.rule }}</span
+                {{ row.rule }}</span
               >
             </span>
             <span
               class="shrink-0 font-semibold tabular-nums"
-              :class="row.overdueCount > 0 ? 'text-warn' : 'text-accent'"
+              :class="row.overdueCount > 0 ? 'text-danger' : 'text-success'"
             >
               {{
                 row.overdueCount > 0

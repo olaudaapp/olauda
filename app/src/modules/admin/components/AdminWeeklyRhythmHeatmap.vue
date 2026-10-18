@@ -19,7 +19,7 @@ const I18N_BASE = 'admin.overview.weekly_rhythm';
 
 // One hue from light to dark; the first shade marks slots without anyone.
 const SHADES = [
-  'bg-ghost-border',
+  'bg-ghost-hover',
   'bg-accent/25',
   'bg-accent/50',
   'bg-accent/75',
@@ -131,7 +131,7 @@ const shadeOf = (value: number) =>
                 (cells[weekday * HOURS_PER_DAY + hour] =
                   el as HTMLElement | null)
             "
-            class="h-4 md:h-6 rounded-sm"
+            class="h-4 md:h-6 rounded-xs md:rounded-sm"
             :class="[
               shadeOf(value),
               activeIndex === weekday * HOURS_PER_DAY + hour
