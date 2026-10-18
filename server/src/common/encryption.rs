@@ -1,6 +1,6 @@
 use crate::{common::memory_hard, error::AppError};
 use aes_gcm::{
-    Aes256Gcm, Key, Nonce,
+    Aes256Gcm, Nonce,
     aead::{Aead, KeyInit, OsRng, rand_core::RngCore},
 };
 use serde::{Deserialize, Serialize};
@@ -104,18 +104,16 @@ impl EncryptionService {
     pub async fn encrypt(&self, data: &str, user_id: &str) -> Result<EncryptedPayload, AppError> {
         let key_bytes = self.derive_key(user_id).await?;
 
-        let key = Key::<Aes256Gcm>::from_slice(&key_bytes);
-
-        let cipher = Aes256Gcm::new(key);
+        let cipher = Aes256Gcm::new(&key_bytes.into());
 
         let mut iv_bytes = [0u8; 12];
 
         OsRng.fill_bytes(&mut iv_bytes);
 
-        let nonce = Nonce::from_slice(&iv_bytes);
+        let nonce = Nonce::from(iv_bytes);
 
         let mut ciphertext = cipher
-            .encrypt(nonce, data.as_bytes())
+            .encrypt(&nonce, data.as_bytes())
             .map_err(|e| AppError::internal(format!("Encryption failed: {e}")))?;
 
         let auth_tag = ciphertext.split_off(ciphertext.len() - 16);
@@ -134,11 +132,12 @@ impl EncryptionService {
     ) -> Result<String, AppError> {
         let key_bytes = self.derive_key(user_id).await?;
 
-        let key = Key::<Aes256Gcm>::from_slice(&key_bytes);
+        let cipher = Aes256Gcm::new(&key_bytes.into());
 
-        let cipher = Aes256Gcm::new(key);
-
-        let iv = hex::decode(&payload.iv).map_err(|_| AppError::internal("Invalid IV encoding"))?;
+        let iv: [u8; 12] = hex::decode(&payload.iv)
+            .map_err(|_| AppError::internal("Invalid IV encoding"))?
+            .try_into()
+            .map_err(|_| AppError::internal("Invalid IV length"))?;
 
         let mut ciphertext = hex::decode(&payload.data)
             .map_err(|_| AppError::internal("Invalid ciphertext encoding"))?;
@@ -148,13 +147,43 @@ impl EncryptionService {
 
         ciphertext.extend_from_slice(&auth_tag);
 
-        let nonce = Nonce::from_slice(&iv);
+        let nonce = Nonce::from(iv);
 
         let plaintext = cipher
-            .decrypt(nonce, ciphertext.as_ref())
+            .decrypt(&nonce, ciphertext.as_ref())
             .map_err(|_| AppError::internal("Decryption failed"))?;
 
         String::from_utf8(plaintext)
             .map_err(|_| AppError::internal("Decrypted data is not valid UTF-8"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn service() -> EncryptionService {
+        EncryptionService::new("0".repeat(64), "pepper".to_owned())
+    }
+
+    #[tokio::test]
+    async fn decrypts_what_it_encrypted_for_the_same_user() {
+        let enc = service();
+        let payload = enc.encrypt("Vokabeln lernen", "user-a").await.unwrap();
+
+        assert_eq!(
+            enc.decrypt(&payload, "user-a").await.unwrap(),
+            "Vokabeln lernen"
+        );
+        assert!(enc.decrypt(&payload, "user-b").await.is_err());
+    }
+
+    #[tokio::test]
+    async fn a_malformed_iv_is_an_error_instead_of_a_panic() {
+        let enc = service();
+        let mut payload = enc.encrypt("text", "user-a").await.unwrap();
+        payload.iv.truncate(10);
+
+        assert!(enc.decrypt(&payload, "user-a").await.is_err());
     }
 }
