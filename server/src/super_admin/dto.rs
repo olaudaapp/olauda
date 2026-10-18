@@ -170,7 +170,8 @@ pub struct DailyActivityDto {
     pub new_items: i64,
     pub app_opens: i64,
     pub active_users: i64,
-    pub failed_logins: i64,
+    pub sign_ins: i64,
+    pub failed_sign_ins: i64,
 }
 
 /// How every account, superadmins included, is secured and signs in. Each

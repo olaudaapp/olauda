@@ -3,20 +3,27 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
+import AdminChartSwatch from './AdminChartSwatch.vue';
 
-export interface DailyPoint {
-  day: string;
-  value: number;
+/** One value per day, aligned with the chart's `days`. */
+export interface DailySeries {
+  label: string;
+  values: number[];
+  /** A background class, so the swatches match the bars. */
+  color?: string;
 }
 
-/** How the summary condenses the series: counts of events add up,
- *  counts of distinct users per day do not. */
-export type DailySummary = 'total' | 'average';
+/** How the summary condenses the series: counts of events add up, counts of
+ *  distinct users per day do not, and a share is the first series' part of
+ *  the total. */
+export type DailySummary = 'total' | 'average' | 'share';
 
 const props = withDefaults(
   defineProps<{
     title: string;
-    points: DailyPoint[];
+    days: string[];
+    /** Stacked bottom up; more than one gets a legend. */
+    series: DailySeries[];
     summary?: DailySummary;
   }>(),
   { summary: 'total' },
@@ -27,10 +34,21 @@ const { t, n, locale } = useI18n();
 const activeIndex = ref<number | null>(null);
 const bars: (HTMLElement | null)[] = [];
 
-const maxValue = computed(() =>
-  Math.max(0, ...props.points.map((p) => p.value)),
+const stacked = computed(() =>
+  props.series.map((s) => ({
+    ...s,
+    color: s.color ?? 'bg-accent',
+    total: s.values.reduce((sum, value) => sum + value, 0),
+  })),
 );
-const total = computed(() => props.points.reduce((sum, p) => sum + p.value, 0));
+
+const dayTotals = computed(() =>
+  props.days.map((_, i) =>
+    props.series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0),
+  ),
+);
+const maxValue = computed(() => Math.max(0, ...dayTotals.value));
+const total = computed(() => dayTotals.value.reduce((sum, v) => sum + v, 0));
 
 const dayFormat = computed(
   () =>
@@ -46,18 +64,41 @@ const formatDay = (day: string) =>
   dayFormat.value.format(new Date(`${day}T00:00:00Z`));
 
 const summaryText = computed(() => {
-  if (props.summary === 'total') {
-    return t('admin.overview.chart.total', { count: n(total.value) });
+  const totalText = t('admin.overview.chart.total', { count: n(total.value) });
+  if (props.summary === 'average') {
+    const average = props.days.length ? total.value / props.days.length : 0;
+    return t('admin.overview.chart.average', {
+      value: n(average, { maximumFractionDigits: 1 }),
+    });
   }
-  const average = props.points.length ? total.value / props.points.length : 0;
-  return t('admin.overview.chart.average', {
-    value: n(average, { maximumFractionDigits: 1 }),
-  });
+  const first = stacked.value[0];
+  if (props.summary === 'share' && first && total.value) {
+    return t('admin.overview.chart.share', {
+      total: totalText,
+      label: first.label,
+      share: n(first.total / total.value, {
+        style: 'percent',
+        maximumFractionDigits: 1,
+      }),
+    });
+  }
+  return totalText;
 });
 
+const samplesAt = (index: number) =>
+  stacked.value.map(({ label, color, values }) => ({
+    label,
+    color,
+    value: values[index] ?? 0,
+  }));
+
 const describe = (index: number) => {
-  const point = props.points[index]!;
-  return `${formatDay(point.day)}: ${n(point.value)}`;
+  const day = formatDay(props.days[index]!);
+  if (stacked.value.length === 1)
+    return `${day}: ${n(dayTotals.value[index]!)}`;
+  return `${day}: ${samplesAt(index)
+    .map(({ label, value }) => `${label} ${n(value)}`)
+    .join(', ')}`;
 };
 
 function anchorOf(index: number) {
@@ -71,7 +112,7 @@ function anchorOf(index: number) {
     <AdminChartPlot
       v-model:active="activeIndex"
       :label="title"
-      :count="points.length"
+      :count="days.length"
       :describe="describe"
       :anchor-of="anchorOf"
     >
@@ -91,41 +132,79 @@ function anchorOf(index: number) {
             </span>
           </template>
           <div
-            v-for="(point, i) in points"
-            :key="point.day"
+            v-for="(day, i) in days"
+            :key="day"
             class="flex-1 h-full flex items-end"
             @pointerenter="activeIndex = i"
           >
             <!-- A rounded top shorter than its radius renders as a blurry sliver,
-                 so empty days get a flat stub and others at least the radius. -->
+                 so empty days get a flat stub and others at least the radius.
+                 Each segment keeps a pixel, so a small part never vanishes. -->
             <div
               :ref="(el) => (bars[i] = el as HTMLElement | null)"
-              class="w-full bg-accent"
-              :class="point.value ? 'rounded-t min-h-1' : 'h-px'"
+              class="w-full flex flex-col-reverse"
+              :class="
+                dayTotals[i]
+                  ? 'rounded-t overflow-hidden min-h-1'
+                  : ['h-px', stacked.at(-1)?.color]
+              "
               :style="
-                point.value
-                  ? { height: `${(point.value / maxValue) * 100}%` }
+                dayTotals[i]
+                  ? { height: `${(dayTotals[i] / maxValue) * 100}%` }
                   : undefined
               "
-            />
+            >
+              <template v-for="s in stacked" :key="s.label">
+                <div
+                  v-if="s.values[i]"
+                  class="basis-0 min-h-px"
+                  :class="s.color"
+                  :style="{ flexGrow: s.values[i] }"
+                />
+              </template>
+            </div>
           </div>
         </div>
 
         <div class="flex justify-between text-xs text-on-ghost-muted mt-1">
-          <span>{{ points.length ? formatDay(points[0]!.day) : '' }}</span>
-          <span>{{ points.length ? formatDay(points.at(-1)!.day) : '' }}</span>
+          <span>{{ days.length ? formatDay(days[0]!) : '' }}</span>
+          <span>{{ days.length ? formatDay(days.at(-1)!) : '' }}</span>
         </div>
       </div>
 
       <template #tooltip="{ index }">
         <div class="text-on-ghost-muted">
-          {{ formatDay(points[index]!.day) }}
+          {{ formatDay(days[index]!) }}
         </div>
-        <div class="font-semibold text-on-ghost">
-          {{ n(points[index]!.value) }}
+        <template v-if="stacked.length > 1">
+          <div
+            v-for="sample in samplesAt(index)"
+            :key="sample.label"
+            class="flex items-center gap-2"
+          >
+            <AdminChartSwatch :class="sample.color" />
+            <span class="font-semibold text-on-ghost">{{
+              n(sample.value)
+            }}</span>
+            <span class="text-on-ghost-muted">{{ sample.label }}</span>
+          </div>
+        </template>
+        <div v-else class="font-semibold text-on-ghost">
+          {{ n(dayTotals[index]!) }}
         </div>
       </template>
     </AdminChartPlot>
+
+    <ul
+      v-if="stacked.length > 1"
+      class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm"
+    >
+      <li v-for="s in stacked" :key="s.label" class="flex items-center gap-1.5">
+        <AdminChartSwatch :class="s.color" />
+        <span class="text-on-ghost-muted">{{ s.label }}</span>
+        <span class="font-medium tabular-nums">{{ n(s.total) }}</span>
+      </li>
+    </ul>
 
     <!-- Wrapped because the global table styles would undo `sr-only` on the table itself. -->
     <div class="sr-only">
@@ -135,10 +214,20 @@ function anchorOf(index: number) {
             title
           }}
         </caption>
+        <thead v-if="stacked.length > 1">
+          <tr>
+            <td />
+            <th v-for="s in stacked" :key="s.label" scope="col">
+              {{ s.label }}
+            </th>
+          </tr>
+        </thead>
         <tbody>
-          <tr v-for="point in points" :key="point.day">
-            <th scope="row">{{ formatDay(point.day) }}</th>
-            <td>{{ n(point.value) }}</td>
+          <tr v-for="(day, i) in days" :key="day">
+            <th scope="row">{{ formatDay(day) }}</th>
+            <td v-for="s in stacked" :key="s.label">
+              {{ n(s.values[i] ?? 0) }}
+            </td>
           </tr>
         </tbody>
       </table>

@@ -235,7 +235,7 @@ impl SuperAdminService {
         })
     }
 
-    /// Growth, usage and failed sign-ins per day, oldest first, with empty days included.
+    /// Growth, usage and sign-ins per day, oldest first, with empty days included.
     pub async fn get_daily_activity(&self) -> AppResult<Vec<DailyActivityDto>> {
         let rows = sqlx::query!(
             r#"SELECT d.day AS "day!",
@@ -244,7 +244,8 @@ impl SuperAdminService {
                       COALESCE(i.n, 0) AS "new_items!",
                       COALESCE(a.app_opens, 0) AS "app_opens!",
                       COALESCE(a.active_users, 0) AS "active_users!",
-                      COALESCE(f.n, 0) AS "failed_logins!"
+                      COALESCE(s.succeeded, 0) AS "sign_ins!",
+                      COALESCE(s.failed, 0) AS "failed_sign_ins!"
                FROM (SELECT current_date - offset_days AS day
                      FROM generate_series($1 - 1, 0, -1) AS offset_days) d
                LEFT JOIN (SELECT created_at::date AS day, COUNT(*) AS n FROM users
@@ -262,13 +263,17 @@ impl SuperAdminService {
                           FROM user_activity
                           WHERE created_at >= current_date - ($1 - 1)
                           GROUP BY 1) a USING (day)
-               LEFT JOIN (SELECT created_at::date AS day, COUNT(*) AS n FROM security_events
-                          WHERE event_type = $2 AND outcome = $3
+               LEFT JOIN (SELECT created_at::date AS day,
+                                 COUNT(*) FILTER (WHERE outcome = $3) AS succeeded,
+                                 COUNT(*) FILTER (WHERE outcome = $4) AS failed
+                          FROM security_events
+                          WHERE event_type = $2
                             AND created_at >= current_date - ($1 - 1)
-                          GROUP BY 1) f USING (day)
+                          GROUP BY 1) s USING (day)
                ORDER BY d.day"#,
             DAILY_ACTIVITY_DAYS,
-            SecurityEventKind::SignInFailed.event_type(),
+            SecurityEventKind::SignIn.event_type(),
+            SecurityEventKind::SignIn.outcome().as_str(),
             SecurityEventKind::SignInFailed.outcome().as_str(),
         )
         .fetch_all(&self.db)
@@ -283,7 +288,8 @@ impl SuperAdminService {
                 new_items: r.new_items,
                 app_opens: r.app_opens,
                 active_users: r.active_users,
-                failed_logins: r.failed_logins,
+                sign_ins: r.sign_ins,
+                failed_sign_ins: r.failed_sign_ins,
             })
             .collect())
     }
