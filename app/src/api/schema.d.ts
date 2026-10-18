@@ -3462,7 +3462,11 @@ export interface components {
             bannedCount: number;
             /** Format: int64 */
             newUsersThisWeek: number;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Accounts that opened the app in the last 7 days, the same measure as
+             *     the account activity breakdown.
+             */
             activeUsersThisWeek: number;
             /** Format: int64 */
             itemCount: number;
