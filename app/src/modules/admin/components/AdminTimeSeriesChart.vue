@@ -3,7 +3,9 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useElementSize } from '@vueuse/core';
 import AdminChartCard from './AdminChartCard.vue';
-import { averageOf } from '@/modules/admin/utils/metricFormat';
+import AdminChartPlot from './AdminChartPlot.vue';
+import AdminChartSwatch from './AdminChartSwatch.vue';
+import { averageOf, totalOf } from '@/modules/admin/utils/metricFormat';
 import { timeTicks } from '@/modules/admin/utils/timeTicks';
 import type { MetricPoint } from '@/modules/admin/types';
 
@@ -12,21 +14,36 @@ export interface ChartSeries {
   points: MetricPoint[];
 }
 
-const props = defineProps<{
-  title: string;
-  /** Up to two series that share the time axis, e.g. received and sent. */
-  series: ChartSeries[];
-  /** The window in Unix seconds, so the axis spans it even where data is missing. */
-  start: number;
-  end: number;
-  /** A fixed top of the scale, e.g. 200 % for two vCPUs, marked on the chart; scaled to the data otherwise. */
-  max?: number;
-  format: (value: number) => string;
-}>();
+/** What the legend sums each series up as: rates and loads average, counts of events add up. */
+export type SeriesSummary = 'average' | 'total';
+
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    /** Up to two series that share the time axis, e.g. received and sent. */
+    series: ChartSeries[];
+    /** The window in Unix seconds, so the axis spans it even where data is missing. */
+    start: number;
+    end: number;
+    /** A fixed top of the scale, e.g. 200 % for two vCPUs, marked on the chart; scaled to the data otherwise. */
+    max?: number;
+    format: (value: number) => string;
+    /** Each point is a whole day at its local midnight, so no clock time is shown for it. */
+    daily?: boolean;
+    summary?: SeriesSummary;
+  }>(),
+  { summary: 'average' },
+);
 
 const { t, locale } = useI18n();
 
-const SERIES_COLORS = ['text-accent', 'text-on-ghost-muted'] as const;
+// The second series is dashed as well, so the two never rely on colour alone.
+const SERIES_STYLES = [
+  { color: 'text-accent', dashed: false },
+  { color: 'text-chart-strong', dashed: true },
+] as const;
+const styleOf = (index: number) => SERIES_STYLES[index % SERIES_STYLES.length]!;
+
 // The SVG draws in its own coordinates and is stretched to the plot's size;
 // strokes keep their width through `vector-effect`.
 const VIEW_WIDTH = 1000;
@@ -42,7 +59,7 @@ const MIN_TICK_SPACING = 80;
 
 const plotRef = ref<HTMLElement | null>(null);
 const { width: plotWidth } = useElementSize(plotRef);
-const hoveredIndex = ref<number | null>(null);
+const activeIndex = ref<number | null>(null);
 
 const scaleMax = computed(() => {
   if (props.max) return props.max;
@@ -85,7 +102,7 @@ const paths = computed(() =>
     .map(({ points }, i) => {
       const segments = segmentsOf(points);
       return {
-        color: SERIES_COLORS[i % SERIES_COLORS.length],
+        ...styleOf(i),
         line: segments.map((run) => `M${coordinates(run)}`).join(''),
         area: segments
           .map(
@@ -99,7 +116,7 @@ const paths = computed(() =>
     .reverse(),
 );
 
-// Hetzner samples every series at the same instants, so the longest one
+// Every series is sampled at the same instants, so the longest one
 // carries the time axis the pointer snaps to, and an index into it finds the
 // matching sample in every series.
 const timeline = computed(() =>
@@ -132,20 +149,20 @@ function onPointerMove(event: PointerEvent) {
   if (!plot || !timeline.value.length) return;
   const { left, width } = plot.getBoundingClientRect();
   const fraction = Math.min(Math.max((event.clientX - left) / width, 0), 1);
-  hoveredIndex.value = nearestIndex(
+  activeIndex.value = nearestIndex(
     props.start + fraction * (props.end - props.start),
   );
 }
 
-const hoveredTimestamp = computed(() =>
-  hoveredIndex.value === null
+const activeTimestamp = computed(() =>
+  activeIndex.value === null
     ? null
-    : (timeline.value[hoveredIndex.value] ?? null),
+    : (timeline.value[activeIndex.value] ?? null),
 );
-const hoverLeft = computed(() =>
-  hoveredTimestamp.value === null
+const activeLeft = computed(() =>
+  activeTimestamp.value === null
     ? null
-    : `${(toX(hoveredTimestamp.value) / VIEW_WIDTH) * 100}%`,
+    : `${(toX(activeTimestamp.value) / VIEW_WIDTH) * 100}%`,
 );
 
 const span = computed(() => props.end - props.start);
@@ -185,116 +202,170 @@ const ticks = computed(() => {
     }));
 });
 
-const hoverTime = computed(
-  () =>
-    new Intl.DateTimeFormat(
-      locale.value,
-      span.value <= HOUR_SECONDS
+const timeFormat = computed(() => {
+  const date = { weekday: 'short', day: '2-digit', month: 'short' } as const;
+  return new Intl.DateTimeFormat(
+    locale.value,
+    props.daily
+      ? date
+      : span.value <= HOUR_SECONDS
         ? CLOCK_TIME
         : span.value <= DAY_SECONDS
           ? { weekday: 'short', ...CLOCK_TIME }
-          : { weekday: 'short', day: '2-digit', month: 'short', ...CLOCK_TIME },
-    ),
-);
-const readout = computed(() =>
-  hoveredTimestamp.value === null
-    ? t('admin.overview.server.average')
-    : hoverTime.value.format(hoveredTimestamp.value * 1000),
-);
-
+          : { ...date, ...CLOCK_TIME },
+  );
+});
 const formatOrDash = (value: number | null) =>
   value === null ? '–' : props.format(value);
 
+const summarize = computed(() =>
+  props.summary === 'total' ? totalOf : averageOf,
+);
+
 const legend = computed(() =>
-  props.series.map(({ label, points }, i) => {
-    const hovered =
-      hoveredIndex.value === null ? undefined : points[hoveredIndex.value];
+  props.series.map(({ label, points }, i) => ({
+    label,
+    ...styleOf(i),
+    summary: formatOrDash(
+      summarize.value(points.map(({ value }) => value ?? null)),
+    ),
+  })),
+);
+
+/** Every series at one instant, with the value's height in the plot where there is one. */
+function samplesAt(index: number) {
+  return props.series.map(({ label, points }, i) => {
+    const value = points[index]?.value ?? null;
     return {
       label,
-      color: SERIES_COLORS[i % SERIES_COLORS.length],
-      value: formatOrDash(
-        hovered
-          ? (hovered.value ?? null)
-          : averageOf(points.map(({ value }) => value ?? null)),
-      ),
-      hoveredValue: hovered?.value ?? null,
+      ...styleOf(i),
+      value,
+      formatted: formatOrDash(value),
+      top: value === null ? null : toY(value) / VIEW_HEIGHT,
     };
-  }),
+  });
+}
+
+const activeSamples = computed(() =>
+  activeIndex.value === null ? [] : samplesAt(activeIndex.value),
 );
+
+const formatTimeAt = (index: number) =>
+  timeFormat.value.format(timeline.value[index]! * 1000);
+
+const describe = (index: number) =>
+  `${formatTimeAt(index)}: ${samplesAt(index)
+    .map(({ label, formatted }) => `${label} ${formatted}`)
+    .join(', ')}`;
+
+// The tooltip points at the highest value, so it covers none of the lines.
+function anchorOf(index: number) {
+  const rect = plotRef.value!.getBoundingClientRect();
+  const tops = samplesAt(index).flatMap(({ top }) =>
+    top === null ? [] : [top],
+  );
+  const x = toX(timeline.value[index]!) / VIEW_WIDTH;
+  const y = tops.length ? Math.min(...tops) : 0;
+  return { x: rect.left + x * rect.width, y: rect.top + y * rect.height };
+}
 </script>
 
 <template>
-  <AdminChartCard :title="title" :readout="readout">
-    <div
-      ref="plotRef"
-      class="relative h-24 border-b border-ghost-border touch-pan-y"
-      :class="{ 'border-t border-dashed': max }"
-      aria-hidden="true"
-      @pointermove="onPointerMove"
-      @pointerdown="onPointerMove"
-      @pointerleave="hoveredIndex = null"
+  <AdminChartCard
+    :title="title"
+    :summary="t(`admin.overview.chart.series_summary.${summary}`)"
+  >
+    <AdminChartPlot
+      v-model:active="activeIndex"
+      :label="title"
+      :count="timeline.length"
+      :describe="describe"
+      :anchor-of="anchorOf"
     >
-      <div
-        v-for="tick in ticks"
-        :key="tick.timestamp"
-        class="absolute inset-y-0 w-px bg-ghost-border/60"
-        :style="{ left: tick.left }"
-      />
-      <svg
-        class="absolute inset-0 size-full overflow-visible"
-        :viewBox="`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`"
-        preserveAspectRatio="none"
-      >
-        <g v-for="path in paths" :key="path.color" :class="path.color">
-          <path :d="path.area" class="fill-current/10" />
-          <path
-            :d="path.line"
-            class="fill-none stroke-current stroke-[1.5]"
-            stroke-linejoin="round"
-            vector-effect="non-scaling-stroke"
-          />
-        </g>
-      </svg>
-
-      <span
-        v-if="max"
-        class="absolute top-0.5 left-0 text-2xs text-on-ghost-subtle"
-      >
-        {{ format(max) }}
-      </span>
-
-      <template v-if="hoverLeft !== null">
+      <div aria-hidden="true">
         <div
-          class="absolute inset-y-0 w-px bg-ghost-border"
-          :style="{ left: hoverLeft }"
-        />
-        <template v-for="item in legend" :key="item.label">
+          ref="plotRef"
+          class="relative h-24 border-b border-ghost-border"
+          :class="{ 'mt-4': max }"
+          @pointermove="onPointerMove"
+          @pointerdown="onPointerMove"
+        >
+          <template v-if="max">
+            <div
+              class="absolute inset-x-0 top-0 border-t border-dashed border-ghost-border"
+            />
+            <span
+              class="absolute bottom-full left-0 mb-0.5 text-2xs text-on-ghost-subtle"
+            >
+              {{ format(max) }}
+            </span>
+          </template>
           <div
-            v-if="item.hoveredValue !== null"
-            class="absolute size-2 -translate-1/2 rounded-full bg-current"
-            :class="item.color"
-            :style="{
-              left: hoverLeft,
-              top: `${(toY(item.hoveredValue) / VIEW_HEIGHT) * 100}%`,
-            }"
+            v-for="tick in ticks"
+            :key="tick.timestamp"
+            class="absolute inset-y-0 w-px bg-ghost-border/60"
+            :style="{ left: tick.left }"
           />
-        </template>
-      </template>
-    </div>
+          <svg
+            class="absolute inset-0 size-full overflow-visible"
+            :viewBox="`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`"
+            preserveAspectRatio="none"
+          >
+            <g v-for="path in paths" :key="path.color" :class="path.color">
+              <path :d="path.area" class="fill-current/10" />
+              <path
+                :d="path.line"
+                class="fill-none stroke-current stroke-[1.5]"
+                :stroke-dasharray="path.dashed ? '4 3' : undefined"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+              />
+            </g>
+          </svg>
 
-    <div
-      class="relative h-4 mt-1 text-xs text-on-ghost-muted"
-      aria-hidden="true"
-    >
-      <span
-        v-for="tick in ticks"
-        :key="tick.timestamp"
-        class="absolute -translate-x-1/2 whitespace-nowrap"
-        :style="{ left: tick.left }"
-      >
-        {{ tick.label }}
-      </span>
-    </div>
+          <template v-if="activeLeft !== null">
+            <div
+              class="absolute inset-y-0 w-px bg-ghost-border"
+              :style="{ left: activeLeft }"
+            />
+            <template v-for="sample in activeSamples" :key="sample.label">
+              <div
+                v-if="sample.top !== null"
+                class="absolute size-2 -translate-1/2 rounded-full bg-current ring-2 ring-surface"
+                :class="sample.color"
+                :style="{ left: activeLeft, top: `${sample.top * 100}%` }"
+              />
+            </template>
+          </template>
+        </div>
+
+        <div class="relative h-4 mt-1 text-xs text-on-ghost-muted">
+          <span
+            v-for="tick in ticks"
+            :key="tick.timestamp"
+            class="absolute -translate-x-1/2 whitespace-nowrap"
+            :style="{ left: tick.left }"
+          >
+            {{ tick.label }}
+          </span>
+        </div>
+      </div>
+
+      <template #tooltip="{ index }">
+        <div class="text-on-ghost-muted">{{ formatTimeAt(index) }}</div>
+        <div
+          v-for="sample in samplesAt(index)"
+          :key="sample.label"
+          class="flex items-center gap-2"
+        >
+          <AdminChartSwatch class="bg-current" :class="sample.color" />
+          <span class="font-semibold text-on-ghost">{{
+            sample.formatted
+          }}</span>
+          <span class="text-on-ghost-muted">{{ sample.label }}</span>
+        </div>
+      </template>
+    </AdminChartPlot>
 
     <ul class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm">
       <li
@@ -302,13 +373,9 @@ const legend = computed(() =>
         :key="item.label"
         class="flex items-center gap-1.5"
       >
-        <span
-          class="size-2 rounded-full bg-current"
-          :class="item.color"
-          aria-hidden="true"
-        />
+        <AdminChartSwatch class="bg-current" :class="item.color" />
         <span class="text-on-ghost-muted">{{ item.label }}</span>
-        <span class="font-medium tabular-nums">{{ item.value }}</span>
+        <span class="font-medium tabular-nums">{{ item.summary }}</span>
       </li>
     </ul>
   </AdminChartCard>

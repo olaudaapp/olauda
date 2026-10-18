@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   averageOf,
+  totalOf,
   formatByteRate as formatByteRateRaw,
   formatPercent as formatPercentRaw,
 } from './metricFormat';
@@ -48,5 +49,16 @@ describe('averageOf', () => {
   it('has no mean without a single measurement', () => {
     expect(averageOf([null, null])).toBeNull();
     expect(averageOf([])).toBeNull();
+  });
+});
+
+describe('totalOf', () => {
+  it('leaves gaps out of the sum', () => {
+    expect(totalOf([3, null, 0, 4])).toBe(7);
+  });
+
+  it('has no sum without a single measurement', () => {
+    expect(totalOf([null])).toBeNull();
+    expect(totalOf([])).toBeNull();
   });
 });

@@ -34,6 +34,8 @@ const STATS_WINDOW_DAYS: i32 = 7;
 const DAILY_ACTIVITY_DAYS: i32 = 30;
 /// The longest whole number of weeks inside the 30 days of activity that are kept.
 const WEEKLY_RHYTHM_WEEKS: i32 = 4;
+/// Inactive beyond this; it fits the 30 days of activity that are kept.
+const ACCOUNT_ACTIVITY_WEEKS: i32 = 4;
 
 /// The server's load as Hetzner measures it, read on every request. The
 /// overview polls it, so each open overview costs two Hetzner calls per poll.
@@ -133,7 +135,10 @@ impl SuperAdminService {
     pub async fn get_stats(&self) -> AppResult<StatsDto> {
         let row = sqlx::query!(
             r#"SELECT u.total AS "user_count!",
-                      u.new_recently AS "new_users!", u.active_recently AS "active_users!",
+                      u.new_recently AS "new_users!",
+                      (SELECT COUNT(DISTINCT user_id) FROM user_activity
+                       WHERE type = 'page:load'
+                         AND created_at >= now() - make_interval(days => $2)) AS "active_users!",
                       i.total AS "item_count!", i.new_recently AS "new_items!",
                       (SELECT COUNT(*) FROM user_roles
                        WHERE tenant_id IS NULL AND role_id = $1) AS "admin_count!",
@@ -142,8 +147,7 @@ impl SuperAdminService {
                       (SELECT COUNT(DISTINCT email) FROM verifications
                        WHERE expires_at > now()) AS "pending_sign_ups!"
                FROM (SELECT COUNT(*) AS total,
-                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently,
-                            COUNT(*) FILTER (WHERE last_login_at >= now() - make_interval(days => $2)) AS active_recently
+                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
                      FROM users) u,
                     (SELECT COUNT(*) AS total,
                             COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
@@ -200,6 +204,34 @@ impl SuperAdminService {
                 linked: row.linked,
                 google_only: row.google_only,
             },
+        })
+    }
+
+    /// One scan of the accounts against each one's latest app open, served by
+    /// the index on `user_activity (user_id, created_at)`.
+    pub async fn get_account_activity(&self) -> AppResult<AccountActivityDto> {
+        let row = sqlx::query!(
+            r#"SELECT COUNT(*) FILTER (WHERE last_open >= now() - interval '1 day') AS "last_day!",
+                      COUNT(*) FILTER (WHERE last_open < now() - interval '1 day'
+                                         AND last_open >= now() - make_interval(days => $1)) AS "last_week!",
+                      COUNT(*) FILTER (WHERE last_open < now() - make_interval(days => $1)) AS "last_four_weeks!",
+                      COUNT(*) FILTER (WHERE last_open IS NULL) AS "inactive!"
+               FROM users u
+               CROSS JOIN LATERAL (SELECT MAX(a.created_at) AS last_open
+                                   FROM user_activity a
+                                   WHERE a.user_id = u.id AND a.type = 'page:load'
+                                     AND a.created_at >= now() - make_interval(weeks => $2)) activity"#,
+            STATS_WINDOW_DAYS,
+            ACCOUNT_ACTIVITY_WEEKS,
+        )
+        .fetch_one(&self.db)
+        .await?;
+
+        Ok(AccountActivityDto {
+            last_day: row.last_day,
+            last_week: row.last_week,
+            last_four_weeks: row.last_four_weeks,
+            inactive: row.inactive,
         })
     }
 

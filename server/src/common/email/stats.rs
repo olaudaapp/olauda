@@ -37,29 +37,20 @@ impl From<resend_rs::Error> for EmailStatsError {
     }
 }
 
-/// Emails sent on one UTC day.
+/// Emails sent on one UTC day, and how many failed to arrive that day.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct DailySent {
+pub struct DailyEmails {
     pub day: NaiveDate,
     pub sent: u64,
-}
-
-/// What became of the emails sent over a range of days. An email still on
-/// its way counts as sent but none of the outcomes yet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct DeliveryOutcomes {
-    pub delivered: u64,
-    pub bounced: u64,
-    /// Refused before delivery was tried, including recipients Resend
-    /// suppresses after an earlier bounce or complaint.
-    pub failed: u64,
+    /// Bounced, or refused before delivery was tried, including recipients
+    /// Resend suppresses after an earlier bounce or complaint.
+    pub undelivered: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmailActivity {
     /// Oldest first, with every day of the range present.
-    pub days: Vec<DailySent>,
-    pub outcomes: DeliveryOutcomes,
+    pub days: Vec<DailyEmails>,
 }
 
 /// Emails sent in the current billing month against the plan's quota.
@@ -71,17 +62,18 @@ pub struct EmailQuota {
     pub resets_at: String,
 }
 
-const METRICS: [Metric; 5] = [
+const UNDELIVERED: [Metric; 3] = [Metric::Bounced, Metric::Failed, Metric::Suppressed];
+
+const METRICS: [Metric; 4] = [
     Metric::Sent,
-    Metric::Delivered,
     Metric::Bounced,
     Metric::Failed,
     Metric::Suppressed,
 ];
 
 impl EmailService {
-    /// Daily sent counts and delivery outcomes for the `days` UTC days up to
-    /// and including today.
+    /// Daily sent and undelivered counts for the `days` UTC days up to and
+    /// including today.
     pub async fn activity(&self, days: u32) -> Result<EmailActivity, EmailStatsError> {
         let resend = self.resend.as_ref().ok_or(EmailStatsError::NotConfigured)?;
 
@@ -118,32 +110,33 @@ fn iso(time: DateTime<Utc>) -> String {
 
 impl EmailActivity {
     fn from_metrics(metrics: &EmailMetrics, first_day: NaiveDate, days: u32) -> Self {
-        let mut sent_per_day: HashMap<NaiveDate, u64> = HashMap::new();
+        let mut per_day: HashMap<NaiveDate, (u64, u64)> = HashMap::new();
         for row in metrics.data.iter().flatten() {
             let Some(day) = row.period.as_deref().and_then(period_day) else {
                 continue;
             };
-            *sent_per_day.entry(day).or_default() += count(&row.metrics, Metric::Sent);
+            let (sent, undelivered) = per_day.entry(day).or_default();
+            *sent += count(&row.metrics, Metric::Sent);
+            *undelivered += UNDELIVERED
+                .into_iter()
+                .map(|metric| count(&row.metrics, metric))
+                .sum::<u64>();
         }
 
         let days = first_day
             .iter_days()
             .take(days as usize)
-            .map(|day| DailySent {
-                day,
-                sent: sent_per_day.get(&day).copied().unwrap_or_default(),
+            .map(|day| {
+                let (sent, undelivered) = per_day.get(&day).copied().unwrap_or_default();
+                DailyEmails {
+                    day,
+                    sent,
+                    undelivered,
+                }
             })
             .collect();
 
-        let totals = &metrics.totals;
-        Self {
-            days,
-            outcomes: DeliveryOutcomes {
-                delivered: count(totals, Metric::Delivered),
-                bounced: count(totals, Metric::Bounced),
-                failed: count(totals, Metric::Failed) + count(totals, Metric::Suppressed),
-            },
-        }
+        Self { days }
     }
 }
 
@@ -170,18 +163,18 @@ mod tests {
     }
 
     #[test]
-    fn fills_every_day_and_reads_the_outcomes_from_the_totals() {
+    fn fills_every_day_and_sums_the_undelivered_outcomes_per_day() {
         let response = metrics(serde_json::json!({
             "object": "metrics",
             "start_date": "2026-10-10T00:00:00.000Z",
             "end_date": "2026-10-12T12:00:00.000Z",
-            "metrics": ["sent", "delivered", "bounced", "failed", "suppressed"],
+            "metrics": ["sent", "bounced", "failed", "suppressed"],
             "dimensions": ["period"],
             "granularity": "daily",
-            "totals": { "sent": 9, "delivered": 6, "bounced": 1, "failed": 1, "suppressed": 1 },
+            "totals": { "sent": 9, "bounced": 1, "failed": 1, "suppressed": 1 },
             "data": [
-                { "period": "2026-10-10", "sent": 4 },
-                { "period": "2026-10-12T00:00:00.000Z", "sent": 5 }
+                { "period": "2026-10-10", "sent": 4, "bounced": 1, "failed": 0, "suppressed": 0 },
+                { "period": "2026-10-12T00:00:00.000Z", "sent": 5, "failed": 1, "suppressed": 1 }
             ]
         }));
         let first_day = NaiveDate::from_ymd_opt(2026, 10, 10).unwrap();
@@ -189,16 +182,10 @@ mod tests {
         let activity = EmailActivity::from_metrics(&response, first_day, 3);
 
         let sent: Vec<u64> = activity.days.iter().map(|d| d.sent).collect();
+        let undelivered: Vec<u64> = activity.days.iter().map(|d| d.undelivered).collect();
         assert_eq!(sent, [4, 0, 5]);
+        assert_eq!(undelivered, [1, 0, 2]);
         assert_eq!(activity.days[2].day, first_day + Days::new(2));
-        assert_eq!(
-            activity.outcomes,
-            DeliveryOutcomes {
-                delivered: 6,
-                bounced: 1,
-                failed: 2,
-            }
-        );
     }
 
     #[test]
@@ -223,11 +210,11 @@ mod tests {
 
         assert_eq!(
             activity.days,
-            [DailySent {
+            [DailyEmails {
                 day: first_day,
-                sent: 0
+                sent: 0,
+                undelivered: 0,
             }]
         );
-        assert_eq!(activity.outcomes, DeliveryOutcomes::default());
     }
 }

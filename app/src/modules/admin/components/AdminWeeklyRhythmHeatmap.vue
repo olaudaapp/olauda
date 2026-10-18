@@ -2,11 +2,12 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AdminChartCard from './AdminChartCard.vue';
+import AdminChartPlot from './AdminChartPlot.vue';
+import AdminChartSwatch from './AdminChartSwatch.vue';
 import type { WeeklyRhythm } from '@/modules/admin/types';
 import {
   busiestSlot,
   intensityLevel,
-  type WeekSlot,
 } from '@/modules/admin/utils/weeklyRhythm';
 
 const props = defineProps<{
@@ -30,10 +31,13 @@ const AXIS_HOURS = [0, 6, 12, 18] as const;
 const FIRST_MONDAY_UTC = Date.UTC(2024, 0, 1);
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MS_PER_HOUR = 60 * 60 * 1000;
+const HOURS_PER_DAY = 24;
 
 const { t, locale } = useI18n();
 
-const hovered = ref<WeekSlot | null>(null);
+/** The slot pointed at, counted hour by hour from Monday 0:00. */
+const activeIndex = ref<number | null>(null);
+const cells: (HTMLElement | null)[] = [];
 
 const levels = SHADES.length - 1;
 const max = computed(() => Math.max(0, ...props.rhythm.activeUsers.flat()));
@@ -72,15 +76,17 @@ const formatAverage = (value: number) =>
     maximumFractionDigits: 1,
   });
 
-const describeSlot = (slot: WeekSlot) =>
-  t(`${I18N_BASE}.slot`, {
-    day: weekdays.value[slot.weekday]?.long ?? '',
-    hours: formatHourRange(slot.hour),
-    value: formatAverage(slot.value),
-  });
+const slotAt = (index: number) => {
+  const weekday = Math.floor(index / HOURS_PER_DAY);
+  const hour = index % HOURS_PER_DAY;
+  return {
+    day: weekdays.value[weekday]?.long ?? '',
+    hours: formatHourRange(hour),
+    value: formatAverage(props.rhythm.activeUsers[weekday]?.[hour] ?? 0),
+  };
+};
 
-const readout = computed(() => {
-  if (hovered.value) return describeSlot(hovered.value);
+const summary = computed(() => {
   if (!busiest.value) return t(`${I18N_BASE}.empty`);
   return t(`${I18N_BASE}.busiest`, {
     day: weekdays.value[busiest.value.weekday]?.short ?? '',
@@ -88,56 +94,80 @@ const readout = computed(() => {
   });
 });
 
+const describe = (index: number) => t(`${I18N_BASE}.slot`, slotAt(index));
+
+function anchorOf(index: number) {
+  const rect = cells[index]!.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top };
+}
+
 const shadeOf = (value: number) =>
   SHADES[intensityLevel(value, max.value, levels)];
 </script>
 
 <template>
-  <AdminChartCard :title="title" :readout="readout">
-    <div
-      class="grid grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-0.5 items-center"
-      aria-hidden="true"
-      @mouseleave="hovered = null"
+  <AdminChartCard :title="title" :summary="summary">
+    <AdminChartPlot
+      v-model:active="activeIndex"
+      :label="title"
+      :count="rhythm.activeUsers.length * HOURS_PER_DAY"
+      :columns="HOURS_PER_DAY"
+      :describe="describe"
+      :anchor-of="anchorOf"
     >
-      <template v-for="(hours, weekday) in rhythm.activeUsers" :key="weekday">
-        <span class="pr-2 text-xs text-on-ghost-muted">
-          {{ weekdays[weekday]?.short }}
-        </span>
-        <div
-          v-for="(value, hour) in hours"
-          :key="hour"
-          class="h-4 md:h-6 rounded-sm"
-          :class="[
-            shadeOf(value),
-            hovered?.weekday === weekday && hovered.hour === hour
-              ? 'outline-2 outline-offset-1 outline-on-ghost'
-              : '',
-          ]"
-          @mouseenter="hovered = { weekday, hour, value }"
-        />
-      </template>
-
-      <span />
-      <span
-        v-for="hour in AXIS_HOURS"
-        :key="hour"
-        class="col-span-6 pt-1 text-xs text-on-ghost-muted"
+      <div
+        class="grid grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-0.5 items-center"
+        aria-hidden="true"
       >
-        {{ formatHour(hour) }}
-      </span>
-    </div>
+        <template v-for="(hours, weekday) in rhythm.activeUsers" :key="weekday">
+          <span class="pr-2 text-xs text-on-ghost-muted">
+            {{ weekdays[weekday]?.short }}
+          </span>
+          <div
+            v-for="(value, hour) in hours"
+            :key="hour"
+            :ref="
+              (el) =>
+                (cells[weekday * HOURS_PER_DAY + hour] =
+                  el as HTMLElement | null)
+            "
+            class="h-4 md:h-6 rounded-sm"
+            :class="[
+              shadeOf(value),
+              activeIndex === weekday * HOURS_PER_DAY + hour
+                ? 'outline-2 outline-offset-1 outline-on-ghost'
+                : '',
+            ]"
+            @pointerenter="activeIndex = weekday * HOURS_PER_DAY + hour"
+          />
+        </template>
+
+        <span />
+        <span
+          v-for="hour in AXIS_HOURS"
+          :key="hour"
+          class="col-span-6 pt-1 text-xs text-on-ghost-muted"
+        >
+          {{ formatHour(hour) }}
+        </span>
+      </div>
+
+      <template #tooltip="{ index }">
+        <div class="text-on-ghost-muted">
+          {{ t(`${I18N_BASE}.time`, slotAt(index)) }}
+        </div>
+        <div class="font-semibold text-on-ghost">
+          {{ t(`${I18N_BASE}.average`, slotAt(index)) }}
+        </div>
+      </template>
+    </AdminChartPlot>
 
     <div
       class="flex items-center justify-end gap-1 mt-2 text-xs text-on-ghost-muted"
       aria-hidden="true"
     >
       <span class="mr-1">{{ t(`${I18N_BASE}.less`) }}</span>
-      <span
-        v-for="shade in SHADES"
-        :key="shade"
-        class="size-3 rounded-sm"
-        :class="shade"
-      />
+      <AdminChartSwatch v-for="shade in SHADES" :key="shade" :class="shade" />
       <span class="ml-1">{{ t(`${I18N_BASE}.more`) }}</span>
     </div>
 

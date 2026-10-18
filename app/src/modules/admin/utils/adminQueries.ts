@@ -24,6 +24,7 @@ export const adminKeys = {
   dailyActivity: () => [...adminKeys.stats(), 'daily'] as const,
   weeklyRhythm: () => [...adminKeys.stats(), 'weekly-rhythm'] as const,
   accountSecurity: () => [...adminKeys.stats(), 'account-security'] as const,
+  accountActivity: () => [...adminKeys.stats(), 'account-activity'] as const,
   serverMetrics: (range: MetricsRange) =>
     [...adminKeys.all, 'server-metrics', range] as const,
   emails: () => [...adminKeys.all, 'emails'] as const,
@@ -98,6 +99,14 @@ export const accountSecurityQuery = () =>
     queryKey: adminKeys.accountSecurity(),
     queryFn: ({ signal }) =>
       unwrap(api.GET('/admin/stats/account-security', { signal })),
+    refetchInterval: SLOW_POLL_MS,
+  });
+
+export const accountActivityQuery = () =>
+  queryOptions({
+    queryKey: adminKeys.accountActivity(),
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/admin/stats/account-activity', { signal })),
     refetchInterval: SLOW_POLL_MS,
   });
 
