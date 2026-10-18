@@ -4916,6 +4916,36 @@
         }
       }
     },
+    "/admin/stats/account-activity": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "get_account_activity",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountActivityDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/server-metrics": {
       "get": {
         "tags": [
@@ -6250,6 +6280,37 @@
           },
           "shutdown": {
             "type": "boolean"
+          }
+        }
+      },
+      "AccountActivityDto": {
+        "type": "object",
+        "description": "Every account, superadmins included, by when it last opened the app. The\nparts are disjoint: an account counts only in the most recent window it\nwas active in, so they add up to the total.",
+        "required": [
+          "lastDay",
+          "lastWeek",
+          "lastFourWeeks",
+          "inactive"
+        ],
+        "properties": {
+          "lastDay": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lastWeek": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Active in the last 7 days, but not in the last 24 hours."
+          },
+          "lastFourWeeks": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Active in the last 4 weeks, but not in the last 7 days."
+          },
+          "inactive": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Not active in the last 4 weeks, or never."
           }
         }
       },

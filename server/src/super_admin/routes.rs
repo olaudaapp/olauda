@@ -12,6 +12,7 @@ pub fn router(state: AppState) -> OpenApiRouter<AppState> {
         .routes(routes!(get_daily_activity))
         .routes(routes!(get_weekly_rhythm))
         .routes(routes!(get_account_security))
+        .routes(routes!(get_account_activity))
         .routes(routes!(get_server_metrics))
         .routes(routes!(get_email_activity))
         .routes(routes!(get_email_quota))

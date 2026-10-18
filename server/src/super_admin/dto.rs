@@ -200,6 +200,21 @@ pub struct GoogleBreakdown {
     pub google_only: i64,
 }
 
+/// Every account, superadmins included, by when it last opened the app. The
+/// parts are disjoint: an account counts only in the most recent window it
+/// was active in, so they add up to the total.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AccountActivityDto {
+    pub last_day: i64,
+    /// Active in the last 7 days, but not in the last 24 hours.
+    pub last_week: i64,
+    /// Active in the last 4 weeks, but not in the last 7 days.
+    pub last_four_weeks: i64,
+    /// Not active in the last 4 weeks, or never.
+    pub inactive: i64,
+}
+
 pub const HOURS_PER_DAY: usize = 24;
 pub const DAYS_PER_WEEK: usize = 7;
 
