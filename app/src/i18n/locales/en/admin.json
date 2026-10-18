@@ -45,6 +45,8 @@
       "title": "Last 30 days",
       "app_opens": "App opens per day",
       "active_users": "Active users per day",
+      "app_opens_series": "App opens",
+      "active_users_series": "Active users",
       "new_users": "New users per day",
       "new_groups": "New groups per day",
       "new_tasks": "New tasks per day",
@@ -53,7 +55,6 @@
       "sign_ins_succeeded": "Successful",
       "total": "Total: {count}",
       "share": "{total} · {label}: {share}",
-      "average": "Avg. {value} per day",
       "series_summary": {
         "average": "Average",
         "total": "Total"

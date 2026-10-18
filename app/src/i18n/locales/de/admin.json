@@ -45,6 +45,8 @@
       "title": "Letzte 30 Tage",
       "app_opens": "App-Aufrufe pro Tag",
       "active_users": "Aktive Benutzer pro Tag",
+      "app_opens_series": "App-Aufrufe",
+      "active_users_series": "Aktive Benutzer",
       "new_users": "Neue Benutzer pro Tag",
       "new_groups": "Neue Gruppen pro Tag",
       "new_tasks": "Neue Aufgaben pro Tag",
@@ -53,7 +55,6 @@
       "sign_ins_succeeded": "Erfolgreich",
       "total": "Gesamt: {count}",
       "share": "{total} · {label}: {share}",
-      "average": "Ø {value} pro Tag",
       "series_summary": {
         "average": "Durchschnitt",
         "total": "Gesamt"

@@ -13,10 +13,8 @@ export interface DailySeries {
   color?: string;
 }
 
-/** How the summary condenses the series: counts of events add up, counts of
- *  distinct users per day do not, and a share is the first series' part of
- *  the total. */
-export type DailySummary = 'total' | 'average' | 'share';
+/** What the summary adds to the total: a share is the first series' part of it. */
+export type DailySummary = 'total' | 'share';
 
 const props = withDefaults(
   defineProps<{
@@ -65,12 +63,6 @@ const formatDay = (day: string) =>
 
 const summaryText = computed(() => {
   const totalText = t('admin.overview.chart.total', { count: n(total.value) });
-  if (props.summary === 'average') {
-    const average = props.days.length ? total.value / props.days.length : 0;
-    return t('admin.overview.chart.average', {
-      value: n(average, { maximumFractionDigits: 1 }),
-    });
-  }
   const first = stacked.value[0];
   if (props.summary === 'share' && first && total.value) {
     return t('admin.overview.chart.share', {
