@@ -110,10 +110,10 @@
     },
     "cleanup_jobs": {
       "title": "Automatische Bereinigung",
-      "ok": "In Ordnung",
-      "all_ok": "Alles in Ordnung",
-      "jobs_overdue": "Überfällige Jobs: {count}",
-      "overdue": "Überfällig: {count}",
+      "ok": "OK",
+      "all_ok": "Alles OK",
+      "jobs_overdue": "{count} Überfällige Jobs",
+      "overdue": "{count} Überfällig",
       "retry": "Erneut versuchen",
       "jobs": {
         "cleanup-refresh-tokens": {
@@ -172,10 +172,9 @@
         "hint": "Niemand kann ein neues Konto erstellen, auch nicht mit Google. Bereits verschickte Bestätigungslinks funktionieren erst wieder, wenn die Pause endet."
       },
       "shutdown": {
-        "label": "Shutdown-Modus",
+        "label": "Shutdown",
         "hint": "Nur Superadmins können Olauda nutzen. Alle anderen werden zur Anmeldung geschickt, bleiben aber angemeldet und können danach direkt weitermachen."
       },
-      "registration_held": "Im Shutdown-Modus immer geschlossen.",
       "shutdown_modal": {
         "title": "Shutdown-Modus einschalten?",
         "content": "Alle außer Superadmins verlieren sofort den Zugriff auf Olauda und können sich weder anmelden noch registrieren.",
