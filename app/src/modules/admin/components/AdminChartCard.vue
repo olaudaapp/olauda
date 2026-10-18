@@ -1,8 +1,8 @@
 <script setup lang="ts">
 defineProps<{
   title: string;
-  /** What the chart currently says in brief: a summary, or the hovered value. */
-  readout: string;
+  /** The chart in brief, e.g. its total, readable without pointing at anything. */
+  summary?: string;
 }>();
 </script>
 
@@ -14,8 +14,8 @@ defineProps<{
       class="flex flex-wrap items-baseline justify-between gap-x-2 mb-3"
     >
       <span class="font-semibold">{{ title }}</span>
-      <span class="text-sm text-on-ghost-muted tabular-nums" aria-live="polite">
-        {{ readout }}
+      <span v-if="summary" class="text-sm text-on-ghost-muted tabular-nums">
+        {{ summary }}
       </span>
     </figcaption>
 

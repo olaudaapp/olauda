@@ -48,6 +48,12 @@
   --color-accent: var(--color-cobalt);
   --color-on-accent: var(--color-white);
 
+  /* The ends of the ramp chart parts share, from the one that stands out most
+     to the one that stands out least. Checked for monotone lightness, visible
+     steps and contrast with the surface in each theme. */
+  --color-chart-strong: oklch(0.4 0.19 265);
+  --color-chart-soft: oklch(0.76 0.12 250);
+
   --color-danger: var(--color-cinnabar);
   --color-on-danger: var(--color-white);
   --color-danger-highlight: var(--color-cinnabar-highlight);
@@ -258,6 +264,10 @@
 
     --color-accent: var(--color-sapphire);
     --color-on-accent: var(--color-white);
+
+    /* On a dark surface the lightest blue stands out most, so the ramp turns round. */
+    --color-chart-strong: oklch(0.88 0.07 245);
+    --color-chart-soft: oklch(0.52 0.2 262);
 
     --color-danger: var(--color-coral);
     --color-on-danger: var(--color-white);

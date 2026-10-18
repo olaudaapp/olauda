@@ -117,3 +117,9 @@ export interface AdminNavItem {
 export type AccessControls = AccessControlsDto;
 
 export type AccessControlSwitch = keyof AccessControls;
+
+/** A point in the viewport, e.g. where a chart's tooltip points. */
+export interface ViewportPoint {
+  x: number;
+  y: number;
+}

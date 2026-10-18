@@ -2,14 +2,11 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccountSecurity } from '@/modules/admin/composables/useAccountSecurity';
-import AdminPieChart, {
-  type PieColor,
-  type PieSlice,
-} from './AdminPieChart.vue';
+import AdminPieChart, { type PieSlice } from './AdminPieChart.vue';
 
 const I18N_BASE = 'admin.overview.accounts';
 
-const { t, n } = useI18n();
+const { t } = useI18n();
 const { security } = useAccountSecurity();
 
 const charts = computed(() => {
@@ -17,39 +14,30 @@ const charts = computed(() => {
   if (!s) return [];
 
   const { secondFactor: factor, google } = s;
-  const total =
-    factor.neither + factor.mfaOnly + factor.passkeyOnly + factor.both;
-  const summary = t(`${I18N_BASE}.summary`, { count: n(total) }, total);
-  const slice = (
-    group: string,
-    key: string,
-    value: number,
-    color: PieColor,
-  ): PieSlice => ({
+  const slice = (group: string, key: string, value: number): PieSlice => ({
     key,
     label: t(`${I18N_BASE}.${group}.${key}`),
     value,
-    color,
   });
 
+  // From the strongest protection to none, and from the most reliance on
+  // Google to none: the blues fade along that order.
   return [
     {
       key: 'second_factor',
-      summary,
       slices: [
-        slice('second_factor', 'neither', factor.neither, 'gray'),
-        slice('second_factor', 'mfa_only', factor.mfaOnly, 'purple'),
-        slice('second_factor', 'passkey_only', factor.passkeyOnly, 'yellow'),
-        slice('second_factor', 'both', factor.both, 'blue'),
+        slice('second_factor', 'both', factor.both),
+        slice('second_factor', 'passkey_only', factor.passkeyOnly),
+        slice('second_factor', 'mfa_only', factor.mfaOnly),
+        slice('second_factor', 'neither', factor.neither),
       ],
     },
     {
       key: 'google',
-      summary,
       slices: [
-        slice('google', 'not_linked', google.notLinked, 'gray'),
-        slice('google', 'linked', google.linked, 'blue'),
-        slice('google', 'google_only', google.googleOnly, 'purple'),
+        slice('google', 'google_only', google.googleOnly),
+        slice('google', 'linked', google.linked),
+        slice('google', 'not_linked', google.notLinked),
       ],
     },
   ];
@@ -64,7 +52,6 @@ const charts = computed(() => {
         v-for="chart in charts"
         :key="chart.key"
         :title="t(`${I18N_BASE}.${chart.key}.title`)"
-        :summary="chart.summary"
         :slices="chart.slices"
       />
     </div>

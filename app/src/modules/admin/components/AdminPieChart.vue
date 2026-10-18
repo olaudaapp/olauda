@@ -1,131 +1,253 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { pieArcs } from '@/modules/admin/utils/pieChart';
+import {
+  pieArcs,
+  pieLabels,
+  pointOnCircle,
+  rampShare,
+  roundedPercents,
+  sectorPath,
+} from '@/modules/admin/utils/pieChart';
 import AdminChartCard from './AdminChartCard.vue';
-
-/** The colours slices may take. Blue leads; red stays for what went wrong. */
-const PIE_COLORS = {
-  blue: 'text-accent',
-  purple: 'text-violet-500',
-  yellow: 'text-warn',
-  red: 'text-danger',
-  gray: 'text-on-ghost-subtle',
-  orange: 'text-orange-400',
-} as const;
-
-export type PieColor = keyof typeof PIE_COLORS;
+import AdminChartPlot from './AdminChartPlot.vue';
 
 export interface PieSlice {
   key: string;
   label: string;
   value: number;
-  color: PieColor;
 }
 
 const props = defineProps<{
   title: string;
-  /** Disjoint parts of one whole, drawn clockwise from the top. */
+  /**
+   * Disjoint parts of one whole, drawn clockwise from the top. Ordered from the
+   * one that matters most to the one that matters least: the colours run from
+   * the strongest blue to the softest in that order.
+   */
   slices: PieSlice[];
-  /** The readout while no slice is pointed at, e.g. the total. */
-  summary: string;
 }>();
 
-const { n, locale } = useI18n();
+const { t, n, locale } = useI18n();
 
-// A circle whose circumference is 100 user units, so arc lengths are percentages.
-const RADIUS = 100 / (2 * Math.PI);
-const RING_WIDTH = 6;
-const CENTER = RADIUS + RING_WIDTH / 2;
-const VIEW_SIZE = CENTER * 2;
+// Fixed pixel geometry, so the percentages keep the size of the text around them.
+const RADIUS = 56;
+const ELBOW = RADIUS + 12;
+const LABEL_GEOMETRY = {
+  lineStart: RADIUS + 4,
+  elbow: ELBOW,
+  arm: RADIUS + 24,
+  lineHeight: 14,
+  maxOffset: ELBOW,
+};
+const LABEL_GAP = 4;
+const LABEL_WIDTH = 44;
+const VIEW_WIDTH = 2 * (LABEL_GEOMETRY.arm + LABEL_GAP + LABEL_WIDTH);
+const VIEW_HEIGHT =
+  2 * (LABEL_GEOMETRY.maxOffset + LABEL_GEOMETRY.lineHeight / 2);
+/** How far the slice pointed at moves out of the pie. */
+const POP_OUT = 3;
+/** How far from the centre a tooltip points into its slice. */
+const ANCHOR_RADIUS = RADIUS * 0.6;
 
-const hoveredKey = ref<string | null>(null);
+const svgRef = useTemplateRef('svg');
+const activeIndex = ref<number | null>(null);
+
+const percentFormat = computed(
+  () =>
+    new Intl.NumberFormat(locale.value, {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    }),
+);
 
 const shares = computed(() => {
   const arcs = pieArcs(props.slices.map((slice) => slice.value));
+  const percents = roundedPercents(arcs.map((arc) => arc.fraction));
+  const format = percentFormat.value;
+
   return props.slices.map((slice, i) => {
-    const { fraction, start } = arcs[i]!;
+    const arc = arcs[i]!;
+    const percent = percents[i]!;
     return {
       ...slice,
-      colorClass: PIE_COLORS[slice.color],
-      fraction,
-      dashArray: `${fraction * 100} ${100 - fraction * 100}`,
-      dashOffset: -start * 100,
-      percent: fraction.toLocaleString(locale.value, {
-        style: 'percent',
-        maximumFractionDigits: 1,
-      }),
+      arc,
+      // A slice too thin to round to 1 % is still there.
+      percent:
+        percent || !arc.fraction
+          ? format.format(percent / 100)
+          : `<${format.format(0.01)}`,
+      color: `color-mix(in oklch, var(--color-chart-strong) ${rampShare(i, props.slices.length)}%, var(--color-chart-soft))`,
     };
   });
 });
 
-const readout = computed(() => {
-  const hovered = shares.value.find((s) => s.key === hoveredKey.value);
-  return hovered
-    ? `${hovered.label}: ${n(hovered.value)} (${hovered.percent})`
-    : props.summary;
+/** The slices that take up room, the ones the pointer and keyboard can reach. */
+const drawn = computed(() => {
+  const visible = shares.value.filter((share) => share.arc.fraction > 0);
+  const labels = pieLabels(
+    visible.map((share) => share.arc),
+    LABEL_GEOMETRY,
+  );
+  return visible.map((share, i) => {
+    const label = labels[i]!;
+    const middle = share.arc.start + share.arc.fraction / 2;
+    const pop = pointOnCircle(POP_OUT, middle);
+    return {
+      ...share,
+      middle,
+      path: sectorPath(RADIUS, share.arc),
+      popOut: `translate(${pop.x}px, ${pop.y}px)`,
+      line: label.line.map(({ x, y }) => `${x},${y}`).join(' '),
+      labelX: label.anchor.x + (label.side === 'left' ? -LABEL_GAP : LABEL_GAP),
+      labelY: label.anchor.y,
+      textAnchor: label.side === 'left' ? 'end' : 'start',
+    };
+  });
 });
 
-const dimmed = (key: string) =>
-  hoveredKey.value !== null && hoveredKey.value !== key;
+const activeKey = computed(() =>
+  activeIndex.value === null ? null : drawn.value[activeIndex.value]?.key,
+);
+
+function pointAt(key: string) {
+  const index = drawn.value.findIndex((slice) => slice.key === key);
+  if (index !== -1) activeIndex.value = index;
+}
+
+const describe = (index: number) => {
+  const slice = drawn.value[index]!;
+  return `${slice.label}: ${slice.percent}, ${n(slice.value)}`;
+};
+
+function anchorOf(index: number) {
+  const rect = svgRef.value!.getBoundingClientRect();
+  const scale = rect.width / VIEW_WIDTH;
+  const point = pointOnCircle(ANCHOR_RADIUS, drawn.value[index]!.middle);
+  return {
+    x: rect.left + (VIEW_WIDTH / 2 + point.x) * scale,
+    y: rect.top + (VIEW_HEIGHT / 2 + point.y) * scale,
+  };
+}
 </script>
 
 <template>
-  <AdminChartCard :title="title" :readout="readout">
-    <div class="flex items-center gap-5" @mouseleave="hoveredKey = null">
-      <svg
-        class="size-28 shrink-0 -rotate-90"
-        :viewBox="`0 0 ${VIEW_SIZE} ${VIEW_SIZE}`"
+  <AdminChartCard :title="title">
+    <AdminChartPlot
+      v-model:active="activeIndex"
+      class="@container"
+      :label="title"
+      :count="drawn.length"
+      :describe="describe"
+      :anchor-of="anchorOf"
+    >
+      <div
+        class="flex flex-col items-center gap-x-6 gap-y-3 @sm:flex-row"
         aria-hidden="true"
       >
-        <circle
-          :cx="CENTER"
-          :cy="CENTER"
-          :r="RADIUS"
-          :stroke-width="RING_WIDTH"
-          class="fill-none stroke-ghost-border"
-        />
-        <template v-for="share in shares" :key="share.key">
-          <circle
-            v-if="share.fraction"
-            :cx="CENTER"
-            :cy="CENTER"
-            :r="RADIUS"
-            :stroke-width="RING_WIDTH"
-            class="fill-none stroke-current transition-opacity"
-            :class="[share.colorClass, { 'opacity-40': dimmed(share.key) }]"
-            :stroke-dasharray="share.dashArray"
-            :stroke-dashoffset="share.dashOffset"
-            pointer-events="stroke"
-            @mouseenter="hoveredKey = share.key"
-          />
-        </template>
-      </svg>
-
-      <ul
-        class="flex flex-1 min-w-0 flex-col gap-1.5 m-0 p-0 list-none text-sm"
-      >
-        <li
-          v-for="share in shares"
-          :key="share.key"
-          class="flex items-center gap-2 transition-opacity"
-          :class="{ 'opacity-40': dimmed(share.key) }"
-          @mouseenter="hoveredKey = share.key"
+        <svg
+          ref="svg"
+          class="max-w-full h-auto shrink-0"
+          :width="VIEW_WIDTH"
+          :height="VIEW_HEIGHT"
+          :viewBox="`${-VIEW_WIDTH / 2} ${-VIEW_HEIGHT / 2} ${VIEW_WIDTH} ${VIEW_HEIGHT}`"
         >
+          <template v-if="drawn.length">
+            <!-- The surface-coloured outline parts neighbouring slices whose
+                 blues alone are too alike to tell apart. -->
+            <path
+              v-for="(slice, i) in drawn"
+              :key="slice.key"
+              :d="slice.path"
+              class="stroke-surface stroke-2 transition-transform duration-150 ease-out motion-reduce:transition-none"
+              stroke-linejoin="round"
+              :style="{
+                fill: slice.color,
+                transform: activeIndex === i ? slice.popOut : undefined,
+              }"
+              @pointerenter="activeIndex = i"
+            />
+            <g v-for="slice in drawn" :key="slice.key">
+              <polyline
+                :points="slice.line"
+                class="fill-none stroke-on-ghost-subtle"
+              />
+              <text
+                :x="slice.labelX"
+                :y="slice.labelY"
+                :text-anchor="slice.textAnchor"
+                dominant-baseline="central"
+                class="fill-on-ghost text-xs font-medium tabular-nums"
+              >
+                {{ slice.percent }}
+              </text>
+            </g>
+          </template>
+          <template v-else>
+            <circle :r="RADIUS" class="fill-ghost-border" />
+            <text
+              text-anchor="middle"
+              dominant-baseline="central"
+              class="fill-on-ghost-muted text-xs"
+            >
+              {{ t('admin.overview.no_data') }}
+            </text>
+          </template>
+        </svg>
+
+        <ul
+          class="flex min-w-0 flex-wrap justify-center gap-x-4 gap-y-1.5 m-0 p-0 list-none text-sm @sm:flex-col"
+        >
+          <li
+            v-for="share in shares"
+            :key="share.key"
+            class="flex items-center gap-2 transition-opacity"
+            :class="{
+              'opacity-40':
+                !share.arc.fraction ||
+                (activeKey !== null && activeKey !== share.key),
+            }"
+            @pointerenter="pointAt(share.key)"
+          >
+            <span
+              class="size-2.5 shrink-0 rounded-sm"
+              :style="{ background: share.color }"
+            />
+            <span class="text-on-ghost-muted">{{ share.label }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <template #tooltip="{ index }">
+        <div class="flex items-center gap-2">
           <span
-            class="size-2 shrink-0 rounded-full bg-current"
-            :class="share.colorClass"
-            aria-hidden="true"
+            class="size-2.5 rounded-sm"
+            :style="{ background: drawn[index]!.color }"
           />
-          <span class="min-w-0 flex-1 text-on-ghost-muted">
-            {{ share.label }}
+          <span class="font-semibold text-on-ghost">
+            {{ drawn[index]!.percent }}
           </span>
-          <span class="font-medium tabular-nums">{{ n(share.value) }}</span>
-          <span class="w-12 text-right text-on-ghost-subtle tabular-nums">
-            {{ share.percent }}
-          </span>
-        </li>
-      </ul>
+          <span class="text-on-ghost-muted">{{ n(drawn[index]!.value) }}</span>
+        </div>
+      </template>
+    </AdminChartPlot>
+
+    <!-- Wrapped because the global table styles would undo `sr-only` on the table itself. -->
+    <div class="sr-only">
+      <table>
+        <caption>
+          {{
+            title
+          }}
+        </caption>
+        <tbody>
+          <tr v-for="share in shares" :key="share.key">
+            <th scope="row">{{ share.label }}</th>
+            <td>{{ n(share.value) }}</td>
+            <td>{{ share.percent }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </AdminChartCard>
 </template>

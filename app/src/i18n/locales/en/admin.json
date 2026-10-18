@@ -20,7 +20,6 @@
     },
     "accounts": {
       "title": "Accounts",
-      "summary": "{count} account | {count} accounts",
       "second_factor": {
         "title": "Two-factor and passkeys",
         "neither": "Neither",
@@ -46,11 +45,12 @@
       "total": "Total: {count}",
       "average": "Avg. {value} per day"
     },
+    "chart_hint": "Use the arrow keys to step through the values.",
+    "no_data": "No data",
     "emails": {
       "sent": "Emails sent per day",
       "outcomes": {
         "title": "Email delivery",
-        "summary": "{count} email delivered or rejected | {count} emails delivered or rejected",
         "delivered": "Delivered",
         "bounced": "Bounced",
         "failed": "Failed"
@@ -72,6 +72,8 @@
       "title": "Weekly rhythm",
       "chart": "Active users per hour",
       "slot": "{day}, {hours}: avg. {value}",
+      "time": "{day}, {hours}",
+      "average": "avg. {value}",
       "busiest": "Busiest: {day}, {hours}",
       "empty": "No app opens yet",
       "less": "Less",
