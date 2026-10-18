@@ -32,6 +32,13 @@
         "not_linked": "Ohne Google",
         "linked": "Mit Google verknüpft",
         "google_only": "Nur Google, ohne Passwort"
+      },
+      "activity": {
+        "title": "Zuletzt aktiv",
+        "last_day": "In den letzten 24 Stunden",
+        "last_week": "Vor 1 bis 7 Tagen",
+        "last_four_weeks": "Vor 1 bis 4 Wochen",
+        "inactive": "Seit über 4 Wochen nicht"
       }
     },
     "chart": {

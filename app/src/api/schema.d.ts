@@ -1970,6 +1970,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/stats/account-activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_account_activity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/server-metrics": {
         parameters: {
             query?: never;
@@ -2361,6 +2377,30 @@ export interface components {
         AccessStatusDto: {
             registrationOpen: boolean;
             shutdown: boolean;
+        };
+        /**
+         * @description Every account, superadmins included, by when it last opened the app. The
+         *     parts are disjoint: an account counts only in the most recent window it
+         *     was active in, so they add up to the total.
+         */
+        AccountActivityDto: {
+            /** Format: int64 */
+            lastDay: number;
+            /**
+             * Format: int64
+             * @description Active in the last 7 days, but not in the last 24 hours.
+             */
+            lastWeek: number;
+            /**
+             * Format: int64
+             * @description Active in the last 4 weeks, but not in the last 7 days.
+             */
+            lastFourWeeks: number;
+            /**
+             * Format: int64
+             * @description Not active in the last 4 weeks, or never.
+             */
+            inactive: number;
         };
         /**
          * @description How every account, superadmins included, is secured and signs in. Each
@@ -3715,6 +3755,7 @@ export interface components {
 }
 export type AccessControls = components['schemas']['AccessControls'];
 export type AccessStatusDto = components['schemas']['AccessStatusDto'];
+export type AccountActivityDto = components['schemas']['AccountActivityDto'];
 export type AccountSecurityDto = components['schemas']['AccountSecurityDto'];
 export type AccountTopic = components['schemas']['AccountTopic'];
 export type AddAttachmentDto = components['schemas']['AddAttachmentDto'];
@@ -7863,6 +7904,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountSecurityDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_account_activity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountActivityDto"];
                 };
             };
             /** @description The request failed */

@@ -9,7 +9,7 @@ import AdminAccessControls from '@/modules/admin/components/AdminAccessControls.
 import AdminCleanupJobs from '@/modules/admin/components/AdminCleanupJobs.vue';
 import AdminServerMetrics from '@/modules/admin/components/AdminServerMetrics.vue';
 import AdminWeeklyRhythmHeatmap from '@/modules/admin/components/AdminWeeklyRhythmHeatmap.vue';
-import AdminAccountSecurity from '@/modules/admin/components/AdminAccountSecurity.vue';
+import AdminAccounts from '@/modules/admin/components/AdminAccounts.vue';
 import AdminEmailActivity from '@/modules/admin/components/AdminEmailActivity.vue';
 import AdminEmailQuota from '@/modules/admin/components/AdminEmailQuota.vue';
 import { useAdminStats } from '@/modules/admin/composables/useAdminStats';
@@ -123,7 +123,7 @@ const charts = computed(() =>
       <AdminEmailQuota v-if="emailQuota" :quota="emailQuota" />
     </div>
 
-    <AdminAccountSecurity />
+    <AdminAccounts />
 
     <section class="flex flex-col gap-3">
       <h3>{{ t('admin.overview.chart.title') }}</h3>

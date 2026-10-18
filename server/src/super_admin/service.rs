@@ -34,6 +34,8 @@ const STATS_WINDOW_DAYS: i32 = 7;
 const DAILY_ACTIVITY_DAYS: i32 = 30;
 /// The longest whole number of weeks inside the 30 days of activity that are kept.
 const WEEKLY_RHYTHM_WEEKS: i32 = 4;
+/// Inactive beyond this; it fits the 30 days of activity that are kept.
+const ACCOUNT_ACTIVITY_WEEKS: i32 = 4;
 
 /// The server's load as Hetzner measures it, read on every request. The
 /// overview polls it, so each open overview costs two Hetzner calls per poll.
@@ -200,6 +202,34 @@ impl SuperAdminService {
                 linked: row.linked,
                 google_only: row.google_only,
             },
+        })
+    }
+
+    /// One scan of the accounts against each one's latest app open, served by
+    /// the index on `user_activity (user_id, created_at)`.
+    pub async fn get_account_activity(&self) -> AppResult<AccountActivityDto> {
+        let row = sqlx::query!(
+            r#"SELECT COUNT(*) FILTER (WHERE last_open >= now() - interval '1 day') AS "last_day!",
+                      COUNT(*) FILTER (WHERE last_open < now() - interval '1 day'
+                                         AND last_open >= now() - make_interval(days => $1)) AS "last_week!",
+                      COUNT(*) FILTER (WHERE last_open < now() - make_interval(days => $1)) AS "last_four_weeks!",
+                      COUNT(*) FILTER (WHERE last_open IS NULL) AS "inactive!"
+               FROM users u
+               CROSS JOIN LATERAL (SELECT MAX(a.created_at) AS last_open
+                                   FROM user_activity a
+                                   WHERE a.user_id = u.id AND a.type = 'page:load'
+                                     AND a.created_at >= now() - make_interval(weeks => $2)) activity"#,
+            STATS_WINDOW_DAYS,
+            ACCOUNT_ACTIVITY_WEEKS,
+        )
+        .fetch_one(&self.db)
+        .await?;
+
+        Ok(AccountActivityDto {
+            last_day: row.last_day,
+            last_week: row.last_week,
+            last_four_weeks: row.last_four_weeks,
+            inactive: row.inactive,
         })
     }
 
