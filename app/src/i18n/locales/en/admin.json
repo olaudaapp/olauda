@@ -1,15 +1,24 @@
 {
   "nav": {
     "overview": "Overview",
+    "analytics": "Analytics",
     "directory": "Directory",
+    "system": "System",
+    "health": "Health",
     "log": "Log",
+    "controls": "Controls",
     "users": "Users",
     "groups": "Groups",
-    "announcements": "Info",
     "reports": "Reports"
   },
   "overview": {
     "title": "Overview",
+    "attention": {
+      "shutdown": "Shutdown is on",
+      "registration_paused": "Sign-ups are paused",
+      "cleanup_jobs_overdue": "{count} cleanup job is overdue | {count} cleanup jobs are overdue",
+      "email_quota": "{used} of {limit} emails used this month"
+    },
     "stats": {
       "users": "Users",
       "active_week": "Active",
@@ -205,8 +214,14 @@
       "load": "Couldn't load the statistics."
     }
   },
+  "analytics": {
+    "title": "Analytics"
+  },
   "directory": {
     "title": "Directory"
+  },
+  "system": {
+    "title": "System"
   },
   "users": {
     "empty": "No users found.",

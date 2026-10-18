@@ -299,7 +299,9 @@ const tabClass = computed(() =>
       ],
 );
 const contentClass = computed(() =>
-  isTabBar.value ? 'flex flex-col items-center gap-0.5' : 'flex items-center',
+  isTabBar.value
+    ? 'flex flex-col items-center gap-0.5'
+    : 'flex items-center gap-2',
 );
 const contentShifts = ref<number[]>([]);
 /** Each tab bar tab's share of the row left over beside the contents, halved for either side. */
@@ -1080,6 +1082,7 @@ onBeforeUnmount(() => {
                 :is="item.icon"
                 v-if="item.icon"
                 class="shrink-0"
+                :size="isTabBar ? 24 : 20"
                 :stroke-width="1.8"
                 aria-hidden="true"
               />
@@ -1105,6 +1108,7 @@ onBeforeUnmount(() => {
                 :is="item.icon"
                 v-if="item.icon"
                 class="shrink-0"
+                :size="isTabBar ? 24 : 20"
                 :stroke-width="1.8"
               />
               <span>{{ item.label }}</span>

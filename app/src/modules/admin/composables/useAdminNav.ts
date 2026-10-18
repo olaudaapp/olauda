@@ -1,7 +1,7 @@
 import { computed, markRaw, ref, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { BookUser, Flag, Home, Info, ScrollText } from '@lucide/vue';
+import { BookUser, ChartLine, Home, Server } from '@lucide/vue';
 import type { AdminNavItem, AdminTab } from '@/modules/admin/types';
 
 export type AdminNavEntry = AdminNavItem & { icon: Component };
@@ -21,28 +21,22 @@ export function useAdminNav() {
       icon: markRaw(Home),
     },
     {
+      id: 'analytics',
+      name: 'admin-analytics',
+      label: t('admin.nav.analytics'),
+      icon: markRaw(ChartLine),
+    },
+    {
       id: 'directory',
       name: 'admin-users',
       label: t('admin.nav.directory'),
       icon: markRaw(BookUser),
     },
     {
-      id: 'log',
-      name: 'admin-log',
-      label: t('admin.nav.log'),
-      icon: markRaw(ScrollText),
-    },
-    {
-      id: 'announcements',
-      name: 'admin-announcements',
-      label: t('admin.nav.announcements'),
-      icon: markRaw(Info),
-    },
-    {
-      id: 'reports',
-      name: 'admin-reports',
-      label: t('admin.nav.reports'),
-      icon: markRaw(Flag),
+      id: 'system',
+      name: 'admin-health',
+      label: t('admin.nav.system'),
+      icon: markRaw(Server),
     },
   ]);
 

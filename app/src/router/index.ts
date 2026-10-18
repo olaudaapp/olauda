@@ -243,6 +243,13 @@ const routes: RouteRecordRaw[] = [
             meta: { adminTab: 'overview' },
           },
           {
+            path: 'analytics',
+            name: 'admin-analytics',
+            component: () =>
+              import('@/modules/admin/pages/AdminAnalyticsPage.vue'),
+            meta: { adminTab: 'analytics' },
+          },
+          {
             path: 'directory',
             meta: { adminTab: 'directory' },
             children: [
@@ -284,24 +291,31 @@ const routes: RouteRecordRaw[] = [
             ],
           },
           {
-            path: 'log',
-            name: 'admin-log',
-            component: () => import('@/modules/admin/pages/AdminLogPage.vue'),
-            meta: { adminTab: 'log' },
-          },
-          {
-            path: 'reports',
-            name: 'admin-reports',
+            path: 'system',
             component: () =>
-              import('@/modules/admin/pages/AdminReportsPage.vue'),
-            meta: { adminTab: 'reports' },
-          },
-          {
-            path: 'announcements',
-            name: 'admin-announcements',
-            component: () =>
-              import('@/modules/admin/pages/AdminAnnouncementsPage.vue'),
-            meta: { adminTab: 'announcements' },
+              import('@/modules/admin/pages/AdminSystemLayout.vue'),
+            meta: { adminTab: 'system' },
+            children: [
+              { path: '', redirect: { name: 'admin-health' } },
+              {
+                path: 'health',
+                name: 'admin-health',
+                component: () =>
+                  import('@/modules/admin/pages/AdminHealthPage.vue'),
+              },
+              {
+                path: 'log',
+                name: 'admin-log',
+                component: () =>
+                  import('@/modules/admin/pages/AdminLogPage.vue'),
+              },
+              {
+                path: 'controls',
+                name: 'admin-controls',
+                component: () =>
+                  import('@/modules/admin/pages/AdminControlsPage.vue'),
+              },
+            ],
           },
         ],
       },
