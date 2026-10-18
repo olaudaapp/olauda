@@ -22,7 +22,8 @@ const SHOWN_IN: Record<GroupTopic, readonly GroupTopic[]> = {
   schedule: [],
   subjects: ['schedule', 'tasks'],
   members: [],
-  settings: [],
+  // The member list says what the viewer may do to each member.
+  settings: ['members'],
   taskMarks: ['tasks'],
   courses: ['schedule', 'tasks'],
 };

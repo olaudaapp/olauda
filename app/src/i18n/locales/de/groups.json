@@ -252,6 +252,10 @@
           "title": "Mitglieder verwalten",
           "description": "Mitglieder entfernen und bannen bzw. entbannen, Einladungslinks einsehen und widerrufen"
         },
+        "mute_members": {
+          "title": "Mitglieder stummschalten",
+          "description": "Mitglieder stummschalten und die Stummschaltung aufheben"
+        },
         "edit_other_content": {
           "title": "Inhalte bearbeiten",
           "description": "Aufgaben von Mitgliedern bearbeiten"

@@ -17,6 +17,7 @@ pub enum Permission {
     ManageScheduleChanges,
     ManageAnnouncements,
     ModerateMembers,
+    MuteMembers,
     EditOtherContent,
     DeleteOtherContent,
     InviteMembers,
@@ -35,13 +36,14 @@ impl Permission {
             Self::ManageScheduleChanges => "manage_schedule_changes",
             Self::ManageAnnouncements => "manage_announcements",
             Self::ModerateMembers => "moderate_members",
+            Self::MuteMembers => "mute_members",
             Self::EditOtherContent => "edit_other_content",
             Self::DeleteOtherContent => "delete_other_content",
             Self::InviteMembers => "invite_members",
         }
     }
 
-    pub const ALL: [Permission; 13] = [
+    pub const ALL: [Permission; 14] = [
         Self::EditGroupProfile,
         Self::EditGroupConfiguration,
         Self::EditSubjectsCourses,
@@ -52,6 +54,7 @@ impl Permission {
         Self::ManageScheduleChanges,
         Self::ManageAnnouncements,
         Self::ModerateMembers,
+        Self::MuteMembers,
         Self::EditOtherContent,
         Self::DeleteOtherContent,
         Self::InviteMembers,
@@ -70,6 +73,7 @@ impl Permission {
             | Self::EditSchedule
             | Self::ManageAnnouncements
             | Self::ModerateMembers
+            | Self::MuteMembers
             | Self::EditOtherContent
             | Self::DeleteOtherContent => Some(Role::Moderator),
             Self::EditGroupProfile
@@ -102,6 +106,7 @@ pub struct GroupPermissions {
     pub manage_schedule_changes: Role,
     pub manage_announcements: Role,
     pub moderate_members: Role,
+    pub mute_members: Role,
     pub edit_other_content: Role,
     pub delete_other_content: Role,
     pub invite_members: Role,
@@ -118,7 +123,8 @@ impl Default for GroupPermissions {
             manage_notes: Role::Moderator,
             manage_schedule_changes: Role::Moderator,
             manage_announcements: Role::Moderator,
-            moderate_members: Role::Moderator,
+            moderate_members: Role::Admin,
+            mute_members: Role::Moderator,
             edit_other_content: Role::Moderator,
             delete_other_content: Role::Moderator,
             invite_members: Role::User,
@@ -141,6 +147,7 @@ impl GroupPermissions {
             Permission::ManageScheduleChanges => self.manage_schedule_changes,
             Permission::ManageAnnouncements => self.manage_announcements,
             Permission::ModerateMembers => self.moderate_members,
+            Permission::MuteMembers => self.mute_members,
             Permission::EditOtherContent => self.edit_other_content,
             Permission::DeleteOtherContent => self.delete_other_content,
             Permission::InviteMembers => self.invite_members,
@@ -159,6 +166,7 @@ impl GroupPermissions {
             Permission::ManageScheduleChanges => &mut self.manage_schedule_changes,
             Permission::ManageAnnouncements => &mut self.manage_announcements,
             Permission::ModerateMembers => &mut self.moderate_members,
+            Permission::MuteMembers => &mut self.mute_members,
             Permission::EditOtherContent => &mut self.edit_other_content,
             Permission::DeleteOtherContent => &mut self.delete_other_content,
             Permission::InviteMembers => &mut self.invite_members,
@@ -257,7 +265,8 @@ mod tests {
         assert_eq!(p.manage_notes, Role::Moderator);
         assert_eq!(p.manage_schedule_changes, Role::Moderator);
         assert_eq!(p.manage_announcements, Role::Moderator);
-        assert_eq!(p.moderate_members, Role::Moderator);
+        assert_eq!(p.moderate_members, Role::Admin);
+        assert_eq!(p.mute_members, Role::Moderator);
         assert_eq!(p.edit_other_content, Role::Moderator);
         assert_eq!(p.delete_other_content, Role::Moderator);
         assert_eq!(p.edit_subjects_courses, Role::Admin);
@@ -294,6 +303,16 @@ mod tests {
         assert_eq!(p.edit_other_content, Role::Admin);
         assert_eq!(p.delete_other_content, Role::Moderator);
         assert_eq!(p.manage_notes, Role::User);
+    }
+
+    #[test]
+    fn muting_is_never_granted_to_every_member() {
+        assert!(!Permission::MuteMembers.accepts(Role::User));
+        assert!(Permission::MuteMembers.accepts(Role::Moderator));
+        let p = GroupPermissions::from_json_with_defaults(&serde_json::json!({
+            "mute_members": "user",
+        }));
+        assert_eq!(p.mute_members, Role::Moderator);
     }
 
     #[test]

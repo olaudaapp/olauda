@@ -21,6 +21,7 @@ pub struct Actor {
     pub role: MemberRole,
     pub has_owner_rights: bool,
     pub can_moderate_members: bool,
+    pub can_mute_members: bool,
 }
 
 /// The request's caller before their group role is known. The role is read
@@ -30,6 +31,7 @@ pub struct Caller {
     pub user_id: Uuid,
     pub is_superadmin: bool,
     pub moderate_members_role: Role,
+    pub mute_members_role: Role,
 }
 
 impl Caller {
@@ -40,6 +42,7 @@ impl Caller {
             moderate_members_role: tc
                 .group_permissions
                 .required_role(Permission::ModerateMembers),
+            mute_members_role: tc.group_permissions.required_role(Permission::MuteMembers),
         }
     }
 
@@ -55,6 +58,7 @@ impl Caller {
             has_owner_rights,
             can_moderate_members: has_owner_rights
                 || tenant_role.dominates(self.moderate_members_role),
+            can_mute_members: has_owner_rights || tenant_role.dominates(self.mute_members_role),
         }
     }
 }
@@ -170,7 +174,7 @@ pub fn ensure_can_mute(actor: Actor, target: Target) -> AppResult<()> {
         return Ok(());
     }
 
-    if !actor.can_moderate_members || !ranks_below(target.role, actor.role) {
+    if !actor.can_mute_members || !ranks_below(target.role, actor.role) {
         return Err(AppError::forbidden("Insufficient permissions."));
     }
 
@@ -218,6 +222,7 @@ mod tests {
             role,
             has_owner_rights: false,
             can_moderate_members: true,
+            can_mute_members: true,
         }
     }
 
@@ -379,18 +384,26 @@ mod tests {
     }
 
     #[test]
-    fn muting_needs_the_moderation_permission() {
+    fn muting_needs_the_mute_permission() {
         let without_permission = Actor {
-            can_moderate_members: false,
+            can_mute_members: false,
             ..member(MemberRole::Admin)
         };
         assert!(ensure_can_mute(without_permission, other(MemberRole::User)).is_err());
 
-        let user = Actor {
-            can_moderate_members: true,
-            ..member(MemberRole::User)
-        };
+        let user = member(MemberRole::User);
         assert!(ensure_can_mute(user, other(MemberRole::User)).is_err());
+    }
+
+    #[test]
+    fn muting_alone_grants_no_removal_or_role_changes() {
+        let muter = Actor {
+            can_moderate_members: false,
+            ..member(MemberRole::Moderator)
+        };
+        assert!(ensure_can_mute(muter, other(MemberRole::User)).is_ok());
+        assert!(ensure_can_remove(muter, other(MemberRole::User)).is_err());
+        assert!(assignable_roles(muter, other(MemberRole::User)).is_empty());
     }
 
     #[test]
@@ -403,19 +416,26 @@ mod tests {
         let caller = Caller {
             user_id: ACTOR_ID,
             is_superadmin: false,
-            moderate_members_role: Role::Moderator,
+            moderate_members_role: Role::Admin,
+            mute_members_role: Role::Moderator,
         };
 
         let owner = caller.resolve(ACTOR_ID, Some(Role::Admin));
         assert_eq!(owner.role, MemberRole::Owner);
         assert!(owner.has_owner_rights);
 
+        let admin = caller.resolve(TARGET_ID, Some(Role::Admin));
+        assert!(admin.can_moderate_members);
+        assert!(admin.can_mute_members);
+
         let moderator = caller.resolve(TARGET_ID, Some(Role::Moderator));
         assert!(!moderator.has_owner_rights);
-        assert!(moderator.can_moderate_members);
+        assert!(!moderator.can_moderate_members);
+        assert!(moderator.can_mute_members);
 
         let user = caller.resolve(TARGET_ID, Some(Role::User));
         assert!(!user.can_moderate_members);
+        assert!(!user.can_mute_members);
 
         let outside_superadmin = Caller {
             is_superadmin: true,
@@ -424,6 +444,7 @@ mod tests {
         .resolve(TARGET_ID, None);
         assert!(outside_superadmin.has_owner_rights);
         assert!(outside_superadmin.can_moderate_members);
+        assert!(outside_superadmin.can_mute_members);
     }
 
     #[test]

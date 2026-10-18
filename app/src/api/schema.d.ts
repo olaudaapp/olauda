@@ -2843,6 +2843,7 @@ export interface components {
             manage_schedule_changes: components["schemas"]["Role"];
             manage_announcements: components["schemas"]["Role"];
             moderate_members: components["schemas"]["Role"];
+            mute_members: components["schemas"]["Role"];
             edit_other_content: components["schemas"]["Role"];
             delete_other_content: components["schemas"]["Role"];
             invite_members: components["schemas"]["Role"];
@@ -3129,7 +3130,7 @@ export interface components {
             secondFactor?: components["schemas"]["SecondFactorProof"] | null;
         };
         /** @enum {string} */
-        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "upload_images" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "edit_other_content" | "delete_other_content" | "invite_members";
+        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "upload_images" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
         /**
          * @description Something every user sees.
          * @enum {string}

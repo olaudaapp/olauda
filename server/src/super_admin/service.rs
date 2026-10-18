@@ -828,5 +828,6 @@ pub fn superadmin_caller(admin_id: Uuid) -> Caller {
         user_id: admin_id,
         is_superadmin: true,
         moderate_members_role: Role::User,
+        mute_members_role: Role::User,
     }
 }
