@@ -67,8 +67,8 @@ export type DailyMetric = Exclude<keyof DailyActivity, 'day'>;
  * breakdown's parts add up to all accounts. */
 export type AccountSecurity = AccountSecurityDto;
 
-/** Emails Resend sent per UTC day over the daily activity's days, and what
- * became of them; emails still on their way have no outcome yet. */
+/** Emails Resend sent per UTC day over the daily activity's days, and how
+ * many failed to arrive; emails still on their way count as neither. */
 export type EmailActivity = EmailActivityDto;
 
 /** Emails used in the current month of the Resend plan. */

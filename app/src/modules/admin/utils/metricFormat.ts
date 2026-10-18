@@ -53,3 +53,12 @@ export function averageOf(values: readonly (number | null)[]) {
   }
   return count ? sum / count : null;
 }
+
+/** The sum of the measured values, leaving gaps out; `null` without any. */
+export function totalOf(values: readonly (number | null)[]) {
+  let sum: number | null = null;
+  for (const value of values) {
+    if (value !== null) sum = (sum ?? 0) + value;
+  }
+  return sum;
+}

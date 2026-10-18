@@ -135,7 +135,11 @@ const charts = computed(() =>
           :points="chart.points"
           :summary="chart.summary"
         />
-        <AdminEmailActivity v-if="emailActivity" :activity="emailActivity" />
+        <AdminEmailActivity
+          v-if="emailActivity"
+          class="md:col-span-2"
+          :activity="emailActivity"
+        />
       </div>
     </section>
 

@@ -2636,6 +2636,11 @@ export interface components {
             day: string;
             /** Format: u-int64 */
             sent: number;
+            /**
+             * Format: u-int64
+             * @description Bounced, or refused before delivery was tried.
+             */
+            undelivered: number;
         };
         DashboardPreferencesDto: {
             tagline?: boolean | null;
@@ -2655,17 +2660,11 @@ export interface components {
             editorNote: string;
         };
         /**
-         * @description The emails Resend sent per day and what became of them, over the same days
-         *     as the daily activity.
+         * @description The emails Resend sent per day and how many of them failed to arrive, over
+         *     the same days as the daily activity.
          */
         EmailActivityDto: {
             days: components["schemas"]["DailyEmailsDto"][];
-            /** Format: u-int64 */
-            delivered: number;
-            /** Format: u-int64 */
-            bounced: number;
-            /** Format: u-int64 */
-            failed: number;
         };
         /**
          * @description A code as we mail it: six digits, quick to read off a phone and type on
