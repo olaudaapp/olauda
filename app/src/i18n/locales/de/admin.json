@@ -20,7 +20,6 @@
     },
     "accounts": {
       "title": "Konten",
-      "summary": "{count} Konto | {count} Konten",
       "second_factor": {
         "title": "Zwei-Faktor und Passkeys",
         "neither": "Weder noch",
@@ -46,11 +45,12 @@
       "total": "Gesamt: {count}",
       "average": "Ø {value} pro Tag"
     },
+    "chart_hint": "Mit den Pfeiltasten gehst du durch die einzelnen Werte.",
+    "no_data": "Keine Daten",
     "emails": {
       "sent": "Gesendete E-Mails pro Tag",
       "outcomes": {
         "title": "E-Mail-Zustellung",
-        "summary": "{count} E-Mail zugestellt oder abgelehnt | {count} E-Mails zugestellt oder abgelehnt",
         "delivered": "Zugestellt",
         "bounced": "Unzustellbar (Bounce)",
         "failed": "Fehlgeschlagen"
@@ -72,6 +72,8 @@
       "title": "Wochenrhythmus",
       "chart": "Aktive Benutzer pro Stunde",
       "slot": "{day}, {hours}: Ø {value}",
+      "time": "{day}, {hours}",
+      "average": "Ø {value}",
       "busiest": "Am meisten los: {day}, {hours}",
       "empty": "Noch keine Aufrufe",
       "less": "Weniger",

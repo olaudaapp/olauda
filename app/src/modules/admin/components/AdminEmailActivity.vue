@@ -11,42 +11,29 @@ const props = defineProps<{
   activity: EmailActivity;
 }>();
 
-const { t, n } = useI18n();
+const { t } = useI18n();
 
 const sentPerDay = computed(() =>
   props.activity.days.map(({ day, sent }) => ({ day, value: sent })),
 );
 
+// From the outcome that went right to the one that went most wrong.
 const outcomes = computed<PieSlice[]>(() => {
   const { delivered, bounced, failed } = props.activity;
-  const slices: Omit<PieSlice, 'label'>[] = [
-    { key: 'delivered', value: delivered, color: 'blue' },
-    { key: 'bounced', value: bounced, color: 'yellow' },
-    { key: 'failed', value: failed, color: 'red' },
+  const slices = [
+    { key: 'delivered', value: delivered },
+    { key: 'bounced', value: bounced },
+    { key: 'failed', value: failed },
   ];
   return slices.map((slice) => ({
     ...slice,
     label: t(`${I18N_BASE}.outcomes.${slice.key}`),
   }));
 });
-
-const outcomeCount = computed(() =>
-  outcomes.value.reduce((sum, outcome) => sum + outcome.value, 0),
-);
 </script>
 
 <!-- Two cards side by side in the daily charts' grid. -->
 <template>
   <AdminDailyBarChart :title="t(`${I18N_BASE}.sent`)" :points="sentPerDay" />
-  <AdminPieChart
-    :title="t(`${I18N_BASE}.outcomes.title`)"
-    :summary="
-      t(
-        `${I18N_BASE}.outcomes.summary`,
-        { count: n(outcomeCount) },
-        outcomeCount,
-      )
-    "
-    :slices="outcomes"
-  />
+  <AdminPieChart :title="t(`${I18N_BASE}.outcomes.title`)" :slices="outcomes" />
 </template>
