@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { useElementSize } from '@vueuse/core';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
-import { averageOf } from '@/modules/admin/utils/metricFormat';
+import AdminChartSwatch from './AdminChartSwatch.vue';
+import { averageOf, totalOf } from '@/modules/admin/utils/metricFormat';
 import { timeTicks } from '@/modules/admin/utils/timeTicks';
 import type { MetricPoint } from '@/modules/admin/types';
 
@@ -13,17 +14,26 @@ export interface ChartSeries {
   points: MetricPoint[];
 }
 
-const props = defineProps<{
-  title: string;
-  /** Up to two series that share the time axis, e.g. received and sent. */
-  series: ChartSeries[];
-  /** The window in Unix seconds, so the axis spans it even where data is missing. */
-  start: number;
-  end: number;
-  /** A fixed top of the scale, e.g. 200 % for two vCPUs, marked on the chart; scaled to the data otherwise. */
-  max?: number;
-  format: (value: number) => string;
-}>();
+/** What the legend sums each series up as: rates and loads average, counts of events add up. */
+export type SeriesSummary = 'average' | 'total';
+
+const props = withDefaults(
+  defineProps<{
+    title: string;
+    /** Up to two series that share the time axis, e.g. received and sent. */
+    series: ChartSeries[];
+    /** The window in Unix seconds, so the axis spans it even where data is missing. */
+    start: number;
+    end: number;
+    /** A fixed top of the scale, e.g. 200 % for two vCPUs, marked on the chart; scaled to the data otherwise. */
+    max?: number;
+    format: (value: number) => string;
+    /** Each point is a whole day at its local midnight, so no clock time is shown for it. */
+    daily?: boolean;
+    summary?: SeriesSummary;
+  }>(),
+  { summary: 'average' },
+);
 
 const { t, locale } = useI18n();
 
@@ -106,7 +116,7 @@ const paths = computed(() =>
     .reverse(),
 );
 
-// Hetzner samples every series at the same instants, so the longest one
+// Every series is sampled at the same instants, so the longest one
 // carries the time axis the pointer snaps to, and an index into it finds the
 // matching sample in every series.
 const timeline = computed(() =>
@@ -192,25 +202,33 @@ const ticks = computed(() => {
     }));
 });
 
-const timeFormat = computed(
-  () =>
-    new Intl.DateTimeFormat(
-      locale.value,
-      span.value <= HOUR_SECONDS
+const timeFormat = computed(() => {
+  const date = { weekday: 'short', day: '2-digit', month: 'short' } as const;
+  return new Intl.DateTimeFormat(
+    locale.value,
+    props.daily
+      ? date
+      : span.value <= HOUR_SECONDS
         ? CLOCK_TIME
         : span.value <= DAY_SECONDS
           ? { weekday: 'short', ...CLOCK_TIME }
-          : { weekday: 'short', day: '2-digit', month: 'short', ...CLOCK_TIME },
-    ),
-);
+          : { ...date, ...CLOCK_TIME },
+  );
+});
 const formatOrDash = (value: number | null) =>
   value === null ? '–' : props.format(value);
+
+const summarize = computed(() =>
+  props.summary === 'total' ? totalOf : averageOf,
+);
 
 const legend = computed(() =>
   props.series.map(({ label, points }, i) => ({
     label,
     ...styleOf(i),
-    average: formatOrDash(averageOf(points.map(({ value }) => value ?? null))),
+    summary: formatOrDash(
+      summarize.value(points.map(({ value }) => value ?? null)),
+    ),
   })),
 );
 
@@ -253,7 +271,10 @@ function anchorOf(index: number) {
 </script>
 
 <template>
-  <AdminChartCard :title="title" :summary="t('admin.overview.server.average')">
+  <AdminChartCard
+    :title="title"
+    :summary="t(`admin.overview.chart.series_summary.${summary}`)"
+  >
     <AdminChartPlot
       v-model:active="activeIndex"
       :label="title"
@@ -337,10 +358,7 @@ function anchorOf(index: number) {
           :key="sample.label"
           class="flex items-center gap-2"
         >
-          <span
-            class="w-3 border-t-2"
-            :class="[sample.color, { 'border-dashed': sample.dashed }]"
-          />
+          <AdminChartSwatch class="bg-current" :class="sample.color" />
           <span class="font-semibold text-on-ghost">{{
             sample.formatted
           }}</span>
@@ -355,13 +373,9 @@ function anchorOf(index: number) {
         :key="item.label"
         class="flex items-center gap-1.5"
       >
-        <span
-          class="w-3 border-t-2"
-          :class="[item.color, { 'border-dashed': item.dashed }]"
-          aria-hidden="true"
-        />
+        <AdminChartSwatch class="bg-current" :class="item.color" />
         <span class="text-on-ghost-muted">{{ item.label }}</span>
-        <span class="font-medium tabular-nums">{{ item.average }}</span>
+        <span class="font-medium tabular-nums">{{ item.summary }}</span>
       </li>
     </ul>
   </AdminChartCard>

@@ -335,15 +335,12 @@ pub struct UserMembershipDto {
     pub assignable_roles: Vec<MemberRole>,
 }
 
-/// The emails Resend sent per day and what became of them, over the same days
-/// as the daily activity.
+/// The emails Resend sent per day and how many of them failed to arrive, over
+/// the same days as the daily activity.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct EmailActivityDto {
     pub days: Vec<DailyEmailsDto>,
-    pub delivered: u64,
-    pub bounced: u64,
-    pub failed: u64,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -351,6 +348,8 @@ pub struct EmailActivityDto {
 pub struct DailyEmailsDto {
     pub day: NaiveDate,
     pub sent: u64,
+    /// Bounced, or refused before delivery was tried.
+    pub undelivered: u64,
 }
 
 impl From<EmailActivity> for EmailActivityDto {
@@ -362,11 +361,9 @@ impl From<EmailActivity> for EmailActivityDto {
                 .map(|d| DailyEmailsDto {
                     day: d.day,
                     sent: d.sent,
+                    undelivered: d.undelivered,
                 })
                 .collect(),
-            delivered: activity.outcomes.delivered,
-            bounced: activity.outcomes.bounced,
-            failed: activity.outcomes.failed,
         }
     }
 }

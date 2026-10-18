@@ -6981,7 +6981,8 @@
         "type": "object",
         "required": [
           "day",
-          "sent"
+          "sent",
+          "undelivered"
         ],
         "properties": {
           "day": {
@@ -6991,6 +6992,12 @@
           "sent": {
             "type": "integer",
             "format": "u-int64",
+            "minimum": 0
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "u-int64",
+            "description": "Bounced, or refused before delivery was tried.",
             "minimum": 0
           }
         }
@@ -7033,12 +7040,9 @@
       },
       "EmailActivityDto": {
         "type": "object",
-        "description": "The emails Resend sent per day and what became of them, over the same days\nas the daily activity.",
+        "description": "The emails Resend sent per day and how many of them failed to arrive, over\nthe same days as the daily activity.",
         "required": [
-          "days",
-          "delivered",
-          "bounced",
-          "failed"
+          "days"
         ],
         "properties": {
           "days": {
@@ -7046,21 +7050,6 @@
             "items": {
               "$ref": "#/components/schemas/DailyEmailsDto"
             }
-          },
-          "delivered": {
-            "type": "integer",
-            "format": "u-int64",
-            "minimum": 0
-          },
-          "bounced": {
-            "type": "integer",
-            "format": "u-int64",
-            "minimum": 0
-          },
-          "failed": {
-            "type": "integer",
-            "format": "u-int64",
-            "minimum": 0
           }
         }
       },

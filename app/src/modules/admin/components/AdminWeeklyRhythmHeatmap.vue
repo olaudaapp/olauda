@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
+import AdminChartSwatch from './AdminChartSwatch.vue';
 import type { WeeklyRhythm } from '@/modules/admin/types';
 import {
   busiestSlot,
@@ -166,12 +167,7 @@ const shadeOf = (value: number) =>
       aria-hidden="true"
     >
       <span class="mr-1">{{ t(`${I18N_BASE}.less`) }}</span>
-      <span
-        v-for="shade in SHADES"
-        :key="shade"
-        class="size-3 rounded-sm"
-        :class="shade"
-      />
+      <AdminChartSwatch v-for="shade in SHADES" :key="shade" :class="shade" />
       <span class="ml-1">{{ t(`${I18N_BASE}.more`) }}</span>
     </div>
 

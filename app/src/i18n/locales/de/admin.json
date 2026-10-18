@@ -50,18 +50,18 @@
       "new_tasks": "Neue Aufgaben pro Tag",
       "failed_logins": "Fehlgeschlagene Anmeldungen pro Tag",
       "total": "Gesamt: {count}",
-      "average": "Ø {value} pro Tag"
+      "average": "Ø {value} pro Tag",
+      "series_summary": {
+        "average": "Durchschnitt",
+        "total": "Gesamt"
+      }
     },
     "chart_hint": "Mit den Pfeiltasten gehst du durch die einzelnen Werte.",
     "no_data": "Keine Daten",
     "emails": {
-      "sent": "Gesendete E-Mails pro Tag",
-      "outcomes": {
-        "title": "E-Mail-Zustellung",
-        "delivered": "Zugestellt",
-        "bounced": "Unzustellbar (Bounce)",
-        "failed": "Fehlgeschlagen"
-      },
+      "title": "E-Mails pro Tag",
+      "sent": "Gesendet",
+      "undelivered": "Nicht zugestellt",
       "quota": {
         "title": "E-Mails diesen Monat",
         "of_limit": "von {limit}",
@@ -95,7 +95,6 @@
         "7d": "7 Tage",
         "30d": "30 Tage"
       },
-      "average": "Durchschnitt",
       "cpu": "CPU-Auslastung",
       "usage": "Auslastung",
       "network": "Netzwerk",

@@ -11,6 +11,7 @@ import {
 } from '@/modules/admin/utils/pieChart';
 import AdminChartCard from './AdminChartCard.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
+import AdminChartSwatch from './AdminChartSwatch.vue';
 
 export interface PieSlice {
   key: string;
@@ -219,10 +220,7 @@ function anchorOf(index: number) {
             }"
             @pointerenter="pointAt(share.key)"
           >
-            <span
-              class="size-2.5 shrink-0 rounded-sm"
-              :style="{ background: share.color }"
-            />
+            <AdminChartSwatch :style="{ background: share.color }" />
             <span class="text-on-ghost-muted">{{ share.label }}</span>
           </li>
         </ul>
@@ -230,10 +228,7 @@ function anchorOf(index: number) {
 
       <template #tooltip="{ index }">
         <div class="flex items-center gap-2">
-          <span
-            class="size-2.5 rounded-sm"
-            :style="{ background: drawn[index]!.color }"
-          />
+          <AdminChartSwatch :style="{ background: drawn[index]!.color }" />
           <span class="font-semibold text-on-ghost">
             {{ drawn[index]!.percent }}
           </span>
