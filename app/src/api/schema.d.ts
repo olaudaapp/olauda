@@ -3514,6 +3514,10 @@ export interface components {
              */
             activeUsersThisWeek: number;
             /** Format: int64 */
+            groupCount: number;
+            /** Format: int64 */
+            newGroupsThisWeek: number;
+            /** Format: int64 */
             itemCount: number;
             /** Format: int64 */
             newItemsThisWeek: number;

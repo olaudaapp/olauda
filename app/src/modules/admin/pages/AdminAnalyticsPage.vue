@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ArrowUp } from '@lucide/vue';
 import AdminCategoryBarChart from '@/modules/admin/components/AdminCategoryBarChart.vue';
 import AdminDailyBarChart from '@/modules/admin/components/AdminDailyBarChart.vue';
 import AdminWeeklyRhythmHeatmap from '@/modules/admin/components/AdminWeeklyRhythmHeatmap.vue';
 import AdminAccounts from '@/modules/admin/components/AdminAccounts.vue';
+import AdminStatTrend from '@/modules/admin/components/AdminStatTrend.vue';
 import AdminTimeSeriesChart, {
   type SeriesSummary,
 } from '@/modules/admin/components/AdminTimeSeriesChart.vue';
@@ -119,21 +119,7 @@ const browserBars = computed(() =>
         <div class="text-base font-medium text-on-ghost-muted">
           {{ t(`admin.overview.stats.${s.key}`) }}
         </div>
-        <div class="flex items-start gap-2 mt-1">
-          <div class="text-3xl font-bold leading-none tabular-nums">
-            {{ s.value }}
-          </div>
-          <div class="flex items-center text-base/5">
-            <ArrowUp
-              :class="s.increase > 0 ? 'text-success' : 'text-on-ghost-muted'"
-              :size="20"
-            />
-            <span class="font-bold ml-0.5">{{ s.increase }}</span>
-            <span class="text-on-ghost-muted ml-1">{{
-              t('admin.overview.stats.last_week')
-            }}</span>
-          </div>
-        </div>
+        <AdminStatTrend class="mt-1" :value="s.value" :increase="s.increase" />
 
         <div v-if="s.key === 'users'" class="flex mt-4">
           <div class="flex flex-1 flex-col">
@@ -164,8 +150,6 @@ const browserBars = computed(() =>
         </div>
       </div>
     </div>
-
-    <AdminAccounts />
 
     <section class="flex flex-col gap-3">
       <h3>{{ t('admin.overview.chart.title') }}</h3>
@@ -217,5 +201,7 @@ const browserBars = computed(() =>
         :rhythm="weeklyRhythm"
       />
     </section>
+
+    <AdminAccounts />
   </div>
 </template>
