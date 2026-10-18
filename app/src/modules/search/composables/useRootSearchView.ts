@@ -175,7 +175,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
         parent: t('common.roles.superadmin'),
         kind: 'link',
         icon: Flag,
-        run: () => navigate({ name: 'admin-reports' }),
+        run: () => navigate({ name: 'super-admin' }),
         available: userStore.isSuperadmin,
         searchOnly: true,
       },

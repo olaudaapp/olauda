@@ -3,10 +3,12 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import type { EmailQuota } from '@/modules/admin/types';
+import {
+  EMAIL_QUOTA_WARNING_SHARE,
+  emailQuotaShare,
+} from '@/modules/admin/utils/emailQuota';
 
 const I18N_BASE = 'admin.overview.emails.quota';
-/** From this share of the quota on, the bar warns that it runs out. */
-const WARNING_SHARE = 0.8;
 
 const props = defineProps<{
   quota: EmailQuota;
@@ -15,10 +17,7 @@ const props = defineProps<{
 const { t, n } = useI18n();
 const { fmtDate } = useAdminFormat();
 
-const share = computed(() => {
-  const { used, limit } = props.quota;
-  return limit ? Math.min(used / limit, 1) : null;
-});
+const share = computed(() => emailQuotaShare(props.quota));
 </script>
 
 <template>
@@ -48,7 +47,7 @@ const share = computed(() => {
     >
       <div
         class="h-full rounded-full"
-        :class="share >= WARNING_SHARE ? 'bg-warn' : 'bg-accent'"
+        :class="share >= EMAIL_QUOTA_WARNING_SHARE ? 'bg-warn' : 'bg-accent'"
         :style="{ width: `${share * 100}%` }"
       />
     </div>

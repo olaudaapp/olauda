@@ -25,8 +25,7 @@ export type {
   SystemAnnouncementStatus,
 } from '@/api/schema';
 
-export type AdminTab =
-  'overview' | 'directory' | 'log' | 'reports' | 'announcements';
+export type AdminTab = 'overview' | 'analytics' | 'directory' | 'system';
 
 export type SortOrder = 'asc' | 'desc';
 

@@ -1,15 +1,24 @@
 {
   "nav": {
     "overview": "Übersicht",
+    "analytics": "Statistik",
     "directory": "Verzeichnis",
+    "system": "System",
+    "health": "Zustand",
     "log": "Protokoll",
+    "controls": "Steuerung",
     "users": "Benutzer",
     "groups": "Gruppen",
-    "announcements": "Infos",
     "reports": "Meldungen"
   },
   "overview": {
     "title": "Übersicht",
+    "attention": {
+      "shutdown": "Der Shutdown ist aktiv",
+      "registration_paused": "Registrierungen sind pausiert",
+      "cleanup_jobs_overdue": "{count} Bereinigungsjob ist überfällig | {count} Bereinigungsjobs sind überfällig",
+      "email_quota": "{used} von {limit} E-Mails diesen Monat verbraucht"
+    },
     "stats": {
       "users": "Benutzer",
       "active_week": "Aktiv",
@@ -205,8 +214,14 @@
       "load": "Die Statistiken konnten nicht geladen werden."
     }
   },
+  "analytics": {
+    "title": "Statistik"
+  },
   "directory": {
     "title": "Verzeichnis"
+  },
+  "system": {
+    "title": "System"
   },
   "users": {
     "empty": "Keine Benutzer gefunden.",
