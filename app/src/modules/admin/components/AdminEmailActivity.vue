@@ -33,6 +33,7 @@ const chart = computed(() => {
     :end="chart.end"
     :format="n"
     daily
+    whole
     summary="total"
   />
 </template>

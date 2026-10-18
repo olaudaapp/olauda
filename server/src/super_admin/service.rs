@@ -24,6 +24,7 @@ use crate::{
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
+    user::user_agent::{BrowserKind, DeviceKind},
 };
 use chrono::Utc;
 use serde_json::json;
@@ -292,6 +293,42 @@ impl SuperAdminService {
                 failed_sign_ins: r.failed_sign_ins,
             })
             .collect())
+    }
+
+    /// One scan of the app opens in the window of the daily activity, counted
+    /// once by device and once by browser.
+    pub async fn get_client_stats(&self) -> AppResult<ClientStatsDto> {
+        let rows = sqlx::query!(
+            r#"SELECT meta ->> 'device' AS "device: DeviceKind",
+                      meta ->> 'browser' AS "browser: BrowserKind",
+                      GROUPING(meta ->> 'device') = 0 AS "by_device!",
+                      COUNT(*) AS "opens!"
+               FROM user_activity
+               WHERE type = 'page:load'
+                 AND created_at >= current_date - ($1 - 1)
+               GROUP BY GROUPING SETS ((meta ->> 'device'), (meta ->> 'browser'))"#,
+            DAILY_ACTIVITY_DAYS,
+        )
+        .fetch_all(&self.db)
+        .await?;
+
+        let mut devices = DeviceKind::ALL.map(|device| DeviceOpens { device, opens: 0 });
+        let mut browsers = BrowserKind::ALL.map(|browser| BrowserOpens { browser, opens: 0 });
+        for row in rows {
+            if row.by_device {
+                if let Some(entry) = devices.iter_mut().find(|e| Some(e.device) == row.device) {
+                    entry.opens = row.opens;
+                }
+            } else if let Some(entry) = browsers.iter_mut().find(|e| Some(e.browser) == row.browser)
+            {
+                entry.opens = row.opens;
+            }
+        }
+
+        Ok(ClientStatsDto {
+            devices: devices.into(),
+            browsers: browsers.into(),
+        })
     }
 
     pub async fn get_weekly_rhythm(&self) -> AppResult<WeeklyRhythmDto> {

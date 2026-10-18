@@ -3,10 +3,12 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useElementSize } from '@vueuse/core';
 import AdminChartCard from './AdminChartCard.vue';
+import AdminChartGrid from './AdminChartGrid.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
 import AdminChartSwatch from './AdminChartSwatch.vue';
 import { averageOf, totalOf } from '@/modules/admin/utils/metricFormat';
 import { timeTicks } from '@/modules/admin/utils/timeTicks';
+import { valueScale } from '@/modules/admin/utils/valueScale';
 import type { MetricPoint } from '@/modules/admin/types';
 
 export interface ChartSeries {
@@ -30,6 +32,8 @@ const props = withDefaults(
     format: (value: number) => string;
     /** Each point is a whole day at its local midnight, so no clock time is shown for it. */
     daily?: boolean;
+    /** Values count things, so gridlines fall on whole numbers. */
+    whole?: boolean;
     summary?: SeriesSummary;
   }>(),
   { summary: 'average' },
@@ -54,23 +58,26 @@ const WEEK_SECONDS = 7 * DAY_SECONDS;
 const CLOCK_TIME = { hour: '2-digit', minute: '2-digit' } as const;
 /** The least room an axis label gets, in px; also kept clear at either end of the axis. */
 const MIN_TICK_SPACING = 80;
+const MAX_GRID_STEPS = 4;
 
 const plotRef = ref<HTMLElement | null>(null);
 const { width: plotWidth } = useElementSize(plotRef);
 const activeIndex = ref<number | null>(null);
 
-// Like the bar charts, the top of the scale is marked with a dashed line and its value.
-const scaleTop = computed(() => {
-  if (props.max != null) return props.max;
+const scale = computed(() => {
   let highest = 0;
   for (const { points } of props.series) {
     for (const { value } of points) {
       if (value != null && value > highest) highest = value;
     }
   }
-  return highest;
+  return valueScale(highest, {
+    maxSteps: MAX_GRID_STEPS,
+    top: props.max,
+    whole: props.whole,
+  });
 });
-const scaleMax = computed(() => scaleTop.value || 1);
+const scaleMax = computed(() => scale.value.top || 1);
 
 const toX = (timestamp: number) =>
   ((timestamp - props.start) / (props.end - props.start)) * VIEW_WIDTH;
@@ -291,24 +298,18 @@ function anchorOf(index: number) {
       :describe="describe"
       :anchor-of="anchorOf"
     >
-      <div aria-hidden="true">
+      <AdminChartGrid
+        aria-hidden="true"
+        :ticks="scale.ticks"
+        :top="scale.top"
+        :format="format"
+      >
         <div
           ref="plotRef"
-          class="relative h-24 border-b border-ghost-border"
-          :class="{ 'mt-4': scaleTop }"
+          class="relative h-full"
           @pointermove="onPointerMove"
           @pointerdown="onPointerMove"
         >
-          <template v-if="scaleTop">
-            <div
-              class="absolute inset-x-0 top-0 border-t border-dashed border-ghost-border"
-            />
-            <span
-              class="absolute bottom-full left-0 mb-0.5 text-2xs text-on-ghost-subtle tabular-nums"
-            >
-              {{ format(scaleTop) }}
-            </span>
-          </template>
           <svg
             class="absolute inset-0 size-full overflow-visible"
             :viewBox="`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`"
@@ -342,17 +343,19 @@ function anchorOf(index: number) {
           </template>
         </div>
 
-        <div class="relative h-4 mt-1 text-xs text-on-ghost-muted">
-          <span
-            v-for="tick in ticks"
-            :key="tick.timestamp"
-            class="absolute -translate-x-1/2 whitespace-nowrap"
-            :style="{ left: tick.left }"
-          >
-            {{ tick.label }}
-          </span>
-        </div>
-      </div>
+        <template #axis>
+          <div class="relative h-4 text-xs text-on-ghost-muted">
+            <span
+              v-for="tick in ticks"
+              :key="tick.timestamp"
+              class="absolute -translate-x-1/2 whitespace-nowrap"
+              :style="{ left: tick.left }"
+            >
+              {{ tick.label }}
+            </span>
+          </div>
+        </template>
+      </AdminChartGrid>
 
       <template #tooltip="{ index }">
         <div class="text-on-ghost-muted">{{ formatTimeAt(index) }}</div>

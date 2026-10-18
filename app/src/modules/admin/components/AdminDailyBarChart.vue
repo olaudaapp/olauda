@@ -2,8 +2,10 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AdminChartCard from './AdminChartCard.vue';
+import AdminChartGrid from './AdminChartGrid.vue';
 import AdminChartPlot from './AdminChartPlot.vue';
 import AdminChartSwatch from './AdminChartSwatch.vue';
+import { valueScale } from '@/modules/admin/utils/valueScale';
 
 /** One value per day, aligned with the chart's `days`. */
 export interface DailySeries {
@@ -27,6 +29,8 @@ const props = withDefaults(
   { summary: 'total' },
 );
 
+const MAX_GRID_STEPS = 4;
+
 const { t, n, locale } = useI18n();
 
 const activeIndex = ref<number | null>(null);
@@ -45,7 +49,12 @@ const dayTotals = computed(() =>
     props.series.reduce((sum, s) => sum + (s.values[i] ?? 0), 0),
   ),
 );
-const maxValue = computed(() => Math.max(0, ...dayTotals.value));
+const scale = computed(() =>
+  valueScale(Math.max(0, ...dayTotals.value), {
+    maxSteps: MAX_GRID_STEPS,
+    whole: true,
+  }),
+);
 const total = computed(() => dayTotals.value.reduce((sum, v) => sum + v, 0));
 
 const dayFormat = computed(
@@ -108,21 +117,13 @@ function anchorOf(index: number) {
       :describe="describe"
       :anchor-of="anchorOf"
     >
-      <div aria-hidden="true">
-        <!-- The tallest bar reaches the dashed line, labelled with its value. -->
-        <div
-          class="relative flex items-end gap-0.5 h-24 mt-4 border-b border-ghost-border"
-        >
-          <template v-if="maxValue">
-            <div
-              class="absolute inset-x-0 top-0 border-t border-dashed border-ghost-border"
-            />
-            <span
-              class="absolute bottom-full left-0 mb-0.5 text-2xs text-on-ghost-subtle tabular-nums"
-            >
-              {{ n(maxValue) }}
-            </span>
-          </template>
+      <AdminChartGrid
+        aria-hidden="true"
+        :ticks="scale.ticks"
+        :top="scale.top"
+        :format="n"
+      >
+        <div class="relative flex items-end gap-0.5 h-full">
           <div
             v-for="(day, i) in days"
             :key="day"
@@ -142,7 +143,7 @@ function anchorOf(index: number) {
               "
               :style="
                 dayTotals[i]
-                  ? { height: `${(dayTotals[i] / maxValue) * 100}%` }
+                  ? { height: `${(dayTotals[i] / scale.top) * 100}%` }
                   : undefined
               "
             >
@@ -158,11 +159,13 @@ function anchorOf(index: number) {
           </div>
         </div>
 
-        <div class="flex justify-between text-xs text-on-ghost-muted mt-1">
-          <span>{{ days.length ? formatDay(days[0]!) : '' }}</span>
-          <span>{{ days.length ? formatDay(days.at(-1)!) : '' }}</span>
-        </div>
-      </div>
+        <template #axis>
+          <div class="flex justify-between text-xs text-on-ghost-muted">
+            <span>{{ days.length ? formatDay(days[0]!) : '' }}</span>
+            <span>{{ days.length ? formatDay(days.at(-1)!) : '' }}</span>
+          </div>
+        </template>
+      </AdminChartGrid>
 
       <template #tooltip="{ index }">
         <div class="text-on-ghost-muted">

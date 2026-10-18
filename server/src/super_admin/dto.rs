@@ -13,6 +13,7 @@ use crate::common::{
     pagination::{Limit, Offset, SortOrder},
     role::MemberRole,
 };
+use crate::user::user_agent::{BrowserKind, DeviceKind};
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -172,6 +173,29 @@ pub struct DailyActivityDto {
     pub active_users: i64,
     pub sign_ins: i64,
     pub failed_sign_ins: i64,
+}
+
+/// App opens of the last 30 days by what they came from, every kind listed
+/// with zero where it had none.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ClientStatsDto {
+    pub devices: Vec<DeviceOpens>,
+    pub browsers: Vec<BrowserOpens>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DeviceOpens {
+    pub device: DeviceKind,
+    pub opens: i64,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct BrowserOpens {
+    pub browser: BrowserKind,
+    pub opens: i64,
 }
 
 /// How every account, superadmins included, is secured and signs in. Each

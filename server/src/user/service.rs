@@ -2,6 +2,7 @@ use super::dto::{
     DismissibleNotice, ItemIdsDto, PreferencesDto, UpdatePreferencesDto, VisibilityDto,
     VisibilityStatus,
 };
+use super::user_agent::{BrowserKind, DeviceKind};
 use crate::{
     error::{AppError, AppResult},
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
@@ -348,13 +349,21 @@ impl UserService {
         Ok(())
     }
 
-    pub async fn log_page_load(&self, user_id: Uuid, user_agent: &str) -> AppResult<()> {
+    pub async fn log_page_load(
+        &self,
+        user_id: Uuid,
+        user_agent: &str,
+        touch_screen: bool,
+    ) -> AppResult<()> {
+        // Classified from the whole user agent, before it is cut short for storage.
+        let device = DeviceKind::classify(user_agent, touch_screen);
+        let browser = BrowserKind::classify(user_agent);
         // Byte slicing would panic on a multi-byte UTF-8 boundary.
         let ua: String = user_agent.chars().take(100).collect();
         sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'page:load', $2)"#,
             user_id,
-            json!({ "userAgent": ua })
+            json!({ "userAgent": ua, "device": device, "browser": browser })
         )
         .execute(&self.db)
         .await?;

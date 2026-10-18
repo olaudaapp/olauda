@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT meta ->> 'device' AS \"device: DeviceKind\",\n                      meta ->> 'browser' AS \"browser: BrowserKind\",\n                      GROUPING(meta ->> 'device') = 0 AS \"by_device!\",\n                      COUNT(*) AS \"opens!\"\n               FROM user_activity\n               WHERE type = 'page:load'\n                 AND created_at >= current_date - ($1 - 1)\n               GROUP BY GROUPING SETS ((meta ->> 'device'), (meta ->> 'browser'))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "device: DeviceKind",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "browser: BrowserKind",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "by_device!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "opens!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "0bda40ed258c435052764ca2c7d6f1c1b479cf0a4059bee41c9b42657f8c8dee"
+}

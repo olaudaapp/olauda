@@ -5,6 +5,7 @@ import { apiErrorMessage } from '@/api/errors';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import {
   adminStatsQuery,
+  clientStatsQuery,
   dailyActivityQuery,
   weeklyRhythmQuery,
 } from '@/modules/admin/utils/adminQueries';
@@ -16,8 +17,9 @@ export function useAdminStats() {
   const statsQuery = useQuery(adminStatsQuery());
   const dailyQuery = useQuery(dailyActivityQuery());
   const rhythmQuery = useQuery(weeklyRhythmQuery());
+  const clientsQuery = useQuery(clientStatsQuery());
 
-  const queries = [statsQuery, dailyQuery, rhythmQuery];
+  const queries = [statsQuery, dailyQuery, rhythmQuery, clientsQuery];
 
   // The parts usually fail together, which is told once.
   useLoadErrorToast(
@@ -35,6 +37,7 @@ export function useAdminStats() {
     stats: computed(() => statsQuery.data.value ?? null),
     dailyActivity: computed(() => dailyQuery.data.value ?? []),
     weeklyRhythm: computed(() => rhythmQuery.data.value ?? null),
+    clientStats: computed(() => clientsQuery.data.value ?? null),
     loadingStats: statsQuery.isPending,
   };
 }
