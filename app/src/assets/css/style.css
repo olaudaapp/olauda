@@ -113,7 +113,7 @@
 
   --duration-page-push: 400ms;
 
-  --duration-tooltip-trail: 350ms;
+  --duration-tooltip-trail: 700ms;
   --ease-tooltip-trail: cubic-bezier(0.22, 1, 0.36, 1);
   --page-push-shift: -20%;
 
