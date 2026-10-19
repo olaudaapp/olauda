@@ -11,7 +11,7 @@ import { onBeforeRouteLeave } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useIntersectionObserver } from '@vueuse/core';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
-import { Plus, ListFilter } from '@lucide/vue';
+import { ListFilter } from '@lucide/vue';
 
 import { useTasks } from '@/modules/tasks/composables/useTasks';
 import {
@@ -28,7 +28,6 @@ import TaskCard from '@/modules/tasks/components/TaskCard.vue';
 import TaskDaltonBanner from '@/modules/tasks/components/TaskDaltonBanner.vue';
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
-import { PROMINENT_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
 import { isValidType } from '@/modules/tasks/types';
 import { hasSettledEntrance } from '@/common/utils/entrance';
@@ -255,21 +254,6 @@ onDeactivated(() => {
       >
         {{ t('tasks.filters.title') }}
       </BaseButton>
-
-      <BaseTooltip
-        v-if="canCreate"
-        :content="t('tasks.actions.create')"
-        :placement="docked ? 'top' : 'bottom'"
-      >
-        <BaseButton
-          :variant="docked ? 'glass' : 'action'"
-          :size="size"
-          :aria-label="t('tasks.form.new')"
-          :icon="Plus"
-          :icon-classes="PROMINENT_ICON_CLASSES[size]"
-          @click="openCreateForm"
-        />
-      </BaseTooltip>
     </AppPageActions>
 
     <TaskDaltonBanner
