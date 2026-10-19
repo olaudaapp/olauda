@@ -28,6 +28,7 @@ import TaskCard from '@/modules/tasks/components/TaskCard.vue';
 import TaskDaltonBanner from '@/modules/tasks/components/TaskDaltonBanner.vue';
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
+import { PROMINENT_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
 import { isValidType } from '@/modules/tasks/types';
 import { hasSettledEntrance } from '@/common/utils/entrance';
@@ -264,7 +265,7 @@ onDeactivated(() => {
           :size="size"
           :aria-label="t('tasks.form.new')"
           :icon="Plus"
-          :icon-classes="size === 'lg' ? 'size-8' : 'size-6'"
+          :icon-classes="PROMINENT_ICON_CLASSES[size]"
           @click="openCreateForm"
         />
       </BaseTooltip>

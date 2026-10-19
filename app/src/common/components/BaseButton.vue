@@ -13,7 +13,7 @@ export interface Props {
   icon?: Component;
   iconPlacement?: 'leading' | 'trailing';
   iconClasses?: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   chip?: boolean;
   loading?: boolean;
   disabled?: boolean;
@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<Props>(), {
 const buttonEl = ref<HTMLButtonElement | null>(null);
 
 const iconSize = computed(
-  () => ({ xs: 16, sm: 18, md: 20, lg: 24 })[props.size],
+  () => ({ xs: 16, sm: 18, md: 20, lg: 24, xl: 24 })[props.size],
 );
 
 const classes = computed(() => {
@@ -106,7 +106,11 @@ defineExpose({
         : size === 'sm'
           ? ['min-h-8 min-w-8 py-1.5', $slots.default ? 'px-3' : 'px-1.5']
           : [
-              size === 'lg' ? 'min-h-15 min-w-15' : 'min-h-10 min-w-10',
+              {
+                md: 'min-h-10 min-w-10',
+                lg: 'min-h-12 min-w-12',
+                xl: 'min-h-15 min-w-15',
+              }[size],
               !chip && !loading && icon && $slots.default
                 ? iconPlacement === 'leading'
                   ? 'pl-3 pr-5 py-2'

@@ -2,12 +2,12 @@
 import type { ComponentPublicInstance } from 'vue';
 import type { SpringConfig } from '@/common/utils/spring';
 
-/** The collapsed bar: as large as the page actions beside it, in px. */
-const COLLAPSED_SIZE = 40;
-/** The gap between the full bar and the page actions beside or above it, in px. */
+/** The gap between the bar and the page actions beside or above it, in px. */
 const ACTIONS_GAP = 8;
 /** The page actions in the full bar's row: as tall as the bar, in px. */
 const INLINE_ACTION_SIZE = 60;
+/** The page actions beside a bar collapsed into its icons: as tall as it, in px. */
+const ICONS_ACTION_SIZE = 48;
 /**
  * How far the page scrolls down again before a bar opened by hand collapses,
  * in px: more than a finger lifting off after the tap moves it.
@@ -25,6 +25,18 @@ const SLIDE: SpringConfig = { response: 0.5, dampingRatio: 0.86 };
 /** Tenth of a pixel; the slide is measured in px. */
 const SLIDE_REST = 0.1;
 
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** An icon of the collapsed bar, and how far it sits from its tab's icon in the full bar. */
+interface Flight {
+  el: HTMLElement;
+  dx: number;
+  dy: number;
+}
+
 /** The full bar's box in the dock, read with any scaling undone. */
 interface BarGeometry {
   /** Negative where the bar reaches past the dock on a narrow screen. */
@@ -32,11 +44,11 @@ interface BarGeometry {
   width: number;
   height: number;
   dockWidth: number;
-  /**
-   * The selected tab's icon centre, from the bar's bottom left corner; read
-   * when first needed, null where there is none.
-   */
-  icon?: { x: number; y: number } | null;
+  /** The collapsed bar's size, at the bottom left corner. */
+  collapsedWidth: number;
+  collapsedHeight: number;
+  /** Read when first needed, once the tabs have settled into place. */
+  flights?: Flight[];
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -58,29 +70,52 @@ function elementOf(instance: ComponentPublicInstance | null) {
   return el instanceof HTMLElement ? el : null;
 }
 
-/** The row the page actions take at full bar height, buttons and gaps between them. */
-function inlineWidthOf(actions: HTMLElement) {
+/**
+ * The row the page actions take at `size`, buttons and gaps between them. A
+ * round button grows to the size; one with a label is wider already.
+ */
+function actionsWidthAt(actions: HTMLElement, size: number) {
   const buttons = Array.from(actions.querySelectorAll('button'));
-  return buttons.reduce(
-    (width, button, i) =>
-      width +
-      Math.max(button.offsetWidth, INLINE_ACTION_SIZE) +
-      (i > 0 ? ACTIONS_GAP : 0),
-    0,
-  );
+  return buttons.reduce((width, button, i) => {
+    const labelWidth =
+      button.offsetWidth > button.offsetHeight ? button.offsetWidth : 0;
+    return width + Math.max(labelWidth, size) + (i > 0 ? ACTIONS_GAP : 0);
+  }, 0);
 }
 
-function selectedIconOf(tabs: HTMLElement) {
-  const icon = tabs.querySelector('label:has(input:checked) svg');
-  if (!icon) return null;
+/** The centres of `els`, from the bottom left corner of `frame`, with its scaling undone. */
+function centresIn(frame: HTMLElement, els: Element[]): Point[] {
+  const box = frame.getBoundingClientRect();
+  const scale = frame.offsetWidth > 0 ? box.width / frame.offsetWidth : 1;
+  return els.map((el) => {
+    const rect = el.getBoundingClientRect();
+    return {
+      x: ((rect.left + rect.right) / 2 - box.left) / scale,
+      y: (box.bottom - (rect.top + rect.bottom) / 2) / scale,
+    };
+  });
+}
 
-  const box = tabs.getBoundingClientRect();
-  const rect = icon.getBoundingClientRect();
-  const scale = tabs.offsetWidth > 0 ? box.width / tabs.offsetWidth : 1;
-  return {
-    x: ((rect.left + rect.right) / 2 - box.left) / scale,
-    y: (box.bottom - (rect.top + rect.bottom) / 2) / scale,
-  };
+/**
+ * The icon inside each of `landings`, offset to where `sources` shows it in
+ * the full bar; one without a source starts where it rests.
+ */
+function flightsOf(
+  frame: HTMLElement,
+  landings: HTMLElement[],
+  sources: Element[],
+): Flight[] {
+  const to = centresIn(frame, landings);
+  const from = centresIn(frame, sources);
+  return landings.flatMap((landing, i) => {
+    const el = landing.firstElementChild;
+    const start = from[i];
+    const end = to[i]!;
+    if (!(el instanceof HTMLElement)) return [];
+    return [
+      { el, dx: start ? start.x - end.x : 0, dy: start ? end.y - start.y : 0 },
+    ];
+  });
 }
 </script>
 
@@ -185,9 +220,12 @@ const isBarLeaving = ref(false);
  */
 const navRef = useTemplateRef<HTMLElement>('nav');
 const barRef = useTemplateRef<HTMLElement>('bar');
+const iconsRef = useTemplateRef<HTMLElement>('icons');
 const rowWidth = ref(0);
 const barMaxWidth = ref(Infinity);
+const iconsWidth = ref(Infinity);
 const actionsInlineWidth = ref(0);
+const actionsBesideIconsWidth = ref(0);
 
 function measureRow() {
   const nav = navRef.value;
@@ -198,8 +236,12 @@ function measureRow() {
   }
   const maxWidth = barRef.value && getComputedStyle(barRef.value).maxWidth;
   if (maxWidth) barMaxWidth.value = parseFloat(maxWidth) || Infinity;
+  if (iconsRef.value) iconsWidth.value = iconsRef.value.offsetWidth;
   const actions = pageActions.dockTarget.value;
-  if (actions) actionsInlineWidth.value = inlineWidthOf(actions);
+  if (actions) {
+    actionsInlineWidth.value = actionsWidthAt(actions, INLINE_ACTION_SIZE);
+    actionsBesideIconsWidth.value = actionsWidthAt(actions, ICONS_ACTION_SIZE);
+  }
 }
 
 const isInline = computed(
@@ -210,10 +252,24 @@ const isInline = computed(
       barMaxWidth.value + ACTIONS_GAP + actionsInlineWidth.value,
 );
 
+/**
+ * Where the tabs' icons alone fit beside the page actions, the bar collapses
+ * into them instead of into a single button, and the actions match their
+ * height. Off the full bar's row, the dock is no wider than the bar.
+ */
+const keepsIcons = computed(
+  () =>
+    !!routeTab.value &&
+    hasActions.value &&
+    !isInline.value &&
+    Math.min(rowWidth.value, barMaxWidth.value) >=
+      iconsWidth.value + ACTIONS_GAP + actionsBesideIconsWidth.value,
+);
+
 watch(
-  isInline,
-  (inline) => {
-    pageActions.isDockInline.value = inline;
+  [isInline, keepsIcons],
+  ([inline, icons]) => {
+    pageActions.dockSize.value = inline ? 'xl' : icons ? 'lg' : 'md';
   },
   { immediate: true },
 );
@@ -224,9 +280,10 @@ watch([routeTab, hasActions], measureRow, { flush: 'post' });
 
 /*
  * With page actions stacked above it, the full bar only shows at the very top
- * of the page. Scrolled, it collapses into a button holding the selected
- * tab's icon, and the actions settle into one row with it. Opened by hand, it
- * stays open until the page scrolls on down.
+ * of the page. Scrolled, it collapses into its tabs' icons, or into a button
+ * holding the selected tab's icon where those don't fit, and the actions
+ * settle into one row with it. Opened by hand, it stays open until the page
+ * scrolls on down.
  */
 const { y: scrollY } = useWindowScroll();
 const isOpenedByHand = ref(false);
@@ -265,6 +322,12 @@ function expand(event: MouseEvent) {
   }
 }
 
+/** The selected tab's icon opens the bar, like the single button. */
+function selectIcon(id: string, event: MouseEvent) {
+  if (id === activeTab.value) expand(event);
+  else selectTab(id);
+}
+
 // ─── Morph ───────────────────────────────────────────────────────────────────
 
 const dockRef = useTemplateRef<HTMLElement>('dock');
@@ -272,9 +335,11 @@ const capsuleRef = useTemplateRef<HTMLElement>('capsule');
 const wideLensRef = useTemplateRef<HTMLElement>('wideLens');
 const wideRefractionRef =
   useTemplateRef<ComponentPublicInstance>('wideRefraction');
-const narrowRefractionRef =
-  useTemplateRef<ComponentPublicInstance>('narrowRefraction');
-const iconRef = useTemplateRef<HTMLElement>('icon');
+const collapsedLensRef = useTemplateRef<HTMLElement>('collapsedLens');
+const collapsedRefractionRef = useTemplateRef<ComponentPublicInstance>(
+  'collapsedRefraction',
+);
+const toggleRef = useTemplateRef<HTMLElement>('toggle');
 
 // The morph lives outside Vue's reactivity, like BaseTabs' pill: it changes
 // every frame, and only touches a few style properties.
@@ -283,58 +348,112 @@ const morph = new Spring(MORPH, MORPH_REST);
 const slide = new Spring(SLIDE, SLIDE_REST);
 if (isCollapsed.value) morph.jump(1);
 
-let bar: BarGeometry | null = null;
+let geometry: BarGeometry | null = null;
 let frameId = 0;
 
 function progressNow() {
   return morph.sample(performance.now())[0];
 }
 
+/** What the bar collapses into: its icons, or the single button. */
+function landingsNow() {
+  const landing = keepsIcons.value ? iconsRef.value : toggleRef.value;
+  if (!landing) return null;
+  const parts = keepsIcons.value ? Array.from(landing.children) : [landing];
+  return { landing, parts: parts as HTMLElement[] };
+}
+
+/** Hands the icons of both collapsed forms back to their hidden resting style. */
+function resetFlights() {
+  const icons = [
+    toggleRef.value?.firstElementChild,
+    ...Array.from(
+      iconsRef.value?.children ?? [],
+      (part) => part.firstElementChild,
+    ),
+  ];
+  for (const icon of icons) {
+    if (!(icon instanceof HTMLElement)) continue;
+    icon.style.removeProperty('translate');
+    icon.style.removeProperty('opacity');
+  }
+}
+
 function measure() {
   const tabsEl = elementOf(tabsRef.value);
   const dock = dockRef.value;
-  bar =
-    routeTab.value && tabsEl && dock
+  const landing = landingsNow()?.landing;
+  resetFlights();
+  geometry =
+    routeTab.value && tabsEl && dock && landing
       ? {
           left: tabsEl.offsetLeft,
           width: tabsEl.offsetWidth,
           height: tabsEl.offsetHeight,
           dockWidth: dock.clientWidth,
+          collapsedWidth: landing.offsetWidth,
+          collapsedHeight: landing.offsetHeight,
         }
       : null;
+  // Sized once per collapsed form, so its refraction map is drawn once.
+  const lens = collapsedLensRef.value;
+  if (geometry && lens) {
+    lens.style.width = px(geometry.collapsedWidth);
+    lens.style.height = px(geometry.collapsedHeight);
+  }
   paint(progressNow());
+}
+
+/**
+ * Pairs each icon of the collapsed bar with its tab's icon in the full one:
+ * every tab's where it keeps them all, otherwise the selected tab's.
+ */
+function measureFlights(tabsEl: HTMLElement) {
+  const frame = barRef.value;
+  const landings = landingsNow();
+  if (!frame || !landings) return [];
+  const icons = Array.from(tabsEl.querySelectorAll('label svg'));
+  const selected = tabs.value.findIndex((tab) => tab.id === activeTab.value);
+  const sources = keepsIcons.value
+    ? icons
+    : selected === -1
+      ? []
+      : icons.slice(selected, selected + 1);
+  return flightsOf(frame, landings.parts, sources);
 }
 
 /**
  * Draws the bar `progress` of the way to collapsed. One glass surface shrinks
  * from the bar's box towards its bottom left corner, clipping the tabs, which
- * fade out early, while the selected tab's icon travels with it into the
- * button. The refraction map only fits one size, so a map for each end
- * crossfades instead of being repainted every frame. Only the glass layers
- * themselves change opacity: on anything around them, it would cut them off
- * from the page behind.
+ * fade out early, while their icons travel with it into the collapsed bar,
+ * each to its own place. The refraction map only fits one size, so a map for
+ * each end crossfades instead of being repainted every frame. Only the glass
+ * layers themselves change opacity: on anything around them, it would cut
+ * them off from the page behind.
  */
 function paint(progress: number) {
   const actions = pageActions.dockTarget.value;
   const tabsEl = elementOf(tabsRef.value);
   const capsule = capsuleRef.value;
   const wideLens = wideLensRef.value;
-  const icon = iconRef.value;
-  if (!bar || !tabsEl || !capsule || !wideLens || !icon) {
+  if (!geometry || !tabsEl || !capsule || !wideLens) {
     actions?.style.removeProperty('translate');
     return;
   }
 
-  if (bar.icon === undefined) bar.icon = selectedIconOf(tabsEl);
+  geometry.flights ??= measureFlights(tabsEl);
 
   const rest = 1 - progress;
-  const left = bar.left * rest;
-  const width = COLLAPSED_SIZE + (bar.width - COLLAPSED_SIZE) * rest;
-  const height = COLLAPSED_SIZE + (bar.height - COLLAPSED_SIZE) * rest;
+  const left = geometry.left * rest;
+  const width =
+    geometry.collapsedWidth + (geometry.width - geometry.collapsedWidth) * rest;
+  const height =
+    geometry.collapsedHeight +
+    (geometry.height - geometry.collapsedHeight) * rest;
   // The glass's edges, measured in from the full bar's.
-  const insetLeft = left - bar.left;
-  const insetTop = bar.height - height;
-  const insetRight = bar.width - insetLeft - width;
+  const insetLeft = left - geometry.left;
+  const insetTop = geometry.height - height;
+  const insetRight = geometry.width - insetLeft - width;
 
   capsule.style.left = px(left);
   capsule.style.width = px(width);
@@ -343,24 +462,23 @@ function paint(progress: number) {
   tabsEl.style.clipPath = `inset(${px(insetTop)} ${px(insetRight)} 0 ${px(insetLeft)} round 9999px)`;
   tabsEl.style.opacity = `${1 - within(progress, 0, 0.4)}`;
 
-  wideLens.style.width = px(bar.width);
-  wideLens.style.height = px(bar.height);
+  wideLens.style.width = px(geometry.width);
+  wideLens.style.height = px(geometry.height);
   const wideRefraction = elementOf(wideRefractionRef.value);
   if (wideRefraction) {
-    wideRefraction.style.clipPath = `inset(${px(insetTop)} ${px(bar.width - width)} 0 0 round 9999px)`;
+    wideRefraction.style.clipPath = `inset(${px(insetTop)} ${px(geometry.width - width)} 0 0 round 9999px)`;
     wideRefraction.style.opacity = `${1 - within(progress, 0, 0.5)}`;
   }
-  const narrowRefraction = elementOf(narrowRefractionRef.value);
-  if (narrowRefraction) {
-    narrowRefraction.style.opacity = `${within(progress, 0.5, 1)}`;
+  const collapsedRefraction = elementOf(collapsedRefractionRef.value);
+  if (collapsedRefraction) {
+    collapsedRefraction.style.opacity = `${within(progress, 0.5, 1)}`;
   }
 
-  const from = bar.icon ?? {
-    x: COLLAPSED_SIZE / 2 - bar.left,
-    y: COLLAPSED_SIZE / 2,
-  };
-  icon.style.translate = `${px((bar.left + from.x - COLLAPSED_SIZE / 2) * rest)} ${px((COLLAPSED_SIZE / 2 - from.y) * rest)}`;
-  icon.style.opacity = `${within(progress, 0.2, 0.7)}`;
+  const iconOpacity = `${within(progress, 0.2, 0.7)}`;
+  for (const { el, dx, dy } of geometry.flights) {
+    el.style.translate = `${px(dx * rest)} ${px(dy * rest)}`;
+    el.style.opacity = iconOpacity;
+  }
 
   // Above the bar's right end, down into the collapsed bar's row; beside
   // the bar, they stay where the row puts them.
@@ -369,7 +487,7 @@ function paint(progress: number) {
   } else {
     actions?.style.setProperty(
       'translate',
-      `${px((bar.left + bar.width - bar.dockWidth) * rest)} ${px(-(bar.height + ACTIONS_GAP) * rest)}`,
+      `${px((geometry.left + geometry.width - geometry.dockWidth) * rest)} ${px(-(geometry.height + ACTIONS_GAP) * rest)}`,
     );
   }
 }
@@ -411,13 +529,13 @@ watch(isCollapsed, (collapsed) => {
 watch(
   activeTab,
   () => {
-    if (bar) bar.icon = undefined;
+    if (geometry) geometry.flights = undefined;
     paint(progressNow());
   },
   { flush: 'post' },
 );
 
-watch([routeTab, isInline], measure, { flush: 'post' });
+watch([routeTab, isInline, keepsIcons], measure, { flush: 'post' });
 
 // Joining the page actions' row moves the bar from the middle to the start,
 // and back on leaving it. It glides over from wherever it was, keeping the
@@ -504,8 +622,8 @@ useTabBarHeight(navRef);
             <div ref="wideLens" class="absolute bottom-0 left-0">
               <BaseGlassRefraction ref="wideRefraction" />
             </div>
-            <div class="absolute bottom-0 left-0 size-10">
-              <BaseGlassRefraction ref="narrowRefraction" />
+            <div ref="collapsedLens" class="absolute bottom-0 left-0">
+              <BaseGlassRefraction ref="collapsedRefraction" />
             </div>
             <BaseGlass :refraction="false" />
           </div>
@@ -522,19 +640,63 @@ useTabBarHeight(navRef);
             @change="selectTab"
           />
 
+          <!-- Collapsed into its icons, with the full bar's room around the
+               selected tab's pill: as tall as the page actions beside it. -->
+          <div
+            ref="icons"
+            class="absolute bottom-0 left-0 flex h-12 rounded-full border border-transparent p-1"
+            :class="
+              isCollapsed && keepsIcons
+                ? 'pointer-events-auto'
+                : 'pointer-events-none'
+            "
+            :inert="!(isCollapsed && keepsIcons)"
+          >
+            <button
+              v-for="tab in tabs"
+              :key="tab.id"
+              v-wave
+              type="button"
+              class="h-full w-12 cursor-pointer rounded-full transition-hover touch-target after:min-h-12 after:min-w-12"
+              :class="
+                tab.id === activeTab
+                  ? 'text-on-ghost'
+                  : 'text-on-ghost-muted hover:text-on-ghost'
+              "
+              :aria-label="tab.label"
+              :aria-current="tab.id === activeTab ? 'page' : undefined"
+              @click="selectIcon(tab.id, $event)"
+            >
+              <span
+                class="flex size-full items-center justify-center rounded-full opacity-0"
+                :class="{ 'bg-ghost-hover': tab.id === activeTab }"
+              >
+                <component
+                  :is="tab.icon"
+                  :size="24"
+                  :stroke-width="1.8"
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+          </div>
+
+          <!-- Collapsed into one button, as large as the page actions beside it -->
           <button
+            ref="toggle"
             v-wave
             type="button"
             class="absolute bottom-0 left-0 size-10 cursor-pointer rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12"
-            :class="isCollapsed ? 'pointer-events-auto' : 'pointer-events-none'"
-            :inert="!isCollapsed"
+            :class="
+              isCollapsed && !keepsIcons
+                ? 'pointer-events-auto'
+                : 'pointer-events-none'
+            "
+            :inert="!(isCollapsed && !keepsIcons)"
             :aria-label="t('shell.tab_bar.actions.expand')"
             @click="expand"
           >
-            <span
-              ref="icon"
-              class="flex size-full items-center justify-center opacity-0"
-            >
+            <span class="flex size-full items-center justify-center opacity-0">
               <component
                 :is="activeIcon"
                 v-if="activeIcon"
