@@ -18,6 +18,17 @@ import {
  * the tab bar below it. `docked` lets the page shape them for either place;
  * `size` is the buttons' size there, as large as the tab bar beside them.
  */
+withDefaults(
+  defineProps<{
+    /**
+     * Places these actions after those of the page inside, at the outer end,
+     * for a layout whose actions stay while its pages change.
+     */
+    trailing?: boolean;
+  }>(),
+  { trailing: false },
+);
+
 defineSlots<{
   default(props: { docked: boolean; size: PageActionSize }): unknown;
 }>();
@@ -68,7 +79,10 @@ const target = computed(() =>
       "
       :enter-from-class="hasSidebar ? 'opacity-0' : 'scale-0'"
     >
-      <div class="flex origin-right items-center gap-2">
+      <div
+        class="flex origin-right items-center gap-2"
+        :class="{ 'order-last': trailing }"
+      >
         <slot :docked="!hasSidebar" :size="size"></slot>
       </div>
     </Transition>

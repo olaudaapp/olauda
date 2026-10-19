@@ -891,7 +891,7 @@ useTabBarHeight(navRef);
 
       <div
         :ref="pageActions.dockTarget"
-        class="pointer-events-auto absolute right-0 bottom-0"
+        class="pointer-events-auto absolute right-0 bottom-0 flex items-center gap-2"
       ></div>
     </div>
   </div>
