@@ -7,7 +7,10 @@
     }
   },
   "tab_bar": {
-    "label": "Main Navigation"
+    "label": "Main Navigation",
+    "actions": {
+      "expand": "Show Tabs"
+    }
   },
   "not_found": {
     "title": "Page Not Found",

@@ -131,7 +131,7 @@ One term per concept, in both languages.
 | `placeholder`, `hint` | Example text in a field; helper text at a field |
 | `count` | A plural, with pipes |
 | `empty` | An empty state: a string, or `{ title, description }` |
-| `help` | An info popover: `{ title, description?, sections: [{ title, description }] }`, rendered by `BaseInfoButton` |
+| `help` | An info popover: `{ title, description?, sections: [{ title, description }] }`, rendered by `BaseInfoButton`, or by `BaseHelpSummary` at the top of a settings page, which shows the description with a link to the rest |
 | `actions` | Buttons and menu items |
 | `fields`, `columns`, `tabs`, `placeholders`, `descriptions` | Collections of the role their name says |
 | `options` | Choice values, keyed by the API value |

@@ -56,6 +56,7 @@
   },
   "help": {
     "title": "About Private Tasks",
+    "description": "Your own tasks, encrypted and visible only to you.",
     "sections": [
       {
         "title": "Only Visible to You",

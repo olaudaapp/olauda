@@ -3,7 +3,8 @@ import { computed } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 
 const props = defineProps<{
-  to: RouteLocationRaw;
+  /** Without a target, the link is a button that only emits `click`. */
+  to?: RouteLocationRaw;
   inline?: boolean;
 }>();
 
@@ -34,7 +35,11 @@ const classes = computed(() => [
     <slot></slot>
   </a>
 
-  <router-link v-else :to="to" :class="classes">
+  <router-link v-else-if="to" :to="to" :class="classes">
     <slot></slot>
   </router-link>
+
+  <button v-else type="button" :class="classes">
+    <slot></slot>
+  </button>
 </template>

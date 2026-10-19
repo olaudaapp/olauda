@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAppShortcuts } from '@/shell/composables/useAppShortcuts';
 import { provideHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
+import { providePageActions } from '@/shell/composables/usePageActions';
 import AppHeader from '@/shell/components/AppHeader.vue';
 import AppSidebar from '@/shell/components/AppSidebar.vue';
 import AppTabBar from '@/shell/components/AppTabBar.vue';
@@ -25,6 +26,7 @@ const headerTitle = computed(() =>
   route.meta.headerTitle ? t(route.meta.headerTitle) : undefined,
 );
 const headerOverlay = provideHeaderOverlay();
+providePageActions();
 
 const header = useTemplateRef('header');
 const topBarSlot = useTemplateRef('topBarSlot');

@@ -21,31 +21,31 @@ import {
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
 import { useDueSections } from '@/modules/tasks/composables/useDueSections';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import type { HelpSection } from '@/common/types';
+import { useDaltonBanner } from '@/modules/tasks/composables/useDaltonBanner';
 
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
 import TaskCard from '@/modules/tasks/components/TaskCard.vue';
+import TaskDaltonBanner from '@/modules/tasks/components/TaskDaltonBanner.vue';
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
+import AppPageActions from '@/shell/components/AppPageActions.vue';
 
-import type { ItemType } from '@/modules/tasks/types';
-import { entranceDelay, hasSettledEntrance } from '@/common/utils/entrance';
+import { isValidType } from '@/modules/tasks/types';
+import { hasSettledEntrance } from '@/common/utils/entrance';
 import { collapseHeight, collapseTransition } from '@/common/utils/collapse';
 
 const showFilterModal = ref(false);
 
-const i18n = useI18n();
-const t = i18n.t.bind(i18n);
-const tm = i18n.tm.bind(i18n);
+const { t } = useI18n();
 
 const { activeGroupDaltonEnabled } = useGroups();
 
-const tabItems = computed(() => [
-  { id: 'all', label: t('tasks.tabs.all') },
-  { id: 'homework', label: t('tasks.tabs.homework') },
+const typeOptions = computed(() => [
+  { label: t('tasks.filters.types.all'), value: 'all' },
+  { label: t('tasks.filters.types.homework'), value: 'homework' },
   ...(activeGroupDaltonEnabled.value
-    ? [{ id: 'dalton', label: t('tasks.tabs.dalton') }]
+    ? [{ label: t('tasks.filters.types.dalton'), value: 'dalton' }]
     : []),
-  { id: 'exam', label: t('tasks.tabs.exams') },
+  { label: t('tasks.filters.types.exam'), value: 'exam' },
 ]);
 
 const {
@@ -101,9 +101,23 @@ const visibleItems = computed(() =>
 
 const { rows } = useDueSections(visibleItems, isPinned);
 
+const typeFilter = computed({
+  get: () => tab.value,
+  set: (type: string) => {
+    if (isValidType(type)) goTab(type);
+  },
+});
+
 const hasActiveFilters = computed(
-  () => subjectFilter.value !== '' || showOldEntries.value || hideChecked.value,
+  () =>
+    tab.value !== 'all' ||
+    subjectFilter.value !== '' ||
+    showOldEntries.value ||
+    hideChecked.value,
 );
+
+const { daltonTime, showDaltonBanner, dismissDaltonBanner, showDaltonTasks } =
+  useDaltonBanner(tab, goTab);
 
 const personalizedNotice = useDismissibleNotice('personalizedTasks');
 
@@ -115,7 +129,12 @@ const showPersonalizedNotice = computed(
     !initialLoad.value,
 );
 
-// The Dalton tab disappears with the setting, also for a link that opened it.
+const listSpacing = computed(() => {
+  if (showPersonalizedNotice.value) return 'mt-3';
+  return showDaltonBanner.value ? 'mt-4' : 'mt-0';
+});
+
+// The Dalton type disappears with the setting, also for a link that chose it.
 watch(
   [activeGroupDaltonEnabled, tab],
   ([daltonEnabled, activeTab]) => {
@@ -137,10 +156,8 @@ onActivated(() => {
 
 const showSkeleton = computed(() => loading.value && initialLoad.value);
 
-/** The header, then the tabs and filter beside them, then the list. */
-const TABS_ENTRANCE_ORDER = 1;
-const FILTER_ENTRANCE_ORDER = 2;
-const LIST_ENTRANCE_ORDER = 3;
+/** The banners above the list, then the list. */
+const LIST_ENTRANCE_ORDER = 1;
 
 // Stays in the flow while it folds away, so the rows below follow it up.
 function collapseLeavingRow(el: Element, done: () => void) {
@@ -206,101 +223,74 @@ onDeactivated(() => {
 
 <template>
   <div class="flex flex-1 flex-col p-4">
-    <div :class="{ 'animate-enter': !hasEntered }">
-      <BasePageHeader>
-        <template #info>
-          <BaseInfoButton
-            :title="t('tasks.help.title')"
-            :description="t('tasks.help.description')"
-            :sections="tm('tasks.help.sections') as HelpSection[]"
-          />
-        </template>
-
-        <template #action>
-          <BaseRow class="flex-nowrap!">
-            <!-- Below md the filter row under the tabs would cost a whole line
-                 for one button, so the button joins the header actions instead.
-                 There is no room for its label there, and a tooltip never opens
-                 on a touch device, so the active state has to read from the
-                 button itself: it stays filled while a filter is on. -->
-            <BaseTooltip
-              :content="t('tasks.filters.title')"
-              placement="bottom"
-              class="md:hidden"
-            >
-              <BaseButton
-                variant="ghost"
-                :surface="hasActiveFilters"
-                :aria-label="
-                  hasActiveFilters
-                    ? t('tasks.filters.title_active')
-                    : t('tasks.filters.title')
-                "
-                :icon="ListFilter"
-                @click="showFilterModal = true"
-              />
-            </BaseTooltip>
-
-            <BaseTooltip
-              v-if="canCreate"
-              :content="t('tasks.actions.create')"
-              placement="bottom"
-            >
-              <BaseButton
-                variant="action"
-                :aria-label="t('tasks.form.new')"
-                :icon="Plus"
-                icon-classes="size-6"
-                @click="openCreateForm"
-              />
-            </BaseTooltip>
-          </BaseRow>
-        </template>
-      </BasePageHeader>
-    </div>
-
-    <div class="flex gap-x-2 md:justify-between">
-      <div
-        class="min-w-0 grow"
-        :class="{ 'animate-enter': !hasEntered }"
-        :style="{ '--enter-delay': entranceDelay(TABS_ENTRANCE_ORDER) }"
+    <AppPageActions v-slot="{ docked, size }">
+      <!-- Docked there is no room for the label, and a tooltip never opens on
+           a touch device, so the active state has to read from the button
+           itself: it turns solid while a filter is on. -->
+      <BaseTooltip
+        v-if="docked"
+        :content="t('tasks.filters.title')"
+        placement="top"
       >
-        <BaseTabs
-          :items="tabItems"
-          :active-id="tab"
-          @change="(id) => goTab(id as ItemType)"
+        <BaseButton
+          :variant="hasActiveFilters ? 'action' : 'glass'"
+          :size="size"
+          :aria-label="
+            hasActiveFilters
+              ? t('tasks.filters.title_active')
+              : t('tasks.filters.title')
+          "
+          :icon="ListFilter"
+          @click="showFilterModal = true"
         />
-      </div>
-
-      <div
-        class="max-md:hidden"
-        :class="{ 'animate-enter': !hasEntered }"
-        :style="{ '--enter-delay': entranceDelay(FILTER_ENTRANCE_ORDER) }"
+      </BaseTooltip>
+      <BaseButton
+        v-else
+        variant="ghost"
+        :icon="ListFilter"
+        :surface="hasActiveFilters"
+        @click="showFilterModal = true"
       >
-        <BaseRow>
-          <BaseButton
-            variant="ghost"
-            :icon="ListFilter"
-            :surface="hasActiveFilters"
-            @click="showFilterModal = true"
-          >
-            {{ t('tasks.filters.title') }}
-          </BaseButton>
-        </BaseRow>
-      </div>
-    </div>
+        {{ t('tasks.filters.title') }}
+      </BaseButton>
+
+      <BaseTooltip
+        v-if="canCreate"
+        :content="t('tasks.actions.create')"
+        :placement="docked ? 'top' : 'bottom'"
+      >
+        <BaseButton
+          :variant="docked ? 'glass' : 'action'"
+          :size="size"
+          :aria-label="t('tasks.form.new')"
+          :icon="Plus"
+          :icon-classes="size === 'lg' ? 'size-8' : 'size-6'"
+          @click="openCreateForm"
+        />
+      </BaseTooltip>
+    </AppPageActions>
+
+    <TaskDaltonBanner
+      :show="showDaltonBanner"
+      :time="daltonTime"
+      :entrance="!hasEntered"
+      class="w-full max-w-192 mx-auto"
+      @dismiss="dismissDaltonBanner"
+      @show-tasks="showDaltonTasks"
+    />
 
     <CoursePersonalizedViewNotice
       :show="showPersonalizedNotice"
       :entrance="!hasEntered"
-      class="mt-4 w-full max-w-192 mx-auto"
+      class="w-full max-w-192 mx-auto"
+      :class="{ 'mt-3': showDaltonBanner }"
       @dismiss="personalizedNotice.dismiss"
     />
 
-    <!-- Tightens in step with the notice opening above it. -->
+    <!-- Opens up and tightens in step with the banners above it. -->
     <div
       class="relative flex w-full max-w-192 flex-1 flex-col gap-3 mx-auto transition-[margin-top] duration-500 ease-(--ease-settle)"
-      :class="showPersonalizedNotice ? 'mt-3' : 'mt-8'"
+      :class="listSpacing"
     >
       <!-- Taken out of the flow while it fades, so the cards arriving in its
            place overlap it instead of waiting below it. -->
@@ -423,6 +413,17 @@ onDeactivated(() => {
 
       <template #content>
         <div class="flex flex-col -mx-4">
+          <BaseList
+            v-model="typeFilter"
+            select
+            :options="typeOptions"
+            :title="t('tasks.fields.type')"
+          >
+            <template #label>
+              {{ t('tasks.fields.type') }}
+            </template>
+          </BaseList>
+
           <BaseList
             v-model="subjectFilter"
             select

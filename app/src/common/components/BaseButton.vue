@@ -5,7 +5,7 @@ import { X } from '@lucide/vue';
 
 export interface Props {
   type?: 'button' | 'submit' | 'reset';
-  variant?: 'action' | 'ghost' | 'danger' | 'success' | 'input';
+  variant?: 'action' | 'ghost' | 'danger' | 'success' | 'input' | 'glass';
   on?: 'ghost' | 'action' | 'danger';
   full?: boolean;
   form?: boolean;
@@ -13,7 +13,7 @@ export interface Props {
   icon?: Component;
   iconPlacement?: 'leading' | 'trailing';
   iconClasses?: string;
-  size?: 'xs' | 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   chip?: boolean;
   loading?: boolean;
   disabled?: boolean;
@@ -39,7 +39,9 @@ const props = withDefaults(defineProps<Props>(), {
 
 const buttonEl = ref<HTMLButtonElement | null>(null);
 
-const iconSize = computed(() => ({ xs: 16, sm: 18, md: 20 })[props.size]);
+const iconSize = computed(
+  () => ({ xs: 16, sm: 18, md: 20, lg: 24 })[props.size],
+);
 
 const classes = computed(() => {
   const onClasses: Record<NonNullable<Props['on']>, string> = {
@@ -71,6 +73,8 @@ const classes = computed(() => {
       'bg-success text-on-success',
       'hover:bg-success-hover active:bg-success-hover',
     ].join(' '),
+    // The hover tint is a layer of its own, between the glass and the contents.
+    glass: 'bg-transparent text-on-ghost hover-overlay',
   };
 
   return variantClasses[props.variant ?? 'ghost'];
@@ -102,7 +106,7 @@ defineExpose({
         : size === 'sm'
           ? ['min-h-8 min-w-8 py-1.5', $slots.default ? 'px-3' : 'px-1.5']
           : [
-              'min-h-10 min-w-10',
+              size === 'lg' ? 'min-h-15 min-w-15' : 'min-h-10 min-w-10',
               !chip && !loading && icon && $slots.default
                 ? iconPlacement === 'leading'
                   ? 'pl-3 pr-5 py-2'
@@ -118,7 +122,12 @@ defineExpose({
     :aria-busy="loading"
     :aria-disabled="disabled"
   >
-    <BaseSpinner v-if="loading" :on="variant" :size="`${iconSize}`" />
+    <BaseGlass v-if="variant === 'glass'" class="-z-2" />
+    <BaseSpinner
+      v-if="loading"
+      :on="variant === 'glass' ? 'ghost' : variant"
+      :size="`${iconSize}`"
+    />
     <template v-else-if="!chip">
       <component
         :is="icon"

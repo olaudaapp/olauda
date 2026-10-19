@@ -84,6 +84,9 @@
         "description": "Fasst Freistunden mit den Pausen um sie herum zusammen, statt die Pausen einzeln zu zeigen."
       }
     },
+    "todos": {
+      "title": "Private Aufgaben"
+    },
     "security": {
       "title": "Sicherheit",
       "description": "Passwort, Zwei-Faktor-Authentifizierung und Geräte"

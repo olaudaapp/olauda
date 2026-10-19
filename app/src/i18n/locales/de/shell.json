@@ -7,7 +7,10 @@
     }
   },
   "tab_bar": {
-    "label": "Hauptnavigation"
+    "label": "Hauptnavigation",
+    "actions": {
+      "expand": "Tabs anzeigen"
+    }
   },
   "not_found": {
     "title": "Seite nicht gefunden",

@@ -2,10 +2,13 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
+import type { HelpSection } from '@/common/types';
 import type { UnitOption } from '@/common/components/BaseSelect.vue';
 import type { ArchiveCheckedTasks } from '@/modules/tasks/types';
 
-const { t } = useI18n();
+const i18n = useI18n();
+const t = i18n.t.bind(i18n);
+const tm = i18n.tm.bind(i18n);
 const { settings, updateSetting } = usePageSettings('tasks');
 
 const ARCHIVE_CHECKED_OPTIONS: ArchiveCheckedTasks[] = [
@@ -24,6 +27,12 @@ const archiveCheckedOptions = computed<UnitOption[]>(() =>
 
 <template>
   <div class="flex flex-col gap-8">
+    <BaseHelpSummary
+      :title="t('tasks.help.title')"
+      :description="t('tasks.help.description')"
+      :sections="tm('tasks.help.sections') as HelpSection[]"
+    />
+
     <section class="flex flex-col gap-2">
       <h3>{{ t('account.settings.tasks.list') }}</h3>
 

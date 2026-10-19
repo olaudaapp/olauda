@@ -9,12 +9,6 @@
     "dalton": "Dalton",
     "exam": "Exam"
   },
-  "tabs": {
-    "all": "All",
-    "homework": "Homework",
-    "dalton": "Dalton",
-    "exams": "Exams"
-  },
   "sections": {
     "pinned": "Pinned",
     "unpinned": "Other Tasks",
@@ -29,12 +23,19 @@
   "filters": {
     "title": "Filter",
     "title_active": "Filter (On)",
+    "types": {
+      "all": "All types",
+      "homework": "Homework",
+      "dalton": "Dalton",
+      "exam": "Exams"
+    },
     "all_subjects": "All subjects",
     "archive": "Archive",
     "hide_completed": "Hide Completed"
   },
   "fields": {
     "title": "Title",
+    "type": "Type",
     "subject": "Subject",
     "custom_subject": "Custom Subject",
     "course": "Course",
@@ -147,8 +148,14 @@
     "report_task": "Report Task",
     "reset_filters": "Reset Filters",
     "show_all": "Show All Tasks",
+    "show_dalton": "Show Dalton Tasks",
     "view_existing": "View Existing",
     "create_anyway": "Create Anyway"
+  },
+  "dalton_lesson": {
+    "title": "Find Dalton Assignment",
+    "description_upcoming": "Dalton starts in {count} minute. | Dalton starts in {count} minutes.",
+    "description_running": "{count} minute until the lesson ends. | {count} minutes until the lesson ends."
   },
   "errors": {
     "load": "Couldn’t load the tasks.",

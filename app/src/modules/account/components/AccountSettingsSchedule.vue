@@ -2,10 +2,13 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
+import type { HelpSection } from '@/common/types';
 import type { UnitOption } from '@/common/components/BaseSelect.vue';
 import type { NowMarkerTime } from '@/modules/schedule/types';
 
-const { t } = useI18n();
+const i18n = useI18n();
+const t = i18n.t.bind(i18n);
+const tm = i18n.tm.bind(i18n);
 const { settings, updateSetting } = usePageSettings('schedule');
 
 const NOW_MARKER_TIME_OPTIONS: NowMarkerTime[] = ['remaining', 'duration'];
@@ -20,6 +23,18 @@ const nowMarkerTimeOptions = computed<UnitOption[]>(() =>
 
 <template>
   <div class="flex flex-col gap-8">
+    <BaseHelpSummary
+      :title="t('schedule.help.title')"
+      :description="t('schedule.help.description')"
+      :sections="tm('schedule.help.sections') as HelpSection[]"
+    >
+      <img
+        :alt="t('schedule.help.image')"
+        src="https://res.cloudinary.com/dwysdpvcm/image/upload/v1765474359/Stundenplan_Ausfall_Grafik_b34pcq.webp"
+        class="w-full mt-4 rounded-lg"
+      />
+    </BaseHelpSummary>
+
     <section class="flex flex-col gap-2">
       <h3>{{ t('account.settings.schedule.today') }}</h3>
 

@@ -1,0 +1,79 @@
+import { computed, type Ref } from 'vue';
+import { useLocalStorage } from '@vueuse/core';
+import { useQuery } from '@tanstack/vue-query';
+import { useUserStore } from '@/modules/account/stores/useUserStore';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useDaltonTime } from '@/modules/schedule/composables/useDaltonTime';
+import type { ItemType } from '@/modules/tasks/types';
+import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
+
+// Only on this device: a hint for one lesson is not worth saving to the
+// account, so another device may show it again.
+const DISMISSED_STORAGE_KEY = 'olauda:dismissed-dalton-banners';
+
+/**
+ * Points to the member's open Dalton tasks while Dalton is coming up or
+ * running. Without any, there is nothing to point to.
+ */
+export function useDaltonBanner(
+  tab: Readonly<Ref<ItemType>>,
+  goTab: (type: ItemType) => void,
+) {
+  const groupId = useGroupPageId();
+  const userStore = useUserStore();
+  const { daltonTime } = useDaltonTime();
+  const dismissed = useLocalStorage<string[]>(DISMISSED_STORAGE_KEY, []);
+
+  /** One Dalton time of one group on one day, dismissed on its own. */
+  const daltonTimeKey = computed(() => {
+    const time = daltonTime.value;
+    return time && `${groupId}:${time.date}:${time.firstSlot}`;
+  });
+
+  const isDismissed = computed(
+    () =>
+      !!daltonTimeKey.value && dismissed.value.includes(daltonTimeKey.value),
+  );
+
+  // Only asked for around Dalton, and the same list the Dalton filter loads.
+  const openDaltonTasks = useQuery(
+    computed(() => ({
+      ...taskListQuery(groupId, {
+        type: 'dalton',
+        archived: false,
+        hideChecked: true,
+        personalized: userStore.user?.personalized ?? false,
+      }),
+      enabled: !!daltonTimeKey.value && !isDismissed.value,
+    })),
+  );
+  const hasOpenDaltonTasks = computed(
+    () => (openDaltonTasks.data.value?.items.length ?? 0) > 0,
+  );
+
+  const showDaltonBanner = computed(
+    () =>
+      !!daltonTimeKey.value &&
+      tab.value !== 'dalton' &&
+      !isDismissed.value &&
+      hasOpenDaltonTasks.value,
+  );
+
+  function dismissDaltonBanner() {
+    const key = daltonTimeKey.value;
+    const date = daltonTime.value?.date;
+    if (!key || !date) return;
+    // Earlier days' entries can never match again.
+    dismissed.value = [
+      ...dismissed.value.filter((entry) => entry.includes(`:${date}:`)),
+      key,
+    ];
+  }
+
+  function showDaltonTasks() {
+    goTab('dalton');
+    dismissDaltonBanner();
+  }
+
+  return { daltonTime, showDaltonBanner, dismissDaltonBanner, showDaltonTasks };
+}
