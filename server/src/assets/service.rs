@@ -1,6 +1,7 @@
 use super::{
     dto::{FileDto, GroupAvatarUploadDto, UploadDto},
     file_kind::{self, FileKind},
+    quota,
 };
 use crate::{
     common::cloudinary::{AssetFolder, Cloudinary, CloudinaryError, ResourceType},
@@ -11,6 +12,7 @@ use axum::{
     extract::{Multipart, multipart::MultipartError},
     http::StatusCode,
 };
+use chrono::Utc;
 use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 
@@ -189,6 +191,20 @@ impl AssetService {
             return Err(file_too_large(kind.max_bytes()));
         }
 
+        // Recorded before its preview, so a document over the quota stores
+        // nothing at all.
+        let document = self
+            .record(
+                uploader,
+                NewAsset {
+                    purpose: AssetPurpose::Attachment,
+                    kind,
+                    name: file.name.clone(),
+                },
+                &identified.bytes,
+            )
+            .await?;
+
         let thumbnail = match identified
             .thumbnail
             .and_then(|bytes| Some((file_kind::sniff(&bytes)?, bytes)))
@@ -200,14 +216,7 @@ impl AssetService {
         };
 
         let stored = self
-            .store(
-                uploader,
-                AssetPurpose::Attachment,
-                kind,
-                identified.bytes,
-                file.name.clone(),
-                thumbnail.as_ref(),
-            )
+            .transfer(document, identified.bytes, thumbnail.as_ref())
             .await?;
 
         Ok(UploadDto {
@@ -232,7 +241,13 @@ impl AssetService {
         kind: FileKind,
         bytes: Vec<u8>,
     ) -> Option<StoredAsset> {
-        self.store(uploader, AssetPurpose::Thumbnail, kind, bytes, None, None)
+        let preview = NewAsset {
+            purpose: AssetPurpose::Thumbnail,
+            kind,
+            name: None,
+        };
+
+        self.store(uploader, preview, bytes)
             .await
             .inspect_err(|e| tracing::warn!("Storing an office preview failed: {e:?}"))
             .ok()
@@ -251,16 +266,12 @@ impl AssetService {
             return Err(file_too_large(kind.max_bytes()));
         }
 
-        let stored = self
-            .store(
-                uploader,
-                AssetPurpose::GroupAvatar,
-                kind,
-                file.bytes,
-                None,
-                None,
-            )
-            .await?;
+        let picture = NewAsset {
+            purpose: AssetPurpose::GroupAvatar,
+            kind,
+            name: None,
+        };
+        let stored = self.store(uploader, picture, file.bytes).await?;
 
         Ok(GroupAvatarUploadDto {
             id: stored.id,
@@ -268,41 +279,87 @@ impl AssetService {
         })
     }
 
-    /// Records the asset before uploading it, so no file can reach Cloudinary
-    /// without the sweep knowing about it, not even if the server stops
-    /// midway. A failed upload takes its record with it.
     async fn store(
         &self,
         uploader: Uuid,
-        purpose: AssetPurpose,
-        kind: FileKind,
+        asset: NewAsset,
         bytes: Vec<u8>,
-        name: Option<String>,
-        thumbnail: Option<&StoredAsset>,
     ) -> AppResult<StoredAsset> {
-        let resource_type = kind.resource_type();
-        let raw_extension = match kind {
+        let recorded = self.record(uploader, asset, &bytes).await?;
+        self.transfer(recorded, bytes, None).await
+    }
+
+    /// Records the asset before it is uploaded, so no file can reach
+    /// Cloudinary without the sweep knowing about it, not even if the server
+    /// stops midway. Checking the quota in the same transaction makes the
+    /// record itself count against it from the start.
+    async fn record(
+        &self,
+        uploader: Uuid,
+        asset: NewAsset,
+        bytes: &[u8],
+    ) -> AppResult<RecordedAsset> {
+        let resource_type = asset.kind.resource_type();
+        let raw_extension = match asset.kind {
             FileKind::Office(office) => Some(office.extension()),
             FileKind::Image(_) | FileKind::Pdf => None,
         };
-        let folder = purpose.folder();
+        let folder = asset.purpose.folder();
         let public_id = folder.new_public_id(raw_extension);
+        let byte_size = i64::try_from(bytes.len())
+            .map_err(|_| AppError::internal("File size is out of the database's range"))?;
+
+        // One clock for the quota and the record, so the upload counts exactly
+        // as long as the quota's windows say.
+        let now = Utc::now();
+        let mut tx = self.db.begin().await?;
+
+        if quota::applies_to(asset.purpose) {
+            quota::reserve(&mut tx, uploader, bytes.len(), now).await?;
+        }
 
         let id = sqlx::query_scalar!(
             r#"INSERT INTO assets
-                   (public_id, resource_type, purpose, format, original_name, thumbnail_id, uploaded_by)
-               VALUES ($1, $2, $3, $4, $5, $6, $7)
+                   (public_id, resource_type, purpose, format, original_name, byte_size,
+                    uploaded_by, uploaded_at)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                RETURNING id"#,
             public_id,
             resource_type as ResourceType,
-            purpose as AssetPurpose,
-            kind.format(),
-            name,
-            thumbnail.map(|t| t.id),
-            uploader
+            asset.purpose as AssetPurpose,
+            asset.kind.format(),
+            asset.name,
+            byte_size,
+            uploader,
+            now
         )
-        .fetch_one(&self.db)
+        .fetch_one(&mut *tx)
         .await?;
+
+        tx.commit().await?;
+
+        Ok(RecordedAsset {
+            id,
+            public_id,
+            folder,
+            resource_type,
+        })
+    }
+
+    /// Uploads the file of a recorded asset. A failed upload takes its record
+    /// with it.
+    async fn transfer(
+        &self,
+        recorded: RecordedAsset,
+        bytes: Vec<u8>,
+        thumbnail: Option<&StoredAsset>,
+    ) -> AppResult<StoredAsset> {
+        let RecordedAsset {
+            id,
+            public_id,
+            folder,
+            resource_type,
+        } = recorded;
 
         let uploaded = match self
             .cloudinary
@@ -332,10 +389,11 @@ impl AssetService {
         let width = uploaded.width.filter(|&w| w > 0);
         let height = uploaded.height.filter(|&h| h > 0);
         sqlx::query!(
-            r#"UPDATE assets SET width = $2, height = $3 WHERE id = $1"#,
+            r#"UPDATE assets SET width = $2, height = $3, thumbnail_id = $4 WHERE id = $1"#,
             id,
             width,
-            height
+            height,
+            thumbnail.map(|t| t.id)
         )
         .execute(&self.db)
         .await?;
@@ -347,6 +405,21 @@ impl AssetService {
             height,
         })
     }
+}
+
+/// What a file about to be recorded is, once its content was identified.
+struct NewAsset {
+    purpose: AssetPurpose,
+    kind: FileKind,
+    name: Option<String>,
+}
+
+/// An asset in the inventory whose file is not in Cloudinary yet.
+struct RecordedAsset {
+    id: Uuid,
+    public_id: String,
+    folder: AssetFolder,
+    resource_type: ResourceType,
 }
 
 struct StoredAsset {

@@ -90,8 +90,8 @@ async function onCropConfirmed(blob: Blob) {
 
   try {
     avatar.value = await uploadGroupAvatar(blob);
-  } catch {
-    toast.error(t('groups.errors.upload_picture'));
+  } catch (e) {
+    toast.error(apiErrorMessage(e, t('groups.errors.upload_picture')));
   } finally {
     savingAvatar.value = false;
   }

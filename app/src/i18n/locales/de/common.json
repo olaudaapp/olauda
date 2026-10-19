@@ -59,6 +59,7 @@
   "profile_picture": "Profilbild",
   "errors": {
     "rate_limited": "Zu viele Versuche. Warte kurz und versuche es dann erneut.",
+    "too_many_uploads": "Zu viele Dateien hochgeladen. Versuche es später erneut.",
     "copy_link": "Der Link konnte nicht kopiert werden."
   },
   "success": {

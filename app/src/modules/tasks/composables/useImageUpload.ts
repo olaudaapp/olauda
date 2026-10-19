@@ -211,14 +211,15 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
       } else {
         // The picker filters by name and type; only the server sees whether
         // the content really is one of the accepted kinds.
-        const unsupported = results.some(
-          (result) =>
-            result.status === 'rejected' &&
-            apiErrorCode(result.reason) === 'UNSUPPORTED_FILE',
+        const failures = results
+          .filter((result) => result.status === 'rejected')
+          .map((result) => result.reason as unknown);
+        const unsupported = failures.some(
+          (reason) => apiErrorCode(reason) === 'UNSUPPORTED_FILE',
         );
         uploadError.value = unsupported
           ? t('tasks.errors.file_unsupported')
-          : t('tasks.errors.upload_files');
+          : apiErrorMessage(failures[0], t('tasks.errors.upload_files'));
         progressToast.settle(uploadError.value, { type: 'error' });
       }
     } catch {
