@@ -9543,15 +9543,10 @@
         "type": "object",
         "required": [
           "userCount",
-          "pendingSignUps",
           "adminCount",
-          "bannedCount",
           "newUsersThisWeek",
-          "activeUsersThisWeek",
           "groupCount",
           "newGroupsThisWeek",
-          "itemCount",
-          "newItemsThisWeek",
           "reportCount"
         ],
         "properties": {
@@ -9559,16 +9554,7 @@
             "type": "integer",
             "format": "int64"
           },
-          "pendingSignUps": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Sign-ups whose link has not been opened yet; they are no accounts."
-          },
           "adminCount": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "bannedCount": {
             "type": "integer",
             "format": "int64"
           },
@@ -9576,24 +9562,11 @@
             "type": "integer",
             "format": "int64"
           },
-          "activeUsersThisWeek": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Accounts that opened the app in the last 7 days, the same measure as\nthe account activity breakdown."
-          },
           "groupCount": {
             "type": "integer",
             "format": "int64"
           },
           "newGroupsThisWeek": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "itemCount": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "newItemsThisWeek": {
             "type": "integer",
             "format": "int64"
           },

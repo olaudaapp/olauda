@@ -5,7 +5,6 @@ import AdminCategoryBarChart from '@/modules/admin/components/AdminCategoryBarCh
 import AdminDailyBarChart from '@/modules/admin/components/AdminDailyBarChart.vue';
 import AdminWeeklyRhythmHeatmap from '@/modules/admin/components/AdminWeeklyRhythmHeatmap.vue';
 import AdminAccounts from '@/modules/admin/components/AdminAccounts.vue';
-import AdminStatTrend from '@/modules/admin/components/AdminStatTrend.vue';
 import AdminTimeSeriesChart, {
   type SeriesSummary,
 } from '@/modules/admin/components/AdminTimeSeriesChart.vue';
@@ -20,26 +19,9 @@ interface DailyLineChart {
   summary: SeriesSummary;
 }
 
-const { stats, dailyActivity, weeklyRhythm, clientStats, loadingStats } =
+const { dailyActivity, weeklyRhythm, clientStats, loadingStats } =
   useAdminStats();
 const { t, n } = useI18n();
-
-const headlineStats = computed(() =>
-  stats.value
-    ? [
-        {
-          key: 'users',
-          value: stats.value.userCount,
-          increase: stats.value.newUsersThisWeek,
-        },
-        {
-          key: 'tasks',
-          value: stats.value.itemCount,
-          increase: stats.value.newItemsThisWeek,
-        },
-      ]
-    : [],
-);
 
 // Paired for the two-column grid: usage, growth, then content and security.
 // Sign-ins stay bars, because their stacked outcomes only add up as bars.
@@ -110,47 +92,10 @@ const browserBars = computed(() =>
 <template>
   <BasePageHeader>{{ t('admin.analytics.title') }}</BasePageHeader>
 
-  <div v-if="loadingStats && !stats" class="flex justify-center p-10">
+  <div v-if="loadingStats" class="flex justify-center p-10">
     <BaseSpinner on="ghost" size="24px" />
   </div>
-  <div v-else-if="stats" class="flex flex-col gap-7">
-    <div class="grid md:grid-cols-2 xl:grid-cols-3 px-4 gap-8">
-      <div v-for="s in headlineStats" :key="s.key">
-        <div class="text-base font-medium text-on-ghost-muted">
-          {{ t(`admin.overview.stats.${s.key}`) }}
-        </div>
-        <AdminStatTrend class="mt-1" :value="s.value" :increase="s.increase" />
-
-        <div v-if="s.key === 'users'" class="flex mt-4">
-          <div class="flex flex-1 flex-col">
-            <span class="text-on-ghost-muted text-sm leading-none">{{
-              t('admin.overview.stats.pending_sign_ups')
-            }}</span>
-
-            <span class="font-bold tabular-nums">{{
-              stats.pendingSignUps
-            }}</span>
-          </div>
-          <div class="border-r border-ghost-border mx-4"></div>
-          <div class="flex flex-1 flex-col">
-            <span class="text-on-ghost-muted text-sm leading-none">{{
-              t('admin.overview.stats.banned')
-            }}</span>
-            <span class="font-bold tabular-nums">{{ stats.bannedCount }}</span>
-          </div>
-          <div class="border-r border-ghost-border mx-4"></div>
-          <div class="flex flex-1 flex-col">
-            <span class="text-on-ghost-muted text-sm leading-none">{{
-              t('admin.overview.stats.active_week')
-            }}</span>
-            <span class="font-bold tabular-nums">{{
-              stats.activeUsersThisWeek
-            }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
+  <div v-else class="flex flex-col gap-7">
     <section class="flex flex-col gap-3">
       <h3>{{ t('admin.overview.chart.title') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
