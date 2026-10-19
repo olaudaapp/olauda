@@ -37,7 +37,7 @@ export function useDueSections(
   function ungroupedSection(hasPinned: boolean): TaskSection {
     return {
       key: UNGROUPED_SECTION_KEY,
-      label: hasPinned ? t('tasks.list.sections.unpinned') : null,
+      label: hasPinned ? t('tasks.sections.unpinned') : null,
     };
   }
 
@@ -45,7 +45,7 @@ export function useDueSections(
     if (isPinned(task.id)) {
       return {
         key: PINNED_SECTION_KEY,
-        label: t('tasks.list.sections.pinned'),
+        label: t('tasks.sections.pinned'),
       };
     }
     if (!settings.value.groupByDueDate) return ungroupedSection(hasPinned);
@@ -59,7 +59,7 @@ export function useDueSections(
       label:
         section.kind === 'month'
           ? formatSectionMonth(section, locale.value, now.value)
-          : t(`tasks.list.sections.${section.kind}`),
+          : t(`tasks.sections.${section.kind}`),
     };
   }
 

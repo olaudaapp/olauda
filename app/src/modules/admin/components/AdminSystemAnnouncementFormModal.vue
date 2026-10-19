@@ -43,8 +43,8 @@ async function save() {
       {{
         t(
           announcement
-            ? 'admin.announcements.form.title_edit'
-            : 'admin.announcements.form.title_create',
+            ? 'admin.announcements.form.edit'
+            : 'admin.announcements.form.new',
         )
       }}
     </template>
@@ -52,7 +52,7 @@ async function save() {
     <template #content>
       <BaseFormContent :error="submitError">
         <p class="text-sm text-on-ghost-muted m-0">
-          {{ t('admin.announcements.form.audience_hint') }}
+          {{ t('admin.announcements.form.audience') }}
         </p>
 
         <BaseFormGroup
@@ -60,7 +60,7 @@ async function save() {
           :error="fieldErrors.content"
         >
           <BaseLabel for="system-announcement-content-input" required>{{
-            t('admin.announcements.form.content_label')
+            t('announcements.form.text.label')
           }}</BaseLabel>
           <BaseInput
             id="system-announcement-content-input"
@@ -77,12 +77,12 @@ async function save() {
 
         <BaseSwitchRow
           v-model="draft.important"
-          :label="t('announcements.form.important_label')"
+          :label="t('announcements.important')"
         />
 
         <BaseSwitchRow
           v-model="draft.scheduled"
-          :label="t('admin.announcements.form.scheduled_label')"
+          :label="t('admin.announcements.form.scheduled')"
         />
         <BaseFormGroup
           v-if="draft.scheduled"
@@ -90,7 +90,7 @@ async function save() {
           :error="fieldErrors.start"
         >
           <BaseLabel for="system-announcement-start-date">{{
-            t('admin.announcements.form.start_label')
+            t('admin.announcements.form.start')
           }}</BaseLabel>
           <div class="flex flex-col gap-2 sm:flex-row">
             <div class="flex-1 min-w-0">
@@ -105,7 +105,7 @@ async function save() {
                 id="system-announcement-start-time"
                 v-model="draft.startTime"
                 type="time"
-                :aria-label="t('admin.announcements.form.start_time_label')"
+                :aria-label="t('admin.announcements.form.start_time')"
               />
             </div>
           </div>
@@ -113,7 +113,7 @@ async function save() {
 
         <BaseSwitchRow
           v-model="draft.expires"
-          :label="t('admin.announcements.form.expires_label')"
+          :label="t('admin.announcements.form.expires')"
         />
         <BaseFormGroup
           v-if="draft.expires"
@@ -121,7 +121,7 @@ async function save() {
           :error="fieldErrors.end"
         >
           <BaseLabel for="system-announcement-end-date">{{
-            t('admin.announcements.form.end_label')
+            t('admin.announcements.form.end')
           }}</BaseLabel>
           <div class="flex flex-col gap-2 sm:flex-row">
             <div class="flex-1 min-w-0">
@@ -136,7 +136,7 @@ async function save() {
                 id="system-announcement-end-time"
                 v-model="draft.endTime"
                 type="time"
-                :aria-label="t('admin.announcements.form.end_time_label')"
+                :aria-label="t('admin.announcements.form.end_time')"
               />
             </div>
           </div>
@@ -147,11 +147,11 @@ async function save() {
     <template #action-text>
       {{
         announcement
-          ? t('common.buttons.save')
+          ? t('common.actions.save')
           : t(
               draft.scheduled
-                ? 'admin.announcements.form.schedule'
-                : 'admin.announcements.form.publish',
+                ? 'admin.announcements.actions.schedule'
+                : 'admin.announcements.actions.publish',
             )
       }}
     </template>

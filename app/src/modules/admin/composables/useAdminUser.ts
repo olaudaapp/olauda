@@ -91,11 +91,11 @@ export function useAdminUser(userId: MaybeRefOrGetter<string>) {
     // mute along with any promotion.
     if (membership.muted && role !== 'user') {
       const isConfirmed = await confirmModal.ask({
-        title: t('admin.users.promote_muted_modal.title'),
-        content: t('admin.users.promote_muted_modal.message', {
+        title: t('groups.members.confirm_promote_muted.title'),
+        content: t('admin.users.confirm_promote_muted.description', {
           group: membership.groupName,
         }),
-        submitText: t('admin.users.promote_muted_modal.submit'),
+        submitText: t('groups.actions.change_role'),
       });
       if (!isConfirmed) return;
     }

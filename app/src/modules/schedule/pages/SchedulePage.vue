@@ -408,7 +408,7 @@ const nowLabelOf = (day: number, week: number): ScheduleNowLabel | null => {
   }
   return {
     gridRow: marker.labelRow,
-    text: t('schedule.minutes_short', { minutes: marker.minutesLeft }),
+    text: t('schedule.minutes', { minutes: marker.minutesLeft }),
   };
 };
 
@@ -463,7 +463,7 @@ const shownFreeBlock = (
   return {
     ...block,
     detail: t(
-      includesBreaks ? 'schedule.free_with_breaks' : 'schedule.free_minutes',
+      includesBreaks ? 'schedule.free_with_breaks' : 'schedule.minutes',
       { minutes: time.end - time.start },
     ),
     isNow,
@@ -536,7 +536,7 @@ watch(
     >
       <template v-if="isPhone" #action>
         <BaseButton @click="goToPage(defaultPage)">
-          {{ t('schedule.today') }}
+          {{ t('schedule.actions.today') }}
         </BaseButton>
       </template>
     </ScheduleHeader>

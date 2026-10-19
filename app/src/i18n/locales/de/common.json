@@ -1,5 +1,5 @@
 {
-  "buttons": {
+  "actions": {
     "add": "Hinzufügen",
     "back": "Zurück",
     "cancel": "Abbrechen",
@@ -9,270 +9,59 @@
     "copy": "Kopieren",
     "create": "Erstellen",
     "delete": "Löschen",
+    "discard": "Verwerfen",
     "done": "Fertig",
+    "download": "Herunterladen",
     "duplicate": "Duplizieren",
     "edit": "Bearbeiten",
     "hide_notice": "Hinweis ausblenden",
+    "leave": "Verlassen",
+    "load_more": "Mehr laden",
+    "more": "Mehr",
+    "next": "Weiter",
+    "next_month": "Nächster Monat",
+    "previous_month": "Vorheriger Monat",
+    "refresh": "Aktualisieren",
+    "remove": "Entfernen",
+    "rename": "Umbenennen",
+    "retry": "Erneut versuchen",
     "save": "Speichern",
     "skip": "Überspringen",
-    "saving": "Wird gespeichert…",
-    "refresh": "Aktualisieren",
-    "retry": "Erneut versuchen",
-    "logout": "Abmelden",
-    "copied": "Kopiert"
+    "turn_off": "Ausschalten",
+    "turn_on": "Einschalten"
   },
-  "discard_changes": {
-    "title": "Änderungen verwerfen?",
-    "content": "Deine Eingaben gehen verloren.",
-    "confirm": "Verwerfen"
+  "states": {
+    "copied": "Kopiert",
+    "loading": "Wird geladen…",
+    "saving": "Wird gespeichert…"
   },
-  "footer": {
-    "quotes": [
-      "I miss the old Kanye",
-      "Kopf hoch. Nur noch {daysToHoliday} Tage bis zu den Ferien",
-      "Einfach. Besser. Organisiert. Olauda!",
-      "Papier ist von gestern. Mach es digital!",
-      "#EatTheRich",
-      "Auch schlechte Tage haben nur 24 Stunden",
-      "Ist Wasser nass?",
-      "Schneller als deutsche Bürokratie (immerhin)",
-      "Das Schweizer Taschenmesser für die Schule",
-      "Wake Up Mr. West!",
-      "listen to the kids",
-      "und dann?",
-      "Wer ist der King of Rap?",
-      "Ich bin ein Berliner!",
-      "Niemand hat die Absicht eine Mauer zu errichten.",
-      "I have a dream",
-      "Weil Menschen Fehler machen.",
-      "Lade dein Chaos in die Cloud hoch!",
-      "Verbring mehr Zeit mit deiner Familie – Olauda",
-      "Nie ohne Seife waschen",
-      "Jetzt im Kino!",
-      "Ho ho ho!",
-      "Ohne Fruchtfleisch!",
-      "Pasteurisiert und homogenisiert!",
-      "Ohne Zusatzstoffe!",
-      "0 Kalorien – Olauda",
-      "All unsere Milch kommt von organischen Kühen!",
-      "100% Tierleidfrei",
-      "Diese Website enthält kein echtes Tierfleisch.",
-      "Fettarm und lang haltbar!",
-      "100 Tage Geld-zurück-Garantie!",
-      "Wenn das Leben dir Zitronen gibt, spritz den Saft in die Augen deiner Gegner.",
-      "100% Fairtrade Codezeilen aus zertifiziertem Anbau",
-      "gleich /ɡlaɪ̯ç/, Adverb: unbestimmter Zeitpunkt in der Zukunft, wahrscheinlich aber nie",
-      "Wenn ich 5 Minuten vor der Abgabe anfange, brauche ich nur 5 Minuten.",
-      "42",
-      "When the Revolution Comes...",
-      "I see dead people",
-      "Who will survive in America?",
-      "Alles, was man verbietet, macht man interessant.",
-      "Der Kuchen ist eine Lüge.",
-      "Hast du es schon aus- und wieder eingeschaltet?",
-      "Kann Spuren von Nüssen enthalten.",
-      "Renn, Forrest, renn!",
-      "Wir schaffen das!",
-      "Das Internet ist für uns alle Neuland.",
-      "Schmeckt besser, als es aussieht.",
-      "Ich lerne, also bin ich.",
-      "Alle wollen die Welt verändern, aber keiner sich selbst.",
-      "Olauda benutzen oder Olauda nicht benutzen, das ist hier die Frage.",
-      "I'm going to make him an offer he can't refuse",
-      "Ein kleiner Schritt für die Menschheit, ein großer für einen Schüler – Olauda",
-      "ähm... sozusagen",
-      "Can't tell me nothing",
-      "This is family business and this is for the family that can't be with us",
-      "Little was known of Sierra Leone and how it connects to the diamonds we own",
-      "What's going on",
-      "I never sleep, cause sleep is the cousin of death",
-      "Keep Ya Head Up",
-      "Just remember ALL CAPS when you spell the man name",
-      "Sunny days wouldnt be special if it wasnt for rain",
-      "People never get the flowers, while they can still smell em",
-      "So thats pretty neat",
-      "Give me the ZUCC",
-      "Starless and bible black",
-      "Please baby no more parties in LA",
-      "Hasta la vista baby",
-      "We off the grid grid grid",
-      "You are the dancing queen, young and sweet, only seventeen",
-      "Y el corazón no tiene cara y el amor vive en el alma",
-      "I serve the base",
-      "I can feel it coming in the air tonight",
-      "It's never over",
-      "You eye each other as you pass, she looks back and you look back",
-      "It's all wrong, it's alright",
-      "There is a light that never goes out",
-      "I was looking for a job and then I found a job",
-      "Olauda, you're much too fast, little red corvette",
-      "Pourin bubbly",
-      "One more time",
-      "Ground control to Major Tom",
-      "Teacher, leave them kids alone",
-      "Look what you've done, I'm a motherfucking starboy",
-      "Whos callin my phone",
-      "Saluden a Titi",
-      "Hey Ya!",
-      "Halle Berry or hallelujah",
-      "Tú no eres tú",
-      "Thats just the way it is, things will never be the same",
-      "I think 56 nights crazy",
-      "I'm falling in and out of clouds, don't worry imma get it granny",
-      "Wenn du es nicht einfach erklären kannst, hast du es nicht gut genug verstanden",
-      "21 cars? What? They coulda gave me a car",
-      "Ouu shii👀",
-      "Wouldnt you like to know weather boy"
-    ]
-  },
-  "language": "Sprache",
-  "selection": {
-    "group": "Gruppe",
-    "no": "Nein",
-    "other": "Anderes…",
-    "placeholder": "Bitte wählen",
+  "select": {
+    "placeholder": "Auswählen",
+    "other": "Anderes",
+    "none": "Keiner",
     "unknown": "Unbekannt"
   },
-  "subjects": {
-    "art": "Kunst",
-    "biology": "Biologie",
-    "chemistry": "Chemie",
-    "homeroom": "Klassenstunde",
-    "cs": "Informatik",
-    "dalton": "Dalton",
-    "english": "Englisch",
-    "enrichment": "Enrichment",
-    "ethics": "Ethik",
-    "french": "Französisch",
-    "geography": "Erdkunde",
-    "german": "Deutsch",
-    "history": "Geschichte",
-    "latin": "Latein",
-    "math": "Mathe",
-    "music": "Musik",
-    "pe": "Sport",
-    "philosophy": "Philosophie",
-    "physics": "Physik",
-    "politics": "Politik",
-    "religion": "Religion",
-    "theater": "Theater",
-    "elective": "WPU"
-  },
-  "theme": {
-    "dark": "Dunkel",
-    "light": "Hell",
-    "system": "System",
-    "theme": "Design"
-  },
-  "titles": {
-    "abbr": {
-      "mr": "Hr.",
-      "ms": "Fr."
+  "just_now": "Gerade eben",
+  "search": {
+    "empty": {
+      "title": "Keine Ergebnisse für „{query}“",
+      "description": "Überprüfe die Schreibweise oder starte eine neue Suche."
     }
   },
-  "sidebar": {
-    "admin": "Gruppeneinstellungen",
-    "collapse": "Einklappen",
-    "task": "Neue Aufgabe",
-    "expand": "Ausklappen",
-    "groups": "Gruppen",
-    "private": "Private Aufgaben",
-    "schedule": "Stundenplan",
-    "search": "Suchen",
-    "tasks": "Aufgaben",
-    "dashboard": "Dashboard",
-    "create": "Gruppe erstellen",
-    "toggle": "Seitenleiste ein-/ausblenden"
+  "confirm_discard": {
+    "title": "Änderungen verwerfen?",
+    "description": "Deine Eingaben gehen verloren."
   },
-  "tab_bar": {
-    "label": "Hauptnavigation",
-    "private": "Privat",
-    "schedule": "Plan"
-  },
-  "contact": {
-    "email": "E-Mail"
-  },
-  "roles": {
-    "admin": "Admin",
-    "member": "Mitglied",
-    "moderator": "Moderator",
-    "owner": "Besitzer",
-    "superadmin": "Superadmin"
-  },
-  "date": {
-    "seconds": "vor {n} Sek",
-    "minutes": "vor {n} Min",
-    "hours": "vor {n} Std",
-    "days": "vor {n} T",
-    "formatMD": "{day}-{month}",
-    "formatYMD": "{year}-{month}-{day}",
-    "previous_month": "Vorheriger Monat",
-    "next_month": "Nächster Monat"
-  },
-  "loading": "Wird geladen…",
-  "notifications": "Benachrichtigungen",
-  "header": {
-    "switch_group": "Gruppe wechseln",
-    "leave_group": "Gruppe verlassen",
-    "leave_group_confirm": {
-      "title": "Gruppe verlassen?",
-      "content": "Bist du dir sicher, dass du die Gruppe „{group}“ verlassen willst?",
-      "submit": "Verlassen"
-    }
-  },
-  "not_found": {
-    "title": "Seite nicht gefunden",
-    "description": "Die Seite, die du suchst, existiert nicht oder ist nicht verfügbar.",
-    "links": {
-      "dashboard": "Übersicht der Gruppe",
-      "tasks": "Hausaufgaben, Aufträge und Prüfungen",
-      "schedule": "Alle deine Unterrichtsstunden",
-      "private": "Deine private Liste von Aufgaben"
-    },
-    "go_back": "Zurück"
-  },
-  "personalized_view": {
-    "notice": "Nur deine Kurse werden angezeigt",
-    "info": {
-      "tooltip": "Über Kurse und Personalisierung",
-      "title": "Personalisierte Ansicht",
-      "description": "Manche Fächer sind in mehrere Kurse aufgeteilt, etwa nach Niveau oder als Wahlfächer. In der personalisierten Ansicht zeigen Stundenplan und Aufgaben nur, was zu deinen eigenen Kursen gehört.",
-      "sections": [
-        {
-          "title": "Deine Kurse",
-          "text": "Deine Kurse wählst du beim Beitritt zu einer Gruppe. Deine Auswahl kannst du jederzeit in den Gruppeneinstellungen unter „Meine Kurse“ ändern."
-        },
-        {
-          "title": "Alle Kurse anzeigen",
-          "text": "Um wieder die Stunden und Aufgaben aller Kurse zu sehen, stelle „Angezeigte Kurse“ in deinem Kontomenü auf „Alle“. Wenn du diesen Hinweis ausblendest, bleibt der Filter aktiv."
-        }
-      ]
-    }
-  },
+  "danger_zone": "Gefahrenzone",
+  "notifications": "Mitteilungen",
   "preview": "Vorschau",
-  "image": "Bild",
-  "avatar": {
-    "alt": "Profilbild"
-  },
-  "more": "Mehr",
-  "connection": {
-    "offline": "Keine Internetverbindung",
-    "restored": "Wieder online",
-    "unreachable": {
-      "title": "Server nicht erreichbar",
-      "message": "Olauda antwortet gerade nicht, vielleicht wird es aktualisiert. Deine Anmeldung bleibt erhalten.",
-      "retry": "Erneut versuchen"
-    }
-  },
-  "search_results": {
-    "empty_title": "Keine Ergebnisse für „{query}“",
-    "empty_message": "Überprüfe die Schreibweise oder starte eine neue Suche."
-  },
+  "profile_picture": "Profilbild",
   "errors": {
     "rate_limited": "Zu viele Versuche. Warte kurz und versuche es dann erneut.",
     "copy_link": "Der Link konnte nicht kopiert werden."
   },
   "success": {
     "copy_link": "Link kopiert."
-  }
+  },
+  "retry_hint": "Prüfe deine Verbindung und versuche es erneut."
 }

@@ -21,9 +21,9 @@ function openPasswordForm() {
 
 async function confirmRemovePassword() {
   const confirmed = await confirmModal.ask({
-    title: t('auth.remove_password.title'),
-    content: t('auth.remove_password.warning'),
-    submitText: t('auth.remove_password.submit'),
+    title: t('account.password.confirm_remove.title'),
+    content: t('account.password.confirm_remove.description'),
+    submitText: t('account.actions.remove_password'),
     danger: true,
   });
   if (!confirmed) return;
@@ -44,7 +44,7 @@ async function confirmRemovePassword() {
       </div>
       <div class="flex flex-col">
         <span class="text-sm text-on-ghost-muted">
-          {{ t('auth.security.password') }}
+          {{ t('account.password.title') }}
         </span>
         <span
           class="text-base font-bold"
@@ -52,8 +52,8 @@ async function confirmRemovePassword() {
         >
           {{
             hasPassword
-              ? t('auth.security.password_set')
-              : t('auth.security.password_not_set')
+              ? t('account.password.set')
+              : t('account.password.not_set')
           }}
         </span>
       </div>
@@ -61,22 +61,22 @@ async function confirmRemovePassword() {
     <p class="text-sm/relaxed text-on-ghost-muted m-0! font-sans">
       {{
         hasPassword
-          ? t('auth.security.password_description')
-          : t('auth.security.password_description_unset')
+          ? t('account.password.description')
+          : t('account.password.description_unset')
       }}
     </p>
 
     <BaseButton variant="action" full @click="openPasswordForm">
       {{
         hasPassword
-          ? t('auth.change_password.title')
-          : t('auth.set_password.title')
+          ? t('account.actions.change_password')
+          : t('account.actions.set_password')
       }}
     </BaseButton>
 
     <template v-if="hasPassword && canRemovePassword">
       <p class="text-sm/relaxed text-on-ghost-muted m-0! font-sans">
-        {{ t('auth.remove_password.description') }}
+        {{ t('account.password.remove.description') }}
       </p>
       <BaseButton
         variant="danger"
@@ -84,7 +84,7 @@ async function confirmRemovePassword() {
         :disabled="removing"
         @click="confirmRemovePassword"
       >
-        {{ t('auth.remove_password.submit') }}
+        {{ t('account.actions.remove_password') }}
       </BaseButton>
     </template>
   </BaseFormContent>

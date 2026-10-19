@@ -196,7 +196,9 @@ onUnmounted(() => {
     >
       <AppSidebarButton
         :label="
-          isExpanded ? t('common.sidebar.collapse') : t('common.sidebar.expand')
+          isExpanded
+            ? t('shell.sidebar.actions.collapse')
+            : t('shell.sidebar.actions.expand')
         "
         :shortcut="['ctrl', 'shift', 'd']"
         :expanded="isExpanded"
@@ -208,7 +210,7 @@ onUnmounted(() => {
       <div class="flex flex-col gap-0 w-full">
         <AppSidebarButton
           v-if="canStartAction('create_items')"
-          :label="t('common.sidebar.task')"
+          :label="t('tasks.actions.create')"
           :shortcut="['alt', 'n']"
           :expanded="isExpanded"
           :icon="SquarePen"
@@ -218,7 +220,7 @@ onUnmounted(() => {
 
         <AppSidebarButton
           v-if="showAnnouncements"
-          :label="t('announcements.list.title')"
+          :label="t('announcements.title')"
           :expanded="isExpanded"
           :icon="Megaphone"
           :page="false"
@@ -226,7 +228,7 @@ onUnmounted(() => {
         />
 
         <AppSidebarButton
-          :label="t('common.sidebar.search')"
+          :label="t('search.title')"
           :shortcut="['ctrl', 'k']"
           :expanded="isExpanded"
           :icon="Search"
@@ -237,7 +239,7 @@ onUnmounted(() => {
 
       <div class="flex flex-col gap-0 w-full">
         <AppSidebarButton
-          :label="t('common.sidebar.dashboard')"
+          :label="t('dashboard.title')"
           :expanded="isExpanded"
           :active="$route.name === 'group-dashboard'"
           :icon="House"
@@ -245,7 +247,7 @@ onUnmounted(() => {
         />
 
         <AppSidebarButton
-          :label="t('common.sidebar.tasks')"
+          :label="t('tasks.list.title')"
           :expanded="isExpanded"
           :active="$route.meta.navItem === 'group-tasks'"
           :icon="ListTodo"
@@ -253,7 +255,7 @@ onUnmounted(() => {
         />
 
         <AppSidebarButton
-          :label="t('common.sidebar.schedule')"
+          :label="t('schedule.title')"
           :expanded="isExpanded"
           :active="$route.meta.navItem === 'group-schedule'"
           :icon="CalendarDays"
@@ -262,7 +264,7 @@ onUnmounted(() => {
 
         <AppSidebarButton
           v-if="contextGroupId"
-          :label="t('common.sidebar.admin')"
+          :label="t('groups.settings.title')"
           :expanded="isExpanded"
           :active="$route.name === 'group-admin'"
           :icon="Settings"
@@ -272,7 +274,7 @@ onUnmounted(() => {
 
       <div class="flex flex-col gap-0 w-full">
         <AppSidebarButton
-          :label="t('common.sidebar.groups')"
+          :label="t('groups.list.title')"
           :expanded="isExpanded"
           :active="$route.name === 'groups'"
           :icon="UsersRound"
@@ -280,7 +282,7 @@ onUnmounted(() => {
         />
 
         <AppSidebarButton
-          :label="t('common.sidebar.private')"
+          :label="t('todos.title')"
           :expanded="isExpanded"
           :active="$route.name === 'private-todos'"
           :icon="LockIcon"
@@ -289,7 +291,7 @@ onUnmounted(() => {
 
         <AppSidebarSection
           v-if="isSuperadmin"
-          :label="t('common.roles.superadmin')"
+          :label="t('admin.title')"
           :icon="Star"
           :pages="adminPages"
           :active-page-id="activeAdminTab"
@@ -342,7 +344,7 @@ onUnmounted(() => {
         </BaseTooltip>
 
         <AppSidebarButton
-          :label="t('common.sidebar.create')"
+          :label="t('groups.actions.create')"
           :expanded="isExpanded"
           :icon="Plus"
           :page="false"

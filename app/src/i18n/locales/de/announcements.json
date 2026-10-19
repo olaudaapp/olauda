@@ -1,31 +1,26 @@
 {
-  "actions": {
-    "create": "Ankündigung erstellen",
-    "create_description": "Eine neue Ankündigung für deine Gruppe veröffentlichen."
-  },
-  "list": {
-    "title": "Ankündigungen",
-    "create_button": "Neue Ankündigung",
-    "empty_state": "Keine Ankündigungen vorhanden.",
-    "important": "Wichtig"
-  },
+  "title": "Ankündigungen",
+  "empty": "Keine Ankündigungen",
+  "important": "Wichtig",
+  "from_olauda": "Von Olauda",
   "form": {
-    "errors": {
-      "text_missing": "Die Ankündigung darf nicht leer sein."
-    },
     "title": "Neue Ankündigung",
-    "content_label": "Ankündigung",
-    "content_placeholder": "Was möchtest du ankündigen?",
-    "important_label": "Wichtig"
+    "text": {
+      "label": "Ankündigung",
+      "placeholder": "Was möchtest du ankündigen?"
+    }
   },
-  "card": {
+  "confirm_delete": {
+    "title": "Ankündigung löschen?",
+    "description": "Die Ankündigung verschwindet für alle in der Gruppe."
+  },
+  "actions": {
+    "create": "Neue Ankündigung",
     "acknowledge": "Verstanden",
-    "acknowledge_all": "Alle ausblenden"
-  },
-  "system": {
-    "source": "Info von Olauda"
+    "dismiss_all": "Alle ausblenden"
   },
   "errors": {
+    "text_missing": "Gib die Ankündigung ein.",
     "publish": "Die Ankündigung konnte nicht veröffentlicht werden.",
     "delete": "Die Ankündigung konnte nicht gelöscht werden."
   },

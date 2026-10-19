@@ -99,7 +99,7 @@ const {
         })
       "
     >
-      {{ t('dashboard.tasks_overview.title') }}
+      {{ t('tasks.list.title') }}
       <template #action>
         <div class="size-10 flex items-center justify-center">
           <ChevronRight :size="20" class="text-on-ghost-muted" />
@@ -184,7 +184,7 @@ const {
           </div>
           <div>
             <h3 class="text-sm font-bold text-on-ghost text-center">
-              {{ t('dashboard.tasks_overview.no_tasks') }}
+              {{ t('dashboard.tasks.empty') }}
             </h3>
           </div>
         </div>

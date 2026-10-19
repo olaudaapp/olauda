@@ -43,7 +43,7 @@ const center = computed(() => sizeNum.value / 2);
     class="premium-spinner"
     role="status"
     aria-live="polite"
-    :aria-label="t('common.loading')"
+    :aria-label="t('common.states.loading')"
   >
     <circle
       :cx="center"

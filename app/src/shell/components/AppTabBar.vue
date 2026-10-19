@@ -18,16 +18,16 @@ const { withGroup } = useGroupAction();
 
 /** Each tab's id is the name of the route it opens. */
 const tabs = computed<NavItem[]>(() => [
-  { id: 'group-dashboard', label: t('common.sidebar.dashboard'), icon: House },
-  { id: 'group-tasks', label: t('common.sidebar.tasks'), icon: ListTodo },
+  { id: 'group-dashboard', label: t('dashboard.title'), icon: House },
+  { id: 'group-tasks', label: t('tasks.list.title'), icon: ListTodo },
   {
     id: 'group-schedule',
-    label: t('common.tab_bar.schedule'),
+    label: t('schedule.short_title'),
     icon: CalendarDays,
   },
   {
     id: PRIVATE_TAB,
-    label: t('common.tab_bar.private'),
+    label: t('todos.short_title'),
     icon: Lock,
   },
 ]);
@@ -91,7 +91,7 @@ useTabBarHeight(barEl);
       v-if="routeTab"
       v-show="!isKeyboardOpen"
       ref="barEl"
-      :aria-label="t('common.tab_bar.label')"
+      :aria-label="t('shell.tab_bar.label')"
       class="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-tab-bar) flex origin-bottom justify-center pt-2 pr-(--tab-bar-inset-right) pb-[max(--spacing(2),min(var(--tab-bar-margin),env(safe-area-inset-bottom)))] pl-(--tab-bar-inset-left) lg:hidden print:hidden"
     >
       <BaseTabs

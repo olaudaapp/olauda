@@ -165,7 +165,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
       :style="{ '--enter-delay': entranceDelay(NOTICE_ENTRANCE_ORDER) }"
       @dismiss="privacyNotice.dismiss"
     >
-      {{ t('tasks.private_tasks.only_visible_to_you') }}
+      {{ t('todos.only_you') }}
     </BaseNotice>
 
     <div class="private-task-list relative flex flex-1 flex-col">
@@ -211,7 +211,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
           :style="{ '--enter-delay': entranceDelay(LIST_ENTRANCE_ORDER) }"
           @retry="reload"
         >
-          {{ t('tasks.private_tasks.errors.load') }}
+          {{ t('todos.errors.load') }}
         </BaseLoadError>
 
         <BaseEmptyState
@@ -221,7 +221,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
           :style="{ '--enter-delay': entranceDelay(LIST_ENTRANCE_ORDER) }"
           @animationend="handleEmptyStateAnimationEnd"
         >
-          {{ t('tasks.private_tasks.no_tasks') }}
+          {{ t('todos.empty') }}
         </BaseEmptyState>
 
         <div v-else class="private-tasks-container">
@@ -273,7 +273,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
                           openMenuId = null;
                         "
                       >
-                        {{ t('common.buttons.edit') }}
+                        {{ t('common.actions.edit') }}
                       </BaseMenuButton>
 
                       <BaseMenuButton
@@ -283,7 +283,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
                           openMenuId = null;
                         "
                       >
-                        {{ t('common.buttons.duplicate') }}
+                        {{ t('common.actions.duplicate') }}
                       </BaseMenuButton>
 
                       <BaseMenuDivider />
@@ -296,7 +296,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
                           openMenuId = null;
                         "
                       >
-                        {{ t('tasks.private_tasks.menu.up') }}
+                        {{ t('todos.actions.move_up') }}
                       </BaseMenuButton>
 
                       <BaseMenuButton
@@ -307,7 +307,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
                           openMenuId = null;
                         "
                       >
-                        {{ t('tasks.private_tasks.menu.down') }}
+                        {{ t('todos.actions.move_down') }}
                       </BaseMenuButton>
 
                       <BaseMenuDivider
@@ -324,7 +324,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
                           openMenuId = null;
                         "
                       >
-                        {{ t('common.buttons.delete') }}
+                        {{ t('common.actions.delete') }}
                       </BaseMenuButton>
                     </BaseMenu>
                   </Teleport>

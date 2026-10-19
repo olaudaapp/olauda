@@ -115,8 +115,8 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
   function quotaMessage({ limit, max, remaining }: ImageQuotaViolation) {
     const scope = limit === 'perUploader' ? 'own' : 'task';
     return remaining === 0
-      ? t(`tasks.images.errors.${scope}_quota_reached`, { max })
-      : t(`tasks.images.errors.${scope}_quota_exceeded`, { max, remaining });
+      ? t(`tasks.errors.${scope}_quota_reached`, { max })
+      : t(`tasks.errors.${scope}_quota_exceeded`, { max, remaining });
   }
 
   async function uploadFiles(
@@ -160,7 +160,7 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
     const oversized = prepared.find(({ file }) => file.size > maxBytesOf(file));
     if (oversized) {
       failUpload(
-        t('tasks.images.errors.file_too_large', {
+        t('tasks.errors.file_too_large', {
           name: oversized.original.name,
           max: maxBytesOf(oversized.file) / BYTES_PER_MB,
         }),
@@ -170,7 +170,7 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
     const preparedFiles = prepared.map(({ file }) => file);
 
     const progressToast = toast.progress(
-      t('tasks.images.upload.progress'),
+      t('tasks.files.uploading'),
       preparedFiles.length,
     );
 
@@ -203,7 +203,7 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
         uploadSuccess.value = true;
         progressToast.dismiss();
       } else if (uploaded > 0) {
-        uploadError.value = t('tasks.images.errors.upload_partial', {
+        uploadError.value = t('tasks.errors.upload_files_partial', {
           uploaded,
           total: preparedFiles.length,
         });
@@ -217,12 +217,12 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
             apiErrorCode(result.reason) === 'UNSUPPORTED_FILE',
         );
         uploadError.value = unsupported
-          ? t('tasks.images.errors.file_unsupported')
-          : t('tasks.images.errors.upload');
+          ? t('tasks.errors.file_unsupported')
+          : t('tasks.errors.upload_files');
         progressToast.settle(uploadError.value, { type: 'error' });
       }
     } catch {
-      uploadError.value = t('tasks.images.errors.upload');
+      uploadError.value = t('tasks.errors.upload_files');
       progressToast.settle(uploadError.value, { type: 'error' });
     } finally {
       uploading.value = false;
@@ -264,7 +264,7 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
           fileId: file.id,
         });
       } catch (e) {
-        uploadError.value = apiErrorMessage(e, t('tasks.images.errors.delete'));
+        uploadError.value = apiErrorMessage(e, t('tasks.errors.delete_file'));
         return false;
       }
     }

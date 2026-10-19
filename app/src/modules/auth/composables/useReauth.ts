@@ -23,7 +23,7 @@ import type { ReauthStep } from '@/modules/auth/stores/useReauthModal';
 
 const ERROR_KEYS: Partial<Record<ErrorCode, string>> = {
   INCORRECT_PASSWORD: 'auth.errors.password_wrong',
-  SECOND_FACTOR_REQUIRED: 'auth.reauth.errors.second_factor_missing',
+  SECOND_FACTOR_REQUIRED: 'auth.errors.second_factor_missing',
 };
 
 /**
@@ -56,7 +56,7 @@ export function useReauth(step: Ref<ReauthStep>, onConfirmed: () => void) {
 
   function errorMessage(
     err: unknown,
-    fallbackKey = 'auth.reauth.errors.confirm',
+    fallbackKey = 'auth.errors.reauth',
   ): string {
     const code = apiErrorCode(err);
     if (code === 'REAUTH_LOCKED') {
@@ -92,7 +92,7 @@ export function useReauth(step: Ref<ReauthStep>, onConfirmed: () => void) {
       status.value = await unwrap(api.GET('/auth/reauth'));
       if (status.value.recentUntil && step.value === 'choose') onConfirmed();
     } catch {
-      error.value = t('auth.reauth.errors.load');
+      error.value = t('auth.errors.load_sign_in_methods');
     } finally {
       loading.value = false;
     }
@@ -135,7 +135,10 @@ export function useReauth(step: Ref<ReauthStep>, onConfirmed: () => void) {
       onConfirmed();
     } catch (err: unknown) {
       if (!isPasskeyDismissed(err)) {
-        error.value = passkeyErrorMessage(err, 'auth.passkeys.errors.confirm');
+        error.value = passkeyErrorMessage(
+          err,
+          'auth.errors.confirm_with_passkey',
+        );
       }
     } finally {
       submitting.value = false;
@@ -155,7 +158,7 @@ export function useReauth(step: Ref<ReauthStep>, onConfirmed: () => void) {
       saveReauthReturn(router.currentRoute.value.fullPath);
       window.location.assign(url);
     } catch (err: unknown) {
-      error.value = errorMessage(err, 'auth.reauth.errors.google');
+      error.value = errorMessage(err, 'auth.errors.confirm_with_google');
       submitting.value = false;
     }
   }

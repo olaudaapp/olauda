@@ -1,0 +1,138 @@
+{
+  "subjects": {
+    "art": "Art",
+    "biology": "Biology",
+    "chemistry": "Chemistry",
+    "homeroom": "Homeroom",
+    "cs": "Computer Science",
+    "dalton": "Dalton",
+    "english": "English",
+    "enrichment": "Enrichment",
+    "ethics": "Ethics",
+    "french": "French",
+    "geography": "Geography",
+    "german": "German",
+    "history": "History",
+    "latin": "Latin",
+    "math": "Math",
+    "music": "Music",
+    "pe": "PE",
+    "philosophy": "Philosophy",
+    "physics": "Physics",
+    "politics": "Politics",
+    "religion": "Religion",
+    "theater": "Theater",
+    "elective": "Elective"
+  },
+  "teacher_titles": {
+    "mr": "Mr.",
+    "ms": "Ms."
+  },
+  "categories": {
+    "core": "Core subject",
+    "elective": "Elective subject",
+    "extra": "Extra subject",
+    "mandatory": "Core subject",
+    "optional": "Elective subject",
+    "zk": "Additional subject"
+  },
+  "types": {
+    "gk": "Basic course (GK)",
+    "lk": "Advanced course (LK)",
+    "zk": "Additional course (ZK)"
+  },
+  "type_abbreviations": {
+    "gk": "GK",
+    "lk": "LK",
+    "zk": "ZK"
+  },
+  "count": "No courses | {count} course | {count} courses",
+  "subject_list": {
+    "title": "Subjects",
+    "empty": "No subjects",
+    "search": "Search subjects",
+    "new": "New subject"
+  },
+  "subject": {
+    "title": "Subject Info",
+    "new": "New Subject",
+    "name": "Name",
+    "custom_name": "Custom Name",
+    "category": "Category",
+    "appearance": "Appearance",
+    "dalton": "Dalton Subject",
+    "category_mismatch": "This subject is still saved as “{category}”, a category of the other group type. Saving moves it to the selected category.",
+    "courses": "Courses",
+    "no_courses": "No courses"
+  },
+  "course": {
+    "new": "New Course",
+    "edit": "Edit Course",
+    "name": "Course Name",
+    "type": "Course Type",
+    "forced_zk": "Every course of an additional subject is a ZK."
+  },
+  "setup": {
+    "title": "Choose Your Courses",
+    "description": "Select the courses you take to see only what concerns you. You can change this later.",
+    "description_levels": "Select the courses you take and leave the others empty. You can change this later.",
+    "description_lessons": "Select your lessons in the schedule. Where there’s only one choice, it’s selected for you.",
+    "sections": {
+      "mandatory": "Core Subjects",
+      "optional": "Elective Subjects",
+      "zk": "Additional Courses"
+    },
+    "all_selected": "All courses selected",
+    "open_subjects": "Still open: {subjects}",
+    "none_offered": "No courses to choose from."
+  },
+  "my_courses": {
+    "title": "My Courses",
+    "description": "Your courses decide which lessons and tasks you see."
+  },
+  "confirm_redo_setup": {
+    "title": "Redo Setup?",
+    "description": "Your course selection is cleared, and you choose your courses again from the start."
+  },
+  "personalized_view": {
+    "notice": "Only your courses are shown",
+    "help": {
+      "title": "Personalized View",
+      "description": "Some subjects are split into several courses, for example by level or as electives. The personalized view shows only the lessons and tasks of your courses.",
+      "sections": [
+        {
+          "title": "Your Courses",
+          "description": "You choose your courses when you join a group. Change them anytime in the group settings under <strong>My Courses</strong>."
+        },
+        {
+          "title": "Showing All Courses",
+          "description": "Set <strong>Displayed Courses</strong> to <strong>All</strong> in your account menu. Hiding this notice keeps the filter on."
+        }
+      ]
+    }
+  },
+  "confirm_delete_subject": {
+    "title": "Delete Subject?",
+    "description": "Existing tasks keep the subject’s name."
+  },
+  "confirm_delete_course": {
+    "title": "Delete Course?",
+    "description": "The course’s lessons are removed from the schedule, and its tasks then apply to the whole subject."
+  },
+  "actions": {
+    "redo_setup": "Redo Setup"
+  },
+  "errors": {
+    "load_subjects": "Couldn’t load the subjects.",
+    "create_subject": "Couldn’t create the subject.",
+    "save_subject": "Couldn’t save the subject.",
+    "delete_subject": "Couldn’t delete the subject.",
+    "create_course": "Couldn’t create the course.",
+    "save_course": "Couldn’t save the course.",
+    "delete_course": "Couldn’t delete the course.",
+    "name_taken": "This name is already taken.",
+    "subject_in_use": "The subject is still used in the schedule or by courses. Remove its lessons and courses first.",
+    "save": "Couldn’t save your courses.",
+    "required_missing": "Select all required courses."
+  }
+}

@@ -17,7 +17,7 @@ const groups = computed<AdminSectionGroup[]>(() => [
     sections: [
       {
         name: 'admin-reports',
-        label: t('admin.nav.reports'),
+        label: t('admin.reports.title'),
         icon: markRaw(Flag),
         count: stats.data.value?.reportCount,
       },
@@ -28,7 +28,7 @@ const groups = computed<AdminSectionGroup[]>(() => [
 
 <template>
   <AdminSectionFrame
-    :label="t('admin.nav.moderation')"
+    :label="t('admin.moderation.title')"
     :groups="groups"
     index-name="admin-moderation"
   >

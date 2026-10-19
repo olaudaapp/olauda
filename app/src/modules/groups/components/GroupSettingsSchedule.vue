@@ -138,9 +138,9 @@ const hasUnsavedDraft = computed(() => isEditMode.value && canUndo.value);
 const confirmModal = useConfirmModal();
 const confirmDiscardDraft = () =>
   confirmModal.ask({
-    title: t('common.discard_changes.title'),
-    content: t('common.discard_changes.content'),
-    submitText: t('common.discard_changes.confirm'),
+    title: t('common.confirm_discard.title'),
+    content: t('common.confirm_discard.description'),
+    submitText: t('common.actions.discard'),
     danger: true,
   });
 
@@ -300,7 +300,7 @@ const subjectOptions = computed(() => {
   }));
   if (activeGroupDaltonEnabled.value) {
     options.push({
-      label: t(`common.subjects.${DALTON_SUBJECT_KEY}`),
+      label: t(`courses.subjects.${DALTON_SUBJECT_KEY}`),
       value: DALTON_LESSON_OPTION,
     });
   }
@@ -317,7 +317,7 @@ const selectedSubjectObj = computed(() => {
 
 const lessonCourseOptions = computed(() => [
   {
-    label: t('groups.settings.schedule.editor.select_course_prompt'),
+    label: t('schedule.editor.fields.course.none'),
     value: '',
   },
   ...(selectedSubjectObj.value?.courses ?? []).map((course) => ({
@@ -493,23 +493,19 @@ function draftSubjectLesson(id: string): Lesson | null {
         <span class="swap-stack">
           <Transition :name="isEditMode ? 'swap-wheel-down' : 'swap-wheel-up'">
             <span v-if="isEditMode" class="swap-text">
-              {{ t('groups.settings.schedule.editor.title') }}
+              {{ t('schedule.editor.title') }}
             </span>
             <span v-else class="swap-text">
-              {{ t('groups.settings.schedule.lessons.title') }}
+              {{ t('schedule.editor.lessons') }}
             </span>
           </Transition>
         </span>
 
         <template #info>
           <BaseInfoButton
-            :tooltip="t('groups.settings.schedule.info.tooltip')"
-            :title="t('groups.settings.schedule.info.title')"
-          >
-            <h3>
-              {{ t('groups.settings.schedule.config.instruction_text') }}
-            </h3>
-          </BaseInfoButton>
+            :title="t('schedule.config.title')"
+            :description="t('schedule.config.description')"
+          />
         </template>
 
         <template #action>
@@ -521,7 +517,7 @@ function draftSubjectLesson(id: string): Lesson | null {
                   variant="ghost"
                   :disabled="isEditingConfig"
                   @click="enterEditMode"
-                  >{{ t('common.buttons.edit') }}</BaseButton
+                  >{{ t('common.actions.edit') }}</BaseButton
                 >
               </div>
 
@@ -538,7 +534,7 @@ function draftSubjectLesson(id: string): Lesson | null {
                   :icon="X"
                   @click="cancelEditMode"
                 >
-                  {{ t('groups.settings.schedule.editor.cancel_button') }}
+                  {{ t('common.actions.cancel') }}
                 </BaseButton>
 
                 <BaseButton
@@ -557,8 +553,8 @@ function draftSubjectLesson(id: string): Lesson | null {
                 >
                   {{
                     savingScheduleConfig
-                      ? t('common.buttons.saving')
-                      : t('groups.settings.schedule.editor.save_all_button')
+                      ? t('common.states.saving')
+                      : t('schedule.actions.save_changes')
                   }}
                 </BaseButton>
               </div>
@@ -585,7 +581,8 @@ function draftSubjectLesson(id: string): Lesson | null {
                 >
                   <div class="flex items-center gap-2">
                     <BaseTooltip
-                      :content="t('groups.settings.schedule.editor.undo')"
+                      :content="t('schedule.actions.undo')"
+                      :shortcut="['ctrl', 'z']"
                       placement="bottom"
                     >
                       <BaseButton
@@ -597,7 +594,8 @@ function draftSubjectLesson(id: string): Lesson | null {
                     </BaseTooltip>
 
                     <BaseTooltip
-                      :content="t('groups.settings.schedule.editor.redo')"
+                      :content="t('schedule.actions.redo')"
+                      :shortcut="['ctrl', 'y']"
                       placement="bottom"
                     >
                       <BaseButton
@@ -615,7 +613,7 @@ function draftSubjectLesson(id: string): Lesson | null {
                     <span
                       class="hidden sm:inline-block text-sm font-semibold text-on-ghost"
                       >{{
-                        t('groups.settings.schedule.changes.selected_count', {
+                        t('schedule.editor.selected', {
                           count: selectedLessonIds.length,
                         })
                       }}
@@ -629,7 +627,7 @@ function draftSubjectLesson(id: string): Lesson | null {
                       :disabled="!singleSelectedLesson"
                       @click="handleAddLessonFromSelection"
                     >
-                      {{ t('groups.settings.schedule.editor.add_lesson_slot') }}
+                      {{ t('schedule.actions.add_lesson') }}
                     </BaseButton>
                     <BaseButton
                       variant="ghost"
@@ -637,9 +635,7 @@ function draftSubjectLesson(id: string): Lesson | null {
                       :disabled="!singleSelectedLesson"
                       @click="handleEditLessonFromSelection"
                     >
-                      {{
-                        t('groups.settings.schedule.editor.edit_lesson_title')
-                      }}
+                      {{ t('schedule.editor.edit_lesson') }}
                     </BaseButton>
                     <BaseButton
                       variant="ghost"
@@ -647,11 +643,7 @@ function draftSubjectLesson(id: string): Lesson | null {
                       :disabled="selectedLessonIds.length === 0"
                       @click="handleDeleteSelection"
                     >
-                      {{
-                        t(
-                          'groups.settings.schedule.editor.delete_lesson_button',
-                        )
-                      }}
+                      {{ t('schedule.actions.delete_lesson') }}
                     </BaseButton>
                   </div>
                 </div>
@@ -675,7 +667,7 @@ function draftSubjectLesson(id: string): Lesson | null {
 
         <BaseRow stack-on-mobile justify="end">
           <BaseButton form variant="ghost" @click="cancelEditMode">
-            {{ t('groups.settings.schedule.editor.cancel_button') }}
+            {{ t('common.actions.cancel') }}
           </BaseButton>
           <BaseButton
             form
@@ -685,8 +677,8 @@ function draftSubjectLesson(id: string): Lesson | null {
           >
             {{
               savingScheduleConfig
-                ? t('common.buttons.saving')
-                : t('groups.settings.schedule.editor.save_all_button')
+                ? t('common.states.saving')
+                : t('schedule.actions.save_changes')
             }}
           </BaseButton>
         </BaseRow>
@@ -697,7 +689,7 @@ function draftSubjectLesson(id: string): Lesson | null {
           v-if="loadingLessons"
           class="text-center p-8 text-on-ghost-muted text-base"
         >
-          {{ t('schedule.loading') }}
+          {{ t('common.states.loading') }}
         </div>
         <GroupSettingsScheduleEditor
           v-else
@@ -732,8 +724,8 @@ function draftSubjectLesson(id: string): Lesson | null {
       <template #title>
         {{
           lessonForm.id
-            ? t('groups.settings.schedule.editor.edit_lesson_title')
-            : t('groups.settings.schedule.editor.add_lesson_title')
+            ? t('schedule.editor.edit_lesson')
+            : t('schedule.editor.new_lesson')
         }}
       </template>
 
@@ -743,16 +735,16 @@ function draftSubjectLesson(id: string): Lesson | null {
         </div>
 
         <BaseEmptyState v-if="subjectOptions.length === 0" :icon="Library">
-          {{ t('groups.settings.schedule.editor.no_subjects_title') }}
+          {{ t('schedule.editor.no_subjects.title') }}
           <template #message>{{
-            t('groups.settings.schedule.editor.no_subjects')
+            t('schedule.editor.no_subjects.description')
           }}</template>
         </BaseEmptyState>
 
         <template v-else>
           <BaseFormGroup id="lesson-subject">
             <BaseLabel for="lesson-subject-select" required>{{
-              t('groups.settings.schedule.editor.subject_label')
+              t('schedule.editor.fields.subject')
             }}</BaseLabel>
             <BaseSelect
               id="lesson-subject-select"
@@ -764,7 +756,7 @@ function draftSubjectLesson(id: string): Lesson | null {
 
           <BaseFormGroup v-if="showLessonCourseField" id="lesson-course">
             <BaseLabel for="lesson-course-select">{{
-              t('groups.settings.schedule.editor.course_label')
+              t('schedule.editor.fields.course.label')
             }}</BaseLabel>
             <BaseSelect
               id="lesson-course-select"
@@ -773,26 +765,24 @@ function draftSubjectLesson(id: string): Lesson | null {
               classes="w-full"
             />
             <span class="text-xs text-on-ghost-muted mt-1">
-              {{ t('groups.settings.schedule.editor.course_hint') }}
+              {{ t('schedule.editor.fields.course.hint') }}
             </span>
           </BaseFormGroup>
 
           <BaseFormGroup id="lesson-room">
             <BaseLabel for="lesson-room-input">{{
-              t('groups.settings.schedule.editor.room_label')
+              t('schedule.editor.fields.room.label')
             }}</BaseLabel>
             <BaseInput
               id="lesson-room-input"
               v-model="lessonForm.room"
-              :placeholder="
-                t('groups.settings.schedule.editor.room_placeholder')
-              "
+              :placeholder="t('schedule.editor.fields.room.placeholder')"
             />
           </BaseFormGroup>
 
           <BaseFormGroup id="lesson-dur">
             <BaseLabel for="lesson-dur-input" required>{{
-              t('groups.settings.schedule.editor.duration_label')
+              t('schedule.editor.fields.duration')
             }}</BaseLabel>
             <BaseInput
               id="lesson-dur-input"
@@ -808,8 +798,8 @@ function draftSubjectLesson(id: string): Lesson | null {
       <template #action-text>
         {{
           subjectOptions.length > 0
-            ? t('groups.settings.schedule.editor.save_lesson_button')
-            : t('groups.settings.schedule.editor.set_up_subjects_button')
+            ? t('schedule.actions.save_lesson')
+            : t('schedule.actions.set_up_subjects')
         }}
       </template>
     </BaseModal>
@@ -825,14 +815,14 @@ function draftSubjectLesson(id: string): Lesson | null {
         :disabled="!singleSelectedLesson"
         @click="handleAddLessonFromSelection"
       >
-        {{ t('groups.settings.schedule.editor.add_lesson_slot') }}
+        {{ t('schedule.actions.add_lesson') }}
       </BaseMenuButton>
       <BaseMenuButton
         :icon="Pencil"
         :disabled="!singleSelectedLesson"
         @click="handleEditLessonFromSelection"
       >
-        {{ t('groups.settings.schedule.editor.edit_lesson_title') }}
+        {{ t('schedule.editor.edit_lesson') }}
       </BaseMenuButton>
       <BaseMenuButton
         danger
@@ -840,7 +830,7 @@ function draftSubjectLesson(id: string): Lesson | null {
         :disabled="selectedLessonIds.length === 0"
         @click="handleDeleteSelection"
       >
-        {{ t('groups.settings.schedule.editor.delete_lesson_button') }}
+        {{ t('schedule.actions.delete_lesson') }}
       </BaseMenuButton>
     </BaseMenu>
   </div>

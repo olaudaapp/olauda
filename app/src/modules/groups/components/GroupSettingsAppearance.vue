@@ -42,10 +42,7 @@ watch(
 // group name arrives, avoiding a flash of the old name.
 const groupNameText = computed(() => {
   if (editingGroupName.value)
-    return (
-      newGroupName.value ||
-      t('groups.settings.general.appearance.name_placeholder')
-    );
+    return newGroupName.value || t('groups.fields.name.placeholder');
   if (savingGroupName.value) return newGroupName.value.trim();
   return groupName.value;
 });
@@ -93,7 +90,7 @@ function onFileSelected(e: Event) {
   if (!file) return;
 
   if (!file.type.startsWith('image/')) {
-    toast.error(t('groups.settings.general.avatar.errors.invalid_file'));
+    toast.error(t('groups.errors.picture_invalid'));
     return;
   }
 
@@ -104,7 +101,7 @@ function onFileSelected(e: Event) {
     input.value = '';
   };
   reader.onerror = () => {
-    toast.error(t('groups.settings.general.avatar.errors.read'));
+    toast.error(t('groups.errors.read_picture'));
   };
   reader.readAsDataURL(file);
 }
@@ -117,7 +114,7 @@ async function onCropConfirmed(blob: Blob) {
     const upload = await uploadGroupAvatar(blob);
     await saveGroupAvatar(upload.id);
   } catch {
-    toast.error(t('groups.settings.general.avatar.errors.upload'));
+    toast.error(t('groups.errors.upload_picture'));
   } finally {
     savingAvatar.value = false;
   }
@@ -125,9 +122,9 @@ async function onCropConfirmed(blob: Blob) {
 
 async function deleteAvatar() {
   const isConfirmed = await confirmModal.ask({
-    title: t('groups.settings.general.avatar.delete_modal.title'),
-    content: t('groups.settings.general.avatar.delete_modal.message'),
-    submitText: t('common.buttons.delete'),
+    title: t('groups.picture.confirm_delete.title'),
+    content: t('groups.picture.confirm_delete.description'),
+    submitText: t('common.actions.delete'),
     danger: true,
   });
 
@@ -147,7 +144,7 @@ async function deleteAvatar() {
           v-if="canEditSettings"
           type="button"
           class="group relative block rounded-full cursor-pointer outline-none transition-focus focus-visible:shadow-focus-ring disabled:cursor-not-allowed"
-          :aria-label="t('groups.settings.general.avatar.actions.change')"
+          :aria-label="t('groups.actions.change_picture')"
           aria-haspopup="menu"
           :aria-expanded="isMenuOpen"
           :disabled="savingAvatar"
@@ -183,7 +180,7 @@ async function deleteAvatar() {
         <BaseMenu
           v-if="canEditSettings"
           :open="isMenuOpen"
-          :title="t('groups.settings.general.avatar.title')"
+          :title="t('groups.fields.picture.label')"
           class="left-0 mt-2 z-30 min-w-45"
           @close="isMenuOpen = false"
           @click.stop
@@ -193,7 +190,7 @@ async function deleteAvatar() {
             :disabled="savingAvatar"
             @click="triggerUploadAndClose"
           >
-            {{ t('groups.settings.general.avatar.actions.upload') }}
+            {{ t('groups.actions.upload_picture') }}
           </BaseMenuButton>
 
           <BaseMenuButton
@@ -201,7 +198,7 @@ async function deleteAvatar() {
             :disabled="savingAvatar"
             @click="triggerCameraCaptureAndClose"
           >
-            {{ t('groups.settings.general.avatar.actions.capture') }}
+            {{ t('groups.actions.take_photo') }}
           </BaseMenuButton>
 
           <BaseMenuDivider v-if="activeGroupAvatarUrl" />
@@ -213,7 +210,7 @@ async function deleteAvatar() {
             :disabled="savingAvatar"
             @click="deleteAvatarAndClose"
           >
-            {{ t('groups.settings.general.avatar.actions.delete') }}
+            {{ t('groups.actions.delete_picture') }}
           </BaseMenuButton>
         </BaseMenu>
       </div>
@@ -245,9 +242,7 @@ async function deleteAvatar() {
               class="peer absolute inset-0 w-full p-0 bg-transparent border-0 outline-none placeholder:text-on-ghost-subtle"
               autocomplete="off"
               :maxlength="GROUP_NAME_MAX_LENGTH"
-              :placeholder="
-                t('groups.settings.general.appearance.name_placeholder')
-              "
+              :placeholder="t('groups.fields.name.placeholder')"
               :readonly="savingGroupName"
               @keydown.enter.prevent="saveGroupName"
               @keydown.esc.stop="cancelEditGroupName"
@@ -271,12 +266,12 @@ async function deleteAvatar() {
           >
             <BaseTooltip
               v-if="!editingGroupName"
-              :content="t('common.buttons.edit')"
+              :content="t('common.actions.edit')"
             >
               <BaseButton
                 variant="ghost"
                 :icon="Pencil"
-                :aria-label="t('common.buttons.edit')"
+                :aria-label="t('common.actions.edit')"
                 @click="startEditGroupName"
               />
             </BaseTooltip>
@@ -287,7 +282,7 @@ async function deleteAvatar() {
               class="shrink-0 flex-nowrap max-md:col-span-2"
             >
               <BaseButton variant="ghost" @click="cancelEditGroupName">{{
-                t('common.buttons.cancel')
+                t('common.actions.cancel')
               }}</BaseButton>
               <BaseButton
                 :disabled="!canSaveGroupName"
@@ -296,8 +291,8 @@ async function deleteAvatar() {
               >
                 {{
                   savingGroupName
-                    ? t('common.buttons.saving')
-                    : t('common.buttons.save')
+                    ? t('common.states.saving')
+                    : t('common.actions.save')
                 }}
               </BaseButton>
             </BaseRow>

@@ -33,7 +33,7 @@ export function useChangePassword(onSuccess: () => void) {
     let ok = true;
 
     if (!currentPassword.value) {
-      errors.current = t('auth.change_password.errors.current_missing');
+      errors.current = t('account.errors.current_password_missing');
       ok = false;
     }
 
@@ -41,20 +41,20 @@ export function useChangePassword(onSuccess: () => void) {
       errors.new = t('auth.errors.new_password_missing');
       ok = false;
     } else if (!isStrongPassword(newPassword.value)) {
-      errors.new = t('auth.errors.new_password_weak');
+      errors.new = t('auth.errors.new_password_too_short');
       ok = false;
     }
 
     if (!newPassword2.value) {
-      errors.confirm = t('auth.errors.confirm_missing');
+      errors.confirm = t('auth.errors.confirm_password_missing');
       ok = false;
     } else if (newPassword.value !== newPassword2.value) {
-      errors.confirm = t('auth.errors.confirm_mismatch');
+      errors.confirm = t('auth.errors.confirm_password_mismatch');
       ok = false;
     }
 
     if (ok && currentPassword.value === newPassword.value) {
-      errors.new = t('auth.change_password.errors.new_password_unchanged');
+      errors.new = t('account.errors.new_password_unchanged');
       ok = false;
     }
 
@@ -88,10 +88,7 @@ export function useChangePassword(onSuccess: () => void) {
           error.value = t('auth.errors.reauth_locked', retryAfterMinutes(e));
           break;
         default:
-          error.value = apiErrorMessage(
-            e,
-            t('auth.change_password.errors.change'),
-          );
+          error.value = apiErrorMessage(e, t('account.errors.change_password'));
       }
     } finally {
       submitting.value = false;

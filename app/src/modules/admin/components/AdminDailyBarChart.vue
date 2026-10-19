@@ -71,10 +71,10 @@ const formatDay = (day: string) =>
   dayFormat.value.format(new Date(`${day}T00:00:00Z`));
 
 const summaryText = computed(() => {
-  const totalText = t('admin.overview.chart.total', { count: n(total.value) });
+  const totalText = t('admin.charts.total', { count: n(total.value) });
   const first = stacked.value[0];
   if (props.summary === 'share' && first && total.value) {
-    return t('admin.overview.chart.share', {
+    return t('admin.charts.share', {
       total: totalText,
       label: first.label,
       share: n(first.total / total.value, {

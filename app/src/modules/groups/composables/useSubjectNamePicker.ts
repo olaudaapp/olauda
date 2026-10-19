@@ -20,11 +20,11 @@ export function useSubjectNamePicker() {
   const customName = ref('');
 
   const options = computed(() => [
-    ...Object.entries(i18n.tm('common.subjects'))
+    ...Object.entries(i18n.tm('courses.subjects'))
       // Dalton is a pseudo-subject that only exists in the schedule.
       .filter(([key]) => key !== DALTON_SUBJECT_KEY)
       .map(([key, label]) => ({ value: key, label })),
-    { value: CUSTOM_SUBJECT_OPTION, label: t('common.selection.other') },
+    { value: CUSTOM_SUBJECT_OPTION, label: t('common.select.other') },
   ]);
 
   const isCustom = computed(() => selection.value === CUSTOM_SUBJECT_OPTION);

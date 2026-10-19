@@ -67,20 +67,20 @@ export function useRegister() {
       errors.password = t('auth.errors.password_missing');
       ok = false;
     } else if (!isStrongPassword(password.value)) {
-      errors.password = t('auth.errors.new_password_weak');
+      errors.password = t('auth.errors.new_password_too_short');
       ok = false;
     }
 
     if (!passwordConfirm.value) {
-      errors.passwordConfirm = t('auth.errors.confirm_missing');
+      errors.passwordConfirm = t('auth.errors.confirm_password_missing');
       ok = false;
     } else if (password.value !== passwordConfirm.value) {
-      errors.passwordConfirm = t('auth.errors.confirm_mismatch');
+      errors.passwordConfirm = t('auth.errors.confirm_password_mismatch');
       ok = false;
     }
 
     if (!acceptedTerms.value) {
-      errors.terms = t('auth.login.errors.terms_missing');
+      errors.terms = t('auth.errors.terms_missing');
       ok = false;
     }
 

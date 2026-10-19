@@ -51,7 +51,7 @@ export function usePageSettings<P extends SettingsPage>(page: P) {
       await savePreferences({ [page]: { [key]: value } });
     } catch (err: unknown) {
       userStore.updateUser({ preferences: previous });
-      toast.error(apiErrorMessage(err, t('auth.account_settings.errors.save')));
+      toast.error(apiErrorMessage(err, t('account.errors.save_setting')));
     }
   }
 

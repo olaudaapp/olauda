@@ -25,7 +25,7 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'login',
         component: () => import('@/modules/auth/pages/AuthLoginPage.vue'),
-        meta: { title: 'auth.login.login', access: 'guest' },
+        meta: { title: 'auth.sign_in.title', access: 'guest' },
       },
     ],
   },
@@ -37,7 +37,7 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'register',
         component: () => import('@/modules/auth/pages/AuthRegisterPage.vue'),
-        meta: { title: 'auth.login.register', access: 'guest' },
+        meta: { title: 'auth.sign_up.title', access: 'guest' },
       },
     ],
   },
@@ -49,7 +49,7 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'verify-mfa',
         component: () => import('@/modules/auth/pages/AuthMfaPage.vue'),
-        meta: { title: 'auth.mfa.verify.title', access: 'guest' },
+        meta: { title: 'auth.two_factor.title', access: 'guest' },
       },
     ],
   },
@@ -62,7 +62,7 @@ const routes: RouteRecordRaw[] = [
         name: 'forgot-password',
         component: () =>
           import('@/modules/auth/pages/AuthForgotPasswordPage.vue'),
-        meta: { title: 'auth.login.reset.title', access: 'public' },
+        meta: { title: 'auth.reset_password.title', access: 'public' },
       },
     ],
   },
@@ -74,7 +74,7 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'maintenance',
         component: () => import('@/modules/auth/pages/AuthMaintenancePage.vue'),
-        meta: { title: 'auth.access.shutdown.title', access: 'public' },
+        meta: { title: 'auth.maintenance.title', access: 'public' },
         // Only reachable while the platform is shut down.
         beforeEnter: async () => {
           const accessStatus = useAccessStatusStore();
@@ -94,7 +94,7 @@ const routes: RouteRecordRaw[] = [
         name: 'groups',
         component: () => import('@/modules/groups/pages/GroupListPage.vue'),
         meta: {
-          title: 'navigation.home',
+          title: 'groups.list.title',
           headerTitle: 'groups.list.title',
         },
       },
@@ -113,7 +113,7 @@ const routes: RouteRecordRaw[] = [
             component: () =>
               import('@/modules/dashboard/pages/DashboardPage.vue'),
             props: true,
-            meta: { title: 'tasks.list.title' },
+            meta: { title: 'dashboard.title' },
           },
           {
             path: 'tasks',
@@ -188,7 +188,7 @@ const routes: RouteRecordRaw[] = [
             component: () =>
               import('@/modules/groups/pages/GroupSettingsPage.vue'),
             meta: {
-              title: 'navigation.group_admin',
+              title: 'groups.settings.title',
               fullWidth: true,
             },
           },
@@ -200,7 +200,7 @@ const routes: RouteRecordRaw[] = [
         name: 'account-settings',
         component: () =>
           import('@/modules/account/pages/AccountSettingsPage.vue'),
-        meta: { title: 'navigation.account_settings', fullWidth: true },
+        meta: { title: 'account.settings.title', fullWidth: true },
       },
 
       {
@@ -208,8 +208,8 @@ const routes: RouteRecordRaw[] = [
         name: 'private-todos',
         component: () => import('@/modules/todos/pages/TodoListPage.vue'),
         meta: {
-          title: 'navigation.private_todos',
-          headerTitle: 'tasks.private_tasks.title',
+          title: 'todos.title',
+          headerTitle: 'todos.title',
         },
       },
       {
@@ -223,8 +223,8 @@ const routes: RouteRecordRaw[] = [
     path: '/admin',
     component: () => import('@/shell/pages/AppLayout.vue'),
     meta: {
-      title: 'navigation.super_admin',
-      headerTitle: 'navigation.super_admin',
+      title: 'admin.title',
+      headerTitle: 'admin.title',
       requiresSuperAdmin: true,
       navItem: 'super-admin',
       fullWidth: true,
@@ -367,7 +367,7 @@ const routes: RouteRecordRaw[] = [
         name: 'group-invite',
         component: () => import('@/modules/groups/pages/GroupInvitePage.vue'),
         props: true,
-        meta: { title: 'navigation.group_invite', access: 'public' },
+        meta: { title: 'groups.join.title', access: 'public' },
       },
     ],
   },
@@ -384,8 +384,8 @@ const routes: RouteRecordRaw[] = [
         meta: {
           title: () =>
             useUserStore().hasPassword
-              ? 'auth.change_password.title'
-              : 'auth.set_password.title',
+              ? 'account.password.change.title'
+              : 'account.password.set_up.title',
         },
       },
     ],
@@ -400,7 +400,7 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'group-course-setup',
         component: () => import('@/modules/courses/pages/CourseSetupPage.vue'),
-        meta: { title: 'navigation.course_setup' },
+        meta: { title: 'courses.setup.title' },
       },
     ],
   },
@@ -413,7 +413,7 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'not-found',
         component: () => import('@/shell/pages/AppNotFoundPage.vue'),
-        meta: { title: 'navigation.not_found', fullWidth: true },
+        meta: { title: 'shell.not_found.title', fullWidth: true },
       },
     ],
   },

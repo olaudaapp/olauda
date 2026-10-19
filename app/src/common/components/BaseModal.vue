@@ -136,7 +136,7 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
             type="button"
             variant="ghost"
             :icon="X"
-            :aria-label="t('common.buttons.cancel')"
+            :aria-label="t('common.actions.cancel')"
             @click="handleCancel"
           /-->
 
@@ -158,7 +158,7 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
             :icon="Check"
             :loading="loading"
             :disabled="loading || !requirement"
-            :aria-label="t('common.buttons.confirm')"
+            :aria-label="t('common.actions.confirm')"
           /-->
         </BaseRow>
 

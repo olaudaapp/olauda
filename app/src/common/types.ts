@@ -9,3 +9,9 @@ export interface NavListItem {
   danger?: boolean;
   description?: string;
 }
+
+/** A section of a help popover; its text may be worded per input mode. */
+export interface HelpSection {
+  title: string;
+  description: string | Record<'mouse' | 'touch', string>;
+}

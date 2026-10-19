@@ -100,7 +100,7 @@ defineExpose({ focus });
         <BaseButton
           class="search-cancel"
           :icon="X"
-          :aria-label="t('common.buttons.cancel')"
+          :aria-label="t('common.actions.cancel')"
           @click="$emit('cancel')"
         />
       </div>

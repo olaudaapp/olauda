@@ -65,7 +65,7 @@ async function submit() {
   submitError.value = '';
 
   if (!annContent.value.trim()) {
-    contentError.value = t('announcements.form.errors.text_missing');
+    contentError.value = t('announcements.errors.text_missing');
     return;
   }
 
@@ -104,13 +104,13 @@ async function submit() {
       <BaseFormContent :error="submitError">
         <BaseFormGroup id="announcement-content-input" :error="contentError">
           <BaseLabel for="announcement-content-input" required>{{
-            t('announcements.form.content_label')
+            t('announcements.form.text.label')
           }}</BaseLabel>
           <BaseInput
             id="announcement-content-input"
             ref="contentInputRef"
             v-model="annContent"
-            :placeholder="t('announcements.form.content_placeholder')"
+            :placeholder="t('announcements.form.text.placeholder')"
             :maxlength="ANNOUNCEMENT_MAX_CHARS"
             :aria-describedby="
               contentError ? 'announcement-content-input-error' : undefined
@@ -120,13 +120,13 @@ async function submit() {
 
         <BaseSwitchRow
           v-model="annImportant"
-          :label="t('announcements.form.important_label')"
+          :label="t('announcements.important')"
         />
       </BaseFormContent>
     </template>
 
     <template #action-text>
-      {{ t('common.buttons.add') }}
+      {{ t('common.actions.add') }}
     </template>
   </BaseModal>
 </template>

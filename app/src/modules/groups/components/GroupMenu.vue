@@ -92,11 +92,11 @@ function leave(group: UserGroup) {
           :disabled="pending"
           @click="invite(group)"
         >
-          {{ t('auth.groups.invite.invite_members') }}
+          {{ t('groups.actions.invite') }}
         </BaseMenuButton>
 
         <BaseMenuButton :icon="Settings" @click="openSettings(group)">
-          {{ t('common.sidebar.admin') }}
+          {{ t('groups.settings.title') }}
         </BaseMenuButton>
 
         <BaseMenuDivider />
@@ -107,7 +107,7 @@ function leave(group: UserGroup) {
           :disabled="pending"
           @click="leave(group)"
         >
-          {{ t('common.header.leave_group') }}
+          {{ t('groups.actions.leave') }}
         </BaseMenuButton>
       </template>
     </BaseMenu>

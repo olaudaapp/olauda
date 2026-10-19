@@ -56,7 +56,7 @@ watch(
       <BaseButton
         :icon="ChevronLeft"
         size="sm"
-        :aria-label="t('common.buttons.back')"
+        :aria-label="t('common.actions.back')"
         @click="emit('back')"
       />
       <span class="text-sm text-on-ghost-muted font-medium">{{ title }}</span>
@@ -95,10 +95,8 @@ watch(
     </div>
 
     <BaseEmptyState v-if="!sections.length" :icon="Search" class="px-4">
-      {{ t('common.search_results.empty_title', { query: query.trim() }) }}
-      <template #message>{{
-        t('common.search_results.empty_message')
-      }}</template>
+      {{ t('common.search.empty.title', { query: query.trim() }) }}
+      <template #message>{{ t('common.search.empty.description') }}</template>
     </BaseEmptyState>
 
     <div class="h-2" aria-hidden="true"></div>

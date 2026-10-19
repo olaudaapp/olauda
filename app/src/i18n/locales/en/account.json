@@ -1,0 +1,242 @@
+{
+  "menu": {
+    "label": "Account Menu"
+  },
+  "settings": {
+    "title": "Account Settings",
+    "description": "Preferences, security, and your account",
+    "language": "Language",
+    "theme": {
+      "label": "Theme",
+      "options": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      }
+    },
+    "personalization": {
+      "label": "Displayed Courses",
+      "description": "Shows the tasks and lessons of only your courses or of all courses.",
+      "options": {
+        "mine": "Only mine",
+        "all": "All"
+      }
+    },
+    "general": {
+      "title": "General",
+      "content": "Content"
+    },
+    "appearance": {
+      "title": "Appearance"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "header": "Header",
+      "tagline": {
+        "label": "Tagline",
+        "description": "Shows a quote below the date."
+      }
+    },
+    "tasks": {
+      "title": "Tasks",
+      "list": "List",
+      "group_by_due_date": {
+        "label": "Group by Due Date",
+        "description": "Shows tasks under headings like Today, Tomorrow, and This Week."
+      },
+      "archive": "Archive",
+      "archive_checked": {
+        "label": "Archive Completed Tasks",
+        "description": "Decides when completed tasks leave the list.",
+        "options": {
+          "always": "Right away",
+          "afterDueDate": "On the due date",
+          "never": "Never"
+        }
+      },
+      "archive_other_courses": {
+        "label": "Archive Tasks of Other Courses",
+        "description": "Moves open tasks of courses you don’t take to the archive the day after their due date."
+      }
+    },
+    "schedule": {
+      "title": "Schedule",
+      "today": "Today",
+      "highlight_next_lesson": {
+        "label": "Highlight Next Lesson",
+        "description": "Marks the lesson that’s running or starts next."
+      },
+      "now_marker": {
+        "label": "Now Marker",
+        "description": "Shows a line at the current time in today’s schedule."
+      },
+      "now_marker_time": {
+        "label": "Times",
+        "description": "What lessons, breaks, and free periods show while they’re running.",
+        "options": {
+          "remaining": "Time left",
+          "duration": "Duration"
+        }
+      },
+      "free_time": "Free Periods",
+      "include_breaks": {
+        "label": "Include Breaks in Free Periods",
+        "description": "Joins free periods with the breaks around them instead of showing the breaks separately."
+      }
+    },
+    "security": {
+      "title": "Security",
+      "description": "Password, two-factor authentication, and devices"
+    },
+    "account": {
+      "title": "Account",
+      "description": "Email address, your data, and account deletion",
+      "email": "Email Address"
+    }
+  },
+  "password": {
+    "title": "Password",
+    "set": "Set",
+    "not_set": "Not set",
+    "description": "Lets you sign in with your email address.",
+    "description_unset": "Your account has no password yet. Set one to sign in without a connected account.",
+    "change": {
+      "title": "Change Password",
+      "description": "Enter your current password and choose a new one."
+    },
+    "set_up": {
+      "title": "Set Password",
+      "description": "Your account has no password yet. To set one, a confirmation code is sent to {email}.",
+      "code_sent": "A code was sent to {email}. If it doesn’t arrive, check your spam folder."
+    },
+    "remove": {
+      "description": "Also sign in with a passkey or Google? Without a password, there’s nothing to phish or guess."
+    },
+    "confirm_remove": {
+      "title": "Remove Password?",
+      "description": "Afterward, you sign in only with a passkey or Google, and all other devices are signed out. You can set a new password at any time."
+    }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "description": "Sign in with your fingerprint, face, or device PIN instead of a password. Passkeys can’t be phished and need no extra two-factor code.",
+    "unsupported": "This browser doesn’t support passkeys. You can still remove existing ones here.",
+    "empty": "No passkeys yet.",
+    "added": "Added {date}",
+    "last_used": "last used {date}",
+    "never_used": "never used",
+    "default_name": "Passkey",
+    "name": "Passkey Name",
+    "confirm_remove": {
+      "title": "Remove Passkey?",
+      "description": "You can no longer sign in with “{name}”. Afterward, you can also delete it from your device or password manager."
+    }
+  },
+  "two_factor": {
+    "title": "Two-Factor Authentication",
+    "description": "Protects your account with a code from an authenticator app, such as Google Authenticator, in addition to your password.",
+    "on": "On",
+    "off": "Off",
+    "setup": {
+      "scan": "Scan QR Code",
+      "enter_code": "Enter Code",
+      "scan_description": "Scan the QR code with your authenticator app.",
+      "qr_code": "QR code for setting up two-factor authentication",
+      "manual": "Or enter this code manually:",
+      "valid_for": "Valid for {time}",
+      "expired": "Expired",
+      "enter_code_description": "Enter the 6-digit code from your authenticator app to finish the setup."
+    },
+    "confirm_turn_off": {
+      "title": "Turn Off Two-Factor Authentication?",
+      "description": "Your account becomes less secure. Your recovery codes stop working, and all other devices are signed out."
+    }
+  },
+  "recovery_codes": {
+    "title": "Recovery Codes",
+    "description": "Use these codes to sign in if you can’t use your authenticator app. Each code works only once. Keep them somewhere safe, since they’re shown only now.",
+    "file_header": "Olauda recovery codes. Each code works only once.",
+    "saved": "I stored the codes somewhere safe.",
+    "remaining": "You have no recovery codes left. Create new ones to sign in without your authenticator app. | You have one recovery code left. | You have {count} recovery codes left.",
+    "confirm_regenerate": {
+      "title": "Create New Recovery Codes?",
+      "description": "Your current recovery codes stop working."
+    },
+    "confirm_leave": {
+      "title": "Leave Without Saving the Codes?",
+      "description": "The recovery codes are shown only now. After you leave, you can’t see them again."
+    }
+  },
+  "connected_accounts": {
+    "title": "Connected Accounts",
+    "description": "Sign in with a linked account instead of your password."
+  },
+  "sessions": {
+    "title": "Where You’re Signed In",
+    "description": "Sign out any device you don’t recognize.",
+    "device": "{browser} on {os}",
+    "unknown_browser": "Unknown browser",
+    "unknown_os": "Unknown system",
+    "unknown_location": "Unknown location",
+    "this_device": "This device",
+    "confirm_sign_out": {
+      "title": "Sign Out Device?",
+      "description": "This signs out {browser} on {os}."
+    },
+    "confirm_sign_out_others": {
+      "title": "Sign Out All Other Devices?",
+      "description": "This device stays signed in."
+    }
+  },
+  "data_export": {
+    "title": "Your Data",
+    "description": "Download a copy of all information stored for your account, from groups and content to private tasks and activity (Art. 15 and 20 GDPR). The ZIP file is machine-readable and contains personal information, so keep it safe."
+  },
+  "danger_zone": {
+    "description": "Deleting your account is permanent and can’t be undone."
+  },
+  "delete": {
+    "title": "Delete Account",
+    "warning": "Permanently Delete Your Account?",
+    "description": "Your account and settings are permanently deleted. Tasks and announcements you created stay in their groups without your name, and you can’t edit or delete them anymore. Delete them first if you want them gone.",
+    "confirm": "I understand that deleting my account is permanent."
+  },
+  "actions": {
+    "change_password": "Change Password",
+    "set_password": "Set Password",
+    "remove_password": "Remove Password",
+    "add_passkey": "Add Passkey",
+    "regenerate_recovery_codes": "Create New Recovery Codes",
+    "link": "Link",
+    "unlink": "Unlink",
+    "sign_out_device": "Sign Out Device",
+    "sign_out_others": "Sign Out Other Devices",
+    "export_data": "Export Data",
+    "delete": "Delete Account",
+    "leave_anyway": "Leave Anyway"
+  },
+  "errors": {
+    "save_setting": "Couldn’t save the setting.",
+    "change_password": "Couldn’t change the password.",
+    "set_password": "Couldn’t set the password.",
+    "remove_password": "Couldn’t remove the password.",
+    "current_password_missing": "Enter your current password.",
+    "new_password_unchanged": "Choose a password different from your current one.",
+    "load_passkeys": "Couldn’t load your passkeys.",
+    "add_passkey": "Couldn’t add the passkey.",
+    "rename_passkey": "Couldn’t rename the passkey.",
+    "remove_passkey": "Couldn’t remove the passkey.",
+    "two_factor_setup_expired": "The setup has expired. Start again.",
+    "copy_recovery_codes": "Couldn’t copy the codes. Download them instead.",
+    "load_sessions": "Couldn’t load your signed-in devices.",
+    "sign_out_device": "Couldn’t sign out the device.",
+    "sign_out_others": "Couldn’t sign out the other devices.",
+    "export_data": "Couldn’t export your data.",
+    "delete": "Couldn’t delete your account."
+  },
+  "success": {
+    "change_password": "Password changed.",
+    "set_password": "Password set.",
+    "delete": "Account deleted."
+  }
+}

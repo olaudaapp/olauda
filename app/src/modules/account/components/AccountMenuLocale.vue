@@ -25,7 +25,7 @@ function updateLocale(loc: string) {
   <BaseMenuSelect
     :model-value="currentLanguage"
     :options="localeOptions"
-    :prefix="t('common.language')"
+    :prefix="t('account.settings.language')"
     @update:model-value="updateLocale"
   />
 </template>

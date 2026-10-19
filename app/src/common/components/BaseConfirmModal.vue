@@ -47,7 +47,7 @@ withDefaults(
     </template>
 
     <template #action-text>{{
-      submitText ?? t('common.buttons.confirm')
+      submitText ?? t('common.actions.confirm')
     }}</template>
   </BaseModal>
 </template>

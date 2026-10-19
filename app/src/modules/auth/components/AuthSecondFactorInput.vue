@@ -49,7 +49,7 @@ defineExpose({ focus: () => field.value?.focus() });
       :id="props.id"
       ref="field"
       :model-value="draft.value"
-      :aria-label="t('auth.mfa.verify.code')"
+      :aria-label="t('auth.fields.code')"
       :invalid="props.invalid"
       @update:model-value="draft = { mode: 'code', value: $event }"
       @input="emit('input')"
@@ -61,9 +61,9 @@ defineExpose({ focus: () => field.value?.focus() });
       ref="field"
       :model-value="draft.value"
       class="font-mono text-center tracking-widest uppercase"
-      :aria-label="t('auth.second_factor.recovery_code')"
+      :aria-label="t('auth.fields.recovery_code.label')"
       :aria-invalid="props.invalid || undefined"
-      :placeholder="t('auth.second_factor.recovery_code_placeholder')"
+      :placeholder="t('auth.fields.recovery_code.placeholder')"
       autocomplete="one-time-code"
       autocapitalize="characters"
       autocorrect="off"
@@ -79,8 +79,8 @@ defineExpose({ focus: () => field.value?.focus() });
     >
       {{
         draft.mode === 'code'
-          ? t('auth.second_factor.use_recovery_code')
-          : t('auth.second_factor.use_authenticator')
+          ? t('auth.actions.use_recovery_code')
+          : t('auth.actions.use_authenticator')
       }}
     </button>
   </div>

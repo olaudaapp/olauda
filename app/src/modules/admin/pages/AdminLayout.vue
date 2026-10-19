@@ -24,7 +24,7 @@ const { navItems, activeTab, selectTab } = useAdminNav();
       </main>
     </div>
     <AdminTabBar
-      :label="t('navigation.super_admin')"
+      :label="t('admin.title')"
       :items="navItems"
       :active-id="activeTab ?? ''"
       @change="selectTab"

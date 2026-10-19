@@ -43,42 +43,42 @@ const buttons: Record<
 > = {
   archive: {
     icon: Archive,
-    labelKey: 'tasks.list.tasks.menu.archive',
+    labelKey: 'tasks.actions.archive',
     variant: 'danger',
   },
   keep: {
     icon: ArchiveRestore,
-    labelKey: 'tasks.list.tasks.menu.unarchive',
+    labelKey: 'tasks.actions.unarchive',
     variant: 'success',
   },
   delete: {
     icon: Trash2,
-    labelKey: 'common.buttons.delete',
+    labelKey: 'common.actions.delete',
     variant: 'danger',
   },
   edit: {
     icon: Pencil,
-    labelKey: 'common.buttons.edit',
+    labelKey: 'common.actions.edit',
     variant: 'ghost',
   },
   pin: {
     icon: Pin,
-    labelKey: 'tasks.list.tasks.menu.pin',
+    labelKey: 'tasks.actions.pin',
     variant: 'ghost',
   },
   unpin: {
     icon: PinOff,
-    labelKey: 'tasks.list.tasks.menu.unpin',
+    labelKey: 'tasks.actions.unpin',
     variant: 'ghost',
   },
   duplicate: {
     icon: Copy,
-    labelKey: 'common.buttons.duplicate',
+    labelKey: 'common.actions.duplicate',
     variant: 'ghost',
   },
   menu: {
     icon: Ellipsis,
-    labelKey: 'common.more',
+    labelKey: 'common.actions.more',
     variant: 'ghost',
   },
 };

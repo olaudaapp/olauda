@@ -1,45 +1,33 @@
 {
+  "title": "Search",
+  "palette": {
+    "title": "Quick Search",
+    "placeholder": "Search pages and actions",
+    "pages": "Pages",
+    "actions": "Actions",
+    "results": "Results"
+  },
+  "placeholders": {
+    "group": "Search groups",
+    "theme": "Choose a theme",
+    "language": "Choose a language",
+    "personalization": "Choose which courses to show"
+  },
   "descriptions": {
-    "account": "Email address and account deletion",
-    "account_settings": "Manage your account and security",
-    "admin": "Group Settings",
-    "admin_groups": "Manage all groups on the platform",
-    "admin_log": "Search security events and activity",
-    "admin_reports": "Review reported content",
-    "admin_users": "Manage all user accounts",
-    "change_language": "Change the app's language",
-    "change_password": "Update your account password",
-    "change_theme": "Change the app's appearance",
-    "create_group": "Create a new group",
-    "create_private_task": "Add a new private task to your tasks",
-    "create_task": "Add a new task to the task list",
-    "delete_account": "Permanently delete your account",
-    "edit_courses": "Customize your course selection",
-    "groups": "Manage your groups",
-    "home": "Go to the start page",
-    "invite_member": "Invite members to this group",
-    "logout": "Securely sign out of your account",
+    "toggle_sidebar": "Show or hide the sidebar",
+    "create_task": "Add a task to the group’s list",
+    "create_private_task": "Add a task only you can see",
+    "create_announcement": "Publish an announcement in your group",
+    "switch_group": "Open another of your groups",
+    "invite": "Share an invite link for this group",
+    "create_group": "Start a new group and invite others",
+    "edit_courses": "Choose which courses you take",
     "personalization": "Show only your courses or all courses",
-    "private": "Manage your private tasks",
-    "schedule": "View class schedule",
-    "security": "Password, two-factor authentication and devices",
-    "set_password": "Set a password for your account",
-    "superadmin": "Manage the whole platform",
-    "switch_group": "Switch between your groups",
-    "tasks": "Tasks, homework & exams",
-    "toggle_sidebar": "Expand/collapse the sidebar"
-  },
-  "items": {
-    "create_task": "Create new task",
-    "create_group": "Create group",
-    "create_private_task": "Create new private task",
-    "switch_group": "Switch group"
-  },
-  "modal": {
-    "category_actions": "Actions",
-    "category_pages": "Pages",
-    "category_results": "Results",
-    "placeholder": "Search pages and actions…",
-    "title": "Quick Search"
+    "theme": "Light, dark, or matching your system",
+    "language": "Change the app’s language",
+    "change_password": "Change the password of your account",
+    "set_password": "Add a password to your account",
+    "delete_account": "Permanently delete your account",
+    "sign_out": "Sign out on this device"
   }
 }

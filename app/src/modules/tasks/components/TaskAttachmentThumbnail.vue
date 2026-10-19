@@ -64,7 +64,7 @@ const fileBadge = computed(() =>
       <span
         class="text-xs text-white opacity-75 max-w-full truncate px-1"
         :title="file.name ?? undefined"
-        >{{ file.name || t('tasks.images.document') }}</span
+        >{{ file.name || t('tasks.files.document') }}</span
       >
     </span>
 

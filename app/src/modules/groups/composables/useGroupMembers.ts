@@ -35,7 +35,7 @@ export function useGroupMembers() {
   const members = computed<GroupMember[]>(() => query.data.value ?? []);
 
   useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t('groups.settings.members.errors.load')),
+    apiErrorMessage(error, t('groups.errors.load_members')),
   );
 
   // A change to one member also changes what may be done to the others next.
@@ -61,9 +61,7 @@ export function useGroupMembers() {
     onSuccess: (_, { userId }) =>
       userId === userStore.user?.id ? checkAuthStatus() : undefined,
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(error, t('groups.settings.members.errors.change_role')),
-      ),
+      toast.error(apiErrorMessage(error, t('groups.errors.change_role'))),
     onSettled: membersChanged,
   });
 
@@ -78,9 +76,7 @@ export function useGroupMembers() {
         }),
       ),
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(error, t('groups.settings.members.errors.remove')),
-      ),
+      toast.error(apiErrorMessage(error, t('groups.errors.remove_member'))),
     onSuccess: membersChanged,
   });
 
@@ -99,10 +95,7 @@ export function useGroupMembers() {
     },
     onError: (error, { muted }) =>
       toast.error(
-        apiErrorMessage(
-          error,
-          t(`groups.settings.members.errors.${muted ? 'mute' : 'unmute'}`),
-        ),
+        apiErrorMessage(error, t(`groups.errors.${muted ? 'mute' : 'unmute'}`)),
       ),
     onSettled: membersChanged,
   });
@@ -117,12 +110,7 @@ export function useGroupMembers() {
       ),
     onSuccess: () => Promise.all([checkAuthStatus(), membersChanged()]),
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(
-          error,
-          t('groups.settings.members.errors.transfer_ownership'),
-        ),
-      ),
+      toast.error(apiErrorMessage(error, t('groups.errors.transfer'))),
   });
 
   async function changeRole(userId: string, role: AssignableMemberRole) {
@@ -133,11 +121,11 @@ export function useGroupMembers() {
     // mute along with any promotion.
     if (target?.muted && role !== 'user') {
       const isConfirmed = await confirmModal.ask({
-        title: t('groups.settings.members.promote_muted_modal.title'),
-        content: t('groups.settings.members.promote_muted_modal.message', {
+        title: t('groups.members.confirm_promote_muted.title'),
+        content: t('groups.members.confirm_promote_muted.description', {
           name: target.generatedName,
         }),
-        submitText: t('groups.settings.members.promote_muted_modal.submit'),
+        submitText: t('groups.actions.change_role'),
       });
       if (!isConfirmed) return;
     }
@@ -145,9 +133,9 @@ export function useGroupMembers() {
     // Without owner rights, nobody can hand a lowered role back to themselves.
     if (isSelf && !hasOwnerRights.value) {
       const isConfirmed = await confirmModal.ask({
-        title: t('groups.settings.members.step_down_modal.title'),
-        content: t('groups.settings.members.step_down_modal.message'),
-        submitText: t('groups.settings.members.step_down_modal.submit'),
+        title: t('groups.members.confirm_step_down.title'),
+        content: t('groups.members.confirm_step_down.description'),
+        submitText: t('groups.actions.lower_role'),
         danger: true,
       });
       if (!isConfirmed) return;
@@ -180,21 +168,21 @@ export function useGroupMembers() {
     // whoever actually gets demoted.
     const messageKey =
       owner?.userId === selfId
-        ? 'message_as_owner'
+        ? 'description_as_owner'
         : targetUserId === selfId
-          ? 'message_take_over'
-          : 'message_on_behalf';
+          ? 'description_take_over'
+          : 'description_on_behalf';
 
-    const message = t(`groups.settings.members.transfer_modal.${messageKey}`, {
+    const message = t(`groups.members.confirm_transfer.${messageKey}`, {
       name: target?.generatedName ?? '',
       owner: owner?.generatedName ?? '',
     });
     const isConfirmed = await confirmModal.ask({
-      title: t('groups.settings.members.transfer_modal.title'),
+      title: t('groups.members.confirm_transfer.title'),
       content: target?.muted
-        ? `${message} ${t('groups.settings.members.transfer_modal.lifts_mute')}`
+        ? `${message} ${t('groups.members.confirm_transfer.lifts_mute')}`
         : message,
-      submitText: t('groups.settings.members.transfer_modal.submit'),
+      submitText: t('groups.actions.transfer'),
       danger: true,
     });
     if (!isConfirmed) return;

@@ -72,7 +72,7 @@ export function useCourseSelection(groupId: string) {
       hint: courseTypeHint(course.courseType, t, te),
     }));
     if (isOptional) {
-      options.unshift({ label: t('common.selection.no'), value: NO_COURSE });
+      options.unshift({ label: t('common.select.none'), value: NO_COURSE });
     }
     return options;
   }

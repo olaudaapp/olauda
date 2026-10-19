@@ -1,30 +1,16 @@
 {
-  "nav": {
-    "overview": "Übersicht",
-    "analytics": "Statistik",
-    "directory": "Verzeichnis",
-    "moderation": "Moderation",
-    "system": "System",
-    "users": "Benutzer",
-    "groups": "Gruppen",
-    "reports": "Meldungen",
-    "log": "Protokoll",
-    "server": "Server",
-    "email": "E-Mails",
-    "cleanup": "Bereinigung",
-    "access": "Zugang",
-    "announcements": "Infos"
-  },
+  "title": "Superadmin",
+  "description": "Die gesamte Plattform verwalten",
   "overview": {
     "title": "Übersicht",
     "banner": {
       "shutdown": {
-        "title": "Der Shutdown ist aktiv",
-        "hint": "Gerade können nur Superadmins Olauda nutzen."
+        "title": "Der Shutdown ist aktiv.",
+        "description": "Gerade können nur Superadmins Olauda nutzen."
       },
       "registration_paused": {
-        "title": "Registrierungen sind pausiert",
-        "hint": "Gerade kann niemand ein neues Konto erstellen."
+        "title": "Registrierungen sind pausiert.",
+        "description": "Gerade kann niemand ein neues Konto erstellen."
       }
     },
     "status": {
@@ -37,7 +23,10 @@
       "users": "Benutzer",
       "groups": "Gruppen",
       "last_week": "7 Tage"
-    },
+    }
+  },
+  "analytics": {
+    "title": "Statistik",
     "accounts": {
       "title": "Konten",
       "second_factor": {
@@ -61,55 +50,6 @@
         "inactive": "Seit über 4 Wochen nicht"
       }
     },
-    "chart": {
-      "title": "Letzte 30 Tage",
-      "app_opens": "App-Aufrufe",
-      "active_users": "Aktive Benutzer",
-      "new_users": "Neue Benutzer",
-      "new_groups": "Neue Gruppen",
-      "new_tasks": "Neue Aufgaben",
-      "sign_ins": "Anmeldungen",
-      "sign_ins_failed": "Fehlgeschlagen",
-      "sign_ins_succeeded": "Erfolgreich",
-      "devices": "App-Aufrufe nach Gerät",
-      "devices_phone": "Smartphone",
-      "devices_tablet": "Tablet",
-      "devices_desktop": "Computer",
-      "browsers": "App-Aufrufe nach Browser",
-      "browsers_chrome": "Chrome",
-      "browsers_safari": "Safari",
-      "browsers_firefox": "Firefox",
-      "browsers_edge": "Edge",
-      "browsers_samsung_internet": "Samsung Internet",
-      "browsers_opera": "Opera",
-      "browsers_other": "Andere",
-      "total": "{count}",
-      "average": "Ø {value}",
-      "share": "{total} · {label}: {share}",
-      "series_summary": {
-        "average": "Durchschnitt",
-        "total": "Gesamt"
-      }
-    },
-    "chart_hint": "Mit den Pfeiltasten gehst du durch die einzelnen Werte.",
-    "no_data": "Keine Daten",
-    "emails": {
-      "title": "E-Mails pro Tag",
-      "sent": "Gesendet",
-      "undelivered": "Nicht zugestellt",
-      "quota": {
-        "title": "E-Mails diesen Monat",
-        "of_limit": "von {limit}",
-        "unlimited": "ohne Limit",
-        "resets": "Wird am {date} zurückgesetzt"
-      },
-      "errors": {
-        "not_configured": "Resend ist nicht eingerichtet. Setze RESEND_API_KEY im Backend.",
-        "key_rejected": "Resend lehnt den API-Key für Statistiken ab. RESEND_API_KEY braucht vollen Zugriff, nicht nur Senderechte.",
-        "unreachable": "Die Resend-API ist gerade nicht erreichbar.",
-        "load": "Die E-Mail-Statistiken konnten nicht geladen werden."
-      }
-    },
     "weekly_rhythm": {
       "title": "Wochenrhythmus",
       "chart": "Aktive Benutzer pro Stunde",
@@ -117,135 +57,35 @@
       "time": "{day}, {hours}",
       "average": "Ø {value}",
       "busiest": "Am meisten los: {day}, {hours}",
-      "empty": "Noch keine Aufrufe",
+      "empty": "Noch keine Aufrufe.",
       "less": "Weniger",
       "more": "Mehr",
       "hint": "Durchschnitt der letzten {weeks} Wochen, deutsche Zeit"
-    },
-    "server": {
-      "title": "Serverauslastung",
-      "ranges": {
-        "1h": "1 Std.",
-        "24h": "24 Std.",
-        "7d": "7 Tage",
-        "30d": "30 Tage"
-      },
-      "cpu": "CPU-Auslastung",
-      "usage": "Auslastung",
-      "network": "Netzwerk",
-      "received": "Empfangen",
-      "sent": "Gesendet",
-      "errors": {
-        "token_rejected": "Hetzner lehnt den API-Token ab. Prüfe HETZNER_API_TOKEN im Backend.",
-        "server_not_found": "Hetzner kennt keinen Server mit dieser ID. Prüfe HETZNER_SERVER_ID im Backend.",
-        "unreachable": "Die Hetzner-API ist gerade nicht erreichbar.",
-        "load": "Die Serverauslastung konnte nicht geladen werden."
-      },
-      "retry": "Erneut versuchen"
-    },
-    "cleanup_jobs": {
-      "title": "Automatische Bereinigung",
-      "ok": "OK",
-      "all_ok": "Alles OK",
-      "jobs_overdue": "{count} Überfällige Jobs",
-      "overdue": "{count} Überfällig",
-      "retry": "Erneut versuchen",
-      "jobs": {
-        "cleanup-refresh-tokens": {
-          "label": "Sitzungen",
-          "rule": "Abgelaufene Anmeldungen, widerrufene nach 7 Tagen"
-        },
-        "cleanup-mfa-pending": {
-          "label": "2FA-Einrichtung",
-          "rule": "Abgebrochene Einrichtungen nach Ablauf"
-        },
-        "cleanup-group-invites": {
-          "label": "Einladungslinks",
-          "rule": "30 Tage nach Ablauf, Nutzung oder Widerruf"
-        },
-        "cleanup-user-activity": {
-          "label": "Aktivitätsprotokoll",
-          "rule": "Älter als 30 Tage"
-        },
-        "cleanup-security-events": {
-          "label": "Sicherheitsereignisse",
-          "rule": "Älter als 90 Tage"
-        },
-        "cleanup-unverified-users": {
-          "label": "Unbestätigte Registrierungen",
-          "rule": "Nicht innerhalb von 2 Tagen bestätigt"
-        },
-        "cleanup-password-resets": {
-          "label": "Passwort-Reset-Codes",
-          "rule": "Nach Ablauf (30 Minuten)"
-        },
-        "cleanup-old-items": {
-          "label": "Aufgaben",
-          "rule": "90 Tage nach Fälligkeit"
-        },
-        "cleanup-old-schedule-subs": {
-          "label": "Stundenplanänderungen",
-          "rule": "90 Tage nach dem betroffenen Tag"
-        },
-        "cleanup-system-announcements": {
-          "label": "Infos",
-          "rule": "Sobald sie abgelaufen sind"
-        },
-        "asset-sweep": {
-          "label": "Dateien bei Cloudinary",
-          "rule": "Ungenutzte Dateien nach 24 Stunden, alle 5 Minuten vom Server gelöscht"
-        }
-      },
-      "errors": {
-        "load": "Der Status konnte nicht geladen werden."
-      }
-    },
-    "access_controls": {
-      "title": "Zugang zur Plattform",
-      "registration": {
-        "label": "Registrierungen pausieren",
-        "hint": "Niemand kann ein neues Konto erstellen, auch nicht mit Google. Bereits verschickte Bestätigungslinks funktionieren erst wieder, wenn die Pause endet."
-      },
-      "shutdown": {
-        "label": "Shutdown",
-        "hint": "Nur Superadmins können Olauda nutzen. Alle anderen werden zur Anmeldung geschickt, bleiben aber angemeldet und können danach direkt weitermachen."
-      },
-      "shutdown_modal": {
-        "title": "Shutdown-Modus einschalten?",
-        "content": "Alle außer Superadmins verlieren sofort den Zugriff auf Olauda und können sich weder anmelden noch registrieren.",
-        "submit": "Einschalten"
-      },
-      "retry": "Erneut versuchen",
-      "errors": {
-        "load": "Die Zugangseinstellungen konnten nicht geladen werden.",
-        "save": "Die Änderung konnte nicht gespeichert werden."
-      }
-    },
-    "errors": {
-      "load": "Die Statistiken konnten nicht geladen werden."
     }
-  },
-  "analytics": {
-    "title": "Statistik"
   },
   "directory": {
     "title": "Verzeichnis"
   },
+  "moderation": {
+    "title": "Moderation"
+  },
   "system": {
+    "title": "System",
     "monitoring": "Überwachung",
     "controls": "Steuerung"
   },
   "users": {
+    "title": "Benutzer",
     "empty": "Keine Benutzer gefunden.",
     "count": "{count} Benutzer | {count} Benutzer",
-    "search_placeholder": "Nach E-Mail oder ID suchen…",
+    "search": "Nach E-Mail oder ID suchen",
     "filters": {
       "all": "Alle Benutzer",
       "active": "Aktiv",
-      "banned": "Gebannt",
+      "banned": "Gesperrt",
       "superadmin": "Superadmins"
     },
-    "table": {
+    "columns": {
       "email": "E-Mail",
       "username": "Benutzername",
       "status": "Status",
@@ -254,17 +94,17 @@
     },
     "status": {
       "admin": "Admin",
-      "banned": "Gebannt",
+      "banned": "Gesperrt",
       "active": "Aktiv"
     },
     "actions": {
-      "ban": "Bannen",
-      "unban": "Entbannen",
-      "reset_mfa": "Zwei-Faktor-Authentifizierung zurücksetzen"
+      "ban": "Sperren",
+      "unban": "Entsperren",
+      "reset_mfa": "Zwei-Faktor-Authentifizierung zurücksetzen",
+      "delete": "Benutzer löschen"
     },
     "details": {
-      "back": "Benutzer",
-      "not_found": "Diesen Benutzer gibt es nicht (mehr).",
+      "not_found": "Diesen Benutzer gibt es nicht mehr.",
       "facts": {
         "registered": "Registriert",
         "last_login": "Letzte Anmeldung",
@@ -274,37 +114,27 @@
         "mfa_off": "Nicht eingerichtet",
         "groups": "Gruppen"
       },
-      "manage": {
-        "superadmin_hint": "Superadmins können weder gebannt noch gelöscht werden.",
-        "ban": "Bannen",
-        "unban": "Entbannen",
-        "reset_mfa": "Zwei-Faktor-Authentifizierung zurücksetzen",
-        "delete": {
-          "button": "Löschen",
-          "owns_group": "Nicht möglich, solange der Benutzer Besitzer einer Gruppe ist. Übertrage zuerst den Besitz."
-        }
-      },
-      "groups": "Gruppen & Rollen",
-      "no_groups": "Keine Gruppenmitgliedschaften.",
+      "superadmin_hint": "Superadmins können weder gesperrt noch gelöscht werden.",
+      "owns_group": "Nicht möglich, solange die Person eine Gruppe besitzt. Übertrage zuerst den Besitz.",
+      "groups": "Gruppen und Rollen",
+      "no_groups": "In keiner Gruppe.",
       "joined": "Beigetreten am {date}",
       "muted": "Stummgeschaltet"
     },
-    "ban_modal": {
-      "title": "Benutzer bannen?",
-      "content": "{email} wird auf allen Geräten abgemeldet und jede weitere Anmeldung verhindert."
+    "confirm_ban": {
+      "title": "Benutzer sperren?",
+      "description": "{email} wird auf allen Geräten abgemeldet und kann sich nicht mehr anmelden."
     },
-    "unban_modal": {
-      "title": "Benutzer entbannen?",
-      "content": "{email} kann sich danach wieder anmelden."
+    "confirm_unban": {
+      "title": "Benutzer entsperren?",
+      "description": "{email} kann sich wieder anmelden."
     },
-    "promote_muted_modal": {
-      "title": "Stummgeschaltetes Mitglied befördern?",
-      "message": "Dieser Benutzer ist in {group} stummgeschaltet. Mit der neuen Rolle wird die Stummschaltung aufgehoben.",
-      "submit": "Rolle ändern"
+    "confirm_promote_muted": {
+      "description": "Dieser Benutzer ist in {group} stummgeschaltet. Die neue Rolle hebt die Stummschaltung auf."
     },
-    "delete_modal": {
+    "confirm_delete": {
       "title": "Benutzer löschen?",
-      "content": "{email} und alle zugehörigen Daten werden unwiderruflich gelöscht."
+      "description": "{email} und alle zugehörigen Daten werden endgültig gelöscht."
     },
     "errors": {
       "ban": "Der Benutzer konnte nicht gesperrt werden.",
@@ -315,34 +145,20 @@
       "load_user": "Der Benutzer konnte nicht geladen werden.",
       "delete": "Der Benutzer konnte nicht gelöscht werden."
     },
-    "reset_mfa_modal": {
+    "confirm_reset_mfa": {
       "title": "Zwei-Faktor-Authentifizierung zurücksetzen?",
-      "content": "Die Zwei-Faktor-Authentifizierung und die Wiederherstellungscodes von {email} werden entfernt. Tu das nur, wenn du sichergestellt hast, dass die Anfrage wirklich von dieser Person stammt. Sie wird per E-Mail benachrichtigt."
+      "description": "Die Zwei-Faktor-Authentifizierung und die Wiederherstellungscodes von {email} werden entfernt. Tu das nur, wenn du sichergestellt hast, dass die Anfrage wirklich von dieser Person stammt. Sie wird per E-Mail benachrichtigt."
     },
     "success": {
       "delete": "Benutzer gelöscht."
-    }
-  },
-  "reports": {
-    "title": "Gemeldete Inhalte",
-    "empty": "Keine Meldungen vorhanden.",
-    "reason": "Grund",
-    "from": "Von: {email} · {date}",
-    "delete": "Meldung löschen",
-    "deleted": "Inhalt gelöscht",
-    "delete_modal": {
-      "title": "Meldung löschen?",
-      "content": "Bist du dir sicher, dass du diese Meldung löschen willst?"
     },
-    "errors": {
-      "load": "Die Meldungen konnten nicht geladen werden.",
-      "delete": "Die Meldung konnte nicht gelöscht werden."
-    }
+    "description": "Alle Benutzerkonten verwalten"
   },
   "groups": {
+    "title": "Gruppen",
     "empty": "Keine Gruppen gefunden.",
     "count": "{count} Gruppe | {count} Gruppen",
-    "search_placeholder": "Nach Name, Besitzer-E-Mail oder ID suchen…",
+    "search": "Nach Name, Besitzer-E-Mail oder ID suchen",
     "filters": {
       "all": "Alle Typen",
       "regular": "Standard",
@@ -350,9 +166,9 @@
     },
     "status": {
       "active": "Aktiv",
-      "banned": "Gebannt"
+      "banned": "Gesperrt"
     },
-    "table": {
+    "columns": {
       "name": "Name",
       "type": "Typ",
       "owner": "Besitzer",
@@ -361,92 +177,58 @@
       "created": "Erstellt"
     },
     "actions": {
-      "ban": "Bannen",
-      "unban": "Entbannen"
+      "ban": "Sperren",
+      "unban": "Entsperren",
+      "open": "Gruppe öffnen"
     },
     "details": {
-      "back": "Gruppen",
-      "not_found": "Diese Gruppe gibt es nicht (mehr).",
+      "not_found": "Diese Gruppe gibt es nicht mehr.",
       "owner": "Besitzer:",
       "facts": {
         "type": "Typ",
         "created": "Erstellt",
         "members": "Mitglieder",
         "tasks": "Aufgaben",
-        "banned_since": "Gebannt seit"
-      },
-      "open": "Gruppe öffnen",
-      "ban": "Bannen",
-      "unban": "Bann aufheben",
-      "delete": "Gruppe löschen"
+        "banned_since": "Gesperrt seit"
+      }
     },
-    "ban_modal": {
-      "title": "Gruppe bannen?",
-      "content": "Niemand außer Superadmins kann „{name}“ öffnen oder beitreten, bis du den Bann aufhebst. Nichts wird gelöscht."
+    "confirm_ban": {
+      "title": "Gruppe sperren?",
+      "description": "Nur Superadmins können „{name}“ öffnen oder beitreten, bis du die Sperre aufhebst. Nichts wird gelöscht."
     },
-    "unban_modal": {
-      "title": "Bann aufheben?",
-      "content": "Die Mitglieder von „{name}“ können die Gruppe danach wieder öffnen."
+    "confirm_unban": {
+      "title": "Gruppe entsperren?",
+      "description": "Die Mitglieder von „{name}“ können die Gruppe wieder öffnen."
     },
     "errors": {
       "load": "Die Gruppen konnten nicht geladen werden.",
       "load_group": "Die Gruppe konnte nicht geladen werden.",
-      "ban": "Die Gruppe konnte nicht gebannt werden.",
-      "unban": "Der Bann konnte nicht aufgehoben werden."
+      "ban": "Die Gruppe konnte nicht gesperrt werden.",
+      "unban": "Die Sperre konnte nicht aufgehoben werden."
     },
     "success": {
       "delete": "Gruppe gelöscht."
-    }
+    },
+    "description": "Alle Gruppen der Plattform verwalten"
   },
-  "announcements": {
-    "title": "Infos",
-    "create_button": "Neue Info",
-    "empty": "Keine laufenden oder geplanten Infos.",
-    "sections": {
-      "active": "Aktiv",
-      "scheduled": "Geplant"
+  "reports": {
+    "title": "Meldungen",
+    "empty": "Keine Meldungen.",
+    "reason": "Grund",
+    "from": "Von {email} · {date}",
+    "actions": {
+      "delete": "Meldung löschen"
     },
-    "timeframe": {
-      "active": "Seit {start}",
-      "active_until": "Seit {start} bis {end}",
-      "scheduled": "Ab {start}",
-      "scheduled_until": "Vom {start} bis {end}",
-      "no_end": "Ohne Ablaufdatum"
-    },
-    "read_count": "Von {count} Benutzer gelesen | Von {count} Benutzern gelesen",
-    "form": {
-      "title_create": "Neue Info",
-      "title_edit": "Info bearbeiten",
-      "audience_hint": "Erscheint bei allen Benutzern oben in der App, unabhängig von ihren Gruppen.",
-      "content_label": "Info",
-      "scheduled_label": "Später veröffentlichen",
-      "start_label": "Start",
-      "start_time_label": "Startzeit",
-      "expires_label": "Automatisch beenden",
-      "end_label": "Ende",
-      "end_time_label": "Endzeit",
-      "publish": "Veröffentlichen",
-      "schedule": "Planen",
-      "errors": {
-        "text_missing": "Die Info darf nicht leer sein.",
-        "date_missing": "Gib Datum und Uhrzeit an.",
-        "start_in_past": "Der Start muss in der Zukunft liegen.",
-        "end_before_start": "Das Ende muss nach dem Start liegen."
-      }
-    },
-    "delete_modal": {
-      "title": "Info löschen?",
-      "active": "Die Info verschwindet sofort bei allen Benutzern.",
-      "scheduled": "Die Info wird nicht veröffentlicht."
+    "deleted": "Inhalt gelöscht",
+    "confirm_delete": {
+      "title": "Meldung löschen?",
+      "description": "Die Meldung wird endgültig gelöscht."
     },
     "errors": {
-      "load": "Die Infos konnten nicht geladen werden.",
-      "delete": "Die Info konnte nicht gelöscht werden.",
-      "save": "Die Info konnte nicht gespeichert werden."
+      "load": "Die Meldungen konnten nicht geladen werden.",
+      "delete": "Die Meldung konnte nicht gelöscht werden."
     },
-    "success": {
-      "save": "Info gespeichert."
-    }
+    "description": "Gemeldete Inhalte prüfen"
   },
   "log": {
     "title": "Protokoll",
@@ -463,7 +245,7 @@
       "failure": "Fehlgeschlagen"
     },
     "filters": {
-      "search_placeholder": "E-Mail, IP-Adresse, Gruppe, Details…",
+      "search": "E-Mail, IP-Adresse, Gruppe oder Details",
       "category": "Kategorie",
       "all_categories": "Alle Kategorien",
       "outcome": "Ergebnis",
@@ -477,8 +259,7 @@
       "ip": "IP: {value}",
       "user": "Benutzer: {value}",
       "group": "Gruppe: {value}",
-      "remove": "Filter „{filter}“ entfernen",
-      "reset": "Filter zurücksetzen"
+      "remove": "Filter „{filter}“ entfernen"
     },
     "entry": {
       "user": "Konto",
@@ -500,58 +281,20 @@
       "group_admin": "Gruppenverwaltung",
       "admin": "Plattformverwaltung",
       "item": "Aufgaben",
-      "todo": "To-dos",
+      "todo": "Private Aufgaben",
       "schedule": "Stundenplan",
       "profile": "Profil",
       "page": "App-Aufrufe"
     },
     "today": "Heute",
     "yesterday": "Gestern",
-    "yes": "Ja",
-    "no": "Nein",
-    "entries": "{count} Eintrag | {count} Einträge",
-    "fields": {
-      "itemId": "Aufgabe",
-      "todoId": "To-do",
-      "subjectId": "Fach",
-      "courseId": "Kurs",
-      "tenantId": "Gruppe",
-      "groupId": "Gruppe",
-      "groupName": "Gruppe",
-      "status": "Status",
-      "completed": "Erledigt",
-      "personalized": "Personalisiert",
-      "notice": "Hinweis",
-      "courses": "Kurse",
-      "userAgent": "Gerät",
-      "reason": "Grund",
-      "method": "Methode",
-      "factor": "Faktor",
-      "secondFactor": "Zweiter Faktor",
-      "via": "Über",
-      "googleEmail": "Google-Konto",
-      "email": "E-Mail",
-      "passkeyId": "Passkey",
-      "name": "Name",
-      "sessionId": "Sitzung",
-      "inviteId": "Einladung",
-      "expiresAt": "Läuft ab",
-      "previousRole": "Vorherige Rolle",
-      "newRole": "Neue Rolle",
-      "previousOwnerId": "Vorheriger Besitzer",
-      "announcementId": "Info",
-      "content": "Inhalt",
-      "banned": "Gebannt",
-      "changes": "Änderungen",
-      "permissions": "Berechtigungen",
-      "codeSent": "Code gesendet",
-      "reportId": "Meldung"
-    },
     "values": {
+      "yes": "Ja",
+      "no": "Nein",
       "reason": {
         "wrong_password": "Falsches Passwort",
         "unknown_account": "Unbekanntes Konto",
-        "banned": "Gebannt",
+        "banned": "Gesperrt",
         "no_password": "Kein Passwort festgelegt",
         "unmuted": "Manuell aufgehoben",
         "promoted": "Befördert",
@@ -599,6 +342,44 @@
         "privateTasks": "Private Aufgaben"
       }
     },
+    "entries": "{count} Eintrag | {count} Einträge",
+    "fields": {
+      "itemId": "Aufgabe",
+      "todoId": "Private Aufgabe",
+      "subjectId": "Fach",
+      "courseId": "Kurs",
+      "tenantId": "Gruppe",
+      "groupId": "Gruppe",
+      "groupName": "Gruppe",
+      "status": "Status",
+      "completed": "Erledigt",
+      "personalized": "Personalisiert",
+      "notice": "Hinweis",
+      "courses": "Kurse",
+      "userAgent": "Gerät",
+      "reason": "Grund",
+      "method": "Methode",
+      "factor": "Faktor",
+      "secondFactor": "Zweiter Faktor",
+      "via": "Über",
+      "googleEmail": "Google-Konto",
+      "email": "E-Mail",
+      "passkeyId": "Passkey",
+      "name": "Name",
+      "sessionId": "Sitzung",
+      "inviteId": "Einladung",
+      "expiresAt": "Läuft ab",
+      "previousRole": "Vorherige Rolle",
+      "newRole": "Neue Rolle",
+      "previousOwnerId": "Vorheriger Besitzer",
+      "announcementId": "Ankündigung",
+      "content": "Inhalt",
+      "banned": "Gesperrt",
+      "changes": "Änderungen",
+      "permissions": "Berechtigungen",
+      "codeSent": "Code gesendet",
+      "reportId": "Meldung"
+    },
     "activity": {
       "page": {
         "load": "App geöffnet"
@@ -624,7 +405,7 @@
         "check": "Aufgabe abgehakt",
         "uncheck": "Haken entfernt",
         "pin": "Aufgabe angeheftet",
-        "unpin": "Aufgabe gelöst",
+        "unpin": "Aufgabe losgelöst",
         "report": "Aufgabe gemeldet",
         "note": {
           "update": "Notiz bearbeitet"
@@ -639,10 +420,10 @@
         }
       },
       "todo": {
-        "create": "To-do erstellt",
-        "update": "To-do bearbeitet",
-        "toggle": "To-do abgehakt oder geöffnet",
-        "delete": "To-do gelöscht"
+        "create": "Private Aufgabe erstellt",
+        "update": "Private Aufgabe bearbeitet",
+        "toggle": "Private Aufgabe abgehakt oder wieder geöffnet",
+        "delete": "Private Aufgabe gelöscht"
       },
       "mfa": {
         "setup": {
@@ -715,30 +496,228 @@
         "invite_accepted": "Einladung angenommen",
         "member_role_changed": "Rolle geändert",
         "member_removed": "Mitglied entfernt",
-        "member_unbanned": "Mitglied entbannt",
+        "member_unbanned": "Mitglied entsperrt",
         "member_muted": "Mitglied stummgeschaltet",
         "member_unmuted": "Stummschaltung aufgehoben",
         "ownership_transferred": "Besitz übertragen",
         "permissions_changed": "Berechtigungen geändert"
       },
       "admin": {
-        "user_banned": "Admin: Benutzer gebannt",
-        "user_unbanned": "Admin: Benutzer entbannt",
+        "user_banned": "Admin: Benutzer gesperrt",
+        "user_unbanned": "Admin: Benutzer entsperrt",
         "user_deleted": "Admin: Benutzer gelöscht",
         "mfa_reset": "Admin: Zwei-Faktor zurückgesetzt",
-        "group_banned": "Admin: Gruppe gebannt",
-        "group_unbanned": "Admin: Gruppe entbannt",
+        "group_banned": "Admin: Gruppe gesperrt",
+        "group_unbanned": "Admin: Gruppe entsperrt",
         "group_deleted": "Admin: Gruppe gelöscht",
         "access_controls_changed": "Admin: Zugangssteuerung geändert",
-        "announcement_created": "Admin: Info erstellt",
-        "announcement_updated": "Admin: Info bearbeitet",
-        "announcement_deleted": "Admin: Info gelöscht",
+        "announcement_created": "Admin: Ankündigung erstellt",
+        "announcement_updated": "Admin: Ankündigung bearbeitet",
+        "announcement_deleted": "Admin: Ankündigung gelöscht",
         "report_deleted": "Admin: Meldung gelöscht"
       }
     },
     "errors": {
       "load": "Das Protokoll konnte nicht geladen werden."
     },
-    "load_more": "Weitere Einträge laden"
+    "description": "Sicherheitsereignisse und Aktivität durchsuchen"
+  },
+  "server": {
+    "title": "Server",
+    "load": "Serverauslastung",
+    "ranges": {
+      "1h": "1 Std.",
+      "24h": "24 Std.",
+      "7d": "7 Tage",
+      "30d": "30 Tage"
+    },
+    "cpu": "CPU-Auslastung",
+    "usage": "Auslastung",
+    "network": "Netzwerk",
+    "received": "Empfangen",
+    "sent": "Gesendet",
+    "errors": {
+      "token_rejected": "Hetzner lehnt den API-Token ab. Prüfe HETZNER_API_TOKEN im Backend.",
+      "server_not_found": "Hetzner kennt keinen Server mit dieser ID. Prüfe HETZNER_SERVER_ID im Backend.",
+      "unreachable": "Die Hetzner-API ist gerade nicht erreichbar.",
+      "load": "Die Serverauslastung konnte nicht geladen werden."
+    }
+  },
+  "email": {
+    "title": "E-Mails",
+    "per_day": "E-Mails pro Tag",
+    "sent": "Gesendet",
+    "undelivered": "Nicht zugestellt",
+    "quota": {
+      "title": "E-Mails diesen Monat",
+      "of_limit": "von {limit}",
+      "unlimited": "ohne Limit",
+      "resets": "Wird am {date} zurückgesetzt"
+    },
+    "errors": {
+      "not_configured": "Resend ist nicht eingerichtet. Setze RESEND_API_KEY im Backend.",
+      "key_rejected": "Resend lehnt den API-Key für Statistiken ab. RESEND_API_KEY braucht vollen Zugriff, nicht nur Senderechte.",
+      "unreachable": "Die Resend-API ist gerade nicht erreichbar.",
+      "load": "Die E-Mail-Statistiken konnten nicht geladen werden."
+    }
+  },
+  "cleanup": {
+    "title": "Bereinigung",
+    "automatic": "Automatische Bereinigung",
+    "ok": "OK",
+    "all_ok": "Alles OK",
+    "jobs_overdue": "{count} überfälliger Job | {count} überfällige Jobs",
+    "overdue": "{count} überfällig",
+    "jobs": {
+      "cleanup-refresh-tokens": {
+        "label": "Sitzungen",
+        "rule": "Abgelaufene Anmeldungen, widerrufene nach 7 Tagen"
+      },
+      "cleanup-mfa-pending": {
+        "label": "Zwei-Faktor-Einrichtung",
+        "rule": "Abgebrochene Einrichtungen nach Ablauf"
+      },
+      "cleanup-group-invites": {
+        "label": "Einladungslinks",
+        "rule": "30 Tage nach Ablauf, Nutzung oder Widerruf"
+      },
+      "cleanup-user-activity": {
+        "label": "Aktivitätsprotokoll",
+        "rule": "Älter als 30 Tage"
+      },
+      "cleanup-security-events": {
+        "label": "Sicherheitsereignisse",
+        "rule": "Älter als 90 Tage"
+      },
+      "cleanup-unverified-users": {
+        "label": "Unbestätigte Registrierungen",
+        "rule": "Nicht innerhalb von 2 Tagen bestätigt"
+      },
+      "cleanup-password-resets": {
+        "label": "Passwort-Reset-Codes",
+        "rule": "Nach Ablauf (30 Minuten)"
+      },
+      "cleanup-old-items": {
+        "label": "Aufgaben",
+        "rule": "90 Tage nach Datum"
+      },
+      "cleanup-old-schedule-subs": {
+        "label": "Stundenplanänderungen",
+        "rule": "90 Tage nach dem betroffenen Tag"
+      },
+      "cleanup-system-announcements": {
+        "label": "Ankündigungen",
+        "rule": "Sobald sie abgelaufen sind"
+      },
+      "asset-sweep": {
+        "label": "Dateien bei Cloudinary",
+        "rule": "Ungenutzte Dateien nach 24 Stunden, alle 5 Minuten geprüft"
+      }
+    },
+    "errors": {
+      "load": "Der Status konnte nicht geladen werden."
+    }
+  },
+  "access": {
+    "title": "Zugang",
+    "platform": "Zugang zur Plattform",
+    "registration": {
+      "label": "Registrierungen pausieren",
+      "description": "Niemand kann ein neues Konto erstellen, auch nicht mit Google. Bereits verschickte Bestätigungslinks funktionieren erst wieder, wenn die Pause endet."
+    },
+    "shutdown": {
+      "label": "Shutdown",
+      "description": "Nur Superadmins können Olauda nutzen. Alle anderen werden zur Anmeldung geschickt, bleiben aber angemeldet und können danach direkt weitermachen."
+    },
+    "confirm_shutdown": {
+      "title": "Shutdown einschalten?",
+      "description": "Alle außer Superadmins verlieren sofort den Zugriff auf Olauda und können sich weder anmelden noch registrieren."
+    },
+    "errors": {
+      "load": "Die Zugangseinstellungen konnten nicht geladen werden.",
+      "save": "Die Änderung konnte nicht gespeichert werden."
+    }
+  },
+  "announcements": {
+    "title": "Ankündigungen",
+    "actions": {
+      "create": "Neue Ankündigung",
+      "publish": "Veröffentlichen",
+      "schedule": "Planen"
+    },
+    "empty": "Keine laufenden oder geplanten Ankündigungen.",
+    "sections": {
+      "active": "Aktiv",
+      "scheduled": "Geplant"
+    },
+    "timeframe": {
+      "active": "Seit {start}",
+      "active_until": "Seit {start} bis {end}",
+      "scheduled": "Ab {start}",
+      "scheduled_until": "Vom {start} bis {end}",
+      "no_end": "Ohne Ablaufdatum"
+    },
+    "read_count": "Von {count} Benutzer gelesen | Von {count} Benutzern gelesen",
+    "form": {
+      "new": "Neue Ankündigung",
+      "edit": "Ankündigung bearbeiten",
+      "audience": "Erscheint bei allen Benutzern oben in der App, unabhängig von ihren Gruppen.",
+      "scheduled": "Später veröffentlichen",
+      "start": "Start",
+      "start_time": "Startzeit",
+      "expires": "Automatisch beenden",
+      "end": "Ende",
+      "end_time": "Endzeit"
+    },
+    "errors": {
+      "date_missing": "Gib Datum und Uhrzeit an.",
+      "start_in_past": "Wähle einen Start in der Zukunft.",
+      "end_before_start": "Wähle ein Ende nach dem Start.",
+      "load": "Die Ankündigungen konnten nicht geladen werden.",
+      "delete": "Die Ankündigung konnte nicht gelöscht werden.",
+      "save": "Die Ankündigung konnte nicht gespeichert werden."
+    },
+    "confirm_delete": {
+      "description_active": "Die Ankündigung verschwindet sofort bei allen Benutzern.",
+      "description_scheduled": "Die Ankündigung wird nicht veröffentlicht."
+    },
+    "success": {
+      "save": "Ankündigung gespeichert."
+    }
+  },
+  "charts": {
+    "last_30_days": "Letzte 30 Tage",
+    "app_opens": "App-Aufrufe",
+    "active_users": "Aktive Benutzer",
+    "new_users": "Neue Benutzer",
+    "new_groups": "Neue Gruppen",
+    "new_tasks": "Neue Aufgaben",
+    "sign_ins": "Anmeldungen",
+    "sign_ins_failed": "Fehlgeschlagen",
+    "sign_ins_succeeded": "Erfolgreich",
+    "devices": "App-Aufrufe nach Gerät",
+    "devices_phone": "Smartphone",
+    "devices_tablet": "Tablet",
+    "devices_desktop": "Computer",
+    "browsers": "App-Aufrufe nach Browser",
+    "browsers_chrome": "Chrome",
+    "browsers_safari": "Safari",
+    "browsers_firefox": "Firefox",
+    "browsers_edge": "Edge",
+    "browsers_samsung_internet": "Samsung Internet",
+    "browsers_opera": "Opera",
+    "browsers_other": "Andere",
+    "total": "{count}",
+    "average": "Ø {value}",
+    "share": "{total} · {label}: {share}",
+    "series_summary": {
+      "average": "Durchschnitt",
+      "total": "Gesamt"
+    },
+    "hint": "Mit den Pfeiltasten gehst du durch die einzelnen Werte.",
+    "no_data": "Keine Daten"
+  },
+  "errors": {
+    "load_stats": "Die Statistiken konnten nicht geladen werden."
   }
 }

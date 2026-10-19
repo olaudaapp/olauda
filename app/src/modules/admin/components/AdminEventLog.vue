@@ -11,7 +11,6 @@ import AdminEventLogEntry, {
 } from './AdminEventLogEntry.vue';
 import AdminEventLogFilters from './AdminEventLogFilters.vue';
 
-const I18N_BASE = 'admin.log';
 /** How close to the last loaded row the next page is requested. */
 const LOAD_AHEAD_ROWS = 15;
 /** Heights rows are laid out with until they are measured, in px. */
@@ -112,11 +111,11 @@ watch(params, () => {
     <div class="flex items-center justify-between gap-3">
       <span class="text-sm text-on-ghost-muted tabular-nums" aria-live="polite">
         <template v-if="total !== null">
-          {{ t(`${I18N_BASE}.entries`, { count: n(total) }, total) }}
+          {{ t('admin.log.entries', { count: n(total) }, total) }}
         </template>
       </span>
       <BaseButton variant="ghost" size="sm" :icon="RotateCw" @click="reload">
-        {{ t('common.buttons.refresh') }}
+        {{ t('common.actions.refresh') }}
       </BaseButton>
     </div>
 
@@ -127,13 +126,13 @@ watch(params, () => {
       <BaseSpinner on="ghost" size="24px" />
     </div>
     <BaseLoadError v-else-if="state === 'failed'" @retry="reload">
-      {{ t(`${I18N_BASE}.errors.load`) }}
+      {{ t('admin.log.errors.load') }}
     </BaseLoadError>
     <p
       v-else-if="!entries.length"
       class="text-center text-on-ghost-muted p-10 m-0"
     >
-      {{ t(`${I18N_BASE}.${hasFilters ? 'empty_filtered' : 'empty'}`) }}
+      {{ t(`admin.log.${hasFilters ? 'empty_filtered' : 'empty'}`) }}
     </p>
     <div
       v-else
@@ -181,7 +180,7 @@ watch(params, () => {
               variant="ghost"
               @click="loadMore"
             >
-              {{ t(`${I18N_BASE}.load_more`) }}
+              {{ t('common.actions.load_more') }}
             </BaseButton>
             <BaseSpinner v-else on="ghost" size="20px" />
           </div>

@@ -12,7 +12,7 @@ const { t } = useI18n();
 const query = useQuery(adminStatsQuery());
 
 useLoadErrorToast(query, (error) =>
-  apiErrorMessage(error, t('admin.overview.errors.load')),
+  apiErrorMessage(error, t('admin.errors.load_stats')),
 );
 
 const tiles = computed(() => {

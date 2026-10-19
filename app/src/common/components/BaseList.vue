@@ -139,9 +139,7 @@ function selectOption(value: string) {
       v-if="select"
       class="flex items-center gap-1 shrink-0 text-on-ghost-muted"
     >
-      <span>{{
-        selectedOption?.label ?? t('common.selection.placeholder')
-      }}</span>
+      <span>{{ selectedOption?.label ?? t('common.select.placeholder') }}</span>
       <ChevronsUpDown :size="20" />
     </span>
 

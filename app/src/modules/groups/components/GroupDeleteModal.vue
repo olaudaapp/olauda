@@ -17,7 +17,12 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const CONSEQUENCE_KEYS = ['content', 'schedule', 'members', 'invites'] as const;
+const CONSEQUENCE_KEYS = [
+  'groups.delete.content',
+  'groups.delete.schedule',
+  'groups.delete.members',
+  'groups.delete.invites',
+] as const;
 
 const confirmationInput = ref('');
 
@@ -57,38 +62,35 @@ function submit() {
     @cancel="cancel"
   >
     <template #title>
-      {{ t('groups.delete_modal.title') }}
+      {{ t('groups.delete.title') }}
     </template>
 
     <template #content>
       <div class="bg-danger-hover border border-danger rounded-xl px-3 py-2">
         <strong class="font-sans text-lg text-danger block mb-2">{{
-          t('groups.delete_modal.warn_title', { name: groupName })
+          t('groups.delete.warning', { name: groupName })
         }}</strong>
         <p v-if="hasCounts" class="text-sm text-on-ghost font-bold m-0 mb-2">
           {{
-            t('groups.delete_modal.counts', {
-              members: t(
-                'groups.delete_modal.counts_members',
-                memberCount ?? 0,
-              ),
-              items: t('groups.delete_modal.counts_items', itemCount ?? 0),
+            t('groups.delete.affected', {
+              members: t('groups.members.count', memberCount ?? 0),
+              tasks: t('tasks.count', itemCount ?? 0),
             })
           }}
         </p>
         <ul class="text-sm/relaxed text-on-ghost m-0 pl-5 list-disc">
           <li v-for="key in CONSEQUENCE_KEYS" :key="key">
-            {{ t(`groups.delete_modal.consequences.${key}`) }}
+            {{ t(key) }}
           </li>
         </ul>
         <p class="text-sm/relaxed text-on-ghost font-bold m-0 mt-2">
-          {{ t('groups.delete_modal.irreversible') }}
+          {{ t('groups.delete.irreversible') }}
         </p>
       </div>
 
       <BaseFormGroup id="delete-group-confirm">
         <BaseLabel for="delete-group-confirm">
-          <i18n-t keypath="groups.delete_modal.confirmation_label">
+          <i18n-t keypath="groups.delete.confirm_name">
             <template #name>
               <strong class="select-all">{{ groupName }}</strong>
             </template>
@@ -107,7 +109,7 @@ function submit() {
     </template>
 
     <template #action-text>
-      {{ t('groups.delete_modal.submit') }}
+      {{ t('groups.actions.delete_permanently') }}
     </template>
   </BaseModal>
 </template>

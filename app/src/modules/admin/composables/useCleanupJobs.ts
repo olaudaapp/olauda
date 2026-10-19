@@ -11,7 +11,7 @@ export function useCleanupJobs() {
   const query = useQuery(cleanupJobsQuery());
 
   useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t('admin.overview.cleanup_jobs.errors.load')),
+    apiErrorMessage(error, t('admin.cleanup.errors.load')),
   );
 
   const hasJobs = computed(() => query.data.value !== undefined);

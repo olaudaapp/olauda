@@ -147,11 +147,11 @@ function onLeave(el: Element) {
           </div>
         </div>
 
-        <BaseTooltip :content="t('common.more')" placement="bottom">
+        <BaseTooltip :content="t('common.actions.more')" placement="bottom">
           <BaseButton
             variant="ghost"
             size="sm"
-            :aria-label="t('common.more')"
+            :aria-label="t('common.actions.more')"
             :icon="Ellipsis"
             @click.stop="(e: MouseEvent) => $emit('menu-click', e)"
           />

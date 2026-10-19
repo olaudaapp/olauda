@@ -34,7 +34,7 @@ const getDaysToBerlinBreak = (): number | null => {
 
 const displayQuote = computed(() => {
   if (!props.showQuote || randomIndex.value === null) return '';
-  return i18n.t(`common.footer.quotes.${randomIndex.value}`, {
+  return i18n.t(`dashboard.taglines.${randomIndex.value}`, {
     daysToHoliday: getDaysToBerlinBreak() ?? '?',
   });
 });
@@ -51,7 +51,7 @@ const quoteGraphemes = computed(() =>
 );
 
 onMounted(() => {
-  const quotes = i18n.tm('common.footer.quotes');
+  const quotes = i18n.tm('dashboard.taglines');
 
   if (quotes && quotes.length > 0) {
     randomIndex.value = Math.floor(Math.random() * quotes.length);

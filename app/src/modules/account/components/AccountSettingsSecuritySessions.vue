@@ -31,7 +31,7 @@ const sessions = computed(() => data.value?.sessions ?? []);
 const revokingId = ref<string | null>(null);
 
 watch(loadError, (error) => {
-  if (error) toast.error(t('auth.sessions.errors.load'));
+  if (error) toast.error(t('account.errors.load_sessions'));
 });
 
 function isCurrentSession(session: SessionInfo): boolean {
@@ -48,25 +48,25 @@ const revoke = useMutation({
         params: { path: { family_id: session.familyId } },
       }),
     ),
-  onError: () => toast.error(t('auth.sessions.errors.sign_out')),
+  onError: () => toast.error(t('account.errors.sign_out_device')),
   onSettled: sessionsChanged,
 });
 
 const revokeOthers = useMutation({
   mutationFn: () => unwrap(api.POST('/auth/logout-others')),
-  onError: () => toast.error(t('auth.sessions.errors.sign_out_others')),
+  onError: () => toast.error(t('account.errors.sign_out_others')),
   onSettled: sessionsChanged,
 });
 const revokingAll = revokeOthers.isPending;
 
 async function revokeSession(session: SessionInfo) {
   const isConfirmed = await confirmModal.ask({
-    title: t('auth.sessions.delete_modal.title'),
-    content: t('auth.sessions.delete_modal.message', {
+    title: t('account.sessions.confirm_sign_out.title'),
+    content: t('account.sessions.confirm_sign_out.description', {
       browser: parseUserAgent(session.userAgent).browser,
       os: parseUserAgent(session.userAgent).os,
     }),
-    submitText: t('common.buttons.logout'),
+    submitText: t('auth.actions.sign_out'),
     danger: true,
   });
   if (!isConfirmed) return;
@@ -79,9 +79,9 @@ async function revokeSession(session: SessionInfo) {
 
 async function logoutAllOtherSessions() {
   const isConfirmed = await confirmModal.ask({
-    title: t('auth.sessions.delete_all_modal.title'),
-    content: t('auth.sessions.delete_all_modal.message'),
-    submitText: t('auth.sessions.delete_all_modal.submit'),
+    title: t('account.sessions.confirm_sign_out_others.title'),
+    content: t('account.sessions.confirm_sign_out_others.description'),
+    submitText: t('account.actions.sign_out_others'),
     danger: true,
   });
   if (isConfirmed) revokeOthers.mutate();
@@ -94,8 +94,8 @@ function parseUserAgent(ua: string | null | undefined): {
 } {
   const parsed = parseDeviceUserAgent(ua);
   return {
-    browser: parsed.browser ?? t('auth.sessions.browser.unknown'),
-    os: parsed.os ?? t('auth.sessions.os.unknown'),
+    browser: parsed.browser ?? t('account.sessions.unknown_browser'),
+    os: parsed.os ?? t('account.sessions.unknown_os'),
     isMobile: parsed.isMobile,
   };
 }
@@ -104,12 +104,12 @@ function parseUserAgent(ua: string | null | undefined): {
 <template>
   <div class="flex flex-col gap-4">
     <p class="text-sm/relaxed text-on-ghost-muted m-0!">
-      {{ t('auth.sessions.description') }}
+      {{ t('account.sessions.description') }}
     </p>
 
     <div v-if="loadFailed" class="flex justify-center">
       <BaseButton variant="ghost" @click="fetchSessions()">{{
-        t('auth.sessions.actions.retry')
+        t('common.actions.retry')
       }}</BaseButton>
     </div>
 
@@ -136,7 +136,7 @@ function parseUserAgent(ua: string | null | undefined): {
           :icon="LogOut"
           @click="logoutAllOtherSessions"
         >
-          {{ t('auth.sessions.actions.delete_all') }}
+          {{ t('account.actions.sign_out_others') }}
         </BaseButton>
       </div>
 
@@ -153,7 +153,7 @@ function parseUserAgent(ua: string | null | undefined): {
                   parseUserAgent(session.userAgent).isMobile
                     ? Smartphone
                     : parseUserAgent(session.userAgent).os !==
-                        t('auth.sessions.os.unknown')
+                        t('account.sessions.unknown_os')
                       ? Laptop
                       : Monitor
                 "
@@ -165,7 +165,7 @@ function parseUserAgent(ua: string | null | undefined): {
               <span class="text-base font-semibold text-on-ghost truncate">
                 {{
                   t(
-                    'auth.sessions.device_label',
+                    'account.sessions.device',
                     parseUserAgent(session.userAgent),
                   )
                 }}
@@ -174,20 +174,20 @@ function parseUserAgent(ua: string | null | undefined): {
                 {{ session.location?.city ? `${session.location.city}, ` : ''
                 }}{{
                   session.location?.country ||
-                  t('auth.sessions.location.unknown')
+                  t('account.sessions.unknown_location')
                 }}
                 •
                 {{
                   isCurrentSession(session)
-                    ? t('auth.sessions.this_device')
-                    : formatDate(session.issuedAt, t)
+                    ? t('account.sessions.this_device')
+                    : formatDate(session.issuedAt)
                 }}
               </span>
             </div>
 
             <BaseTooltip
               v-if="!isCurrentSession(session)"
-              :content="t('auth.sessions.actions.delete')"
+              :content="t('account.actions.sign_out_device')"
               placement="bottom"
             >
               <BaseButton
@@ -195,7 +195,7 @@ function parseUserAgent(ua: string | null | undefined): {
                 on="ghost"
                 :icon="Trash2"
                 :loading="revokingId === session.familyId"
-                :aria-label="t('auth.sessions.actions.delete')"
+                :aria-label="t('account.actions.sign_out_device')"
                 @click="revokeSession(session)"
               />
             </BaseTooltip>

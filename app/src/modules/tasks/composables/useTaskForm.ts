@@ -74,11 +74,11 @@ export function useTaskForm(
   const canChooseGroup = computed(() => userGroups.value.length > 1);
 
   const typeTabItems = computed(() => [
-    { id: 'homework', label: t('tasks.list.types.homework') },
+    { id: 'homework', label: t('tasks.types.homework') },
     ...(daltonEnabled.value
-      ? [{ id: 'dalton', label: t('tasks.list.types.dalton') }]
+      ? [{ id: 'dalton', label: t('tasks.types.dalton') }]
       : []),
-    { id: 'exam', label: t('tasks.list.types.exam') },
+    { id: 'exam', label: t('tasks.types.exam') },
   ]);
 
   const requestedType = initialType ?? 'homework';
@@ -118,7 +118,7 @@ export function useTaskForm(
     if (initial) return '';
     const max = IMAGE_QUOTAS[activeType.value].perUploader;
     return imgImages.value.length > max
-      ? t('tasks.images.errors.type_quota_exceeded', { max })
+      ? t('tasks.errors.type_quota_exceeded', { max })
       : '';
   });
 
@@ -154,9 +154,9 @@ export function useTaskForm(
     formatSubjectDisplay(item.subjectName, item.courseName, t, te);
 
   const getTypeLabel = (type: string) => {
-    if (type === 'homework') return t('tasks.list.types.homework');
-    if (type === 'dalton') return t('tasks.list.types.dalton');
-    if (type === 'exam') return t('tasks.list.types.exam');
+    if (type === 'homework') return t('tasks.types.homework');
+    if (type === 'dalton') return t('tasks.types.dalton');
+    if (type === 'exam') return t('tasks.types.exam');
     return type;
   };
 
@@ -176,7 +176,7 @@ export function useTaskForm(
 
   const doubleTaskConfirmMessage = computed(() => {
     if (!doubleTaskOriginalItem.value) return '';
-    return t('tasks.list.double_task_confirm.message', {
+    return t('tasks.confirm_duplicate.description', {
       date: formattedDueDate.value,
       type: getTypeLabel(activeType.value),
       subject: doubleTaskSubjectName.value,
@@ -297,7 +297,7 @@ export function useTaskForm(
       label: subjectLabel(s.name, t, te),
       value: s.id,
     })),
-    { label: t('common.selection.other'), value: OTHER_SUBJECT },
+    { label: t('common.select.other'), value: OTHER_SUBJECT },
   ]);
 
   const selectedSubject = computed(() =>
@@ -348,25 +348,18 @@ export function useTaskForm(
     let subject: ItemSubjectDto | null = null;
 
     if (!subjectSel.value) {
-      subjectError.value = t(
-        'tasks.list.task_form.errors.custom_subject_missing',
-      );
+      subjectError.value = t('tasks.errors.custom_subject_missing');
       hasValidationErrors = true;
     } else if (subjectSel.value === OTHER_SUBJECT) {
       const typed = subjectOther.value.trim();
       const offered = typed ? groupSubjectForTypedName(typed) : undefined;
       if (!typed) {
-        subjectOtherError.value = t(
-          'tasks.list.task_form.errors.custom_subject_missing',
-        );
+        subjectOtherError.value = t('tasks.errors.custom_subject_missing');
         hasValidationErrors = true;
       } else if (typed.length > CUSTOM_SUBJECT_MAX_LENGTH) {
-        subjectOtherError.value = t(
-          'tasks.list.task_form.errors.custom_subject_too_long',
-          {
-            max: CUSTOM_SUBJECT_MAX_LENGTH,
-          },
-        );
+        subjectOtherError.value = t('tasks.errors.custom_subject_too_long', {
+          max: CUSTOM_SUBJECT_MAX_LENGTH,
+        });
         hasValidationErrors = true;
       } else if (offered) {
         subject = { subjectId: offered.id, courseId: null };
@@ -374,7 +367,7 @@ export function useTaskForm(
         subject = { customName: typed };
       }
     } else if (selectedSubjectHasCourses.value && !courseSel.value) {
-      courseError.value = t('tasks.list.task_form.errors.course_missing', {
+      courseError.value = t('tasks.errors.course_missing', {
         course: subjectLabel(selectedSubject.value?.name ?? '', t, te),
       });
       hasValidationErrors = true;
@@ -412,12 +405,10 @@ export function useTaskForm(
     // Old tasks stay editable: the allowed range only applies to a new date.
     if (!dueDateUnchanged.value) {
       if (selectedDate < minDate) {
-        dueDateError.value = t(
-          'tasks.list.task_form.errors.due_date_too_early',
-        );
+        dueDateError.value = t('tasks.errors.due_date_too_early');
         hasValidationErrors = true;
       } else if (selectedDate > maxDate) {
-        dueDateError.value = t('tasks.list.task_form.errors.due_date_too_late');
+        dueDateError.value = t('tasks.errors.due_date_too_late');
         hasValidationErrors = true;
       }
     }
@@ -496,9 +487,9 @@ export function useTaskForm(
     if (hasUnsavedInput.value) {
       askingToDiscard = true;
       const discard = await confirmModal.ask({
-        title: t('common.discard_changes.title'),
-        content: t('common.discard_changes.content'),
-        submitText: t('common.discard_changes.confirm'),
+        title: t('common.confirm_discard.title'),
+        content: t('common.confirm_discard.description'),
+        submitText: t('common.actions.discard'),
         danger: true,
       });
       askingToDiscard = false;

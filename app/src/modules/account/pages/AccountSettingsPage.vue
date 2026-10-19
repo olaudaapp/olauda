@@ -43,37 +43,37 @@ const { leave: leaveSettings } = useReturnRoute(homeRoute, [
 const navItems = computed<NavListItem[]>(() => [
   {
     id: 'general',
-    label: t('auth.account_settings.general.title'),
+    label: t('account.settings.general.title'),
     icon: markRaw(Cog),
   },
   {
     id: 'appearance',
-    label: t('auth.account_settings.appearance.title'),
+    label: t('account.settings.appearance.title'),
     icon: markRaw(Contrast),
   },
   {
     id: 'dashboard',
-    label: t('auth.account_settings.dashboard.title'),
+    label: t('account.settings.dashboard.title'),
     icon: markRaw(Home),
   },
   {
     id: 'tasks',
-    label: t('auth.account_settings.tasks.title'),
+    label: t('account.settings.tasks.title'),
     icon: markRaw(ListTodo),
   },
   {
     id: 'schedule',
-    label: t('auth.account_settings.schedule.title'),
+    label: t('account.settings.schedule.title'),
     icon: markRaw(CalendarDays),
   },
   {
     id: 'security',
-    label: t('auth.account_settings.security.title'),
+    label: t('account.settings.security.title'),
     icon: markRaw(Shield),
   },
   {
     id: 'account',
-    label: t('auth.account_settings.account.title'),
+    label: t('account.settings.account.title'),
     icon: markRaw(UserRound),
   },
 ]);
@@ -91,11 +91,11 @@ const activeTab = computed<string>({
 });
 
 const securitySubTabLabels = computed<Record<string, string>>(() => ({
-  password: t('auth.security.password'),
-  passkeys: t('auth.passkeys.title'),
-  'two-factor': t('auth.security.2fa'),
-  'connected-accounts': t('auth.account_settings.connected_accounts.title'),
-  sessions: t('auth.sessions.title'),
+  password: t('account.password.title'),
+  passkeys: t('account.passkeys.title'),
+  'two-factor': t('account.two_factor.title'),
+  'connected-accounts': t('account.connected_accounts.title'),
+  sessions: t('account.sessions.title'),
 }));
 
 const activeTabLabel = computed(() => {
@@ -147,7 +147,7 @@ function goBack() {
 useHeaderOverlay(() =>
   activeTab.value
     ? { title: activeTabLabel.value, back: goBack }
-    : { title: t('auth.account_settings.title'), back: leaveSettings },
+    : { title: t('account.settings.title'), back: leaveSettings },
 );
 </script>
 

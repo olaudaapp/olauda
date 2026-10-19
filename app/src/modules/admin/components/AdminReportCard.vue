@@ -73,7 +73,7 @@ const { getTypeLabel, getSubjectName, fmtDate } = useAdminFormat();
           :icon="Trash2"
           @click="emit('delete', report.id)"
         >
-          {{ t('admin.reports.delete') }}
+          {{ t('admin.reports.actions.delete') }}
         </BaseButton>
       </BaseRow>
     </footer>

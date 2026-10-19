@@ -1,0 +1,30 @@
+{
+  "sidebar": {
+    "actions": {
+      "collapse": "Seitenleiste einklappen",
+      "expand": "Seitenleiste ausklappen",
+      "toggle": "Seitenleiste ein- oder ausblenden"
+    }
+  },
+  "tab_bar": {
+    "label": "Hauptnavigation"
+  },
+  "not_found": {
+    "title": "Seite nicht gefunden",
+    "description": "Diese Seite existiert nicht oder ist nicht mehr verfügbar."
+  },
+  "connection": {
+    "offline": "Keine Internetverbindung",
+    "online": "Wieder online",
+    "unreachable": {
+      "title": "Olauda antwortet nicht",
+      "description": "Vielleicht wird es gerade aktualisiert. Du bleibst angemeldet."
+    }
+  },
+  "legal": {
+    "label": "Rechtliches",
+    "imprint": "Impressum",
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen"
+  }
+}

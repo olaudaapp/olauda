@@ -120,7 +120,7 @@ export function useAdminUserActions(user: Readonly<Ref<AdminUser | null>>) {
     if (!target || target.isSuperadmin) return false;
 
     const done = await perform('delete', target, {
-      submitText: t('common.buttons.delete'),
+      submitText: t('common.actions.delete'),
       danger: true,
       errorKey: 'admin.users.errors.delete',
     });

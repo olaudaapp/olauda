@@ -33,7 +33,7 @@ function createAnnouncement() {
 <template>
   <BaseModal :open="open" :origin="origin" sheet @cancel="$emit('cancel')">
     <template #title>
-      {{ t('announcements.list.title') }}
+      {{ t('announcements.title') }}
     </template>
 
     <template #content>
@@ -45,7 +45,7 @@ function createAnnouncement() {
         class="mb-4"
         @click="createAnnouncement"
       >
-        {{ t('announcements.list.create_button') }}
+        {{ t('announcements.actions.create') }}
       </BaseButton>
 
       <AnnouncementList :announcements="groupAnnouncements" />

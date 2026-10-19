@@ -61,11 +61,9 @@ export function useGroupMenuActions() {
     }
 
     const isConfirmed = await confirmModal.ask({
-      title: t('common.header.leave_group_confirm.title'),
-      content: t('common.header.leave_group_confirm.content', {
-        group: group.name,
-      }),
-      submitText: t('common.header.leave_group_confirm.submit'),
+      title: t('groups.confirm_leave.title', { group: group.name }),
+      content: t('groups.confirm_leave.description'),
+      submitText: t('common.actions.leave'),
       danger: true,
     });
     if (!isConfirmed) return;

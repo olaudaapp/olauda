@@ -28,7 +28,7 @@ export function useGroupBans() {
   const bannedUsers = computed<BannedMember[]>(() => query.data.value ?? []);
 
   useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t('groups.settings.members.errors.load_banned')),
+    apiErrorMessage(error, t('groups.errors.load_banned')),
   );
 
   const unban = useMutation({
@@ -39,9 +39,7 @@ export function useGroupBans() {
         }),
       ),
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(error, t('groups.settings.members.errors.unban')),
-      ),
+      toast.error(apiErrorMessage(error, t('groups.errors.unban'))),
     onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: groupKeys.topic(groupId, 'members'),

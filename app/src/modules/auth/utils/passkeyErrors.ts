@@ -5,12 +5,12 @@ import type { ErrorCode } from '@/api/schema';
 
 /** The failures of a passkey ceremony the user can act on. */
 const MESSAGE_KEYS: Partial<Record<ErrorCode, string>> = {
-  PASSKEY_CHALLENGE_EXPIRED: 'auth.passkeys.errors.expired',
-  PASSKEY_UNKNOWN: 'auth.passkeys.errors.not_registered',
-  PASSKEY_REJECTED: 'auth.passkeys.errors.rejected',
-  PASSKEY_REGISTRATION_REJECTED: 'auth.passkeys.errors.rejected',
-  PASSKEY_ALREADY_REGISTERED: 'auth.passkeys.errors.already_registered',
-  PASSKEY_LIMIT_REACHED: 'auth.passkeys.errors.limit_reached',
+  PASSKEY_CHALLENGE_EXPIRED: 'auth.errors.passkey_expired',
+  PASSKEY_UNKNOWN: 'auth.errors.passkey_unknown',
+  PASSKEY_REJECTED: 'auth.errors.passkey_rejected',
+  PASSKEY_REGISTRATION_REJECTED: 'auth.errors.passkey_rejected',
+  PASSKEY_ALREADY_REGISTERED: 'auth.errors.passkey_taken',
+  PASSKEY_LIMIT_REACHED: 'auth.errors.passkey_limit_reached',
   LAST_SIGN_IN_METHOD: 'auth.errors.last_sign_in_method',
   SHUTDOWN: 'auth.errors.shutdown',
 };
@@ -36,7 +36,7 @@ export function passkeyErrorMessage(err: unknown, fallbackKey: string): string {
     err instanceof WebAuthnError &&
     err.code === 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED'
   ) {
-    return t('auth.passkeys.errors.already_on_device');
+    return t('auth.errors.passkey_on_device');
   }
 
   const code = apiErrorCode(err);

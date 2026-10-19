@@ -58,7 +58,7 @@ const { open, popupStyle, handleLogout, openAccountSettings, toggle, cancel } =
         <BaseAvatar
           :name="email"
           :aria-expanded="open"
-          :title="t('auth.account_menu.label')"
+          :title="t('account.menu.label')"
           :size="8"
           @keydown.enter="toggle"
           @keydown.space.prevent="toggle"
@@ -93,7 +93,7 @@ const { open, popupStyle, handleLogout, openAccountSettings, toggle, cancel } =
       class="fixed pointer-events-auto z-[var(--z-modal)] origin-top-left min-w-80"
       :style="popupStyle"
       role="menu"
-      :aria-label="t('auth.account_menu.label')"
+      :aria-label="t('account.menu.label')"
       @click.stop
       @cancel="cancel"
     >
@@ -112,7 +112,7 @@ const { open, popupStyle, handleLogout, openAccountSettings, toggle, cancel } =
         :icon="Settings"
         @click="openAccountSettings"
       >
-        {{ t('auth.account_settings.title') }}
+        {{ t('account.settings.title') }}
       </BaseMenuButton>
 
       <AccountMenuPersonalization />
@@ -126,7 +126,7 @@ const { open, popupStyle, handleLogout, openAccountSettings, toggle, cancel } =
       <BaseMenuDivider />
 
       <BaseMenuButton :icon="LogOut" @click="handleLogout">
-        {{ t('auth.actions.logout') }}
+        {{ t('auth.actions.sign_out') }}
       </BaseMenuButton>
     </BaseMenu>
   </div>

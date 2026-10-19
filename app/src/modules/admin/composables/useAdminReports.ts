@@ -34,9 +34,9 @@ export function useAdminReports() {
 
   async function deleteReport(id: string) {
     const confirmed = await confirmModal.ask({
-      title: t('admin.reports.delete_modal.title'),
-      content: t('admin.reports.delete_modal.content'),
-      submitText: t('common.buttons.delete'),
+      title: t('admin.reports.confirm_delete.title'),
+      content: t('admin.reports.confirm_delete.description'),
+      submitText: t('common.actions.delete'),
       danger: true,
     });
     if (confirmed) deletion.mutate(id);

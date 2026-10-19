@@ -120,7 +120,7 @@ pub struct ItemDto {
     /// `None` when the subject was typed in by hand instead of picked.
     pub subject_id: Option<Uuid>,
     pub course_id: Option<Uuid>,
-    /// A `common.subjects.*` key or the name the group owner typed.
+    /// A `courses.subjects.*` key or the name the group owner typed.
     pub subject_name: String,
     pub course_name: Option<String>,
     /// Whether the member takes the task's course.

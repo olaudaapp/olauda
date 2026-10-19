@@ -14,8 +14,6 @@ import {
   formatPercent,
 } from '@/modules/admin/utils/metricFormat';
 
-const I18N_BASE = 'admin.overview.server';
-
 interface MetricChart {
   key: string;
   title: string;
@@ -28,7 +26,7 @@ const { t, locale } = useI18n();
 const { range, metrics, loading, failed, setRange, load } = useServerMetrics();
 
 const rangeItems = computed(() =>
-  METRICS_RANGES.map((id) => ({ id, label: t(`${I18N_BASE}.ranges.${id}`) })),
+  METRICS_RANGES.map((id) => ({ id, label: t(`admin.server.ranges.${id}`) })),
 );
 
 function onRangeChange(id: string) {
@@ -44,17 +42,17 @@ const charts = computed<MetricChart[]>(() => {
   return [
     {
       key: 'cpu',
-      title: t(`${I18N_BASE}.cpu`),
-      series: [{ label: t(`${I18N_BASE}.usage`), points: m.cpu }],
+      title: t('admin.server.cpu'),
+      series: [{ label: t('admin.server.usage'), points: m.cpu }],
       max: m.cpuCores * 100,
       format: (value) => formatPercent(value, locale.value),
     },
     {
       key: 'network',
-      title: t(`${I18N_BASE}.network`),
+      title: t('admin.server.network'),
       series: [
-        { label: t(`${I18N_BASE}.received`), points: m.networkIn },
-        { label: t(`${I18N_BASE}.sent`), points: m.networkOut },
+        { label: t('admin.server.received'), points: m.networkIn },
+        { label: t('admin.server.sent'), points: m.networkOut },
       ],
       format: formatRate,
     },
@@ -63,7 +61,7 @@ const charts = computed<MetricChart[]>(() => {
 </script>
 
 <template>
-  <BasePageHeader>{{ t(`${I18N_BASE}.title`) }}</BasePageHeader>
+  <BasePageHeader>{{ t('admin.server.load') }}</BasePageHeader>
   <div class="flex flex-col gap-3">
     <BaseTabs :items="rangeItems" :active-id="range" @change="onRangeChange" />
 
@@ -72,7 +70,7 @@ const charts = computed<MetricChart[]>(() => {
       class="flex justify-center rounded-xl border border-ghost-border bg-surface p-6"
     >
       <BaseButton variant="ghost" @click="load">
-        {{ t(`${I18N_BASE}.retry`) }}
+        {{ t('common.actions.retry') }}
       </BaseButton>
     </div>
     <div v-else-if="!metrics" class="flex justify-center p-10">

@@ -42,15 +42,15 @@ export function useSetPassword(onSuccess: () => void) {
     if (!newPassword.value) {
       errors.new = t('auth.errors.new_password_missing');
     } else if (!isStrongPassword(newPassword.value)) {
-      errors.new = t('auth.errors.new_password_weak');
+      errors.new = t('auth.errors.new_password_too_short');
     } else {
       errors.new = undefined;
     }
 
     if (!newPassword2.value) {
-      errors.confirm = t('auth.errors.confirm_missing');
+      errors.confirm = t('auth.errors.confirm_password_missing');
     } else if (newPassword.value !== newPassword2.value) {
-      errors.confirm = t('auth.errors.confirm_mismatch');
+      errors.confirm = t('auth.errors.confirm_password_mismatch');
     } else {
       errors.confirm = undefined;
     }
@@ -84,7 +84,7 @@ export function useSetPassword(onSuccess: () => void) {
       error.value =
         apiErrorStatus(e) === BAD_REQUEST && !apiErrorCode(e)
           ? t('auth.errors.code_invalid')
-          : authErrorMessage(e, t('auth.set_password.errors.set'));
+          : authErrorMessage(e, t('account.errors.set_password'));
     }
   }
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RefreshCw, UserRoundPlus, Ban, Search, MicOff } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
+import type { HelpSection } from '@/common/types';
 import { computed, ref } from 'vue';
 import type { GroupMember } from '@/modules/groups/types';
 import { useGroupMembers } from '@/modules/groups/composables/useGroupMembers';
@@ -11,7 +12,9 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { rankByQuery } from '@/common/utils/searchRank';
 import { groupMemberRoute } from '@/modules/groups/utils/routes';
 
-const { t, locale } = useI18n();
+const i18n = useI18n();
+const { t, locale } = i18n;
+const tm = i18n.tm.bind(i18n);
 
 function formatRelativeTime(dateStr: string | undefined): string {
   if (!dateStr) return '';
@@ -22,7 +25,7 @@ function formatRelativeTime(dateStr: string | undefined): string {
     const diffMins = Math.floor(diffMs / 60000);
 
     if (diffMins < 1) {
-      return t('auth.sessions.time.just_now');
+      return t('common.just_now');
     }
 
     const diffHours = Math.floor(diffMins / 60);
@@ -75,11 +78,7 @@ const userStore = useUserStore();
 const canModerateMembers = computed(() => checkPermission('moderate_members'));
 
 const memberCountLabel = computed(() =>
-  members.value.length === 1
-    ? t('groups.settings.members.count_one')
-    : t('groups.settings.members.count_other', {
-        count: members.value.length,
-      }),
+  t('groups.members.count', members.value.length),
 );
 
 const searchQuery = ref('');
@@ -114,7 +113,7 @@ const groupId = useGroupPageId();
           <UserRoundPlus :size="20" :stroke-width="1.8" />
         </template>
         <template #label>
-          {{ t('groups.settings.members.invite_links.title') }}
+          {{ t('groups.invites.title') }}
         </template>
       </BaseList>
 
@@ -129,7 +128,7 @@ const groupId = useGroupPageId();
           <Ban :size="20" :stroke-width="1.8" />
         </template>
         <template #label>
-          {{ t('groups.settings.members.ban_list.title') }}
+          {{ t('groups.members.banned.title') }}
         </template>
       </BaseList>
     </div>
@@ -137,27 +136,13 @@ const groupId = useGroupPageId();
     <BasePageHeader>
       <template #info>
         <BaseInfoButton
-          :tooltip="t('groups.settings.members.info.tooltip')"
-          :title="t('groups.settings.members.title')"
-        >
-          <h3>{{ t('groups.settings.members.info.headline') }}</h3>
-
-          <h3>{{ t('groups.settings.members.info.list_title') }}</h3>
-          <p>{{ t('groups.settings.members.info.list_text') }}</p>
-
-          <h3>{{ t('groups.settings.members.info.role_title') }}</h3>
-          <p>{{ t('groups.settings.members.info.role_text') }}</p>
-
-          <h3>{{ t('groups.settings.members.info.mute_title') }}</h3>
-          <p>{{ t('groups.settings.members.info.mute_text') }}</p>
-
-          <h3>{{ t('groups.settings.members.info.remove_title') }}</h3>
-          <p>{{ t('groups.settings.members.info.remove_text') }}</p>
-        </BaseInfoButton>
+          :title="t('groups.members.help.title')"
+          :sections="tm('groups.members.help.sections') as HelpSection[]"
+        />
       </template>
 
       <template #action>
-        <BaseTooltip :content="t('common.buttons.refresh')">
+        <BaseTooltip :content="t('common.actions.refresh')">
           <BaseButton
             :disabled="loading"
             variant="ghost"
@@ -176,7 +161,7 @@ const groupId = useGroupPageId();
       class="w-full max-w-200 mx-auto"
       @retry="loadMembers"
     >
-      {{ t('groups.settings.members.errors.load') }}
+      {{ t('groups.errors.load_members') }}
     </BaseLoadError>
 
     <div v-else class="flex w-full max-w-200 flex-1 flex-col mx-auto">
@@ -184,7 +169,7 @@ const groupId = useGroupPageId();
         <BaseSearchInput
           id="group-member-search"
           v-model="searchQuery"
-          :placeholder="t('groups.settings.members.search_placeholder')"
+          :placeholder="t('groups.members.search')"
         />
       </div>
 
@@ -197,12 +182,8 @@ const groupId = useGroupPageId();
         class="flex-1"
         :icon="Search"
       >
-        {{
-          t('common.search_results.empty_title', { query: searchQuery.trim() })
-        }}
-        <template #message>{{
-          t('common.search_results.empty_message')
-        }}</template>
+        {{ t('common.search.empty.title', { query: searchQuery.trim() }) }}
+        <template #message>{{ t('common.search.empty.description') }}</template>
       </BaseEmptyState>
 
       <div class="flex flex-col max-md:-mx-6">
@@ -221,26 +202,20 @@ const groupId = useGroupPageId();
               <span
                 v-if="isSelf(member)"
                 class="shrink-0 rounded-full bg-action px-2 text-xs/5 font-semibold text-on-action"
-                >{{ t('groups.settings.members.you') }}</span
+                >{{ t('groups.members.you') }}</span
               >
               <span
                 v-if="member.muted"
                 class="flex shrink-0 text-on-ghost-muted"
-                :title="t('groups.settings.members.muted')"
+                :title="t('groups.members.muted')"
               >
                 <MicOff :size="20" aria-hidden="true" />
-                <span class="sr-only">{{
-                  t('groups.settings.members.muted')
-                }}</span>
+                <span class="sr-only">{{ t('groups.members.muted') }}</span>
               </span>
             </span>
           </template>
           <template #desc>
-            {{
-              t('groups.settings.members.joined', {
-                time: formatRelativeTime(member.joinedAt),
-              })
-            }}
+            {{ formatRelativeTime(member.joinedAt) }}
           </template>
           <template #value>{{ roleLabels[member.role] }}</template>
         </BaseList>

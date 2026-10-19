@@ -11,9 +11,21 @@ import { useI18n } from 'vue-i18n';
 const { t } = useI18n();
 
 const themeOptions = computed<MenuOption[]>(() => [
-  { value: 'system', label: t('common.theme.system'), icon: SunMoon },
-  { value: 'dark', label: t('common.theme.dark'), icon: Moon },
-  { value: 'light', label: t('common.theme.light'), icon: Sun },
+  {
+    value: 'system',
+    label: t('account.settings.theme.options.system'),
+    icon: SunMoon,
+  },
+  {
+    value: 'dark',
+    label: t('account.settings.theme.options.dark'),
+    icon: Moon,
+  },
+  {
+    value: 'light',
+    label: t('account.settings.theme.options.light'),
+    icon: Sun,
+  },
 ]);
 
 const { currentTheme, setTheme } = usePreferences();
@@ -27,7 +39,7 @@ function updateTheme(mode: string) {
   <BaseMenuSelect
     :model-value="currentTheme"
     :options="themeOptions"
-    :prefix="t('common.theme.theme')"
+    :prefix="t('account.settings.theme.label')"
     @update:model-value="updateTheme"
   />
 </template>

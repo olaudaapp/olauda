@@ -9,7 +9,7 @@ const { settings, updateSetting } = usePageSettings('dashboard');
 <template>
   <div class="flex flex-col gap-8">
     <section class="flex flex-col gap-2">
-      <h3>{{ t('auth.account_settings.dashboard.header.title') }}</h3>
+      <h3>{{ t('account.settings.dashboard.header') }}</h3>
 
       <div class="flex flex-col max-md:-mx-6">
         <BaseList
@@ -19,10 +19,10 @@ const { settings, updateSetting } = usePageSettings('dashboard');
           @update:checked="updateSetting('tagline', $event)"
         >
           <template #label>
-            {{ t('auth.account_settings.dashboard.tagline.title') }}
+            {{ t('account.settings.dashboard.tagline.label') }}
           </template>
           <template #desc>
-            {{ t('auth.account_settings.dashboard.tagline.description') }}
+            {{ t('account.settings.dashboard.tagline.description') }}
           </template>
         </BaseList>
       </div>

@@ -13,7 +13,7 @@ const NOW_MARKER_TIME_OPTIONS: NowMarkerTime[] = ['remaining', 'duration'];
 const nowMarkerTimeOptions = computed<UnitOption[]>(() =>
   NOW_MARKER_TIME_OPTIONS.map((value) => ({
     value,
-    label: t(`auth.account_settings.schedule.now_marker_time.options.${value}`),
+    label: t(`account.settings.schedule.now_marker_time.options.${value}`),
   })),
 );
 </script>
@@ -21,7 +21,7 @@ const nowMarkerTimeOptions = computed<UnitOption[]>(() =>
 <template>
   <div class="flex flex-col gap-8">
     <section class="flex flex-col gap-2">
-      <h3>{{ t('auth.account_settings.schedule.today.title') }}</h3>
+      <h3>{{ t('account.settings.schedule.today') }}</h3>
 
       <div class="flex flex-col max-md:-mx-6">
         <BaseList
@@ -30,15 +30,11 @@ const nowMarkerTimeOptions = computed<UnitOption[]>(() =>
           @update:checked="updateSetting('highlightNextLesson', $event)"
         >
           <template #label>
-            {{
-              t('auth.account_settings.schedule.highlight_next_lesson.title')
-            }}
+            {{ t('account.settings.schedule.highlight_next_lesson.label') }}
           </template>
           <template #desc>
             {{
-              t(
-                'auth.account_settings.schedule.highlight_next_lesson.description',
-              )
+              t('account.settings.schedule.highlight_next_lesson.description')
             }}
           </template>
         </BaseList>
@@ -50,10 +46,10 @@ const nowMarkerTimeOptions = computed<UnitOption[]>(() =>
           @update:checked="updateSetting('nowMarker', $event)"
         >
           <template #label>
-            {{ t('auth.account_settings.schedule.now_marker.title') }}
+            {{ t('account.settings.schedule.now_marker.label') }}
           </template>
           <template #desc>
-            {{ t('auth.account_settings.schedule.now_marker.description') }}
+            {{ t('account.settings.schedule.now_marker.description') }}
           </template>
         </BaseList>
 
@@ -63,25 +59,23 @@ const nowMarkerTimeOptions = computed<UnitOption[]>(() =>
           :separator="false"
           :model-value="settings.nowMarkerTime"
           :options="nowMarkerTimeOptions"
-          :title="t('auth.account_settings.schedule.now_marker_time.title')"
+          :title="t('account.settings.schedule.now_marker_time.label')"
           @update:model-value="
             updateSetting('nowMarkerTime', $event as NowMarkerTime)
           "
         >
           <template #label>
-            {{ t('auth.account_settings.schedule.now_marker_time.title') }}
+            {{ t('account.settings.schedule.now_marker_time.label') }}
           </template>
           <template #desc>
-            {{
-              t('auth.account_settings.schedule.now_marker_time.description')
-            }}
+            {{ t('account.settings.schedule.now_marker_time.description') }}
           </template>
         </BaseList>
       </div>
     </section>
 
     <section class="flex flex-col gap-2">
-      <h3>{{ t('auth.account_settings.schedule.free_time.title') }}</h3>
+      <h3>{{ t('account.settings.schedule.free_time') }}</h3>
 
       <div class="flex flex-col max-md:-mx-6">
         <BaseList
@@ -91,10 +85,10 @@ const nowMarkerTimeOptions = computed<UnitOption[]>(() =>
           @update:checked="updateSetting('includeBreaksInFreeTime', $event)"
         >
           <template #label>
-            {{ t('auth.account_settings.schedule.include_breaks.title') }}
+            {{ t('account.settings.schedule.include_breaks.label') }}
           </template>
           <template #desc>
-            {{ t('auth.account_settings.schedule.include_breaks.description') }}
+            {{ t('account.settings.schedule.include_breaks.description') }}
           </template>
         </BaseList>
       </div>

@@ -45,7 +45,10 @@ export function useMfaPasskey({ onVerified, onExpired }: MfaPasskeyCallbacks) {
     } catch (err: unknown) {
       if (isMfaChallengeExpired(err)) onExpired();
       else if (!isPasskeyDismissed(err)) {
-        error.value = passkeyErrorMessage(err, 'auth.passkeys.errors.confirm');
+        error.value = passkeyErrorMessage(
+          err,
+          'auth.errors.confirm_with_passkey',
+        );
       }
     } finally {
       verifying.value = false;

@@ -11,7 +11,7 @@ export function useAccountActivity() {
   const query = useQuery(accountActivityQuery());
 
   useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t('admin.overview.errors.load')),
+    apiErrorMessage(error, t('admin.errors.load_stats')),
   );
 
   return { activity: computed(() => query.data.value ?? null) };

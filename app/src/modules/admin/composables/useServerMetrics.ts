@@ -62,10 +62,7 @@ export function useServerMetrics() {
   );
 
   useLoadErrorToast(query, (error) =>
-    apiErrorMessage(
-      error,
-      t(`admin.overview.server.errors.${failureOf(error)}`),
-    ),
+    apiErrorMessage(error, t(`admin.server.errors.${failureOf(error)}`)),
   );
 
   function setRange(next: MetricsRange) {

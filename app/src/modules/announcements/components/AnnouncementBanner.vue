@@ -186,7 +186,7 @@ function collapse(el: Element, done: () => void) {
               <span
                 v-if="current.scope === 'system'"
                 class="block text-xs font-semibold text-on-ghost-muted"
-                >{{ t('announcements.system.source') }}</span
+                >{{ t('announcements.from_olauda') }}</span
               >
               {{ current.content }}
             </span>
@@ -200,7 +200,7 @@ function collapse(el: Element, done: () => void) {
             class="flex flex-1 min-w-fit"
             @click="acknowledgeAll()"
           >
-            {{ t('announcements.card.acknowledge_all') }}
+            {{ t('announcements.actions.dismiss_all') }}
           </BaseButton>
 
           <BaseButton
@@ -209,7 +209,7 @@ function collapse(el: Element, done: () => void) {
             class="flex flex-1 min-w-fit"
             @click="acknowledge(current)"
           >
-            {{ t('announcements.card.acknowledge') }}
+            {{ t('announcements.actions.acknowledge') }}
           </BaseButton>
         </BaseRow>
       </section>

@@ -70,7 +70,7 @@ async function cancel() {
 
 <template>
   <AuthCenteredModal
-    :title="t('auth.mfa.verify.title')"
+    :title="t('auth.two_factor.title')"
     :close-on-backdrop="false"
     @close="cancel"
   >
@@ -85,8 +85,8 @@ async function cancel() {
         <p class="m-0! mb-4!">
           {{
             secondFactor.mode === 'code'
-              ? t('auth.mfa.verify.instruction')
-              : t('auth.mfa.verify.recovery_instruction')
+              ? t('auth.two_factor.description')
+              : t('auth.two_factor.description_recovery')
           }}
         </p>
         <!-- Authenticator codes are typed or pasted in one go, so a complete
@@ -100,12 +100,12 @@ async function cancel() {
           @complete="submitCode"
         />
         <p class="m-0! mt-4! text-sm! text-on-ghost-muted">
-          {{ t('auth.mfa.verify.support.text') }}
+          {{ t('auth.two_factor.support') }}
           <a
             href="mailto:contact@olauda.com"
             class="text-on-ghost underline hover:opacity-75 transition-opacity"
           >
-            {{ t('auth.mfa.verify.support.link') }}
+            {{ t('auth.actions.contact_support') }}
           </a>
         </p>
       </template>
@@ -114,7 +114,7 @@ async function cancel() {
       <div class="flex items-center gap-2 my-4">
         <div class="flex-1 h-px bg-ghost-border" />
         <span class="text-xs text-on-ghost-muted">
-          {{ t('auth.login.or_continue_with') }}
+          {{ t('auth.or') }}
         </span>
         <div class="flex-1 h-px bg-ghost-border" />
       </div>
@@ -128,7 +128,7 @@ async function cancel() {
         :disabled="busy"
         @click="confirmWithPasskey"
       >
-        {{ t('auth.mfa.verify.with_passkey') }}
+        {{ t('auth.actions.confirm_with_passkey') }}
       </BaseButton>
     </template>
   </AuthCenteredModal>

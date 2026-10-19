@@ -12,7 +12,6 @@ import {
 } from '@/modules/admin/utils/eventLog';
 import AdminListToolbar from './AdminListToolbar.vue';
 
-const I18N_BASE = 'admin.log.filters';
 /** The select's value for a filter that is not set. */
 const ANY = '';
 
@@ -55,13 +54,13 @@ const categoryOptions = computed(() => {
   if (category && !shown.includes(category)) shown.push(category);
 
   return [
-    { value: ANY, label: t(`${I18N_BASE}.all_categories`) },
+    { value: ANY, label: t('admin.log.filters.all_categories') },
     ...shown.map((c) => ({ value: c, label: categoryLabel(c) })),
   ];
 });
 
 const outcomeOptions = computed(() => [
-  { value: ANY, label: t(`${I18N_BASE}.all_outcomes`) },
+  { value: ANY, label: t('admin.log.filters.all_outcomes') },
   { value: 'success', label: t('admin.log.outcomes.success') },
   { value: 'failure', label: t('admin.log.outcomes.failure') },
 ]);
@@ -80,25 +79,31 @@ const chips = computed(() => {
   const result: FilterChip[] = [];
   if (type) result.push({ key: 'type', label: anyEventLabel(type) });
   if (ip)
-    result.push({ key: 'ip', label: t(`${I18N_BASE}.ip`, { value: ip }) });
+    result.push({ key: 'ip', label: t('admin.log.filters.ip', { value: ip }) });
   if (userId) {
     const value = props.userEmail ?? userId;
-    result.push({ key: 'userId', label: t(`${I18N_BASE}.user`, { value }) });
+    result.push({
+      key: 'userId',
+      label: t('admin.log.filters.user', { value }),
+    });
   }
   if (groupId) {
     const value = props.groupName ?? groupId;
-    result.push({ key: 'groupId', label: t(`${I18N_BASE}.group`, { value }) });
+    result.push({
+      key: 'groupId',
+      label: t('admin.log.filters.group', { value }),
+    });
   }
   if (from) {
     result.push({
       key: 'from',
-      label: t(`${I18N_BASE}.from_day`, { date: day(from) }),
+      label: t('admin.log.filters.from_day', { date: day(from) }),
     });
   }
   if (to) {
     result.push({
       key: 'to',
-      label: t(`${I18N_BASE}.to_day`, { date: day(to) }),
+      label: t('admin.log.filters.to_day', { date: day(to) }),
     });
   }
   return result;
@@ -122,7 +127,7 @@ function setSource(source: string) {
     <AdminListToolbar
       :id="`${id}-search`"
       v-model:search="search"
-      :placeholder="t(`${I18N_BASE}.search_placeholder`)"
+      :placeholder="t('admin.log.filters.search')"
     >
       <BaseTabs
         :items="sourceTabs"
@@ -136,7 +141,7 @@ function setSource(source: string) {
         <BaseSelect
           :model-value="filters.category"
           :options="categoryOptions"
-          :title="t(`${I18N_BASE}.category`)"
+          :title="t('admin.log.filters.category')"
           @update:model-value="(category) => set('category', category)"
         />
       </div>
@@ -144,7 +149,7 @@ function setSource(source: string) {
         <BaseSelect
           :model-value="filters.outcome"
           :options="outcomeOptions"
-          :title="t(`${I18N_BASE}.outcome`)"
+          :title="t('admin.log.filters.outcome')"
           @update:model-value="(outcome) => set('outcome', outcome)"
         />
       </div>
@@ -154,9 +159,9 @@ function setSource(source: string) {
             :id="`${id}-from`"
             :model-value="filters.from || null"
             :max="filters.to || undefined"
-            :placeholder="t(`${I18N_BASE}.from`)"
-            :title="t(`${I18N_BASE}.from`)"
-            :aria-label="t(`${I18N_BASE}.from`)"
+            :placeholder="t('admin.log.filters.from')"
+            :title="t('admin.log.filters.from')"
+            :aria-label="t('admin.log.filters.from')"
             @update:model-value="(day) => set('from', day ?? ANY)"
           />
         </div>
@@ -166,9 +171,9 @@ function setSource(source: string) {
             :id="`${id}-to`"
             :model-value="filters.to || null"
             :min="filters.from || undefined"
-            :placeholder="t(`${I18N_BASE}.to`)"
-            :title="t(`${I18N_BASE}.to`)"
-            :aria-label="t(`${I18N_BASE}.to`)"
+            :placeholder="t('admin.log.filters.to')"
+            :title="t('admin.log.filters.to')"
+            :aria-label="t('admin.log.filters.to')"
             @update:model-value="(day) => set('to', day ?? ANY)"
           />
         </div>
@@ -180,7 +185,9 @@ function setSource(source: string) {
         @click="set('order', isNewestFirst ? 'asc' : 'desc')"
       >
         {{
-          t(`${I18N_BASE}.${isNewestFirst ? 'newest_first' : 'oldest_first'}`)
+          t(
+            `admin.log.filters.${isNewestFirst ? 'newest_first' : 'oldest_first'}`,
+          )
         }}
       </BaseButton>
     </div>
@@ -194,13 +201,13 @@ function setSource(source: string) {
         :key="chip.key"
         chip
         surface
-        :aria-label="t(`${I18N_BASE}.remove`, { filter: chip.label })"
+        :aria-label="t('admin.log.filters.remove', { filter: chip.label })"
         @click="set(chip.key, ANY)"
       >
         {{ chip.label }}
       </BaseButton>
       <BaseButton v-if="hasFilters" variant="ghost" @click="emit('clear')">
-        {{ t(`${I18N_BASE}.reset`) }}
+        {{ t('tasks.actions.reset_filters') }}
       </BaseButton>
     </div>
   </div>

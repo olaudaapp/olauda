@@ -77,7 +77,7 @@ watch(
 
         <div v-else-if="askingSecondFactorOnly" class="flex flex-col gap-4">
           <p class="m-0! text-sm/relaxed text-on-ghost-muted">
-            {{ t('auth.reauth.google_second_factor') }}
+            {{ t('auth.reauth.second_factor_after_google') }}
           </p>
           <AuthSecondFactorInput
             id="reauth-second-factor"
@@ -105,7 +105,7 @@ watch(
               @click="confirmWithPasskey"
             >
               <component :is="passkeyIcon" :size="18" />
-              {{ t('auth.reauth.with_passkey') }}
+              {{ t('auth.actions.confirm_with_passkey') }}
             </BaseButton>
             <BaseButton
               v-if="methods.google"
@@ -114,7 +114,7 @@ watch(
               @click="confirmWithGoogle"
             >
               <AuthGoogleIcon :size="18" />
-              {{ t('auth.reauth.with_google') }}
+              {{ t('auth.actions.confirm_with_google') }}
             </BaseButton>
           </div>
 
@@ -123,19 +123,18 @@ watch(
               v-if="passkeysUsable || methods.google"
               class="m-0! text-center text-sm text-on-ghost-muted"
             >
-              {{ t('auth.login.or_continue_with') }}
+              {{ t('auth.or') }}
             </p>
 
             <BaseFormGroup id="reauth-password">
               <BaseLabel for="reauth-password">
-                {{ t('auth.login.password') }}
+                {{ t('auth.fields.password') }}
               </BaseLabel>
               <BaseInput
                 id="reauth-password"
                 v-model="password"
                 type="password"
                 autocomplete="current-password"
-                :placeholder="t('auth.login.password')"
                 @input="error = ''"
               />
             </BaseFormGroup>
@@ -155,11 +154,11 @@ watch(
         </div>
 
         <div v-else class="flex justify-center">
-          <BaseButton @click="load">{{ t('common.buttons.retry') }}</BaseButton>
+          <BaseButton @click="load">{{ t('common.actions.retry') }}</BaseButton>
         </div>
       </BaseFormContent>
     </template>
 
-    <template #action-text>{{ t('auth.reauth.confirm') }}</template>
+    <template #action-text>{{ t('common.actions.confirm') }}</template>
   </BaseModal>
 </template>

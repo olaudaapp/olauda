@@ -8,8 +8,6 @@ import {
   emailQuotaShare,
 } from '@/modules/admin/utils/emailQuota';
 
-const I18N_BASE = 'admin.overview.emails.quota';
-
 const props = defineProps<{
   quota: EmailQuota;
 }>();
@@ -23,15 +21,15 @@ const share = computed(() => emailQuotaShare(props.quota));
 <template>
   <div>
     <div class="text-base font-medium text-on-ghost-muted">
-      {{ t(`${I18N_BASE}.title`) }}
+      {{ t('admin.email.quota.title') }}
     </div>
     <div class="flex items-baseline gap-1.5 mt-1 tabular-nums">
       <span class="text-3xl font-bold leading-none">{{ n(quota.used) }}</span>
       <span class="text-base text-on-ghost-muted">
         {{
           quota.limit == null
-            ? t(`${I18N_BASE}.unlimited`)
-            : t(`${I18N_BASE}.of_limit`, { limit: n(quota.limit) })
+            ? t('admin.email.quota.unlimited')
+            : t('admin.email.quota.of_limit', { limit: n(quota.limit) })
         }}
       </span>
     </div>
@@ -40,7 +38,7 @@ const share = computed(() => emailQuotaShare(props.quota));
       v-if="share !== null"
       class="h-1.5 mt-4 rounded-full bg-ghost-border overflow-hidden"
       role="progressbar"
-      :aria-label="t(`${I18N_BASE}.title`)"
+      :aria-label="t('admin.email.quota.title')"
       :aria-valuenow="quota.used"
       aria-valuemin="0"
       :aria-valuemax="quota.limit ?? undefined"
@@ -52,7 +50,7 @@ const share = computed(() => emailQuotaShare(props.quota));
       />
     </div>
     <div class="mt-1.5 text-sm text-on-ghost-muted">
-      {{ t(`${I18N_BASE}.resets`, { date: fmtDate(quota.resetsAt) }) }}
+      {{ t('admin.email.quota.resets', { date: fmtDate(quota.resetsAt) }) }}
     </div>
   </div>
 </template>

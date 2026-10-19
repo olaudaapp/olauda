@@ -40,7 +40,7 @@ const formatCount = (value: number) => n(value, { maximumFractionDigits: 1 });
 
 const lineCharts = computed(() =>
   dailyLineCharts.map((chart) => {
-    const title = t(`admin.overview.chart.${chart.i18nKey}`);
+    const title = t(`admin.charts.${chart.i18nKey}`);
     return {
       key: chart.i18nKey,
       title,
@@ -60,12 +60,12 @@ const lineCharts = computed(() =>
 
 const signInSeries = computed(() => [
   {
-    label: t('admin.overview.chart.sign_ins_failed'),
+    label: t('admin.charts.sign_ins_failed'),
     color: 'bg-danger',
     values: dailyActivity.value.map((d) => d.failedSignIns),
   },
   {
-    label: t('admin.overview.chart.sign_ins_succeeded'),
+    label: t('admin.charts.sign_ins_succeeded'),
     values: dailyActivity.value.map((d) => d.signIns),
   },
 ]);
@@ -73,7 +73,7 @@ const signInSeries = computed(() => [
 const deviceBars = computed(() =>
   (clientStats.value?.devices ?? []).map(({ device, opens }) => ({
     key: device,
-    label: t(`admin.overview.chart.devices_${device}`),
+    label: t(`admin.charts.devices_${device}`),
     value: opens,
   })),
 );
@@ -82,7 +82,7 @@ const browserBars = computed(() =>
   rankedBrowsers(clientStats.value?.browsers ?? []).map(
     ({ browser, opens }) => ({
       key: browser,
-      label: t(`admin.overview.chart.browsers_${browser}`),
+      label: t(`admin.charts.browsers_${browser}`),
       value: opens,
     }),
   ),
@@ -97,7 +97,7 @@ const browserBars = computed(() =>
   </div>
   <div v-else class="flex flex-col gap-7">
     <section class="flex flex-col gap-3">
-      <h3>{{ t('admin.overview.chart.title') }}</h3>
+      <h3>{{ t('admin.charts.last_30_days') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <AdminTimeSeriesChart
           v-for="chart in lineCharts"
@@ -112,18 +112,18 @@ const browserBars = computed(() =>
           :summary="chart.summary"
         />
         <AdminDailyBarChart
-          :title="t('admin.overview.chart.sign_ins')"
+          :title="t('admin.charts.sign_ins')"
           :days="days"
           :series="signInSeries"
           summary="share"
         />
         <template v-if="clientStats">
           <AdminCategoryBarChart
-            :title="t('admin.overview.chart.devices')"
+            :title="t('admin.charts.devices')"
             :bars="deviceBars"
           />
           <AdminCategoryBarChart
-            :title="t('admin.overview.chart.browsers')"
+            :title="t('admin.charts.browsers')"
             :bars="browserBars"
           />
         </template>
@@ -132,17 +132,17 @@ const browserBars = computed(() =>
 
     <section v-if="weeklyRhythm" class="flex flex-col gap-3">
       <div>
-        <h3>{{ t('admin.overview.weekly_rhythm.title') }}</h3>
+        <h3>{{ t('admin.analytics.weekly_rhythm.title') }}</h3>
         <p class="text-sm text-on-ghost-muted">
           {{
-            t('admin.overview.weekly_rhythm.hint', {
+            t('admin.analytics.weekly_rhythm.hint', {
               weeks: weeklyRhythm.weeks,
             })
           }}
         </p>
       </div>
       <AdminWeeklyRhythmHeatmap
-        :title="t('admin.overview.weekly_rhythm.chart')"
+        :title="t('admin.analytics.weekly_rhythm.chart')"
         :rhythm="weeklyRhythm"
       />
     </section>

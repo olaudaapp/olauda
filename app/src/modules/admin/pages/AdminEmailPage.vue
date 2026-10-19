@@ -9,7 +9,7 @@ const { activity, quota } = useEmailStats();
 </script>
 
 <template>
-  <BasePageHeader>{{ t('admin.nav.email') }}</BasePageHeader>
+  <BasePageHeader>{{ t('admin.email.title') }}</BasePageHeader>
   <div class="flex flex-col gap-7">
     <div v-if="quota" class="grid md:grid-cols-2 xl:grid-cols-3 px-4 gap-8">
       <AdminEmailQuota :quota="quota" />

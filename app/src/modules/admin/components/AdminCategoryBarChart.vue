@@ -56,7 +56,7 @@ function anchorOf(index: number) {
 <template>
   <AdminChartCard
     :title="title"
-    :summary="t('admin.overview.chart.total', { count: n(total) })"
+    :summary="t('admin.charts.total', { count: n(total) })"
   >
     <AdminChartPlot
       v-model:active="activeIndex"

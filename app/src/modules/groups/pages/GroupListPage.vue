@@ -25,10 +25,10 @@ const isSuperadmin = computed(() => user.value?.role === 'superadmin');
 
 function roleLabel(role: string): string {
   const map: Record<string, string> = {
-    admin: t('common.roles.admin'),
-    moderator: t('common.roles.moderator'),
-    user: t('common.roles.member'),
-    superadmin: t('navigation.super_admin'),
+    admin: t('groups.roles.admin'),
+    moderator: t('groups.roles.moderator'),
+    user: t('groups.roles.member'),
+    superadmin: t('admin.title'),
   };
   return map[role] || role;
 }
@@ -86,7 +86,7 @@ const GROUPS_LIST_ENTRANCE_ORDER = 2;
         <BasePageHeader class="max-md:px-4">
           <template #action>
             <BaseTooltip
-              :content="t('groups.list.tooltip.create_group')"
+              :content="t('groups.actions.create')"
               placement="bottom"
             >
               <BaseButton
@@ -147,10 +147,10 @@ const GROUPS_LIST_ENTRANCE_ORDER = 2;
         :icon="UsersRound"
         :primary-action="() => createGroupModal.open()"
       >
-        {{ t('groups.list.no_groups') }}
-        <template #message>{{ t('groups.list.join_group_text') }}</template>
+        {{ t('groups.list.empty.title') }}
+        <template #message>{{ t('groups.list.empty.description') }}</template>
         <template #primary-action-label>{{
-          t('groups.list.create_group')
+          t('groups.actions.create')
         }}</template>
       </BaseEmptyState>
     </section>

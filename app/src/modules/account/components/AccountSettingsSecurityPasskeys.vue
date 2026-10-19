@@ -80,9 +80,11 @@ async function saveRename(passkey: Passkey) {
 
 async function handleRemove(passkey: Passkey) {
   const confirmed = await confirmModal.ask({
-    title: t('auth.passkeys.remove_modal.title'),
-    content: t('auth.passkeys.remove_modal.message', { name: passkey.name }),
-    submitText: t('auth.passkeys.remove_modal.submit'),
+    title: t('account.passkeys.confirm_remove.title'),
+    content: t('account.passkeys.confirm_remove.description', {
+      name: passkey.name,
+    }),
+    submitText: t('common.actions.remove'),
     danger: true,
   });
   if (!confirmed) return;
@@ -95,14 +97,14 @@ async function handleRemove(passkey: Passkey) {
 }
 
 function usageLabel(passkey: Passkey): string {
-  const added = t('auth.passkeys.added_at', {
-    date: formatDate(passkey.createdAt, t),
+  const added = t('account.passkeys.added', {
+    date: formatDate(passkey.createdAt),
   });
   const used = passkey.lastUsedAt
-    ? t('auth.passkeys.last_used_at', {
-        date: formatDate(passkey.lastUsedAt, t),
+    ? t('account.passkeys.last_used', {
+        date: formatDate(passkey.lastUsedAt),
       })
-    : t('auth.passkeys.never_used');
+    : t('account.passkeys.never_used');
   return `${added} • ${used}`;
 }
 </script>
@@ -110,7 +112,7 @@ function usageLabel(passkey: Passkey): string {
 <template>
   <div class="flex flex-col gap-4">
     <p class="text-sm/relaxed text-on-ghost-muted m-0!">
-      {{ t('auth.passkeys.description') }}
+      {{ t('account.passkeys.description') }}
     </p>
 
     <div
@@ -118,12 +120,12 @@ function usageLabel(passkey: Passkey): string {
       class="flex items-center gap-2 p-3 bg-surface border border-ghost-border rounded-xl text-sm text-on-ghost-muted"
     >
       <AlertCircle :size="20" class="shrink-0" />
-      {{ t('auth.passkeys.unsupported') }}
+      {{ t('account.passkeys.unsupported') }}
     </div>
 
     <div v-if="loadFailed" class="flex justify-center">
       <BaseButton variant="ghost" @click="fetchPasskeys">
-        {{ t('auth.sessions.actions.retry') }}
+        {{ t('common.actions.retry') }}
       </BaseButton>
     </div>
 
@@ -145,7 +147,7 @@ function usageLabel(passkey: Passkey): string {
         v-if="passkeys.length === 0"
         class="text-sm text-on-ghost-muted text-center m-0! py-2"
       >
-        {{ t('auth.passkeys.empty') }}
+        {{ t('account.passkeys.empty') }}
       </p>
 
       <div v-else class="flex flex-col">
@@ -169,12 +171,12 @@ function usageLabel(passkey: Passkey): string {
                 :ref="setRenameInput"
                 v-model="draftName"
                 :maxlength="NAME_MAX_LENGTH"
-                :aria-label="t('auth.passkeys.name_label')"
+                :aria-label="t('account.passkeys.name')"
                 required
                 @keydown.esc.prevent="cancelRename"
               />
               <BaseTooltip
-                :content="t('common.buttons.save')"
+                :content="t('common.actions.save')"
                 placement="bottom"
               >
                 <BaseButton
@@ -183,18 +185,18 @@ function usageLabel(passkey: Passkey): string {
                   on="ghost"
                   :icon="Check"
                   :loading="saving"
-                  :aria-label="t('common.buttons.save')"
+                  :aria-label="t('common.actions.save')"
                 />
               </BaseTooltip>
               <BaseTooltip
-                :content="t('common.buttons.cancel')"
+                :content="t('common.actions.cancel')"
                 placement="bottom"
               >
                 <BaseButton
                   variant="ghost"
                   on="ghost"
                   :icon="X"
-                  :aria-label="t('common.buttons.cancel')"
+                  :aria-label="t('common.actions.cancel')"
                   @click="cancelRename"
                 />
               </BaseTooltip>
@@ -211,19 +213,19 @@ function usageLabel(passkey: Passkey): string {
               </div>
 
               <BaseTooltip
-                :content="t('auth.passkeys.rename')"
+                :content="t('common.actions.rename')"
                 placement="bottom"
               >
                 <BaseButton
                   variant="ghost"
                   on="ghost"
                   :icon="Pencil"
-                  :aria-label="t('auth.passkeys.rename')"
+                  :aria-label="t('common.actions.rename')"
                   @click="startRename(passkey)"
                 />
               </BaseTooltip>
               <BaseTooltip
-                :content="t('auth.passkeys.remove')"
+                :content="t('common.actions.remove')"
                 placement="bottom"
               >
                 <BaseButton
@@ -231,7 +233,7 @@ function usageLabel(passkey: Passkey): string {
                   on="ghost"
                   :icon="Trash2"
                   :loading="removingId === passkey.id"
-                  :aria-label="t('auth.passkeys.remove')"
+                  :aria-label="t('common.actions.remove')"
                   @click="handleRemove(passkey)"
                 />
               </BaseTooltip>
@@ -249,7 +251,7 @@ function usageLabel(passkey: Passkey): string {
         :disabled="adding"
         @click="handleAdd"
       >
-        {{ t('auth.passkeys.add') }}
+        {{ t('account.actions.add_passkey') }}
       </BaseButton>
     </template>
   </div>

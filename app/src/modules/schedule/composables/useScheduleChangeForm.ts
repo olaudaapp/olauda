@@ -91,7 +91,7 @@ export function useScheduleChangeForm(
 
   const lessonSubjectName = computed(() =>
     lesson.value
-      ? getDisplayName(lesson.value) || t('common.selection.unknown')
+      ? getDisplayName(lesson.value) || t('common.select.unknown')
       : '',
   );
 
@@ -106,7 +106,7 @@ export function useScheduleChangeForm(
       ? []
       : [
           {
-            label: t('groups.settings.schedule.changes.all_subject_courses'),
+            label: t('schedule.changes.all_subject_courses'),
             value: '',
           },
           ...(lessonSubject.value?.courses ?? []).map((course) => ({
@@ -121,7 +121,7 @@ export function useScheduleChangeForm(
     days.map((day) =>
       day === lesson.value?.day
         ? {
-            label: `${t('groups.settings.schedule.changes.no_change')} (${formatDayName(day)})`,
+            label: `${t('schedule.changes.no_change')} (${formatDayName(day)})`,
             value: String(day),
           }
         : { label: formatDayName(day), value: String(day) },

@@ -25,7 +25,7 @@ const leadingParts = computed(() => [
     t,
     te,
   ),
-  ...(props.showType ? [t(`tasks.list.types.${props.item.type}`)] : []),
+  ...(props.showType ? [t(`tasks.types.${props.item.type}`)] : []),
 ]);
 const isPhoneViewport = useIsPhoneViewport();
 const dueDate = computed(() =>

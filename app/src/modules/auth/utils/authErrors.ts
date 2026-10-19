@@ -14,7 +14,7 @@ const MESSAGE_KEYS: Partial<Record<ErrorCode, string>> = {
   EMAIL_CODE_THROTTLED: 'auth.errors.email_throttled',
   EMAIL_CODE_EXHAUSTED: 'auth.errors.code_exhausted',
   LAST_SIGN_IN_METHOD: 'auth.errors.last_sign_in_method',
-  REGISTRATION_PAUSED: 'auth.errors.registration_paused',
+  REGISTRATION_PAUSED: 'auth.errors.sign_ups_paused',
   SHUTDOWN: 'auth.errors.shutdown',
   RATE_LIMITED: 'common.errors.rate_limited',
 };
@@ -27,7 +27,7 @@ export function authErrorMessage(err: unknown, fallback: string): string {
   if (isReauthDeclined(err)) return '';
   const code = apiErrorCode(err);
   if (code === 'LOGIN_LOCKED') {
-    return i18n.global.t('auth.errors.login_locked', retryAfterMinutes(err));
+    return i18n.global.t('auth.errors.sign_in_locked', retryAfterMinutes(err));
   }
   const key = code && MESSAGE_KEYS[code];
   return key ? i18n.global.t(key) : apiErrorMessage(err, fallback);

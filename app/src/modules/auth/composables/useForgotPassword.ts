@@ -109,10 +109,10 @@ export function useForgotPassword(
   function validatePassword(): boolean {
     errors.password = isStrongPassword(password.value)
       ? undefined
-      : t('auth.errors.new_password_weak');
+      : t('auth.errors.new_password_too_short');
     errors.confirm =
       password.value !== password2.value
-        ? t('auth.errors.confirm_mismatch')
+        ? t('auth.errors.confirm_password_mismatch')
         : undefined;
     return !errors.password && !errors.confirm;
   }
@@ -120,7 +120,7 @@ export function useForgotPassword(
   function startOverExpired() {
     resetToken = '';
     step.value = 'email';
-    error.value = t('auth.login.reset.errors.expired');
+    error.value = t('auth.errors.reset_expired');
   }
 
   async function resetPassword() {
@@ -139,7 +139,7 @@ export function useForgotPassword(
       // The password passed the same checks as on the server, so a refusal
       // means the reset token ran out.
       if (apiErrorStatus(e) === BAD_REQUEST) startOverExpired();
-      else error.value = apiErrorMessage(e, t('auth.login.reset.errors.reset'));
+      else error.value = apiErrorMessage(e, t('auth.errors.reset_password'));
       return;
     }
     await onReset(normalizedEmail.value);

@@ -1,485 +1,342 @@
 {
+  "group": "Group",
   "list": {
-    "create_group": "Create Group",
-    "join_group_text": "Join an existing group or create a new one to get started.",
-    "no_groups": "No groups yet",
     "title": "Groups",
-    "tooltip": {
-      "create_group": "Create group"
+    "description": "All groups you’re a member of",
+    "empty": {
+      "title": "No Groups Yet",
+      "description": "Join a group with an invite link or create a new one."
+    }
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "moderator": "Moderator",
+    "member": "Member"
+  },
+  "fields": {
+    "name": {
+      "label": "Group Name",
+      "placeholder": "Class 9b"
+    },
+    "picture": {
+      "label": "Group Picture",
+      "description": "Optional"
+    }
+  },
+  "create": {
+    "title": "New Group",
+    "settings": "Settings",
+    "dalton": "Dalton Lessons"
+  },
+  "picture": {
+    "crop": {
+      "title": "Adjust Picture",
+      "hint": {
+        "mouse": "Drag the picture to position it. Scroll or use the slider to zoom.",
+        "touch": "Drag the picture to position it. Use the slider to zoom."
+      },
+      "image": "Picture to crop"
+    },
+    "confirm_delete": {
+      "title": "Delete Group Picture?",
+      "description": "The group shows its initials instead."
+    }
+  },
+  "join": {
+    "title": "Join Group",
+    "description": "You’re invited to join this group.",
+    "invalid": {
+      "title": "Invite Link Doesn’t Work",
+      "description": "It was already used or is no longer valid. Ask for a new one."
     }
   },
   "settings": {
-    "general": {
-      "avatar": {
-        "errors": {
-          "invalid_file": "Choose an image file.",
-          "read": "Couldn't read the file.",
-          "upload": "Couldn't upload the picture.",
-          "save": "Couldn't save the group picture.",
-          "delete": "Couldn't remove the group picture."
-        },
-        "delete_modal": {
-          "title": "Delete Group Picture?",
-          "message": "Are you sure you want to delete the group picture?"
-        },
-        "actions": {
-          "change": "Change group picture",
-          "upload": "Upload Image",
-          "capture": "Take Photo",
-          "delete": "Delete Image"
-        },
-        "title": "Group picture",
-        "description": "Optionally choose a group picture",
-        "cropper": {
-          "title": "Adjust image",
-          "hint": {
-            "mouse": "Drag the image to position it. Scroll or use the slider to zoom.",
-            "touch": "Drag the image to position it. Use the slider to zoom."
-          },
-          "image_alt": "Image to crop"
-        }
-      },
-      "delete_group": {
-        "warning_text": "Deleting the group is permanent and cannot be undone. All associated data (tasks, schedule, announcements, etc.) will be deleted for all users.",
-        "danger_zone_title": "Danger Zone",
-        "button": "Delete Group"
-      },
-      "appearance": {
-        "name_placeholder": "New group name"
-      },
-      "group_type": {
-        "title": "Group type",
-        "label": "Type",
-        "description": "The group type decides how subjects and the schedule work.",
-        "options": {
-          "regular": {
-            "title": "Standard group",
-            "description": "Grades 1–10, simple control over subjects and the schedule for individual classes"
-          },
-          "abitur": {
-            "title": "Abitur group",
-            "description": "Upper school, advanced control over courses and schedules for whole year groups"
-          }
-        },
-        "modal": {
-          "title": "Change group type?",
-          "message_regular": "Lessons keep the course they are scheduled for, but new subjects use the core, elective and extra categories again and courses lose their GK/LK/ZK type. Existing subjects keep their category until you edit them.",
-          "message_abitur": "Every subject becomes course-based and each course gets a GK or LK type, or ZK below an additional subject. Existing subjects and lessons stay as they are until you edit them."
-        }
-      },
-      "dalton": {
-        "toggle_title": "Dalton",
-        "toggle_description": "Dalton becomes a task type and can be scheduled like a subject. Subjects can be marked as Dalton subjects.",
-        "modal": {
-          "title": "Turn off Dalton?",
-          "message": "All Dalton lessons are removed from the schedule and no new Dalton tasks can be created. Existing Dalton tasks and the Dalton flags on subjects are kept."
-        }
-      },
-      "no_permission": "You don't have permission to change these settings.",
-      "errors": {
-        "save_group_type": "Couldn't change the group type.",
-        "save_dalton": "Couldn't change the Dalton setting.",
-        "save_name": "Couldn't save the group name."
-      }
-    },
-    "members": {
-      "joined": "{time}",
-      "title": "Members",
-      "count_one": "1 member in this group",
-      "count_other": "{count} members in this group",
-      "you": "You",
-      "muted": "Muted",
-      "search_placeholder": "Search members",
-      "info": {
-        "tooltip": "Overview of the member menu",
-        "headline": "Manage members of your group",
-        "list_title": "Member List",
-        "list_text": "Here you can see all members of your group along with their role (Owner, Admin, Moderator, Member). To protect user data, an automatically generated alias is displayed. Your own entry is marked with “You”. Select a member to see their details and manage them.",
-        "role_title": "Change Roles",
-        "role_text": "Change a member's role on their page. You can only manage members below you and only assign roles below your own; everything else is grayed out. You can lower your own role at any time. The owner and superadmins can do everything. If they choose “Owner” for someone, ownership is transferred and the previous owner becomes an admin.",
-        "mute_title": "Mute Members",
-        "mute_text": "Mute a member with the Member role on their page. A muted member can still read everything in the group, but can't create, edit or delete anything, upload files or invite others. Leaving and rejoining the group doesn't lift the mute; giving the member a higher role does. Only those who can mute a member see whether they are muted.",
-        "remove_title": "Remove Members",
-        "remove_text": "Remove a member from the group on their page. Here too, you can only remove members below you. The owner cannot be removed."
-      },
-      "actions": {
-        "remove": "Remove from Group",
-        "mute": "Mute",
-        "unmute": "Unmute"
-      },
-      "detail": {
-        "title": "Member",
-        "role": "Role",
-        "joined_on": "Member since",
-        "manage": "Manage",
-        "role_hint": "Decides what {name} may do in this group.",
-        "mute": {
-          "label": "Mute",
-          "hint": "{name} can still read everything, but can't create or change anything.",
-          "hint_muted": "{name} is muted and can only read the group."
-        },
-        "remove_hint": "{name} can rejoin with an invite link unless you also ban them.",
-        "not_found": "Not a member",
-        "not_found_message": "This person isn't a member of the group anymore.",
-        "show_all": "Show All Members"
-      },
-      "ban_list": {
-        "title": "Banned Users",
-        "empty": "No banned users",
-        "banned_on": "Banned on {date}",
-        "actions": {
-          "unban": "Unban"
-        }
-      },
-      "invite_links": {
-        "title": "Invite Links",
-        "empty": "No invite links",
-        "generate_button": "Generate Link",
-        "status": {
-          "used": "Used",
-          "revoked": "Revoked",
-          "expired": "Expired",
-          "active": "Active"
-        },
-        "table": {
-          "link": "Link",
-          "status": "Status",
-          "expires_at": "Expires"
-        },
-        "system": "System",
-        "actions": {
-          "revoke": "Revoke"
-        },
-        "used_by": "Used by",
-        "revoked_by": "Revoked by"
-      },
-      "remove_modal": {
-        "title": "Remove Member?",
-        "confirm": "Are you sure you want to remove {name} from the group?",
-        "rejoin_info": "Users can rejoin at any time if they receive an invite link for your group. To block them from doing so, you can ban them.",
-        "ban_checkbox": "Ban {name} permanently",
-        "submit_button": "Remove"
-      },
-      "transfer_modal": {
-        "title": "Transfer Ownership?",
-        "message_as_owner": "Do you really want to transfer ownership of this group to {name}? You will become an admin and lose your owner rights.",
-        "message_take_over": "Do you want to take over ownership of this group? {owner} will lose their owner rights and become an admin.",
-        "message_on_behalf": "Do you want to transfer ownership of this group to {name}? {owner} will lose their owner rights and become an admin.",
-        "lifts_mute": "This also lifts their mute.",
-        "submit": "Transfer"
-      },
-      "step_down_modal": {
-        "title": "Lower your own role?",
-        "message": "You cannot give this role back to yourself afterwards. Someone with a higher role will have to do that.",
-        "submit": "Lower Role"
-      },
-      "promote_muted_modal": {
-        "title": "Promote muted member?",
-        "message": "{name} is muted. The new role lifts the mute, so {name} can create and change content again.",
-        "submit": "Change Role"
-      },
-      "errors": {
-        "load": "Couldn't load the members.",
-        "change_role": "Couldn't change the role.",
-        "remove": "Couldn't remove the member.",
-        "mute": "Couldn't mute the member.",
-        "unmute": "Couldn't lift the mute.",
-        "transfer_ownership": "Couldn't transfer ownership.",
-        "load_banned": "Couldn't load the banned members.",
-        "unban": "Couldn't lift the ban.",
-        "load_invites": "Couldn't load the invite links.",
-        "revoke_invite": "Couldn't revoke the invite link."
-      }
-    },
-    "permissions": {
-      "errors": {
-        "load": "Couldn't load the permissions.",
-        "save": "Couldn't save the permission."
-      },
-      "title": "Permissions",
-      "info": {
-        "tooltip": "Overview of the group permission menu",
-        "headline": "Manage the permissions of group members"
-      },
-      "list": {
-        "loading": "Loading permissions…",
-        "admin_only_warning": "Only the owner can adjust permissions."
-      },
-      "categories": {
-        "general": "Group Settings",
-        "tasks": "Tasks",
-        "info": "Information",
-        "moderation": "Moderation"
-      },
-      "items": {
-        "edit_group_profile": {
-          "title": "Edit group profile",
-          "description": "Edit group picture and name"
-        },
-        "invite_members": {
-          "title": "Invite members",
-          "description": "Create new invite links"
-        },
-        "edit_subjects_courses": {
-          "title": "Edit subject/course list",
-          "description": "Create new subjects or courses and edit or delete existing ones"
-        },
-        "edit_schedule": {
-          "title": "Edit schedule",
-          "description": "Create, edit and delete lessons and breaks and change the configuration"
-        },
-        "create_items": {
-          "title": "Create tasks",
-          "description": "Create new tasks"
-        },
-        "upload_images": {
-          "title": "Add images",
-          "description": "Upload and attach files to tasks"
-        },
-        "manage_notes": {
-          "title": "Notes",
-          "description": "Add, edit, and delete notes for all tasks"
-        },
-        "manage_schedule_changes": {
-          "title": "Schedule changes",
-          "description": "Add and delete schedule changes"
-        },
-        "manage_announcements": {
-          "title": "Announcements",
-          "description": "Add and delete announcements"
-        },
-        "moderate_members": {
-          "title": "Manage members",
-          "description": "Remove and ban/unban members, view and revoke invite links"
-        },
-        "mute_members": {
-          "title": "Mute members",
-          "description": "Mute and unmute members"
-        },
-        "edit_other_content": {
-          "title": "Edit content",
-          "description": "Edit tasks from members"
-        },
-        "delete_other_content": {
-          "title": "Delete content",
-          "description": "Delete tasks, and files from members"
-        }
-      },
-      "options": {
-        "all": "All",
-        "moderators": "Moderators",
-        "admins": "Admins"
-      }
-    },
-    "schedule": {
-      "info": {
-        "tooltip": "Overview of schedule settings",
-        "title": "Schedule Settings"
-      },
-      "config": {
-        "title": "Configuration",
-        "instruction_text": "Set the start time, lesson length and breaks.",
-        "add_break_button": "Add Break",
-        "start_time_label": "Start time",
-        "slots_per_day_label": "Periods per day",
-        "breaks_title": "Breaks",
-        "lesson_length_label": "Lesson length",
-        "minutes": "{minutes} min",
-        "day_plan_title": "Daily schedule",
-        "everyone_tab": "Standard",
-        "every_day": "Applies to every day.",
-        "only_days": "Applies to {days}.",
-        "no_day": "Every day has its own breaks, so no day uses these.",
-        "day_follows_everyone": "{day} uses the standard breaks. Changes here apply to {day} only.",
-        "day_has_own_breaks": "{day} has its own breaks.",
-        "use_everyones_breaks": "Use Standard Breaks",
-        "break_label": "Break",
-        "break_length_label": "Length of the break after period {slot}",
-        "shorter": "5 minutes shorter",
-        "longer": "5 minutes longer",
-        "earlier": "5 minutes earlier",
-        "later": "5 minutes later",
-        "fewer_slots": "One period fewer",
-        "more_slots": "One period more",
-        "move_break": "Move the break after period {slot}",
-        "remove_break": "Remove break"
-      },
-      "lessons": {
-        "title": "Lessons"
-      },
-      "changes": {
-        "title": "Changes",
-        "edit_lesson_title": "Change lesson",
-        "editing_summary": "Editing {subject} in room {room} on {day}",
-        "editing_summary_no_room": "Editing {subject} on {day}",
-        "new_subject_label": "New Subject",
-        "new_room_label": "New Room",
-        "new_slot_label": "New Period",
-        "new_duration_label": "New Duration",
-        "new_day_label": "New Day",
-        "no_change": "No change",
-        "cancelled_label": "Canceled",
-        "no_changes": "No schedule changes",
-        "affected_course_label": "Affected course",
-        "all_subject_courses": "All courses of the subject",
-        "all_courses": "All courses",
-        "specific_course": "Specific course",
-        "selected_count": "{count} selected",
-        "delete_modal": {
-          "title": "Delete Schedule Change?",
-          "message": "If you delete this change, it will be removed permanently"
-        },
-        "table": {
-          "date": "Date",
-          "lesson": "Lesson",
-          "change": "Change",
-          "course": "Course"
-        }
-      },
-      "editor": {
-        "title": "Editor",
-        "add_lesson_title": "Add New Lesson",
-        "edit_lesson_title": "Edit Lesson",
-        "subject_label": "Subject",
-        "course_label": "Course (optional)",
-        "select_course_prompt": "No course (whole group)",
-        "room_label": "Room",
-        "room_placeholder": "e.g. A101",
-        "duration_label": "Duration (Periods)",
-        "save_lesson_button": "Save Lesson",
-        "delete_lesson_button": "Delete Lesson",
-        "save_all_button": "Save Changes",
-        "cancel_button": "Cancel",
-        "add_lesson_slot": "Add Lesson",
-        "course_hint": "Without a course the lesson applies to the whole group.",
-        "undo": "Undo (Ctrl+Z)",
-        "redo": "Redo (Ctrl+Y)",
-        "no_subjects": "This group has no subjects. Set them up in the settings to add lessons.",
-        "no_subjects_title": "No subjects yet",
-        "set_up_subjects_button": "Set Up Subjects"
-      }
-    },
-    "subjects": {
-      "add_placeholder": "Add new subject…",
-      "search_placeholder": "Search subjects",
-      "create_title": "Create new subject",
-      "name_label": "Name",
-      "appearance_title": "Appearance",
-      "custom_label": "Custom name",
-      "category_label": "Category",
-      "categories": {
-        "core": "Core subject",
-        "extra": "Extra subject",
-        "elective": "Elective subject",
-        "mandatory": "Core subject",
-        "optional": "Elective subject",
-        "zk": "Additional subject"
-      },
-      "course_types": {
-        "gk": "Basic course (GK)",
-        "lk": "Advanced course (LK)",
-        "zk": "Additional course (ZK)"
-      },
-      "course_types_short": {
-        "gk": "GK",
-        "lk": "LK",
-        "zk": "ZK"
-      },
-      "course_type_label": "Course type",
-      "course_type_forced_zk": "Every course of an additional subject is a ZK.",
-      "errors": {
-        "load": "Couldn't load the subjects.",
-        "create": "Couldn't create the subject.",
-        "update": "Couldn't save the subject.",
-        "delete": "Couldn't delete the subject.",
-        "create_course": "Couldn't create the course.",
-        "update_course": "Couldn't save the course.",
-        "delete_course": "Couldn't delete the course.",
-        "name_taken": "This name is already taken.",
-        "subject_in_use": "The subject is still used in the schedule or by courses. Remove its lessons and courses first."
-      },
-      "delete_modal": {
-        "title": "Delete this subject?",
-        "message": "Are you sure you want to delete this subject? Existing tasks keep its name."
-      },
-      "course_delete_modal": {
-        "title": "Delete Course?",
-        "message": "Are you sure you want to delete this course? Its lessons are removed from the schedule and its tasks then apply to the whole subject."
-      },
-      "title": "Subjects",
-      "list": {
-        "empty": "No subjects"
-      },
-      "courses_empty": "No courses",
-      "courses_title": "Courses",
-      "course_name_label": "Course Name",
-      "course_add_title": "Add Course",
-      "course_edit_title": "Edit Course",
-      "courses_count_zero": "0 Courses",
-      "courses_count_singular": "1 Course",
-      "courses_count_plural": "{count} Courses",
-      "category_mismatch": "This subject is still saved as \"{category}\", a category of the other group type. Saving moves it to the selected category.",
-      "dalton_label": "Dalton subject",
-      "dalton_badge": "Dalton subject"
-    },
     "title": "Group Settings",
-    "group_fallback": "Group",
-    "announcements": {
-      "delete_modal": {
-        "title": "Delete Announcement?",
-        "message": "Are you sure you want to delete this announcement?"
+    "description": "Members, subjects, schedule, and permissions",
+    "no_permission": "You don’t have permission to change these settings.",
+    "general": {
+      "title": "General"
+    },
+    "type": {
+      "title": "Group Type",
+      "label": "Type",
+      "description": "Decides how subjects and the schedule work.",
+      "options": {
+        "regular": {
+          "label": "Standard group",
+          "description": "Grades 1–10, simple subjects and schedule for a single class"
+        },
+        "abitur": {
+          "label": "Abitur group",
+          "description": "Upper school, courses and schedules for a whole year group"
+        }
+      },
+      "confirm_change": {
+        "title": "Change Group Type?",
+        "description_regular": "Lessons keep their course, but new subjects use the core, elective, and extra categories again, and courses lose their GK, LK, or ZK type. Existing subjects keep their category until you edit them.",
+        "description_abitur": "Every subject becomes course-based, and each course gets the type GK or LK, or ZK under an additional subject. Existing subjects and lessons stay as they are until you edit them."
       }
     },
-    "nav": {
-      "courses": "My courses",
-      "general": "General",
-      "members": "Members",
-      "permissions": "Permissions",
-      "schedule": "Schedule",
-      "subjects": "Subjects",
-      "announcements": "Announcements",
-      "subject_info": "Subject info"
+    "dalton": {
+      "label": "Dalton",
+      "description": "Makes Dalton a task type that can be scheduled like a subject. Subjects can be marked as Dalton subjects.",
+      "confirm_turn_off": {
+        "title": "Turn Off Dalton?",
+        "description": "All Dalton lessons are removed from the schedule, and no new Dalton tasks can be created. Existing Dalton tasks and Dalton subjects are kept."
+      }
+    },
+    "danger_zone": "Deleting the group is permanent and can’t be undone. All its tasks, schedule, and announcements are deleted for every member."
+  },
+  "members": {
+    "title": "Members",
+    "count": "{count} member | {count} members",
+    "you": "You",
+    "muted": "Muted",
+    "search": "Search members",
+    "role": "Role",
+    "member_since": "Member Since",
+    "manage": "Manage",
+    "role_hint": "Decides what {name} can do in this group.",
+    "mute": "Mute",
+    "mute_hint": "{name} can still read everything but can’t create or change anything.",
+    "mute_hint_muted": "{name} is muted and can only read the group.",
+    "remove_hint": "{name} can rejoin with an invite link unless you also ban them.",
+    "detail": {
+      "title": "Member"
+    },
+    "not_found": {
+      "title": "Not a Member",
+      "description": "This person isn’t a member of the group anymore."
+    },
+    "banned": {
+      "title": "Banned Members",
+      "empty": "No banned members",
+      "since": "Banned on {date}"
+    },
+    "help": {
+      "title": "About Members",
+      "sections": [
+        {
+          "title": "Member List",
+          "description": "Members appear under a generated alias to protect their data. Select a member to manage them."
+        },
+        {
+          "title": "Roles",
+          "description": "You can manage members below your role and assign only roles below your own. You can lower your own role at any time. When the owner makes someone <strong>Owner</strong>, ownership moves to them and the previous owner becomes an admin."
+        },
+        {
+          "title": "Muting",
+          "description": "Muted members can read everything but can’t create, change, upload, or invite. Leaving and rejoining doesn’t lift a mute; a higher role does."
+        },
+        {
+          "title": "Removing",
+          "description": "Removed members can rejoin with an invite link unless you also ban them. The owner can’t be removed."
+        }
+      ]
+    },
+    "confirm_remove": {
+      "title": "Remove Member?",
+      "ban": "Ban {name} permanently"
+    },
+    "confirm_transfer": {
+      "title": "Transfer Ownership?",
+      "description_as_owner": "{name} becomes the owner, and you become an admin.",
+      "description_take_over": "You become the owner, and {owner} becomes an admin.",
+      "description_on_behalf": "{name} becomes the owner, and {owner} becomes an admin.",
+      "lifts_mute": "This also lifts their mute."
+    },
+    "confirm_step_down": {
+      "title": "Lower Your Role?",
+      "description": "You can’t give this role back to yourself. Someone with a higher role would have to."
+    },
+    "confirm_promote_muted": {
+      "title": "Promote Muted Member?",
+      "description": "{name} is muted. The new role lifts the mute."
     }
   },
-  "delete_modal": {
-    "title": "Delete group",
-    "warn_title": "Permanently delete “{name}”?",
-    "counts": "Affected: {members} · {items}",
-    "counts_members": "{count} member | {count} members",
-    "counts_items": "{count} task | {count} tasks",
-    "consequences": {
-      "content": "All of the group's tasks, exams and announcements are deleted.",
-      "schedule": "Subjects, courses and the schedule including schedule changes are removed.",
-      "members": "All members immediately lose access to the group.",
-      "invites": "Existing invite links stop working."
+  "invites": {
+    "title": "Invite Links",
+    "empty": "No invite links",
+    "system": "System",
+    "used_by": "Used by",
+    "revoked_by": "Revoked by",
+    "status": {
+      "active": "Active",
+      "used": "Used",
+      "revoked": "Revoked",
+      "expired": "Expired"
     },
-    "irreversible": "Deleting is permanent and cannot be undone.",
-    "confirmation_label": "To confirm, type the group name {name}:",
-    "submit": "Delete Permanently"
+    "columns": {
+      "link": "Link",
+      "status": "Status",
+      "created_by": "Created By",
+      "created": "Created",
+      "expires": "Expires"
+    },
+    "share": {
+      "title": "Invite Members",
+      "description": "Share this link so someone can join. Each link works once and expires after 7 days.",
+      "qr_code": "QR code of the invite link"
+    }
+  },
+  "permissions": {
+    "title": "Permissions",
+    "owner_only": "Only the owner can change permissions.",
+    "help": {
+      "title": "About Permissions",
+      "description": "Choose the lowest role that can do each thing. Higher roles can always do the same."
+    },
+    "categories": {
+      "general": "Group Settings",
+      "tasks": "Tasks",
+      "info": "Information",
+      "moderation": "Moderation"
+    },
+    "options": {
+      "all": "Everyone",
+      "moderators": "Moderators",
+      "admins": "Admins"
+    },
+    "items": {
+      "edit_group_profile": {
+        "label": "Edit Group Profile",
+        "description": "Change the group picture and name"
+      },
+      "invite_members": {
+        "label": "Invite Members",
+        "description": "Create invite links"
+      },
+      "edit_subjects_courses": {
+        "label": "Edit Subjects and Courses",
+        "description": "Create, edit, and delete subjects and courses"
+      },
+      "edit_schedule": {
+        "label": "Edit Schedule",
+        "description": "Create, edit, and delete lessons and breaks, and change the schedule setup"
+      },
+      "create_items": {
+        "label": "Create Tasks",
+        "description": "Add new tasks"
+      },
+      "upload_images": {
+        "label": "Add Files",
+        "description": "Upload files and attach them to tasks"
+      },
+      "manage_notes": {
+        "label": "Notes",
+        "description": "Add, edit, and delete notes on every task"
+      },
+      "manage_schedule_changes": {
+        "label": "Schedule Changes",
+        "description": "Add and delete schedule changes"
+      },
+      "manage_announcements": {
+        "label": "Announcements",
+        "description": "Publish and delete announcements"
+      },
+      "moderate_members": {
+        "label": "Manage Members",
+        "description": "Remove, ban, and unban members, and view and revoke invite links"
+      },
+      "mute_members": {
+        "label": "Mute Members",
+        "description": "Mute and unmute members"
+      },
+      "edit_other_content": {
+        "label": "Edit Others’ Content",
+        "description": "Edit tasks created by other members"
+      },
+      "delete_other_content": {
+        "label": "Delete Others’ Content",
+        "description": "Delete tasks and files added by other members"
+      }
+    }
+  },
+  "confirm_leave": {
+    "title": "Leave “{group}”?",
+    "description": "You can only rejoin with a new invite link."
+  },
+  "delete": {
+    "title": "Delete Group",
+    "warning": "Permanently Delete “{name}”?",
+    "affected": "Affected: {members} · {tasks}",
+    "content": "All of the group’s tasks, exams, and announcements are deleted.",
+    "schedule": "Subjects, courses, and the schedule, including schedule changes, are removed.",
+    "members": "All members lose access to the group right away.",
+    "invites": "Existing invite links stop working.",
+    "irreversible": "This can’t be undone.",
+    "confirm_name": "To confirm, enter the group name {name}:"
+  },
+  "banned": {
+    "title": "Group Banned",
+    "description": "This group is banned right now. Try again later."
+  },
+  "actions": {
+    "create": "New Group",
+    "switch": "Switch Group",
+    "leave": "Leave Group",
+    "invite": "Invite Members",
+    "join": "Join Group",
+    "sign_in_to_join": "Sign In to Join",
+    "later": "Later",
+    "go_to_groups": "Go to Groups",
+    "delete": "Delete Group",
+    "delete_permanently": "Delete Permanently",
+    "change_picture": "Change Group Picture",
+    "upload_picture": "Upload Picture",
+    "take_photo": "Take Photo",
+    "delete_picture": "Delete Picture",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "remove_member": "Remove from Group",
+    "unban": "Unban",
+    "show_all_members": "Show All Members",
+    "transfer": "Transfer",
+    "lower_role": "Lower Role",
+    "change_role": "Change Role",
+    "new_invite_link": "New Invite Link",
+    "renew_invite_link": "Renew Link",
+    "copy_link": "Copy Link",
+    "revoke": "Revoke"
   },
   "errors": {
-    "create": "Couldn't create the group.",
-    "join": "Couldn't join the group.",
-    "banned": "You've been banned from this group.",
-    "muted": "You're muted in this group.",
-    "leave": "Couldn't leave the group.",
-    "owner_cannot_leave": "As the owner, you can't leave the group. Transfer ownership or delete the group.",
-    "create_invite": "Couldn't create an invite link.",
-    "renew_invite": "Couldn't renew the invite link.",
-    "delete": "Couldn't delete the group."
+    "load_members": "Couldn’t load the members.",
+    "load_banned": "Couldn’t load the banned members.",
+    "load_invites": "Couldn’t load the invite links.",
+    "load_permissions": "Couldn’t load the permissions.",
+    "create": "Couldn’t create the group.",
+    "join": "Couldn’t join the group.",
+    "leave": "Couldn’t leave the group.",
+    "delete": "Couldn’t delete the group.",
+    "save_name": "Couldn’t save the group name.",
+    "save_type": "Couldn’t change the group type.",
+    "save_dalton": "Couldn’t change the Dalton setting.",
+    "save_picture": "Couldn’t save the group picture.",
+    "delete_picture": "Couldn’t remove the group picture.",
+    "upload_picture": "Couldn’t upload the picture.",
+    "read_picture": "Couldn’t read the file.",
+    "picture_invalid": "Choose an image file.",
+    "save_permission": "Couldn’t save the permission.",
+    "change_role": "Couldn’t change the role.",
+    "remove_member": "Couldn’t remove the member.",
+    "mute": "Couldn’t mute the member.",
+    "unmute": "Couldn’t lift the mute.",
+    "unban": "Couldn’t lift the ban.",
+    "transfer": "Couldn’t transfer ownership.",
+    "new_invite_link": "Couldn’t create an invite link.",
+    "renew_invite_link": "Couldn’t renew the invite link.",
+    "revoke": "Couldn’t revoke the invite link.",
+    "banned": "You’ve been banned from this group.",
+    "muted": "You’re muted in this group.",
+    "owner_cannot_leave": "As the owner, you can’t leave the group. Transfer ownership or delete the group."
   },
   "success": {
     "delete": "Group deleted.",
-    "renew_invite": "Invite link renewed. The old one no longer works."
+    "renew_invite_link": "Invite link renewed. The old one no longer works."
   },
   "notices": {
-    "already_member": "You're already a member of this group."
-  },
-  "banned": {
-    "title": "Your group is currently banned.",
-    "message": "Try again later."
-  },
-  "muted": {
-    "notice": "You've been muted in this group. You can still read everything, but you can't create or change anything."
+    "already_member": "You’re already a member of this group.",
+    "muted": "You’re muted in this group. You can read everything but can’t create or change anything."
   }
 }

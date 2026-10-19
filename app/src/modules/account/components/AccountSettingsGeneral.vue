@@ -18,8 +18,8 @@ function changeLanguage(language: string) {
 }
 
 const personalizationOptions = computed<UnitOption[]>(() => [
-  { value: 'yes', label: t('auth.settings.personalization_options.mine') },
-  { value: 'no', label: t('auth.settings.personalization_options.all') },
+  { value: 'yes', label: t('account.settings.personalization.options.mine') },
+  { value: 'no', label: t('account.settings.personalization.options.all') },
 ]);
 
 const personalizationValue = computed(() =>
@@ -41,7 +41,7 @@ function updatePersonalization(value: string) {
 <template>
   <div class="flex flex-col gap-8">
     <section class="flex flex-col gap-2">
-      <h3>{{ t('auth.account_settings.general.content.title') }}</h3>
+      <h3>{{ t('account.settings.general.content') }}</h3>
 
       <div class="flex flex-col max-md:-mx-6">
         <BaseList
@@ -49,21 +49,21 @@ function updatePersonalization(value: string) {
           :separator="false"
           :model-value="personalizationValue"
           :options="personalizationOptions"
-          :title="t('auth.settings.personalization')"
+          :title="t('account.settings.personalization.label')"
           @update:model-value="updatePersonalization"
         >
           <template #label>
-            {{ t('auth.settings.personalization') }}
+            {{ t('account.settings.personalization.label') }}
           </template>
           <template #desc>
-            {{ t('auth.account_settings.general.personalization.description') }}
+            {{ t('account.settings.personalization.description') }}
           </template>
         </BaseList>
       </div>
     </section>
 
     <section class="flex flex-col gap-2">
-      <h3>{{ t('auth.account_settings.general.language.title') }}</h3>
+      <h3>{{ t('account.settings.language') }}</h3>
 
       <div class="flex flex-col max-md:-mx-6">
         <BaseList
@@ -71,11 +71,11 @@ function updatePersonalization(value: string) {
           :separator="false"
           :model-value="currentLanguage"
           :options="localeOptions"
-          :title="t('common.language')"
+          :title="t('account.settings.language')"
           @update:model-value="changeLanguage"
         >
           <template #label>
-            {{ t('common.language') }}
+            {{ t('account.settings.language') }}
           </template>
         </BaseList>
       </div>

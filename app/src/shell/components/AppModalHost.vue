@@ -116,7 +116,7 @@ function onTaskFormSuccess() {
 function onPrivateTaskFormSuccess(task: Todo) {
   const payload = todoForm.payload;
   if (payload && !payload.task && !payload.local) {
-    toast.success(t('tasks.private_tasks.success.create'));
+    toast.success(t('todos.success.create'));
   }
   todoForm.succeed(task);
 }

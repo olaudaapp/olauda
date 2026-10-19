@@ -28,9 +28,7 @@ export function useMfaVerify({ onVerified, onExpired }: MfaVerifyCallbacks) {
 
   function warnIfFewCodesLeft(left: number | null) {
     if (left === null || left > LOW_RECOVERY_CODES) return;
-    toast.warning(
-      t('auth.recovery_codes.notices.running_low', { count: left }, left),
-    );
+    toast.warning(t('auth.notices.recovery_codes_low', { count: left }, left));
   }
 
   async function submit() {

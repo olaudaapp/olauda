@@ -153,7 +153,7 @@ defineExpose({ groupButton: groupButtonRef });
         <BaseButton
           variant="ghost"
           on="ghost"
-          :aria-label="t('common.buttons.back')"
+          :aria-label="t('common.actions.back')"
           :icon="ChevronLeft"
           @click="overlay.back"
         />
@@ -202,11 +202,11 @@ defineExpose({ groupButton: groupButtonRef });
               createGroupModal.open();
             "
           >
-            {{ t('common.sidebar.create') }}
+            {{ t('groups.actions.create') }}
           </BaseMenuButton>
 
           <BaseMenuButton :icon="ArrowLeftRight" @click="openGroupsPage">
-            {{ t('common.header.switch_group') }}
+            {{ t('groups.actions.switch') }}
           </BaseMenuButton>
 
           <BaseMenuDivider />
@@ -217,7 +217,7 @@ defineExpose({ groupButton: groupButtonRef });
             :disabled="pending"
             @click="inviteToActiveGroup"
           >
-            {{ t('auth.groups.invite.invite_members') }}
+            {{ t('groups.actions.invite') }}
           </BaseMenuButton>
 
           <BaseMenuButton
@@ -228,11 +228,11 @@ defineExpose({ groupButton: groupButtonRef });
             :icon="Megaphone"
             @click="openAnnouncements"
           >
-            {{ t('announcements.list.title') }}
+            {{ t('announcements.title') }}
           </BaseMenuButton>
 
           <BaseMenuButton :icon="Settings" @click="openActiveGroupSettings">
-            {{ t('common.sidebar.admin') }}
+            {{ t('groups.settings.title') }}
           </BaseMenuButton>
 
           <BaseMenuDivider />
@@ -243,7 +243,7 @@ defineExpose({ groupButton: groupButtonRef });
             :disabled="pending"
             @click="leaveActiveGroup"
           >
-            {{ t('common.header.leave_group') }}
+            {{ t('groups.actions.leave') }}
           </BaseMenuButton>
         </BaseMenu>
       </div>
@@ -276,7 +276,7 @@ defineExpose({ groupButton: groupButtonRef });
         <BaseButton
           variant="ghost"
           on="ghost"
-          :aria-label="t('common.sidebar.search')"
+          :aria-label="t('search.title')"
           :icon="Search"
           :class="{ 'opacity-0': searchModal.isVisible }"
           @click="searchModal.open()"

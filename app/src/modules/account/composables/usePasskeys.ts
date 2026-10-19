@@ -53,7 +53,7 @@ export function usePasskeys() {
   watch(list.data, (current) => current && signalAcceptedPasskeys(current));
   watch(list.error, (error) => {
     if (error)
-      toast.error(passkeyErrorMessage(error, 'auth.passkeys.errors.load'));
+      toast.error(passkeyErrorMessage(error, 'account.errors.load_passkeys'));
   });
 
   const changed = () =>
@@ -61,8 +61,8 @@ export function usePasskeys() {
 
   function defaultPasskeyName(): string {
     const { browser, os } = parseUserAgent(navigator.userAgent);
-    if (browser && os) return t('auth.sessions.device_label', { browser, os });
-    return os ?? browser ?? t('auth.passkeys.default_name');
+    if (browser && os) return t('account.sessions.device', { browser, os });
+    return os ?? browser ?? t('account.passkeys.default_name');
   }
 
   const add = useMutation({
@@ -130,13 +130,13 @@ export function usePasskeys() {
     loading: list.isPending,
     loadFailed: list.isError,
     fetchPasskeys: () => list.refetch(),
-    addPasskey: () => settle(add.mutateAsync(), 'auth.passkeys.errors.add'),
+    addPasskey: () => settle(add.mutateAsync(), 'account.errors.add_passkey'),
     renamePasskey: (passkey: PasskeySummary, name: string) =>
       settle(
         rename.mutateAsync({ passkey, name }),
-        'auth.passkeys.errors.rename',
+        'account.errors.rename_passkey',
       ),
     removePasskey: (passkey: PasskeySummary) =>
-      settle(remove.mutateAsync(passkey), 'auth.passkeys.errors.remove'),
+      settle(remove.mutateAsync(passkey), 'account.errors.remove_passkey'),
   };
 }

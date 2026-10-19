@@ -22,12 +22,12 @@ const dropdownValue = computed({
 const options = computed(() => [
   {
     value: 'yes',
-    label: t('auth.settings.personalization_options.mine'),
+    label: t('account.settings.personalization.options.mine'),
     icon: Filter,
   },
   {
     value: 'no',
-    label: t('auth.settings.personalization_options.all'),
+    label: t('account.settings.personalization.options.all'),
     icon: LayoutGrid,
   },
 ]);
@@ -37,6 +37,6 @@ const options = computed(() => [
   <BaseMenuSelect
     v-model="dropdownValue"
     :options="options"
-    :prefix="t('auth.settings.personalization')"
+    :prefix="t('account.settings.personalization.label')"
   />
 </template>

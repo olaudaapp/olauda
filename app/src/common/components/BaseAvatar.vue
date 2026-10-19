@@ -44,7 +44,7 @@ const generatedStyle = computed(() => {
     <img
       v-if="picture"
       :src="picture"
-      :alt="t('common.avatar.alt')"
+      :alt="t('common.profile_picture')"
       class="w-full h-full object-cover rounded-full"
     />
 

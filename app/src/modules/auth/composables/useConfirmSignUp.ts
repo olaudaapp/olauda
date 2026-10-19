@@ -46,12 +46,12 @@ export function useConfirmSignUp(
   function confirmError(e: unknown): string {
     const errorCode = apiErrorCode(e);
     if (errorCode === 'INCORRECT_PASSWORD') {
-      return t('auth.verify_email.errors.incorrect_password');
+      return t('auth.errors.password_not_this_sign_up');
     }
     if (!errorCode && apiErrorStatus(e) === BAD_REQUEST) {
       return t('auth.errors.code_invalid');
     }
-    return authErrorMessage(e, t('auth.verify_email.errors.verify'));
+    return authErrorMessage(e, t('auth.errors.confirm_email'));
   }
 
   async function submit() {
@@ -89,7 +89,7 @@ export function useConfirmSignUp(
       );
       cooldown.start();
       code.value = '';
-      toast.success(t('auth.verify_email.success.resend_code'));
+      toast.success(t('auth.success.resend_code'));
     } catch (e: unknown) {
       error.value = authErrorMessage(e, t('auth.errors.send_code'));
     } finally {

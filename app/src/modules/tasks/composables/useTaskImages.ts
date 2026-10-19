@@ -79,9 +79,9 @@ export function useTaskImages({
     closeImageMenu();
 
     const isConfirmed = await confirmModal.ask({
-      title: t('tasks.images.delete_modal.title'),
-      content: t('tasks.images.delete_modal.message'),
-      submitText: t('tasks.images.delete_modal.submit'),
+      title: t('tasks.confirm_delete_file.title'),
+      content: t('tasks.confirm_delete_file.description'),
+      submitText: t('common.actions.delete'),
       danger: true,
     });
     if (!isConfirmed) return;

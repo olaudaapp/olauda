@@ -78,13 +78,13 @@ function openGroup(group: AdminGroup, event: MouseEvent) {
     <AdminListToolbar
       id="admin-group-search"
       v-model:search="searchInput"
-      :placeholder="t('admin.groups.search_placeholder')"
+      :placeholder="t('admin.groups.search')"
     >
       <div class="sm:w-48">
         <BaseSelect
           :model-value="params.type"
           :options="typeOptions"
-          :title="t('admin.groups.table.type')"
+          :title="t('admin.groups.columns.type')"
           @update:model-value="
             (type) => setParams({ type: type as GroupTypeFilter })
           "
@@ -99,7 +99,7 @@ function openGroup(group: AdminGroup, event: MouseEvent) {
         </template>
       </span>
       <BaseButton variant="ghost" size="sm" :icon="RotateCw" @click="refresh">
-        {{ t('common.buttons.refresh') }}
+        {{ t('common.actions.refresh') }}
       </BaseButton>
     </div>
 
@@ -129,30 +129,30 @@ function openGroup(group: AdminGroup, event: MouseEvent) {
         <thead>
           <tr aria-rowindex="1">
             <AdminSortHeader
-              :label="t('admin.groups.table.name')"
+              :label="t('admin.groups.columns.name')"
               field="name"
               :sort="params.sort"
               :order="params.order"
               @sort="toggleSort"
             />
-            <th>{{ t('admin.groups.table.type') }}</th>
-            <th>{{ t('admin.groups.table.owner') }}</th>
+            <th>{{ t('admin.groups.columns.type') }}</th>
+            <th>{{ t('admin.groups.columns.owner') }}</th>
             <AdminSortHeader
-              :label="t('admin.groups.table.members')"
+              :label="t('admin.groups.columns.members')"
               field="memberCount"
               :sort="params.sort"
               :order="params.order"
               @sort="toggleSort"
             />
             <AdminSortHeader
-              :label="t('admin.groups.table.tasks')"
+              :label="t('admin.groups.columns.tasks')"
               field="itemCount"
               :sort="params.sort"
               :order="params.order"
               @sort="toggleSort"
             />
             <AdminSortHeader
-              :label="t('admin.groups.table.created')"
+              :label="t('admin.groups.columns.created')"
               field="createdAt"
               :sort="params.sort"
               :order="params.order"

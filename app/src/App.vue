@@ -135,12 +135,12 @@ onMounted(() => {
       class="flex flex-1 items-center justify-center px-4"
     >
       <BaseEmptyState :icon="CloudOff" full-page :primary-action="reloadApp">
-        {{ t('common.connection.unreachable.title') }}
+        {{ t('shell.connection.unreachable.title') }}
         <template #message>{{
-          t('common.connection.unreachable.message')
+          t('shell.connection.unreachable.description')
         }}</template>
         <template #primary-action-label>{{
-          t('common.connection.unreachable.retry')
+          t('common.actions.retry')
         }}</template>
       </BaseEmptyState>
     </main>

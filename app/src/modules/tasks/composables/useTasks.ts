@@ -200,7 +200,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   }
 
   const subjectOptions = computed(() => [
-    { label: t('tasks.list.allsubjects'), value: '' },
+    { label: t('tasks.filters.all_subjects'), value: '' },
     ...userSubjectsFirst(subjectStore.subjects).map((s) => ({
       label: subjectLabel(s.name, t, te),
       value: s.id,

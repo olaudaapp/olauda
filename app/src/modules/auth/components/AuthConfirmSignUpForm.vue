@@ -43,10 +43,10 @@ onMounted(() => codeInput.value?.focus());
 
 const resendLabel = computed(() =>
   cooldownSeconds.value > 0
-    ? t('auth.login.reset.actions.resend_code_in', {
+    ? t('auth.actions.resend_code_in', {
         seconds: cooldownSeconds.value,
       })
-    : t('auth.login.reset.actions.resend_code'),
+    : t('auth.actions.resend_code'),
 );
 </script>
 
@@ -54,10 +54,10 @@ const resendLabel = computed(() =>
   <div class="w-full max-w-105">
     <div class="text-center mb-8">
       <h1 class="text-center!">
-        {{ t('auth.verify_email.title') }}
+        {{ t('auth.confirm_email.title') }}
       </h1>
       <i18n-t
-        keypath="auth.verify_email.description"
+        keypath="auth.confirm_email.description"
         tag="p"
         class="text-sm text-on-ghost-muted mt-1!"
       >
@@ -82,7 +82,7 @@ const resendLabel = computed(() =>
           id="verify-code"
           ref="codeInput"
           v-model="code"
-          :aria-label="t('auth.verify_email.code')"
+          :aria-label="t('auth.fields.code')"
           :invalid="!!error"
           required
           @input="clearError"
@@ -107,12 +107,12 @@ const resendLabel = computed(() =>
           :disabled="submitting"
           @click="emit('back')"
         >
-          {{ t('common.buttons.back') }}
+          {{ t('common.actions.back') }}
         </BaseButton>
       </template>
 
       <template #action-text>
-        {{ t('auth.verify_email.submit') }}
+        {{ t('auth.actions.confirm_and_sign_in') }}
       </template>
     </BaseForm>
   </div>

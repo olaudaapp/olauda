@@ -11,7 +11,6 @@ import {
 import { useCourseSetup } from '@/modules/courses/composables/useCourseSetup';
 import { usePersonalization } from '@/modules/account/composables/usePersonalization';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import { useInputMode } from '@/common/composables/useInputMode';
 import { apiErrorMessage } from '@/api/errors';
 import { entranceDelay } from '@/common/utils/entrance';
 import CourseLevelPicker from '@/modules/courses/components/CourseLevelPicker.vue';
@@ -30,7 +29,6 @@ const groupId = useGroupPageId();
 const subjectStore = useSubjectStore();
 const userStore = useUserStore();
 const { setPersonalization } = usePersonalization();
-const { inputMode } = useInputMode();
 const scrollLayoutToTop = inject(SCROLL_LAYOUT_TO_TOP, () =>
   window.scrollTo({ top: 0, behavior: 'instant' }),
 );
@@ -112,16 +110,16 @@ watch(
 );
 
 const description = computed(() => {
-  if (!isAbitur.value) return t('auth.courses.description_creation');
+  if (!isAbitur.value) return t('courses.setup.description');
   return isLessonStep.value
-    ? t('auth.courses.description_lessons')
-    : t(`auth.courses.description_levels.${inputMode.value}`);
+    ? t('courses.setup.description_lessons')
+    : t('courses.setup.description_levels');
 });
 
 const submitLabel = computed(() =>
   isAbitur.value && !isLessonStep.value && needsLessonChoice.value
-    ? t('common.buttons.continue')
-    : t('common.buttons.done'),
+    ? t('common.actions.continue')
+    : t('common.actions.done'),
 );
 
 const hasOpenLessons = computed(
@@ -146,7 +144,7 @@ async function saveAndFinish(courses: Enrollment[], personalized: boolean) {
     await router.replace(finishedRoute.value);
   } catch (e: unknown) {
     console.error('Course setup failed:', e);
-    error.value = apiErrorMessage(e, t('auth.courses.errors.save'));
+    error.value = apiErrorMessage(e, t('courses.errors.save'));
   } finally {
     saving.value = false;
   }
@@ -163,7 +161,7 @@ async function submit() {
   if (isLessonStep.value) return saveAndFinish(enrollments.value, true);
 
   if (isAbitur.value ? !hasAllLevels.value : !hasRequiredSelections.value) {
-    error.value = t('auth.courses.errors.required_courses_missing');
+    error.value = t('courses.errors.required_missing');
     return;
   }
 
@@ -192,7 +190,7 @@ function goBack() {
   >
     <div class="w-full max-w-120 mx-auto mb-8">
       <h1 class="text-center! animate-enter">
-        {{ t('auth.courses.title_creation') }}
+        {{ t('courses.setup.title') }}
       </h1>
       <!-- Keyed, so the next step's description enters like the page did. -->
       <p
@@ -215,7 +213,7 @@ function goBack() {
         v-else-if="subjectStore.loadFailed"
         @retry="subjectStore.loadSubjects(groupId)"
       >
-        {{ t('groups.settings.subjects.errors.load') }}
+        {{ t('courses.errors.load_subjects') }}
       </BaseLoadError>
 
       <div
@@ -243,7 +241,7 @@ function goBack() {
         />
 
         <BaseEmptyState v-else-if="!hasCourseSubjects" class="flex-1">
-          {{ t('auth.courses.none_offered') }}
+          {{ t('courses.setup.none_offered') }}
         </BaseEmptyState>
 
         <div v-else class="flex flex-col gap-5">
@@ -308,7 +306,7 @@ function goBack() {
           :disabled="saving"
           @click="goBack"
         >
-          {{ t('common.buttons.back') }}
+          {{ t('common.actions.back') }}
         </BaseButton>
 
         <BaseButton
@@ -319,7 +317,7 @@ function goBack() {
           :disabled="saving"
           @click="skip"
         >
-          {{ t('common.buttons.skip') }}
+          {{ t('common.actions.skip') }}
         </BaseButton>
       </template>
     </BasePageActions>

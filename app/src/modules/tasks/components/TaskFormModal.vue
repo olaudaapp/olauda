@@ -112,11 +112,7 @@ function openImage(index: number) {
     <template #title>
       <span class="flex items-center gap-2 min-w-0">
         <span class="shrink-0">
-          {{
-            initial
-              ? t('tasks.list.task_form.edit_task')
-              : t('tasks.list.task_form.new_task')
-          }}
+          {{ initial ? t('tasks.form.edit') : t('tasks.form.new') }}
         </span>
         <GroupSelect
           v-if="canChooseGroup && !local && !initial"
@@ -145,7 +141,7 @@ function openImage(index: number) {
 
       <BaseFormGroup id="title" :error="titleError">
         <BaseLabel for="title" required>{{
-          t('tasks.list.task_form.title')
+          t('tasks.fields.title')
         }}</BaseLabel>
         <BaseInput
           id="title"
@@ -157,7 +153,7 @@ function openImage(index: number) {
 
       <BaseFormGroup id="subject" :error="subjectError">
         <BaseLabel for="subject" required>{{
-          t('tasks.list.task_form.subject')
+          t('tasks.fields.subject')
         }}</BaseLabel>
         <BaseSelect
           id="subject"
@@ -173,7 +169,7 @@ function openImage(index: number) {
         :error="courseError"
       >
         <BaseLabel for="courseSel" required>{{
-          t('tasks.list.task_form.course')
+          t('tasks.fields.course')
         }}</BaseLabel>
         <BaseSelect
           id="courseSel"
@@ -189,7 +185,7 @@ function openImage(index: number) {
         :error="subjectOtherError"
       >
         <BaseLabel for="subjectOther" required>{{
-          t('tasks.list.task_form.custom_subject')
+          t('tasks.fields.custom_subject')
         }}</BaseLabel>
         <BaseInput
           id="subjectOther"
@@ -203,7 +199,7 @@ function openImage(index: number) {
 
       <BaseFormGroup id="dueDate" :error="dueDateError">
         <BaseLabel for="dueDate" required>{{
-          t('tasks.list.task_form.due_date')
+          t('tasks.fields.due_date')
         }}</BaseLabel>
         <BaseDatePicker
           id="dueDate"
@@ -217,7 +213,7 @@ function openImage(index: number) {
 
       <BaseFormGroup id="description" :error="descriptionError">
         <BaseLabel for="description">{{
-          t('tasks.list.task_form.description')
+          t('tasks.fields.description')
         }}</BaseLabel>
         <BaseMarkdownTextarea
           id="description"
@@ -234,7 +230,7 @@ function openImage(index: number) {
         :error="imageQuotaError || imgUploadError"
       >
         <BaseLabel v-if="imgImages.length" for="images">{{
-          t('tasks.list.task_form.images')
+          t('tasks.fields.files')
         }}</BaseLabel>
         <BaseRow id="images" data-task-form-images>
           <div
@@ -290,7 +286,7 @@ function openImage(index: number) {
 
           <BaseTooltip
             v-if="canUploadImages"
-            :content="t('tasks.list.tasks.menu.upload_images')"
+            :content="t('tasks.actions.add_files')"
             placement="right"
           >
             <button
@@ -318,7 +314,7 @@ function openImage(index: number) {
     </template>
 
     <template #action-text>
-      {{ initial ? t('common.buttons.save') : t('common.buttons.create') }}
+      {{ initial ? t('common.actions.save') : t('common.actions.create') }}
     </template>
   </BaseModal>
 
@@ -331,7 +327,7 @@ function openImage(index: number) {
     @cancel="showDoubleTaskConfirm = false"
   >
     <template #title>
-      {{ t('tasks.list.double_task_confirm.title') }}
+      {{ t('tasks.confirm_duplicate.title') }}
     </template>
 
     <template #content>
@@ -353,11 +349,11 @@ function openImage(index: number) {
     </template>
 
     <template #action-text>
-      {{ t('tasks.list.double_task_confirm.view_existing') }}
+      {{ t('tasks.actions.view_existing') }}
     </template>
 
     <template #cancel-text>
-      {{ t('tasks.list.double_task_confirm.create_anyway') }}
+      {{ t('tasks.actions.create_anyway') }}
     </template>
   </BaseModal>
 </template>

@@ -46,7 +46,7 @@ export function useSystemAnnouncementForm(
     const result = toSaveRequest(draft, new Date());
     if (!result.ok) {
       fieldErrors.value = {
-        [result.field]: t(`admin.announcements.form.errors.${result.error}`),
+        [result.field]: t(`admin.announcements.errors.${result.error}`),
       };
       return false;
     }

@@ -42,28 +42,28 @@ function succeed(message: string) {
 }
 
 const changeForm = reactive(
-  useChangePassword(() => succeed(t('auth.change_password.success.change'))),
+  useChangePassword(() => succeed(t('account.success.change_password'))),
 );
 const setForm = reactive(
-  useSetPassword(() => succeed(t('auth.set_password.success.set'))),
+  useSetPassword(() => succeed(t('account.success.set_password'))),
 );
 const form = isChange ? changeForm : setForm;
 
 const isRequestStep = computed(() => !isChange && setForm.step === 'request');
 
 const title = isChange
-  ? t('auth.change_password.title')
-  : t('auth.set_password.title');
+  ? t('account.password.change.title')
+  : t('account.password.set_up.title');
 
 const description = computed(() => {
-  if (isChange) return t('auth.change_password.description');
+  if (isChange) return t('account.password.change.description');
   return isRequestStep.value
-    ? t('auth.set_password.request_description', { email })
-    : t('auth.set_password.code_sent', { email });
+    ? t('account.password.set_up.description', { email })
+    : t('account.password.set_up.code_sent', { email });
 });
 
 const submitLabel = computed(() =>
-  isRequestStep.value ? t('auth.set_password.send_code') : title,
+  isRequestStep.value ? t('auth.actions.send_code') : title,
 );
 
 const firstInput = useTemplateRef<{ focus: () => void }>('firstInput');
@@ -103,7 +103,7 @@ watchPostEffect(() => firstInput.value?.focus());
         :error="changeForm.errors.current"
       >
         <BaseLabel for="currentPassword">
-          {{ t('auth.change_password.current_password') }}
+          {{ t('auth.fields.current_password') }}
         </BaseLabel>
         <BaseInput
           id="currentPassword"
@@ -111,7 +111,6 @@ watchPostEffect(() => firstInput.value?.focus());
           v-model="changeForm.currentPassword"
           type="password"
           autocomplete="current-password"
-          :placeholder="t('auth.change_password.current_placeholder')"
           :aria-describedby="
             changeForm.errors.current ? 'currentPassword-error' : undefined
           "
@@ -128,7 +127,7 @@ watchPostEffect(() => firstInput.value?.focus());
           id="setPasswordCode"
           ref="firstInput"
           v-model="setForm.code"
-          :aria-label="t('auth.set_password.code_label')"
+          :aria-label="t('auth.fields.code')"
           :invalid="!!setForm.errors.code"
           :aria-describedby="
             setForm.errors.code ? 'setPasswordCode-error' : undefined
@@ -140,14 +139,14 @@ watchPostEffect(() => firstInput.value?.focus());
       <template v-if="!isRequestStep">
         <BaseFormGroup id="newPassword" :error="form.errors.new">
           <BaseLabel for="newPassword">
-            {{ t('auth.change_password.new_password') }}
+            {{ t('auth.fields.new_password.label') }}
           </BaseLabel>
           <BaseInput
             id="newPassword"
             v-model="form.newPassword"
             type="password"
             autocomplete="new-password"
-            :placeholder="t('auth.change_password.new_placeholder')"
+            :placeholder="t('auth.fields.new_password.placeholder')"
             :aria-describedby="
               form.errors.new ? 'newPassword-error' : undefined
             "
@@ -157,14 +156,13 @@ watchPostEffect(() => firstInput.value?.focus());
 
         <BaseFormGroup id="newPassword2" :error="form.errors.confirm">
           <BaseLabel for="newPassword2">
-            {{ t('auth.change_password.confirm_password') }}
+            {{ t('auth.fields.confirm_password') }}
           </BaseLabel>
           <BaseInput
             id="newPassword2"
             v-model="form.newPassword2"
             type="password"
             autocomplete="new-password"
-            :placeholder="t('auth.change_password.confirm_placeholder')"
             :aria-describedby="
               form.errors.confirm ? 'newPassword2-error' : undefined
             "
@@ -175,7 +173,7 @@ watchPostEffect(() => firstInput.value?.focus());
 
       <div v-if="isChange" class="flex justify-end">
         <BaseLink :to="{ name: 'forgot-password' }">
-          {{ t('auth.login.forgot') }}
+          {{ t('auth.actions.forgot_password') }}
         </BaseLink>
       </div>
     </BaseFormContent>
@@ -203,7 +201,7 @@ watchPostEffect(() => firstInput.value?.focus());
           :disabled="form.submitting"
           @click="leave"
         >
-          {{ t('common.buttons.cancel') }}
+          {{ t('common.actions.cancel') }}
         </BaseButton>
       </template>
     </BasePageActions>

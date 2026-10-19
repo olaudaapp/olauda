@@ -65,7 +65,7 @@ async function selectCourse(subjectId: string, courseId: string) {
     await saveCourses(selectedCourses.value);
   } catch (e: unknown) {
     showSavedCourses();
-    toast.error(apiErrorMessage(e, t('auth.courses.errors.save')));
+    toast.error(apiErrorMessage(e, t('courses.errors.save')));
   } finally {
     saving.value = false;
   }
@@ -75,9 +75,9 @@ const redoing = ref(false);
 
 async function redoSetup() {
   const confirmed = await confirmModal.ask({
-    title: t('auth.courses.redo_setup.title'),
-    content: t('auth.courses.redo_setup.message'),
-    submitText: t('auth.courses.redo_setup.submit'),
+    title: t('courses.confirm_redo_setup.title'),
+    content: t('courses.confirm_redo_setup.description'),
+    submitText: t('courses.actions.redo_setup'),
     danger: true,
   });
   if (!confirmed) return;
@@ -91,7 +91,7 @@ async function redoSetup() {
       query: { returnTo: 'settings' },
     });
   } catch (e: unknown) {
-    toast.error(apiErrorMessage(e, t('auth.courses.errors.save')));
+    toast.error(apiErrorMessage(e, t('courses.errors.save')));
   } finally {
     redoing.value = false;
   }
@@ -104,7 +104,7 @@ async function redoSetup() {
       class="flex w-full max-w-160 flex-col items-start gap-3 mb-4 md:flex-row md:items-center md:justify-between mx-auto"
     >
       <p class="text-base/relaxed text-on-ghost-muted m-0!">
-        {{ t('auth.courses.description') }}
+        {{ t('courses.my_courses.description') }}
       </p>
       <BaseButton
         v-if="courseSubjects.length > 0"
@@ -114,7 +114,7 @@ async function redoSetup() {
         :disabled="redoing || saving"
         @click="redoSetup"
       >
-        {{ t('auth.courses.redo_setup.button') }}
+        {{ t('courses.actions.redo_setup') }}
       </BaseButton>
     </div>
 
@@ -127,7 +127,7 @@ async function redoSetup() {
       class="flex-1"
       :icon="GraduationCap"
     >
-      {{ t('auth.courses.none_offered') }}
+      {{ t('courses.setup.none_offered') }}
     </BaseEmptyState>
 
     <div v-else class="flex max-w-150 flex-col mx-auto max-md:-mx-6 md:w-full">

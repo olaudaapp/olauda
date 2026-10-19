@@ -54,12 +54,12 @@ type Command = SearchItem & { available?: boolean };
 const isAvailable = (command: Command) => command.available ?? true;
 
 const GROUP_SETTINGS_TABS = [
-  { tab: 'general', icon: Cog },
-  { tab: 'members', icon: UsersRound },
-  { tab: 'permissions', icon: Key },
-  { tab: 'schedule', icon: CalendarDays },
-  { tab: 'subjects', icon: Library },
-  { tab: 'announcements', icon: Megaphone },
+  { tab: 'general', label: 'groups.settings.general.title', icon: Cog },
+  { tab: 'members', label: 'groups.members.title', icon: UsersRound },
+  { tab: 'permissions', label: 'groups.permissions.title', icon: Key },
+  { tab: 'schedule', label: 'schedule.title', icon: CalendarDays },
+  { tab: 'subjects', label: 'courses.subject_list.title', icon: Library },
+  { tab: 'announcements', label: 'announcements.title', icon: Megaphone },
 ] as const;
 
 /** The search's full list: every page and app-wide action the user may reach. */
@@ -96,41 +96,41 @@ export function useRootSearchView(): ComputedRef<SearchView> {
     return [
       {
         id: 'dashboard',
-        label: t('common.sidebar.dashboard'),
-        description: t('search.descriptions.home'),
+        label: t('dashboard.title'),
+        description: t('dashboard.description'),
         kind: 'link',
         icon: House,
         run: () => navigateInGroup('group-dashboard'),
       },
       {
         id: 'tasks',
-        label: t('common.sidebar.tasks'),
-        description: t('search.descriptions.tasks'),
+        label: t('tasks.list.title'),
+        description: t('tasks.list.description'),
         kind: 'link',
         icon: ListTodo,
         run: () => navigateInGroup('group-tasks'),
       },
       {
         id: 'schedule',
-        label: t('common.sidebar.schedule'),
-        description: t('search.descriptions.schedule'),
+        label: t('schedule.title'),
+        description: t('schedule.description'),
         kind: 'link',
         icon: CalendarDays,
         run: () => navigateInGroup('group-schedule'),
       },
       {
         id: 'admin',
-        label: t('common.sidebar.admin'),
-        description: t('search.descriptions.admin'),
+        label: t('groups.settings.title'),
+        description: t('groups.settings.description'),
         kind: 'link',
         icon: Settings,
         run: () => navigateInGroup('group-admin'),
         available: inGroup,
       },
-      ...GROUP_SETTINGS_TABS.map(({ tab, icon }): Command => ({
+      ...GROUP_SETTINGS_TABS.map(({ tab, label, icon }): Command => ({
         id: `group-settings-${tab}`,
-        label: t(`groups.settings.nav.${tab}`),
-        parent: t('common.sidebar.admin'),
+        label: t(label),
+        parent: t('groups.settings.title'),
         kind: 'link',
         icon,
         run: () => navigateInGroup('group-admin', { tab }),
@@ -139,8 +139,8 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       })),
       {
         id: 'superadmin',
-        label: t('common.roles.superadmin'),
-        description: t('search.descriptions.superadmin'),
+        label: t('admin.title'),
+        description: t('admin.description'),
         kind: 'link',
         icon: Star,
         run: () => navigate({ name: 'super-admin' }),
@@ -148,9 +148,9 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'superadmin-users',
-        label: t('admin.nav.users'),
-        description: t('search.descriptions.admin_users'),
-        parent: t('common.roles.superadmin'),
+        label: t('admin.users.title'),
+        description: t('admin.users.description'),
+        parent: t('admin.title'),
         kind: 'link',
         icon: UsersRound,
         run: () => navigate({ name: 'admin-users' }),
@@ -159,9 +159,9 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'superadmin-log',
-        label: t('admin.nav.log'),
-        description: t('search.descriptions.admin_log'),
-        parent: t('common.roles.superadmin'),
+        label: t('admin.log.title'),
+        description: t('admin.log.description'),
+        parent: t('admin.title'),
         kind: 'link',
         icon: ScrollText,
         run: () => navigate({ name: 'admin-log' }),
@@ -170,9 +170,9 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'superadmin-reports',
-        label: t('admin.nav.reports'),
-        description: t('search.descriptions.admin_reports'),
-        parent: t('common.roles.superadmin'),
+        label: t('admin.reports.title'),
+        description: t('admin.reports.description'),
+        parent: t('admin.title'),
         kind: 'link',
         icon: Flag,
         run: () => navigate({ name: 'admin-reports' }),
@@ -181,9 +181,9 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'superadmin-groups',
-        label: t('admin.nav.groups'),
-        description: t('search.descriptions.admin_groups'),
-        parent: t('common.roles.superadmin'),
+        label: t('admin.groups.title'),
+        description: t('admin.groups.description'),
+        parent: t('admin.title'),
         kind: 'link',
         icon: Building2,
         run: () => navigate({ name: 'admin-groups' }),
@@ -192,33 +192,33 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'groups',
-        label: t('common.sidebar.groups'),
-        description: t('search.descriptions.groups'),
+        label: t('groups.list.title'),
+        description: t('groups.list.description'),
         kind: 'link',
         icon: UsersRound,
         run: () => navigate({ name: 'groups' }),
       },
       {
         id: 'private',
-        label: t('common.sidebar.private'),
-        description: t('search.descriptions.private'),
+        label: t('todos.title'),
+        description: t('todos.description'),
         kind: 'link',
         icon: Lock,
         run: () => navigate({ name: 'private-todos' }),
       },
       {
         id: 'account-settings',
-        label: t('auth.account_settings.title'),
-        description: t('search.descriptions.account_settings'),
+        label: t('account.settings.title'),
+        description: t('account.settings.description'),
         kind: 'link',
         icon: UserRoundCog,
         run: () => navigate({ name: 'account-settings' }),
       },
       {
         id: 'security',
-        label: t('auth.account_settings.security.title'),
-        description: t('search.descriptions.security'),
-        parent: t('auth.account_settings.title'),
+        label: t('account.settings.security.title'),
+        description: t('account.settings.security.description'),
+        parent: t('account.settings.title'),
         kind: 'link',
         icon: Shield,
         run: () =>
@@ -226,9 +226,9 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'account',
-        label: t('auth.account_settings.account.title'),
-        description: t('search.descriptions.account'),
-        parent: t('auth.account_settings.title'),
+        label: t('account.settings.account.title'),
+        description: t('account.settings.account.description'),
+        parent: t('account.settings.title'),
         kind: 'link',
         icon: UserRound,
         run: () =>
@@ -244,7 +244,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
     return [
       {
         id: 'toggle-sidebar',
-        label: t('common.sidebar.toggle'),
+        label: t('shell.sidebar.actions.toggle'),
         description: t('search.descriptions.toggle_sidebar'),
         kind: 'action',
         icon: PanelLeft,
@@ -254,7 +254,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'create-entry',
-        label: t('search.items.create_task'),
+        label: t('tasks.actions.create'),
         description: t('search.descriptions.create_task'),
         kind: 'action',
         icon: SquarePen,
@@ -264,7 +264,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'create-private-entry',
-        label: t('search.items.create_private_task'),
+        label: t('todos.actions.create'),
         description: t('search.descriptions.create_private_task'),
         kind: 'action',
         icon: Lock,
@@ -274,7 +274,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       {
         id: 'create-announcement',
         label: t('announcements.actions.create'),
-        description: t('announcements.actions.create_description'),
+        description: t('search.descriptions.create_announcement'),
         kind: 'action',
         icon: Megaphone,
         shortcut: ['alt', 'a'],
@@ -287,7 +287,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'switch-group',
-        label: t('search.items.switch_group'),
+        label: t('groups.actions.switch'),
         description: t('search.descriptions.switch_group'),
         kind: 'action',
         icon: UsersRound,
@@ -296,8 +296,8 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'invite-member',
-        label: t('auth.groups.invite.invite_members'),
-        description: t('search.descriptions.invite_member'),
+        label: t('groups.actions.invite'),
+        description: t('search.descriptions.invite'),
         kind: 'action',
         icon: UserRoundPlus,
         run: () => groupId && inviteMember(groupId),
@@ -305,7 +305,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'create-group',
-        label: t('search.items.create_group'),
+        label: t('groups.actions.create'),
         description: t('search.descriptions.create_group'),
         kind: 'action',
         icon: Plus,
@@ -313,7 +313,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'edit-courses',
-        label: t('auth.courses.title'),
+        label: t('courses.my_courses.title'),
         description: t('search.descriptions.edit_courses'),
         kind: 'action',
         icon: LucideGraduationCap,
@@ -322,7 +322,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'change-personalization',
-        label: t('auth.settings.personalization'),
+        label: t('account.settings.personalization.label'),
         description: t('search.descriptions.personalization'),
         kind: 'action',
         icon: Filter,
@@ -330,16 +330,16 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'change-theme',
-        label: t('auth.settings.theme.title'),
-        description: t('search.descriptions.change_theme'),
+        label: t('account.settings.theme.label'),
+        description: t('search.descriptions.theme'),
         kind: 'action',
         icon: SunMoon,
         opens: 'theme',
       },
       {
         id: 'change-language',
-        label: t('auth.settings.language.title'),
-        description: t('search.descriptions.change_language'),
+        label: t('account.settings.language'),
+        description: t('search.descriptions.language'),
         kind: 'action',
         icon: Languages,
         opens: 'language',
@@ -347,8 +347,8 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       {
         id: 'change-password',
         label: userStore.hasPassword
-          ? t('auth.change_password.title')
-          : t('auth.set_password.title'),
+          ? t('account.actions.change_password')
+          : t('account.actions.set_password'),
         description: userStore.hasPassword
           ? t('search.descriptions.change_password')
           : t('search.descriptions.set_password'),
@@ -358,7 +358,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'delete-account',
-        label: t('auth.delete_account.title'),
+        label: t('account.actions.delete'),
         description: t('search.descriptions.delete_account'),
         kind: 'action',
         icon: Trash2,
@@ -367,8 +367,8 @@ export function useRootSearchView(): ComputedRef<SearchView> {
       },
       {
         id: 'logout',
-        label: t('auth.actions.logout'),
-        description: t('search.descriptions.logout'),
+        label: t('auth.actions.sign_out'),
+        description: t('search.descriptions.sign_out'),
         kind: 'action',
         icon: LogOut,
         run: performLogout,
@@ -377,16 +377,16 @@ export function useRootSearchView(): ComputedRef<SearchView> {
   });
 
   return computed(() => ({
-    title: t('search.modal.title'),
-    placeholder: t('search.modal.placeholder'),
-    resultsTitle: t('search.modal.category_results'),
+    title: t('search.palette.title'),
+    placeholder: t('search.palette.placeholder'),
+    resultsTitle: t('search.palette.results'),
     sections: [
       {
-        title: t('search.modal.category_pages'),
+        title: t('search.palette.pages'),
         items: pages.value.filter(isAvailable),
       },
       {
-        title: t('search.modal.category_actions'),
+        title: t('search.palette.actions'),
         items: actions.value.filter(isAvailable),
       },
     ],

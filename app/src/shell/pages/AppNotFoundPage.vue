@@ -13,14 +13,34 @@ const { contextGroupId } = useGroups();
 const groupLinks = computed(() => {
   const params = { groupId: contextGroupId.value };
   return [
-    { key: 'dashboard', icon: House, to: { name: 'group-dashboard', params } },
-    { key: 'tasks', icon: ListTodo, to: { name: 'group-tasks', params } },
+    {
+      key: 'dashboard',
+      title: t('dashboard.title'),
+      description: t('dashboard.description'),
+      icon: House,
+      to: { name: 'group-dashboard', params },
+    },
+    {
+      key: 'tasks',
+      title: t('tasks.list.title'),
+      description: t('tasks.list.description'),
+      icon: ListTodo,
+      to: { name: 'group-tasks', params },
+    },
     {
       key: 'schedule',
+      title: t('schedule.title'),
+      description: t('schedule.description'),
       icon: CalendarDays,
       to: { name: 'group-schedule', params },
     },
-    { key: 'private', icon: Lock, to: { name: 'private-todos' } },
+    {
+      key: 'private',
+      title: t('todos.title'),
+      description: t('todos.description'),
+      icon: Lock,
+      to: { name: 'private-todos' },
+    },
   ];
 });
 
@@ -48,12 +68,12 @@ const goBack = () => {
       <h1
         class="font-display text-[32px] font-semibold text-on-ghost m-0 mb-3 max-md:text-[24px]"
       >
-        {{ t('common.not_found.title') }}
+        {{ t('shell.not_found.title') }}
       </h1>
       <p
         class="text-base text-on-ghost-muted m-0 mb-12 max-w-125 max-md:text-sm max-md:mb-8"
       >
-        {{ t('common.not_found.description') }}
+        {{ t('shell.not_found.description') }}
       </p>
 
       <div v-if="contextGroupId" class="w-full mb-8">
@@ -73,10 +93,10 @@ const goBack = () => {
             </div>
             <div class="flex-1 text-left">
               <div class="text-base/tight font-semibold text-on-ghost">
-                {{ t(`common.sidebar.${link.key}`) }}
+                {{ link.title }}
               </div>
               <div class="text-sm text-on-ghost-muted">
-                {{ t(`common.not_found.links.${link.key}`) }}
+                {{ link.description }}
               </div>
             </div>
           </router-link>
@@ -85,7 +105,7 @@ const goBack = () => {
 
       <div class="mt-4">
         <BaseButton variant="ghost" :icon="ChevronLeft" @click="goBack">
-          {{ t('common.not_found.go_back') }}
+          {{ t('common.actions.back') }}
         </BaseButton>
       </div>
     </div>

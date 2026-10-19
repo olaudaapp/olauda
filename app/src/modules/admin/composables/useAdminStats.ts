@@ -28,7 +28,7 @@ export function useAdminStats() {
       ),
       isSuccess: computed(() => queries.every((q) => q.isSuccess.value)),
     },
-    (error) => apiErrorMessage(error, t('admin.overview.errors.load')),
+    (error) => apiErrorMessage(error, t('admin.errors.load_stats')),
   );
 
   return {

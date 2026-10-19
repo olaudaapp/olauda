@@ -78,13 +78,13 @@ function openUser(user: AdminUser, event: MouseEvent) {
     <AdminListToolbar
       id="admin-user-search"
       v-model:search="searchInput"
-      :placeholder="t('admin.users.search_placeholder')"
+      :placeholder="t('admin.users.search')"
     >
       <div class="sm:w-48">
         <BaseSelect
           :model-value="params.status"
           :options="statusOptions"
-          :title="t('admin.users.table.status')"
+          :title="t('admin.users.columns.status')"
           @update:model-value="
             (status) => setParams({ status: status as UserStatusFilter })
           "
@@ -99,7 +99,7 @@ function openUser(user: AdminUser, event: MouseEvent) {
         </template>
       </span>
       <BaseButton variant="ghost" size="sm" :icon="RotateCw" @click="refresh">
-        {{ t('common.buttons.refresh') }}
+        {{ t('common.actions.refresh') }}
       </BaseButton>
     </div>
 
@@ -129,23 +129,23 @@ function openUser(user: AdminUser, event: MouseEvent) {
         <thead>
           <tr aria-rowindex="1">
             <AdminSortHeader
-              :label="t('admin.users.table.email')"
+              :label="t('admin.users.columns.email')"
               field="email"
               :sort="params.sort"
               :order="params.order"
               @sort="toggleSort"
             />
-            <th>{{ t('admin.users.table.username') }}</th>
-            <th>{{ t('admin.users.table.status') }}</th>
+            <th>{{ t('admin.users.columns.username') }}</th>
+            <th>{{ t('admin.users.columns.status') }}</th>
             <AdminSortHeader
-              :label="t('admin.users.table.registered')"
+              :label="t('admin.users.columns.registered')"
               field="createdAt"
               :sort="params.sort"
               :order="params.order"
               @sort="toggleSort"
             />
             <AdminSortHeader
-              :label="t('admin.users.table.last_login')"
+              :label="t('admin.users.columns.last_login')"
               field="lastLoginAt"
               :sort="params.sort"
               :order="params.order"

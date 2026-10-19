@@ -60,14 +60,14 @@ function onSaved() {
     {{ t('admin.announcements.title') }}
     <template #action>
       <BaseTooltip
-        :content="t('admin.announcements.create_button')"
+        :content="t('admin.announcements.actions.create')"
         placement="bottom"
       >
         <BaseButton
           variant="action"
           :icon="Plus"
           icon-classes="size-6"
-          :aria-label="t('admin.announcements.create_button')"
+          :aria-label="t('admin.announcements.actions.create')"
           @click="openForm(null)"
         />
       </BaseTooltip>
@@ -100,7 +100,7 @@ function onSaved() {
             <div class="flex flex-wrap gap-x-1 text-sm text-on-ghost-muted">
               <template v-if="a.important">
                 <span class="font-bold text-danger">{{
-                  t('announcements.list.important')
+                  t('announcements.important')
                 }}</span>
                 <span aria-hidden="true">·</span>
               </template>
@@ -113,24 +113,24 @@ function onSaved() {
           <BaseRow class="shrink-0">
             <BaseTooltip
               v-if="a.status === 'scheduled'"
-              :content="t('common.buttons.edit')"
+              :content="t('common.actions.edit')"
               placement="bottom"
             >
               <BaseButton
                 size="sm"
                 :icon="Pencil"
-                :aria-label="t('common.buttons.edit')"
+                :aria-label="t('common.actions.edit')"
                 @click="openForm(a)"
               />
             </BaseTooltip>
             <BaseTooltip
-              :content="t('common.buttons.delete')"
+              :content="t('common.actions.delete')"
               placement="bottom"
             >
               <BaseButton
                 size="sm"
                 :icon="Trash2"
-                :aria-label="t('common.buttons.delete')"
+                :aria-label="t('common.actions.delete')"
                 @click="remove(a)"
               />
             </BaseTooltip>

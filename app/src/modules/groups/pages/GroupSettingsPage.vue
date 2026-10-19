@@ -83,37 +83,37 @@ const { hasOwnerRights } = useGroupSettingsAccess();
 const navItems = computed<NavListItem[]>(() => [
   {
     id: 'courses',
-    label: t('groups.settings.nav.courses'),
+    label: t('courses.my_courses.title'),
     icon: markRaw(GraduationCap),
   },
   {
     id: 'general',
-    label: t('groups.settings.nav.general'),
+    label: t('groups.settings.general.title'),
     icon: markRaw(Cog),
   },
   {
     id: 'members',
-    label: t('groups.settings.nav.members'),
+    label: t('groups.members.title'),
     icon: markRaw(UsersRound),
   },
   {
     id: 'permissions',
-    label: t('groups.settings.nav.permissions'),
+    label: t('groups.permissions.title'),
     icon: markRaw(Key),
   },
   {
     id: 'schedule',
-    label: t('groups.settings.nav.schedule'),
+    label: t('schedule.title'),
     icon: markRaw(CalendarDays),
   },
   {
     id: 'subjects',
-    label: t('groups.settings.nav.subjects'),
+    label: t('courses.subject_list.title'),
     icon: markRaw(Library),
   },
   {
     id: 'announcements',
-    label: t('groups.settings.nav.announcements'),
+    label: t('announcements.title'),
     icon: markRaw(Megaphone),
   },
 ]);
@@ -128,16 +128,16 @@ const paneKey = computed(() =>
 
 const activeTabLabel = computed(() => {
   if (route.params.tab === 'subjects' && route.params.subTab) {
-    return t('groups.settings.nav.subject_info');
+    return t('courses.subject.title');
   }
   if (route.params.tab === 'members' && route.params.subTab === 'banned') {
-    return t('groups.settings.members.ban_list.title');
+    return t('groups.members.banned.title');
   }
   if (route.params.tab === 'members' && route.params.subTab === 'invites') {
-    return t('groups.settings.members.invite_links.title');
+    return t('groups.invites.title');
   }
   if (memberUserId.value) {
-    return t('groups.settings.members.detail.title');
+    return t('groups.members.detail.title');
   }
   const item = navItems.value.find((n) => n.id === activeTab.value);
   return item ? item.label : '';

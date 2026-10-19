@@ -68,7 +68,7 @@ function onFileSelected(e: Event) {
   if (!file) return;
 
   if (!file.type.startsWith('image/')) {
-    toast.error(t('groups.settings.general.avatar.errors.invalid_file'));
+    toast.error(t('groups.errors.picture_invalid'));
     return;
   }
 
@@ -79,7 +79,7 @@ function onFileSelected(e: Event) {
     input.value = '';
   };
   reader.onerror = () => {
-    toast.error(t('groups.settings.general.avatar.errors.read'));
+    toast.error(t('groups.errors.read_picture'));
   };
   reader.readAsDataURL(file);
 }
@@ -91,7 +91,7 @@ async function onCropConfirmed(blob: Blob) {
   try {
     avatar.value = await uploadGroupAvatar(blob);
   } catch {
-    toast.error(t('groups.settings.general.avatar.errors.upload'));
+    toast.error(t('groups.errors.upload_picture'));
   } finally {
     savingAvatar.value = false;
   }
@@ -151,7 +151,7 @@ async function submit() {
     :cancel="undefined"
     @cancel="$emit('cancel')"
   >
-    <template #title>{{ t('groups.list.create_group') }}</template>
+    <template #title>{{ t('groups.create.title') }}</template>
 
     <template #content>
       <div class="flex flex-col items-center gap-4">
@@ -188,7 +188,7 @@ async function submit() {
 
           <BaseMenu
             :open="isMenuOpen"
-            :title="t('groups.settings.general.avatar.title')"
+            :title="t('groups.fields.picture.label')"
             class="left-1/2 -translate-x-1/2 mt-2 z-30 min-w-45"
             @close="isMenuOpen = false"
             @click.stop
@@ -198,7 +198,7 @@ async function submit() {
               :disabled="savingAvatar"
               @click="triggerUploadAndClose"
             >
-              {{ t('groups.settings.general.avatar.actions.upload') }}
+              {{ t('groups.actions.upload_picture') }}
             </BaseMenuButton>
 
             <BaseMenuButton
@@ -206,7 +206,7 @@ async function submit() {
               :disabled="savingAvatar"
               @click="triggerCameraCaptureAndClose"
             >
-              {{ t('groups.settings.general.avatar.actions.capture') }}
+              {{ t('groups.actions.take_photo') }}
             </BaseMenuButton>
 
             <BaseMenuDivider v-if="avatarUrl" />
@@ -218,28 +218,25 @@ async function submit() {
               :disabled="savingAvatar"
               @click="deleteAvatar"
             >
-              {{ t('groups.settings.general.avatar.actions.delete') }}
+              {{ t('groups.actions.delete_picture') }}
             </BaseMenuButton>
           </BaseMenu>
         </div>
         <span class="text-xs text-on-ghost-muted">{{
-          t('groups.settings.general.avatar.description') ||
-          'Optionally choose a group picture'
+          t('groups.fields.picture.description')
         }}</span>
       </div>
 
       <BaseFormGroup id="group-name">
         <BaseLabel for="group-name">{{
-          t('auth.create_group.name_label')
+          t('groups.fields.name.label')
         }}</BaseLabel>
         <BaseInput
           id="group-name"
           ref="groupNameInputRef"
           v-model="groupName"
           :maxlength="GROUP_NAME_MAX_LENGTH"
-          :placeholder="
-            t('groups.settings.general.appearance.name_placeholder')
-          "
+          :placeholder="t('groups.fields.name.placeholder')"
           type="text"
           autocomplete="off"
           @input="clearError"
@@ -250,11 +247,11 @@ async function submit() {
 
       <BaseFormGroup id="group-dalton">
         <BaseLabel for="group-dalton">{{
-          t('auth.create_group.settings_label')
+          t('groups.create.settings')
         }}</BaseLabel>
         <div class="flex items-center justify-between">
           <label class="text-sm font-medium" for="group-dalton">{{
-            t('auth.create_group.dalton_label')
+            t('groups.create.dalton')
           }}</label>
           <BaseToggle
             id="group-dalton"
@@ -289,6 +286,6 @@ async function submit() {
       />
     </template>
 
-    <template #action-text> {{ t('common.buttons.create') }} </template>
+    <template #action-text> {{ t('common.actions.create') }} </template>
   </BaseModal>
 </template>

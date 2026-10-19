@@ -145,7 +145,7 @@ const {
         :icon="Plus"
         @click="addTask"
       >
-        {{ t('schedule.lesson.add_task') }}
+        {{ t('schedule.actions.add_task') }}
       </BaseButton>
     </div>
 

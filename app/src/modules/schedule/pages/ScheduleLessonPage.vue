@@ -102,10 +102,10 @@ onMounted(() => {
   <div class="flex flex-1 flex-col p-4">
     <div class="flex w-full max-w-192 flex-1 flex-col mx-auto">
       <div class="animate-enter flex items-center justify-between gap-2 mb-6">
-        <BaseTooltip :content="t('common.buttons.back')" placement="bottom">
+        <BaseTooltip :content="t('common.actions.back')" placement="bottom">
           <BaseButton
             variant="ghost"
-            :aria-label="t('common.buttons.back')"
+            :aria-label="t('common.actions.back')"
             :icon="ChevronLeft"
             @click="leave"
           />
@@ -117,7 +117,7 @@ onMounted(() => {
           :disabled="!changesLoaded"
           @click="isChanging = true"
         >
-          {{ t('schedule.lesson.change') }}
+          {{ t('schedule.actions.change_lesson') }}
         </BaseButton>
       </div>
 
@@ -160,12 +160,12 @@ onMounted(() => {
         class="flex-1 animate-enter"
         :primary-action="goToSchedule"
       >
-        {{ t('schedule.lesson.not_found') }}
+        {{ t('schedule.lesson.not_found.title') }}
         <template #message>{{
-          t('schedule.lesson.not_found_message')
+          t('schedule.lesson.not_found.description')
         }}</template>
         <template #primary-action-label>{{
-          t('schedule.lesson.back_to_schedule')
+          t('schedule.actions.back_to_schedule')
         }}</template>
       </BaseEmptyState>
 

@@ -75,9 +75,9 @@ async function changeDaltonEnabled(enabled: boolean) {
   // Disabling removes every Dalton lesson from the schedule.
   if (!enabled) {
     const isConfirmed = await confirmModal.ask({
-      title: t('groups.settings.general.dalton.modal.title'),
-      content: t('groups.settings.general.dalton.modal.message'),
-      submitText: t('common.buttons.save'),
+      title: t('groups.settings.dalton.confirm_turn_off.title'),
+      content: t('groups.settings.dalton.confirm_turn_off.description'),
+      submitText: t('common.actions.save'),
       danger: true,
     });
 
@@ -116,7 +116,7 @@ const subjectCategoryInput = ref(defaultSubjectCategory(activeGroupType.value));
 const subjectIsDaltonInput = ref(false);
 
 function categoryLabel(category: string): string {
-  const key = `groups.settings.subjects.categories.${category}`;
+  const key = `courses.categories.${category}`;
   return i18n.te(key) ? t(key) : category.toUpperCase();
 }
 
@@ -141,9 +141,7 @@ function subjectHasCourses(category: string | undefined): boolean {
 }
 
 function coursesCountLabel(count: number): string {
-  if (count === 0) return t('groups.settings.subjects.courses_count_zero');
-  if (count === 1) return t('groups.settings.subjects.courses_count_singular');
-  return t('groups.settings.subjects.courses_count_plural', { count });
+  return t('courses.count', count);
 }
 
 const translationExists = (key: string) => i18n.te(key);
@@ -161,12 +159,12 @@ const filteredSubjects = computed(() =>
 );
 
 function courseTypeLabel(courseType: string): string {
-  const key = `groups.settings.subjects.course_types.${courseType}`;
+  const key = `courses.types.${courseType}`;
   return i18n.te(key) ? t(key) : courseType.toUpperCase();
 }
 
 function courseTypeShortLabel(courseType: string): string {
-  const key = `groups.settings.subjects.course_types_short.${courseType}`;
+  const key = `courses.type_abbreviations.${courseType}`;
   return i18n.te(key) ? t(key) : courseType.toUpperCase();
 }
 
@@ -384,7 +382,7 @@ async function handleDeleteCourse(courseId: string) {
         <template #action>
           <BaseTooltip
             v-if="canEditSubjects"
-            :content="t('common.buttons.add')"
+            :content="t('common.actions.add')"
             placement="bottom"
           >
             <BaseButton
@@ -406,10 +404,10 @@ async function handleDeleteCourse(courseId: string) {
           @update:checked="changeDaltonEnabled"
         >
           <template #label>
-            {{ t('groups.settings.general.dalton.toggle_title') }}
+            {{ t('groups.settings.dalton.label') }}
           </template>
           <template #desc>
-            {{ t('groups.settings.general.dalton.toggle_description') }}
+            {{ t('groups.settings.dalton.description') }}
           </template>
         </BaseList>
       </div>
@@ -425,7 +423,7 @@ async function handleDeleteCourse(courseId: string) {
         class="flex-1"
         :icon="Library"
       >
-        {{ t('groups.settings.subjects.list.empty') }}
+        {{ t('courses.subject_list.empty') }}
       </BaseEmptyState>
 
       <template v-else>
@@ -433,7 +431,7 @@ async function handleDeleteCourse(courseId: string) {
           <BaseSearchInput
             id="group-subject-search"
             v-model="searchQuery"
-            :placeholder="t('groups.settings.subjects.search_placeholder')"
+            :placeholder="t('courses.subject_list.search')"
           />
         </div>
 
@@ -443,12 +441,12 @@ async function handleDeleteCourse(courseId: string) {
           :icon="Search"
         >
           <template #default>{{
-            t('common.search_results.empty_title', {
+            t('common.search.empty.title', {
               query: searchQuery.trim(),
             })
           }}</template>
           <template #message>{{
-            t('common.search_results.empty_message')
+            t('common.search.empty.description')
           }}</template>
         </BaseEmptyState>
 
@@ -473,7 +471,7 @@ async function handleDeleteCourse(courseId: string) {
                   ? `, ${coursesCountLabel(sub.courses?.length ?? 0)}`
                   : '') +
                 (activeGroupDaltonEnabled && sub.isDalton
-                  ? `, ${t('groups.settings.subjects.dalton_badge')}`
+                  ? `, ${t('courses.subject.dalton')}`
                   : '')
               }}
             </template>
@@ -490,13 +488,13 @@ async function handleDeleteCourse(courseId: string) {
         @cancel="closeCreateModal"
       >
         <template #title>
-          {{ t('groups.settings.subjects.create_title') }}
+          {{ t('courses.subject.new') }}
         </template>
 
         <template #content>
           <BaseFormGroup id="new-subject-name">
             <BaseLabel for="new-subject-name" required>{{
-              t('groups.settings.subjects.name_label')
+              t('courses.subject.name')
             }}</BaseLabel>
             <BaseSelect
               id="new-subject-name"
@@ -510,20 +508,20 @@ async function handleDeleteCourse(courseId: string) {
             id="new-subject-custom"
           >
             <BaseLabel for="new-subject-custom" required>{{
-              t('groups.settings.subjects.custom_label')
+              t('courses.subject.custom_name')
             }}</BaseLabel>
             <BaseInput
               id="new-subject-custom"
               ref="newSubjectInputRef"
               v-model="newSubjectNamePicker.customName.value"
               :maxlength="SUBJECT_NAME_MAX_LENGTH"
-              :placeholder="t('groups.settings.subjects.add_placeholder')"
+              :placeholder="t('courses.subject_list.new')"
               :disabled="saving"
             />
           </BaseFormGroup>
           <BaseFormGroup id="new-subject-category">
             <BaseLabel for="new-subject-category" required>{{
-              t('groups.settings.subjects.category_label')
+              t('courses.subject.category')
             }}</BaseLabel>
             <BaseSelect
               id="new-subject-category"
@@ -541,7 +539,7 @@ async function handleDeleteCourse(courseId: string) {
           >
             <div class="flex items-center justify-between">
               <label class="text-sm font-medium" for="new-subject-dalton">{{
-                t('groups.settings.subjects.dalton_label')
+                t('courses.subject.dalton')
               }}</label>
               <BaseToggle
                 id="new-subject-dalton"
@@ -553,7 +551,7 @@ async function handleDeleteCourse(courseId: string) {
         </template>
 
         <template #action-text>
-          {{ t('common.buttons.add') }}
+          {{ t('common.actions.add') }}
         </template>
       </BaseModal>
     </div>
@@ -569,17 +567,15 @@ async function handleDeleteCourse(courseId: string) {
       v-else-if="!subject"
       class="text-center p-8 text-on-ghost-muted text-base"
     >
-      {{ t('groups.settings.subjects.errors.load') }}
+      {{ t('courses.errors.load_subjects') }}
     </div>
     <div v-else class="flex flex-col gap-8">
       <div>
-        <BasePageHeader>{{
-          t('groups.settings.subjects.appearance_title')
-        }}</BasePageHeader>
+        <BasePageHeader>{{ t('courses.subject.appearance') }}</BasePageHeader>
         <BaseFormContent class="max-w-120">
           <BaseFormGroup id="subject-name">
             <BaseLabel for="subject-name">{{
-              t('groups.settings.subjects.name_label')
+              t('courses.subject.name')
             }}</BaseLabel>
             <BaseSelect
               id="subject-name"
@@ -594,7 +590,7 @@ async function handleDeleteCourse(courseId: string) {
             id="subject-custom-name"
           >
             <BaseLabel for="subject-custom-name" required>{{
-              t('groups.settings.subjects.custom_label')
+              t('courses.subject.custom_name')
             }}</BaseLabel>
             <BaseInput
               id="subject-custom-name"
@@ -608,7 +604,7 @@ async function handleDeleteCourse(courseId: string) {
 
           <BaseFormGroup id="subject-category">
             <BaseLabel for="subject-category">{{
-              t('groups.settings.subjects.category_label')
+              t('courses.subject.category')
             }}</BaseLabel>
             <BaseSelect
               id="subject-category"
@@ -622,7 +618,7 @@ async function handleDeleteCourse(courseId: string) {
             />
             <span v-if="categoryNeedsMigration" class="text-xs text-warn mt-1">
               {{
-                t('groups.settings.subjects.category_mismatch', {
+                t('courses.subject.category_mismatch', {
                   category: categoryLabel(storedCategory),
                 })
               }}
@@ -632,7 +628,7 @@ async function handleDeleteCourse(courseId: string) {
           <BaseFormGroup v-if="activeGroupDaltonEnabled" id="subject-dalton">
             <div class="flex items-center justify-between">
               <label class="text-sm font-medium" for="subject-dalton">{{
-                t('groups.settings.subjects.dalton_label')
+                t('courses.subject.dalton')
               }}</label>
               <BaseToggle
                 id="subject-dalton"
@@ -649,7 +645,7 @@ async function handleDeleteCourse(courseId: string) {
               :disabled="saving"
               @click="resetSubjectName"
             >
-              {{ t('common.buttons.cancel') }}
+              {{ t('common.actions.cancel') }}
             </BaseButton>
             <BaseButton
               form
@@ -660,7 +656,7 @@ async function handleDeleteCourse(courseId: string) {
               @click="handleSave"
             >
               {{
-                saving ? t('common.buttons.saving') : t('common.buttons.save')
+                saving ? t('common.states.saving') : t('common.actions.save')
               }}
             </BaseButton>
           </BaseRow>
@@ -672,16 +668,13 @@ async function handleDeleteCourse(courseId: string) {
         <div class="flex items-center justify-between mb-4 gap-4">
           <div class="flex flex-col">
             <h3 class="text-lg font-semibold text-on-ghost m-0">
-              {{ t('groups.settings.subjects.courses_title') }}
+              {{ t('courses.subject.courses') }}
             </h3>
             <span v-if="coursesAreForcedZk" class="text-sm text-on-ghost-muted">
-              {{ t('groups.settings.subjects.course_type_forced_zk') }}
+              {{ t('courses.course.forced_zk') }}
             </span>
           </div>
-          <BaseTooltip
-            :content="t('groups.settings.subjects.course_add_title')"
-            placement="bottom"
-          >
+          <BaseTooltip :content="t('courses.course.new')" placement="bottom">
             <BaseButton
               v-if="canEditSubjects"
               variant="action"
@@ -696,7 +689,7 @@ async function handleDeleteCourse(courseId: string) {
           v-if="!subject.courses || subject.courses.length === 0"
           class="text-center p-8 text-on-ghost-muted text-base"
         >
-          {{ t('groups.settings.subjects.courses_empty') }}
+          {{ t('courses.subject.no_courses') }}
         </div>
         <div v-else class="flex flex-col max-w-200 mx-auto">
           <template v-for="(course, index) in subject.courses" :key="course.id">
@@ -737,19 +730,19 @@ async function handleDeleteCourse(courseId: string) {
         @cancel="showCreateCourseModal = false"
       >
         <template #title>
-          {{ t('groups.settings.subjects.course_add_title') }}
+          {{ t('courses.course.new') }}
         </template>
 
         <template #content>
           <BaseFormGroup id="new-course-name" class="flex flex-col gap-2">
             <BaseLabel for="new-course-name" required>{{
-              t('groups.settings.subjects.course_name_label')
+              t('courses.course.name')
             }}</BaseLabel>
             <BaseInput
               id="new-course-name"
               v-model="newCourseName"
               :maxlength="COURSE_NAME_MAX_LENGTH"
-              :placeholder="t('groups.settings.subjects.course_name_label')"
+              :placeholder="t('courses.course.name')"
               :disabled="saving"
               @keyup.enter="handleCreateCourse"
             />
@@ -760,7 +753,7 @@ async function handleDeleteCourse(courseId: string) {
             class="flex flex-col gap-2"
           >
             <BaseLabel for="new-course-type" required>{{
-              t('groups.settings.subjects.course_type_label')
+              t('courses.course.type')
             }}</BaseLabel>
             <BaseSelect
               id="new-course-type"
@@ -772,7 +765,7 @@ async function handleDeleteCourse(courseId: string) {
         </template>
 
         <template #action-text>
-          {{ t('common.buttons.add') }}
+          {{ t('common.actions.add') }}
         </template>
       </BaseModal>
 
@@ -785,19 +778,19 @@ async function handleDeleteCourse(courseId: string) {
         @cancel="showEditCourseModal = false"
       >
         <template #title>
-          {{ t('groups.settings.subjects.course_edit_title') }}
+          {{ t('courses.course.edit') }}
         </template>
 
         <template #content>
           <BaseFormGroup id="edit-course-name" class="flex flex-col gap-2">
             <BaseLabel for="edit-course-name" required>{{
-              t('groups.settings.subjects.course_name_label')
+              t('courses.course.name')
             }}</BaseLabel>
             <BaseInput
               id="edit-course-name"
               v-model="editCourseName"
               :maxlength="COURSE_NAME_MAX_LENGTH"
-              :placeholder="t('groups.settings.subjects.course_name_label')"
+              :placeholder="t('courses.course.name')"
               :disabled="saving"
               @keyup.enter="handleEditCourse"
             />
@@ -808,7 +801,7 @@ async function handleDeleteCourse(courseId: string) {
             class="flex flex-col gap-2"
           >
             <BaseLabel for="edit-course-type" required>{{
-              t('groups.settings.subjects.course_type_label')
+              t('courses.course.type')
             }}</BaseLabel>
             <BaseSelect
               id="edit-course-type"
@@ -820,19 +813,19 @@ async function handleDeleteCourse(courseId: string) {
         </template>
 
         <template #action-text>
-          {{ t('common.buttons.save') }}
+          {{ t('common.actions.save') }}
         </template>
       </BaseModal>
 
       <div v-if="canEditSubjects">
         <h3 class="text-danger mt-6 mb-2">
-          {{ t('groups.settings.general.delete_group.danger_zone_title') }}
+          {{ t('common.danger_zone') }}
         </h3>
         <p class="text-base/relaxed text-on-ghost-muted m-0 mb-5">
-          {{ t('groups.settings.subjects.delete_modal.message') }}
+          {{ t('courses.confirm_delete_subject.description') }}
         </p>
         <BaseButton form type="button" variant="danger" @click="handleDelete">
-          {{ t('common.buttons.delete') }}
+          {{ t('common.actions.delete') }}
         </BaseButton>
       </div>
     </div>
