@@ -641,8 +641,9 @@ function paint(progress: number) {
   paintStandIn(progress, tabsEl);
 
   const rest = 1 - progress;
-  // A pill pushed past the bar's ends draws the glass out after it, and the
-  // tabs inside half as far.
+  // A pill pushed past the bar's ends presses that end out, and the bar
+  // stretches after it from the other: glass and tabs alike, so the pill
+  // stays as close to the end it pushes as it was.
   const left = geometry.left * rest + Math.min(stretchOffset, 0);
   const width =
     geometry.collapsedWidth +
@@ -651,18 +652,26 @@ function paint(progress: number) {
   const height =
     geometry.collapsedHeight +
     (geometry.height - geometry.collapsedHeight) * rest;
-  const shift = stretchOffset / 2;
-  // The glass's edges, measured in from the full bar's tabs where they are.
-  const insetLeft = left - geometry.left - shift;
+  const stretchScale = 1 + Math.abs(stretchOffset) / geometry.width;
+  const anchor = stretchOffset < 0 ? geometry.width : 0;
+  const tabsLeft = geometry.left;
+  /** A point in the dock as it falls on the tabs, with their stretch undone. */
+  const onTabs = (x: number) => anchor + (x - tabsLeft - anchor) / stretchScale;
+  // The glass's edges, measured in from the full bar's tabs.
+  const insetLeft = onTabs(left);
   const insetTop = geometry.height - height;
-  const insetRight = geometry.width - insetLeft - width;
+  const insetRight = geometry.width - onTabs(left + width);
 
   capsule.style.left = px(left);
   capsule.style.width = px(width);
   capsule.style.height = px(height);
 
-  if (shift === 0) tabsEl.style.removeProperty('translate');
-  else tabsEl.style.translate = `${px(shift)} 0`;
+  if (stretchOffset === 0) {
+    tabsEl.style.removeProperty('scale');
+  } else {
+    tabsEl.style.transformOrigin = stretchOffset < 0 ? 'right' : 'left';
+    tabsEl.style.scale = `${stretchScale} 1`;
+  }
 
   tabsEl.style.clipPath = `inset(${px(insetTop)} ${px(insetRight)} 0 ${px(insetLeft)} round 9999px)`;
   // Collapsing into its icons, the bar's tabs travel as those icons, labels
