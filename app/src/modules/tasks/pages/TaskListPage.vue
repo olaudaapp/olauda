@@ -227,14 +227,15 @@ onDeactivated(() => {
     <AppPageActions v-slot="{ docked, size }">
       <!-- Docked there is no room for the label, and a tooltip never opens on
            a touch device, so the active state has to read from the button
-           itself: it turns solid while a filter is on. -->
+           itself: an action-coloured pill fills it while a filter is on. -->
       <BaseTooltip
         v-if="docked"
         :content="t('tasks.filters.title')"
         placement="top"
       >
         <BaseButton
-          :variant="hasActiveFilters ? 'action' : 'glass'"
+          variant="glass"
+          :highlighted="hasActiveFilters"
           :size="size"
           :aria-label="
             hasActiveFilters

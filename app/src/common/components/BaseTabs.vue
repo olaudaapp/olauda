@@ -75,8 +75,6 @@ interface Gesture {
   clientX: number;
   /** Whether every touch move is the pill's; until then a vertical pan can still scroll the page. */
   claimed: boolean;
-  /** The point on every tab that the finger holds the pill by, as a distance along the row. */
-  stops: number[];
   /** How far the pill still trails the finger, closing as it catches up. */
   lag: Spring;
   tracker: VelocityTracker;
@@ -160,18 +158,6 @@ function pillEdges(metrics: Metrics, center: number): [number, number] {
 
   const progress = progressAlong(centers, center);
   return [valueAlong(lefts, progress), valueAlong(rights, progress)];
-}
-
-/**
- * The tab under `x`, or the nearest one past either end. Neighbouring pill
- * shapes overlap, so two tabs part halfway through the overlap.
- */
-function tabAt(metrics: Metrics, x: number) {
-  const { lefts, rights } = metrics;
-  const index = rights.findIndex(
-    (right, i) => x < (right + (lefts[i + 1] ?? right)) / 2,
-  );
-  return index === -1 ? rights.length - 1 : index;
 }
 
 /**
@@ -719,14 +705,9 @@ function rowX(clientX: number) {
   return (clientX - rect.left) / drawnScale(row, rect);
 }
 
-/** The pill centre that puts the point it is held by under `x`. */
-function follow(stops: readonly number[], m: Metrics, x: number) {
-  return valueAlong(m.centers, progressAlong(stops, x));
-}
-
-/** The held pill: under the finger, less however far it is still catching up. */
+/** The held pill: centred under the finger, less however far it is still catching up. */
 function dragCenter(g: Gesture, m: Metrics, time: number) {
-  return resist(m, follow(g.stops, m, rowX(g.clientX)) + g.lag.sample(time)[0]);
+  return resist(m, rowX(g.clientX) + g.lag.sample(time)[0]);
 }
 
 function tickOnNewTab(g: Gesture, m: Metrics, center: number) {
@@ -779,11 +760,10 @@ function grab(event: PointerEvent) {
 defineExpose({ grab });
 
 /**
- * Picks the pill up under the pressing finger. A finger on the pill holds it
- * right where it pressed, catching it if it was still moving. A finger on
- * another tab holds the pill where it touches that tab, and the pill glides
- * over from wherever it was, at the speed it already had. `claimed` when the
- * pointer moves the pill from the start, wherever it heads next.
+ * Picks the pill up under the pressing finger, which holds it by its centre
+ * wherever it pressed. The pill glides over from where it was: caught by a
+ * finger on it, at the speed it already had for one elsewhere. `claimed` when
+ * the pointer moves the pill from the start, wherever it heads next.
  */
 function pickUp(event: PointerEvent, claimed: boolean) {
   const m = metrics;
@@ -798,25 +778,12 @@ function pickUp(event: PointerEvent, claimed: boolean) {
   const x = rowX(event.clientX);
   const onPill = x >= left && x <= right;
 
-  const tab = tabAt(m, x);
-  const [heldLeft, heldRight] = onPill
-    ? [left, right]
-    : [m.lefts[tab]!, m.rights[tab]!];
-  const grip =
-    heldRight > heldLeft
-      ? clamp((x - heldLeft) / (heldRight - heldLeft), 0, 1)
-      : 0.5;
-  const stops = m.lefts.map(
-    (tabLeft, index) => tabLeft + grip * (m.rights[index]! - tabLeft),
-  );
-
   const g: Gesture = {
     pointerId: event.pointerId,
     startX: event.clientX,
     startY: event.clientY,
     clientX: event.clientX,
     claimed,
-    stops,
     lag: new Spring(CATCH_UP),
     tracker: new VelocityTracker(),
     scroll: bar.scrollLeft,
@@ -824,8 +791,7 @@ function pickUp(event: PointerEvent, claimed: boolean) {
   };
 
   if (reduceMotion()) g.lag.jump(0);
-  else
-    g.lag.launch(center - follow(stops, m, x), onPill ? 0 : velocity, 0, now);
+  else g.lag.launch(center - x, onPill ? 0 : velocity, 0, now);
 
   gesture = g;
   record(g, now);
@@ -940,10 +906,9 @@ function release(g: Gesture, cancelled: boolean) {
   const m = metrics;
   if (!m) return;
 
-  const { stops } = g;
   const now = performance.now();
-  const reach = follow(stops, m, rowX(g.clientX));
-  const speed = g.tracker.velocity(now, (x) => follow(stops, m, x)) * 1000;
+  const reach = rowX(g.clientX);
+  const speed = g.tracker.velocity(now) * 1000;
 
   // On screen the pill may still be catching up, or giving way at an end, so
   // its real speed is measured across the next millisecond.

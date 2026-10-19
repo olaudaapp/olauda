@@ -18,6 +18,11 @@ export interface Props {
   loading?: boolean;
   disabled?: boolean;
   surface?: boolean;
+  /**
+   * Insets an action-coloured pill into a glass button, for one whose
+   * setting is on.
+   */
+  highlighted?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -35,6 +40,7 @@ const props = withDefaults(defineProps<Props>(), {
   loading: false,
   disabled: false,
   surface: false,
+  highlighted: false,
 });
 
 const buttonEl = ref<HTMLButtonElement | null>(null);
@@ -74,7 +80,10 @@ const classes = computed(() => {
       'hover:bg-success-hover active:bg-success-hover',
     ].join(' '),
     // The hover tint is a layer of its own, between the glass and the contents.
-    glass: 'bg-transparent text-on-ghost hover-overlay',
+    glass: [
+      'bg-transparent hover-overlay',
+      props.highlighted ? 'text-on-action' : 'text-on-ghost',
+    ].join(' '),
   };
 
   return variantClasses[props.variant ?? 'ghost'];
@@ -128,6 +137,18 @@ defineExpose({
     :aria-disabled="disabled"
   >
     <BaseGlass v-if="variant === 'glass'" class="-z-2" />
+    <Transition
+      enter-active-class="transition-[scale,opacity] duration-500 ease-(--ease-spring)"
+      leave-active-class="transition-[scale,opacity] duration-200 ease-out"
+      enter-from-class="scale-50 opacity-0"
+      leave-to-class="scale-50 opacity-0"
+    >
+      <span
+        v-if="variant === 'glass' && highlighted"
+        class="pointer-events-none absolute inset-1 -z-1 rounded-full bg-action"
+        aria-hidden="true"
+      ></span>
+    </Transition>
     <BaseSpinner
       v-if="loading"
       :on="variant === 'glass' ? 'ghost' : variant"
