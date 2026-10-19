@@ -11,19 +11,19 @@ const route = useRoute();
 const sections = computed<UnderlineTab[]>(() => [
   {
     id: 'admin-users',
-    label: t('admin.nav.users'),
+    label: t('admin.users.title'),
     icon: markRaw(UsersRound),
     to: { name: 'admin-users' },
   },
   {
     id: 'admin-groups',
-    label: t('admin.nav.groups'),
+    label: t('admin.groups.title'),
     icon: markRaw(Layers),
     to: { name: 'admin-groups' },
   },
   {
     id: 'admin-log',
-    label: t('admin.nav.log'),
+    label: t('admin.log.title'),
     icon: markRaw(ScrollText),
     to: { name: 'admin-log' },
   },

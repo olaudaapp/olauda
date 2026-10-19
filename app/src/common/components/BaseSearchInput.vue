@@ -62,7 +62,7 @@ defineExpose({
       class="shrink-0 mx-2"
       size="xs"
       :icon="X"
-      :aria-label="t('common.buttons.clear')"
+      :aria-label="t('common.actions.clear')"
       @click="clearQuery"
     />
   </label>

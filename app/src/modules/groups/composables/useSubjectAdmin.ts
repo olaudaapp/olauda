@@ -28,7 +28,6 @@ import {
 } from '@/modules/groups/utils/groupQueries';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 
-const ERRORS = 'groups.settings.subjects.errors';
 const BAD_REQUEST = 400;
 
 /** The group's subjects and their courses, as its admins edit them. */
@@ -57,7 +56,7 @@ export function useSubjectAdmin() {
   const subjects = computed<AdminSubject[]>(() => query.value.data.value ?? []);
 
   const loadErrorMessage = (err: unknown) =>
-    apiErrorMessage(err, t(`${ERRORS}.load`));
+    apiErrorMessage(err, t('courses.errors.load_subjects'));
   useLoadErrorToast(adminSubjects, loadErrorMessage);
   useLoadErrorToast(memberSubjects, loadErrorMessage);
 
@@ -65,9 +64,10 @@ export function useSubjectAdmin() {
    * Server messages are English and meant for debugging, so failures are
    * explained with translated texts picked by the error's code.
    */
-  function failureMessage(err: unknown, fallback: string): string {
-    if (apiErrorCode(err) === 'NAME_TAKEN') return t(`${ERRORS}.name_taken`);
-    return apiErrorMessage(err, t(`${ERRORS}.${fallback}`));
+  function failureMessage(err: unknown, fallbackKey: string): string {
+    if (apiErrorCode(err) === 'NAME_TAKEN')
+      return t('courses.errors.name_taken');
+    return apiErrorMessage(err, t(fallbackKey));
   }
 
   // Every edit carries this key, so `saving` covers whichever is running.
@@ -179,7 +179,7 @@ export function useSubjectAdmin() {
     if (!name.trim()) return Promise.resolve(false);
     return settle(
       subjectCreation.mutateAsync({ name: name.trim(), category, isDalton }),
-      (err) => failureMessage(err, 'create'),
+      (err) => failureMessage(err, 'courses.errors.create_subject'),
     );
   }
 
@@ -189,15 +189,15 @@ export function useSubjectAdmin() {
         id,
         body: { ...updates, name: updates.name?.trim() },
       }),
-      (err) => failureMessage(err, 'update'),
+      (err) => failureMessage(err, 'courses.errors.save_subject'),
     );
   }
 
   async function deleteSubject(id: string): Promise<boolean> {
     const isConfirmed = await confirmModal.ask({
-      title: t('groups.settings.subjects.delete_modal.title'),
-      content: t('groups.settings.subjects.delete_modal.message'),
-      submitText: t('common.buttons.delete'),
+      title: t('courses.confirm_delete_subject.title'),
+      content: t('courses.confirm_delete_subject.description'),
+      submitText: t('common.actions.delete'),
       danger: true,
     });
     if (!isConfirmed) return false;
@@ -207,8 +207,8 @@ export function useSubjectAdmin() {
       // The only rejection a member can cause is a subject still in use.
       (err) =>
         apiErrorStatus(err) === BAD_REQUEST
-          ? t(`${ERRORS}.subject_in_use`)
-          : apiErrorMessage(err, t(`${ERRORS}.delete`)),
+          ? t('courses.errors.subject_in_use')
+          : apiErrorMessage(err, t('courses.errors.delete_subject')),
     );
   }
 
@@ -223,7 +223,7 @@ export function useSubjectAdmin() {
         subjectId,
         body: { name: name.trim(), courseType },
       }),
-      (err) => failureMessage(err, 'create_course'),
+      (err) => failureMessage(err, 'courses.errors.create_course'),
     );
   }
 
@@ -238,21 +238,21 @@ export function useSubjectAdmin() {
         id: courseId,
         body: { name: name.trim(), courseType },
       }),
-      (err) => failureMessage(err, 'update_course'),
+      (err) => failureMessage(err, 'courses.errors.save_course'),
     );
   }
 
   async function deleteCourse(courseId: string): Promise<boolean> {
     const isConfirmed = await confirmModal.ask({
-      title: t('groups.settings.subjects.course_delete_modal.title'),
-      content: t('groups.settings.subjects.course_delete_modal.message'),
-      submitText: t('common.buttons.delete'),
+      title: t('courses.confirm_delete_course.title'),
+      content: t('courses.confirm_delete_course.description'),
+      submitText: t('common.actions.delete'),
       danger: true,
     });
     if (!isConfirmed) return false;
 
     return settle(courseRemoval.mutateAsync(courseId), (err) =>
-      failureMessage(err, 'delete_course'),
+      failureMessage(err, 'courses.errors.delete_course'),
     );
   }
 

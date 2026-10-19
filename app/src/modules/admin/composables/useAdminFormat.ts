@@ -8,9 +8,9 @@ export function useAdminFormat() {
   const te = (key: string) => i18n.te(key);
 
   const getTypeLabel = (type?: string | null) => {
-    if (type === 'homework') return t('tasks.list.types.homework');
-    if (type === 'dalton') return t('tasks.list.types.dalton');
-    if (type === 'exam') return t('tasks.list.types.exam');
+    if (type === 'homework') return t('tasks.types.homework');
+    if (type === 'dalton') return t('tasks.types.dalton');
+    if (type === 'exam') return t('tasks.types.exam');
     return type ?? '';
   };
 

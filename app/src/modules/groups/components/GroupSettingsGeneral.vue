@@ -40,9 +40,9 @@ async function confirmGroupTypeChange() {
 
   const target = groupTypeInput.value;
   const isConfirmed = await confirmModal.ask({
-    title: t('groups.settings.general.group_type.modal.title'),
-    content: t(`groups.settings.general.group_type.modal.message_${target}`),
-    submitText: t('common.buttons.save'),
+    title: t('groups.settings.type.confirm_change.title'),
+    content: t(`groups.settings.type.confirm_change.description_${target}`),
+    submitText: t('common.actions.save'),
   });
 
   if (!isConfirmed) {
@@ -76,15 +76,13 @@ async function confirmDeleteGroup() {
       v-if="!canEditGroupType"
       class="text-center text-base text-on-ghost-muted"
     >
-      <p class="m-0">{{ t('groups.settings.general.no_permission') }}</p>
+      <p class="m-0">{{ t('groups.settings.no_permission') }}</p>
     </div>
 
     <div>
-      <BasePageHeader>{{
-        t('groups.settings.general.group_type.title')
-      }}</BasePageHeader>
+      <BasePageHeader>{{ t('groups.settings.type.title') }}</BasePageHeader>
       <p class="text-base/relaxed text-on-ghost-muted m-0 mb-4 max-w-160">
-        {{ t('groups.settings.general.group_type.description') }}
+        {{ t('groups.settings.type.description') }}
       </p>
 
       <BaseFormContent class="max-w-120">
@@ -105,7 +103,7 @@ async function confirmDeleteGroup() {
             :disabled="!groupTypeChanged || savingGroupType"
             @click="groupTypeInput = activeGroupType"
           >
-            {{ t('common.buttons.cancel') }}
+            {{ t('common.actions.cancel') }}
           </BaseButton>
           <BaseButton
             form
@@ -115,8 +113,8 @@ async function confirmDeleteGroup() {
           >
             {{
               savingGroupType
-                ? t('common.buttons.saving')
-                : t('common.buttons.save')
+                ? t('common.states.saving')
+                : t('common.actions.save')
             }}
           </BaseButton>
         </BaseRow>
@@ -125,14 +123,14 @@ async function confirmDeleteGroup() {
 
     <div v-if="hasOwnerRights">
       <h3 class="text-danger! mb-2!">
-        {{ t('groups.settings.general.delete_group.danger_zone_title') }}
+        {{ t('common.danger_zone') }}
       </h3>
       <p class="mt-0!">
-        {{ t('groups.settings.general.delete_group.warning_text') }}
+        {{ t('groups.settings.danger_zone') }}
       </p>
 
       <BaseButton form variant="danger" @click="deleteModalOpen = true">
-        {{ t('groups.settings.general.delete_group.button') }}
+        {{ t('groups.actions.delete') }}
       </BaseButton>
 
       <GroupDeleteModal

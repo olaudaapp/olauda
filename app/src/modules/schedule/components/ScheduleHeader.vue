@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import type { HelpSection } from '@/common/types';
 
 defineProps<{
   loading: boolean;
@@ -15,23 +16,13 @@ const tm = i18n.tm.bind(i18n);
   <BasePageHeader>
     <template #info>
       <BaseInfoButton
-        :tooltip="t('schedule.infopop.tooltip')"
-        :title="t('schedule.title')"
+        :title="t('schedule.help.title')"
+        :description="t('schedule.help.description')"
+        :sections="tm('schedule.help.sections') as HelpSection[]"
       >
-        <p>
-          {{ t('schedule.infopop.description') }}
-        </p>
-        <div
-          v-for="(section, index) in tm('schedule.infopop.sections')"
-          :key="index"
-          class="mb-4"
-        >
-          <h3 v-html="section.title"></h3>
-          <p v-html="section.text"></p>
-        </div>
         <div class="w-full flex items-center justify-center mt-4">
           <img
-            :alt="t('common.image')"
+            :alt="t('schedule.help.image')"
             src="https://res.cloudinary.com/dwysdpvcm/image/upload/v1765474359/Stundenplan_Ausfall_Grafik_b34pcq.webp"
             class="w-full h-full rounded-lg"
           />

@@ -65,7 +65,7 @@ const contextMenuStyles = computed(() => ({
       @close="emit('cancel')"
     >
       <BaseMenuButton v-if="canUpload" :icon="Upload" @click="emit('upload')">
-        {{ t('tasks.list.tasks.menu.upload_images') }}
+        {{ t('tasks.actions.add_files') }}
       </BaseMenuButton>
 
       <BaseMenuButton
@@ -74,7 +74,7 @@ const contextMenuStyles = computed(() => ({
         :icon="Trash2"
         @click="emit('delete')"
       >
-        {{ t('common.buttons.delete') }}
+        {{ t('common.actions.delete') }}
       </BaseMenuButton>
     </BaseMenu>
   </Teleport>

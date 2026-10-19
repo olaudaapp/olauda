@@ -1,33 +1,28 @@
 {
-  "actions": {
-    "create": "Create announcement",
-    "create_description": "Publish a new announcement for your group."
-  },
-  "list": {
-    "title": "Announcements",
-    "create_button": "New Announcement",
-    "empty_state": "No announcements",
-    "important": "Important"
-  },
+  "title": "Announcements",
+  "empty": "No Announcements",
+  "important": "Important",
+  "from_olauda": "From Olauda",
   "form": {
-    "errors": {
-      "text_missing": "The announcement can't be empty."
-    },
     "title": "New Announcement",
-    "content_label": "Announcement",
-    "content_placeholder": "What do you want to announce?",
-    "important_label": "Important"
+    "text": {
+      "label": "Announcement",
+      "placeholder": "What do you want to announce?"
+    }
   },
-  "card": {
+  "confirm_delete": {
+    "title": "Delete Announcement?",
+    "description": "The announcement disappears for everyone in the group."
+  },
+  "actions": {
+    "create": "New Announcement",
     "acknowledge": "Got It",
-    "acknowledge_all": "Dismiss All"
-  },
-  "system": {
-    "source": "Info from Olauda"
+    "dismiss_all": "Dismiss All"
   },
   "errors": {
-    "publish": "Couldn't publish the announcement.",
-    "delete": "Couldn't delete the announcement."
+    "text_missing": "Enter the announcement.",
+    "publish": "Couldn’t publish the announcement.",
+    "delete": "Couldn’t delete the announcement."
   },
   "success": {
     "publish": "Announcement published."

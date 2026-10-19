@@ -77,7 +77,7 @@ const ROLES: { role: PermissionRole; label: string }[] = [
 function roleOptions(lowestRole: PermissionRole) {
   const lowest = ROLES.findIndex(({ role }) => role === lowestRole);
   return ROLES.slice(lowest).map(({ role, label }) => ({
-    label: t(`groups.settings.permissions.options.${label}`),
+    label: t(`groups.permissions.options.${label}`),
     value: role,
   }));
 }
@@ -102,7 +102,7 @@ const permissions = computed<PermissionMatrix | null>(() =>
 const loading = computed(() => props.canManage && query.isPending.value);
 
 useLoadErrorToast(query, (error) =>
-  apiErrorMessage(error, t('groups.settings.permissions.errors.load')),
+  apiErrorMessage(error, t('groups.errors.load_permissions')),
 );
 
 const save = useMutation({
@@ -131,9 +131,7 @@ const save = useMutation({
         context.previous,
       );
     }
-    toast.error(
-      apiErrorMessage(error, t('groups.settings.permissions.errors.save')),
-    );
+    toast.error(apiErrorMessage(error, t('groups.errors.save_permission')));
   },
   onSettled: () =>
     queryClient.invalidateQueries({
@@ -153,18 +151,16 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
     <BasePageHeader>
       <template #info>
         <BaseInfoButton
-          :tooltip="t('groups.settings.permissions.info.tooltip')"
-          :title="t('groups.settings.permissions.title')"
-        >
-          <h3>{{ t('groups.settings.permissions.info.headline') }}</h3>
-        </BaseInfoButton>
+          :title="t('groups.permissions.help.title')"
+          :description="t('groups.permissions.help.description')"
+        />
       </template>
     </BasePageHeader>
 
     <div v-if="loading" class="flex flex-col justify-center items-center py-10">
       <BaseSpinner size="32px" />
       <span class="text-sm text-on-ghost-muted mt-2">{{
-        t('groups.settings.permissions.list.loading')
+        t('common.states.loading')
       }}</span>
     </div>
 
@@ -177,7 +173,7 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
       </div>
 
       <div v-if="!canManage" class="text-xs">
-        {{ t('groups.settings.permissions.list.admin_only_warning') }}
+        {{ t('groups.permissions.owner_only') }}
       </div>
 
       <section
@@ -186,7 +182,7 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
         class="flex flex-col gap-2"
       >
         <h3>
-          {{ t(`groups.settings.permissions.categories.${section.category}`) }}
+          {{ t(`groups.permissions.categories.${section.category}`) }}
         </h3>
 
         <div class="flex flex-col max-md:-mx-6">
@@ -197,20 +193,18 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
             :separator="index !== section.permissions.length - 1"
             :model-value="permissions[key]"
             :options="roleOptions(lowestRole)"
-            :title="t(`groups.settings.permissions.items.${key}.title`)"
+            :title="t(`groups.permissions.items.${key}.label`)"
             :disabled="!canManage || saving"
             @update:model-value="savePermission(key, $event as PermissionRole)"
           >
             <template #label>
-              {{ t(`groups.settings.permissions.items.${key}.title`) }}
+              {{ t(`groups.permissions.items.${key}.label`) }}
             </template>
             <template
-              v-if="
-                i18n.te(`groups.settings.permissions.items.${key}.description`)
-              "
+              v-if="i18n.te(`groups.permissions.items.${key}.description`)"
               #desc
             >
-              {{ t(`groups.settings.permissions.items.${key}.description`) }}
+              {{ t(`groups.permissions.items.${key}.description`) }}
             </template>
           </BaseList>
         </div>

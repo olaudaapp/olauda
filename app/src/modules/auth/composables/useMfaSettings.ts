@@ -16,7 +16,7 @@ export function useMfaSettings() {
   const queryClient = useQueryClient();
   const status = useQuery(mfaStatusQuery());
   useLoadErrorToast(status, (error) =>
-    apiErrorMessage(error, i18n.global.t('auth.mfa.errors.load')),
+    apiErrorMessage(error, i18n.global.t('auth.errors.load_two_factor')),
   );
   const mfaError = ref<string | null>(null);
 
@@ -62,7 +62,7 @@ export function useMfaSettings() {
       if (!isReauthDeclined(err)) {
         mfaError.value = apiErrorMessage(
           err,
-          i18n.global.t('auth.mfa.errors.start_setup'),
+          i18n.global.t('auth.errors.start_two_factor_setup'),
         );
       }
       return null;
@@ -83,14 +83,14 @@ export function useMfaSettings() {
     activateMfa: (code: string) =>
       run(
         async () => (await activate.mutateAsync(code)).recoveryCodes,
-        'auth.mfa.errors.turn_on',
+        'auth.errors.turn_on_two_factor',
       ),
     deactivateMfa: () =>
-      run(() => deactivate.mutateAsync(), 'auth.mfa.errors.turn_off'),
+      run(() => deactivate.mutateAsync(), 'auth.errors.turn_off_two_factor'),
     regenerateRecoveryCodes: () =>
       run(
         async () => (await regenerate.mutateAsync()).recoveryCodes,
-        'auth.mfa.errors.regenerate_codes',
+        'auth.errors.regenerate_recovery_codes',
       ),
   };
 }

@@ -38,7 +38,7 @@ export function useSignInMethods() {
     } catch (err: unknown) {
       return {
         ok: false,
-        error: authErrorMessage(err, t('auth.remove_password.errors.remove')),
+        error: authErrorMessage(err, t('account.errors.remove_password')),
       };
     }
   }

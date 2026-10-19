@@ -39,8 +39,8 @@ const { t } = i18n;
 const te = i18n.te.bind(i18n);
 
 const LEVEL_LABEL_KEYS: Record<ColumnLevel, string> = {
-  gk: 'groups.settings.subjects.course_types_short.gk',
-  lk: 'groups.settings.subjects.course_types_short.lk',
+  gk: 'courses.type_abbreviations.gk',
+  lk: 'courses.type_abbreviations.lk',
 };
 
 const sections = computed(() =>
@@ -85,7 +85,7 @@ function toggle(subjectId: string, level: TakenLevel) {
 }
 
 function sectionTitle(category: SubjectCategory) {
-  return t(`auth.courses.level_sections.${category}`);
+  return t(`courses.setup.sections.${category}`);
 }
 </script>
 

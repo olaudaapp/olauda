@@ -20,8 +20,8 @@ const subjects = computed(() =>
 
 const message = computed(() =>
   isSettled.value
-    ? t('auth.courses.all_settled')
-    : t('auth.courses.open_subjects', { subjects: subjects.value }),
+    ? t('courses.setup.all_selected')
+    : t('courses.setup.open_subjects', { subjects: subjects.value }),
 );
 
 // Width cannot transition to or from `auto`, so a hidden copy of the row
@@ -83,7 +83,7 @@ const isTruncated = computed(
         <Transition name="status-text">
           <i18n-t
             v-if="!isSettled"
-            keypath="auth.courses.open_subjects"
+            keypath="courses.setup.open_subjects"
             tag="span"
             class="col-start-1 row-start-1 flex min-w-0 whitespace-pre"
           >

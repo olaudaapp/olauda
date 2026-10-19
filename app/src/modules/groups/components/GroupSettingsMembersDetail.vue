@@ -87,14 +87,14 @@ function confirmRemove(ban: boolean) {
           <span
             v-if="isSelf"
             class="shrink-0 rounded-full bg-action px-2 text-xs/5 font-semibold text-on-action"
-            >{{ t('groups.settings.members.you') }}</span
+            >{{ t('groups.members.you') }}</span
           >
           <span
             v-if="member.muted"
             class="flex shrink-0 items-center gap-2 text-base/tight font-medium text-on-ghost-muted"
           >
             <MicOff :size="20" aria-hidden="true" />
-            {{ t('groups.settings.members.muted') }}
+            {{ t('groups.members.muted') }}
           </span>
         </div>
       </header>
@@ -102,20 +102,20 @@ function confirmRemove(ban: boolean) {
       <dl class="grid grid-cols-2 gap-x-6 gap-y-3 m-0">
         <div class="min-w-0">
           <dt class="text-sm text-on-ghost-muted">
-            {{ t('groups.settings.members.detail.role') }}
+            {{ t('groups.members.role') }}
           </dt>
           <dd class="m-0 font-semibold">{{ roleLabels[member.role] }}</dd>
         </div>
         <div class="min-w-0">
           <dt class="text-sm text-on-ghost-muted">
-            {{ t('groups.settings.members.detail.joined_on') }}
+            {{ t('groups.members.member_since') }}
           </dt>
           <dd class="m-0 font-semibold">{{ joinedOn }}</dd>
         </div>
       </dl>
 
       <section v-if="canManage" class="flex flex-col gap-3">
-        <h3>{{ t('groups.settings.members.detail.manage') }}</h3>
+        <h3>{{ t('groups.members.manage') }}</h3>
         <ul class="m-0 list-none">
           <li
             v-if="canAssignRole"
@@ -123,11 +123,11 @@ function confirmRemove(ban: boolean) {
           >
             <div class="min-w-0">
               <h3>
-                {{ t('groups.settings.members.detail.role') }}
+                {{ t('groups.members.role') }}
               </h3>
               <p class="m-0! text-sm text-on-ghost-muted">
                 {{
-                  t('groups.settings.members.detail.role_hint', {
+                  t('groups.members.role_hint', {
                     name: member.generatedName,
                   })
                 }}
@@ -137,7 +137,7 @@ function confirmRemove(ban: boolean) {
               :model-value="member.role"
               :form="false"
               classes="w-full sm:w-40"
-              :title="t('groups.settings.members.detail.role')"
+              :title="t('groups.members.role')"
               :options="roleOptionsFor(member)"
               @update:model-value="onRoleChange"
             />
@@ -149,14 +149,14 @@ function confirmRemove(ban: boolean) {
           >
             <div class="min-w-0">
               <h3>
-                {{ t('groups.settings.members.detail.mute.label') }}
+                {{ t('groups.members.mute') }}
               </h3>
               <p class="m-0! text-sm text-on-ghost-muted">
                 {{
                   t(
                     member.muted
-                      ? 'groups.settings.members.detail.mute.hint_muted'
-                      : 'groups.settings.members.detail.mute.hint',
+                      ? 'groups.members.mute_hint_muted'
+                      : 'groups.members.mute_hint',
                     { name: member.generatedName },
                   )
                 }}
@@ -165,8 +165,8 @@ function confirmRemove(ban: boolean) {
             <BaseButton form variant="ghost" surface @click="toggleMute">
               {{
                 member.muted
-                  ? t('groups.settings.members.actions.unmute')
-                  : t('groups.settings.members.actions.mute')
+                  ? t('groups.actions.unmute')
+                  : t('groups.actions.mute')
               }}
             </BaseButton>
           </li>
@@ -177,18 +177,18 @@ function confirmRemove(ban: boolean) {
           >
             <div class="min-w-0">
               <h3>
-                {{ t('groups.settings.members.actions.remove') }}
+                {{ t('groups.actions.remove_member') }}
               </h3>
               <p class="m-0! text-sm text-on-ghost-muted">
                 {{
-                  t('groups.settings.members.detail.remove_hint', {
+                  t('groups.members.remove_hint', {
                     name: member.generatedName,
                   })
                 }}
               </p>
             </div>
             <BaseButton form variant="danger" @click="isRemoving = true">
-              {{ t('groups.settings.members.remove_modal.submit_button') }}
+              {{ t('common.actions.remove') }}
             </BaseButton>
           </li>
         </ul>
@@ -205,17 +205,17 @@ function confirmRemove(ban: boolean) {
       :icon="UserRoundX"
       :primary-action="showAllMembers"
     >
-      {{ t('groups.settings.members.detail.not_found') }}
+      {{ t('groups.members.not_found.title') }}
       <template #message>{{
-        t('groups.settings.members.detail.not_found_message')
+        t('groups.members.not_found.description')
       }}</template>
       <template #primary-action-label>{{
-        t('groups.settings.members.detail.show_all')
+        t('groups.actions.show_all_members')
       }}</template>
     </BaseEmptyState>
 
     <BaseLoadError v-else @retry="loadMembers">
-      {{ t('groups.settings.members.errors.load') }}
+      {{ t('groups.errors.load_members') }}
     </BaseLoadError>
 
     <GroupSettingsMembersRemoveModal

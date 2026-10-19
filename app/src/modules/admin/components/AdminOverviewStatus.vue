@@ -21,8 +21,6 @@ import {
 import { formatPercent } from '@/modules/admin/utils/metricFormat';
 import AdminOverviewTile from './AdminOverviewTile.vue';
 
-const I18N_BASE = 'admin.overview.status';
-
 type Tone = 'danger' | 'success' | 'neutral';
 
 interface StatusTile {
@@ -63,7 +61,7 @@ const reportsTile = computed<StatusTile>(() => {
     to: { name: 'admin-reports' },
     value: count === undefined ? null : n(count),
     tone: count === undefined ? 'neutral' : count ? 'danger' : 'success',
-    hint: count ? t(`${I18N_BASE}.reports_open`) : undefined,
+    hint: count ? t('admin.overview.status.reports_open') : undefined,
   };
 });
 
@@ -72,14 +70,14 @@ const emailTile = computed<StatusTile>(() => {
   const share = quota ? emailQuotaShare(quota) : null;
   return {
     key: 'emails',
-    label: t('admin.overview.emails.quota.title'),
+    label: t('admin.email.quota.title'),
     to: { name: 'admin-email' },
     value: quota ? (share === null ? n(quota.used) : percent(share)) : null,
     tone: toneOf(share),
     hint: quota
       ? share === null
-        ? t(`${I18N_BASE}.no_limit`)
-        : t(`${I18N_BASE}.resets_in`, daysUntilReset(quota))
+        ? t('admin.overview.status.no_limit')
+        : t('admin.overview.status.resets_in', daysUntilReset(quota))
       : undefined,
     share,
   };
@@ -90,11 +88,11 @@ const serverTile = computed<StatusTile>(() => {
   const share = metrics ? serverLoadShare(metrics) : null;
   return {
     key: 'server',
-    label: t('admin.overview.server.title'),
+    label: t('admin.server.load'),
     to: { name: 'admin-server' },
     value: share === null ? null : percent(share),
     tone: toneOf(share),
-    hint: t(`${I18N_BASE}.server_average`),
+    hint: t('admin.overview.status.server_average'),
     share,
   };
 });
@@ -104,13 +102,13 @@ const cleanupTile = computed<StatusTile>(() => {
   const overdue = jobs ? countOverdueJobs(jobs) : 0;
   return {
     key: 'cleanup',
-    label: t('admin.overview.cleanup_jobs.title'),
+    label: t('admin.cleanup.automatic'),
     to: { name: 'admin-cleanup' },
     value: !jobs
       ? null
       : overdue
-        ? t('admin.overview.cleanup_jobs.jobs_overdue', { count: overdue })
-        : t('admin.overview.cleanup_jobs.all_ok'),
+        ? t('admin.cleanup.jobs_overdue', { count: overdue })
+        : t('admin.cleanup.all_ok'),
     tone: !jobs ? 'neutral' : overdue ? 'danger' : 'success',
   };
 });

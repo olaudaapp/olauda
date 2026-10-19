@@ -178,7 +178,7 @@ function applyCrop() {
     @cancel="emit('cancel')"
   >
     <template #title>
-      {{ t('groups.settings.general.avatar.cropper.title') }}
+      {{ t('groups.picture.crop.title') }}
     </template>
 
     <template #content>
@@ -193,7 +193,7 @@ function applyCrop() {
         >
           <img
             :src="imageSrc"
-            :alt="t('groups.settings.general.avatar.cropper.image_alt')"
+            :alt="t('groups.picture.crop.image')"
             class="absolute pointer-events-none origin-top-left"
             :style="imgStyle"
           />
@@ -233,13 +233,13 @@ function applyCrop() {
         </div>
 
         <p class="text-xs text-on-ghost-muted text-center m-0">
-          {{ t(`groups.settings.general.avatar.cropper.hint.${inputMode}`) }}
+          {{ t(`groups.picture.crop.hint.${inputMode}`) }}
         </p>
       </div>
     </template>
 
     <template #action-text>
-      {{ t('common.buttons.save') || 'Speichern' }}
+      {{ t('common.actions.save') }}
     </template>
   </BaseModal>
 </template>

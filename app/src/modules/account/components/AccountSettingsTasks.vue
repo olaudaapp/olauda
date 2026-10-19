@@ -17,7 +17,7 @@ const ARCHIVE_CHECKED_OPTIONS: ArchiveCheckedTasks[] = [
 const archiveCheckedOptions = computed<UnitOption[]>(() =>
   ARCHIVE_CHECKED_OPTIONS.map((value) => ({
     value,
-    label: t(`auth.account_settings.tasks.archive_checked.options.${value}`),
+    label: t(`account.settings.tasks.archive_checked.options.${value}`),
   })),
 );
 </script>
@@ -25,7 +25,7 @@ const archiveCheckedOptions = computed<UnitOption[]>(() =>
 <template>
   <div class="flex flex-col gap-8">
     <section class="flex flex-col gap-2">
-      <h3>{{ t('auth.account_settings.tasks.list.title') }}</h3>
+      <h3>{{ t('account.settings.tasks.list') }}</h3>
 
       <div class="flex flex-col max-md:-mx-6">
         <BaseList
@@ -35,33 +35,33 @@ const archiveCheckedOptions = computed<UnitOption[]>(() =>
           @update:checked="updateSetting('groupByDueDate', $event)"
         >
           <template #label>
-            {{ t('auth.account_settings.tasks.group_by_due_date.title') }}
+            {{ t('account.settings.tasks.group_by_due_date.label') }}
           </template>
           <template #desc>
-            {{ t('auth.account_settings.tasks.group_by_due_date.description') }}
+            {{ t('account.settings.tasks.group_by_due_date.description') }}
           </template>
         </BaseList>
       </div>
     </section>
 
     <section class="flex flex-col gap-2">
-      <h3>{{ t('auth.account_settings.tasks.archive.title') }}</h3>
+      <h3>{{ t('account.settings.tasks.archive') }}</h3>
 
       <div class="flex flex-col max-md:-mx-6">
         <BaseList
           select
           :model-value="settings.archiveChecked"
           :options="archiveCheckedOptions"
-          :title="t('auth.account_settings.tasks.archive_checked.title')"
+          :title="t('account.settings.tasks.archive_checked.label')"
           @update:model-value="
             updateSetting('archiveChecked', $event as ArchiveCheckedTasks)
           "
         >
           <template #label>
-            {{ t('auth.account_settings.tasks.archive_checked.title') }}
+            {{ t('account.settings.tasks.archive_checked.label') }}
           </template>
           <template #desc>
-            {{ t('auth.account_settings.tasks.archive_checked.description') }}
+            {{ t('account.settings.tasks.archive_checked.description') }}
           </template>
         </BaseList>
 
@@ -72,12 +72,10 @@ const archiveCheckedOptions = computed<UnitOption[]>(() =>
           @update:checked="updateSetting('archiveOtherCoursesPastDue', $event)"
         >
           <template #label>
-            {{ t('auth.account_settings.tasks.archive_other_courses.title') }}
+            {{ t('account.settings.tasks.archive_other_courses.label') }}
           </template>
           <template #desc>
-            {{
-              t('auth.account_settings.tasks.archive_other_courses.description')
-            }}
+            {{ t('account.settings.tasks.archive_other_courses.description') }}
           </template>
         </BaseList>
       </div>

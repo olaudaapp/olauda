@@ -14,7 +14,7 @@ export const useConfirmModal = defineStore('confirm-modal', () => {
   const options = ref<Required<ConfirmOptions>>({
     title: '',
     content: '',
-    submitText: i18n.global.t('common.buttons.confirm'),
+    submitText: i18n.global.t('common.actions.confirm'),
     danger: false,
   });
 
@@ -26,7 +26,7 @@ export const useConfirmModal = defineStore('confirm-modal', () => {
     options.value = {
       title: next.title,
       content: next.content,
-      submitText: next.submitText ?? i18n.global.t('common.buttons.confirm'),
+      submitText: next.submitText ?? i18n.global.t('common.actions.confirm'),
       danger: next.danger ?? false,
     };
     isOpen.value = true;

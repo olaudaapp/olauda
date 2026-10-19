@@ -18,8 +18,8 @@ const { t } = useI18n();
 const groupId = useGroupPageId();
 
 function formatDate(iso: string | undefined): string {
-  if (!iso) return t('tasks.list.tasks.menu.info_modal.not_edited');
-  return formatRelativeDate(iso, t);
+  if (!iso) return t('tasks.info.not_edited');
+  return formatRelativeDate(iso);
 }
 
 const showUpdated = computed(() => {
@@ -35,14 +35,14 @@ const showUpdated = computed(() => {
 <template>
   <BaseModal :open="open" sheet @cancel="emit('cancel')">
     <template #title>
-      {{ t('tasks.list.tasks.menu.info_modal.title') }}
+      {{ t('tasks.info.title') }}
     </template>
 
     <template #content>
       <dl class="flex flex-col gap-4">
         <div>
           <dt class="text-sm text-on-ghost-muted font-normal">
-            {{ t('tasks.list.tasks.menu.info_modal.created_at') }}
+            {{ t('tasks.info.created') }}
           </dt>
           <dd class="text-base text-on-ghost font-medium">
             {{ formatDate(item?.createdAt) }}
@@ -51,19 +51,19 @@ const showUpdated = computed(() => {
 
         <div>
           <dt class="text-sm text-on-ghost-muted font-normal">
-            {{ t('tasks.list.tasks.menu.info_modal.updated_at') }}
+            {{ t('tasks.info.edited') }}
           </dt>
           <dd class="text-base text-on-ghost font-medium">
             <span v-if="showUpdated">{{ formatDate(item?.updatedAt) }}</span>
             <span v-else class="text-on-ghost-muted">{{
-              t('tasks.list.tasks.menu.info_modal.not_edited')
+              t('tasks.info.not_edited')
             }}</span>
           </dd>
         </div>
 
         <div>
           <dt class="text-sm text-on-ghost-muted font-medium">
-            {{ t('tasks.list.tasks.menu.info_modal.created_by') }}
+            {{ t('tasks.info.created_by') }}
           </dt>
           <dd class="text-base text-on-ghost font-medium">
             <BaseLink
@@ -73,7 +73,7 @@ const showUpdated = computed(() => {
               >{{ item.createdByName }}</BaseLink
             >
             <template v-else>{{
-              item?.createdByName || t('common.selection.unknown')
+              item?.createdByName || t('common.select.unknown')
             }}</template>
             <span
               v-if="isSuperAdmin && item?.createdByEmail"

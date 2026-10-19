@@ -201,7 +201,7 @@ function anchorOf(index: number) {
               dominant-baseline="central"
               class="fill-on-ghost-muted text-xs"
             >
-              {{ t('admin.overview.no_data') }}
+              {{ t('admin.charts.no_data') }}
             </text>
           </template>
         </svg>

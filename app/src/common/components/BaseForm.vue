@@ -55,7 +55,7 @@ withDefaults(
         @click="cancel"
       >
         <slot name="cancel-text">
-          {{ t('common.buttons.cancel') }}
+          {{ t('common.actions.cancel') }}
         </slot>
       </BaseButton>
 
@@ -69,7 +69,7 @@ withDefaults(
         form
       >
         <slot name="action-text">
-          {{ t('common.buttons.confirm') }}
+          {{ t('common.actions.confirm') }}
         </slot>
       </BaseButton>
     </div>

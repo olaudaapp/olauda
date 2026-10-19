@@ -1,51 +1,148 @@
 {
-  "break": "{minutes} min break",
-  "break_left": "{minutes} min break left",
-  "cancelled": "Canceled",
-  "free": "Free",
-  "free_left": "{minutes} min until next lesson",
-  "free_time_left": "{minutes} min free left",
-  "free_minutes": "{minutes} min",
-  "free_with_breaks": "{minutes} min including breaks",
-  "infopop": {
-    "description": "The digital version",
-    "sections": [
-      {
-        "title": "Personalized courses",
-        "text": "If you've saved which courses/electives you're enrolled in, you can automatically hide all lessons that don't apply to you. You can adjust your selection in the group settings under “My courses”. If you still want to see all lessons, you can turn off this option in your account menu."
-      },
-      {
-        "title": "Live updates",
-        "text": "Substitutions, cancellations, room changes, etc. are entered by moderators and admins – unless your group's permissions say otherwise – and show up right away in the digital schedule."
-      }
-    ],
-    "tooltip": "Overview and features for the schedule"
-  },
-  "loading": "Loading schedule…",
-  "minutes_short": "{minutes} min",
+  "title": "Schedule",
+  "short_title": "Schedule",
+  "description": "Your lessons and schedule changes",
   "period": "Period {slot}",
   "periods": "Periods {first}–{last}",
-  "title": "Schedule",
-  "previous_week": "Previous week",
-  "next_week": "Next week",
-  "today": "Today",
+  "minutes": "{minutes} min",
+  "break": "{minutes} min break",
+  "break_left": "{minutes} min break left",
+  "free": "Free",
+  "free_left": "{minutes} min until the next lesson",
+  "free_time_left": "{minutes} min free left",
+  "free_with_breaks": "{minutes} min including breaks",
+  "cancelled": "Canceled",
+  "room_change": "Room {room} instead of {original}",
   "day_end": "End of day",
+  "help": {
+    "title": "About the Schedule",
+    "description": "Your group’s schedule, always up to date.",
+    "sections": [
+      {
+        "title": "Personalized Courses",
+        "description": "If you saved which courses you take, lessons of other courses are hidden. Change your courses in the group settings under <strong>My Courses</strong>, or show all lessons with <strong>Displayed Courses</strong> in your account menu."
+      },
+      {
+        "title": "Live Updates",
+        "description": "Moderators and admins enter substitutions, cancellations, and room changes, unless your group’s permissions say otherwise. They show up in the schedule right away."
+      }
+    ],
+    "image": "A canceled lesson in the schedule"
+  },
   "lesson": {
-    "change": "Change Lesson",
     "tasks": "Tasks",
-    "dalton_tasks": "Dalton tasks",
-    "add_task": "Add Task",
-    "no_tasks": "Nothing is due in this lesson.",
+    "dalton_tasks": "Dalton Tasks",
+    "no_tasks": "No tasks due in this lesson.",
     "no_dalton_tasks": "No open Dalton tasks.",
-    "not_found": "Lesson not found",
-    "not_found_message": "It may have been removed from the schedule.",
-    "back_to_schedule": "Back to Schedule"
+    "not_found": {
+      "title": "Lesson Not Found",
+      "description": "The lesson may have been removed from the schedule."
+    }
+  },
+  "changes": {
+    "title": "Schedule Changes",
+    "empty": "No schedule changes",
+    "form": {
+      "title": "Change Lesson",
+      "summary": "Changing {subject} in room {room} on {day}",
+      "summary_no_room": "Changing {subject} on {day}"
+    },
+    "fields": {
+      "cancelled": "Canceled",
+      "course": "Affected Course",
+      "subject": "New Subject",
+      "room": "New Room",
+      "slot": "New Period",
+      "duration": "New Duration",
+      "day": "New Day"
+    },
+    "no_change": "No change",
+    "all_subject_courses": "All courses of the subject",
+    "all_courses": "All courses",
+    "specific_course": "One course",
+    "columns": {
+      "date": "Date",
+      "lesson": "Lesson",
+      "course": "Course",
+      "change": "Change"
+    },
+    "confirm_delete": {
+      "title": "Delete Schedule Change?",
+      "description": "The lesson shows as originally planned again."
+    }
+  },
+  "editor": {
+    "title": "Editor",
+    "lessons": "Lessons",
+    "selected": "{count} selected",
+    "new_lesson": "New Lesson",
+    "edit_lesson": "Edit Lesson",
+    "fields": {
+      "subject": "Subject",
+      "course": {
+        "label": "Course",
+        "hint": "Without a course, the lesson applies to the whole group.",
+        "none": "No course (whole group)"
+      },
+      "room": {
+        "label": "Room",
+        "placeholder": "A101"
+      },
+      "duration": "Duration in Periods"
+    },
+    "no_subjects": {
+      "title": "No Subjects Yet",
+      "description": "Set up the group’s subjects to add lessons."
+    }
+  },
+  "config": {
+    "title": "Setup",
+    "description": "Set the start time, lesson length, and breaks.",
+    "start_time": "Start Time",
+    "periods_per_day": "Periods per Day",
+    "lesson_length": "Lesson Length",
+    "breaks": "Breaks",
+    "day_plan": "Daily Schedule",
+    "standard": "Standard",
+    "break": "Break",
+    "break_length": "Length of the break after period {slot}",
+    "every_day": "Applies to every day.",
+    "only_days": "Applies to {days}.",
+    "no_day": "Every day has its own breaks, so no day uses these.",
+    "day_follows_standard": "{day} uses the standard breaks. Changes here apply only to {day}.",
+    "day_has_own_breaks": "{day} has its own breaks."
+  },
+  "actions": {
+    "previous_week": "Previous Week",
+    "next_week": "Next Week",
+    "today": "Today",
+    "change_lesson": "Change Lesson",
+    "add_task": "Add Task",
+    "back_to_schedule": "Back to Schedule",
+    "set_up": "Set Up Schedule",
+    "set_up_subjects": "Set Up Subjects",
+    "add_lesson": "Add Lesson",
+    "save_lesson": "Save Lesson",
+    "delete_lesson": "Delete Lesson",
+    "save_changes": "Save Changes",
+    "undo": "Undo",
+    "redo": "Redo",
+    "add_break": "Add Break",
+    "remove_break": "Remove Break",
+    "move_break": "Move Break After Period {slot}",
+    "use_standard_breaks": "Use Standard Breaks",
+    "shorter": "5 Minutes Shorter",
+    "longer": "5 Minutes Longer",
+    "earlier": "5 Minutes Earlier",
+    "later": "5 Minutes Later",
+    "fewer_periods": "One Period Fewer",
+    "more_periods": "One Period More"
   },
   "errors": {
-    "load": "Couldn't load the schedule.",
-    "load_changes": "Couldn't load the schedule changes.",
-    "save_change": "Couldn't save the change.",
-    "delete_change": "Couldn't delete the change.",
-    "save": "Couldn't save the schedule. No changes were applied."
+    "load": "Couldn’t load the schedule.",
+    "load_changes": "Couldn’t load the schedule changes.",
+    "save": "Couldn’t save the schedule. No changes were applied.",
+    "save_change": "Couldn’t save the change.",
+    "delete_change": "Couldn’t delete the change."
   }
 }

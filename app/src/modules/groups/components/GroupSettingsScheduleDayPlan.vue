@@ -162,21 +162,21 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
         <span class="flex items-center gap-2">
           <BaseInlineReveal :show="editable" from="left">
             <BaseTooltip
-              :content="t('groups.settings.schedule.config.remove_break')"
+              :content="t('schedule.actions.remove_break')"
               placement="top"
             >
               <BaseButton
                 size="sm"
                 variant="danger"
                 :icon="Trash2"
-                :aria-label="t('groups.settings.schedule.config.remove_break')"
+                :aria-label="t('schedule.actions.remove_break')"
                 @click="emit('remove', row.afterSlot)"
               />
             </BaseTooltip>
           </BaseInlineReveal>
           <span class="flex flex-col justify-center">
             <span class="text-lg font-bold text-on-ghost">{{
-              t('groups.settings.schedule.config.break_label')
+              t('schedule.config.break')
             }}</span>
             <span class="text-sm tabular-nums text-on-ghost-muted">{{
               row.time
@@ -191,10 +191,10 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
               :min="BREAK_STEP_MINS"
               :max="MAX_BREAK_MINS"
               :step="BREAK_STEP_MINS"
-              :decrement-label="t('groups.settings.schedule.config.shorter')"
-              :increment-label="t('groups.settings.schedule.config.longer')"
+              :decrement-label="t('schedule.actions.shorter')"
+              :increment-label="t('schedule.actions.longer')"
               :aria-label="
-                t('groups.settings.schedule.config.break_length_label', {
+                t('schedule.config.break_length', {
                   slot: row.afterSlot,
                 })
               "
@@ -205,7 +205,7 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
             class="text-base text-on-ghost"
             :aria-live="editable ? 'polite' : undefined"
           >
-            {{ t('schedule.minutes_short', { minutes: row.minutes }) }}
+            {{ t('schedule.minutes', { minutes: row.minutes }) }}
           </span>
           <BaseInlineReveal :show="editable" from="right">
             <!-- The padding widens the grip without moving the icon. -->
@@ -215,7 +215,7 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
               class="flex p-2 -m-2 rounded-lg text-on-ghost-muted cursor-grab touch-none select-none"
               data-break-handle
               :aria-label="
-                t('groups.settings.schedule.config.move_break', {
+                t('schedule.actions.move_break', {
                   slot: row.afterSlot,
                 })
               "

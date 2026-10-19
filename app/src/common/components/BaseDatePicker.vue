@@ -163,7 +163,7 @@ const displayLabel = computed(() =>
             ? undefined
             : 'numeric',
       }).format(fromKey(model.value))
-    : (props.placeholder ?? t('common.selection.placeholder')),
+    : (props.placeholder ?? t('common.select.placeholder')),
 );
 
 const focusCursor = async (options?: FocusOptions) => {
@@ -284,7 +284,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
           <div class="flex items-center justify-between">
             <BaseButton
               :icon="ChevronLeft"
-              :aria-label="t('common.date.previous_month')"
+              :aria-label="t('common.actions.previous_month')"
               @click="shiftMonth(-1)"
             />
             <span
@@ -295,7 +295,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
             </span>
             <BaseButton
               :icon="ChevronRight"
-              :aria-label="t('common.date.next_month')"
+              :aria-label="t('common.actions.next_month')"
               @click="shiftMonth(1)"
             />
           </div>

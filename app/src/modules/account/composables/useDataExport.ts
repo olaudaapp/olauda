@@ -36,12 +36,7 @@ export function useDataExport() {
       saveFile(archive, exportFileName());
     } catch (e: unknown) {
       if (isReauthDeclined(e)) return;
-      toast.error(
-        apiErrorMessage(
-          e,
-          t('auth.account_settings.data_export.errors.export'),
-        ),
-      );
+      toast.error(apiErrorMessage(e, t('account.errors.export_data')));
     } finally {
       exporting.value = false;
     }

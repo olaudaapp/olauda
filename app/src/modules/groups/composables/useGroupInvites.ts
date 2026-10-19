@@ -31,7 +31,7 @@ export function useGroupInvites() {
   const invites = computed<GroupInviteLog[]>(() => query.data.value ?? []);
 
   useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t('groups.settings.members.errors.load_invites')),
+    apiErrorMessage(error, t('groups.errors.load_invites')),
   );
 
   const revoke = useMutation({
@@ -42,12 +42,7 @@ export function useGroupInvites() {
         }),
       ),
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(
-          error,
-          t('groups.settings.members.errors.revoke_invite'),
-        ),
-      ),
+      toast.error(apiErrorMessage(error, t('groups.errors.revoke'))),
     onSuccess: () =>
       queryClient.invalidateQueries({
         queryKey: groupKeys.topic(groupId, 'members'),

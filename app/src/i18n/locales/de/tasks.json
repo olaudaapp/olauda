@@ -1,268 +1,182 @@
 {
   "list": {
-    "allsubjects": "Alle Fächer",
-    "filter": "Filter",
-    "filter_active": "Filter (aktiv)",
-    "hide_checked": "Erledigte ausblenden",
-    "archive": {
-      "archive": "Archiv"
-    },
-    "create_task": "Aufgabe erstellen",
-    "infopop": {
-      "description": "Arbeite kollaborativ mit anderen und behalte alles im Blick.",
-      "sections": [
-        {
-          "title": "Aufgaben",
-          "text": "Jedes Mitglied deiner Gruppe kann Aufgaben hinzufügen, sofern in den Gruppenberechtigungen nicht anders festgelegt. Ob <strong>Hausaufgabe</strong>, <strong>Daltonauftrag</strong> oder <strong>Prüfung</strong> – alles, was du für die Schule im Überblick haben musst, kann eingetragen werden. Alle Aufgaben sind für die Mitglieder deiner Gruppe sichtbar, so behaltet ihr gemeinsam den Überblick. Öffne eine Aufgabe, um ihre Beschreibung, Dateien und Notizen zu sehen."
-        },
-        {
-          "title": "Aufgaben hinzufügen",
-          "text": "Um eine Aufgabe hinzuzufügen, wähle das <strong>+</strong> und dann den passenden <strong>Typ</strong> (Hausaufgabe, Dalton oder Prüfung) aus. Trage nun einen <strong>Titel</strong>, der die Aufgabe kurz beschreibt, ein und wähle <strong>Fach</strong> sowie <strong>Datum</strong> aus. Optional kannst du genauere Details in der <strong>Beschreibung</strong> hinzufügen oder dazugehörige <strong>Medien</strong> wie Tafelbilder, Musterlösungen, Notizen, Lernzettel o. ä. hochladen. Unterstützt werden Bilder, PDFs und Office-Dateien."
-        },
-        {
-          "title": "Medien hochladen",
-          "text": {
-            "mouse": "Du kannst auch bei Aufgaben, die von anderen erstellt wurden, Dateien hochladen, selbst wenn du sie nicht bearbeiten darfst. Öffne dafür die Aufgabe, wähle im <strong>3-Punkte-Menü</strong> <strong>Bilder hinzufügen</strong> und dann die gewünschten Dateien aus. Um eine hochgeladene Datei zu entfernen, klicke mit der <strong>rechten Maustaste</strong> darauf und wähle <strong>Löschen</strong> aus.",
-            "touch": "Du kannst auch bei Aufgaben, die von anderen erstellt wurden, Dateien hochladen, selbst wenn du sie nicht bearbeiten darfst. Öffne dafür die Aufgabe, wähle im <strong>3-Punkte-Menü</strong> <strong>Bilder hinzufügen</strong> und dann die gewünschten Dateien aus. Um eine hochgeladene Datei zu entfernen, <strong>halte</strong> sie <strong>gedrückt</strong> und wähle <strong>Löschen</strong> aus."
-          }
-        },
-        {
-          "title": "Abgeschlossene Aufgaben tracken",
-          "text": "Du kannst mit der <strong>Checkbox</strong> jede Aufgabe, die du erledigt hast, abhaken. So behältst du leicht den Überblick darüber, was du noch machen musst und was schon fertig ist. Dein Fortschritt wird in der Cloud für dein Konto gespeichert. Mit dem Filter <strong>Erledigte ausblenden</strong> siehst du nur noch Aufgaben, die du noch nicht abgeschlossen hast."
-        },
-        {
-          "title": "Personalisierte Kurse",
-          "text": "Wenn du hinterlegt hast, welche <strong>Kurse/Wahlfächer</strong> du belegst, kannst du automatisch Aufgaben für andere Kurse, die dich nicht betreffen, <strong>ausblenden</strong> lassen. So siehst du nur, was wirklich wichtig für dich ist. Deine Auswahl kannst du in den Gruppeneinstellungen unter <strong>Meine Kurse</strong> anpassen. Wenn du trotzdem alle Aufgaben sehen willst, kannst du die Anzeigeoption in deinem <strong>Kontomenü</strong> entsprechend einstellen."
-        },
-        {
-          "title": "Archiv",
-          "text": "Abgehakte Aufgaben werden nach Ablauf ihres Abgabetags <strong>automatisch ausgeblendet</strong>, um die Ansicht übersichtlich zu halten – angeheftete Aufgaben bleiben sichtbar. Falls du trotzdem eine alte Aufgabe finden willst, kannst du den Filter <strong>Archiv</strong> einschalten. Über das Menü kannst du Aufgaben mit <strong>Archivieren</strong> und <strong>Wiederherstellen</strong> auch manuell ins Archiv verschieben und zurückholen. Das betrifft nur deine eigene Ansicht."
-        }
-      ],
-      "tooltip": "Übersicht und Funktionen für Aufgaben"
-    },
-    "task_form": {
-      "course": "Kurs",
-      "custom_subject": "Eigenes Fach",
-      "description": "Beschreibung",
-      "due_date": "Datum",
-      "edit_task": "Aufgabe bearbeiten",
-      "errors": {
-        "course_missing": "Wähle einen Kurs aus.",
-        "custom_subject_missing": "Gib ein Fach ein.",
-        "custom_subject_too_long": "Das Fach darf höchstens {max} Zeichen lang sein.",
-        "due_date_too_late": "Das Datum liegt zu weit in der Zukunft.",
-        "due_date_too_early": "Das Datum liegt zu weit in der Vergangenheit."
-      },
-      "images": "Bilder",
-      "new_task": "Neue Aufgabe",
-      "subject": "Fach",
-      "title": "Titel"
-    },
-    "tasks": {
-      "menu": {
-        "add_note": "Notiz hinzufügen",
-        "archive": "Archivieren",
-        "delete": {
-          "title": "Diese Aufgabe löschen?"
-        },
-        "info": "Info",
-        "info_modal": {
-          "created_at": "Erstellt am",
-          "created_by": "Erstellt von",
-          "not_edited": "–",
-          "title": "Aufgabeninfo",
-          "updated_at": "Zuletzt bearbeitet"
-        },
-        "pin": "Anheften",
-        "report": {
-          "action": "Aufgabe melden",
-          "illegal_label": "Was genau ist das Problem? (optional)",
-          "illegal_placeholder": "Beschreibung…",
-          "name": "Melden",
-          "title": "Diese Aufgabe melden?"
-        },
-        "share": "Teilen",
-        "unarchive": "Wiederherstellen",
-        "unpin": "Lösen",
-        "upload_images": "Bilder hinzufügen"
-      },
-      "view": {
-        "no_tasks": "Keine Aufgaben",
-        "no_tasks_in_view_message": "Keine Aufgaben in der aktuellen Ansicht. Ändere deine Filter oder füge eine neue Aufgabe hinzu.",
-        "no_tasks_in_view_message_read_only": "Keine Aufgaben in der aktuellen Ansicht. Ändere deine Filter.",
-        "no_tasks_message": "Füge eine neue Aufgabe hinzu oder setze die Filter zurück.",
-        "no_tasks_message_read_only": "Aufgaben, die der Gruppe hinzugefügt werden, erscheinen hier.",
-        "not_found": "Aufgabe nicht gefunden",
-        "not_found_message": "Diese Aufgabe wurde gelöscht oder ist nicht mehr verfügbar.",
-        "load_failed_message": "Prüfe deine Verbindung und versuche es noch einmal.",
-        "all_tasks": "Alle Aufgaben",
-        "drop_files": "Loslassen, um Dateien anzuhängen",
-        "load_failed": "Die Aufgabe konnte nicht geladen werden",
-        "list_load_failed": "Die Aufgaben konnten nicht geladen werden"
-      }
-    },
-    "notes": {
-      "note": "Notiz",
-      "placeholder": "Notiz hinzufügen…"
-    },
-    "reset_filters": "Filter zurücksetzen",
-    "sections": {
-      "pinned": "Angeheftet",
-      "unpinned": "Weitere Aufgaben",
-      "last_week": "Letzte Woche",
-      "yesterday": "Gestern",
-      "today": "Heute",
-      "tomorrow": "Morgen",
-      "this_week": "Diese Woche",
-      "next_week": "Nächste Woche",
-      "later_this_month": "Später im Monat"
-    },
-    "tabs": {
-      "all": "Alle",
-      "dalton": "Dalton",
-      "exams": "Prüfungen",
-      "homework": "Hausaufgaben"
-    },
     "title": "Aufgaben",
-    "types": {
-      "dalton": "Dalton",
-      "exam": "Prüfung",
-      "homework": "Hausaufgabe"
-    },
-    "double_task_confirm": {
-      "title": "Aufgabe bereits vorhanden?",
-      "message": "Für {subject} gibt es am {date} schon einen Eintrag vom Typ {type}. Ist das vielleicht dieselbe Aufgabe?",
-      "create_anyway": "Trotzdem erstellen",
-      "view_existing": "Vorhandene anzeigen"
-    }
+    "description": "Hausaufgaben, Daltonaufgaben und Prüfungen"
   },
-  "private_tasks": {
-    "delete_confirm": "Möchtest du diese private Aufgabe wirklich löschen?",
-    "form_placeholders": [
-      { "title": "Einkaufen gehen…", "description": "6 Eier, Milch, Brot…" },
-      {
-        "title": "Oma anrufen…",
-        "description": "Nach ihren Geburtstagsplänen fragen…"
-      },
-      {
-        "title": "Zimmer aufräumen…",
-        "description": "Staubsaugen, Regale abstauben…"
-      },
-      { "title": "Ein Buch lesen…", "description": "Mindestens 30 Seiten…" },
-      { "title": "Joggen gehen…", "description": "5 km durch den Park…" },
-      {
-        "title": "Pflanzen gießen…",
-        "description": "Den Kaktus nicht vergessen…"
-      },
-      { "title": "Wochenende planen…", "description": "Samstag ins Kino…" },
-      {
-        "title": "Geburtstagsgeschenk kaufen…",
-        "description": "Etwas für Lena…"
-      },
-      { "title": "Gitarre üben…", "description": "Die neuen Akkorde lernen…" },
-      {
-        "title": "Sporttasche packen…",
-        "description": "Handtuch, Schuhe, Trinkflasche…"
-      }
-    ],
-    "infopop": {
-      "description": "Verwalte deine privaten Aufgaben",
-      "sections": [
-        {
-          "title": "Nur für dich sichtbar",
-          "text": "Anders als normale Aufgaben sind diese <strong>verschlüsselt</strong> und nur für dich sichtbar. So kannst du auch persönliche Aufgaben und To-dos tracken – alles mit <strong>einem Programm</strong>."
-        },
-        {
-          "title": "Reihenfolge",
-          "text": {
-            "mouse": "Sortiere deine Aufgaben nach Wichtigkeit. Bewege sie durch <strong>Ziehen</strong> oder über das <strong>Menü</strong> in der Liste nach oben oder nach unten. So siehst du deine Prioritäten auf den ersten Blick.",
-            "touch": "Sortiere deine Aufgaben nach Wichtigkeit. Bewege sie durch <strong>Gedrückthalten und Ziehen</strong> oder über das <strong>Menü</strong> in der Liste nach oben oder nach unten. So siehst du deine Prioritäten auf den ersten Blick."
-          }
-        },
-        {
-          "title": "Sicherheit",
-          "text": "Deine privaten Aufgaben werden mit <strong>AES-256</strong> <strong>verschlüsselt</strong> auf unserem Server gespeichert. Andere Nutzer können sie nicht sehen."
-        }
-      ],
-      "tooltip": "Überblick und Funktionen zu privaten Aufgaben"
-    },
-    "menu": {
-      "down": "Nach unten",
-      "up": "Nach oben"
-    },
-    "new_task": "Neue Aufgabe",
-    "no_tasks": "Keine privaten Aufgaben",
-    "only_visible_to_you": "Nur für dich sichtbar",
-    "title": "Private Aufgaben",
-    "form": {
-      "new_title": "Neue private Aufgabe",
-      "edit_title": "Private Aufgabe bearbeiten"
-    },
-    "errors": {
-      "duplicate": "Die Aufgabe konnte nicht dupliziert werden.",
-      "load": "Deine privaten Aufgaben konnten nicht geladen werden.",
-      "reorder": "Die neue Reihenfolge konnte nicht gespeichert werden."
-    },
-    "success": {
-      "create": "Private Aufgabe hinzugefügt."
-    }
+  "count": "{count} Aufgabe | {count} Aufgaben",
+  "types": {
+    "homework": "Hausaufgabe",
+    "dalton": "Dalton",
+    "exam": "Prüfung"
+  },
+  "tabs": {
+    "all": "Alle",
+    "homework": "Hausaufgaben",
+    "dalton": "Dalton",
+    "exams": "Prüfungen"
+  },
+  "sections": {
+    "pinned": "Angeheftet",
+    "unpinned": "Weitere Aufgaben",
+    "last_week": "Letzte Woche",
+    "yesterday": "Gestern",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "this_week": "Diese Woche",
+    "next_week": "Nächste Woche",
+    "later_this_month": "Später im Monat"
+  },
+  "filters": {
+    "title": "Filter",
+    "title_active": "Filter (an)",
+    "all_subjects": "Alle Fächer",
+    "archive": "Archiv",
+    "hide_completed": "Erledigte ausblenden"
+  },
+  "fields": {
+    "title": "Titel",
+    "subject": "Fach",
+    "custom_subject": "Eigenes Fach",
+    "course": "Kurs",
+    "due_date": "Datum",
+    "description": "Beschreibung",
+    "files": "Dateien"
+  },
+  "form": {
+    "new": "Neue Aufgabe",
+    "edit": "Aufgabe bearbeiten"
+  },
+  "empty": {
+    "title": "Keine Aufgaben",
+    "description": "Füge eine Aufgabe hinzu oder setze die Filter zurück.",
+    "description_read_only": "Aufgaben, die der Gruppe hinzugefügt werden, erscheinen hier.",
+    "description_filtered": "Keine Aufgaben in der aktuellen Ansicht. Ändere die Filter oder füge eine Aufgabe hinzu.",
+    "description_filtered_read_only": "Keine Aufgaben in der aktuellen Ansicht. Ändere die Filter."
+  },
+  "not_found": {
+    "title": "Aufgabe nicht gefunden",
+    "description": "Diese Aufgabe wurde gelöscht oder ist nicht mehr verfügbar."
+  },
+  "drop_files": "Loslassen, um Dateien anzuhängen",
+  "info": {
+    "title": "Aufgabeninfo",
+    "created": "Erstellt",
+    "edited": "Zuletzt bearbeitet",
+    "created_by": "Erstellt von",
+    "not_edited": "Nicht bearbeitet"
   },
   "report": {
-    "info_tooltip": "Infos zum Melden",
-    "info_title": "Infos zum Melden von Aufgaben",
-    "info_text": "Wir prüfen jede Meldung und entfernen Inhalte, die gegen unsere Nutzungsbedingungen oder geltendes Recht verstoßen. Ein Grund ist optional – ist der Verstoß nicht offensichtlich, hilft uns eine kurze Erklärung."
-  },
-  "actions": {
-    "delete_modal": {
-      "title": "Diese Aufgabe löschen?",
-      "message": "Die Aufgabe wird mit allen dazugehörigen Dateien unwiderruflich gelöscht.",
-      "submit": "Aufgabe löschen"
+    "title": "Aufgabe melden?",
+    "reason": {
+      "label": "Grund (optional)",
+      "placeholder": "Beschreibe das Problem"
+    },
+    "help": {
+      "title": "Über das Melden",
+      "description": "Jede Meldung wird geprüft, und Inhalte, die gegen die Nutzungsbedingungen oder geltendes Recht verstoßen, werden entfernt. Ein Grund ist optional, hilft aber, wenn das Problem nicht offensichtlich ist."
     }
   },
   "notes": {
-    "delete_modal": {
-      "title": "Notiz löschen?",
-      "message": "Bist du sicher, dass du diese Notiz unwiderruflich löschen möchtest?",
-      "submit": "Notiz löschen"
-    },
-    "errors": {
-      "save": "Die Notiz konnte nicht gespeichert werden.",
-      "delete": "Die Notiz konnte nicht gelöscht werden."
-    }
+    "title": "Notiz",
+    "placeholder": "Notiz hinzufügen"
   },
-  "images": {
-    "delete_modal": {
-      "title": "Dieses Bild löschen?",
-      "message": "Wenn du dieses Bild löschst, wird es unwiderruflich entfernt.",
-      "submit": "Bild löschen"
-    },
-    "upload": {
-      "progress": "Bilder werden hochgeladen"
-    },
+  "files": {
     "document": "Dokument",
-    "errors": {
-      "delete": "Das Bild konnte nicht gelöscht werden.",
-      "upload": "Die Bilder konnten nicht hochgeladen werden.",
-      "upload_partial": "Nur {uploaded} von {total} Bildern wurden hochgeladen.",
-      "file_too_large": "„{name}“ ist zu groß. Bilder dürfen höchstens {max} MB groß sein. Es wurde nichts hochgeladen.",
-      "file_unsupported": "Diese Art von Datei kann nicht hochgeladen werden. Nutze Bilder, PDFs oder Word-, PowerPoint- oder Excel-Dokumente.",
-      "own_quota_reached": "Du hast schon die maximale Anzahl von {max} Bildern zu dieser Aufgabe hochgeladen.",
-      "own_quota_exceeded": "Zu viele Bilder. Du kannst dieser Aufgabe noch {remaining} hinzufügen (max. {max}). Es wurde nichts hochgeladen.",
-      "task_quota_reached": "Diese Aufgabe hat schon die maximale Anzahl von {max} Bildern.",
-      "task_quota_exceeded": "Zu viele Bilder. Diese Aufgabe hat noch Platz für {remaining} (max. {max}). Es wurde nichts hochgeladen.",
-      "type_quota_exceeded": "Dieser Aufgabentyp kann höchstens {max} Bilder haben. Entferne die überzähligen."
-    }
+    "uploading": "Dateien werden hochgeladen"
+  },
+  "confirm_duplicate": {
+    "title": "Aufgabe schon vorhanden?",
+    "description": "Für {subject} gibt es am {date} schon einen Eintrag vom Typ {type}. Ist das dieselbe Aufgabe?"
+  },
+  "confirm_delete": {
+    "title": "Aufgabe löschen?",
+    "description": "Die Aufgabe und alle ihre Dateien werden endgültig gelöscht."
+  },
+  "confirm_delete_note": {
+    "title": "Notiz löschen?",
+    "description": "Die Notiz wird endgültig gelöscht."
+  },
+  "confirm_delete_file": {
+    "title": "Datei löschen?",
+    "description": "Die Datei wird endgültig gelöscht."
+  },
+  "help": {
+    "title": "Über Aufgaben",
+    "description": "Behalte alles für die Schule im Blick, gemeinsam mit deiner Gruppe.",
+    "sections": [
+      {
+        "title": "Aufgaben",
+        "description": "Alle in deiner Gruppe können Hausaufgaben, Daltonaufgaben und Prüfungen hinzufügen, sofern die Berechtigungen der Gruppe nichts anderes festlegen. Alle Mitglieder sehen jede Aufgabe, so behaltet ihr gemeinsam den Überblick."
+      },
+      {
+        "title": "Aufgaben hinzufügen",
+        "description": "Wähle <strong>+</strong>, wähle den Typ und gib Titel, Fach und Datum ein. Füge bei Bedarf eine Beschreibung oder Dateien wie Tafelbilder, Lösungen oder Lernzettel hinzu. Unterstützt werden Bilder, PDFs und Office-Dateien."
+      },
+      {
+        "title": "Dateien hinzufügen",
+        "description": {
+          "mouse": "Du kannst jeder Aufgabe Dateien hinzufügen, auch wenn du sie nicht bearbeiten darfst: Öffne sie und wähle <strong>Dateien hinzufügen</strong> in ihrem Menü. Um eine Datei zu entfernen, die du hinzugefügt hast, klicke sie mit der rechten Maustaste an und wähle <strong>Löschen</strong>.",
+          "touch": "Du kannst jeder Aufgabe Dateien hinzufügen, auch wenn du sie nicht bearbeiten darfst: Öffne sie und wähle <strong>Dateien hinzufügen</strong> in ihrem Menü. Um eine Datei zu entfernen, die du hinzugefügt hast, halte sie gedrückt und wähle <strong>Löschen</strong>."
+        }
+      },
+      {
+        "title": "Erledigte Aufgaben",
+        "description": "Hake ab, was du erledigt hast. Dein Fortschritt wird in deinem Konto gespeichert. Schalte <strong>Erledigte ausblenden</strong> ein, um nur noch Offenes zu sehen."
+      },
+      {
+        "title": "Personalisierte Kurse",
+        "description": "Wenn du gespeichert hast, welche Kurse du belegst, werden Aufgaben anderer Kurse ausgeblendet. Ändere deine Kurse in den Gruppeneinstellungen unter <strong>Meine Kurse</strong> oder zeige alle Aufgaben mit <strong>Angezeigte Kurse</strong> in deinem Kontomenü."
+      },
+      {
+        "title": "Archiv",
+        "description": "Erledigte Aufgaben wandern so ins Archiv, wie du es in deinen Kontoeinstellungen festgelegt hast; angeheftete bleiben. Schalte den Filter <strong>Archiv</strong> ein, um sie zu finden, oder wähle <strong>Archivieren</strong> und <strong>Wiederherstellen</strong> im Menü einer Aufgabe. Das betrifft nur deine eigene Ansicht."
+      }
+    ]
+  },
+  "actions": {
+    "create": "Neue Aufgabe",
+    "add_note": "Notiz hinzufügen",
+    "add_files": "Dateien hinzufügen",
+    "pin": "Anheften",
+    "unpin": "Loslösen",
+    "archive": "Archivieren",
+    "unarchive": "Wiederherstellen",
+    "share": "Teilen",
+    "info": "Info",
+    "report": "Melden",
+    "report_task": "Aufgabe melden",
+    "reset_filters": "Filter zurücksetzen",
+    "show_all": "Alle Aufgaben anzeigen",
+    "view_existing": "Vorhandene anzeigen",
+    "create_anyway": "Trotzdem erstellen"
   },
   "errors": {
     "load": "Die Aufgaben konnten nicht geladen werden.",
+    "load_task": "Die Aufgabe konnte nicht geladen werden.",
+    "save": "Die Aufgabe konnte nicht gespeichert werden.",
+    "save_status": "Der Status konnte nicht gespeichert werden.",
+    "delete": "Die Aufgabe konnte nicht gelöscht werden.",
+    "report": "Die Aufgabe konnte nicht gemeldet werden.",
+    "save_note": "Die Notiz konnte nicht gespeichert werden.",
+    "delete_note": "Die Notiz konnte nicht gelöscht werden.",
+    "upload_files": "Die Dateien konnten nicht hochgeladen werden.",
+    "upload_files_partial": "Nur {uploaded} von {total} Dateien wurden hochgeladen.",
+    "delete_file": "Die Datei konnte nicht gelöscht werden.",
     "title_missing": "Gib einen Titel ein.",
     "title_too_long": "Der Titel darf höchstens {max} Zeichen lang sein.",
     "description_too_long": "Die Beschreibung darf höchstens {max} Zeichen lang sein.",
-    "save": "Die Aufgabe konnte nicht gespeichert werden.",
-    "report": "Die Aufgabe konnte nicht gemeldet werden.",
-    "save_status": "Der Status konnte nicht gespeichert werden.",
-    "delete": "Die Aufgabe konnte nicht gelöscht werden."
+    "course_missing": "Wähle einen Kurs aus.",
+    "custom_subject_missing": "Gib ein Fach ein.",
+    "custom_subject_too_long": "Das Fach darf höchstens {max} Zeichen lang sein.",
+    "due_date_too_early": "Das Datum liegt zu weit in der Vergangenheit.",
+    "due_date_too_late": "Das Datum liegt zu weit in der Zukunft.",
+    "file_too_large": "„{name}“ ist zu groß. Dateien dürfen höchstens {max} MB groß sein. Es wurde nichts hochgeladen.",
+    "file_unsupported": "Diese Art von Datei kann nicht hochgeladen werden. Nutze Bilder, PDFs oder Word-, PowerPoint- oder Excel-Dateien.",
+    "own_quota_reached": "Du hast dieser Aufgabe schon die maximale Anzahl von {max} Dateien hinzugefügt.",
+    "own_quota_exceeded": "Zu viele Dateien. Du kannst dieser Aufgabe noch {remaining} hinzufügen, höchstens {max}. Es wurde nichts hochgeladen.",
+    "task_quota_reached": "Diese Aufgabe hat schon die maximale Anzahl von {max} Dateien.",
+    "task_quota_exceeded": "Zu viele Dateien. Diese Aufgabe hat noch Platz für {remaining}, höchstens {max}. Es wurde nichts hochgeladen.",
+    "type_quota_exceeded": "Dieser Aufgabentyp kann höchstens {max} Dateien haben. Entferne die überzähligen."
   },
   "success": {
     "create": "Aufgabe hinzugefügt.",

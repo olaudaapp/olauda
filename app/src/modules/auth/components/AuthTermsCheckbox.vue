@@ -14,15 +14,15 @@ const { privacyPolicyUrl, termsUrl } = useLegalLinks();
 
 <template>
   <BaseCheckbox v-model="accepted" :aria-describedby="describedBy">
-    <i18n-t keypath="auth.login.terms">
+    <i18n-t keypath="auth.sign_up.terms">
       <template #privacy>
         <BaseLink :to="privacyPolicyUrl" inline>
-          {{ t('legal.privacy.title') }}
+          {{ t('shell.legal.privacy') }}
         </BaseLink>
       </template>
       <template #terms>
         <BaseLink :to="termsUrl" inline>
-          {{ t('legal.terms.title') }}
+          {{ t('shell.legal.terms') }}
         </BaseLink>
       </template>
     </i18n-t>

@@ -64,12 +64,12 @@ async function regenerate() {
   try {
     const res = await createInvite(
       props.groupId,
-      t('groups.errors.renew_invite'),
+      t('groups.errors.renew_invite_link'),
     );
     if (res.ok) {
       currentToken.value = res.token;
       copied.value = false;
-      toast.success(t('groups.success.renew_invite'));
+      toast.success(t('groups.success.renew_invite_link'));
     } else {
       toast.error(res.error);
     }
@@ -87,17 +87,17 @@ async function regenerate() {
     :cancel="undefined"
     @cancel="$emit('cancel')"
   >
-    <template #title>{{ t('auth.groups.invite.modal_title') }}</template>
+    <template #title>{{ t('groups.invites.share.title') }}</template>
 
     <template #content>
       <p class="text-on-ghost-muted mb-4!">
-        {{ t('auth.groups.invite.modal_desc') }}
+        {{ t('groups.invites.share.description') }}
       </p>
 
       <div v-if="qrCodeUrl" class="flex justify-center mx-auto mt-8">
         <img
           :src="qrCodeUrl"
-          :alt="t('auth.groups.invite.qr_alt')"
+          :alt="t('groups.invites.share.qr_code')"
           class="w-50 h-50 rounded-md"
         />
       </div>
@@ -131,7 +131,7 @@ async function regenerate() {
           variant="action"
           @click="$emit('cancel')"
         >
-          {{ t('auth.groups.invite.done') }}
+          {{ t('common.actions.done') }}
         </BaseButton>
         <BaseButton
           type="button"
@@ -142,7 +142,7 @@ async function regenerate() {
           :icon="RefreshCw"
           @click="regenerate"
         >
-          {{ t('auth.groups.invite.regenerate_button') }}
+          {{ t('groups.actions.renew_invite_link') }}
         </BaseButton>
       </BaseRow>
     </template>

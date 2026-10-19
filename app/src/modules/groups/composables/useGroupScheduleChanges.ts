@@ -47,9 +47,9 @@ export function useGroupScheduleChanges() {
 
   async function deleteChange(id: string) {
     const isConfirmed = await confirmModal.ask({
-      title: t('groups.settings.schedule.changes.delete_modal.title'),
-      content: t('groups.settings.schedule.changes.delete_modal.message'),
-      submitText: t('common.buttons.delete'),
+      title: t('schedule.changes.confirm_delete.title'),
+      content: t('schedule.changes.confirm_delete.description'),
+      submitText: t('common.actions.delete'),
       danger: true,
     });
     if (isConfirmed) removal.mutate(id);

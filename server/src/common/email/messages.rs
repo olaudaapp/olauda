@@ -19,21 +19,21 @@ impl LegalFooter {
     pub fn for_locale(locale: Locale) -> Self {
         match locale {
             Locale::De => Self {
-                privacy_label: "Datenschutz",
+                privacy_label: "Datenschutzerklärung",
                 privacy_url: "https://olauda.com/de/legal/datenschutz",
                 imprint_label: "Impressum",
                 imprint_url: "https://olauda.com/de/legal/impressum",
                 contact_label: "Kontakt",
-                automated_notice: "Diese E-Mail wurde automatisch versendet. Bitte antworte nicht darauf.",
+                automated_notice: "Diese E-Mail wurde automatisch versendet. Antworten darauf werden nicht gelesen.",
                 sender: "Olauda · Berlin, Deutschland",
             },
             Locale::En => Self {
                 privacy_label: "Privacy Policy",
                 privacy_url: "https://olauda.com/legal/privacy-policy",
-                imprint_label: "Imprint",
+                imprint_label: "Legal Notice",
                 imprint_url: "https://olauda.com/legal/imprint",
                 contact_label: "Contact",
-                automated_notice: "This email was sent automatically. Please don't reply to it.",
+                automated_notice: "This email was sent automatically. Replies to it aren’t read.",
                 sender: "Olauda · Berlin, Germany",
             },
         }
@@ -57,10 +57,10 @@ impl Message {
             Locale::De => Self {
                 locale,
                 subject: format!("{code} ist dein Olauda-Bestätigungscode"),
-                preheader: "Dein Code, um dein Olauda-Konto zu aktivieren.",
-                heading: "Nur noch ein letzter Schritt",
+                preheader: "Dein Code, um deine E-Mail-Adresse zu bestätigen.",
+                heading: "E-Mail bestätigen",
                 paragraphs: &[
-                    "Willkommen bei Olauda. Gib diesen Code auf der Olauda-Seite ein, um deine E-Mail-Adresse zu bestätigen:",
+                    "Willkommen bei Olauda. Gib diesen Code in Olauda ein, um deine E-Mail-Adresse zu bestätigen:",
                 ],
                 code: Some(code.to_owned()),
                 note: Some(format!("Der Code ist {valid_hours} Stunden gültig.")),
@@ -70,15 +70,15 @@ impl Message {
             },
             Locale::En => Self {
                 locale,
-                subject: format!("{code} is your Olauda verification code"),
-                preheader: "Your code to activate your Olauda account.",
-                heading: "Just one last step",
+                subject: format!("{code} is your Olauda confirmation code"),
+                preheader: "Your code to confirm your email address.",
+                heading: "Confirm Your Email",
                 paragraphs: &[
-                    "Welcome to Olauda. Enter this code on the Olauda page to confirm your email address:",
+                    "Welcome to Olauda. Enter this code in Olauda to confirm your email address:",
                 ],
                 code: Some(code.to_owned()),
                 note: Some(format!("The code is valid for {valid_hours} hours.")),
-                disclaimer: Some("Didn't sign up for Olauda? You can safely ignore this email."),
+                disclaimer: Some("Didn’t sign up for Olauda? You can safely ignore this email."),
             },
         }
     }
@@ -88,27 +88,25 @@ impl Message {
             Locale::De => Self {
                 locale,
                 subject: format!("{code} ist dein Code zum Zurücksetzen deines Passworts"),
-                preheader: "Dein Code zum Zurücksetzen deines Passworts.",
+                preheader: "Dein Code, um dein Passwort zurückzusetzen.",
                 heading: "Passwort zurücksetzen",
-                paragraphs: &[
-                    "Gib diesen Code auf der Olauda-Seite ein, um ein neues Passwort festzulegen:",
-                ],
+                paragraphs: &["Gib diesen Code in Olauda ein, um ein neues Passwort festzulegen:"],
                 code: Some(code.to_owned()),
                 note: Some(format!("Der Code ist {valid_minutes} Minuten gültig.")),
                 disclaimer: Some(
-                    "Du hast kein neues Passwort angefordert? Dann kannst du diese E-Mail ignorieren, dein Passwort bleibt unverändert.",
+                    "Du hast kein neues Passwort angefordert? Dann ignoriere diese E-Mail. Dein Passwort bleibt unverändert.",
                 ),
             },
             Locale::En => Self {
                 locale,
                 subject: format!("{code} is your password reset code"),
                 preheader: "Your code to reset your password.",
-                heading: "Reset your password",
-                paragraphs: &["Enter this code on the Olauda page to choose a new password:"],
+                heading: "Reset Password",
+                paragraphs: &["Enter this code in Olauda to choose a new password:"],
                 code: Some(code.to_owned()),
                 note: Some(format!("The code is valid for {valid_minutes} minutes.")),
                 disclaimer: Some(
-                    "Didn't request a new password? You can ignore this email, your password stays unchanged.",
+                    "Didn’t request a new password? Then ignore this email. Your password stays the same.",
                 ),
             },
         }
@@ -122,7 +120,7 @@ impl Message {
                 preheader: "Dein Code, um ein Passwort für dein Konto festzulegen.",
                 heading: "Passwort festlegen",
                 paragraphs: &[
-                    "Gib diesen Code auf der Olauda-Seite ein, um ein Passwort für dein Konto festzulegen:",
+                    "Gib diesen Code in Olauda ein, um ein Passwort für dein Konto festzulegen:",
                 ],
                 code: Some(code.to_owned()),
                 note: Some(format!("Der Code ist {valid_minutes} Minuten gültig.")),
@@ -134,13 +132,11 @@ impl Message {
                 locale,
                 subject: format!("{code} is your code to set a password"),
                 preheader: "Your code to set a password for your account.",
-                heading: "Set your password",
-                paragraphs: &[
-                    "Enter this code on the Olauda page to set a password for your account:",
-                ],
+                heading: "Set Password",
+                paragraphs: &["Enter this code in Olauda to set a password for your account:"],
                 code: Some(code.to_owned()),
                 note: Some(format!("The code is valid for {valid_minutes} minutes.")),
-                disclaimer: Some("Didn't request this? You can safely ignore this email."),
+                disclaimer: Some("Didn’t request this? You can safely ignore this email."),
             },
         }
     }
@@ -153,8 +149,8 @@ impl Message {
             subject: notice.subject.to_owned(),
             preheader: notice.preheader,
             heading: match locale {
-                Locale::De => "Wichtige Sicherheitsmeldung",
-                Locale::En => "Important security notice",
+                Locale::De => "Sicherheitshinweis",
+                Locale::En => "Security Notice",
             },
             paragraphs: notice.paragraphs,
             code: None,
@@ -189,12 +185,12 @@ struct NoticeText {
     paragraphs: &'static [&'static str],
 }
 
-const ADVICE_DE: &str = "Warst du das nicht? Setze dein Passwort zurück, melde in den Kontoeinstellungen unter Sicherheit alle anderen Geräte ab und schreib uns an contact@olauda.com.";
-const ADVICE_EN: &str = "Wasn't you? Reset your password, sign out all other devices under Security in your account settings and write to us at contact@olauda.com.";
+const ADVICE_DE: &str = "Warst du das nicht? Setze dein Passwort zurück, melde in den Kontoeinstellungen unter Sicherheit alle anderen Geräte ab und schreib an contact@olauda.com.";
+const ADVICE_EN: &str = "Wasn’t you? Reset your password, sign out all other devices under Security in your account settings, and write to contact@olauda.com.";
 const SUPPORT_ADVICE_DE: &str =
-    "Hast du das nicht bei uns angefragt? Dann schreib uns bitte sofort an contact@olauda.com.";
+    "Du hast das nicht beim Olauda-Support angefragt? Dann schreib sofort an contact@olauda.com.";
 const SUPPORT_ADVICE_EN: &str =
-    "Didn't ask us for this? Please write to us at contact@olauda.com right away.";
+    "Didn’t ask Olauda support for this? Then write to contact@olauda.com right away.";
 
 impl SecurityNotice {
     fn notice(self, locale: Locale) -> NoticeText {
@@ -252,7 +248,7 @@ impl SecurityNotice {
                 "Dein Passwort wurde zurückgesetzt",
                 "Das Passwort deines Olauda-Kontos wurde zurückgesetzt.",
                 &[
-                    "Soeben wurde das Passwort deines Kontos mit einem per E-Mail versandten Code zurückgesetzt. Alle Geräte wurden abgemeldet. Zwei-Faktor-Authentifizierung und Passkeys bleiben unverändert.",
+                    "Soeben wurde das Passwort deines Kontos mit einem per E-Mail gesendeten Code zurückgesetzt. Alle Geräte wurden abgemeldet. Zwei-Faktor-Authentifizierung und Passkeys bleiben unverändert.",
                     ADVICE_DE,
                 ],
             ),
@@ -265,10 +261,10 @@ impl SecurityNotice {
                 ],
             ),
             (Self::TwoFactorEnabled, Locale::De) => (
-                "Zwei-Faktor-Authentifizierung aktiviert",
+                "Zwei-Faktor-Authentifizierung eingeschaltet",
                 "Dein Olauda-Konto ist jetzt mit einem zweiten Faktor geschützt.",
                 &[
-                    "Soeben wurde für dein Konto die Zwei-Faktor-Authentifizierung aktiviert. Bewahre deine Wiederherstellungscodes sicher auf: Mit ihnen meldest du dich an, falls du keinen Zugriff auf deine Authenticator-App hast.",
+                    "Soeben wurde für dein Konto die Zwei-Faktor-Authentifizierung eingeschaltet. Bewahre deine Wiederherstellungscodes sicher auf: Mit ihnen meldest du dich an, falls du deine Authenticator-App nicht verwenden kannst.",
                     ADVICE_DE,
                 ],
             ),
@@ -276,15 +272,15 @@ impl SecurityNotice {
                 "Two-factor authentication turned on",
                 "Your Olauda account is now protected by a second factor.",
                 &[
-                    "Two-factor authentication was just turned on for your account. Keep your recovery codes somewhere safe: they let you sign in if you cannot use your authenticator app.",
+                    "Two-factor authentication was just turned on for your account. Keep your recovery codes somewhere safe: they let you sign in if you can’t use your authenticator app.",
                     ADVICE_EN,
                 ],
             ),
             (Self::TwoFactorDisabled, Locale::De) => (
-                "Zwei-Faktor-Authentifizierung deaktiviert",
+                "Zwei-Faktor-Authentifizierung ausgeschaltet",
                 "Dein Olauda-Konto ist nicht mehr mit einem zweiten Faktor geschützt.",
                 &[
-                    "Soeben wurde die Zwei-Faktor-Authentifizierung deines Kontos deaktiviert. Deine Wiederherstellungscodes sind damit ungültig.",
+                    "Soeben wurde die Zwei-Faktor-Authentifizierung deines Kontos ausgeschaltet. Deine Wiederherstellungscodes funktionieren nicht mehr.",
                     ADVICE_DE,
                 ],
             ),
@@ -298,17 +294,17 @@ impl SecurityNotice {
             ),
             (Self::TwoFactorResetBySupport, Locale::De) => (
                 "Zwei-Faktor-Authentifizierung zurückgesetzt",
-                "Unser Support hat die Zwei-Faktor-Authentifizierung deines Kontos zurückgesetzt.",
+                "Der Olauda-Support hat die Zwei-Faktor-Authentifizierung deines Kontos zurückgesetzt.",
                 &[
-                    "Unser Support hat die Zwei-Faktor-Authentifizierung deines Kontos zurückgesetzt. Du kannst sie in den Kontoeinstellungen unter Sicherheit neu einrichten.",
+                    "Der Olauda-Support hat die Zwei-Faktor-Authentifizierung deines Kontos zurückgesetzt. Du kannst sie in den Kontoeinstellungen unter Sicherheit neu einrichten.",
                     SUPPORT_ADVICE_DE,
                 ],
             ),
             (Self::TwoFactorResetBySupport, Locale::En) => (
                 "Two-factor authentication reset",
-                "Our support reset the two-factor authentication of your account.",
+                "Olauda support reset the two-factor authentication of your account.",
                 &[
-                    "Our support reset the two-factor authentication of your account. You can set it up again under Security in your account settings.",
+                    "Olauda support reset the two-factor authentication of your account. You can set it up again under Security in your account settings.",
                     SUPPORT_ADVICE_EN,
                 ],
             ),
@@ -380,7 +376,7 @@ impl SecurityNotice {
                 "Google-Konto verknüpft",
                 "Dein Olauda-Konto wurde mit einem Google-Konto verknüpft.",
                 &[
-                    "Soeben wurde dein Konto mit einem Google-Konto verknüpft. Damit kann man sich über Google anmelden.",
+                    "Soeben wurde dein Konto mit einem Google-Konto verknüpft. Damit kann man sich mit Google anmelden.",
                     ADVICE_DE,
                 ],
             ),
@@ -396,7 +392,7 @@ impl SecurityNotice {
                 "Google-Konto getrennt",
                 "Die Verknüpfung deines Olauda-Kontos mit Google wurde aufgehoben.",
                 &[
-                    "Soeben wurde die Verknüpfung deines Kontos mit Google aufgehoben. Eine Anmeldung über Google ist nicht mehr möglich.",
+                    "Soeben wurde die Verknüpfung deines Kontos mit Google aufgehoben. Eine Anmeldung mit Google ist nicht mehr möglich.",
                     ADVICE_DE,
                 ],
             ),
@@ -422,11 +418,15 @@ impl SecurityNotice {
             return None;
         };
 
-        Some(match locale {
-            Locale::De => format!(
+        Some(match (locale, remaining) {
+            (Locale::De, 0) => "Du hast keine Wiederherstellungscodes mehr. Erstelle in den Kontoeinstellungen neue, damit du dich auch ohne Authenticator-App anmelden kannst.".to_owned(),
+            (Locale::De, 1) => "Dir bleibt noch ein Wiederherstellungscode. In den Kontoeinstellungen kannst du jederzeit neue erstellen.".to_owned(),
+            (Locale::De, _) => format!(
                 "Dir bleiben noch {remaining} Wiederherstellungscodes. In den Kontoeinstellungen kannst du jederzeit neue erstellen."
             ),
-            Locale::En => format!(
+            (Locale::En, 0) => "You have no recovery codes left. Create new ones in your account settings so you can sign in without your authenticator app.".to_owned(),
+            (Locale::En, 1) => "You have one recovery code left. You can create new ones in your account settings at any time.".to_owned(),
+            (Locale::En, _) => format!(
                 "You have {remaining} recovery codes left. You can create new ones in your account settings at any time."
             ),
         })

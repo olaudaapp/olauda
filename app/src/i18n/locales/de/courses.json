@@ -1,0 +1,138 @@
+{
+  "subjects": {
+    "art": "Kunst",
+    "biology": "Biologie",
+    "chemistry": "Chemie",
+    "homeroom": "Klassenstunde",
+    "cs": "Informatik",
+    "dalton": "Dalton",
+    "english": "Englisch",
+    "enrichment": "Enrichment",
+    "ethics": "Ethik",
+    "french": "Französisch",
+    "geography": "Erdkunde",
+    "german": "Deutsch",
+    "history": "Geschichte",
+    "latin": "Latein",
+    "math": "Mathe",
+    "music": "Musik",
+    "pe": "Sport",
+    "philosophy": "Philosophie",
+    "physics": "Physik",
+    "politics": "Politik",
+    "religion": "Religion",
+    "theater": "Theater",
+    "elective": "WPU"
+  },
+  "teacher_titles": {
+    "mr": "Hr.",
+    "ms": "Fr."
+  },
+  "categories": {
+    "core": "Pflichtfach",
+    "elective": "Wahlfach",
+    "extra": "Zusatzfach",
+    "mandatory": "Pflichtfach",
+    "optional": "Wahlfach",
+    "zk": "Zusatzfach"
+  },
+  "types": {
+    "gk": "Grundkurs (GK)",
+    "lk": "Leistungskurs (LK)",
+    "zk": "Zusatzkurs (ZK)"
+  },
+  "type_abbreviations": {
+    "gk": "GK",
+    "lk": "LK",
+    "zk": "ZK"
+  },
+  "count": "Keine Kurse | {count} Kurs | {count} Kurse",
+  "subject_list": {
+    "title": "Fächer",
+    "empty": "Keine Fächer",
+    "search": "Fächer suchen",
+    "new": "Neues Fach"
+  },
+  "subject": {
+    "title": "Fachinfo",
+    "new": "Neues Fach",
+    "name": "Name",
+    "custom_name": "Eigener Name",
+    "category": "Kategorie",
+    "appearance": "Darstellung",
+    "dalton": "Daltonfach",
+    "category_mismatch": "Dieses Fach ist noch als „{category}“ gespeichert, einer Kategorie des anderen Gruppentyps. Beim Speichern wird die ausgewählte Kategorie übernommen.",
+    "courses": "Kurse",
+    "no_courses": "Keine Kurse"
+  },
+  "course": {
+    "new": "Neuer Kurs",
+    "edit": "Kurs bearbeiten",
+    "name": "Kursname",
+    "type": "Kursart",
+    "forced_zk": "Jeder Kurs eines Zusatzfachs ist ein ZK."
+  },
+  "setup": {
+    "title": "Wähle deine Kurse",
+    "description": "Wähle die Kurse aus, die du belegst, damit du nur siehst, was dich betrifft. Du kannst das später ändern.",
+    "description_levels": "Wähle die Kurse aus, die du belegst, und lass die anderen frei. Du kannst das später ändern.",
+    "description_lessons": "Wähle deine Stunden im Stundenplan aus. Wo es nur eine Möglichkeit gibt, ist sie schon ausgewählt.",
+    "sections": {
+      "mandatory": "Pflichtfächer",
+      "optional": "Wahlfächer",
+      "zk": "Zusatzkurse"
+    },
+    "all_selected": "Alle Kurse ausgewählt",
+    "open_subjects": "Noch offen: {subjects}",
+    "none_offered": "Keine Kurse zur Auswahl."
+  },
+  "my_courses": {
+    "title": "Meine Kurse",
+    "description": "Deine Kurse bestimmen, welche Stunden und Aufgaben du siehst."
+  },
+  "confirm_redo_setup": {
+    "title": "Einrichtung wiederholen?",
+    "description": "Deine Kursauswahl wird gelöscht, und du wählst deine Kurse noch einmal von vorn."
+  },
+  "personalized_view": {
+    "notice": "Nur deine Kurse werden angezeigt",
+    "help": {
+      "title": "Personalisierte Ansicht",
+      "description": "Manche Fächer sind in mehrere Kurse aufgeteilt, etwa nach Niveau oder als Wahlfächer. Die personalisierte Ansicht zeigt nur die Stunden und Aufgaben deiner Kurse.",
+      "sections": [
+        {
+          "title": "Deine Kurse",
+          "description": "Deine Kurse wählst du beim Beitritt zu einer Gruppe. Ändern kannst du sie jederzeit in den Gruppeneinstellungen unter <strong>Meine Kurse</strong>."
+        },
+        {
+          "title": "Alle Kurse anzeigen",
+          "description": "Stelle <strong>Angezeigte Kurse</strong> in deinem Kontomenü auf <strong>Alle</strong>. Wenn du diesen Hinweis ausblendest, bleibt der Filter aktiv."
+        }
+      ]
+    }
+  },
+  "confirm_delete_subject": {
+    "title": "Fach löschen?",
+    "description": "Bestehende Aufgaben behalten den Fachnamen."
+  },
+  "confirm_delete_course": {
+    "title": "Kurs löschen?",
+    "description": "Die Stunden des Kurses werden aus dem Stundenplan entfernt, und die Aufgaben des Kurses gelten danach für das ganze Fach."
+  },
+  "actions": {
+    "redo_setup": "Einrichtung wiederholen"
+  },
+  "errors": {
+    "load_subjects": "Die Fächer konnten nicht geladen werden.",
+    "create_subject": "Das Fach konnte nicht erstellt werden.",
+    "save_subject": "Das Fach konnte nicht gespeichert werden.",
+    "delete_subject": "Das Fach konnte nicht gelöscht werden.",
+    "create_course": "Der Kurs konnte nicht erstellt werden.",
+    "save_course": "Der Kurs konnte nicht gespeichert werden.",
+    "delete_course": "Der Kurs konnte nicht gelöscht werden.",
+    "name_taken": "Dieser Name ist schon vergeben.",
+    "subject_in_use": "Das Fach wird noch im Stundenplan oder von Kursen verwendet. Entferne zuerst seine Stunden und Kurse.",
+    "save": "Deine Kurse konnten nicht gespeichert werden.",
+    "required_missing": "Wähle alle Pflichtkurse aus."
+  }
+}

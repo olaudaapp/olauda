@@ -17,31 +17,31 @@ export function useAdminNav() {
     {
       id: 'overview',
       name: 'super-admin',
-      label: t('admin.nav.overview'),
+      label: t('admin.overview.title'),
       icon: markRaw(Home),
     },
     {
       id: 'analytics',
       name: 'admin-analytics',
-      label: t('admin.nav.analytics'),
+      label: t('admin.analytics.title'),
       icon: markRaw(ChartLine),
     },
     {
       id: 'directory',
       name: 'admin-users',
-      label: t('admin.nav.directory'),
+      label: t('admin.directory.title'),
       icon: markRaw(BookUser),
     },
     {
       id: 'moderation',
       name: 'admin-moderation',
-      label: t('admin.nav.moderation'),
+      label: t('admin.moderation.title'),
       icon: markRaw(ShieldAlert),
     },
     {
       id: 'system',
       name: 'admin-system',
-      label: t('admin.nav.system'),
+      label: t('admin.system.title'),
       icon: markRaw(Server),
     },
   ]);

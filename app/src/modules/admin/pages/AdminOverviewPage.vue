@@ -33,14 +33,14 @@ function onAnnouncementSaved() {
     {{ t('admin.overview.title') }}
     <template #action>
       <BaseTooltip
-        :content="t('admin.announcements.create_button')"
+        :content="t('admin.announcements.actions.create')"
         placement="bottom"
       >
         <BaseButton
           variant="action"
           :icon="Plus"
           icon-classes="size-6"
-          :aria-label="t('admin.announcements.create_button')"
+          :aria-label="t('admin.announcements.actions.create')"
           @click="openAnnouncementForm"
         />
       </BaseTooltip>

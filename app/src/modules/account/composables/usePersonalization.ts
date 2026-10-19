@@ -37,7 +37,7 @@ export function usePersonalization() {
       if (context?.previous !== undefined) {
         userStore.updateUser({ personalized: context.previous });
       }
-      toast.error(apiErrorMessage(err, t('auth.account_settings.errors.save')));
+      toast.error(apiErrorMessage(err, t('account.errors.save_setting')));
     },
     onSuccess: () => invalidatePersonalizedViews(queryClient),
   });

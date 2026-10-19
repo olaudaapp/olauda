@@ -25,39 +25,33 @@ const emit = defineEmits(['confirm', 'cancel', 'update:reason']);
     @cancel="emit('cancel')"
   >
     <template #title>
-      {{ t('tasks.list.tasks.menu.report.title') }}
+      {{ t('tasks.report.title') }}
     </template>
 
     <template #title-infopop>
       <BaseInfoButton
-        :tooltip="t('tasks.report.info_tooltip')"
-        :title="t('tasks.report.info_title')"
-      >
-        <p class="text-on-ghost-muted text-base mb-4">
-          {{ t('tasks.report.info_text') }}
-        </p>
-      </BaseInfoButton>
+        :title="t('tasks.report.help.title')"
+        :description="t('tasks.report.help.description')"
+      />
     </template>
 
     <template #content>
       <BaseFormGroup id="reportDescription">
         <BaseLabel for="reportDescription">
-          {{ t('tasks.list.tasks.menu.report.illegal_label') }}
+          {{ t('tasks.report.reason.label') }}
         </BaseLabel>
         <BaseInput
           id="reportDescription"
           as="textarea"
           class="w-full min-h-30 resize-vertical"
           :model-value="reason"
-          :placeholder="t('tasks.list.tasks.menu.report.illegal_placeholder')"
+          :placeholder="t('tasks.report.reason.placeholder')"
           :maxlength="MAX_LENGTH"
           @update:model-value="$emit('update:reason', $event)"
         ></BaseInput>
       </BaseFormGroup>
     </template>
 
-    <template #action-text>{{
-      t('tasks.list.tasks.menu.report.action')
-    }}</template>
+    <template #action-text>{{ t('tasks.actions.report_task') }}</template>
   </BaseModal>
 </template>

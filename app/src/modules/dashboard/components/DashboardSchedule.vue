@@ -157,7 +157,7 @@ const isScheduleVisible = computed(() => {
         })
       "
     >
-      {{ t('dashboard.schedule_overview.title') }}
+      {{ t('schedule.title') }}
       <template v-if="hasLessons" #action>
         <div class="size-10 flex items-center justify-center">
           <ChevronRight :size="20" class="text-on-ghost-muted" />
@@ -179,7 +179,7 @@ const isScheduleVisible = computed(() => {
         }"
       >
         <h3 class="mb-1!">
-          {{ t('dashboard.schedule_overview.next_lesson') }}
+          {{ t('dashboard.schedule.next_lesson') }}
         </h3>
 
         <div class="relative">
@@ -224,7 +224,7 @@ const isScheduleVisible = computed(() => {
                 '--enter-delay': entranceDelay(NEXT_LESSON_REVEAL_ORDER),
               }"
             >
-              {{ t('dashboard.schedule_overview.no_more_lessons') }}
+              {{ t('dashboard.schedule.no_more_lessons') }}
             </div>
           </template>
         </div>
@@ -237,7 +237,7 @@ const isScheduleVisible = computed(() => {
         }"
       >
         <h3 class="mb-1!">
-          {{ t('dashboard.schedule_overview.changes') }}
+          {{ t('schedule.changes.title') }}
         </h3>
 
         <div class="relative flex-1 flex flex-col">
@@ -273,7 +273,7 @@ const isScheduleVisible = computed(() => {
                 <div class="min-w-0">
                   <span class="text-base text-on-ghost font-medium">
                     {{
-                      t('dashboard.schedule_overview.slot', {
+                      t('schedule.period', {
                         slot: change.slot,
                       })
                     }}
@@ -284,7 +284,7 @@ const isScheduleVisible = computed(() => {
 
                 <i18n-t
                   v-if="change.room !== change._original?.room"
-                  keypath="dashboard.schedule_overview.room_change"
+                  keypath="schedule.room_change"
                   tag="span"
                   class="text-on-ghost-muted block"
                 >
@@ -298,7 +298,7 @@ const isScheduleVisible = computed(() => {
                 </i18n-t>
 
                 <span v-if="change.cancelled" class="font-bold text-danger">
-                  {{ t('dashboard.schedule_overview.cancelled') }}
+                  {{ t('schedule.cancelled') }}
                 </span>
               </div>
             </div>
@@ -321,7 +321,7 @@ const isScheduleVisible = computed(() => {
                 '--enter-delay': entranceDelay(SUBSTITUTIONS_REVEAL_ORDER),
               }"
             >
-              {{ t('dashboard.schedule_overview.no_changes') }}
+              {{ t('dashboard.schedule.no_changes') }}
             </div>
           </template>
         </div>
@@ -350,11 +350,9 @@ const isScheduleVisible = computed(() => {
         "
         :icon="CalendarDays"
       >
-        <template #message>{{
-          t('dashboard.schedule_overview.setup_cta')
-        }}</template>
+        <template #message>{{ t('dashboard.schedule.empty') }}</template>
         <template #primary-action-label>{{
-          t('dashboard.schedule_overview.setup_button')
+          t('schedule.actions.set_up')
         }}</template>
       </BaseEmptyState>
     </div>

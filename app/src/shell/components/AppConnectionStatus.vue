@@ -14,13 +14,13 @@ const appearance = computed(() =>
   status.value === 'offline'
     ? {
         icon: WifiOff,
-        label: t('common.connection.offline'),
+        label: t('shell.connection.offline'),
         colors:
           'bg-surface/80 backdrop-blur-[2px] backdrop-saturate-150 border-ghost-border text-on-ghost',
       }
     : {
         icon: Wifi,
-        label: t('common.connection.restored'),
+        label: t('shell.connection.online'),
         colors: 'bg-success border-transparent text-on-success',
       },
 );

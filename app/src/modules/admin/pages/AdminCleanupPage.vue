@@ -4,8 +4,6 @@ import { useI18n } from 'vue-i18n';
 import { useCleanupJobs } from '@/modules/admin/composables/useCleanupJobs';
 import { countOverdueJobs } from '@/modules/admin/utils/cleanupJobs';
 
-const I18N_BASE = 'admin.overview.cleanup_jobs';
-
 const i18n = useI18n();
 const { t } = i18n;
 const { jobs, loading, failed, loadJobs } = useCleanupJobs();
@@ -19,8 +17,8 @@ const rows = computed(() =>
   jobs.value.map(({ job, overdueCount }) => ({
     job,
     overdueCount,
-    label: optionalText(`${I18N_BASE}.jobs.${job}.label`) ?? job,
-    rule: optionalText(`${I18N_BASE}.jobs.${job}.rule`),
+    label: optionalText(`admin.cleanup.jobs.${job}.label`) ?? job,
+    rule: optionalText(`admin.cleanup.jobs.${job}.rule`),
   })),
 );
 
@@ -29,7 +27,7 @@ const overdueJobCount = computed(() => countOverdueJobs(jobs.value));
 
 <template>
   <BasePageHeader>
-    {{ t(`${I18N_BASE}.title`) }}
+    {{ t('admin.cleanup.automatic') }}
     <template v-if="!loading && !failed && rows.length" #info>
       <span
         class="text-sm font-semibold"
@@ -37,8 +35,8 @@ const overdueJobCount = computed(() => countOverdueJobs(jobs.value));
       >
         {{
           overdueJobCount
-            ? t(`${I18N_BASE}.jobs_overdue`, { count: overdueJobCount })
-            : t(`${I18N_BASE}.all_ok`)
+            ? t('admin.cleanup.jobs_overdue', { count: overdueJobCount })
+            : t('admin.cleanup.all_ok')
         }}
       </span>
     </template>
@@ -50,7 +48,7 @@ const overdueJobCount = computed(() => countOverdueJobs(jobs.value));
     </div>
     <div v-else-if="failed" class="flex justify-center p-4">
       <BaseButton variant="ghost" @click="loadJobs">
-        {{ t(`${I18N_BASE}.retry`) }}
+        {{ t('common.actions.retry') }}
       </BaseButton>
     </div>
     <template v-else>
@@ -74,8 +72,8 @@ const overdueJobCount = computed(() => countOverdueJobs(jobs.value));
           >
             {{
               row.overdueCount > 0
-                ? t(`${I18N_BASE}.overdue`, { count: row.overdueCount })
-                : t(`${I18N_BASE}.ok`)
+                ? t('admin.cleanup.overdue', { count: row.overdueCount })
+                : t('admin.cleanup.ok')
             }}
           </span>
         </li>

@@ -167,10 +167,10 @@ onMounted(() => {
          its hooks when it leaves. -->
     <div class="flex w-full max-w-192 flex-1 flex-col mx-auto">
       <div class="animate-enter flex items-center justify-between gap-2 mb-6">
-        <BaseTooltip :content="t('common.buttons.back')" placement="bottom">
+        <BaseTooltip :content="t('common.actions.back')" placement="bottom">
           <BaseButton
             variant="ghost"
-            :aria-label="t('common.buttons.back')"
+            :aria-label="t('common.actions.back')"
             :icon="ChevronLeft"
             @click="leave"
           />
@@ -180,41 +180,38 @@ onMounted(() => {
           <BaseButton
             v-if="canEdit(item)"
             variant="ghost"
-            :aria-label="t('common.buttons.edit')"
+            :aria-label="t('common.actions.edit')"
             @click="onDetailMenuAction('edit')"
           >
-            {{ t('common.buttons.edit') }}
+            {{ t('common.actions.edit') }}
           </BaseButton>
 
           <BaseTooltip
             v-else-if="canUploadImages"
-            :content="t('tasks.list.tasks.menu.upload_images')"
+            :content="t('tasks.actions.add_files')"
             placement="bottom"
           >
             <BaseButton
               variant="ghost"
-              :aria-label="t('tasks.list.tasks.menu.upload_images')"
+              :aria-label="t('tasks.actions.add_files')"
               :icon="Paperclip"
               @click="onDetailMenuAction('images')"
             />
           </BaseTooltip>
 
-          <BaseTooltip
-            :content="t('tasks.list.tasks.menu.share')"
-            placement="bottom"
-          >
+          <BaseTooltip :content="t('tasks.actions.share')" placement="bottom">
             <BaseButton
               variant="ghost"
-              :aria-label="t('tasks.list.tasks.menu.share')"
+              :aria-label="t('tasks.actions.share')"
               :icon="Share"
               @click="shareItem(item)"
             />
           </BaseTooltip>
 
-          <BaseTooltip :content="t('common.more')" placement="bottom">
+          <BaseTooltip :content="t('common.actions.more')" placement="bottom">
             <BaseButton
               variant="ghost"
-              :aria-label="t('common.more')"
+              :aria-label="t('common.actions.more')"
               :icon="Ellipsis"
               @click.stop="openMenu"
             />
@@ -301,19 +298,19 @@ onMounted(() => {
       >
         {{
           openedItemError === 'not-found'
-            ? t('tasks.list.tasks.view.not_found')
-            : t('tasks.list.tasks.view.load_failed')
+            ? t('tasks.not_found.title')
+            : t('tasks.errors.load_task')
         }}
         <template #message>{{
           openedItemError === 'not-found'
-            ? t('tasks.list.tasks.view.not_found_message')
-            : t('tasks.list.tasks.view.load_failed_message')
+            ? t('tasks.not_found.description')
+            : t('common.retry_hint')
         }}</template>
         <template #primary-action-label>{{
-          t('tasks.list.tasks.view.all_tasks')
+          t('tasks.actions.show_all')
         }}</template>
         <template #secondary-action-label>{{
-          t('common.buttons.refresh')
+          t('common.actions.refresh')
         }}</template>
       </BaseEmptyState>
 
@@ -348,7 +345,7 @@ onMounted(() => {
           class="sticky bottom-[calc(var(--tab-bar-height)+--spacing(8))] mb-8 flex items-center gap-2 rounded-full bg-action px-4 py-2 font-semibold text-on-action shadow-input"
         >
           <Upload :size="18" />
-          {{ t('tasks.list.tasks.view.drop_files') }}
+          {{ t('tasks.drop_files') }}
         </div>
       </div>
     </Transition>

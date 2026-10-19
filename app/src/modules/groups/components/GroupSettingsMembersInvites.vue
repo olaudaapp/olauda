@@ -77,13 +77,11 @@ function getBadgeClass(invite: GroupInviteLog): string {
 }
 
 function getBadgeLabel(invite: GroupInviteLog): string {
-  if (invite.usedAt !== null)
-    return t('groups.settings.members.invite_links.status.used');
-  if (invite.revokedAt !== null)
-    return t('groups.settings.members.invite_links.status.revoked');
+  if (invite.usedAt !== null) return t('groups.invites.status.used');
+  if (invite.revokedAt !== null) return t('groups.invites.status.revoked');
   if (new Date(invite.expiresAt) <= new Date())
-    return t('groups.settings.members.invite_links.status.expired');
-  return t('groups.settings.members.invite_links.status.active');
+    return t('groups.invites.status.expired');
+  return t('groups.invites.status.active');
 }
 
 function getInviteUrl(token: string): string {
@@ -102,7 +100,7 @@ function getInviteUrl(token: string): string {
         class="gap-2"
         @click="inviteMember"
       >
-        {{ t('groups.settings.members.invite_links.generate_button') }}
+        {{ t('groups.actions.new_invite_link') }}
       </BaseButton>
     </div>
 
@@ -117,20 +115,20 @@ function getInviteUrl(token: string): string {
       class="flex-1"
       :icon="UserRoundPlus"
     >
-      {{ t('groups.settings.members.invite_links.empty') }}
+      {{ t('groups.invites.empty') }}
     </BaseEmptyState>
     <BaseTableWrapper v-else>
       <table>
         <thead>
           <tr>
-            <th>{{ t('groups.settings.members.invite_links.table.link') }}</th>
+            <th>{{ t('groups.invites.columns.link') }}</th>
             <th>
-              {{ t('groups.settings.members.invite_links.table.status') }}
+              {{ t('groups.invites.columns.status') }}
             </th>
-            <th>{{ t('tasks.list.tasks.menu.info_modal.created_by') }}</th>
-            <th>{{ t('tasks.list.tasks.menu.info_modal.created_at') }}</th>
+            <th>{{ t('groups.invites.columns.created_by') }}</th>
+            <th>{{ t('groups.invites.columns.created') }}</th>
             <th>
-              {{ t('groups.settings.members.invite_links.table.expires_at') }}
+              {{ t('groups.invites.columns.expires') }}
             </th>
             <th></th>
           </tr>
@@ -145,38 +143,35 @@ function getInviteUrl(token: string): string {
               {{ getBadgeLabel(invite) }}
             </td>
             <td>
-              {{
-                invite.createdByName ||
-                t('groups.settings.members.invite_links.system')
-              }}
+              {{ invite.createdByName || t('groups.invites.system') }}
             </td>
             <td>
-              {{ formatDate(invite.createdAt, t) }}
+              {{ formatDate(invite.createdAt) }}
             </td>
             <td>
               <template v-if="invite.usedAt"
-                >{{ t('groups.settings.members.invite_links.used_by') }}
+                >{{ t('groups.invites.used_by') }}
                 <strong>{{
-                  invite.usedByName || t('common.selection.unknown')
+                  invite.usedByName || t('common.select.unknown')
                 }}</strong>
-                ({{ formatDate(invite.usedAt, t) }})
+                ({{ formatDate(invite.usedAt) }})
               </template>
               <template v-else-if="invite.revokedAt"
-                >{{ t('groups.settings.members.invite_links.revoked_by') }}
+                >{{ t('groups.invites.revoked_by') }}
                 <strong>{{
-                  invite.revokedByName || t('common.selection.unknown')
+                  invite.revokedByName || t('common.select.unknown')
                 }}</strong>
-                ({{ formatDate(invite.revokedAt, t) }})
+                ({{ formatDate(invite.revokedAt) }})
               </template>
               <template v-else>
-                {{ formatDate(invite.expiresAt, t) }}
+                {{ formatDate(invite.expiresAt) }}
               </template>
             </td>
 
             <td class="py-0! px-2! min-w-0! space-x-2">
               <BaseTooltip
                 v-if="isInviteActive(invite)"
-                :content="t('auth.groups.invite.copy_button')"
+                :content="t('groups.actions.copy_link')"
                 placement="bottom"
               >
                 <BaseButton
@@ -189,9 +184,7 @@ function getInviteUrl(token: string): string {
 
               <BaseTooltip
                 v-if="isInviteActive(invite)"
-                :content="
-                  t('groups.settings.members.invite_links.actions.revoke')
-                "
+                :content="t('groups.actions.revoke')"
                 placement="bottom"
               >
                 <BaseButton

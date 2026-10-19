@@ -1,485 +1,342 @@
 {
+  "group": "Gruppe",
   "list": {
-    "create_group": "Gruppe erstellen",
-    "join_group_text": "Tritt einer bestehenden Gruppe bei oder erstelle eine neue, um loszulegen.",
-    "no_groups": "Noch keine Gruppen",
     "title": "Gruppen",
-    "tooltip": {
-      "create_group": "Gruppe erstellen"
+    "description": "Alle Gruppen, in denen du Mitglied bist",
+    "empty": {
+      "title": "Noch keine Gruppen",
+      "description": "Tritt einer Gruppe mit einem Einladungslink bei oder erstelle eine neue."
+    }
+  },
+  "roles": {
+    "owner": "Besitzer",
+    "admin": "Admin",
+    "moderator": "Moderator",
+    "member": "Mitglied"
+  },
+  "fields": {
+    "name": {
+      "label": "Gruppenname",
+      "placeholder": "Klasse 9b"
+    },
+    "picture": {
+      "label": "Gruppenbild",
+      "description": "Optional"
+    }
+  },
+  "create": {
+    "title": "Neue Gruppe",
+    "settings": "Einstellungen",
+    "dalton": "Daltonunterricht"
+  },
+  "picture": {
+    "crop": {
+      "title": "Bild anpassen",
+      "hint": {
+        "mouse": "Zieh das Bild, um es auszurichten. Scrolle oder benutze den Schieberegler zum Zoomen.",
+        "touch": "Zieh das Bild, um es auszurichten. Benutze den Schieberegler zum Zoomen."
+      },
+      "image": "Bild zum Zuschneiden"
+    },
+    "confirm_delete": {
+      "title": "Gruppenbild löschen?",
+      "description": "Die Gruppe zeigt dann ihre Initialen."
+    }
+  },
+  "join": {
+    "title": "Gruppe beitreten",
+    "description": "Du wurdest eingeladen, dieser Gruppe beizutreten.",
+    "invalid": {
+      "title": "Einladungslink funktioniert nicht",
+      "description": "Er wurde schon verwendet oder ist nicht mehr gültig. Frag nach einem neuen."
     }
   },
   "settings": {
-    "general": {
-      "avatar": {
-        "errors": {
-          "invalid_file": "Wähle eine Bilddatei aus.",
-          "read": "Die Datei konnte nicht gelesen werden.",
-          "upload": "Das Bild konnte nicht hochgeladen werden.",
-          "save": "Das Gruppenbild konnte nicht gespeichert werden.",
-          "delete": "Das Gruppenbild konnte nicht entfernt werden."
-        },
-        "delete_modal": {
-          "title": "Gruppenbild löschen?",
-          "message": "Bist du sicher, dass du das Gruppenbild löschen möchtest?"
-        },
-        "actions": {
-          "change": "Gruppenbild ändern",
-          "upload": "Bild hochladen",
-          "capture": "Bild aufnehmen",
-          "delete": "Bild löschen"
-        },
-        "title": "Gruppenbild",
-        "description": "Wähle optional ein Gruppenbild",
-        "cropper": {
-          "title": "Bild anpassen",
-          "hint": {
-            "mouse": "Zieh das Bild zum Ausrichten. Scrolle oder benutze den Schieberegler zum Zoomen.",
-            "touch": "Zieh das Bild zum Ausrichten. Benutze den Schieberegler zum Zoomen."
-          },
-          "image_alt": "Bild zum Zuschneiden"
-        }
-      },
-      "delete_group": {
-        "warning_text": "Das Löschen der Gruppe ist endgültig und kann nicht rückgängig gemacht werden. Alle damit verbundenen Daten (Aufgaben, Stundenplan, Ankündigungen etc.) werden für alle Mitglieder gelöscht.",
-        "danger_zone_title": "Gefahrenzone",
-        "button": "Gruppe löschen"
-      },
-      "appearance": {
-        "name_placeholder": "Neuer Gruppenname"
-      },
-      "group_type": {
-        "title": "Gruppentyp",
-        "label": "Typ",
-        "description": "Der Gruppentyp bestimmt, wie Fächer und der Stundenplan funktionieren.",
-        "options": {
-          "regular": {
-            "title": "Standard-Gruppe",
-            "description": "1.–10. Klasse, einfache Steuerung für Fächer und Stundenplan für einzelne Klassen"
-          },
-          "abitur": {
-            "title": "Abitur-Gruppe",
-            "description": "Oberstufe, fortgeschrittene Kontrolle über Kurse und Stundenpläne für ganze Jahrgänge"
-          }
-        },
-        "modal": {
-          "title": "Gruppentyp ändern?",
-          "message_regular": "Stunden behalten ihren Kurs, neue Fächer nutzen aber wieder die Kategorien Pflicht-, Wahl- und Zusatzfach und Kurse verlieren ihren GK/LK/ZK-Typ. Bestehende Fächer behalten ihre Kategorie, bis du sie bearbeitest.",
-          "message_abitur": "Jedes Fach wird kursbasiert und jeder Kurs bekommt den Typ GK oder LK – unter einem Zusatzkurs ZK. Bestehende Fächer und Stunden bleiben unverändert, bis du sie bearbeitest."
-        }
-      },
-      "dalton": {
-        "toggle_title": "Dalton",
-        "toggle_description": "Dalton wird zum Aufgabentyp und kann wie ein Fach in den Stundenplan eingetragen werden. Fächer können als Daltonfächer markiert werden.",
-        "modal": {
-          "title": "Dalton ausschalten?",
-          "message": "Alle Daltonstunden werden aus dem Stundenplan entfernt und es können keine neuen Daltonaufträge erstellt werden. Bestehende Daltonaufträge und die Dalton-Markierungen der Fächer bleiben erhalten."
-        }
-      },
-      "no_permission": "Du hast keine Berechtigung, diese Einstellungen zu ändern.",
-      "errors": {
-        "save_group_type": "Der Gruppentyp konnte nicht geändert werden.",
-        "save_dalton": "Die Dalton-Einstellung konnte nicht geändert werden.",
-        "save_name": "Der Gruppenname konnte nicht gespeichert werden."
-      }
-    },
-    "members": {
-      "joined": "{time}",
-      "title": "Mitglieder",
-      "count_one": "1 Mitglied in dieser Gruppe",
-      "count_other": "{count} Mitglieder in dieser Gruppe",
-      "you": "Du",
-      "muted": "Stummgeschaltet",
-      "search_placeholder": "Mitglieder suchen",
-      "info": {
-        "tooltip": "Übersicht des Mitgliedermenüs",
-        "headline": "Verwalte Mitglieder deiner Gruppe",
-        "list_title": "Mitgliedsliste",
-        "list_text": "Hier siehst du alle Mitglieder deiner Gruppe mit ihrer Rolle (Besitzer, Admin, Moderator, Mitglied). Um die Daten der Nutzer zu schützen, wird ein automatisch generierter Alias angezeigt. Dein eigener Eintrag ist mit „Du“ markiert. Wähle ein Mitglied aus, um seine Details zu sehen und es zu verwalten.",
-        "role_title": "Rollen ändern",
-        "role_text": "Die Rolle eines Mitglieds änderst du auf seiner Seite. Du kannst nur Mitglieder verwalten, die unter dir stehen, und nur Rollen vergeben, die unter deiner eigenen liegen – alles andere ist ausgegraut. Deine eigene Rolle kannst du jederzeit herabsetzen. Der Besitzer und Superadmins dürfen alles. Wählen sie bei jemandem „Besitzer“, wird der Besitz übertragen und der bisherige Besitzer wird Admin.",
-        "mute_title": "Mitglieder stummschalten",
-        "mute_text": "Auf seiner Seite schaltest du ein Mitglied mit der Rolle Mitglied stumm. Ein stummgeschaltetes Mitglied kann weiterhin alles in der Gruppe lesen, aber nichts erstellen, bearbeiten oder löschen, keine Dateien hochladen und niemanden einladen. Verlassen und erneutes Beitreten hebt die Stummschaltung nicht auf, eine höhere Rolle schon. Ob ein Mitglied stummgeschaltet ist, sehen nur diejenigen, die es stummschalten dürfen.",
-        "remove_title": "Mitglieder entfernen",
-        "remove_text": "Auf seiner Seite entfernst du ein Mitglied aus der Gruppe. Auch hier kannst du nur Mitglieder entfernen, die unter dir stehen. Der Besitzer kann nicht entfernt werden."
-      },
-      "actions": {
-        "remove": "Aus Gruppe entfernen",
-        "mute": "Stummschalten",
-        "unmute": "Stummschaltung aufheben"
-      },
-      "detail": {
-        "title": "Mitglied",
-        "role": "Rolle",
-        "joined_on": "Mitglied seit",
-        "manage": "Verwalten",
-        "role_hint": "Legt fest, was {name} in dieser Gruppe darf.",
-        "mute": {
-          "label": "Stummschaltung",
-          "hint": "{name} kann weiterhin alles lesen, aber nichts erstellen oder ändern.",
-          "hint_muted": "{name} ist stummgeschaltet und kann die Gruppe nur lesen."
-        },
-        "remove_hint": "{name} kann mit einem Einladungslink wieder beitreten, außer du sperrst die Person zusätzlich.",
-        "not_found": "Kein Mitglied",
-        "not_found_message": "Diese Person ist kein Mitglied der Gruppe mehr.",
-        "show_all": "Alle Mitglieder anzeigen"
-      },
-      "ban_list": {
-        "title": "Gesperrte Nutzer",
-        "empty": "Keine gesperrten Nutzer",
-        "banned_on": "Gesperrt am {date}",
-        "actions": {
-          "unban": "Entsperren"
-        }
-      },
-      "invite_links": {
-        "title": "Einladungslinks",
-        "empty": "Keine Einladungslinks",
-        "generate_button": "Link generieren",
-        "status": {
-          "used": "Verwendet",
-          "revoked": "Widerrufen",
-          "expired": "Abgelaufen",
-          "active": "Aktiv"
-        },
-        "table": {
-          "link": "Link",
-          "status": "Status",
-          "expires_at": "Ablaufdatum"
-        },
-        "system": "System",
-        "actions": {
-          "revoke": "Widerrufen"
-        },
-        "used_by": "Verwendet von",
-        "revoked_by": "Widerrufen von"
-      },
-      "remove_modal": {
-        "title": "Mitglied entfernen?",
-        "confirm": "Bist du sicher, dass du {name} aus der Gruppe entfernen möchtest?",
-        "rejoin_info": "Nutzer können jederzeit wieder beitreten, wenn sie einen Einladungslink für die Gruppe erhalten. Um dies zu verhindern, kannst du sie bannen.",
-        "ban_checkbox": "Banne {name} dauerhaft",
-        "submit_button": "Entfernen"
-      },
-      "transfer_modal": {
-        "title": "Besitz übertragen?",
-        "message_as_owner": "Möchtest du den Besitz der Gruppe wirklich an {name} übertragen? Du wirst danach Admin und verlierst deine Besitzerrechte.",
-        "message_take_over": "Möchtest du den Besitz der Gruppe übernehmen? {owner} verliert die Besitzerrechte und wird danach Admin.",
-        "message_on_behalf": "Möchtest du den Besitz der Gruppe an {name} übertragen? {owner} verliert die Besitzerrechte und wird danach Admin.",
-        "lifts_mute": "Dabei wird auch die Stummschaltung aufgehoben.",
-        "submit": "Übertragen"
-      },
-      "step_down_modal": {
-        "title": "Eigene Rolle herabsetzen?",
-        "message": "Du kannst dir diese Rolle danach nicht selbst zurückgeben. Dafür brauchst du jemanden mit einer höheren Rolle.",
-        "submit": "Herabsetzen"
-      },
-      "promote_muted_modal": {
-        "title": "Stummgeschaltetes Mitglied befördern?",
-        "message": "{name} ist stummgeschaltet. Mit der neuen Rolle wird die Stummschaltung aufgehoben und {name} kann wieder Inhalte erstellen und ändern.",
-        "submit": "Rolle ändern"
-      },
-      "errors": {
-        "load": "Die Mitglieder konnten nicht geladen werden.",
-        "change_role": "Die Rolle konnte nicht geändert werden.",
-        "remove": "Das Mitglied konnte nicht entfernt werden.",
-        "mute": "Das Mitglied konnte nicht stummgeschaltet werden.",
-        "unmute": "Die Stummschaltung konnte nicht aufgehoben werden.",
-        "transfer_ownership": "Der Besitz konnte nicht übertragen werden.",
-        "load_banned": "Die gesperrten Mitglieder konnten nicht geladen werden.",
-        "unban": "Die Sperre konnte nicht aufgehoben werden.",
-        "load_invites": "Die Einladungslinks konnten nicht geladen werden.",
-        "revoke_invite": "Der Einladungslink konnte nicht widerrufen werden."
-      }
-    },
-    "permissions": {
-      "errors": {
-        "load": "Die Berechtigungen konnten nicht geladen werden.",
-        "save": "Die Berechtigung konnte nicht gespeichert werden."
-      },
-      "title": "Berechtigungen",
-      "info": {
-        "tooltip": "Übersicht des Gruppenberechtigungsmenüs",
-        "headline": "Verwalte die Berechtigungen der Gruppenmitglieder"
-      },
-      "list": {
-        "loading": "Berechtigungen werden geladen…",
-        "admin_only_warning": "Nur der Besitzer kann Berechtigungen anpassen."
-      },
-      "categories": {
-        "general": "Gruppeneinstellungen",
-        "tasks": "Aufgaben",
-        "info": "Informationen",
-        "moderation": "Moderation"
-      },
-      "items": {
-        "edit_group_profile": {
-          "title": "Gruppenprofil bearbeiten",
-          "description": "Gruppenbild und -name bearbeiten"
-        },
-        "invite_members": {
-          "title": "Mitglieder einladen",
-          "description": "Neue Einladungslinks erstellen"
-        },
-        "edit_subjects_courses": {
-          "title": "Fächer/Kursliste bearbeiten",
-          "description": "Neue Fächer oder Kurse erstellen und bestehende bearbeiten und löschen"
-        },
-        "edit_schedule": {
-          "title": "Stundenplan bearbeiten",
-          "description": "Stunden und Pausen erstellen, bearbeiten und löschen und Konfiguration ändern"
-        },
-        "create_items": {
-          "title": "Aufgaben erstellen",
-          "description": "Neue Aufgaben erstellen"
-        },
-        "upload_images": {
-          "title": "Bilder hinzufügen",
-          "description": "Dateien hochladen und an Aufgaben anhängen"
-        },
-        "manage_notes": {
-          "title": "Notizen",
-          "description": "Bei allen Aufgaben Notizen hinzufügen, bearbeiten und löschen"
-        },
-        "manage_schedule_changes": {
-          "title": "Stundenplanänderungen",
-          "description": "Stundenplanänderungen hinzufügen und löschen"
-        },
-        "manage_announcements": {
-          "title": "Ankündigungen",
-          "description": "Ankündigungen hinzufügen und löschen"
-        },
-        "moderate_members": {
-          "title": "Mitglieder verwalten",
-          "description": "Mitglieder entfernen und bannen bzw. entbannen, Einladungslinks einsehen und widerrufen"
-        },
-        "mute_members": {
-          "title": "Mitglieder stummschalten",
-          "description": "Mitglieder stummschalten und die Stummschaltung aufheben"
-        },
-        "edit_other_content": {
-          "title": "Inhalte bearbeiten",
-          "description": "Aufgaben von Mitgliedern bearbeiten"
-        },
-        "delete_other_content": {
-          "title": "Inhalte löschen",
-          "description": "Aufgaben und Dateien von Mitgliedern löschen"
-        }
-      },
-      "options": {
-        "all": "Alle",
-        "moderators": "Moderatoren",
-        "admins": "Admins"
-      }
-    },
-    "schedule": {
-      "info": {
-        "tooltip": "Übersicht der Stundenplaneinstellungen",
-        "title": "Stundenplaneinstellungen"
-      },
-      "config": {
-        "title": "Konfiguration",
-        "instruction_text": "Lege Unterrichtsbeginn, Stundenlänge und Pausen fest.",
-        "add_break_button": "Pause hinzufügen",
-        "start_time_label": "Startzeit",
-        "slots_per_day_label": "Stunden pro Tag",
-        "breaks_title": "Pausen",
-        "lesson_length_label": "Stundenlänge",
-        "minutes": "{minutes} Min.",
-        "day_plan_title": "Tagesablauf",
-        "everyone_tab": "Standard",
-        "every_day": "Gilt für jeden Tag.",
-        "only_days": "Gilt für {days}.",
-        "no_day": "Jeder Tag hat eigene Pausen, daher nutzt kein Tag diese.",
-        "day_follows_everyone": "{day} nutzt die Standardpausen. Änderungen hier gelten nur für {day}.",
-        "day_has_own_breaks": "{day} hat eigene Pausen.",
-        "use_everyones_breaks": "Standardpausen verwenden",
-        "break_label": "Pause",
-        "break_length_label": "Länge der Pause nach Stunde {slot}",
-        "shorter": "5 Minuten kürzer",
-        "longer": "5 Minuten länger",
-        "earlier": "5 Minuten früher",
-        "later": "5 Minuten später",
-        "fewer_slots": "Eine Stunde weniger",
-        "more_slots": "Eine Stunde mehr",
-        "move_break": "Pause nach Stunde {slot} verschieben",
-        "remove_break": "Pause entfernen"
-      },
-      "lessons": {
-        "title": "Stunden"
-      },
-      "changes": {
-        "title": "Änderungen",
-        "edit_lesson_title": "Stunde ändern",
-        "editing_summary": "Bearbeite {subject} in Raum {room} am {day}",
-        "editing_summary_no_room": "Bearbeite {subject} am {day}",
-        "new_subject_label": "Neues Fach",
-        "new_room_label": "Neuer Raum",
-        "new_slot_label": "Neue Stunde",
-        "new_duration_label": "Neue Dauer",
-        "new_day_label": "Neuer Tag",
-        "no_change": "Keine Änderung",
-        "cancelled_label": "Ausfall",
-        "no_changes": "Keine Planänderungen",
-        "affected_course_label": "Betroffener Kurs",
-        "all_subject_courses": "Alle Kurse des Fachs",
-        "all_courses": "Alle Kurse",
-        "specific_course": "Spezifischer Kurs",
-        "selected_count": "{count} ausgewählt",
-        "delete_modal": {
-          "title": "Stundenplanänderung löschen?",
-          "message": "Wenn du diese Änderung löschst, wird sie dauerhaft entfernt"
-        },
-        "table": {
-          "date": "Datum",
-          "lesson": "Stunde",
-          "change": "Änderung",
-          "course": "Kurs"
-        }
-      },
-      "editor": {
-        "title": "Editor",
-        "add_lesson_title": "Neue Stunde hinzufügen",
-        "edit_lesson_title": "Stunde bearbeiten",
-        "subject_label": "Fach",
-        "course_label": "Kurs (optional)",
-        "select_course_prompt": "Kein Kurs (ganze Gruppe)",
-        "room_label": "Raum",
-        "room_placeholder": "z.B. A101",
-        "duration_label": "Dauer (Schulstunden)",
-        "save_lesson_button": "Stunde speichern",
-        "delete_lesson_button": "Stunde löschen",
-        "save_all_button": "Änderungen speichern",
-        "cancel_button": "Abbrechen",
-        "add_lesson_slot": "Stunde hinzufügen",
-        "course_hint": "Ohne Kurs gilt die Stunde für die ganze Gruppe.",
-        "no_subjects": "Diese Gruppe hat keine Fächer. Richte sie in den Einstellungen ein, um Stunden hinzuzufügen.",
-        "no_subjects_title": "Noch keine Fächer",
-        "set_up_subjects_button": "Fächer einrichten",
-        "undo": "Rückgängig (Strg+Z)",
-        "redo": "Wiederholen (Strg+Y)"
-      }
-    },
-    "subjects": {
-      "add_placeholder": "Neues Fach hinzufügen…",
-      "search_placeholder": "Fächer suchen",
-      "create_title": "Neues Fach erstellen",
-      "name_label": "Name",
-      "appearance_title": "Darstellung",
-      "custom_label": "Eigener Name",
-      "category_label": "Kategorie",
-      "categories": {
-        "core": "Pflichtfach",
-        "extra": "Zusatzfach",
-        "elective": "Wahlfach",
-        "mandatory": "Pflichtfach",
-        "optional": "Wahlfach",
-        "zk": "Zusatzkurs"
-      },
-      "course_types": {
-        "gk": "Grundkurs (GK)",
-        "lk": "Leistungskurs (LK)",
-        "zk": "Zusatzkurs (ZK)"
-      },
-      "course_types_short": {
-        "gk": "GK",
-        "lk": "LK",
-        "zk": "ZK"
-      },
-      "course_type_label": "Kursart",
-      "course_type_forced_zk": "Jeder Kurs eines Zusatzkurs-Fachs ist ein ZK.",
-      "errors": {
-        "load": "Die Fächer konnten nicht geladen werden.",
-        "create": "Das Fach konnte nicht erstellt werden.",
-        "update": "Das Fach konnte nicht gespeichert werden.",
-        "delete": "Das Fach konnte nicht gelöscht werden.",
-        "create_course": "Der Kurs konnte nicht erstellt werden.",
-        "update_course": "Der Kurs konnte nicht gespeichert werden.",
-        "delete_course": "Der Kurs konnte nicht gelöscht werden.",
-        "name_taken": "Dieser Name ist schon vergeben.",
-        "subject_in_use": "Das Fach wird noch im Stundenplan oder von Kursen verwendet. Entferne zuerst seine Stunden und Kurse."
-      },
-      "delete_modal": {
-        "title": "Dieses Fach löschen?",
-        "message": "Möchtest du dieses Fach wirklich löschen? Bestehende Aufgaben behalten den Fachnamen."
-      },
-      "course_delete_modal": {
-        "title": "Kurs löschen?",
-        "message": "Möchtest du diesen Kurs wirklich löschen? Die Stunden des Kurses werden aus dem Stundenplan entfernt. Seine Aufgaben gelten danach für alle Kurse des Fachs."
-      },
-      "title": "Fächer",
-      "list": {
-        "empty": "Keine Fächer"
-      },
-      "courses_empty": "Keine Kurse",
-      "courses_title": "Kurse",
-      "course_name_label": "Kursname",
-      "course_add_title": "Kurs hinzufügen",
-      "course_edit_title": "Kurs bearbeiten",
-      "courses_count_zero": "0 Kurse",
-      "courses_count_singular": "1 Kurs",
-      "courses_count_plural": "{count} Kurse",
-      "category_mismatch": "Dieses Fach ist noch als „{category}“ gespeichert – eine Kategorie des anderen Gruppentyps. Beim Speichern wird die ausgewählte Kategorie übernommen.",
-      "dalton_label": "Daltonfach",
-      "dalton_badge": "Daltonfach"
-    },
     "title": "Gruppeneinstellungen",
-    "group_fallback": "Gruppe",
-    "announcements": {
-      "delete_modal": {
-        "title": "Ankündigung löschen?",
-        "message": "Möchtest du diese Ankündigung wirklich löschen?"
+    "description": "Mitglieder, Fächer, Stundenplan und Berechtigungen",
+    "no_permission": "Du hast keine Berechtigung, diese Einstellungen zu ändern.",
+    "general": {
+      "title": "Allgemein"
+    },
+    "type": {
+      "title": "Gruppentyp",
+      "label": "Typ",
+      "description": "Bestimmt, wie Fächer und der Stundenplan funktionieren.",
+      "options": {
+        "regular": {
+          "label": "Standardgruppe",
+          "description": "1.–10. Klasse, einfache Fächer und Stundenplan für eine Klasse"
+        },
+        "abitur": {
+          "label": "Abiturgruppe",
+          "description": "Oberstufe, Kurse und Stundenpläne für einen ganzen Jahrgang"
+        }
+      },
+      "confirm_change": {
+        "title": "Gruppentyp ändern?",
+        "description_regular": "Stunden behalten ihren Kurs, aber neue Fächer nutzen wieder die Kategorien Pflicht-, Wahl- und Zusatzfach, und Kurse verlieren ihren Typ GK, LK oder ZK. Bestehende Fächer behalten ihre Kategorie, bis du sie bearbeitest.",
+        "description_abitur": "Jedes Fach wird kursbasiert, und jeder Kurs bekommt den Typ GK oder LK, unter einem Zusatzfach ZK. Bestehende Fächer und Stunden bleiben unverändert, bis du sie bearbeitest."
       }
     },
-    "nav": {
-      "courses": "Meine Kurse",
-      "general": "Allgemein",
-      "members": "Mitglieder",
-      "permissions": "Berechtigungen",
-      "schedule": "Stundenplan",
-      "subjects": "Fächer",
-      "announcements": "Ankündigungen",
-      "subject_info": "Fachinfo"
+    "dalton": {
+      "label": "Dalton",
+      "description": "Macht Dalton zu einem Aufgabentyp, der wie ein Fach in den Stundenplan eingetragen werden kann. Fächer können als Daltonfächer markiert werden.",
+      "confirm_turn_off": {
+        "title": "Dalton ausschalten?",
+        "description": "Alle Daltonstunden werden aus dem Stundenplan entfernt, und es können keine neuen Daltonaufgaben erstellt werden. Bestehende Daltonaufgaben und Daltonfächer bleiben erhalten."
+      }
+    },
+    "danger_zone": "Das Löschen der Gruppe ist endgültig und kann nicht rückgängig gemacht werden. Alle Aufgaben, der Stundenplan und alle Ankündigungen werden für alle Mitglieder gelöscht."
+  },
+  "members": {
+    "title": "Mitglieder",
+    "count": "{count} Mitglied | {count} Mitglieder",
+    "you": "Du",
+    "muted": "Stummgeschaltet",
+    "search": "Mitglieder suchen",
+    "role": "Rolle",
+    "member_since": "Mitglied seit",
+    "manage": "Verwalten",
+    "role_hint": "Legt fest, was {name} in dieser Gruppe darf.",
+    "mute": "Stummschalten",
+    "mute_hint": "{name} kann weiterhin alles lesen, aber nichts erstellen oder ändern.",
+    "mute_hint_muted": "{name} ist stummgeschaltet und kann die Gruppe nur lesen.",
+    "remove_hint": "{name} kann mit einem Einladungslink wieder beitreten, außer du sperrst die Person zusätzlich.",
+    "detail": {
+      "title": "Mitglied"
+    },
+    "not_found": {
+      "title": "Kein Mitglied",
+      "description": "Diese Person ist kein Mitglied der Gruppe mehr."
+    },
+    "banned": {
+      "title": "Gesperrte Mitglieder",
+      "empty": "Keine gesperrten Mitglieder",
+      "since": "Gesperrt am {date}"
+    },
+    "help": {
+      "title": "Über Mitglieder",
+      "sections": [
+        {
+          "title": "Mitgliederliste",
+          "description": "Mitglieder erscheinen unter einem generierten Alias, um ihre Daten zu schützen. Wähle ein Mitglied aus, um es zu verwalten."
+        },
+        {
+          "title": "Rollen",
+          "description": "Du kannst Mitglieder unter deiner Rolle verwalten und nur Rollen unter deiner eigenen vergeben. Deine eigene Rolle kannst du jederzeit herabsetzen. Macht der Besitzer jemanden zum <strong>Besitzer</strong>, geht der Besitz auf diese Person über und der bisherige Besitzer wird Admin."
+        },
+        {
+          "title": "Stummschalten",
+          "description": "Stummgeschaltete Mitglieder können alles lesen, aber nichts erstellen, ändern, hochladen oder einladen. Verlassen und erneutes Beitreten hebt die Stummschaltung nicht auf, eine höhere Rolle schon."
+        },
+        {
+          "title": "Entfernen",
+          "description": "Entfernte Mitglieder können mit einem Einladungslink wieder beitreten, außer du sperrst sie zusätzlich. Der Besitzer kann nicht entfernt werden."
+        }
+      ]
+    },
+    "confirm_remove": {
+      "title": "Mitglied entfernen?",
+      "ban": "{name} dauerhaft sperren"
+    },
+    "confirm_transfer": {
+      "title": "Besitz übertragen?",
+      "description_as_owner": "{name} wird Besitzer, und du wirst Admin.",
+      "description_take_over": "Du wirst Besitzer, und {owner} wird Admin.",
+      "description_on_behalf": "{name} wird Besitzer, und {owner} wird Admin.",
+      "lifts_mute": "Dabei wird auch die Stummschaltung aufgehoben."
+    },
+    "confirm_step_down": {
+      "title": "Eigene Rolle herabsetzen?",
+      "description": "Du kannst dir diese Rolle nicht selbst zurückgeben. Das müsste jemand mit einer höheren Rolle tun."
+    },
+    "confirm_promote_muted": {
+      "title": "Stummgeschaltetes Mitglied befördern?",
+      "description": "{name} ist stummgeschaltet. Die neue Rolle hebt die Stummschaltung auf."
     }
   },
-  "delete_modal": {
-    "title": "Gruppe löschen",
-    "warn_title": "„{name}“ endgültig löschen?",
-    "counts": "Betroffen: {members} · {items}",
-    "counts_members": "{count} Mitglied | {count} Mitglieder",
-    "counts_items": "{count} Aufgabe | {count} Aufgaben",
-    "consequences": {
-      "content": "Alle Aufgaben, Prüfungen und Ankündigungen der Gruppe werden gelöscht.",
-      "schedule": "Fächer, Kurse und der Stundenplan samt Planänderungen werden entfernt.",
-      "members": "Alle Mitglieder verlieren sofort den Zugriff auf die Gruppe.",
-      "invites": "Bestehende Einladungslinks werden ungültig."
+  "invites": {
+    "title": "Einladungslinks",
+    "empty": "Keine Einladungslinks",
+    "system": "System",
+    "used_by": "Verwendet von",
+    "revoked_by": "Widerrufen von",
+    "status": {
+      "active": "Aktiv",
+      "used": "Verwendet",
+      "revoked": "Widerrufen",
+      "expired": "Abgelaufen"
     },
-    "irreversible": "Das Löschen ist endgültig und kann nicht rückgängig gemacht werden.",
-    "confirmation_label": "Gib zur Bestätigung den Gruppennamen {name} ein:",
-    "submit": "Endgültig löschen"
+    "columns": {
+      "link": "Link",
+      "status": "Status",
+      "created_by": "Erstellt von",
+      "created": "Erstellt",
+      "expires": "Läuft ab"
+    },
+    "share": {
+      "title": "Mitglieder einladen",
+      "description": "Teile diesen Link, damit jemand beitreten kann. Jeder Link funktioniert einmal und läuft nach 7 Tagen ab.",
+      "qr_code": "QR-Code des Einladungslinks"
+    }
+  },
+  "permissions": {
+    "title": "Berechtigungen",
+    "owner_only": "Nur der Besitzer kann Berechtigungen ändern.",
+    "help": {
+      "title": "Über Berechtigungen",
+      "description": "Wähle für alles die niedrigste Rolle, die es darf. Höhere Rollen dürfen immer dasselbe."
+    },
+    "categories": {
+      "general": "Gruppeneinstellungen",
+      "tasks": "Aufgaben",
+      "info": "Informationen",
+      "moderation": "Moderation"
+    },
+    "options": {
+      "all": "Alle",
+      "moderators": "Moderatoren",
+      "admins": "Admins"
+    },
+    "items": {
+      "edit_group_profile": {
+        "label": "Gruppenprofil bearbeiten",
+        "description": "Gruppenbild und -namen ändern"
+      },
+      "invite_members": {
+        "label": "Mitglieder einladen",
+        "description": "Einladungslinks erstellen"
+      },
+      "edit_subjects_courses": {
+        "label": "Fächer und Kurse bearbeiten",
+        "description": "Fächer und Kurse erstellen, bearbeiten und löschen"
+      },
+      "edit_schedule": {
+        "label": "Stundenplan bearbeiten",
+        "description": "Stunden und Pausen erstellen, bearbeiten und löschen und den Stundenplan einrichten"
+      },
+      "create_items": {
+        "label": "Aufgaben erstellen",
+        "description": "Neue Aufgaben hinzufügen"
+      },
+      "upload_images": {
+        "label": "Dateien hinzufügen",
+        "description": "Dateien hochladen und an Aufgaben anhängen"
+      },
+      "manage_notes": {
+        "label": "Notizen",
+        "description": "Notizen bei allen Aufgaben hinzufügen, bearbeiten und löschen"
+      },
+      "manage_schedule_changes": {
+        "label": "Planänderungen",
+        "description": "Planänderungen hinzufügen und löschen"
+      },
+      "manage_announcements": {
+        "label": "Ankündigungen",
+        "description": "Ankündigungen veröffentlichen und löschen"
+      },
+      "moderate_members": {
+        "label": "Mitglieder verwalten",
+        "description": "Mitglieder entfernen, sperren und entsperren und Einladungslinks einsehen und widerrufen"
+      },
+      "mute_members": {
+        "label": "Mitglieder stummschalten",
+        "description": "Mitglieder stummschalten und die Stummschaltung aufheben"
+      },
+      "edit_other_content": {
+        "label": "Fremde Inhalte bearbeiten",
+        "description": "Aufgaben anderer Mitglieder bearbeiten"
+      },
+      "delete_other_content": {
+        "label": "Fremde Inhalte löschen",
+        "description": "Aufgaben und Dateien anderer Mitglieder löschen"
+      }
+    }
+  },
+  "confirm_leave": {
+    "title": "„{group}“ verlassen?",
+    "description": "Du kannst nur mit einem neuen Einladungslink wieder beitreten."
+  },
+  "delete": {
+    "title": "Gruppe löschen",
+    "warning": "„{name}“ endgültig löschen?",
+    "affected": "Betroffen: {members} · {tasks}",
+    "content": "Alle Aufgaben, Prüfungen und Ankündigungen der Gruppe werden gelöscht.",
+    "schedule": "Fächer, Kurse und der Stundenplan samt Planänderungen werden entfernt.",
+    "members": "Alle Mitglieder verlieren sofort den Zugriff auf die Gruppe.",
+    "invites": "Bestehende Einladungslinks funktionieren nicht mehr.",
+    "irreversible": "Das kann nicht rückgängig gemacht werden.",
+    "confirm_name": "Gib zur Bestätigung den Gruppennamen {name} ein:"
+  },
+  "banned": {
+    "title": "Gruppe gesperrt",
+    "description": "Diese Gruppe ist gerade gesperrt. Versuche es später erneut."
+  },
+  "actions": {
+    "create": "Neue Gruppe",
+    "switch": "Gruppe wechseln",
+    "leave": "Gruppe verlassen",
+    "invite": "Mitglieder einladen",
+    "join": "Gruppe beitreten",
+    "sign_in_to_join": "Anmelden und beitreten",
+    "later": "Später",
+    "go_to_groups": "Zu den Gruppen",
+    "delete": "Gruppe löschen",
+    "delete_permanently": "Endgültig löschen",
+    "change_picture": "Gruppenbild ändern",
+    "upload_picture": "Bild hochladen",
+    "take_photo": "Foto aufnehmen",
+    "delete_picture": "Bild löschen",
+    "mute": "Stummschalten",
+    "unmute": "Stummschaltung aufheben",
+    "remove_member": "Aus Gruppe entfernen",
+    "unban": "Entsperren",
+    "show_all_members": "Alle Mitglieder anzeigen",
+    "transfer": "Übertragen",
+    "lower_role": "Herabsetzen",
+    "change_role": "Rolle ändern",
+    "new_invite_link": "Neuer Einladungslink",
+    "renew_invite_link": "Link erneuern",
+    "copy_link": "Link kopieren",
+    "revoke": "Widerrufen"
   },
   "errors": {
+    "load_members": "Die Mitglieder konnten nicht geladen werden.",
+    "load_banned": "Die gesperrten Mitglieder konnten nicht geladen werden.",
+    "load_invites": "Die Einladungslinks konnten nicht geladen werden.",
+    "load_permissions": "Die Berechtigungen konnten nicht geladen werden.",
     "create": "Die Gruppe konnte nicht erstellt werden.",
     "join": "Du konntest der Gruppe nicht beitreten.",
+    "leave": "Du konntest die Gruppe nicht verlassen.",
+    "delete": "Die Gruppe konnte nicht gelöscht werden.",
+    "save_name": "Der Gruppenname konnte nicht gespeichert werden.",
+    "save_type": "Der Gruppentyp konnte nicht geändert werden.",
+    "save_dalton": "Die Dalton-Einstellung konnte nicht geändert werden.",
+    "save_picture": "Das Gruppenbild konnte nicht gespeichert werden.",
+    "delete_picture": "Das Gruppenbild konnte nicht entfernt werden.",
+    "upload_picture": "Das Bild konnte nicht hochgeladen werden.",
+    "read_picture": "Die Datei konnte nicht gelesen werden.",
+    "picture_invalid": "Wähle eine Bilddatei aus.",
+    "save_permission": "Die Berechtigung konnte nicht gespeichert werden.",
+    "change_role": "Die Rolle konnte nicht geändert werden.",
+    "remove_member": "Das Mitglied konnte nicht entfernt werden.",
+    "mute": "Das Mitglied konnte nicht stummgeschaltet werden.",
+    "unmute": "Die Stummschaltung konnte nicht aufgehoben werden.",
+    "unban": "Die Sperre konnte nicht aufgehoben werden.",
+    "transfer": "Der Besitz konnte nicht übertragen werden.",
+    "new_invite_link": "Der Einladungslink konnte nicht erstellt werden.",
+    "renew_invite_link": "Der Einladungslink konnte nicht erneuert werden.",
+    "revoke": "Der Einladungslink konnte nicht widerrufen werden.",
     "banned": "Du wurdest aus dieser Gruppe gesperrt.",
     "muted": "Du bist in dieser Gruppe stummgeschaltet.",
-    "leave": "Du konntest die Gruppe nicht verlassen.",
-    "owner_cannot_leave": "Als Besitzer kannst du die Gruppe nicht verlassen. Übertrage den Besitz oder lösche die Gruppe.",
-    "create_invite": "Der Einladungslink konnte nicht erstellt werden.",
-    "renew_invite": "Der Einladungslink konnte nicht erneuert werden.",
-    "delete": "Die Gruppe konnte nicht gelöscht werden."
+    "owner_cannot_leave": "Als Besitzer kannst du die Gruppe nicht verlassen. Übertrage den Besitz oder lösche die Gruppe."
   },
   "success": {
     "delete": "Gruppe gelöscht.",
-    "renew_invite": "Einladungslink erneuert. Der alte funktioniert nicht mehr."
+    "renew_invite_link": "Einladungslink erneuert. Der alte funktioniert nicht mehr."
   },
   "notices": {
-    "already_member": "Du bist schon Mitglied dieser Gruppe."
-  },
-  "banned": {
-    "title": "Deine Gruppe ist leider gerade gesperrt.",
-    "message": "Versuche es später erneut."
-  },
-  "muted": {
-    "notice": "Du wurdest in dieser Gruppe stummgeschaltet. Du kannst weiterhin alles lesen, aber nichts erstellen oder ändern."
+    "already_member": "Du bist schon Mitglied dieser Gruppe.",
+    "muted": "Du bist in dieser Gruppe stummgeschaltet. Du kannst alles lesen, aber nichts erstellen oder ändern."
   }
 }

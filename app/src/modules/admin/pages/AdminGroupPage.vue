@@ -8,8 +8,6 @@ import { useAdminGroupActions } from '@/modules/admin/composables/useAdminGroupA
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import GroupDeleteModal from '@/modules/groups/components/GroupDeleteModal.vue';
 
-const I18N_BASE = 'admin.groups.details';
-
 const props = defineProps<{
   groupId: string;
 }>();
@@ -68,14 +66,14 @@ watchEffect(() => {
       class="self-start -ml-3 mb-2"
       @click="leave"
     >
-      {{ t(`${I18N_BASE}.back`) }}
+      {{ t('admin.groups.title') }}
     </BaseButton>
 
     <div v-if="state === 'loading' && !group" class="flex justify-center p-10">
       <BaseSpinner on="ghost" size="24px" />
     </div>
     <BaseEmptyState v-else-if="state === 'not-found'" class="flex-1">
-      {{ t(`${I18N_BASE}.not_found`) }}
+      {{ t('admin.groups.details.not_found') }}
     </BaseEmptyState>
     <BaseLoadError v-else-if="state === 'failed'" @retry="reload">
       {{ t('admin.groups.errors.load_group') }}
@@ -101,7 +99,7 @@ watchEffect(() => {
             </span>
           </div>
           <div class="text-on-ghost-muted break-all">
-            {{ t(`${I18N_BASE}.owner`) }}
+            {{ t('admin.groups.details.owner') }}
             <RouterLink
               :to="{ name: 'admin-user', params: { userId: group.ownerId } }"
               class="hover:underline"
@@ -119,7 +117,7 @@ watchEffect(() => {
       <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 m-0">
         <div v-for="fact in facts" :key="fact.key" class="min-w-0">
           <dt class="text-sm text-on-ghost-muted">
-            {{ t(`${I18N_BASE}.facts.${fact.key}`) }}
+            {{ t(`admin.groups.details.facts.${fact.key}`) }}
           </dt>
           <dd class="m-0 font-semibold tabular-nums">{{ fact.value }}</dd>
         </div>
@@ -136,7 +134,7 @@ watchEffect(() => {
             <ArrowUpRight :size="20" :stroke-width="1.8" />
           </template>
           <template #label>
-            {{ t(`${I18N_BASE}.open`) }}
+            {{ t('admin.groups.actions.open') }}
           </template>
         </BaseList>
 
@@ -159,7 +157,7 @@ watchEffect(() => {
           :disabled="pendingAction !== null"
           @click="invite"
         >
-          {{ t('auth.groups.invite.invite_members') }}
+          {{ t('groups.actions.invite') }}
         </BaseButton>
 
         <BaseButton
@@ -171,7 +169,7 @@ watchEffect(() => {
           :disabled="pendingAction !== null"
           @click="toggleBan"
         >
-          {{ t(`${I18N_BASE}.unban`) }}
+          {{ t('admin.groups.actions.unban') }}
         </BaseButton>
 
         <BaseButton
@@ -182,7 +180,7 @@ watchEffect(() => {
           :disabled="pendingAction !== null"
           @click="toggleBan"
         >
-          {{ t(`${I18N_BASE}.ban`) }}
+          {{ t('admin.groups.actions.ban') }}
         </BaseButton>
 
         <BaseButton
@@ -192,7 +190,7 @@ watchEffect(() => {
           :disabled="pendingAction !== null"
           @click="requestDelete"
         >
-          {{ t(`${I18N_BASE}.delete`) }}
+          {{ t('groups.actions.delete') }}
         </BaseButton>
       </section>
     </div>

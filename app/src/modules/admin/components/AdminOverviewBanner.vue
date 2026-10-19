@@ -5,8 +5,6 @@ import { useQuery } from '@tanstack/vue-query';
 import { Ban, ChevronRight, UserX } from '@lucide/vue';
 import { accessControlsQuery } from '@/modules/admin/utils/adminQueries';
 
-const I18N_BASE = 'admin.overview.banner';
-
 const { t } = useI18n();
 const query = useQuery(accessControlsQuery());
 
@@ -31,10 +29,10 @@ const banner = computed(() => {
     <component :is="banner.icon" class="shrink-0" :size="32" />
     <span class="flex flex-col gap-1 min-w-0">
       <span class="font-display text-2xl font-bold leading-tight">{{
-        t(`${I18N_BASE}.${banner.key}.title`)
+        t(`admin.overview.banner.${banner.key}.title`)
       }}</span>
       <span class="text-base text-on-ghost">{{
-        t(`${I18N_BASE}.${banner.key}.hint`)
+        t(`admin.overview.banner.${banner.key}.hint`)
       }}</span>
     </span>
     <ChevronRight class="ml-auto shrink-0" :size="24" aria-hidden="true" />

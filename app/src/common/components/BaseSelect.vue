@@ -140,7 +140,7 @@ onClickOutside(
         :size="20"
       />
       <span class="truncate">
-        {{ selectedOption?.label || t('common.selection.placeholder') }}
+        {{ selectedOption?.label || t('common.select.placeholder') }}
         <span v-if="selectedOption?.hint" class="text-on-ghost-muted">{{
           selectedOption.hint
         }}</span>

@@ -4,7 +4,7 @@ import { ApiError } from '@/api/errors';
 import i18n from '@/i18n';
 import { isPasskeyDismissed, passkeyErrorMessage } from './passkeyErrors';
 
-const FALLBACK = 'auth.passkeys.errors.sign_in';
+const FALLBACK = 'auth.errors.sign_in_with_passkey';
 const { t } = i18n.global;
 
 const apiError = (status: number, body: unknown) => new ApiError(status, body);
@@ -45,7 +45,7 @@ describe('passkeyErrorMessage', () => {
       code: 'PASSKEY_UNKNOWN',
     });
     expect(passkeyErrorMessage(err, FALLBACK)).toBe(
-      t('auth.passkeys.errors.not_registered'),
+      t('auth.errors.passkey_unknown'),
     );
   });
 
@@ -55,7 +55,7 @@ describe('passkeyErrorMessage', () => {
       'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED',
     );
     expect(passkeyErrorMessage(err, FALLBACK)).toBe(
-      t('auth.passkeys.errors.already_on_device'),
+      t('auth.errors.passkey_on_device'),
     );
   });
 

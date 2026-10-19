@@ -55,7 +55,7 @@ watch(
   >
     <div class="w-full">
       <div class="text-on-ghost text-base font-bold">
-        {{ t('tasks.list.notes.note') }}
+        {{ t('tasks.notes.title') }}
       </div>
 
       <div
@@ -71,7 +71,7 @@ watch(
           ref="textareaRef"
           :value="modelValue"
           rows="1"
-          :placeholder="t('tasks.list.notes.placeholder')"
+          :placeholder="t('tasks.notes.placeholder')"
           maxlength="2000"
           class="w-full pb-2 border-b-2 shadow-none outline-none focus:border-b-4 border-on-ghost-subtle focus:border-on-ghost transition-[border,border-color] duration-200 ease-in-out resize-none overflow-hidden"
           @input="handleInput"
@@ -82,7 +82,7 @@ watch(
             variant="ghost"
             @click.stop="$emit('edit-cancel')"
           >
-            {{ t('common.buttons.cancel') }}
+            {{ t('common.actions.cancel') }}
           </BaseButton>
           <BaseButton
             :disabled="saving"
@@ -90,14 +90,14 @@ watch(
             :loading="saving"
             @click.stop="$emit('edit-save')"
           >
-            {{ t('common.buttons.save') }}
+            {{ t('common.actions.save') }}
           </BaseButton>
         </BaseRow>
       </div>
     </div>
 
     <div v-if="!editing && canEdit" class="flex gap-1 items-start -mr-2 -my-1">
-      <BaseTooltip :content="t('common.buttons.edit')" placement="bottom">
+      <BaseTooltip :content="t('common.actions.edit')" placement="bottom">
         <BaseButton
           variant="ghost"
           :icon="Pencil"
@@ -108,7 +108,7 @@ watch(
 
       <BaseTooltip
         v-if="note"
-        :content="t('common.buttons.delete')"
+        :content="t('common.actions.delete')"
         placement="bottom"
       >
         <BaseButton

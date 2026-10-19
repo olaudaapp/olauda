@@ -18,10 +18,10 @@ export function useGroupMemberRoles() {
   const { t } = useI18n();
 
   const roleLabels = computed<Record<MemberRole, string>>(() => ({
-    owner: t('common.roles.owner'),
-    admin: t('common.roles.admin'),
-    moderator: t('common.roles.moderator'),
-    user: t('common.roles.member'),
+    owner: t('groups.roles.owner'),
+    admin: t('groups.roles.admin'),
+    moderator: t('groups.roles.moderator'),
+    user: t('groups.roles.member'),
   }));
 
   function roleOptionsFor(member: GroupMember) {

@@ -16,10 +16,8 @@ const radioName = useId();
 const groupTypeOptions = computed(() =>
   GROUP_TYPES.map((type) => ({
     value: type,
-    title: t(`groups.settings.general.group_type.options.${type}.title`),
-    description: t(
-      `groups.settings.general.group_type.options.${type}.description`,
-    ),
+    title: t(`groups.settings.type.options.${type}.label`),
+    description: t(`groups.settings.type.options.${type}.description`),
   })),
 );
 </script>
@@ -27,7 +25,7 @@ const groupTypeOptions = computed(() =>
 <template>
   <fieldset class="flex flex-col w-full" :disabled="disabled">
     <legend class="block text-on-ghost-muted text-sm mb-1.5">
-      {{ t('groups.settings.general.group_type.label') }}
+      {{ t('groups.settings.type.label') }}
     </legend>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <label

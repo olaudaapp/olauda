@@ -49,9 +49,11 @@ export function useAdminAnnouncements() {
 
   async function remove(announcement: AdminSystemAnnouncement) {
     const confirmed = await confirmModal.ask({
-      title: t('admin.announcements.delete_modal.title'),
-      content: t(`admin.announcements.delete_modal.${announcement.status}`),
-      submitText: t('common.buttons.delete'),
+      title: t('announcements.confirm_delete.title'),
+      content: t(
+        `admin.announcements.confirm_delete.description_${announcement.status}`,
+      ),
+      submitText: t('common.actions.delete'),
       danger: true,
     });
     if (confirmed) deletion.mutate(announcement.id);

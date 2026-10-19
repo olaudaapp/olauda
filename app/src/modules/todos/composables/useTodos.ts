@@ -23,7 +23,7 @@ export function useTodos() {
 
   const query = useQuery(todosQuery());
   useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t('tasks.private_tasks.errors.load')),
+    apiErrorMessage(error, t('todos.errors.load')),
   );
 
   /** Mirrors what the server confirmed it now holds. */
@@ -72,9 +72,7 @@ export function useTodos() {
     onSuccess: ({ id, position, updatedAt }) =>
       patchCachedTodo(id, { position, updatedAt }),
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(error, t('tasks.private_tasks.errors.reorder')),
-      ),
+      toast.error(apiErrorMessage(error, t('todos.errors.reorder'))),
     onSettled: (_, error) => {
       // The last move through decides: the cache holds the server's order now.
       if (queryClient.isMutating({ mutationKey: todoKeys.order() }) > 1) {
@@ -121,9 +119,7 @@ export function useTodos() {
       ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: todoKeys.all }),
     onError: (error) =>
-      toast.error(
-        apiErrorMessage(error, t('tasks.private_tasks.errors.duplicate')),
-      ),
+      toast.error(apiErrorMessage(error, t('todos.errors.duplicate'))),
   });
 
   const removal = useMutation({
@@ -145,9 +141,9 @@ export function useTodos() {
 
   const confirmDeletePrivateTask = () =>
     confirmModal.ask({
-      title: t('tasks.list.tasks.menu.delete.title'),
-      content: t('tasks.private_tasks.delete_confirm'),
-      submitText: t('common.buttons.delete'),
+      title: t('todos.confirm_delete.title'),
+      content: t('todos.confirm_delete.description'),
+      submitText: t('common.actions.delete'),
       danger: true,
     });
 

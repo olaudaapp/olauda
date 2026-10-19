@@ -22,7 +22,7 @@ const copied = ref(false);
 const saved = ref(false);
 
 const fileContent = computed(() =>
-  [t('auth.recovery_codes.file_header'), '', ...props.codes, ''].join('\n'),
+  [t('account.recovery_codes.file_header'), '', ...props.codes, ''].join('\n'),
 );
 
 async function copyCodes() {
@@ -33,7 +33,7 @@ async function copyCodes() {
       copied.value = false;
     }, COPIED_FEEDBACK_MS);
   } catch {
-    toast.error(t('auth.recovery_codes.errors.copy'));
+    toast.error(t('account.errors.copy_recovery_codes'));
   }
 }
 
@@ -54,12 +54,12 @@ function downloadCodes() {
 <template>
   <div class="flex flex-col gap-4">
     <p class="text-sm/relaxed text-on-ghost-muted m-0! font-sans">
-      {{ t('auth.recovery_codes.instruction') }}
+      {{ t('account.recovery_codes.description') }}
     </p>
 
     <ul
       class="grid grid-cols-2 gap-x-6 gap-y-2 p-4 m-0 list-none bg-surface border border-ghost-border rounded-lg shadow-input"
-      :aria-label="t('auth.recovery_codes.title')"
+      :aria-label="t('account.recovery_codes.title')"
     >
       <li
         v-for="code in props.codes"
@@ -73,20 +73,20 @@ function downloadCodes() {
     <BaseRow justify="end">
       <BaseButton variant="ghost" @click="copyCodes">
         <component :is="copied ? Check : Copy" :size="16" />
-        {{ copied ? t('common.buttons.copied') : t('common.buttons.copy') }}
+        {{ copied ? t('common.states.copied') : t('common.actions.copy') }}
       </BaseButton>
       <BaseButton variant="ghost" @click="downloadCodes">
         <Download :size="16" />
-        {{ t('auth.recovery_codes.download') }}
+        {{ t('common.actions.download') }}
       </BaseButton>
     </BaseRow>
 
     <BaseCheckbox v-model="saved">
-      {{ t('auth.recovery_codes.confirm_saved') }}
+      {{ t('account.recovery_codes.saved') }}
     </BaseCheckbox>
 
     <BaseButton variant="action" full :disabled="!saved" @click="emit('done')">
-      {{ t('auth.recovery_codes.done') }}
+      {{ t('common.actions.done') }}
     </BaseButton>
   </div>
 </template>

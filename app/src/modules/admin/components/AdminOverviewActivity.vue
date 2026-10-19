@@ -29,7 +29,7 @@ const formatCount = (value: number) => n(value, { maximumFractionDigits: 1 });
 
 const charts = computed(() =>
   CHARTS.map((chart) => {
-    const title = t(`admin.overview.chart.${chart.i18nKey}`);
+    const title = t(`admin.charts.${chart.i18nKey}`);
     return {
       key: chart.i18nKey,
       title,
@@ -51,12 +51,12 @@ const charts = computed(() =>
 <template>
   <section v-if="days.length" class="flex flex-col gap-3">
     <header class="flex items-baseline justify-between gap-2">
-      <h3>{{ t('admin.overview.chart.title') }}</h3>
+      <h3>{{ t('admin.charts.last_30_days') }}</h3>
       <RouterLink
         :to="{ name: 'admin-analytics' }"
         class="flex items-center gap-0.5 text-sm font-semibold text-on-ghost-muted transition-hover hover:text-on-ghost"
       >
-        {{ t('admin.nav.analytics') }}
+        {{ t('admin.analytics.title') }}
         <ChevronRight :size="16" aria-hidden="true" />
       </RouterLink>
     </header>

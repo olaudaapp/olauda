@@ -1,51 +1,148 @@
 {
+  "title": "Stundenplan",
+  "short_title": "Plan",
+  "description": "Deine Stunden und Planänderungen",
+  "period": "{slot}. Stunde",
+  "periods": "{first}.–{last}. Stunde",
+  "minutes": "{minutes} Min.",
   "break": "{minutes} Min. Pause",
   "break_left": "Noch {minutes} Min. Pause",
-  "cancelled": "Ausfall",
   "free": "Frei",
   "free_left": "Noch {minutes} Min. bis zur nächsten Stunde",
   "free_time_left": "Noch {minutes} Min. frei",
-  "free_minutes": "{minutes} Min.",
-  "free_with_breaks": "{minutes} Min. inkl. Pausen",
-  "infopop": {
-    "description": "Die digitale Version",
+  "free_with_breaks": "{minutes} Min. inklusive Pausen",
+  "cancelled": "Fällt aus",
+  "room_change": "Raum {room} statt {original}",
+  "day_end": "Schluss",
+  "help": {
+    "title": "Über den Stundenplan",
+    "description": "Der Stundenplan deiner Gruppe, immer aktuell.",
     "sections": [
       {
         "title": "Personalisierte Kurse",
-        "text": "Wenn du hinterlegt hast, welche <strong>Kurse/Wahlfächer</strong> du belegst, kannst du automatisch alle Stunden von anderen Kursen, die dich nicht betreffen, <strong>ausblenden</strong> lassen. So siehst du nur deine eigenen Stunden. Deine Auswahl kannst du in den Gruppeneinstellungen unter <strong>Meine Kurse</strong> anpassen. Wenn du trotzdem alle Stunden sehen willst, kannst du die Anzeigeoption in deinem <strong>Kontomenü</strong> entsprechend einstellen."
+        "description": "Wenn du gespeichert hast, welche Kurse du belegst, werden Stunden anderer Kurse ausgeblendet. Ändere deine Kurse in den Gruppeneinstellungen unter <strong>Meine Kurse</strong> oder zeige alle Stunden mit <strong>Angezeigte Kurse</strong> in deinem Kontomenü."
       },
       {
         "title": "Live-Änderungen",
-        "text": "Vertretungen, Ausfälle, Raumänderungen usw. werden von Moderatoren und Admins eingetragen – sofern in den Gruppenberechtigungen nicht anders festgelegt – und erscheinen direkt im digitalen Stundenplan."
+        "description": "Moderatoren und Admins tragen Vertretungen, Ausfälle und Raumänderungen ein, sofern die Berechtigungen deiner Gruppe nichts anderes festlegen. Sie erscheinen sofort im Stundenplan."
       }
     ],
-    "tooltip": "Überblick und Funktionen zum Stundenplan"
+    "image": "Eine ausfallende Stunde im Stundenplan"
   },
-  "loading": "Lade Stundenplan…",
-  "minutes_short": "{minutes} Min",
-  "period": "{slot}. Std.",
-  "periods": "{first}.–{last}. Std.",
-  "title": "Stundenplan",
-  "previous_week": "Vorherige Woche",
-  "next_week": "Nächste Woche",
-  "today": "Heute",
-  "day_end": "Schluss",
   "lesson": {
-    "change": "Stunde ändern",
     "tasks": "Aufgaben",
-    "dalton_tasks": "Dalton-Aufgaben",
+    "dalton_tasks": "Daltonaufgaben",
+    "no_tasks": "Keine Aufgaben zu dieser Stunde.",
+    "no_dalton_tasks": "Keine offenen Daltonaufgaben.",
+    "not_found": {
+      "title": "Stunde nicht gefunden",
+      "description": "Die Stunde wurde vielleicht aus dem Stundenplan entfernt."
+    }
+  },
+  "changes": {
+    "title": "Planänderungen",
+    "empty": "Keine Planänderungen",
+    "form": {
+      "title": "Stunde ändern",
+      "summary": "{subject} in Raum {room} am {day} ändern",
+      "summary_no_room": "{subject} am {day} ändern"
+    },
+    "fields": {
+      "cancelled": "Fällt aus",
+      "course": "Betroffener Kurs",
+      "subject": "Neues Fach",
+      "room": "Neuer Raum",
+      "slot": "Neue Stunde",
+      "duration": "Neue Dauer",
+      "day": "Neuer Tag"
+    },
+    "no_change": "Keine Änderung",
+    "all_subject_courses": "Alle Kurse des Fachs",
+    "all_courses": "Alle Kurse",
+    "specific_course": "Ein Kurs",
+    "columns": {
+      "date": "Datum",
+      "lesson": "Stunde",
+      "course": "Kurs",
+      "change": "Änderung"
+    },
+    "confirm_delete": {
+      "title": "Planänderung löschen?",
+      "description": "Die Stunde wird wieder wie ursprünglich geplant angezeigt."
+    }
+  },
+  "editor": {
+    "title": "Editor",
+    "lessons": "Stunden",
+    "selected": "{count} ausgewählt",
+    "new_lesson": "Neue Stunde",
+    "edit_lesson": "Stunde bearbeiten",
+    "fields": {
+      "subject": "Fach",
+      "course": {
+        "label": "Kurs",
+        "hint": "Ohne Kurs gilt die Stunde für die ganze Gruppe.",
+        "none": "Kein Kurs (ganze Gruppe)"
+      },
+      "room": {
+        "label": "Raum",
+        "placeholder": "A101"
+      },
+      "duration": "Dauer in Stunden"
+    },
+    "no_subjects": {
+      "title": "Noch keine Fächer",
+      "description": "Richte die Fächer der Gruppe ein, um Stunden hinzuzufügen."
+    }
+  },
+  "config": {
+    "title": "Einrichtung",
+    "description": "Lege Unterrichtsbeginn, Stundenlänge und Pausen fest.",
+    "start_time": "Unterrichtsbeginn",
+    "periods_per_day": "Stunden pro Tag",
+    "lesson_length": "Stundenlänge",
+    "breaks": "Pausen",
+    "day_plan": "Tagesablauf",
+    "standard": "Standard",
+    "break": "Pause",
+    "break_length": "Länge der Pause nach der {slot}. Stunde",
+    "every_day": "Gilt für jeden Tag.",
+    "only_days": "Gilt für {days}.",
+    "no_day": "Jeder Tag hat eigene Pausen, daher nutzt kein Tag diese.",
+    "day_follows_standard": "{day} nutzt die Standardpausen. Änderungen hier gelten nur für {day}.",
+    "day_has_own_breaks": "{day} hat eigene Pausen."
+  },
+  "actions": {
+    "previous_week": "Vorherige Woche",
+    "next_week": "Nächste Woche",
+    "today": "Heute",
+    "change_lesson": "Stunde ändern",
     "add_task": "Aufgabe hinzufügen",
-    "no_tasks": "In dieser Stunde ist nichts fällig.",
-    "no_dalton_tasks": "Keine offenen Dalton-Aufgaben.",
-    "not_found": "Stunde nicht gefunden",
-    "not_found_message": "Sie wurde vielleicht aus dem Stundenplan entfernt.",
-    "back_to_schedule": "Zum Stundenplan"
+    "back_to_schedule": "Zum Stundenplan",
+    "set_up": "Stundenplan einrichten",
+    "set_up_subjects": "Fächer einrichten",
+    "add_lesson": "Stunde hinzufügen",
+    "save_lesson": "Stunde speichern",
+    "delete_lesson": "Stunde löschen",
+    "save_changes": "Änderungen speichern",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "add_break": "Pause hinzufügen",
+    "remove_break": "Pause entfernen",
+    "move_break": "Pause nach der {slot}. Stunde verschieben",
+    "use_standard_breaks": "Standardpausen verwenden",
+    "shorter": "5 Minuten kürzer",
+    "longer": "5 Minuten länger",
+    "earlier": "5 Minuten früher",
+    "later": "5 Minuten später",
+    "fewer_periods": "Eine Stunde weniger",
+    "more_periods": "Eine Stunde mehr"
   },
   "errors": {
     "load": "Der Stundenplan konnte nicht geladen werden.",
     "load_changes": "Die Planänderungen konnten nicht geladen werden.",
+    "save": "Der Stundenplan konnte nicht gespeichert werden. Es wurden keine Änderungen übernommen.",
     "save_change": "Die Änderung konnte nicht gespeichert werden.",
-    "delete_change": "Die Änderung konnte nicht gelöscht werden.",
-    "save": "Der Stundenplan konnte nicht gespeichert werden. Es wurden keine Änderungen übernommen."
+    "delete_change": "Die Änderung konnte nicht gelöscht werden."
   }
 }

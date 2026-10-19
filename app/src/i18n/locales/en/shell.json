@@ -1,0 +1,30 @@
+{
+  "sidebar": {
+    "actions": {
+      "collapse": "Collapse Sidebar",
+      "expand": "Expand Sidebar",
+      "toggle": "Show or Hide Sidebar"
+    }
+  },
+  "tab_bar": {
+    "label": "Main Navigation"
+  },
+  "not_found": {
+    "title": "Page Not Found",
+    "description": "This page doesn’t exist or isn’t available anymore."
+  },
+  "connection": {
+    "offline": "No internet connection",
+    "online": "Back online",
+    "unreachable": {
+      "title": "Olauda Isn’t Responding",
+      "description": "It may be updating right now. You stay signed in."
+    }
+  },
+  "legal": {
+    "label": "Legal",
+    "imprint": "Legal Notice",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use"
+  }
+}

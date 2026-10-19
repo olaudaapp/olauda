@@ -27,7 +27,7 @@ type PlaceholderMessage = { title: string; description: string };
 
 // Pick one title/description pair per form instance so both fields match.
 const placeholders = computed<PlaceholderMessage[]>(() =>
-  i18n.tm('tasks.private_tasks.form_placeholders'),
+  i18n.tm('todos.form.placeholders'),
 );
 const placeholderIndex = Math.floor(Math.random() * placeholders.value.length);
 const placeholder = computed(() => {
@@ -93,18 +93,14 @@ async function submit() {
     @cancel="$emit('cancel')"
   >
     <template #title>
-      {{
-        initial
-          ? t('tasks.private_tasks.form.edit_title')
-          : t('tasks.private_tasks.form.new_title')
-      }}
+      {{ initial ? t('todos.form.edit') : t('todos.form.new') }}
     </template>
 
     <template #content>
       <BaseFormContent :error="submitError">
         <BaseFormGroup id="private-task-title-input" :error="titleError">
           <BaseLabel for="private-task-title-input" required>{{
-            t('tasks.list.task_form.title')
+            t('tasks.fields.title')
           }}</BaseLabel>
           <BaseInput
             id="private-task-title-input"
@@ -117,7 +113,7 @@ async function submit() {
 
         <BaseFormGroup id="private-task-description-input">
           <BaseLabel for="private-task-description-input" :required="false">{{
-            t('tasks.list.task_form.description')
+            t('tasks.fields.description')
           }}</BaseLabel>
           <BaseInput
             id="private-task-description-input"
@@ -132,7 +128,7 @@ async function submit() {
     </template>
 
     <template #action-text>
-      {{ initial ? t('common.buttons.save') : t('common.buttons.create') }}
+      {{ initial ? t('common.actions.save') : t('common.actions.create') }}
     </template>
   </BaseModal>
 </template>

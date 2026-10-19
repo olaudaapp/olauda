@@ -242,13 +242,13 @@ const legend = computed(() =>
 
 const headerSummary = computed(() => {
   if (legend.value.length !== 1) {
-    return t(`admin.overview.chart.series_summary.${props.summary}`);
+    return t(`admin.charts.series_summary.${props.summary}`);
   }
   const value = legend.value[0]!.summary;
   if (props.summary === 'total') {
-    return t('admin.overview.chart.total', { count: value });
+    return t('admin.charts.total', { count: value });
   }
-  return t('admin.overview.chart.average', { value });
+  return t('admin.charts.average', { value });
 });
 
 /** Every series at one instant, with the value's height in the plot where there is one. */

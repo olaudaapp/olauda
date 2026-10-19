@@ -19,7 +19,7 @@ const { t } = useI18n();
     <AlertCircle :size="20" class="shrink-0 text-danger" />
     <span class="flex-1 min-w-0 text-left"><slot></slot></span>
     <BaseButton size="sm" @click="$emit('retry')">
-      {{ t('common.buttons.retry') }}
+      {{ t('common.actions.retry') }}
     </BaseButton>
   </div>
 </template>

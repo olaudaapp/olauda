@@ -23,9 +23,9 @@ export function mfaErrorMessage(err: unknown, fallbackKey: string): string {
     case 'MFA_CHALLENGE_EXPIRED':
       return t('auth.errors.session_expired');
     case 'MFA_LOCKED':
-      return t('auth.mfa.errors.locked', retryAfterMinutes(err));
+      return t('auth.errors.two_factor_locked', retryAfterMinutes(err));
     case 'INVALID_SECOND_FACTOR':
-      return t('auth.mfa.errors.code_invalid');
+      return t('auth.errors.code_invalid');
   }
   return apiErrorMessage(err, t(fallbackKey));
 }
@@ -55,7 +55,7 @@ export function useMfa() {
       );
       return { ok: true, data: recoveryCodesLeft ?? null };
     } catch (err: unknown) {
-      return mfaFailure(err, 'auth.mfa.errors.verify');
+      return mfaFailure(err, 'auth.errors.verify_code');
     }
   }
 

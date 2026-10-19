@@ -76,7 +76,7 @@ export function usePasskeySignIn(onSignedIn: () => void | Promise<void>) {
 
   function reportFailure(err: unknown): void {
     if (!active || isPasskeyDismissed(err)) return;
-    toast.error(passkeyErrorMessage(err, 'auth.passkeys.errors.sign_in'));
+    toast.error(passkeyErrorMessage(err, 'auth.errors.sign_in_with_passkey'));
   }
 
   /**

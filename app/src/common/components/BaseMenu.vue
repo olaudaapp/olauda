@@ -400,7 +400,7 @@ defineExpose({ menuEl: desktopMenuEl, startClose });
             :icon="ChevronLeft"
             class="ml-1 w-fit"
             @click="popView"
-            >{{ t('common.buttons.back') }}</BaseButton
+            >{{ t('common.actions.back') }}</BaseButton
           >
         </div>
       </div>

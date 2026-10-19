@@ -17,7 +17,7 @@ const { t } = useI18n();
 
 <template>
   <BaseEmptyState v-if="announcements.length === 0" :icon="Megaphone">
-    {{ t('announcements.list.empty_state') }}
+    {{ t('announcements.empty') }}
   </BaseEmptyState>
   <ul v-else class="flex flex-col">
     <template
@@ -32,10 +32,10 @@ const { t } = useI18n();
         <div class="flex justify-between items-center gap-2">
           <div class="flex min-w-0 items-center gap-2 text-sm">
             <time :datetime="ann.publishedAt" class="text-on-ghost-muted">{{
-              formatDate(ann.publishedAt, t)
+              formatDate(ann.publishedAt)
             }}</time>
             <span v-if="ann.important" class="font-bold text-danger">
-              {{ t('announcements.list.important') }}
+              {{ t('announcements.important') }}
             </span>
           </div>
           <slot name="actions" :announcement="ann"></slot>

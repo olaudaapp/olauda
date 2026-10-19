@@ -8,8 +8,6 @@ import { useAdminUserActions } from '@/modules/admin/composables/useAdminUserAct
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import AdminUserMemberships from '@/modules/admin/components/AdminUserMemberships.vue';
 
-const I18N_BASE = 'admin.users.details';
-
 const props = defineProps<{
   userId: string;
 }>();
@@ -43,11 +41,13 @@ const facts = computed(() => {
       key: 'last_login',
       value: u.lastLoginAt
         ? fmtDateTime(u.lastLoginAt)
-        : t(`${I18N_BASE}.facts.never`),
+        : t('admin.users.details.facts.never'),
     },
     {
       key: 'mfa',
-      value: t(`${I18N_BASE}.facts.${u.mfaEnabled ? 'mfa_on' : 'mfa_off'}`),
+      value: t(
+        `admin.users.details.facts.${u.mfaEnabled ? 'mfa_on' : 'mfa_off'}`,
+      ),
     },
     { key: 'groups', value: String(memberships.value.length) },
   ];
@@ -79,14 +79,14 @@ watchEffect(() => {
       class="self-start -ml-3 mb-2"
       @click="leave"
     >
-      {{ t(`${I18N_BASE}.back`) }}
+      {{ t('admin.users.title') }}
     </BaseButton>
 
     <div v-if="state === 'loading' && !user" class="flex justify-center p-10">
       <BaseSpinner on="ghost" size="24px" />
     </div>
     <BaseEmptyState v-else-if="state === 'not-found'" class="flex-1">
-      {{ t(`${I18N_BASE}.not_found`) }}
+      {{ t('admin.users.details.not_found') }}
     </BaseEmptyState>
     <BaseLoadError v-else-if="state === 'failed'" @retry="reload">
       {{ t('admin.users.errors.load_user') }}
@@ -119,7 +119,7 @@ watchEffect(() => {
       <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 m-0">
         <div v-for="fact in facts" :key="fact.key" class="min-w-0">
           <dt class="text-sm text-on-ghost-muted">
-            {{ t(`${I18N_BASE}.facts.${fact.key}`) }}
+            {{ t(`admin.users.details.facts.${fact.key}`) }}
           </dt>
           <dd class="m-0 font-semibold tabular-nums">{{ fact.value }}</dd>
         </div>
@@ -142,7 +142,7 @@ watchEffect(() => {
           v-if="user.isSuperadmin"
           :class="{ 'border-b border-ghost-border': user.mfaEnabled }"
         >
-          {{ t(`${I18N_BASE}.manage.superadmin_hint`) }}
+          {{ t('admin.users.details.superadmin_hint') }}
         </p>
 
         <BaseButton
@@ -154,7 +154,7 @@ watchEffect(() => {
           :disabled="pendingAction !== null"
           @click="resetMfa"
         >
-          {{ t(`${I18N_BASE}.manage.reset_mfa`) }}
+          {{ t('admin.users.actions.reset_mfa') }}
         </BaseButton>
 
         <BaseButton
@@ -166,7 +166,7 @@ watchEffect(() => {
           :disabled="pendingAction !== null"
           @click="toggleBan"
         >
-          {{ t(`${I18N_BASE}.manage.unban`) }}
+          {{ t('admin.users.actions.unban') }}
         </BaseButton>
 
         <BaseButton
@@ -177,7 +177,7 @@ watchEffect(() => {
           :disabled="pendingAction !== null"
           @click="toggleBan"
         >
-          {{ t(`${I18N_BASE}.manage.ban`) }}
+          {{ t('admin.users.actions.ban') }}
         </BaseButton>
 
         <div v-if="!user.isSuperadmin" class="flex flex-col gap-2">
@@ -188,16 +188,16 @@ watchEffect(() => {
             :disabled="ownsGroup || pendingAction !== null"
             @click="onDelete"
           >
-            {{ t(`${I18N_BASE}.manage.delete.button`) }}
+            {{ t('admin.users.actions.delete') }}
           </BaseButton>
           <p v-if="ownsGroup" class="m-0! text-sm text-on-ghost-muted">
-            {{ t(`${I18N_BASE}.manage.delete.owns_group`) }}
+            {{ t('admin.users.details.owns_group') }}
           </p>
         </div>
       </section>
 
       <section class="flex flex-col gap-3">
-        <h3>{{ t(`${I18N_BASE}.groups`) }}</h3>
+        <h3>{{ t('admin.users.details.groups') }}</h3>
         <AdminUserMemberships
           :memberships="memberships"
           :changing-group-id="changingGroupId"

@@ -78,7 +78,7 @@ async function handleLink() {
           class="max-sm:w-full"
           @click="handleUnlink"
         >
-          {{ t('auth.connected_accounts.actions.unlink') }}
+          {{ t('account.actions.unlink') }}
         </BaseButton>
 
         <BaseButton
@@ -88,7 +88,7 @@ async function handleLink() {
           class="max-sm:w-full"
           @click="handleLink"
         >
-          {{ t('auth.connected_accounts.actions.link') }}
+          {{ t('account.actions.link') }}
         </BaseButton>
       </div>
     </template>

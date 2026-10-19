@@ -13,9 +13,9 @@ const headingId = useId();
 const radioName = useId();
 
 const themeOptions = computed<{ value: ThemeMode; label: string }[]>(() => [
-  { value: 'light', label: t('common.theme.light') },
-  { value: 'dark', label: t('common.theme.dark') },
-  { value: 'system', label: t('common.theme.system') },
+  { value: 'light', label: t('account.settings.theme.options.light') },
+  { value: 'dark', label: t('account.settings.theme.options.dark') },
+  { value: 'system', label: t('account.settings.theme.options.system') },
 ]);
 
 function selectTheme(theme: ThemeMode) {
@@ -27,7 +27,7 @@ function selectTheme(theme: ThemeMode) {
 <template>
   <div class="flex flex-col gap-8">
     <section class="flex flex-col gap-4">
-      <h3 :id="headingId">{{ t('common.theme.theme') }}</h3>
+      <h3 :id="headingId">{{ t('account.settings.theme.label') }}</h3>
 
       <div
         role="radiogroup"

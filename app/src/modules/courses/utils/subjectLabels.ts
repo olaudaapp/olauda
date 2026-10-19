@@ -1,5 +1,5 @@
-import deCommon from '@/i18n/locales/de/common.json';
-import enCommon from '@/i18n/locales/en/common.json';
+import deCourses from '@/i18n/locales/de/courses.json';
+import enCourses from '@/i18n/locales/en/courses.json';
 import { DALTON_SUBJECT_KEY, type CourseType } from '@/modules/courses/types';
 
 type Translate = (key: string) => string;
@@ -17,8 +17,8 @@ export function subjectLabel(
 ): string {
   const key =
     name === DALTON_SUBJECT_KEY ? DALTON_SUBJECT_KEY : builtInSubjectKey(name);
-  return key && te(`common.subjects.${key}`)
-    ? t(`common.subjects.${key}`)
+  return key && te(`courses.subjects.${key}`)
+    ? t(`courses.subjects.${key}`)
     : name;
 }
 
@@ -32,11 +32,11 @@ export function courseLabel(
   te: TranslationExists,
 ): string {
   const key = builtInSubjectKey(name);
-  if (key && te(`common.subjects.${key}`)) return t(`common.subjects.${key}`);
+  if (key && te(`courses.subjects.${key}`)) return t(`courses.subjects.${key}`);
 
   return name
-    .replace(/^Herr\s+/, `${t('common.titles.abbr.mr')} `)
-    .replace(/^Frau\s+/, `${t('common.titles.abbr.ms')} `);
+    .replace(/^Herr\s+/, `${t('courses.teacher_titles.mr')} `)
+    .replace(/^Frau\s+/, `${t('courses.teacher_titles.ms')} `);
 }
 
 /**
@@ -48,7 +48,7 @@ export function courseTypeHint(
   t: Translate,
   te: TranslationExists,
 ): string | undefined {
-  const key = `groups.settings.subjects.course_types_short.${courseType}`;
+  const key = `courses.type_abbreviations.${courseType}`;
   return courseType && te(key) ? t(key) : undefined;
 }
 
@@ -76,7 +76,7 @@ export function formatSubjectDisplay(
 
 const BUILT_IN_SUBJECT_KEYS = (() => {
   const byLabel = new Map<string, string>();
-  for (const subjects of [deCommon.subjects, enCommon.subjects]) {
+  for (const subjects of [deCourses.subjects, enCourses.subjects]) {
     for (const [key, label] of Object.entries(subjects)) {
       if (key === DALTON_SUBJECT_KEY) continue;
       byLabel.set(key.toLowerCase(), key);

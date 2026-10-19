@@ -66,12 +66,12 @@ onMounted(accessStatus.load);
         full-page
         :primary-action="navigateToLogin"
       >
-        {{ t('auth.access.registration_closed.title') }}
+        {{ t('auth.sign_up.paused.title') }}
         <template #message>
-          {{ t('auth.access.registration_closed.message') }}
+          {{ t('auth.sign_up.paused.description') }}
         </template>
         <template #primary-action-label>
-          {{ t('auth.access.to_login') }}
+          {{ t('auth.actions.go_to_sign_in') }}
         </template>
       </BaseEmptyState>
     </div>
@@ -79,14 +79,10 @@ onMounted(accessStatus.load);
     <div v-else class="w-full max-w-105">
       <div class="text-center mb-8">
         <h1 class="text-center!">
-          {{ t('auth.login.register') }}
+          {{ t('auth.sign_up.title') }}
         </h1>
         <p class="text-sm text-on-ghost-muted mt-1!">
-          {{
-            t('auth.login.register_description', {
-              defaultValue: 'Create your account',
-            })
-          }}
+          {{ t('auth.sign_up.description') }}
         </p>
       </div>
 
@@ -99,13 +95,13 @@ onMounted(accessStatus.load);
         <template #content>
           <BaseFormGroup id="register-email" :error="errors.email">
             <BaseLabel for="register-email">
-              {{ t('auth.login.email') }}
+              {{ t('auth.fields.email.label') }}
             </BaseLabel>
             <BaseInput
               id="register-email"
               ref="emailInputRef"
               v-model="email"
-              :placeholder="t('auth.login.email_placeholder')"
+              :placeholder="t('auth.fields.email.placeholder')"
               type="email"
               autocomplete="email"
               required
@@ -118,12 +114,12 @@ onMounted(accessStatus.load);
 
           <BaseFormGroup id="register-password" :error="errors.password">
             <BaseLabel for="register-password">
-              {{ t('auth.login.password') }}
+              {{ t('auth.fields.password') }}
             </BaseLabel>
             <BaseInput
               id="register-password"
               v-model="password"
-              :placeholder="t('auth.login.password_placeholder')"
+              :placeholder="t('auth.fields.new_password.placeholder')"
               type="password"
               autocomplete="new-password"
               required
@@ -136,12 +132,11 @@ onMounted(accessStatus.load);
 
           <BaseFormGroup id="register-confirm" :error="errors.passwordConfirm">
             <BaseLabel for="register-confirm">
-              {{ t('auth.login.confirm_password') }}
+              {{ t('auth.fields.confirm_password') }}
             </BaseLabel>
             <BaseInput
               id="register-confirm"
               v-model="passwordConfirm"
-              :placeholder="t('auth.login.confirm_placeholder')"
               type="password"
               autocomplete="new-password"
               required
@@ -163,14 +158,14 @@ onMounted(accessStatus.load);
         </template>
 
         <template #action-text>
-          {{ t('auth.login.register') }}
+          {{ t('auth.actions.sign_up') }}
         </template>
       </BaseForm>
 
       <div class="flex items-center gap-2 mb-4">
         <div class="flex-1 h-px bg-ghost-border" />
         <span class="text-xs text-on-ghost-muted">
-          {{ t('auth.login.or_continue_with') }}
+          {{ t('auth.or') }}
         </span>
         <div class="flex-1 h-px bg-ghost-border" />
       </div>
@@ -183,23 +178,19 @@ onMounted(accessStatus.load);
         :icon="AuthGoogleIcon"
         @click="initiateGoogleLogin"
       >
-        {{ t('auth.login.register_google') }}
+        {{ t('auth.actions.sign_up_with_google') }}
       </BaseButton>
 
       <!-- Switch to Login -->
       <div class="text-center mt-8">
         <p class="text-sm text-on-ghost-muted">
-          {{
-            t('auth.login.have_account', {
-              defaultValue: 'Already have an account?',
-            })
-          }}
+          {{ t('auth.sign_up.have_account') }}
           <button
             type="button"
             class="text-on-ghost font-medium hover:opacity-75 transition-opacity cursor-pointer"
             @click="navigateToLogin"
           >
-            {{ t('auth.login.login') }}
+            {{ t('auth.actions.sign_in') }}
           </button>
         </p>
       </div>

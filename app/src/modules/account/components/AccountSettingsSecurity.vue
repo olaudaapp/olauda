@@ -27,7 +27,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
         <KeyRound :size="20" :stroke-width="1.8" />
       </template>
       <template #label>
-        {{ t('auth.security.password') }}
+        {{ t('account.password.title') }}
       </template>
     </BaseList>
 
@@ -36,7 +36,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
         <component :is="passkeyIcon" :size="20" :stroke-width="1.8" />
       </template>
       <template #label>
-        {{ t('auth.passkeys.title') }}
+        {{ t('account.passkeys.title') }}
       </template>
     </BaseList>
 
@@ -45,7 +45,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
         <ShieldCheck :size="20" :stroke-width="1.8" />
       </template>
       <template #label>
-        {{ t('auth.security.2fa') }}
+        {{ t('account.two_factor.title') }}
       </template>
     </BaseList>
 
@@ -54,7 +54,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
         <Link2 :size="20" :stroke-width="1.8" />
       </template>
       <template #label>
-        {{ t('auth.account_settings.connected_accounts.title') }}
+        {{ t('account.connected_accounts.title') }}
       </template>
     </BaseList>
 
@@ -63,7 +63,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
         <MonitorSmartphone :size="20" :stroke-width="1.8" />
       </template>
       <template #label>
-        {{ t('auth.sessions.title') }}
+        {{ t('account.sessions.title') }}
       </template>
     </BaseList>
   </div>
@@ -85,7 +85,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
     class="flex flex-col gap-2 max-w-160"
   >
     <p class="text-sm/relaxed text-on-ghost-muted m-0!">
-      {{ t('auth.account_settings.connected_accounts.description') }}
+      {{ t('account.connected_accounts.description') }}
     </p>
     <AccountSettingsSecurityConnections />
   </section>

@@ -10,7 +10,6 @@ import {
   typeKeyPath,
 } from '@/modules/admin/utils/logFormat';
 
-const I18N_BASE = 'admin.log';
 /** Values such as `wrong_password` have a text; free text is shown as it is. */
 const ENUM_VALUE = /^[a-z][a-z_]*$/i;
 
@@ -55,19 +54,19 @@ export function useLogFormat() {
   const optional = (key: string) => (i18n.te(key) ? t(key) : undefined);
 
   const eventLabel = (source: EventSource, type: string) =>
-    optional(`${I18N_BASE}.${source}.${typeKeyPath(type)}`) ?? type;
+    optional(`admin.log.${source}.${typeKeyPath(type)}`) ?? type;
 
   /** For a type whose log is not known, as when it comes from a link. */
   const anyEventLabel = (type: string) =>
-    optional(`${I18N_BASE}.security.${typeKeyPath(type)}`) ??
-    optional(`${I18N_BASE}.activity.${typeKeyPath(type)}`) ??
+    optional(`admin.log.security.${typeKeyPath(type)}`) ??
+    optional(`admin.log.activity.${typeKeyPath(type)}`) ??
     type;
 
   const categoryLabel = (category: string) =>
-    optional(`${I18N_BASE}.categories.${typeKeyPath(category)}`) ?? category;
+    optional(`admin.log.categories.${typeKeyPath(category)}`) ?? category;
 
   const fieldLabel = (key: string) =>
-    optional(`${I18N_BASE}.fields.${key}`) ?? humanizeKey(key);
+    optional(`admin.log.fields.${key}`) ?? humanizeKey(key);
 
   /** Browser and system, falling back to the raw string when neither is known. */
   function deviceName(userAgent: string): string {
@@ -80,7 +79,7 @@ export function useLogFormat() {
       return { value: '—', isId: false };
     }
     if (typeof value === 'boolean') {
-      return { value: t(`${I18N_BASE}.${value ? 'yes' : 'no'}`), isId: false };
+      return { value: t(`admin.log.${value ? 'yes' : 'no'}`), isId: false };
     }
     if (typeof value === 'number') {
       return { value: formats.value.number.format(value), isId: false };
@@ -97,14 +96,14 @@ export function useLogFormat() {
         };
       }
       const translated = ENUM_VALUE.test(value)
-        ? optional(`${I18N_BASE}.values.${key}.${value}`)
+        ? optional(`admin.log.values.${key}.${value}`)
         : undefined;
       return { value: translated ?? value, isId: isUuid(value) };
     }
     if (Array.isArray(value)) {
       if (value.some((item) => typeof item === 'object' && item !== null)) {
         return {
-          value: t(`${I18N_BASE}.entries`, value.length),
+          value: t('admin.log.entries', value.length),
           title: JSON.stringify(value),
           isId: false,
         };
@@ -132,8 +131,8 @@ export function useLogFormat() {
   /** "Today", "Yesterday", or the full date for anything older. */
   function dayLabel(date: Date, now = new Date()): string {
     const ago = calendarDaysAgo(date, now);
-    if (ago === 0) return t(`${I18N_BASE}.today`);
-    if (ago === 1) return t(`${I18N_BASE}.yesterday`);
+    if (ago === 0) return t('admin.log.today');
+    if (ago === 1) return t('admin.log.yesterday');
     return formats.value.day.format(date);
   }
 

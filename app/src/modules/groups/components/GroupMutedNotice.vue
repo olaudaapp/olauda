@@ -16,6 +16,6 @@ const show = computed(() => findGroup(groupId)?.muted === true);
 
 <template>
   <BaseNotice :show="show" :icon="MicOff" :dismissible="false">
-    {{ t('groups.muted.notice') }}
+    {{ t('groups.notices.muted') }}
   </BaseNotice>
 </template>

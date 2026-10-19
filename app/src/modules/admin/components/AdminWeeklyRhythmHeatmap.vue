@@ -15,8 +15,6 @@ const props = defineProps<{
   rhythm: WeeklyRhythm;
 }>();
 
-const I18N_BASE = 'admin.overview.weekly_rhythm';
-
 // One hue from light to dark; the first shade marks slots without anyone.
 const SHADES = [
   'bg-ghost-hover',
@@ -87,14 +85,15 @@ const slotAt = (index: number) => {
 };
 
 const summary = computed(() => {
-  if (!busiest.value) return t(`${I18N_BASE}.empty`);
-  return t(`${I18N_BASE}.busiest`, {
+  if (!busiest.value) return t('admin.analytics.weekly_rhythm.empty');
+  return t('admin.analytics.weekly_rhythm.busiest', {
     day: weekdays.value[busiest.value.weekday]?.short ?? '',
     hours: formatHourRange(busiest.value.hour),
   });
 });
 
-const describe = (index: number) => t(`${I18N_BASE}.slot`, slotAt(index));
+const describe = (index: number) =>
+  t('admin.analytics.weekly_rhythm.slot', slotAt(index));
 
 function anchorOf(index: number) {
   const rect = cells[index]!.getBoundingClientRect();
@@ -154,10 +153,10 @@ const shadeOf = (value: number) =>
 
       <template #tooltip="{ index }">
         <div class="text-on-ghost-muted">
-          {{ t(`${I18N_BASE}.time`, slotAt(index)) }}
+          {{ t('admin.analytics.weekly_rhythm.time', slotAt(index)) }}
         </div>
         <div class="font-semibold text-on-ghost">
-          {{ t(`${I18N_BASE}.average`, slotAt(index)) }}
+          {{ t('admin.analytics.weekly_rhythm.average', slotAt(index)) }}
         </div>
       </template>
     </AdminChartPlot>
@@ -166,9 +165,9 @@ const shadeOf = (value: number) =>
       class="flex items-center justify-end gap-1 mt-2 text-xs text-on-ghost-muted"
       aria-hidden="true"
     >
-      <span class="mr-1">{{ t(`${I18N_BASE}.less`) }}</span>
+      <span class="mr-1">{{ t('admin.analytics.weekly_rhythm.less') }}</span>
       <AdminChartSwatch v-for="shade in SHADES" :key="shade" :class="shade" />
-      <span class="ml-1">{{ t(`${I18N_BASE}.more`) }}</span>
+      <span class="ml-1">{{ t('admin.analytics.weekly_rhythm.more') }}</span>
     </div>
 
     <!-- Wrapped because the global table styles would undo `sr-only` on the table itself. -->

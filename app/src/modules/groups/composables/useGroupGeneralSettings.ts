@@ -20,9 +20,7 @@ export function useGroupGeneralSettings() {
   const { groupName: authGroupName } = useGroups();
   const { checkAuthStatus } = useSession();
 
-  const groupName = computed(
-    () => authGroupName.value || t('groups.settings.group_fallback'),
-  );
+  const groupName = computed(() => authGroupName.value || t('groups.group'));
   const editingGroupName = ref(false);
   const newGroupName = ref('');
 
@@ -95,13 +93,7 @@ export function useGroupGeneralSettings() {
   async function saveGroupName() {
     const name = newGroupName.value.trim();
     if (!name) return;
-    if (
-      await saveSettings(
-        'name',
-        name,
-        t('groups.settings.general.errors.save_name'),
-      )
-    ) {
+    if (await saveSettings('name', name, t('groups.errors.save_name'))) {
       editingGroupName.value = false;
     }
   }
@@ -112,24 +104,20 @@ export function useGroupGeneralSettings() {
       'avatarId',
       avatarId,
       avatarId
-        ? t('groups.settings.general.avatar.errors.save')
-        : t('groups.settings.general.avatar.errors.delete'),
+        ? t('groups.errors.save_picture')
+        : t('groups.errors.delete_picture'),
     );
   }
 
   function saveGroupType(groupType: GroupType): Promise<boolean> {
-    return saveSettings(
-      'groupType',
-      groupType,
-      t('groups.settings.general.errors.save_group_type'),
-    );
+    return saveSettings('groupType', groupType, t('groups.errors.save_type'));
   }
 
   function saveDaltonEnabled(daltonEnabled: boolean): Promise<boolean> {
     return saveSettings(
       'daltonEnabled',
       daltonEnabled,
-      t('groups.settings.general.errors.save_dalton'),
+      t('groups.errors.save_dalton'),
     );
   }
 

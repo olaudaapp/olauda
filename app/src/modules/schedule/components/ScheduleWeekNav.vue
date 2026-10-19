@@ -20,12 +20,12 @@ const { t } = useI18n();
     <BaseRow>
       <BaseButton
         :icon="ChevronLeft"
-        :aria-label="t('schedule.previous_week')"
+        :aria-label="t('schedule.actions.previous_week')"
         @click="emit('shift', -1)"
       />
       <BaseButton
         :icon="ChevronRight"
-        :aria-label="t('schedule.next_week')"
+        :aria-label="t('schedule.actions.next_week')"
         @click="emit('shift', 1)"
       />
 
@@ -40,7 +40,7 @@ const { t } = useI18n();
     </BaseRow>
 
     <BaseButton @click="emit('today')">
-      {{ t('schedule.today') }}
+      {{ t('schedule.actions.today') }}
     </BaseButton>
   </div>
 </template>

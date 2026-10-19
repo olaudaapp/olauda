@@ -49,49 +49,48 @@ const MAX_LESSON_MINS = 120;
 
 /** The day's settings, each with a stepper while they are being edited. */
 const fields = computed(() => {
-  const key = 'groups.settings.schedule.config';
   const config = isEditing.value ? form.value : scheduleConfig.value;
   return [
     {
-      label: t(`${key}.start_time_label`),
+      label: t('schedule.config.start_time'),
       value: config.startTime,
       stepper: {
         modelValue: minutesSinceMidnight(config.startTime),
         min: 0,
         max: LATEST_START_MINS,
         step: TIME_STEP_MINS,
-        decrementLabel: t(`${key}.earlier`),
-        incrementLabel: t(`${key}.later`),
+        decrementLabel: t('schedule.actions.earlier'),
+        incrementLabel: t('schedule.actions.later'),
       },
       set: (minutes: number) => {
         form.value.startTime = formatTimeOfDay(minutes);
       },
     },
     {
-      label: t(`${key}.slots_per_day_label`),
+      label: t('schedule.config.periods_per_day'),
       value: String(config.totalSlots),
       stepper: {
         modelValue: config.totalSlots,
         min: 1,
         max: MAX_SLOTS,
         step: 1,
-        decrementLabel: t(`${key}.fewer_slots`),
-        incrementLabel: t(`${key}.more_slots`),
+        decrementLabel: t('schedule.actions.fewer_periods'),
+        incrementLabel: t('schedule.actions.more_periods'),
       },
       set: (slots: number) => {
         form.value.totalSlots = slots;
       },
     },
     {
-      label: t(`${key}.lesson_length_label`),
-      value: t(`${key}.minutes`, { minutes: config.lessonDurationMins }),
+      label: t('schedule.config.lesson_length'),
+      value: t('schedule.minutes', { minutes: config.lessonDurationMins }),
       stepper: {
         modelValue: config.lessonDurationMins,
         min: MIN_LESSON_MINS,
         max: MAX_LESSON_MINS,
         step: TIME_STEP_MINS,
-        decrementLabel: t(`${key}.shorter`),
-        incrementLabel: t(`${key}.longer`),
+        decrementLabel: t('schedule.actions.shorter'),
+        incrementLabel: t('schedule.actions.longer'),
       },
       set: (minutes: number) => {
         form.value.lessonDurationMins = minutes;
@@ -113,7 +112,7 @@ const dayTabsOf = (
 ): NavItem[] => [
   {
     id: EVERYONE_TAB,
-    label: t('groups.settings.schedule.config.everyone_tab'),
+    label: t('schedule.config.standard'),
   },
   ...shownDays.map((day) => ({
     id: String(day),
@@ -132,16 +131,16 @@ const listFormat = computed(
 
 /** Which days the breaks on show apply to. */
 function breaksHint(config: ScheduleConfig, day: number | null) {
-  const key = 'groups.settings.schedule.config';
   if (day !== null) {
     return config.dayBreaks[day]
-      ? t(`${key}.day_has_own_breaks`, { day: formatDayName(day) })
-      : t(`${key}.day_follows_everyone`, { day: formatDayName(day) });
+      ? t('schedule.config.day_has_own_breaks', { day: formatDayName(day) })
+      : t('schedule.config.day_follows_standard', { day: formatDayName(day) });
   }
   const everyonesDays = days.filter((ownDay) => !config.dayBreaks[ownDay]);
-  if (everyonesDays.length === days.length) return t(`${key}.every_day`);
-  if (everyonesDays.length === 0) return t(`${key}.no_day`);
-  return t(`${key}.only_days`, {
+  if (everyonesDays.length === days.length)
+    return t('schedule.config.every_day');
+  if (everyonesDays.length === 0) return t('schedule.config.no_day');
+  return t('schedule.config.only_days', {
     days: listFormat.value.format(
       everyonesDays.map((everyonesDay) => formatDayName(everyonesDay)),
     ),
@@ -152,11 +151,7 @@ const editTabs = computed(() =>
   dayTabsOf(days, daysWithOwnBreaks.value, 'short'),
 );
 const planTitle = computed(() =>
-  t(
-    isEditing.value
-      ? 'groups.settings.schedule.config.breaks_title'
-      : 'groups.settings.schedule.config.day_plan_title',
-  ),
+  t(isEditing.value ? 'schedule.config.breaks' : 'schedule.config.day_plan'),
 );
 const shownTimes = computed(() =>
   isEditing.value ? draftConfig.value : scheduleConfig.value,
@@ -202,14 +197,14 @@ async function submit() {
 <template>
   <div class="@container">
     <BasePageHeader>
-      {{ t('groups.settings.schedule.config.title') }}
+      {{ t('schedule.config.title') }}
 
       <template #action>
         <BaseButton
           v-if="canEdit && !isEditing"
           variant="ghost"
           @click="startEditing"
-          >{{ t('common.buttons.edit') }}</BaseButton
+          >{{ t('common.actions.edit') }}</BaseButton
         >
       </template>
     </BasePageHeader>
@@ -259,14 +254,14 @@ async function submit() {
               :icon="RotateCcw"
               @click="resetBreaksOn(shownDay)"
             >
-              {{ t('groups.settings.schedule.config.use_everyones_breaks') }}
+              {{ t('schedule.actions.use_standard_breaks') }}
             </BaseButton>
             <BaseButton
               :icon="Plus"
               :disabled="newBreakSlot === null"
               @click="addBreak"
             >
-              {{ t('groups.settings.schedule.config.add_break_button') }}
+              {{ t('schedule.actions.add_break') }}
             </BaseButton>
           </div>
         </template>
@@ -300,10 +295,10 @@ async function submit() {
         class="w-full gap-2"
       >
         <BaseButton form variant="ghost" @click="stopEditing">
-          {{ t('common.buttons.cancel') }}
+          {{ t('common.actions.cancel') }}
         </BaseButton>
         <BaseButton form variant="action" :disabled="saving" @click="submit">
-          {{ saving ? t('common.buttons.saving') : t('common.buttons.save') }}
+          {{ saving ? t('common.states.saving') : t('common.actions.save') }}
         </BaseButton>
       </BaseRow>
     </div>

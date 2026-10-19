@@ -2,21 +2,19 @@
 import { useI18n } from 'vue-i18n';
 import { useAccessControls } from '@/modules/admin/composables/useAccessControls';
 
-const I18N_BASE = 'admin.overview.access_controls';
-
 const { t } = useI18n();
 const { controls, loading, saving, load, setSwitch } = useAccessControls();
 </script>
 
 <template>
-  <BasePageHeader>{{ t(`${I18N_BASE}.title`) }}</BasePageHeader>
+  <BasePageHeader>{{ t('admin.access.platform') }}</BasePageHeader>
   <div class="-mx-4">
     <div v-if="loading && !controls" class="flex justify-center p-4">
       <BaseSpinner on="ghost" size="20px" />
     </div>
     <div v-else-if="!controls" class="flex justify-center p-4">
       <BaseButton variant="ghost" @click="load">
-        {{ t(`${I18N_BASE}.retry`) }}
+        {{ t('common.actions.retry') }}
       </BaseButton>
     </div>
     <template v-else>
@@ -28,8 +26,10 @@ const { controls, loading, saving, load, setSwitch } = useAccessControls();
         :disabled="controls.shutdown || saving !== null"
         @update:checked="(on: boolean) => setSwitch('registrationPaused', on)"
       >
-        <template #label>{{ t(`${I18N_BASE}.registration.label`) }}</template>
-        <template #desc>{{ t(`${I18N_BASE}.registration.hint`) }}</template>
+        <template #label>{{ t('admin.access.registration.label') }}</template>
+        <template #desc>{{
+          t('admin.access.registration.description')
+        }}</template>
       </BaseList>
 
       <BaseList
@@ -41,10 +41,10 @@ const { controls, loading, saving, load, setSwitch } = useAccessControls();
       >
         <template #label>
           <span class="text-danger">{{
-            t(`${I18N_BASE}.shutdown.label`)
+            t('admin.access.shutdown.label')
           }}</span>
         </template>
-        <template #desc>{{ t(`${I18N_BASE}.shutdown.hint`) }}</template>
+        <template #desc>{{ t('admin.access.shutdown.description') }}</template>
       </BaseList>
     </template>
   </div>

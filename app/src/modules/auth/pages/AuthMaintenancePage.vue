@@ -18,9 +18,11 @@ function navigateToLogin() {
       full-page
       :primary-action="navigateToLogin"
     >
-      {{ t('auth.access.shutdown.title') }}
-      <template #message>{{ t('auth.access.shutdown.message') }}</template>
-      <template #primary-action-label>{{ t('auth.access.to_login') }}</template>
+      {{ t('auth.maintenance.title') }}
+      <template #message>{{ t('auth.maintenance.description') }}</template>
+      <template #primary-action-label>{{
+        t('auth.actions.go_to_sign_in')
+      }}</template>
     </BaseEmptyState>
   </div>
 </template>

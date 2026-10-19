@@ -11,7 +11,7 @@ export function useAccountSecurity() {
   const query = useQuery(accountSecurityQuery());
 
   useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t('admin.overview.errors.load')),
+    apiErrorMessage(error, t('admin.errors.load_stats')),
   );
 
   return { security: computed(() => query.data.value ?? null) };

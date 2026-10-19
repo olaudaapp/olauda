@@ -50,10 +50,7 @@ export function useEmailStats() {
       ),
     },
     (error) =>
-      apiErrorMessage(
-        error,
-        t(`admin.overview.emails.errors.${failureOf(error)}`),
-      ),
+      apiErrorMessage(error, t(`admin.email.errors.${failureOf(error)}`)),
   );
 
   return {

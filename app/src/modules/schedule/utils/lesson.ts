@@ -9,7 +9,7 @@ import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 
 /**
  * The stored subject name of a lesson, or the Dalton key for the pseudo-subject.
- * Both double as `common.subjects.*` translation keys where one exists.
+ * Both double as `courses.subjects.*` translation keys where one exists.
  */
 export function lessonSubjectName(
   lesson: Pick<Lesson, 'isDalton' | 'subjectName' | 'subject'>,

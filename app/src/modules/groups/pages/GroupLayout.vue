@@ -21,7 +21,7 @@ const isLockedOut = computed(
 <template>
   <BaseEmptyState v-if="isLockedOut" :icon="Ban" class="flex-1">
     {{ t('groups.banned.title') }}
-    <template #message>{{ t('groups.banned.message') }}</template>
+    <template #message>{{ t('groups.banned.description') }}</template>
   </BaseEmptyState>
   <template v-else>
     <GroupMutedNotice class="mx-4 mt-4" />

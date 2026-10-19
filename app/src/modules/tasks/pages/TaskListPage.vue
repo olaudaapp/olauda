@@ -21,7 +21,7 @@ import {
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
 import { useDueSections } from '@/modules/tasks/composables/useDueSections';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { useInputMode } from '@/common/composables/useInputMode';
+import type { HelpSection } from '@/common/types';
 
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
 import TaskCard from '@/modules/tasks/components/TaskCard.vue';
@@ -36,17 +36,16 @@ const showFilterModal = ref(false);
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const tm = i18n.tm.bind(i18n);
-const { forInputMode } = useInputMode();
 
 const { activeGroupDaltonEnabled } = useGroups();
 
 const tabItems = computed(() => [
-  { id: 'all', label: t('tasks.list.tabs.all') },
-  { id: 'homework', label: t('tasks.list.tabs.homework') },
+  { id: 'all', label: t('tasks.tabs.all') },
+  { id: 'homework', label: t('tasks.tabs.homework') },
   ...(activeGroupDaltonEnabled.value
-    ? [{ id: 'dalton', label: t('tasks.list.tabs.dalton') }]
+    ? [{ id: 'dalton', label: t('tasks.tabs.dalton') }]
     : []),
-  { id: 'exam', label: t('tasks.list.tabs.exams') },
+  { id: 'exam', label: t('tasks.tabs.exams') },
 ]);
 
 const {
@@ -88,12 +87,12 @@ const {
 const emptyListMessage = computed(() => {
   if (filteredItems.value.length) {
     return canCreate.value
-      ? t('tasks.list.tasks.view.no_tasks_in_view_message')
-      : t('tasks.list.tasks.view.no_tasks_in_view_message_read_only');
+      ? t('tasks.empty.description_filtered')
+      : t('tasks.empty.description_filtered_read_only');
   }
   return canCreate.value
-    ? t('tasks.list.tasks.view.no_tasks_message')
-    : t('tasks.list.tasks.view.no_tasks_message_read_only');
+    ? t('tasks.empty.description')
+    : t('tasks.empty.description_read_only');
 });
 
 const visibleItems = computed(() =>
@@ -211,20 +210,10 @@ onDeactivated(() => {
       <BasePageHeader>
         <template #info>
           <BaseInfoButton
-            :tooltip="t('tasks.list.infopop.tooltip')"
-            :title="t('tasks.list.title')"
-          >
-            <p>{{ t('tasks.list.infopop.description') }}</p>
-            <template
-              v-for="(section, index) in tm('tasks.list.infopop.sections')"
-              :key="index"
-            >
-              <!-- eslint-disable-next-line vue/no-v-html -- bundled translation markup, not user input -->
-              <h3 v-html="section.title"></h3>
-              <!-- eslint-disable-next-line vue/no-v-html -- bundled translation markup, not user input -->
-              <p v-html="forInputMode(section.text)"></p>
-            </template>
-          </BaseInfoButton>
+            :title="t('tasks.help.title')"
+            :description="t('tasks.help.description')"
+            :sections="tm('tasks.help.sections') as HelpSection[]"
+          />
         </template>
 
         <template #action>
@@ -235,7 +224,7 @@ onDeactivated(() => {
                  on a touch device, so the active state has to read from the
                  button itself: it stays filled while a filter is on. -->
             <BaseTooltip
-              :content="t('tasks.list.filter')"
+              :content="t('tasks.filters.title')"
               placement="bottom"
               class="md:hidden"
             >
@@ -244,8 +233,8 @@ onDeactivated(() => {
                 :surface="hasActiveFilters"
                 :aria-label="
                   hasActiveFilters
-                    ? t('tasks.list.filter_active')
-                    : t('tasks.list.filter')
+                    ? t('tasks.filters.title_active')
+                    : t('tasks.filters.title')
                 "
                 :icon="ListFilter"
                 @click="showFilterModal = true"
@@ -254,12 +243,12 @@ onDeactivated(() => {
 
             <BaseTooltip
               v-if="canCreate"
-              :content="t('common.sidebar.task')"
+              :content="t('tasks.actions.create')"
               placement="bottom"
             >
               <BaseButton
                 variant="action"
-                :aria-label="t('tasks.list.task_form.new_task')"
+                :aria-label="t('tasks.form.new')"
                 :icon="Plus"
                 icon-classes="size-6"
                 @click="openCreateForm"
@@ -295,7 +284,7 @@ onDeactivated(() => {
             :surface="hasActiveFilters"
             @click="showFilterModal = true"
           >
-            {{ t('tasks.list.filter') }}
+            {{ t('tasks.filters.title') }}
           </BaseButton>
         </BaseRow>
       </div>
@@ -390,12 +379,10 @@ onDeactivated(() => {
         class="flex-1 animate-enter"
         :primary-action="() => void reloadList()"
       >
-        {{ t('tasks.list.tasks.view.list_load_failed') }}
-        <template #message>{{
-          t('tasks.list.tasks.view.load_failed_message')
-        }}</template>
+        {{ t('tasks.errors.load') }}
+        <template #message>{{ t('common.retry_hint') }}</template>
         <template #primary-action-label>{{
-          t('common.buttons.retry')
+          t('common.actions.retry')
         }}</template>
       </BaseEmptyState>
 
@@ -407,13 +394,13 @@ onDeactivated(() => {
         :secondary-action="resetFilters"
         @animationend="handleEmptyStateAnimationEnd"
       >
-        {{ t('tasks.list.tasks.view.no_tasks') }}
+        {{ t('tasks.empty.title') }}
         <template #message>{{ emptyListMessage }}</template>
         <template #primary-action-label>{{
-          t('tasks.list.create_task')
+          t('tasks.actions.create')
         }}</template>
         <template #secondary-action-label>{{
-          t('tasks.list.reset_filters')
+          t('tasks.actions.reset_filters')
         }}</template>
       </BaseEmptyState>
 
@@ -431,7 +418,7 @@ onDeactivated(() => {
 
     <BaseModal :open="showFilterModal" sheet @cancel="showFilterModal = false">
       <template #title>
-        {{ t('tasks.list.filter') }}
+        {{ t('tasks.filters.title') }}
       </template>
 
       <template #content>
@@ -440,22 +427,22 @@ onDeactivated(() => {
             v-model="subjectFilter"
             select
             :options="subjectOptions"
-            :title="t('tasks.list.task_form.subject')"
+            :title="t('tasks.fields.subject')"
           >
             <template #label>
-              {{ t('tasks.list.task_form.subject') }}
+              {{ t('tasks.fields.subject') }}
             </template>
           </BaseList>
 
           <BaseList v-model:checked="showOldEntries" toggle>
             <template #label>
-              {{ t('tasks.list.archive.archive') }}
+              {{ t('tasks.filters.archive') }}
             </template>
           </BaseList>
 
           <BaseList v-model:checked="hideChecked" toggle :separator="false">
             <template #label>
-              {{ t('tasks.list.hide_checked') }}
+              {{ t('tasks.filters.hide_completed') }}
             </template>
           </BaseList>
         </div>

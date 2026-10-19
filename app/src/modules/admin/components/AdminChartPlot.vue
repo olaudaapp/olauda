@@ -97,7 +97,7 @@ watch(() => props.count, clear);
   >
     <slot />
 
-    <p :id="hintId" hidden>{{ t('admin.overview.chart_hint') }}</p>
+    <p :id="hintId" hidden>{{ t('admin.charts.hint') }}</p>
     <p class="sr-only" aria-live="polite">
       {{ viaKeyboard && active !== null ? describe(active) : '' }}
     </p>

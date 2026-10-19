@@ -16,11 +16,11 @@ type ActionResult = { ok: true } | { ok: false; error: string };
  * Any other reason is a failure on the way and gets the flow's own message.
  */
 const REASON_KEYS: Partial<Record<string, string>> = {
-  google_account_taken: 'auth.google.errors.account_taken',
-  provider_already_linked: 'auth.google.errors.already_linked',
-  google_account_mismatch: 'auth.reauth.errors.google_account_mismatch',
+  google_account_taken: 'auth.errors.google_account_taken',
+  provider_already_linked: 'auth.errors.google_already_linked',
+  google_account_mismatch: 'auth.errors.google_account_mismatch',
   session_expired: 'auth.errors.session_expired',
-  registration_paused: 'auth.errors.registration_paused',
+  registration_paused: 'auth.errors.sign_ups_paused',
 };
 
 // The user cancelled on Google's side, which is their choice and no error.
@@ -57,7 +57,7 @@ export function useOAuth() {
     } catch (err: unknown) {
       return {
         ok: false,
-        error: authErrorMessage(err, t('auth.connected_accounts.errors.link')),
+        error: authErrorMessage(err, t('auth.errors.link_google')),
       };
     }
   }
@@ -85,7 +85,7 @@ export function useOAuth() {
     reason: string | null,
   ): Promise<void> {
     if (result !== 'success') {
-      showRedirectError(reason, 'auth.connected_accounts.errors.link');
+      showRedirectError(reason, 'auth.errors.link_google');
     }
     await router.isReady();
     await router.replace({
@@ -107,7 +107,7 @@ export function useOAuth() {
     await router.replace(consumeReauthReturn() ?? '/');
 
     if (result === 'error') {
-      showRedirectError(reason, 'auth.reauth.errors.google');
+      showRedirectError(reason, 'auth.errors.confirm_with_google');
       return;
     }
 
@@ -115,7 +115,7 @@ export function useOAuth() {
       result === 'success' ||
       (result === 'second-factor' &&
         (await useReauthModal().request('google-second-factor')));
-    if (confirmed) useToast().success(t('auth.reauth.notices.confirmed'));
+    if (confirmed) useToast().success(t('auth.notices.reauth_confirmed'));
   }
 
   // The backend redirect is a full page load, so App calls this exactly once
@@ -158,7 +158,10 @@ export function useOAuth() {
         if (params.get('reason') === 'shutdown') {
           void router.replace({ name: 'maintenance' });
         } else {
-          showRedirectError(params.get('reason'), 'auth.google.errors.sign_in');
+          showRedirectError(
+            params.get('reason'),
+            'auth.errors.sign_in_with_google',
+          );
         }
         break;
     }
@@ -188,10 +191,7 @@ export function useOAuth() {
     } catch (err: unknown) {
       return {
         ok: false,
-        error: authErrorMessage(
-          err,
-          t('auth.connected_accounts.errors.unlink'),
-        ),
+        error: authErrorMessage(err, t('auth.errors.unlink_google')),
       };
     }
   }

@@ -8139,7 +8139,7 @@
           },
           "subjectName": {
             "type": "string",
-            "description": "A `common.subjects.*` key or the name the group owner typed."
+            "description": "A `courses.subjects.*` key or the name the group owner typed."
           },
           "courseName": {
             "type": [
@@ -9604,7 +9604,7 @@
           },
           "name": {
             "type": "string",
-            "description": "A `common.subjects.*` key or the name the group owner typed."
+            "description": "A `courses.subjects.*` key or the name the group owner typed."
           },
           "category": {
             "$ref": "#/components/schemas/SubjectCategory"

@@ -7,8 +7,6 @@ import AdminTimeSeriesChart, {
   type ChartSeries,
 } from './AdminTimeSeriesChart.vue';
 
-const I18N_BASE = 'admin.overview.emails';
-
 const props = defineProps<{
   activity: EmailActivity;
 }>();
@@ -18,8 +16,8 @@ const { t, n } = useI18n();
 const chart = computed(() => {
   const { start, end, sent, undelivered } = emailSeries(props.activity.days);
   const series: ChartSeries[] = [
-    { label: t(`${I18N_BASE}.sent`), points: sent },
-    { label: t(`${I18N_BASE}.undelivered`), points: undelivered },
+    { label: t('admin.email.sent'), points: sent },
+    { label: t('admin.email.undelivered'), points: undelivered },
   ];
   return { start, end, series };
 });
@@ -27,7 +25,7 @@ const chart = computed(() => {
 
 <template>
   <AdminTimeSeriesChart
-    :title="t(`${I18N_BASE}.title`)"
+    :title="t('admin.email.per_day')"
     :series="chart.series"
     :start="chart.start"
     :end="chart.end"

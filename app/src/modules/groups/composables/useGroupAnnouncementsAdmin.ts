@@ -39,9 +39,9 @@ export function useGroupAnnouncementsAdmin() {
 
   async function deleteAnnouncement(id: string) {
     const isConfirmed = await confirmModal.ask({
-      title: t('groups.settings.announcements.delete_modal.title'),
-      content: t('groups.settings.announcements.delete_modal.message'),
-      submitText: t('common.buttons.delete'),
+      title: t('announcements.confirm_delete.title'),
+      content: t('announcements.confirm_delete.description'),
+      submitText: t('common.actions.delete'),
       danger: true,
     });
     if (isConfirmed) removal.mutate(id);

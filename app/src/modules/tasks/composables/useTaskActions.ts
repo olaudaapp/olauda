@@ -50,9 +50,9 @@ export function useTaskActions(groupId: string) {
   /** Resolves to whether the task is gone, so a view of it knows to close. */
   async function deleteItem(taskId: string): Promise<boolean> {
     const isConfirmed = await confirmModal.ask({
-      title: t('tasks.actions.delete_modal.title'),
-      content: t('tasks.actions.delete_modal.message'),
-      submitText: t('tasks.actions.delete_modal.submit'),
+      title: t('tasks.confirm_delete.title'),
+      content: t('tasks.confirm_delete.description'),
+      submitText: t('common.actions.delete'),
       danger: true,
     });
     if (!isConfirmed) return false;

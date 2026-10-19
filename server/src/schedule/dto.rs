@@ -73,7 +73,7 @@ pub struct CourseDto {
 #[serde(rename_all = "camelCase")]
 pub struct SubjectDto {
     pub id: Uuid,
-    /// A `common.subjects.*` key or the name the group owner typed.
+    /// A `courses.subjects.*` key or the name the group owner typed.
     pub name: String,
     pub category: SubjectCategory,
     pub is_dalton: bool,

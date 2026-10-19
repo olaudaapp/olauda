@@ -12,7 +12,7 @@ const { checkPermission } = useGroups();
 const canModerateMembers = computed(() => checkPermission('moderate_members'));
 
 function bannedOnLabel(bannedAt: string): string {
-  return t('groups.settings.members.ban_list.banned_on', {
+  return t('groups.members.banned.since', {
     date: new Date(bannedAt).toLocaleDateString(locale.value),
   });
 }
@@ -31,7 +31,7 @@ function bannedOnLabel(bannedAt: string): string {
       class="flex-1"
       :icon="Ban"
     >
-      {{ t('groups.settings.members.ban_list.empty') }}
+      {{ t('groups.members.banned.empty') }}
     </BaseEmptyState>
     <div v-else class="flex w-full max-w-200 flex-col mx-auto">
       <template v-for="(user, index) in bannedUsers" :key="user.userId">
@@ -63,7 +63,7 @@ function bannedOnLabel(bannedAt: string): string {
               variant="ghost"
               @click="revertBan(user.userId)"
             >
-              {{ t('groups.settings.members.ban_list.actions.unban') }}
+              {{ t('groups.actions.unban') }}
             </BaseButton>
           </div>
         </div>

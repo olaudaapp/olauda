@@ -87,7 +87,7 @@ function select(action: TaskMenuAction) {
         :icon="Paperclip"
         @click="select('images')"
       >
-        {{ t('tasks.list.tasks.menu.upload_images') }}
+        {{ t('tasks.actions.add_files') }}
       </BaseMenuButton>
 
       <BaseMenuButton
@@ -95,17 +95,13 @@ function select(action: TaskMenuAction) {
         :icon="MessageSquarePlus"
         @click="select('addNote')"
       >
-        {{ t('tasks.list.tasks.menu.add_note') }}
+        {{ t('tasks.actions.add_note') }}
       </BaseMenuButton>
 
       <BaseMenuDivider v-if="canUploadImages || canAddNote" />
 
       <BaseMenuButton :icon="isPinned ? PinOff : Pin" @click="select('pin')">
-        {{
-          isPinned
-            ? t('tasks.list.tasks.menu.unpin')
-            : t('tasks.list.tasks.menu.pin')
-        }}
+        {{ isPinned ? t('tasks.actions.unpin') : t('tasks.actions.pin') }}
       </BaseMenuButton>
 
       <BaseMenuButton
@@ -114,25 +110,25 @@ function select(action: TaskMenuAction) {
       >
         {{
           isInArchive
-            ? t('tasks.list.tasks.menu.unarchive')
-            : t('tasks.list.tasks.menu.archive')
+            ? t('tasks.actions.unarchive')
+            : t('tasks.actions.archive')
         }}
       </BaseMenuButton>
 
       <BaseMenuDivider />
 
       <BaseMenuButton :icon="Share" @click="select('share')">
-        {{ t('tasks.list.tasks.menu.share') }}
+        {{ t('tasks.actions.share') }}
       </BaseMenuButton>
 
       <BaseMenuButton :icon="Info" @click="select('info')">
-        {{ t('tasks.list.tasks.menu.info') }}
+        {{ t('tasks.actions.info') }}
       </BaseMenuButton>
 
       <BaseMenuDivider />
 
       <BaseMenuButton :icon="Flag" @click="select('report')">
-        {{ t('tasks.list.tasks.menu.report.name') }}
+        {{ t('tasks.actions.report') }}
       </BaseMenuButton>
 
       <BaseMenuButton
@@ -141,7 +137,7 @@ function select(action: TaskMenuAction) {
         :icon="Trash2"
         @click="select('delete')"
       >
-        {{ t('common.buttons.delete') }}
+        {{ t('common.actions.delete') }}
       </BaseMenuButton>
     </BaseMenu>
   </Teleport>

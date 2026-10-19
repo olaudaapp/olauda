@@ -5,8 +5,6 @@ import { useAccountActivity } from '@/modules/admin/composables/useAccountActivi
 import { useAccountSecurity } from '@/modules/admin/composables/useAccountSecurity';
 import AdminPieChart, { type PieSlice } from './AdminPieChart.vue';
 
-const I18N_BASE = 'admin.overview.accounts';
-
 interface AccountChart {
   key: string;
   slices: PieSlice[];
@@ -18,7 +16,7 @@ const { activity } = useAccountActivity();
 
 const slice = (group: string, key: string, value: number): PieSlice => ({
   key,
-  label: t(`${I18N_BASE}.${group}.${key}`),
+  label: t(`admin.analytics.accounts.${group}.${key}`),
   value,
 });
 
@@ -68,12 +66,12 @@ const charts = computed(() => {
 
 <template>
   <section v-if="charts.length" class="flex flex-col gap-3">
-    <h3>{{ t(`${I18N_BASE}.title`) }}</h3>
+    <h3>{{ t('admin.analytics.accounts.title') }}</h3>
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
       <AdminPieChart
         v-for="chart in charts"
         :key="chart.key"
-        :title="t(`${I18N_BASE}.${chart.key}.title`)"
+        :title="t(`admin.analytics.accounts.${chart.key}.title`)"
         :slices="chart.slices"
       />
     </div>

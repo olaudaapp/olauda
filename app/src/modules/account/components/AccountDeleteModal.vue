@@ -30,33 +30,29 @@ const { understoodChecked, submitting, errorMsg, confirmDelete } =
     @cancel="$emit('cancel')"
   >
     <template #title>
-      {{ t('auth.delete_account.title') }}
+      {{ t('account.delete.title') }}
     </template>
 
     <template #content>
       <div class="bg-danger-hover border border-danger rounded-xl px-3 py-2">
         <strong class="font-sans text-lg text-danger block mb-2">{{
-          t('auth.delete_account.warn_box.title')
+          t('account.delete.warning')
         }}</strong>
         <div class="text-sm text-on-ghost font-bold">
-          {{ t('common.contact.email') }}: {{ email }}
+          {{ t('auth.fields.email.label') }}: {{ email }}
         </div>
-        <br />
-        <!-- eslint-disable vue/no-v-html -- bundled translation markup, not user input -->
-        <div
-          class="text-sm/relaxed text-on-ghost"
-          v-html="t('auth.delete_account.warn_box.text')"
-        ></div>
-        <!-- eslint-enable vue/no-v-html -->
+        <p class="text-sm/relaxed text-on-ghost">
+          {{ t('account.delete.description') }}
+        </p>
       </div>
 
       <BaseCheckbox v-model="understoodChecked">
-        {{ t('auth.delete_account.confirm') }}
+        {{ t('account.delete.confirm') }}
       </BaseCheckbox>
     </template>
 
     <template #action-text>
-      {{ t('common.buttons.delete') }}
+      {{ t('common.actions.delete') }}
     </template>
   </BaseModal>
 </template>

@@ -3019,7 +3019,7 @@ export interface components {
             subjectId?: string | null;
             /** Format: uuid */
             courseId?: string | null;
-            /** @description A `common.subjects.*` key or the name the group owner typed. */
+            /** @description A `courses.subjects.*` key or the name the group owner typed. */
             subjectName: string;
             courseName?: string | null;
             /** @description Whether the member takes the task's course. */
@@ -3516,7 +3516,7 @@ export interface components {
         SubjectDto: {
             /** Format: uuid */
             id: string;
-            /** @description A `common.subjects.*` key or the name the group owner typed. */
+            /** @description A `courses.subjects.*` key or the name the group owner typed. */
             name: string;
             category: components["schemas"]["SubjectCategory"];
             isDalton: boolean;

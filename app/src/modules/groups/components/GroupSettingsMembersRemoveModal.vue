@@ -30,29 +30,17 @@ function confirm() {
 
 <template>
   <BaseModal :open="open" danger :submit="confirm" @cancel="emit('cancel')">
-    <template #title>{{
-      t('groups.settings.members.remove_modal.title')
-    }}</template>
+    <template #title>{{ t('groups.members.confirm_remove.title') }}</template>
 
     <template #content>
-      <i18n-t
-        keypath="groups.settings.members.remove_modal.confirm"
-        tag="p"
-        class="m-0!"
-      >
+      <i18n-t keypath="groups.members.remove_hint" tag="p" class="m-0!">
         <template #name>
           <strong>{{ name }}</strong>
         </template>
       </i18n-t>
-      <p class="m-0!">
-        {{ t('groups.settings.members.remove_modal.rejoin_info') }}
-      </p>
 
       <BaseCheckbox v-model="ban">
-        <i18n-t
-          keypath="groups.settings.members.remove_modal.ban_checkbox"
-          tag="span"
-        >
+        <i18n-t keypath="groups.members.confirm_remove.ban" tag="span">
           <template #name>
             <strong>{{ name }}</strong>
           </template>
@@ -61,7 +49,7 @@ function confirm() {
     </template>
 
     <template #action-text>
-      {{ t('groups.settings.members.remove_modal.submit_button') }}
+      {{ t('common.actions.remove') }}
     </template>
   </BaseModal>
 </template>

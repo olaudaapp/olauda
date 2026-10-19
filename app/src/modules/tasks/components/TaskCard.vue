@@ -219,7 +219,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
                     '[@media(hover:hover)]:not-group-hover/task:not-focus-visible:opacity-0',
                   ]
                 "
-                :aria-label="t('common.more')"
+                :aria-label="t('common.actions.more')"
                 :icon="Ellipsis"
                 @click.stop="handleMenuClick"
               />

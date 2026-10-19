@@ -38,29 +38,29 @@ const stepInput = useTemplateRef<{ focus: () => void }>('stepInput');
 watchPostEffect(() => stepInput.value?.focus());
 
 const titles = computed<Record<ForgotPasswordStep, string>>(() => ({
-  email: t('auth.login.reset.title'),
-  code: t('auth.login.reset.step2.title'),
-  password: t('auth.login.reset.step3.title'),
+  email: t('auth.reset_password.title'),
+  code: t('auth.reset_password.code.title'),
+  password: t('auth.reset_password.password.title'),
 }));
 
 const submitLabel = computed(() => {
-  if (step.value === 'code') return t('auth.login.reset.actions.verify_code');
+  if (step.value === 'code') return t('auth.actions.verify_code');
   if (step.value === 'password') {
-    return t('auth.login.reset.actions.set_password');
+    return t('auth.actions.set_password');
   }
   return cooldownSeconds.value > 0
-    ? t('auth.login.reset.actions.resend_code_in', {
+    ? t('auth.actions.resend_code_in', {
         seconds: cooldownSeconds.value,
       })
-    : t('auth.login.reset.actions.request_code');
+    : t('auth.actions.send_code');
 });
 
 const resendLabel = computed(() =>
   cooldownSeconds.value > 0
-    ? t('auth.login.reset.actions.resend_code_in', {
+    ? t('auth.actions.resend_code_in', {
         seconds: cooldownSeconds.value,
       })
-    : t('auth.login.reset.actions.resend_code'),
+    : t('auth.actions.resend_code'),
 );
 
 // Signed-in users arrive from their account settings and return there.
@@ -77,7 +77,7 @@ function leave() {
 }
 
 async function onPasswordReset(resetEmail: string) {
-  toast.success(t('auth.login.reset.success.reset'));
+  toast.success(t('auth.success.reset_password'));
   // A reset revokes every session of that account, so resetting your
   // own signs you out here as well.
   if (user.value?.email.toLowerCase() === resetEmail) {
@@ -104,17 +104,17 @@ async function onPasswordReset(resetEmail: string) {
       <template #content>
         <template v-if="step === 'email'">
           <p class="mx-0! my-0!">
-            {{ t('auth.login.reset.step1.description') }}
+            {{ t('auth.reset_password.description') }}
           </p>
           <BaseFormGroup id="reset-email" :error="errors.email">
             <BaseLabel for="reset-email">
-              {{ t('auth.login.email') }}
+              {{ t('auth.fields.email.label') }}
             </BaseLabel>
             <BaseInput
               id="reset-email"
               ref="stepInput"
               v-model="email"
-              :placeholder="t('auth.login.reset.placeholders.email')"
+              :placeholder="t('auth.fields.email.placeholder')"
               type="email"
               autocomplete="email"
               required
@@ -126,15 +126,14 @@ async function onPasswordReset(resetEmail: string) {
 
         <template v-else-if="step === 'code'">
           <p class="mx-0! my-0!">
-            {{ t('auth.login.reset.code_sent') }}
-            {{ t('auth.login.reset.step2.description') }}
+            {{ t('auth.reset_password.code.description') }}
           </p>
           <BaseFormGroup id="reset-code" :error="errors.code">
             <BaseCodeInput
               id="reset-code"
               ref="stepInput"
               v-model="code"
-              :aria-label="t('auth.login.reset.placeholders.code')"
+              :aria-label="t('auth.fields.code')"
               :invalid="!!errors.code"
               required
               :aria-describedby="errors.code ? 'reset-code-error' : undefined"
@@ -152,17 +151,17 @@ async function onPasswordReset(resetEmail: string) {
 
         <template v-else>
           <p class="mx-0! my-0!">
-            {{ t('auth.login.reset.step3.description') }}
+            {{ t('auth.reset_password.password.description') }}
           </p>
           <BaseFormGroup id="reset-password" :error="errors.password">
             <BaseLabel for="reset-password">
-              {{ t('auth.login.reset.placeholders.new_password') }}
+              {{ t('auth.fields.new_password.label') }}
             </BaseLabel>
             <BaseInput
               id="reset-password"
               ref="stepInput"
               v-model="password"
-              :placeholder="t('auth.login.reset.placeholders.new_password')"
+              :placeholder="t('auth.fields.new_password.placeholder')"
               type="password"
               autocomplete="new-password"
               required
@@ -174,12 +173,11 @@ async function onPasswordReset(resetEmail: string) {
           </BaseFormGroup>
           <BaseFormGroup id="reset-password-confirm" :error="errors.confirm">
             <BaseLabel for="reset-password-confirm">
-              {{ t('auth.login.reset.placeholders.confirm_password') }}
+              {{ t('auth.fields.confirm_password') }}
             </BaseLabel>
             <BaseInput
               id="reset-password-confirm"
               v-model="password2"
-              :placeholder="t('auth.login.reset.placeholders.confirm_password')"
               type="password"
               autocomplete="new-password"
               required
@@ -201,7 +199,7 @@ async function onPasswordReset(resetEmail: string) {
           :disabled="submitting"
           @click="backToEmail"
         >
-          {{ t('common.buttons.back') }}
+          {{ t('common.actions.back') }}
         </BaseButton>
       </template>
 

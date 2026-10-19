@@ -42,12 +42,12 @@ const lessonsById = computed(
 );
 
 function changedCourseName(courseId?: string | null): string {
-  if (!courseId) return t('groups.settings.schedule.changes.all_courses');
+  if (!courseId) return t('schedule.changes.all_courses');
   for (const subject of subjects.value) {
     const course = subject.courses?.find(({ id }) => id === courseId);
     if (course) return courseLabel(course.name, t, te);
   }
-  return t('groups.settings.schedule.changes.specific_course');
+  return t('schedule.changes.specific_course');
 }
 
 const formatDate = (date: Date) =>
@@ -66,20 +66,24 @@ const lessonName = (lesson: Lesson) =>
     },
     t,
     te,
-  ) || t('common.selection.unknown');
+  ) || t('common.select.unknown');
 
 /** What the change does to its lesson, one entry per changed detail. */
 function changeSummary(change: ScheduleSubstitution): string[] {
   if (change.cancelled) return [];
-  const label = (key: string, value: string | number) =>
-    `${t(`groups.settings.schedule.changes.${key}`)}: ${value}`;
+  const label = (key: string, value: string | number) => `${t(key)}: ${value}`;
   return [
     change.subject &&
-      label('new_subject_label', subjectLabel(change.subject, t, te)),
-    change.room && label('new_room_label', change.room),
-    change.day && label('new_day_label', formatDayName(Number(change.day))),
-    change.slot && label('new_slot_label', change.slot),
-    change.duration && label('new_duration_label', change.duration),
+      label(
+        'schedule.changes.fields.subject',
+        subjectLabel(change.subject, t, te),
+      ),
+    change.room && label('schedule.changes.fields.room', change.room),
+    change.day &&
+      label('schedule.changes.fields.day', formatDayName(Number(change.day))),
+    change.slot && label('schedule.changes.fields.slot', change.slot),
+    change.duration &&
+      label('schedule.changes.fields.duration', change.duration),
   ].filter((detail): detail is string => !!detail);
 }
 
@@ -103,7 +107,7 @@ const rows = computed(() =>
         dateLabel: formatDate(date),
         lessonLabel: lesson
           ? `${lessonName(lesson)}, ${t('schedule.period', { slot: lesson.slot })}`
-          : t('common.selection.unknown'),
+          : t('common.select.unknown'),
         courseLabel: changedCourseName(change.courseId),
         summary: changeSummary(change),
       };
@@ -115,10 +119,10 @@ const rows = computed(() =>
 <template>
   <div>
     <BasePageHeader>
-      {{ t('groups.settings.schedule.changes.title') }}
+      {{ t('schedule.changes.title') }}
 
       <template #action>
-        <BaseTooltip :content="t('common.buttons.refresh')">
+        <BaseTooltip :content="t('common.actions.refresh')">
           <BaseButton
             :disabled="loadingChanges"
             variant="ghost"
@@ -133,16 +137,16 @@ const rows = computed(() =>
       v-if="changes.length === 0 && !loadingChanges"
       class="text-center p-8 text-on-ghost-muted text-base"
     >
-      {{ t('groups.settings.schedule.changes.no_changes') }}
+      {{ t('schedule.changes.empty') }}
     </div>
     <BaseTableWrapper v-else>
       <table>
         <thead>
           <tr>
-            <th>{{ t('groups.settings.schedule.changes.table.date') }}</th>
-            <th>{{ t('groups.settings.schedule.changes.table.lesson') }}</th>
-            <th>{{ t('groups.settings.schedule.changes.table.course') }}</th>
-            <th>{{ t('groups.settings.schedule.changes.table.change') }}</th>
+            <th>{{ t('schedule.changes.columns.date') }}</th>
+            <th>{{ t('schedule.changes.columns.lesson') }}</th>
+            <th>{{ t('schedule.changes.columns.course') }}</th>
+            <th>{{ t('schedule.changes.columns.change') }}</th>
             <th></th>
           </tr>
         </thead>
@@ -162,13 +166,13 @@ const rows = computed(() =>
             <td>{{ course }}</td>
             <td>
               <span v-if="change.cancelled" class="text-danger">
-                {{ t('groups.settings.schedule.changes.cancelled_label') }}
+                {{ t('schedule.changes.fields.cancelled') }}
               </span>
               <span v-else>{{ summary.join(', ') }}</span>
             </td>
             <td class="py-0! px-2! min-w-0!">
               <BaseTooltip
-                :content="t('common.buttons.delete')"
+                :content="t('common.actions.delete')"
                 placement="bottom"
               >
                 <BaseButton

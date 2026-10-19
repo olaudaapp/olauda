@@ -16,10 +16,10 @@ const { t } = useI18n();
 const { fmtDate } = useAdminFormat();
 
 const ROLE_LABEL_KEYS: Record<MemberRole, string> = {
-  owner: 'common.roles.owner',
-  admin: 'common.roles.admin',
-  moderator: 'common.roles.moderator',
-  user: 'common.roles.member',
+  owner: 'groups.roles.owner',
+  admin: 'groups.roles.admin',
+  moderator: 'groups.roles.moderator',
+  user: 'groups.roles.member',
 };
 
 function roleOptions(current: MemberRole, assignable: MemberRole[]) {

@@ -11,7 +11,7 @@ type InviteResult<T> = ({ ok: true } & T) | { ok: false; error: string };
 export function useInvite() {
   async function createInvite(
     groupId: string,
-    fallbackError = i18n.global.t('groups.errors.create_invite'),
+    fallbackError = i18n.global.t('groups.errors.new_invite_link'),
   ): Promise<InviteResult<{ token: string }>> {
     try {
       const { token } = await unwrap(

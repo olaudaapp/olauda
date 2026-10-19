@@ -18,14 +18,14 @@ const { exporting, downloadDataExport } = useDataExport();
 <template>
   <div class="flex flex-col gap-10">
     <section class="flex flex-col gap-2">
-      <h3>{{ t('auth.account_settings.account.email') }}</h3>
+      <h3>{{ t('account.settings.account.email') }}</h3>
       <span class="text-base font-semibold text-on-ghost">{{ email }}</span>
     </section>
 
     <section class="flex flex-col gap-3 max-w-160">
-      <h3>{{ t('auth.account_settings.data_export.title') }}</h3>
+      <h3>{{ t('account.data_export.title') }}</h3>
       <p class="text-sm/relaxed text-on-ghost-muted m-0!">
-        {{ t('auth.account_settings.data_export.description') }}
+        {{ t('account.data_export.description') }}
       </p>
       <div>
         <BaseButton
@@ -34,21 +34,21 @@ const { exporting, downloadDataExport } = useDataExport();
           :loading="exporting"
           @click="downloadDataExport"
         >
-          {{ t('auth.account_settings.data_export.download') }}
+          {{ t('account.actions.export_data') }}
         </BaseButton>
       </div>
     </section>
 
     <section class="flex flex-col max-w-160">
       <h3 class="text-danger! mb-2!">
-        {{ t('auth.account_settings.danger_zone.title') }}
+        {{ t('common.danger_zone') }}
       </h3>
       <p class="mt-0!">
-        {{ t('auth.account_settings.danger_zone.description') }}
+        {{ t('account.danger_zone.description') }}
       </p>
       <div>
         <BaseButton form variant="danger" @click="emit('deleteAccount')">
-          {{ t('auth.delete_account.title') }}
+          {{ t('account.actions.delete') }}
         </BaseButton>
       </div>
     </section>

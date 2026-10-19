@@ -68,9 +68,7 @@ async function loadInvite(token: string) {
 watch(() => props.token, loadInvite, { immediate: true });
 
 const memberCountLabel = computed(() =>
-  memberCount.value === 1
-    ? t('auth.groups.invite.members_count_one', { count: 1 })
-    : t('auth.groups.invite.members_count_other', { count: memberCount.value }),
+  t('groups.members.count', memberCount.value),
 );
 
 async function handleJoin() {
@@ -122,11 +120,9 @@ const submitAction = computed(() => {
 });
 
 const submitLabel = computed(() => {
-  if (isInvalid.value) return t('auth.groups.invite.btn_home');
+  if (isInvalid.value) return t('groups.actions.go_to_groups');
   return t(
-    isLoggedIn.value
-      ? 'auth.groups.invite.btn_join'
-      : 'auth.groups.invite.btn_auth',
+    isLoggedIn.value ? 'groups.actions.join' : 'groups.actions.sign_in_to_join',
   );
 });
 
@@ -146,7 +142,7 @@ function handleLater() {
     <div class="flex flex-col flex-1 justify-center gap-12">
       <div>
         <h1 class="text-center! animate-enter">
-          {{ t('auth.groups.invite.card_title') }}
+          {{ t('groups.join.title') }}
         </h1>
         <p
           class="text-center m-0! animate-enter"
@@ -154,7 +150,7 @@ function handleLater() {
             '--enter-delay': entranceDelay(DESCRIPTION_ENTRANCE_ORDER),
           }"
         >
-          {{ t('auth.groups.invite.card_desc') }}
+          {{ t('groups.join.description') }}
         </p>
       </div>
 
@@ -180,7 +176,7 @@ function handleLater() {
                 :style="{ '--spoke-index': spoke - 1 }"
               />
             </div>
-            {{ t('auth.groups.invite.loading') }}
+            {{ t('common.states.loading') }}
           </div>
           <BaseAvatar
             v-else
@@ -224,7 +220,7 @@ function handleLater() {
             '--enter-delay': entranceDelay(DETAIL_TITLE_ENTRANCE_ORDER),
           }"
         >
-          {{ t('auth.groups.invite.invalid_title') }}
+          {{ t('groups.join.invalid.title') }}
         </h2>
         <p
           class="mt-0! max-w-sm animate-enter"
@@ -232,7 +228,7 @@ function handleLater() {
             '--enter-delay': entranceDelay(DETAIL_SUBTITLE_ENTRANCE_ORDER),
           }"
         >
-          {{ t('auth.groups.invite.invalid_desc') }}
+          {{ t('groups.join.invalid.description') }}
         </p>
       </div>
     </div>
@@ -256,7 +252,7 @@ function handleLater() {
           variant="ghost"
           class="w-full"
           @click="handleLater"
-          >{{ t('auth.groups.invite.btn_later') }}
+          >{{ t('groups.actions.later') }}
         </BaseButton>
       </template>
     </BasePageActions>

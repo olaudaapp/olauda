@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { ListFilter } from '@lucide/vue';
+import type { HelpSection } from '@/common/types';
 
 withDefaults(
   defineProps<{
@@ -25,20 +26,12 @@ const tm = i18n.tm.bind(i18n);
     :entrance="entrance"
     @dismiss="emit('dismiss')"
   >
-    <span>{{ t('common.personalized_view.notice') }}</span>
+    <span>{{ t('courses.personalized_view.notice') }}</span>
     <BaseInfoButton
-      :tooltip="t('common.personalized_view.info.tooltip')"
-      :title="t('common.personalized_view.info.title')"
+      :title="t('courses.personalized_view.help.title')"
+      :description="t('courses.personalized_view.help.description')"
+      :sections="tm('courses.personalized_view.help.sections') as HelpSection[]"
       :icon-size="16"
-    >
-      <p>{{ t('common.personalized_view.info.description') }}</p>
-      <template
-        v-for="(section, index) in tm('common.personalized_view.info.sections')"
-        :key="index"
-      >
-        <h3>{{ section.title }}</h3>
-        <p>{{ section.text }}</p>
-      </template>
-    </BaseInfoButton>
+    />
   </BaseNotice>
 </template>

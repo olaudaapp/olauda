@@ -31,7 +31,7 @@ const canManageAnnouncements = computed(() =>
       <template #action>
         <BaseTooltip
           v-if="canManageAnnouncements"
-          :content="t('announcements.list.create_button')"
+          :content="t('announcements.actions.create')"
           placement="bottom"
         >
           <BaseButton
@@ -48,7 +48,7 @@ const canManageAnnouncements = computed(() =>
       <template #actions="{ announcement }">
         <BaseTooltip
           v-if="canManageAnnouncements"
-          :content="t('common.buttons.delete')"
+          :content="t('common.actions.delete')"
           placement="bottom"
         >
           <BaseButton

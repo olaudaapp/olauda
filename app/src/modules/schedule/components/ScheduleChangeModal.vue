@@ -53,15 +53,15 @@ async function submit() {
     @cancel="emit('close')"
   >
     <template #title>
-      {{ t('groups.settings.schedule.changes.edit_lesson_title') }}
+      {{ t('schedule.changes.form.title') }}
     </template>
 
     <template #content>
       <i18n-t
         :keypath="
           lesson?.room
-            ? 'groups.settings.schedule.changes.editing_summary'
-            : 'groups.settings.schedule.changes.editing_summary_no_room'
+            ? 'schedule.changes.form.summary'
+            : 'schedule.changes.form.summary_no_room'
         "
         tag="div"
         class="text-base text-on-ghost-muted"
@@ -79,12 +79,12 @@ async function submit() {
 
       <BaseSwitchRow
         v-model="form.cancelled"
-        :label="t('groups.settings.schedule.changes.cancelled_label')"
+        :label="t('schedule.changes.fields.cancelled')"
       />
 
       <BaseFormGroup v-if="courseOptions.length > 1" id="change-course">
         <BaseLabel for="change-course-select">{{
-          t('groups.settings.schedule.changes.affected_course_label')
+          t('schedule.changes.fields.course')
         }}</BaseLabel>
         <BaseSelect
           id="change-course-select"
@@ -112,14 +112,14 @@ async function submit() {
           <div class="flex flex-col gap-4 px-1 pt-4 pb-1">
             <BaseFormGroup v-if="canRescheduleLessons" id="change-subject">
               <BaseLabel for="change-subject-input">{{
-                t('groups.settings.schedule.changes.new_subject_label')
+                t('schedule.changes.fields.subject')
               }}</BaseLabel>
               <BaseInput id="change-subject-input" v-model="form.subject" />
             </BaseFormGroup>
 
             <BaseFormGroup id="change-room">
               <BaseLabel for="change-room-input">{{
-                t('groups.settings.schedule.changes.new_room_label')
+                t('schedule.changes.fields.room')
               }}</BaseLabel>
               <BaseInput id="change-room-input" v-model="form.room" />
             </BaseFormGroup>
@@ -127,7 +127,7 @@ async function submit() {
             <template v-if="canRescheduleLessons">
               <BaseFormGroup id="change-slot">
                 <BaseLabel for="change-slot-input">{{
-                  t('groups.settings.schedule.changes.new_slot_label')
+                  t('schedule.changes.fields.slot')
                 }}</BaseLabel>
                 <BaseInput
                   id="change-slot-input"
@@ -140,7 +140,7 @@ async function submit() {
 
               <BaseFormGroup id="change-duration">
                 <BaseLabel for="change-duration-input">{{
-                  t('groups.settings.schedule.changes.new_duration_label')
+                  t('schedule.changes.fields.duration')
                 }}</BaseLabel>
                 <BaseInput
                   id="change-duration-input"
@@ -153,7 +153,7 @@ async function submit() {
 
               <BaseFormGroup id="change-day">
                 <BaseLabel for="change-day-select">{{
-                  t('groups.settings.schedule.changes.new_day_label')
+                  t('schedule.changes.fields.day')
                 }}</BaseLabel>
                 <BaseSelect
                   id="change-day-select"
@@ -169,7 +169,7 @@ async function submit() {
     </template>
 
     <template #action-text>
-      {{ t('common.buttons.save') }}
+      {{ t('common.actions.save') }}
     </template>
   </BaseModal>
 </template>

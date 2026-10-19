@@ -19,17 +19,17 @@ const groups = computed<AdminSectionGroup[]>(() => [
     sections: [
       {
         name: 'admin-server',
-        label: t('admin.nav.server'),
+        label: t('admin.server.title'),
         icon: markRaw(Cpu),
       },
       {
         name: 'admin-email',
-        label: t('admin.nav.email'),
+        label: t('admin.email.title'),
         icon: markRaw(Mail),
       },
       {
         name: 'admin-cleanup',
-        label: t('admin.nav.cleanup'),
+        label: t('admin.cleanup.title'),
         icon: markRaw(Eraser),
         count: countOverdueJobs(cleanupJobs.data.value ?? []),
         urgent: true,
@@ -42,12 +42,12 @@ const groups = computed<AdminSectionGroup[]>(() => [
     sections: [
       {
         name: 'admin-access',
-        label: t('admin.nav.access'),
+        label: t('admin.access.title'),
         icon: markRaw(DoorOpen),
       },
       {
         name: 'admin-announcements',
-        label: t('admin.nav.announcements'),
+        label: t('admin.announcements.title'),
         icon: markRaw(Megaphone),
       },
     ],
@@ -57,7 +57,7 @@ const groups = computed<AdminSectionGroup[]>(() => [
 
 <template>
   <AdminSectionFrame
-    :label="t('admin.nav.system')"
+    :label="t('admin.system.title')"
     :groups="groups"
     index-name="admin-system"
   >

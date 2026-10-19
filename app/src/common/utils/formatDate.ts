@@ -1,21 +1,19 @@
+import i18n from '@/i18n';
+
+const SEC_IN_MIN = 60;
+const SEC_IN_HOUR = 3600;
+const SEC_IN_DAY = 86400;
+const SEC_IN_WEEK = 604800;
+
 /**
- * Formats a date relative to a reference date.
- * - Less than 1 week ago (and in the past/present):
- *   - 0-59s: e.g. "23s"
- *   - 1-59m: e.g. "45m"
- *   - 1-23h: e.g. "7h"
- *   - 1-6d: e.g. "1d"
- * - 1 week ago or more (or in the future):
- *   - Current year: "month-day" (e.g. "5-21" or localized "21-5")
- *   - Different year: "year-month-day" (e.g. "2025-5-21" or localized "2025-5-21" / "21-5-2025")
+ * Formats a date relative to a reference date, in the user's language:
+ * - Less than a week ago: "now", "5 minutes ago", "yesterday", "3 days ago"
+ * - Otherwise: the date ("5/21", "21.5."), with the year when it differs
  *
- * @param date The date to format (Date, timestamp, or ISO string)
- * @param t Translation function (typically from vue-i18n)
- * @param referenceDate The reference date to compare against (defaults to now)
+ * Spelled-out units, because the short forms abbreviate ("5 min.", "5m").
  */
 export function formatDate(
   date: Date | string | number,
-  t: (key: string, named?: Record<string, any>) => string,
   referenceDate: Date = new Date(),
 ): string {
   const parsedDate =
@@ -28,41 +26,29 @@ export function formatDate(
     return '';
   }
 
-  const diffMs = referenceDate.getTime() - parsedDate.getTime();
-  const diffSec = Math.floor(diffMs / 1000);
+  const locale = i18n.global.locale.value;
+  const diffSec = Math.floor(
+    (referenceDate.getTime() - parsedDate.getTime()) / 1000,
+  );
 
-  const SEC_IN_MIN = 60;
-  const SEC_IN_HOUR = 3600;
-  const SEC_IN_DAY = 86400;
-  const SEC_IN_WEEK = 604800;
-
-  // If the date is in the past (or present) and less than 1 week ago
   if (diffSec >= 0 && diffSec < SEC_IN_WEEK) {
-    if (diffSec < SEC_IN_MIN) {
-      const seconds = Math.max(0, diffSec);
-      return t('common.date.seconds', { n: seconds });
-    }
+    const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+    if (diffSec < SEC_IN_MIN) return relative.format(0, 'second');
     if (diffSec < SEC_IN_HOUR) {
-      const minutes = Math.floor(diffSec / SEC_IN_MIN);
-      return t('common.date.minutes', { n: minutes });
+      return relative.format(-Math.floor(diffSec / SEC_IN_MIN), 'minute');
     }
     if (diffSec < SEC_IN_DAY) {
-      const hours = Math.floor(diffSec / SEC_IN_HOUR);
-      return t('common.date.hours', { n: hours });
+      return relative.format(-Math.floor(diffSec / SEC_IN_HOUR), 'hour');
     }
-    const days = Math.floor(diffSec / SEC_IN_DAY);
-    return t('common.date.days', { n: days });
+    return relative.format(-Math.floor(diffSec / SEC_IN_DAY), 'day');
   }
 
-  // 1 week ago or more (or future dates)
-  const day = parsedDate.getDate();
-  const month = parsedDate.getMonth() + 1;
-  const year = parsedDate.getFullYear();
-  const refYear = referenceDate.getFullYear();
-
-  if (year === refYear) {
-    return t('common.date.formatMD', { month, day });
-  } else {
-    return t('common.date.formatYMD', { year, month, day });
-  }
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'numeric',
+    year:
+      parsedDate.getFullYear() === referenceDate.getFullYear()
+        ? undefined
+        : 'numeric',
+  }).format(parsedDate);
 }

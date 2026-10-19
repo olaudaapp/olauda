@@ -136,22 +136,83 @@ mod tests {
         SecurityNotice::GoogleUnlinked,
     ];
 
+    fn every_message(locale: Locale) -> impl Iterator<Item = Message> {
+        [
+            Message::verification(locale, "123456", 48),
+            Message::password_reset(locale, "123456", 30),
+            Message::password_setup(locale, "123456", 30),
+        ]
+        .into_iter()
+        .chain(
+            SECURITY_NOTICES
+                .into_iter()
+                .chain([SecurityNotice::RecoveryCodeUsed { remaining: 0 }])
+                .chain([SecurityNotice::RecoveryCodeUsed { remaining: 1 }])
+                .map(move |event| Message::security_notice(locale, event)),
+        )
+    }
+
+    /// The part of docs/style-guide.md a machine can check, for every email text.
+    #[test]
+    fn wording_follows_the_style_guide() {
+        let banned: [(Locale, &[&str]); 2] = [
+            (
+                Locale::En,
+                &[
+                    "we", "us", "our", "please", "will", "error", "failed", "invalid", "server",
+                    "token", "enable", "enabled", "disable", "disabled",
+                ],
+            ),
+            (
+                Locale::De,
+                &[
+                    "wir",
+                    "uns",
+                    "unser",
+                    "unsere",
+                    "bitte",
+                    "fehler",
+                    "fehlgeschlagen",
+                    "ungültig",
+                    "server",
+                    "token",
+                    "aktiviert",
+                    "deaktiviert",
+                ],
+            ),
+        ];
+
+        for (locale, banned) in banned {
+            let footer = LegalFooter::for_locale(locale);
+            for message in every_message(locale) {
+                let texts = [
+                    message.subject.as_str(),
+                    message.preheader,
+                    message.heading,
+                    footer.automated_notice,
+                ]
+                .into_iter()
+                .chain(message.paragraphs.iter().copied())
+                .chain(message.note.as_deref())
+                .chain(message.disclaimer);
+
+                for text in texts {
+                    assert!(!text.contains('!'), "exclamation mark in: {text}");
+                    assert!(!text.contains('\''), "straight apostrophe in: {text}");
+                    let lower = text.to_lowercase();
+                    let word = lower
+                        .split(|c: char| !c.is_alphanumeric())
+                        .find(|word| banned.contains(word));
+                    assert!(word.is_none(), "{word:?} in: {text}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn html_fills_every_placeholder() {
         for locale in [Locale::De, Locale::En] {
-            let messages = [
-                Message::verification(locale, "123456", 48),
-                Message::password_reset(locale, "123456", 30),
-                Message::password_setup(locale, "123456", 30),
-            ]
-            .into_iter()
-            .chain(
-                SECURITY_NOTICES
-                    .into_iter()
-                    .map(|event| Message::security_notice(locale, event)),
-            );
-
-            for message in messages {
+            for message in every_message(locale) {
                 let html = message.to_html();
                 assert!(
                     !html.contains("{{"),
@@ -175,6 +236,17 @@ mod tests {
             assert!(message.to_html().contains('7'));
             assert!(message.to_text().contains('7'));
         }
+    }
+
+    #[test]
+    fn the_last_recovery_codes_are_counted_in_words() {
+        let note = |remaining| {
+            Message::security_notice(Locale::En, SecurityNotice::RecoveryCodeUsed { remaining })
+                .note
+                .unwrap_or_default()
+        };
+        assert!(note(1).contains("one recovery code left"));
+        assert!(note(0).contains("no recovery codes left"));
     }
 
     #[test]

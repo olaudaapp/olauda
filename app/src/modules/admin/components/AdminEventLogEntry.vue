@@ -8,8 +8,6 @@ import AdminEventLogFields from './AdminEventLogFields.vue';
 
 export type EventLogPivot = 'type' | 'ip' | 'groupId';
 
-const I18N_BASE = 'admin.log.entry';
-
 const props = defineProps<{
   entry: EventLogEntry;
   /** The account the log is scoped to, which every entry concerns. */
@@ -70,7 +68,7 @@ const device = computed(() =>
       <button
         type="button"
         class="font-semibold text-left cursor-pointer hover:underline"
-        :title="t(`${I18N_BASE}.filter_type`)"
+        :title="t('admin.log.entry.filter_type')"
         @click="pivot('type')"
       >
         {{ label }}
@@ -92,7 +90,7 @@ const device = computed(() =>
   <AdminEventLogFields :fields="details">
     <template v-for="account in accounts" :key="account.role">
       <dt class="text-on-ghost-muted">
-        {{ t(`${I18N_BASE}.${account.role}`) }}
+        {{ t(`admin.log.entry.${account.role}`) }}
       </dt>
       <dd class="m-0 min-w-0 break-words">
         <RouterLink
@@ -103,7 +101,7 @@ const device = computed(() =>
         >
         <span v-else class="flex flex-wrap items-baseline gap-x-2">
           <span class="text-on-ghost-muted">
-            {{ t(`${I18N_BASE}.deleted_account`) }}
+            {{ t('admin.log.entry.deleted_account') }}
           </span>
           <span class="font-mono text-xs select-all break-all">
             {{ account.id }}
@@ -112,13 +110,13 @@ const device = computed(() =>
       </dd>
     </template>
     <template v-if="entry.groupId">
-      <dt class="text-on-ghost-muted">{{ t(`${I18N_BASE}.group`) }}</dt>
+      <dt class="text-on-ghost-muted">{{ t('admin.log.entry.group') }}</dt>
       <dd class="m-0 min-w-0">
         <button
           type="button"
           class="text-left break-words cursor-pointer hover:underline"
           :class="{ 'font-mono text-xs/5': !entry.groupName }"
-          :title="t(`${I18N_BASE}.filter_group`)"
+          :title="t('admin.log.entry.filter_group')"
           @click="pivot('groupId')"
         >
           {{ entry.groupName ?? entry.groupId }}
@@ -126,12 +124,12 @@ const device = computed(() =>
       </dd>
     </template>
     <template v-if="entry.ipAddress">
-      <dt class="text-on-ghost-muted">{{ t(`${I18N_BASE}.ip`) }}</dt>
+      <dt class="text-on-ghost-muted">{{ t('admin.log.entry.ip') }}</dt>
       <dd class="m-0">
         <button
           type="button"
           class="font-mono text-xs/5 cursor-pointer hover:underline"
-          :title="t(`${I18N_BASE}.filter_ip`)"
+          :title="t('admin.log.entry.filter_ip')"
           @click="pivot('ip')"
         >
           {{ entry.ipAddress }}
@@ -139,7 +137,7 @@ const device = computed(() =>
       </dd>
     </template>
     <template v-if="device">
-      <dt class="text-on-ghost-muted">{{ t(`${I18N_BASE}.device`) }}</dt>
+      <dt class="text-on-ghost-muted">{{ t('admin.log.entry.device') }}</dt>
       <dd class="m-0 break-words" :title="device.raw">{{ device.name }}</dd>
     </template>
   </AdminEventLogFields>

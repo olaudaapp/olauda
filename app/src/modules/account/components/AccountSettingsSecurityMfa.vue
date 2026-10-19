@@ -56,9 +56,9 @@ useLeaveGuard(
   () => newRecoveryCodes.value !== null,
   () =>
     confirmModal.ask({
-      title: t('auth.recovery_codes.leave_title'),
-      content: t('auth.recovery_codes.leave_warning'),
-      submitText: t('auth.recovery_codes.leave_confirm'),
+      title: t('account.recovery_codes.confirm_leave.title'),
+      content: t('account.recovery_codes.confirm_leave.description'),
+      submitText: t('account.actions.leave_anyway'),
       danger: true,
     }),
 );
@@ -89,8 +89,8 @@ function updateTimer() {
   const diff = expiresAt.value.getTime() - now.getTime();
 
   if (diff <= 0) {
-    remainingTime.value = t('auth.mfa.setup.time_expired');
-    verifyError.value = t('auth.mfa.errors.setup_expired');
+    remainingTime.value = t('account.two_factor.setup.expired');
+    verifyError.value = t('account.errors.two_factor_setup_expired');
     setTimeout(() => cancelSetup(), 2000);
     return;
   }
@@ -178,7 +178,7 @@ async function activateMfa() {
     cancelSetup();
     newRecoveryCodes.value = result.data;
   } else {
-    verifyError.value = result.error || t('auth.mfa.errors.turn_on');
+    verifyError.value = result.error || t('auth.errors.turn_on_two_factor');
     verifyCode.value = '';
     await nextTick();
     codeInput.value?.focus();
@@ -189,9 +189,9 @@ async function activateMfa() {
 
 async function deactivate() {
   const confirmed = await confirmModal.ask({
-    title: t('auth.mfa.turn_off.title'),
-    content: t('auth.mfa.turn_off.warning'),
-    submitText: t('auth.mfa.actions.turn_off'),
+    title: t('account.two_factor.confirm_turn_off.title'),
+    content: t('account.two_factor.confirm_turn_off.description'),
+    submitText: t('common.actions.turn_off'),
     danger: true,
   });
   if (!confirmed) return;
@@ -205,9 +205,9 @@ async function deactivate() {
 
 async function regenerateRecoveryCodes() {
   const confirmed = await confirmModal.ask({
-    title: t('auth.recovery_codes.regenerate_title'),
-    content: t('auth.recovery_codes.regenerate_warning'),
-    submitText: t('auth.recovery_codes.regenerate'),
+    title: t('account.recovery_codes.confirm_regenerate.title'),
+    content: t('account.recovery_codes.confirm_regenerate.description'),
+    submitText: t('account.actions.regenerate_recovery_codes'),
   });
   if (!confirmed) return;
 
@@ -239,7 +239,7 @@ onUnmounted(() => {
 
     <div v-else-if="statusLoadFailed" class="flex justify-center">
       <BaseButton variant="ghost" @click="reloadStatus">
-        {{ t('auth.sessions.actions.retry') }}
+        {{ t('common.actions.retry') }}
       </BaseButton>
     </div>
 
@@ -261,18 +261,22 @@ onUnmounted(() => {
         </div>
         <div class="flex flex-col">
           <span class="text-sm text-on-ghost-muted">{{
-            t('auth.security.2fa')
+            t('account.two_factor.title')
           }}</span>
           <span
             class="text-base font-bold"
             :class="mfaEnabled ? 'text-on-ghost' : 'text-on-ghost-muted'"
           >
-            {{ mfaEnabled ? t('auth.security.on') : t('auth.security.off') }}
+            {{
+              mfaEnabled
+                ? t('account.two_factor.on')
+                : t('account.two_factor.off')
+            }}
           </span>
         </div>
       </div>
       <p class="text-sm/relaxed text-on-ghost-muted m-0! font-sans">
-        {{ t('auth.security.description') }}
+        {{ t('account.two_factor.description') }}
       </p>
     </template>
 
@@ -283,7 +287,7 @@ onUnmounted(() => {
       full
       @click="startSetup"
     >
-      {{ t('auth.mfa.actions.turn_on') }}
+      {{ t('common.actions.turn_on') }}
     </BaseButton>
 
     <div v-if="setupMode" class="flex flex-col gap-4">
@@ -303,7 +307,7 @@ onUnmounted(() => {
           <span
             class="text-sm text-on-ghost-muted"
             :class="{ '!text-on-ghost': setupStep === 1 }"
-            >{{ t('auth.mfa.setup.steps.scan') }}</span
+            >{{ t('account.two_factor.setup.scan') }}</span
           >
         </div>
         <div class="w-10 h-0.5 bg-ghost-border"></div>
@@ -319,7 +323,7 @@ onUnmounted(() => {
           <span
             class="text-sm text-on-ghost-muted"
             :class="{ '!text-on-ghost': setupStep === 2 }"
-            >{{ t('auth.mfa.setup.steps.enter_code') }}</span
+            >{{ t('account.two_factor.setup.enter_code') }}</span
           >
         </div>
       </div>
@@ -328,20 +332,20 @@ onUnmounted(() => {
         <p
           class="text-sm/relaxed text-on-ghost-muted m-0! text-center font-sans"
         >
-          {{ t('auth.mfa.setup.scan_instruction') }}
+          {{ t('account.two_factor.setup.scan_description') }}
         </p>
 
         <div v-if="qrCodeUrl" class="flex justify-center mx-auto">
           <img
             :src="qrCodeUrl"
-            :alt="t('auth.mfa.setup.qr_alt')"
+            :alt="t('account.two_factor.setup.qr_code')"
             class="w-50 h-50 rounded-md"
           />
         </div>
 
         <div v-if="manualSecret" class="flex flex-col gap-2 items-center">
           <p class="text-sm text-on-ghost-muted m-0!">
-            {{ t('auth.mfa.setup.manual_instruction') }}
+            {{ t('account.two_factor.setup.manual') }}
           </p>
           <div
             class="flex items-center gap-2 p-1 bg-surface border border-ghost-border shadow-input rounded-lg"
@@ -354,7 +358,7 @@ onUnmounted(() => {
               type="button"
               class="flex items-center justify-center p-2 bg-none border-none text-on-ghost-muted cursor-pointer rounded-lg transition-all hover:bg-ghost-hover hover:text-on-ghost"
               :title="
-                copied ? t('common.buttons.copied') : t('common.buttons.copy')
+                copied ? t('common.states.copied') : t('common.actions.copy')
               "
               @click="copySecret"
             >
@@ -369,16 +373,16 @@ onUnmounted(() => {
         >
           <Clock :size="16" />
           <span>{{
-            t('auth.mfa.setup.time_valid', { time: remainingTime })
+            t('account.two_factor.setup.valid_for', { time: remainingTime })
           }}</span>
         </div>
 
         <BaseRow justify="end">
           <BaseButton variant="ghost" @click="cancelSetup">{{
-            t('common.buttons.cancel')
+            t('common.actions.cancel')
           }}</BaseButton>
           <BaseButton variant="action" @click="goToVerifyStep">{{
-            t('auth.mfa.actions.next')
+            t('common.actions.next')
           }}</BaseButton>
         </BaseRow>
       </div>
@@ -387,14 +391,14 @@ onUnmounted(() => {
         <p
           class="text-sm/relaxed text-on-ghost-muted m-0! text-center font-sans"
         >
-          {{ t('auth.mfa.setup.complete_instruction') }}
+          {{ t('account.two_factor.setup.enter_code_description') }}
         </p>
 
         <BaseCodeInput
           id="mfa-setup-code"
           ref="codeInput"
           v-model="verifyCode"
-          :aria-label="t('auth.mfa.verify.code')"
+          :aria-label="t('auth.fields.code')"
           :invalid="!!verifyError"
           @input="verifyError = null"
           @keyup.enter="activateMfa"
@@ -411,7 +415,7 @@ onUnmounted(() => {
 
         <BaseRow justify="end">
           <BaseButton variant="ghost" @click="setupStep = 1">{{
-            t('common.buttons.back')
+            t('common.actions.back')
           }}</BaseButton>
           <BaseButton
             :disabled="verifyCode.length !== 6 || loading"
@@ -419,7 +423,7 @@ onUnmounted(() => {
             :loading="loading"
             @click="activateMfa"
           >
-            {{ t('auth.mfa.actions.turn_on') }}
+            {{ t('common.actions.turn_on') }}
           </BaseButton>
         </BaseRow>
       </div>
@@ -442,7 +446,7 @@ onUnmounted(() => {
         <p class="m-0! text-sm/[1.4] text-on-ghost">
           {{
             t(
-              'auth.recovery_codes.remaining',
+              'account.recovery_codes.remaining',
               { count: recoveryCodesLeft ?? 0 },
               recoveryCodesLeft ?? 0,
             )
@@ -451,11 +455,11 @@ onUnmounted(() => {
       </div>
 
       <BaseButton :disabled="loading" full @click="regenerateRecoveryCodes">
-        {{ t('auth.recovery_codes.regenerate') }}
+        {{ t('account.actions.regenerate_recovery_codes') }}
       </BaseButton>
 
       <BaseButton :disabled="loading" variant="danger" full @click="deactivate">
-        {{ t('auth.mfa.actions.turn_off') }}
+        {{ t('common.actions.turn_off') }}
       </BaseButton>
     </template>
   </BaseFormContent>

@@ -58,12 +58,10 @@ function navigateToRegister() {
     <div v-else class="w-full max-w-105">
       <div class="text-center mb-8">
         <h1 class="text-center!">
-          {{ t('auth.login.login') }}
+          {{ t('auth.sign_in.title') }}
         </h1>
         <p class="text-sm text-on-ghost-muted mt-1!">
-          {{
-            t('auth.login.login_description', { defaultValue: 'Welcome back' })
-          }}
+          {{ t('auth.sign_in.description') }}
         </p>
       </div>
 
@@ -76,13 +74,13 @@ function navigateToRegister() {
         <template #content>
           <BaseFormGroup id="login-email" :error="errors.email">
             <BaseLabel for="login-email">
-              {{ t('auth.login.email') }}
+              {{ t('auth.fields.email.label') }}
             </BaseLabel>
             <BaseInput
               id="login-email"
               ref="emailInputRef"
               v-model="email"
-              :placeholder="t('auth.login.email_placeholder')"
+              :placeholder="t('auth.fields.email.placeholder')"
               type="email"
               autocomplete="email webauthn"
               required
@@ -93,7 +91,7 @@ function navigateToRegister() {
 
           <BaseFormGroup id="login-password" :error="errors.password">
             <BaseLabel for="login-password">
-              {{ t('auth.login.password') }}
+              {{ t('auth.fields.password') }}
             </BaseLabel>
             <BaseInput
               id="login-password"
@@ -110,20 +108,20 @@ function navigateToRegister() {
 
           <div class="flex justify-end">
             <BaseLink :to="{ name: 'forgot-password' }">
-              {{ t('auth.login.forgot') }}
+              {{ t('auth.actions.forgot_password') }}
             </BaseLink>
           </div>
         </template>
 
         <template #action-text>
-          {{ t('auth.login.login') }}
+          {{ t('auth.actions.sign_in') }}
         </template>
       </BaseForm>
 
       <div class="flex items-center gap-2 mb-4">
         <div class="flex-1 h-px bg-ghost-border" />
         <span class="text-xs text-on-ghost-muted">
-          {{ t('auth.login.or_continue_with') }}
+          {{ t('auth.or') }}
         </span>
         <div class="flex-1 h-px bg-ghost-border" />
       </div>
@@ -135,7 +133,7 @@ function navigateToRegister() {
         :icon="AuthGoogleIcon"
         @click="initiateGoogleLogin"
       >
-        {{ t('auth.login.login_google') }}
+        {{ t('auth.actions.sign_in_with_google') }}
       </BaseButton>
       <template v-if="passkeysSupported">
         <BaseButton
@@ -148,22 +146,18 @@ function navigateToRegister() {
           :disabled="passkeySigningIn"
           @click="signInWithPasskey"
         >
-          {{ t('auth.passkeys.sign_in') }}
+          {{ t('auth.actions.sign_in_with_passkey') }}
         </BaseButton>
       </template>
       <div class="text-center mt-8">
         <p class="text-sm text-on-ghost-muted">
-          {{
-            t('auth.login.no_account', {
-              defaultValue: "Don't have an account?",
-            })
-          }}
+          {{ t('auth.sign_in.no_account') }}
           <button
             type="button"
             class="text-on-ghost font-medium hover:opacity-75 transition-opacity cursor-pointer"
             @click="navigateToRegister"
           >
-            {{ t('auth.login.register') }}
+            {{ t('auth.actions.sign_up') }}
           </button>
         </p>
       </div>

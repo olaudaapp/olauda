@@ -12,8 +12,6 @@ import {
   adminKeys,
 } from '@/modules/admin/utils/adminQueries';
 
-const I18N_BASE = 'admin.overview.access_controls';
-
 /**
  * The switches that pause sign-ups or shut the platform down. A
  * switch only moves once the server saved it, so the overview never shows a
@@ -30,7 +28,7 @@ export function useAccessControls() {
   const loading = computed(() => query.isFetching.value && !controls.value);
 
   useLoadErrorToast(query, (error) =>
-    apiErrorMessage(error, t(`${I18N_BASE}.errors.load`)),
+    apiErrorMessage(error, t('admin.access.errors.load')),
   );
 
   const save = useMutation({
@@ -40,7 +38,7 @@ export function useAccessControls() {
       queryClient.setQueryData(adminKeys.accessControls(), saved);
     },
     onError: (error) =>
-      toast.error(apiErrorMessage(error, t(`${I18N_BASE}.errors.save`))),
+      toast.error(apiErrorMessage(error, t('admin.access.errors.save'))),
   });
 
   const saving = computed<AccessControlSwitch | null>(() =>
@@ -53,9 +51,9 @@ export function useAccessControls() {
 
     if (name === 'shutdown' && on) {
       const confirmed = await confirmModal.ask({
-        title: t(`${I18N_BASE}.shutdown_modal.title`),
-        content: t(`${I18N_BASE}.shutdown_modal.content`),
-        submitText: t(`${I18N_BASE}.shutdown_modal.submit`),
+        title: t('admin.access.confirm_shutdown.title'),
+        content: t('admin.access.confirm_shutdown.description'),
+        submitText: t('common.actions.turn_on'),
         danger: true,
       });
       if (!confirmed) return;

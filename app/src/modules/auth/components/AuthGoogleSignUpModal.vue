@@ -57,7 +57,7 @@ async function submit() {
     :close-button="false"
     @cancel="emit('cancel')"
   >
-    <template #title>{{ t('auth.google_signup.title') }}</template>
+    <template #title>{{ t('auth.google_sign_up.title') }}</template>
 
     <template #content>
       <div class="flex flex-col items-center my-4">
@@ -65,14 +65,14 @@ async function submit() {
       </div>
 
       <div class="text-sm text-on-ghost-muted">
-        {{ t('auth.google_signup.description') }}
+        {{ t('auth.google_sign_up.description') }}
       </div>
 
       <AuthTermsCheckbox v-model="acceptedTerms" class="mb-4" />
     </template>
 
     <template #action-text>
-      {{ t('auth.google_signup.action') }}
+      {{ t('auth.actions.create_account') }}
     </template>
   </BaseModal>
 </template>

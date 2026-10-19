@@ -61,8 +61,8 @@ export function usePickerSearchViews(): Record<
   const userStore = useUserStore();
 
   const group = computed<SearchView>(() => ({
-    title: t('search.items.switch_group'),
-    placeholder: t('search.items.switch_group'),
+    title: t('groups.actions.switch'),
+    placeholder: t('search.placeholders.group'),
     sections: [
       {
         items: userGroups.value.map((userGroup) => ({
@@ -79,12 +79,24 @@ export function usePickerSearchViews(): Record<
 
   const theme = computed(() =>
     choiceView({
-      title: t('auth.settings.theme.title'),
-      placeholder: t('search.descriptions.change_theme'),
+      title: t('account.settings.theme.label'),
+      placeholder: t('search.placeholders.theme'),
       choices: [
-        { id: 'system', label: t('common.theme.system'), icon: SunMoon },
-        { id: 'dark', label: t('common.theme.dark'), icon: Moon },
-        { id: 'light', label: t('common.theme.light'), icon: Sun },
+        {
+          id: 'system',
+          label: t('account.settings.theme.options.system'),
+          icon: SunMoon,
+        },
+        {
+          id: 'dark',
+          label: t('account.settings.theme.options.dark'),
+          icon: Moon,
+        },
+        {
+          id: 'light',
+          label: t('account.settings.theme.options.light'),
+          icon: Sun,
+        },
       ],
       current: currentTheme.value,
       choose: (id) => isThemeMode(id) && setTheme(id),
@@ -93,8 +105,8 @@ export function usePickerSearchViews(): Record<
 
   const language = computed(() =>
     choiceView({
-      title: t('auth.settings.language.title'),
-      placeholder: t('search.descriptions.change_language'),
+      title: t('account.settings.language'),
+      placeholder: t('search.placeholders.language'),
       choices: [
         { id: 'de', label: 'Deutsch', icon: Languages },
         { id: 'en', label: 'English', icon: Languages },
@@ -106,17 +118,17 @@ export function usePickerSearchViews(): Record<
 
   const personalization = computed(() =>
     choiceView({
-      title: t('auth.settings.personalization'),
-      placeholder: t('search.descriptions.personalization'),
+      title: t('account.settings.personalization.label'),
+      placeholder: t('search.placeholders.personalization'),
       choices: [
         {
           id: 'mine',
-          label: t('auth.settings.personalization_options.mine'),
+          label: t('account.settings.personalization.options.mine'),
           icon: Filter,
         },
         {
           id: 'all',
-          label: t('auth.settings.personalization_options.all'),
+          label: t('account.settings.personalization.options.all'),
           icon: LayoutGrid,
         },
       ],

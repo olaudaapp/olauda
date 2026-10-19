@@ -1,0 +1,242 @@
+{
+  "menu": {
+    "label": "Kontomenü"
+  },
+  "settings": {
+    "title": "Kontoeinstellungen",
+    "description": "Einstellungen, Sicherheit und dein Konto",
+    "language": "Sprache",
+    "theme": {
+      "label": "Design",
+      "options": {
+        "system": "System",
+        "light": "Hell",
+        "dark": "Dunkel"
+      }
+    },
+    "personalization": {
+      "label": "Angezeigte Kurse",
+      "description": "Zeigt die Aufgaben und Stunden nur deiner Kurse oder aller Kurse.",
+      "options": {
+        "mine": "Nur meine",
+        "all": "Alle"
+      }
+    },
+    "general": {
+      "title": "Allgemein",
+      "content": "Inhalte"
+    },
+    "appearance": {
+      "title": "Erscheinungsbild"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "header": "Kopfzeile",
+      "tagline": {
+        "label": "Spruch",
+        "description": "Zeigt unter dem Datum einen Spruch."
+      }
+    },
+    "tasks": {
+      "title": "Aufgaben",
+      "list": "Liste",
+      "group_by_due_date": {
+        "label": "Nach Datum gruppieren",
+        "description": "Zeigt Aufgaben unter Überschriften wie Heute, Morgen und Diese Woche."
+      },
+      "archive": "Archiv",
+      "archive_checked": {
+        "label": "Erledigte Aufgaben archivieren",
+        "description": "Legt fest, wann erledigte Aufgaben die Liste verlassen.",
+        "options": {
+          "always": "Sofort",
+          "afterDueDate": "Am angegebenen Tag",
+          "never": "Nie"
+        }
+      },
+      "archive_other_courses": {
+        "label": "Aufgaben anderer Kurse archivieren",
+        "description": "Verschiebt offene Aufgaben von anderen Kursen, die du nicht belegst, am Tag nach ihrem Datum ins Archiv."
+      }
+    },
+    "schedule": {
+      "title": "Stundenplan",
+      "today": "Heute",
+      "highlight_next_lesson": {
+        "label": "Nächste Stunde hervorheben",
+        "description": "Markiert die laufende oder als Nächstes beginnende Stunde."
+      },
+      "now_marker": {
+        "label": "Jetzt-Linie",
+        "description": "Zeigt eine Linie bei der aktuellen Uhrzeit im heutigen Stundenplan."
+      },
+      "now_marker_time": {
+        "label": "Zeitangaben",
+        "description": "Was Stunden, Pausen und Freistunden anzeigen, während sie laufen.",
+        "options": {
+          "remaining": "Verbleibende Zeit",
+          "duration": "Dauer"
+        }
+      },
+      "free_time": "Freistunden",
+      "include_breaks": {
+        "label": "Pausen in Freistunden einbeziehen",
+        "description": "Fasst Freistunden mit den Pausen um sie herum zusammen, statt die Pausen einzeln zu zeigen."
+      }
+    },
+    "security": {
+      "title": "Sicherheit",
+      "description": "Passwort, Zwei-Faktor-Authentifizierung und Geräte"
+    },
+    "account": {
+      "title": "Konto",
+      "description": "E-Mail-Adresse, deine Daten und Kontolöschung",
+      "email": "E-Mail-Adresse"
+    }
+  },
+  "password": {
+    "title": "Passwort",
+    "set": "Festgelegt",
+    "not_set": "Nicht festgelegt",
+    "description": "Damit meldest du dich mit deiner E-Mail-Adresse an.",
+    "description_unset": "Dein Konto hat noch kein Passwort. Lege eins fest, um dich auch ohne verbundenes Konto anzumelden.",
+    "change": {
+      "title": "Passwort ändern",
+      "description": "Gib dein aktuelles Passwort ein und wähle ein neues."
+    },
+    "set_up": {
+      "title": "Passwort festlegen",
+      "description": "Dein Konto hat noch kein Passwort. Um eins festzulegen, wird ein Bestätigungscode an {email} gesendet.",
+      "code_sent": "Ein Code wurde an {email} gesendet. Falls er nicht ankommt, schau in deinen Spam-Ordner."
+    },
+    "remove": {
+      "description": "Du meldest dich auch mit Passkey oder Google an? Ohne Passwort kann nichts durch Phishing gestohlen oder erraten werden."
+    },
+    "confirm_remove": {
+      "title": "Passwort entfernen?",
+      "description": "Danach meldest du dich nur noch mit Passkey oder Google an, und alle anderen Geräte werden abgemeldet. Ein neues Passwort kannst du jederzeit festlegen."
+    }
+  },
+  "passkeys": {
+    "title": "Passkeys",
+    "description": "Melde dich per Fingerabdruck, Gesichtserkennung oder Geräte-PIN statt mit einem Passwort an. Passkeys können nicht durch Phishing gestohlen werden und brauchen keinen zusätzlichen Zwei-Faktor-Code.",
+    "unsupported": "Dieser Browser unterstützt keine Passkeys. Vorhandene kannst du hier trotzdem entfernen.",
+    "empty": "Noch keine Passkeys.",
+    "added": "Hinzugefügt {date}",
+    "last_used": "zuletzt verwendet {date}",
+    "never_used": "nie verwendet",
+    "default_name": "Passkey",
+    "name": "Name des Passkeys",
+    "confirm_remove": {
+      "title": "Passkey entfernen?",
+      "description": "Du kannst dich dann nicht mehr mit „{name}“ anmelden. Danach kannst du ihn auch von deinem Gerät oder aus deinem Passwortmanager löschen."
+    }
+  },
+  "two_factor": {
+    "title": "Zwei-Faktor-Authentifizierung",
+    "description": "Schützt dein Konto zusätzlich zum Passwort mit einem Code aus einer Authenticator-App wie Google Authenticator.",
+    "on": "Ein",
+    "off": "Aus",
+    "setup": {
+      "scan": "QR-Code scannen",
+      "enter_code": "Code eingeben",
+      "scan_description": "Scanne den QR-Code mit deiner Authenticator-App.",
+      "qr_code": "QR-Code zum Einrichten der Zwei-Faktor-Authentifizierung",
+      "manual": "Oder gib diesen Code manuell ein:",
+      "valid_for": "Gültig für {time}",
+      "expired": "Abgelaufen",
+      "enter_code_description": "Gib den 6-stelligen Code aus deiner Authenticator-App ein, um die Einrichtung abzuschließen."
+    },
+    "confirm_turn_off": {
+      "title": "Zwei-Faktor-Authentifizierung ausschalten?",
+      "description": "Dein Konto ist dann weniger sicher. Deine Wiederherstellungscodes funktionieren nicht mehr, und alle anderen Geräte werden abgemeldet."
+    }
+  },
+  "recovery_codes": {
+    "title": "Wiederherstellungscodes",
+    "description": "Mit diesen Codes meldest du dich an, falls du deine Authenticator-App nicht verwenden kannst. Jeder Code funktioniert nur einmal. Bewahre sie sicher auf, denn sie werden nur jetzt angezeigt.",
+    "file_header": "Olauda-Wiederherstellungscodes. Jeder Code funktioniert nur einmal.",
+    "saved": "Ich habe die Codes sicher aufbewahrt.",
+    "remaining": "Du hast keine Wiederherstellungscodes mehr. Erstelle neue, um dich ohne Authenticator-App anmelden zu können. | Dir bleibt noch ein Wiederherstellungscode. | Dir bleiben noch {count} Wiederherstellungscodes.",
+    "confirm_regenerate": {
+      "title": "Neue Wiederherstellungscodes erstellen?",
+      "description": "Deine bisherigen Wiederherstellungscodes funktionieren dann nicht mehr."
+    },
+    "confirm_leave": {
+      "title": "Ohne Sichern der Codes verlassen?",
+      "description": "Die Wiederherstellungscodes werden nur jetzt angezeigt. Wenn du die Seite verlässt, kannst du sie nicht mehr sehen."
+    }
+  },
+  "connected_accounts": {
+    "title": "Verbundene Konten",
+    "description": "Melde dich mit einem verknüpften Konto statt mit deinem Passwort an."
+  },
+  "sessions": {
+    "title": "Wo du angemeldet bist",
+    "description": "Melde jedes Gerät ab, das du nicht kennst.",
+    "device": "{browser} auf {os}",
+    "unknown_browser": "Unbekannter Browser",
+    "unknown_os": "Unbekanntes System",
+    "unknown_location": "Unbekannter Standort",
+    "this_device": "Dieses Gerät",
+    "confirm_sign_out": {
+      "title": "Gerät abmelden?",
+      "description": "Damit wird {browser} auf {os} abgemeldet."
+    },
+    "confirm_sign_out_others": {
+      "title": "Alle anderen Geräte abmelden?",
+      "description": "Dieses Gerät bleibt angemeldet."
+    }
+  },
+  "data_export": {
+    "title": "Deine Daten",
+    "description": "Lade eine Kopie aller Informationen zu deinem Konto herunter, von Gruppen und Inhalten bis zu privaten Aufgaben und Aktivität (Art. 15 und 20 DSGVO). Die ZIP-Datei ist maschinenlesbar und enthält persönliche Informationen, bewahre sie also sicher auf."
+  },
+  "danger_zone": {
+    "description": "Das Löschen deines Kontos ist endgültig und kann nicht rückgängig gemacht werden."
+  },
+  "delete": {
+    "title": "Konto löschen",
+    "warning": "Konto endgültig löschen?",
+    "description": "Dein Konto und deine Einstellungen werden endgültig gelöscht. Von dir erstellte Aufgaben und Ankündigungen bleiben ohne deinen Namen in ihren Gruppen, und du kannst sie nicht mehr bearbeiten oder löschen. Lösche sie vorher, wenn sie verschwinden sollen.",
+    "confirm": "Ich verstehe, dass das Löschen meines Kontos endgültig ist."
+  },
+  "actions": {
+    "change_password": "Passwort ändern",
+    "set_password": "Passwort festlegen",
+    "remove_password": "Passwort entfernen",
+    "add_passkey": "Passkey hinzufügen",
+    "regenerate_recovery_codes": "Neue Wiederherstellungscodes erstellen",
+    "link": "Verknüpfen",
+    "unlink": "Trennen",
+    "sign_out_device": "Gerät abmelden",
+    "sign_out_others": "Andere Geräte abmelden",
+    "export_data": "Daten exportieren",
+    "delete": "Konto löschen",
+    "leave_anyway": "Trotzdem verlassen"
+  },
+  "errors": {
+    "save_setting": "Die Einstellung konnte nicht gespeichert werden.",
+    "change_password": "Das Passwort konnte nicht geändert werden.",
+    "set_password": "Das Passwort konnte nicht festgelegt werden.",
+    "remove_password": "Das Passwort konnte nicht entfernt werden.",
+    "current_password_missing": "Gib dein aktuelles Passwort ein.",
+    "new_password_unchanged": "Wähle ein anderes Passwort als dein aktuelles.",
+    "load_passkeys": "Deine Passkeys konnten nicht geladen werden.",
+    "add_passkey": "Der Passkey konnte nicht hinzugefügt werden.",
+    "rename_passkey": "Der Passkey konnte nicht umbenannt werden.",
+    "remove_passkey": "Der Passkey konnte nicht entfernt werden.",
+    "two_factor_setup_expired": "Die Einrichtung ist abgelaufen. Starte sie neu.",
+    "copy_recovery_codes": "Die Codes konnten nicht kopiert werden. Lade sie stattdessen herunter.",
+    "load_sessions": "Deine angemeldeten Geräte konnten nicht geladen werden.",
+    "sign_out_device": "Das Gerät konnte nicht abgemeldet werden.",
+    "sign_out_others": "Die anderen Geräte konnten nicht abgemeldet werden.",
+    "export_data": "Deine Daten konnten nicht exportiert werden.",
+    "delete": "Dein Konto konnte nicht gelöscht werden."
+  },
+  "success": {
+    "change_password": "Passwort geändert.",
+    "set_password": "Passwort festgelegt.",
+    "delete": "Konto gelöscht."
+  }
+}
