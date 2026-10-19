@@ -126,8 +126,10 @@ const countClass = (section: AdminSection) =>
     </BaseButton>
 
     <!-- Rendered in one place for every layout, so a page keeps its state
-         when the window is resized across the breakpoint. -->
-    <div v-if="isWide || !isIndex" class="min-w-0">
+         when the window is resized across the breakpoint. The list's own
+         route has no page to show, not even for the moment a wide screen
+         takes to move on to the first section. -->
+    <div v-if="!isIndex" class="min-w-0">
       <slot />
     </div>
   </div>

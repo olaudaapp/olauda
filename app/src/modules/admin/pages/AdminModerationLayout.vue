@@ -45,7 +45,7 @@ const groups = computed<AdminSectionGroup[]>(() => [
     <RouterView v-slot="{ Component }">
       <!-- The lists keep their place behind an account or group opened from them. -->
       <KeepAlive :include="['AdminBansPage', 'AdminLogPage']">
-        <component :is="Component" v-if="Component" />
+        <component :is="Component" />
       </KeepAlive>
     </RouterView>
   </AdminSectionFrame>
