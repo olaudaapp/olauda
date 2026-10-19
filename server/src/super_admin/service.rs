@@ -137,26 +137,16 @@ impl SuperAdminService {
         let row = sqlx::query!(
             r#"SELECT u.total AS "user_count!",
                       u.new_recently AS "new_users!",
-                      (SELECT COUNT(DISTINCT user_id) FROM user_activity
-                       WHERE type = 'page:load'
-                         AND created_at >= now() - make_interval(days => $2)) AS "active_users!",
                       g.total AS "group_count!", g.new_recently AS "new_groups!",
-                      i.total AS "item_count!", i.new_recently AS "new_items!",
                       (SELECT COUNT(*) FROM user_roles
                        WHERE tenant_id IS NULL AND role_id = $1) AS "admin_count!",
-                      (SELECT COUNT(*) FROM banned_users) AS "banned_count!",
-                      (SELECT COUNT(*) FROM reports) AS "report_count!",
-                      (SELECT COUNT(DISTINCT email) FROM verifications
-                       WHERE expires_at > now()) AS "pending_sign_ups!"
+                      (SELECT COUNT(*) FROM reports) AS "report_count!"
                FROM (SELECT COUNT(*) AS total,
                             COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
                      FROM users) u,
                     (SELECT COUNT(*) AS total,
                             COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
-                     FROM groups) g,
-                    (SELECT COUNT(*) AS total,
-                            COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
-                     FROM items) i"#,
+                     FROM groups) g"#,
             Role::Superadmin.db_id_i32(),
             STATS_WINDOW_DAYS,
         )
@@ -165,15 +155,10 @@ impl SuperAdminService {
 
         Ok(StatsDto {
             user_count: row.user_count,
-            pending_sign_ups: row.pending_sign_ups,
             admin_count: row.admin_count,
-            banned_count: row.banned_count,
             new_users_this_week: row.new_users,
-            active_users_this_week: row.active_users,
             group_count: row.group_count,
             new_groups_this_week: row.new_groups,
-            item_count: row.item_count,
-            new_items_this_week: row.new_items,
             report_count: row.report_count,
         })
     }

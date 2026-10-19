@@ -31,10 +31,6 @@
     "stats": {
       "users": "Benutzer",
       "groups": "Gruppen",
-      "active_week": "Aktiv",
-      "tasks": "Aufgaben",
-      "banned": "Gebannt",
-      "pending_sign_ups": "Unbestätigt",
       "last_week": "7 Tage"
     },
     "accounts": {

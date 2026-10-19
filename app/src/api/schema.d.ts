@@ -3496,31 +3496,14 @@ export interface components {
         StatsDto: {
             /** Format: int64 */
             userCount: number;
-            /**
-             * Format: int64
-             * @description Sign-ups whose link has not been opened yet; they are no accounts.
-             */
-            pendingSignUps: number;
             /** Format: int64 */
             adminCount: number;
             /** Format: int64 */
-            bannedCount: number;
-            /** Format: int64 */
             newUsersThisWeek: number;
-            /**
-             * Format: int64
-             * @description Accounts that opened the app in the last 7 days, the same measure as
-             *     the account activity breakdown.
-             */
-            activeUsersThisWeek: number;
             /** Format: int64 */
             groupCount: number;
             /** Format: int64 */
             newGroupsThisWeek: number;
-            /** Format: int64 */
-            itemCount: number;
-            /** Format: int64 */
-            newItemsThisWeek: number;
             /** Format: int64 */
             reportCount: number;
         };
