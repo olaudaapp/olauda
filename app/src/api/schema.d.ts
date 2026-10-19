@@ -2555,7 +2555,7 @@ export interface components {
             overdueCount: number;
         };
         /**
-         * @description App opens of the last 30 days by what they came from, every kind listed
+         * @description App opens of the last 28 days by what they came from, every kind listed
          *     with zero where it had none.
          */
         ClientStatsDto: {
@@ -8024,7 +8024,7 @@ export interface operations {
     get_server_metrics: {
         parameters: {
             query: {
-                range: "1h" | "24h" | "7d" | "30d";
+                range: "1h" | "24h" | "7d" | "28d";
             };
             header?: never;
             path?: never;

@@ -32,11 +32,12 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 const STATS_WINDOW_DAYS: i32 = 7;
-const DAILY_ACTIVITY_DAYS: i32 = 30;
-/// The longest whole number of weeks inside the 30 days of activity that are kept.
-const WEEKLY_RHYTHM_WEEKS: i32 = 4;
-/// Inactive beyond this; it fits the 30 days of activity that are kept.
-const ACCOUNT_ACTIVITY_WEEKS: i32 = 4;
+/// The activity that is kept: 28 days, exactly four weeks, so every weekday
+/// appears equally often.
+const DAILY_ACTIVITY_DAYS: i32 = 28;
+const WEEKLY_RHYTHM_WEEKS: i32 = DAILY_ACTIVITY_DAYS / 7;
+/// Inactive beyond this; it spans all the activity that is kept.
+const ACCOUNT_ACTIVITY_WEEKS: i32 = DAILY_ACTIVITY_DAYS / 7;
 
 /// The server's load as Hetzner measures it, read on every request. The
 /// overview polls it, so each open overview costs two Hetzner calls per poll.

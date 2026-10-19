@@ -169,7 +169,7 @@ pub struct DailyActivityDto {
     pub failed_sign_ins: i64,
 }
 
-/// App opens of the last 30 days by what they came from, every kind listed
+/// App opens of the last 28 days by what they came from, every kind listed
 /// with zero where it had none.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -426,8 +426,8 @@ pub enum MetricsRange {
     Day,
     #[serde(rename = "7d")]
     Week,
-    #[serde(rename = "30d")]
-    Month,
+    #[serde(rename = "28d")]
+    FourWeeks,
 }
 
 impl MetricsRange {
@@ -441,7 +441,7 @@ impl MetricsRange {
             Self::Hour => HOUR,
             Self::Day => 24 * HOUR,
             Self::Week => 7 * 24 * HOUR,
-            Self::Month => 30 * 24 * HOUR,
+            Self::FourWeeks => 28 * 24 * HOUR,
         })
     }
 
@@ -480,7 +480,7 @@ mod tests {
             MetricsRange::Hour,
             MetricsRange::Day,
             MetricsRange::Week,
-            MetricsRange::Month,
+            MetricsRange::FourWeeks,
         ] {
             let step = range.step();
             assert_eq!(step.subsec_nanos(), 0, "{range:?}");
@@ -493,7 +493,8 @@ mod tests {
         let parse = |raw: &str| serde_json::from_str::<MetricsRange>(&format!("\"{raw}\"")).ok();
 
         assert_eq!(parse("1h"), Some(MetricsRange::Hour));
-        assert_eq!(parse("30d"), Some(MetricsRange::Month));
+        assert_eq!(parse("28d"), Some(MetricsRange::FourWeeks));
+        assert_eq!(parse("30d"), None);
         assert_eq!(parse("90d"), None);
     }
 }

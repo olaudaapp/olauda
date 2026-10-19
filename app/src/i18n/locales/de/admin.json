@@ -232,7 +232,7 @@
   },
   "log": {
     "title": "Protokoll",
-    "hint": "Sicherheitsereignisse werden 90 Tage aufbewahrt, Aktivität 30 Tage.",
+    "hint": "Sicherheitsereignisse werden 90 Tage aufbewahrt, Aktivität 28 Tage.",
     "empty": "Noch keine Einträge.",
     "empty_filtered": "Keine Einträge passen zu diesen Filtern.",
     "sources": {
@@ -529,7 +529,7 @@
       "1h": "1 Std.",
       "24h": "24 Std.",
       "7d": "7 Tage",
-      "30d": "30 Tage"
+      "28d": "28 Tage"
     },
     "cpu": "CPU-Auslastung",
     "usage": "Auslastung",
@@ -579,11 +579,11 @@
       },
       "cleanup-group-invites": {
         "label": "Einladungslinks",
-        "rule": "30 Tage nach Ablauf, Nutzung oder Widerruf"
+        "rule": "28 Tage nach Ablauf, Nutzung oder Widerruf"
       },
       "cleanup-user-activity": {
         "label": "Aktivitätsprotokoll",
-        "rule": "Älter als 30 Tage"
+        "rule": "Älter als 28 Tage"
       },
       "cleanup-security-events": {
         "label": "Sicherheitsereignisse",
@@ -686,7 +686,7 @@
     }
   },
   "charts": {
-    "last_30_days": "Letzte 30 Tage",
+    "last_28_days": "Letzte 28 Tage",
     "app_opens": "App-Aufrufe",
     "active_users": "Aktive Benutzer",
     "new_users": "Neue Benutzer",
