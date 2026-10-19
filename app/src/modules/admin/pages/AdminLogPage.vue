@@ -6,7 +6,6 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <BasePageHeader>{{ t('admin.log.title') }}</BasePageHeader>
   <p class="text-sm text-on-ghost-muted mb-4">
     {{ t('admin.log.hint') }}
   </p>
