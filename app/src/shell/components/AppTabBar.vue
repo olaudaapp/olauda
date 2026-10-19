@@ -24,11 +24,6 @@ const RECOLLAPSE_DISTANCE = 24;
 const MORPH: SpringConfig = { response: 0.5, dampingRatio: 0.82 };
 /** A thousandth of the morph, far below a pixel. */
 const MORPH_REST = 0.001;
-/**
- * How far collapsed the opening bar still is, as morph progress, when the pill
- * sets off for a tab picked on the collapsed bar: by then the tabs are back.
- */
-const PICK_REVEAL = 0.25;
 /** How long after a swipe the click its pointer may still produce is swallowed, in ms. */
 const CLICK_SUPPRESS_WINDOW = 400;
 
@@ -234,14 +229,8 @@ const routeTab = computed(() => {
   return tabs.value.find((tab) => tab.id === current)?.id ?? null;
 });
 const activeTab = computed(() => pendingTab.value ?? routeTab.value);
-/**
- * The tab a tap on the collapsed bar leaves. The bar shows it selected until
- * it has opened far enough for the pill's way to the new one to be seen.
- */
-const leavingTab = ref<string | null>(null);
-const shownTab = computed(() => leavingTab.value ?? activeTab.value);
-const shownIcon = computed(
-  () => tabs.value.find((tab) => tab.id === shownTab.value)?.icon,
+const activeIcon = computed(
+  () => tabs.value.find((tab) => tab.id === activeTab.value)?.icon,
 );
 
 async function openTab(name: string, location: RouteLocationRaw) {
@@ -390,19 +379,14 @@ function expand(event: MouseEvent) {
 }
 
 /**
- * Another tab's icon opens the bar first, and the pill then heads over to that
- * tab in full view. The selected tab's icon only opens it, like the single
+ * Another tab's icon opens the bar and picks that tab in one motion: the pill
+ * leaves the icon it sat on and grows into the full bar's, already on its way
+ * to the new tab. The selected tab's icon only opens the bar, like the single
  * button.
  */
 function selectIcon(id: string, event: MouseEvent) {
-  const isSwitching = id !== activeTab.value;
-  if (isSwitching && isCollapsed.value && reducedMotion.value !== 'reduce') {
-    leavingTab.value = shownTab.value;
-  }
   expand(event);
-  if (isSwitching) selectTab(id);
-  // The opening's frames hand the selection over, or the next one at rest.
-  schedule();
+  if (id !== activeTab.value) selectTab(id);
 }
 
 // ─── Swiping ─────────────────────────────────────────────────────────────────
@@ -484,6 +468,17 @@ const morph = new Spring(MORPH, MORPH_REST);
 /** How far the bar still sits from where its row puts it, in px. */
 const slide = new Spring(SLIDE, SLIDE_REST);
 if (isCollapsed.value) morph.jump(1);
+/**
+ * The form the bar collapses into. It only follows `keepsIcons` while the bar
+ * rests, so a tab without page actions picked on the collapsed icons opens
+ * the bar from those icons instead of changing shape on the way.
+ */
+const collapsesToIcons = ref(keepsIcons.value);
+
+function adoptCollapsedForm() {
+  if (morph.resting) collapsesToIcons.value = keepsIcons.value;
+}
+
 /** How far the bar gives way under a pill pushed past its ends, in px. */
 const stretch = new Spring(STRETCH, SLIDE_REST);
 let stretchOffset = 0;
@@ -515,9 +510,11 @@ function progressNow() {
 
 /** What the bar collapses into: its icons, or the single button. */
 function landingsNow() {
-  const landing = keepsIcons.value ? iconsRef.value : toggleRef.value;
+  const landing = collapsesToIcons.value ? iconsRef.value : toggleRef.value;
   if (!landing) return null;
-  const parts = keepsIcons.value ? Array.from(landing.children) : [landing];
+  const parts = collapsesToIcons.value
+    ? Array.from(landing.children)
+    : [landing];
   return { landing, parts: parts as HTMLElement[] };
 }
 
@@ -541,6 +538,8 @@ function measure() {
   const tabsEl = elementOf(tabsRef.value);
   const dock = dockRef.value;
   const landing = landingsNow()?.landing;
+  // A tab picked on the way keeps the pill setting out from where it was.
+  const standIn = morph.resting ? undefined : geometry?.standIn;
   resetFlights();
   geometry =
     routeTab.value && tabsEl && dock && landing
@@ -551,6 +550,7 @@ function measure() {
           dockWidth: dock.clientWidth,
           collapsedWidth: landing.offsetWidth,
           collapsedHeight: landing.offsetHeight,
+          standIn,
         }
       : null;
   // Sized once per collapsed form, so its refraction map is drawn once.
@@ -565,9 +565,9 @@ function measure() {
 function measureStandIn(tabsEl: HTMLElement): StandIn | null {
   const frame = barRef.value;
   const row = tabsEl.querySelector('[role=radiogroup]');
-  const selected = tabs.value.findIndex((tab) => tab.id === shownTab.value);
+  const selected = tabs.value.findIndex((tab) => tab.id === activeTab.value);
   const icon = iconsRef.value?.children[selected];
-  if (!keepsIcons.value || !frame || !row || !icon) return null;
+  if (!collapsesToIcons.value || !frame || !row || !icon) return null;
   const { left, top } = boxIn(frame, row);
   return { row: { x: left, y: top }, resting: boxIn(frame, icon) };
 }
@@ -609,8 +609,8 @@ function measureFlights(tabsEl: HTMLElement) {
   const landings = landingsNow();
   if (!frame || !landings) return [];
   const icons = Array.from(tabsEl.querySelectorAll('label svg'));
-  const selected = tabs.value.findIndex((tab) => tab.id === shownTab.value);
-  const sources = keepsIcons.value
+  const selected = tabs.value.findIndex((tab) => tab.id === activeTab.value);
+  const sources = collapsesToIcons.value
     ? icons
     : selected === -1
       ? []
@@ -677,14 +677,14 @@ function paint(progress: number) {
   // Collapsing into its icons, the bar's tabs travel as those icons, labels
   // and all, and only hand back to the tabs themselves once fully open, where
   // the two match to the pixel. Into one button, the tabs fade out early.
-  const isCarried = keepsIcons.value && Math.abs(progress) > MORPH_REST;
-  tabsEl.style.opacity = keepsIcons.value
+  const isCarried = collapsesToIcons.value && Math.abs(progress) > MORPH_REST;
+  tabsEl.style.opacity = collapsesToIcons.value
     ? isCarried
       ? '0'
       : '1'
     : `${1 - within(progress, 0, 0.4)}`;
   const iconsRow = iconsRef.value;
-  if (iconsRow && keepsIcons.value) {
+  if (iconsRow && collapsesToIcons.value) {
     iconsRow.style.clipPath = `inset(${px(geometry.collapsedHeight - height)} ${px(geometry.collapsedWidth - left - width)} 0 ${px(left)} round 9999px)`;
     iconsRow.style.setProperty(
       '--tab-label-opacity',
@@ -706,7 +706,7 @@ function paint(progress: number) {
     collapsedRefraction.style.opacity = `${within(progress, 0.5, 1)}`;
   }
 
-  const iconOpacity = keepsIcons.value
+  const iconOpacity = collapsesToIcons.value
     ? isCarried
       ? '1'
       : '0'
@@ -755,9 +755,7 @@ function frame(now: number) {
   }
   const [progress, moving] = morph.settle(now);
   paint(progress);
-  if (leavingTab.value !== null && (progress <= PICK_REVEAL || !moving)) {
-    leavingTab.value = null;
-  }
+  if (!moving) adoptCollapsedForm();
   const [offset, sliding] = slide.settle(now);
   paintSlide(offset);
   if (moving || sliding || stretchReleasing) schedule();
@@ -772,7 +770,7 @@ watch(isCollapsed, (collapsed) => {
   if (reducedMotion.value === 'reduce') {
     morph.jump(target);
     paint(target);
-    leavingTab.value = null;
+    adoptCollapsedForm();
     return;
   }
   // Turning back mid-way keeps the momentum, so the motion bends round
@@ -781,20 +779,22 @@ watch(isCollapsed, (collapsed) => {
   schedule();
 });
 
-// Another tab's icon sits elsewhere in the bar.
+// Another tab's icon sits elsewhere in the bar. The pill keeps setting out
+// from the icon it sat on while the bar is on its way.
 watch(
-  shownTab,
+  activeTab,
   () => {
     if (geometry) {
       geometry.flights = undefined;
-      geometry.standIn = undefined;
+      if (morph.resting) geometry.standIn = undefined;
     }
     paint(progressNow());
   },
   { flush: 'post' },
 );
 
-watch([routeTab, isInline, keepsIcons], measure, { flush: 'post' });
+watch(keepsIcons, adoptCollapsedForm);
+watch([routeTab, isInline, collapsesToIcons], measure, { flush: 'post' });
 
 // Joining the page actions' row moves the bar from the middle to the start,
 // and back on leaving it. It glides over from wherever it was, keeping the
@@ -902,7 +902,7 @@ useTabBarHeight(navRef);
             variant="tab-bar"
             :surface="false"
             :items="tabs"
-            :active-id="shownTab ?? ''"
+            :active-id="activeTab ?? ''"
             @change="selectTab"
             @overdrag="onOverdrag"
           />
@@ -913,11 +913,11 @@ useTabBarHeight(navRef);
             ref="icons"
             class="absolute bottom-0 left-0 flex h-12 rounded-full border border-transparent p-1"
             :class="
-              isCollapsed && keepsIcons
+              isCollapsed && collapsesToIcons
                 ? 'pointer-events-auto'
                 : 'pointer-events-none'
             "
-            :inert="!(isCollapsed && keepsIcons)"
+            :inert="!(isCollapsed && collapsesToIcons)"
             @pointerdown="onCollapsedPointerDown"
             @click.capture="onCollapsedClickCapture"
           >
@@ -928,7 +928,7 @@ useTabBarHeight(navRef);
               type="button"
               class="relative h-full w-12 cursor-pointer touch-pan-y rounded-full transition-hover touch-target after:min-h-12 after:min-w-12"
               :class="
-                tab.id === shownTab
+                tab.id === activeTab
                   ? 'text-on-ghost'
                   : 'text-on-ghost-muted hover:text-on-ghost'
               "
@@ -965,11 +965,11 @@ useTabBarHeight(navRef);
             type="button"
             class="absolute bottom-0 left-0 size-10 cursor-pointer touch-pan-y rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12"
             :class="
-              isCollapsed && !keepsIcons
+              isCollapsed && !collapsesToIcons
                 ? 'pointer-events-auto'
                 : 'pointer-events-none'
             "
-            :inert="!(isCollapsed && !keepsIcons)"
+            :inert="!(isCollapsed && !collapsesToIcons)"
             :aria-label="t('shell.tab_bar.actions.expand')"
             @pointerdown="onCollapsedPointerDown"
             @click.capture="onCollapsedClickCapture"
@@ -977,8 +977,8 @@ useTabBarHeight(navRef);
           >
             <span class="flex size-full items-center justify-center opacity-0">
               <component
-                :is="shownIcon"
-                v-if="shownIcon"
+                :is="activeIcon"
+                v-if="activeIcon"
                 :size="24"
                 :stroke-width="1.8"
                 aria-hidden="true"
