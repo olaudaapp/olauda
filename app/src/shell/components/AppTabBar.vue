@@ -20,6 +20,17 @@ const RECOLLAPSE_DISTANCE = 24;
 const MORPH: SpringConfig = { response: 0.5, dampingRatio: 0.82 };
 /** A thousandth of the morph, far below a pixel. */
 const MORPH_REST = 0.001;
+/** Opening under a swipe: at once, so the pill is in reach of the finger. */
+const GRAB: SpringConfig = { response: 0.24, dampingRatio: 1 };
+/**
+ * How far collapsed the opening bar still is, as morph progress, when the pill
+ * sets off for a tab picked on the collapsed bar: by then the tabs are back.
+ */
+const PICK_REVEAL = 0.25;
+/** How long after a swipe the click its pointer may still produce is swallowed, in ms. */
+const CLICK_SUPPRESS_WINDOW = 400;
+
+const CAPTURE = { capture: true } as const;
 /** The bar gliding between the middle and the start of its row. */
 const SLIDE: SpringConfig = { response: 0.5, dampingRatio: 0.86 };
 /** Tenth of a pixel; the slide is measured in px. */
@@ -139,6 +150,7 @@ import {
 import { House, ListTodo, CalendarDays, Lock } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
 import { Spring } from '@/common/utils/spring';
+import { lockAxis } from '@/common/utils/gesture';
 import { useIsOnScreenKeyboardOpen } from '@/common/composables/useViewport';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useTabBarHeight } from '@/shell/composables/useTabBarHeight';
@@ -178,8 +190,14 @@ const routeTab = computed(() => {
   return tabs.value.find((tab) => tab.id === current)?.id ?? null;
 });
 const activeTab = computed(() => pendingTab.value ?? routeTab.value);
-const activeIcon = computed(
-  () => tabs.value.find((tab) => tab.id === activeTab.value)?.icon,
+/**
+ * The tab a tap on the collapsed bar leaves. The bar shows it selected until
+ * it has opened far enough for the pill's way to the new one to be seen.
+ */
+const leavingTab = ref<string | null>(null);
+const shownTab = computed(() => leavingTab.value ?? activeTab.value);
+const shownIcon = computed(
+  () => tabs.value.find((tab) => tab.id === shownTab.value)?.icon,
 );
 
 async function openTab(name: string, location: RouteLocationRaw) {
@@ -306,7 +324,11 @@ watch(scrollY, (scroll) => {
   }
 });
 
-const tabsRef = useTemplateRef<ComponentPublicInstance>('tabs');
+const tabsRef = useTemplateRef<
+  ComponentPublicInstance & { grab: (event: PointerEvent) => boolean }
+>('tabs');
+/** The spring the bar opens with next; reset once it has. */
+let opening = MORPH;
 
 function expand(event: MouseEvent) {
   isOpenedByHand.value = true;
@@ -322,10 +344,80 @@ function expand(event: MouseEvent) {
   }
 }
 
-/** The selected tab's icon opens the bar, like the single button. */
+/**
+ * Another tab's icon opens the bar first, and the pill then heads over to that
+ * tab in full view. The selected tab's icon only opens it, like the single
+ * button.
+ */
 function selectIcon(id: string, event: MouseEvent) {
-  if (id === activeTab.value) expand(event);
-  else selectTab(id);
+  const isSwitching = id !== activeTab.value;
+  if (isSwitching && isCollapsed.value && reducedMotion.value !== 'reduce') {
+    leavingTab.value = shownTab.value;
+  }
+  expand(event);
+  if (isSwitching) selectTab(id);
+  // The opening's frames hand the selection over, or the next one at rest.
+  schedule();
+}
+
+// ─── Swiping ─────────────────────────────────────────────────────────────────
+
+/*
+ * A sideways swipe on the collapsed bar opens it at once and hands the finger
+ * to the full bar's pill mid-gesture, as if it had pressed the tabs there.
+ * One that sets off up or down stays the page's scroll.
+ */
+let swipe: { pointerId: number; startX: number; startY: number } | null = null;
+let suppressClicksUntil = 0;
+
+function onCollapsedPointerDown(event: PointerEvent) {
+  if (swipe || !event.isPrimary || event.button !== 0) return;
+  swipe = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+  };
+  window.addEventListener('pointermove', onSwipeMove, CAPTURE);
+  window.addEventListener('pointerup', onSwipeEnd, CAPTURE);
+  window.addEventListener('pointercancel', onSwipeEnd, CAPTURE);
+}
+
+function onSwipeMove(event: PointerEvent) {
+  if (!swipe || event.pointerId !== swipe.pointerId) return;
+  const axis = lockAxis(
+    event.clientX - swipe.startX,
+    event.clientY - swipe.startY,
+  );
+  if (!axis) return;
+
+  stopSwipe();
+  if (axis === 'y' || !isCollapsed.value) return;
+
+  suppressClicksUntil = performance.now() + CLICK_SUPPRESS_WINDOW;
+  opening = GRAB;
+  isOpenedByHand.value = true;
+  topmostScrollSinceOpened = scrollY.value;
+  // The tabs take pointers once the bar is open, a render away.
+  void nextTick(() => tabsRef.value?.grab(event));
+}
+
+function onSwipeEnd(event: PointerEvent) {
+  if (swipe && event.pointerId === swipe.pointerId) stopSwipe();
+}
+
+function stopSwipe() {
+  swipe = null;
+  window.removeEventListener('pointermove', onSwipeMove, CAPTURE);
+  window.removeEventListener('pointerup', onSwipeEnd, CAPTURE);
+  window.removeEventListener('pointercancel', onSwipeEnd, CAPTURE);
+}
+
+/** A swipe that ends back on the collapsed bar must not also tap it. */
+function onCollapsedClickCapture(event: MouseEvent) {
+  if (performance.now() > suppressClicksUntil) return;
+  suppressClicksUntil = 0;
+  event.preventDefault();
+  event.stopImmediatePropagation();
 }
 
 // ─── Morph ───────────────────────────────────────────────────────────────────
@@ -413,7 +505,7 @@ function measureFlights(tabsEl: HTMLElement) {
   const landings = landingsNow();
   if (!frame || !landings) return [];
   const icons = Array.from(tabsEl.querySelectorAll('label svg'));
-  const selected = tabs.value.findIndex((tab) => tab.id === activeTab.value);
+  const selected = tabs.value.findIndex((tab) => tab.id === shownTab.value);
   const sources = keepsIcons.value
     ? icons
     : selected === -1
@@ -503,6 +595,9 @@ function frame(now: number) {
   frameId = 0;
   const [progress, moving] = morph.settle(now);
   paint(progress);
+  if (leavingTab.value !== null && (progress <= PICK_REVEAL || !moving)) {
+    leavingTab.value = null;
+  }
   const [offset, sliding] = slide.settle(now);
   paintSlide(offset);
   if (moving || sliding) schedule();
@@ -514,20 +609,23 @@ function schedule() {
 
 watch(isCollapsed, (collapsed) => {
   const target = collapsed ? 1 : 0;
+  const config = collapsed ? MORPH : opening;
+  opening = MORPH;
   if (reducedMotion.value === 'reduce') {
     morph.jump(target);
     paint(target);
+    leavingTab.value = null;
     return;
   }
   // Turning back mid-way keeps the momentum, so the motion bends round
   // instead of starting over.
-  morph.retarget(target, performance.now());
+  morph.retarget(target, performance.now(), config);
   schedule();
 });
 
 // Another tab's icon sits elsewhere in the bar.
 watch(
-  activeTab,
+  shownTab,
   () => {
     if (geometry) geometry.flights = undefined;
     paint(progressNow());
@@ -569,6 +667,7 @@ watch(hasActions, () => paint(progressNow()), { flush: 'post' });
 
 onMounted(measure);
 onBeforeUnmount(() => {
+  stopSwipe();
   cancelAnimationFrame(frameId);
   frameId = 0;
 });
@@ -636,7 +735,7 @@ useTabBarHeight(navRef);
             variant="tab-bar"
             :surface="false"
             :items="tabs"
-            :active-id="activeTab ?? ''"
+            :active-id="shownTab ?? ''"
             @change="selectTab"
           />
 
@@ -651,15 +750,17 @@ useTabBarHeight(navRef);
                 : 'pointer-events-none'
             "
             :inert="!(isCollapsed && keepsIcons)"
+            @pointerdown="onCollapsedPointerDown"
+            @click.capture="onCollapsedClickCapture"
           >
             <button
               v-for="tab in tabs"
               :key="tab.id"
               v-wave
               type="button"
-              class="relative h-full w-12 cursor-pointer rounded-full transition-hover touch-target after:min-h-12 after:min-w-12"
+              class="relative h-full w-12 cursor-pointer touch-pan-y rounded-full transition-hover touch-target after:min-h-12 after:min-w-12"
               :class="
-                tab.id === activeTab
+                tab.id === shownTab
                   ? 'text-on-ghost'
                   : 'text-on-ghost-muted hover:text-on-ghost'
               "
@@ -669,7 +770,7 @@ useTabBarHeight(navRef);
             >
               <span
                 class="flex size-full items-center justify-center rounded-full opacity-0"
-                :class="{ 'bg-ghost-hover': tab.id === activeTab }"
+                :class="{ 'bg-ghost-hover': tab.id === shownTab }"
               >
                 <component
                   :is="tab.icon"
@@ -686,7 +787,7 @@ useTabBarHeight(navRef);
             ref="toggle"
             v-wave
             type="button"
-            class="absolute bottom-0 left-0 size-10 cursor-pointer rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12"
+            class="absolute bottom-0 left-0 size-10 cursor-pointer touch-pan-y rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12"
             :class="
               isCollapsed && !keepsIcons
                 ? 'pointer-events-auto'
@@ -694,12 +795,14 @@ useTabBarHeight(navRef);
             "
             :inert="!(isCollapsed && !keepsIcons)"
             :aria-label="t('shell.tab_bar.actions.expand')"
+            @pointerdown="onCollapsedPointerDown"
+            @click.capture="onCollapsedClickCapture"
             @click="expand"
           >
             <span class="flex size-full items-center justify-center opacity-0">
               <component
-                :is="activeIcon"
-                v-if="activeIcon"
+                :is="shownIcon"
+                v-if="shownIcon"
                 :size="24"
                 :stroke-width="1.8"
                 aria-hidden="true"

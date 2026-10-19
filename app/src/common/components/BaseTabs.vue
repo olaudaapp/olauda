@@ -748,29 +748,55 @@ function setPressed(pressed: boolean) {
   schedule();
 }
 
+function onPointerDown(event: PointerEvent) {
+  // A new press owns whatever click comes next.
+  suppressClicksUntil = 0;
+  if (!event.isPrimary || event.button !== 0) return;
+
+  // In a row that scrolls, a finger landing beside the pill is scrolling it.
+  const isScrollingRow =
+    event.pointerType !== 'mouse' && isScrollable.value && !isOnPill(event);
+  if (!isScrollingRow) pickUp(event, event.pointerType === 'mouse');
+}
+
+function isOnPill(event: PointerEvent) {
+  const m = metrics;
+  if (!m) return false;
+  const [left, right] = pillEdges(m, pill.sample(performance.now())[0]);
+  const x = rowX(event.clientX);
+  return x >= left && x <= right;
+}
+
+/**
+ * Picks the pill up under a pointer that is already swiping sideways, such as
+ * one that set off on a collapsed stand-in for these tabs. Returns whether
+ * the pill is now held.
+ */
+function grab(event: PointerEvent) {
+  return pickUp(event, true);
+}
+
+defineExpose({ grab });
+
 /**
  * Picks the pill up under the pressing finger. A finger on the pill holds it
  * right where it pressed, catching it if it was still moving. A finger on
  * another tab holds the pill where it touches that tab, and the pill glides
- * over from wherever it was, at the speed it already had.
+ * over from wherever it was, at the speed it already had. `claimed` when the
+ * pointer moves the pill from the start, wherever it heads next.
  */
-function onPointerDown(event: PointerEvent) {
-  // A new press owns whatever click comes next.
-  suppressClicksUntil = 0;
-
+function pickUp(event: PointerEvent, claimed: boolean) {
   const m = metrics;
   const bar = barRef.value;
-  if (gesture || !m || !bar || !pillShown || m.centers.length < 2) return;
-  if (!event.isPrimary || event.button !== 0) return;
+  if (gesture || !m || !bar || !pillShown || m.centers.length < 2) {
+    return false;
+  }
 
   const now = performance.now();
   const [center, velocity] = pill.sample(now);
   const [left, right] = pillEdges(m, center);
   const x = rowX(event.clientX);
   const onPill = x >= left && x <= right;
-
-  // In a row that scrolls, a finger landing beside the pill is scrolling it.
-  if (event.pointerType !== 'mouse' && isScrollable.value && !onPill) return;
 
   const tab = tabAt(m, x);
   const [heldLeft, heldRight] = onPill
@@ -789,7 +815,7 @@ function onPointerDown(event: PointerEvent) {
     startX: event.clientX,
     startY: event.clientY,
     clientX: event.clientX,
-    claimed: event.pointerType === 'mouse',
+    claimed,
     stops,
     lag: new Spring(CATCH_UP),
     tracker: new VelocityTracker(),
@@ -818,6 +844,7 @@ function onPointerDown(event: PointerEvent) {
   window.addEventListener('touchmove', onTouchMove, CAPTURE_ACTIVE);
   window.addEventListener('keydown', onKeyDown, CAPTURE);
   window.addEventListener('blur', onBlur);
+  return true;
 }
 
 function onPointerMove(event: PointerEvent) {
