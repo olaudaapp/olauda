@@ -542,7 +542,8 @@ function measureStandIn(tabsEl: HTMLElement): StandIn | null {
 /**
  * Draws the selected icon's pill in the collapsed icons. Opening, it grows
  * into the full bar's pill, wherever that is on its way or held by a finger,
- * and hands over to it as the tabs fade in; collapsing, the other way round.
+ * and hands over to it once there, along with the tabs; collapsing, the
+ * other way round.
  */
 function paintStandIn(progress: number, tabsEl: HTMLElement) {
   const el = standInRef.value;
@@ -563,7 +564,7 @@ function paintStandIn(progress: number, tabsEl: HTMLElement) {
   el.style.width = px(mix(resting.width, open.width, rest));
   el.style.height = px(mix(resting.height, open.height, rest));
   el.style.translate = `${px(mix(resting.left, open.left, rest))} ${px(mix(resting.top, open.top, rest))}`;
-  el.style.opacity = `${within(progress, 0.1, 0.4)}`;
+  el.style.opacity = Math.abs(progress) > MORPH_REST ? '1' : '0';
 }
 
 /**
@@ -623,7 +624,25 @@ function paint(progress: number) {
   capsule.style.height = px(height);
 
   tabsEl.style.clipPath = `inset(${px(insetTop)} ${px(insetRight)} 0 ${px(insetLeft)} round 9999px)`;
-  tabsEl.style.opacity = `${1 - within(progress, 0, 0.4)}`;
+  // Collapsing into its icons, the bar's tabs travel as those icons, labels
+  // and all, and only hand back to the tabs themselves once fully open, where
+  // the two match to the pixel. Into one button, the tabs fade out early.
+  const isCarried = keepsIcons.value && Math.abs(progress) > MORPH_REST;
+  tabsEl.style.opacity = keepsIcons.value
+    ? isCarried
+      ? '0'
+      : '1'
+    : `${1 - within(progress, 0, 0.4)}`;
+  const iconsRow = iconsRef.value;
+  if (iconsRow && keepsIcons.value) {
+    iconsRow.style.clipPath = `inset(${px(geometry.collapsedHeight - height)} ${px(geometry.collapsedWidth - left - width)} 0 ${px(left)} round 9999px)`;
+    iconsRow.style.setProperty(
+      '--tab-label-opacity',
+      `${1 - within(progress, 0, 0.6)}`,
+    );
+  } else {
+    iconsRow?.style.removeProperty('clip-path');
+  }
 
   wideLens.style.width = px(geometry.width);
   wideLens.style.height = px(geometry.height);
@@ -637,7 +656,11 @@ function paint(progress: number) {
     collapsedRefraction.style.opacity = `${within(progress, 0.5, 1)}`;
   }
 
-  const iconOpacity = `${within(progress, 0.2, 0.7)}`;
+  const iconOpacity = keepsIcons.value
+    ? isCarried
+      ? '1'
+      : '0'
+    : `${within(progress, 0.2, 0.7)}`;
   for (const { el, dx, dy } of geometry.flights) {
     el.style.translate = `${px(dx * rest)} ${px(dy * rest)}`;
     el.style.opacity = iconOpacity;
@@ -849,12 +872,21 @@ useTabBarHeight(navRef);
               <span
                 class="flex size-full items-center justify-center opacity-0"
               >
-                <component
-                  :is="tab.icon"
-                  :size="24"
-                  :stroke-width="1.8"
-                  aria-hidden="true"
-                />
+                <!-- Laid out like a tab of the full bar, label below, so it
+                     can stand in for one while the bar opens. -->
+                <span class="relative flex">
+                  <component
+                    :is="tab.icon"
+                    :size="24"
+                    :stroke-width="1.8"
+                    aria-hidden="true"
+                  />
+                  <span
+                    class="absolute top-full left-1/2 mt-0.5 -translate-x-1/2 text-2xs font-medium whitespace-nowrap opacity-[var(--tab-label-opacity,0)]"
+                    aria-hidden="true"
+                    >{{ tab.label }}</span
+                  >
+                </span>
               </span>
             </button>
           </div>
