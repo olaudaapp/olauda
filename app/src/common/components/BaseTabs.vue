@@ -754,7 +754,7 @@ function isOnPill(event: PointerEvent) {
  * the pill is now held.
  */
 function grab(event: PointerEvent) {
-  return pickUp(event, true);
+  return pickUp(event, true, true);
 }
 
 defineExpose({ grab });
@@ -764,8 +764,10 @@ defineExpose({ grab });
  * wherever it pressed. The pill glides over from where it was: caught by a
  * finger on it, at the speed it already had for one elsewhere. `claimed` when
  * the pointer moves the pill from the start, wherever it heads next.
+ * `fromFinger` starts it right under the finger instead, for a swipe whose
+ * pill was out of sight until now.
  */
-function pickUp(event: PointerEvent, claimed: boolean) {
+function pickUp(event: PointerEvent, claimed: boolean, fromFinger = false) {
   const m = metrics;
   const bar = barRef.value;
   if (gesture || !m || !bar || !pillShown || m.centers.length < 2) {
@@ -787,10 +789,10 @@ function pickUp(event: PointerEvent, claimed: boolean) {
     lag: new Spring(CATCH_UP),
     tracker: new VelocityTracker(),
     scroll: bar.scrollLeft,
-    nearestTab: nearestTab(m, center),
+    nearestTab: nearestTab(m, fromFinger ? x : center),
   };
 
-  if (reduceMotion()) g.lag.jump(0);
+  if (fromFinger || reduceMotion()) g.lag.jump(0);
   else g.lag.launch(center - x, onPill ? 0 : velocity, 0, now);
 
   gesture = g;
