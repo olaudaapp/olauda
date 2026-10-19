@@ -8,7 +8,10 @@ import {
   watch,
 } from 'vue';
 import { useIsSidebarViewport } from '@/common/composables/useViewport';
-import { usePageActionsHost } from '@/shell/composables/usePageActions';
+import {
+  usePageActionsHost,
+  type PageActionSize,
+} from '@/shell/composables/usePageActions';
 
 /*
  * A page's actions, shown in AppHeader beside the sidebar and docked beside
@@ -16,7 +19,7 @@ import { usePageActionsHost } from '@/shell/composables/usePageActions';
  * `size` is the buttons' size there, as large as the tab bar beside them.
  */
 defineSlots<{
-  default(props: { docked: boolean; size: 'md' | 'lg' }): unknown;
+  default(props: { docked: boolean; size: PageActionSize }): unknown;
 }>();
 
 const host = usePageActionsHost();
@@ -43,8 +46,8 @@ onScopeDispose(() => {
   if (isShown.value) host.count.value--;
 });
 
-const size = computed(() =>
-  !hasSidebar.value && host.isDockInline.value ? 'lg' : 'md',
+const size = computed<PageActionSize>(() =>
+  hasSidebar.value ? 'md' : host.dockSize.value,
 );
 
 const target = computed(() =>

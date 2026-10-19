@@ -18,9 +18,22 @@ export interface PageActionsHost {
   dockTarget: ShallowRef<HTMLElement | null>;
   /** How many pages on screen show actions. */
   count: Ref<number>;
-  /** Whether the docked actions share the full tab bar's row, at its height. */
-  isDockInline: Ref<boolean>;
+  /** The docked actions' size: as tall as the tab bar in the row they share. */
+  dockSize: Ref<PageActionSize>;
 }
+
+/**
+ * 40px beside a bar that collapses into one button, 48px beside one that
+ * collapses into its icons, 60px beside the full bar.
+ */
+export type PageActionSize = 'md' | 'lg' | 'xl';
+
+/** An icon drawn larger than its button's own, such as a create button's plus. */
+export const PROMINENT_ICON_CLASSES: Record<PageActionSize, string> = {
+  md: 'size-6',
+  lg: 'size-7',
+  xl: 'size-8',
+};
 
 const PAGE_ACTIONS: InjectionKey<PageActionsHost> = Symbol('pageActions');
 
@@ -30,7 +43,7 @@ export function providePageActions() {
     headerTarget: shallowRef(null),
     dockTarget: shallowRef(null),
     count: ref(0),
-    isDockInline: ref(false),
+    dockSize: ref('md'),
   };
   provide(PAGE_ACTIONS, host);
   return host;

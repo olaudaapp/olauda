@@ -4,6 +4,7 @@ import { Plus } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
+import { PROMINENT_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
 const { t } = useI18n();
 
@@ -22,7 +23,7 @@ const privateTaskFormModal = useTodoFormModal();
           :size="size"
           :aria-label="t('todos.actions.create')"
           :icon="Plus"
-          :icon-classes="size === 'lg' ? 'size-8' : 'size-6'"
+          :icon-classes="PROMINENT_ICON_CLASSES[size]"
           @click="privateTaskFormModal.openNew({ local: true })"
         />
       </BaseTooltip>
