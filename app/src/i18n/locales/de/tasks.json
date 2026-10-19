@@ -9,12 +9,6 @@
     "dalton": "Dalton",
     "exam": "Prüfung"
   },
-  "tabs": {
-    "all": "Alle",
-    "homework": "Hausaufgaben",
-    "dalton": "Dalton",
-    "exams": "Prüfungen"
-  },
   "sections": {
     "pinned": "Angeheftet",
     "unpinned": "Weitere Aufgaben",
@@ -29,12 +23,19 @@
   "filters": {
     "title": "Filter",
     "title_active": "Filter (an)",
+    "types": {
+      "all": "Alle Typen",
+      "homework": "Hausaufgaben",
+      "dalton": "Dalton",
+      "exam": "Prüfungen"
+    },
     "all_subjects": "Alle Fächer",
     "archive": "Archiv",
     "hide_completed": "Erledigte ausblenden"
   },
   "fields": {
     "title": "Titel",
+    "type": "Typ",
     "subject": "Fach",
     "custom_subject": "Eigenes Fach",
     "course": "Kurs",
@@ -147,8 +148,14 @@
     "report_task": "Aufgabe melden",
     "reset_filters": "Filter zurücksetzen",
     "show_all": "Alle Aufgaben anzeigen",
+    "show_dalton": "Daltonaufgaben anzeigen",
     "view_existing": "Vorhandene anzeigen",
     "create_anyway": "Trotzdem erstellen"
+  },
+  "dalton_lesson": {
+    "title": "Daltonauftrag finden",
+    "description_upcoming": "Dalton beginnt in {count} Minute. | Dalton beginnt in {count} Minuten.",
+    "description_running": "{count} Minute bis zum Ende der Stunde. | {count} Minuten bis zum Ende der Stunde."
   },
   "errors": {
     "load": "Die Aufgaben konnten nicht geladen werden.",

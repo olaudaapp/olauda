@@ -30,6 +30,7 @@ import {
   useIsSidebarViewport,
 } from '@/common/composables/useViewport';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
+import { usePageActionsHost } from '@/shell/composables/usePageActions';
 
 defineProps<{
   /** Shown in place of the group's name, or of the brand outside a group. */
@@ -45,6 +46,7 @@ const performLogout = useLogout();
 const isMobile = useIsMobileViewport();
 const hasSidebar = useIsSidebarViewport();
 const searchModal = useSearchModal();
+const pageActions = usePageActionsHost();
 const { y: scrollY } = useWindowScroll();
 const isScrolled = computed(() => scrollY.value > 0);
 
@@ -267,8 +269,15 @@ defineExpose({ groupButton: groupButtonRef });
         <span class="logo-text truncate">Olauda</span>
       </router-link>
 
+      <!-- Beside the sidebar, the page's own actions take the right end of
+           the row; below it, they dock beside the tab bar. -->
       <div
-        v-if="user && !hasSidebar && !overlay"
+        v-if="hasSidebar"
+        :ref="pageActions.headerTarget"
+        class="ml-auto flex items-center gap-2 shrink-0"
+      ></div>
+      <div
+        v-else-if="user && !overlay"
         class="ml-auto flex items-center gap-2 shrink-0"
       >
         <!-- Hidden without a fade: the search bar carries its icon away from

@@ -49,7 +49,6 @@ import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
 import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
 
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
-import ScheduleHeader from '@/modules/schedule/components/ScheduleHeader.vue';
 import ScheduleGrid from '@/modules/schedule/components/ScheduleGrid.vue';
 import ScheduleBreakDivider from '@/modules/schedule/components/ScheduleBreakDivider.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
@@ -57,6 +56,7 @@ import ScheduleCellSkeleton from '@/modules/schedule/components/ScheduleCellSkel
 import ScheduleNowMarker from '@/modules/schedule/components/ScheduleNowMarker.vue';
 import ScheduleFreeBlock from '@/modules/schedule/components/ScheduleFreeBlock.vue';
 import ScheduleWeekNav from '@/modules/schedule/components/ScheduleWeekNav.vue';
+import AppPageActions from '@/shell/components/AppPageActions.vue';
 
 // Pages run on past Friday into the following weeks, and back before Monday.
 const dayPager = useSchedulePager();
@@ -67,7 +67,6 @@ const shownWeek = computed(() => weekOfPage(selectedPage.value));
 const {
   isPersonalized,
   hiddenLessonCount,
-  loadingSubs,
   loadingLessons,
   days,
   scheduleConfig,
@@ -529,21 +528,16 @@ watch(
 
 <template>
   <div class="p-4">
-    <ScheduleHeader
-      :class="{ 'animate-enter': !hasEntered }"
-      :loading="loadingSubs || loadingLessons"
-      :is-personalized="!!isPersonalized"
-    >
-      <template v-if="isPhone" #action>
-        <BaseButton @click="goToPage(defaultPage)">
-          {{ t('schedule.actions.today') }}
-        </BaseButton>
-      </template>
-    </ScheduleHeader>
+    <!-- Wider screens page by weeks, with their own way back in the week nav. -->
+    <AppPageActions v-if="isPhone" v-slot="{ size }">
+      <BaseButton variant="glass" :size="size" @click="goToPage(defaultPage)">
+        {{ t('schedule.actions.today') }}
+      </BaseButton>
+    </AppPageActions>
 
     <CoursePersonalizedViewNotice
       :show="showPersonalizedNotice"
-      class="my-4"
+      class="mb-4"
       @dismiss="personalizedNotice.dismiss"
     />
 

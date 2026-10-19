@@ -11,6 +11,7 @@ import { entranceDelay } from '@/common/utils/entrance';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useLongPress } from '@/common/composables/useLongPress';
 import GroupMenu from '@/modules/groups/components/GroupMenu.vue';
+import AppPageActions from '@/shell/components/AppPageActions.vue';
 
 const { t } = useI18n();
 
@@ -68,37 +69,27 @@ const { handlers: longPressHandlers } = useLongPress(
   },
   { within: '[data-group-id]', grow: '[data-group-id]' },
 );
-
-/** The header and its action, then the groups one by one. */
-const GROUPS_HEADER_ENTRANCE_ORDER = 1;
-const GROUPS_LIST_ENTRANCE_ORDER = 2;
 </script>
 
 <template>
   <div class="flex flex-1 flex-col md:p-4">
     <section v-if="userGroups.length > 0" class="max-md:pt-4 mb-9">
-      <div
-        class="animate-enter"
-        :style="{
-          '--enter-delay': entranceDelay(GROUPS_HEADER_ENTRANCE_ORDER),
-        }"
-      >
-        <BasePageHeader class="max-md:px-4">
-          <template #action>
-            <BaseTooltip
-              :content="t('groups.actions.create')"
-              placement="bottom"
-            >
-              <BaseButton
-                variant="action"
-                :icon="Plus"
-                icon-classes="size-6"
-                @click="createGroupModal.open()"
-              />
-            </BaseTooltip>
-          </template>
-        </BasePageHeader>
-      </div>
+      <AppPageActions v-slot="{ docked, size }">
+        <BaseTooltip
+          :content="t('groups.actions.create')"
+          :placement="docked ? 'top' : 'bottom'"
+        >
+          <BaseButton
+            :variant="docked ? 'glass' : 'action'"
+            :size="size"
+            :aria-label="t('groups.actions.create')"
+            :icon="Plus"
+            :icon-classes="size === 'lg' ? 'size-8' : 'size-6'"
+            @click="createGroupModal.open()"
+          />
+        </BaseTooltip>
+      </AppPageActions>
+
       <div class="flex flex-col" v-on="longPressHandlers">
         <div
           v-for="(group, index) in userGroups"
@@ -106,7 +97,7 @@ const GROUPS_LIST_ENTRANCE_ORDER = 2;
           :data-group-id="group.id"
           class="long-press-target animate-enter"
           :style="{
-            '--enter-delay': entranceDelay(GROUPS_LIST_ENTRANCE_ORDER + index),
+            '--enter-delay': entranceDelay(index),
           }"
         >
           <BaseList
@@ -140,7 +131,6 @@ const GROUPS_LIST_ENTRANCE_ORDER = 2;
     <section
       v-if="!isSuperadmin && userGroups.length === 0"
       class="flex flex-1 flex-col max-md:p-4 animate-enter"
-      :style="{ '--enter-delay': entranceDelay(GROUPS_HEADER_ENTRANCE_ORDER) }"
     >
       <BaseEmptyState
         class="flex-1"

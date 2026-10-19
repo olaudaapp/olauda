@@ -256,11 +256,17 @@ const props = withDefaults(
     items: NavItem[];
     activeId: string;
     variant?: TabsVariant;
+    /**
+     * Whether a tab bar draws its own glass. Off where the placement draws a
+     * surface that changes shape around it.
+     */
+    surface?: boolean;
   }>(),
   {
     items: () => [],
     activeId: '',
     variant: 'segmented',
+    surface: true,
   },
 );
 
@@ -1039,14 +1045,14 @@ onBeforeUnmount(() => {
     :class="isTabBar && 'relative [--tab-padding:--spacing(2)]'"
     :style="containerStyle"
   >
-    <BaseGlassRefraction v-if="isTabBar" />
+    <BaseGlass v-if="isTabBar && surface" />
     <div
       ref="barRef"
-      class="relative isolate flex max-w-full overflow-x-auto overflow-y-hidden rounded-full border border-ghost-border scrollbar-hide select-none [-webkit-touch-callout:none] has-focus-visible:ring-2 has-focus-visible:ring-focus"
+      class="relative isolate flex max-w-full overflow-x-auto overflow-y-hidden rounded-full border scrollbar-hide select-none [-webkit-touch-callout:none] has-focus-visible:ring-2 has-focus-visible:ring-focus"
       :class="[
         isTabBar
-          ? 'bg-surface/80 p-1 shadow-menu backdrop-blur-[2px] backdrop-saturate-150'
-          : 'bg-surface shadow-input',
+          ? 'border-transparent p-1'
+          : 'border-ghost-border bg-surface shadow-input',
         fillsWidth ? 'w-full' : 'w-max',
         isDragging && 'cursor-grabbing **:cursor-grabbing',
       ]"
