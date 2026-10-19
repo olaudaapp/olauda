@@ -58,6 +58,23 @@ interface BarGeometry {
   collapsedHeight: number;
   /** Read when first needed, once the tabs have settled into place. */
   flights?: Flight[];
+  /** Read when first needed; null where the bar collapses into one button. */
+  standIn?: StandIn | null;
+}
+
+/** The pill drawn in the collapsed icons, in px from the bar's top left corner. */
+interface StandIn {
+  /** Where the tabs' row starts, which the full bar's pill is measured from. */
+  row: Point;
+  /** Around the selected icon, once collapsed. */
+  resting: Box;
+}
+
+interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -103,6 +120,23 @@ function centresIn(frame: HTMLElement, els: Element[]): Point[] {
       y: (box.bottom - (rect.top + rect.bottom) / 2) / scale,
     };
   });
+}
+
+/** The box of `el`, from the top left corner of `frame`, with its scaling undone. */
+function boxIn(frame: HTMLElement, el: Element): Box {
+  const box = frame.getBoundingClientRect();
+  const scale = frame.offsetWidth > 0 ? box.width / frame.offsetWidth : 1;
+  const rect = el.getBoundingClientRect();
+  return {
+    left: (rect.left - box.left) / scale,
+    top: (rect.top - box.top) / scale,
+    width: rect.width / scale,
+    height: rect.height / scale,
+  };
+}
+
+function mix(from: number, to: number, amount: number) {
+  return from + (to - from) * amount;
 }
 
 /**
@@ -323,7 +357,10 @@ watch(scrollY, (scroll) => {
 });
 
 const tabsRef = useTemplateRef<
-  ComponentPublicInstance & { grab: (event: PointerEvent) => boolean }
+  ComponentPublicInstance & {
+    grab: (event: PointerEvent) => boolean;
+    pillBox: () => Box | null;
+  }
 >('tabs');
 
 function expand(event: MouseEvent) {
@@ -427,6 +464,7 @@ const collapsedRefractionRef = useTemplateRef<ComponentPublicInstance>(
   'collapsedRefraction',
 );
 const toggleRef = useTemplateRef<HTMLElement>('toggle');
+const standInRef = useTemplateRef<HTMLElement>('standIn');
 
 // The morph lives outside Vue's reactivity, like BaseTabs' pill: it changes
 // every frame, and only touches a few style properties.
@@ -491,6 +529,43 @@ function measure() {
   paint(progressNow());
 }
 
+function measureStandIn(tabsEl: HTMLElement): StandIn | null {
+  const frame = barRef.value;
+  const row = tabsEl.querySelector('[role=radiogroup]');
+  const selected = tabs.value.findIndex((tab) => tab.id === shownTab.value);
+  const icon = iconsRef.value?.children[selected];
+  if (!keepsIcons.value || !frame || !row || !icon) return null;
+  const { left, top } = boxIn(frame, row);
+  return { row: { x: left, y: top }, resting: boxIn(frame, icon) };
+}
+
+/**
+ * Draws the selected icon's pill in the collapsed icons. Opening, it grows
+ * into the full bar's pill, wherever that is on its way or held by a finger,
+ * and hands over to it as the tabs fade in; collapsing, the other way round.
+ */
+function paintStandIn(progress: number, tabsEl: HTMLElement) {
+  const el = standInRef.value;
+  if (!el || !geometry) return;
+  geometry.standIn ??= measureStandIn(tabsEl);
+  const standIn = geometry.standIn;
+  if (!standIn) {
+    el.style.opacity = '0';
+    return;
+  }
+
+  const { resting, row } = standIn;
+  const pill = tabsRef.value?.pillBox();
+  const open = pill
+    ? { ...pill, left: pill.left + row.x, top: pill.top + row.y }
+    : resting;
+  const rest = 1 - progress;
+  el.style.width = px(mix(resting.width, open.width, rest));
+  el.style.height = px(mix(resting.height, open.height, rest));
+  el.style.translate = `${px(mix(resting.left, open.left, rest))} ${px(mix(resting.top, open.top, rest))}`;
+  el.style.opacity = `${within(progress, 0.1, 0.4)}`;
+}
+
 /**
  * Pairs each icon of the collapsed bar with its tab's icon in the full one:
  * every tab's where it keeps them all, otherwise the selected tab's.
@@ -529,6 +604,7 @@ function paint(progress: number) {
   }
 
   geometry.flights ??= measureFlights(tabsEl);
+  paintStandIn(progress, tabsEl);
 
   const rest = 1 - progress;
   const left = geometry.left * rest;
@@ -620,7 +696,10 @@ watch(isCollapsed, (collapsed) => {
 watch(
   shownTab,
   () => {
-    if (geometry) geometry.flights = undefined;
+    if (geometry) {
+      geometry.flights = undefined;
+      geometry.standIn = undefined;
+    }
     paint(progressNow());
   },
   { flush: 'post' },
@@ -720,6 +799,12 @@ useTabBarHeight(navRef);
             <BaseGlass :refraction="false" />
           </div>
 
+          <div
+            ref="standIn"
+            class="pointer-events-none absolute top-0 left-0 rounded-full bg-ghost-hover opacity-0"
+            aria-hidden="true"
+          ></div>
+
           <BaseTabs
             ref="tabs"
             class="min-w-[min(var(--tabs-natural-width,0px),100%+2*var(--tab-bar-reach))] shrink-0"
@@ -762,8 +847,7 @@ useTabBarHeight(navRef);
               @click="selectIcon(tab.id, $event)"
             >
               <span
-                class="flex size-full items-center justify-center rounded-full opacity-0"
-                :class="{ 'bg-ghost-hover': tab.id === shownTab }"
+                class="flex size-full items-center justify-center opacity-0"
               >
                 <component
                   :is="tab.icon"
