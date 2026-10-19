@@ -342,12 +342,24 @@ const { y: scrollY } = useWindowScroll();
 const isOpenedByHand = ref(false);
 let topmostScrollSinceOpened = 0;
 
+/**
+ * Whether the page is scrolled into its content. Safari's rubber band can
+ * pull a page that has nowhere to scroll, or one already at its end, past
+ * where it can rest; that counts only as far as the page reaches.
+ */
+const isScrolledIn = computed(() => {
+  const end =
+    document.documentElement.scrollHeight -
+    document.documentElement.clientHeight;
+  return Math.min(scrollY.value, end) > 0;
+});
+
 const isCollapsed = computed(
   () =>
     !!routeTab.value &&
     hasActions.value &&
     !isInline.value &&
-    scrollY.value > 0 &&
+    isScrolledIn.value &&
     !isOpenedByHand.value,
 );
 
@@ -478,7 +490,10 @@ if (isCollapsed.value) morph.jump(1);
 const collapsesToIcons = ref(keepsIcons.value);
 
 function adoptCollapsedForm() {
-  if (morph.resting) collapsesToIcons.value = keepsIcons.value;
+  if (!morph.resting) return;
+  collapsesToIcons.value = keepsIcons.value;
+  // A tab picked on the way may have left the pill's resting icon behind.
+  if (geometry) geometry.standIn = undefined;
 }
 
 /** How far the bar gives way under a pill pushed past its ends, in px. */
@@ -505,6 +520,8 @@ function onOverdrag(distance: number) {
 
 let geometry: BarGeometry | null = null;
 let frameId = 0;
+/** Whether the morph has moved since it last came to rest. */
+let isMorphing = false;
 
 function progressNow() {
   return morph.sample(performance.now())[0];
@@ -757,7 +774,10 @@ function frame(now: number) {
   }
   const [progress, moving] = morph.settle(now);
   paint(progress);
-  if (!moving) adoptCollapsedForm();
+  if (!moving && isMorphing) {
+    isMorphing = false;
+    adoptCollapsedForm();
+  }
   const [offset, sliding] = slide.settle(now);
   paintSlide(offset);
   if (moving || sliding || stretchReleasing) schedule();
@@ -778,6 +798,7 @@ watch(isCollapsed, (collapsed) => {
   // Turning back mid-way keeps the momentum, so the motion bends round
   // instead of starting over.
   morph.retarget(target, performance.now());
+  isMorphing = true;
   schedule();
 });
 
