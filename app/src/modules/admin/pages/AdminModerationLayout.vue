@@ -2,7 +2,7 @@
 import { computed, markRaw } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
-import { Ban, Flag, ScrollText } from '@lucide/vue';
+import { Flag, ScrollText } from '@lucide/vue';
 import AdminSectionFrame from '@/modules/admin/components/AdminSectionFrame.vue';
 import { adminStatsQuery } from '@/modules/admin/utils/adminQueries';
 import type { AdminSectionGroup } from '@/modules/admin/types';
@@ -22,11 +22,6 @@ const groups = computed<AdminSectionGroup[]>(() => [
         count: stats.data.value?.reportCount,
       },
       {
-        name: 'admin-bans',
-        label: t('admin.nav.bans'),
-        icon: markRaw(Ban),
-      },
-      {
         name: 'admin-log',
         label: t('admin.nav.log'),
         icon: markRaw(ScrollText),
@@ -43,8 +38,8 @@ const groups = computed<AdminSectionGroup[]>(() => [
     index-name="admin-moderation"
   >
     <RouterView v-slot="{ Component }">
-      <!-- The lists keep their place behind an account or group opened from them. -->
-      <KeepAlive :include="['AdminBansPage', 'AdminLogPage']">
+      <!-- The log keeps its place behind an account or group opened from it. -->
+      <KeepAlive :include="['AdminLogPage']">
         <component :is="Component" />
       </KeepAlive>
     </RouterView>

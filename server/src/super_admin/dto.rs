@@ -342,67 +342,6 @@ impl AdminGroupDto {
     }
 }
 
-#[derive(Debug, Deserialize, IntoParams)]
-#[into_params(parameter_in = Query)]
-pub struct BansQuery {
-    #[serde(default)]
-    #[param(inline)]
-    pub offset: Offset,
-    #[serde(default)]
-    #[param(inline)]
-    pub limit: Limit,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
-#[serde(rename_all = "lowercase")]
-pub enum BanKind {
-    User,
-    Group,
-}
-
-/// A ban as the ban list selects it, before its name and avatar are derived.
-#[derive(Debug)]
-pub struct BanRow {
-    pub id: Uuid,
-    /// The banned group's name; unset for a banned account, whose name is
-    /// derived from its id.
-    pub group_name: Option<String>,
-    pub avatar_public_id: Option<String>,
-    pub email: String,
-    pub banned_at: DateTime<Utc>,
-}
-
-/// A ban a superadmin placed on an account or a group.
-#[derive(Debug, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct BanDto {
-    pub kind: BanKind,
-    /// The account's or the group's id.
-    pub id: Uuid,
-    pub name: String,
-    /// The account's own email, or the group owner's.
-    pub email: String,
-    pub avatar_url: Option<String>,
-    pub banned_at: DateTime<Utc>,
-}
-
-impl BanDto {
-    pub fn from_row(row: BanRow, cloudinary: &Cloudinary) -> Self {
-        let (kind, name) = match row.group_name {
-            Some(name) => (BanKind::Group, name),
-            None => (BanKind::User, generate_user_name(&row.id.to_string())),
-        };
-        Self {
-            kind,
-            name,
-            avatar_url: row.avatar_public_id.map(|id| cloudinary.image_url(&id)),
-            id: row.id,
-            email: row.email,
-            banned_at: row.banned_at,
-        }
-    }
-}
-
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct UserMembershipDto {

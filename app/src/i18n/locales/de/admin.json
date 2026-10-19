@@ -8,7 +8,6 @@
     "users": "Benutzer",
     "groups": "Gruppen",
     "reports": "Meldungen",
-    "bans": "Gebannt",
     "log": "Protokoll",
     "server": "Server",
     "email": "E-Mails",
@@ -338,21 +337,6 @@
     "errors": {
       "load": "Die Meldungen konnten nicht geladen werden.",
       "delete": "Die Meldung konnte nicht gelöscht werden."
-    }
-  },
-  "bans": {
-    "title": "Gebannt",
-    "empty": "Niemand ist gebannt.",
-    "kinds": {
-      "user": "Konto",
-      "group": "Gruppe"
-    },
-    "owner": "Besitzer: {email}",
-    "since": "Seit {date}",
-    "lift": "Bann aufheben",
-    "load_more": "Mehr laden",
-    "errors": {
-      "load": "Die Banns konnten nicht geladen werden."
     }
   },
   "groups": {
