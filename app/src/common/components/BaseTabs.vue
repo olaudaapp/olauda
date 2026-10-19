@@ -757,7 +757,26 @@ function grab(event: PointerEvent) {
   return pickUp(event, true, true);
 }
 
-defineExpose({ grab });
+/**
+ * The pill's box at `time`, in px from the row's top left corner; null while
+ * there is none. Lets the placement draw a stand-in that hands over to it.
+ */
+function pillBox(time = performance.now()) {
+  const m = metrics;
+  if (!m || !pillShown) return null;
+
+  const center = gesture ? dragCenter(gesture, m, time) : pill.sample(time)[0];
+  const inset = press.sample(time)[0];
+  const [left, right] = pillEdges(m, center);
+  return {
+    left: left + inset,
+    top: inset,
+    width: right - left - 2 * inset,
+    height: m.height - 2 * inset,
+  };
+}
+
+defineExpose({ grab, pillBox });
 
 /**
  * Picks the pill up under the pressing finger, which holds it by its centre
