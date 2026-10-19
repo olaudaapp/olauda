@@ -258,6 +258,11 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'change', id: string): void;
+  /**
+   * How far a held pill is pushed past the first or last tab, in px, negative
+   * at the start; 0 again once it is let go. The placement may give way too.
+   */
+  (e: 'overdrag', distance: number): void;
 }>();
 
 const groupName = useId();
@@ -604,6 +609,7 @@ function frame(now: number) {
     autoscroll(g, elapsed, now);
     center = dragCenter(g, m, now);
     tickOnNewTab(g, m, center);
+    reportOverdrag(overdragOf(g, m, now));
   } else {
     [center, moving] = pill.settle(now);
   }
@@ -708,6 +714,24 @@ function rowX(clientX: number) {
 /** The held pill: centred under the finger, less however far it is still catching up. */
 function dragCenter(g: Gesture, m: Metrics, time: number) {
   return resist(m, rowX(g.clientX) + g.lag.sample(time)[0]);
+}
+
+/** How far the finger holds the pill past the first or last tab, before any resistance. */
+function overdragOf(g: Gesture, m: Metrics, time: number) {
+  const reach = rowX(g.clientX) + g.lag.sample(time)[0];
+  const first = m.centers[0]!;
+  const last = m.centers[m.centers.length - 1]!;
+  if (reach < first) return reach - first;
+  if (reach > last) return reach - last;
+  return 0;
+}
+
+let reportedOverdrag = 0;
+
+function reportOverdrag(distance: number) {
+  if (distance === reportedOverdrag) return;
+  reportedOverdrag = distance;
+  emit('overdrag', distance);
 }
 
 function tickOnNewTab(g: Gesture, m: Metrics, center: number) {
@@ -908,6 +932,7 @@ function end(cancelled: boolean) {
 
   setPressed(false);
   isDragging.value = false;
+  reportOverdrag(0);
   suppressClicksUntil = performance.now() + CLICK_SUPPRESS_WINDOW;
 
   const bar = barRef.value;
