@@ -168,6 +168,7 @@
     "delete_note": "Die Notiz konnte nicht gelöscht werden.",
     "upload_files": "Die Dateien konnten nicht hochgeladen werden.",
     "upload_files_partial": "Nur {uploaded} von {total} Dateien wurden hochgeladen.",
+    "upload_files_partial_quota": "Nur {uploaded} von {total} Dateien wurden hochgeladen. Lade den Rest später hoch.",
     "delete_file": "Die Datei konnte nicht gelöscht werden.",
     "title_missing": "Gib einen Titel ein.",
     "title_too_long": "Der Titel darf höchstens {max} Zeichen lang sein.",
