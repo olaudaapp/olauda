@@ -317,10 +317,12 @@ const keepsIcons = computed(
       iconsWidth.value + ACTIONS_GAP + actionsBesideIconsWidth.value,
 );
 
+// Without a bar beside them, the actions take the size they have beside its
+// icons; only the tightest fit shrinks them to the single button's.
 watch(
-  [isInline, keepsIcons],
-  ([inline, icons]) => {
-    pageActions.dockSize.value = inline ? 'xl' : icons ? 'lg' : 'md';
+  [routeTab, isInline, keepsIcons],
+  ([tab, inline, icons]) => {
+    pageActions.dockSize.value = !tab || icons ? 'lg' : inline ? 'xl' : 'md';
   },
   { immediate: true },
 );
@@ -856,7 +858,7 @@ useTabBarHeight(navRef);
       class="relative flex w-full"
       :class="[
         isInline ? 'justify-start' : 'max-w-md justify-center',
-        { 'min-h-10': hasActions },
+        { 'min-h-12': hasActions },
       ]"
     >
       <Transition
