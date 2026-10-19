@@ -37,6 +37,10 @@ const CAPTURE = { capture: true } as const;
 const SLIDE: SpringConfig = { response: 0.5, dampingRatio: 0.86 };
 /** Tenth of a pixel; the slide is measured in px. */
 const SLIDE_REST = 0.1;
+/** The bar springing back after a pill pulled it out: a touch of wobble. */
+const STRETCH: SpringConfig = { response: 0.4, dampingRatio: 0.6 };
+/** The most a pill pushed past the bar's ends pulls its glass out, in px. */
+const STRETCH_LIMIT = 8;
 
 interface Point {
   x: number;
@@ -186,7 +190,11 @@ import {
 import { House, ListTodo, CalendarDays, Lock } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
 import { Spring } from '@/common/utils/spring';
-import { lockAxis } from '@/common/utils/gesture';
+import {
+  lockAxis,
+  rubberBand,
+  SCROLL_EDGE_STIFFNESS,
+} from '@/common/utils/gesture';
 import { useIsOnScreenKeyboardOpen } from '@/common/composables/useViewport';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useTabBarHeight } from '@/shell/composables/useTabBarHeight';
@@ -476,6 +484,27 @@ const morph = new Spring(MORPH, MORPH_REST);
 /** How far the bar still sits from where its row puts it, in px. */
 const slide = new Spring(SLIDE, SLIDE_REST);
 if (isCollapsed.value) morph.jump(1);
+/** How far the bar gives way under a pill pushed past its ends, in px. */
+const stretch = new Spring(STRETCH, SLIDE_REST);
+let stretchOffset = 0;
+let stretchReleasing = false;
+
+/**
+ * Held past the bar's ends, the pill tugs the bar along, ever more reluctantly;
+ * let go, the bar springs back into shape.
+ */
+function onOverdrag(distance: number) {
+  if (distance !== 0 && reducedMotion.value !== 'reduce') {
+    stretchOffset = rubberBand(distance, STRETCH_LIMIT, SCROLL_EDGE_STIFFNESS);
+    stretch.jump(stretchOffset);
+    stretchReleasing = false;
+    paint(progressNow());
+    return;
+  }
+  stretch.retarget(0, performance.now());
+  stretchReleasing = true;
+  schedule();
+}
 
 let geometry: BarGeometry | null = null;
 let frameId = 0;
@@ -612,20 +641,28 @@ function paint(progress: number) {
   paintStandIn(progress, tabsEl);
 
   const rest = 1 - progress;
-  const left = geometry.left * rest;
+  // A pill pushed past the bar's ends draws the glass out after it, and the
+  // tabs inside half as far.
+  const left = geometry.left * rest + Math.min(stretchOffset, 0);
   const width =
-    geometry.collapsedWidth + (geometry.width - geometry.collapsedWidth) * rest;
+    geometry.collapsedWidth +
+    (geometry.width - geometry.collapsedWidth) * rest +
+    Math.abs(stretchOffset);
   const height =
     geometry.collapsedHeight +
     (geometry.height - geometry.collapsedHeight) * rest;
-  // The glass's edges, measured in from the full bar's.
-  const insetLeft = left - geometry.left;
+  const shift = stretchOffset / 2;
+  // The glass's edges, measured in from the full bar's tabs where they are.
+  const insetLeft = left - geometry.left - shift;
   const insetTop = geometry.height - height;
   const insetRight = geometry.width - insetLeft - width;
 
   capsule.style.left = px(left);
   capsule.style.width = px(width);
   capsule.style.height = px(height);
+
+  if (shift === 0) tabsEl.style.removeProperty('translate');
+  else tabsEl.style.translate = `${px(shift)} 0`;
 
   tabsEl.style.clipPath = `inset(${px(insetTop)} ${px(insetRight)} 0 ${px(insetLeft)} round 9999px)`;
   // Collapsing into its icons, the bar's tabs travel as those icons, labels
@@ -704,6 +741,9 @@ function paintSlide(offset: number) {
 
 function frame(now: number) {
   frameId = 0;
+  if (stretchReleasing) {
+    [stretchOffset, stretchReleasing] = stretch.settle(now);
+  }
   const [progress, moving] = morph.settle(now);
   paint(progress);
   if (leavingTab.value !== null && (progress <= PICK_REVEAL || !moving)) {
@@ -711,7 +751,7 @@ function frame(now: number) {
   }
   const [offset, sliding] = slide.settle(now);
   paintSlide(offset);
-  if (moving || sliding) schedule();
+  if (moving || sliding || stretchReleasing) schedule();
 }
 
 function schedule() {
@@ -855,6 +895,7 @@ useTabBarHeight(navRef);
             :items="tabs"
             :active-id="shownTab ?? ''"
             @change="selectTab"
+            @overdrag="onOverdrag"
           />
 
           <!-- Collapsed into its icons, with the full bar's room around the
