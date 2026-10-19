@@ -271,6 +271,12 @@ const routes: RouteRecordRaw[] = [
                     component: () =>
                       import('@/modules/admin/pages/AdminGroupsPage.vue'),
                   },
+                  {
+                    path: 'log',
+                    name: 'admin-log',
+                    component: () =>
+                      import('@/modules/admin/pages/AdminLogPage.vue'),
+                  },
                 ],
               },
               {
@@ -304,12 +310,6 @@ const routes: RouteRecordRaw[] = [
                 name: 'admin-reports',
                 component: () =>
                   import('@/modules/admin/pages/AdminReportsPage.vue'),
-              },
-              {
-                path: 'log',
-                name: 'admin-log',
-                component: () =>
-                  import('@/modules/admin/pages/AdminLogPage.vue'),
               },
             ],
           },

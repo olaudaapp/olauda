@@ -2,7 +2,7 @@
 import { computed, markRaw } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { Layers, UsersRound } from '@lucide/vue';
+import { Layers, ScrollText, UsersRound } from '@lucide/vue';
 import type { UnderlineTab } from '@/common/components/BaseUnderlineTabs.vue';
 
 const { t } = useI18n();
@@ -20,6 +20,12 @@ const sections = computed<UnderlineTab[]>(() => [
     label: t('admin.nav.groups'),
     icon: markRaw(Layers),
     to: { name: 'admin-groups' },
+  },
+  {
+    id: 'admin-log',
+    label: t('admin.nav.log'),
+    icon: markRaw(ScrollText),
+    to: { name: 'admin-log' },
   },
 ]);
 
@@ -42,8 +48,8 @@ const activeSection = computed<string>((previous) => {
   />
 
   <RouterView v-slot="{ Component }">
-    <!-- Switching between the lists keeps each one as it was left. -->
-    <KeepAlive :include="['AdminUsersPage', 'AdminGroupsPage']">
+    <!-- Switching between the tabs keeps each one as it was left. -->
+    <KeepAlive :include="['AdminUsersPage', 'AdminGroupsPage', 'AdminLogPage']">
       <component :is="Component" />
     </KeepAlive>
   </RouterView>
