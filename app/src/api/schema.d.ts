@@ -2230,22 +2230,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/bans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_bans"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/admin/reports": {
         parameters: {
             query?: never;
@@ -2537,23 +2521,6 @@ export interface components {
              */
             createdBy?: string | null;
         };
-        /** @description A ban a superadmin placed on an account or a group. */
-        BanDto: {
-            kind: components["schemas"]["BanKind"];
-            /**
-             * Format: uuid
-             * @description The account's or the group's id.
-             */
-            id: string;
-            name: string;
-            /** @description The account's own email, or the group owner's. */
-            email: string;
-            avatarUrl?: string | null;
-            /** Format: date-time */
-            bannedAt: string;
-        };
-        /** @enum {string} */
-        BanKind: "user" | "group";
         BannedMemberDto: {
             /** Format: uuid */
             userId: string;
@@ -3815,28 +3782,6 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
-        /**
-         * @description The rows of a list from an offset on, with how many match in all, so the
-         *     client can size its scrollbar before it has loaded everything.
-         */
-        Window_BanDto: {
-            items: {
-                kind: components["schemas"]["BanKind"];
-                /**
-                 * Format: uuid
-                 * @description The account's or the group's id.
-                 */
-                id: string;
-                name: string;
-                /** @description The account's own email, or the group owner's. */
-                email: string;
-                avatarUrl?: string | null;
-                /** Format: date-time */
-                bannedAt: string;
-            }[];
-            /** Format: int64 */
-            total: number;
-        };
     };
     responses: never;
     parameters: never;
@@ -3857,8 +3802,6 @@ export type AdminUserDto = components['schemas']['AdminUserDto'];
 export type AnnouncementDto = components['schemas']['AnnouncementDto'];
 export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];
-export type BanDto = components['schemas']['BanDto'];
-export type BanKind = components['schemas']['BanKind'];
 export type BannedMemberDto = components['schemas']['BannedMemberDto'];
 export type BrowserKind = components['schemas']['BrowserKind'];
 export type BrowserOpens = components['schemas']['BrowserOpens'];
@@ -4010,7 +3953,6 @@ export type WeekStart = components['schemas']['WeekStart'];
 export type WeeklyRhythmDto = components['schemas']['WeeklyRhythmDto'];
 export type WindowAdminGroupDto = components['schemas']['Window_AdminGroupDto'];
 export type WindowAdminUserDto = components['schemas']['Window_AdminUserDto'];
-export type WindowBanDto = components['schemas']['Window_BanDto'];
 export type $defs = Record<string, never>;
 export interface operations {
     list_announcements: {
@@ -8635,38 +8577,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    list_bans: {
-        parameters: {
-            query?: {
-                offset?: number;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Window_BanDto"];
-                };
             };
             /** @description The request failed */
             default: {

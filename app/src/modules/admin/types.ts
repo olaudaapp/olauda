@@ -5,7 +5,6 @@ import type {
   AdminGroupDto,
   AdminSystemAnnouncementDto,
   AdminUserDto,
-  BanDto,
   CleanupJobDto,
   DailyActivityDto,
   EmailActivityDto,
@@ -106,9 +105,6 @@ export type GroupTypeFilter = NonNullable<AdminGroupListQuery['type']>;
 export type GroupSort = NonNullable<AdminGroupListQuery['sort']>;
 
 export type AdminGroup = AdminGroupDto;
-
-/** A banned account or group; a group's email is its owner's. */
-export type AdminBan = BanDto;
 
 /** A platform announcement that runs or is scheduled; ended ones are gone. */
 export type AdminSystemAnnouncement = AdminSystemAnnouncementDto;

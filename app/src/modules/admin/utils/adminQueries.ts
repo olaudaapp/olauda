@@ -49,7 +49,6 @@ export const adminKeys = {
   group: (groupId: string) =>
     [...adminKeys.groups(), 'detail', groupId] as const,
   reports: () => [...adminKeys.all, 'reports'] as const,
-  bans: () => [...adminKeys.all, 'bans'] as const,
   systemAnnouncements: () =>
     [...adminKeys.all, 'system-announcements'] as const,
   accessControls: () => [...adminKeys.all, 'access-controls'] as const,
@@ -236,30 +235,6 @@ export const reportsQuery = () =>
   queryOptions({
     queryKey: adminKeys.reports(),
     queryFn: ({ signal }) => unwrap(api.GET('/admin/reports', { signal })),
-  });
-
-/** Bans per page; the server takes up to 100. */
-const BANS_PAGE_SIZE = 50;
-
-/** Every account and group under a ban, the latest ban first, page by page. */
-export const bansQuery = () =>
-  infiniteQueryOptions({
-    queryKey: adminKeys.bans(),
-    queryFn: ({ pageParam, signal }) =>
-      unwrap(
-        api.GET('/admin/bans', {
-          params: { query: { offset: pageParam, limit: BANS_PAGE_SIZE } },
-          signal,
-        }),
-      ),
-    initialPageParam: 0,
-    getNextPageParam: (page, pages) => {
-      const loaded = pages.reduce(
-        (count, { items }) => count + items.length,
-        0,
-      );
-      return loaded < page.total ? loaded : undefined;
-    },
   });
 
 /** Latest start first, as the server sends them. */

@@ -28,7 +28,6 @@ pub fn router(state: AppState) -> OpenApiRouter<AppState> {
         .routes(routes!(change_membership_role))
         .routes(routes!(ban_user, unban_user))
         .routes(routes!(reset_user_mfa))
-        .routes(routes!(list_bans))
         .routes(routes!(get_reports))
         .routes(routes!(delete_report))
         .merge(system_announcements::routes::admin_router())

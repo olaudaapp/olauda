@@ -306,12 +306,6 @@ const routes: RouteRecordRaw[] = [
                   import('@/modules/admin/pages/AdminReportsPage.vue'),
               },
               {
-                path: 'bans',
-                name: 'admin-bans',
-                component: () =>
-                  import('@/modules/admin/pages/AdminBansPage.vue'),
-              },
-              {
                 path: 'log',
                 name: 'admin-log',
                 component: () =>

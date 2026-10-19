@@ -8,7 +8,6 @@
     "users": "Users",
     "groups": "Groups",
     "reports": "Reports",
-    "bans": "Banned",
     "log": "Log",
     "server": "Server",
     "email": "Emails",
@@ -338,21 +337,6 @@
     "errors": {
       "load": "Couldn't load the reports.",
       "delete": "Couldn't delete the report."
-    }
-  },
-  "bans": {
-    "title": "Banned",
-    "empty": "Nobody is banned.",
-    "kinds": {
-      "user": "Account",
-      "group": "Group"
-    },
-    "owner": "Owner: {email}",
-    "since": "Since {date}",
-    "lift": "Lift Ban",
-    "load_more": "Load More",
-    "errors": {
-      "load": "Couldn't load the bans."
     }
   },
   "groups": {
