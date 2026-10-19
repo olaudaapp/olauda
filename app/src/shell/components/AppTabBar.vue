@@ -20,8 +20,6 @@ const RECOLLAPSE_DISTANCE = 24;
 const MORPH: SpringConfig = { response: 0.5, dampingRatio: 0.82 };
 /** A thousandth of the morph, far below a pixel. */
 const MORPH_REST = 0.001;
-/** Opening under a swipe: at once, so the pill is in reach of the finger. */
-const GRAB: SpringConfig = { response: 0.24, dampingRatio: 1 };
 /**
  * How far collapsed the opening bar still is, as morph progress, when the pill
  * sets off for a tab picked on the collapsed bar: by then the tabs are back.
@@ -327,8 +325,6 @@ watch(scrollY, (scroll) => {
 const tabsRef = useTemplateRef<
   ComponentPublicInstance & { grab: (event: PointerEvent) => boolean }
 >('tabs');
-/** The spring the bar opens with next; reset once it has. */
-let opening = MORPH;
 
 function expand(event: MouseEvent) {
   isOpenedByHand.value = true;
@@ -394,7 +390,6 @@ function onSwipeMove(event: PointerEvent) {
   if (axis === 'y' || !isCollapsed.value) return;
 
   suppressClicksUntil = performance.now() + CLICK_SUPPRESS_WINDOW;
-  opening = GRAB;
   isOpenedByHand.value = true;
   topmostScrollSinceOpened = scrollY.value;
   // The tabs take pointers once the bar is open, a render away.
@@ -609,8 +604,6 @@ function schedule() {
 
 watch(isCollapsed, (collapsed) => {
   const target = collapsed ? 1 : 0;
-  const config = collapsed ? MORPH : opening;
-  opening = MORPH;
   if (reducedMotion.value === 'reduce') {
     morph.jump(target);
     paint(target);
@@ -619,7 +612,7 @@ watch(isCollapsed, (collapsed) => {
   }
   // Turning back mid-way keeps the momentum, so the motion bends round
   // instead of starting over.
-  morph.retarget(target, performance.now(), config);
+  morph.retarget(target, performance.now());
   schedule();
 });
 
