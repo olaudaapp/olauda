@@ -8,6 +8,10 @@ const ACTIONS_GAP = 8;
 const INLINE_ACTION_SIZE = 60;
 /** The page actions beside a bar collapsed into its icons: as tall as it, in px. */
 const ICONS_ACTION_SIZE = 48;
+/** How far the page actions swing out on their way into the row, in px. */
+const ACTIONS_ARC = 10;
+/** Below 1, the swing peaks before halfway, where the bar gives most way. */
+const ACTIONS_ARC_SKEW = 0.75;
 /**
  * How far the page scrolls down again before a bar opened by hand collapses,
  * in px: more than a finger lifting off after the tap moves it.
@@ -666,16 +670,29 @@ function paint(progress: number) {
     el.style.opacity = iconOpacity;
   }
 
-  // Above the bar's right end, down into the collapsed bar's row; beside
-  // the bar, they stay where the row puts them.
+  // Above the bar's right end, down into the collapsed bar's row along a
+  // slight arc out to the right, as if pressing the bar in to make room;
+  // beside the bar, they stay where the row puts them.
   if (isInline.value) {
     actions?.style.removeProperty('translate');
   } else {
+    const x =
+      (geometry.left + geometry.width - geometry.dockWidth) * rest +
+      actionsArcAt(progress);
     actions?.style.setProperty(
       'translate',
-      `${px((geometry.left + geometry.width - geometry.dockWidth) * rest)} ${px(-(geometry.height + ACTIONS_GAP) * rest)}`,
+      `${px(x)} ${px(-(geometry.height + ACTIONS_GAP) * rest)}`,
     );
   }
+}
+
+/**
+ * How far out to the right the page actions swing at `progress`, in px:
+ * nothing at either end, most a little before halfway down.
+ */
+function actionsArcAt(progress: number) {
+  const along = clamp(progress, 0, 1) ** ACTIONS_ARC_SKEW;
+  return ACTIONS_ARC * Math.sin(Math.PI * along);
 }
 
 function paintSlide(offset: number) {
