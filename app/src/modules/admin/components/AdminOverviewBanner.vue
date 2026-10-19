@@ -24,7 +24,7 @@ const banner = computed(() => {
 <template>
   <RouterLink
     v-if="banner"
-    :to="{ name: 'admin-controls' }"
+    :to="{ name: 'admin-access' }"
     role="alert"
     class="flex items-center gap-4 rounded-2xl border border-danger bg-danger-hover px-5 py-4 text-danger"
   >

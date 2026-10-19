@@ -3,13 +3,18 @@
     "overview": "Overview",
     "analytics": "Analytics",
     "directory": "Directory",
+    "moderation": "Moderation",
     "system": "System",
-    "health": "Health",
-    "log": "Log",
-    "controls": "Controls",
     "users": "Users",
     "groups": "Groups",
-    "reports": "Reports"
+    "reports": "Reports",
+    "bans": "Banned",
+    "log": "Log",
+    "server": "Server",
+    "email": "Emails",
+    "cleanup": "Cleanup",
+    "access": "Access",
+    "announcements": "Info"
   },
   "overview": {
     "title": "Overview",
@@ -26,7 +31,8 @@
     "status": {
       "resets_in": "Resets today | Resets tomorrow | Resets in {count} days",
       "no_limit": "No monthly limit",
-      "server_average": "Average of the last hour"
+      "server_average": "Average of the last hour",
+      "reports_open": "Waiting for a decision"
     },
     "stats": {
       "users": "Users",
@@ -227,7 +233,8 @@
     "title": "Directory"
   },
   "system": {
-    "title": "System"
+    "monitoring": "Monitoring",
+    "controls": "Controls"
   },
   "users": {
     "empty": "No users found.",
@@ -331,6 +338,21 @@
     "errors": {
       "load": "Couldn't load the reports.",
       "delete": "Couldn't delete the report."
+    }
+  },
+  "bans": {
+    "title": "Banned",
+    "empty": "Nobody is banned.",
+    "kinds": {
+      "user": "Account",
+      "group": "Group"
+    },
+    "owner": "Owner: {email}",
+    "since": "Since {date}",
+    "lift": "Lift Ban",
+    "load_more": "Load More",
+    "errors": {
+      "load": "Couldn't load the bans."
     }
   },
   "groups": {

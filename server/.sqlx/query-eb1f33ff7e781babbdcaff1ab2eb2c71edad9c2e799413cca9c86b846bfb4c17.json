@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id AS \"id!\", group_name, avatar_public_id, email AS \"email!\",\n                      banned_at AS \"banned_at!\"\n               FROM (\n                   SELECT u.id, NULL::text AS group_name, NULL::text AS avatar_public_id,\n                          u.email, b.banned_at\n                   FROM banned_users b\n                   JOIN users u ON u.id = b.user_id\n                   UNION ALL\n                   SELECT g.id, g.name, avatar.public_id, owner.email, g.banned_at\n                   FROM groups g\n                   JOIN users owner ON owner.id = g.owner_id\n                   LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n                   WHERE g.banned_at IS NOT NULL\n               ) bans\n               ORDER BY banned_at DESC, id\n               LIMIT $1 OFFSET $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "group_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "avatar_public_id",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "email!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "banned_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "eb1f33ff7e781babbdcaff1ab2eb2c71edad9c2e799413cca9c86b846bfb4c17"
+}

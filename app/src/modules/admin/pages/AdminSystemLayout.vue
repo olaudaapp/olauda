@@ -1,53 +1,66 @@
 <script setup lang="ts">
 import { computed, markRaw } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute, useRouter } from 'vue-router';
-import { Activity, ScrollText, SlidersHorizontal } from '@lucide/vue';
+import { useQuery } from '@tanstack/vue-query';
+import { Cpu, DoorOpen, Eraser, Mail, Megaphone } from '@lucide/vue';
+import AdminSectionFrame from '@/modules/admin/components/AdminSectionFrame.vue';
+import { cleanupJobsQuery } from '@/modules/admin/utils/adminQueries';
+import { countOverdueJobs } from '@/modules/admin/utils/cleanupJobs';
+import type { AdminSectionGroup } from '@/modules/admin/types';
 
 const { t } = useI18n();
-const route = useRoute();
-const router = useRouter();
+// A failed load only leaves the count out.
+const cleanupJobs = useQuery(cleanupJobsQuery());
 
-const sections = computed(() => [
+const groups = computed<AdminSectionGroup[]>(() => [
   {
-    id: 'admin-health',
-    label: t('admin.nav.health'),
-    icon: markRaw(Activity),
+    id: 'monitoring',
+    label: t('admin.system.monitoring'),
+    sections: [
+      {
+        name: 'admin-server',
+        label: t('admin.nav.server'),
+        icon: markRaw(Cpu),
+      },
+      {
+        name: 'admin-email',
+        label: t('admin.nav.email'),
+        icon: markRaw(Mail),
+      },
+      {
+        name: 'admin-cleanup',
+        label: t('admin.nav.cleanup'),
+        icon: markRaw(Eraser),
+        count: countOverdueJobs(cleanupJobs.data.value ?? []),
+        urgent: true,
+      },
+    ],
   },
   {
-    id: 'admin-log',
-    label: t('admin.nav.log'),
-    icon: markRaw(ScrollText),
-  },
-  {
-    id: 'admin-controls',
-    label: t('admin.nav.controls'),
-    icon: markRaw(SlidersHorizontal),
+    id: 'controls',
+    label: t('admin.system.controls'),
+    sections: [
+      {
+        name: 'admin-access',
+        label: t('admin.nav.access'),
+        icon: markRaw(DoorOpen),
+      },
+      {
+        name: 'admin-announcements',
+        label: t('admin.nav.announcements'),
+        icon: markRaw(Megaphone),
+      },
+    ],
   },
 ]);
-
-// Kept as it was while a page opened from the kept-alive log shows in front.
-const activeSection = computed<string>((previous) => {
-  const name = String(route.name);
-  return sections.value.some((section) => section.id === name)
-    ? name
-    : (previous ?? 'admin-health');
-});
 </script>
 
 <template>
-  <BasePageHeader>{{ t('admin.system.title') }}</BasePageHeader>
-  <nav :aria-label="t('admin.system.title')" class="mb-5">
-    <BaseTabs
-      :items="sections"
-      :active-id="activeSection"
-      @change="(name) => router.push({ name })"
-    />
-  </nav>
-
-  <RouterView v-slot="{ Component }">
-    <KeepAlive :include="['AdminLogPage']">
-      <component :is="Component" />
-    </KeepAlive>
-  </RouterView>
+  <AdminSectionFrame
+    :label="t('admin.nav.system')"
+    :groups="groups"
+    index-name="admin-system"
+  >
+    <RouterView />
+  </AdminSectionFrame>
 </template>

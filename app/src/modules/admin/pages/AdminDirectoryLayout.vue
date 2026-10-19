@@ -1,23 +1,25 @@
 <script setup lang="ts">
 import { computed, markRaw } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { Layers, UsersRound } from '@lucide/vue';
+import type { UnderlineTab } from '@/common/components/BaseUnderlineTabs.vue';
 
 const { t } = useI18n();
 const route = useRoute();
-const router = useRouter();
 
-const sections = computed(() => [
+const sections = computed<UnderlineTab[]>(() => [
   {
     id: 'admin-users',
     label: t('admin.nav.users'),
     icon: markRaw(UsersRound),
+    to: { name: 'admin-users' },
   },
   {
     id: 'admin-groups',
     label: t('admin.nav.groups'),
     icon: markRaw(Layers),
+    to: { name: 'admin-groups' },
   },
 ]);
 
@@ -32,13 +34,12 @@ const activeSection = computed<string>((previous) => {
 
 <template>
   <BasePageHeader>{{ t('admin.directory.title') }}</BasePageHeader>
-  <nav :aria-label="t('admin.directory.title')" class="mb-5">
-    <BaseTabs
-      :items="sections"
-      :active-id="activeSection"
-      @change="(name) => router.push({ name })"
-    />
-  </nav>
+  <BaseUnderlineTabs
+    :label="t('admin.directory.title')"
+    :items="sections"
+    :active-id="activeSection"
+    class="mb-5"
+  />
 
   <RouterView v-slot="{ Component }">
     <!-- Switching between the lists keeps each one as it was left. -->

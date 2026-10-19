@@ -78,8 +78,16 @@ const ADMIN_INVALIDATIONS: Record<AdminTopic, InvalidateQueryFilters[]> = {
     { queryKey: adminKeys.reports() },
     { queryKey: adminKeys.statsSummary() },
   ],
-  users: [{ queryKey: adminKeys.users() }, { queryKey: adminKeys.stats() }],
-  groups: [{ queryKey: adminKeys.groups() }, { queryKey: adminKeys.stats() }],
+  users: [
+    { queryKey: adminKeys.users() },
+    { queryKey: adminKeys.bans() },
+    { queryKey: adminKeys.stats() },
+  ],
+  groups: [
+    { queryKey: adminKeys.groups() },
+    { queryKey: adminKeys.bans() },
+    { queryKey: adminKeys.stats() },
+  ],
 };
 
 /** The queries that may show what an event says changed. */

@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AdminTimeSeriesChart, {
   type ChartSeries,
-} from './AdminTimeSeriesChart.vue';
+} from '@/modules/admin/components/AdminTimeSeriesChart.vue';
 import {
   METRICS_RANGES,
   isMetricsRange,
@@ -63,8 +63,8 @@ const charts = computed<MetricChart[]>(() => {
 </script>
 
 <template>
-  <section class="flex flex-col gap-3">
-    <h3>{{ t(`${I18N_BASE}.title`) }}</h3>
+  <BasePageHeader>{{ t(`${I18N_BASE}.title`) }}</BasePageHeader>
+  <div class="flex flex-col gap-3">
     <BaseTabs :items="rangeItems" :active-id="range" @change="onRangeChange" />
 
     <div
@@ -95,5 +95,5 @@ const charts = computed<MetricChart[]>(() => {
         :format="chart.format"
       />
     </div>
-  </section>
+  </div>
 </template>
