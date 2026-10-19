@@ -196,24 +196,31 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
         ),
       );
 
-      const uploaded = results.filter((r) => r.status === 'fulfilled').length;
+      const failures = results
+        .filter((result) => result.status === 'rejected')
+        .map((result) => result.reason as unknown);
+      const uploaded = preparedFiles.length - failures.length;
       if (itemId && uploaded > 0) reloadTasks();
 
-      if (uploaded === preparedFiles.length) {
+      if (failures.length === 0) {
         uploadSuccess.value = true;
         progressToast.dismiss();
       } else if (uploaded > 0) {
-        uploadError.value = t('tasks.errors.upload_files_partial', {
-          uploaded,
-          total: preparedFiles.length,
-        });
+        // The quota does not lift on the next attempt, so the member learns
+        // to upload the rest later rather than right away.
+        const overQuota = failures.some(
+          (reason) => apiErrorCode(reason) === 'UPLOAD_QUOTA_EXCEEDED',
+        );
+        uploadError.value = t(
+          overQuota
+            ? 'tasks.errors.upload_files_partial_quota'
+            : 'tasks.errors.upload_files_partial',
+          { uploaded, total: preparedFiles.length },
+        );
         progressToast.settle(uploadError.value, { type: 'warning' });
       } else {
         // The picker filters by name and type; only the server sees whether
         // the content really is one of the accepted kinds.
-        const failures = results
-          .filter((result) => result.status === 'rejected')
-          .map((result) => result.reason as unknown);
         const unsupported = failures.some(
           (reason) => apiErrorCode(reason) === 'UNSUPPORTED_FILE',
         );

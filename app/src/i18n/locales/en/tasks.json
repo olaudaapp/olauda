@@ -168,6 +168,7 @@
     "delete_note": "Couldn’t delete the note.",
     "upload_files": "Couldn’t upload the files.",
     "upload_files_partial": "Only {uploaded} of {total} files were uploaded.",
+    "upload_files_partial_quota": "Only {uploaded} of {total} files were uploaded. Upload the rest later.",
     "delete_file": "Couldn’t delete the file.",
     "title_missing": "Enter a title.",
     "title_too_long": "The title can have at most {max} characters.",
