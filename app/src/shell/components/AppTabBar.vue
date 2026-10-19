@@ -657,7 +657,7 @@ useTabBarHeight(navRef);
               :key="tab.id"
               v-wave
               type="button"
-              class="h-full w-12 cursor-pointer rounded-full transition-hover touch-target after:min-h-12 after:min-w-12"
+              class="relative h-full w-12 cursor-pointer rounded-full transition-hover touch-target after:min-h-12 after:min-w-12"
               :class="
                 tab.id === activeTab
                   ? 'text-on-ghost'
