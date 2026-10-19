@@ -5010,7 +5010,7 @@
                 "1h",
                 "24h",
                 "7d",
-                "30d"
+                "28d"
               ]
             }
           }
@@ -6739,7 +6739,7 @@
       },
       "ClientStatsDto": {
         "type": "object",
-        "description": "App opens of the last 30 days by what they came from, every kind listed\nwith zero where it had none.",
+        "description": "App opens of the last 28 days by what they came from, every kind listed\nwith zero where it had none.",
         "required": [
           "devices",
           "browsers"

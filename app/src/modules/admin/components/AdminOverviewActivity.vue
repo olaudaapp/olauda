@@ -51,7 +51,7 @@ const charts = computed(() =>
 <template>
   <section v-if="days.length" class="flex flex-col gap-3">
     <header class="flex items-baseline justify-between gap-2">
-      <h3>{{ t('admin.charts.last_30_days') }}</h3>
+      <h3>{{ t('admin.charts.last_28_days') }}</h3>
       <RouterLink
         :to="{ name: 'admin-analytics' }"
         class="flex items-center gap-0.5 text-sm font-semibold text-on-ghost-muted transition-hover hover:text-on-ghost"

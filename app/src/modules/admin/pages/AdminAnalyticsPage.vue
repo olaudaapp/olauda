@@ -97,7 +97,7 @@ const browserBars = computed(() =>
   </div>
   <div v-else class="flex flex-col gap-7">
     <section class="flex flex-col gap-3">
-      <h3>{{ t('admin.charts.last_30_days') }}</h3>
+      <h3>{{ t('admin.charts.last_28_days') }}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <AdminTimeSeriesChart
           v-for="chart in lineCharts"

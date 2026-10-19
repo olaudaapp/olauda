@@ -24,7 +24,7 @@ pub fn csrf_cookie(token: &str, opts: &BaseCookieOptions) -> Cookie<'static> {
     c.set_secure(opts.secure);
     c.set_http_only(false);
     c.set_same_site(cookie::SameSite::Lax);
-    c.set_max_age(Duration::days(30));
+    c.set_max_age(Duration::days(28));
 
     c
 }

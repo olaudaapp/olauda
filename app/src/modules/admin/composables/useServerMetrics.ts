@@ -27,7 +27,7 @@ export const METRICS_RANGES: readonly MetricsRange[] = [
   '1h',
   '24h',
   '7d',
-  '30d',
+  '28d',
 ];
 const DEFAULT_RANGE: MetricsRange = '24h';
 

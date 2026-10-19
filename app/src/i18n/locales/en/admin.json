@@ -232,7 +232,7 @@
   },
   "log": {
     "title": "Log",
-    "hint": "Security events are kept for 90 days, activity for 30 days.",
+    "hint": "Security events are kept for 90 days, activity for 28 days.",
     "empty": "No entries yet.",
     "empty_filtered": "No entries match these filters.",
     "sources": {
@@ -529,7 +529,7 @@
       "1h": "1 h",
       "24h": "24 h",
       "7d": "7 days",
-      "30d": "30 days"
+      "28d": "28 days"
     },
     "cpu": "CPU Usage",
     "usage": "Usage",
@@ -579,11 +579,11 @@
       },
       "cleanup-group-invites": {
         "label": "Invite Links",
-        "rule": "30 days after expiry, use, or revocation"
+        "rule": "28 days after expiry, use, or revocation"
       },
       "cleanup-user-activity": {
         "label": "Activity Log",
-        "rule": "Older than 30 days"
+        "rule": "Older than 28 days"
       },
       "cleanup-security-events": {
         "label": "Security Events",
@@ -686,7 +686,7 @@
     }
   },
   "charts": {
-    "last_30_days": "Last 30 Days",
+    "last_28_days": "Last 28 Days",
     "app_opens": "App Opens",
     "active_users": "Active Users",
     "new_users": "New Users",

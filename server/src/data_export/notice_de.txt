@@ -101,7 +101,7 @@ für Google und Microsoft, soweit sie Daten in die USA übermitteln.
 - Kontodaten, Gruppenmitgliedschaften, Kurswahl und private Aufgaben: bis du
   dein Konto löschst.
 - Sitzungen: etwa 7 Tage nach ihrer letzten Nutzung.
-- Aktivitätsprotokoll: 30 Tage.
+- Aktivitätsprotokoll: 28 Tage.
 - Sicherheitsereignisse: 90 Tage, auch wenn du dein Konto vorher löschst.
 - Aufgaben und Klausuren in Gruppen: 90 Tage nach dem Fälligkeitsdatum.
 - Codes zum Zurücksetzen des Passworts: 30 Minuten; unbestätigte
