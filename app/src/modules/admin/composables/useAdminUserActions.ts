@@ -46,12 +46,17 @@ export function useAdminUserActions(user: Readonly<Ref<AdminUser | null>>) {
     }) => request(action, target.id),
     onSuccess: (_, { action, target }) => {
       if (action !== 'delete') {
-        return invalidate(adminKeys.users(), adminKeys.stats());
+        return invalidate(
+          adminKeys.users(),
+          adminKeys.bans(),
+          adminKeys.stats(),
+        );
       }
       // The page is left, so its account must not load again and show as gone.
       queryClient.removeQueries({ queryKey: adminKeys.user(target.id) });
       return invalidate(
         adminKeys.users(),
+        adminKeys.bans(),
         adminKeys.groups(),
         adminKeys.stats(),
         adminKeys.reports(),

@@ -52,7 +52,11 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
       );
     },
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: adminKeys.groups() }),
+      Promise.all(
+        [adminKeys.groups(), adminKeys.bans()].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
     onError: (error, { action }) =>
       toast.error(apiErrorMessage(error, t(`admin.groups.errors.${action}`))),
   });
@@ -82,6 +86,7 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
       return Promise.all(
         [
           adminKeys.groups(),
+          adminKeys.bans(),
           adminKeys.userDetails(),
           adminKeys.stats(),
           adminKeys.reports(),

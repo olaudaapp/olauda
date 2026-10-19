@@ -580,6 +580,48 @@ impl SuperAdminService {
         Ok(())
     }
 
+    /// Every account and group under a ban, the latest ban first.
+    pub async fn list_bans(&self, query: &BansQuery) -> AppResult<Window<BanDto>> {
+        // sqlx cannot tell a UNION's nullability, so the non-null columns say so.
+        let rows_query = sqlx::query_as!(
+            BanRow,
+            r#"SELECT id AS "id!", group_name, avatar_public_id, email AS "email!",
+                      banned_at AS "banned_at!"
+               FROM (
+                   SELECT u.id, NULL::text AS group_name, NULL::text AS avatar_public_id,
+                          u.email, b.banned_at
+                   FROM banned_users b
+                   JOIN users u ON u.id = b.user_id
+                   UNION ALL
+                   SELECT g.id, g.name, avatar.public_id, owner.email, g.banned_at
+                   FROM groups g
+                   JOIN users owner ON owner.id = g.owner_id
+                   LEFT JOIN assets avatar ON avatar.id = g.avatar_id
+                   WHERE g.banned_at IS NOT NULL
+               ) bans
+               ORDER BY banned_at DESC, id
+               LIMIT $1 OFFSET $2"#,
+            query.limit.get(),
+            query.offset.get(),
+        )
+        .fetch_all(&self.db);
+
+        let count_query = sqlx::query_scalar!(
+            r#"SELECT (SELECT COUNT(*) FROM banned_users)
+                    + (SELECT COUNT(*) FROM groups WHERE banned_at IS NOT NULL) AS "count!""#,
+        )
+        .fetch_one(&self.db);
+
+        let (rows, total) = tokio::try_join!(rows_query, count_query)?;
+
+        let bans = rows
+            .into_iter()
+            .map(|row| BanDto::from_row(row, &self.cloudinary))
+            .collect();
+
+        Ok(Window { items: bans, total })
+    }
+
     pub async fn list_users(&self, query: &UsersQuery) -> AppResult<Window<AdminUserDto>> {
         let (pattern, search_id) = search_params(query.search.as_deref());
         let superadmin_role = Role::Superadmin.db_id_i32();

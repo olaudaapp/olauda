@@ -15,7 +15,9 @@ const { navItems, activeTab, selectTab } = useAdminNav();
         <router-view v-slot="{ Component: page }">
           <!-- A list keeps its place behind a page opened from it, such as an
                account opened from the log, while the admin area stays open. -->
-          <KeepAlive :include="['AdminDirectoryLayout', 'AdminSystemLayout']">
+          <KeepAlive
+            :include="['AdminDirectoryLayout', 'AdminModerationLayout']"
+          >
             <component :is="page" />
           </KeepAlive>
         </router-view>

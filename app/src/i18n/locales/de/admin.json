@@ -3,13 +3,18 @@
     "overview": "Übersicht",
     "analytics": "Statistik",
     "directory": "Verzeichnis",
+    "moderation": "Moderation",
     "system": "System",
-    "health": "Zustand",
-    "log": "Protokoll",
-    "controls": "Steuerung",
     "users": "Benutzer",
     "groups": "Gruppen",
-    "reports": "Meldungen"
+    "reports": "Meldungen",
+    "bans": "Gebannt",
+    "log": "Protokoll",
+    "server": "Server",
+    "email": "E-Mails",
+    "cleanup": "Bereinigung",
+    "access": "Zugang",
+    "announcements": "Infos"
   },
   "overview": {
     "title": "Übersicht",
@@ -26,7 +31,8 @@
     "status": {
       "resets_in": "Wird heute zurückgesetzt | Wird morgen zurückgesetzt | Wird in {count} Tagen zurückgesetzt",
       "no_limit": "Kein Monatslimit",
-      "server_average": "Durchschnitt der letzten Stunde"
+      "server_average": "Durchschnitt der letzten Stunde",
+      "reports_open": "Warten auf eine Entscheidung"
     },
     "stats": {
       "users": "Benutzer",
@@ -227,7 +233,8 @@
     "title": "Verzeichnis"
   },
   "system": {
-    "title": "System"
+    "monitoring": "Überwachung",
+    "controls": "Steuerung"
   },
   "users": {
     "empty": "Keine Benutzer gefunden.",
@@ -331,6 +338,21 @@
     "errors": {
       "load": "Die Meldungen konnten nicht geladen werden.",
       "delete": "Die Meldung konnte nicht gelöscht werden."
+    }
+  },
+  "bans": {
+    "title": "Gebannt",
+    "empty": "Niemand ist gebannt.",
+    "kinds": {
+      "user": "Konto",
+      "group": "Gruppe"
+    },
+    "owner": "Besitzer: {email}",
+    "since": "Seit {date}",
+    "lift": "Bann aufheben",
+    "load_more": "Mehr laden",
+    "errors": {
+      "load": "Die Banns konnten nicht geladen werden."
     }
   },
   "groups": {

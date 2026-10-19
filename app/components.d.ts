@@ -60,6 +60,7 @@ declare module 'vue' {
     BaseToast: typeof import('./src/common/components/BaseToast.vue')['default']
     BaseToggle: typeof import('./src/common/components/BaseToggle.vue')['default']
     BaseTooltip: typeof import('./src/common/components/BaseTooltip.vue')['default']
+    BaseUnderlineTabs: typeof import('./src/common/components/BaseUnderlineTabs.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }

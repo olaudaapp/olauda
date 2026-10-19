@@ -282,6 +282,21 @@ pub async fn delete_admin_group(
 
 #[utoipa::path(
     get,
+    path = "/admin/bans",
+    tag = "admin",
+    params(BansQuery),
+    responses((status = 200, body = Window<BanDto>)),
+)]
+pub async fn list_bans(
+    State(s): State<AppState>,
+    _: SuperAdmin,
+    Query(q): Query<BansQuery>,
+) -> AppResult<Json<Window<BanDto>>> {
+    Ok(Json(SuperAdminService::from_state(&s).list_bans(&q).await?))
+}
+
+#[utoipa::path(
+    get,
     path = "/admin/users",
     tag = "admin",
     params(UsersQuery),

@@ -1,9 +1,11 @@
+import type { Component } from 'vue';
 import type {
   AccessControls as AccessControlsDto,
   AccountSecurityDto,
   AdminGroupDto,
   AdminSystemAnnouncementDto,
   AdminUserDto,
+  BanDto,
   CleanupJobDto,
   DailyActivityDto,
   EmailActivityDto,
@@ -26,7 +28,8 @@ export type {
   SystemAnnouncementStatus,
 } from '@/api/schema';
 
-export type AdminTab = 'overview' | 'analytics' | 'directory' | 'system';
+export type AdminTab =
+  'overview' | 'analytics' | 'directory' | 'moderation' | 'system';
 
 export type SortOrder = 'asc' | 'desc';
 
@@ -104,11 +107,33 @@ export type GroupSort = NonNullable<AdminGroupListQuery['sort']>;
 
 export type AdminGroup = AdminGroupDto;
 
+/** A banned account or group; a group's email is its owner's. */
+export type AdminBan = BanDto;
+
 /** A platform announcement that runs or is scheduled; ended ones are gone. */
 export type AdminSystemAnnouncement = AdminSystemAnnouncementDto;
 
 /** Omitting `startsAt` publishes right away; omitting `endsAt` never ends. */
 export type SaveSystemAnnouncementRequest = SaveSystemAnnouncementDto;
+
+/** A page of a superadmin tab, as the tab's own navigation lists it. */
+export interface AdminSection {
+  /** The page's route name. */
+  name: string;
+  label: string;
+  icon: Component;
+  /** What waits there, such as open reports; nothing shows at zero. */
+  count?: number;
+  /** Whether the count is a fault rather than the usual work. */
+  urgent?: boolean;
+}
+
+/** Sections that belong together, under a heading if the tab has several. */
+export interface AdminSectionGroup {
+  id: string;
+  label?: string;
+  sections: AdminSection[];
+}
 
 export interface AdminNavItem {
   id: AdminTab;

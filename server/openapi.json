@@ -5885,6 +5885,58 @@
         }
       }
     },
+    "/admin/bans": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "list_bans",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "How many rows to skip. Anything below zero reads as zero, so a hand-edited\nrequest can never produce a negative offset."
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "How many rows to return, capped so no request can ask for a whole table."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Window_BanDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/reports": {
       "get": {
         "tags": [
@@ -6632,6 +6684,51 @@
               }
             }
           }
+        ]
+      },
+      "BanDto": {
+        "type": "object",
+        "description": "A ban a superadmin placed on an account or a group.",
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "email",
+          "bannedAt"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/BanKind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The account's or the group's id."
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "description": "The account's own email, or the group owner's."
+          },
+          "avatarUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bannedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BanKind": {
+        "type": "string",
+        "enum": [
+          "user",
+          "group"
         ]
       },
       "BannedMemberDto": {
@@ -10422,6 +10519,61 @@
                     "string",
                     "null"
                   ],
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Window_BanDto": {
+        "type": "object",
+        "description": "The rows of a list from an offset on, with how many match in all, so the\nclient can size its scrollbar before it has loaded everything.",
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A ban a superadmin placed on an account or a group.",
+              "required": [
+                "kind",
+                "id",
+                "name",
+                "email",
+                "bannedAt"
+              ],
+              "properties": {
+                "kind": {
+                  "$ref": "#/components/schemas/BanKind"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The account's or the group's id."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string",
+                  "description": "The account's own email, or the group owner's."
+                },
+                "avatarUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "bannedAt": {
+                  "type": "string",
                   "format": "date-time"
                 }
               }

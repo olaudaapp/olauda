@@ -16,6 +16,7 @@ const CACHED: QueryKey[] = [
   ['admin', 'system-announcements'],
   ['admin', 'access-controls'],
   ['admin', 'reports'],
+  ['admin', 'bans'],
   ['admin', 'stats', 'summary'],
   ['admin', 'users', 'list', { page: 1 }],
   ['admin', 'groups', 'list', { page: 1 }],
@@ -116,15 +117,17 @@ describe('invalidationsFor', () => {
     ]);
   });
 
-  it('reloads the accounts and the statistics for superadmins', () => {
+  it('reloads the accounts, their bans and the statistics for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'users' })).toEqual([
+      ['admin', 'bans'],
       ['admin', 'stats', 'summary'],
       ['admin', 'users', 'list', { page: 1 }],
     ]);
   });
 
-  it('reloads the groups and the statistics for superadmins', () => {
+  it('reloads the groups, their bans and the statistics for superadmins', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'groups' })).toEqual([
+      ['admin', 'bans'],
       ['admin', 'stats', 'summary'],
       ['admin', 'groups', 'list', { page: 1 }],
     ]);

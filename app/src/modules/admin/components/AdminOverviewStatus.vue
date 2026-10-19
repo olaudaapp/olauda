@@ -4,10 +4,12 @@ import { useI18n } from 'vue-i18n';
 import type { RouteLocationRaw } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import {
+  adminStatsQuery,
   cleanupJobsQuery,
   emailQuotaQuery,
   serverMetricsQuery,
 } from '@/modules/admin/utils/adminQueries';
+import { countOverdueJobs } from '@/modules/admin/utils/cleanupJobs';
 import {
   isNearCapacity,
   serverLoadShare,
@@ -43,7 +45,8 @@ const TONE_CLASSES: Record<Tone, string> = {
 
 const { t, n, locale } = useI18n();
 
-// Load failures stay silent here: the health page reports them.
+// Load failures stay silent here: the pages the tiles open report them.
+const statsQuery = useQuery(adminStatsQuery());
 const quotaQuery = useQuery(emailQuotaQuery());
 const metricsQuery = useQuery(serverMetricsQuery('1h'));
 const jobsQuery = useQuery(cleanupJobsQuery());
@@ -52,13 +55,25 @@ const percent = (share: number) => formatPercent(share * 100, locale.value);
 const toneOf = (share: number | null): Tone =>
   share !== null && isNearCapacity(share) ? 'danger' : 'neutral';
 
+const reportsTile = computed<StatusTile>(() => {
+  const count = statsQuery.data.value?.reportCount;
+  return {
+    key: 'reports',
+    label: t('admin.reports.title'),
+    to: { name: 'admin-reports' },
+    value: count === undefined ? null : n(count),
+    tone: count === undefined ? 'neutral' : count ? 'danger' : 'success',
+    hint: count ? t(`${I18N_BASE}.reports_open`) : undefined,
+  };
+});
+
 const emailTile = computed<StatusTile>(() => {
   const quota = quotaQuery.data.value;
   const share = quota ? emailQuotaShare(quota) : null;
   return {
     key: 'emails',
     label: t('admin.overview.emails.quota.title'),
-    to: { name: 'admin-health' },
+    to: { name: 'admin-email' },
     value: quota ? (share === null ? n(quota.used) : percent(share)) : null,
     tone: toneOf(share),
     hint: quota
@@ -76,7 +91,7 @@ const serverTile = computed<StatusTile>(() => {
   return {
     key: 'server',
     label: t('admin.overview.server.title'),
-    to: { name: 'admin-health' },
+    to: { name: 'admin-server' },
     value: share === null ? null : percent(share),
     tone: toneOf(share),
     hint: t(`${I18N_BASE}.server_average`),
@@ -86,11 +101,11 @@ const serverTile = computed<StatusTile>(() => {
 
 const cleanupTile = computed<StatusTile>(() => {
   const jobs = jobsQuery.data.value;
-  const overdue = jobs?.filter((job) => job.overdueCount > 0).length ?? 0;
+  const overdue = jobs ? countOverdueJobs(jobs) : 0;
   return {
     key: 'cleanup',
     label: t('admin.overview.cleanup_jobs.title'),
-    to: { name: 'admin-health' },
+    to: { name: 'admin-cleanup' },
     value: !jobs
       ? null
       : overdue
@@ -101,6 +116,7 @@ const cleanupTile = computed<StatusTile>(() => {
 });
 
 const tiles = computed(() => [
+  reportsTile.value,
   emailTile.value,
   serverTile.value,
   cleanupTile.value,
@@ -108,7 +124,7 @@ const tiles = computed(() => [
 </script>
 
 <template>
-  <div class="grid md:grid-cols-3 gap-4">
+  <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
     <AdminOverviewTile
       v-for="tile in tiles"
       :key="tile.key"

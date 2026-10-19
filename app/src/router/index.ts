@@ -291,17 +291,25 @@ const routes: RouteRecordRaw[] = [
             ],
           },
           {
-            path: 'system',
+            // Named itself and without an empty child path: on narrow screens
+            // the layout lists the sections there, on wide ones it opens the first.
+            path: 'moderation',
+            name: 'admin-moderation',
             component: () =>
-              import('@/modules/admin/pages/AdminSystemLayout.vue'),
-            meta: { adminTab: 'system' },
+              import('@/modules/admin/pages/AdminModerationLayout.vue'),
+            meta: { adminTab: 'moderation' },
             children: [
-              { path: '', redirect: { name: 'admin-health' } },
               {
-                path: 'health',
-                name: 'admin-health',
+                path: 'reports',
+                name: 'admin-reports',
                 component: () =>
-                  import('@/modules/admin/pages/AdminHealthPage.vue'),
+                  import('@/modules/admin/pages/AdminReportsPage.vue'),
+              },
+              {
+                path: 'bans',
+                name: 'admin-bans',
+                component: () =>
+                  import('@/modules/admin/pages/AdminBansPage.vue'),
               },
               {
                 path: 'log',
@@ -309,11 +317,45 @@ const routes: RouteRecordRaw[] = [
                 component: () =>
                   import('@/modules/admin/pages/AdminLogPage.vue'),
               },
+            ],
+          },
+          {
+            // Lists its sections like the moderation tab.
+            path: 'system',
+            name: 'admin-system',
+            component: () =>
+              import('@/modules/admin/pages/AdminSystemLayout.vue'),
+            meta: { adminTab: 'system' },
+            children: [
               {
-                path: 'controls',
-                name: 'admin-controls',
+                path: 'server',
+                name: 'admin-server',
                 component: () =>
-                  import('@/modules/admin/pages/AdminControlsPage.vue'),
+                  import('@/modules/admin/pages/AdminServerPage.vue'),
+              },
+              {
+                path: 'email',
+                name: 'admin-email',
+                component: () =>
+                  import('@/modules/admin/pages/AdminEmailPage.vue'),
+              },
+              {
+                path: 'cleanup',
+                name: 'admin-cleanup',
+                component: () =>
+                  import('@/modules/admin/pages/AdminCleanupPage.vue'),
+              },
+              {
+                path: 'access',
+                name: 'admin-access',
+                component: () =>
+                  import('@/modules/admin/pages/AdminAccessPage.vue'),
+              },
+              {
+                path: 'announcements',
+                name: 'admin-announcements',
+                component: () =>
+                  import('@/modules/admin/pages/AdminAnnouncementsPage.vue'),
               },
             ],
           },
