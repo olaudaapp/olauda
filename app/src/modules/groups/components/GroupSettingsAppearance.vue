@@ -7,6 +7,7 @@ import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useToast } from '@/common/composables/useToast';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { uploadGroupAvatar } from '@/api/files';
+import { apiErrorMessage } from '@/api/errors';
 import GroupAvatarCropModal from './GroupAvatarCropModal.vue';
 import { GROUP_NAME_MAX_LENGTH } from '@/modules/groups/types';
 
@@ -113,8 +114,8 @@ async function onCropConfirmed(blob: Blob) {
   try {
     const upload = await uploadGroupAvatar(blob);
     await saveGroupAvatar(upload.id);
-  } catch {
-    toast.error(t('groups.errors.upload_picture'));
+  } catch (e) {
+    toast.error(apiErrorMessage(e, t('groups.errors.upload_picture')));
   } finally {
     savingAvatar.value = false;
   }

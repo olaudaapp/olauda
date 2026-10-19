@@ -96,6 +96,10 @@ pub enum AppError {
     #[error("Only images, PDFs and Word, PowerPoint or Excel documents can be uploaded.")]
     UnsupportedFile,
 
+    /// The caller has uploaded as much as their quota allows for now.
+    #[error("Too many files uploaded. Please try again later.")]
+    UploadQuotaExceeded { retry_after: chrono::TimeDelta },
+
     #[error("A task like this one already exists.")]
     DuplicateItem(Box<ItemDto>),
 
@@ -223,6 +227,7 @@ pub enum ErrorCode {
     MutedInGroup,
     FileTooLarge,
     UnsupportedFile,
+    UploadQuotaExceeded,
     DuplicateItem,
     NameTaken,
     RateLimited,
@@ -322,6 +327,13 @@ impl IntoResponse for AppError {
                 StatusCode::UNSUPPORTED_MEDIA_TYPE,
                 ErrorCode::UnsupportedFile,
             ),
+            AppError::UploadQuotaExceeded { retry_after } => {
+                return too_many_requests(
+                    message,
+                    ErrorCode::UploadQuotaExceeded,
+                    whole_seconds(retry_after),
+                );
+            }
             AppError::DuplicateItem(item) => (
                 StatusCode::CONFLICT,
                 ErrorBody {

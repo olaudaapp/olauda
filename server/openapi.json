@@ -7309,6 +7309,7 @@
           "MUTED_IN_GROUP",
           "FILE_TOO_LARGE",
           "UNSUPPORTED_FILE",
+          "UPLOAD_QUOTA_EXCEEDED",
           "DUPLICATE_ITEM",
           "NAME_TAKEN",
           "RATE_LIMITED",

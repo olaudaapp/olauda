@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.uploaded_at,\n                  COALESCE(a.byte_size, 0) AS \"byte_size!\",\n                  a.uploaded_at > $3\n                      AND NOT EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = a.id)\n                      AND NOT EXISTS (SELECT 1 FROM groups WHERE avatar_id = a.id)\n                      AS \"awaiting_claim!\"\n           FROM assets a\n           WHERE a.uploaded_by = $1 AND a.uploaded_at > $2 AND a.purpose <> $4\n           ORDER BY a.uploaded_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "uploaded_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "uploaded_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "byte_size!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "awaiting_claim!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "37c4979797a799b1f6205a38997d3d99f116888087ff677048b58ecf82c07c90"
+}

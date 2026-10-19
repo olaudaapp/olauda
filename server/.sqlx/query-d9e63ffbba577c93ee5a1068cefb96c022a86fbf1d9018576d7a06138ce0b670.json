@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT FROM pg_advisory_xact_lock(hashtextextended('uploads:' || $1::uuid, 0))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d9e63ffbba577c93ee5a1068cefb96c022a86fbf1d9018576d7a06138ce0b670"
+}

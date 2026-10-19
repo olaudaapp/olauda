@@ -10,6 +10,7 @@
 pub mod dto;
 pub mod file_kind;
 pub mod handlers;
+mod quota;
 pub mod routes;
 pub mod service;
 pub mod sweep;

@@ -5,7 +5,7 @@ use crate::common::cloudinary::ResourceType;
 use std::io::{Cursor, Read};
 use zip::ZipArchive;
 
-const MIB: usize = 1024 * 1024;
+pub const MIB: usize = 1024 * 1024;
 /// Images are compressed in the browser before they are sent.
 pub const MAX_IMAGE_BYTES: usize = 2 * MIB;
 pub const MAX_DOCUMENT_BYTES: usize = 5 * MIB;
