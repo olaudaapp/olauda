@@ -185,7 +185,10 @@ function runSecondarySwipeAction(event: MouseEvent) {
                 class="flex-1 min-w-0 text-lg/6! overflow-hidden text-ellipsis whitespace-nowrap -my-0.75!"
                 :title="item.title"
               >
+                <!-- The card ripples only for presses on its link, not on the
+                     controls lifted above it. -->
                 <RouterLink
+                  v-wave-trigger
                   :to="to"
                   class="item-card-link outline-none after:absolute after:inset-0"
                   >{{ item.title }}</RouterLink
