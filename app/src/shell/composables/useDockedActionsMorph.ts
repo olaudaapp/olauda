@@ -115,6 +115,8 @@ function lookOf(button: HTMLElement) {
  */
 export function useDockedActionsMorph(
   dockTarget: Readonly<ShallowRef<HTMLElement | null>>,
+  /** Runs after each time the actions are drawn, so the dock can follow them. */
+  onPaint: () => void,
 ) {
   const reducedMotion = usePreferredReducedMotion();
   /** The actions docked when last looked at. */
@@ -176,6 +178,7 @@ export function useDockedActionsMorph(
           look: lookOf(button),
         });
       }
+      onPaint();
       return;
     }
 
@@ -232,6 +235,7 @@ export function useDockedActionsMorph(
     for (const to of entering) enter(to, time);
     // Before the page paints, which may come before the next frame does.
     for (const ghost of ghosts) paint(dock, ghost, time);
+    onPaint();
   }
 
   function reshape(from: Departure, to: Arrival, time: number) {
@@ -380,6 +384,7 @@ export function useDockedActionsMorph(
     if (!dock) return;
     let moving = false;
     for (const ghost of ghosts) moving = paint(dock, ghost, time) || moving;
+    onPaint();
     if (moving) schedule();
   }
 

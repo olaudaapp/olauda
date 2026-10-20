@@ -15,6 +15,39 @@ export interface SpringConfig {
  */
 const REST_HORIZON = 0.05;
 
+/** Damped this little, a spring overshoots by about a sixth and visibly swings back more than once. */
+const MIN_DAMPING_RATIO = 0.5;
+
+/** How far a spring set off from rest swings past its target, as a share of the way there. */
+function overshootOf(dampingRatio: number) {
+  if (dampingRatio >= 1) return 0;
+  return Math.exp(
+    (-Math.PI * dampingRatio) / Math.sqrt(1 - dampingRatio * dampingRatio),
+  );
+}
+
+function dampingRatioFor(overshoot: number) {
+  const decay = -Math.log(overshoot);
+  return decay / Math.sqrt(Math.PI * Math.PI + decay * decay);
+}
+
+/**
+ * `base`, damped so that over the length `distance` it swings past its target
+ * by as much as `base` does over `baseDistance`. Animated over 0 to 1, a
+ * shorter way would otherwise overshoot by less, and two forms of one object
+ * would not read as the same motion. The timing stays the same.
+ */
+export function springMatchingOvershoot(
+  base: SpringConfig,
+  baseDistance: number,
+  distance: number,
+): SpringConfig {
+  const overshoot = overshootOf(base.dampingRatio);
+  if (baseDistance <= 0 || distance <= 0 || overshoot === 0) return base;
+  const dampingRatio = dampingRatioFor((overshoot * baseDistance) / distance);
+  return { ...base, dampingRatio: Math.max(dampingRatio, MIN_DAMPING_RATIO) };
+}
+
 /**
  * A damped spring solved in closed form instead of stepped frame by frame, so
  * its state is a function of the clock alone. A frame lost to a busy main

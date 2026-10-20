@@ -631,15 +631,16 @@ function render(now: number) {
 }
 
 /**
- * Draws the pill by clipping a copy of the row, set in the active colours, to
- * the pill's shape. The labels in the copy sit exactly on top of the real ones
- * and never move, so they can't shimmer or drift out of line the way
- * counter-translated text does, and a clip only repaints: nothing is laid out
- * again while the pill moves.
+ * Draws the pill by clipping a layer the size of the row to the pill's shape;
+ * a clip only repaints, so nothing is laid out again while the pill moves.
  *
- * The row beneath is masked out where the pill covers it. Through a
- * translucent pill, its labels' anti-aliased edges would otherwise tint the
- * edges of their copies on top.
+ * Where the selected tab changes colour, the layer is a copy of the row in the
+ * active colours. The labels in the copy sit exactly on top of the real ones
+ * and never move, so they can't shimmer or drift out of line the way
+ * counter-translated text does. The row beneath is masked out where the pill
+ * covers it: through a translucent pill, its labels' anti-aliased edges would
+ * otherwise tint the edges of their copies on top. The tab bar keeps every
+ * tab's colour, so its pill is only a background behind the row.
  */
 function paint(m: Metrics, center: number, inset: number) {
   const el = pillRef.value;
@@ -648,12 +649,14 @@ function paint(m: Metrics, center: number, inset: number) {
 
   const [left, right] = pillEdges(m, center);
   const clip = `inset(${px(inset)} calc(100% - ${px(right - inset)}) ${px(inset)} ${px(left + inset)} round 9999px)`;
-  const mask = outsidePill(
-    left + inset,
-    inset,
-    right - left - 2 * inset,
-    m.height - 2 * inset,
-  );
+  const mask = isTabBar.value
+    ? ''
+    : outsidePill(
+        left + inset,
+        inset,
+        right - left - 2 * inset,
+        m.height - 2 * inset,
+      );
   if (clip === paintedClip && mask === paintedMask) return;
 
   paintedClip = clip;
@@ -1110,8 +1113,14 @@ onBeforeUnmount(() => {
           <label
             v-for="(item, index) in items"
             :key="item.id"
-            class="relative cursor-pointer text-on-ghost-muted transition-hover hover:text-on-ghost touch-target after:min-h-12 after:min-w-12"
-            :class="[tabClass, touchAction(index)]"
+            class="relative cursor-pointer touch-target after:min-h-12 after:min-w-12"
+            :class="[
+              tabClass,
+              touchAction(index),
+              isTabBar
+                ? 'text-on-ghost forced-colors:has-checked:text-[HighlightText] forced-colors:has-checked:forced-color-adjust-none'
+                : 'text-on-ghost-muted transition-hover hover:text-on-ghost',
+            ]"
           >
             <input
               type="radio"
@@ -1135,29 +1144,34 @@ onBeforeUnmount(() => {
           </label>
         </div>
 
-        <!-- The pill: the same row in the active colours, clipped to its shape -->
+        <!-- The pill, clipped to its shape: a background behind the tab bar,
+             the same row in the active colours over segmented tabs -->
         <div
           ref="pillRef"
-          class="pointer-events-none relative z-1 col-start-1 row-start-1 flex [clip-path:inset(0_100%_0_0)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
+          class="pointer-events-none relative col-start-1 row-start-1 flex [clip-path:inset(0_100%_0_0)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
           :class="
-            isTabBar
-              ? 'bg-ghost-hover text-on-ghost'
-              : 'bg-action text-on-action'
+            isTabBar ? '-z-1 bg-ghost-hover' : 'z-1 bg-action text-on-action'
           "
           aria-hidden="true"
         >
-          <span v-for="(item, index) in items" :key="item.id" :class="tabClass">
-            <span :class="contentClass" :style="contentStyle(index)">
-              <component
-                :is="item.icon"
-                v-if="item.icon"
-                class="shrink-0"
-                :size="isTabBar ? 24 : 20"
-                :stroke-width="1.8"
-              />
-              <span>{{ item.label }}</span>
+          <template v-if="!isTabBar">
+            <span
+              v-for="(item, index) in items"
+              :key="item.id"
+              :class="tabClass"
+            >
+              <span :class="contentClass" :style="contentStyle(index)">
+                <component
+                  :is="item.icon"
+                  v-if="item.icon"
+                  class="shrink-0"
+                  :size="20"
+                  :stroke-width="1.8"
+                />
+                <span>{{ item.label }}</span>
+              </span>
             </span>
-          </span>
+          </template>
         </div>
       </div>
     </div>
