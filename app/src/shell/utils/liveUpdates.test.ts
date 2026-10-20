@@ -5,6 +5,8 @@ import { invalidationsFor } from './liveUpdates';
 
 const GROUP = '7d1f4c1e-6c35-4f4f-9a43-2a4d6a1f0c11';
 const OTHER_GROUP = '0b5a9c9e-1f8e-4c2b-a2f4-3f6e8d7c5b22';
+const USER = '4e2b8d6a-9c1f-4a3e-b5d7-1c8f2e6a9b33';
+const OTHER_USER = 'a9c3e5f7-2b4d-4f6a-8c1e-5d7b9f1a3c44';
 
 const CACHED: QueryKey[] = [
   ['session'],
@@ -20,6 +22,8 @@ const CACHED: QueryKey[] = [
   ['admin', 'reports'],
   ['admin', 'stats', 'summary'],
   ['admin', 'users', 'list', { page: 1 }],
+  ['admin', 'users', 'detail', USER, 'sessions'],
+  ['admin', 'users', 'detail', OTHER_USER, 'sessions'],
   ['admin', 'groups', 'list', { page: 1 }],
   ['groups', GROUP, 'tasks', 'list', { archived: false }],
   ['groups', GROUP, 'schedule', 'lessons'],
@@ -122,7 +126,15 @@ describe('invalidationsFor', () => {
     expect(invalidatedBy({ scope: 'admin', topic: 'users' })).toEqual([
       ['admin', 'stats', 'summary'],
       ['admin', 'users', 'list', { page: 1 }],
+      ['admin', 'users', 'detail', USER, 'sessions'],
+      ['admin', 'users', 'detail', OTHER_USER, 'sessions'],
     ]);
+  });
+
+  it('reloads only that account’s devices for superadmins', () => {
+    expect(
+      invalidatedBy({ scope: 'adminUser', userId: USER, topic: 'sessions' }),
+    ).toEqual([['admin', 'users', 'detail', USER, 'sessions']]);
   });
 
   it('reloads the groups and the statistics for superadmins', () => {

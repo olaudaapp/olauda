@@ -26,6 +26,13 @@ pub enum Event {
     Admin {
         topic: AdminTopic,
     },
+    /// One account's part of the superadmin area, so a change to it reloads
+    /// only that account's page.
+    #[serde(rename_all = "camelCase")]
+    AdminUser {
+        user_id: Uuid,
+        topic: AdminUserTopic,
+    },
     /// The invite link a stream follows shows something else now, or no
     /// longer opens.
     Invite,
@@ -99,6 +106,15 @@ pub enum AdminTopic {
     Groups,
 }
 
+/// A part of one account in the superadmin area.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum AdminUserTopic {
+    /// The devices the account is signed in on: sign-ins, refreshes and
+    /// sign-outs.
+    Sessions,
+}
+
 /// Who an event is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "to", content = "id", rename_all = "camelCase")]
@@ -163,6 +179,15 @@ impl Notice {
         Self {
             audience: Audience::Superadmins,
             event: Event::Admin { topic },
+        }
+    }
+
+    /// A change to one account that only its page in the superadmin area
+    /// shows.
+    pub const fn admin_user(user_id: Uuid, topic: AdminUserTopic) -> Self {
+        Self {
+            audience: Audience::Superadmins,
+            event: Event::AdminUser { user_id, topic },
         }
     }
 
@@ -247,6 +272,21 @@ mod tests {
             notice.event(),
             Event::Admin {
                 topic: AdminTopic::Reports
+            }
+        );
+    }
+
+    #[test]
+    fn account_admin_notices_reach_the_superadmins() {
+        let user_id = Uuid::new_v4();
+        let notice = Notice::admin_user(user_id, AdminUserTopic::Sessions);
+
+        assert_eq!(notice.audience(), Audience::Superadmins);
+        assert_eq!(
+            notice.event(),
+            Event::AdminUser {
+                user_id,
+                topic: AdminUserTopic::Sessions
             }
         );
     }

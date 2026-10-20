@@ -178,7 +178,7 @@ impl MfaService {
             .await?;
 
         self.tokens
-            .revoke_all_for_user(&mut *tx, user_id, MFA_CHANGE, Some(session_id))
+            .revoke_all_for_user(&mut tx, user_id, MFA_CHANGE, Some(session_id))
             .await?;
         // Only once the other sessions are revoked, so their open streams
         // recheck them and end instead of seeing them still active.
@@ -269,7 +269,7 @@ impl MfaService {
             .await?;
 
         self.tokens
-            .revoke_all_for_user(&mut *tx, user_id, MFA_CHANGE, Some(session_id))
+            .revoke_all_for_user(&mut tx, user_id, MFA_CHANGE, Some(session_id))
             .await?;
         // Only once the other sessions are revoked, so their open streams
         // recheck them and end instead of seeing them still active.

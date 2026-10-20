@@ -2566,6 +2566,11 @@ export interface components {
             /** Format: date-time */
             lastLoginAt?: string | null;
         };
+        /**
+         * @description A part of one account in the superadmin area.
+         * @enum {string}
+         */
+        AdminUserTopic: "sessions";
         /** @description An announcement as one member sees it. */
         AnnouncementDto: {
             /** Format: uuid */
@@ -2847,6 +2852,12 @@ export interface components {
             topic: components["schemas"]["AdminTopic"];
             /** @enum {string} */
             scope: "admin";
+        } | {
+            /** Format: uuid */
+            userId: string;
+            topic: components["schemas"]["AdminUserTopic"];
+            /** @enum {string} */
+            scope: "adminUser";
         } | {
             /** @enum {string} */
             scope: "invite";
@@ -3868,6 +3879,7 @@ export type AdminGroupDto = components['schemas']['AdminGroupDto'];
 export type AdminSystemAnnouncementDto = components['schemas']['AdminSystemAnnouncementDto'];
 export type AdminTopic = components['schemas']['AdminTopic'];
 export type AdminUserDto = components['schemas']['AdminUserDto'];
+export type AdminUserTopic = components['schemas']['AdminUserTopic'];
 export type AnnouncementDto = components['schemas']['AnnouncementDto'];
 export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];

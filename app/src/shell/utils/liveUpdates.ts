@@ -2,6 +2,7 @@ import type { InvalidateQueryFilters } from '@tanstack/vue-query';
 import type {
   AccountTopic,
   AdminTopic,
+  AdminUserTopic,
   Event as LiveEvent,
   GroupTopic,
   PlatformTopic,
@@ -88,6 +89,16 @@ const ADMIN_INVALIDATIONS: Record<AdminTopic, InvalidateQueryFilters[]> = {
   groups: [{ queryKey: adminKeys.groups() }, { queryKey: adminKeys.stats() }],
 };
 
+function adminUserInvalidations(
+  userId: string,
+  topic: AdminUserTopic,
+): InvalidateQueryFilters[] {
+  switch (topic) {
+    case 'sessions':
+      return [{ queryKey: adminKeys.userSessions(userId) }];
+  }
+}
+
 /**
  * What a stream that may have missed events reloads. The public stream only
  * carries the access status; reloading a signed-out session would try a
@@ -111,6 +122,8 @@ export function invalidationsFor(
       return PLATFORM_INVALIDATIONS[event.topic];
     case 'admin':
       return ADMIN_INVALIDATIONS[event.topic];
+    case 'adminUser':
+      return adminUserInvalidations(event.userId, event.topic);
     // Only an invite link's own stream sends it.
     case 'invite':
       return [{ queryKey: inviteKeys.all }];

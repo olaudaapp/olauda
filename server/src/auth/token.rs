@@ -7,7 +7,7 @@ use crate::{
     },
     config::{ACCESS_TOKEN_TTL, REFRESH_REUSE_GRACE, REFRESH_TOKEN_TTL, chrono_ttl},
     error::AppError,
-    realtime::event::publish,
+    realtime::event::{AdminUserTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
@@ -18,6 +18,12 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use sqlx::{PgConnection, PgExecutor, PgPool};
 use uuid::Uuid;
+
+/// Every session that starts, refreshes or ends is announced here, so the
+/// superadmin page of its account stays current whichever path changed it.
+fn sessions_changed(user_id: Uuid) -> Notice {
+    Notice::admin_user(user_id, AdminUserTopic::Sessions)
+}
 
 pub type RevokeReason = &'static str;
 pub const LOGOUT: RevokeReason = "logout";
@@ -225,6 +231,7 @@ impl TokenService {
         )
         .execute(&mut *conn)
         .await?;
+        publish(&mut *conn, [sessions_changed(p.user_id)]).await?;
 
         let access_token = self.sign_access(p.user_id, p.email, family_id, authenticated_at)?;
 
@@ -335,7 +342,7 @@ impl TokenService {
                         .await?;
                 }
 
-                self.revoke_family(&mut *tx, current.family_id, REUSE_DETECTED)
+                self.revoke_family(&mut tx, current.user_id, current.family_id, REUSE_DETECTED)
                     .await?;
                 // Ends the stolen session's open event streams as well.
                 publish(&mut *tx, [security_changed(current.user_id)]).await?;
@@ -346,7 +353,7 @@ impl TokenService {
         }
 
         let Some(user) = load_active_user(&mut *tx, row.user_id).await? else {
-            self.revoke_family(&mut *tx, row.family_id, ADMIN_REVOKE)
+            self.revoke_family(&mut tx, row.user_id, row.family_id, ADMIN_REVOKE)
                 .await?;
             tx.commit().await?;
             return Ok(Err(RefreshRejection::AccountInactive));
@@ -372,28 +379,34 @@ impl TokenService {
         Ok(Ok(issued))
     }
 
-    pub async fn revoke_family<'e>(
+    pub async fn revoke_family(
         &self,
-        db: impl PgExecutor<'e>,
+        conn: &mut PgConnection,
+        user_id: Uuid,
         family_id: Uuid,
         reason: RevokeReason,
     ) -> Result<(), AppError> {
-        sqlx::query!(
+        let revoked = sqlx::query!(
             r#"UPDATE refresh_tokens SET revoked_at = now(), revoked_reason = $1
                WHERE family_id = $2 AND revoked_at IS NULL"#,
             reason,
             family_id,
         )
-        .execute(db)
-        .await?;
+        .execute(&mut *conn)
+        .await?
+        .rows_affected();
+
+        if revoked > 0 {
+            publish(&mut *conn, [sessions_changed(user_id)]).await?;
+        }
         Ok(())
     }
 
     /// Ends one of the user's own sessions. `false` when no live session of
     /// theirs has that id.
-    pub async fn revoke_own_session<'e>(
+    pub async fn revoke_own_session(
         &self,
-        db: impl PgExecutor<'e>,
+        conn: &mut PgConnection,
         user_id: Uuid,
         family_id: Uuid,
         reason: RevokeReason,
@@ -405,18 +418,22 @@ impl TokenService {
             family_id,
             user_id,
         )
-        .execute(db)
+        .execute(&mut *conn)
         .await?
-        .rows_affected();
+        .rows_affected()
+            > 0;
 
-        Ok(revoked > 0)
+        if revoked {
+            publish(&mut *conn, [sessions_changed(user_id)]).await?;
+        }
+        Ok(revoked)
     }
 
     /// Ends the session the token belongs to and returns whose it was, or
     /// `None` when it had already ended.
-    pub async fn revoke_current_family<'e>(
+    pub async fn revoke_current_family(
         &self,
-        db: impl PgExecutor<'e>,
+        conn: &mut PgConnection,
         token: &str,
         reason: RevokeReason,
     ) -> Result<Option<Uuid>, AppError> {
@@ -432,20 +449,23 @@ impl TokenService {
             reason,
             hash_token(token),
         )
-        .fetch_optional(db)
+        .fetch_optional(&mut *conn)
         .await?;
 
+        if let Some(user_id) = user_id {
+            publish(&mut *conn, [sessions_changed(user_id)]).await?;
+        }
         Ok(user_id)
     }
 
-    pub async fn revoke_all_for_user<'e>(
+    pub async fn revoke_all_for_user(
         &self,
-        db: impl PgExecutor<'e>,
+        conn: &mut PgConnection,
         user_id: Uuid,
         reason: RevokeReason,
         except_family: Option<Uuid>,
     ) -> Result<(), AppError> {
-        sqlx::query!(
+        let revoked = sqlx::query!(
             r#"UPDATE refresh_tokens SET revoked_at = now(), revoked_reason = $1
                WHERE user_id = $2 AND revoked_at IS NULL
                  AND family_id IS DISTINCT FROM $3"#,
@@ -453,8 +473,13 @@ impl TokenService {
             user_id,
             except_family,
         )
-        .execute(db)
-        .await?;
+        .execute(&mut *conn)
+        .await?
+        .rows_affected();
+
+        if revoked > 0 {
+            publish(&mut *conn, [sessions_changed(user_id)]).await?;
+        }
         Ok(())
     }
 
