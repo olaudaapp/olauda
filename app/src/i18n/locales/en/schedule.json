@@ -18,6 +18,8 @@
     "public": "Public holiday",
     "school": "School holidays"
   },
+  "holiday_starts_in": "Starts tomorrow | Starts in {count} days",
+  "school_starts_in": "School starts tomorrow | {count} days until school starts",
   "help": {
     "title": "About the Schedule",
     "description": "Your group’s schedule, always up to date.",
