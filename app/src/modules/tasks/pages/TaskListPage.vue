@@ -150,6 +150,9 @@ onActivated(() => {
 });
 
 const showSkeleton = computed(() => loading.value && initialLoad.value);
+// Enough rows to fill the tallest screens; the ones that don't fit wrap out
+// of view.
+const SKELETON_COUNT = 30;
 
 // Stays in the flow while it folds away, so the rows below follow it up.
 function collapseLeavingRow(el: Element, done: () => void) {
@@ -248,7 +251,14 @@ onDeactivated(settleCardEntrance);
       class="relative flex w-full max-w-192 flex-1 flex-col gap-3 mx-auto transition-[margin-top] duration-500 ease-(--ease-settle)"
       :class="listSpacing"
     >
-      <TaskSkeleton v-if="showSkeleton" />
+      <!-- Fills the space left below the header without making the page
+           scroll. Rows that don't fit wrap into a clipped second column, so
+           only whole rows show. -->
+      <TaskSkeleton
+        v-if="showSkeleton"
+        :count="SKELETON_COUNT"
+        class="grow basis-0 flex-wrap overflow-hidden"
+      />
 
       <TransitionGroup
         v-if="!showSkeleton && !listLoadError"

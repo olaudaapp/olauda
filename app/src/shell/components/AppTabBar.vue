@@ -318,12 +318,12 @@ const keepsIcons = computed(
       iconsWidth.value + ACTIONS_GAP + actionsBesideIconsWidth.value,
 );
 
-// Without a bar beside them, the actions take the size they have beside its
-// icons; only the tightest fit shrinks them to the single button's.
+// Off the full bar's row, the actions match the collapsed bar, icons or single
+// button alike, and keep that size without a bar beside them.
 watch(
-  [routeTab, isInline, keepsIcons],
-  ([tab, inline, icons]) => {
-    pageActions.dockSize.value = !tab || icons ? 'lg' : inline ? 'xl' : 'md';
+  isInline,
+  (inline) => {
+    pageActions.dockSize.value = inline ? 'xl' : 'lg';
   },
   { immediate: true },
 );
@@ -988,7 +988,7 @@ useTabBarHeight(navRef);
             ref="toggle"
             v-wave
             type="button"
-            class="absolute bottom-0 left-0 size-10 cursor-pointer touch-pan-y rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12"
+            class="absolute bottom-0 left-0 size-12 cursor-pointer touch-pan-y rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12"
             :class="
               isCollapsed && !collapsesToIcons
                 ? 'pointer-events-auto'

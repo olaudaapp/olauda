@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import TodoList from '@/modules/todos/components/TodoList.vue';
-import { Plus } from '@lucide/vue';
+import { SquarePen } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
-import { PROMINENT_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
 const { t } = useI18n();
 
@@ -22,8 +21,7 @@ const privateTaskFormModal = useTodoFormModal();
           :variant="docked ? 'glass' : 'action'"
           :size="size"
           :aria-label="t('todos.actions.create')"
-          :icon="Plus"
-          :icon-classes="PROMINENT_ICON_CLASSES[size]"
+          :icon="SquarePen"
           @click="privateTaskFormModal.openNew({ local: true })"
         />
       </BaseTooltip>
