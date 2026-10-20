@@ -14,6 +14,9 @@ pub struct FileDto {
     pub height: Option<i32>,
     pub name: Option<String>,
     pub thumbnail_public_id: Option<String>,
+    /// The PDF an office document was converted to, shown in its place.
+    /// Missing until the conversion is done, and for good if it failed.
+    pub pdf_public_id: Option<String>,
 }
 
 /// A file uploaded for a task that is not attached yet. Its `id` is what the

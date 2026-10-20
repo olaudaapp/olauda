@@ -1,4 +1,5 @@
 use crate::{
+    assets::conversion::ConversionQueue,
     common::{
         names::{CUSTOM_SUBJECT_MAX_CHARS, DisplayName},
         text::DisplayText,
@@ -108,11 +109,15 @@ impl ItemRow {
 
 pub struct ItemsService {
     db: PgPool,
+    conversions: ConversionQueue,
 }
 
 impl ItemsService {
     pub fn from_state(s: &AppState) -> Self {
-        Self { db: s.db.clone() }
+        Self {
+            db: s.db.clone(),
+            conversions: s.conversions.clone(),
+        }
     }
 
     /// Checks a subject reference against the group. A hand-typed name that the
@@ -453,6 +458,9 @@ impl ItemsService {
         )
         .await?;
         tx.commit().await?;
+        if !attachment_ids.is_empty() {
+            self.conversions.wake();
+        }
 
         Ok(row.id)
     }
@@ -606,6 +614,7 @@ impl ItemsService {
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
         tx.commit().await?;
+        self.conversions.wake();
 
         Ok(attachment)
     }

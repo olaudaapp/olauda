@@ -2919,6 +2919,11 @@ export interface components {
             height?: number | null;
             name?: string | null;
             thumbnailPublicId?: string | null;
+            /**
+             * @description The PDF an office document was converted to, shown in its place.
+             *     Missing until the conversion is done, and for good if it failed.
+             */
+            pdfPublicId?: string | null;
         };
         FinishRegistrationDto: {
             name: string;

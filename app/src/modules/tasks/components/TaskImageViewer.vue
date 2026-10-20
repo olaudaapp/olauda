@@ -7,14 +7,16 @@ import {
   type ComponentPublicInstance,
 } from 'vue';
 import { useWindowSize } from '@vueuse/core';
-import { X, Ellipsis, ChevronLeft, ChevronRight } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
+import { X, Ellipsis, ChevronLeft, ChevronRight, Download } from '@lucide/vue';
 import {
   fileUrl,
   isOfficeDocument,
-  isPdf,
   previewUrl,
+  viewablePdfUrl,
   type StoredFile,
 } from '@/api/files';
+import TaskAttachmentThumbnail from '@/modules/tasks/components/TaskAttachmentThumbnail.vue';
 import {
   FRAME_RADIUS,
   isZoomable,
@@ -40,6 +42,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ cancel: [] }>();
+
+const { t } = useI18n();
 
 // The backdrop padding, which bounds the image box.
 const VIEWPORT_PADDING = 16;
@@ -108,10 +112,6 @@ const { visible: controlsVisible } = controls;
 const { trackRef, slides, trackStyle, slideStyle, hasNext, hasPrev } = track;
 const { zoomedIndex, zoomStyle, zoomedAt } = zoom;
 const { stageStyle, backdropStyle } = dismiss;
-
-function getOfficeViewerSrc(img: StoredFile): string {
-  return `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl(img))}`;
-}
 
 // The thumbnail is already in the browser cache, so it stands in for the full
 // image while that one loads and the zoom runs.
@@ -304,18 +304,37 @@ watch(
                 :style="zoomStyle(index)"
                 @click.self="onBackdropClick"
               >
+                <!-- Office documents are shown as the PDF the server converted
+                     them to. -->
                 <iframe
-                  v-if="isOfficeDocument(images[index])"
-                  :src="getOfficeViewerSrc(images[index])"
+                  v-if="viewablePdfUrl(images[index])"
+                  :src="viewablePdfUrl(images[index]) ?? undefined"
                   class="w-[90vw] h-[85vh] max-w-5xl rounded-xl border-none bg-white"
                   @click.stop
                 ></iframe>
-                <iframe
-                  v-else-if="isPdf(images[index])"
-                  :src="fileUrl(images[index])"
-                  class="w-[90vw] h-[85vh] max-w-5xl rounded-xl border-none bg-white"
+                <!-- Until the conversion is done, or if it failed, the
+                     document can only be downloaded. -->
+                <div
+                  v-else-if="isOfficeDocument(images[index])"
+                  class="flex flex-col items-center gap-4 text-white"
                   @click.stop
-                ></iframe>
+                >
+                  <span class="block size-48 overflow-hidden rounded-xl">
+                    <TaskAttachmentThumbnail :file="images[index]" />
+                  </span>
+                  <p class="text-sm">
+                    {{ t('tasks.files.preview_unavailable') }}
+                  </p>
+                  <a
+                    v-wave
+                    :href="fileUrl(images[index])"
+                    download
+                    class="flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white no-underline backdrop-blur-xs transition-colors hover:bg-black/40 active:bg-black/40"
+                  >
+                    <Download :size="18" />
+                    {{ t('common.actions.download') }}
+                  </a>
+                </div>
                 <!-- A layer promoted with will-change keeps the resolution it
                      was first drawn at, which would leave a zoomed in picture
                      blurry, so it is only promoted at rest. -->

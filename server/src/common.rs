@@ -5,6 +5,7 @@ pub mod csrf;
 pub mod email;
 pub mod encryption;
 pub mod extractors;
+pub mod gotenberg;
 pub mod group_type;
 pub mod hetzner;
 pub mod jwt;

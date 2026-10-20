@@ -5,8 +5,10 @@
 //! of its choosing. Each stored file is recorded before it is uploaded, and a
 //! periodic sweep deletes recorded files that nothing references anymore, so
 //! deleting a task, replacing a group picture or abandoning an upload needs no
-//! cleanup code of its own.
+//! cleanup code of its own. Office documents are converted to PDF in the
+//! background, which clients show in their place.
 
+pub mod conversion;
 pub mod dto;
 pub mod file_kind;
 pub mod handlers;

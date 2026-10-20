@@ -83,7 +83,8 @@
   },
   "files": {
     "document": "Dokument",
-    "uploading": "Dateien werden hochgeladen"
+    "uploading": "Dateien werden hochgeladen",
+    "preview_unavailable": "Keine Vorschau verfügbar"
   },
   "confirm_duplicate": {
     "title": "Aufgabe schon vorhanden?",

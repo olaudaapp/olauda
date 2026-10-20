@@ -1,0 +1,211 @@
+//! Converts attached office documents to PDF, which clients show in place of
+//! the document. Conversion runs apart from the upload, so an upload never
+//! waits on LibreOffice, and only for documents attached to a task, so an
+//! abandoned upload costs nothing. A failed conversion is retried a few times;
+//! documents stored before conversions existed are picked up the same way.
+
+use super::{
+    file_kind::{self, FileKind, MIB},
+    service::{AssetPurpose, AssetService},
+};
+use crate::{
+    common::{
+        cloudinary::{Cloudinary, CloudinaryError, ResourceType},
+        gotenberg::{ConversionError, Gotenberg},
+    },
+    error::AppError,
+    realtime::event::{GroupTopic, Notice, publish},
+    state::AppState,
+};
+use sqlx::PgPool;
+use std::{sync::Arc, time::Duration};
+use tokio::{sync::Notify, time::MissedTickBehavior};
+use uuid::Uuid;
+
+/// Attaching a document wakes the worker; the interval catches what a wake-up
+/// cannot, such as retries and documents attached on another instance.
+const POLL_INTERVAL: Duration = Duration::from_secs(5 * 60);
+const MAX_ATTEMPTS: i16 = 3;
+/// How long a document waits after an attempt before it is tried again. It
+/// also frees the claim of a worker that stopped midway.
+const RETRY_AFTER_MINUTES: i32 = 15;
+/// Cloudinary's limit for a PDF on its smallest plan.
+const MAX_PDF_BYTES: usize = 10 * MIB;
+
+/// Wakes the worker; the handle is shared through the application state.
+#[derive(Clone, Default)]
+pub struct ConversionQueue(Arc<Notify>);
+
+impl ConversionQueue {
+    /// Call after a transaction that attached files has committed, so the
+    /// worker finds the documents among them.
+    pub fn wake(&self) {
+        self.0.notify_one();
+    }
+}
+
+pub fn spawn(state: &AppState) {
+    let worker = Worker {
+        db: state.db.clone(),
+        cloudinary: state.cloudinary.clone(),
+        gotenberg: state.gotenberg.clone(),
+        assets: AssetService::from_state(state),
+    };
+    let queue = state.conversions.clone();
+
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(POLL_INTERVAL);
+        interval.set_missed_tick_behavior(MissedTickBehavior::Delay);
+
+        loop {
+            tokio::select! {
+                _ = interval.tick() => {}
+                () = queue.0.notified() => {}
+            }
+            if let Err(e) = worker.convert_pending().await {
+                tracing::warn!("Document conversion pass failed: {e}");
+            }
+        }
+    });
+}
+
+#[derive(Debug, thiserror::Error)]
+enum Failure {
+    #[error(transparent)]
+    Converter(#[from] ConversionError),
+    #[error("Gotenberg did not return a PDF")]
+    NotPdf,
+    #[error(transparent)]
+    Cloudinary(#[from] CloudinaryError),
+    #[error(transparent)]
+    Storage(#[from] AppError),
+    #[error(transparent)]
+    Database(#[from] sqlx::Error),
+}
+
+struct PendingDocument {
+    id: Uuid,
+    public_id: String,
+    format: String,
+}
+
+struct Worker {
+    db: PgPool,
+    cloudinary: Cloudinary,
+    gotenberg: Gotenberg,
+    assets: AssetService,
+}
+
+impl Worker {
+    /// Converts one document after another until none is due.
+    async fn convert_pending(&self) -> sqlx::Result<()> {
+        while let Some(document) = self.claim_next().await? {
+            match self.convert(&document).await {
+                Ok(()) => {}
+                // Every other document would fail the same way, and this one
+                // is not to blame.
+                Err(Failure::Converter(ConversionError::Unavailable(e))) => {
+                    tracing::warn!("Gotenberg is unreachable: {e}");
+                    self.release(document.id).await?;
+                    return Ok(());
+                }
+                Err(e) => tracing::warn!(
+                    public_id = document.public_id,
+                    "Converting a document failed: {e}"
+                ),
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Takes the newest due document and counts the attempt. Skipping locked
+    /// rows lets several instances work side by side.
+    async fn claim_next(&self) -> sqlx::Result<Option<PendingDocument>> {
+        sqlx::query_as!(
+            PendingDocument,
+            r#"UPDATE assets
+               SET rendition_attempts = rendition_attempts + 1, rendition_attempted_at = now()
+               WHERE id = (
+                   SELECT a.id FROM assets a
+                   WHERE a.purpose = $1 AND a.resource_type = $2 AND a.rendition_id IS NULL
+                     AND a.rendition_attempts < $3
+                     AND (a.rendition_attempted_at IS NULL
+                          OR a.rendition_attempted_at < now() - make_interval(mins => $4))
+                     AND EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = a.id)
+                   ORDER BY a.uploaded_at DESC
+                   LIMIT 1
+                   FOR UPDATE SKIP LOCKED
+               )
+               RETURNING id, public_id, format"#,
+            AssetPurpose::Attachment as AssetPurpose,
+            ResourceType::Raw as ResourceType,
+            MAX_ATTEMPTS,
+            RETRY_AFTER_MINUTES
+        )
+        .fetch_optional(&self.db)
+        .await
+    }
+
+    /// Takes back the attempt of a document that could not be tried. It still
+    /// waits out the pause, which spaces out the calls while Gotenberg is down.
+    async fn release(&self, document: Uuid) -> sqlx::Result<()> {
+        sqlx::query!(
+            r#"UPDATE assets SET rendition_attempts = rendition_attempts - 1 WHERE id = $1"#,
+            document
+        )
+        .execute(&self.db)
+        .await?;
+
+        Ok(())
+    }
+
+    async fn convert(&self, document: &PendingDocument) -> Result<(), Failure> {
+        let original = self
+            .cloudinary
+            .download(&document.public_id, ResourceType::Raw, &document.format)
+            .await?;
+
+        let pdf = self
+            .gotenberg
+            .convert_to_pdf(original, &document.format, MAX_PDF_BYTES)
+            .await?;
+        if file_kind::sniff(&pdf) != Some(FileKind::Pdf) {
+            return Err(Failure::NotPdf);
+        }
+
+        let rendition = self.assets.store_rendition(pdf).await?;
+        self.link(document.id, rendition).await?;
+
+        Ok(())
+    }
+
+    /// Links the PDF to its document and tells the document's group, whose
+    /// clients then reload the task to show it. A document removed from its
+    /// task in the meantime takes the PDF along when the sweep deletes it.
+    async fn link(&self, document: Uuid, rendition: Uuid) -> sqlx::Result<()> {
+        let mut tx = self.db.begin().await?;
+
+        sqlx::query!(
+            r#"UPDATE assets SET rendition_id = $2 WHERE id = $1"#,
+            document,
+            rendition
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        let group = sqlx::query_scalar!(
+            r#"SELECT i.tenant_id FROM item_attachments at
+               JOIN items i ON i.id = at.item_id
+               WHERE at.asset_id = $1"#,
+            document
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+
+        if let Some(group) = group {
+            publish(&mut *tx, [Notice::group(group, GroupTopic::Tasks)]).await?;
+        }
+        tx.commit().await
+    }
+}

@@ -1,7 +1,8 @@
 use crate::{
+    assets::conversion::ConversionQueue,
     common::{
         cloudinary::Cloudinary, email::EmailService, encryption::EncryptionService,
-        hetzner::HetznerCloud, jwt::JwtService,
+        gotenberg::Gotenberg, hetzner::HetznerCloud, jwt::JwtService,
     },
     config::Config,
     mfa::{recovery_codes::RecoveryCodeHasher, second_factor::SecondFactorKeys},
@@ -20,6 +21,8 @@ pub struct AppState {
     pub config: Arc<Config>,
     pub http: Client,
     pub cloudinary: Cloudinary,
+    pub gotenberg: Gotenberg,
+    pub conversions: ConversionQueue,
     pub hetzner: HetznerCloud,
     pub jwt: JwtService,
     pub email: EmailService,
@@ -38,6 +41,7 @@ impl AppState {
             .expect("Failed to build HTTP client");
 
         let cloudinary = Cloudinary::new(http.clone(), &config);
+        let gotenberg = Gotenberg::new(http.clone(), &config.gotenberg_url);
         let hetzner = HetznerCloud::new(http.clone(), &config.hetzner);
         let jwt = JwtService::new(&config);
 
@@ -61,6 +65,8 @@ impl AppState {
             config: Arc::new(config),
             http,
             cloudinary,
+            gotenberg,
+            conversions: ConversionQueue::default(),
             hetzner,
             jwt,
             email,

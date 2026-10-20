@@ -14,9 +14,9 @@ use std::{sync::Arc, time::Duration};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-/// Uploads carry up to a few megabytes, far more than the default timeout of
-/// the shared HTTP client is meant for.
-const UPLOAD_TIMEOUT: Duration = Duration::from_secs(60);
+/// Files carry up to a few megabytes, far more than the default timeout of the
+/// shared HTTP client is meant for.
+const TRANSFER_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// Cloudinary keeps images, which it can transform on delivery, apart from raw
 /// files, which it serves as they are.
@@ -219,7 +219,7 @@ impl Cloudinary {
             .0
             .http
             .post(self.endpoint(resource_type, "upload"))
-            .timeout(UPLOAD_TIMEOUT)
+            .timeout(TRANSFER_TIMEOUT)
             .multipart(form)
             .send()
             .await?;
@@ -231,6 +231,27 @@ impl Cloudinary {
         }
 
         Ok(response.error_for_status()?.json().await?)
+    }
+
+    /// Fetches a stored file exactly as it was uploaded.
+    pub async fn download(
+        &self,
+        public_id: &str,
+        resource_type: ResourceType,
+        format: &str,
+    ) -> Result<Vec<u8>, CloudinaryError> {
+        let bytes = self
+            .0
+            .http
+            .get(self.original_url(public_id, resource_type, format))
+            .timeout(TRANSFER_TIMEOUT)
+            .send()
+            .await?
+            .error_for_status()?
+            .bytes()
+            .await?;
+
+        Ok(bytes.into())
     }
 
     /// Deletes the asset and purges it from the CDN. An asset that is already
