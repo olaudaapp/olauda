@@ -5,11 +5,16 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { Camera, ImagePlus, Trash2, Upload } from '@lucide/vue';
 import GroupAvatarCropModal from './GroupAvatarCropModal.vue';
+import GroupHolidayRegionPicker from './GroupHolidayRegionPicker.vue';
 import GroupTypeRadioGroup from './GroupTypeRadioGroup.vue';
 import { uploadGroupAvatar, type GroupAvatarUpload } from '@/api/files';
 import { apiErrorMessage } from '@/api/errors';
 import { useToast } from '@/common/composables/useToast';
-import { GROUP_NAME_MAX_LENGTH, type GroupType } from '@/modules/groups/types';
+import {
+  GROUP_NAME_MAX_LENGTH,
+  type GroupType,
+  type HolidayRegion,
+} from '@/modules/groups/types';
 
 const { t } = useI18n();
 const toast = useToast();
@@ -30,6 +35,7 @@ const groupNameInputRef = ref<HTMLInputElement | null>(null);
 const groupName = ref('');
 const groupType = ref<GroupType>('regular');
 const daltonEnabled = ref(false);
+const holidayRegion = ref<HolidayRegion | null>(null);
 const submitting = ref(false);
 const errorMsg = ref('');
 
@@ -123,6 +129,7 @@ async function submit() {
       avatar.value?.id,
       groupType.value,
       daltonEnabled.value,
+      holidayRegion.value,
     );
 
     if (res.ok) {
@@ -244,6 +251,11 @@ async function submit() {
       </BaseFormGroup>
 
       <GroupTypeRadioGroup v-model="groupType" />
+
+      <GroupHolidayRegionPicker
+        v-model="holidayRegion"
+        :disabled="submitting"
+      />
 
       <BaseFormGroup id="group-dalton">
         <BaseLabel for="group-dalton">{{

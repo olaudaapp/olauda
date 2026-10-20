@@ -833,7 +833,7 @@
         "tags": [
           "groups"
         ],
-        "summary": "The group's profile (name, picture) and configuration (type, Dalton) need\nseparate permissions.",
+        "summary": "The group's profile (name, picture) and configuration (type, Dalton, region) need\nseparate permissions.",
         "operationId": "update_group_settings",
         "requestBody": {
           "content": {
@@ -1473,6 +1473,62 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/schedule/holidays": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "holidays"
+        ],
+        "summary": "The public and school holidays where the group's school is.",
+        "operationId": "get_group_holidays",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HolidayDto"
+                  }
+                }
+              }
+            }
           },
           "default": {
             "description": "The request failed",
@@ -3744,6 +3800,82 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InviteAcceptedDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/holidays/countries": {
+      "get": {
+        "tags": [
+          "holidays"
+        ],
+        "summary": "The countries OpenHolidays knows holidays for.",
+        "operationId": "get_countries",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HolidayCountryDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/holidays/countries/{country}/areas": {
+      "get": {
+        "tags": [
+          "holidays"
+        ],
+        "summary": "What a country's holidays can be narrowed down to.",
+        "operationId": "get_areas",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "path",
+            "description": "ISO 3166-1 alpha-2",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidayAreasDto"
                 }
               }
             }
@@ -7065,6 +7197,16 @@
           },
           "daltonEnabled": {
             "type": "boolean"
+          },
+          "holidayRegion": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HolidayRegionDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -7487,7 +7629,8 @@
           "RESEND_UNREACHABLE",
           "HETZNER_TOKEN_REJECTED",
           "HETZNER_SERVER_NOT_FOUND",
-          "HETZNER_UNREACHABLE"
+          "HETZNER_UNREACHABLE",
+          "HOLIDAYS_UNREACHABLE"
         ]
       },
       "Event": {
@@ -8168,6 +8311,17 @@
           "daltonEnabled": {
             "type": "boolean"
           },
+          "holidayRegion": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HolidayRegionDto",
+                "description": "Where the group's school is, which decides its holidays; unknown if unset."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "effectivePermissions": {
             "type": "array",
             "items": {
@@ -8222,6 +8376,151 @@
           "timestamp": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "HolidayAreasDto": {
+        "type": "object",
+        "description": "What a country's holidays can be narrowed down to; either may be empty.",
+        "required": [
+          "subdivisions",
+          "groups"
+        ],
+        "properties": {
+          "subdivisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HolidaySubdivisionDto"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HolidayGroupDto"
+            }
+          }
+        }
+      },
+      "HolidayCountryDto": {
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2."
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedNameDto"
+          }
+        }
+      },
+      "HolidayDto": {
+        "type": "object",
+        "description": "A day or run of days without school in the group's region, both dates\nincluded. It may begin in the year before the one asked for or end after it.",
+        "required": [
+          "kind",
+          "startDate",
+          "endDate",
+          "name"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/HolidayKind"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedNameDto"
+          }
+        }
+      },
+      "HolidayGroupDto": {
+        "type": "object",
+        "description": "Places sharing school holidays across subdivisions, such as a Dutch region.",
+        "required": [
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedNameDto"
+          }
+        }
+      },
+      "HolidayKind": {
+        "type": "string",
+        "enum": [
+          "public",
+          "school"
+        ]
+      },
+      "HolidayRegionDto": {
+        "type": "object",
+        "description": "Where a group's school is. A country alone keeps only its nationwide\nholidays; a subdivision and a group, each from that country, narrow it down.",
+        "required": [
+          "country"
+        ],
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "subdivision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "HolidaySubdivisionDto": {
+        "type": "object",
+        "description": "A state, canton, district or town, with the places inside it.",
+        "required": [
+          "code",
+          "name",
+          "children"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedNameDto"
+          },
+          "category": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedNameDto",
+                "description": "What kind of place it is, such as a canton or a town."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HolidaySubdivisionDto"
+            }
           }
         }
       },
@@ -8575,6 +8874,22 @@
           "de",
           "en"
         ]
+      },
+      "LocalizedNameDto": {
+        "type": "object",
+        "description": "A name in each language the app speaks; a place without one keeps its own.",
+        "required": [
+          "de",
+          "en"
+        ],
+        "properties": {
+          "de": {
+            "type": "string"
+          },
+          "en": {
+            "type": "string"
+          }
+        }
       },
       "LoginDto": {
         "type": "object",
@@ -10199,6 +10514,17 @@
             "type": [
               "boolean",
               "null"
+            ]
+          },
+          "holidayRegion": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HolidayRegionDto",
+                "description": "`null` forgets where the group is, so its schedule shows no holidays."
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }

@@ -334,7 +334,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * The group's profile (name, picture) and configuration (type, Dalton) need
+         * The group's profile (name, picture) and configuration (type, Dalton, region) need
          *     separate permissions.
          */
         patch: operations["update_group_settings"];
@@ -486,6 +486,25 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["delete_schedule_sub"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/schedule/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /** The public and school holidays where the group's school is. */
+        get: operations["get_group_holidays"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1429,6 +1448,40 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["accept_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/holidays/countries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The countries OpenHolidays knows holidays for. */
+        get: operations["get_countries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/holidays/countries/{country}/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a country's holidays can be narrowed down to. */
+        get: operations["get_areas"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2685,6 +2738,7 @@ export interface components {
             avatarId?: string | null;
             groupType?: components["schemas"]["GroupType"];
             daltonEnabled?: boolean;
+            holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
         };
         CreateItemDto: {
             type: components["schemas"]["ItemType"];
@@ -2828,7 +2882,7 @@ export interface components {
          * @description Every reason a client may tell apart and act on.
          * @enum {string}
          */
-        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE";
+        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE";
         /**
          * @description What changed. Events carry no content: a client reloads what shows the
          *     change through the regular endpoints, which authorize every read, so an
@@ -3045,6 +3099,7 @@ export interface components {
             permissions: components["schemas"]["GroupPermissions"];
             groupType: components["schemas"]["GroupType"];
             daltonEnabled: boolean;
+            holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
             effectivePermissions: components["schemas"]["Permission"][];
             courseSetup: components["schemas"]["CourseSetup"];
             /** @description A superadmin banned the group: only superadmins can still open it. */
@@ -3070,6 +3125,51 @@ export interface components {
             status: string;
             /** Format: date-time */
             timestamp: string;
+        };
+        /** @description What a country's holidays can be narrowed down to; either may be empty. */
+        HolidayAreasDto: {
+            subdivisions: components["schemas"]["HolidaySubdivisionDto"][];
+            groups: components["schemas"]["HolidayGroupDto"][];
+        };
+        HolidayCountryDto: {
+            /** @description ISO 3166-1 alpha-2. */
+            code: string;
+            name: components["schemas"]["LocalizedNameDto"];
+        };
+        /**
+         * @description A day or run of days without school in the group's region, both dates
+         *     included. It may begin in the year before the one asked for or end after it.
+         */
+        HolidayDto: {
+            kind: components["schemas"]["HolidayKind"];
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            name: components["schemas"]["LocalizedNameDto"];
+        };
+        /** @description Places sharing school holidays across subdivisions, such as a Dutch region. */
+        HolidayGroupDto: {
+            code: string;
+            name: components["schemas"]["LocalizedNameDto"];
+        };
+        /** @enum {string} */
+        HolidayKind: "public" | "school";
+        /**
+         * @description Where a group's school is. A country alone keeps only its nationwide
+         *     holidays; a subdivision and a group, each from that country, narrow it down.
+         */
+        HolidayRegionDto: {
+            country: string;
+            subdivision?: string | null;
+            group?: string | null;
+        };
+        /** @description A state, canton, district or town, with the places inside it. */
+        HolidaySubdivisionDto: {
+            code: string;
+            name: components["schemas"]["LocalizedNameDto"];
+            category?: components["schemas"]["LocalizedNameDto"] | null;
+            children: components["schemas"]["HolidaySubdivisionDto"][];
         };
         InviteAcceptedDto: {
             /** Format: uuid */
@@ -3194,6 +3294,11 @@ export interface components {
         };
         /** @enum {string} */
         Locale: "de" | "en";
+        /** @description A name in each language the app speaks; a place without one keeps its own. */
+        LocalizedNameDto: {
+            de: string;
+            en: string;
+        };
         LoginDto: {
             email: string;
             password: string;
@@ -3728,6 +3833,7 @@ export interface components {
             avatarId?: string | null;
             groupType?: components["schemas"]["GroupType"] | null;
             daltonEnabled?: boolean | null;
+            holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
         };
         UpdateItemDto: {
             title?: string | null;
@@ -3940,6 +4046,13 @@ export type GroupSummaryDto = components['schemas']['GroupSummaryDto'];
 export type GroupTopic = components['schemas']['GroupTopic'];
 export type GroupType = components['schemas']['GroupType'];
 export type HealthDto = components['schemas']['HealthDto'];
+export type HolidayAreasDto = components['schemas']['HolidayAreasDto'];
+export type HolidayCountryDto = components['schemas']['HolidayCountryDto'];
+export type HolidayDto = components['schemas']['HolidayDto'];
+export type HolidayGroupDto = components['schemas']['HolidayGroupDto'];
+export type HolidayKind = components['schemas']['HolidayKind'];
+export type HolidayRegionDto = components['schemas']['HolidayRegionDto'];
+export type HolidaySubdivisionDto = components['schemas']['HolidaySubdivisionDto'];
 export type InviteAcceptedDto = components['schemas']['InviteAcceptedDto'];
 export type InviteCreatedDto = components['schemas']['InviteCreatedDto'];
 export type InvitePreviewDto = components['schemas']['InvitePreviewDto'];
@@ -3952,6 +4065,7 @@ export type ItemType = components['schemas']['ItemType'];
 export type LessonDto = components['schemas']['LessonDto'];
 export type LinkedProviderDto = components['schemas']['LinkedProviderDto'];
 export type Locale = components['schemas']['Locale'];
+export type LocalizedNameDto = components['schemas']['LocalizedNameDto'];
 export type LoginDto = components['schemas']['LoginDto'];
 export type MarkAnnouncementsReadDto = components['schemas']['MarkAnnouncementsReadDto'];
 export type MemberRole = components['schemas']['MemberRole'];
@@ -5113,6 +5227,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_group_holidays: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayDto"][];
+                };
             };
             /** @description The request failed */
             default: {
@@ -7007,6 +7154,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InviteAcceptedDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_countries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayCountryDto"][];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_areas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ISO 3166-1 alpha-2 */
+                country: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayAreasDto"];
                 };
             };
             /** @description The request failed */

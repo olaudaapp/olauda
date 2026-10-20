@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO groups (name, avatar_id, owner_id, group_type, dalton_enabled)\n               VALUES ($1, $2, $3, $4, $5) RETURNING id, name",
+  "query": "INSERT INTO groups (name, avatar_id, owner_id, group_type, dalton_enabled,\n                                  holiday_country, holiday_subdivision, holiday_group)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, name",
   "describe": {
     "columns": [
       {
@@ -32,7 +32,10 @@
         "Uuid",
         "Uuid",
         "Text",
-        "Bool"
+        "Bool",
+        "Text",
+        "Text",
+        "Text"
       ]
     },
     "nullable": [
@@ -40,5 +43,5 @@
       false
     ]
   },
-  "hash": "4a9d2168db1e731fc8617dd2a70055b9978740a17f1afa3fdfe3eaedd5747336"
+  "hash": "9c78df811994adbef8426dbe5a5f3e721aed198de9c299ec0b62a1a634a4bb2d"
 }

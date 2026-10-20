@@ -2,7 +2,7 @@ use crate::{
     assets::conversion::ConversionQueue,
     common::{
         cloudinary::Cloudinary, email::EmailService, encryption::EncryptionService,
-        gotenberg::Gotenberg, hetzner::HetznerCloud, jwt::JwtService,
+        gotenberg::Gotenberg, hetzner::HetznerCloud, jwt::JwtService, open_holidays::OpenHolidays,
     },
     config::Config,
     mfa::{recovery_codes::RecoveryCodeHasher, second_factor::SecondFactorKeys},
@@ -24,6 +24,7 @@ pub struct AppState {
     pub gotenberg: Gotenberg,
     pub conversions: ConversionQueue,
     pub hetzner: HetznerCloud,
+    pub holidays: OpenHolidays,
     pub jwt: JwtService,
     pub email: EmailService,
     pub encryption: EncryptionService,
@@ -43,6 +44,7 @@ impl AppState {
         let cloudinary = Cloudinary::new(http.clone(), &config);
         let gotenberg = Gotenberg::new(http.clone(), &config.gotenberg_url);
         let hetzner = HetznerCloud::new(http.clone(), &config.hetzner);
+        let holidays = OpenHolidays::new(http.clone());
         let jwt = JwtService::new(&config);
 
         let email = EmailService::new(
@@ -68,6 +70,7 @@ impl AppState {
             gotenberg,
             conversions: ConversionQueue::default(),
             hetzner,
+            holidays,
             jwt,
             email,
             encryption,

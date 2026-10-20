@@ -5,6 +5,7 @@ use crate::{
         group_type::{CourseType, GroupType, SubjectCategory, resolve_course_type},
         name_generator::generate_user_name,
         names::DisplayName,
+        open_holidays::HolidayRegion,
         permission::{GroupPermissions, Permission},
         role::{MemberRole, Role},
     },
@@ -17,6 +18,7 @@ use crate::{
         member_policy::{self, Actor, Caller, Target},
         service::{avatar_in_use_on_conflict, lock_group_owner, role_from_db},
     },
+    holidays::dto::HolidayRegionDto,
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
     schedule::dto::{CourseDto, SubjectDto, SubstitutionDto},
     security_log::{SecurityEvent, SecurityEventKind},
@@ -99,6 +101,17 @@ struct MuteLift {
 enum UnmuteReason {
     Unmuted,
     Promoted,
+}
+
+/// Only the settings to change; `None` leaves one as it is.
+pub struct GroupSettingsChanges<'a> {
+    pub name: Option<&'a DisplayName>,
+    /// `Some(None)` removes the picture.
+    pub avatar_id: Option<Option<Uuid>>,
+    pub group_type: Option<GroupType>,
+    pub dalton_enabled: Option<bool>,
+    /// `Some(None)` forgets where the group is.
+    pub holiday_region: Option<Option<HolidayRegion>>,
 }
 
 pub struct GroupAdminService {
@@ -681,11 +694,16 @@ impl GroupAdminService {
         &self,
         tenant_id: Uuid,
         user_id: Uuid,
-        name: Option<&DisplayName>,
-        avatar_id: Option<Option<Uuid>>,
-        group_type: Option<GroupType>,
-        dalton_enabled: Option<bool>,
+        changes: GroupSettingsChanges<'_>,
     ) -> AppResult<()> {
+        let GroupSettingsChanges {
+            name,
+            avatar_id,
+            group_type,
+            dalton_enabled,
+            holiday_region,
+        } = changes;
+
         // One transaction, so a refused avatar leaves the name unchanged too.
         let mut tx = self.db.begin().await?;
 
@@ -714,6 +732,20 @@ impl GroupAdminService {
             sqlx::query!(
                 r#"UPDATE groups SET group_type = $1 WHERE id = $2"#,
                 group_type as GroupType,
+                tenant_id
+            )
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        if let Some(region) = &holiday_region {
+            sqlx::query!(
+                r#"UPDATE groups
+                   SET holiday_country = $1, holiday_subdivision = $2, holiday_group = $3
+                   WHERE id = $4"#,
+                region.as_ref().map(HolidayRegion::country),
+                region.as_ref().and_then(HolidayRegion::subdivision),
+                region.as_ref().and_then(HolidayRegion::group),
                 tenant_id
             )
             .execute(&mut *tx)
@@ -754,13 +786,18 @@ impl GroupAdminService {
                 "avatarId": avatar_id,
                 "groupType": group_type,
                 "daltonEnabled": dalton_enabled,
+                "holidayRegion": holiday_region
+                    .as_ref()
+                    .map(|region| region.as_ref().map(HolidayRegionDto::from)),
             })
         )
         .execute(&mut *tx)
         .await?;
 
-        // Disabling Dalton takes its lessons out of the schedule.
-        let schedule_changed = dalton_enabled.is_some().then_some(GroupTopic::Schedule);
+        // Disabling Dalton takes its lessons out of the schedule, and another
+        // region gives it other holidays.
+        let schedule_changed =
+            (dalton_enabled.is_some() || holiday_region.is_some()).then_some(GroupTopic::Schedule);
         let notices = [Some(GroupTopic::Settings), schedule_changed]
             .into_iter()
             .flatten()

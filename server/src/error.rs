@@ -252,6 +252,7 @@ pub enum ErrorCode {
     HetznerTokenRejected,
     HetznerServerNotFound,
     HetznerUnreachable,
+    HolidaysUnreachable,
 }
 
 impl IntoResponse for AppError {

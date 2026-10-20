@@ -13,6 +13,7 @@ import { groupSummaryQuery } from '@/modules/groups/utils/groupQueries';
 import type {
   CourseSetup,
   GroupType,
+  HolidayRegion,
   PermissionKey,
   UserGroup,
 } from '@/modules/groups/types';
@@ -119,6 +120,9 @@ const activeGroupType = computed<GroupType>(
 const activeGroupDaltonEnabled = computed(
   () => activeGroup.value?.daltonEnabled === true,
 );
+const activeHolidayRegion = computed(
+  () => activeGroup.value?.holidayRegion ?? null,
+);
 const activeScheduleConfig = computed(
   () => activeGroup.value?.scheduleConfig ?? null,
 );
@@ -172,11 +176,18 @@ export function useGroups() {
     avatarId?: string,
     groupType: GroupType = 'regular',
     daltonEnabled = false,
+    holidayRegion: HolidayRegion | null = null,
   ): Promise<{ ok: true; groupId: string } | { ok: false; error: string }> {
     try {
       const { id } = await unwrap(
         api.POST('/groups', {
-          body: { groupName: name, avatarId, groupType, daltonEnabled },
+          body: {
+            groupName: name,
+            avatarId,
+            groupType,
+            daltonEnabled,
+            holidayRegion,
+          },
         }),
       );
       await useSession().checkAuthStatus();
@@ -210,6 +221,7 @@ export function useGroups() {
     activeGroupPermissions,
     activeGroupType,
     activeGroupDaltonEnabled,
+    activeHolidayRegion,
     activeScheduleConfig,
     userGroups,
     findGroup,

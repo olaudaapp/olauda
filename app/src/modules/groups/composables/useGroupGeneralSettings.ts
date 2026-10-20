@@ -8,10 +8,10 @@ import { useToast } from '@/common/composables/useToast';
 import { useGroupPageId } from './useGroupPageId';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroups } from './useGroups';
-import type { GroupType } from '@/modules/groups/types';
+import type { GroupType, HolidayRegion } from '@/modules/groups/types';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
-/** The group's name, picture, type and Dalton setting, and deleting it. */
+/** The group's name, picture, type, Dalton setting and state, and deleting it. */
 export function useGroupGeneralSettings() {
   const groupId = useGroupPageId();
   const { t } = useI18n();
@@ -35,9 +35,10 @@ export function useGroupGeneralSettings() {
           }),
         ),
       onSuccess: (_, patch) => {
-        // Turning Dalton off deletes its lessons on the server.
+        // Turning Dalton off deletes its lessons on the server, and another
+        // state brings other holidays.
         const topics: GroupTopic[] =
-          patch.daltonEnabled === undefined
+          patch.daltonEnabled === undefined && patch.holidayRegion === undefined
             ? ['settings']
             : ['settings', 'schedule'];
         return Promise.all([
@@ -60,10 +61,12 @@ export function useGroupGeneralSettings() {
     avatarId: settingsSave(),
     groupType: settingsSave(),
     daltonEnabled: settingsSave(),
+    holidayRegion: settingsSave(),
   };
   const savingGroupName = saves.name.isPending;
   const savingGroupType = saves.groupType.isPending;
   const savingDaltonEnabled = saves.daltonEnabled.isPending;
+  const savingHolidayRegion = saves.holidayRegion.isPending;
 
   /** Whether the change was saved; a failure is reported with `errorText`. */
   async function saveSettings<F extends keyof UpdateGroupSettingsDto>(
@@ -121,6 +124,14 @@ export function useGroupGeneralSettings() {
     );
   }
 
+  function saveHolidayRegion(region: HolidayRegion | null): Promise<boolean> {
+    return saveSettings(
+      'holidayRegion',
+      region,
+      t('groups.errors.save_holiday_region'),
+    );
+  }
+
   async function deleteGroup(): Promise<boolean> {
     try {
       await unwrap(
@@ -149,6 +160,8 @@ export function useGroupGeneralSettings() {
     saveGroupType,
     savingDaltonEnabled,
     saveDaltonEnabled,
+    savingHolidayRegion,
+    saveHolidayRegion,
     deleteGroup,
   };
 }

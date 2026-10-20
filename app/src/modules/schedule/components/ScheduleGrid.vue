@@ -34,6 +34,8 @@ const props = withDefaults(
       day: number,
       week: number,
     ) => ReadonlySet<number> | undefined;
+    /** Whether a phone leaves out the times of a day one cell fills whole. */
+    hidesTimes?: (day: number, week: number) => boolean;
     /** The time label a phone shows the time it is on instead, if any. */
     nowLabel?: (day: number, week: number) => ScheduleNowLabel | null;
     /** A template for every week carries no date, so the short weekday by default. */
@@ -51,6 +53,7 @@ const props = withDefaults(
     dayLayout: undefined,
     weekLayout: undefined,
     labelledRows: undefined,
+    hidesTimes: undefined,
     nowLabel: undefined,
     tabLabel: undefined,
     tabCaption: undefined,
@@ -153,6 +156,7 @@ function onDayClick(day: number, event: MouseEvent) {
   >
     <template #default="{ day, week, page, panel }">
       <ScheduleStartTimeColumn
+        v-if="!hidesTimes?.(day, week)"
         :rows="panel.layout.rows"
         :labelled-rows="labelledRows?.(day, week)"
         :now-label="nowLabel?.(day, week)"

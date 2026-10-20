@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT holiday_country, holiday_subdivision, holiday_group\n               FROM groups WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "holiday_country",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "holiday_country"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "holiday_subdivision",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "holiday_subdivision"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "holiday_group",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "holiday_group"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "c1bbc75f51da64fcfa20fd59091fc0528dfed592064adcd67026bbe64d54f0ff"
+}

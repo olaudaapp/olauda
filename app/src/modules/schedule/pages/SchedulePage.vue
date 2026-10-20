@@ -10,6 +10,7 @@ import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
 import { useWeekCache } from '@/modules/schedule/composables/useWeekCache';
 import type {
+  Holiday,
   Lesson,
   LessonGroup,
   ScheduleLayout,
@@ -32,6 +33,8 @@ import {
   slotRangeMinutes,
   type MinuteRange,
 } from '@/modules/schedule/utils/slotTimes';
+import { localizedName } from '@/common/utils/localizedName';
+import { holidayRuns } from '@/modules/schedule/utils/holidays';
 import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
 import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
 
@@ -42,6 +45,7 @@ import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGro
 import ScheduleCellSkeleton from '@/modules/schedule/components/ScheduleCellSkeleton.vue';
 import ScheduleNowMarker from '@/modules/schedule/components/ScheduleNowMarker.vue';
 import ScheduleFreeBlock from '@/modules/schedule/components/ScheduleFreeBlock.vue';
+import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayBlock.vue';
 import ScheduleWeekNav from '@/modules/schedule/components/ScheduleWeekNav.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 
@@ -73,9 +77,12 @@ const {
   formatDayInitials,
   substitutionsFailedFor,
   retrySubstitutions,
+  holidayOf,
+  holidaysFailedFor,
+  retryHolidays,
 } = useSchedule(shownWeek);
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const { settings } = usePageSettings('schedule');
 
@@ -306,6 +313,55 @@ const lessonGroupsOfWeek = useWeekCache<ReadonlyMap<number, LessonGroup[]>>(
       : lessonGroupsByDay(scheduleOfWeek(week).groupedLessons),
 );
 
+interface HolidayCell {
+  key: string;
+  gridColumn: string;
+  name: string;
+  kind: string;
+}
+
+const holidayCell = (
+  holiday: Holiday,
+  key: string,
+  gridColumn: string,
+): HolidayCell => ({
+  key,
+  gridColumn,
+  name: localizedName(holiday.name, locale.value),
+  kind: t(`schedule.holiday_kinds.${holiday.kind}`),
+});
+
+const weekHolidayRunsOf = useWeekCache((week) =>
+  holidayRuns(days, (day) => holidayOf(day, week)),
+);
+
+/**
+ * A phone gives a holiday the whole day, its times included. Side by side,
+ * days next to each other on the same holiday share one cell, placed by the
+ * first of them.
+ */
+const holidayCellsOf = (
+  day: number,
+  week: number,
+  column: number,
+): HolidayCell[] => {
+  if (isPhone.value) {
+    const holiday = holidayOf(day, week);
+    return holiday ? [holidayCell(holiday, `holiday-${day}`, '1 / -1')] : [];
+  }
+  return weekHolidayRunsOf(week)
+    .filter((run) => run.firstDay === day)
+    .map((run) =>
+      holidayCell(
+        run.holiday,
+        `holiday-${day}`,
+        `${column} / span ${run.dayCount}`,
+      ),
+    );
+};
+
+const isHoliday = (day: number, week: number) => !!holidayOf(day, week);
+
 const freeBlocksOf = (day: number, week: number) =>
   (isPhone.value ? phoneRowsOf : weekRowsOf)(week).get(day)?.freeBlocks ?? [];
 
@@ -494,12 +550,21 @@ const skeletonRows = computed(() =>
       {{ t('schedule.errors.load_changes') }}
     </BaseLoadError>
 
+    <BaseLoadError
+      v-if="holidaysFailedFor(shownWeek)"
+      class="mb-2"
+      @retry="retryHolidays"
+    >
+      {{ t('schedule.errors.load_holidays') }}
+    </BaseLoadError>
+
     <ScheduleGrid
       :pager="dayPager"
       :layout="shownWeekLayout"
       :week-layout="(week) => scheduleOfWeek(week).weekLayout"
       :day-layout="dayLayoutOf"
       :labelled-rows="labelledRowsOf"
+      :hides-times="isHoliday"
       :now-label="nowLabelOf"
       :tab-label="formatDayDate"
       :tab-caption="formatDayInitials"
@@ -518,6 +583,12 @@ const skeletonRows = computed(() =>
           v-for="{ key, ...block } in freeBlocksOf(day, week)"
           :key="key"
           v-bind="shownFreeBlock(block, markerOf(day, week))"
+        />
+
+        <ScheduleHolidayBlock
+          v-for="{ key, ...cell } in holidayCellsOf(day, week, column)"
+          :key="key"
+          v-bind="cell"
         />
 
         <ScheduleNowMarker :marker="markerOf(day, week)" />

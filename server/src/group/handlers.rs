@@ -1,5 +1,5 @@
 use super::{
-    admin::service::GroupAdminService,
+    admin::service::{GroupAdminService, GroupSettingsChanges},
     dto::*,
     invite_token::InviteToken,
     member_policy::Caller,
@@ -15,6 +15,7 @@ use crate::{
         permission::{GroupPermissions, Permission},
     },
     error::{AppError, AppResult},
+    holidays::service::HolidayService,
     require_permission,
     schedule::{
         dto::{CourseDto, ScheduleDto, ScheduleSubsQuery, SubjectDto, SubstitutionDto},
@@ -121,6 +122,10 @@ pub async fn create_group(
     Json(dto): Json<CreateGroupDto>,
 ) -> AppResult<(StatusCode, Json<CreatedDto>)> {
     let group_name = DisplayName::parse(&dto.group_name, GROUP_NAME_MAX_CHARS, "groupName")?;
+    let holiday_region = match &dto.holiday_region {
+        Some(region) => Some(HolidayService::from_state(&s).check_region(region).await?),
+        None => None,
+    };
 
     let id = GroupService::from_state(&s)
         .create_group(CreateGroupParams {
@@ -129,6 +134,7 @@ pub async fn create_group(
             avatar_id: dto.avatar_id,
             group_type: dto.group_type,
             dalton_enabled: dto.dalton_enabled,
+            holiday_region,
             client: &client,
         })
         .await?;
@@ -378,7 +384,7 @@ pub async fn remove_member(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// The group's profile (name, picture) and configuration (type, Dalton) need
+/// The group's profile (name, picture) and configuration (type, Dalton, region) need
 /// separate permissions.
 #[utoipa::path(
     patch,
@@ -399,7 +405,8 @@ pub async fn update_group_settings(
         .transpose()?;
 
     let edits_profile = name.is_some() || dto.avatar_id.is_some();
-    let edits_configuration = dto.group_type.is_some() || dto.dalton_enabled.is_some();
+    let edits_configuration =
+        dto.group_type.is_some() || dto.dalton_enabled.is_some() || dto.holiday_region.is_some();
     if !edits_profile && !edits_configuration {
         return Err(AppError::bad_request("Nothing to change."));
     }
@@ -411,14 +418,25 @@ pub async fn update_group_settings(
         require_permission!(tc, Permission::EditGroupConfiguration);
     }
 
+    let holiday_region = match &dto.holiday_region {
+        Some(Some(region)) => Some(Some(
+            HolidayService::from_state(&s).check_region(region).await?,
+        )),
+        Some(None) => Some(None),
+        None => None,
+    };
+
     GroupAdminService::from_state(&s)
         .update_settings(
             tc.tenant_id,
             tc.user.user_id,
-            name.as_ref(),
-            dto.avatar_id,
-            dto.group_type,
-            dto.dalton_enabled,
+            GroupSettingsChanges {
+                name: name.as_ref(),
+                avatar_id: dto.avatar_id,
+                group_type: dto.group_type,
+                dalton_enabled: dto.dalton_enabled,
+                holiday_region,
+            },
         )
         .await?;
 

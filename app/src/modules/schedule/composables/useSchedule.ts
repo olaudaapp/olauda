@@ -16,7 +16,7 @@ import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
-import type { Lesson, Substitution } from '@/modules/schedule/types';
+import type { Holiday, Lesson, Substitution } from '@/modules/schedule/types';
 import {
   groupOverlappingLessons,
   lessonLastSlot,
@@ -44,9 +44,11 @@ import {
   weekStartOf as weekStartFrom,
 } from '@/modules/schedule/utils/schedulePages';
 import {
+  holidaysQuery,
   scheduleQuery,
   substitutionsQuery,
 } from '@/modules/schedule/utils/scheduleQueries';
+import { holidayOn } from '@/modules/schedule/utils/holidays';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
@@ -116,9 +118,6 @@ export function useSchedule(shownWeek?: Ref<number>) {
   const lessons = computed<Lesson[]>(
     () => scheduleResult.data.value?.lessons ?? [],
   );
-  const loadingLessons = computed(
-    () => scheduleResult.isPending.value || subjectsResult.isPending.value,
-  );
   /** A failed reload keeps the schedule that is already shown. */
   const lessonsLoadError = computed(() => scheduleResult.isLoadingError.value);
   toastLoadError(scheduleResult, 'schedule.errors.load');
@@ -178,13 +177,14 @@ export function useSchedule(shownWeek?: Ref<number>) {
    */
   // The page picks the week it opens on after this runs, during its own setup.
   const isMounted = useMounted();
-  const neededWeekKeys = computed(() => {
+  const neededWeeks = computed(() => {
     const weeks = [todayWeek.value, todayWeek.value + 1];
     if (shownWeek && isMounted.value) {
       weeks.push(shownWeek.value - 1, shownWeek.value, shownWeek.value + 1);
     }
-    return [...new Set(weeks.map(weekKeyOf))];
+    return [...new Set(weeks)];
   });
+  const neededWeekKeys = computed(() => neededWeeks.value.map(weekKeyOf));
 
   const substitutionResults = useQueries({
     queries: () =>
@@ -242,6 +242,86 @@ export function useSchedule(shownWeek?: Ref<number>) {
     failedSubstitutions.value.forEach((result) => void result.refetch());
   }
 
+  /*
+   * Holidays come per calendar year, for the years the needed weeks touch.
+   * Those of today's weeks are part of loading the timetable, so it never
+   * shows lessons that a holiday takes away a moment later.
+   */
+  const hasHolidayRegion = computed(() => !!findGroup(groupId)?.holidayRegion);
+  const yearsOfWeek = (week: number) => {
+    const monday = weekStartOf(week);
+    return [
+      monday.getFullYear(),
+      addDays(monday, days.length - 1).getFullYear(),
+    ];
+  };
+  const neededHolidayYears = computed(() =>
+    hasHolidayRegion.value
+      ? [...new Set(neededWeeks.value.flatMap(yearsOfWeek))]
+      : [],
+  );
+
+  const holidayResults = useQueries({
+    queries: () =>
+      neededHolidayYears.value.map((year) => holidaysQuery(groupId, year)),
+  });
+
+  const holidayResultOf = computed(
+    () =>
+      new Map(
+        neededHolidayYears.value.map((year, index) => [
+          year,
+          holidayResults.value[index],
+        ]),
+      ),
+  );
+
+  const knownHolidays = computed(() =>
+    holidayResults.value.flatMap((result) => result.data ?? []),
+  );
+
+  const holidaysOfWeek = useWeekCache(
+    (week): ReadonlyMap<number, Holiday> =>
+      new Map(
+        days.flatMap((day) => {
+          const holiday = holidayOn(
+            knownHolidays.value,
+            isoDate(dateOf(day, week)),
+          );
+          return holiday ? [[day, holiday] as const] : [];
+        }),
+      ),
+  );
+
+  /** The holiday a day of the week falls on, which takes all its lessons. */
+  const holidayOf = (day: number, week: number) =>
+    holidaysOfWeek(week).get(day);
+
+  /** Whether the week may hide holidays because loading them failed. */
+  const holidaysFailedFor = (week: number) =>
+    yearsOfWeek(week).some(
+      (year) => !!holidayResultOf.value.get(year)?.isLoadingError,
+    );
+
+  function retryHolidays() {
+    holidayResults.value
+      .filter((result) => result.isLoadingError)
+      .forEach((result) => void result.refetch());
+  }
+
+  const loadingHolidays = computed(() =>
+    [todayWeek.value, todayWeek.value + 1]
+      .flatMap(yearsOfWeek)
+      .some((year) => !!holidayResultOf.value.get(year)?.isPending),
+  );
+
+  const loadingLessons = computed(
+    () =>
+      scheduleResult.isPending.value ||
+      subjectsResult.isPending.value ||
+      loadingHolidays.value,
+  );
+
   const personalLessonList = computed(() =>
     personalLessons(lessons.value, subjectsResult.data.value ?? [], {
       courseIds: new Set(
@@ -274,10 +354,12 @@ export function useSchedule(shownWeek?: Ref<number>) {
   };
 
   const scheduleOfWeek = useWeekCache((week) => {
+    const holidays = holidaysOfWeek(week);
+    // A holiday leaves its day as if the timetable had no lessons on it.
     const effectiveLessons = withSubstitutions(
       expandedLessons.value,
       substitutionsOf(week),
-    );
+    ).filter((lesson) => !holidays.has(lesson.day));
     const groupedLessons = groupOverlappingLessons(effectiveLessons);
     /** The last slot of each day that shows a lesson at all. */
     const lastShownSlotByDay = lastSlotByDayOf(effectiveLessons);
@@ -470,5 +552,8 @@ export function useSchedule(shownWeek?: Ref<number>) {
     substitutionsLoadedFor,
     substitutionsFailedFor,
     retrySubstitutions,
+    holidayOf,
+    holidaysFailedFor,
+    retryHolidays,
   };
 }
