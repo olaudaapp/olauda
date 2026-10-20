@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { ComponentPublicInstance } from 'vue';
 import type { SpringConfig } from '@/common/utils/spring';
+import type { FadeWindow } from '@/shell/utils/tabBarFade';
 
 /** The gap between the bar and the page actions beside or above it, in px. */
 const ACTIONS_GAP = 8;
@@ -24,6 +25,21 @@ const RECOLLAPSE_DISTANCE = 24;
 const MORPH: SpringConfig = { response: 0.5, dampingRatio: 0.82 };
 /** A thousandth of the morph, far below a pixel. */
 const MORPH_REST = 0.001;
+/** Past the farthest a glass's shadow (`--shadow-menu`) reaches around it, in px. */
+const SHADOW_REACH = 40;
+/**
+ * How blurred a tab, icon or label is once faded out, in px: it dissolves
+ * rather than only turning transparent.
+ */
+const FADE_BLUR = 6;
+/**
+ * The eye notices the first px of blur far more than the last, so a radius
+ * growing evenly looks like it jumps in, then stalls. Grown along this power,
+ * it starts slow and reads as dissolving evenly.
+ */
+const BLUR_CURVE = 2;
+/** Into the tabs' icons, their labels fade over this much of the morph. */
+const LABELS_FADE: FadeWindow = { collapsing: 0.6, expanding: 0.9 };
 /** How long after a swipe the click its pointer may still produce is swallowed, in ms. */
 const CLICK_SUPPRESS_WINDOW = 400;
 
@@ -92,6 +108,21 @@ function within(progress: number, start: number, end: number) {
 /** A length for inline CSS, rounded so it never serialises in exponent notation. */
 function px(value: number) {
   return `${Math.round(value * 100) / 100}px`;
+}
+
+/**
+ * Shows `el` as far as `visibility` from 0 to 1, blurring it on the way out.
+ * Fully shown or gone, it drops the filter, which would only cost paint.
+ */
+function paintFade(el: HTMLElement, visibility: number) {
+  el.style.opacity = `${visibility}`;
+  if (visibility <= 0 || visibility >= 1) el.style.removeProperty('filter');
+  else el.style.filter = `blur(${fadeBlur(1 - visibility)})`;
+}
+
+/** The blur of something `gone` of the way from shown to faded out. */
+function fadeBlur(gone: number) {
+  return px(gone ** BLUR_CURVE * FADE_BLUR);
 }
 
 function elementOf(instance: ComponentPublicInstance | null) {
@@ -184,7 +215,7 @@ import {
 } from '@vueuse/core';
 import { House, ListTodo, CalendarDays, Lock } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
-import { Spring } from '@/common/utils/spring';
+import { Spring, springMatchingOvershoot } from '@/common/utils/spring';
 import {
   lockAxis,
   rubberBand,
@@ -195,6 +226,8 @@ import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useTabBarHeight } from '@/shell/composables/useTabBarHeight';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
 import { useDockedActionsMorph } from '@/shell/composables/useDockedActionsMorph';
+import { fadeStartFrom, visibilityAt } from '@/shell/utils/tabBarFade';
+import { clipAroundCapsule } from '@/shell/utils/shadowClip';
 
 const PRIVATE_TAB = 'private-todos';
 
@@ -328,7 +361,6 @@ watch(
   { immediate: true },
 );
 useResizeObserver([navRef, barRef, pageActions.dockTarget], measureRow);
-useDockedActionsMorph(pageActions.dockTarget);
 watch([routeTab, hasActions], measureRow, { flush: 'post' });
 
 // ─── Collapsing ──────────────────────────────────────────────────────────────
@@ -524,9 +556,26 @@ let geometry: BarGeometry | null = null;
 let frameId = 0;
 /** Whether the morph has moved since it last came to rest. */
 let isMorphing = false;
+/** Where the fade of the tabs' labels starts this way round. */
+let labelsFadeStart = LABELS_FADE.collapsing;
 
 function progressNow() {
   return morph.sample(performance.now())[0];
+}
+
+/**
+ * The morph into the tabs' icons covers a shorter way than the one into the
+ * single button. It takes as long, but overshoots as many px, instead of
+ * barely overshooting at all.
+ */
+function morphConfig(): SpringConfig {
+  const toggle = toggleRef.value;
+  if (!collapsesToIcons.value || !geometry || !toggle) return MORPH;
+  return springMatchingOvershoot(
+    MORPH,
+    geometry.width - toggle.offsetWidth,
+    geometry.width - geometry.collapsedWidth,
+  );
 }
 
 /** What the bar collapses into: its icons, or the single button. */
@@ -552,6 +601,7 @@ function resetFlights() {
     if (!(icon instanceof HTMLElement)) continue;
     icon.style.removeProperty('translate');
     icon.style.removeProperty('opacity');
+    icon.style.removeProperty('filter');
   }
 }
 
@@ -642,11 +692,11 @@ function measureFlights(tabsEl: HTMLElement) {
 /**
  * Draws the bar `progress` of the way to collapsed. One glass surface shrinks
  * from the bar's box towards its bottom left corner, clipping the tabs, which
- * fade out early, while their icons travel with it into the collapsed bar,
- * each to its own place. The refraction map only fits one size, so a map for
- * each end crossfades instead of being repainted every frame. Only the glass
- * layers themselves change opacity: on anything around them, it would cut
- * them off from the page behind.
+ * fade and blur out early, while their icons travel with it into the
+ * collapsed bar, each to its own place. The refraction map only fits one
+ * size, so a map for each end crossfades instead of being repainted every
+ * frame. Opacity and filters stay off anything around the glass layers: there
+ * they would cut the glass off from the page behind.
  */
 function paint(progress: number) {
   const actions = pageActions.dockTarget.value;
@@ -655,6 +705,7 @@ function paint(progress: number) {
   const wideLens = wideLensRef.value;
   if (!geometry || !tabsEl || !capsule || !wideLens) {
     actions?.style.removeProperty('translate');
+    clipActionShadows();
     return;
   }
 
@@ -699,20 +750,23 @@ function paint(progress: number) {
   // and all, and only hand back to the tabs themselves once fully open, where
   // the two match to the pixel. Into one button, the tabs fade out early.
   const isCarried = collapsesToIcons.value && Math.abs(progress) > MORPH_REST;
-  tabsEl.style.opacity = collapsesToIcons.value
-    ? isCarried
-      ? '0'
-      : '1'
-    : `${1 - within(progress, 0, 0.4)}`;
+  paintFade(
+    tabsEl,
+    collapsesToIcons.value ? (isCarried ? 0 : 1) : 1 - within(progress, 0, 0.4),
+  );
   const iconsRow = iconsRef.value;
   if (iconsRow && collapsesToIcons.value) {
     iconsRow.style.clipPath = `inset(${px(geometry.collapsedHeight - height)} ${px(geometry.collapsedWidth - left - width)} 0 ${px(left)} round 9999px)`;
-    iconsRow.style.setProperty(
-      '--tab-label-opacity',
-      `${1 - within(progress, 0, 0.6)}`,
-    );
+    const labelsGone = 1 - visibilityAt(progress, labelsFadeStart);
+    iconsRow.style.setProperty('--tab-label-opacity', `${1 - labelsGone}`);
+    if (labelsGone > 0 && labelsGone < 1) {
+      iconsRow.style.setProperty('--tab-label-blur', fadeBlur(labelsGone));
+    } else {
+      iconsRow.style.removeProperty('--tab-label-blur');
+    }
   } else {
     iconsRow?.style.removeProperty('clip-path');
+    iconsRow?.style.removeProperty('--tab-label-blur');
   }
 
   wideLens.style.width = px(geometry.width);
@@ -727,14 +781,14 @@ function paint(progress: number) {
     collapsedRefraction.style.opacity = `${within(progress, 0.5, 1)}`;
   }
 
-  const iconOpacity = collapsesToIcons.value
+  const iconVisibility = collapsesToIcons.value
     ? isCarried
-      ? '1'
-      : '0'
-    : `${within(progress, 0.2, 0.7)}`;
+      ? 1
+      : 0
+    : within(progress, 0.2, 0.7);
   for (const { el, dx, dy } of geometry.flights) {
     el.style.translate = `${px(dx * rest)} ${px(dy * rest)}`;
-    el.style.opacity = iconOpacity;
+    paintFade(el, iconVisibility);
   }
 
   // Above the bar's right end, down into the collapsed bar's row along a
@@ -750,6 +804,33 @@ function paint(progress: number) {
       'translate',
       `${px(x)} ${px(-(geometry.height + ACTIONS_GAP) * rest)}`,
     );
+  }
+  clipActionShadows();
+}
+
+/**
+ * Cuts the bar's glass out of the page actions' shadows, so they sit beside
+ * it on one plane instead of hovering over it. The clip goes on each action's
+ * glass surface, which casts the shadow, and keeps all of the glass itself.
+ */
+function clipActionShadows() {
+  const actions = pageActions.dockTarget.value;
+  if (!actions) return;
+  const capsule = routeTab.value ? capsuleRef.value : null;
+  const surfaces = actions.querySelectorAll<HTMLElement>(
+    '[data-glass-surface]',
+  );
+  for (const surface of surfaces) {
+    const clip =
+      capsule &&
+      clipAroundCapsule(
+        surface.offsetWidth,
+        surface.offsetHeight,
+        SHADOW_REACH,
+        boxIn(surface, capsule),
+      );
+    if (clip) surface.style.clipPath = clip;
+    else surface.style.removeProperty('clip-path');
   }
 }
 
@@ -767,6 +848,7 @@ function paintSlide(offset: number) {
   if (!el) return;
   if (offset === 0) el.style.removeProperty('translate');
   else el.style.translate = `${px(offset)} 0`;
+  clipActionShadows();
 }
 
 function frame(now: number) {
@@ -791,6 +873,13 @@ function schedule() {
 
 watch(isCollapsed, (collapsed) => {
   const target = collapsed ? 1 : 0;
+  const progress = progressNow();
+  labelsFadeStart = fadeStartFrom(
+    progress,
+    labelsFadeStart,
+    LABELS_FADE,
+    collapsed,
+  );
   if (reducedMotion.value === 'reduce') {
     morph.jump(target);
     paint(target);
@@ -799,7 +888,7 @@ watch(isCollapsed, (collapsed) => {
   }
   // Turning back mid-way keeps the momentum, so the motion bends round
   // instead of starting over.
-  morph.retarget(target, performance.now());
+  morph.retarget(target, performance.now(), morphConfig());
   isMorphing = true;
   schedule();
 });
@@ -850,6 +939,9 @@ watch(
 useResizeObserver([dockRef, computed(() => elementOf(tabsRef.value))], measure);
 // A page's actions arrive without resizing anything, but still need placing.
 watch(hasActions, () => paint(progressNow()), { flush: 'post' });
+useDockedActionsMorph(pageActions.dockTarget, clipActionShadows);
+// Once the bar has gone, nothing is left to keep the shadows off.
+watch([routeTab, isBarLeaving], clipActionShadows, { flush: 'post' });
 
 onMounted(measure);
 onBeforeUnmount(() => {
@@ -951,12 +1043,7 @@ useTabBarHeight(navRef);
               :key="tab.id"
               v-wave
               type="button"
-              class="relative h-full w-12 cursor-pointer touch-pan-y rounded-full transition-hover touch-target after:min-h-12 after:min-w-12"
-              :class="
-                tab.id === activeTab
-                  ? 'text-on-ghost'
-                  : 'text-on-ghost-muted hover:text-on-ghost'
-              "
+              class="relative h-full w-12 cursor-pointer touch-pan-y rounded-full text-on-ghost touch-target after:min-h-12 after:min-w-12"
               :aria-label="tab.label"
               :aria-current="tab.id === activeTab ? 'page' : undefined"
               @click="selectIcon(tab.id, $event)"
@@ -974,7 +1061,7 @@ useTabBarHeight(navRef);
                     aria-hidden="true"
                   />
                   <span
-                    class="absolute top-full left-1/2 mt-0.5 -translate-x-1/2 text-2xs font-medium whitespace-nowrap opacity-[var(--tab-label-opacity,0)]"
+                    class="absolute top-full left-1/2 mt-0.5 -translate-x-1/2 text-2xs font-medium whitespace-nowrap opacity-[var(--tab-label-opacity,0)] blur-(--tab-label-blur)"
                     aria-hidden="true"
                     >{{ tab.label }}</span
                   >

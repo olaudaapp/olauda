@@ -24,7 +24,7 @@ withDefaults(
     <BaseGlassRefraction v-if="refraction" />
     <div
       data-glass-surface
-      class="absolute inset-0 rounded-full border border-ghost-border bg-surface/80 shadow-menu backdrop-blur-[2px] backdrop-saturate-150"
+      class="absolute inset-0 rounded-full border-y border-ghost-border bg-glass shadow-menu backdrop-blur-[2px] backdrop-saturate-150"
     ></div>
   </div>
 </template>
