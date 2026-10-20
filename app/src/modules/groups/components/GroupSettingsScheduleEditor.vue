@@ -9,7 +9,6 @@ import type {
 } from '@/modules/schedule/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
-import { cellEntranceDelay } from '@/modules/schedule/utils/entrance';
 import {
   buildScheduleLayout,
   lessonRowsOf,
@@ -34,7 +33,6 @@ const props = withDefaults(
     subjects?: ScheduleSubject[];
     selectedLessonIds?: ReadonlySet<string>;
     isEditable?: boolean;
-    animated?: boolean;
     individualCourses?: boolean;
     /** The group's saved configuration by default. */
     config?: ScheduleConfig;
@@ -42,7 +40,6 @@ const props = withDefaults(
   {
     subjects: undefined,
     selectedLessonIds: undefined,
-    animated: true,
     isEditable: false,
     individualCourses: false,
     config: undefined,
@@ -149,17 +146,6 @@ const onAddToGroup = (group: Lesson[]) => {
 const dayPager = useSchedulePager(days.length);
 const todayIndex = daysSinceMonday(new Date());
 dayPager.showPage(todayIndex < days.length ? todayIndex : 0);
-
-const entranceStyle = (
-  group: Lesson[],
-  column: number,
-  dayLayout: ScheduleLayout,
-) => ({
-  '--enter-delay': cellEntranceDelay(
-    column,
-    dayLayout.gridRowOfSlot(group[0]?.slot ?? 1),
-  ),
-});
 </script>
 
 <template>
@@ -168,13 +154,10 @@ const entranceStyle = (
     :layout="layout"
     :day-layout="dayLayoutOf"
     :clickable-days="isEditable"
-    :animated="animated"
     bleed-class="-mx-6 px-6"
     @select-day="(day, event) => emit('select-day', day, event)"
   >
-    <template
-      #default="{ day, column, layout: dayLayout, animated: cellsAnimated }"
-    >
+    <template #default="{ day, column, layout: dayLayout }">
       <ScheduleLessonGroup
         v-for="{ key, lessons: group } in lessonGroupsOf(day)"
         :key="key"
@@ -182,14 +165,10 @@ const entranceStyle = (
         :is-clickable="isEditable"
         :has-context-menu="isEditable"
         :selected-lesson-ids="selectedLessonIds"
-        :animated="cellsAnimated"
         :can-add-lesson="isEditable && individualCourses"
         :time="dayLayout.differingTimeOf(group)"
         :get-display-name="getDisplayName"
-        :style="[
-          dayLayout.groupStyle(group, column),
-          entranceStyle(group, column, dayLayout),
-        ]"
+        :style="dayLayout.groupStyle(group, column)"
         @select-lesson="(lesson, event) => emit('select-lesson', lesson, event)"
         @contextmenu-lesson="
           (lesson, event) => emit('contextmenu-lesson', lesson, event)

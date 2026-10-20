@@ -12,15 +12,10 @@ import { useCourseSetup } from '@/modules/courses/composables/useCourseSetup';
 import { usePersonalization } from '@/modules/account/composables/usePersonalization';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { apiErrorMessage } from '@/api/errors';
-import { entranceDelay } from '@/common/utils/entrance';
 import CourseLevelPicker from '@/modules/courses/components/CourseLevelPicker.vue';
 import CourseSetupSchedule from '@/modules/courses/components/CourseSetupSchedule.vue';
 import CourseSetupStatus from '@/modules/courses/components/CourseSetupStatus.vue';
 import { SCROLL_LAYOUT_TO_TOP } from '@/shell/pages/AppSimpleLayout.vue';
-
-const DESCRIPTION_ENTRANCE_ORDER = 1;
-const CONTENT_ENTRANCE_ORDER = 2;
-const ACTIONS_ENTRANCE_ORDER = 3;
 
 const { t } = useI18n();
 const route = useRoute();
@@ -189,17 +184,11 @@ function goBack() {
     @submit.prevent="submit"
   >
     <div class="w-full max-w-120 mx-auto mb-8">
-      <h1 class="text-center! animate-enter">
+      <h1 class="text-center!">
         {{ t('courses.setup.title') }}
       </h1>
       <!-- Keyed, so the next step's description enters like the page did. -->
-      <p
-        :key="description"
-        class="text-center m-0! animate-enter"
-        :style="{
-          '--enter-delay': entranceDelay(DESCRIPTION_ENTRANCE_ORDER),
-        }"
-      >
+      <p :key="description" class="text-center m-0!">
         {{ description }}
       </p>
     </div>
@@ -216,12 +205,7 @@ function goBack() {
         {{ t('courses.errors.load_subjects') }}
       </BaseLoadError>
 
-      <div
-        v-else
-        :key="step"
-        class="flex flex-1 flex-col animate-enter"
-        :style="{ '--enter-delay': entranceDelay(CONTENT_ENTRANCE_ORDER) }"
-      >
+      <div v-else :key="step" class="flex flex-1 flex-col">
         <div v-if="isLessonStep" class="flex flex-col gap-4">
           <CourseSetupStatus :open-subject-names="openSubjectNames" />
           <CourseSetupSchedule
@@ -280,10 +264,7 @@ function goBack() {
       </div>
     </BaseFormContent>
 
-    <BasePageActions
-      class="max-w-120 mx-auto mt-12 animate-enter"
-      :style="{ '--enter-delay': entranceDelay(ACTIONS_ENTRANCE_ORDER) }"
-    >
+    <BasePageActions class="max-w-120 mx-auto mt-12">
       <BaseButton
         type="submit"
         variant="action"

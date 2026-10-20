@@ -3,14 +3,9 @@ import { useI18n } from 'vue-i18n';
 import { ListFilter } from '@lucide/vue';
 import type { HelpSection } from '@/common/types';
 
-withDefaults(
-  defineProps<{
-    show: boolean;
-    /** Off for a page shown again, which should not replay its entrance. */
-    entrance?: boolean;
-  }>(),
-  { entrance: true },
-);
+defineProps<{
+  show: boolean;
+}>();
 
 const emit = defineEmits<{ dismiss: [] }>();
 
@@ -20,12 +15,7 @@ const tm = i18n.tm.bind(i18n);
 </script>
 
 <template>
-  <BaseNotice
-    :show="show"
-    :icon="ListFilter"
-    :entrance="entrance"
-    @dismiss="emit('dismiss')"
-  >
+  <BaseNotice :show="show" :icon="ListFilter" @dismiss="emit('dismiss')">
     <span>{{ t('courses.personalized_view.notice') }}</span>
     <BaseInfoButton
       :title="t('courses.personalized_view.help.title')"

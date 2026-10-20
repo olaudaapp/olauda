@@ -15,7 +15,7 @@ const emit = defineEmits<{
   (e: 'context-menu', event: MouseEvent, img: Attachment): void;
 }>();
 
-const { isEntering, entranceStyle, handleEntranceEnd } = useAddedEntrance(
+const { isEntering, handleEntranceEnd } = useAddedEntrance(
   computed(() => props.images.map((img) => img.id)),
 );
 
@@ -56,7 +56,6 @@ const { handlers: longPressHandlers } = useLongPress(
         :data-image-index="idx"
         class="long-press-target relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-sm border-none bg-black/[0.12] select-none"
         :class="{ 'animate-enter': isEntering(img.id) }"
-        :style="entranceStyle(img.id)"
         @animationend="handleEntranceEnd($event, img.id)"
       >
         <button

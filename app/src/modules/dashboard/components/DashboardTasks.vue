@@ -9,19 +9,12 @@ import { provideTasks } from '@/modules/tasks/composables/useTasks';
 import TaskCard from '@/modules/tasks/components/TaskCard.vue';
 import TaskDialogs from '@/modules/tasks/components/TaskDialogs.vue';
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
-import {
-  holdPendingEntrances,
-  vEntranceStart,
-} from '@/common/composables/useSkeletonHandoff';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
-import { entranceDelay } from '@/common/utils/entrance';
 import { collapseHeight } from '@/common/utils/collapse';
 
 const props = defineProps<{
   /** How many of the open tasks to show. */
   count: number;
-  /** The section's place in the page's entrance; its cards follow it. */
-  entranceOrder: number;
 }>();
 
 const { t } = useI18n();
@@ -72,25 +65,19 @@ function collapseLeavingRow(el: Element, done: () => void) {
   else collapseHeight(el as HTMLElement, done);
 }
 
-const listEntranceOrder = props.entranceOrder + 1;
-
 const {
-  entranceStart: cardEntranceStart,
   isEntering: isCardEntering,
-  entranceStyle: cardEntranceStyle,
   handleEntranceEnd: handleCardAnimationEnd,
 } = useCardEntrance(
   computed(() => visibleTasks.value.map((task) => task.id)),
   showTaskSkeleton,
-  listEntranceOrder,
 );
 </script>
 
 <template>
   <div class="flex flex-col">
     <BasePageHeader
-      class="mb-2! cursor-pointer animate-enter"
-      :style="{ '--enter-delay': entranceDelay(entranceOrder) }"
+      class="mb-2! cursor-pointer"
       @click="
         $router.push({
           name: 'group-tasks',
@@ -108,22 +95,9 @@ const {
     </BasePageHeader>
 
     <div class="relative flex flex-col w-full max-w-192 mx-auto">
-      <!-- Taken out of the flow while it fades, so the cards arriving in its
-           place overlap it instead of waiting below it. -->
-      <Transition
-        leave-active-class="absolute inset-x-0 top-0 transition-opacity duration-300 ease-out"
-        leave-to-class="opacity-0"
-        @before-leave="holdPendingEntrances"
-      >
-        <TaskSkeleton
-          v-if="showTaskSkeleton"
-          :count="count"
-          :entrance-order="listEntranceOrder"
-          :entrance-start="cardEntranceStart"
-        />
-      </Transition>
+      <TaskSkeleton v-if="showTaskSkeleton" :count="count" />
 
-      <template v-if="!showTaskSkeleton">
+      <template v-else>
         <TransitionGroup
           :css="useListTransitions"
           name="task-list"
@@ -136,15 +110,11 @@ const {
           <template v-for="(task, index) in visibleTasks" :key="task.id">
             <div
               v-if="index > 0"
-              v-entrance-start="cardEntranceStart"
               class="separator ml-11.5 md:ml-10.5 mr-4"
               :class="{ 'animate-enter': isCardEntering(task.id) }"
-              :style="cardEntranceStyle(task.id)"
             ></div>
             <TaskCard
-              v-entrance-start="cardEntranceStart"
               :class="{ 'animate-enter': isCardEntering(task.id) }"
-              :style="cardEntranceStyle(task.id)"
               :item="task"
               show-type
               :is-archive-view="showOldEntries"
@@ -169,7 +139,6 @@ const {
 
         <BaseLoadError
           v-if="!loadingTasks && listLoadError && visibleTasks.length === 0"
-          class="animate-enter"
           @retry="reloadList"
         >
           {{ t('tasks.errors.load') }}
@@ -177,7 +146,7 @@ const {
 
         <div
           v-else-if="!loadingTasks && visibleTasks.length === 0"
-          class="text-center py-8 space-y-3 animate-enter"
+          class="text-center py-8 space-y-3"
         >
           <div class="inline-flex p-3 rounded-full bg-success/10 text-success">
             <CheckCircle2 class="size-10" />

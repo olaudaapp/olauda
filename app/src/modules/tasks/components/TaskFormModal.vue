@@ -239,7 +239,6 @@ function openImage(index: number) {
             :data-image-index="idx"
             class="relative size-32 rounded-xl overflow-hidden bg-ghost-hover"
             :class="{ 'animate-enter': imageEntrance.isEntering(img.id) }"
-            :style="imageEntrance.entranceStyle(img.id)"
             @animationend="imageEntrance.handleEntranceEnd($event, img.id)"
           >
             <button

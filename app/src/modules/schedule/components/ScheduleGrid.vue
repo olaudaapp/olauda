@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import type {
   ScheduleLayout,
   ScheduleNowLabel,
@@ -43,10 +43,8 @@ const props = withDefaults(
     dayHeading?: (day: number, week: number) => string;
     /** The date below each weekday of the week side by side; none by default. */
     columnDate?: (day: number, week: number) => string;
-    panelKey?: (page: number) => PropertyKey;
     currentPage?: number | null;
     clickableDays?: boolean;
-    animated?: boolean;
     bleedClass?: string;
   }>(),
   {
@@ -58,10 +56,8 @@ const props = withDefaults(
     tabCaption: undefined,
     dayHeading: undefined,
     columnDate: undefined,
-    panelKey: undefined,
     currentPage: null,
     clickableDays: false,
-    animated: true,
     bleedClass: undefined,
   },
 );
@@ -77,7 +73,6 @@ defineSlots<{
     week: number;
     column: number;
     layout: ScheduleLayout;
-    animated: boolean;
   }): unknown;
 }>();
 
@@ -90,9 +85,6 @@ const { hasPaged, selectedPage, skipToPage } = props.pager;
 const shownWeek = computed(() => Math.floor(selectedPage.value / days.length));
 const isCurrent = (week: number, dayIndex: number) =>
   week * days.length + dayIndex === props.currentPage;
-
-// A day or week paged to slides in whole instead of replaying the entrance.
-const pagedAnimated = computed(() => props.animated && !hasPaged.value);
 
 /** Slides the week side by side along as the shown week changes. */
 const {
@@ -107,11 +99,6 @@ const {
   onPanelTransitionEnd: onWeekTransitionEnd,
 } = useSchedulePager();
 
-/*
- * Until the days are paged, the first week shown keeps its panel when the
- * selected day moves to another week, so its entrance carries on there.
- */
-const entranceWeek = ref(shownWeek.value);
 showWeek(shownWeek.value);
 
 watch(shownWeek, (week) => {
@@ -120,7 +107,6 @@ watch(shownWeek, (week) => {
     void goToWeek(week);
     return;
   }
-  entranceWeek.value = week;
   showWeek(week);
 });
 
@@ -137,7 +123,6 @@ const weekPanels = computed(() => {
       : [activeWeek.value, incomingWeek.value];
   return weeks.map((week) => ({
     week,
-    key: week === entranceWeek.value ? 'entrance' : week,
     layout: props.weekLayout?.(week) ?? props.layout,
   }));
 });
@@ -163,9 +148,7 @@ function onDayClick(day: number, event: MouseEvent) {
     :tab-label="tabLabelOf"
     :tab-caption="tabCaption"
     :panel-of="phonePanelOf"
-    :panel-key="panelKey"
     :current-page="currentPage"
-    :animated="animated"
     :bleed-class="bleedClass"
   >
     <template #default="{ day, week, page, panel }">
@@ -173,7 +156,6 @@ function onDayClick(day: number, event: MouseEvent) {
         :rows="panel.layout.rows"
         :labelled-rows="labelledRows?.(day, week)"
         :now-label="nowLabel?.(day, week)"
-        :animated="pagedAnimated"
       />
 
       <ScheduleDayHeader
@@ -183,17 +165,10 @@ function onDayClick(day: number, event: MouseEvent) {
         :label="dayHeading?.(day, week) ?? formatDayName(day)"
         :is-current="page === currentPage"
         :is-clickable="clickableDays"
-        :animated="pagedAnimated"
         @click.stop="onDayClick(day, $event)"
       />
 
-      <slot
-        :day="day"
-        :week="week"
-        :column="2"
-        :layout="panel.layout"
-        :animated="pagedAnimated"
-      />
+      <slot :day="day" :week="week" :column="2" :layout="panel.layout" />
     </template>
   </ScheduleDayTrack>
 
@@ -203,8 +178,8 @@ function onDayClick(day: number, event: MouseEvent) {
       class="relative min-w-fit overflow-x-clip touch-pan-y"
     >
       <div
-        v-for="{ week, key, layout: panelLayout } in weekPanels"
-        :key="key"
+        v-for="{ week, layout: panelLayout } in weekPanels"
+        :key="week"
         class="grid grid-cols-[2.5rem_repeat(5,minmax(9rem,1fr))] gap-2 items-stretch w-full"
         :class="[
           week === activeWeek ? 'relative' : 'absolute inset-x-0 top-0',
@@ -213,10 +188,7 @@ function onDayClick(day: number, event: MouseEvent) {
         :style="[weekPanelStyle(week), panelLayout.gridStyle]"
         @transitionend="onWeekTransitionEnd"
       >
-        <ScheduleStartTimeColumn
-          :rows="panelLayout.rows"
-          :animated="pagedAnimated"
-        />
+        <ScheduleStartTimeColumn :rows="panelLayout.rows" />
 
         <template v-for="(day, dayIndex) in days" :key="day">
           <ScheduleDayHeader
@@ -225,7 +197,6 @@ function onDayClick(day: number, event: MouseEvent) {
             :date="columnDate?.(day, week)"
             :is-current="isCurrent(week, dayIndex)"
             :is-clickable="clickableDays"
-            :animated="pagedAnimated"
             @click.stop="onDayClick(day, $event)"
           />
 
@@ -234,7 +205,6 @@ function onDayClick(day: number, event: MouseEvent) {
             :week="week"
             :column="dayIndex + 2"
             :layout="panelLayout"
-            :animated="pagedAnimated"
           />
         </template>
       </div>

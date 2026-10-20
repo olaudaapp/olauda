@@ -16,7 +16,6 @@ const props = withDefaults(
     /** Matches a lesson by its own id or the id it was expanded from. */
     selectedLessonIds?: ReadonlySet<string>;
     singleSelect?: boolean;
-    animated?: boolean;
     canAddLesson?: boolean;
     /** When the cell takes place, for a day whose times differ from the rows'. */
     time?: string | null;
@@ -29,7 +28,6 @@ const props = withDefaults(
     hasContextMenu: false,
     selectedLessonIds: undefined,
     singleSelect: false,
-    animated: true,
     canAddLesson: false,
   },
 );
@@ -75,10 +73,7 @@ const periodLabel = (lesson: Lesson) => {
 <template>
   <div
     class="group bg-surface rounded-md max-xs:rounded-lg border border-ghost-border flex flex-col overflow-hidden z-[2] shadow-input"
-    :class="[
-      animated ? 'animate-enter' : '',
-      isActive ? 'highlight-active bg-action! border-action!' : '',
-    ]"
+    :class="{ 'highlight-active bg-action! border-action!': isActive }"
   >
     <span
       v-if="time"

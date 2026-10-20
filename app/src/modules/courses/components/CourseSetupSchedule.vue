@@ -70,13 +70,8 @@ const dayPager = useSchedulePager(days.length);
 </script>
 
 <template>
-  <ScheduleGrid
-    :pager="dayPager"
-    :layout="layout"
-    :day-layout="dayLayoutOf"
-    :animated="false"
-  >
-    <template #default="{ day, column, layout: dayLayout, animated }">
+  <ScheduleGrid :pager="dayPager" :layout="layout" :day-layout="dayLayoutOf">
+    <template #default="{ day, column, layout: dayLayout }">
       <ScheduleLessonGroup
         v-for="{ key, lessons: group } in lessonGroupsOf(day)"
         :key="key"
@@ -84,7 +79,6 @@ const dayPager = useSchedulePager(days.length);
         :is-clickable="isToggleable"
         :selected-lesson-ids="settledLessonIds"
         single-select
-        :animated="animated"
         :time="dayLayout.differingTimeOf(group)"
         :get-display-name="getDisplayName"
         :style="dayLayout.groupStyle(group, column)"
