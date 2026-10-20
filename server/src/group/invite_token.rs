@@ -29,13 +29,9 @@ impl FromStr for InviteToken {
         if well_formed {
             Ok(Self(raw.to_owned()))
         } else {
-            Err(invalid_invite())
+            Err(AppError::InvalidInvite)
         }
     }
-}
-
-pub fn invalid_invite() -> AppError {
-    AppError::bad_request("Invalid or expired invite token.")
 }
 
 #[cfg(test)]

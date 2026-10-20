@@ -1,6 +1,9 @@
-use super::event::{CHANNEL, Notice};
+use super::{
+    event::{CHANNEL, Notice},
+    permits::{VisitorPermit, VisitorPermits},
+};
 use sqlx::postgres::PgListener;
-use std::time::Duration;
+use std::{net::IpAddr, time::Duration};
 use tokio::sync::broadcast;
 use tokio_util::sync::{CancellationToken, WaitForCancellationFuture};
 
@@ -14,6 +17,7 @@ const RECONNECT_DELAY: Duration = Duration::from_secs(5);
 pub struct Hub {
     notices: broadcast::Sender<Notice>,
     closing: CancellationToken,
+    visitors: VisitorPermits,
 }
 
 impl Default for Hub {
@@ -21,6 +25,7 @@ impl Default for Hub {
         Self {
             notices: broadcast::Sender::new(BACKLOG),
             closing: CancellationToken::new(),
+            visitors: VisitorPermits::default(),
         }
     }
 }
@@ -28,6 +33,12 @@ impl Default for Hub {
 impl Hub {
     pub fn subscribe(&self) -> broadcast::Receiver<Notice> {
         self.notices.subscribe()
+    }
+
+    /// Room for one more stream that needs no session from `ip`, if its
+    /// network has any left.
+    pub fn visitor_permit(&self, ip: Option<IpAddr>) -> Option<VisitorPermit> {
+        self.visitors.acquire(ip)
     }
 
     /// Resolves once the server shuts down.

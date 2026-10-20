@@ -10,7 +10,8 @@ import {
   consumeLoginReturn,
   saveLoginReturn,
 } from '@/modules/auth/utils/loginReturn';
-import { useAccessStatusStore } from '@/modules/auth/stores/useAccessStatusStore';
+import { accessStatusQuery } from '@/modules/auth/utils/sessionQueries';
+import { queryClient } from '@/api/queryClient';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -77,9 +78,10 @@ const routes: RouteRecordRaw[] = [
         meta: { title: 'auth.maintenance.title', access: 'public' },
         // Only reachable while the platform is shut down.
         beforeEnter: async () => {
-          const accessStatus = useAccessStatusStore();
-          await accessStatus.load();
-          return accessStatus.shutdown || { name: 'login', replace: true };
+          const status = await queryClient
+            .fetchQuery(accessStatusQuery())
+            .catch(() => undefined);
+          return status?.shutdown || { name: 'login', replace: true };
         },
       },
     ],

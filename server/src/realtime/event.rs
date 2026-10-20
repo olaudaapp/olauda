@@ -26,8 +26,24 @@ pub enum Event {
     Admin {
         topic: AdminTopic,
     },
+    /// The invite link a stream follows shows something else now, or no
+    /// longer opens.
+    Invite,
     /// Events may have been missed, so everything shown has to be reloaded.
     Resync,
+}
+
+impl Event {
+    /// Whether the event may reach visitors without a session. Everything
+    /// else stays with signed-in users, even when it concerns all of them.
+    pub const fn is_public(self) -> bool {
+        matches!(
+            self,
+            Self::Platform {
+                topic: PlatformTopic::Access
+            } | Self::Resync
+        )
+    }
 }
 
 /// A part of one group.
@@ -279,8 +295,35 @@ mod tests {
             serde_json::json!({ "scope": "admin", "topic": "users" })
         );
         assert_eq!(
+            serde_json::to_value(Event::Invite).unwrap(),
+            serde_json::json!({ "scope": "invite" })
+        );
+        assert_eq!(
             serde_json::to_value(Event::Resync).unwrap(),
             serde_json::json!({ "scope": "resync" })
+        );
+    }
+
+    #[test]
+    fn only_access_and_resync_reach_visitors_without_a_session() {
+        assert!(
+            Event::Platform {
+                topic: PlatformTopic::Access
+            }
+            .is_public()
+        );
+        assert!(Event::Resync.is_public());
+        assert!(
+            !Event::Platform {
+                topic: PlatformTopic::SystemAnnouncements
+            }
+            .is_public()
+        );
+        assert!(
+            !Event::Admin {
+                topic: AdminTopic::Reports
+            }
+            .is_public()
         );
     }
 

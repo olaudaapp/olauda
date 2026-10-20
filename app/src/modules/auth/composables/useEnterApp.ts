@@ -6,7 +6,7 @@ import { consumeLoginReturn } from '@/modules/auth/utils/loginReturn';
 
 /**
  * Loads the account that just signed in and opens the page it asked for
- * before signing in, else its home page.
+ * before signing in, else its home page. Without a session it stays put.
  */
 export function useEnterApp() {
   const router = useRouter();
@@ -15,7 +15,7 @@ export function useEnterApp() {
   const { homeRoute } = useGroups();
 
   return async function enterApp() {
-    await checkAuthStatus();
+    if (!(await checkAuthStatus())) return;
     await userStore.fetchUser();
     await router.push(consumeLoginReturn() ?? homeRoute.value);
   };

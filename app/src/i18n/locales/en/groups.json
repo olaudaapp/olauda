@@ -303,6 +303,7 @@
   "errors": {
     "load_members": "Couldn’t load the members.",
     "load_banned": "Couldn’t load the banned members.",
+    "load_invite": "Couldn’t load the invite link.",
     "load_invites": "Couldn’t load the invite links.",
     "load_permissions": "Couldn’t load the permissions.",
     "create": "Couldn’t create the group.",

@@ -6,8 +6,9 @@ import { storeToRefs } from 'pinia';
 import { START_LOCATION, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useAccessStatusStore } from '@/modules/auth/stores/useAccessStatusStore';
 import { useSession } from '@/modules/auth/composables/useSession';
+import { useResumeAfterShutdown } from '@/modules/auth/composables/useResumeAfterShutdown';
+import { markShutDown } from '@/modules/auth/utils/sessionQueries';
 import { useOAuth } from '@/modules/auth/composables/useOAuth';
 import {
   markGroupBanned,
@@ -26,11 +27,11 @@ import api, { unwrap } from '@/api/client';
 const router = useRouter();
 const { t } = useI18n();
 const userStore = useUserStore();
-const accessStatus = useAccessStatusStore();
 const { user } = storeToRefs(userStore);
 const { isAuthReady, isApiUnreachable, checkAuthStatus } = useSession();
 const { handleOAuthReturn } = useOAuth();
 useLiveUpdates();
+useResumeAfterShutdown();
 
 let pageloadLogged = false;
 
@@ -59,7 +60,7 @@ async function returnToLogin() {
 }
 
 function handleShutdown() {
-  accessStatus.enterShutdown();
+  markShutDown();
   const route = router.currentRoute.value;
   // On startup the route guard sends private pages to the login already, and
   // public ones, such as sign-up, must stay reachable.

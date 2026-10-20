@@ -864,9 +864,12 @@ impl GroupAdminService {
             .record(&mut *tx)
             .await?;
 
+        // The group's own notice reaches the streams of its invite links,
+        // which stop opening with it.
         let notices = members
             .into_iter()
             .map(|member| Notice::account(member, AccountTopic::Groups))
+            .chain([Notice::group(tenant_id, GroupTopic::Settings)])
             .chain(Notice::admin_memberships());
         publish(&mut *tx, notices).await?;
         tx.commit().await?;

@@ -11,6 +11,10 @@ use uuid::Uuid;
 
 const UNEXPECTED: &str = "An unexpected error occurred.";
 
+/// Streams end only when their visitor leaves, so a slot rarely frees up
+/// sooner than this.
+const STREAM_RETRY_SECS: i64 = 30;
+
 #[derive(Debug, Error)]
 pub enum AppError {
     #[error("{0}")]
@@ -70,6 +74,16 @@ pub enum AppError {
     /// but superadmins.
     #[error("The platform is shut down.")]
     Shutdown,
+
+    /// The invite link is unknown, expired, used, revoked, or its group is
+    /// banned. The cases share one answer, so a link reveals nothing about
+    /// why it no longer opens.
+    #[error("Invalid or expired invite token.")]
+    InvalidInvite,
+
+    /// The visitor's network holds as many event streams open as it may.
+    #[error("Too many open event streams. Please try again later.")]
+    TooManyStreams,
 
     /// The user tried to join a group that banned them.
     #[error("You have been banned from this group.")]
@@ -222,6 +236,7 @@ pub enum ErrorCode {
     ReauthLocked,
     RegistrationPaused,
     Shutdown,
+    InvalidInvite,
     BannedFromGroup,
     GroupBanned,
     MutedInGroup,
@@ -299,6 +314,10 @@ impl IntoResponse for AppError {
             // A 503, not a 401: the session stays valid through shutdown,
             // and a 401 would send the client to refresh it and then sign out.
             AppError::Shutdown => coded(StatusCode::SERVICE_UNAVAILABLE, ErrorCode::Shutdown),
+            AppError::InvalidInvite => coded(StatusCode::NOT_FOUND, ErrorCode::InvalidInvite),
+            AppError::TooManyStreams => {
+                return too_many_requests(message, ErrorCode::RateLimited, STREAM_RETRY_SECS);
+            }
             AppError::BannedFromGroup => coded(StatusCode::FORBIDDEN, ErrorCode::BannedFromGroup),
             AppError::GroupBanned { group_id } => (
                 StatusCode::FORBIDDEN,

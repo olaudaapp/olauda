@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
-import type { GroupTopic } from '@/api/schema';
+import { apiErrorCode } from '@/api/errors';
+import type { GroupTopic, InvitePreviewDto } from '@/api/schema';
 
 /**
  * Everything loaded for one group sits below its key, sorted by the live
@@ -34,6 +35,32 @@ export const groupKeys = {
       'admin',
     ] as const,
 };
+
+/**
+ * Invite links, by token: whoever opens one may not belong to its group, so
+ * its preview lives outside the group's keys and its own stream keeps it
+ * current.
+ */
+export const inviteKeys = {
+  all: ['invites'] as const,
+  preview: (token: string) => [...inviteKeys.all, 'preview', token] as const,
+};
+
+/** What an invite link leads to, or `null` once it no longer opens. */
+export const invitePreviewQuery = (token: string) =>
+  queryOptions({
+    queryKey: inviteKeys.preview(token),
+    queryFn: async ({ signal }): Promise<InvitePreviewDto | null> => {
+      try {
+        return await unwrap(
+          api.GET('/invites/{token}', { params: { path: { token } }, signal }),
+        );
+      } catch (error) {
+        if (apiErrorCode(error) === 'INVALID_INVITE') return null;
+        throw error;
+      }
+    },
+  });
 
 /** A group the caller may open, such as one a superadmin is not a member of. */
 export const groupSummaryQuery = (groupId: string) =>

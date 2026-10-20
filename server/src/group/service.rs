@@ -17,13 +17,14 @@ use crate::{
             CourseSetup, GroupMemberDto, GroupStatusDto, GroupSummaryDto, InviteAcceptedDto,
             InviteCreatedDto, InvitePreviewDto, ScheduleConfigDto,
         },
-        invite_token::{InviteToken, invalid_invite},
+        invite_token::InviteToken,
         member_policy::{self, Caller, Target},
     },
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
+use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
@@ -91,6 +92,17 @@ struct Membership {
     offers_course_choice: bool,
     banned: bool,
     muted: bool,
+}
+
+/// An invite that still opens, as its preview shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpenInvite {
+    pub group_id: Uuid,
+    pub group_name: String,
+    pub avatar_public_id: Option<String>,
+    pub member_count: i64,
+    pub viewer_is_member: bool,
+    pub expires_at: DateTime<Utc>,
 }
 
 pub struct AcceptInviteParams<'a> {
@@ -450,21 +462,24 @@ impl GroupService {
         Ok(members)
     }
 
-    /// `viewer_id` lets an existing member skip the join prompt; the group id is
-    /// only revealed to members so the preview stays anonymous for everyone else.
-    pub async fn get_invite(
+    /// The invite behind `token` while it still opens, with what its preview
+    /// shows. Every reader of an invite goes through here, so the link page
+    /// and its event stream agree on when a link stops working.
+    pub async fn find_open_invite(
         &self,
         token: &InviteToken,
         viewer_id: Option<Uuid>,
-    ) -> AppResult<InvitePreviewDto> {
-        let invite = sqlx::query!(
-            r#"SELECT g.id,
-                      g.name,
+    ) -> AppResult<Option<OpenInvite>> {
+        let invite = sqlx::query_as!(
+            OpenInvite,
+            r#"SELECT g.id AS group_id,
+                      g.name AS group_name,
                       avatar.public_id AS "avatar_public_id?",
                       (SELECT COUNT(*) FROM user_roles WHERE tenant_id = g.id) AS "member_count!",
                       EXISTS (
                           SELECT 1 FROM user_roles WHERE tenant_id = g.id AND user_id = $2
-                      ) AS "already_member!"
+                      ) AS "viewer_is_member!",
+                      gi.expires_at
                FROM group_invites gi
                JOIN groups g ON g.id = gi.tenant_id
                LEFT JOIN assets avatar ON avatar.id = g.avatar_id
@@ -474,17 +489,31 @@ impl GroupService {
             viewer_id
         )
         .fetch_optional(&self.db)
-        .await?
-        .ok_or_else(invalid_invite)?;
+        .await?;
+
+        Ok(invite)
+    }
+
+    /// `viewer_id` lets an existing member skip the join prompt; the group id is
+    /// only revealed to members so the preview stays anonymous for everyone else.
+    pub async fn get_invite(
+        &self,
+        token: &InviteToken,
+        viewer_id: Option<Uuid>,
+    ) -> AppResult<InvitePreviewDto> {
+        let invite = self
+            .find_open_invite(token, viewer_id)
+            .await?
+            .ok_or(AppError::InvalidInvite)?;
 
         Ok(InvitePreviewDto {
-            group_name: invite.name,
+            group_name: invite.group_name,
             avatar_url: invite
                 .avatar_public_id
                 .map(|id| self.cloudinary.image_url(&id)),
             member_count: invite.member_count,
-            already_member: invite.already_member,
-            group_id: invite.already_member.then_some(invite.id),
+            already_member: invite.viewer_is_member,
+            group_id: invite.viewer_is_member.then_some(invite.group_id),
         })
     }
 
@@ -590,7 +619,7 @@ impl GroupService {
         )
         .fetch_optional(&self.db)
         .await?
-        .ok_or_else(invalid_invite)?;
+        .ok_or(AppError::InvalidInvite)?;
 
         Ok(InviteAcceptedDto {
             group_id: membership.tenant_id,
