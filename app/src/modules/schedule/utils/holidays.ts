@@ -1,5 +1,11 @@
 import type { Holiday } from '@/modules/schedule/types';
-import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
+import {
+  addDays,
+  DAYS_PER_WEEK,
+  daysSinceMonday,
+  isoDate,
+  parseIsoDate,
+} from '@/modules/schedule/utils/weekday';
 
 /** Days next to each other on the same holiday, which share one cell. */
 export interface HolidayRun {
@@ -29,6 +35,13 @@ export function holidayOn(
 
 const MS_PER_DAY = 86_400_000;
 
+/** Days from one YYYY-MM-DD date to another. */
+const daysBetween = (from: string, to: string) =>
+  // Rounded, as a daylight saving shift makes one day an hour short or long.
+  Math.round(
+    (parseIsoDate(to).getTime() - parseIsoDate(from).getTime()) / MS_PER_DAY,
+  );
+
 /** Days from today until the next school holidays begin; null if none are known. */
 export function daysUntilSchoolHolidays(
   holidays: readonly Holiday[],
@@ -41,12 +54,50 @@ export function daysUntilSchoolHolidays(
     )
     .map((holiday) => holiday.startDate)
     .sort()[0];
-  if (nextStart === undefined) return null;
-  // Rounded, as a daylight saving shift makes one day an hour short or long.
-  return Math.round(
-    (parseIsoDate(nextStart).getTime() - parseIsoDate(todayIso).getTime()) /
-      MS_PER_DAY,
-  );
+  return nextStart === undefined ? null : daysBetween(todayIso, nextStart);
+}
+
+/** School holidays at least a week long count down; shorter ones don't. */
+const COUNTDOWN_MIN_DAYS = 5;
+
+/** Days until school holidays begin, or once they have, until school starts. */
+export interface HolidayCountdown {
+  until: 'holidays' | 'school';
+  days: number;
+}
+
+/** The first of the school days, numbered from Monday = 1, after a date. */
+function schoolDayAfter(date: string, schoolDays: readonly number[]): Date {
+  let day = addDays(parseIsoDate(date), 1);
+  for (let skipped = 0; skipped < DAYS_PER_WEEK; skipped++) {
+    if (schoolDays.includes(daysSinceMonday(day) + 1)) break;
+    day = addDays(day, 1);
+  }
+  return day;
+}
+
+/**
+ * How far long school holidays are from today: until they begin, or while
+ * they last, until the first school day after them. Null for public holidays,
+ * short school holidays and those already over.
+ */
+export function holidayCountdown(
+  holiday: Holiday,
+  today: Date,
+  schoolDays: readonly number[],
+): HolidayCountdown | null {
+  const dayCount = daysBetween(holiday.startDate, holiday.endDate) + 1;
+  if (holiday.kind !== 'school' || dayCount < COUNTDOWN_MIN_DAYS) return null;
+  const todayIso = isoDate(today);
+  if (todayIso < holiday.startDate) {
+    return {
+      until: 'holidays',
+      days: daysBetween(todayIso, holiday.startDate),
+    };
+  }
+  if (todayIso > holiday.endDate) return null;
+  const schoolStart = isoDate(schoolDayAfter(holiday.endDate, schoolDays));
+  return { until: 'school', days: daysBetween(todayIso, schoolStart) };
 }
 
 // The years around a run each list it, so equal runs may be separate objects.

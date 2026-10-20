@@ -18,6 +18,8 @@
     "public": "Feiertag",
     "school": "Schulferien"
   },
+  "holiday_starts_in": "Beginnt morgen | Beginnt in {count} Tagen",
+  "school_starts_in": "Morgen beginnt die Schule | Noch {count} Tage bis Schulbeginn",
   "help": {
     "title": "Über den Stundenplan",
     "description": "Der Stundenplan deiner Gruppe, immer aktuell.",

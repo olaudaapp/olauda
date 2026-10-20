@@ -3,7 +3,8 @@ defineProps<{
   /** A column, or on a phone the whole width, times included. */
   gridColumn: string;
   name: string;
-  kind: string;
+  /** The holiday's kind, or how long until it begins or school starts. */
+  detail: string;
 }>();
 </script>
 
@@ -15,6 +16,6 @@ defineProps<{
     <span class="text-2xl font-bold text-balance text-on-ghost">
       {{ name }}
     </span>
-    <span class="text-sm text-on-ghost-muted">{{ kind }}</span>
+    <span class="text-sm text-on-ghost-muted">{{ detail }}</span>
   </div>
 </template>

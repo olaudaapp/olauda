@@ -533,6 +533,7 @@ export function useSchedule(shownWeek?: Ref<number>) {
     schoolWeekSubstitutionsFailed: computed(() =>
       substitutionsFailedFor(schoolWeek.value),
     ),
+    now,
     minutesToday,
     todayWeek,
     todayPage,

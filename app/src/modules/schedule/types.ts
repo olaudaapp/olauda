@@ -105,4 +105,6 @@ export interface ScheduleNowLabel {
 /** What a phone shows for one day, laid out on a grid of its own. */
 export interface ScheduleDayPanel {
   gridStyle?: StyleValue;
+  /** Whether the day reaches down to the bottom of the screen. */
+  fillsScreen?: boolean;
 }

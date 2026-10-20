@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Panel extends ScheduleDayPanel">
-import { computed, watch, type ComponentPublicInstance } from 'vue';
+import { computed, ref, watch, type ComponentPublicInstance } from 'vue';
+import { useEventListener, useResizeObserver } from '@vueuse/core';
 import ScheduleDayPicker from './ScheduleDayPicker.vue';
 import type { ScheduleDayPanel } from '@/modules/schedule/types';
 import {
@@ -119,6 +120,27 @@ const pickerWeeks = computed(() => {
   }));
 });
 
+/*
+ * How far the track reaches from its top down to the bottom of the screen,
+ * its bottom bleed left out. A day filling the screen is measured rather than
+ * stretched: beside a longer day sliding in or out, it would stretch to that
+ * day's height, and shrink back with a jump once the slide ends.
+ */
+const screenFillHeight = ref(0);
+const measureScreenFill = () => {
+  const track = trackRef.value;
+  if (!track) return;
+  const top = track.getBoundingClientRect().top + window.scrollY;
+  const bleed = parseFloat(getComputedStyle(track).paddingBottom) || 0;
+  screenFillHeight.value = Math.max(
+    0,
+    Math.floor(window.innerHeight - top - bleed),
+  );
+};
+// The track grows with the space it is given, so it resizes when that does.
+useResizeObserver(trackRef, measureScreenFill);
+useEventListener(window, 'resize', measureScreenFill, { passive: true });
+
 const panels = computed(() => {
   const pages =
     incomingPage.value === null
@@ -174,7 +196,11 @@ const panels = computed(() => {
           :data-page="page"
           class="grid grid-cols-[2.5rem_1fr] gap-2 w-full col-start-1 row-start-1 self-start"
           :class="{ 'transition-transform duration-300 ease-out': settling }"
-          :style="[panelStyle(page), panel.gridStyle]"
+          :style="[
+            panelStyle(page),
+            panel.gridStyle,
+            panel.fillsScreen && { minHeight: `${screenFillHeight}px` },
+          ]"
           @transitionend="onPanelTransitionEnd"
         >
           <slot :day="day" :week="week" :page="page" :panel="panel" />

@@ -34,7 +34,10 @@ const props = withDefaults(
       day: number,
       week: number,
     ) => ReadonlySet<number> | undefined;
-    /** Whether a phone leaves out the times of a day one cell fills whole. */
+    /**
+     * Whether one cell fills a day whole, so a phone leaves out its times and
+     * stretches it down to the bottom of the screen.
+     */
     hidesTimes?: (day: number, week: number) => boolean;
     /** The time label a phone shows the time it is on instead, if any. */
     nowLabel?: (day: number, week: number) => ScheduleNowLabel | null;
@@ -135,9 +138,17 @@ const weekPanels = computed(() => {
 const tabLabelOf = (day: number, week: number) =>
   props.tabLabel?.(day, week) ?? formatDayName(day, 'short');
 
+/** A day one cell fills whole takes the screen, all of it in that cell. */
 const phonePanelOf = (day: number, week: number) => {
   const layout = props.dayLayout?.(day, week) ?? props.layout;
-  return { layout, gridStyle: layout.gridStyle };
+  const fillsScreen = props.hidesTimes?.(day, week) ?? false;
+  return {
+    layout,
+    gridStyle: fillsScreen
+      ? [layout.gridStyle, { gridTemplateRows: 'auto 1fr' }]
+      : layout.gridStyle,
+    fillsScreen,
+  };
 };
 
 function onDayClick(day: number, event: MouseEvent) {

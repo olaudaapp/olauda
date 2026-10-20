@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Holiday } from '@/modules/schedule/types';
-import { daysUntilSchoolHolidays, holidayOn, holidayRuns } from './holidays';
+import {
+  daysUntilSchoolHolidays,
+  holidayCountdown,
+  holidayOn,
+  holidayRuns,
+} from './holidays';
+import { SCHOOL_DAYS } from './weekday';
 
 const autumn: Holiday = {
   kind: 'school',
@@ -82,5 +88,46 @@ describe('days until the school holidays', () => {
     expect(
       daysUntilSchoolHolidays([unity, autumn], new Date(2026, 10, 3)),
     ).toBeNull();
+  });
+});
+
+describe('the countdown of school holidays', () => {
+  const countdown = (holiday: Holiday, today: Date) =>
+    holidayCountdown(holiday, today, SCHOOL_DAYS);
+
+  it('counts to their start before they begin', () => {
+    expect(countdown(autumn, new Date(2026, 9, 20, 15))).toEqual({
+      until: 'holidays',
+      days: 13,
+    });
+    expect(countdown(autumn, new Date(2026, 10, 1))).toEqual({
+      until: 'holidays',
+      days: 1,
+    });
+  });
+
+  it('counts to the first school day after them while they last', () => {
+    // School starts again on Monday, November 9.
+    expect(countdown(autumn, new Date(2026, 10, 2))).toEqual({
+      until: 'school',
+      days: 7,
+    });
+    expect(countdown(autumn, new Date(2026, 10, 6, 23))).toEqual({
+      until: 'school',
+      days: 3,
+    });
+    const endingSunday = { ...autumn, endDate: '2026-11-08' };
+    expect(countdown(endingSunday, new Date(2026, 10, 8))).toEqual({
+      until: 'school',
+      days: 1,
+    });
+  });
+
+  it('leaves out short and past holidays and public holidays', () => {
+    const bridgeDays = { ...autumn, endDate: '2026-11-05' };
+    expect(countdown(bridgeDays, new Date(2026, 9, 20))).toBeNull();
+    expect(countdown(autumn, new Date(2026, 10, 7))).toBeNull();
+    const longPublic = { ...autumn, kind: 'public' as const };
+    expect(countdown(longPublic, new Date(2026, 9, 20))).toBeNull();
   });
 });

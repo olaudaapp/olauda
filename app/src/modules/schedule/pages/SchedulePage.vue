@@ -34,7 +34,10 @@ import {
   type MinuteRange,
 } from '@/modules/schedule/utils/slotTimes';
 import { localizedName } from '@/common/utils/localizedName';
-import { holidayRuns } from '@/modules/schedule/utils/holidays';
+import {
+  holidayCountdown,
+  holidayRuns,
+} from '@/modules/schedule/utils/holidays';
 import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
 import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
 
@@ -62,6 +65,7 @@ const {
   days,
   scheduleConfig,
   scheduleOfWeek,
+  now,
   minutesToday,
   todayWeek,
   todayPage,
@@ -317,8 +321,17 @@ interface HolidayCell {
   key: string;
   gridColumn: string;
   name: string;
-  kind: string;
+  detail: string;
 }
+
+/** Long school holidays count down from today; anything else names its kind. */
+const holidayDetail = (holiday: Holiday) => {
+  const countdown = holidayCountdown(holiday, now.value, days);
+  if (!countdown) return t(`schedule.holiday_kinds.${holiday.kind}`);
+  return countdown.until === 'holidays'
+    ? t('schedule.holiday_starts_in', countdown.days)
+    : t('schedule.school_starts_in', countdown.days);
+};
 
 const holidayCell = (
   holiday: Holiday,
@@ -328,7 +341,7 @@ const holidayCell = (
   key,
   gridColumn,
   name: localizedName(holiday.name, locale.value),
-  kind: t(`schedule.holiday_kinds.${holiday.kind}`),
+  detail: holidayDetail(holiday),
 });
 
 const weekHolidayRunsOf = useWeekCache((week) =>
