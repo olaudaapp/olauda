@@ -114,7 +114,7 @@
         "mfa_off": "Not set up",
         "groups": "Groups"
       },
-      "superadmin_hint": "Superadmins can’t be banned or deleted.",
+      "superadmin_hint": "Superadmins can’t be banned, deleted, or signed out.",
       "owns_group": "Not possible while they own a group. Transfer ownership first.",
       "groups": "Groups and Roles",
       "no_groups": "Not in any group.",
@@ -143,7 +143,9 @@
       "change_role": "Couldn’t change the role.",
       "load": "Couldn’t load the users.",
       "load_user": "Couldn’t load the user.",
-      "delete": "Couldn’t delete the user."
+      "delete": "Couldn’t delete the user.",
+      "load_sessions": "Couldn’t load the signed-in devices.",
+      "sign_out_device": "Couldn’t sign out the device."
     },
     "confirm_reset_mfa": {
       "title": "Reset Two-Factor Authentication?",
@@ -152,7 +154,21 @@
     "success": {
       "delete": "User deleted."
     },
-    "description": "Manage every user account"
+    "description": "Manage every user account",
+    "sessions": {
+      "title": "Signed-In Devices",
+      "empty": "Not signed in on any device.",
+      "unknown": "Unknown",
+      "fields": {
+        "signed_in": "Signed In",
+        "last_active": "Last Active",
+        "ip_address": "IP Address",
+        "user_agent": "User Agent"
+      }
+    },
+    "confirm_sign_out_device": {
+      "description": "{browser} on {os} is signed out for {email}."
+    }
   },
   "groups": {
     "title": "Groups",
@@ -507,6 +523,7 @@
         "user_unbanned": "Admin: user unbanned",
         "user_deleted": "Admin: user deleted",
         "mfa_reset": "Admin: two-factor reset",
+        "device_signed_out": "Admin: device signed out",
         "group_banned": "Admin: group banned",
         "group_unbanned": "Admin: group unbanned",
         "group_deleted": "Admin: group deleted",

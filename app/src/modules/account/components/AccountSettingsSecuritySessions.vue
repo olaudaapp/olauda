@@ -1,38 +1,37 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import { Laptop, Smartphone, Monitor, Trash2, LogOut } from '@lucide/vue';
+import { Trash2, LogOut } from '@lucide/vue';
 import api, { unwrap } from '@/api/client';
 import type { SessionInfo } from '@/api/schema';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/common/utils/formatDate';
 import { useToast } from '@/common/composables/useToast';
-import { parseUserAgent as parseDeviceUserAgent } from '@/common/utils/userAgent';
+import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import AccountSessionRow from '@/modules/account/components/AccountSessionRow.vue';
 import {
   accountKeys,
   sessionsQuery,
 } from '@/modules/account/utils/accountQueries';
+import { sessionDevice } from '@/modules/account/utils/sessions';
 
 const { t } = useI18n();
 const confirmModal = useConfirmModal();
 const toast = useToast();
 const queryClient = useQueryClient();
 
+const query = useQuery(sessionsQuery());
 const {
   data,
   isPending: loading,
   isError: loadFailed,
-  error: loadError,
   refetch: fetchSessions,
-} = useQuery(sessionsQuery());
+} = query;
+
+useLoadErrorToast(query, () => t('account.errors.load_sessions'));
 
 const sessions = computed(() => data.value?.sessions ?? []);
-const revokingId = ref<string | null>(null);
-
-watch(loadError, (error) => {
-  if (error) toast.error(t('account.errors.load_sessions'));
-});
 
 function isCurrentSession(session: SessionInfo): boolean {
   return session.familyId === data.value?.currentFamilyId;
@@ -51,6 +50,9 @@ const revoke = useMutation({
   onError: () => toast.error(t('account.errors.sign_out_device')),
   onSettled: sessionsChanged,
 });
+const revokingId = computed(() =>
+  revoke.isPending.value ? (revoke.variables.value?.familyId ?? null) : null,
+);
 
 const revokeOthers = useMutation({
   mutationFn: () => unwrap(api.POST('/auth/logout-others')),
@@ -62,19 +64,14 @@ const revokingAll = revokeOthers.isPending;
 async function revokeSession(session: SessionInfo) {
   const isConfirmed = await confirmModal.ask({
     title: t('account.sessions.confirm_sign_out.title'),
-    content: t('account.sessions.confirm_sign_out.description', {
-      browser: parseUserAgent(session.userAgent).browser,
-      os: parseUserAgent(session.userAgent).os,
-    }),
+    content: t(
+      'account.sessions.confirm_sign_out.description',
+      sessionDevice(session.userAgent, t),
+    ),
     submitText: t('auth.actions.sign_out'),
     danger: true,
   });
-  if (!isConfirmed) return;
-
-  revokingId.value = session.familyId;
-  revoke.mutate(session, {
-    onSettled: () => (revokingId.value = null),
-  });
+  if (isConfirmed) revoke.mutate(session);
 }
 
 async function logoutAllOtherSessions() {
@@ -85,19 +82,6 @@ async function logoutAllOtherSessions() {
     danger: true,
   });
   if (isConfirmed) revokeOthers.mutate();
-}
-
-function parseUserAgent(ua: string | null | undefined): {
-  browser: string;
-  os: string;
-  isMobile: boolean;
-} {
-  const parsed = parseDeviceUserAgent(ua);
-  return {
-    browser: parsed.browser ?? t('account.sessions.unknown_browser'),
-    os: parsed.os ?? t('account.sessions.unknown_os'),
-    isMobile: parsed.isMobile,
-  };
 }
 </script>
 
@@ -143,63 +127,30 @@ function parseUserAgent(ua: string | null | undefined): {
       <div class="flex flex-col">
         <template v-for="(session, index) in sessions" :key="session.familyId">
           <div v-if="index > 0" class="separator ml-13"></div>
-          <div class="flex gap-3 items-center py-3">
-            <div
-              class="flex items-center justify-center size-10 text-on-ghost-muted shrink-0"
-              aria-hidden="true"
-            >
-              <component
-                :is="
-                  parseUserAgent(session.userAgent).isMobile
-                    ? Smartphone
-                    : parseUserAgent(session.userAgent).os !==
-                        t('account.sessions.unknown_os')
-                      ? Laptop
-                      : Monitor
-                "
-                :size="24"
-              />
-            </div>
-
-            <div class="flex flex-col flex-1 min-w-0">
-              <span class="text-base font-semibold text-on-ghost truncate">
-                {{
-                  t(
-                    'account.sessions.device',
-                    parseUserAgent(session.userAgent),
-                  )
-                }}
-              </span>
-              <span class="text-sm text-on-ghost-muted">
-                {{ session.location?.city ? `${session.location.city}, ` : ''
-                }}{{
-                  session.location?.country ||
-                  t('account.sessions.unknown_location')
-                }}
-                •
-                {{
-                  isCurrentSession(session)
-                    ? t('account.sessions.this_device')
-                    : formatDate(session.issuedAt)
-                }}
-              </span>
-            </div>
-
-            <BaseTooltip
-              v-if="!isCurrentSession(session)"
-              :content="t('account.actions.sign_out_device')"
-              placement="bottom"
-            >
-              <BaseButton
-                variant="ghost"
-                on="ghost"
-                :icon="Trash2"
-                :loading="revokingId === session.familyId"
-                :aria-label="t('account.actions.sign_out_device')"
-                @click="revokeSession(session)"
-              />
-            </BaseTooltip>
-          </div>
+          <AccountSessionRow :session="session">
+            <template #meta>
+              {{
+                isCurrentSession(session)
+                  ? t('account.sessions.this_device')
+                  : formatDate(session.issuedAt)
+              }}
+            </template>
+            <template v-if="!isCurrentSession(session)" #action>
+              <BaseTooltip
+                :content="t('account.actions.sign_out_device')"
+                placement="bottom"
+              >
+                <BaseButton
+                  variant="ghost"
+                  on="ghost"
+                  :icon="Trash2"
+                  :loading="revokingId === session.familyId"
+                  :aria-label="t('account.actions.sign_out_device')"
+                  @click="revokeSession(session)"
+                />
+              </BaseTooltip>
+            </template>
+          </AccountSessionRow>
         </template>
       </div>
     </template>
