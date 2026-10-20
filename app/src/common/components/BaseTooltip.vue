@@ -14,11 +14,9 @@ const props = withDefaults(
     content?: string;
     shortcut?: string[];
     disabled?: boolean;
-    debounce?: 'slow' | 'fast';
     placement?: Placement;
   }>(),
   {
-    debounce: 'fast',
     placement: 'right',
   },
 );
@@ -85,12 +83,11 @@ const transitionClasses = computed(() => {
 const show = () => {
   if (props.disabled || !props.content) return;
   clearTimers();
-  const delay = props.debounce === 'slow' ? 350 : 50;
 
   showTimeout = setTimeout(() => {
     updatePosition();
     isVisible.value = true;
-  }, delay);
+  }, 50);
 };
 
 const hide = () => {

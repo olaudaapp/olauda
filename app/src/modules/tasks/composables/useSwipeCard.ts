@@ -7,14 +7,7 @@ import {
 
 /** What a swipe button does. A full swipe runs the main one, shown across the whole strip past the commit point. */
 export type SwipeAction =
-  | 'archive'
-  | 'keep'
-  | 'delete'
-  | 'edit'
-  | 'duplicate'
-  | 'pin'
-  | 'unpin'
-  | 'menu';
+  'archive' | 'keep' | 'delete' | 'edit' | 'pin' | 'unpin' | 'menu';
 
 /** An icon-only `BaseButton` at its default size (`size-10`). */
 export const SWIPE_BUTTON_SIZE = 40;

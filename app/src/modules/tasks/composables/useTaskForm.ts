@@ -537,7 +537,6 @@ export function useTaskForm(
     t,
     groupId,
     canChooseGroup,
-    targetGroup,
     typeTabItems,
     activeType,
     imgImages,

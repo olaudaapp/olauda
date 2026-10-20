@@ -3048,7 +3048,6 @@ export interface components {
         IpLocation: {
             city?: string | null;
             country?: string | null;
-            countryCode?: string | null;
         };
         ItemDto: {
             /** Format: uuid */
@@ -3080,7 +3079,6 @@ export interface components {
             createdByName?: string | null;
             /** @description Only for superadmins, who need it to follow up on reports. */
             createdByEmail?: string | null;
-            timeColor: components["schemas"]["TimeColor"];
             editorNote: string;
             /** Format: date-time */
             createdAt: string;
@@ -3611,11 +3609,6 @@ export interface components {
          * @enum {string}
          */
         Theme: "system" | "light" | "dark";
-        /**
-         * @description How close a task is to its due date.
-         * @enum {string}
-         */
-        TimeColor: "expired" | "danger" | "warn" | "normal" | "ok";
         TodoCompletionDto: {
             /** Format: uuid */
             id: string;
@@ -3970,7 +3963,6 @@ export type SystemAnnouncementDto = components['schemas']['SystemAnnouncementDto
 export type SystemAnnouncementStatus = components['schemas']['SystemAnnouncementStatus'];
 export type TaskPreferencesDto = components['schemas']['TaskPreferencesDto'];
 export type Theme = components['schemas']['Theme'];
-export type TimeColor = components['schemas']['TimeColor'];
 export type TodoCompletionDto = components['schemas']['TodoCompletionDto'];
 export type TodoContentDto = components['schemas']['TodoContentDto'];
 export type TodoDto = components['schemas']['TodoDto'];

@@ -7,6 +7,7 @@ import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { isAltLetter } from '@/shell/utils/shortcutKeys';
 
 export function useAppShortcuts() {
   const searchModal = useSearchModal();
@@ -27,37 +28,40 @@ export function useAppShortcuts() {
     }
   });
 
-  onKeyStroke(['n', 'N'], (e: KeyboardEvent) => {
-    if (!userStore.user) return;
-    if (!canStartAction('create_items')) return;
+  onKeyStroke(
+    (e) => isAltLetter(e, 'n'),
+    (e: KeyboardEvent) => {
+      if (!userStore.user) return;
+      if (!canStartAction('create_items')) return;
 
-    if (e.altKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       withGroup((groupId) => taskFormModal.openNew(groupId), 'create_items');
-    }
-  });
+    },
+  );
 
-  onKeyStroke(['p', 'P'], (e: KeyboardEvent) => {
-    if (!userStore.user) return;
+  onKeyStroke(
+    (e) => isAltLetter(e, 'p'),
+    (e: KeyboardEvent) => {
+      if (!userStore.user) return;
 
-    if (e.altKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       privateTaskFormModal.openNew();
-    }
-  });
+    },
+  );
 
-  onKeyStroke(['a', 'A'], (e: KeyboardEvent) => {
-    if (!userStore.user) return;
-    if (!canInAnyGroup('manage_announcements')) return;
+  onKeyStroke(
+    (e) => isAltLetter(e, 'a'),
+    (e: KeyboardEvent) => {
+      if (!userStore.user) return;
+      if (!canInAnyGroup('manage_announcements')) return;
 
-    if (e.altKey && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       withGroup(
         (groupId) => announcementFormModal.openFor(groupId),
         'manage_announcements',
       );
-    }
-  });
+    },
+  );
 
   onKeyStroke(['g', 'G'], (e: KeyboardEvent) => {
     if (!userStore.user) return;

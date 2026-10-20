@@ -122,12 +122,6 @@ export function useCourseSetup(groupId: string) {
     );
   }
 
-  /** Starts the choice over from the default levels and no picks. */
-  function reset() {
-    resetLevels();
-    picks.value = new Map();
-  }
-
   const canToggleCourse = (courseId: string) =>
     resolver.value.isPickable(resolution.value, courseId);
 
@@ -169,8 +163,6 @@ export function useCourseSetup(groupId: string) {
   );
 
   return {
-    reset,
-    subjects,
     levelOptions,
     levelChoiceSubjects,
     levels,

@@ -2,12 +2,6 @@ export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// An explicit `behavior: 'smooth'` overrides the stylesheet's
-// `scroll-behavior: auto`, so scripted scrolls have to opt out themselves.
-export function preferredScrollBehavior(): ScrollBehavior {
-  return prefersReducedMotion() ? 'auto' : 'smooth';
-}
-
 /**
  * Decelerates hard from a fast start, the way an iOS sheet glides into place.
  * Shared by slides and page turns so they all move as one material.

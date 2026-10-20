@@ -9,6 +9,7 @@ import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import { useToast } from '@/common/composables/useToast';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { inviteRoute } from '@/modules/groups/utils/invites';
+import { groupMemberRoute } from '@/modules/groups/utils/routes';
 import type { GroupInviteLog } from '@/modules/groups/types';
 import { useGroupInvites } from '@/modules/groups/composables/useGroupInvites';
 
@@ -151,16 +152,30 @@ function getInviteUrl(token: string): string {
             <td>
               <template v-if="invite.usedAt"
                 >{{ t('groups.invites.used_by') }}
-                <strong>{{
-                  invite.usedByName || t('common.select.unknown')
-                }}</strong>
+                <strong>
+                  <BaseLink
+                    v-if="invite.usedBy && invite.usedByName"
+                    :to="groupMemberRoute(groupId, invite.usedBy)"
+                    >{{ invite.usedByName }}</BaseLink
+                  >
+                  <template v-else>{{
+                    invite.usedByName || t('common.select.unknown')
+                  }}</template>
+                </strong>
                 ({{ formatDate(invite.usedAt) }})
               </template>
               <template v-else-if="invite.revokedAt"
                 >{{ t('groups.invites.revoked_by') }}
-                <strong>{{
-                  invite.revokedByName || t('common.select.unknown')
-                }}</strong>
+                <strong>
+                  <BaseLink
+                    v-if="invite.revokedBy && invite.revokedByName"
+                    :to="groupMemberRoute(groupId, invite.revokedBy)"
+                    >{{ invite.revokedByName }}</BaseLink
+                  >
+                  <template v-else>{{
+                    invite.revokedByName || t('common.select.unknown')
+                  }}</template>
+                </strong>
                 ({{ formatDate(invite.revokedAt) }})
               </template>
               <template v-else>

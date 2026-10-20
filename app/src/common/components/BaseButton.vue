@@ -9,7 +9,6 @@ export interface Props {
   on?: 'ghost' | 'action' | 'danger';
   full?: boolean;
   form?: boolean;
-  formId?: string;
   icon?: Component;
   iconPlacement?: 'leading' | 'trailing';
   iconClasses?: string;
@@ -31,7 +30,6 @@ const props = withDefaults(defineProps<Props>(), {
   on: 'ghost',
   full: false,
   form: false,
-  formId: undefined,
   icon: undefined,
   iconPlacement: 'leading',
   iconClasses: '',
@@ -100,7 +98,6 @@ defineExpose({
     ref="buttonEl"
     v-wave="!(disabled || loading)"
     :type="type"
-    :form="formId"
     :disabled="disabled || loading"
     :class="[
       classes,

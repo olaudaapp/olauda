@@ -5,12 +5,10 @@ import { BULLET_MARKER } from '@/common/utils/bullets';
 const props = withDefaults(
   defineProps<{
     id: string;
-    required?: boolean;
     rows?: string | number;
     maxRows?: string | number;
   }>(),
   {
-    required: false,
     rows: '4',
     maxRows: undefined,
   },
@@ -70,7 +68,6 @@ defineExpose({
       :class="{ 'auto-grow': props.maxRows }"
       :style="props.maxRows ? { '--max-rows': props.maxRows } : undefined"
       :rows="props.rows"
-      :aria-required="props.required"
       v-bind="$attrs"
       @scroll="handleScroll"
     ></textarea>

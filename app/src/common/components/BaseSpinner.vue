@@ -9,14 +9,14 @@ const props = withDefaults(
     on?: 'action' | 'ghost' | 'input' | 'danger' | 'success';
     color?: string;
     size?: string;
-    borderThickness?: string;
   }>(),
   {
     on: 'ghost',
     size: '16px',
-    borderThickness: '2px',
   },
 );
+
+const STROKE_WIDTH = '2px';
 
 const activeColor = computed(() => {
   if (props.color) return props.color;
@@ -28,10 +28,8 @@ const activeColor = computed(() => {
 });
 
 const sizeNum = computed(() => parseFloat(props.size || '16'));
-const strokeNum = computed(() => parseFloat(props.borderThickness || '2'));
-const radius = computed(() =>
-  Math.max(1, (sizeNum.value - strokeNum.value) / 2),
-);
+const strokeNum = parseFloat(STROKE_WIDTH);
+const radius = computed(() => Math.max(1, (sizeNum.value - strokeNum) / 2));
 const center = computed(() => sizeNum.value / 2);
 </script>
 
@@ -50,7 +48,7 @@ const center = computed(() => sizeNum.value / 2);
       :cy="center"
       :r="radius"
       :stroke="activeColor"
-      :stroke-width="borderThickness"
+      :stroke-width="STROKE_WIDTH"
       stroke-opacity="0"
       class="fill-none transition-colors duration-300"
     />
@@ -59,7 +57,7 @@ const center = computed(() => sizeNum.value / 2);
       :cy="center"
       :r="radius"
       :stroke="activeColor"
-      :stroke-width="borderThickness"
+      :stroke-width="STROKE_WIDTH"
       pathLength="100"
       class="fill-none spinner-fg transition-colors duration-300"
       stroke-linecap="round"

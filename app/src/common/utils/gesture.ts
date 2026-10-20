@@ -40,14 +40,10 @@ export const MIN_GLIDE_MS = 200;
 export type Axis = 'x' | 'y';
 
 /** The axis a touch has committed to, or null while it is still within the slop. */
-export function lockAxis(
-  dx: number,
-  dy: number,
-  slop = TOUCH_SLOP,
-): Axis | null {
+export function lockAxis(dx: number, dy: number): Axis | null {
   const x = Math.abs(dx);
   const y = Math.abs(dy);
-  if (Math.max(x, y) < slop) return null;
+  if (Math.max(x, y) < TOUCH_SLOP) return null;
   return x > y ? 'x' : 'y';
 }
 
@@ -114,25 +110,22 @@ export class VelocityTracker {
     this.samples = [];
   }
 
-  /**
-   * Per ms at `now`. `toPosition` maps each recorded value first, for a
-   * gesture that only knows how its samples translate once it ends.
-   */
-  velocity(now: number, toPosition: (value: number) => number = (v) => v) {
-    const recent = this.samples
-      .filter((sample) => now - sample.time <= VELOCITY_WINDOW_MS)
-      .map(({ time, value }) => ({ time, position: toPosition(value) }));
+  /** Per ms at `now`. */
+  velocity(now: number) {
+    const recent = this.samples.filter(
+      (sample) => now - sample.time <= VELOCITY_WINDOW_MS,
+    );
     if (recent.length < 2) return 0;
 
     const meanTime =
       recent.reduce((sum, sample) => sum + sample.time, 0) / recent.length;
-    const meanPosition =
-      recent.reduce((sum, sample) => sum + sample.position, 0) / recent.length;
+    const meanValue =
+      recent.reduce((sum, sample) => sum + sample.value, 0) / recent.length;
 
     let covariance = 0;
     let variance = 0;
-    for (const { time, position } of recent) {
-      covariance += (time - meanTime) * (position - meanPosition);
+    for (const { time, value } of recent) {
+      covariance += (time - meanTime) * (value - meanValue);
       variance += (time - meanTime) ** 2;
     }
 

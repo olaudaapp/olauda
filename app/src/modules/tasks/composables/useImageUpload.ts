@@ -42,7 +42,6 @@ const maxBytesOf = (file: File) =>
 const images = ref<TaskFile[]>([]);
 const uploading = ref(false);
 const uploadError = ref('');
-const uploadSuccess = ref(false);
 
 /** Uploads attach to items of the current `groupId`. */
 export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
@@ -97,7 +96,6 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
     images.value = [...initialImages];
     uploading.value = false;
     uploadError.value = '';
-    uploadSuccess.value = false;
   }
 
   /** Without an `itemId` the images belong to a task not created yet. */
@@ -128,7 +126,6 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
 
     uploading.value = true;
     uploadError.value = '';
-    uploadSuccess.value = false;
 
     const validFilesList = files.filter(isSupported);
 
@@ -203,7 +200,6 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
       if (itemId && uploaded > 0) reloadTasks();
 
       if (failures.length === 0) {
-        uploadSuccess.value = true;
         progressToast.dismiss();
       } else if (uploaded > 0) {
         // The quota does not lift on the next attempt, so the member learns
@@ -240,7 +236,6 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
   function uploadImage(itemType: TaskType, itemId?: string) {
     uploading.value = true;
     uploadError.value = '';
-    uploadSuccess.value = false;
 
     const input = document.createElement('input');
     input.type = 'file';
@@ -284,7 +279,6 @@ export function useImageUpload(groupId: MaybeRefOrGetter<string>) {
     images,
     uploading,
     uploadError,
-    uploadSuccess,
     init,
     uploadImage,
     uploadFiles,

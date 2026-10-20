@@ -262,5 +262,5 @@ export function useSwipeAway(
 
   watch(target, reset);
 
-  return { swipeStyle, isDragging, isGone, reset };
+  return { swipeStyle, isGone, reset };
 }

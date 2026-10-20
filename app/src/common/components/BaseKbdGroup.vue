@@ -4,11 +4,9 @@ import { usePlatform } from '@/common/composables/usePlatform';
 const props = withDefaults(
   defineProps<{
     keys: string[];
-    separator?: string;
     on?: 'ghost' | 'action';
   }>(),
   {
-    separator: '+',
     on: 'ghost',
   },
 );
@@ -48,7 +46,7 @@ const getDisplayKey = (key: string): string => {
         class="text-sm select-none font-sans"
         :class="'text-on-' + props.on + '-muted'"
       >
-        {{ separator }}
+        +
       </span>
     </template>
   </span>

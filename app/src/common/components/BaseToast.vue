@@ -54,7 +54,7 @@ const { isDragging, swipeTransform, swipeTransition } = useToastSwipe(
       for (const [id, el] of toastElements) {
         if (!el.contains(target)) continue;
         const isDismissible = toasts.some(
-          (toast) => toast.id === id && toast.dismissible,
+          (toast) => toast.id === id && !toast.progress,
         );
         return isDismissible ? { id, el } : null;
       }
@@ -334,7 +334,7 @@ const hitBoxHeight = computed(() => {
               </span>
             </div>
 
-            <span v-if="!toast.dismissible" class="w-2.5 shrink-0"></span>
+            <span v-if="toast.progress" class="w-2.5 shrink-0"></span>
             <BaseButton
               v-else
               size="sm"
@@ -367,9 +367,6 @@ const hitBoxHeight = computed(() => {
 <style scoped>
 .ease-out-expo {
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-.duration-400 {
-  transition-duration: 400ms;
 }
 
 .toast-stack-enter-active,

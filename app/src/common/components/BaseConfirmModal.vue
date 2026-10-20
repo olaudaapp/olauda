@@ -12,7 +12,6 @@ withDefaults(
   defineProps<{
     title: string;
     submitText?: string;
-    loading?: boolean;
     danger?: boolean;
     open: boolean;
     /**
@@ -22,7 +21,6 @@ withDefaults(
     elevated?: boolean;
   }>(),
   {
-    loading: false,
     danger: false,
     submitText: undefined,
     elevated: false,
@@ -35,7 +33,6 @@ withDefaults(
     :open="open"
     :elevated="elevated"
     :submit="() => $emit('confirm')"
-    :loading="loading"
     :danger="danger"
     :close-button="false"
     @cancel="$emit('cancel')"

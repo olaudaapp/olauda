@@ -63,8 +63,8 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
 
     const action = target.bannedAt ? 'unban' : 'ban';
     const confirmed = await confirmModal.ask({
-      title: t(`admin.groups.${action}_modal.title`),
-      content: t(`admin.groups.${action}_modal.content`, {
+      title: t(`admin.groups.confirm_${action}.title`),
+      content: t(`admin.groups.confirm_${action}.description`, {
         name: target.name,
       }),
       submitText: t(`admin.groups.actions.${action}`),

@@ -13,7 +13,6 @@ import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
 
 const props = defineProps<{
   label?: string;
-  value?: string;
   icon?: Component;
   disabled?: boolean;
 }>();
@@ -128,7 +127,6 @@ const submenuStyles = computed(() => ({
         <template v-if="$slots.value" #value
           ><slot name="value"></slot
         ></template>
-        <template v-else-if="value" #value>{{ value }}</template>
       </BaseMenuButton>
     </div>
 

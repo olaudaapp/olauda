@@ -124,7 +124,6 @@ export function useScheduleLesson(
   const changesLoaded = computed(() => substitutionsLoadedFor(week.value));
 
   return {
-    week,
     weekStart: computed(() => weekKeyOf(week.value)),
     loading,
     loadError: lessonsLoadError,
