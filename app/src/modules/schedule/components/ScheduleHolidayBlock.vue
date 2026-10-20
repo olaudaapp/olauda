@@ -9,7 +9,7 @@ defineProps<{
 
 <template>
   <div
-    class="flex flex-col items-center justify-center gap-1 rounded-lg bg-surface px-4 py-12 text-center [grid-row:2/-1]"
+    class="flex flex-col items-center justify-center gap-1 px-4 py-12 text-center [grid-row:2/-1]"
     :style="{ gridColumn }"
   >
     <span class="text-2xl font-bold text-balance text-on-ghost">

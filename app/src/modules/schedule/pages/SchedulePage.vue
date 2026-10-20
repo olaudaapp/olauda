@@ -520,7 +520,8 @@ const skeletonRows = computed(() =>
 </script>
 
 <template>
-  <div class="p-4">
+  <!-- Fills the screen down to its bottom, which a swipe pages from. -->
+  <div class="flex flex-1 flex-col p-4">
     <!-- Wider screens page by weeks, with their own way back in the week nav. -->
     <AppPageActions v-if="isPhone" v-slot="{ size }">
       <BaseButton variant="glass" :size="size" @click="goToPage(defaultPage)">
@@ -558,7 +559,10 @@ const skeletonRows = computed(() =>
       {{ t('schedule.errors.load_holidays') }}
     </BaseLoadError>
 
+    <!-- The days reach through this page's padding and the tab bar's room. -->
     <ScheduleGrid
+      class="grow"
+      bottom-bleed-class="-mb-[calc(--spacing(4)+var(--tab-bar-height))] pb-[calc(--spacing(4)+var(--tab-bar-height))]"
       :pager="dayPager"
       :layout="shownWeekLayout"
       :week-layout="(week) => scheduleOfWeek(week).weekLayout"
