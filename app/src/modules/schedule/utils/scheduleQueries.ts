@@ -62,6 +62,12 @@ export const substitutionsQuery = (groupId: string, weeks: WeekRange) =>
       ),
   });
 
+/*
+ * The server refreshes holidays once a day, and another location reloads
+ * them through the schedule's live update, so they stay fresh that long.
+ */
+const HOLIDAYS_STALE_MS = 24 * 60 * 60 * 1000;
+
 /** The holidays touching the year, including runs from or into its neighbours. */
 export const holidaysQuery = (groupId: string, year: number) =>
   queryOptions({
@@ -73,4 +79,5 @@ export const holidaysQuery = (groupId: string, year: number) =>
           signal,
         }),
       ),
+    staleTime: HOLIDAYS_STALE_MS,
   });

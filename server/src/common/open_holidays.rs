@@ -1,37 +1,35 @@
 //! Client for the OpenHolidays API (openholidaysapi.org), which publishes the
 //! public and school holidays of a few dozen countries, down to their states,
-//! cantons and towns. What it publishes rarely changes, so each answer is kept
-//! for a day and shared by every group that needs it.
+//! cantons and towns. What it publishes rarely changes, so its answers are
+//! kept and shared by every group that needs them, see `kept`.
+
+mod kept;
 
 use chrono::NaiveDate;
+use kept::{Ask, KeptAnswers};
 use reqwest::Client;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use std::{
-    collections::HashMap,
-    hash::Hash,
-    sync::{Arc, Mutex, PoisonError},
-    time::{Duration, Instant},
-};
+use sqlx::PgPool;
+use std::sync::Arc;
 
 const API_BASE: &str = "https://openholidaysapi.org";
-const CACHE_TTL: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// A name in each language the app speaks. OpenHolidays names many places
 /// only in their own languages, which then stand in.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LocalizedName {
     pub de: String,
     pub en: String,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Country {
     pub code: String,
     pub name: LocalizedName,
 }
 
 /// A state, canton, district or town, with the places inside it.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Subdivision {
     pub code: String,
     pub name: LocalizedName,
@@ -42,14 +40,14 @@ pub struct Subdivision {
 
 /// Places that share school holidays across subdivisions, such as a Dutch
 /// region or a Belgian language community.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HolidayGroup {
     pub code: String,
     pub name: LocalizedName,
 }
 
 /// Everything a country's holidays can be narrowed down to.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Areas {
     pub subdivisions: Vec<Subdivision>,
     pub groups: Vec<HolidayGroup>,
@@ -115,7 +113,7 @@ fn contains_subdivision(subdivisions: &[Subdivision], code: &str) -> bool {
         .any(|s| s.code == code || contains_subdivision(&s.children, code))
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, utoipa::ToSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum HolidayKind {
     Public,
@@ -124,7 +122,7 @@ pub enum HolidayKind {
 
 /// A day or run of days without school somewhere in a country, both dates
 /// included, with where it applies.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Holiday {
     pub kind: HolidayKind,
     pub start_date: NaiveDate,
@@ -295,33 +293,14 @@ fn days_off(api: Vec<ApiHoliday>) -> Vec<Holiday> {
         .collect()
 }
 
-/// Answers kept for a day; a failed fetch is not kept, so the next asks again.
-struct TtlCache<K, V: ?Sized> {
-    entries: Mutex<HashMap<K, (Instant, Arc<V>)>>,
-}
-
-impl<K: Eq + Hash, V: ?Sized> TtlCache<K, V> {
-    fn new() -> Self {
-        Self {
-            entries: Mutex::default(),
-        }
-    }
-
-    fn get(&self, key: &K) -> Option<Arc<V>> {
-        self.entries
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get(key)
-            .filter(|(at, _)| at.elapsed() < CACHE_TTL)
-            .map(|(_, value)| Arc::clone(value))
-    }
-
-    fn insert(&self, key: K, value: Arc<V>) {
-        self.entries
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .insert(key, (Instant::now(), value));
-    }
+/// Why OpenHolidays could not answer: it was unreachable, or what it answered
+/// before could not be read back.
+#[derive(Debug, thiserror::Error)]
+pub enum OpenHolidaysError {
+    #[error(transparent)]
+    Unreachable(#[from] reqwest::Error),
+    #[error(transparent)]
+    Database(#[from] sqlx::Error),
 }
 
 #[derive(Clone)]
@@ -329,27 +308,29 @@ pub struct OpenHolidays(Arc<Inner>);
 
 struct Inner {
     http: Client,
-    countries: TtlCache<(), [Country]>,
-    areas: TtlCache<String, Areas>,
-    holidays: TtlCache<(String, i32), [Holiday]>,
+    db: PgPool,
+    countries: KeptAnswers<Vec<Country>>,
+    areas: KeptAnswers<Areas>,
+    holidays: KeptAnswers<Vec<Holiday>>,
 }
 
-impl OpenHolidays {
-    pub fn new(http: Client) -> Self {
-        Self(Arc::new(Inner {
-            http,
-            countries: TtlCache::new(),
-            areas: TtlCache::new(),
-            holidays: TtlCache::new(),
-        }))
+#[derive(Clone)]
+struct CountriesAsk;
+
+impl Ask for CountriesAsk {
+    type Answer = Vec<Country>;
+
+    fn key(&self) -> String {
+        "countries".to_owned()
     }
 
-    pub async fn countries(&self) -> Result<Arc<[Country]>, reqwest::Error> {
-        if let Some(countries) = self.0.countries.get(&()) {
-            return Ok(countries);
-        }
-        let api: Vec<ApiCountry> = self.fetch("Countries", &[]).await?;
-        let countries: Arc<[Country]> = api
+    fn kept(client: &OpenHolidays) -> &KeptAnswers<Self::Answer> {
+        &client.0.countries
+    }
+
+    async fn fetch(&self, client: &OpenHolidays) -> Result<Self::Answer, reqwest::Error> {
+        let api: Vec<ApiCountry> = client.get("Countries", &[]).await?;
+        Ok(api
             .into_iter()
             .filter_map(|c| {
                 Some(Country {
@@ -357,23 +338,33 @@ impl OpenHolidays {
                     code: c.iso_code,
                 })
             })
-            .collect();
-        self.0.countries.insert((), Arc::clone(&countries));
-        Ok(countries)
+            .collect())
+    }
+}
+
+#[derive(Clone)]
+struct AreasAsk {
+    country: String,
+}
+
+impl Ask for AreasAsk {
+    type Answer = Areas;
+
+    fn key(&self) -> String {
+        format!("areas:{}", self.country)
     }
 
-    /// The country's subdivisions and groups. Callers check the country
-    /// against `countries` first, which bounds what is kept.
-    pub async fn areas(&self, country: &str) -> Result<Arc<Areas>, reqwest::Error> {
-        if let Some(areas) = self.0.areas.get(&country.to_owned()) {
-            return Ok(areas);
-        }
-        let query = [("countryIsoCode", country.to_owned())];
+    fn kept(client: &OpenHolidays) -> &KeptAnswers<Self::Answer> {
+        &client.0.areas
+    }
+
+    async fn fetch(&self, client: &OpenHolidays) -> Result<Self::Answer, reqwest::Error> {
+        let query = [("countryIsoCode", self.country.clone())];
         let (subdivisions, groups) = tokio::try_join!(
-            self.fetch::<Vec<ApiSubdivision>>("Subdivisions", &query),
-            self.fetch::<Vec<ApiGroup>>("Groups", &query),
+            client.get::<Vec<ApiSubdivision>>("Subdivisions", &query),
+            client.get::<Vec<ApiGroup>>("Groups", &query),
         )?;
-        let areas = Arc::new(Areas {
+        Ok(Areas {
             subdivisions: subdivisions
                 .into_iter()
                 .filter_map(ApiSubdivision::into_subdivision)
@@ -387,9 +378,64 @@ impl OpenHolidays {
                     })
                 })
                 .collect(),
-        });
-        self.0.areas.insert(country.to_owned(), Arc::clone(&areas));
-        Ok(areas)
+        })
+    }
+}
+
+#[derive(Clone)]
+struct HolidaysAsk {
+    country: String,
+    year: i32,
+}
+
+impl Ask for HolidaysAsk {
+    type Answer = Vec<Holiday>;
+
+    fn key(&self) -> String {
+        format!("holidays:{}:{}", self.country, self.year)
+    }
+
+    fn kept(client: &OpenHolidays) -> &KeptAnswers<Self::Answer> {
+        &client.0.holidays
+    }
+
+    async fn fetch(&self, client: &OpenHolidays) -> Result<Self::Answer, reqwest::Error> {
+        let year = self.year;
+        let query = [
+            ("countryIsoCode", self.country.clone()),
+            ("validFrom", format!("{year}-01-01")),
+            ("validTo", format!("{year}-12-31")),
+        ];
+        let (public, school) = tokio::try_join!(
+            client.get::<Vec<ApiHoliday>>("PublicHolidays", &query),
+            client.get::<Vec<ApiHoliday>>("SchoolHolidays", &query),
+        )?;
+        Ok(days_off(public.into_iter().chain(school).collect()))
+    }
+}
+
+impl OpenHolidays {
+    pub fn new(http: Client, db: PgPool) -> Self {
+        Self(Arc::new(Inner {
+            http,
+            db,
+            countries: KeptAnswers::new(),
+            areas: KeptAnswers::new(),
+            holidays: KeptAnswers::new(),
+        }))
+    }
+
+    pub async fn countries(&self) -> Result<Arc<Vec<Country>>, OpenHolidaysError> {
+        self.answer(CountriesAsk).await
+    }
+
+    /// The country's subdivisions and groups. Callers check the country
+    /// against `countries` first, which bounds what is kept.
+    pub async fn areas(&self, country: &str) -> Result<Arc<Areas>, OpenHolidaysError> {
+        self.answer(AreasAsk {
+            country: country.to_owned(),
+        })
+        .await
     }
 
     /// Every holiday of the country that touches the year, including runs
@@ -399,26 +445,15 @@ impl OpenHolidays {
         &self,
         country: &str,
         year: i32,
-    ) -> Result<Arc<[Holiday]>, reqwest::Error> {
-        let key = (country.to_owned(), year);
-        if let Some(holidays) = self.0.holidays.get(&key) {
-            return Ok(holidays);
-        }
-        let query = [
-            ("countryIsoCode", country.to_owned()),
-            ("validFrom", format!("{year}-01-01")),
-            ("validTo", format!("{year}-12-31")),
-        ];
-        let (public, school) = tokio::try_join!(
-            self.fetch::<Vec<ApiHoliday>>("PublicHolidays", &query),
-            self.fetch::<Vec<ApiHoliday>>("SchoolHolidays", &query),
-        )?;
-        let holidays: Arc<[Holiday]> = days_off(public.into_iter().chain(school).collect()).into();
-        self.0.holidays.insert(key, Arc::clone(&holidays));
-        Ok(holidays)
+    ) -> Result<Arc<Vec<Holiday>>, OpenHolidaysError> {
+        self.answer(HolidaysAsk {
+            country: country.to_owned(),
+            year,
+        })
+        .await
     }
 
-    async fn fetch<T: DeserializeOwned>(
+    async fn get<T: DeserializeOwned>(
         &self,
         endpoint: &str,
         query: &[(&str, String)],
