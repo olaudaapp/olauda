@@ -21,11 +21,17 @@ const props = withDefaults(
      * from the edge of the screen instead of the edge of the content.
      */
     bleedClass?: string;
+    /**
+     * Pulls the days down through the padding below them as well, so a swipe
+     * anywhere down to the bottom of the screen still turns them.
+     */
+    bottomBleedClass?: string;
   }>(),
   {
     tabCaption: undefined,
     currentPage: null,
     bleedClass: '-mx-4 px-4',
+    bottomBleedClass: undefined,
   },
 );
 
@@ -152,10 +158,16 @@ const panels = computed(() => {
       </div>
     </div>
 
-    <div class="overflow-hidden" :class="bleedClass">
+    <!-- Clipped only from the side, so the track can reach below it. -->
+    <div class="flex grow flex-col overflow-x-clip" :class="bleedClass">
       <!-- Both days share one cell, so the track holds the taller of them
-           while they slide instead of cutting the incoming day off. -->
-      <div ref="trackRef" class="grid touch-pan-y">
+           while they slide instead of cutting the incoming day off. It grows
+           with the space it is given, which a swipe turns the days in too. -->
+      <div
+        ref="trackRef"
+        class="grid grow touch-pan-y"
+        :class="bottomBleedClass"
+      >
         <div
           v-for="{ page, day, week, panel } in panels"
           :key="page"

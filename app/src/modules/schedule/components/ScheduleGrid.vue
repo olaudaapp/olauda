@@ -48,6 +48,7 @@ const props = withDefaults(
     currentPage?: number | null;
     clickableDays?: boolean;
     bleedClass?: string;
+    bottomBleedClass?: string;
   }>(),
   {
     dayLayout: undefined,
@@ -62,6 +63,7 @@ const props = withDefaults(
     currentPage: null,
     clickableDays: false,
     bleedClass: undefined,
+    bottomBleedClass: undefined,
   },
 );
 
@@ -153,6 +155,7 @@ function onDayClick(day: number, event: MouseEvent) {
     :panel-of="phonePanelOf"
     :current-page="currentPage"
     :bleed-class="bleedClass"
+    :bottom-bleed-class="bottomBleedClass"
   >
     <template #default="{ day, week, page, panel }">
       <ScheduleStartTimeColumn
@@ -179,7 +182,7 @@ function onDayClick(day: number, event: MouseEvent) {
   <BaseTableWrapper v-else>
     <div
       ref="weekTrackRef"
-      class="relative min-w-fit overflow-x-clip touch-pan-y"
+      class="relative min-h-full min-w-fit overflow-x-clip touch-pan-y"
     >
       <div
         v-for="{ week, layout: panelLayout } in weekPanels"

@@ -53,6 +53,8 @@ export function useSchedulePager(pageCount?: number) {
    * once it settles. It drops instead to the top of the view, kept within the
    * track, and at least as far as the window could no longer stay scrolled;
    * the window scrolls back by as much as it turns, so the page stays put.
+   * It never drops further than the window is scrolled: the window could not
+   * scroll back by more, and the page would jump up once it settles.
    */
   const dropIntoView = (page: number) => {
     const track = trackRef.value;
@@ -69,7 +71,11 @@ export function useSchedulePager(pageCount?: number) {
       window.scrollY;
     const room = active.offsetHeight - incoming.offsetHeight;
     if (room <= 0) return 0;
-    return Math.min(room, Math.max(0, scrolledPast, room - scrollLeft));
+    return Math.min(
+      room,
+      window.scrollY,
+      Math.max(0, scrolledPast, room - scrollLeft),
+    );
   };
 
   watch(
