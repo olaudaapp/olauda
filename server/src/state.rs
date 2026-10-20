@@ -44,7 +44,7 @@ impl AppState {
         let cloudinary = Cloudinary::new(http.clone(), &config);
         let gotenberg = Gotenberg::new(http.clone(), &config.gotenberg_url);
         let hetzner = HetznerCloud::new(http.clone(), &config.hetzner);
-        let holidays = OpenHolidays::new(http.clone());
+        let holidays = OpenHolidays::new(http.clone(), db.clone());
         let jwt = JwtService::new(&config);
 
         let email = EmailService::new(

@@ -1,6 +1,6 @@
 use super::dto::{HolidayAreasDto, HolidayCountryDto, HolidayDto, HolidayRegionDto};
 use crate::{
-    common::open_holidays::{HolidayRegion, OpenHolidays},
+    common::open_holidays::{HolidayRegion, OpenHolidays, OpenHolidaysError},
     error::{AppError, AppResult, ErrorCode},
     state::AppState,
 };
@@ -12,11 +12,18 @@ pub struct HolidayService {
     open_holidays: OpenHolidays,
 }
 
-fn unreachable(err: reqwest::Error) -> AppError {
-    tracing::warn!("OpenHolidays could not be reached: {err}");
-    AppError::Upstream {
-        code: ErrorCode::HolidaysUnreachable,
-        message: "The holidays could not be loaded.",
+impl From<OpenHolidaysError> for AppError {
+    fn from(err: OpenHolidaysError) -> Self {
+        match err {
+            OpenHolidaysError::Unreachable(err) => {
+                tracing::warn!("OpenHolidays could not be reached: {err}");
+                Self::Upstream {
+                    code: ErrorCode::HolidaysUnreachable,
+                    message: "The holidays could not be loaded.",
+                }
+            }
+            OpenHolidaysError::Database(err) => Self::Database(err),
+        }
     }
 }
 
@@ -29,17 +36,13 @@ impl HolidayService {
     }
 
     pub async fn countries(&self) -> AppResult<Vec<HolidayCountryDto>> {
-        let countries = self.open_holidays.countries().await.map_err(unreachable)?;
+        let countries = self.open_holidays.countries().await?;
         Ok(countries.iter().map(Into::into).collect())
     }
 
     pub async fn areas(&self, country: &str) -> AppResult<HolidayAreasDto> {
         self.ensure_known_country(country).await?;
-        let areas = self
-            .open_holidays
-            .areas(country)
-            .await
-            .map_err(unreachable)?;
+        let areas = self.open_holidays.areas(country).await?;
         Ok(HolidayAreasDto {
             subdivisions: areas.subdivisions.iter().map(Into::into).collect(),
             groups: areas.groups.iter().map(Into::into).collect(),
@@ -51,8 +54,7 @@ impl HolidayService {
         self.ensure_known_country(&region.country).await?;
         self.open_holidays
             .areas(&region.country)
-            .await
-            .map_err(unreachable)?
+            .await?
             .region(
                 &region.country,
                 region.subdivision.as_deref(),
@@ -64,7 +66,7 @@ impl HolidayService {
     /// Unknown codes are refused before they reach OpenHolidays, which keeps
     /// what the server caches to the countries that exist.
     async fn ensure_known_country(&self, country: &str) -> AppResult<()> {
-        let countries = self.open_holidays.countries().await.map_err(unreachable)?;
+        let countries = self.open_holidays.countries().await?;
         if countries.iter().any(|c| c.code == country) {
             Ok(())
         } else {
@@ -94,8 +96,7 @@ impl HolidayService {
         let holidays = self
             .open_holidays
             .holidays_of_year(region.country(), year)
-            .await
-            .map_err(unreachable)?;
+            .await?;
 
         Ok(holidays
             .iter()

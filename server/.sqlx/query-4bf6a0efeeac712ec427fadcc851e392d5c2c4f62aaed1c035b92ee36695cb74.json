@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO open_holidays_answers (key, answer, fetched_at)\n                   VALUES ($1, $2, $3)\n                   ON CONFLICT (key) DO UPDATE\n                   SET answer = EXCLUDED.answer, fetched_at = EXCLUDED.fetched_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Jsonb",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4bf6a0efeeac712ec427fadcc851e392d5c2c4f62aaed1c035b92ee36695cb74"
+}
