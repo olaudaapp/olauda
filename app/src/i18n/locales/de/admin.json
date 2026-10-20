@@ -114,7 +114,7 @@
         "mfa_off": "Nicht eingerichtet",
         "groups": "Gruppen"
       },
-      "superadmin_hint": "Superadmins können weder gesperrt noch gelöscht werden.",
+      "superadmin_hint": "Superadmins können weder gesperrt noch gelöscht noch abgemeldet werden.",
       "owns_group": "Nicht möglich, solange die Person eine Gruppe besitzt. Übertrage zuerst den Besitz.",
       "groups": "Gruppen und Rollen",
       "no_groups": "In keiner Gruppe.",
@@ -143,7 +143,9 @@
       "change_role": "Die Rolle konnte nicht geändert werden.",
       "load": "Die Benutzer konnten nicht geladen werden.",
       "load_user": "Der Benutzer konnte nicht geladen werden.",
-      "delete": "Der Benutzer konnte nicht gelöscht werden."
+      "delete": "Der Benutzer konnte nicht gelöscht werden.",
+      "load_sessions": "Die angemeldeten Geräte konnten nicht geladen werden.",
+      "sign_out_device": "Das Gerät konnte nicht abgemeldet werden."
     },
     "confirm_reset_mfa": {
       "title": "Zwei-Faktor-Authentifizierung zurücksetzen?",
@@ -152,7 +154,21 @@
     "success": {
       "delete": "Benutzer gelöscht."
     },
-    "description": "Alle Benutzerkonten verwalten"
+    "description": "Alle Benutzerkonten verwalten",
+    "sessions": {
+      "title": "Angemeldete Geräte",
+      "empty": "Auf keinem Gerät angemeldet.",
+      "unknown": "Unbekannt",
+      "fields": {
+        "signed_in": "Angemeldet",
+        "last_active": "Zuletzt aktiv",
+        "ip_address": "IP-Adresse",
+        "user_agent": "User-Agent"
+      }
+    },
+    "confirm_sign_out_device": {
+      "description": "{browser} auf {os} wird für {email} abgemeldet."
+    }
   },
   "groups": {
     "title": "Gruppen",
@@ -507,6 +523,7 @@
         "user_unbanned": "Admin: Benutzer entsperrt",
         "user_deleted": "Admin: Benutzer gelöscht",
         "mfa_reset": "Admin: Zwei-Faktor zurückgesetzt",
+        "device_signed_out": "Admin: Gerät abgemeldet",
         "group_banned": "Admin: Gruppe gesperrt",
         "group_unbanned": "Admin: Gruppe entsperrt",
         "group_deleted": "Admin: Gruppe gelöscht",

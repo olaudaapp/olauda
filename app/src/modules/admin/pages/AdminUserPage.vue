@@ -7,6 +7,7 @@ import { useAdminUser } from '@/modules/admin/composables/useAdminUser';
 import { useAdminUserActions } from '@/modules/admin/composables/useAdminUserActions';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import AdminUserMemberships from '@/modules/admin/components/AdminUserMemberships.vue';
+import AdminUserSessions from '@/modules/admin/components/AdminUserSessions.vue';
 
 const props = defineProps<{
   userId: string;
@@ -203,6 +204,11 @@ watchEffect(() => {
           :changing-group-id="changingGroupId"
           @change-role="changeRole"
         />
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h3>{{ t('admin.users.sessions.title') }}</h3>
+        <AdminUserSessions :user="user" />
       </section>
     </div>
   </div>

@@ -4,7 +4,7 @@ use crate::{
         security_notice,
         service::security_changed,
         session_context::is_superadmin,
-        token::{ADMIN_REVOKE, TokenService},
+        token::{ADMIN_REVOKE, SessionInfo, TokenService},
     },
     common::{
         client::ClientInfo,
@@ -823,6 +823,56 @@ impl SuperAdminService {
             target_id,
             SecurityNotice::TwoFactorResetBySupport,
         );
+
+        Ok(())
+    }
+
+    pub async fn list_user_sessions(&self, target_id: Uuid) -> AppResult<Vec<SessionInfo>> {
+        self.tokens.list_active_sessions(target_id).await
+    }
+
+    /// Ends one session of the user. Superadmins' sessions stay theirs to
+    /// end, so one superadmin cannot lock another out.
+    pub async fn sign_out_user_session(
+        &self,
+        target_id: Uuid,
+        session_id: Uuid,
+        admin_id: Uuid,
+        client: &ClientInfo,
+    ) -> AppResult<()> {
+        if is_superadmin(&self.db, target_id).await? {
+            return Err(AppError::bad_request(
+                "Admins cannot be signed out by another admin.",
+            ));
+        }
+
+        let mut tx = self.db.begin().await?;
+
+        let ended = self
+            .tokens
+            .revoke_own_session(&mut *tx, target_id, session_id, ADMIN_REVOKE)
+            .await?;
+        if !ended {
+            return Err(AppError::not_found("Session not found."));
+        }
+
+        SecurityEvent::new(SecurityEventKind::AdminDeviceSignedOut)
+            .user(target_id)
+            .actor(admin_id)
+            .client(client)
+            .metadata(json!({ "sessionId": session_id }))
+            .record(&mut *tx)
+            .await?;
+
+        publish(
+            &mut *tx,
+            [
+                security_changed(target_id),
+                Notice::admin(AdminTopic::Users),
+            ],
+        )
+        .await?;
+        tx.commit().await?;
 
         Ok(())
     }

@@ -42,6 +42,8 @@ export const adminKeys = {
   user: (userId: string) => [...adminKeys.userDetails(), userId] as const,
   userMemberships: (userId: string) =>
     [...adminKeys.user(userId), 'groups'] as const,
+  userSessions: (userId: string) =>
+    [...adminKeys.user(userId), 'sessions'] as const,
   groups: () => [...adminKeys.all, 'groups'] as const,
   groupLists: () => [...adminKeys.groups(), 'list'] as const,
   groupList: (query: AdminGroupListQuery) =>
@@ -207,6 +209,18 @@ export const adminUserMembershipsQuery = (userId: string) =>
     queryFn: ({ signal }) =>
       unwrap(
         api.GET('/admin/users/{id}/groups', {
+          params: { path: { id: userId } },
+          signal,
+        }),
+      ),
+  });
+
+export const adminUserSessionsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: adminKeys.userSessions(userId),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/admin/users/{id}/sessions', {
           params: { path: { id: userId } },
           signal,
         }),

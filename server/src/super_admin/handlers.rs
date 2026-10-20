@@ -10,6 +10,7 @@ use super::{
     },
 };
 use crate::{
+    auth::token::SessionInfo,
     common::{
         client::ClientInfo,
         extractors::SuperAdmin,
@@ -36,6 +37,14 @@ pub struct MembershipPath {
     /// The member.
     pub id: Uuid,
     pub group_id: Uuid,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Path)]
+pub struct UserSessionPath {
+    /// The user.
+    pub id: Uuid,
+    pub session_id: Uuid,
 }
 
 #[utoipa::path(
@@ -379,6 +388,46 @@ pub async fn change_membership_role(
     };
     groups
         .change_member_role(group_id, caller, id, role, &client)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    get,
+    path = "/admin/users/{id}/sessions",
+    tag = "admin",
+    params(("id" = Uuid, Path)),
+    responses((status = 200, body = Vec<SessionInfo>)),
+)]
+pub async fn list_user_sessions(
+    State(s): State<AppState>,
+    _: SuperAdmin,
+    Path(id): Path<Uuid>,
+) -> AppResult<Json<Vec<SessionInfo>>> {
+    Ok(Json(
+        SuperAdminService::from_state(&s)
+            .list_user_sessions(id)
+            .await?,
+    ))
+}
+
+/// Superadmins' sessions are refused; they end their own.
+#[utoipa::path(
+    delete,
+    path = "/admin/users/{id}/sessions/{session_id}",
+    tag = "admin",
+    params(UserSessionPath),
+    responses((status = 204)),
+)]
+pub async fn sign_out_user_session(
+    State(s): State<AppState>,
+    SuperAdmin(admin): SuperAdmin,
+    client: ClientInfo,
+    Path(UserSessionPath { id, session_id }): Path<UserSessionPath>,
+) -> AppResult<StatusCode> {
+    SuperAdminService::from_state(&s)
+        .sign_out_user_session(id, session_id, admin.user_id, &client)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

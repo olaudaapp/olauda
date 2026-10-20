@@ -12,6 +12,7 @@ use crate::{
     state::AppState,
 };
 use chrono::{DateTime, Utc};
+use futures_util::future::join_all;
 use ipnetwork::IpNetwork;
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -476,24 +477,28 @@ impl TokenService {
         let mut rows = rows;
         rows.sort_by_key(|r| std::cmp::Reverse(r.last_used_at));
 
-        let mut sessions = Vec::with_capacity(rows.len());
+        // Each lookup may take up to its timeout, so they run side by side
+        // instead of adding up across the sessions.
+        let locations = join_all(rows.iter().map(|row| async {
+            match row.ip_address.as_deref() {
+                Some(ip) => self.lookup_ip(ip).await,
+                None => None,
+            }
+        }))
+        .await;
 
-        for row in rows {
-            let location = if let Some(ip) = row.ip_address.as_deref() {
-                self.lookup_ip(ip).await
-            } else {
-                None
-            };
-
-            sessions.push(SessionInfo {
+        let sessions = rows
+            .into_iter()
+            .zip(locations)
+            .map(|(row, location)| SessionInfo {
                 family_id: row.family_id,
                 issued_at: row.issued_at,
                 last_used_at: row.last_used_at,
                 user_agent: row.user_agent,
                 ip_address: row.ip_address,
                 location,
-            });
-        }
+            })
+            .collect();
 
         Ok(sessions)
     }
