@@ -1052,7 +1052,10 @@ useTabBarHeight(navRef);
                 class="flex size-full items-center justify-center opacity-0"
               >
                 <!-- Laid out like a tab of the full bar, label below, so it
-                     can stand in for one while the bar opens. -->
+                     can stand in for one while the bar opens. The label is
+                     drawn as its own text shadow, blurred twice the filter
+                     radius for the same look: a blur filter on it shows a
+                     magenta line along its top edge in iOS Safari. -->
                 <span class="relative flex">
                   <component
                     :is="tab.icon"
@@ -1061,7 +1064,7 @@ useTabBarHeight(navRef);
                     aria-hidden="true"
                   />
                   <span
-                    class="absolute top-full left-1/2 mt-0.5 -translate-x-1/2 text-2xs font-medium whitespace-nowrap opacity-[var(--tab-label-opacity,0)] blur-(--tab-label-blur)"
+                    class="absolute top-full left-1/2 mt-0.5 -translate-x-1/2 text-2xs font-medium whitespace-nowrap text-transparent opacity-[var(--tab-label-opacity,0)] [text-shadow:0_0_calc(var(--tab-label-blur,0px)*2)_var(--color-on-ghost)]"
                     aria-hidden="true"
                     >{{ tab.label }}</span
                   >
