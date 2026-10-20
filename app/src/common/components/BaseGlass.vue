@@ -14,6 +14,7 @@ withDefaults(
 <template>
   <div
     class="pointer-events-none absolute inset-0 rounded-full"
+    data-glass
     aria-hidden="true"
   >
     <!-- A frosted, fully rounded glass surface filling its positioned parent,
@@ -22,6 +23,7 @@ withDefaults(
          behind it. -->
     <BaseGlassRefraction v-if="refraction" />
     <div
+      data-glass-surface
       class="absolute inset-0 rounded-full border border-ghost-border bg-surface/80 shadow-menu backdrop-blur-[2px] backdrop-saturate-150"
     ></div>
   </div>

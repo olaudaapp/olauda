@@ -26,6 +26,7 @@ const layerStyle = computed(() =>
   <div
     v-if="isChromium"
     ref="layerRef"
+    data-glass-refraction
     class="pointer-events-none absolute inset-0 rounded-full"
     :style="layerStyle"
     aria-hidden="true"

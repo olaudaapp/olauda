@@ -67,22 +67,15 @@ const target = computed(() =>
 </script>
 
 <template>
-  <!-- Docked, they pop in by scale alone: opacity would cut their glass off
-       from the page behind it until the transition ended. -->
+  <!-- Docked, the tab bar carries them over from the last page's actions. -->
   <Teleport v-if="isShown && target" :to="target">
     <Transition
       appear
-      :enter-active-class="
-        hasSidebar
-          ? 'transition-opacity duration-300 ease-out'
-          : 'transition-[scale] duration-600 ease-(--ease-spring)'
-      "
-      :enter-from-class="hasSidebar ? 'opacity-0' : 'scale-0'"
+      :css="hasSidebar"
+      enter-active-class="transition-opacity duration-300 ease-out"
+      enter-from-class="opacity-0"
     >
-      <div
-        class="flex origin-right items-center gap-2"
-        :class="{ 'order-last': trailing }"
-      >
+      <div class="flex items-center gap-2" :class="{ 'order-last': trailing }">
         <slot :docked="!hasSidebar" :size="size"></slot>
       </div>
     </Transition>
