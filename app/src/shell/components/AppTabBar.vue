@@ -194,6 +194,7 @@ import { useIsOnScreenKeyboardOpen } from '@/common/composables/useViewport';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useTabBarHeight } from '@/shell/composables/useTabBarHeight';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
+import { useDockedActionsMorph } from '@/shell/composables/useDockedActionsMorph';
 
 const PRIVATE_TAB = 'private-todos';
 
@@ -327,6 +328,7 @@ watch(
   { immediate: true },
 );
 useResizeObserver([navRef, barRef, pageActions.dockTarget], measureRow);
+useDockedActionsMorph(pageActions.dockTarget);
 watch([routeTab, hasActions], measureRow, { flush: 'post' });
 
 // ─── Collapsing ──────────────────────────────────────────────────────────────
