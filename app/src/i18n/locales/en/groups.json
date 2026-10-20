@@ -296,7 +296,8 @@
     "lower_role": "Lower Role",
     "change_role": "Change Role",
     "new_invite_link": "New Invite Link",
-    "renew_invite_link": "Renew Link",
+    "invite_another_member": "Invite Another Member",
+    "share_link": "Share Link",
     "copy_link": "Copy Link",
     "revoke": "Revoke"
   },
@@ -326,7 +327,6 @@
     "unban": "Couldn’t lift the ban.",
     "transfer": "Couldn’t transfer ownership.",
     "new_invite_link": "Couldn’t create an invite link.",
-    "renew_invite_link": "Couldn’t renew the invite link.",
     "revoke": "Couldn’t revoke the invite link.",
     "banned": "You’ve been banned from this group.",
     "muted": "You’re muted in this group.",
@@ -334,7 +334,7 @@
   },
   "success": {
     "delete": "Group deleted.",
-    "renew_invite_link": "Invite link renewed. The old one no longer works."
+    "invite_another_member": "New invite link created. The previous one still works."
   },
   "notices": {
     "already_member": "You’re already a member of this group.",

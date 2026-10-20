@@ -79,7 +79,10 @@ export function useLogFormat() {
       return { value: '—', isId: false };
     }
     if (typeof value === 'boolean') {
-      return { value: t(`admin.log.${value ? 'yes' : 'no'}`), isId: false };
+      return {
+        value: t(`admin.log.values.${value ? 'yes' : 'no'}`),
+        isId: false,
+      };
     }
     if (typeof value === 'number') {
       return { value: formats.value.number.format(value), isId: false };

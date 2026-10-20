@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { daysUntilBerlinHolidays } from '@/modules/dashboard/utils/holidays';
 
 const props = defineProps<{ showQuote: boolean }>();
 
@@ -10,32 +11,20 @@ const locale = i18n.locale;
 const randomIndex = ref<number | null>(null);
 const isVisible = ref(false);
 
-const getDaysToBerlinBreak = (): number | null => {
-  const now = new Date();
-  const holidays = [
-    new Date('2026-01-31'), // Winterferien 2026
-    new Date('2026-03-28'), // Osterferien
-    new Date('2026-07-09'), // Sommerferien
-    new Date('2026-10-17'), // Herbstferien
-    new Date('2026-12-23'), // Weihnachtsferien
-    new Date('2027-01-29'), // Winterferien 2027
-    new Date('2027-03-20'), // Osterferien
-    new Date('2027-07-01'), // Sommerferien
-  ];
+const daysToHoliday = daysUntilBerlinHolidays(new Date());
 
-  const nextHoliday = holidays.find((h) => h.getTime() > now.getTime());
-
-  if (!nextHoliday) return null;
-
-  const diffTime = Math.abs(nextHoliday.getTime() - now.getTime());
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return diffDays;
-};
+// Rendering with a marker tells whether a tagline counts down to the
+// holidays, whatever form vue-i18n stores the message in.
+const HOLIDAY_MARKER = '\u0000';
+const countsDownToHolidays = (index: number) =>
+  i18n
+    .t(`dashboard.taglines.${index}`, { daysToHoliday: HOLIDAY_MARKER })
+    .includes(HOLIDAY_MARKER);
 
 const displayQuote = computed(() => {
   if (!props.showQuote || randomIndex.value === null) return '';
   return i18n.t(`dashboard.taglines.${randomIndex.value}`, {
-    daysToHoliday: getDaysToBerlinBreak() ?? '?',
+    daysToHoliday,
   });
 });
 
@@ -53,8 +42,14 @@ const quoteGraphemes = computed(() =>
 onMounted(() => {
   const quotes = i18n.tm('dashboard.taglines');
 
-  if (quotes && quotes.length > 0) {
-    randomIndex.value = Math.floor(Math.random() * quotes.length);
+  const shownIndexes = Array.from(
+    { length: quotes?.length ?? 0 },
+    (_, index) => index,
+  ).filter((index) => daysToHoliday !== null || !countsDownToHolidays(index));
+
+  if (shownIndexes.length > 0) {
+    randomIndex.value =
+      shownIndexes[Math.floor(Math.random() * shownIndexes.length)]!;
 
     setTimeout(() => {
       isVisible.value = true;

@@ -6,7 +6,7 @@ use crate::{
     error::{AppError, AppResult},
     items::{
         attachments::{self, AttachmentDto},
-        dto::{CreateItemDto, ItemDto, ItemListDto, ItemSubjectDto, TimeColor, UpdateItemDto},
+        dto::{CreateItemDto, ItemDto, ItemListDto, ItemSubjectDto, UpdateItemDto},
         item_type::ItemType,
         policy::ItemActor,
     },
@@ -99,7 +99,6 @@ impl ItemRow {
                 .created_by
                 .map(|uid| crate::common::name_generator::generate_user_name(&uid.to_string())),
             created_by_email: self.creator_email.filter(|_| include_creator_email),
-            time_color: TimeColor::until(self.due_date, Utc::now()),
             editor_note: self.editor_note,
             created_at: self.created_at,
             updated_at: self.updated_at,

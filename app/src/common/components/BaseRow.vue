@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-type JustifyOption = 'start' | 'end' | 'center' | 'between' | 'around';
+type JustifyOption = 'start' | 'end' | 'center' | 'between';
 
 const props = withDefaults(
   defineProps<{
@@ -19,7 +19,6 @@ const justifyClasses: Record<JustifyOption, string> = {
   end: 'justify-end',
   center: 'justify-center',
   between: 'justify-between',
-  around: 'justify-around',
 };
 
 const alignmentClass = computed(() => justifyClasses[props.justify]);

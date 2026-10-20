@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 
-const props = withDefaults(
-  defineProps<{
-    fadeWidth?: number;
-    scrollbarHide?: boolean;
-  }>(),
-  {
-    fadeWidth: 32,
-    scrollbarHide: true,
-  },
-);
+const FADE_WIDTH = 32;
 
 const wrapperRef = ref<HTMLElement | null>(null);
 const showLeftFade = ref(false);
@@ -37,7 +28,7 @@ function handleScroll() {
 const maskStyle = computed(() => {
   const left = showLeftFade.value;
   const right = showRightFade.value;
-  const fw = props.fadeWidth;
+  const fw = FADE_WIDTH;
 
   let mask = 'none';
   if (left && right) {
@@ -82,8 +73,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="wrapperRef"
-    class="overflow-x-auto w-full transition-all duration-300"
-    :class="{ 'scrollbar-hide': scrollbarHide }"
+    class="overflow-x-auto w-full transition-all duration-300 scrollbar-hide"
     :style="maskStyle"
     @scroll="handleScroll"
   >

@@ -7,8 +7,6 @@ const MAX_LENGTH = 5000;
 
 defineProps<{
   open: boolean;
-  message: string;
-  showReasonInput?: boolean;
   reason?: string;
   loading?: boolean;
 }>();

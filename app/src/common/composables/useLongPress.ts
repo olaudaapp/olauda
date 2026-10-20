@@ -6,10 +6,6 @@ import { HOLD_TOLERANCE } from '@/common/utils/gesture';
 export type LongPressTrigger = (event: PointerEvent | MouseEvent) => void;
 
 export interface UseLongPressOptions {
-  /** Hold duration before the menu opens on touch input. */
-  delay?: number;
-  /** Movement in px that reinterprets the hold as a scroll and cancels it. */
-  moveThreshold?: number;
   /**
    * Selector for regions that keep their own press and right-click behaviour,
    * such as a nested menu of their own or a field the caret belongs in.
@@ -26,6 +22,9 @@ export interface UseLongPressOptions {
    */
   grow?: string;
 }
+
+/** Hold duration before the menu opens on touch input. */
+const HOLD_DELAY = 450;
 
 /** How long after the gesture ends a trailing compatibility click may arrive. */
 const CLICK_SUPPRESS_WINDOW = 700;
@@ -127,13 +126,7 @@ export function useLongPress(
   trigger: LongPressTrigger,
   options: UseLongPressOptions = {},
 ) {
-  const {
-    delay = 450,
-    moveThreshold = HOLD_TOLERANCE,
-    ignore,
-    within,
-    grow,
-  } = options;
+  const { ignore, within, grow } = options;
 
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
   let suppressTimer: ReturnType<typeof setTimeout> | undefined;
@@ -163,7 +156,7 @@ export function useLongPress(
       ? (event.target as Element | null)?.closest?.<HTMLElement>(grow)
       : null;
 
-    growth = target ? growWhilePressed(target, delay) : undefined;
+    growth = target ? growWhilePressed(target, HOLD_DELAY) : undefined;
   }
 
   function settleGrowth() {
@@ -252,7 +245,7 @@ export function useLongPress(
 
     lastPoint = { x: event.clientX, y: event.clientY };
 
-    if (distance <= moveThreshold) return;
+    if (distance <= HOLD_TOLERANCE) return;
 
     travelled = true;
     stopHold();
@@ -385,7 +378,7 @@ export function useLongPress(
 
     startTracking(event);
     startGrowth(event);
-    holdTimer = setTimeout(fire, delay);
+    holdTimer = setTimeout(fire, HOLD_DELAY);
   }
 
   function onContextMenu(event: MouseEvent) {

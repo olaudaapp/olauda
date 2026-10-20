@@ -18,15 +18,10 @@ export const useSearchModal = defineStore('search-modal', () => {
     isOpen.value = false;
   }
 
-  function toggle() {
-    if (isOpen.value) close();
-    else open();
-  }
-
   /** A search reopened mid-animation is still visible when the old one finishes. */
   function onHidden() {
     isVisible.value = isOpen.value;
   }
 
-  return { isOpen, mode, isVisible, open, close, toggle, onHidden };
+  return { isOpen, mode, isVisible, open, close, onHidden };
 });

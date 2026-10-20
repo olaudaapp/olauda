@@ -16,7 +16,6 @@ import { useReauthModal } from '@/modules/auth/stores/useReauthModal';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { setReauthHandler } from '@/api/reauth';
-import type { Todo } from '@/modules/todos/types';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -110,22 +109,22 @@ function onTaskFormSuccess() {
   if (payload && !payload.item && !payload.local) {
     toast.success(t('tasks.success.create'));
   }
-  taskForm.succeed();
+  taskForm.close();
 }
 
-function onPrivateTaskFormSuccess(task: Todo) {
+function onPrivateTaskFormSuccess() {
   const payload = todoForm.payload;
   if (payload && !payload.task && !payload.local) {
     toast.success(t('todos.success.create'));
   }
-  todoForm.succeed(task);
+  todoForm.close();
 }
 
 function onAnnouncementFormSuccess() {
   if (!announcementForm.payload?.local) {
     toast.success(t('announcements.success.publish'));
   }
-  announcementForm.succeed();
+  announcementForm.close();
 }
 
 async function logout() {

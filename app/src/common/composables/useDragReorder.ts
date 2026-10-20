@@ -20,8 +20,6 @@ export interface DragReorderOptions {
    * the handle never scrolls the page, so nothing has to be told apart.
    */
   handle?: string;
-  /** How long a finger has to rest on a card before it lifts. */
-  holdDelay?: number;
 }
 
 /** Marks the direct children of the list that can be picked up. */
@@ -41,6 +39,8 @@ const RECEDE: SpringConfig = { response: 0.34, dampingRatio: 1 };
 const LIFT_SCALE = 0.03;
 const RECEDE_SCALE = 0.015;
 const MOUSE_DRAG_THRESHOLD = 4;
+/** How long a finger has to rest on a card before it lifts. */
+const HOLD_DELAY = 320;
 const AUTOSCROLL_EDGE = 72;
 const AUTOSCROLL_MAX_SPEED = 1100;
 /** How far a held card gives way past the ends of the list, and sideways, in px. */
@@ -133,7 +133,7 @@ export function useDragReorder(
   container: Ref<HTMLElement | null>,
   options: DragReorderOptions,
 ) {
-  const { onMove, ignore, handle, holdDelay = 320 } = options;
+  const { onMove, ignore, handle } = options;
 
   const entries = new Map<HTMLElement, Entry>();
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -555,12 +555,12 @@ export function useDragReorder(
       id: touch.identifier,
       startX: touch.clientX,
       startY: touch.clientY,
-      growth: handle ? undefined : growWhilePressed(el, holdDelay),
+      growth: handle ? undefined : growWhilePressed(el, HOLD_DELAY),
     };
     pointerX = touch.clientX;
     pointerY = touch.clientY;
     if (handle) lift(pending);
-    else pending.timer = setTimeout(() => pending && lift(pending), holdDelay);
+    else pending.timer = setTimeout(() => pending && lift(pending), HOLD_DELAY);
 
     // Registered as non-passive so a lifted card can stop the page scrolling;
     // until the hold completes, nothing is cancelled and the list scrolls.

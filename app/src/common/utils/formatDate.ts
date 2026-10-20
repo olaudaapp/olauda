@@ -6,16 +6,13 @@ const SEC_IN_DAY = 86400;
 const SEC_IN_WEEK = 604800;
 
 /**
- * Formats a date relative to a reference date, in the user's language:
+ * Formats a date relative to now, in the user's language:
  * - Less than a week ago: "now", "5 minutes ago", "yesterday", "3 days ago"
  * - Otherwise: the date ("5/21", "21.5."), with the year when it differs
  *
  * Spelled-out units, because the short forms abbreviate ("5 min.", "5m").
  */
-export function formatDate(
-  date: Date | string | number,
-  referenceDate: Date = new Date(),
-): string {
+export function formatDate(date: Date | string | number): string {
   const parsedDate =
     typeof date === 'string' || typeof date === 'number'
       ? new Date(date)
@@ -27,6 +24,7 @@ export function formatDate(
   }
 
   const locale = i18n.global.locale.value;
+  const referenceDate = new Date();
   const diffSec = Math.floor(
     (referenceDate.getTime() - parsedDate.getTime()) / 1000,
   );

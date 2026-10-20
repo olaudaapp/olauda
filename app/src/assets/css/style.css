@@ -92,8 +92,6 @@
   --radius-full: 9999px;
 
   --shadow-input: 0 1px 2px 0 oklch(0 0 0 / 5%);
-  --shadow-card: 0 1px 2px 0 oklch(0 0 0 / 5%);
-  --color-shadow-light: oklch(0 0 0 / 5%);
   --color-shadow-heavy: oklch(0 0 0 / 10%);
   --shadow-menu: 0 12px 24px -2px var(--color-shadow-heavy);
   --inset-shadow-drop-target: inset 0 0 16px 2px
@@ -119,24 +117,16 @@
 
   --header-height: calc(var(--spacing) * 12);
 
-  --z-below: -10;
-  --z-hide: -1;
-
   --z-base: 1;
   --z-docked: 10;
 
-  --z-dropdown: 100;
-  --z-sticky: 200;
   --z-header: 300;
   --z-tab-bar: 300;
   --z-modal-overlay: 1000;
   --z-modal: 1100;
   --z-toast: 5000;
   --z-auth-loading: 9000;
-  --z-critical: 10000;
   --z-tooltip: 20000;
-
-  --animate-pulse: pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 
   /* 512px, kept in step with PHONE_BREAKPOINT in useViewport.ts. */
   --breakpoint-xs: 32rem;
@@ -295,7 +285,6 @@
     --color-focus: var(--color-ash);
     --color-depth: oklch(0 0 0 / 70%);
 
-    --color-shadow-light: oklch(0 0 0 / 5%);
     --color-shadow-heavy: oklch(0 0 0 / 40%);
     --shadow-focus-ring: 0 0 0 3px var(--color-graphite);
     --focus-ring-color: var(--color-graphite);
@@ -548,27 +537,6 @@ p {
     &::-webkit-scrollbar {
       display: none;
     }
-  }
-
-  .toast-enter-active {
-    transition:
-      opacity 0.22s ease,
-      transform 0.22s ease;
-  }
-  .toast-leave-active {
-    transition:
-      opacity 0.18s ease,
-      transform 0.18s ease,
-      max-height 0.25s ease,
-      margin-bottom 0.25s ease;
-  }
-  .toast-enter-from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-  .toast-leave-to {
-    opacity: 0;
-    transform: translateX(64px);
   }
 
   .check-animate {
@@ -981,7 +949,6 @@ html.is-long-pressing {
 }
 
 @layer components {
-  .input::placeholder,
   textarea::placeholder {
     color: var(--color-on-ghost-subtle);
   }

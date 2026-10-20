@@ -296,7 +296,8 @@
     "lower_role": "Herabsetzen",
     "change_role": "Rolle ändern",
     "new_invite_link": "Neuer Einladungslink",
-    "renew_invite_link": "Link erneuern",
+    "invite_another_member": "Weiteres Mitglied einladen",
+    "share_link": "Link teilen",
     "copy_link": "Link kopieren",
     "revoke": "Widerrufen"
   },
@@ -326,7 +327,6 @@
     "unban": "Die Sperre konnte nicht aufgehoben werden.",
     "transfer": "Der Besitz konnte nicht übertragen werden.",
     "new_invite_link": "Der Einladungslink konnte nicht erstellt werden.",
-    "renew_invite_link": "Der Einladungslink konnte nicht erneuert werden.",
     "revoke": "Der Einladungslink konnte nicht widerrufen werden.",
     "banned": "Du wurdest aus dieser Gruppe gesperrt.",
     "muted": "Du bist in dieser Gruppe stummgeschaltet.",
@@ -334,7 +334,7 @@
   },
   "success": {
     "delete": "Gruppe gelöscht.",
-    "renew_invite_link": "Einladungslink erneuert. Der alte funktioniert nicht mehr."
+    "invite_another_member": "Neuer Einladungslink erstellt. Der vorherige funktioniert weiterhin."
   },
   "notices": {
     "already_member": "Du bist schon Mitglied dieser Gruppe.",

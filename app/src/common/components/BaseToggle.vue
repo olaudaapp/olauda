@@ -7,7 +7,6 @@ const model = defineModel<boolean>({ default: false });
 const props = withDefaults(
   defineProps<{
     id?: string;
-    label?: string;
     disabled?: boolean;
     /**
      * Visual only, for rows that are themselves the switch: buttons can't
@@ -17,7 +16,6 @@ const props = withDefaults(
   }>(),
   {
     id: undefined,
-    label: '',
     disabled: false,
     decorative: false,
   },
@@ -73,21 +71,10 @@ const dotClasses = computed(() => {
       :class="buttonClasses"
       @click="toggle"
     >
-      <span v-if="label" class="sr-only">{{ label }}</span>
-
       <span aria-hidden="true" :class="dotWrapperClasses">
         <span :class="hoverClasses"></span>
         <span :class="dotClasses"></span>
       </span>
     </button>
-
-    <span
-      v-if="label"
-      class="cursor-pointer select-none text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-900"
-      :class="{ 'opacity-50 cursor-not-allowed': disabled }"
-      @click="toggle"
-    >
-      {{ label }}
-    </span>
   </div>
 </template>

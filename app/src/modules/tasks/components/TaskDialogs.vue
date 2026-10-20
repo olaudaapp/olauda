@@ -18,8 +18,6 @@ const {
   <TaskReportModal
     v-model:reason="reportReason"
     :open="showReportConfirm"
-    message=""
-    show-reason-input
     @confirm="doReport"
     @cancel="cancelReport"
   />

@@ -12,14 +12,12 @@ export interface Toast {
   message: string;
   type: ToastType;
   duration: number;
-  dismissible: boolean;
   progress?: ToastProgress;
 }
 
 interface ToastOptions {
   type?: ToastType;
   duration?: number;
-  dismissible?: boolean;
   progress?: ToastProgress;
 }
 
@@ -102,7 +100,6 @@ function add(
   const {
     type = 'info',
     duration = defaultDurationFor(message),
-    dismissible = true,
     progress,
   } = options;
 
@@ -111,7 +108,6 @@ function add(
     message,
     type,
     duration,
-    dismissible,
     progress,
     remainingTime: duration,
   });
@@ -150,7 +146,6 @@ function progress(
 ): ProgressToast {
   const id = add(message, {
     type: 'info',
-    dismissible: false,
     ...options,
     duration: 0,
     progress: { current: 0, total: Math.max(total, 0) },
@@ -175,7 +170,6 @@ function progress(
         message: settledMessage,
         progress: undefined,
         type: settledOptions.type ?? 'success',
-        dismissible: settledOptions.dismissible ?? true,
         duration: settledOptions.duration ?? defaultDurationFor(settledMessage),
       }),
     dismiss: () => dismiss(id),
@@ -192,15 +186,6 @@ function dismiss(id: number): void {
   }
   state.toasts.splice(index, 1);
   updateTimers();
-}
-
-function clear(): void {
-  state.toasts.forEach((toast) => {
-    if (toast.timerId) {
-      clearTimeout(toast.timerId);
-    }
-  });
-  state.toasts.splice(0);
 }
 
 type Opts = Omit<ToastOptions, 'type'>;
@@ -252,11 +237,8 @@ const info = (message: string, durationOrOpts?: number | Opts, opts?: Opts) => {
 export function useToast() {
   return {
     toasts: readonly(state.toasts) as unknown as readonly Toast[],
-    add,
-    update,
     progress,
     dismiss,
-    clear,
     success,
     error,
     warning,

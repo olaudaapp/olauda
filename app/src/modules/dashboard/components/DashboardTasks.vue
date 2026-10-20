@@ -34,7 +34,6 @@ const {
   archiveItem,
   dismissedItems,
   useListTransitions,
-  canEdit,
   canDelete,
   canManageNotes,
   canUploadImages,
@@ -123,7 +122,6 @@ const {
               :is-menu-open="openMenuId === task.id"
               :can-check="!!user"
               :can-upload-images="canUploadImages"
-              :can-edit="canEdit(task)"
               :can-add-note="canManageNotes && !task.editorNote"
               :can-delete="canDelete(task)"
               @toggle-check="toggleCheck(task)"

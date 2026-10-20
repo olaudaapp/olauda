@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n';
 import {
   Archive,
   ArchiveRestore,
-  Copy,
   Ellipsis,
   Trash2,
   Pencil,
@@ -69,11 +68,6 @@ const buttons: Record<
   unpin: {
     icon: PinOff,
     labelKey: 'tasks.actions.unpin',
-    variant: 'ghost',
-  },
-  duplicate: {
-    icon: Copy,
-    labelKey: 'common.actions.duplicate',
     variant: 'ghost',
   },
   menu: {

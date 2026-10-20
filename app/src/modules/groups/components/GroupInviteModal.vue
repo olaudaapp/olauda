@@ -2,7 +2,7 @@
 import { useInvite } from '@/modules/groups/composables/useInvite';
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Copy, Check, RefreshCw } from '@lucide/vue';
+import { Copy, Check, Share } from '@lucide/vue';
 import { useToast } from '@/common/composables/useToast';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useQrCode } from '@/common/composables/useQrCode';
@@ -26,7 +26,7 @@ defineEmits<{
 
 const currentToken = ref<string | null>(null);
 const copied = ref(false);
-const regenerating = ref(false);
+const creatingLink = ref(false);
 
 watch(
   () => props.token,
@@ -43,6 +43,20 @@ const inviteUrl = computed(() =>
 
 const { qrCodeUrl } = useQrCode(inviteUrl);
 
+const canShare = typeof navigator.share === 'function';
+
+async function shareLink() {
+  if (!inviteUrl.value) return;
+
+  try {
+    await navigator.share({ url: inviteUrl.value });
+  } catch (e) {
+    // Closing the share sheet is the user's choice, not a failure.
+    if (e instanceof DOMException && e.name === 'AbortError') return;
+    await copyLink();
+  }
+}
+
 async function copyLink() {
   if (!inviteUrl.value) return;
 
@@ -57,24 +71,25 @@ async function copyLink() {
   }
 }
 
-async function regenerate() {
-  if (regenerating.value) return;
+/** Each link works once, so the next person gets a link of their own. */
+async function inviteAnotherPerson() {
+  if (creatingLink.value) return;
 
-  regenerating.value = true;
+  creatingLink.value = true;
   try {
     const res = await createInvite(
       props.groupId,
-      t('groups.errors.renew_invite_link'),
+      t('groups.errors.new_invite_link'),
     );
     if (res.ok) {
       currentToken.value = res.token;
       copied.value = false;
-      toast.success(t('groups.success.renew_invite_link'));
+      toast.success(t('groups.success.invite_another_member'));
     } else {
       toast.error(res.error);
     }
   } finally {
-    regenerating.value = false;
+    creatingLink.value = false;
   }
 }
 </script>
@@ -85,12 +100,14 @@ async function regenerate() {
     :submit="undefined"
     :loading="false"
     :cancel="undefined"
+    :close-button="false"
+    header-actions
     @cancel="$emit('cancel')"
   >
     <template #title>{{ t('groups.invites.share.title') }}</template>
 
     <template #content>
-      <p class="text-on-ghost-muted mb-4!">
+      <p class="text-on-ghost-muted mx-2! mt-0!">
         {{ t('groups.invites.share.description') }}
       </p>
 
@@ -102,23 +119,28 @@ async function regenerate() {
         />
       </div>
 
-      <BaseFormGroup id="invite-url-group">
-        <div class="flex items-center gap-2 mt-4">
-          <BaseInput
-            id="invite-url-input"
-            type="text"
-            readonly
-            :model-value="inviteUrl"
-            class="w-full text-xs select-all!"
-          />
-          <BaseButton
-            type="button"
-            variant="ghost"
-            :icon="copied ? Check : Copy"
-            @click="copyLink"
-          />
-        </div>
-      </BaseFormGroup>
+      <div class="flex justify-center mt-4">
+        <BaseButton
+          v-if="canShare"
+          type="button"
+          surface
+          variant="ghost"
+          :icon="Share"
+          @click="shareLink"
+        >
+          {{ t('groups.actions.share_link') }}
+        </BaseButton>
+        <BaseButton
+          v-else
+          type="button"
+          surface
+          variant="ghost"
+          :icon="copied ? Check : Copy"
+          @click="copyLink"
+        >
+          {{ t('groups.actions.copy_link') }}
+        </BaseButton>
+      </div>
 
       <BaseRow
         stack-on-mobile
@@ -138,11 +160,10 @@ async function regenerate() {
           form
           surface
           variant="ghost"
-          :disabled="regenerating"
-          :icon="RefreshCw"
-          @click="regenerate"
+          :disabled="creatingLink"
+          @click="inviteAnotherPerson"
         >
-          {{ t('groups.actions.renew_invite_link') }}
+          {{ t('groups.actions.invite_another_member') }}
         </BaseButton>
       </BaseRow>
     </template>

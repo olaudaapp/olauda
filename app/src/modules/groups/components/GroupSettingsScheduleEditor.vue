@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { Plus } from '@lucide/vue';
 import type {
   Lesson,
-  ScheduleConfig,
   ScheduleLayout,
   ScheduleSubject,
 } from '@/modules/schedule/types';
@@ -34,15 +33,12 @@ const props = withDefaults(
     selectedLessonIds?: ReadonlySet<string>;
     isEditable?: boolean;
     individualCourses?: boolean;
-    /** The group's saved configuration by default. */
-    config?: ScheduleConfig;
   }>(),
   {
     subjects: undefined,
     selectedLessonIds: undefined,
     isEditable: false,
     individualCourses: false,
-    config: undefined,
   },
 );
 
@@ -53,14 +49,15 @@ const emit = defineEmits<{
   (e: 'contextmenu-lesson', lesson: Lesson, event: UIEvent): void;
 }>();
 
-const shownConfig = computed(() => props.config ?? scheduleConfig.value);
-
-const layout = computed(() => buildScheduleLayout(shownConfig.value, days));
+const layout = computed(() => buildScheduleLayout(scheduleConfig.value, days));
 
 const dayLayouts = computed(
   () =>
     new Map(
-      days.map((day) => [day, buildScheduleLayout(shownConfig.value, [day])]),
+      days.map((day) => [
+        day,
+        buildScheduleLayout(scheduleConfig.value, [day]),
+      ]),
     ),
 );
 

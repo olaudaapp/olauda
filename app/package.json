@@ -17,8 +17,7 @@
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json",
     "api:types": "node scripts/generate-api-types.mjs",
-    "api:check": "node scripts/generate-api-types.mjs --check",
-    "i18n:sync": "node scripts/i18n-sync.mjs"
+    "api:check": "node scripts/generate-api-types.mjs --check"
   },
   "dependencies": {
     "@floating-ui/vue": "^1.1.11",

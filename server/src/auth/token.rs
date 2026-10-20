@@ -533,7 +533,6 @@ impl TokenService {
         Some(IpLocation {
             city: data["city"].as_str().map(String::from),
             country: data["country"].as_str().map(String::from),
-            country_code: data["country_code"].as_str().map(String::from),
         })
     }
 }
@@ -576,7 +575,6 @@ pub struct SessionInfo {
 pub struct IpLocation {
     pub city: Option<String>,
     pub country: Option<String>,
-    pub country_code: Option<String>,
 }
 
 #[cfg(test)]

@@ -72,8 +72,8 @@ export function useAdminUserActions(user: Readonly<Ref<AdminUser | null>>) {
     options: { submitText: string; danger: boolean; errorKey: string },
   ): Promise<boolean> {
     const confirmed = await confirmModal.ask({
-      title: t(`admin.users.${action}_modal.title`),
-      content: t(`admin.users.${action}_modal.content`, {
+      title: t(`admin.users.confirm_${action}.title`),
+      content: t(`admin.users.confirm_${action}.description`, {
         email: target.email,
       }),
       submitText: options.submitText,

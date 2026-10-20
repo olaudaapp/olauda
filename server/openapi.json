@@ -8175,12 +8175,6 @@
               "string",
               "null"
             ]
-          },
-          "countryCode": {
-            "type": [
-              "string",
-              "null"
-            ]
           }
         }
       },
@@ -8195,7 +8189,6 @@
           "description",
           "attachments",
           "dueDate",
-          "timeColor",
           "editorNote",
           "createdAt",
           "updatedAt"
@@ -8274,9 +8267,6 @@
               "null"
             ],
             "description": "Only for superadmins, who need it to follow up on reports."
-          },
-          "timeColor": {
-            "$ref": "#/components/schemas/TimeColor"
           },
           "editorNote": {
             "type": "string"
@@ -9849,17 +9839,6 @@
           "system",
           "light",
           "dark"
-        ]
-      },
-      "TimeColor": {
-        "type": "string",
-        "description": "How close a task is to its due date.",
-        "enum": [
-          "expired",
-          "danger",
-          "warn",
-          "normal",
-          "ok"
         ]
       },
       "TodoCompletionDto": {

@@ -124,7 +124,9 @@ function handleItemDoubleClick(task: Todo, event: MouseEvent) {
   togglePrivateTaskCompletion(task);
 }
 
-const SKELETON_COUNT = 10;
+// Enough rows to fill the tallest screens; the ones that don't fit wrap out
+// of view.
+const SKELETON_COUNT = 30;
 
 const showSkeleton = loading;
 
@@ -152,15 +154,17 @@ const {
 
     <div class="private-task-list relative flex flex-1 flex-col">
       <!-- Mirrors TodoCard's border and padding, so each line sits where its
-           content will. -->
+           content will. Fills the space left below the header without making
+           the page scroll; rows that don't fit wrap into a clipped second
+           column, so only whole rows show. -->
       <div
         v-if="showSkeleton"
-        class="flex flex-col gap-3 pt-4 w-full max-w-192 mx-auto"
+        class="flex grow basis-0 flex-col flex-wrap gap-3 overflow-hidden pt-4 w-full max-w-192 mx-auto"
       >
         <div
           v-for="n in SKELETON_COUNT"
           :key="n"
-          class="border border-transparent p-1"
+          class="w-full border border-transparent p-1"
         >
           <BaseSkeleton width="60" height="20px" class="mt-2 mx-2 mb-2" />
           <div class="mx-2 mb-1">

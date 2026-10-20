@@ -87,30 +87,6 @@ pub struct ItemsQuery {
     pub personalized: bool,
 }
 
-/// How close a task is to its due date.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
-#[serde(rename_all = "lowercase")]
-pub enum TimeColor {
-    Expired,
-    Danger,
-    Warn,
-    Normal,
-    Ok,
-}
-
-impl TimeColor {
-    pub fn until(due: DateTime<Utc>, now: DateTime<Utc>) -> Self {
-        let days_left = (due - now).num_seconds() as f64 / 86_400.0;
-        match days_left {
-            d if d < 0.0 => Self::Expired,
-            d if d < 1.0 => Self::Danger,
-            d if d < 2.0 => Self::Warn,
-            d if d < 3.0 => Self::Normal,
-            _ => Self::Ok,
-        }
-    }
-}
-
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ItemDto {
@@ -134,7 +110,6 @@ pub struct ItemDto {
     pub created_by_name: Option<String>,
     /// Only for superadmins, who need it to follow up on reports.
     pub created_by_email: Option<String>,
-    pub time_color: TimeColor,
     pub editor_note: String,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -153,22 +128,4 @@ pub struct ItemListDto {
 #[serde(rename_all = "camelCase")]
 pub struct EditorNoteDto {
     pub editor_note: String,
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use chrono::TimeDelta;
-
-    #[test]
-    fn time_color_tracks_the_days_left() {
-        let now = Utc::now();
-        let color = |hours| TimeColor::until(now + TimeDelta::hours(hours), now);
-
-        assert_eq!(color(-1), TimeColor::Expired);
-        assert_eq!(color(12), TimeColor::Danger);
-        assert_eq!(color(36), TimeColor::Warn);
-        assert_eq!(color(60), TimeColor::Normal);
-        assert_eq!(color(96), TimeColor::Ok);
-    }
 }

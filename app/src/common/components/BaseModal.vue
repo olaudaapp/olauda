@@ -11,7 +11,6 @@ defineOptions({ inheritAttrs: false });
 
 const emit = defineEmits<{
   cancel: [];
-  success: [];
 }>();
 
 const props = withDefaults(
@@ -38,8 +37,6 @@ const props = withDefaults(
      * it changes nothing on desktop.
      */
     headerActions?: boolean;
-    /** See BaseModalCard's own `wide`; a sheet always spans the screen. */
-    wide?: boolean;
     /** Grows the modal, in both its shapes, out of this on open. */
     origin?: MorphOrigin | null;
   }>(),
@@ -52,7 +49,6 @@ const props = withDefaults(
     elevated: false,
     closeButton: true,
     headerActions: false,
-    wide: false,
     origin: null,
   },
 );
@@ -67,7 +63,6 @@ const handleCancel = () => {
 
 const isMobile = useIsMobileViewport();
 const titleId = useId();
-const formId = useId();
 
 const showHeaderActions = computed(
   () => props.headerActions && isMobile.value && !!props.submit,
@@ -111,7 +106,6 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
         :labelledby="titleId"
         :elevated="elevated"
         :round="!showCornerCloseButton"
-        :wide="wide"
         @cancel="handleCancel"
       >
         <BaseRow
@@ -131,15 +125,6 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
             "
           />
 
-          <!--BaseButton
-            v-if="showHeaderActions"
-            type="button"
-            variant="ghost"
-            :icon="X"
-            :aria-label="t('common.actions.cancel')"
-            @click="handleCancel"
-          /-->
-
           <BaseRow class="min-w-0" :class="{ 'mx-auto': headerActions }">
             <h3 :id="titleId">
               <slot name="title"></slot>
@@ -147,19 +132,6 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
 
             <slot name="title-infopop"></slot>
           </BaseRow>
-
-          <!-- Submits through the form, so validation and the submit
-               handler run exactly as for the button below it. -->
-          <!--BaseButton
-            v-if="showHeaderActions"
-            type="submit"
-            :form-id="formId"
-            :variant="danger ? 'danger' : 'action'"
-            :icon="Check"
-            :loading="loading"
-            :disabled="loading || !requirement"
-            :aria-label="t('common.actions.confirm')"
-          /-->
         </BaseRow>
 
         <template v-if="showCornerCloseButton" #corner>
@@ -173,7 +145,6 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
 
         <BaseForm
           v-if="submit"
-          :id="formId"
           :submit="submit"
           :cancel="handleCancel"
           :error="error"
