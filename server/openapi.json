@@ -7802,6 +7802,13 @@
               "string",
               "null"
             ]
+          },
+          "pdfPublicId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The PDF an office document was converted to, shown in its place.\nMissing until the conversion is done, and for good if it failed."
           }
         }
       },

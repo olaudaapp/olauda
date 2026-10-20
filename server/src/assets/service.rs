@@ -30,13 +30,15 @@ const FILE_NAME_MAX_CHARS: usize = 255;
 pub enum AssetPurpose {
     Attachment,
     Thumbnail,
+    /// The PDF an office document was converted to.
+    Rendition,
     GroupAvatar,
 }
 
 impl AssetPurpose {
     pub const fn folder(self) -> AssetFolder {
         match self {
-            Self::Attachment | Self::Thumbnail => AssetFolder::Tasks,
+            Self::Attachment | Self::Thumbnail | Self::Rendition => AssetFolder::Tasks,
             Self::GroupAvatar => AssetFolder::GroupPictures,
         }
     }
@@ -195,7 +197,7 @@ impl AssetService {
         // nothing at all.
         let document = self
             .record(
-                uploader,
+                Some(uploader),
                 NewAsset {
                     purpose: AssetPurpose::Attachment,
                     kind,
@@ -229,6 +231,7 @@ impl AssetService {
                 height: stored.height,
                 name: file.name,
                 thumbnail_public_id: thumbnail.map(|t| t.public_id),
+                pdf_public_id: None,
             },
         })
     }
@@ -247,7 +250,7 @@ impl AssetService {
             name: None,
         };
 
-        self.store(uploader, preview, bytes)
+        self.store(Some(uploader), preview, bytes)
             .await
             .inspect_err(|e| tracing::warn!("Storing an office preview failed: {e:?}"))
             .ok()
@@ -271,7 +274,7 @@ impl AssetService {
             kind,
             name: None,
         };
-        let stored = self.store(uploader, picture, file.bytes).await?;
+        let stored = self.store(Some(uploader), picture, file.bytes).await?;
 
         Ok(GroupAvatarUploadDto {
             id: stored.id,
@@ -279,9 +282,22 @@ impl AssetService {
         })
     }
 
+    /// Stores the PDF an office document was converted to. Nobody uploaded it,
+    /// so it counts against no quota. Linking it to its document is left to
+    /// the caller, which announces the change in the same transaction.
+    pub async fn store_rendition(&self, pdf: Vec<u8>) -> AppResult<Uuid> {
+        let rendition = NewAsset {
+            purpose: AssetPurpose::Rendition,
+            kind: FileKind::Pdf,
+            name: None,
+        };
+
+        Ok(self.store(None, rendition, pdf).await?.id)
+    }
+
     async fn store(
         &self,
-        uploader: Uuid,
+        uploader: Option<Uuid>,
         asset: NewAsset,
         bytes: Vec<u8>,
     ) -> AppResult<StoredAsset> {
@@ -295,7 +311,7 @@ impl AssetService {
     /// record itself count against it from the start.
     async fn record(
         &self,
-        uploader: Uuid,
+        uploader: Option<Uuid>,
         asset: NewAsset,
         bytes: &[u8],
     ) -> AppResult<RecordedAsset> {
@@ -315,6 +331,8 @@ impl AssetService {
         let mut tx = self.db.begin().await?;
 
         if quota::applies_to(asset.purpose) {
+            let uploader = uploader
+                .ok_or_else(|| AppError::internal("A file under the quota has no uploader"))?;
             quota::reserve(&mut tx, uploader, bytes.len(), now).await?;
         }
 

@@ -42,10 +42,12 @@ pub async fn of_items<'e>(
         r#"SELECT at.item_id, at.id, at.created_by,
                   a.public_id, a.resource_type AS "resource_type: ResourceType", a.format,
                   a.width, a.height, a.original_name,
-                  thumbnail.public_id AS "thumbnail_public_id?"
+                  thumbnail.public_id AS "thumbnail_public_id?",
+                  rendition.public_id AS "pdf_public_id?"
            FROM item_attachments at
            JOIN assets a ON a.id = at.asset_id
            LEFT JOIN assets thumbnail ON thumbnail.id = a.thumbnail_id
+           LEFT JOIN assets rendition ON rendition.id = a.rendition_id
            WHERE at.item_id = ANY($1)
            ORDER BY at.created_at, at.id"#,
         item_ids
@@ -66,6 +68,7 @@ pub async fn of_items<'e>(
                 height: row.height,
                 name: row.original_name,
                 thumbnail_public_id: row.thumbnail_public_id,
+                pdf_public_id: row.pdf_public_id,
             },
         });
     }

@@ -32,8 +32,10 @@ const EXEMPT: AssetPurpose = AssetPurpose::Thumbnail;
 // refusal ends.
 const _: () = assert!(MAX_DOCUMENT_BYTES <= MAX_BYTES_PER_WINDOW);
 
+/// PDFs converted from a document have no uploader, so they are left out
+/// here and never show up among anyone's uploads.
 pub fn applies_to(purpose: AssetPurpose) -> bool {
-    purpose != EXEMPT
+    !matches!(purpose, EXEMPT | AssetPurpose::Rendition)
 }
 
 /// Fails unless `uploader` may store `incoming_bytes` more at `now`. Holds a
@@ -237,6 +239,7 @@ mod tests {
     #[test]
     fn previews_do_not_count() {
         assert!(!applies_to(AssetPurpose::Thumbnail));
+        assert!(!applies_to(AssetPurpose::Rendition));
         assert!(applies_to(AssetPurpose::Attachment));
         assert!(applies_to(AssetPurpose::GroupAvatar));
     }

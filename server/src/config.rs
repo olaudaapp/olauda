@@ -28,6 +28,7 @@ pub struct Config {
     pub resend_api_key: String,
     pub email_from: String,
     pub geoip_service_url: String,
+    pub gotenberg_url: String,
     pub hetzner: HetznerConfig,
     pub webauthn: WebauthnConfig,
 }
@@ -107,6 +108,8 @@ impl Config {
                 .unwrap_or_else(|_| "Olauda <noreply@olauda.com>".into()),
             geoip_service_url: std::env::var("GEOIP_SERVICE_URL")
                 .unwrap_or_else(|_| "http://geoip-service:8080".into()),
+            gotenberg_url: std::env::var("GOTENBERG_URL")
+                .unwrap_or_else(|_| "http://gotenberg:3000".into()),
             hetzner: hetzner_from_env()?,
             webauthn,
         })
@@ -205,6 +208,7 @@ impl Config {
             resend_api_key: String::new(),
             email_from: "Olauda <test@example.com>".to_owned(),
             geoip_service_url: "http://localhost:0".to_owned(),
+            gotenberg_url: "http://localhost:0".to_owned(),
             hetzner: HetznerConfig {
                 api_token: String::new(),
                 server_id: 0,

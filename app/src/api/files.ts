@@ -56,27 +56,57 @@ export const isPdf = (file: StoredFile) => file.format === 'pdf';
 export const isOfficeDocument = (file: StoredFile) =>
   file.resourceType === 'raw';
 
+/** Cloudinary keeps PDFs among its images and delivers them by format. */
+const pdfDeliveryUrl = (publicId: string) =>
+  `${DELIVERY_BASE}/image/upload/${publicId}.pdf`;
+
 /** The file itself: a delivery-optimised image, the PDF or the raw document. */
 export function fileUrl(file: StoredFile): string {
   if (isOfficeDocument(file)) {
     return `${DELIVERY_BASE}/raw/upload/${file.publicId}`;
   }
   if (isPdf(file)) {
-    return `${DELIVERY_BASE}/image/upload/${file.publicId}.pdf`;
+    return pdfDeliveryUrl(file.publicId);
   }
   return `${DELIVERY_BASE}/image/upload/${FULL_IMAGE_TRANSFORM}/${file.publicId}`;
 }
 
 /**
- * A square preview: the image itself, the first page of a PDF or the preview
- * an office document carries. `null` for an office document without one.
+ * The PDF to show for a document: a PDF itself, or the one an office document
+ * was converted to. `null` for images and for office documents whose
+ * conversion is not done or failed.
+ */
+export function viewablePdfUrl(file: StoredFile): string | null {
+  if (isPdf(file)) return pdfDeliveryUrl(file.publicId);
+  if (isOfficeDocument(file) && file.pdfPublicId) {
+    return pdfDeliveryUrl(file.pdfPublicId);
+  }
+  return null;
+}
+
+/** Which stored image a preview is cut from, and whether it is a PDF. */
+function previewSource(
+  file: StoredFile,
+): { publicId: string; isPdf: boolean } | null {
+  if (!isOfficeDocument(file)) {
+    return { publicId: file.publicId, isPdf: isPdf(file) };
+  }
+  if (file.pdfPublicId) return { publicId: file.pdfPublicId, isPdf: true };
+  if (file.thumbnailPublicId) {
+    return { publicId: file.thumbnailPublicId, isPdf: false };
+  }
+  return null;
+}
+
+/**
+ * A square preview: the image itself or the first page of a PDF. An office
+ * document shows the first page of its converted PDF, or until then the
+ * preview it carries. `null` for an office document with neither.
  */
 export function previewUrl(file: StoredFile): string | null {
-  const source = isOfficeDocument(file)
-    ? file.thumbnailPublicId
-    : file.publicId;
+  const source = previewSource(file);
   if (!source) return null;
 
-  const page = isPdf(file) ? ',pg_1' : '';
-  return `${DELIVERY_BASE}/image/upload/${PREVIEW_TRANSFORM}${page}/${source}`;
+  const page = source.isPdf ? ',pg_1' : '';
+  return `${DELIVERY_BASE}/image/upload/${PREVIEW_TRANSFORM}${page}/${source.publicId}`;
 }

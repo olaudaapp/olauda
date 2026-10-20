@@ -83,7 +83,8 @@
   },
   "files": {
     "document": "Document",
-    "uploading": "Uploading files"
+    "uploading": "Uploading files",
+    "preview_unavailable": "No preview available"
   },
   "confirm_duplicate": {
     "title": "Task Already Exists?",
