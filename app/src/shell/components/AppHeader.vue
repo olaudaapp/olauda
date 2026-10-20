@@ -3,7 +3,7 @@ import AppLogo from './AppLogo.vue';
 import { ref, computed } from 'vue';
 import { onClickOutside, useWindowScroll } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import {
@@ -27,6 +27,7 @@ import { useLogout } from '@/modules/auth/composables/useLogout';
 import type { HeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import {
   useIsMobileViewport,
+  useIsPhoneViewport,
   useIsSidebarViewport,
 } from '@/common/composables/useViewport';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
@@ -49,6 +50,11 @@ const searchModal = useSearchModal();
 const pageActions = usePageActionsHost();
 const { y: scrollY } = useWindowScroll();
 const isScrolled = computed(() => scrollY.value > 0);
+const route = useRoute();
+const isPhone = useIsPhoneViewport();
+const showsFade = computed(
+  () => isScrolled.value && !(isPhone.value && route.meta.phoneHeaderBackdrop),
+);
 
 const {
   groupName,
@@ -132,7 +138,7 @@ defineExpose({ groupButton: groupButtonRef });
 <template>
   <header
     class="relative flex w-full justify-center items-center overflow-x-clip text-on-ghost font-display p-0 h-(--header-height) z-(--z-header)"
-    :class="{ 'bg-canvas': !isScrolled }"
+    :class="{ 'bg-canvas': !showsFade }"
   >
     <!-- Stays within the header, so it never covers the announcement bar
          docked below. The x-clip trims the fade's sideways bleed, which would
@@ -144,7 +150,7 @@ defineExpose({ groupButton: groupButtonRef });
          finds nothing it lays its own blurred scroll edge effect over the
          header. It also stops sampling once the user interacts, so a
          transparent header at load could keep that blur. -->
-    <BaseScrollFade v-show="isScrolled" class="inset-0 -bottom-4" />
+    <BaseScrollFade v-show="showsFade" class="inset-0 -bottom-4" />
 
     <div class="relative h-full w-full flex items-center gap-2 px-4 max-w-325">
       <div

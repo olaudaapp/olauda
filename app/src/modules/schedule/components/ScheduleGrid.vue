@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
+import { useWindowScroll } from '@vueuse/core';
 import type {
   ScheduleLayout,
   ScheduleNowLabel,
@@ -46,12 +47,16 @@ const props = withDefaults(
     tabCaption?: (day: number, week: number) => string;
     /** The heading above a phone's single day; the weekday by default. */
     dayHeading?: (day: number, week: number) => string;
+    /** The line below a phone's day heading; none by default. */
+    daySubheading?: (day: number, week: number) => string;
     /** The date below each weekday of the week side by side; none by default. */
     columnDate?: (day: number, week: number) => string;
     currentPage?: number | null;
     clickableDays?: boolean;
     bleedClass?: string;
     bottomBleedClass?: string;
+    /** Keeps a phone's day picker and day heading on screen as it scrolls. */
+    stickyHeader?: boolean;
   }>(),
   {
     dayLayout: undefined,
@@ -62,11 +67,13 @@ const props = withDefaults(
     tabLabel: undefined,
     tabCaption: undefined,
     dayHeading: undefined,
+    daySubheading: undefined,
     columnDate: undefined,
     currentPage: null,
     clickableDays: false,
     bleedClass: undefined,
     bottomBleedClass: undefined,
+    stickyHeader: false,
   },
 );
 
@@ -86,6 +93,8 @@ defineSlots<{
 
 const { days, formatDayName } = useScheduleDisplay();
 const isPhone = useIsPhoneViewport();
+const { y: scrollY } = useWindowScroll();
+const isScrolled = computed(() => scrollY.value > 0);
 
 // The parent creates the pager once and never swaps it.
 const { hasPaged, selectedPage, skipToPage } = props.pager;
@@ -167,6 +176,7 @@ function onDayClick(day: number, event: MouseEvent) {
     :current-page="currentPage"
     :bleed-class="bleedClass"
     :bottom-bleed-class="bottomBleedClass"
+    :sticky="stickyHeader"
   >
     <template #default="{ day, week, page, panel }">
       <ScheduleStartTimeColumn
@@ -178,13 +188,32 @@ function onDayClick(day: number, event: MouseEvent) {
 
       <ScheduleDayHeader
         :key="page"
+        :class="{
+          'sticky top-(--schedule-sticky-top) z-(--z-docked)': stickyHeader,
+        }"
         :grid-column="2"
         standalone
         :label="dayHeading?.(day, week) ?? formatDayName(day)"
+        :subline="daySubheading?.(day, week)"
         :is-current="page === currentPage"
         :is-clickable="clickableDays"
         @click.stop="onDayClick(day, $event)"
-      />
+      >
+        <!-- Canvas from the top of the screen down to the picker, then a
+             fade past the heading. It slides with its day,
+             reaching through the page's gutters to meet the next day's. Only
+             shown once scrolled, sparing the backdrop filters. -->
+        <template v-if="stickyHeader" #backdrop>
+          <div
+            v-show="isScrolled"
+            class="absolute -z-10 -inset-x-4 -top-(--schedule-view-top) bottom-full bg-canvas"
+          ></div>
+          <BaseScrollFade
+            v-show="isScrolled"
+            class="top-0 -inset-x-4 -bottom-4"
+          />
+        </template>
+      </ScheduleDayHeader>
 
       <slot :day="day" :week="week" :column="2" :layout="panel.layout" />
     </template>
@@ -193,7 +222,7 @@ function onDayClick(day: number, event: MouseEvent) {
   <BaseTableWrapper v-else>
     <div
       ref="weekTrackRef"
-      class="relative min-h-full min-w-fit overflow-x-clip touch-pan-y"
+      class="relative min-h-full min-w-fit overflow-x-clip touch-pan-y scroll-mt-(--header-height)"
     >
       <div
         v-for="{ week, layout: panelLayout } in weekPanels"

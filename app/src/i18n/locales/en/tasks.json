@@ -4,6 +4,7 @@
     "description": "Homework, Dalton tasks, and exams"
   },
   "count": "{count} task | {count} tasks",
+  "open_count": "No open tasks | {count} open task | {count} open tasks",
   "types": {
     "homework": "Homework",
     "dalton": "Dalton",

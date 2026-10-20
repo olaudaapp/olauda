@@ -1,6 +1,16 @@
 <script setup lang="ts" generic="Panel extends ScheduleDayPanel">
-import { computed, ref, watch, type ComponentPublicInstance } from 'vue';
-import { useEventListener, useResizeObserver } from '@vueuse/core';
+import {
+  computed,
+  ref,
+  useTemplateRef,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue';
+import {
+  useElementSize,
+  useEventListener,
+  useResizeObserver,
+} from '@vueuse/core';
 import ScheduleDayPicker from './ScheduleDayPicker.vue';
 import type { ScheduleDayPanel } from '@/modules/schedule/types';
 import {
@@ -27,12 +37,20 @@ const props = withDefaults(
      * anywhere down to the bottom of the screen still turns them.
      */
     bottomBleedClass?: string;
+    /**
+     * Keeps the picker where it rests right below the header
+     * while the days scroll under it, and rows given
+     * `top-(--schedule-sticky-top)` below the picker. `--schedule-view-top`
+     * is where the days come into view.
+     */
+    sticky?: boolean;
   }>(),
   {
     tabCaption: undefined,
     currentPage: null,
     bleedClass: '-mx-4 px-4',
     bottomBleedClass: undefined,
+    sticky: false,
   },
 );
 
@@ -141,6 +159,17 @@ const measureScreenFill = () => {
 useResizeObserver(trackRef, measureScreenFill);
 useEventListener(window, 'resize', measureScreenFill, { passive: true });
 
+const picker = useTemplateRef('picker');
+const { height: pickerHeight } = useElementSize(picker, undefined, {
+  box: 'border-box',
+});
+/** Where the days come into view, below the header and a sticky picker. */
+const viewTopStyle = computed(() => ({
+  '--schedule-view-top': props.sticky
+    ? `calc(var(--schedule-picker-top) + ${pickerHeight.value}px)`
+    : 'var(--header-height)',
+}));
+
 const panels = computed(() => {
   const pages =
     incomingPage.value === null
@@ -160,8 +189,20 @@ const panels = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <div class="overflow-x-clip" :class="bleedClass">
+  <div
+    class="flex flex-col [--schedule-picker-top:var(--header-height)]"
+    :style="viewTopStyle"
+  >
+    <!-- Its padding stands in for the gap below, so the days pass under it.
+         A sticky picker leaves none: the heading below it takes that room. -->
+    <div
+      ref="picker"
+      class="overflow-x-clip"
+      :class="[
+        bleedClass,
+        sticky ? 'sticky top-(--schedule-picker-top) z-(--z-docked)' : 'pb-4',
+      ]"
+    >
       <div :ref="bindWeekTrack" class="relative touch-pan-y">
         <ScheduleDayPicker
           v-for="{ week, tabs } in pickerWeeks"
@@ -187,14 +228,14 @@ const panels = computed(() => {
            with the space it is given, which a swipe turns the days in too. -->
       <div
         ref="trackRef"
-        class="grid grow touch-pan-y"
+        class="grid grow touch-pan-y scroll-mt-(--schedule-view-top)"
         :class="bottomBleedClass"
       >
         <div
           v-for="{ page, day, week, panel } in panels"
           :key="page"
           :data-page="page"
-          class="grid grid-cols-[2.5rem_1fr] gap-2 w-full col-start-1 row-start-1 self-start"
+          class="grid grid-cols-[2.5rem_1fr] gap-2 w-full col-start-1 row-start-1 self-start [--schedule-sticky-top:calc(var(--schedule-view-top)-var(--panel-drop))]"
           :class="{ 'transition-transform duration-300 ease-out': settling }"
           :style="[
             panelStyle(page),

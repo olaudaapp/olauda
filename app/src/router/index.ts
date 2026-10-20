@@ -174,7 +174,12 @@ const routes: RouteRecordRaw[] = [
                 component: () =>
                   import('@/modules/schedule/pages/SchedulePage.vue'),
                 // Kept alive behind an opened lesson, it returns to where it was.
-                meta: { headerTitle: 'schedule.title', restoresScroll: true },
+                meta: {
+                  headerTitle: 'schedule.title',
+                  restoresScroll: true,
+                  // Its sticky day picker fades the lessons out below it.
+                  phoneHeaderBackdrop: true,
+                },
               },
               {
                 path: ':date/:lessonId',
