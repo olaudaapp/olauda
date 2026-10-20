@@ -61,9 +61,8 @@ export function useSchedulePager(pageCount?: number) {
     const active = panelOf(activePage.value);
     const incoming = panelOf(page);
     if (!track || !active || !incoming) return 0;
-    const viewTop =
-      parseFloat(getComputedStyle(track).getPropertyValue('--header-height')) ||
-      0;
+    // The track's scroll margin is where its view starts, below what stays put.
+    const viewTop = parseFloat(getComputedStyle(track).scrollMarginTop) || 0;
     const scrolledPast = viewTop - track.getBoundingClientRect().top;
     const scrollLeft =
       document.documentElement.scrollHeight -
@@ -247,12 +246,22 @@ export function useSchedulePager(pageCount?: number) {
     passive: true,
   });
 
+  /*
+   * `--panel-drop` lets sticky rows inside a page rest as much higher as the
+   * page is dropped, so they stay where they are on screen while it slides.
+   */
   const panelStyle = (page: number) => {
     if (page === activePage.value) {
-      return { transform: `translateX(${offset.value}px)` };
+      return {
+        transform: `translateX(${offset.value}px)`,
+        '--panel-drop': '0px',
+      };
     }
     const shift = `calc(${offset.value}px + ${direction.value * 100}% + ${direction.value * PAGE_GAP}px)`;
-    return { transform: `translate(${shift}, ${incomingDrop.value}px)` };
+    return {
+      transform: `translate(${shift}, ${incomingDrop.value}px)`,
+      '--panel-drop': `${incomingDrop.value}px`,
+    };
   };
 
   return {

@@ -5,6 +5,8 @@ withDefaults(
     label: string;
     /** Shown below the weekday, circled on the current day. */
     date?: string;
+    /** A line below the label of a header without a date. */
+    subline?: string;
     isCurrent?: boolean;
     isClickable?: boolean;
     /** A phone shows one day, so its header spans the time column and never dims. */
@@ -12,11 +14,17 @@ withDefaults(
   }>(),
   {
     date: undefined,
+    subline: undefined,
     isCurrent: false,
     isClickable: false,
     standalone: false,
   },
 );
+
+defineSlots<{
+  /** Painted behind the label, for a header that stays on screen. */
+  backdrop?(): unknown;
+}>();
 </script>
 
 <template>
@@ -29,6 +37,7 @@ withDefaults(
     }"
     :style="{ gridColumn: standalone ? '1 / -1' : gridColumn }"
   >
+    <slot name="backdrop" />
     <template v-if="date">
       <span class="text-sm text-on-ghost-muted">{{ label }}</span>
       <span
@@ -39,6 +48,14 @@ withDefaults(
         {{ date }}
       </span>
     </template>
-    <template v-else>{{ label }}</template>
+    <template v-else>
+      {{ label }}
+      <span
+        v-if="subline"
+        class="block text-sm font-normal text-on-ghost-muted"
+      >
+        {{ subline }}
+      </span>
+    </template>
   </div>
 </template>

@@ -9,6 +9,7 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
 import { useWeekCache } from '@/modules/schedule/composables/useWeekCache';
+import { useOpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCounts';
 import type {
   Holiday,
   Lesson,
@@ -95,6 +96,15 @@ const isPhone = useIsPhoneViewport();
 const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
+
+const { openTaskCountOn } = useOpenTaskCounts(groupId, isPersonalized);
+
+/** Blank until the tasks have loaded, rather than claiming there are none. */
+const openTasksOf = (day: number, week: number) => {
+  const date = isoDate(dateOfPage(pageOf(week, days.indexOf(day))));
+  const count = openTaskCountOn(date);
+  return count === undefined ? '' : t('tasks.open_count', count);
+};
 
 const pageOfQueryDate = (date: unknown) => {
   if (typeof date !== 'string') return null;
@@ -534,7 +544,8 @@ const skeletonRows = computed(() =>
 
 <template>
   <!-- Fills the screen down to its bottom, which a swipe pages from. -->
-  <div class="flex flex-1 flex-col p-4">
+  <!-- A phone's day picker starts right below the header, where it stays. -->
+  <div class="flex flex-1 flex-col p-4" :class="{ 'pt-0': isPhone }">
     <!-- Wider screens page by weeks, with their own way back in the week nav. -->
     <AppPageActions v-if="isPhone" v-slot="{ size }">
       <BaseButton variant="glass" :size="size" @click="goToPage(defaultPage)">
@@ -576,6 +587,7 @@ const skeletonRows = computed(() =>
     <ScheduleGrid
       class="grow"
       bottom-bleed-class="-mb-[calc(--spacing(4)+var(--tab-bar-height))] pb-[calc(--spacing(4)+var(--tab-bar-height))]"
+      sticky-header
       :pager="dayPager"
       :layout="shownWeekLayout"
       :week-layout="(week) => scheduleOfWeek(week).weekLayout"
@@ -586,6 +598,7 @@ const skeletonRows = computed(() =>
       :tab-label="formatDayDate"
       :tab-caption="formatDayInitials"
       :day-heading="formatDayHeading"
+      :day-subheading="openTasksOf"
       :column-date="formatDayDate"
       :current-page="todayPage"
     >

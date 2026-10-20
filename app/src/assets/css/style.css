@@ -132,14 +132,6 @@
   --breakpoint-xs: 32rem;
 }
 
-/* Registered so its computed value resolves to px: useSchedulePager reads it
-   with getComputedStyle, which would otherwise return the unresolved calc(). */
-@property --header-height {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
 @font-face {
   font-family: 'Inter';
   src: url('@/assets/fonts/InterVariable.woff2') format('woff2');
