@@ -21,11 +21,12 @@ use crate::{
     },
     config::{Config, MFA_PENDING_TTL, PASSWORD_RESET_TTL},
     error::{AppError, AppResult, AuthFailure},
+    group::service::leave_all_groups,
     mfa::{
         recovery_codes::RecoveryCodeHasher,
         second_factor::{self, CodeCheck, SecondFactorKeys, SecondFactorProof, Verified},
     },
-    realtime::event::{AccountTopic, AdminTopic, Notice, publish},
+    realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
     reauth::service::confirm_password,
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
@@ -528,6 +529,8 @@ impl AuthService {
             .revoke_all_for_user(&mut *tx, user_id, ACCOUNT_DELETED, None)
             .await?;
 
+        let groups = leave_all_groups(&mut tx, user_id).await?;
+
         sqlx::query!(r#"DELETE FROM users WHERE id = $1"#, user_id)
             .execute(&mut *tx)
             .await?;
@@ -541,6 +544,11 @@ impl AuthService {
 
         let notices = [security_changed(user_id)]
             .into_iter()
+            .chain(
+                groups
+                    .into_iter()
+                    .map(|group| Notice::group(group, GroupTopic::Members)),
+            )
             .chain(Notice::admin_memberships());
         publish(&mut *tx, notices).await?;
         tx.commit().await?;

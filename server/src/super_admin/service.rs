@@ -18,7 +18,7 @@ use crate::{
     error::{AppError, AppResult, ErrorCode},
     group::{
         member_policy::{self, Caller, Target},
-        service::role_from_db,
+        service::{leave_all_groups, role_from_db},
     },
     mfa::service::disable_mfa,
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
@@ -852,6 +852,8 @@ impl SuperAdminService {
             ));
         }
 
+        let groups = leave_all_groups(&mut tx, target_id).await?;
+
         let email = sqlx::query_scalar!(
             r#"DELETE FROM users WHERE id = $1 RETURNING email"#,
             target_id
@@ -871,11 +873,14 @@ impl SuperAdminService {
 
         publish(
             &mut *tx,
-            [
-                security_changed(target_id),
-                Notice::admin(AdminTopic::Users),
-                Notice::admin(AdminTopic::Groups),
-            ],
+            [security_changed(target_id)]
+                .into_iter()
+                .chain(
+                    groups
+                        .into_iter()
+                        .map(|group| Notice::group(group, GroupTopic::Members)),
+                )
+                .chain(Notice::admin_memberships()),
         )
         .await?;
         tx.commit().await?;

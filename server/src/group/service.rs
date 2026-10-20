@@ -43,6 +43,24 @@ pub(crate) async fn lock_group_owner(conn: &mut PgConnection, tenant_id: Uuid) -
     .ok_or_else(|| AppError::not_found("Group not found."))
 }
 
+/// Takes a user whose account is being deleted out of all their groups and
+/// returns those groups. The cascade would remove the memberships as well,
+/// but without saying which groups just lost a member.
+pub(crate) async fn leave_all_groups(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+) -> AppResult<Vec<Uuid>> {
+    let groups = sqlx::query_scalar!(
+        r#"DELETE FROM user_roles WHERE user_id = $1 AND tenant_id IS NOT NULL
+           RETURNING tenant_id AS "tenant_id!""#,
+        user_id
+    )
+    .fetch_all(conn)
+    .await?;
+
+    Ok(groups)
+}
+
 /// An unknown id means the `roles` table and `Role` drifted apart, which must
 /// surface as an error rather than quietly demote someone to a plain member.
 pub(crate) fn role_from_db(id: i32) -> AppResult<Role> {
