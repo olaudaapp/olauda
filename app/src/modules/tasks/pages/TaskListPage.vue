@@ -14,10 +14,6 @@ import { useDismissibleNotice } from '@/modules/account/composables/useDismissib
 import { ListFilter } from '@lucide/vue';
 
 import { useTasks } from '@/modules/tasks/composables/useTasks';
-import {
-  holdPendingEntrances,
-  vEntranceStart,
-} from '@/common/composables/useSkeletonHandoff';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
 import { useDueSections } from '@/modules/tasks/composables/useDueSections';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -30,7 +26,6 @@ import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePer
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 
 import { isValidType } from '@/modules/tasks/types';
-import { hasSettledEntrance } from '@/common/utils/entrance';
 import { collapseHeight, collapseTransition } from '@/common/utils/collapse';
 
 const showFilterModal = ref(false);
@@ -156,9 +151,6 @@ onActivated(() => {
 
 const showSkeleton = computed(() => loading.value && initialLoad.value);
 
-/** The banners above the list, then the list. */
-const LIST_ENTRANCE_ORDER = 1;
-
 // Stays in the flow while it folds away, so the rows below follow it up.
 function collapseLeavingRow(el: Element, done: () => void) {
   if (!useListTransitions.value) done();
@@ -174,51 +166,31 @@ const headingSpacingStyle = computed(() =>
     : undefined,
 );
 
-// Behind the skeleton the list still sorts itself as checks and pins load.
 const {
-  entranceStart: cardEntranceStart,
-  entranceStartOf: cardEntranceStartOf,
   isEntering: isCardEntering,
-  entranceStyle: cardEntranceStyle,
-  hasSettled: hasCardEntranceSettled,
   handleEntranceEnd: handleCardAnimationEnd,
   showWithoutEntrance: showCardsWithoutEntrance,
   settleAll: settleCardEntrance,
 } = useCardEntrance(
   computed(() => visibleItems.value.map((item) => item.id)),
   showSkeleton,
-  LIST_ENTRANCE_ORDER,
 );
 
 // Every task is loaded already, so the next page is only rendered once the
-// list's end comes within a screen's height, before it is reached. While the
-// first cards still cascade in, a page fills a tall screen and joins them.
+// list's end comes within a screen's height, before it is reached.
 const pageEnd = useTemplateRef<HTMLElement>('pageEnd');
 useIntersectionObserver(
   pageEnd,
   ([entry]) => {
     if (!entry?.isIntersecting) return;
-    const revealedIds = showMore().map((item) => item.id);
-    if (hasCardEntranceSettled.value) showCardsWithoutEntrance(revealedIds);
+    showCardsWithoutEntrance(showMore().map((item) => item.id));
   },
   { rootMargin: '0px 0px 100% 0px' },
 );
 
-const emptyStateEntered = ref(false);
-
-function handleEmptyStateAnimationEnd(event: AnimationEvent) {
-  if (hasSettledEntrance(event)) emptyStateEntered.value = true;
-}
-
 // Returning puts the page's nodes back into the document, which would restart
-// their entrance, so it only plays the first time the page is shown, also for
-// whatever had not settled yet when a task was opened.
-const hasEntered = ref(false);
-onDeactivated(() => {
-  hasEntered.value = true;
-  emptyStateEntered.value = true;
-  settleCardEntrance();
-});
+// the entrance of cards that had not settled yet when a task was opened.
+onDeactivated(settleCardEntrance);
 </script>
 
 <template>
@@ -259,7 +231,6 @@ onDeactivated(() => {
     <TaskDaltonBanner
       :show="showDaltonBanner"
       :time="daltonTime"
-      :entrance="!hasEntered"
       class="w-full max-w-192 mx-auto"
       @dismiss="dismissDaltonBanner"
       @show-tasks="showDaltonTasks"
@@ -267,7 +238,6 @@ onDeactivated(() => {
 
     <CoursePersonalizedViewNotice
       :show="showPersonalizedNotice"
-      :entrance="!hasEntered"
       class="w-full max-w-192 mx-auto"
       :class="{ 'mt-3': showDaltonBanner }"
       @dismiss="personalizedNotice.dismiss"
@@ -278,19 +248,7 @@ onDeactivated(() => {
       class="relative flex w-full max-w-192 flex-1 flex-col gap-3 mx-auto transition-[margin-top] duration-500 ease-(--ease-settle)"
       :class="listSpacing"
     >
-      <!-- Taken out of the flow while it fades, so the cards arriving in its
-           place overlap it instead of waiting below it. -->
-      <Transition
-        leave-active-class="absolute inset-x-0 top-0 transition-opacity duration-300 ease-out"
-        leave-to-class="opacity-0"
-        @before-leave="holdPendingEntrances"
-      >
-        <TaskSkeleton
-          v-if="showSkeleton"
-          :entrance-order="LIST_ENTRANCE_ORDER"
-          :entrance-start="cardEntranceStart"
-        />
-      </Transition>
+      <TaskSkeleton v-if="showSkeleton" />
 
       <TransitionGroup
         v-if="!showSkeleton && !listLoadError"
@@ -307,28 +265,23 @@ onDeactivated(() => {
         <template v-for="row in rows" :key="row.key">
           <h3
             v-if="row.kind === 'heading'"
-            v-entrance-start="cardEntranceStartOf(row.taskId)"
             class="px-4 md:px-3 pb-2"
             :class="{
               'pt-6': !row.isFirst,
               'animate-enter': isCardEntering(row.taskId),
             }"
-            :style="[cardEntranceStyle(row.taskId), headingSpacingStyle]"
+            :style="headingSpacingStyle"
           >
             {{ row.label }}
           </h3>
           <div
             v-else-if="row.kind === 'separator'"
-            v-entrance-start="cardEntranceStartOf(row.taskId)"
             class="separator ml-11.5 md:ml-10.5 mr-4"
             :class="{ 'animate-enter': isCardEntering(row.taskId) }"
-            :style="cardEntranceStyle(row.taskId)"
           ></div>
           <TaskCard
             v-else
-            v-entrance-start="cardEntranceStartOf(row.task.id)"
             :class="{ 'animate-enter': isCardEntering(row.task.id) }"
-            :style="cardEntranceStyle(row.task.id)"
             :item="row.task"
             :show-type="tab === 'all'"
             :is-archive-view="showOldEntries"
@@ -352,7 +305,7 @@ onDeactivated(() => {
 
       <BaseEmptyState
         v-if="!loading && listLoadError"
-        class="flex-1 animate-enter"
+        class="flex-1"
         :primary-action="() => void reloadList()"
       >
         {{ t('tasks.errors.load') }}
@@ -365,10 +318,8 @@ onDeactivated(() => {
       <BaseEmptyState
         v-else-if="!loading && !limitedItems.length"
         class="flex-1"
-        :class="{ 'animate-enter': !emptyStateEntered }"
         :primary-action="canCreate ? openCreateForm : undefined"
         :secondary-action="resetFilters"
-        @animationend="handleEmptyStateAnimationEnd"
       >
         {{ t('tasks.empty.title') }}
         <template #message>{{ emptyListMessage }}</template>

@@ -7,7 +7,6 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useScheduleLesson } from '@/modules/schedule/composables/useScheduleLesson';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
-import { entranceDelay } from '@/common/utils/entrance';
 
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
 import ScheduleLessonSummary from '@/modules/schedule/components/ScheduleLessonSummary.vue';
@@ -44,10 +43,6 @@ const {
   existingChange,
   changesLoaded,
 } = useScheduleLesson(date, lessonId);
-
-/** The top bar, then the lesson, then its tasks. */
-const SUMMARY_ENTRANCE_ORDER = 1;
-const TASKS_ENTRANCE_ORDER = 2;
 
 function goToSchedule() {
   void router.push({
@@ -101,7 +96,7 @@ onMounted(() => {
 <template>
   <div class="flex flex-1 flex-col p-4">
     <div class="flex w-full max-w-192 flex-1 flex-col mx-auto">
-      <div class="animate-enter flex items-center justify-between gap-2 mb-6">
+      <div class="flex items-center justify-between gap-2 mb-6">
         <BaseTooltip :content="t('common.actions.back')" placement="bottom">
           <BaseButton
             variant="ghost"
@@ -131,8 +126,6 @@ onMounted(() => {
 
       <div v-if="lesson && lessonDate" class="flex flex-col gap-10">
         <ScheduleLessonSummary
-          class="animate-enter"
-          :style="{ '--enter-delay': entranceDelay(SUMMARY_ENTRANCE_ORDER) }"
           :lesson="lesson"
           :day-heading="dayHeading"
           :time="time"
@@ -143,21 +136,16 @@ onMounted(() => {
           :lesson="lesson"
           :date="lessonDate"
           :day-lessons="dayLessons"
-          :entrance-order="TASKS_ENTRANCE_ORDER"
         />
       </div>
 
-      <BaseLoadError
-        v-else-if="loadError"
-        class="animate-enter"
-        @retry="retrySchedule"
-      >
+      <BaseLoadError v-else-if="loadError" @retry="retrySchedule">
         {{ t('schedule.errors.load') }}
       </BaseLoadError>
 
       <BaseEmptyState
         v-else-if="!loading"
-        class="flex-1 animate-enter"
+        class="flex-1"
         :primary-action="goToSchedule"
       >
         {{ t('schedule.lesson.not_found.title') }}
@@ -169,12 +157,7 @@ onMounted(() => {
         }}</template>
       </BaseEmptyState>
 
-      <div
-        v-else
-        class="animate-enter flex flex-col gap-3"
-        :style="{ '--enter-delay': entranceDelay(SUMMARY_ENTRANCE_ORDER) }"
-        aria-busy="true"
-      >
+      <div v-else class="flex flex-col gap-3" aria-busy="true">
         <BaseSkeleton width="[50%]" height="32px" class="mb-2" />
         <BaseSkeleton width="[45%]" height="20px" />
         <BaseSkeleton width="[35%]" height="20px" />

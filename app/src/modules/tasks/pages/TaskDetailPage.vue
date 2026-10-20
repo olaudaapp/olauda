@@ -10,7 +10,6 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
 import { taskListRoute } from '@/modules/tasks/utils/routes';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
-import { entranceDelay } from '@/common/utils/entrance';
 import type { Attachment, Task, TaskMenuAction } from '@/modules/tasks/types';
 
 import TaskImageMenu from '@/modules/tasks/components/TaskImageMenu.vue';
@@ -67,12 +66,6 @@ const hasNote = computed(
     !!item.value &&
     (!!item.value.editorNote || editingNoteForId.value === item.value.id),
 );
-
-/** The top bar, then the task from its title down. */
-const TITLE_ENTRANCE_ORDER = 1;
-const NOTE_ENTRANCE_ORDER = 2;
-const DESCRIPTION_ENTRANCE_ORDER = 3;
-const IMAGES_ENTRANCE_ORDER = 4;
 
 function goToList() {
   void router.push(taskListRoute(groupId));
@@ -166,7 +159,7 @@ onMounted(() => {
          node, not even a comment beside it, so the page transition can swap
          its hooks when it leaves. -->
     <div class="flex w-full max-w-192 flex-1 flex-col mx-auto">
-      <div class="animate-enter flex items-center justify-between gap-2 mb-6">
+      <div class="flex items-center justify-between gap-2 mb-6">
         <BaseTooltip :content="t('common.actions.back')" placement="bottom">
           <BaseButton
             variant="ghost"
@@ -232,10 +225,7 @@ onMounted(() => {
       </div>
 
       <article v-if="isReady && item" class="flex flex-col gap-6">
-        <header
-          class="animate-enter"
-          :style="{ '--enter-delay': entranceDelay(TITLE_ENTRANCE_ORDER) }"
-        >
+        <header>
           <div class="flex items-start gap-3 mb-1">
             <BaseCheckbox
               v-if="user"
@@ -253,8 +243,6 @@ onMounted(() => {
 
         <TaskNote
           v-if="hasNote"
-          class="animate-enter"
-          :style="{ '--enter-delay': entranceDelay(NOTE_ENTRANCE_ORDER) }"
           :note="item.editorNote"
           :editing="editingNoteForId === item.id"
           :saving="savingNote"
@@ -269,18 +257,13 @@ onMounted(() => {
 
         <TaskDescription
           v-if="item.description"
-          class="animate-enter select-text"
-          :style="{
-            '--enter-delay': entranceDelay(DESCRIPTION_ENTRANCE_ORDER),
-          }"
+          class="select-text"
           :description="item.description"
         />
 
         <TaskImageGrid
           v-if="item.attachments.length"
           :key="item.id"
-          class="animate-enter"
-          :style="{ '--enter-delay': entranceDelay(IMAGES_ENTRANCE_ORDER) }"
           :images="item.attachments"
           :item-id="item.id"
           @open-viewer="openImage"
@@ -290,7 +273,7 @@ onMounted(() => {
 
       <BaseEmptyState
         v-else-if="openedItemError"
-        class="flex-1 animate-enter"
+        class="flex-1"
         :primary-action="goToList"
         :secondary-action="
           openedItemError === 'failed' ? retryOpenedItem : undefined
@@ -314,12 +297,7 @@ onMounted(() => {
         }}</template>
       </BaseEmptyState>
 
-      <div
-        v-else
-        class="animate-enter flex flex-col gap-3"
-        :style="{ '--enter-delay': entranceDelay(TITLE_ENTRANCE_ORDER) }"
-        aria-busy="true"
-      >
+      <div v-else class="flex flex-col gap-3" aria-busy="true">
         <BaseSkeleton width="[70%]" height="28px" />
         <BaseSkeleton width="[40%]" height="16px" class="mb-4" />
         <BaseSkeleton width="full" height="16px" />

@@ -2,17 +2,10 @@
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useResizeObserver } from '@vueuse/core';
 import type { NowMarker } from '@/modules/schedule/utils/nowMarker';
-import { cellEntranceDelay } from '@/modules/schedule/utils/entrance';
 
-const props = withDefaults(
-  defineProps<{
-    marker: NowMarker | null;
-    animated?: boolean;
-  }>(),
-  {
-    animated: true,
-  },
-);
+const props = defineProps<{
+  marker: NowMarker | null;
+}>();
 
 const root = useTemplateRef<HTMLElement>('root');
 
@@ -81,8 +74,6 @@ const transform = computed(() => {
     v-if="marker"
     ref="root"
     class="col-start-2 row-span-full pointer-events-none z-[3]"
-    :class="{ 'animate-enter': animated }"
-    :style="{ '--enter-delay': cellEntranceDelay(2, marker.firstRow) }"
     aria-hidden="true"
   >
     <div

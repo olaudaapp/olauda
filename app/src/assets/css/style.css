@@ -875,9 +875,11 @@ html.is-long-pressing {
   user-select: none;
 }
 
-/* Held on its first frame through --enter-delay, so items staggered into a
-   wave stay hidden until their turn. Focus and motion settle on separate
-   curves: the blur clears before the spring has finished carrying the item. */
+/* For items added to a view already on screen, and for one-time views such as
+   an invite; pages people return to are simply there. Held on its first frame
+   through --enter-delay, so items staggered into a wave stay hidden until
+   their turn. Focus and motion settle on separate curves: the blur clears
+   before the spring has finished carrying the item. */
 @utility animate-enter {
   animation:
     enter-focus 600ms var(--ease-settle) backwards,

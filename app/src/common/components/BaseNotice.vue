@@ -7,12 +7,10 @@ withDefaults(
   defineProps<{
     show: boolean;
     icon: Component;
-    /** Off for a page shown again, which should not replay its entrance. */
-    entrance?: boolean;
     /** Off for a notice that must stay as long as its condition holds. */
     dismissible?: boolean;
   }>(),
-  { entrance: true, dismissible: true },
+  { dismissible: true },
 );
 
 const emit = defineEmits<{ dismiss: [] }>();
@@ -24,10 +22,7 @@ const { t } = useI18n();
   <Transition name="notice-reveal">
     <div v-if="show" class="notice-reveal">
       <div class="min-h-0">
-        <div
-          class="flex items-center gap-2 text-sm text-on-ghost-muted"
-          :class="{ 'animate-enter': entrance }"
-        >
+        <div class="flex items-center gap-2 text-sm text-on-ghost-muted">
           <component
             :is="icon"
             :size="16"
@@ -55,10 +50,10 @@ const { t } = useI18n();
 
 <style scoped>
 /*
- * A notice often appears once the data has loaded, while the content below is
- * already entering. Its row and the margins the page gives it open from zero,
- * so that content eases down instead of being shoved by a full line. The text
- * stays unclipped so its blurred, rising entrance is not cut off.
+ * A notice often appears once the data has loaded, above content already on
+ * screen. Its row and the margins the page gives it open from zero, so that
+ * content eases down instead of being shoved by a full line. The text is only
+ * clipped while the row opens, so the dismiss button's focus ring is not.
  */
 .notice-reveal {
   display: grid;
@@ -73,13 +68,14 @@ const { t } = useI18n();
     opacity 150ms linear;
 }
 
+.notice-reveal-enter-active > div {
+  overflow: hidden;
+}
+
 .notice-reveal-enter-from,
 .notice-reveal-leave-to {
   grid-template-rows: 0fr;
   margin-block: 0;
-}
-
-.notice-reveal-leave-to {
   opacity: 0;
 }
 </style>

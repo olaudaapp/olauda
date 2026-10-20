@@ -75,7 +75,6 @@ const draftId = (prefix: string) => `${prefix}_${++draftSequence}`;
 const isEditMode = ref(false);
 const showToolbar = ref(false);
 const draftLessons = ref<Lesson[]>([]);
-const hasSwitchedFromEditor = ref(false);
 const mobileMenuOpen = ref(false);
 
 const {
@@ -107,7 +106,6 @@ const { canUndo, canRedo, undo, redo } = draftHistory;
 
 function enterEditMode() {
   if (!canEditScheduleConfig.value) return;
-  hasSwitchedFromEditor.value = true;
   draftLessons.value = cloneFnJSON(lessons.value);
   clearSelection();
   draftHistory.commit();
@@ -657,7 +655,6 @@ function draftSubjectLesson(id: string): Lesson | null {
             is-editable
             :individual-courses="schedulesCoursesIndividually"
             :selected-lesson-ids="selectedDraftLessonIds"
-            :animated="false"
             @select-lesson="handleLessonClick"
             @select-day="selectDay"
             @add-lesson="({ day, slot }) => openAddLessonModal(day, slot)"
@@ -696,7 +693,6 @@ function draftSubjectLesson(id: string): Lesson | null {
           :lessons="lessons"
           :subjects="subjects"
           :individual-courses="schedulesCoursesIndividually"
-          :animated="!hasSwitchedFromEditor"
         />
       </div>
     </div>

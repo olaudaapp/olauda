@@ -6,7 +6,6 @@ import {
   useSchedulePager,
   type SchedulePager,
 } from '@/modules/schedule/composables/useSchedulePager';
-import { cellEntranceDelay } from '@/modules/schedule/utils/entrance';
 
 const props = withDefaults(
   defineProps<{
@@ -16,10 +15,7 @@ const props = withDefaults(
     tabLabel: (day: number, week: number) => string;
     tabCaption?: (day: number, week: number) => string;
     panelOf: (day: number, week: number) => Panel;
-    /** Lets a panel stay mounted while its page changes; each page gets its own by default. */
-    panelKey?: (page: number) => PropertyKey;
     currentPage?: number | null;
-    animated?: boolean;
     /**
      * Pulls the track out through the padding around it, so days slide in
      * from the edge of the screen instead of the edge of the content.
@@ -28,9 +24,7 @@ const props = withDefaults(
   }>(),
   {
     tabCaption: undefined,
-    panelKey: undefined,
     currentPage: null,
-    animated: true,
     bleedClass: '-mx-4 px-4',
   },
 );
@@ -131,7 +125,6 @@ const panels = computed(() => {
       page,
       day,
       week,
-      key: props.panelKey?.(page) ?? page,
       panel: props.panelOf(day, week),
     };
   });
@@ -140,11 +133,7 @@ const panels = computed(() => {
 
 <template>
   <div class="flex flex-col gap-4">
-    <div
-      class="overflow-x-clip"
-      :class="[bleedClass, { 'animate-enter': animated }]"
-      :style="{ '--enter-delay': cellEntranceDelay(0, 1) }"
-    >
+    <div class="overflow-x-clip" :class="bleedClass">
       <div :ref="bindWeekTrack" class="relative touch-pan-y">
         <ScheduleDayPicker
           v-for="{ week, tabs } in pickerWeeks"
@@ -168,8 +157,8 @@ const panels = computed(() => {
            while they slide instead of cutting the incoming day off. -->
       <div ref="trackRef" class="grid touch-pan-y">
         <div
-          v-for="{ page, day, week, key, panel } in panels"
-          :key="key"
+          v-for="{ page, day, week, panel } in panels"
+          :key="page"
           :data-page="page"
           class="grid grid-cols-[2.5rem_1fr] gap-2 w-full col-start-1 row-start-1 self-start"
           :class="{ 'transition-transform duration-300 ease-out': settling }"

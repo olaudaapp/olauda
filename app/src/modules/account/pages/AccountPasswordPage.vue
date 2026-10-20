@@ -6,11 +6,6 @@ import { useToast } from '@/common/composables/useToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useChangePassword } from '@/modules/account/composables/useChangePassword';
 import { useSetPassword } from '@/modules/account/composables/useSetPassword';
-import { entranceDelay } from '@/common/utils/entrance';
-
-const DESCRIPTION_ENTRANCE_ORDER = 1;
-const CONTENT_ENTRANCE_ORDER = 2;
-const ACTIONS_ENTRANCE_ORDER = 3;
 
 const { t } = useI18n();
 const router = useRouter();
@@ -77,26 +72,16 @@ watchPostEffect(() => firstInput.value?.focus());
     @submit.prevent="form.submit"
   >
     <div class="w-full mb-8">
-      <h1 class="text-center! animate-enter">
+      <h1 class="text-center!">
         {{ title }}
       </h1>
       <!-- Keyed, so the next step's description enters like the page did. -->
-      <p
-        :key="description"
-        class="text-center m-0! animate-enter"
-        :style="{
-          '--enter-delay': entranceDelay(DESCRIPTION_ENTRANCE_ORDER),
-        }"
-      >
+      <p :key="description" class="text-center m-0!">
         {{ description }}
       </p>
     </div>
 
-    <BaseFormContent
-      class="flex-1 animate-enter"
-      :style="{ '--enter-delay': entranceDelay(CONTENT_ENTRANCE_ORDER) }"
-      :error="form.error"
-    >
+    <BaseFormContent class="flex-1" :error="form.error">
       <BaseFormGroup
         v-if="isChange"
         id="currentPassword"
@@ -178,10 +163,7 @@ watchPostEffect(() => firstInput.value?.focus());
       </div>
     </BaseFormContent>
 
-    <BasePageActions
-      class="mt-12 animate-enter"
-      :style="{ '--enter-delay': entranceDelay(ACTIONS_ENTRANCE_ORDER) }"
-    >
+    <BasePageActions class="mt-12">
       <BaseButton
         type="submit"
         variant="action"

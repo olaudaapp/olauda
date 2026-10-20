@@ -7,7 +7,6 @@ import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { Plus, UsersRound } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
-import { entranceDelay } from '@/common/utils/entrance';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useLongPress } from '@/common/composables/useLongPress';
 import GroupMenu from '@/modules/groups/components/GroupMenu.vue';
@@ -96,10 +95,7 @@ const { handlers: longPressHandlers } = useLongPress(
           v-for="(group, index) in userGroups"
           :key="group.id"
           :data-group-id="group.id"
-          class="long-press-target animate-enter"
-          :style="{
-            '--enter-delay': entranceDelay(index),
-          }"
+          class="long-press-target"
         >
           <BaseList
             :separator="index !== userGroups.length - 1"
@@ -131,7 +127,7 @@ const { handlers: longPressHandlers } = useLongPress(
 
     <section
       v-if="!isSuperadmin && userGroups.length === 0"
-      class="flex flex-1 flex-col max-md:p-4 animate-enter"
+      class="flex flex-1 flex-col max-md:p-4"
     >
       <BaseEmptyState
         class="flex-1"

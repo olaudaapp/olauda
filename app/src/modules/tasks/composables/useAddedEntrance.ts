@@ -1,16 +1,15 @@
 import { onMounted, ref, watch, type Ref } from 'vue';
-import { entranceDelay, hasSettledEntrance } from '@/common/utils/entrance';
+import { hasSettledEntrance } from '@/common/utils/entrance';
 
 /**
- * Entries added after mount, by their place in the batch they arrived with, so
- * each batch cascades in from its first entry. Entries present at mount arrive
- * with their surroundings and are left alone.
+ * Entries added after mount. Entries present at mount arrive with their
+ * surroundings and are left alone.
  *
  * The baseline is taken in onMounted rather than at setup: callers that fill
  * their list from their own onMounted hook, registered earlier, run first.
  */
 export function useAddedEntrance(ids: Readonly<Ref<string[]>>) {
-  const enteringOrder = ref(new Map<string, number>());
+  const enteringIds = ref(new Set<string>());
   let shownIds = new Set<string>();
 
   onMounted(() => {
@@ -18,30 +17,24 @@ export function useAddedEntrance(ids: Readonly<Ref<string[]>>) {
   });
 
   watch(ids, (currentIds) => {
-    const entering = new Map(enteringOrder.value);
-    let order = 0;
+    const entering = new Set(enteringIds.value);
     for (const id of currentIds) {
-      if (!shownIds.has(id)) entering.set(id, order++);
+      if (!shownIds.has(id)) entering.add(id);
     }
     shownIds = new Set(currentIds);
-    enteringOrder.value = entering;
+    enteringIds.value = entering;
   });
 
   function isEntering(id: string) {
-    return enteringOrder.value.has(id);
-  }
-
-  function entranceStyle(id: string) {
-    const order = enteringOrder.value.get(id);
-    return order === undefined ? {} : { '--enter-delay': entranceDelay(order) };
+    return enteringIds.value.has(id);
   }
 
   function handleEntranceEnd(event: AnimationEvent, id: string) {
     if (!hasSettledEntrance(event)) return;
-    const entering = new Map(enteringOrder.value);
+    const entering = new Set(enteringIds.value);
     entering.delete(id);
-    enteringOrder.value = entering;
+    enteringIds.value = entering;
   }
 
-  return { isEntering, entranceStyle, handleEntranceEnd };
+  return { isEntering, handleEntranceEnd };
 }

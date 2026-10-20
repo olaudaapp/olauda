@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { ScheduleNowLabel, ScheduleRow } from '@/modules/schedule/types';
-import { cellEntranceDelay } from '@/modules/schedule/utils/entrance';
 
 withDefaults(
   defineProps<{
@@ -8,11 +7,9 @@ withDefaults(
     /** Rows left out keep their space but show no label. */
     labelledRows?: ReadonlySet<number>;
     nowLabel?: ScheduleNowLabel | null;
-    animated?: boolean;
   }>(),
   {
     nowLabel: null,
-    animated: true,
   },
 );
 </script>
@@ -30,13 +27,9 @@ withDefaults(
     :class="{
       'min-h-14.5': row.kind === 'lesson',
       '-mt-4': row.kind === 'lesson' && row.joinsPrevious,
-      'animate-enter': animated,
       invisible: labelledRows && !labelledRows.has(row.gridRow),
     }"
-    :style="{
-      gridRow: row.gridRow,
-      '--enter-delay': cellEntranceDelay(1, row.gridRow),
-    }"
+    :style="{ gridRow: row.gridRow }"
   >
     <span v-if="row.kind === 'lesson'" class="font-bold text-lg text-on-ghost">
       {{ row.slot }}

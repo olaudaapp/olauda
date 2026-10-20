@@ -15,12 +15,6 @@ import { findUpcomingLesson } from '@/modules/schedule/utils/upcomingLesson';
 import type { Lesson } from '@/modules/schedule/types';
 import ScheduleStartTimeColumn from '@/modules/schedule/components/ScheduleStartTimeColumn.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
-import { entranceDelay } from '@/common/utils/entrance';
-
-const props = defineProps<{
-  /** The section's place in the page's entrance; its blocks follow it. */
-  entranceOrder: number;
-}>();
 
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
@@ -43,11 +37,6 @@ const {
   groupedLessons,
   dayLayouts,
 } = useSchedule();
-
-const NEXT_LESSON_ENTRANCE_ORDER = props.entranceOrder + 1;
-const SUBSTITUTIONS_ENTRANCE_ORDER = props.entranceOrder + 2;
-const NEXT_LESSON_REVEAL_ORDER = 0;
-const SUBSTITUTIONS_REVEAL_ORDER = 1;
 
 const now = ref(new Date());
 
@@ -148,8 +137,7 @@ const isScheduleVisible = computed(() => {
 <template>
   <div v-if="isScheduleVisible" class="flex flex-col">
     <BasePageHeader
-      class="cursor-pointer animate-enter"
-      :style="{ '--enter-delay': entranceDelay(entranceOrder) }"
+      class="cursor-pointer"
       @click="
         $router.push({
           name: 'group-schedule',
@@ -165,100 +153,57 @@ const isScheduleVisible = computed(() => {
       </template>
     </BasePageHeader>
 
-    <!-- Each block enters with its heading. Content that replaces a skeleton
-         plays its own entrance as well, cascading from when it arrives
-         rather than inheriting the block's place in the page. -->
     <div
       v-if="loadingSchedule || hasLessons"
       class="flex-1 flex flex-col gap-6 min-h-55"
     >
-      <div
-        class="animate-enter"
-        :style="{
-          '--enter-delay': entranceDelay(NEXT_LESSON_ENTRANCE_ORDER),
-        }"
-      >
+      <div>
         <h3 class="mb-1!">
           {{ t('dashboard.schedule.next_lesson') }}
         </h3>
 
         <div class="relative">
-          <Transition
-            leave-active-class="absolute inset-x-0 top-0 transition-opacity duration-300 ease-out"
-            leave-to-class="opacity-0"
-          >
-            <!-- The pulse stays off the leaving element: Vue would wait out
-                 its infinite animation instead of the fade. -->
-            <div v-if="loadingSchedule">
-              <div
-                class="h-20 bg-surface-highlight rounded-xl animate-pulse max-w-192 mx-auto"
-              ></div>
-            </div>
-          </Transition>
+          <div
+            v-if="loadingSchedule"
+            class="h-20 bg-surface-highlight rounded-xl animate-pulse max-w-192 mx-auto"
+          ></div>
 
-          <template v-if="!loadingSchedule">
+          <template v-else>
             <div
               v-if="upcomingLessonPreview"
-              class="grid grid-cols-[2.5rem_1fr] gap-2 w-full max-w-192 mx-auto animate-enter"
-              :style="{
-                '--enter-delay': entranceDelay(NEXT_LESSON_REVEAL_ORDER),
-              }"
+              class="grid grid-cols-[2.5rem_1fr] gap-2 w-full max-w-192 mx-auto"
             >
-              <ScheduleStartTimeColumn
-                :rows="upcomingLessonPreview.rows"
-                :animated="false"
-              />
+              <ScheduleStartTimeColumn :rows="upcomingLessonPreview.rows" />
 
               <ScheduleLessonGroup
                 :group="upcomingLessonPreview.group.lessons"
-                :animated="false"
                 :get-display-name="getDisplayName"
                 :style="upcomingLessonPreview.style"
               />
             </div>
 
-            <div
-              v-else
-              class="p-4 text-center text-xs text-on-ghost-muted animate-enter"
-              :style="{
-                '--enter-delay': entranceDelay(NEXT_LESSON_REVEAL_ORDER),
-              }"
-            >
+            <div v-else class="p-4 text-center text-xs text-on-ghost-muted">
               {{ t('dashboard.schedule.no_more_lessons') }}
             </div>
           </template>
         </div>
       </div>
 
-      <div
-        class="flex-1 flex flex-col animate-enter"
-        :style="{
-          '--enter-delay': entranceDelay(SUBSTITUTIONS_ENTRANCE_ORDER),
-        }"
-      >
+      <div class="flex-1 flex flex-col">
         <h3 class="mb-1!">
           {{ t('schedule.changes.title') }}
         </h3>
 
         <div class="relative flex-1 flex flex-col">
-          <Transition
-            leave-active-class="absolute inset-x-0 top-0 transition-opacity duration-300 ease-out"
-            leave-to-class="opacity-0"
-          >
-            <div v-if="loadingSchedule">
-              <div
-                class="h-16 w-full max-w-192 mx-auto bg-surface-highlight rounded-xl animate-pulse"
-              ></div>
-            </div>
-          </Transition>
+          <div
+            v-if="loadingSchedule"
+            class="h-16 w-full max-w-192 mx-auto bg-surface-highlight rounded-xl animate-pulse"
+          ></div>
 
-          <template v-if="!loadingSchedule">
+          <template v-else>
             <div
               v-if="scheduleChanges.length > 0"
-              class="flex flex-col w-full max-w-192 mx-auto animate-enter"
-              :style="{
-                '--enter-delay': entranceDelay(SUBSTITUTIONS_REVEAL_ORDER),
-              }"
+              class="flex flex-col w-full max-w-192 mx-auto"
             >
               <div
                 v-for="(change, index) in scheduleChanges"
@@ -305,10 +250,7 @@ const isScheduleVisible = computed(() => {
 
             <BaseLoadError
               v-else-if="schoolWeekSubstitutionsFailed"
-              class="w-full max-w-192 mx-auto animate-enter"
-              :style="{
-                '--enter-delay': entranceDelay(SUBSTITUTIONS_REVEAL_ORDER),
-              }"
+              class="w-full max-w-192 mx-auto"
               @retry="retrySubstitutions"
             >
               {{ t('schedule.errors.load_changes') }}
@@ -316,10 +258,7 @@ const isScheduleVisible = computed(() => {
 
             <div
               v-else
-              class="flex-1 flex items-center justify-center p-4 text-center text-xs text-on-ghost-muted animate-enter"
-              :style="{
-                '--enter-delay': entranceDelay(SUBSTITUTIONS_REVEAL_ORDER),
-              }"
+              class="flex-1 flex items-center justify-center p-4 text-center text-xs text-on-ghost-muted"
             >
               {{ t('dashboard.schedule.no_changes') }}
             </div>
@@ -330,7 +269,7 @@ const isScheduleVisible = computed(() => {
 
     <BaseLoadError
       v-else-if="lessonsLoadError"
-      class="w-full max-w-192 mx-auto animate-enter"
+      class="w-full max-w-192 mx-auto"
       @retry="retrySchedule"
     >
       {{ t('schedule.errors.load') }}
@@ -338,7 +277,7 @@ const isScheduleVisible = computed(() => {
 
     <div
       v-else-if="canEditScheduleConfig"
-      class="flex-1 flex items-center justify-center p-6 min-h-55 animate-enter"
+      class="flex-1 flex items-center justify-center p-6 min-h-55"
     >
       <BaseEmptyState
         :primary-action="

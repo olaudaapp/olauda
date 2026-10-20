@@ -13,12 +13,7 @@ import {
   lessonSubjectId,
 } from '@/modules/schedule/utils/lesson';
 import type { Lesson } from '@/modules/schedule/types';
-import {
-  holdPendingEntrances,
-  vEntranceStart,
-} from '@/common/composables/useSkeletonHandoff';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
-import { entranceDelay } from '@/common/utils/entrance';
 import { collapseHeight } from '@/common/utils/collapse';
 import TaskCard from '@/modules/tasks/components/TaskCard.vue';
 import TaskDialogs from '@/modules/tasks/components/TaskDialogs.vue';
@@ -30,8 +25,6 @@ const props = defineProps<{
   date: string;
   /** Every lesson of that day, with the week's changes applied. */
   dayLessons: readonly Lesson[];
-  /** The section's place in the page's entrance; its cards follow it. */
-  entranceOrder: number;
 }>();
 
 const { t } = useI18n();
@@ -112,26 +105,19 @@ function collapseLeavingRow(el: Element, done: () => void) {
 }
 
 const SKELETON_COUNT = 2;
-const listEntranceOrder = props.entranceOrder + 1;
 
 const {
-  entranceStart: cardEntranceStart,
   isEntering: isCardEntering,
-  entranceStyle: cardEntranceStyle,
   handleEntranceEnd: handleCardAnimationEnd,
 } = useCardEntrance(
   computed(() => lessonTasks.value.map((task) => task.id)),
   showSkeleton,
-  listEntranceOrder,
 );
 </script>
 
 <template>
   <section class="flex flex-col">
-    <div
-      class="animate-enter flex items-center justify-between gap-2 mb-2"
-      :style="{ '--enter-delay': entranceDelay(entranceOrder) }"
-    >
+    <div class="flex items-center justify-between gap-2 mb-2">
       <h3>
         {{
           lesson.isDalton
@@ -150,22 +136,9 @@ const {
     </div>
 
     <div class="relative flex flex-col">
-      <!-- Taken out of the flow while it fades, so the cards arriving in its
-           place overlap it instead of waiting below it. -->
-      <Transition
-        leave-active-class="absolute inset-x-0 top-0 transition-opacity duration-300 ease-out"
-        leave-to-class="opacity-0"
-        @before-leave="holdPendingEntrances"
-      >
-        <TaskSkeleton
-          v-if="showSkeleton"
-          :count="SKELETON_COUNT"
-          :entrance-order="listEntranceOrder"
-          :entrance-start="cardEntranceStart"
-        />
-      </Transition>
+      <TaskSkeleton v-if="showSkeleton" :count="SKELETON_COUNT" />
 
-      <template v-if="!showSkeleton">
+      <template v-else>
         <TransitionGroup
           :css="useListTransitions"
           name="task-list"
@@ -178,15 +151,11 @@ const {
           <template v-for="(task, index) in lessonTasks" :key="task.id">
             <div
               v-if="index > 0"
-              v-entrance-start="cardEntranceStart"
               class="separator ml-11.5 md:ml-10.5 mr-4"
               :class="{ 'animate-enter': isCardEntering(task.id) }"
-              :style="cardEntranceStyle(task.id)"
             ></div>
             <TaskCard
-              v-entrance-start="cardEntranceStart"
               :class="{ 'animate-enter': isCardEntering(task.id) }"
-              :style="cardEntranceStyle(task.id)"
               :item="task"
               :show-type="!lesson.isDalton"
               :is-archive-view="showOldEntries"
@@ -211,7 +180,6 @@ const {
 
         <BaseLoadError
           v-if="!loading && listLoadError && lessonTasks.length === 0"
-          class="animate-enter"
           @retry="reloadList"
         >
           {{ t('tasks.errors.load') }}
@@ -219,7 +187,7 @@ const {
 
         <p
           v-else-if="!loading && lessonTasks.length === 0"
-          class="py-6 text-center text-on-ghost-muted animate-enter"
+          class="py-6 text-center text-on-ghost-muted"
         >
           {{
             lesson.isDalton

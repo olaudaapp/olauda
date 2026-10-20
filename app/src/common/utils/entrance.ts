@@ -1,13 +1,8 @@
 const STAGGER_MS = 60;
-/**
- * Past this many steps the rest arrive together: they start below the fold,
- * and a longer wait would read as lag rather than choreography.
- */
-const MAX_STAGGER_STEPS = 8;
 
 /** When the item at this place in the page's entrance order starts moving. */
 export function entranceDelay(order: number): string {
-  return `${Math.min(order, MAX_STAGGER_STEPS) * STAGGER_MS}ms`;
+  return `${order * STAGGER_MS}ms`;
 }
 
 /**

@@ -19,12 +19,7 @@ import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
 import { computed, ref, watch } from 'vue';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
-import {
-  holdPendingEntrances,
-  vEntranceStart,
-} from '@/common/composables/useSkeletonHandoff';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
-import { entranceDelay, hasSettledEntrance } from '@/common/utils/entrance';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 
 const { t } = useI18n();
@@ -129,9 +124,6 @@ function handleItemDoubleClick(task: Todo, event: MouseEvent) {
   togglePrivateTaskCompletion(task);
 }
 
-/** After the page header: the privacy notice, then the list. */
-const NOTICE_ENTRANCE_ORDER = 1;
-const LIST_ENTRANCE_ORDER = 2;
 const SKELETON_COUNT = 10;
 
 const showSkeleton = loading;
@@ -139,21 +131,12 @@ const showSkeleton = loading;
 const privacyNotice = useDismissibleNotice('privateTasks');
 
 const {
-  entranceStart: cardEntranceStart,
   isEntering: isCardEntering,
-  entranceStyle: cardEntranceStyle,
   handleEntranceEnd: handleCardAnimationEnd,
 } = useCardEntrance(
   computed(() => displayPrivateTasks.value.map((task) => task.id)),
   showSkeleton,
-  LIST_ENTRANCE_ORDER,
 );
-
-const emptyStateEntered = ref(false);
-
-function handleEmptyStateAnimationEnd(event: AnimationEvent) {
-  if (hasSettledEntrance(event)) emptyStateEntered.value = true;
-}
 </script>
 
 <template>
@@ -162,53 +145,35 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
       :show="!privacyNotice.isDismissed.value"
       :icon="LockIcon"
       class="mt-4 w-full max-w-192 mx-auto"
-      :style="{ '--enter-delay': entranceDelay(NOTICE_ENTRANCE_ORDER) }"
       @dismiss="privacyNotice.dismiss"
     >
       {{ t('todos.only_you') }}
     </BaseNotice>
 
     <div class="private-task-list relative flex flex-1 flex-col">
-      <!-- Taken out of the flow while it fades, so the cards arriving in its
-           place overlap it instead of waiting below it. -->
-      <Transition
-        leave-active-class="absolute inset-x-0 top-0 transition-opacity duration-300 ease-out"
-        leave-to-class="opacity-0"
-        @before-leave="holdPendingEntrances"
+      <!-- Mirrors TodoCard's border and padding, so each line sits where its
+           content will. -->
+      <div
+        v-if="showSkeleton"
+        class="flex flex-col gap-3 pt-4 w-full max-w-192 mx-auto"
       >
-        <!-- Mirrors TodoCard's border and padding, so each line sits
-             where its content will. -->
         <div
-          v-if="showSkeleton"
-          class="flex flex-col gap-3 pt-4 w-full max-w-192 mx-auto"
+          v-for="n in SKELETON_COUNT"
+          :key="n"
+          class="border border-transparent p-1"
         >
-          <div
-            v-for="n in SKELETON_COUNT"
-            :key="n"
-            v-entrance-start="cardEntranceStart"
-            class="animate-enter border border-transparent p-1"
-            :style="{
-              '--enter-delay': entranceDelay(LIST_ENTRANCE_ORDER + n - 1),
-            }"
-          >
-            <BaseSkeleton width="60" height="20px" class="mt-2 mx-2 mb-2" />
-            <div class="mx-2 mb-1">
-              <BaseSkeleton width="full" height="16px" class="mb-2" />
-              <BaseSkeleton
-                width="[70%]"
-                height="16px"
-                class="hidden md:flex"
-              />
-            </div>
+          <BaseSkeleton width="60" height="20px" class="mt-2 mx-2 mb-2" />
+          <div class="mx-2 mb-1">
+            <BaseSkeleton width="full" height="16px" class="mb-2" />
+            <BaseSkeleton width="[70%]" height="16px" class="hidden md:flex" />
           </div>
         </div>
-      </Transition>
+      </div>
 
-      <template v-if="!showSkeleton">
+      <template v-else>
         <BaseLoadError
           v-if="loadFailed"
-          class="mt-4 w-full max-w-192 mx-auto animate-enter"
-          :style="{ '--enter-delay': entranceDelay(LIST_ENTRANCE_ORDER) }"
+          class="mt-4 w-full max-w-192 mx-auto"
           @retry="reload"
         >
           {{ t('todos.errors.load') }}
@@ -217,9 +182,6 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
         <BaseEmptyState
           v-else-if="displayPrivateTasks.length === 0"
           class="flex-1 p-12 text-center text-on-ghost-muted"
-          :class="{ 'animate-enter': !emptyStateEntered }"
-          :style="{ '--enter-delay': entranceDelay(LIST_ENTRANCE_ORDER) }"
-          @animationend="handleEmptyStateAnimationEnd"
         >
           {{ t('todos.empty') }}
         </BaseEmptyState>
@@ -235,9 +197,7 @@ function handleEmptyStateAnimationEnd(event: AnimationEvent) {
               <!-- The entrance plays on the card, not the wrapper, whose
                  transform belongs to the drag reorder. -->
               <TodoCard
-                v-entrance-start="cardEntranceStart"
                 :class="{ 'animate-enter': isCardEntering(privateTask.id) }"
-                :style="cardEntranceStyle(privateTask.id)"
                 :task="privateTask"
                 :swipeable="!isReordering"
                 :confirm-delete="confirmDeletePrivateTask"

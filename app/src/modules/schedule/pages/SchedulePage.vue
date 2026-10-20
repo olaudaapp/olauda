@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  ref,
-  shallowRef,
-  computed,
-  watch,
-  onActivated,
-  onDeactivated,
-} from 'vue';
+import { computed, watch, onActivated } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { useIsPhoneViewport } from '@/common/composables/useViewport';
@@ -23,12 +16,6 @@ import type {
   ScheduleNowLabel,
   ScheduleRow,
 } from '@/modules/schedule/types';
-import {
-  holdPendingEntrances,
-  useSkeletonHandoff,
-  vEntranceStart,
-} from '@/common/composables/useSkeletonHandoff';
-import { cellEntranceDelay } from '@/modules/schedule/utils/entrance';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import { lessonRowsOf } from '@/modules/schedule/utils/layout';
 import {
@@ -107,22 +94,7 @@ const pageOfQueryDate = (date: unknown) => {
 /** A linked date counts as paged to, so the loaded lessons never move off it. */
 const linkedPage = pageOfQueryDate(route.query.date);
 
-/*
- * The day first shown on a phone keeps its panel when the loaded lessons move
- * it to another day, so its skeletons crossfade into that day's lessons
- * instead of a fresh panel playing the entrance a second time.
- */
-const entrancePage = ref(linkedPage ?? defaultPage.value);
-
-const panelKey = (page: number) =>
-  page === entrancePage.value ? 'entrance' : page;
-
-const enterPage = (page: number) => {
-  entrancePage.value = page;
-  showPage(page);
-};
-
-if (linkedPage === null) enterPage(defaultPage.value);
+if (linkedPage === null) showPage(defaultPage.value);
 else skipToPage(linkedPage);
 
 /*
@@ -153,30 +125,12 @@ watch(
 );
 
 watch(loadingLessons, (loading) => {
-  if (!loading && !hasPaged.value) enterPage(defaultPage.value);
+  if (!loading && !hasPaged.value) showPage(defaultPage.value);
 });
 
 /** The days stay selected as the weeks change. */
 const shiftWeek = (weeks: -1 | 1) =>
   skipToPage(selectedPage.value + weeks * days.length);
-
-const entranceStart = useSkeletonHandoff(loadingLessons);
-
-/*
- * The row each slot's skeleton timed its entrance by. The loaded layout can
- * insert rows, so a lesson keeps its skeleton's timing to continue its motion.
- */
-const skeletonRowOfSlot = shallowRef(new Map<number, number>());
-
-const lessonEntranceStyle = (
-  group: Lesson[],
-  column: number,
-  layout: ScheduleLayout,
-) => {
-  const slot = group[0]?.slot ?? 1;
-  const row = skeletonRowOfSlot.value.get(slot) ?? layout.gridRowOfSlot(slot);
-  return { '--enter-delay': cellEntranceDelay(column, row) };
-};
 
 type BreakRow = Extract<ScheduleRow, { kind: 'break' }>;
 
@@ -490,12 +444,6 @@ onBeforeRouteLeave(() => {
   scrollTop = window.scrollY;
 });
 
-// Returning puts the page's nodes back into the document, which would restart
-// their entrance, so it only plays the first time the page is shown.
-const hasEntered = ref(false);
-onDeactivated(() => {
-  hasEntered.value = true;
-});
 onActivated(() => {
   window.scrollTo({ top: scrollTop, behavior: 'instant' });
 });
@@ -512,17 +460,6 @@ const showPersonalizedNotice = computed(
 
 const skeletonRows = computed(() =>
   loadingLessons.value ? lessonRowsOf(shownWeekLayout.value) : [],
-);
-
-watch(
-  skeletonRows,
-  (rows) => {
-    if (!rows.length) return;
-    skeletonRowOfSlot.value = new Map(
-      rows.map(({ slot, gridRow }) => [slot, gridRow]),
-    );
-  },
-  { immediate: true },
 );
 </script>
 
@@ -544,7 +481,6 @@ watch(
     <ScheduleWeekNav
       v-if="!isPhone"
       class="mb-2"
-      :class="{ 'animate-enter': !hasEntered }"
       :label="formatWeekMonth(shownWeek)"
       @shift="shiftWeek"
       @today="skipToPage(defaultPage)"
@@ -569,61 +505,41 @@ watch(
       :tab-caption="formatDayInitials"
       :day-heading="formatDayHeading"
       :column-date="formatDayDate"
-      :panel-key="panelKey"
       :current-page="todayPage"
-      :animated="!hasEntered"
     >
-      <template #default="{ day, week, column, layout, animated }">
+      <template #default="{ day, week, column, layout }">
         <ScheduleBreakDivider
           v-for="{ key, ...divider } in dividersOf(day, week)"
           :key="key"
           v-bind="shownDivider(divider, markerOf(day, week))"
-          :animated="animated"
         />
 
         <ScheduleFreeBlock
           v-for="{ key, ...block } in freeBlocksOf(day, week)"
           :key="key"
           v-bind="shownFreeBlock(block, markerOf(day, week))"
-          :animated="animated"
         />
 
-        <ScheduleNowMarker :marker="markerOf(day, week)" :animated="animated" />
+        <ScheduleNowMarker :marker="markerOf(day, week)" />
 
-        <!--
-          Leaving skeletons fill their cell without sizing its row, so rows the
-          loaded lessons join take their final height as the lessons appear.
-        -->
-        <TransitionGroup
-          leave-active-class="absolute inset-0 **:min-h-0 transition-opacity duration-400 ease-out"
-          leave-to-class="opacity-0"
-          @before-leave="holdPendingEntrances"
-        >
-          <ScheduleCellSkeleton
-            v-for="row in skeletonRows"
-            :key="`skel-${column}-${row.slot}`"
-            :grid-column="column"
-            :grid-row="row.gridRow"
-            :slot-number="row.slot"
-            :radius="isPhone ? 'lg' : 'md'"
-            :entrance-start="entranceStart"
-          />
-        </TransitionGroup>
+        <ScheduleCellSkeleton
+          v-for="row in skeletonRows"
+          :key="`skel-${column}-${row.slot}`"
+          :grid-column="column"
+          :grid-row="row.gridRow"
+          :slot-number="row.slot"
+          :radius="isPhone ? 'lg' : 'md'"
+        />
 
         <ScheduleLessonGroup
           v-for="{ key, lessons } in lessonGroupsOf(day, week)"
           :key="key"
-          v-entrance-start="entranceStart"
           :group="lessons"
           :is-active="isActiveGroup(key, week)"
-          :animated="animated"
           :get-display-name="getDisplayName"
           is-clickable
           :time="layout.differingTimeOf(lessons)"
-          :style="[
-            layout.groupStyle(lessons, column),
-            lessonEntranceStyle(lessons, column, layout),
-          ]"
+          :style="layout.groupStyle(lessons, column)"
           @select-lesson="(lesson) => openLesson(lesson, week)"
         />
       </template>

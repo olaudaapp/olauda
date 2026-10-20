@@ -4,15 +4,10 @@ import { useI18n } from 'vue-i18n';
 import type { DaltonTime } from '@/modules/schedule/utils/daltonTime';
 import { X } from '@lucide/vue';
 
-const props = withDefaults(
-  defineProps<{
-    show: boolean;
-    time: DaltonTime | null;
-    /** Off for a page shown again, which should not replay its entrance. */
-    entrance?: boolean;
-  }>(),
-  { entrance: true },
-);
+const props = defineProps<{
+  show: boolean;
+  time: DaltonTime | null;
+}>();
 
 const emit = defineEmits<{ dismiss: []; showTasks: [] }>();
 
@@ -40,10 +35,7 @@ const message = computed(() => {
   <Transition name="banner-reveal">
     <div v-if="show" class="banner-reveal" role="status">
       <div class="min-h-0">
-        <section
-          class="rounded-2xl bg-surface border border-ghost-border p-2"
-          :class="{ 'animate-enter': entrance }"
-        >
+        <section class="rounded-2xl bg-surface border border-ghost-border p-2">
           <div class="flex justify-between max-md:items-start">
             <div class="flex flex-col min-w-0 grow m-2 mt-1 md:mb-1">
               <h4>{{ t('tasks.dalton_lesson.title') }}</h4>
@@ -98,13 +90,14 @@ const message = computed(() => {
     opacity 150ms linear;
 }
 
+.banner-reveal-enter-active > div {
+  overflow: hidden;
+}
+
 .banner-reveal-enter-from,
 .banner-reveal-leave-to {
   grid-template-rows: 0fr;
   margin-block: 0;
-}
-
-.banner-reveal-leave-to {
   opacity: 0;
 }
 </style>
