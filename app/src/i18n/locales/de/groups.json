@@ -303,6 +303,7 @@
   "errors": {
     "load_members": "Die Mitglieder konnten nicht geladen werden.",
     "load_banned": "Die gesperrten Mitglieder konnten nicht geladen werden.",
+    "load_invite": "Der Einladungslink konnte nicht geladen werden.",
     "load_invites": "Die Einladungslinks konnten nicht geladen werden.",
     "load_permissions": "Die Berechtigungen konnten nicht geladen werden.",
     "create": "Die Gruppe konnte nicht erstellt werden.",

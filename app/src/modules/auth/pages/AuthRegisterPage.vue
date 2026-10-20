@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { storeToRefs } from 'pinia';
 import { Construction } from '@lucide/vue';
 import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
 import AuthConfirmSignUpForm from '@/modules/auth/components/AuthConfirmSignUpForm.vue';
@@ -9,15 +7,14 @@ import AuthTermsCheckbox from '@/modules/auth/components/AuthTermsCheckbox.vue';
 import { useRegister } from '@/modules/auth/composables/useRegister';
 import { useOAuth } from '@/modules/auth/composables/useOAuth';
 import { useEnterApp } from '@/modules/auth/composables/useEnterApp';
-import { useAccessStatusStore } from '@/modules/auth/stores/useAccessStatusStore';
+import { useAccessStatus } from '@/modules/auth/composables/useAccessStatus';
 import { useI18n } from 'vue-i18n';
 
 const router = useRouter();
 const { t } = useI18n();
 const { initiateGoogleLogin } = useOAuth();
 const enterApp = useEnterApp();
-const accessStatus = useAccessStatusStore();
-const { registrationOpen } = storeToRefs(accessStatus);
+const { registrationOpen } = useAccessStatus();
 
 const {
   email,
@@ -41,8 +38,6 @@ async function handleSubmit() {
 function navigateToLogin() {
   void router.push({ name: 'login' });
 }
-
-onMounted(accessStatus.load);
 </script>
 
 <template>

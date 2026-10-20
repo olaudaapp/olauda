@@ -9,9 +9,12 @@ import type {
 import { accountKeys } from '@/modules/account/utils/accountQueries';
 import { adminKeys } from '@/modules/admin/utils/adminQueries';
 import { announcementKeys } from '@/modules/announcements/utils/announcementQueries';
-import { sessionKey } from '@/modules/auth/utils/sessionQueries';
+import {
+  accessStatusKey,
+  sessionKey,
+} from '@/modules/auth/utils/sessionQueries';
 import { personalizedViews } from '@/modules/courses/utils/personalization';
-import { groupKeys } from '@/modules/groups/utils/groupQueries';
+import { groupKeys, inviteKeys } from '@/modules/groups/utils/groupQueries';
 import { taskKeys } from '@/modules/tasks/utils/taskQueries';
 import { todoKeys } from '@/modules/todos/utils/todoQueries';
 
@@ -66,7 +69,10 @@ const PLATFORM_INVALIDATIONS: Record<PlatformTopic, InvalidateQueryFilters[]> =
       { queryKey: adminKeys.systemAnnouncements() },
     ],
     // Only superadmins stay signed in during a shutdown, on its controls.
-    access: [{ queryKey: adminKeys.accessControls() }],
+    access: [
+      { queryKey: accessStatusKey },
+      { queryKey: adminKeys.accessControls() },
+    ],
   };
 
 /**
@@ -82,8 +88,20 @@ const ADMIN_INVALIDATIONS: Record<AdminTopic, InvalidateQueryFilters[]> = {
   groups: [{ queryKey: adminKeys.groups() }, { queryKey: adminKeys.stats() }],
 };
 
+/**
+ * What a stream that may have missed events reloads. The public stream only
+ * carries the access status; reloading a signed-out session would try a
+ * refresh the server refuses.
+ */
+export function resyncFilters(signedIn: boolean): InvalidateQueryFilters {
+  return signedIn ? {} : { queryKey: accessStatusKey };
+}
+
 /** The queries that may show what an event says changed. */
-export function invalidationsFor(event: LiveEvent): InvalidateQueryFilters[] {
+export function invalidationsFor(
+  event: LiveEvent,
+  signedIn: boolean,
+): InvalidateQueryFilters[] {
   switch (event.scope) {
     case 'group':
       return groupInvalidations(event.groupId, event.topic);
@@ -93,7 +111,10 @@ export function invalidationsFor(event: LiveEvent): InvalidateQueryFilters[] {
       return PLATFORM_INVALIDATIONS[event.topic];
     case 'admin':
       return ADMIN_INVALIDATIONS[event.topic];
+    // Only an invite link's own stream sends it.
+    case 'invite':
+      return [{ queryKey: inviteKeys.all }];
     case 'resync':
-      return [{}];
+      return [resyncFilters(signedIn)];
   }
 }

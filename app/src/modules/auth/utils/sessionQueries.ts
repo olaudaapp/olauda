@@ -1,9 +1,11 @@
 import { queryOptions } from '@tanstack/vue-query';
 import api, { refreshSession, unwrap } from '@/api/client';
 import { isSessionRejected } from '@/api/errors';
-import type { GroupStatusDto } from '@/api/schema';
+import { queryClient } from '@/api/queryClient';
+import type { AccessStatusDto, GroupStatusDto } from '@/api/schema';
 
 export const sessionKey = ['session'] as const;
+export const accessStatusKey = ['accessStatus'] as const;
 
 /**
  * Whether the refresh cookie still holds a session the server renewed. The
@@ -35,3 +37,20 @@ async function fetchSessionStatus(): Promise<GroupStatusDto> {
 /** Whether the user is signed in, with their groups. */
 export const sessionStatusQuery = () =>
   queryOptions({ queryKey: sessionKey, queryFn: fetchSessionStatus });
+
+/**
+ * Whether superadmins paused sign-ups or shut the platform down, for the
+ * pages to say so upfront. The server enforces both regardless.
+ */
+export const accessStatusQuery = () =>
+  queryOptions({
+    queryKey: accessStatusKey,
+    queryFn: ({ signal }) => unwrap(api.GET('/system/access', { signal })),
+  });
+
+const SHUT_DOWN: AccessStatusDto = { shutdown: true, registrationOpen: false };
+
+/** A request just met shutdown, which closes sign-ups as well. */
+export function markShutDown(): void {
+  queryClient.setQueryData(accessStatusKey, SHUT_DOWN);
+}

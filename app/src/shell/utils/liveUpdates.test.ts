@@ -8,6 +8,8 @@ const OTHER_GROUP = '0b5a9c9e-1f8e-4c2b-a2f4-3f6e8d7c5b22';
 
 const CACHED: QueryKey[] = [
   ['session'],
+  ['accessStatus'],
+  ['invites', 'preview', 'token'],
   ['account', 'me'],
   ['account', 'passkeys'],
   ['todos'],
@@ -28,12 +30,12 @@ const CACHED: QueryKey[] = [
 ];
 
 /** The cached keys a live update marks stale. */
-function invalidatedBy(event: LiveEvent): QueryKey[] {
+function invalidatedBy(event: LiveEvent, signedIn = true): QueryKey[] {
   const client = new QueryClient();
   for (const key of CACHED) client.setQueryData(key, 'loaded');
   const cache = client.getQueryCache();
   const hit = new Set(
-    invalidationsFor(event).flatMap((filters) =>
+    invalidationsFor(event, signedIn).flatMap((filters) =>
       cache.findAll(filters).map(({ queryHash }) => queryHash),
     ),
   );
@@ -136,13 +138,26 @@ describe('invalidationsFor', () => {
     ).toEqual([['systemAnnouncements'], ['admin', 'system-announcements']]);
   });
 
-  it('reloads the access controls of superadmins when they change', () => {
+  it('reloads the access status and its controls when they change', () => {
     expect(invalidatedBy({ scope: 'platform', topic: 'access' })).toEqual([
+      ['accessStatus'],
       ['admin', 'access-controls'],
+    ]);
+  });
+
+  it('reloads the previews of invite links when one changed', () => {
+    expect(invalidatedBy({ scope: 'invite' })).toEqual([
+      ['invites', 'preview', 'token'],
     ]);
   });
 
   it('reloads everything after a resync', () => {
     expect(invalidatedBy({ scope: 'resync' })).toHaveLength(CACHED.length);
+  });
+
+  it('reloads only the access status after a resync of the public stream', () => {
+    expect(invalidatedBy({ scope: 'resync' }, false)).toEqual([
+      ['accessStatus'],
+    ]);
   });
 });

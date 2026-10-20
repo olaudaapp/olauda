@@ -6,6 +6,7 @@ import { appScope, queryClient } from '@/api/queryClient';
 import type { GroupStatusDto } from '@/api/schema';
 import { accountKeys } from '@/modules/account/utils/accountQueries';
 import {
+  accessStatusKey,
   sessionKey,
   sessionStatusQuery,
 } from '@/modules/auth/utils/sessionQueries';
@@ -52,15 +53,20 @@ let signedOutHandlersInstalled = false;
 /**
  * Forgets everything loaded for the previous user, so nothing of theirs is
  * shown to whoever signs in next. The session and the profile are observed
- * app-wide, so they are emptied in place rather than removed.
+ * app-wide, so they are emptied in place rather than removed. The access
+ * status is observed app-wide as well, and is the platform's, not the user's.
  */
 function clearSession(): void {
   // Cancelling reverts at once, so no answer still on its way for the
   // previous user can land in the cache after it was cleared.
   void queryClient.cancelQueries();
-  const observedAppWide = [hashKey(sessionKey), hashKey(accountKeys.me())];
+  const kept = [
+    hashKey(sessionKey),
+    hashKey(accountKeys.me()),
+    hashKey(accessStatusKey),
+  ];
   queryClient.removeQueries({
-    predicate: ({ queryHash }) => !observedAppWide.includes(queryHash),
+    predicate: ({ queryHash }) => !kept.includes(queryHash),
   });
   queryClient.setQueryData(sessionKey, SIGNED_OUT);
   queryClient.setQueryData(accountKeys.me(), null);

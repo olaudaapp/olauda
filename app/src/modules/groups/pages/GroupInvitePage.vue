@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useInvite } from '@/modules/groups/composables/useInvite';
+import { useInvitePreview } from '@/modules/groups/composables/useInvitePreview';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
+import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import { apiErrorMessage } from '@/api/errors';
 import { AlertCircle } from '@lucide/vue';
 import {
   clearPendingInvite,
@@ -14,7 +17,7 @@ import {
 import { entranceDelay } from '@/common/utils/entrance';
 
 const props = defineProps<{ token: string }>();
-const { getInvite, acceptInvite } = useInvite();
+const { acceptInvite } = useInvite();
 const { homeRoute } = useGroups();
 const { isLoggedIn } = useSession();
 
@@ -33,42 +36,33 @@ const router = useRouter();
 
 const toast = useToast();
 
-const loading = ref(true);
-const ok = ref(false);
+const query = useInvitePreview(() => props.token);
+const { data: invite, isPending: loading, refetch } = query;
+useLoadErrorToast(query, (error) =>
+  apiErrorMessage(error, t('groups.errors.load_invite')),
+);
 
-const groupName = ref('');
-const avatarUrl = ref<string | null>(null);
-const memberCount = ref<number>(0);
 const joining = ref(false);
 
-async function loadInvite(token: string) {
-  loading.value = true;
-  ok.value = false;
+const isInvalid = computed(() => invite.value === null);
+/** The load failed with nothing to show; the button tries again. */
+const isUnloaded = computed(() => !loading.value && invite.value === undefined);
 
-  const res = await getInvite(token);
-  if (token !== props.token) return;
-
-  if (res.ok && res.alreadyMember && res.groupId) {
-    clearPendingInvite();
-    await openExistingGroup(res.groupId);
-    return;
-  }
-
-  if (res.ok && res.groupName) {
-    groupName.value = res.groupName;
-    avatarUrl.value = res.avatarUrl || null;
-    memberCount.value = res.memberCount || 0;
-    ok.value = true;
-  } else {
-    clearPendingInvite();
-  }
-  loading.value = false;
-}
-
-watch(() => props.token, loadInvite, { immediate: true });
+watch(
+  invite,
+  async (current) => {
+    if (current === null) {
+      clearPendingInvite();
+    } else if (current?.alreadyMember && current.groupId) {
+      clearPendingInvite();
+      await openExistingGroup(current.groupId);
+    }
+  },
+  { immediate: true },
+);
 
 const memberCountLabel = computed(() =>
-  t('groups.members.count', memberCount.value),
+  t('groups.members.count', invite.value?.memberCount ?? 0),
 );
 
 async function handleJoin() {
@@ -78,7 +72,7 @@ async function handleJoin() {
   try {
     const res = await acceptInvite(props.token);
     if (!res.ok) {
-      toast.error(res.error);
+      if (res.error) toast.error(res.error);
     } else if (res.alreadyMember) {
       await openExistingGroup(res.groupId);
     } else {
@@ -107,27 +101,27 @@ function continueWithAuth() {
   void router.push({ name: 'login' });
 }
 
-const isInvalid = computed(() => !loading.value && !ok.value);
-
 function goHome() {
   void router.push(homeRoute.value);
 }
 
 const submitAction = computed(() => {
   if (isInvalid.value) return goHome;
-  if (!ok.value) return undefined;
+  if (isUnloaded.value) return () => void refetch();
+  if (!invite.value) return undefined;
   return isLoggedIn.value ? handleJoin : continueWithAuth;
 });
 
 const submitLabel = computed(() => {
   if (isInvalid.value) return t('groups.actions.go_to_groups');
+  if (isUnloaded.value) return t('common.actions.retry');
   return t(
     isLoggedIn.value ? 'groups.actions.join' : 'groups.actions.sign_in_to_join',
   );
 });
 
 function handleLater() {
-  if (!ok.value) return;
+  if (!invite.value) return;
   clearPendingInvite();
   void router.push({ name: 'groups' });
 }
@@ -155,7 +149,7 @@ function handleLater() {
       </div>
 
       <div
-        v-if="loading || ok"
+        v-if="loading || invite"
         class="flex flex-col gap-4 justify-center items-center text-center"
       >
         <div class="grid place-items-center size-48">
@@ -179,9 +173,9 @@ function handleLater() {
             {{ t('common.states.loading') }}
           </div>
           <BaseAvatar
-            v-else
-            :name="groupName"
-            :picture="avatarUrl || undefined"
+            v-else-if="invite"
+            :name="invite.groupName"
+            :picture="invite.avatarUrl ?? undefined"
             :size="AVATAR_SIZE"
             class="avatar-bloom"
           />
@@ -195,7 +189,7 @@ function handleLater() {
                 '--enter-delay': entranceDelay(DETAIL_TITLE_ENTRANCE_ORDER),
               }"
             >
-              {{ groupName }}
+              {{ invite?.groupName }}
             </span>
           </div>
           <div class="min-h-lh text-base text-on-ghost-muted">
@@ -212,7 +206,7 @@ function handleLater() {
         </div>
       </div>
 
-      <div v-else class="flex flex-col items-center">
+      <div v-else-if="isInvalid" class="flex flex-col items-center">
         <AlertCircle class="mb-4 text-danger avatar-bloom" :size="64" />
         <h2
           class="animate-enter"
@@ -245,7 +239,7 @@ function handleLater() {
         >{{ submitLabel }}
       </BaseButton>
 
-      <template v-if="!isInvalid" #secondary>
+      <template v-if="invite" #secondary>
         <BaseButton
           type="button"
           surface

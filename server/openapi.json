@@ -6268,8 +6268,80 @@
         "tags": [
           "realtime"
         ],
-        "summary": "The signed-in user's live updates as server-sent events. The stream ends\nwhen the access token expires, so a revoked session or membership cannot\noutlive it; the browser then reconnects with a fresh token.",
+        "summary": "The signed-in user's live updates as server-sent events. The stream ends\nwhen the access token expires; the browser then reconnects with a fresh\ntoken.",
         "operationId": "events",
+        "responses": {
+          "200": {
+            "description": "One `Event` per message",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/public": {
+      "get": {
+        "tags": [
+          "realtime"
+        ],
+        "summary": "The live updates anyone may receive, signed in or not: shutdown and\npaused sign-ups. Clients without a session listen here instead.",
+        "operationId": "public_events",
+        "responses": {
+          "200": {
+            "description": "One `Event` per message",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/invites/{token}/events": {
+      "get": {
+        "tags": [
+          "realtime"
+        ],
+        "summary": "Tells whoever holds an invite link when its preview changes or the link\nstops opening, signed in or not. The stream ends with the link.",
+        "operationId": "invite_events",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "One `Event` per message",
@@ -7304,6 +7376,7 @@
           "REAUTH_LOCKED",
           "REGISTRATION_PAUSED",
           "SHUTDOWN",
+          "INVALID_INVITE",
           "BANNED_FROM_GROUP",
           "GROUP_BANNED",
           "MUTED_IN_GROUP",
@@ -7396,6 +7469,21 @@
                 "type": "string",
                 "enum": [
                   "admin"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The invite link a stream follows shows something else now, or no\nlonger opens.",
+            "required": [
+              "scope"
+            ],
+            "properties": {
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "invite"
                 ]
               }
             }

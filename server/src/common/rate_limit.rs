@@ -46,7 +46,8 @@ impl KeyExtractor for ClientNetwork {
     }
 }
 
-fn client_network(ip: IpAddr) -> IpAddr {
+/// The network `ip` belongs to, as the limits count clients.
+pub(crate) fn client_network(ip: IpAddr) -> IpAddr {
     match ip {
         IpAddr::V4(_) => ip,
         IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
