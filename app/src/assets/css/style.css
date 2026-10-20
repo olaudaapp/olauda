@@ -96,6 +96,13 @@
   --shadow-input: 0 1px 2px 0 oklch(0 0 0 / 5%);
   --color-shadow-heavy: oklch(0 0 0 / 10%);
   --shadow-menu: 0 12px 24px -2px var(--color-shadow-heavy);
+  /* A 1px rim along the top and bottom of a fully rounded surface, thinning
+     out round its ends. A translucent `border-y` does the same, but browsers
+     paint it brighter where it curves into the ends; this is one shape in
+     one coat. */
+  --inset-shadow-rim:
+    inset 0 1px var(--color-ghost-border),
+    inset 0 -1px var(--color-ghost-border);
   --inset-shadow-drop-target: inset 0 0 16px 2px
     color-mix(in oklab, var(--color-accent) 45%, transparent);
   --shadow-focus-ring: 0 0 0 3px var(--focus-ring-color, var(--color-cloud));
