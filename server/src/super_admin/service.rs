@@ -743,7 +743,7 @@ impl SuperAdminService {
             .await?;
 
         self.tokens
-            .revoke_all_for_user(&mut *tx, target_id, ADMIN_REVOKE, None)
+            .revoke_all_for_user(&mut tx, target_id, ADMIN_REVOKE, None)
             .await?;
         publish(
             &mut *tx,
@@ -850,7 +850,7 @@ impl SuperAdminService {
 
         let ended = self
             .tokens
-            .revoke_own_session(&mut *tx, target_id, session_id, ADMIN_REVOKE)
+            .revoke_own_session(&mut tx, target_id, session_id, ADMIN_REVOKE)
             .await?;
         if !ended {
             return Err(AppError::not_found("Session not found."));
@@ -864,14 +864,7 @@ impl SuperAdminService {
             .record(&mut *tx)
             .await?;
 
-        publish(
-            &mut *tx,
-            [
-                security_changed(target_id),
-                Notice::admin(AdminTopic::Users),
-            ],
-        )
-        .await?;
+        publish(&mut *tx, [security_changed(target_id)]).await?;
         tx.commit().await?;
 
         Ok(())

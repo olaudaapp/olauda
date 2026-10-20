@@ -526,7 +526,7 @@ impl AuthService {
         let mut tx = self.db.begin().await?;
 
         self.tokens
-            .revoke_all_for_user(&mut *tx, user_id, ACCOUNT_DELETED, None)
+            .revoke_all_for_user(&mut tx, user_id, ACCOUNT_DELETED, None)
             .await?;
 
         let groups = leave_all_groups(&mut tx, user_id).await?;
@@ -741,7 +741,7 @@ impl AuthService {
         }
 
         self.tokens
-            .revoke_all_for_user(&mut *tx, user_id, PASSWORD_CHANGE, None)
+            .revoke_all_for_user(&mut tx, user_id, PASSWORD_CHANGE, None)
             .await?;
 
         let jar = self.issue_session(&mut tx, user_id, &email, client).await?;
@@ -844,7 +844,7 @@ impl AuthService {
         }
 
         self.tokens
-            .revoke_all_for_user(&mut *tx, user.id, PASSWORD_CHANGE, None)
+            .revoke_all_for_user(&mut tx, user.id, PASSWORD_CHANGE, None)
             .await?;
 
         // The emailed code proved control of the mailbox, which is as much
@@ -903,7 +903,7 @@ impl AuthService {
             .await?;
 
         self.tokens
-            .revoke_all_for_user(&mut *tx, user_id, PASSWORD_CHANGE, Some(session_id))
+            .revoke_all_for_user(&mut tx, user_id, PASSWORD_CHANGE, Some(session_id))
             .await?;
 
         publish(&mut *tx, [security_changed(user_id)]).await?;
@@ -960,7 +960,7 @@ impl AuthService {
         .await?;
 
         self.tokens
-            .revoke_all_for_user(&mut *tx, user_id, PASSWORD_CHANGE, None)
+            .revoke_all_for_user(&mut tx, user_id, PASSWORD_CHANGE, None)
             .await?;
 
         let jar = self
@@ -993,7 +993,7 @@ impl AuthService {
 
         if let Some(user_id) = self
             .tokens
-            .revoke_current_family(&mut *tx, refresh_token, LOGOUT)
+            .revoke_current_family(&mut tx, refresh_token, LOGOUT)
             .await?
         {
             record_sign_out(&mut tx, user_id, json!({ "scope": "current" }), client).await?;
@@ -1013,7 +1013,7 @@ impl AuthService {
         let mut tx = self.db.begin().await?;
 
         self.tokens
-            .revoke_all_for_user(&mut *tx, user_id, LOGOUT_ALL, keep)
+            .revoke_all_for_user(&mut tx, user_id, LOGOUT_ALL, keep)
             .await?;
 
         let scope = if keep.is_some() { "others" } else { "all" };
@@ -1035,7 +1035,7 @@ impl AuthService {
 
         let ended = self
             .tokens
-            .revoke_own_session(&mut *tx, user_id, session_id, SESSION_REVOKED)
+            .revoke_own_session(&mut tx, user_id, session_id, SESSION_REVOKED)
             .await?;
 
         if ended {
