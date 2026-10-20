@@ -78,6 +78,18 @@
         "description_abitur": "Every subject becomes course-based, and each course gets the type GK or LK, or ZK under an additional subject. Existing subjects and lessons stay as they are until you edit them."
       }
     },
+    "holidays": {
+      "title": "Holidays",
+      "description": "The schedule leaves out the public and school holidays where the group’s school is. A country alone has only its nationwide holidays.",
+      "fields": {
+        "country": "Country",
+        "group": "Holiday Region",
+        "area": "Area"
+      },
+      "options": {
+        "none": "Not specified"
+      }
+    },
     "dalton": {
       "label": "Dalton",
       "description": "Makes Dalton a task type that can be scheduled like a subject. Subjects can be marked as Dalton subjects.",
@@ -314,6 +326,8 @@
     "save_name": "Couldn’t save the group name.",
     "save_type": "Couldn’t change the group type.",
     "save_dalton": "Couldn’t change the Dalton setting.",
+    "save_holiday_region": "Couldn’t change the location.",
+    "load_holiday_regions": "Couldn’t load the locations.",
     "save_picture": "Couldn’t save the group picture.",
     "delete_picture": "Couldn’t remove the group picture.",
     "upload_picture": "Couldn’t upload the picture.",

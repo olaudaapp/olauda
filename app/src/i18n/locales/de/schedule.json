@@ -14,6 +14,10 @@
   "cancelled": "Fällt aus",
   "room_change": "Raum {room} statt {original}",
   "day_end": "Schluss",
+  "holiday_kinds": {
+    "public": "Feiertag",
+    "school": "Schulferien"
+  },
   "help": {
     "title": "Über den Stundenplan",
     "description": "Der Stundenplan deiner Gruppe, immer aktuell.",
@@ -141,6 +145,7 @@
   "errors": {
     "load": "Der Stundenplan konnte nicht geladen werden.",
     "load_changes": "Die Planänderungen konnten nicht geladen werden.",
+    "load_holidays": "Die Ferien konnten nicht geladen werden.",
     "save": "Der Stundenplan konnte nicht gespeichert werden. Es wurden keine Änderungen übernommen.",
     "save_change": "Die Änderung konnte nicht gespeichert werden.",
     "delete_change": "Die Änderung konnte nicht gelöscht werden."

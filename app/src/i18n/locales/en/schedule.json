@@ -14,6 +14,10 @@
   "cancelled": "Canceled",
   "room_change": "Room {room} instead of {original}",
   "day_end": "End of day",
+  "holiday_kinds": {
+    "public": "Public holiday",
+    "school": "School holidays"
+  },
   "help": {
     "title": "About the Schedule",
     "description": "Your group’s schedule, always up to date.",
@@ -141,6 +145,7 @@
   "errors": {
     "load": "Couldn’t load the schedule.",
     "load_changes": "Couldn’t load the schedule changes.",
+    "load_holidays": "Couldn’t load the holidays.",
     "save": "Couldn’t save the schedule. No changes were applied.",
     "save_change": "Couldn’t save the change.",
     "delete_change": "Couldn’t delete the change."

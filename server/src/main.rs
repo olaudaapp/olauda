@@ -8,6 +8,7 @@ mod config;
 mod data_export;
 mod error;
 mod group;
+mod holidays;
 mod items;
 mod mfa;
 mod oauth;

@@ -14,6 +14,7 @@ pub mod lockout;
 pub mod memory_hard;
 pub mod name_generator;
 pub mod names;
+pub mod open_holidays;
 pub mod pagination;
 pub mod password;
 pub mod patch;

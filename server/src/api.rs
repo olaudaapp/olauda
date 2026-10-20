@@ -7,7 +7,7 @@ use crate::{
     common::{csrf::csrf_middleware, extractors::resolve_tenant, rate_limit},
     data_export,
     error::ErrorBody,
-    group, items, mfa, oauth, passkeys, realtime, reauth, schedule,
+    group, holidays, items, mfa, oauth, passkeys, realtime, reauth, schedule,
     state::AppState,
     super_admin, system, system_announcements, todos, user,
 };
@@ -50,6 +50,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
     let group_scoped = OpenApiRouter::new()
         .merge(announcements::routes::group_router())
         .merge(group::routes::group_router())
+        .merge(holidays::routes::group_router())
         .merge(items::routes::group_router())
         .merge(schedule::routes::group_router())
         .merge(user::routes::group_router())
@@ -80,6 +81,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(user::routes::router())
         .merge(data_export::routes::router())
         .merge(group::routes::router())
+        .merge(holidays::routes::router())
         .merge(todos::routes::router())
         .merge(mfa::routes::router())
         .merge(oauth::routes::router())

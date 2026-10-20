@@ -8,6 +8,7 @@ use crate::{
         group_type::GroupType,
         name_generator::generate_user_name,
         names::DisplayName,
+        open_holidays::HolidayRegion,
         permission::{GroupPermissions, Standing},
         role::{MemberRole, Role},
     },
@@ -20,6 +21,7 @@ use crate::{
         invite_token::InviteToken,
         member_policy::{self, Caller, Target},
     },
+    holidays::dto::HolidayRegionDto,
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
@@ -75,6 +77,7 @@ pub struct CreateGroupParams<'a> {
     pub avatar_id: Option<Uuid>,
     pub group_type: GroupType,
     pub dalton_enabled: bool,
+    pub holiday_region: Option<HolidayRegion>,
     pub client: &'a ClientInfo,
 }
 
@@ -87,6 +90,9 @@ struct Membership {
     permissions: Value,
     group_type: GroupType,
     dalton_enabled: bool,
+    holiday_country: Option<String>,
+    holiday_subdivision: Option<String>,
+    holiday_group: Option<String>,
     role_id: i32,
     done_course_setup: bool,
     offers_course_choice: bool,
@@ -130,6 +136,7 @@ impl GroupService {
         let avatar_id = params.avatar_id;
         let group_type = params.group_type;
         let dalton_enabled = params.dalton_enabled;
+        let holiday_region = params.holiday_region;
 
         let mut tx = self.db.begin().await?;
 
@@ -138,13 +145,17 @@ impl GroupService {
         }
 
         let group = sqlx::query!(
-            r#"INSERT INTO groups (name, avatar_id, owner_id, group_type, dalton_enabled)
-               VALUES ($1, $2, $3, $4, $5) RETURNING id, name"#,
+            r#"INSERT INTO groups (name, avatar_id, owner_id, group_type, dalton_enabled,
+                                  holiday_country, holiday_subdivision, holiday_group)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, name"#,
             group_name.as_str(),
             avatar_id,
             user_id,
             group_type as GroupType,
-            dalton_enabled
+            dalton_enabled,
+            holiday_region.as_ref().map(HolidayRegion::country),
+            holiday_region.as_ref().and_then(HolidayRegion::subdivision),
+            holiday_region.as_ref().and_then(HolidayRegion::group)
         )
         .fetch_one(&mut *tx)
         .await
@@ -170,6 +181,7 @@ impl GroupService {
                 "groupName": group_name_str,
                 "groupType": group_type,
                 "daltonEnabled": dalton_enabled,
+                "holidayRegion": holiday_region.as_ref().map(HolidayRegionDto::from),
             }))
             .record(&mut *tx)
             .await?;
@@ -218,6 +230,13 @@ impl GroupService {
                     permissions,
                     group_type: g.group_type,
                     dalton_enabled: g.dalton_enabled,
+                    holiday_region: HolidayRegion::from_stored(
+                        g.holiday_country,
+                        g.holiday_subdivision,
+                        g.holiday_group,
+                    )
+                    .as_ref()
+                    .map(HolidayRegionDto::from),
                     effective_permissions,
                     course_setup: CourseSetup::of(g.done_course_setup, g.offers_course_choice),
                     banned: g.banned,
@@ -238,6 +257,7 @@ impl GroupService {
             Membership,
             r#"SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS "avatar_public_id?",
                       g.permissions, g.group_type AS "group_type: GroupType", g.dalton_enabled,
+                      g.holiday_country, g.holiday_subdivision, g.holiday_group,
                       ur.role_id, ur.done_course_setup, g.banned_at IS NOT NULL AS "banned!",
                       EXISTS (SELECT 1 FROM group_mutes m
                               WHERE m.tenant_id = g.id AND m.user_id = ur.user_id) AS "muted!",
@@ -263,6 +283,7 @@ impl GroupService {
             r#"SELECT g.name AS "name!", g.schedule_config AS "schedule_config!",
                       avatar.public_id AS "avatar_public_id?",
                       g.group_type AS "group_type!: GroupType", g.dalton_enabled AS "dalton_enabled!",
+                      g.holiday_country, g.holiday_subdivision, g.holiday_group,
                       g.banned_at IS NOT NULL AS "banned!",
                       COALESCE(ur.done_course_setup, false) AS "done_course_setup!",
                       ur.user_id IS NOT NULL AND EXISTS (
@@ -291,6 +312,13 @@ impl GroupService {
             permissions: tc.group_permissions.clone(),
             group_type: g.group_type,
             dalton_enabled: g.dalton_enabled,
+            holiday_region: HolidayRegion::from_stored(
+                g.holiday_country,
+                g.holiday_subdivision,
+                g.holiday_group,
+            )
+            .as_ref()
+            .map(HolidayRegionDto::from),
             effective_permissions: tc.effective_permissions(),
             course_setup: CourseSetup::of(g.done_course_setup, g.offers_course_choice),
             banned: g.banned,

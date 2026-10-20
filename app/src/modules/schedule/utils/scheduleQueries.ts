@@ -20,6 +20,9 @@ export const scheduleKeys = {
     [...scheduleKeys.all(groupId), 'substitutions'] as const,
   substitutionsOf: (groupId: string, weeks: WeekRange) =>
     [...scheduleKeys.substitutions(groupId), weeks] as const,
+  /** Under the schedule, which reloads when the group's state changes. */
+  holidaysOf: (groupId: string, year: number) =>
+    [...scheduleKeys.all(groupId), 'holidays', year] as const,
 };
 
 export const scheduleQuery = (groupId: string) =>
@@ -54,6 +57,19 @@ export const substitutionsQuery = (groupId: string, weeks: WeekRange) =>
       unwrap(
         api.GET('/groups/{group_id}/schedule/subs', {
           params: { path: { group_id: groupId }, query: weeks },
+          signal,
+        }),
+      ),
+  });
+
+/** The holidays touching the year, including runs from or into its neighbours. */
+export const holidaysQuery = (groupId: string, year: number) =>
+  queryOptions({
+    queryKey: scheduleKeys.holidaysOf(groupId, year),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/groups/{group_id}/schedule/holidays', {
+          params: { path: { group_id: groupId }, query: { year } },
           signal,
         }),
       ),

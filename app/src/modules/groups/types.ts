@@ -7,6 +7,7 @@ import type {
   GroupPermissions,
   GroupSummaryDto,
   GroupType as ApiGroupType,
+  HolidayRegionDto,
   MemberRole as ApiMemberRole,
   Permission,
   Role,
@@ -43,6 +44,12 @@ export type BannedMember = BannedMemberDto;
 export type GroupType = ApiGroupType;
 
 export const GROUP_TYPES: readonly GroupType[] = ['regular', 'abitur'] as const;
+
+/**
+ * Where a group's school is, as OpenHolidays names it. The schedule leaves out
+ * the public and school holidays there.
+ */
+export type HolidayRegion = HolidayRegionDto;
 
 /** Mirrors the server's limit in `common::names`. */
 export const GROUP_NAME_MAX_LENGTH = 100;

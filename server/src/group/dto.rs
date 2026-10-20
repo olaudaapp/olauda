@@ -6,6 +6,8 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 use validator::Validate;
 
+use crate::holidays::dto::HolidayRegionDto;
+
 use crate::common::{
     group_type::{CourseType, GroupType, SubjectCategory},
     patch,
@@ -24,6 +26,7 @@ pub struct CreateGroupDto {
     pub group_type: GroupType,
     #[serde(default)]
     pub dalton_enabled: bool,
+    pub holiday_region: Option<HolidayRegionDto>,
 }
 
 /// A group as the client sees it, including what the caller may do in it, so
@@ -41,6 +44,8 @@ pub struct GroupSummaryDto {
     pub permissions: GroupPermissions,
     pub group_type: GroupType,
     pub dalton_enabled: bool,
+    /// Where the group's school is, which decides its holidays; unknown if unset.
+    pub holiday_region: Option<HolidayRegionDto>,
     pub effective_permissions: Vec<Permission>,
     pub course_setup: CourseSetup,
     /// A superadmin banned the group: only superadmins can still open it.
@@ -184,6 +189,10 @@ pub struct UpdateGroupSettingsDto {
     pub avatar_id: Option<Option<Uuid>>,
     pub group_type: Option<GroupType>,
     pub dalton_enabled: Option<bool>,
+    /// `null` forgets where the group is, so its schedule shows no holidays.
+    #[serde(default, deserialize_with = "patch::nullable")]
+    #[schema(value_type = Option<HolidayRegionDto>)]
+    pub holiday_region: Option<Option<HolidayRegionDto>>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

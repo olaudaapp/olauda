@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { daysUntilBerlinHolidays } from '@/modules/dashboard/utils/holidays';
+import { useSchoolHolidayCountdown } from '@/modules/schedule/composables/useSchoolHolidayCountdown';
 
 const props = defineProps<{ showQuote: boolean }>();
 
@@ -11,7 +11,7 @@ const locale = i18n.locale;
 const randomIndex = ref<number | null>(null);
 const isVisible = ref(false);
 
-const daysToHoliday = daysUntilBerlinHolidays(new Date());
+const { daysToHolidays, isSettled } = useSchoolHolidayCountdown();
 
 // Rendering with a marker tells whether a tagline counts down to the
 // holidays, whatever form vue-i18n stores the message in.
@@ -24,7 +24,7 @@ const countsDownToHolidays = (index: number) =>
 const displayQuote = computed(() => {
   if (!props.showQuote || randomIndex.value === null) return '';
   return i18n.t(`dashboard.taglines.${randomIndex.value}`, {
-    daysToHoliday,
+    daysToHoliday: daysToHolidays.value,
   });
 });
 
@@ -39,13 +39,17 @@ const quoteGraphemes = computed(() =>
   ),
 );
 
-onMounted(() => {
+// Picked once the holidays are known, so a countdown is only ever a choice
+// when it has a number to show.
+function pickTagline() {
   const quotes = i18n.tm('dashboard.taglines');
 
   const shownIndexes = Array.from(
     { length: quotes?.length ?? 0 },
     (_, index) => index,
-  ).filter((index) => daysToHoliday !== null || !countsDownToHolidays(index));
+  ).filter(
+    (index) => daysToHolidays.value !== null || !countsDownToHolidays(index),
+  );
 
   if (shownIndexes.length > 0) {
     randomIndex.value =
@@ -55,7 +59,15 @@ onMounted(() => {
       isVisible.value = true;
     }, 100);
   }
-});
+}
+
+watch(
+  isSettled,
+  (settled) => {
+    if (settled && randomIndex.value === null) pickTagline();
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
