@@ -70,7 +70,8 @@ olauda compose platform restart homepage
   the Caddyfile names. Nothing else is on it, so Caddy reaches neither the
   database nor Gotenberg.
 - `olauda-database` (created by the database stack, internal): Postgres, its
-  backup and the server.
+  backup and the server. The backup also joins its stack's own network, which
+  reaches the internet, to upload to the bucket.
 - `olauda-converter` (created by the converter stack, internal): Gotenberg
   and the server, which sends it documents.
 - The platform stack's own network, which reaches the internet: the server,
