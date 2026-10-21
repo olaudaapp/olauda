@@ -37,10 +37,6 @@ const {
 async function handleSubmit() {
   await submitLogin();
 }
-
-function navigateToRegister() {
-  void router.push({ name: 'register' });
-}
 </script>
 
 <template>
@@ -152,13 +148,12 @@ function navigateToRegister() {
       <div class="text-center mt-8">
         <p class="text-sm text-on-ghost-muted">
           {{ t('auth.sign_in.no_account') }}
-          <button
-            type="button"
-            class="text-on-ghost font-medium hover:opacity-75 transition-opacity cursor-pointer"
-            @click="navigateToRegister"
+          <RouterLink
+            :to="{ name: 'register' }"
+            class="text-on-ghost font-medium hover:opacity-75 transition-opacity"
           >
             {{ t('auth.actions.sign_up') }}
-          </button>
+          </RouterLink>
         </p>
       </div>
     </div>

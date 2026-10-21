@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import type { RouteLocationRaw } from 'vue-router';
 import { Clock, Plus } from '@lucide/vue';
 import ScheduleLessonItem from './ScheduleLessonItem.vue';
 import type { Lesson } from '@/modules/schedule/types';
@@ -10,6 +11,8 @@ const props = withDefaults(
   defineProps<{
     group: Lesson[];
     isActive?: boolean;
+    /** Where each lesson's card links to, for cards that open the lesson. */
+    lessonRoute?: (lesson: Lesson) => RouteLocationRaw;
     /** Every lesson of the cell, or only those the predicate accepts. */
     isClickable?: boolean | ((lesson: Lesson) => boolean);
     hasContextMenu?: boolean;
@@ -24,6 +27,7 @@ const props = withDefaults(
   {
     time: null,
     isActive: false,
+    lessonRoute: undefined,
     isClickable: false,
     hasContextMenu: false,
     selectedLessonIds: undefined,
@@ -89,6 +93,7 @@ const periodLabel = (lesson: Lesson) => {
       :lesson="lesson"
       :has-border="index < group.length - 1"
       :period-label="periodLabel(lesson)"
+      :to="lessonRoute?.(lesson)"
       :is-clickable="isLessonClickable(lesson)"
       :has-context-menu="hasContextMenu"
       :is-selected="isLessonSelected(lesson)"
