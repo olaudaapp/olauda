@@ -83,6 +83,11 @@ pub enum CloudinaryError {
     Http(#[from] reqwest::Error),
     #[error("Cloudinary rejected the request: {0}")]
     Rejected(String),
+    /// Any other failure status, with Cloudinary's reason, which says which
+    /// credential or parameter it refused (e.g. an unknown API key, an
+    /// invalid signature or a stale timestamp behind a 401).
+    #[error("Cloudinary answered {status}: {message}")]
+    Refused { status: StatusCode, message: String },
 }
 
 #[derive(Deserialize)]
@@ -291,10 +296,10 @@ impl Cloudinary {
         // A 400 means Cloudinary could not process the file itself, e.g. an
         // image whose signature is valid but whose content is broken.
         if response.status() == StatusCode::BAD_REQUEST {
-            return Err(rejection(response).await);
+            return Err(CloudinaryError::Rejected(error_message(response).await));
         }
 
-        Ok(response.error_for_status()?.json().await?)
+        Ok(succeeded(response).await?.json().await?)
     }
 
     /// Fetches a stored file exactly as it was uploaded.
@@ -325,16 +330,14 @@ impl Cloudinary {
         public_id: &str,
         resource_type: ResourceType,
     ) -> Result<(), CloudinaryError> {
-        let response: DestroyResponse = self
+        let response = self
             .post_signed(
                 resource_type,
                 "destroy",
                 &[("public_id", public_id), ("invalidate", "true")],
             )
-            .await?
-            .error_for_status()?
-            .json()
             .await?;
+        let response: DestroyResponse = succeeded(response).await?.json().await?;
 
         match response.result.as_str() {
             "ok" | "not found" => Ok(()),
@@ -343,12 +346,24 @@ impl Cloudinary {
     }
 }
 
-async fn rejection(response: Response) -> CloudinaryError {
-    let message = response
+/// Passes a successful response on and turns any other into an error that
+/// keeps Cloudinary's reason.
+async fn succeeded(response: Response) -> Result<Response, CloudinaryError> {
+    let status = response.status();
+    if status.is_success() {
+        return Ok(response);
+    }
+    Err(CloudinaryError::Refused {
+        status,
+        message: error_message(response).await,
+    })
+}
+
+async fn error_message(response: Response) -> String {
+    response
         .json::<ErrorResponse>()
         .await
-        .map_or_else(|_| "unreadable error".to_owned(), |body| body.error.message);
-    CloudinaryError::Rejected(message)
+        .map_or_else(|_| "unreadable error".to_owned(), |body| body.error.message)
 }
 
 #[cfg(test)]

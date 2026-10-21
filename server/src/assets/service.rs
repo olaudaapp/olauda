@@ -372,7 +372,7 @@ impl AssetService {
                         tracing::info!(%reason, "Cloudinary refused an uploaded file");
                         AppError::UnsupportedFile
                     }
-                    CloudinaryError::Http(e) => {
+                    e @ (CloudinaryError::Http(_) | CloudinaryError::Refused { .. }) => {
                         AppError::internal(format!("Cloudinary upload failed: {e}"))
                     }
                 });
