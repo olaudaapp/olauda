@@ -18,3 +18,7 @@ A web-based platform for schools and student groups.
 - Rust
 - PostgreSQL
 - Docker
+
+## Deployment
+
+The stacks, their configuration and how they are deployed: [deploy/README.md](deploy/README.md).

@@ -1,0 +1,106 @@
+# The app stack: the API server, the web app, the homepage and the GeoIP
+# service. Every image is built by GitHub Actions and pinned to the commit it
+# was built from; Coolify only pulls and starts them. The database and the
+# converter run as stacks of their own, whose networks the server joins.
+# See deploy/README.md.
+
+services:
+  server:
+    image: ghcr.io/jacullmann/olauda-server:${SERVER_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: ${DATABASE_URL:?}
+      CORS_ORIGIN: ${CORS_ORIGIN:?}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      WEBAUTHN_RP_ORIGIN: ${WEBAUTHN_RP_ORIGIN:-}
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
+      USER_KEY_PEPPER: ${USER_KEY_PEPPER:?}
+      USER_JWT_SECRET: ${USER_JWT_SECRET:?}
+      PASSWORD_RESET_JWT_SECRET: ${PASSWORD_RESET_JWT_SECRET:?}
+      MFA_PENDING_JWT_SECRET: ${MFA_PENDING_JWT_SECRET:?}
+      OAUTH_PENDING_JWT_SECRET: ${OAUTH_PENDING_JWT_SECRET:?}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      GOOGLE_OAUTH_REDIRECT_URI: ${GOOGLE_OAUTH_REDIRECT_URI:-}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:?}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:?}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:?}
+      RESEND_API_KEY: ${RESEND_API_KEY:?}
+      EMAIL_FROM: "${EMAIL_FROM:-Olauda <noreply@olauda.com>}"
+      HETZNER_API_TOKEN: ${HETZNER_API_TOKEN:?}
+      HETZNER_SERVER_ID: ${HETZNER_SERVER_ID:?}
+      GEOIP_SERVICE_URL: http://geoip-service:8080
+      # The converter stack's service, on the network it shares.
+      GOTENBERG_URL: http://olauda-gotenberg:3000
+    depends_on:
+      geoip-service:
+        condition: service_started
+    networks:
+      - default
+      - database
+      - converter
+    # The server listens only once it has migrated the database, so an open
+    # port means it is ready. The image has bash but no HTTP client.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  app:
+    image: ghcr.io/jacullmann/olauda-app:${APP_IMAGE_TAG:?}
+    restart: unless-stopped
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  homepage:
+    image: ghcr.io/jacullmann/olauda-homepage:${HOMEPAGE_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      NUXT_PUBLIC_APP_URL: ${NUXT_PUBLIC_APP_URL:-https://app.olauda.com}
+      NUXT_PUBLIC_API_URL: ${NUXT_PUBLIC_API_URL:-}
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3001/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  geoip-service:
+    image: ghcr.io/jacullmann/olauda-geoip-service:${GEOIP_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      MAXMIND_LICENSE_KEY: ${MAXMIND_LICENSE_KEY:?}
+    volumes:
+      # The MaxMind database it downloads, kept across restarts.
+      - geoip-data:/app/data
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  geoip-data:
+
+networks:
+  # Created by the database and converter stacks, which are deployed first.
+  database:
+    name: olauda-database
+    external: true
+  converter:
+    name: olauda-converter
+    external: true

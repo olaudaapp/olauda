@@ -3,8 +3,8 @@
 //! waits on LibreOffice, and only for documents attached to a task, so an
 //! abandoned upload costs nothing. A failed conversion is retried a few times;
 //! documents stored before conversions existed are picked up the same way.
-//! Gotenberg runs LibreOffice on documents members wrote, so its deployment
-//! must not reach any other network (see `common/gotenberg.rs`).
+//! Gotenberg runs LibreOffice on documents members wrote, so it is deployed
+//! apart from everything else (see `common/gotenberg.rs`).
 
 use super::{
     file_kind::{self, MIB, Signature},

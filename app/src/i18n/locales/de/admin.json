@@ -629,6 +629,10 @@
       "asset-sweep": {
         "label": "Dateien bei Cloudinary",
         "rule": "Entfernte Dateien sofort, ungenutzte Uploads nach 24 Stunden"
+      },
+      "database-backup": {
+        "label": "Datenbank-Backup",
+        "rule": "Täglich, verschlüsselt, 30 Tage aufbewahrt"
       }
     },
     "errors": {
