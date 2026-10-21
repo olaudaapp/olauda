@@ -10,6 +10,7 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
 import { taskListRoute } from '@/modules/tasks/utils/routes';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
+import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import type { Attachment, Task, TaskMenuAction } from '@/modules/tasks/types';
 
 import TaskFileMenu from '@/modules/tasks/components/TaskFileMenu.vue';
@@ -82,9 +83,12 @@ function leave() {
 
 const menuPosition = ref<MenuAnchor | null>(null);
 
-function openMenu(event: MouseEvent) {
-  menuPosition.value = menuAnchor(event);
-}
+const { handlers: menuTrigger } = useMenuTrigger(
+  () => menuPosition.value !== null,
+  (event) => {
+    menuPosition.value = menuPosition.value ? null : menuAnchor(event);
+  },
+);
 
 async function onDetailMenuAction(action: TaskMenuAction) {
   const task = item.value;
@@ -206,7 +210,8 @@ onMounted(() => {
               variant="ghost"
               :aria-label="t('common.actions.more')"
               :icon="Ellipsis"
-              @click.stop="openMenu"
+              @pointerdown="menuTrigger.pointerdown"
+              @click.stop="menuTrigger.click"
             />
           </BaseTooltip>
 

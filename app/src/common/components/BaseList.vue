@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
 import { ChevronRight, ChevronsUpDown } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
+import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import type { UnitOption } from './BaseSelect.vue';
 import { haptic } from '@/common/utils/haptics';
 
@@ -71,14 +72,14 @@ watch(isOpen, async (open) => {
   }
 });
 
-// BaseMenu closes on any outside pointerdown, after which the click would
-// toggle it straight back open; the trigger's own click does the closing.
-function keepMenuForToggle(event: PointerEvent) {
-  if (props.select && isOpen.value) event.stopPropagation();
+const { handlers: menuTrigger } = useMenuTrigger(isOpen, toggleMenu);
+
+function handlePointerDown(event: PointerEvent) {
+  if (props.select) menuTrigger.pointerdown(event);
 }
 
-function handleClick() {
-  if (props.select) toggleMenu();
+function handleClick(event: MouseEvent) {
+  if (props.select) menuTrigger.click(event);
   else if (props.toggle) {
     emit('update:checked', !props.checked);
     haptic();
@@ -109,7 +110,7 @@ function selectOption(value: string) {
     :aria-checked="toggle ? checked : undefined"
     :aria-haspopup="select ? 'menu' : undefined"
     :aria-expanded="select ? isOpen : undefined"
-    @pointerdown="keepMenuForToggle"
+    @pointerdown="handlePointerDown"
     @click="handleClick"
   >
     <span
