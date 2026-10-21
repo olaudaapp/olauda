@@ -26,7 +26,9 @@ readonly WORKER=database-backup
 
 # rclone reads its remotes from the environment: `store` is the bucket,
 # `vault` encrypts what goes into it. File names stay readable, so backups
-# can be listed and expired by age without the passphrase.
+# can be listed and expired by age without the passphrase. With no config
+# file, rclone stops looking for one and warning that it found none.
+export RCLONE_CONFIG=/dev/null
 export RCLONE_CONFIG_STORE_TYPE=s3
 export RCLONE_CONFIG_STORE_PROVIDER="$BACKUP_S3_PROVIDER"
 export RCLONE_CONFIG_STORE_ENDPOINT="$BACKUP_S3_ENDPOINT"
