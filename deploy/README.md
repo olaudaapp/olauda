@@ -214,8 +214,10 @@ Before:
 1. Configure GitHub as above and run `bootstrap.sh`.
 2. Copy every variable of Coolify's three resources into the `.env` of the
    matching stack (Coolify's `app` stack is now `platform`), and fill in the
-   proxy's `.env`. The variables ending in `_IMAGE_TAG` go into each stack's
-   `images.env` instead, so the first deployments run what runs now.
+   proxy's `.env`. Leave out the variables ending in `_IMAGE_TAG`: the
+   deployments below build every image. The images Coolify ran cannot be
+   reused, as once its resources are deleted they are unused, and the first
+   deployment removes unused images older than a week.
 
 The move:
 
@@ -237,8 +239,7 @@ The move:
    ```
 
 6. Run **Deploy Proxy Stack**, **Deploy Database Stack** and **Deploy
-   Converter Stack**, the database one without building (uncheck *build*)
-   and approved.
+   Converter Stack**, the database one approved.
 7. Load the dump into the new database:
 
    ```bash
@@ -246,7 +247,8 @@ The move:
    olauda compose database exec postgres psql -U postgres -c "SELECT count(*) FROM users;"
    ```
 
-8. Run **Deploy Platform Stack** without building. Check sign-in, a task with
+8. Run **Deploy Platform Stack**, which builds every image and takes a while.
+   Check sign-in, a task with
    files and the superadmin overview, whose cleanup page should show no
    backlog after the first backup.
 
