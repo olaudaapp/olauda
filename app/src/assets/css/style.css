@@ -35,6 +35,7 @@
   --color-surface-highlight: oklch(0.9702 0 0);
 
   --color-glass: oklch(1 0 0 / 50%);
+  --color-frost: oklch(1 0 0 / 50%);
 
   --color-ghost-border: var(--color-smoke);
   --color-ghost-hover: var(--color-vapor);
@@ -246,6 +247,7 @@
     --color-surface-highlight: var(--color-charcoal-highlight);
 
     --color-glass: oklch(0.6 0 0 / 25%);
+    --color-frost: oklch(0.35 0 0 / 60%);
 
     --color-ghost-border: var(--color-mist);
     --color-ghost-hover: var(--color-mist);

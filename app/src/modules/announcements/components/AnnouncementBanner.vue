@@ -137,8 +137,9 @@ function collapse(el: Element, done: () => void) {
         v-if="current"
         ref="card"
         :style="swipeStyle"
-        class="pointer-events-auto relative flex touch-none w-full max-w-xl flex-wrap items-center gap-4 rounded-3xl border border-ghost-border bg-surface/80 p-4 shadow-menu backdrop-blur-sm backdrop-saturate-150"
+        class="pointer-events-auto relative flex touch-none w-full max-w-xl flex-wrap items-center gap-4 p-4"
       >
+        <BaseGlass clouded rounded="3xl" class="-z-10" />
         <!-- A card swiped away comes back with the next one already in it.
              Not out-in then: Vue cannot re-render from a leave that ends
              synchronously. -->
