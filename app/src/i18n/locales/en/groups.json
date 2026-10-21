@@ -65,10 +65,12 @@
       "options": {
         "regular": {
           "label": "Standard group",
+          "value": "Standard",
           "description": "Grades 1–10, simple subjects and schedule for a single class"
         },
         "abitur": {
           "label": "Abitur group",
+          "value": "Abitur",
           "description": "Upper school, courses and schedules for a whole year group"
         }
       },
@@ -78,8 +80,8 @@
         "description_abitur": "Every subject becomes course-based, and each course gets the type GK or LK, or ZK under an additional subject. Existing subjects and lessons stay as they are until you edit them."
       }
     },
-    "holidays": {
-      "title": "Holidays",
+    "region": {
+      "title": "Region",
       "description": "The schedule leaves out the public and school holidays where the group’s school is. A country alone has only its nationwide holidays.",
       "fields": {
         "country": "Country",

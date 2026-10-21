@@ -128,6 +128,7 @@ One term per concept, in both languages.
 | `title` | Names a page, section, card, dialog, menu or empty state |
 | `description` | The sentences under a title; a dialog's body |
 | `label` | Names a field, setting or region |
+| `value` | An option's short name, shown as a setting's current value on the row that opens it |
 | `placeholder`, `hint` | Example text in a field; helper text at a field |
 | `count` | A plural, with pipes |
 | `empty` | An empty state: a string, or `{ title, description }` |

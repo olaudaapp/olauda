@@ -30,7 +30,7 @@ export function useHolidayRegionPicker(region: Ref<HolidayRegion | null>) {
   const nameOf = (name: LocalizedNameDto) => localizedName(name, locale.value);
   const unspecified: Option = {
     value: UNSPECIFIED,
-    label: t('groups.settings.holidays.options.none'),
+    label: t('groups.settings.region.options.none'),
   };
   const sortedOptions = (
     places: { code: string; name: LocalizedNameDto }[],
@@ -68,7 +68,7 @@ export function useHolidayRegionPicker(region: Ref<HolidayRegion | null>) {
   // English labels are names, so OpenHolidays' "federal state" gets capitals.
   const categoryLabel = (choices: readonly HolidaySubdivisionDto[]) => {
     const category = choices.find((choice) => choice.category)?.category;
-    if (!category) return t('groups.settings.holidays.fields.area');
+    if (!category) return t('groups.settings.region.fields.area');
     const label = nameOf(category);
     return locale.value === 'en'
       ? label.replace(/\b\p{Ll}/gu, (letter) => letter.toUpperCase())

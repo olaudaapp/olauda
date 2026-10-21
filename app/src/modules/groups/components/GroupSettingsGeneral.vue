@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import { useQuery } from '@tanstack/vue-query';
 import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGeneralSettings';
 import { useGroupSettingsAccess } from '@/modules/groups/composables/useGroupSettingsAccess';
-import { useConfirmModal } from '@/shell/stores/useConfirmModal';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { isSameHolidayRegion } from '@/modules/groups/utils/holidayRegions';
-import GroupHolidayRegionPicker from './GroupHolidayRegionPicker.vue';
-import GroupTypeRadioGroup from './GroupTypeRadioGroup.vue';
+import {
+  holidayAreasQuery,
+  holidayCountriesQuery,
+} from '@/modules/groups/utils/holidayRegionQueries';
+import { holidayRegionName } from '@/modules/groups/utils/holidayRegions';
+import { localizedName } from '@/common/utils/localizedName';
 import GroupDeleteModal from './GroupDeleteModal.vue';
-import type { GroupType, HolidayRegion } from '@/modules/groups/types';
 
-const confirmModal = useConfirmModal();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { activeGroupType, activeHolidayRegion, checkPermission } = useGroups();
 const { checkAuthStatus } = useSession();
 const canEditConfiguration = computed(() =>
@@ -22,66 +24,31 @@ const canEditConfiguration = computed(() =>
 );
 
 const { hasOwnerRights } = useGroupSettingsAccess();
-const {
-  groupName,
-  savingGroupType,
-  saveGroupType,
-  savingHolidayRegion,
-  saveHolidayRegion,
-  deleteGroup,
-} = useGroupGeneralSettings();
+const { groupName, deleteGroup } = useGroupGeneralSettings();
 
 const router = useRouter();
+const groupId = useGroupPageId();
 
-const groupTypeInput = ref<GroupType>(activeGroupType.value);
-
-watch(activeGroupType, (type) => {
-  groupTypeInput.value = type;
-});
-
-const groupTypeChanged = computed(
-  () => groupTypeInput.value !== activeGroupType.value,
+const regionCountry = computed(() => activeHolidayRegion.value?.country);
+const countries = useQuery(holidayCountriesQuery());
+const areas = useQuery(
+  computed(() => ({
+    ...holidayAreasQuery(regionCountry.value ?? ''),
+    enabled: regionCountry.value !== undefined,
+  })),
 );
 
-async function confirmGroupTypeChange() {
-  if (!groupTypeChanged.value) return;
-
-  const target = groupTypeInput.value;
-  const isConfirmed = await confirmModal.ask({
-    title: t('groups.settings.type.confirm_change.title'),
-    content: t(`groups.settings.type.confirm_change.description_${target}`),
-    submitText: t('common.actions.save'),
-  });
-
-  if (!isConfirmed) {
-    groupTypeInput.value = activeGroupType.value;
-    return;
-  }
-
-  const ok = await saveGroupType(target);
-  if (!ok) groupTypeInput.value = activeGroupType.value;
-}
-
-const holidayRegionInput = ref<HolidayRegion | null>(activeHolidayRegion.value);
-
-watch(activeHolidayRegion, (region) => {
-  holidayRegionInput.value = region;
+// The row only previews the region, so a failed load shows the country code.
+const regionName = computed(() => {
+  const region = activeHolidayRegion.value;
+  if (!region) return t('groups.settings.region.options.none');
+  const name = holidayRegionName(
+    region,
+    countries.data.value ?? [],
+    areas.data.value?.subdivisions ?? [],
+  );
+  return name ? localizedName(name, locale.value) : region.country;
 });
-
-const holidayRegionChanged = computed(
-  () =>
-    !isSameHolidayRegion(holidayRegionInput.value, activeHolidayRegion.value),
-);
-
-function resetHolidayRegion() {
-  holidayRegionInput.value = activeHolidayRegion.value;
-}
-
-async function saveHolidayRegionInput() {
-  if (!(await saveHolidayRegion(holidayRegionInput.value))) {
-    resetHolidayRegion();
-  }
-}
 
 const deleteModalOpen = ref(false);
 const deletingGroup = ref(false);
@@ -108,88 +75,29 @@ async function confirmDeleteGroup() {
       <p class="m-0">{{ t('groups.settings.no_permission') }}</p>
     </div>
 
-    <div>
-      <BasePageHeader>{{ t('groups.settings.type.title') }}</BasePageHeader>
-      <p class="text-base/relaxed text-on-ghost-muted m-0 mb-4 max-w-160">
-        {{ t('groups.settings.type.description') }}
-      </p>
+    <div class="flex flex-col max-w-120 max-md:-mx-6">
+      <BaseList
+        :to="{
+          name: 'group-admin',
+          params: { groupId, tab: 'general', subTab: 'type' },
+        }"
+      >
+        <template #label>{{ t('groups.settings.type.title') }}</template>
+        <template #value>{{
+          t(`groups.settings.type.options.${activeGroupType}.value`)
+        }}</template>
+      </BaseList>
 
-      <BaseFormContent class="max-w-120">
-        <GroupTypeRadioGroup
-          v-model="groupTypeInput"
-          :disabled="!canEditConfiguration || savingGroupType"
-        />
-
-        <BaseRow
-          v-if="canEditConfiguration"
-          stack-on-mobile
-          justify="end"
-          class="w-full mt-2 gap-2"
-        >
-          <BaseButton
-            form
-            variant="ghost"
-            :disabled="!groupTypeChanged || savingGroupType"
-            @click="groupTypeInput = activeGroupType"
-          >
-            {{ t('common.actions.cancel') }}
-          </BaseButton>
-          <BaseButton
-            form
-            variant="action"
-            :disabled="!groupTypeChanged || savingGroupType"
-            @click="confirmGroupTypeChange"
-          >
-            {{
-              savingGroupType
-                ? t('common.states.saving')
-                : t('common.actions.save')
-            }}
-          </BaseButton>
-        </BaseRow>
-      </BaseFormContent>
-    </div>
-
-    <div>
-      <BasePageHeader>{{ t('groups.settings.holidays.title') }}</BasePageHeader>
-      <p class="text-base/relaxed text-on-ghost-muted m-0 mb-4 max-w-160">
-        {{ t('groups.settings.holidays.description') }}
-      </p>
-
-      <BaseFormContent class="max-w-120">
-        <GroupHolidayRegionPicker
-          v-model="holidayRegionInput"
-          :disabled="!canEditConfiguration || savingHolidayRegion"
-        />
-
-        <BaseRow
-          v-if="canEditConfiguration"
-          stack-on-mobile
-          justify="end"
-          class="w-full mt-2 gap-2"
-        >
-          <BaseButton
-            form
-            variant="ghost"
-            :disabled="!holidayRegionChanged || savingHolidayRegion"
-            @click="resetHolidayRegion"
-          >
-            {{ t('common.actions.cancel') }}
-          </BaseButton>
-          <BaseButton
-            form
-            variant="action"
-            :disabled="!holidayRegionChanged || savingHolidayRegion"
-            @click="saveHolidayRegionInput"
-          >
-            {{
-              savingHolidayRegion
-                ? t('common.states.saving')
-                : t('common.actions.save')
-            }}
-          </BaseButton>
-        </BaseRow>
-      </BaseFormContent>
+      <BaseList
+        :separator="false"
+        :to="{
+          name: 'group-admin',
+          params: { groupId, tab: 'general', subTab: 'region' },
+        }"
+      >
+        <template #label>{{ t('groups.settings.region.title') }}</template>
+        <template #value>{{ regionName }}</template>
+      </BaseList>
     </div>
 
     <div v-if="hasOwnerRights">

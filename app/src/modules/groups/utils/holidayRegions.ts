@@ -1,4 +1,8 @@
-import type { HolidaySubdivisionDto } from '@/api/schema';
+import type {
+  HolidayCountryDto,
+  HolidaySubdivisionDto,
+  LocalizedNameDto,
+} from '@/api/schema';
 import type { HolidayRegion } from '@/modules/groups/types';
 
 /** One choice of subdivision, among the places inside the one picked above it. */
@@ -48,3 +52,19 @@ export const isSameHolidayRegion = (
   a?.country === b?.country &&
   (a?.subdivision ?? null) === (b?.subdivision ?? null) &&
   (a?.group ?? null) === (b?.group ?? null);
+
+/**
+ * The name that best says where a region is: its subdivision, else its
+ * country; none until the names have loaded.
+ */
+export function holidayRegionName(
+  region: HolidayRegion,
+  countries: readonly HolidayCountryDto[],
+  subdivisions: readonly HolidaySubdivisionDto[],
+): LocalizedNameDto | null {
+  const subdivision = region.subdivision
+    ? subdivisionPath(subdivisions, region.subdivision).at(-1)
+    : undefined;
+  const country = countries.find(({ code }) => code === region.country);
+  return (subdivision ?? country)?.name ?? null;
+}
