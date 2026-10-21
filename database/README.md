@@ -61,7 +61,8 @@ anything above zero means the job is not running.
 The backup container dumps the database once a day (`BACKUP_TIME`, UTC) in
 Postgres' custom format, encrypts it with rclone's `crypt` before it leaves
 the server, and stores it in an S3-compatible bucket. Backups older than
-`BACKUP_RETENTION_DAYS` are deleted. Each successful backup records a
+`BACKUP_RETENTION_DAYS` (28) are deleted; the bucket keeps a deleted backup
+for another 28 days (see `deploy/README.md`). Each successful backup records a
 heartbeat, so the overview shows when backups stop.
 
 The passphrase (`BACKUP_ENCRYPTION_PASSPHRASE`) is the only way to read a
