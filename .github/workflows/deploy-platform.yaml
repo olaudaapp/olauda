@@ -1,6 +1,6 @@
-name: Deploy App Stack
+name: Deploy Platform Stack
 
-# Builds the images of the app stack (deploy/app.compose.yaml) that a push
+# Builds the images of the platform stack (deploy/platform/) that a push
 # changed, then deploys the stack once with their new tags. Images a push left
 # alone keep running the tag they have.
 on:
@@ -11,12 +11,16 @@ on:
       - "app/**"
       - "homepage/**"
       - "geoip-service/**"
-      - "deploy/app.compose.yaml"
-      - ".github/workflows/deploy-app.yaml"
+      - "deploy/platform/**"
+      - ".github/workflows/deploy-platform.yaml"
       - ".github/workflows/build-image.yaml"
       - ".github/workflows/deploy-stack.yaml"
-  # Builds and deploys every image.
   workflow_dispatch:
+    inputs:
+      build:
+        description: Build every image; otherwise only the stack's files are deployed, with the tags the server runs.
+        type: boolean
+        default: true
 
 jobs:
   changes:
@@ -25,13 +29,14 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      server: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.server == 'true' }}
-      app: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.app == 'true' }}
-      homepage: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.homepage == 'true' }}
-      geoip: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.geoip == 'true' }}
+      server: ${{ inputs.build || steps.filter.outputs.server == 'true' }}
+      app: ${{ inputs.build || steps.filter.outputs.app == 'true' }}
+      homepage: ${{ inputs.build || steps.filter.outputs.homepage == 'true' }}
+      geoip: ${{ inputs.build || steps.filter.outputs.geoip == 'true' }}
     steps:
       - uses: actions/checkout@v4
       - id: filter
+        if: github.event_name == 'push'
         uses: dorny/paths-filter@v3
         with:
           filters: |
@@ -101,13 +106,14 @@ jobs:
     # Skipped builds are fine; a failed one stops the deployment.
     if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/deploy-stack.yaml
+    permissions:
+      contents: read
+      packages: read
     with:
-      stack: app
-      stack-uuid: ${{ vars.COOLIFY_APP_STACK_UUID }}
+      stack: platform
       image-tags: |
         ${{ needs.build-server.result == 'success' && format('SERVER_IMAGE_TAG={0}', needs.build-server.outputs.tag) || '' }}
         ${{ needs.build-app.result == 'success' && format('APP_IMAGE_TAG={0}', needs.build-app.outputs.tag) || '' }}
         ${{ needs.build-homepage.result == 'success' && format('HOMEPAGE_IMAGE_TAG={0}', needs.build-homepage.outputs.tag) || '' }}
         ${{ needs.build-geoip.result == 'success' && format('GEOIP_IMAGE_TAG={0}', needs.build-geoip.outputs.tag) || '' }}
-    secrets:
-      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+    secrets: inherit

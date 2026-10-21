@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Runs Olauda's Compose stacks on this server; installed as
+# /usr/local/bin/olauda by bootstrap.sh. See deploy/README.md.
+#
+# Each stack lives in /srv/olauda/<stack>: the files GitHub Actions deployed
+# (compose.yaml and whatever else the stack's directory in deploy/ holds), the
+# secrets in .env, written by hand, and the image tags in images.env, written
+# by deployments.
+set -euo pipefail
+
+readonly ROOT=/srv/olauda
+readonly STACKS=(proxy database converter platform)
+# Unused images stay this long, so a rollback to a recent build needs no pull.
+readonly KEEP_UNUSED_IMAGES=168h
+
+usage() {
+  cat >&2 <<'EOF'
+Usage:
+  olauda up <stack>                  start the stack with its current files, after editing .env
+  olauda compose <stack> <args>...   any docker compose command, e.g. `olauda compose platform logs -f server`
+  olauda deploy <stack> [NAME=sha-<commit>]...
+                                     deploy a bundle from standard input (GitHub Actions does this)
+
+Stacks: proxy, database, converter, platform
+EOF
+  exit 2
+}
+
+fail() {
+  echo "olauda: $*" >&2
+  exit 1
+}
+
+stack_dir() {
+  local stack=$1 known
+  for known in "${STACKS[@]}"; do
+    if [ "$stack" = "$known" ]; then
+      echo "$ROOT/$stack"
+      return
+    fi
+  done
+  fail "unknown stack '$stack'"
+}
+
+stack_compose() {
+  local stack=$1 dir
+  shift
+  dir=$(stack_dir "$stack")
+  [ -f "$dir/compose.yaml" ] || fail "$stack has not been deployed yet"
+  docker compose \
+    --project-name "olauda-$stack" \
+    --project-directory "$dir" \
+    --file "$dir/compose.yaml" \
+    --env-file "$dir/.env" \
+    --env-file "$dir/images.env" \
+    "$@"
+}
+
+stack_up() {
+  stack_compose "$1" up --detach --wait --wait-timeout 300 --remove-orphans
+}
+
+# Sets NAME=value in an env file, replacing the line that set NAME before.
+set_variable() {
+  local file=$1 name=$2 value=$3
+  { grep -v "^${name}=" "$file" || true; echo "${name}=${value}"; } > "$file.next"
+  mv "$file.next" "$file"
+}
+
+# Puts the deployed files in place of the previous ones, keeping the secrets
+# and image tags. Files are overwritten rather than replaced, so a container
+# that mounts one sees its new content.
+replace_files() {
+  local incoming=$1 dir=$2 path
+  cp -R "$incoming"/. "$dir"/
+  while IFS= read -r -d '' path; do
+    [ -e "$incoming/${path##*/}" ] || rm -rf -- "$path"
+  done < <(find "$dir" -mindepth 1 -maxdepth 1 ! -name .env ! -name images.env -print0)
+}
+
+# Standard input: one line `<registry user> <registry token>` (both may be
+# empty), then the stack's directory as a gzipped tar. The token is the
+# workflow's own, valid for its run only, so the server keeps no registry
+# credentials.
+deploy() {
+  local stack=$1 dir tag registry_user registry_token
+  shift
+  dir=$(stack_dir "$stack")
+
+  for tag in "$@"; do
+    [[ $tag =~ ^[A-Z][A-Z0-9_]*_IMAGE_TAG=sha-[0-9a-f]{40}$ ]] || fail "not an image tag: '$tag'"
+  done
+
+  exec 9> "$ROOT/.$stack.lock"
+  flock 9
+
+  IFS=' ' read -r registry_user registry_token || fail "expected the registry login and the bundle on standard input"
+  # Global, as the trap runs after this function has returned.
+  incoming=$(mktemp -d)
+  registry_config=$(mktemp -d)
+  trap 'rm -rf "$incoming" "$registry_config"' EXIT
+  tar --extract --gzip --no-same-owner --directory "$incoming"
+  [ -f "$incoming/compose.yaml" ] || fail "the bundle has no compose.yaml"
+
+  replace_files "$incoming" "$dir"
+  for tag in "$@"; do
+    echo "Setting $tag"
+    set_variable "$dir/images.env" "${tag%%=*}" "${tag#*=}"
+  done
+
+  if [ -n "$registry_token" ]; then
+    printf '%s' "$registry_token" \
+      | docker --config "$registry_config" login ghcr.io --username "$registry_user" --password-stdin > /dev/null
+  fi
+  DOCKER_CONFIG=$registry_config stack_compose "$stack" pull --quiet
+  stack_up "$stack"
+  # A changed Caddyfile restarts nothing, so Caddy is told to read it again.
+  # An invalid one is refused and fails the deployment, while Caddy keeps
+  # serving with the previous one.
+  if [ "$stack" = proxy ]; then
+    stack_compose proxy exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+  fi
+  docker image prune --all --force --filter "until=$KEEP_UNUSED_IMAGES" > /dev/null
+  echo "Deployed $stack."
+}
+
+# The deploy key's forced command (see bootstrap.sh): whoever holds the key
+# may deploy, nothing else.
+from_ssh() {
+  local -a words
+  read -ra words <<< "${SSH_ORIGINAL_COMMAND:-}"
+  [ "${words[0]:-}" = deploy ] && [ "${#words[@]}" -ge 2 ] || fail "this key may only run: deploy <stack> [NAME=sha-<commit>]..."
+  deploy "${words[@]:1}"
+}
+
+[ $# -ge 1 ] || usage
+command=$1
+shift
+case "$command" in
+  deploy) [ $# -ge 1 ] || usage; deploy "$@" ;;
+  up) [ $# -eq 1 ] || usage; stack_up "$1" ;;
+  compose) [ $# -ge 2 ] || usage; stack_compose "$@" ;;
+  from-ssh) from_ssh ;;
+  *) usage ;;
+esac

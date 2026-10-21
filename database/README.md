@@ -69,7 +69,8 @@ The passphrase (`BACKUP_ENCRYPTION_PASSPHRASE`) is the only way to read a
 backup. Keep a copy outside the server, for example in a password manager:
 without it, every backup is lost along with the server.
 
-In the backup container's terminal:
+In the backup container, which `olauda compose database exec backup sh` opens
+on the server:
 
 ```bash
 olauda-backup now                  # a backup right away
@@ -77,8 +78,9 @@ olauda-backup list                 # the stored backups
 olauda-backup restore <name>       # replaces the database's content with a backup
 ```
 
-`restore` overwrites the current data. Stop the app stack first, so nothing
-writes in between, and start it again afterwards.
+`restore` overwrites the current data. Stop the platform stack first
+(`olauda compose platform stop`), so nothing writes in between, and start it
+again afterwards (`olauda up platform`).
 
 ## Audit log
 
@@ -113,9 +115,9 @@ SELECT * FROM public.cleanup_job_backlog();
 A new major version cannot read the old one's data directory, so the data
 moves through a backup:
 
-1. `olauda-backup now`, then stop the app stack.
+1. `olauda-backup now`, then stop the platform stack.
 2. In `Dockerfile` and `backup/Dockerfile`, bump `FROM postgres:NN` and the
    `postgresql-NN-cron` package.
 3. Deploy the database stack with a fresh volume (rename `postgres-data` in
-   `deploy/database.compose.yaml`), then `olauda-backup restore <name>`.
-4. Start the app stack again.
+   `deploy/database/compose.yaml`), then `olauda-backup restore <name>`.
+4. Start the platform stack again.

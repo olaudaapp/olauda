@@ -1,13 +1,13 @@
-# The app stack: the API server, the web app, the homepage and the GeoIP
-# service. Every image is built by GitHub Actions and pinned to the commit it
-# was built from; Coolify only pulls and starts them. The database and the
-# converter run as stacks of their own, whose networks the server joins.
-# See deploy/README.md.
+# The platform stack: the API server, the web app, the homepage and the GeoIP
+# service. They hold no state of their own and ship from the same repository,
+# so they deploy as one stack, and a deployment replaces only the services
+# whose image or configuration changed. Every image is built by GitHub Actions
+# and pinned to the commit it was built from. See deploy/README.md.
 #
-# Coolify puts every service on the stack's own network, which its proxy
-# joins. A service on further networks would leave the proxy to pick one of
-# them at random, so every service with a domain names the stack's network
-# (its Coolify UUID, which Coolify passes to `docker compose`).
+# Each service joins only the networks it needs: the proxy stack's for the
+# services with a domain, the database and converter stacks' for the server,
+# and the stack's own `default` network for those that reach the internet or
+# the GeoIP service.
 
 services:
   server:
@@ -43,11 +43,12 @@ services:
     depends_on:
       geoip-service:
         condition: service_started
-    labels:
-      - traefik.docker.network=${COOLIFY_RESOURCE_UUID}
     networks:
-      - database
-      - converter
+      default:
+      proxy:
+        aliases: [olauda-server]
+      database:
+      converter:
     # The server listens only once it has migrated the database, so an open
     # port means it is ready. The image has bash but no HTTP client.
     healthcheck:
@@ -60,8 +61,10 @@ services:
   app:
     image: ghcr.io/jacullmann/olauda-app:${APP_IMAGE_TAG:?}
     restart: unless-stopped
-    labels:
-      - traefik.docker.network=${COOLIFY_RESOURCE_UUID}
+    # Static files only, so no route to anything but the proxy.
+    networks:
+      proxy:
+        aliases: [olauda-app]
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
       interval: 30s
@@ -74,8 +77,10 @@ services:
     environment:
       NUXT_PUBLIC_APP_URL: ${NUXT_PUBLIC_APP_URL:-https://app.olauda.com}
       NUXT_PUBLIC_API_URL: ${NUXT_PUBLIC_API_URL:-}
-    labels:
-      - traefik.docker.network=${COOLIFY_RESOURCE_UUID}
+    networks:
+      default:
+      proxy:
+        aliases: [olauda-homepage]
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3001/"]
       interval: 30s
@@ -101,7 +106,12 @@ volumes:
   geoip-data:
 
 networks:
-  # Created by the database and converter stacks, which are deployed first.
+  default:
+  # Created by the proxy, database and converter stacks, which are deployed
+  # first.
+  proxy:
+    name: olauda-proxy
+    external: true
   database:
     name: olauda-database
     external: true

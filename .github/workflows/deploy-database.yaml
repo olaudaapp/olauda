@@ -1,25 +1,32 @@
 name: Deploy Database Stack
 
 # Builds the database image and its backup image, then deploys the database
-# stack (deploy/database.compose.yaml). Deploying restarts Postgres, so it
-# waits for an approval in the `database` environment.
+# stack (deploy/database/). Deploying restarts Postgres, so it waits for an
+# approval in the `database` environment.
 on:
   push:
     branches: ["main"]
     paths:
       - "database/**"
-      - "deploy/database.compose.yaml"
+      - "deploy/database/**"
       - ".github/workflows/deploy-database.yaml"
   workflow_dispatch:
+    inputs:
+      build:
+        description: Build both images; otherwise only the stack's files are deployed, with the tag the server runs.
+        type: boolean
+        default: true
 
 jobs:
   backup-script:
+    if: github.event_name == 'push' || inputs.build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck database/backup/backup.sh
 
   build-database:
+    if: github.event_name == 'push' || inputs.build
     uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read
@@ -40,13 +47,16 @@ jobs:
 
   deploy:
     needs: [build-database, build-backup]
+    # Skipped builds are fine; a failed one stops the deployment.
+    if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/deploy-stack.yaml
+    permissions:
+      contents: read
+      packages: read
     with:
       stack: database
-      stack-uuid: ${{ vars.COOLIFY_DATABASE_STACK_UUID }}
       environment: database
       # Both images come from the same commit and share its tag.
       image-tags: |
-        DATABASE_IMAGE_TAG=${{ needs.build-database.outputs.tag }}
-    secrets:
-      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+        ${{ needs.build-database.result == 'success' && needs.build-backup.result == 'success' && format('DATABASE_IMAGE_TAG={0}', needs.build-database.outputs.tag) || '' }}
+    secrets: inherit

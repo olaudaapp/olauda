@@ -35,7 +35,7 @@ services:
       start_period: 30s
 
 networks:
-  # The app's server joins this network to send documents.
+  # The platform's server joins this network to send documents.
   converter:
     name: olauda-converter
     internal: true
