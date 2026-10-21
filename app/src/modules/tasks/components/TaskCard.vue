@@ -9,6 +9,7 @@ import {
 import { useI18n } from 'vue-i18n';
 import { Ellipsis, Pin } from '@lucide/vue';
 import { useLongPress } from '@/common/composables/useLongPress';
+import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import {
@@ -60,10 +61,13 @@ function openMenuAt(event: MouseEvent) {
   emit('open-menu');
 }
 
-function handleMenuClick(event: MouseEvent) {
-  if (props.isMenuOpen) emit('close-menu');
-  else openMenuAt(event);
-}
+const { handlers: menuTrigger } = useMenuTrigger(
+  () => props.isMenuOpen,
+  (event) => {
+    if (props.isMenuOpen) emit('close-menu');
+    else openMenuAt(event);
+  },
+);
 
 watch(
   () => props.isMenuOpen,
@@ -221,7 +225,8 @@ function runSecondarySwipeAction(event: MouseEvent) {
                 "
                 :aria-label="t('common.actions.more')"
                 :icon="Ellipsis"
-                @click.stop="handleMenuClick"
+                @pointerdown="menuTrigger.pointerdown"
+                @click.stop="menuTrigger.click"
               />
             </div>
 

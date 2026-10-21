@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ImagePlus } from '@lucide/vue';
 import GroupAvatarMenu from './GroupAvatarMenu.vue';
+import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import GroupHolidayRegionPicker from './GroupHolidayRegionPicker.vue';
 import GroupTypeRadioGroup from './GroupTypeRadioGroup.vue';
 import type { GroupAvatarUpload } from '@/api/files';
@@ -43,9 +44,9 @@ const isMenuOpen = ref(false);
 const avatar = ref<GroupAvatarUpload | null>(null);
 const avatarUrl = computed(() => avatar.value?.url ?? null);
 
-function toggleMenu() {
+const { handlers: menuTrigger } = useMenuTrigger(isMenuOpen, () => {
   isMenuOpen.value = !isMenuOpen.value;
-}
+});
 
 function keepAvatar(upload: GroupAvatarUpload) {
   avatar.value = upload;
@@ -120,13 +121,13 @@ async function submit() {
           ><span
             v-if="avatarUrl"
             class="absolute inset-0 hover:bg-[#8886] rounded-full z-10000 cursor-pointer touch-target transition-hover"
-            @click="toggleMenu"
+            v-on="menuTrigger"
           ></span>
 
           <div
             v-if="!avatarUrl"
             class="w-24 h-24 relative rounded-full flex items-center justify-center cursor-pointer group bg-surface hover:bg-surface-highlight transition-colors overflow-hidden touch-target"
-            @click="toggleMenu"
+            v-on="menuTrigger"
           >
             <ImagePlus
               class="text-on-ghost-muted group-hover:text-on-ghost transition-colors"

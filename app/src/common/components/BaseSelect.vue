@@ -5,6 +5,7 @@ import { ChevronDown } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
 import { labelTextFor } from '@/common/utils/labelText';
+import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 
 const { t } = useI18n();
 
@@ -89,6 +90,11 @@ const toggleMenu = async () => {
   }
 };
 
+const { handlers: menuTrigger } = useMenuTrigger(
+  isOpen,
+  () => void toggleMenu(),
+);
+
 const selectedOption = computed(() =>
   props.options.find((o) => o.value === props.modelValue),
 );
@@ -131,7 +137,7 @@ onClickOutside(
         'text-on-ghost-muted ml-auto shrink-0 transition duration-200 ease-in-out' +
         (isOpen ? ' rotate-180' : '')
       "
-      @click="toggleMenu"
+      v-on="menuTrigger"
     >
       <slot
         v-if="selectedOption && $slots.icon"

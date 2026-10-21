@@ -5,12 +5,14 @@ import { Ellipsis } from '@lucide/vue';
 import { useSwipeCard } from '@/modules/tasks/composables/useSwipeCard';
 import { collapseHeight } from '@/common/utils/collapse';
 import { prefersReducedMotion } from '@/common/utils/motion';
+import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import type { Todo } from '@/modules/todos/types';
 import TaskSwipeActions from '@/modules/tasks/components/TaskSwipeActions.vue';
 
 const props = defineProps<{
   task: Todo;
   swipeable: boolean;
+  isMenuOpen: boolean;
   confirmDelete: () => Promise<boolean>;
 }>();
 
@@ -23,6 +25,11 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+const { handlers: menuTrigger } = useMenuTrigger(
+  () => props.isMenuOpen,
+  (event) => emit('menu-click', event),
+);
 
 const container = useTemplateRef<HTMLElement>('container');
 const card = useTemplateRef<HTMLElement>('card');
@@ -153,7 +160,8 @@ function onLeave(el: Element) {
             size="sm"
             :aria-label="t('common.actions.more')"
             :icon="Ellipsis"
-            @click.stop="(e: MouseEvent) => $emit('menu-click', e)"
+            @pointerdown="menuTrigger.pointerdown"
+            @click.stop="menuTrigger.click"
           />
         </BaseTooltip>
 

@@ -204,6 +204,7 @@ const {
                 :class="{ 'animate-enter': isCardEntering(privateTask.id) }"
                 :task="privateTask"
                 :swipeable="!isReordering"
+                :is-menu-open="openMenuId === privateTask.id"
                 :confirm-delete="confirmDeletePrivateTask"
                 @toggle-completion="togglePrivateTaskCompletion(privateTask)"
                 @delete="deletePrivateTask(privateTask.id, { confirm: false })"

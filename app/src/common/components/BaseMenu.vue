@@ -10,6 +10,7 @@ import {
 } from 'vue';
 import { useEventListener } from '@vueuse/core';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { useMenuDragRelease } from '@/common/composables/useMenuDragRelease';
 import { ChevronLeft } from '@lucide/vue';
 import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
 import { useI18n } from 'vue-i18n';
@@ -53,8 +54,26 @@ function startClose() {
   emit('close');
 }
 
+useMenuDragRelease(() =>
+  isMobile.value ? sheetEl.value : desktopMenuEl.value,
+);
+
+// On the performance clock, like event time stamps.
+let openedAt = 0;
+
+watch(
+  () => props.open,
+  (open) => {
+    if (open) openedAt = performance.now();
+  },
+);
+
 useEventListener(window, 'pointerdown', (e: PointerEvent) => {
   if (!props.open || isMobile.value || !desktopMenuEl.value) return;
+
+  // A trigger may open the menu on the very press that is now reaching the
+  // window (useMenuTrigger); that press must not close it again.
+  if (openedAt > e.timeStamp) return;
 
   const target = e.target as Node | null;
   if (target && !desktopMenuEl.value.contains(target)) {
