@@ -5,8 +5,9 @@ name: Deploy Stack
 # for its result, so a failed deployment fails the workflow. Coolify builds
 # nothing; it pulls the images GitHub Actions pushed.
 #
-# Needs the repository variable COOLIFY_URL and the secret COOLIFY_TOKEN; the
-# caller passes the stack's Coolify UUID (see deploy/README.md).
+# Needs the repository variable COOLIFY_URL and the secret COOLIFY_TOKEN, a
+# token with the read, write and deploy permissions; the caller passes the
+# stack's Coolify UUID (see deploy/README.md).
 on:
   workflow_call:
     inputs:
@@ -56,10 +57,20 @@ jobs:
           : "${STACK_UUID:?Set the repository variable with the Coolify UUID of the ${{ inputs.stack }} stack.}"
 
           api="${COOLIFY_URL%/}/api/v1"
+          # Prints the response body; on an error, shows Coolify's message,
+          # which names the reason (a missing permission, a blocked IP, …).
           coolify() {
-            curl --fail-with-body --silent --show-error \
+            local response status
+            response=$(curl --silent --show-error --write-out $'\n%{http_code}' \
               --header "Authorization: Bearer ${COOLIFY_TOKEN}" \
-              --header 'Content-Type: application/json' "$@"
+              --header 'Content-Type: application/json' "$@")
+            status=${response##*$'\n'}
+            response=${response%$'\n'*}
+            if [ "$status" -ge 300 ]; then
+              echo "::error::Coolify answered ${status}: ${response}" >&2
+              return 1
+            fi
+            printf '%s' "$response"
           }
 
           # The bulk endpoint creates a variable the stack does not have yet.

@@ -59,7 +59,7 @@ Repository → Settings → Secrets and variables → Actions:
 
 | Kind | Name | Value |
 |---|---|---|
-| Secret | `COOLIFY_TOKEN` | A Coolify API token with the `write` and `deploy` permissions |
+| Secret | `COOLIFY_TOKEN` | A Coolify API token with the `read`, `write` and `deploy` permissions, created by a team admin |
 | Variable | `COOLIFY_URL` | Coolify's address, such as `https://coolify.example.com` |
 | Variable | `COOLIFY_APP_STACK_UUID` | The app stack's UUID in Coolify |
 | Variable | `COOLIFY_DATABASE_STACK_UUID` | The database stack's UUID |
