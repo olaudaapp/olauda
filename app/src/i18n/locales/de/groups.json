@@ -231,7 +231,7 @@
         "label": "Aufgaben erstellen",
         "description": "Neue Aufgaben hinzufügen"
       },
-      "upload_images": {
+      "attach_files": {
         "label": "Dateien hinzufügen",
         "description": "Dateien hochladen und an Aufgaben anhängen"
       },

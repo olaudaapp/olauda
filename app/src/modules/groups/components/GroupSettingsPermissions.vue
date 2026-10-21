@@ -46,7 +46,7 @@ const PERMISSION_SECTIONS: PermissionSection[] = [
     category: 'tasks',
     permissions: [
       { key: 'create_items', lowestRole: 'user' },
-      { key: 'upload_images', lowestRole: 'user' },
+      { key: 'attach_files', lowestRole: 'user' },
       { key: 'manage_notes', lowestRole: 'user' },
     ],
   },

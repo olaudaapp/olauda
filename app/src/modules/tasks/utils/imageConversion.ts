@@ -1,4 +1,6 @@
-const MAX_DIMENSION = 2048;
+// The server scales images down to the same size, so this only saves the
+// upload. Used until the server's limits have loaded.
+const DEFAULT_MAX_DIMENSION = 2048;
 const OUTPUT_QUALITY = 0.9;
 // iOS WebKit can leave createImageBitmap pending until the page is backgrounded;
 // past this point uploading the untouched original beats an endless spinner.
@@ -50,20 +52,22 @@ function dataUrlToBlob(dataUrl: string, type: string): Blob {
   return new Blob([bytes], { type });
 }
 
-export async function processImageBeforeUpload(imageFile: File): Promise<File> {
-  if (
-    !imageFile.type.startsWith('image/') ||
-    imageFile.type === WEBP_MIME_TYPE
-  ) {
-    return imageFile;
-  }
-
+/**
+ * Scales a photo down and re-encodes it before it is sent, which keeps large
+ * phone photos within the upload limit and turns formats the server does not
+ * read, such as HEIC, into ones it does. The server re-encodes every image
+ * anyway, so an image the browser cannot decode is sent as it is.
+ */
+export async function shrinkImage(
+  imageFile: File,
+  maxDimension = DEFAULT_MAX_DIMENSION,
+): Promise<File> {
   try {
     const bmp = await decodeWithTimeout(imageFile);
     let { width, height } = bmp;
 
-    if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-      const ratio = Math.min(MAX_DIMENSION / width, MAX_DIMENSION / height);
+    if (width > maxDimension || height > maxDimension) {
+      const ratio = Math.min(maxDimension / width, maxDimension / height);
       width = Math.round(width * ratio);
       height = Math.round(height * ratio);
     }

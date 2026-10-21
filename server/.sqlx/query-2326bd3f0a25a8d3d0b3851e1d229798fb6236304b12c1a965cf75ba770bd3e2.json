@@ -1,0 +1,179 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id AS \"id!\", a.public_id AS \"public_id!\",\n                  a.resource_type AS \"resource_type!: ResourceType\", a.format AS \"format!\",\n                  a.original_name, a.width, a.height, a.page_count,\n                  a.rendition_failed_at IS NOT NULL AS \"conversion_failed!\",\n                  thumbnail.public_id AS \"thumbnail_public_id?\",\n                  rendition.public_id AS \"pdf_public_id?\",\n                  rendition.page_count AS \"pdf_page_count?\",\n                  rendition.width AS \"pdf_width?\",\n                  rendition.height AS \"pdf_height?\"\n           FROM assets a\n           LEFT JOIN assets thumbnail ON thumbnail.id = a.thumbnail_id\n           LEFT JOIN assets rendition ON rendition.id = a.rendition_id\n           WHERE a.id = ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "public_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "public_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "resource_type!: ResourceType",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "resource_type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "format!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "format"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "original_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "original_name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "width",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "width"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "height",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "height"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "page_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "page_count"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "conversion_failed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "thumbnail_public_id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "public_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "pdf_public_id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "public_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "pdf_page_count?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "page_count"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "pdf_width?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "width"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "pdf_height?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "height"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      true,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "2326bd3f0a25a8d3d0b3851e1d229798fb6236304b12c1a965cf75ba770bd3e2"
+}

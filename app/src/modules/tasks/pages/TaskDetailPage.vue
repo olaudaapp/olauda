@@ -5,16 +5,16 @@ import { useI18n } from 'vue-i18n';
 import { ChevronLeft, Ellipsis, Paperclip, Share, Upload } from '@lucide/vue';
 
 import { useTasks } from '@/modules/tasks/composables/useTasks';
-import { useImageViewerModal } from '@/modules/tasks/stores/useImageViewerModal';
+import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
 import { taskListRoute } from '@/modules/tasks/utils/routes';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import type { Attachment, Task, TaskMenuAction } from '@/modules/tasks/types';
 
-import TaskImageMenu from '@/modules/tasks/components/TaskImageMenu.vue';
+import TaskFileMenu from '@/modules/tasks/components/TaskFileMenu.vue';
 import TaskDescription from '@/modules/tasks/components/TaskDescription.vue';
-import TaskImageGrid from '@/modules/tasks/components/TaskImageGrid.vue';
+import TaskFileGrid from '@/modules/tasks/components/TaskFileGrid.vue';
 import TaskMenu from '@/modules/tasks/components/TaskMenu.vue';
 import TaskMeta from '@/modules/tasks/components/TaskMeta.vue';
 import TaskNote from '@/modules/tasks/components/TaskNote.vue';
@@ -35,9 +35,9 @@ const {
   shareItem,
   canEdit,
   canDelete,
-  canDeleteImage,
+  canDeleteFile,
   canManageNotes,
-  canUploadImages,
+  canAttachFiles,
   editingNoteForId,
   noteEditContent,
   savingNote,
@@ -49,12 +49,12 @@ const {
   toggleCheck,
   isPinned,
   isInArchive,
-  imageMenu,
-  closeImageMenu,
-  triggerImageUpload,
-  triggerImageDrop,
-  triggerImageDelete,
-  handleImageContextMenu,
+  fileMenu,
+  closeFileMenu,
+  triggerFileUpload,
+  triggerFileDrop,
+  triggerFileDelete,
+  handleFileContextMenu,
 } = useTasks();
 
 // Checks and pins decide the controls, so the task waits for them rather
@@ -105,34 +105,34 @@ async function onDetailMenuAction(action: TaskMenuAction) {
   await onMenuAction(action, task);
 }
 
-const imageViewerModal = useImageViewerModal();
+const fileViewerModal = useFileViewerModal();
 
 // The viewer grows out of the tile it was opened from and shrinks back into
-// it, so it has to find that tile again, also after paging to another image.
-function imageTile(task: Task, index: number) {
+// it, so it has to find that tile again, also after paging to another file.
+function fileTile(task: Task, index: number) {
   return document.querySelector<HTMLElement>(
-    `[data-task-images="${CSS.escape(task.id)}"] [data-image-index="${index}"]`,
+    `[data-task-files="${CSS.escape(task.id)}"] [data-file-index="${index}"]`,
   );
 }
 
-function openImage(index: number) {
+function openFile(index: number) {
   const task = item.value;
   if (!task) return;
-  imageViewerModal.show(
+  fileViewerModal.show(
     task.attachments,
     index,
-    (tileIndex) => imageTile(task, tileIndex),
+    (tileIndex) => fileTile(task, tileIndex),
     // The viewer carries no context of its own, so it is handed the same menu
-    // the tiles open on a right click, bound to the image it is showing.
-    (event, imageIndex) => {
-      const img = task.attachments[imageIndex];
-      if (img) handleImageContextMenu(event, task, img);
+    // the tiles open on a right click, bound to the file it is showing.
+    (event, fileIndex) => {
+      const file = task.attachments[fileIndex];
+      if (file) handleFileContextMenu(event, task, file);
     },
   );
 }
 
-function openImageMenu(event: MouseEvent, img: Attachment) {
-  if (item.value) handleImageContextMenu(event, item.value, img);
+function openFileMenu(event: MouseEvent, file: Attachment) {
+  if (item.value) handleFileContextMenu(event, item.value, file);
 }
 
 watchEffect(() => {
@@ -142,9 +142,9 @@ watchEffect(() => {
 // Files dropped anywhere on the task's view are attached to it.
 const { isDragOver: isDroppingFiles } = useFileDrop(
   (files) => {
-    if (isReady.value && item.value) triggerImageDrop(item.value, files);
+    if (isReady.value && item.value) triggerFileDrop(item.value, files);
   },
-  { target: useTemplateRef<HTMLElement>('view'), enabled: canUploadImages },
+  { target: useTemplateRef<HTMLElement>('view'), enabled: canAttachFiles },
 );
 
 onMounted(() => {
@@ -180,7 +180,7 @@ onMounted(() => {
           </BaseButton>
 
           <BaseTooltip
-            v-else-if="canUploadImages"
+            v-else-if="canAttachFiles"
             :content="t('tasks.actions.add_files')"
             placement="bottom"
           >
@@ -188,7 +188,7 @@ onMounted(() => {
               variant="ghost"
               :aria-label="t('tasks.actions.add_files')"
               :icon="Paperclip"
-              @click="onDetailMenuAction('images')"
+              @click="onDetailMenuAction('files')"
             />
           </BaseTooltip>
 
@@ -215,7 +215,7 @@ onMounted(() => {
             :anchor="menuPosition"
             :is-pinned="isPinned(item.id)"
             :is-in-archive="isInArchive(item)"
-            :can-upload-images="canUploadImages"
+            :can-attach-files="canAttachFiles"
             :can-add-note="canManageNotes && !item.editorNote"
             :can-delete="canDelete(item)"
             @action="onDetailMenuAction"
@@ -261,13 +261,13 @@ onMounted(() => {
           :description="item.description"
         />
 
-        <TaskImageGrid
+        <TaskFileGrid
           v-if="item.attachments.length"
           :key="item.id"
-          :images="item.attachments"
+          :files="item.attachments"
           :item-id="item.id"
-          @open-viewer="openImage"
-          @context-menu="openImageMenu"
+          @open-viewer="openFile"
+          @context-menu="openFileMenu"
         />
       </article>
 
@@ -328,19 +328,19 @@ onMounted(() => {
       </div>
     </Transition>
 
-    <TaskImageMenu
-      :visible="imageMenu.visible"
-      :x="imageMenu.x"
-      :y="imageMenu.y"
-      :can-upload="canUploadImages"
+    <TaskFileMenu
+      :visible="fileMenu.visible"
+      :x="fileMenu.x"
+      :y="fileMenu.y"
+      :can-upload="canAttachFiles"
       :can-delete="
-        imageMenu.image && imageMenu.item
-          ? canDeleteImage(imageMenu.item, imageMenu.image)
+        fileMenu.file && fileMenu.item
+          ? canDeleteFile(fileMenu.item, fileMenu.file)
           : false
       "
-      @upload="triggerImageUpload"
-      @delete="triggerImageDelete"
-      @cancel="closeImageMenu"
+      @upload="triggerFileUpload"
+      @delete="triggerFileDelete"
+      @cancel="closeFileMenu"
     />
   </div>
 </template>

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO report_attachments (report_id, asset_id, position)\n               SELECT $1, asset_id,\n                      (row_number() OVER (ORDER BY created_at, id) - 1)::smallint\n               FROM item_attachments WHERE item_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "48410cd33a83ccd91bb3eee1a27c0e66d745367b9a2c2a7d07ed28609b04b7fa"
+}

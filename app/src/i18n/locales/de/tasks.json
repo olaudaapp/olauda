@@ -85,7 +85,10 @@
   "files": {
     "document": "Dokument",
     "uploading": "Dateien werden hochgeladen",
-    "preview_unavailable": "Keine Vorschau verfügbar"
+    "preview_unavailable": "Keine Vorschau verfügbar",
+    "converting": "Die Vorschau wird vorbereitet",
+    "page": "Seite {page}",
+    "pages_omitted": "Nur die erste Seite wird angezeigt. Lade die Datei herunter, um den Rest zu sehen. | Nur die ersten {count} Seiten werden angezeigt. Lade die Datei herunter, um den Rest zu sehen."
   },
   "confirm_duplicate": {
     "title": "Aufgabe schon vorhanden?",
@@ -182,6 +185,7 @@
     "due_date_too_late": "Das Datum liegt zu weit in der Zukunft.",
     "file_too_large": "„{name}“ ist zu groß. Dateien dürfen höchstens {max} MB groß sein. Es wurde nichts hochgeladen.",
     "file_unsupported": "Diese Art von Datei kann nicht hochgeladen werden. Nutze Bilder, PDFs oder Word-, PowerPoint- oder Excel-Dateien.",
+    "upload_unavailable": "Eine Datei ist nicht mehr verfügbar. Füge sie erneut hinzu.",
     "own_quota_reached": "Du hast dieser Aufgabe schon die maximale Anzahl von {max} Dateien hinzugefügt.",
     "own_quota_exceeded": "Zu viele Dateien. Du kannst dieser Aufgabe noch {remaining} hinzufügen, höchstens {max}. Es wurde nichts hochgeladen.",
     "task_quota_reached": "Diese Aufgabe hat schon die maximale Anzahl von {max} Dateien.",

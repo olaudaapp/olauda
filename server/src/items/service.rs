@@ -1,8 +1,9 @@
 use crate::{
-    assets::conversion::ConversionQueue,
     common::{
+        cloudinary::Cloudinary,
         names::{CUSTOM_SUBJECT_MAX_CHARS, DisplayName},
         text::DisplayText,
+        wakeup::Wakeup,
     },
     error::{AppError, AppResult},
     items::{
@@ -109,14 +110,18 @@ impl ItemRow {
 
 pub struct ItemsService {
     db: PgPool,
-    conversions: ConversionQueue,
+    cloudinary: Cloudinary,
+    conversions: Wakeup,
+    asset_sweep: Wakeup,
 }
 
 impl ItemsService {
     pub fn from_state(s: &AppState) -> Self {
         Self {
             db: s.db.clone(),
+            cloudinary: s.cloudinary.clone(),
             conversions: s.conversions.clone(),
+            asset_sweep: s.asset_sweep.clone(),
         }
     }
 
@@ -284,7 +289,9 @@ impl ItemsService {
         }
 
         let item_ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
-        let mut attachments = attachments::of_items(&self.db, &item_ids).await?;
+        let mut attachments =
+            attachments::of_items(&mut *self.db.acquire().await?, &self.cloudinary, &item_ids)
+                .await?;
 
         let items = rows
             .into_iter()
@@ -356,7 +363,8 @@ impl ItemsService {
         .await?
         .ok_or_else(|| AppError::not_found("Item not found."))?;
 
-        let item_attachments = attachments::of_item(&self.db, row.id).await?;
+        let item_attachments =
+            attachments::of_item(&mut *self.db.acquire().await?, &self.cloudinary, row.id).await?;
         Ok(row.into_dto(item_attachments, include_creator_email))
     }
 
@@ -375,7 +383,7 @@ impl ItemsService {
         }
         // Every attachment of a new task is the creator's own.
         dto.r#type
-            .image_quota()
+            .attachment_quota()
             .ensure_room_for(attachment_ids.len(), 0, 0)?;
 
         // Only groups that enabled Dalton may create items of this type.
@@ -580,7 +588,7 @@ impl ItemsService {
 
         let held = attachments::count(&mut *tx, item_id, user_id).await?;
         item_type
-            .image_quota()
+            .attachment_quota()
             .ensure_room_for(1, held.own, held.total)?;
 
         let [attachment_id] =
@@ -606,7 +614,7 @@ impl ItemsService {
         .execute(&mut *tx)
         .await?;
 
-        let attachment = attachments::of_item(&mut *tx, item_id)
+        let attachment = attachments::of_item(&mut tx, &self.cloudinary, item_id)
             .await?
             .into_iter()
             .find(|attachment| attachment.id == attachment_id)
@@ -664,6 +672,7 @@ impl ItemsService {
 
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
         tx.commit().await?;
+        self.asset_sweep.wake();
 
         Ok(())
     }
@@ -709,6 +718,7 @@ impl ItemsService {
         )
         .await?;
         tx.commit().await?;
+        self.asset_sweep.wake();
 
         Ok(())
     }

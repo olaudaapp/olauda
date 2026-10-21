@@ -30,7 +30,7 @@ export function isValidType(t: unknown): t is ItemType {
 }
 
 export type TaskMenuAction =
-  | 'images'
+  | 'files'
   | 'edit'
   | 'addNote'
   | 'pin'

@@ -23,7 +23,7 @@ const props = defineProps<{
   anchor: MenuAnchor | null;
   isPinned: boolean;
   isInArchive: boolean;
-  canUploadImages: boolean;
+  canAttachFiles: boolean;
   canAddNote: boolean;
   canDelete: boolean;
 }>();
@@ -83,9 +83,9 @@ function select(action: TaskMenuAction) {
       @click.stop
     >
       <BaseMenuButton
-        v-if="canUploadImages"
+        v-if="canAttachFiles"
         :icon="Paperclip"
-        @click="select('images')"
+        @click="select('files')"
       >
         {{ t('tasks.actions.add_files') }}
       </BaseMenuButton>
@@ -98,7 +98,7 @@ function select(action: TaskMenuAction) {
         {{ t('tasks.actions.add_note') }}
       </BaseMenuButton>
 
-      <BaseMenuDivider v-if="canUploadImages || canAddNote" />
+      <BaseMenuDivider v-if="canAttachFiles || canAddNote" />
 
       <BaseMenuButton :icon="isPinned ? PinOff : Pin" @click="select('pin')">
         {{ isPinned ? t('tasks.actions.unpin') : t('tasks.actions.pin') }}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM assets\n               WHERE id = ANY($1) AND id IN (SELECT id FROM orphaned_assets())",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f2311d99cd18c6742058afdad9080d50001b8cc7358f8538d2511710971d3e14"
+}

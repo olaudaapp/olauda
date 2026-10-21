@@ -36,11 +36,11 @@ const {
   useListTransitions,
   canDelete,
   canManageNotes,
-  canUploadImages,
+  canAttachFiles,
   isChecked,
   toggleCheck,
   isPinned,
-  triggerImageDrop,
+  triggerFileDrop,
 } = provideTasks({
   tab: 'all',
   showOldEntries: false,
@@ -121,7 +121,7 @@ const {
               :is-pinned="isPinned(task.id)"
               :is-menu-open="openMenuId === task.id"
               :can-check="!!user"
-              :can-upload-images="canUploadImages"
+              :can-attach-files="canAttachFiles"
               :can-add-note="canManageNotes && !task.editorNote"
               :can-delete="canDelete(task)"
               @toggle-check="toggleCheck(task)"
@@ -129,7 +129,7 @@ const {
               @menu-action="(action) => onMenuAction(action, task)"
               @open-menu="openMenuId = task.id"
               @close-menu="openMenuId = null"
-              @image-drop="(files) => triggerImageDrop(task, files)"
+              @file-drop="(files) => triggerFileDrop(task, files)"
               @animationend="handleCardAnimationEnd($event, task.id)"
             />
           </template>

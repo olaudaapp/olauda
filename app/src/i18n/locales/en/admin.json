@@ -628,7 +628,7 @@
       },
       "asset-sweep": {
         "label": "Files on Cloudinary",
-        "rule": "Unused files after 24 hours, checked every 5 minutes"
+        "rule": "Removed files right away, unused uploads after 24 hours"
       }
     },
     "errors": {

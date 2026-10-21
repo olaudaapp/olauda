@@ -18,7 +18,7 @@ import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCou
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useToast } from '@/common/composables/useToast';
-import { useImageUpload } from './useImageUpload';
+import { useTaskFileUpload } from './useTaskFileUpload';
 import { useTaskPermissions } from './useTaskPermissions';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import type { Task, TaskMenuAction } from '@/modules/tasks/types';
@@ -34,7 +34,7 @@ import { useTaskListView } from './useTaskListView';
 import { useOpenedTask } from './useOpenedTask';
 import { useTaskActions } from './useTaskActions';
 import { useTaskNotes } from './useTaskNotes';
-import { useTaskImages } from './useTaskImages';
+import { useTaskFiles } from './useTaskFiles';
 
 export type { TaskFilters };
 
@@ -49,7 +49,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   const taskFormModal = useTaskFormModal();
   const { user, isLoggedIn } = storeToRefs(useUserStore());
   const groupId = useGroupPageId();
-  const imageUpload = useImageUpload(groupId);
+  const fileUpload = useTaskFileUpload(groupId);
   const permissions = useTaskPermissions(groupId);
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -90,7 +90,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
 
   const actions = useTaskActions(groupId);
   const notes = useTaskNotes(groupId);
-  const images = useTaskImages({ isLoggedIn, imageUpload, permissions });
+  const files = useTaskFiles({ isLoggedIn, fileUpload, permissions });
 
   const openMenuId = ref<string | null>(null);
   const infoItem = ref<Task | null>(null);
@@ -177,8 +177,8 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
       case 'archive':
         await new Promise((resolve) => setTimeout(resolve, MENU_CLOSE_MS));
         return archiveItem(task);
-      case 'images':
-        return images.triggerImageUpload(task);
+      case 'files':
+        return files.triggerFileUpload(task);
       case 'edit':
         return editItem(task);
       case 'addNote':
@@ -274,12 +274,12 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     cancelEditNote: notes.cancelEditNote,
     saveNote: notes.saveNote,
     deleteNote: notes.deleteNote,
-    imageMenu: images.imageMenu,
-    closeImageMenu: images.closeImageMenu,
-    triggerImageUpload: images.triggerImageUpload,
-    triggerImageDrop: images.triggerImageDrop,
-    triggerImageDelete: images.triggerImageDelete,
-    handleImageContextMenu: images.handleImageContextMenu,
+    fileMenu: files.fileMenu,
+    closeFileMenu: files.closeFileMenu,
+    triggerFileUpload: files.triggerFileUpload,
+    triggerFileDrop: files.triggerFileDrop,
+    triggerFileDelete: files.triggerFileDelete,
+    handleFileContextMenu: files.handleFileContextMenu,
   };
 }
 

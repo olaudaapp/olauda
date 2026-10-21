@@ -68,7 +68,6 @@ jobs:
           cache-to: type=gha,mode=max,scope=app
           build-args: |
             VITE_API_URL=${{ secrets.VITE_API_URL }}
-            VITE_CLOUDINARY_CLOUD_NAME=${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}
             VITE_HOMEPAGE_URL=${{ secrets.VITE_HOMEPAGE_URL }}
 
       - name: Trigger Coolify redeploy

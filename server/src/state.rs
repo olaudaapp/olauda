@@ -1,8 +1,8 @@
 use crate::{
-    assets::conversion::ConversionQueue,
     common::{
         cloudinary::Cloudinary, email::EmailService, encryption::EncryptionService,
         gotenberg::Gotenberg, hetzner::HetznerCloud, jwt::JwtService, open_holidays::OpenHolidays,
+        wakeup::Wakeup,
     },
     config::Config,
     mfa::{recovery_codes::RecoveryCodeHasher, second_factor::SecondFactorKeys},
@@ -22,7 +22,10 @@ pub struct AppState {
     pub http: Client,
     pub cloudinary: Cloudinary,
     pub gotenberg: Gotenberg,
-    pub conversions: ConversionQueue,
+    /// Wakes the worker that converts attached office documents.
+    pub conversions: Wakeup,
+    /// Wakes the sweep that deletes files nothing uses anymore.
+    pub asset_sweep: Wakeup,
     pub hetzner: HetznerCloud,
     pub holidays: OpenHolidays,
     pub jwt: JwtService,
@@ -68,7 +71,8 @@ impl AppState {
             http,
             cloudinary,
             gotenberg,
-            conversions: ConversionQueue::default(),
+            conversions: Wakeup::default(),
+            asset_sweep: Wakeup::default(),
             hetzner,
             holidays,
             jwt,

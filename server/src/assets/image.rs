@@ -1,0 +1,185 @@
+//! Re-encodes every uploaded image before it is stored. Decoding the pixels
+//! and writing a fresh file drops whatever else the upload carried: location
+//! and camera metadata, embedded previews and data appended to make the file
+//! pass as something else. Browsers shrink images before sending them, but
+//! the server cannot rely on that, so it bounds the size here as well.
+
+use image::{
+    DynamicImage, ImageDecoder, ImageEncoder, ImageReader, Limits,
+    codecs::{
+        jpeg::JpegEncoder,
+        png::{CompressionType, FilterType, PngEncoder},
+    },
+    imageops::FilterType as ResizeFilter,
+};
+use std::io::Cursor;
+
+/// The longest side a stored image may have; larger images are scaled down.
+/// It matches what the browser prepares, so its images pass unscaled.
+pub const MAX_DIMENSION: u32 = 2048;
+/// Bounds what decoding may allocate, so a small file that claims huge
+/// dimensions is refused before its pixels are inflated.
+const MAX_DECODED_DIMENSION: u32 = 12_000;
+const MAX_DECODE_ALLOC_BYTES: u64 = 256 * 1024 * 1024;
+const JPEG_QUALITY: u8 = 85;
+
+/// How a stored image is encoded: photos as JPEG, images with transparency
+/// as PNG, which keeps it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImageEncoding {
+    Jpeg,
+    Png,
+}
+
+impl ImageEncoding {
+    pub const fn extension(self) -> &'static str {
+        match self {
+            Self::Jpeg => "jpg",
+            Self::Png => "png",
+        }
+    }
+}
+
+/// An image the server encoded itself, ready to be stored.
+#[derive(Debug)]
+pub struct NormalizedImage {
+    pub bytes: Vec<u8>,
+    pub encoding: ImageEncoding,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// Decodes a JPEG, PNG, WebP or GIF (its first frame), turns it upright as
+/// its metadata says, scales it down to [`MAX_DIMENSION`] and encodes it
+/// anew. `None` if the content is no image of these formats or is broken.
+/// CPU-bound, so callers run this off the async executor.
+pub fn normalize(bytes: &[u8]) -> Option<NormalizedImage> {
+    let mut reader = ImageReader::new(Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?;
+    reader.limits(decode_limits());
+
+    let mut decoder = reader.into_decoder().ok()?;
+    let orientation = decoder.orientation().ok()?;
+    let mut image = DynamicImage::from_decoder(decoder).ok()?;
+    image.apply_orientation(orientation);
+
+    if image.width() > MAX_DIMENSION || image.height() > MAX_DIMENSION {
+        image = image.resize(MAX_DIMENSION, MAX_DIMENSION, ResizeFilter::Lanczos3);
+    }
+
+    encode(&image)
+}
+
+fn decode_limits() -> Limits {
+    let mut limits = Limits::default();
+    limits.max_image_width = Some(MAX_DECODED_DIMENSION);
+    limits.max_image_height = Some(MAX_DECODED_DIMENSION);
+    limits.max_alloc = Some(MAX_DECODE_ALLOC_BYTES);
+    limits
+}
+
+fn encode(image: &DynamicImage) -> Option<NormalizedImage> {
+    let (width, height) = (image.width(), image.height());
+    let mut bytes = Vec::new();
+
+    let encoding = if has_transparency(image) {
+        let rgba = image.to_rgba8();
+        PngEncoder::new_with_quality(&mut bytes, CompressionType::Best, FilterType::Adaptive)
+            .write_image(&rgba, width, height, image::ExtendedColorType::Rgba8)
+            .ok()?;
+        ImageEncoding::Png
+    } else {
+        let rgb = image.to_rgb8();
+        JpegEncoder::new_with_quality(&mut bytes, JPEG_QUALITY)
+            .write_image(&rgb, width, height, image::ExtendedColorType::Rgb8)
+            .ok()?;
+        ImageEncoding::Jpeg
+    };
+
+    Some(NormalizedImage {
+        bytes,
+        encoding,
+        width,
+        height,
+    })
+}
+
+/// Whether any pixel is see-through; an alpha channel alone is common in
+/// screenshots that are fully opaque, which compress far better as JPEG.
+fn has_transparency(image: &DynamicImage) -> bool {
+    image.color().has_alpha() && image.to_rgba8().pixels().any(|pixel| pixel[3] < u8::MAX)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use image::{ImageFormat, Rgba, RgbaImage};
+
+    fn encoded(image: RgbaImage, format: ImageFormat) -> Vec<u8> {
+        let mut bytes = Cursor::new(Vec::new());
+        DynamicImage::ImageRgba8(image)
+            .write_to(&mut bytes, format)
+            .unwrap();
+        bytes.into_inner()
+    }
+
+    fn opaque(width: u32, height: u32) -> RgbaImage {
+        RgbaImage::from_pixel(width, height, Rgba([200, 30, 30, 255]))
+    }
+
+    #[test]
+    fn opaque_images_become_jpegs() {
+        let image = normalize(&encoded(opaque(40, 30), ImageFormat::Png)).unwrap();
+
+        assert_eq!(image.encoding, ImageEncoding::Jpeg);
+        assert_eq!((image.width, image.height), (40, 30));
+        assert!(image.bytes.starts_with(b"\xFF\xD8\xFF"));
+    }
+
+    #[test]
+    fn transparency_is_kept_as_png() {
+        let mut picture = opaque(10, 10);
+        picture.put_pixel(0, 0, Rgba([0, 0, 0, 0]));
+        let image = normalize(&encoded(picture, ImageFormat::Png)).unwrap();
+
+        assert_eq!(image.encoding, ImageEncoding::Png);
+    }
+
+    #[test]
+    fn large_images_are_scaled_down_to_their_longest_side() {
+        let image = normalize(&encoded(opaque(4096, 1024), ImageFormat::Png)).unwrap();
+
+        assert_eq!((image.width, image.height), (MAX_DIMENSION, 512));
+    }
+
+    #[test]
+    fn data_appended_to_an_image_is_dropped() {
+        let mut bytes = encoded(opaque(8, 8), ImageFormat::Jpeg);
+        bytes.extend_from_slice(b"<script>alert(1)</script>");
+
+        let image = normalize(&bytes).unwrap();
+        assert!(!image.bytes.windows(8).any(|window| window == b"<script>"));
+    }
+
+    #[test]
+    fn gifs_keep_their_first_frame() {
+        let image = normalize(&encoded(opaque(12, 6), ImageFormat::Gif)).unwrap();
+
+        assert_eq!((image.width, image.height), (12, 6));
+    }
+
+    #[test]
+    fn dimensions_beyond_the_decode_limit_are_refused() {
+        let wide = opaque(MAX_DECODED_DIMENSION + 1, 1);
+        assert!(normalize(&encoded(wide, ImageFormat::Png)).is_none());
+    }
+
+    #[test]
+    fn broken_or_foreign_content_is_refused() {
+        let png = encoded(opaque(8, 8), ImageFormat::Png);
+        assert!(normalize(&png[..png.len() / 2]).is_none());
+        assert!(normalize(b"%PDF-1.7\n").is_none());
+        assert!(normalize(b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>").is_none());
+    }
+}

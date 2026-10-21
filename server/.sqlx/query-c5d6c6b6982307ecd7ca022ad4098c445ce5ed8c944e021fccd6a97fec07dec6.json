@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE assets SET claimed_at = now()\n           WHERE id = ANY($1) AND purpose = $2 AND uploaded_by = $3 AND claimed_at IS NULL\n             AND uploaded_at > now() - make_interval(hours => $4)\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Text",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c5d6c6b6982307ecd7ca022ad4098c445ce5ed8c944e021fccd6a97fec07dec6"
+}

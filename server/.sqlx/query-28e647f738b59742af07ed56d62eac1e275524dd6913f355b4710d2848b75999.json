@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE assets\n                   SET width = COALESCE(width, $2), height = COALESCE(height, $3), page_count = $4\n                   WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "28e647f738b59742af07ed56d62eac1e275524dd6913f355b4710d2848b75999"
+}

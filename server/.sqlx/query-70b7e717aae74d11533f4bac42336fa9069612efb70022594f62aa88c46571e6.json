@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT now() AS \"now!\"\n           FROM pg_advisory_xact_lock(hashtextextended('uploads:' || $1::uuid, 0))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "now!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "70b7e717aae74d11533f4bac42336fa9069612efb70022594f62aa88c46571e6"
+}
