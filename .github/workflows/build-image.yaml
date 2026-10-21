@@ -1,0 +1,69 @@
+name: Build Image
+
+# Builds one image and pushes it to GHCR as ghcr.io/<repository>-<image>,
+# tagged with the commit it was built from. Tags never move: every deployment
+# names exactly one build, and a rollback deploys an older tag.
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: The image's name after the repository's, such as `server`.
+        required: true
+        type: string
+      context:
+        description: The directory with the image's Dockerfile.
+        required: true
+        type: string
+      build-args:
+        description: Build arguments, one `NAME=value` per line.
+        required: false
+        type: string
+        default: ""
+    outputs:
+      tag:
+        description: The tag the image was pushed with.
+        value: ${{ jobs.build.outputs.tag }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: sha-${{ github.sha }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}-${{ inputs.image }}
+          tags: |
+            type=raw,value=sha-${{ github.sha }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ inputs.context }}
+          file: ${{ inputs.context }}/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ inputs.image }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.image }}
+          build-args: ${{ inputs.build-args }}

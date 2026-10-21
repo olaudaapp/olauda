@@ -1,13 +1,16 @@
 name: CI
 
 # Pushes to main are checked by the deploy workflows, which call this one and
-# deploy only once it passes; a change to this file checks itself.
+# deploy only once it passes; a change to this file or to the deployment
+# checks itself.
 on:
   pull_request:
   push:
     branches: ["main"]
     paths:
       - '.github/workflows/ci.yaml'
+      - 'deploy/**'
+      - 'database/backup/**'
   workflow_call:
 
 # A called run sees its caller's context, so only pull requests share a group:
@@ -21,6 +24,21 @@ permissions:
   contents: read
 
 jobs:
+  # The Compose stacks Coolify deploys and the backup script they run.
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compose files are valid
+        run: |
+          for stack in deploy/*.compose.yaml; do
+            docker compose --file "$stack" config --no-interpolate --quiet
+          done
+
+      - name: Backup script
+        run: shellcheck database/backup/backup.sh
+
   server:
     runs-on: ubuntu-latest
     defaults:

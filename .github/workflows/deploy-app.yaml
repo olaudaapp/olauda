@@ -1,77 +1,113 @@
-name: Build and Deploy App
+name: Deploy App Stack
 
+# Builds the images of the app stack (deploy/app.compose.yaml) that a push
+# changed, then deploys the stack once with their new tags. Images a push left
+# alone keep running the tag they have.
 on:
   push:
     branches: ["main"]
     paths:
-      - 'app/**'
-      - '.github/workflows/deploy-app.yaml'
+      - "server/**"
+      - "app/**"
+      - "homepage/**"
+      - "geoip-service/**"
+      - "deploy/app.compose.yaml"
+      - ".github/workflows/deploy-app.yaml"
+      - ".github/workflows/build-image.yaml"
+      - ".github/workflows/deploy-stack.yaml"
+  # Builds and deploys every image.
   workflow_dispatch:
 
-# Deploys run one at a time and a waiting one gives way to a newer push, so
-# `latest` always ends on the newest commit, never on one that finished later.
-concurrency:
-  group: deploy-app
-  cancel-in-progress: false
-
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}-app
-
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      server: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.server == 'true' }}
+      app: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.app == 'true' }}
+      homepage: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.homepage == 'true' }}
+      geoip: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.geoip == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            server: ["server/**"]
+            app: ["app/**"]
+            homepage: ["homepage/**"]
+            geoip: ["geoip-service/**"]
+
   ci:
+    needs: changes
+    if: needs.changes.outputs.server == 'true' || needs.changes.outputs.app == 'true'
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
 
-  build-and-deploy:
-    needs: ci
-    runs-on: ubuntu-latest
+  build-server:
+    needs: [changes, ci]
+    if: needs.changes.outputs.server == 'true'
+    uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read
       packages: write
+    with:
+      image: server
+      context: ./server
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+  build-app:
+    needs: [changes, ci]
+    if: needs.changes.outputs.app == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: app
+      context: ./app
+      # Baked into the bundle, which every visitor downloads, so they are
+      # variables, not secrets.
+      build-args: |
+        VITE_API_URL=${{ vars.VITE_API_URL }}
+        VITE_HOMEPAGE_URL=${{ vars.VITE_HOMEPAGE_URL }}
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+  build-homepage:
+    needs: changes
+    if: needs.changes.outputs.homepage == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: homepage
+      context: ./homepage
 
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+  build-geoip:
+    needs: changes
+    if: needs.changes.outputs.geoip == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: geoip-service
+      context: ./geoip-service
 
-      - name: Extract metadata (tags, labels)
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=latest
-            type=sha,prefix=sha-,format=short
-            type=ref,event=branch
-
-      - name: Build and push image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./app
-          file: ./app/Dockerfile
-          platforms: linux/amd64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=app
-          cache-to: type=gha,mode=max,scope=app
-          build-args: |
-            VITE_API_URL=${{ secrets.VITE_API_URL }}
-            VITE_HOMEPAGE_URL=${{ secrets.VITE_HOMEPAGE_URL }}
-
-      - name: Trigger Coolify redeploy
-        run: |
-          curl --fail-with-body --request GET \
-            --url '${{ secrets.COOLIFY_WEBHOOK_APP }}' \
-            --header 'Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}'
+  deploy:
+    needs: [build-server, build-app, build-homepage, build-geoip]
+    # Skipped builds are fine; a failed one stops the deployment.
+    if: ${{ !failure() && !cancelled() }}
+    uses: ./.github/workflows/deploy-stack.yaml
+    with:
+      stack: app
+      stack-uuid: ${{ vars.COOLIFY_APP_STACK_UUID }}
+      image-tags: |
+        ${{ needs.build-server.result == 'success' && format('SERVER_IMAGE_TAG={0}', needs.build-server.outputs.tag) || '' }}
+        ${{ needs.build-app.result == 'success' && format('APP_IMAGE_TAG={0}', needs.build-app.outputs.tag) || '' }}
+        ${{ needs.build-homepage.result == 'success' && format('HOMEPAGE_IMAGE_TAG={0}', needs.build-homepage.outputs.tag) || '' }}
+        ${{ needs.build-geoip.result == 'success' && format('GEOIP_IMAGE_TAG={0}', needs.build-geoip.outputs.tag) || '' }}
+    secrets:
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}

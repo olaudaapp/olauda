@@ -40,8 +40,8 @@ export interface ListWindow<T> {
 
 export type AdminStats = StatsDto;
 
-/** A scheduled cleanup, named as in `database/pg_cron_setup.sql`, with the
- * rows it should already have removed. */
+/** A scheduled cleanup or background worker, named as in
+ * `cleanup_job_backlog()`, with the rows it should already have removed. */
 export type CleanupJob = CleanupJobDto;
 
 export type EventOutcome = Outcome;

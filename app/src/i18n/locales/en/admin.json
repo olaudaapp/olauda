@@ -629,6 +629,10 @@
       "asset-sweep": {
         "label": "Files on Cloudinary",
         "rule": "Removed files right away, unused uploads after 24 hours"
+      },
+      "database-backup": {
+        "label": "Database Backup",
+        "rule": "Daily, encrypted, kept for 30 days"
       }
     },
     "errors": {

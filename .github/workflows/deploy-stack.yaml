@@ -1,0 +1,86 @@
+name: Deploy Stack
+
+# Deploys one of the Compose stacks in deploy/ through the Coolify API: it
+# records the image tags the stack is to run, starts a deployment and waits
+# for its result, so a failed deployment fails the workflow. Coolify builds
+# nothing; it pulls the images GitHub Actions pushed.
+#
+# Needs the repository variable COOLIFY_URL and the secret COOLIFY_TOKEN; the
+# caller passes the stack's Coolify UUID (see deploy/README.md).
+on:
+  workflow_call:
+    inputs:
+      stack:
+        description: "`app`, `database` or `converter`."
+        required: true
+        type: string
+      stack-uuid:
+        description: The stack's UUID in Coolify.
+        required: true
+        type: string
+      image-tags:
+        description: The stack's image tag variables to set, one `NAME=tag` per line.
+        required: false
+        type: string
+        default: ""
+      environment:
+        description: The GitHub environment, whose protection rules gate the deployment.
+        required: false
+        type: string
+        default: production
+    secrets:
+      COOLIFY_TOKEN:
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    # Deployments of a stack run one after another; a waiting one never
+    # cancels a running one, so no stack is left half deployed.
+    concurrency:
+      group: deploy-stack-${{ inputs.stack }}
+      cancel-in-progress: false
+    timeout-minutes: 20
+
+    steps:
+      - name: Deploy through Coolify
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          STACK_UUID: ${{ inputs.stack-uuid }}
+          IMAGE_TAGS: ${{ inputs.image-tags }}
+        run: |
+          set -euo pipefail
+          : "${COOLIFY_URL:?Set the repository variable COOLIFY_URL.}"
+          : "${STACK_UUID:?Set the repository variable with the Coolify UUID of the ${{ inputs.stack }} stack.}"
+
+          api="${COOLIFY_URL%/}/api/v1"
+          coolify() {
+            curl --fail-with-body --silent --show-error \
+              --header "Authorization: Bearer ${COOLIFY_TOKEN}" \
+              --header 'Content-Type: application/json' "$@"
+          }
+
+          # The bulk endpoint creates a variable the stack does not have yet.
+          tags=$(jq -R -n '[inputs | select(length > 0) | split("=")
+            | {key: .[0], value: (.[1:] | join("="))}]' <<< "$IMAGE_TAGS")
+          if [ "$(jq length <<< "$tags")" -gt 0 ]; then
+            jq -r '.[] | "Setting \(.key)=\(.value)"' <<< "$tags"
+            coolify --request PATCH "${api}/applications/${STACK_UUID}/envs/bulk" \
+              --data "$(jq -n --argjson data "$tags" '{data: $data}')" > /dev/null
+          fi
+
+          deployment=$(coolify --request POST "${api}/deploy?uuid=${STACK_UUID}" \
+            | jq -r '.deployments[0].deployment_uuid // empty')
+          : "${deployment:?Coolify started no deployment.}"
+          echo "Deployment ${deployment} started."
+
+          while true; do
+            status=$(coolify "${api}/deployments/${deployment}" | jq -r '.status')
+            case "$status" in
+              finished) echo "Deployment finished."; exit 0 ;;
+              failed | cancelled-by-user) echo "::error::Deployment ${status}."; exit 1 ;;
+              *) sleep 10 ;;
+            esac
+          done
