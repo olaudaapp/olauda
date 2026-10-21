@@ -99,7 +99,13 @@ tags are filled in by the workflows.
 | `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET` | The bucket's S3 endpoint, region (`auto` for R2) and name; for R2 the endpoint is `https://<account-id>.eu.r2.cloudflarestorage.com` for a bucket in the EU jurisdiction |
 | `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | A key that may write and delete in that bucket only |
 | `BACKUP_ENCRYPTION_PASSPHRASE` | Random and long; keep a copy outside the server, as no backup can be read without it |
-| `BACKUP_TIME`, `BACKUP_RETENTION_DAYS`, `BACKUP_S3_PREFIX` | Optional: `03:00` UTC, `30` days and `olauda` by default |
+| `BACKUP_TIME`, `BACKUP_RETENTION_DAYS`, `BACKUP_S3_PREFIX` | Optional: `03:00` UTC, `28` days and `olauda` by default |
+
+Set the bucket to keep a deleted file's prior version for 28 days (in
+Backblaze B2: Lifecycle Settings, "Keep prior versions for this number of
+days"). A deleted backup can then still be recovered for four more weeks,
+even if the key on the server is misused, and is gone for good after eight
+weeks in all.
 
 **converter** needs no variables.
 

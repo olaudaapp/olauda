@@ -19,7 +19,7 @@ BACKUP_S3_PROVIDER="${BACKUP_S3_PROVIDER:-Other}"
 BACKUP_S3_REGION="${BACKUP_S3_REGION:-auto}"
 BACKUP_S3_PREFIX="${BACKUP_S3_PREFIX:-olauda}"
 BACKUP_TIME="${BACKUP_TIME:-03:00}"
-BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-30}"
+BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-28}"
 
 # Its heartbeat tells the superadmin overview whether backups keep coming.
 readonly WORKER=database-backup
