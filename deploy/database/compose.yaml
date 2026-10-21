@@ -42,15 +42,19 @@ services:
       BACKUP_ENCRYPTION_PASSPHRASE: ${BACKUP_ENCRYPTION_PASSPHRASE:?}
       BACKUP_TIME: ${BACKUP_TIME:-03:00}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-28}
+    # The stack's own network reaches the internet, which the bucket is on;
+    # the database network does not.
     networks:
+      - default
       - database
 
 volumes:
   postgres-data:
 
 networks:
-  # The platform's server joins this network to reach the database; nothing on it
-  # needs the internet.
+  default:
+  # The platform's server joins this network to reach the database. It has no
+  # route to the internet, so Postgres has none either.
   database:
     name: olauda-database
     internal: true
