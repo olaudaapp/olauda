@@ -3,6 +3,9 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ScheduleDayCircle from './ScheduleDayCircle.vue';
 import type { MonthZoomStage } from '@/modules/schedule/composables/useScheduleMonthZoom';
+import type { Holiday } from '@/modules/schedule/types';
+import { localizedName } from '@/common/utils/localizedName';
+import { monthHolidaysOf } from '@/modules/schedule/utils/holidays';
 import {
   firstDayOfMonth,
   schoolWeeksOf,
@@ -12,6 +15,8 @@ import {
 const props = defineProps<{
   month: number;
   today: string;
+  /** The holidays known around the month, which may run into it. */
+  holidays: readonly Holiday[];
   /** The zoom between a day and the months, while it runs through this month. */
   stage: MonthZoomStage | null;
 }>();
@@ -20,9 +25,12 @@ const emit = defineEmits<{
   (e: 'select', date: string, monday: string): void;
 }>();
 
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 
 const weeks = computed(() => schoolWeeksOf(props.month));
+const holidaysByDate = computed(() =>
+  monthHolidaysOf(weeks.value, props.holidays),
+);
 
 const headingParts = computed(() =>
   new Intl.DateTimeFormat(locale.value, {
@@ -36,6 +44,31 @@ const dayNumberFormat = computed(
 const dayNameFormat = computed(
   () => new Intl.DateTimeFormat(locale.value, { dateStyle: 'full' }),
 );
+
+/** A day off names its holiday, which the band behind it only marks. */
+function dayLabel(day: MonthDay) {
+  const date = dayNameFormat.value.format(day.date);
+  const holiday = holidaysByDate.value.get(day.iso)?.holiday;
+  return holiday
+    ? t('schedule.holiday_date', {
+        date,
+        holiday: localizedName(holiday.name, locale.value),
+      })
+    : date;
+}
+
+/*
+ * Days off next to each other in a row share one band. Where it ends, it
+ * rounds off along the date's circle, half its size-10 out from the day's
+ * middle.
+ */
+function holidayBandClass(iso: string) {
+  const holiday = holidaysByDate.value.get(iso);
+  return [
+    holiday?.joinsPrevious ? 'left-0' : 'left-1/2 -ml-5 rounded-l-full',
+    holiday?.joinsNext ? 'right-0' : 'right-1/2 -mr-5 rounded-r-full',
+  ];
+}
 
 /** The row turning into the day picker, which then shows a day picked. */
 const pickedIn = (monday: string) =>
@@ -78,14 +111,25 @@ const isFilled = (day: MonthDay, monday: string) =>
         v-for="day in week.days"
         :key="day.iso"
         type="button"
-        class="group flex cursor-pointer justify-center outline-none transition-opacity duration-300 ease-out motion-reduce:transition-none"
+        class="group relative flex cursor-pointer justify-center outline-none transition-opacity duration-300 ease-out motion-reduce:transition-none"
         :class="{ 'pointer-events-none opacity-0': !isShown(day, week.monday) }"
         :tabindex="day.inMonth ? undefined : -1"
         :aria-hidden="day.inMonth ? undefined : 'true'"
-        :aria-label="dayNameFormat.format(day.date)"
+        :aria-label="dayLabel(day)"
         :aria-current="day.iso === today ? 'date' : undefined"
         @click="emit('select', day.iso, week.monday)"
       >
+        <!-- Gone while the row stands in for the day picker, which marks
+             no holidays. -->
+        <span
+          v-if="holidaysByDate.has(day.iso)"
+          aria-hidden="true"
+          class="absolute inset-y-0 bg-ghost-hover transition-opacity duration-300 ease-out motion-reduce:transition-none"
+          :class="[
+            holidayBandClass(day.iso),
+            { 'opacity-0': pickedIn(week.monday) !== null },
+          ]"
+        />
         <ScheduleDayCircle
           :label="dayNumberFormat.format(day.date)"
           :is-today="day.iso === today"

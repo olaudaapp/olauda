@@ -2,10 +2,11 @@
 import { computed } from 'vue';
 import { useWindowScroll } from '@vueuse/core';
 import ScheduleMonth from './ScheduleMonth.vue';
+import { useScheduleMonthHolidays } from '@/modules/schedule/composables/useScheduleMonthHolidays';
 import type { MonthZoomStage } from '@/modules/schedule/composables/useScheduleMonthZoom';
 import type { MonthRow } from '@/modules/schedule/utils/monthWeeks';
 
-defineProps<{
+const props = defineProps<{
   /** The months rendered, in order; the page scrolls through them. */
   months: readonly number[];
   days: readonly number[];
@@ -19,6 +20,8 @@ defineProps<{
 const emit = defineEmits<{
   (e: 'select', date: string, row: MonthRow): void;
 }>();
+
+const holidays = useScheduleMonthHolidays(() => props.months);
 
 const { y: scrollY } = useWindowScroll();
 const isScrolled = computed(() => scrollY.value > 0);
@@ -81,6 +84,7 @@ const isScrolled = computed(() => scrollY.value > 0);
           :key="month"
           :month="month"
           :today="today"
+          :holidays="holidays"
           :stage="stage?.row.month === month ? stage : null"
           @select="(date, monday) => emit('select', date, { month, monday })"
         />

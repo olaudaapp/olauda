@@ -5,7 +5,9 @@ import {
   holidayCountdown,
   holidayOn,
   holidayRuns,
+  monthHolidaysOf,
 } from './holidays';
+import { monthIndexOf, schoolWeeksOf } from './monthWeeks';
 import { SCHOOL_DAYS } from './weekday';
 
 const autumn: Holiday = {
@@ -63,6 +65,62 @@ describe('holiday runs', () => {
       { firstDay: 1, dayCount: 2, holiday: autumn },
       { firstDay: 4, dayCount: 1, holiday: autumn },
       { firstDay: 5, dayCount: 1, holiday: unity },
+    ]);
+  });
+});
+
+describe('the days off of a month', () => {
+  /** Each day off by date, with whether it joins the day before and after. */
+  const daysOffOf = (date: Date, holidays: readonly Holiday[]) =>
+    [...monthHolidaysOf(schoolWeeksOf(monthIndexOf(date)), holidays)].map(
+      ([iso, { joinsPrevious, joinsNext }]) => [iso, joinsPrevious, joinsNext],
+    );
+
+  it('join next to each other in a row, whichever holidays they fall on', () => {
+    const publicMonday: Holiday = {
+      ...unity,
+      startDate: '2026-11-16',
+      endDate: '2026-11-16',
+    };
+    const shortBreak: Holiday = {
+      ...autumn,
+      startDate: '2026-11-17',
+      endDate: '2026-11-18',
+    };
+    const loneFriday: Holiday = {
+      ...unity,
+      startDate: '2026-11-20',
+      endDate: '2026-11-20',
+    };
+    expect(
+      daysOffOf(new Date(2026, 10), [
+        autumn,
+        publicMonday,
+        shortBreak,
+        loneFriday,
+      ]),
+    ).toEqual([
+      ['2026-11-02', false, true],
+      ['2026-11-03', true, true],
+      ['2026-11-04', true, true],
+      ['2026-11-05', true, true],
+      ['2026-11-06', true, false],
+      ['2026-11-16', false, true],
+      ['2026-11-17', true, true],
+      ['2026-11-18', true, false],
+      ['2026-11-20', false, false],
+    ]);
+  });
+
+  it('end where their row leaves the month', () => {
+    const turnOfMonth: Holiday = {
+      ...autumn,
+      startDate: '2026-09-30',
+      endDate: '2026-10-02',
+    };
+    expect(daysOffOf(new Date(2026, 9), [turnOfMonth])).toEqual([
+      ['2026-10-01', false, true],
+      ['2026-10-02', true, false],
     ]);
   });
 });
