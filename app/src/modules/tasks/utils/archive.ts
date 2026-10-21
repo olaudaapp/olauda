@@ -17,6 +17,8 @@ export function archivesOnItsOwn(
     TaskPreferences,
     'archiveChecked' | 'archiveOtherCoursesPastDue'
   >,
+  /** The group's, which decides when its days end. */
+  timeZone: string,
   now: Date = new Date(),
 ): boolean {
   if (pinned) return false;
@@ -32,7 +34,7 @@ export function archivesOnItsOwn(
     case 'always':
       return true;
     case 'afterDueDate':
-      return isDueByEndOfToday(task, now);
+      return isDueByEndOfToday(task, timeZone, now);
     case 'never':
       return false;
   }

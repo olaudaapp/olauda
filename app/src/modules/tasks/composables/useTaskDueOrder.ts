@@ -34,11 +34,13 @@ export function useTaskDueOrder(
   personalized: Readonly<Ref<boolean>>,
 ) {
   const { user } = storeToRefs(useUserStore());
-  const { findGroup } = useGroups();
+  const { findGroup, timeZoneOf } = useGroups();
 
   const schedule = useQuery(scheduleQuery(groupId));
 
-  const weekRange = computed(() => dueWeekRange(items.value));
+  const weekRange = computed(() =>
+    dueWeekRange(items.value, timeZoneOf(groupId)),
+  );
   const substitutions = useQuery(
     computed(() => ({
       ...substitutionsQuery(groupId, weekRange.value ?? { from: '', to: '' }),
@@ -63,6 +65,7 @@ export function useTaskDueOrder(
         substitutionsOfWeek: (weekStart) =>
           substitutions.data.value?.get(weekStart) ?? [],
         courses: user.value?.courses ?? [],
+        timeZone: timeZoneOf(groupId),
       },
       { ownCoursesFirst: ownCoursesFirst.value },
     ),

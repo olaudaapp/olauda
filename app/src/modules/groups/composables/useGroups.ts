@@ -82,6 +82,14 @@ export function markGroupMuted(groupId: string): void {
 
 const activeGroup = computed(() => findGroup(activeGroupId.value));
 
+// The server's zone for a group that has not said where it is.
+const FALLBACK_TIME_ZONE = 'Europe/Berlin';
+
+/** Where the group's days begin and end, as the server counts them. */
+function timeZoneOf(groupId: string): string {
+  return findGroup(groupId)?.timeZone ?? FALLBACK_TIME_ZONE;
+}
+
 /**
  * The group an action started outside a group page defaults to: the one on
  * screen, else the one this tab showed last, else where the user landed.
@@ -225,6 +233,7 @@ export function useGroups() {
     activeScheduleConfig,
     userGroups,
     findGroup,
+    timeZoneOf,
     canInAnyGroup,
     canShowGroup,
     showGroup,

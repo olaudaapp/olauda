@@ -10,6 +10,7 @@ import api, { unwrap } from '@/api/client';
 import type { ItemIdsDto, VisibilityDto, VisibilityStatus } from '@/api/schema';
 import { useKeyedSync } from '@/common/composables/useKeyedSync';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Task } from '@/modules/tasks/types';
 import { archivesOnItsOwn } from '@/modules/tasks/utils/archive';
 import {
@@ -45,6 +46,7 @@ export function useTaskMarks(
 ) {
   const queryClient = useQueryClient();
   const { settings } = usePageSettings('tasks');
+  const { timeZoneOf } = useGroups();
   const checkReverted = createEventHook<CheckReverted>();
   const pinReverted = createEventHook<Task>();
 
@@ -105,6 +107,7 @@ export function useTaskMarks(
       task,
       { checked: isChecked(task.id), pinned: isPinned(task.id) },
       settings.value,
+      timeZoneOf(groupId),
     );
   }
 

@@ -3146,6 +3146,11 @@ export interface components {
             groupType: components["schemas"]["GroupType"];
             daltonEnabled: boolean;
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
+            /**
+             * @description IANA name of the zone where the group's days begin and end, such as when
+             *     a checked task drops into the archive. Follows the holiday region.
+             */
+            timeZone: string;
             effectivePermissions: components["schemas"]["Permission"][];
             courseSetup: components["schemas"]["CourseSetup"];
             /** @description A superadmin banned the group: only superadmins can still open it. */
