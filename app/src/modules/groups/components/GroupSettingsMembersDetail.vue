@@ -59,10 +59,6 @@ function onRoleChange(value: string) {
   if (member.value && isMemberRole(value)) assignRole(member.value, value);
 }
 
-function toggleMute() {
-  if (member.value) setMuted(member.value.userId, !member.value.muted);
-}
-
 function showAllMembers() {
   void router.push(groupMembersRoute(groupId));
 }
@@ -80,21 +76,19 @@ function confirmRemove(ban: boolean) {
     <div v-if="member" class="flex flex-col gap-8">
       <header class="flex items-center gap-4">
         <BaseAvatar :name="member.generatedName" :size="16" />
-        <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+        <div class="flex flex-col gap-1 min-w-0">
           <h2 class="min-w-0 break-words [overflow-wrap:anywhere]">
             {{ member.generatedName }}
           </h2>
           <span
-            v-if="isSelf"
-            class="shrink-0 rounded-full bg-action px-2 text-xs/5 font-semibold text-on-action"
-            >{{ t('groups.members.you') }}</span
-          >
-          <span
-            v-if="member.muted"
+            v-if="member.muted || isSelf"
             class="flex shrink-0 items-center gap-2 text-base/tight font-medium text-on-ghost-muted"
           >
-            <MicOff :size="20" aria-hidden="true" />
-            {{ t('groups.members.muted') }}
+            <template v-if="isSelf">{{ t('groups.members.you') }}</template>
+            <template v-else-if="member.muted">
+              <MicOff :size="20" aria-hidden="true" />
+              {{ t('groups.members.muted') }}
+            </template>
           </span>
         </div>
       </header>
@@ -114,84 +108,53 @@ function confirmRemove(ban: boolean) {
         </div>
       </dl>
 
-      <section v-if="canManage" class="flex flex-col gap-3">
+      <section v-if="canManage" class="flex flex-col gap-2">
         <h3>{{ t('groups.members.manage') }}</h3>
-        <ul class="m-0 list-none">
-          <li
-            v-if="canAssignRole"
-            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3"
+        <div class="flex flex-col gap-4">
+          <div
+            v-if="canAssignRole || member.canMute"
+            class="flex flex-col -mx-6"
           >
-            <div class="min-w-0">
-              <h3>
-                {{ t('groups.members.role') }}
-              </h3>
-              <p class="m-0! text-sm text-on-ghost-muted">
-                {{
-                  t('groups.members.role_hint', {
-                    name: member.generatedName,
-                  })
-                }}
-              </p>
-            </div>
-            <BaseSelect
+            <BaseList
+              v-if="canAssignRole"
+              select
+              :separator="member.canMute"
               :model-value="member.role"
-              :form="false"
-              classes="w-full sm:w-40"
               :title="t('groups.members.role')"
               :options="roleOptionsFor(member)"
               @update:model-value="onRoleChange"
-            />
-          </li>
+              ><template #label>{{ t('groups.members.role') }}</template
+              ><template #desc>{{
+                t('groups.members.role_hint', {
+                  name: member.generatedName,
+                })
+              }}</template></BaseList
+            >
 
-          <li
-            v-if="member.canMute"
-            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3"
-          >
-            <div class="min-w-0">
-              <h3>
-                {{ t('groups.members.mute') }}
-              </h3>
-              <p class="m-0! text-sm text-on-ghost-muted">
-                {{
-                  t(
-                    member.muted
-                      ? 'groups.members.mute_hint_muted'
-                      : 'groups.members.mute_hint',
-                    { name: member.generatedName },
-                  )
-                }}
-              </p>
-            </div>
-            <BaseButton form variant="ghost" surface @click="toggleMute">
-              {{
-                member.muted
-                  ? t('groups.actions.unmute')
-                  : t('groups.actions.mute')
-              }}
-            </BaseButton>
-          </li>
+            <BaseList
+              v-if="member.canMute"
+              toggle
+              :separator="false"
+              :checked="!!member.muted"
+              @update:checked="setMuted(member.userId, $event)"
+              ><template #label>{{ t('groups.members.mute') }}</template
+              ><template #desc>{{
+                t('groups.members.mute_hint', {
+                  name: member.generatedName,
+                })
+              }}</template></BaseList
+            >
+          </div>
 
-          <li
+          <BaseButton
             v-if="member.canRemove"
-            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3"
+            form
+            variant="danger"
+            @click="isRemoving = true"
           >
-            <div class="min-w-0">
-              <h3>
-                {{ t('groups.actions.remove_member') }}
-              </h3>
-              <p class="m-0! text-sm text-on-ghost-muted">
-                {{
-                  t('groups.members.remove_hint', {
-                    name: member.generatedName,
-                  })
-                }}
-              </p>
-            </div>
-            <BaseButton form variant="danger" @click="isRemoving = true">
-              {{ t('common.actions.remove') }}
-            </BaseButton>
-          </li>
-        </ul>
+            {{ t('common.actions.remove') }}
+          </BaseButton>
+        </div>
       </section>
     </div>
 

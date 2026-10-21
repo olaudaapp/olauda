@@ -114,7 +114,6 @@
     "role_hint": "Legt fest, was {name} in dieser Gruppe darf.",
     "mute": "Stummschalten",
     "mute_hint": "{name} kann weiterhin alles lesen, aber nichts erstellen oder ändern.",
-    "mute_hint_muted": "{name} ist stummgeschaltet und kann die Gruppe nur lesen.",
     "remove_hint": "{name} kann mit einem Einladungslink wieder beitreten, außer du sperrst die Person zusätzlich.",
     "detail": {
       "title": "Mitglied"
@@ -150,8 +149,7 @@
       ]
     },
     "confirm_remove": {
-      "title": "Mitglied entfernen?",
-      "ban": "{name} dauerhaft sperren"
+      "title": "Mitglied entfernen?"
     },
     "confirm_transfer": {
       "title": "Besitz übertragen?",
@@ -301,9 +299,7 @@
     "upload_picture": "Bild hochladen",
     "take_photo": "Foto aufnehmen",
     "delete_picture": "Bild löschen",
-    "mute": "Stummschalten",
-    "unmute": "Stummschaltung aufheben",
-    "remove_member": "Aus Gruppe entfernen",
+    "remove_and_ban": "Entfernen und sperren",
     "unban": "Entsperren",
     "show_all_members": "Alle Mitglieder anzeigen",
     "transfer": "Übertragen",
