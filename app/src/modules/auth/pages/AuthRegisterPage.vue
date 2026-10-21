@@ -180,13 +180,12 @@ function navigateToLogin() {
       <div class="text-center mt-8">
         <p class="text-sm text-on-ghost-muted">
           {{ t('auth.sign_up.have_account') }}
-          <button
-            type="button"
-            class="text-on-ghost font-medium hover:opacity-75 transition-opacity cursor-pointer"
-            @click="navigateToLogin"
+          <RouterLink
+            :to="{ name: 'login' }"
+            class="text-on-ghost font-medium hover:opacity-75 transition-opacity"
           >
             {{ t('auth.actions.sign_in') }}
-          </button>
+          </RouterLink>
         </p>
       </div>
     </div>

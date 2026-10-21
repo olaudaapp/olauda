@@ -568,10 +568,10 @@ const isActiveGroup = (key: string, week: number) =>
   key === activeOrNextGroupKey.value;
 
 /** A lesson opens on the date it takes place in the week it is shown in. */
-function openLesson(lesson: Lesson, week: number) {
+const lessonRouteIn = (week: number) => (lesson: Lesson) => {
   const date = dateOfPage(pageOf(week, days.indexOf(lesson.day)));
-  void router.push(scheduleLessonRoute(groupId, isoDate(date), lesson.id));
-}
+  return scheduleLessonRoute(groupId, isoDate(date), lesson.id);
+};
 
 /*
  * Kept alive while a lesson is open, so the page is where it was left on
@@ -731,10 +731,9 @@ const skeletonRows = computed(() =>
             :group="lessons"
             :is-active="isActiveGroup(key, week)"
             :get-display-name="getDisplayName"
-            is-clickable
+            :lesson-route="lessonRouteIn(week)"
             :time="layout.differingTimeOf(lessons)"
             :style="layout.groupStyle(lessons, column)"
-            @select-lesson="(lesson) => openLesson(lesson, week)"
           />
         </template>
       </ScheduleGrid>

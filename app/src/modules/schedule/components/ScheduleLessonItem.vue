@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { RouterLink, type RouteLocationRaw } from 'vue-router';
 import { useLongPress } from '@/common/composables/useLongPress';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
 import type { Lesson } from '@/modules/schedule/types';
@@ -15,6 +16,8 @@ const props = withDefaults(
   defineProps<{
     lesson: Lesson;
     hasBorder: boolean;
+    /** Makes the card a link to this route, in place of emitting `select`. */
+    to?: RouteLocationRaw;
     isClickable?: boolean;
     isSelected?: boolean;
     singleSelect?: boolean;
@@ -23,6 +26,7 @@ const props = withDefaults(
     getDisplayName: (lesson: Lesson) => string;
   }>(),
   {
+    to: undefined,
     isClickable: false,
     isSelected: false,
     singleSelect: false,
@@ -38,10 +42,20 @@ const { handlers } = useLongPress(
   { grow: '.js-lesson-card' },
 );
 
+const isButton = computed(() => props.isClickable && !props.to);
+
 function onClick(event?: MouseEvent) {
-  if (!props.isClickable) return;
+  if (!isButton.value) return;
 
   emit('select', props.lesson, event);
+}
+
+/* A link activates on Enter by itself; preventing it would keep it from opening. */
+function onKeyActivate(event: KeyboardEvent) {
+  if (!isButton.value) return;
+
+  event.preventDefault();
+  onClick();
 }
 
 const strongText = computed(() => [
@@ -82,13 +96,15 @@ const showsRoom = computed(
 </script>
 
 <template>
-  <div
+  <component
+    :is="to ? RouterLink : 'div'"
+    :to="to"
     class="js-lesson-card flex-1 flex flex-col justify-start h-full max-xs:px-2.5 max-xs:py-1.5 px-2 py-1 select-none"
     :class="[
       hasBorder
         ? 'border-b border-ghost-border group-[.highlight-active]:border-on-ghost-muted!'
         : '',
-      isClickable
+      isClickable || to
         ? 'cursor-pointer transition-colors duration-150 hover:bg-ghost-hover'
         : '',
       props.isSelected
@@ -98,12 +114,12 @@ const showsRoom = computed(
         : '',
       hasContextMenu ? 'long-press-target' : '',
     ]"
-    :role="isClickable ? 'button' : undefined"
-    :tabindex="isClickable ? 0 : undefined"
-    :aria-pressed="isClickable ? isSelected : undefined"
+    :role="isButton ? 'button' : undefined"
+    :tabindex="isButton ? 0 : undefined"
+    :aria-pressed="isButton ? isSelected : undefined"
     v-on="hasContextMenu ? handlers : {}"
     @click.stop="onClick"
-    @keydown.enter.space.self.prevent="onClick()"
+    @keydown.enter.space.self="onKeyActivate"
   >
     <div>
       <div
@@ -180,5 +196,5 @@ const showsRoom = computed(
         />
       </div>
     </div>
-  </div>
+  </component>
 </template>
