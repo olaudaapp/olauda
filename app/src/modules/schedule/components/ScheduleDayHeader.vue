@@ -29,7 +29,7 @@ defineSlots<{
 
 <template>
   <div
-    class="px-2 py-1 text-center font-medium text-base text-on-ghost [grid-row:1]"
+    class="px-2 pb-1 pt-3 text-center font-medium text-base text-on-ghost [grid-row:1]"
     :class="{
       'flex flex-col items-center gap-1': date,
       'cursor-pointer select-none transition-colors hover:text-on-ghost':
