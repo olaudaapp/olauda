@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef, type InputHTMLAttributes } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useScroll, useWindowSize } from '@vueuse/core';
+import { useResizeObserver, useScroll, useWindowSize } from '@vueuse/core';
 import { Search, X } from '@lucide/vue';
+import {
+  clipAroundCapsule,
+  GLASS_SHADOW_REACH,
+} from '@/common/utils/shadowClip';
 
 /**
  * The search on phones. It grows out of AppHeader's search button: the bar
@@ -24,12 +28,43 @@ const query = defineModel<string>({ required: true });
 const { t } = useI18n();
 const input = useTemplateRef('input');
 const results = useTemplateRef('results');
+const barSlot = useTemplateRef('barSlot');
+const cancel = useTemplateRef('cancel');
 
 // The on-screen keyboard only shrinks the visual viewport; sized to the
 // layout viewport, the last results would stay out of reach behind it.
 const { height: visibleHeight } = useWindowSize({ type: 'visual' });
 
 const { y: resultsScrollY } = useScroll(results);
+
+/**
+ * Cuts the bar out of the cancel button's shadow, so the two sit side by side
+ * on one plane instead of the button hovering over the bar. Measured by
+ * layout, which the button's entering scale leaves alone; the bar's end next
+ * to the button stays put while it grows.
+ */
+function clipCancelShadow() {
+  const button: unknown = cancel.value?.$el;
+  const bar = barSlot.value;
+  if (!(button instanceof HTMLElement) || !bar) return;
+  const surface = button.querySelector<HTMLElement>('[data-glass-surface]');
+  if (!surface) return;
+  const clip = clipAroundCapsule(
+    button.offsetWidth,
+    button.offsetHeight,
+    GLASS_SHADOW_REACH,
+    {
+      left: bar.offsetLeft - button.offsetLeft,
+      top: bar.offsetTop - button.offsetTop,
+      width: bar.offsetWidth,
+      height: bar.offsetHeight,
+    },
+  );
+  if (clip) surface.style.clipPath = clip;
+  else surface.style.removeProperty('clip-path');
+}
+
+useResizeObserver(barSlot, clipCancelShadow);
 
 function focus() {
   input.value?.focus({ preventScroll: true });
@@ -71,14 +106,11 @@ defineExpose({ focus });
         class="search-scroll-fade inset-0 -bottom-4"
       />
       <div class="h-full w-full max-w-325 px-4 flex items-center gap-2">
-        <div class="relative flex-1 min-w-0 h-10 rounded-full overflow-hidden">
+        <div ref="barSlot" class="relative flex-1 min-w-0 h-10">
           <label
-            class="search-bar absolute inset-0 isolate flex items-center rounded-full cursor-text"
+            class="search-bar absolute inset-0 isolate flex items-center cursor-text"
           >
-            <span
-              aria-hidden="true"
-              class="search-fill absolute inset-0 -z-10 rounded-full bg-ghost-hover"
-            ></span>
+            <BaseGlass aria-hidden="true" class="search-fill -z-10" />
             <span class="shrink-0 w-10 flex justify-center text-on-ghost-muted">
               <Search :size="20" />
             </span>
@@ -98,6 +130,8 @@ defineExpose({ focus });
         </div>
 
         <BaseButton
+          ref="cancel"
+          variant="glass"
           class="search-cancel"
           :icon="X"
           :aria-label="t('common.actions.cancel')"
@@ -114,17 +148,25 @@ defineExpose({ focus });
   pointer-events: none;
 }
 
+/* The bar grows out of the button by its left edge, so its glass keeps both
+   rounded ends, rim and shadow all the way. Only the bar itself lays out. */
 .header-search-enter-active .search-bar {
-  transition: transform 500ms var(--ease-settle);
+  transition: left 500ms var(--ease-settle);
 }
 .header-search-leave-active .search-bar {
-  transition: transform 300ms var(--ease-settle);
+  transition: left 300ms var(--ease-settle);
 }
-/* Pushed out to the right until only its last 2.5rem show: a circle over the
-   header's search button, with its icon right where the button's is. */
+/* Narrowed to its last 2.5rem: a circle over the header's search button, with
+   its icon right where the button's is. */
 .header-search-enter-from .search-bar,
 .header-search-leave-to .search-bar {
-  transform: translateX(calc(100% - 2.5rem));
+  left: calc(100% - 2.5rem);
+}
+/* Hidden, the refraction measures zero and skips repainting its map for every
+   frame of the resize; it draws once when the bar settles. */
+.header-search-enter-active .search-fill :deep([data-glass-refraction]),
+.header-search-leave-active .search-fill :deep([data-glass-refraction]) {
+  display: none;
 }
 
 /* The fill fades out while closing, so the circle it collapses into never
