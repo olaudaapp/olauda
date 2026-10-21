@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia';
 import { Plus } from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { provideTasks } from '@/modules/tasks/composables/useTasks';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { isDueInLesson } from '@/modules/tasks/utils/dueLesson';
@@ -30,6 +31,7 @@ const props = defineProps<{
 const { t } = useI18n();
 const { user } = storeToRefs(useUserStore());
 const groupId = useGroupPageId();
+const { timeZoneOf } = useGroups();
 const taskFormModal = useTaskFormModal();
 
 // The open tasks, in the task list's order: pinned ones first, then by due date.
@@ -71,12 +73,13 @@ const lessonTasks = computed(() => {
     dayLessons: props.dayLessons,
   };
   const courses = user.value?.courses ?? [];
+  const timeZone = timeZoneOf(groupId);
   return filteredItems.value.filter(
     (task) =>
       !dismissedItems.has(task.id) &&
       (props.lesson.isDalton
         ? task.type === 'dalton'
-        : isDueInLesson(task, lessonOnDate, courses)),
+        : isDueInLesson(task, lessonOnDate, courses, timeZone)),
   );
 });
 

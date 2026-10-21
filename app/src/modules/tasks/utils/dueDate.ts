@@ -64,23 +64,38 @@ export function isPastDue(
   return new Date(task.dueDate) < now;
 }
 
-// The server's school calendar is Berlin's, whatever zone the member's device is set to.
-const SCHOOL_TIME_ZONE = 'Europe/Berlin';
+// Building a formatter is slow, and lists format every task's due date.
+const schoolDayFormats = new Map<string, Intl.DateTimeFormat>();
 
-const schoolDayFormat = new Intl.DateTimeFormat('en-CA', {
-  timeZone: SCHOOL_TIME_ZONE,
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
+function schoolDayFormat(timeZone: string): Intl.DateTimeFormat {
+  let format = schoolDayFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    schoolDayFormats.set(timeZone, format);
+  }
+  return format;
+}
 
-/** The school calendar day of an instant as YYYY-MM-DD, which sorts like the date it names. */
-export const schoolDayOf = (date: Date) => schoolDayFormat.format(date);
+/**
+ * The school calendar day of an instant as YYYY-MM-DD, which sorts like the
+ * date it names. Days follow the group's time zone, as on the server, whatever
+ * zone the member's device is set to.
+ */
+export const schoolDayOf = (date: Date, timeZone: string) =>
+  schoolDayFormat(timeZone).format(date);
 
 /** Due today or earlier, by the school calendar day rather than the due time. */
 export function isDueByEndOfToday(
   task: { dueDate: string },
+  timeZone: string,
   now: Date = new Date(),
 ): boolean {
-  return schoolDayOf(new Date(task.dueDate)) <= schoolDayOf(now);
+  return (
+    schoolDayOf(new Date(task.dueDate), timeZone) <= schoolDayOf(now, timeZone)
+  );
 }

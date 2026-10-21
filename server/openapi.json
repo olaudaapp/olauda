@@ -8435,6 +8435,7 @@
           "permissions",
           "groupType",
           "daltonEnabled",
+          "timeZone",
           "effectivePermissions",
           "courseSetup",
           "banned",
@@ -8484,6 +8485,10 @@
                 "type": "null"
               }
             ]
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA name of the zone where the group's days begin and end, such as when\na checked task drops into the archive. Follows the holiday region."
           },
           "effectivePermissions": {
             "type": "array",

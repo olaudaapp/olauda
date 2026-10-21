@@ -12,6 +12,7 @@ const WEDNESDAY = '2026-10-14T00:00:00.000Z';
 const NEXT_TUESDAY = '2026-10-20T00:00:00.000Z';
 const WEEK = '2026-10-12';
 const CREATED_AT = '2026-01-01T00:00:00Z';
+const TIME_ZONE = 'Europe/Berlin';
 const NEXT_WEEK = '2026-10-19';
 
 interface TestTask {
@@ -71,6 +72,7 @@ function schedule(
     substitutionsOfWeek: (weekStart) =>
       substitutions.filter((sub) => sub.weekStart === weekStart),
     courses,
+    timeZone: TIME_ZONE,
   };
 }
 
@@ -310,16 +312,19 @@ describe('inDueOrder', () => {
 describe('dueWeekRange', () => {
   it('spans the weeks of the earliest and latest task', () => {
     expect(
-      dueWeekRange([
-        { dueDate: NEXT_TUESDAY },
-        { dueDate: TUESDAY },
-        { dueDate: WEDNESDAY },
-      ]),
+      dueWeekRange(
+        [
+          { dueDate: NEXT_TUESDAY },
+          { dueDate: TUESDAY },
+          { dueDate: WEDNESDAY },
+        ],
+        TIME_ZONE,
+      ),
     ).toEqual({ from: WEEK, to: NEXT_WEEK });
   });
 
   it('is empty without tasks', () => {
-    expect(dueWeekRange([])).toBeNull();
+    expect(dueWeekRange([], TIME_ZONE)).toBeNull();
   });
 });
 
@@ -336,6 +341,7 @@ describe('isDueInLesson', () => {
       dueTask,
       { lesson: dueLesson, date: TUESDAY_DATE, dayLessons },
       courses,
+      TIME_ZONE,
     );
   }
 

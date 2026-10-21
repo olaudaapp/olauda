@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS \"avatar_public_id?\",\n                      g.permissions, g.group_type AS \"group_type: GroupType\", g.dalton_enabled,\n                      g.holiday_country, g.holiday_subdivision, g.holiday_group,\n                      ur.role_id, ur.done_course_setup, g.banned_at IS NOT NULL AS \"banned!\",\n                      EXISTS (SELECT 1 FROM group_mutes m\n                              WHERE m.tenant_id = g.id AND m.user_id = ur.user_id) AS \"muted!\",\n                      EXISTS (SELECT 1 FROM courses c\n                              JOIN subjects s ON s.id = c.subject_id\n                              WHERE s.tenant_id = g.id AND s.category <> 'core')\n                          AS \"offers_course_choice!\"\n               FROM user_roles ur\n               JOIN groups g ON g.id = ur.tenant_id\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               WHERE ur.user_id = $1\n               ORDER BY ur.assigned_at",
+  "query": "SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS \"avatar_public_id?\",\n                      g.permissions, g.group_type AS \"group_type: GroupType\", g.dalton_enabled,\n                      g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,\n                      ur.role_id, ur.done_course_setup, g.banned_at IS NOT NULL AS \"banned!\",\n                      EXISTS (SELECT 1 FROM group_mutes m\n                              WHERE m.tenant_id = g.id AND m.user_id = ur.user_id) AS \"muted!\",\n                      EXISTS (SELECT 1 FROM courses c\n                              JOIN subjects s ON s.id = c.subject_id\n                              WHERE s.tenant_id = g.id AND s.category <> 'core')\n                          AS \"offers_course_choice!\"\n               FROM user_roles ur\n               JOIN groups g ON g.id = ur.tenant_id\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               WHERE ur.user_id = $1\n               ORDER BY ur.assigned_at",
   "describe": {
     "columns": [
       {
@@ -126,6 +126,17 @@
       },
       {
         "ordinal": 11,
+        "name": "time_zone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "time_zone"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
         "name": "role_id",
         "type_info": "Int4",
         "origin": {
@@ -136,7 +147,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "done_course_setup",
         "type_info": "Bool",
         "origin": {
@@ -147,19 +158,19 @@
         }
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "banned!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "muted!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "offers_course_choice!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -184,10 +195,11 @@
       true,
       false,
       false,
+      false,
       null,
       null,
       null
     ]
   },
-  "hash": "e5c7c6394e340dc11a2e178bdb78b9792ab07382ce407074e3ccb9c981aafce8"
+  "hash": "fe55d7528c44e6e7faf6797e682f3add6dca9255d118919b148a8ddca30b6193"
 }

@@ -32,6 +32,8 @@ export interface DueLessonSchedule {
   substitutionsOfWeek: (weekStart: string) => readonly Substitution[];
   /** The courses the member takes. */
   courses: readonly { subjectId: string; courseId: string }[];
+  /** The group's, which decides on which day a task is due. */
+  timeZone: string;
 }
 
 type DueTask = Pick<Task, 'dueDate' | 'subjectId' | 'courseId'>;
@@ -45,8 +47,11 @@ interface SchoolDay {
   day: number;
 }
 
-function schoolDayOfTask(task: Pick<Task, 'dueDate'>): SchoolDay {
-  const key = schoolDayOf(new Date(task.dueDate));
+function schoolDayOfTask(
+  task: Pick<Task, 'dueDate'>,
+  timeZone: string,
+): SchoolDay {
+  const key = schoolDayOf(new Date(task.dueDate), timeZone);
   const date = parseIsoDate(key);
   return {
     key,
@@ -58,8 +63,11 @@ function schoolDayOfTask(task: Pick<Task, 'dueDate'>): SchoolDay {
 /** The first and last week the tasks are due in, by their Mondays. */
 export function dueWeekRange(
   tasks: readonly Pick<Task, 'dueDate'>[],
+  timeZone: string,
 ): { from: string; to: string } | null {
-  const weekStarts = tasks.map((task) => schoolDayOfTask(task).weekStart);
+  const weekStarts = tasks.map(
+    (task) => schoolDayOfTask(task, timeZone).weekStart,
+  );
   if (weekStarts.length === 0) return null;
   weekStarts.sort();
   return { from: weekStarts[0]!, to: weekStarts.at(-1)! };
@@ -151,7 +159,7 @@ export function inDueOrder<T extends DueTask & Pick<Task, 'takesCourse'>>(
 
   const dayOrder = new Map<string, number>();
   const entries = tasks.map((task, index) => {
-    const schoolDay = schoolDayOfTask(task);
+    const schoolDay = schoolDayOfTask(task, schedule.timeZone);
     if (!dayOrder.has(schoolDay.key)) dayOrder.set(schoolDay.key, index);
     const dayLessons = lessonsOfWeek(schoolDay.weekStart).filter(
       (lesson) => lesson.day === schoolDay.day,
@@ -193,10 +201,11 @@ export function isDueInLesson(
   task: DueTask,
   { lesson, date, dayLessons }: LessonOnDate,
   courses: DueLessonSchedule['courses'],
+  timeZone: string,
 ): boolean {
   if (
     !task.subjectId ||
-    schoolDayOfTask(task).key !== date ||
+    schoolDayOfTask(task, timeZone).key !== date ||
     !isLessonOf(lesson, task, ownCourseIdsOf(task, courses))
   ) {
     return false;

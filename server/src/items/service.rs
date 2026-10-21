@@ -216,6 +216,7 @@ impl ItemsService {
                LEFT JOIN users u ON u.id = i.created_by
                LEFT JOIN user_item_visibility v ON v.item_id = i.id AND v.user_id = $2
                LEFT JOIN users me ON me.id = $2
+               JOIN groups g ON g.id = i.tenant_id
                CROSS JOIN LATERAL (
                    SELECT (
                        i.subject_id IS NULL
@@ -243,7 +244,7 @@ impl ItemsService {
                                AND CASE COALESCE(me.preferences->'tasks'->>'archiveChecked', 'afterDueDate')
                                    WHEN 'always' THEN true
                                    WHEN 'never' THEN false
-                                   ELSE (i.due_date AT TIME ZONE 'Europe/Berlin')::date <= (now() AT TIME ZONE 'Europe/Berlin')::date
+                                   ELSE (i.due_date AT TIME ZONE g.time_zone)::date <= (now() AT TIME ZONE g.time_zone)::date
                                END
                            )
                        )
@@ -408,12 +409,13 @@ impl ItemsService {
         if !dto.confirm_duplicate {
             let duplicate = sqlx::query_scalar!(
                 r#"SELECT i.id FROM items i
+                   JOIN groups g ON g.id = i.tenant_id
                    WHERE i.tenant_id = $1
                      AND i.type = $2
                      AND i.subject_id IS NOT DISTINCT FROM $3
                      AND i.course_id IS NOT DISTINCT FROM $4
                      AND lower(i.custom_subject) IS NOT DISTINCT FROM lower($5)
-                     AND (i.due_date AT TIME ZONE 'Europe/Berlin')::date = ($6 AT TIME ZONE 'Europe/Berlin')::date
+                     AND (i.due_date AT TIME ZONE g.time_zone)::date = ($6 AT TIME ZONE g.time_zone)::date
                    LIMIT 1"#,
                 tenant_id,
                 dto.r#type.as_str(),

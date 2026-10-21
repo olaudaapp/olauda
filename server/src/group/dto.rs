@@ -46,6 +46,9 @@ pub struct GroupSummaryDto {
     pub dalton_enabled: bool,
     /// Where the group's school is, which decides its holidays; unknown if unset.
     pub holiday_region: Option<HolidayRegionDto>,
+    /// IANA name of the zone where the group's days begin and end, such as when
+    /// a checked task drops into the archive. Follows the holiday region.
+    pub time_zone: String,
     pub effective_permissions: Vec<Permission>,
     pub course_setup: CourseSetup,
     /// A superadmin banned the group: only superadmins can still open it.

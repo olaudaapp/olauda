@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { TaskPreferences } from '@/modules/tasks/types';
 import { archivesOnItsOwn } from './archive';
 
+// The dates are local, so the group's zone is the machine's.
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const now = new Date(2026, 9, 7, 12, 0);
 const dueLaterToday = new Date(2026, 9, 7, 18, 0).toISOString();
 const dueTomorrow = new Date(2026, 9, 8, 8, 0).toISOString();
@@ -23,6 +25,7 @@ describe('tasks archiving on their own', () => {
         { dueDate: dueLaterToday, takesCourse: true },
         checked,
         defaults,
+        timeZone,
         now,
       ),
     ).toBe(true);
@@ -31,6 +34,7 @@ describe('tasks archiving on their own', () => {
         { dueDate: dueTomorrow, takesCourse: true },
         checked,
         defaults,
+        timeZone,
         now,
       ),
     ).toBe(false);
@@ -40,12 +44,13 @@ describe('tasks archiving on their own', () => {
     const task = { dueDate: dueTomorrow, takesCourse: true };
     const always = { ...defaults, archiveChecked: 'always' as const };
     const never = { ...defaults, archiveChecked: 'never' as const };
-    expect(archivesOnItsOwn(task, checked, always, now)).toBe(true);
+    expect(archivesOnItsOwn(task, checked, always, timeZone, now)).toBe(true);
     expect(
       archivesOnItsOwn(
         { dueDate: dueYesterday, takesCourse: true },
         checked,
         never,
+        timeZone,
         now,
       ),
     ).toBe(false);
@@ -53,12 +58,15 @@ describe('tasks archiving on their own', () => {
 
   it('archives past due tasks of other courses unless turned off', () => {
     const task = { dueDate: dueYesterday, takesCourse: false };
-    expect(archivesOnItsOwn(task, unmarked, defaults, now)).toBe(true);
+    expect(archivesOnItsOwn(task, unmarked, defaults, timeZone, now)).toBe(
+      true,
+    );
     expect(
       archivesOnItsOwn(
         task,
         unmarked,
         { ...defaults, archiveOtherCoursesPastDue: false },
+        timeZone,
         now,
       ),
     ).toBe(false);
@@ -67,6 +75,7 @@ describe('tasks archiving on their own', () => {
         { dueDate: dueYesterday, takesCourse: true },
         unmarked,
         defaults,
+        timeZone,
         now,
       ),
     ).toBe(false);
@@ -79,6 +88,7 @@ describe('tasks archiving on their own', () => {
         { dueDate: dueYesterday, takesCourse: false },
         { checked: true, pinned: true },
         always,
+        timeZone,
         now,
       ),
     ).toBe(false);
