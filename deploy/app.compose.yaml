@@ -3,6 +3,11 @@
 # was built from; Coolify only pulls and starts them. The database and the
 # converter run as stacks of their own, whose networks the server joins.
 # See deploy/README.md.
+#
+# Coolify puts every service on the stack's own network, which its proxy
+# joins. A service on further networks would leave the proxy to pick one of
+# them at random, so every service with a domain names the stack's network
+# (its Coolify UUID, which Coolify passes to `docker compose`).
 
 services:
   server:
@@ -38,8 +43,9 @@ services:
     depends_on:
       geoip-service:
         condition: service_started
+    labels:
+      - traefik.docker.network=${COOLIFY_RESOURCE_UUID}
     networks:
-      - default
       - database
       - converter
     # The server listens only once it has migrated the database, so an open
@@ -54,8 +60,8 @@ services:
   app:
     image: ghcr.io/jacullmann/olauda-app:${APP_IMAGE_TAG:?}
     restart: unless-stopped
-    networks:
-      - default
+    labels:
+      - traefik.docker.network=${COOLIFY_RESOURCE_UUID}
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
       interval: 30s
@@ -68,8 +74,8 @@ services:
     environment:
       NUXT_PUBLIC_APP_URL: ${NUXT_PUBLIC_APP_URL:-https://app.olauda.com}
       NUXT_PUBLIC_API_URL: ${NUXT_PUBLIC_API_URL:-}
-    networks:
-      - default
+    labels:
+      - traefik.docker.network=${COOLIFY_RESOURCE_UUID}
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3001/"]
       interval: 30s
@@ -84,8 +90,6 @@ services:
     volumes:
       # The MaxMind database it downloads, kept across restarts.
       - geoip-data:/app/data
-    networks:
-      - default
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
       interval: 30s
