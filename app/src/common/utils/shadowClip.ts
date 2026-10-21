@@ -1,3 +1,6 @@
+/** Past the farthest a glass's shadow (`--shadow-menu`) reaches around it, in px. */
+export const GLASS_SHADOW_REACH = 40;
+
 interface Box {
   left: number;
   top: number;

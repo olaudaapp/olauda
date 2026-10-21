@@ -25,8 +25,6 @@ const RECOLLAPSE_DISTANCE = 24;
 const MORPH: SpringConfig = { response: 0.5, dampingRatio: 0.82 };
 /** A thousandth of the morph, far below a pixel. */
 const MORPH_REST = 0.001;
-/** Past the farthest a glass's shadow (`--shadow-menu`) reaches around it, in px. */
-const SHADOW_REACH = 40;
 /**
  * How blurred a tab, icon or label is once faded out, in px: it dissolves
  * rather than only turning transparent.
@@ -94,6 +92,23 @@ interface Box {
   top: number;
   width: number;
   height: number;
+}
+
+/**
+ * A page action the bar grows out of as it enters, or collapses into as it
+ * leaves, instead of sliding.
+ */
+interface CarriedAction {
+  button: HTMLButtonElement;
+  /** Its left edge, in px from the dock's. */
+  left: number;
+  /** A copy of its icon, which the collapsed bar shows on the way. */
+  icon: Node;
+}
+
+/** An arriving page action, kept out of sight until the bar has become it. */
+interface HeldAction extends CarriedAction {
+  reveal: () => void;
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -203,6 +218,7 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
+  shallowRef,
   useTemplateRef,
   watch,
 } from 'vue';
@@ -227,7 +243,10 @@ import { useTabBarHeight } from '@/shell/composables/useTabBarHeight';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
 import { useDockedActionsMorph } from '@/shell/composables/useDockedActionsMorph';
 import { fadeStartFrom, visibilityAt } from '@/shell/utils/tabBarFade';
-import { clipAroundCapsule } from '@/shell/utils/shadowClip';
+import {
+  clipAroundCapsule,
+  GLASS_SHADOW_REACH,
+} from '@/common/utils/shadowClip';
 
 const PRIVATE_TAB = 'private-todos';
 
@@ -262,7 +281,10 @@ const routeTab = computed(() => {
   const current = route.meta.navItem ?? route.name;
   return tabs.value.find((tab) => tab.id === current)?.id ?? null;
 });
-const activeTab = computed(() => pendingTab.value ?? routeTab.value);
+/** The tab the bar keeps showing while it collapses into the next page's action. */
+const heldTab = ref<string | null>(null);
+const shownTab = computed(() => routeTab.value ?? heldTab.value);
+const activeTab = computed(() => pendingTab.value ?? shownTab.value);
 const activeIcon = computed(
   () => tabs.value.find((tab) => tab.id === activeTab.value)?.icon,
 );
@@ -553,6 +575,11 @@ function onOverdrag(distance: number) {
 }
 
 let geometry: BarGeometry | null = null;
+/**
+ * Where the collapsed bar sits, in px from the full bar's left edge: at its
+ * start, unless it grows out of a page action elsewhere in the dock.
+ */
+let collapsedLeft = 0;
 let frameId = 0;
 /** Whether the morph has moved since it last came to rest. */
 let isMorphing = false;
@@ -613,7 +640,7 @@ function measure() {
   const standIn = morph.resting ? undefined : geometry?.standIn;
   resetFlights();
   geometry =
-    routeTab.value && tabsEl && dock && landing
+    shownTab.value && tabsEl && dock && landing
       ? {
           left: tabsEl.offsetLeft,
           width: tabsEl.offsetWidth,
@@ -716,7 +743,8 @@ function paint(progress: number) {
   // A pill pushed past the bar's ends presses that end out, and the bar
   // stretches after it from the other: glass and tabs alike, so the pill
   // stays as close to the end it pushes as it was.
-  const left = geometry.left * rest + Math.min(stretchOffset, 0);
+  const left =
+    mix(collapsedLeft, geometry.left, rest) + Math.min(stretchOffset, 0);
   const width =
     geometry.collapsedWidth +
     (geometry.width - geometry.collapsedWidth) * rest +
@@ -787,7 +815,7 @@ function paint(progress: number) {
       : 0
     : within(progress, 0.2, 0.7);
   for (const { el, dx, dy } of geometry.flights) {
-    el.style.translate = `${px(dx * rest)} ${px(dy * rest)}`;
+    el.style.translate = `${px(dx * rest + collapsedLeft * progress)} ${px(dy * rest)}`;
     paintFade(el, iconVisibility);
   }
 
@@ -826,7 +854,7 @@ function clipActionShadows() {
       clipAroundCapsule(
         surface.offsetWidth,
         surface.offsetHeight,
-        SHADOW_REACH,
+        GLASS_SHADOW_REACH,
         boxIn(surface, capsule),
       );
     if (clip) surface.style.clipPath = clip;
@@ -860,6 +888,7 @@ function frame(now: number) {
   paint(progress);
   if (!moving && isMorphing) {
     isMorphing = false;
+    settleCarriedAction();
     adoptCollapsedForm();
   }
   const [offset, sliding] = slide.settle(now);
@@ -908,7 +937,7 @@ watch(
 );
 
 watch(keepsIcons, adoptCollapsedForm);
-watch([routeTab, isInline, collapsesToIcons], measure, { flush: 'post' });
+watch([shownTab, isInline, collapsesToIcons], measure, { flush: 'post' });
 
 // Joining the page actions' row moves the bar from the middle to the start,
 // and back on leaving it. It glides over from wherever it was, keeping the
@@ -939,9 +968,169 @@ watch(
 useResizeObserver([dockRef, computed(() => elementOf(tabsRef.value))], measure);
 // A page's actions arrive without resizing anything, but still need placing.
 watch(hasActions, () => paint(progressNow()), { flush: 'post' });
-useDockedActionsMorph(pageActions.dockTarget, clipActionShadows);
+const dockedActions = useDockedActionsMorph(
+  pageActions.dockTarget,
+  clipActionShadows,
+);
 // Once the bar has gone, nothing is left to keep the shadows off.
 watch([routeTab, isBarLeaving], clipActionShadows, { flush: 'post' });
+
+// ─── Morphing with a page action ─────────────────────────────────────────────
+
+/*
+ * Entering where a page's lone action stood, with no action taking its place,
+ * the bar takes it over instead of sliding up: collapsed into one button where
+ * the action was, it opens the way it does from its own single button. Leaving
+ * for a page with a lone action and none before, it collapses into that action
+ * the same way and hands over to it.
+ */
+const carriedAction = shallowRef<CarriedAction | null>(null);
+const actionToShrinkInto = shallowRef<HeldAction | null>(null);
+const carriedIconRef = useTemplateRef<HTMLElement>('carriedIcon');
+const growsFromAction = computed(
+  () => !!carriedAction.value && !hasActions.value,
+);
+const carriedIcon = computed(() =>
+  growsFromAction.value
+    ? carriedAction.value?.icon
+    : actionToShrinkInto.value?.icon,
+);
+
+watch(
+  [carriedIconRef, carriedIcon],
+  ([holder, icon]) => {
+    if (holder && icon) holder.replaceChildren(icon);
+  },
+  { flush: 'post' },
+);
+
+function dockedButtons() {
+  return pageActions.dockTarget.value?.querySelectorAll('button') ?? [];
+}
+
+/** The page action docked on its own, if it is round like the single button. */
+function loneDockedAction(): CarriedAction | null {
+  const target = pageActions.dockTarget.value;
+  const buttons = dockedButtons();
+  const button = buttons.length === 1 ? buttons[0] : undefined;
+  const icon = Array.from(button?.querySelectorAll('svg') ?? []).find(
+    (svg) => !svg.closest('[data-glass]'),
+  );
+  if (
+    !target ||
+    !button ||
+    !icon ||
+    button.offsetWidth !== button.offsetHeight
+  ) {
+    return null;
+  }
+  // Measured within the actions, which the bar's morph may have moved.
+  const leftInTarget =
+    button.getBoundingClientRect().left - target.getBoundingClientRect().left;
+  return {
+    button,
+    left: target.offsetLeft + leftInTarget,
+    icon: icon.cloneNode(true),
+  };
+}
+
+function startMorph(target: number) {
+  morph.retarget(target, performance.now(), morphConfig());
+  isMorphing = true;
+  schedule();
+}
+
+/** Gives the page action back, and opens the bar again from where it got. */
+function stopShrinking() {
+  heldTab.value = null;
+  const action = actionToShrinkInto.value;
+  if (!action) return;
+  action.reveal();
+  actionToShrinkInto.value = null;
+  startMorph(0);
+}
+
+// Synchronous, because the leaving page takes its actions with it before the
+// bar renders.
+watch(
+  routeTab,
+  (tab, previous) => {
+    if (heldTab.value) {
+      if (tab) stopShrinking();
+      return;
+    }
+    const animates = reducedMotion.value !== 'reduce';
+    if (!previous) {
+      carriedAction.value = tab && animates ? loneDockedAction() : null;
+    } else if (!tab) {
+      carriedAction.value = null;
+      // Held until the next page's actions show whether one fits.
+      if (animates && dockedButtons().length === 0) heldTab.value = previous;
+    }
+  },
+  { flush: 'sync' },
+);
+
+function growFromAction() {
+  const action = carriedAction.value;
+  const bar = barRef.value;
+  if (!action) return;
+  if (!growsFromAction.value || !bar) {
+    carriedAction.value = null;
+    return;
+  }
+  dockedActions.release(action.button);
+  collapsedLeft = action.left - bar.offsetLeft;
+  morph.jump(1);
+  measure();
+  startMorph(0);
+}
+
+function shrinkIntoAction() {
+  if (!heldTab.value || actionToShrinkInto.value) return;
+  const action = collapsesToIcons.value ? null : loneDockedAction();
+  const bar = barRef.value;
+  if (!action || !bar) {
+    heldTab.value = null;
+    return;
+  }
+  actionToShrinkInto.value = {
+    ...action,
+    reveal: dockedActions.holdBack(action.button),
+  };
+  collapsedLeft = action.left - bar.offsetLeft;
+  startMorph(1);
+}
+
+watch(
+  routeTab,
+  () => {
+    growFromAction();
+    shrinkIntoAction();
+  },
+  { flush: 'post' },
+);
+
+/** Hands over to the page action the bar has collapsed into, if any. */
+function settleCarriedAction() {
+  const action = actionToShrinkInto.value;
+  if (action) {
+    action.reveal();
+    // It leaves without its slide, while the action is still set.
+    heldTab.value = null;
+    return;
+  }
+  collapsedLeft = 0;
+  carriedAction.value = null;
+}
+
+function onBarLeft() {
+  isBarLeaving.value = false;
+  if (!actionToShrinkInto.value) return;
+  actionToShrinkInto.value = null;
+  collapsedLeft = 0;
+  morph.jump(0);
+}
 
 onMounted(measure);
 onBeforeUnmount(() => {
@@ -964,7 +1153,7 @@ useTabBarHeight(navRef);
        move around the glass: opacity or a filter would make an ancestor a
        backdrop root, and the glass would lose the page behind it. -->
   <div
-    v-show="!isKeyboardOpen && (routeTab || hasActions || isBarLeaving)"
+    v-show="!isKeyboardOpen && (shownTab || hasActions || isBarLeaving)"
     ref="nav"
     class="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-tab-bar) flex justify-center pt-2 pr-(--tab-bar-inset-right) pb-[max(--spacing(2),min(var(--tab-bar-margin),env(safe-area-inset-bottom)))] pl-(--tab-bar-inset-left) lg:hidden print:hidden"
   >
@@ -977,16 +1166,17 @@ useTabBarHeight(navRef);
       ]"
     >
       <Transition
+        :css="!growsFromAction && !actionToShrinkInto"
         enter-active-class="transition-[translate,scale] duration-600 ease-(--ease-spring)"
         leave-active-class="transition-[translate,scale] duration-250 ease-[cubic-bezier(0.5,0,1,1)]"
         enter-from-class="translate-y-[calc(100%+--spacing(6))] scale-90"
         leave-to-class="translate-y-[calc(100%+--spacing(6))] scale-90"
         @before-leave="isBarLeaving = true"
-        @after-leave="isBarLeaving = false"
+        @after-leave="onBarLeft"
         @leave-cancelled="isBarLeaving = false"
       >
         <nav
-          v-if="routeTab"
+          v-if="shownTab"
           ref="bar"
           :aria-label="t('shell.tab_bar.label')"
           class="relative flex w-full max-w-md origin-bottom justify-center"
@@ -1091,9 +1281,14 @@ useTabBarHeight(navRef);
             @click="expand"
           >
             <span class="flex size-full items-center justify-center opacity-0">
+              <span
+                v-if="carriedIcon"
+                ref="carriedIcon"
+                class="contents"
+              ></span>
               <component
                 :is="activeIcon"
-                v-if="activeIcon"
+                v-else-if="activeIcon"
                 :size="24"
                 :stroke-width="1.8"
                 aria-hidden="true"
