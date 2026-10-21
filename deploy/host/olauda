@@ -129,7 +129,9 @@ deploy() {
 from_ssh() {
   local -a words
   read -ra words <<< "${SSH_ORIGINAL_COMMAND:-}"
-  [ "${words[0]:-}" = deploy ] && [ "${#words[@]}" -ge 2 ] || fail "this key may only run: deploy <stack> [NAME=sha-<commit>]..."
+  if [ "${words[0]:-}" != deploy ] || [ "${#words[@]}" -lt 2 ]; then
+    fail "this key may only run: deploy <stack> [NAME=sha-<commit>]..."
+  fi
   deploy "${words[@]:1}"
 }
 
