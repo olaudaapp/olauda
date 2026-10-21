@@ -88,10 +88,21 @@ jobs:
           echo "Deployment ${deployment} started."
 
           while true; do
-            status=$(coolify "${api}/deployments/${deployment}" | jq -r '.status')
+            result=$(coolify "${api}/deployments/${deployment}")
+            status=$(jq -r '.status' <<< "$result")
             case "$status" in
               finished) echo "Deployment finished."; exit 0 ;;
-              failed | cancelled-by-user) echo "::error::Deployment ${status}."; exit 1 ;;
+              failed | cancelled-by-user)
+                # The end of Coolify's deployment log, where the reason is;
+                # Coolify has already redacted secrets in it.
+                echo "::group::Coolify deployment log"
+                jq -r '.logs // "[]" | fromjson
+                  | map(select(.hidden != true or .type == "stderr"))
+                  | .[-80:][] | .output // empty' <<< "$result" || true
+                echo "::endgroup::"
+                echo "::error::Deployment ${status}; Coolify's log is above."
+                exit 1
+                ;;
               *) sleep 10 ;;
             esac
           done
