@@ -65,10 +65,12 @@
       "options": {
         "regular": {
           "label": "Standardgruppe",
+          "value": "Standard",
           "description": "1.–10. Klasse, einfache Fächer und Stundenplan für eine Klasse"
         },
         "abitur": {
           "label": "Abiturgruppe",
+          "value": "Abitur",
           "description": "Oberstufe, Kurse und Stundenpläne für einen ganzen Jahrgang"
         }
       },
@@ -78,8 +80,8 @@
         "description_abitur": "Jedes Fach wird kursbasiert, und jeder Kurs bekommt den Typ GK oder LK, unter einem Zusatzfach ZK. Bestehende Fächer und Stunden bleiben unverändert, bis du sie bearbeitest."
       }
     },
-    "holidays": {
-      "title": "Ferien und Feiertage",
+    "region": {
+      "title": "Region",
       "description": "Der Stundenplan lässt die Feiertage und Schulferien am Ort der Schule frei. Ein Land allein hat nur seine landesweiten Feiertage.",
       "fields": {
         "country": "Land",

@@ -26,6 +26,8 @@ import GroupSettingsSchedule from '@/modules/groups/components/GroupSettingsSche
 import GroupSettingsAnnouncements from '@/modules/groups/components/GroupSettingsAnnouncements.vue';
 import GroupSettingsSubjects from '@/modules/groups/components/GroupSettingsSubjects.vue';
 import GroupSettingsGeneral from '@/modules/groups/components/GroupSettingsGeneral.vue';
+import GroupSettingsGeneralType from '@/modules/groups/components/GroupSettingsGeneralType.vue';
+import GroupSettingsGeneralRegion from '@/modules/groups/components/GroupSettingsGeneralRegion.vue';
 import GroupSettingsAppearance from '@/modules/groups/components/GroupSettingsAppearance.vue';
 import GroupSettingsMyCourses from '@/modules/groups/components/GroupSettingsMyCourses.vue';
 
@@ -135,6 +137,12 @@ const activeTabLabel = computed(() => {
   }
   if (route.params.tab === 'members' && route.params.subTab === 'invites') {
     return t('groups.invites.title');
+  }
+  if (route.params.tab === 'general' && route.params.subTab === 'type') {
+    return t('groups.settings.type.title');
+  }
+  if (route.params.tab === 'general' && route.params.subTab === 'region') {
+    return t('groups.settings.region.title');
   }
   if (memberUserId.value) {
     return t('groups.members.detail.title');
@@ -249,7 +257,21 @@ useHeaderOverlay(() =>
             :can-manage="hasOwnerRights"
           />
 
-          <GroupSettingsGeneral v-if="activeTab === 'general'" />
+          <GroupSettingsGeneral
+            v-if="activeTab === 'general' && !route.params.subTab"
+          />
+
+          <GroupSettingsGeneralType
+            v-else-if="
+              activeTab === 'general' && route.params.subTab === 'type'
+            "
+          />
+
+          <GroupSettingsGeneralRegion
+            v-else-if="
+              activeTab === 'general' && route.params.subTab === 'region'
+            "
+          />
         </div>
       </div>
     </template>

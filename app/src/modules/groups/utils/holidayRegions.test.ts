@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HolidaySubdivisionDto } from '@/api/schema';
 import {
+  holidayRegionName,
   isSameHolidayRegion,
   subdivisionLevels,
   subdivisionPath,
@@ -67,5 +68,37 @@ describe('same holiday region', () => {
     ).toBe(true);
     expect(isSameHolidayRegion({ country: 'BE' }, null)).toBe(false);
     expect(isSameHolidayRegion(null, null)).toBe(true);
+  });
+});
+
+describe('holiday region name', () => {
+  const switzerland = {
+    code: 'CH',
+    name: { de: 'Schweiz', en: 'Switzerland' },
+  };
+  it('names the deepest subdivision first', () => {
+    expect(
+      holidayRegionName(
+        { country: 'CH', subdivision: 'CH-AG-ZZ', group: 'CH-N' },
+        [switzerland],
+        cantons,
+      ),
+    ).toEqual(zurzach.name);
+  });
+
+  it('falls back to the country', () => {
+    expect(
+      holidayRegionName(
+        { country: 'CH', group: 'CH-N' },
+        [switzerland],
+        cantons,
+      ),
+    ).toEqual(switzerland.name);
+  });
+
+  it('is none before the names have loaded', () => {
+    expect(
+      holidayRegionName({ country: 'CH', subdivision: 'CH-AG' }, [], []),
+    ).toBeNull();
   });
 });

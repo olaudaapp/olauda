@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useHolidayRegionPicker } from '@/modules/groups/composables/useHolidayRegionPicker';
 import type { HolidayRegion } from '@/modules/groups/types';
 
 defineProps<{
   disabled?: boolean;
+  /** Settings-page rows instead of labelled form selects. */
+  list?: boolean;
 }>();
 
 const region = defineModel<HolidayRegion | null>({ required: true });
@@ -23,49 +25,70 @@ const {
   pickGroup,
   pickSubdivision,
 } = useHolidayRegionPicker(region);
+
+const fields = computed(() => [
+  {
+    key: 'country',
+    label: t('groups.settings.region.fields.country'),
+    value: region.value?.country ?? '',
+    options: countryOptions.value,
+    loading: loadingCountries.value,
+    pick: pickCountry,
+  },
+  ...subdivisionSelects.value.map((select, depth) => ({
+    key: `subdivision-${depth}`,
+    label: select.label,
+    value: select.value,
+    options: select.options,
+    loading: loadingAreas.value,
+    pick: (code: string) => pickSubdivision(depth, code),
+  })),
+  ...(groupOptions.value.length > 0
+    ? [
+        {
+          key: 'group',
+          label: t('groups.settings.region.fields.group'),
+          value: region.value?.group ?? '',
+          options: groupOptions.value,
+          loading: loadingAreas.value,
+          pick: pickGroup,
+        },
+      ]
+    : []),
+]);
 </script>
 
 <template>
-  <BaseFormGroup :id="`${id}-country`">
-    <BaseLabel :for="`${id}-country`">{{
-      t('groups.settings.holidays.fields.country')
-    }}</BaseLabel>
-    <BaseSelect
-      :id="`${id}-country`"
-      :model-value="region?.country ?? ''"
-      :options="countryOptions"
-      :disabled="disabled || loadingCountries"
-      @update:model-value="pickCountry"
-    />
-  </BaseFormGroup>
+  <div v-if="list" class="flex flex-col max-md:-mx-6">
+    <BaseList
+      v-for="(field, index) in fields"
+      :key="field.key"
+      select
+      :separator="index !== fields.length - 1"
+      :model-value="field.value"
+      :options="field.options"
+      :title="field.label"
+      :disabled="disabled || field.loading"
+      @update:model-value="field.pick"
+    >
+      <template #label>{{ field.label }}</template>
+    </BaseList>
+  </div>
 
-  <BaseFormGroup
-    v-for="(select, depth) in subdivisionSelects"
-    :id="`${id}-subdivision-${depth}`"
-    :key="depth"
-  >
-    <BaseLabel :for="`${id}-subdivision-${depth}`">{{
-      select.label
-    }}</BaseLabel>
-    <BaseSelect
-      :id="`${id}-subdivision-${depth}`"
-      :model-value="select.value"
-      :options="select.options"
-      :disabled="disabled || loadingAreas"
-      @update:model-value="(code) => pickSubdivision(depth, code)"
-    />
-  </BaseFormGroup>
-
-  <BaseFormGroup v-if="groupOptions.length > 0" :id="`${id}-group`">
-    <BaseLabel :for="`${id}-group`">{{
-      t('groups.settings.holidays.fields.group')
-    }}</BaseLabel>
-    <BaseSelect
-      :id="`${id}-group`"
-      :model-value="region?.group ?? ''"
-      :options="groupOptions"
-      :disabled="disabled || loadingAreas"
-      @update:model-value="pickGroup"
-    />
-  </BaseFormGroup>
+  <template v-else>
+    <BaseFormGroup
+      v-for="field in fields"
+      :id="`${id}-${field.key}`"
+      :key="field.key"
+    >
+      <BaseLabel :for="`${id}-${field.key}`">{{ field.label }}</BaseLabel>
+      <BaseSelect
+        :id="`${id}-${field.key}`"
+        :model-value="field.value"
+        :options="field.options"
+        :disabled="disabled || field.loading"
+        @update:model-value="field.pick"
+      />
+    </BaseFormGroup>
+  </template>
 </template>
