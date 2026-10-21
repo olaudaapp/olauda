@@ -114,7 +114,6 @@
     "role_hint": "Decides what {name} can do in this group.",
     "mute": "Mute",
     "mute_hint": "{name} can still read everything but can’t create or change anything.",
-    "mute_hint_muted": "{name} is muted and can only read the group.",
     "remove_hint": "{name} can rejoin with an invite link unless you also ban them.",
     "detail": {
       "title": "Member"
@@ -150,8 +149,7 @@
       ]
     },
     "confirm_remove": {
-      "title": "Remove Member?",
-      "ban": "Ban {name} permanently"
+      "title": "Remove Member?"
     },
     "confirm_transfer": {
       "title": "Transfer Ownership?",
@@ -301,9 +299,7 @@
     "upload_picture": "Upload Picture",
     "take_photo": "Take Photo",
     "delete_picture": "Delete Picture",
-    "mute": "Mute",
-    "unmute": "Unmute",
-    "remove_member": "Remove from Group",
+    "remove_and_ban": "Remove and Ban",
     "unban": "Unban",
     "show_all_members": "Show All Members",
     "transfer": "Transfer",

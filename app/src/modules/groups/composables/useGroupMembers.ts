@@ -93,10 +93,23 @@ export function useGroupMembers() {
             }),
       );
     },
-    onError: (error, { muted }) =>
+    onMutate: ({ userId, muted }) => {
+      const key = groupKeys.members(groupId);
+      void queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<GroupMember[]>(key);
+      queryClient.setQueryData<GroupMember[]>(key, (current) =>
+        current?.map((m) => (m.userId === userId ? { ...m, muted } : m)),
+      );
+      return { previous };
+    },
+    onError: (error, { muted }, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(groupKeys.members(groupId), context.previous);
+      }
       toast.error(
         apiErrorMessage(error, t(`groups.errors.${muted ? 'mute' : 'unmute'}`)),
-      ),
+      );
+    },
     onSettled: membersChanged,
   });
 

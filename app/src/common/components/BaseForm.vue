@@ -54,6 +54,10 @@ withDefaults(
         </slot>
       </BaseButton>
 
+      <!-- Another way to finish the form, next to the action that Enter
+           submits. -->
+      <slot name="alternative-action"></slot>
+
       <BaseButton
         type="submit"
         :variant="danger ? 'danger' : 'action'"

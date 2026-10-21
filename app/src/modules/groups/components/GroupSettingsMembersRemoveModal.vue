@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-const props = defineProps<{
+defineProps<{
   open: boolean;
   name: string;
 }>();
@@ -14,22 +13,19 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const ban = ref(false);
-
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (isOpen) ban.value = false;
-  },
-);
-
-function confirm() {
-  emit('confirm', ban.value);
+function remove() {
+  emit('confirm', false);
 }
 </script>
 
 <template>
-  <BaseModal :open="open" danger :submit="confirm" @cancel="emit('cancel')">
+  <BaseModal
+    :open="open"
+    danger
+    :close-button="false"
+    :submit="remove"
+    @cancel="emit('cancel')"
+  >
     <template #title>{{ t('groups.members.confirm_remove.title') }}</template>
 
     <template #content>
@@ -38,14 +34,17 @@ function confirm() {
           <strong>{{ name }}</strong>
         </template>
       </i18n-t>
+    </template>
 
-      <BaseCheckbox v-model="ban">
-        <i18n-t keypath="groups.members.confirm_remove.ban" tag="span">
-          <template #name>
-            <strong>{{ name }}</strong>
-          </template>
-        </i18n-t>
-      </BaseCheckbox>
+    <template #alternative-action>
+      <BaseButton
+        type="button"
+        variant="danger"
+        form
+        @click="emit('confirm', true)"
+      >
+        {{ t('groups.actions.remove_and_ban') }}
+      </BaseButton>
     </template>
 
     <template #action-text>
