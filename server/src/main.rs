@@ -70,7 +70,11 @@ async fn main() -> anyhow::Result<()> {
 
     let state = AppState::new(db, config)?;
 
-    assets::sweep::spawn(state.db.clone(), state.cloudinary.clone());
+    assets::sweep::spawn(
+        state.db.clone(),
+        state.cloudinary.clone(),
+        state.asset_sweep.clone(),
+    );
     assets::conversion::spawn(&state);
 
     let (api, _) = api::router(&state);

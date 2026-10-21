@@ -1,14 +1,17 @@
 //! Recognises uploaded files by their content. The name and MIME type a client
 //! sends are free text, so neither decides what a file is or how it is stored.
 
+use super::image::ImageEncoding;
 use crate::common::cloudinary::ResourceType;
+use serde::Serialize;
 use std::io::{Cursor, Read};
+use utoipa::ToSchema;
 use zip::ZipArchive;
 
 pub const MIB: usize = 1024 * 1024;
-/// Images are compressed in the browser before they are sent.
-pub const MAX_IMAGE_BYTES: usize = 2 * MIB;
-pub const MAX_DOCUMENT_BYTES: usize = 5 * MIB;
+/// Images are shrunk in the browser and again on the server, so this mostly
+/// bounds documents and the photos a browser could not shrink.
+pub const MAX_UPLOAD_BYTES: usize = 5 * MIB;
 /// The preview office applications store inside a document is a small JPEG or
 /// PNG; reading is capped so a crafted archive cannot inflate it.
 const MAX_THUMBNAIL_BYTES: u64 = 512 * 1024;
@@ -18,17 +21,19 @@ const OFFICE_THUMBNAILS: [&str; 3] = [
     "docProps/thumbnail.png",
 ];
 
+/// What the first bytes of an upload say it is. Only a full decode or parse
+/// confirms it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ImageFormat {
-    Jpeg,
-    Png,
-    Webp,
-    Gif,
-    Heic,
-    Avif,
+pub enum Signature {
+    /// JPEG, PNG, WebP or GIF, the formats the server can re-encode.
+    Image,
+    Pdf,
+    /// A ZIP container, as Word, PowerPoint and Excel documents are.
+    Zip,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
 pub enum OfficeFormat {
     Docx,
     Pptx,
@@ -44,6 +49,12 @@ impl OfficeFormat {
         }
     }
 
+    pub fn from_extension(extension: &str) -> Option<Self> {
+        [Self::Docx, Self::Pptx, Self::Xlsx]
+            .into_iter()
+            .find(|format| format.extension() == extension)
+    }
+
     /// The part every document of this kind has; its presence tells the three
     /// formats apart, as they share the same ZIP container.
     const fn main_part(self) -> &'static str {
@@ -55,15 +66,16 @@ impl OfficeFormat {
     }
 }
 
+/// What a stored file is. Images are always the server's own encoding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileKind {
-    Image(ImageFormat),
+    Image(ImageEncoding),
     Pdf,
     Office(OfficeFormat),
 }
 
 impl FileKind {
-    /// Cloudinary renders images and PDFs itself (previews, page thumbnails);
+    /// Cloudinary renders images and PDFs itself (previews, page images);
     /// office documents are stored as they are.
     pub const fn resource_type(self) -> ResourceType {
         match self {
@@ -74,67 +86,39 @@ impl FileKind {
 
     pub const fn format(self) -> &'static str {
         match self {
-            Self::Image(ImageFormat::Jpeg) => "jpg",
-            Self::Image(ImageFormat::Png) => "png",
-            Self::Image(ImageFormat::Webp) => "webp",
-            Self::Image(ImageFormat::Gif) => "gif",
-            Self::Image(ImageFormat::Heic) => "heic",
-            Self::Image(ImageFormat::Avif) => "avif",
+            Self::Image(encoding) => encoding.extension(),
             Self::Pdf => "pdf",
             Self::Office(office) => office.extension(),
-        }
-    }
-
-    pub const fn max_bytes(self) -> usize {
-        match self {
-            Self::Image(_) => MAX_IMAGE_BYTES,
-            Self::Pdf | Self::Office(_) => MAX_DOCUMENT_BYTES,
         }
     }
 }
 
 /// A verified office document with the preview image it carries, if any.
+/// The preview is untrusted content like the document itself.
 #[derive(Debug)]
 pub struct OfficeDocument {
     pub format: OfficeFormat,
     pub thumbnail: Option<Vec<u8>>,
 }
 
-/// Images and PDFs by their signature bytes. ZIP containers need
-/// [`inspect_office`], which reads the archive.
-pub fn sniff(bytes: &[u8]) -> Option<FileKind> {
+pub fn sniff(bytes: &[u8]) -> Option<Signature> {
     let starts = |magic: &[u8]| bytes.starts_with(magic);
 
-    if starts(b"\xFF\xD8\xFF") {
-        return Some(FileKind::Image(ImageFormat::Jpeg));
-    }
-    if starts(b"\x89PNG\r\n\x1A\n") {
-        return Some(FileKind::Image(ImageFormat::Png));
-    }
-    if starts(b"GIF87a") || starts(b"GIF89a") {
-        return Some(FileKind::Image(ImageFormat::Gif));
-    }
-    if starts(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
-        return Some(FileKind::Image(ImageFormat::Webp));
-    }
-    if starts(b"%PDF-") {
-        return Some(FileKind::Pdf);
-    }
-    // ISO base media files name their brand right after the `ftyp` box type.
-    if bytes.get(4..8) == Some(b"ftyp") {
-        return match bytes.get(8..12)? {
-            b"heic" | b"heix" | b"heim" | b"heis" | b"mif1" | b"msf1" => {
-                Some(FileKind::Image(ImageFormat::Heic))
-            }
-            b"avif" | b"avis" => Some(FileKind::Image(ImageFormat::Avif)),
-            _ => None,
-        };
-    }
-    None
-}
+    let image = starts(b"\xFF\xD8\xFF")
+        || starts(b"\x89PNG\r\n\x1A\n")
+        || starts(b"GIF87a")
+        || starts(b"GIF89a")
+        || (starts(b"RIFF") && bytes.get(8..12) == Some(b"WEBP"));
 
-pub fn is_zip(bytes: &[u8]) -> bool {
-    bytes.starts_with(b"PK\x03\x04")
+    if image {
+        Some(Signature::Image)
+    } else if starts(b"%PDF-") {
+        Some(Signature::Pdf)
+    } else if starts(b"PK\x03\x04") {
+        Some(Signature::Zip)
+    } else {
+        None
+    }
 }
 
 /// Reads the archive's directory to confirm a Word, PowerPoint or Excel
@@ -161,13 +145,7 @@ pub fn inspect_office(bytes: &[u8]) -> Option<OfficeDocument> {
 
     let thumbnail = OFFICE_THUMBNAILS
         .iter()
-        .find_map(|name| read_capped(&mut archive, name))
-        .filter(|image| {
-            matches!(
-                sniff(image),
-                Some(FileKind::Image(ImageFormat::Jpeg | ImageFormat::Png))
-            )
-        });
+        .find_map(|name| read_capped(&mut archive, name));
 
     Some(OfficeDocument { format, thumbnail })
 }
@@ -203,26 +181,17 @@ mod tests {
     const JPEG: &[u8] = b"\xFF\xD8\xFF\xE0rest";
 
     #[test]
-    fn recognises_images_and_pdfs_by_signature() {
-        assert_eq!(sniff(JPEG), Some(FileKind::Image(ImageFormat::Jpeg)));
-        assert_eq!(
-            sniff(b"\x89PNG\r\n\x1A\nrest"),
-            Some(FileKind::Image(ImageFormat::Png))
-        );
-        assert_eq!(sniff(b"GIF89a.."), Some(FileKind::Image(ImageFormat::Gif)));
-        assert_eq!(
-            sniff(b"RIFF\0\0\0\0WEBPVP8 "),
-            Some(FileKind::Image(ImageFormat::Webp))
-        );
-        assert_eq!(
-            sniff(b"\0\0\0\x18ftypheic\0\0\0\0"),
-            Some(FileKind::Image(ImageFormat::Heic))
-        );
-        assert_eq!(
-            sniff(b"\0\0\0\x18ftypavif\0\0\0\0"),
-            Some(FileKind::Image(ImageFormat::Avif))
-        );
-        assert_eq!(sniff(b"%PDF-1.7\n"), Some(FileKind::Pdf));
+    fn recognises_files_by_signature() {
+        for image in [
+            JPEG,
+            b"\x89PNG\r\n\x1A\nrest",
+            b"GIF89a..",
+            b"RIFF\0\0\0\0WEBPVP8 ",
+        ] {
+            assert_eq!(sniff(image), Some(Signature::Image), "{image:?}");
+        }
+        assert_eq!(sniff(b"%PDF-1.7\n"), Some(Signature::Pdf));
+        assert_eq!(sniff(b"PK\x03\x04rest"), Some(Signature::Zip));
     }
 
     #[test]
@@ -232,7 +201,9 @@ mod tests {
             b"<svg xmlns=\"http://www.w3.org/2000/svg\">",
             b"<!doctype html><script>",
             b"MZ\x90\0",
-            b"\0\0\0\x18ftypisom\0\0\0\0",
+            // HEIC and AVIF are converted by the browser before they are sent.
+            b"\0\0\0\x18ftypheic\0\0\0\0",
+            b"\0\0\0\x18ftypavif\0\0\0\0",
             b"RIFF\0\0\0\0AVI ",
         ] {
             assert_eq!(sniff(bytes), None, "accepted {bytes:?}");
@@ -272,15 +243,5 @@ mod tests {
         assert!(inspect_office(&plain_zip).is_none());
 
         assert!(inspect_office(b"PK\x03\x04 truncated").is_none());
-    }
-
-    #[test]
-    fn ignores_previews_that_are_not_images() {
-        let docx = archive(&[
-            ("[Content_Types].xml", b"<Types/>"),
-            ("word/document.xml", b"<w:document/>"),
-            ("docProps/thumbnail.jpeg", b"<svg/>"),
-        ]);
-        assert!(inspect_office(&docx).unwrap().thumbnail.is_none());
     }
 }

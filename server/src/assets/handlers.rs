@@ -1,6 +1,7 @@
 use super::{
-    dto::{GroupAvatarUploadDto, UploadDto, UploadForm},
-    file_kind::{MAX_DOCUMENT_BYTES, MAX_IMAGE_BYTES},
+    dto::{GroupAvatarUploadDto, TaskAttachmentQuotaDto, UploadDto, UploadForm, UploadLimitsDto},
+    file_kind::MAX_UPLOAD_BYTES,
+    image::MAX_DIMENSION,
     service::{AssetService, ReceivedFile},
 };
 use crate::{
@@ -9,6 +10,7 @@ use crate::{
         permission::Permission,
     },
     error::AppResult,
+    items::item_type::ItemType,
     require_permission,
     state::AppState,
 };
@@ -32,8 +34,8 @@ pub async fn upload_attachment(
     tc: TenantContext,
     multipart: Multipart,
 ) -> AppResult<(StatusCode, Json<UploadDto>)> {
-    require_permission!(tc, Permission::UploadImages);
-    let file = ReceivedFile::read(multipart, MAX_DOCUMENT_BYTES).await?;
+    require_permission!(tc, Permission::AttachFiles);
+    let file = ReceivedFile::read(multipart).await?;
 
     let upload = AssetService::from_state(&s)
         .upload_attachment(tc.user.user_id, file)
@@ -56,11 +58,31 @@ pub async fn upload_group_avatar(
     user: AuthUser,
     multipart: Multipart,
 ) -> AppResult<(StatusCode, Json<GroupAvatarUploadDto>)> {
-    let file = ReceivedFile::read(multipart, MAX_IMAGE_BYTES).await?;
+    let file = ReceivedFile::read(multipart).await?;
 
     let upload = AssetService::from_state(&s)
         .upload_group_avatar(user.user_id, file)
         .await?;
 
     Ok((StatusCode::CREATED, Json(upload)))
+}
+
+#[utoipa::path(
+    get,
+    path = "/uploads/limits",
+    tag = "uploads",
+    responses((status = 200, body = UploadLimitsDto)),
+)]
+pub async fn upload_limits(_user: AuthUser) -> Json<UploadLimitsDto> {
+    Json(UploadLimitsDto {
+        max_file_bytes: MAX_UPLOAD_BYTES as u64,
+        max_image_dimension: MAX_DIMENSION,
+        attachments_per_task: ItemType::ALL
+            .into_iter()
+            .map(|item_type| TaskAttachmentQuotaDto {
+                item_type,
+                quota: item_type.attachment_quota(),
+            })
+            .collect(),
+    })
 }

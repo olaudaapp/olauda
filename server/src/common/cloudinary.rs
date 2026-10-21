@@ -1,17 +1,21 @@
-//! Client for the Cloudinary upload API. Only the server talks to it: clients
-//! never receive upload credentials, so every stored file has passed the
-//! server's checks first.
+//! Client for Cloudinary, which stores and delivers the files members upload.
+//! Only the server talks to its upload API: clients never receive upload
+//! credentials, so every stored file has passed the server's checks first.
+//! Clients load files through delivery URLs the server signs, so with strict
+//! transformations turned on in the product environment, Cloudinary renders
+//! no variant of a file the server did not ask for.
 
 use crate::config::Config;
+use base64::{Engine, engine::general_purpose::URL_SAFE};
 use chrono::Utc;
 use reqwest::{
     Client, Response, StatusCode,
     multipart::{Form, Part},
 };
 use serde::{Deserialize, Serialize};
+use sha1::Sha1;
 use sha2::{Digest, Sha256};
 use std::{sync::Arc, time::Duration};
-use utoipa::ToSchema;
 use uuid::Uuid;
 
 /// Files carry up to a few megabytes, far more than the default timeout of the
@@ -20,7 +24,7 @@ const TRANSFER_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// Cloudinary keeps images, which it can transform on delivery, apart from raw
 /// files, which it serves as they are.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, ToSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, sqlx::Type)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "text", rename_all = "lowercase")]
 pub enum ResourceType {
@@ -37,11 +41,40 @@ impl ResourceType {
     }
 }
 
-/// What Cloudinary measured for an uploaded image; raw files have no size.
+/// What Cloudinary measured for an uploaded file: the size of an image or of
+/// a PDF's first page, and how many pages a PDF has. Raw files have neither.
 #[derive(Debug, Deserialize)]
 pub struct UploadResult {
     pub width: Option<i32>,
     pub height: Option<i32>,
+    pub pages: Option<i32>,
+}
+
+/// The variants of a stored image clients load. Each one is a transformation
+/// Cloudinary renders once and caches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Delivery {
+    /// The whole image, in the best format the browser accepts.
+    Image,
+    /// A square tile for grids and lists.
+    ImagePreview,
+    /// The first page of a PDF as a square tile.
+    PdfPreview,
+    /// One page of a PDF, counted from 1, wide enough to read when zoomed in.
+    PdfPage(u32),
+}
+
+impl Delivery {
+    fn transformation(self) -> String {
+        const BASE: &str = "f_auto,q_auto";
+        const TILE: &str = "c_fill,h_256,w_256";
+        match self {
+            Self::Image => BASE.to_owned(),
+            Self::ImagePreview => format!("{BASE},{TILE}"),
+            Self::PdfPreview => format!("{BASE},{TILE},pg_1"),
+            Self::PdfPage(page) => format!("{BASE},c_limit,dn_200,w_1600,pg_{page}"),
+        }
+    }
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -115,32 +148,63 @@ impl Cloudinary {
         }))
     }
 
-    /// The URL clients load an image from, in the best format the browser
-    /// accepts.
-    pub fn image_url(&self, public_id: &str) -> String {
-        format!(
-            "https://res.cloudinary.com/{}/image/upload/f_auto,q_auto/{public_id}",
-            self.0.cloud_name
+    #[cfg(test)]
+    pub fn for_tests() -> Self {
+        Self(Arc::new(Inner {
+            http: Client::new(),
+            cloud_name: "cloud".into(),
+            api_key: "key".into(),
+            api_secret: "secret".into(),
+        }))
+    }
+
+    /// The URL clients load a variant of a stored image or PDF from.
+    pub fn image_url(&self, public_id: &str, delivery: Delivery) -> String {
+        self.signed_url(
+            ResourceType::Image,
+            Some(&delivery.transformation()),
+            public_id,
         )
     }
 
-    /// The file exactly as it was uploaded, without delivery transformations.
-    /// Raw public IDs already end in their extension.
+    /// The file exactly as it was uploaded, to download it. Raw public IDs
+    /// already end in their extension.
     pub fn original_url(
         &self,
         public_id: &str,
         resource_type: ResourceType,
         format: &str,
     ) -> String {
-        let base = format!(
-            "https://res.cloudinary.com/{}/{}/upload/{public_id}",
+        match resource_type {
+            ResourceType::Image => {
+                self.signed_url(resource_type, None, &format!("{public_id}.{format}"))
+            }
+            ResourceType::Raw => self.signed_url(resource_type, None, public_id),
+        }
+    }
+
+    /// Signs the transformation and source as Cloudinary's SDKs do: the first
+    /// eight characters of the URL-safe Base64 SHA-1 of both, joined by a
+    /// slash and suffixed with the API secret. Public IDs are made of
+    /// characters that need no escaping.
+    fn signed_url(
+        &self,
+        resource_type: ResourceType,
+        transformation: Option<&str>,
+        source: &str,
+    ) -> String {
+        let signed_path = match transformation {
+            Some(transformation) => format!("{transformation}/{source}"),
+            None => source.to_owned(),
+        };
+        let digest = Sha1::digest(format!("{signed_path}{}", self.0.api_secret));
+        let signature = &URL_SAFE.encode(digest)[..8];
+
+        format!(
+            "https://res.cloudinary.com/{}/{}/upload/s--{signature}--/{signed_path}",
             self.0.cloud_name,
             resource_type.as_str()
-        );
-        match resource_type {
-            ResourceType::Image => format!("{base}.{format}"),
-            ResourceType::Raw => base,
-        }
+        )
     }
 
     fn endpoint(&self, resource_type: ResourceType, method: &str) -> String {
@@ -292,12 +356,7 @@ mod tests {
     use super::*;
 
     fn cloudinary() -> Cloudinary {
-        Cloudinary(Arc::new(Inner {
-            http: Client::new(),
-            cloud_name: "cloud".into(),
-            api_key: "key".into(),
-            api_secret: "secret".into(),
-        }))
+        Cloudinary::for_tests()
     }
 
     #[test]
@@ -312,24 +371,35 @@ mod tests {
         assert_ne!(image, AssetFolder::Tasks.new_public_id(None));
     }
 
+    /// Expected signatures computed with the official Python SDK's
+    /// `cloudinary_url(..., sign_url=True)`.
     #[test]
-    fn image_urls_point_at_the_cloud() {
+    fn delivery_urls_are_signed_like_the_official_sdk() {
+        let c = cloudinary();
         assert_eq!(
-            cloudinary().image_url("tasks/abc"),
-            "https://res.cloudinary.com/cloud/image/upload/f_auto,q_auto/tasks/abc"
+            c.image_url("tasks/abc", Delivery::Image),
+            "https://res.cloudinary.com/cloud/image/upload/s--Z9Ch2GbI--/f_auto,q_auto/tasks/abc"
+        );
+        assert_eq!(
+            c.original_url("tasks/abc", ResourceType::Image, "pdf"),
+            "https://res.cloudinary.com/cloud/image/upload/s--qURFYhDz--/tasks/abc.pdf"
+        );
+        assert_eq!(
+            c.original_url("tasks/abc.docx", ResourceType::Raw, "docx"),
+            "https://res.cloudinary.com/cloud/raw/upload/s--gNKjF2sB--/tasks/abc.docx"
         );
     }
 
     #[test]
-    fn original_urls_keep_the_uploaded_format() {
+    fn pdf_variants_name_their_page() {
         let c = cloudinary();
-        assert_eq!(
-            c.original_url("tasks/abc", ResourceType::Image, "png"),
-            "https://res.cloudinary.com/cloud/image/upload/tasks/abc.png"
+        assert!(
+            c.image_url("tasks/abc", Delivery::PdfPreview)
+                .ends_with(",pg_1/tasks/abc")
         );
-        assert_eq!(
-            c.original_url("tasks/abc.docx", ResourceType::Raw, "docx"),
-            "https://res.cloudinary.com/cloud/raw/upload/tasks/abc.docx"
+        assert!(
+            c.image_url("tasks/abc", Delivery::PdfPage(3))
+                .ends_with(",pg_3/tasks/abc")
         );
     }
 

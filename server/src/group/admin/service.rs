@@ -1,5 +1,5 @@
 use crate::{
-    assets::service::{AssetPurpose, ensure_claimable},
+    assets::service::{AssetPurpose, claim},
     common::{
         client::ClientInfo,
         group_type::{CourseType, GroupType, SubjectCategory, resolve_course_type},
@@ -8,6 +8,7 @@ use crate::{
         open_holidays::HolidayRegion,
         permission::{GroupPermissions, Permission},
         role::{MemberRole, Role},
+        wakeup::Wakeup,
     },
     error::{AppError, AppResult},
     group::{
@@ -16,7 +17,7 @@ use crate::{
             ScheduleLessonDto, ScheduleSubDto,
         },
         member_policy::{self, Actor, Caller, Target},
-        service::{avatar_in_use_on_conflict, lock_group_owner, role_from_db},
+        service::{lock_group_owner, role_from_db},
     },
     holidays::dto::HolidayRegionDto,
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
@@ -116,6 +117,7 @@ pub struct GroupSettingsChanges<'a> {
 
 pub struct GroupAdminService {
     db: PgPool,
+    asset_sweep: Wakeup,
 }
 
 /// Categories belong to exactly one kind of group, so a group that switched its
@@ -230,7 +232,10 @@ fn validate_dalton_lesson(
 
 impl GroupAdminService {
     pub fn from_state(s: &AppState) -> Self {
-        Self { db: s.db.clone() }
+        Self {
+            db: s.db.clone(),
+            asset_sweep: s.asset_sweep.clone(),
+        }
     }
 
     async fn group_type(&self, tenant_id: Uuid) -> AppResult<GroupType> {
@@ -765,7 +770,7 @@ impl GroupAdminService {
         if let Some(avatar_id) = avatar_id {
             // The previous picture is left to the asset sweep.
             if let Some(avatar_id) = avatar_id {
-                ensure_claimable(&mut *tx, avatar_id, AssetPurpose::GroupAvatar, user_id).await?;
+                claim(&mut tx, &[avatar_id], AssetPurpose::GroupAvatar, user_id).await?;
             }
             sqlx::query!(
                 r#"UPDATE groups SET avatar_id = $1 WHERE id = $2"#,
@@ -773,8 +778,7 @@ impl GroupAdminService {
                 tenant_id
             )
             .execute(&mut *tx)
-            .await
-            .map_err(avatar_in_use_on_conflict)?;
+            .await?;
         }
 
         sqlx::query!(
@@ -805,6 +809,9 @@ impl GroupAdminService {
             .chain([Notice::admin(AdminTopic::Groups)]);
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
+        if avatar_id.is_some() {
+            self.asset_sweep.wake();
+        }
 
         Ok(())
     }
@@ -910,6 +917,7 @@ impl GroupAdminService {
             .chain(Notice::admin_memberships());
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
+        self.asset_sweep.wake();
 
         Ok(())
     }

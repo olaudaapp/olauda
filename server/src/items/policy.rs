@@ -22,7 +22,7 @@ impl ItemActor {
             user_id: tc.user.user_id,
             can_edit_others: tc.can(Permission::EditOtherContent),
             can_delete_others: tc.can(Permission::DeleteOtherContent),
-            can_attach_files: tc.can(Permission::UploadImages),
+            can_attach_files: tc.can(Permission::AttachFiles),
         })
     }
 

@@ -3,9 +3,11 @@
 //! waits on LibreOffice, and only for documents attached to a task, so an
 //! abandoned upload costs nothing. A failed conversion is retried a few times;
 //! documents stored before conversions existed are picked up the same way.
+//! Gotenberg runs LibreOffice on documents members wrote, so its deployment
+//! must not reach any other network (see `common/gotenberg.rs`).
 
 use super::{
-    file_kind::{self, FileKind, MIB},
+    file_kind::{self, MIB, Signature},
     service::{AssetPurpose, AssetService},
 };
 use crate::{
@@ -17,9 +19,9 @@ use crate::{
     realtime::event::{GroupTopic, Notice, publish},
     state::AppState,
 };
-use sqlx::PgPool;
-use std::{sync::Arc, time::Duration};
-use tokio::{sync::Notify, time::MissedTickBehavior};
+use sqlx::{PgConnection, PgPool};
+use std::time::Duration;
+use tokio::time::MissedTickBehavior;
 use uuid::Uuid;
 
 /// Attaching a document wakes the worker; the interval catches what a wake-up
@@ -32,18 +34,6 @@ const RETRY_AFTER_MINUTES: i32 = 15;
 /// Cloudinary's limit for a PDF on its smallest plan.
 const MAX_PDF_BYTES: usize = 10 * MIB;
 
-/// Wakes the worker; the handle is shared through the application state.
-#[derive(Clone, Default)]
-pub struct ConversionQueue(Arc<Notify>);
-
-impl ConversionQueue {
-    /// Call after a transaction that attached files has committed, so the
-    /// worker finds the documents among them.
-    pub fn wake(&self) {
-        self.0.notify_one();
-    }
-}
-
 pub fn spawn(state: &AppState) {
     let worker = Worker {
         db: state.db.clone(),
@@ -51,7 +41,7 @@ pub fn spawn(state: &AppState) {
         gotenberg: state.gotenberg.clone(),
         assets: AssetService::from_state(state),
     };
-    let queue = state.conversions.clone();
+    let wakeup = state.conversions.clone();
 
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(POLL_INTERVAL);
@@ -60,7 +50,7 @@ pub fn spawn(state: &AppState) {
         loop {
             tokio::select! {
                 _ = interval.tick() => {}
-                () = queue.0.notified() => {}
+                () = wakeup.woken() => {}
             }
             if let Err(e) = worker.convert_pending().await {
                 tracing::warn!("Document conversion pass failed: {e}");
@@ -87,6 +77,8 @@ struct PendingDocument {
     id: Uuid,
     public_id: String,
     format: String,
+    /// This one included.
+    attempts: i16,
 }
 
 struct Worker {
@@ -100,6 +92,13 @@ impl Worker {
     /// Converts one document after another until none is due.
     async fn convert_pending(&self) -> sqlx::Result<()> {
         while let Some(document) = self.claim_next().await? {
+            // A worker that stopped during the last attempt left it counted
+            // but unfinished.
+            if document.attempts > MAX_ATTEMPTS {
+                self.give_up(document.id).await?;
+                continue;
+            }
+
             match self.convert(&document).await {
                 Ok(()) => {}
                 // Every other document would fail the same way, and this one
@@ -109,10 +108,15 @@ impl Worker {
                     self.release(document.id).await?;
                     return Ok(());
                 }
-                Err(e) => tracing::warn!(
-                    public_id = document.public_id,
-                    "Converting a document failed: {e}"
-                ),
+                Err(e) => {
+                    tracing::warn!(
+                        public_id = document.public_id,
+                        "Converting a document failed: {e}"
+                    );
+                    if document.attempts == MAX_ATTEMPTS {
+                        self.give_up(document.id).await?;
+                    }
+                }
             }
         }
 
@@ -128,19 +132,18 @@ impl Worker {
                SET rendition_attempts = rendition_attempts + 1, rendition_attempted_at = now()
                WHERE id = (
                    SELECT a.id FROM assets a
-                   WHERE a.purpose = $1 AND a.resource_type = $2 AND a.rendition_id IS NULL
-                     AND a.rendition_attempts < $3
+                   WHERE a.purpose = $1 AND a.resource_type = $2
+                     AND a.rendition_id IS NULL AND a.rendition_failed_at IS NULL
                      AND (a.rendition_attempted_at IS NULL
-                          OR a.rendition_attempted_at < now() - make_interval(mins => $4))
+                          OR a.rendition_attempted_at < now() - make_interval(mins => $3))
                      AND EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = a.id)
                    ORDER BY a.uploaded_at DESC
                    LIMIT 1
                    FOR UPDATE SKIP LOCKED
                )
-               RETURNING id, public_id, format"#,
+               RETURNING id, public_id, format, rendition_attempts AS attempts"#,
             AssetPurpose::Attachment as AssetPurpose,
             ResourceType::Raw as ResourceType,
-            MAX_ATTEMPTS,
             RETRY_AFTER_MINUTES
         )
         .fetch_optional(&self.db)
@@ -170,7 +173,7 @@ impl Worker {
             .gotenberg
             .convert_to_pdf(original, &document.format, MAX_PDF_BYTES)
             .await?;
-        if file_kind::sniff(&pdf) != Some(FileKind::Pdf) {
+        if file_kind::sniff(&pdf) != Some(Signature::Pdf) {
             return Err(Failure::NotPdf);
         }
 
@@ -187,25 +190,50 @@ impl Worker {
         let mut tx = self.db.begin().await?;
 
         sqlx::query!(
-            r#"UPDATE assets SET rendition_id = $2 WHERE id = $1"#,
+            r#"WITH rendition AS (
+                   UPDATE assets SET claimed_at = now() WHERE id = $2 RETURNING id
+               )
+               UPDATE assets SET rendition_id = (SELECT id FROM rendition) WHERE id = $1"#,
             document,
             rendition
         )
         .execute(&mut *tx)
         .await?;
 
-        let group = sqlx::query_scalar!(
-            r#"SELECT i.tenant_id FROM item_attachments at
-               JOIN items i ON i.id = at.item_id
-               WHERE at.asset_id = $1"#,
-            document
-        )
-        .fetch_optional(&mut *tx)
-        .await?;
-
-        if let Some(group) = group {
-            publish(&mut *tx, [Notice::group(group, GroupTopic::Tasks)]).await?;
-        }
+        announce(&mut tx, document).await?;
         tx.commit().await
     }
+
+    /// Marks the document as one that can only be downloaded, which its
+    /// group's clients then show.
+    async fn give_up(&self, document: Uuid) -> sqlx::Result<()> {
+        let mut tx = self.db.begin().await?;
+
+        sqlx::query!(
+            r#"UPDATE assets SET rendition_failed_at = now() WHERE id = $1"#,
+            document
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        announce(&mut tx, document).await?;
+        tx.commit().await
+    }
+}
+
+/// Tells the group of the task the document is attached to that it changed.
+async fn announce(conn: &mut PgConnection, document: Uuid) -> sqlx::Result<()> {
+    let group = sqlx::query_scalar!(
+        r#"SELECT i.tenant_id FROM item_attachments at
+           JOIN items i ON i.id = at.item_id
+           WHERE at.asset_id = $1"#,
+        document
+    )
+    .fetch_optional(&mut *conn)
+    .await?;
+
+    if let Some(group) = group {
+        publish(&mut *conn, [Notice::group(group, GroupTopic::Tasks)]).await?;
+    }
+    Ok(())
 }

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { isPdf, previewUrl } from '@/api/files';
-import { useImageViewerModal } from '@/modules/tasks/stores/useImageViewerModal';
+import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import type { Task, TaskPrefill, TaskType } from '@/modules/tasks/types';
-import { X, Plus, Paperclip, FileText } from '@lucide/vue';
+import { X, Plus, Paperclip } from '@lucide/vue';
 import {
   OTHER_SUBJECT,
   useTaskForm,
@@ -12,6 +11,7 @@ import {
 import { useAddedEntrance } from '@/modules/tasks/composables/useAddedEntrance';
 import { CUSTOM_SUBJECT_MAX_LENGTH } from '@/modules/courses/types';
 import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
+import TaskFileThumbnail from './TaskFileThumbnail.vue';
 import TaskMeta from './TaskMeta.vue';
 import TaskPreview from './TaskPreview.vue';
 
@@ -33,16 +33,16 @@ const {
   canChooseGroup,
   typeTabItems,
   activeType,
-  imgImages,
-  imgUploading,
-  imgUploadError,
-  imageQuotaError,
-  pickImages,
-  removeImg,
+  formFiles,
+  filesUploading,
+  fileUploadError,
+  fileQuotaError,
+  pickFiles,
+  removeFile,
   isDragging,
   dropHandlers,
-  canUploadImages,
-  canRemoveImage,
+  canAttachFiles,
+  canRemoveFile,
   title,
   subjectSel,
   subjectOther,
@@ -78,22 +78,22 @@ const {
   emit,
 );
 
-const imageEntrance = useAddedEntrance(
-  computed(() => imgImages.value.map((img) => img.publicId)),
+const fileEntrance = useAddedEntrance(
+  computed(() => formFiles.value.map((file) => file.id)),
 );
 
-const imageViewerModal = useImageViewerModal();
+const fileViewerModal = useFileViewerModal();
 
 // The viewer grows out of the tile it was opened from and shrinks back into
-// it, so it has to find that tile again, also after paging to another image.
-function imageTile(index: number) {
+// it, so it has to find that tile again, also after paging to another file.
+function fileTile(index: number) {
   return document.querySelector<HTMLElement>(
-    `[data-task-form-images] [data-image-index="${index}"]`,
+    `[data-task-form-files] [data-file-index="${index}"]`,
   );
 }
 
-function openImage(index: number) {
-  imageViewerModal.show(imgImages.value, index, imageTile);
+function openFile(index: number) {
+  fileViewerModal.show(formFiles.value, index, fileTile);
 }
 </script>
 
@@ -225,87 +225,64 @@ function openImage(index: number) {
       </BaseFormGroup>
 
       <BaseFormGroup
-        v-if="canUploadImages || imgImages.length"
-        id="images"
-        :error="imageQuotaError || imgUploadError"
+        v-if="canAttachFiles || formFiles.length"
+        id="files"
+        :error="fileQuotaError || fileUploadError"
       >
-        <BaseLabel v-if="imgImages.length" for="images">{{
+        <BaseLabel v-if="formFiles.length" for="files">{{
           t('tasks.fields.files')
         }}</BaseLabel>
-        <BaseRow id="images" data-task-form-images>
+        <BaseRow id="files" data-task-form-files>
           <div
-            v-for="(img, idx) in imgImages"
-            :key="img.id"
-            :data-image-index="idx"
+            v-for="(file, idx) in formFiles"
+            :key="file.id"
+            :data-file-index="idx"
             class="relative size-32 rounded-xl overflow-hidden bg-ghost-hover"
-            :class="{ 'animate-enter': imageEntrance.isEntering(img.id) }"
-            @animationend="imageEntrance.handleEntranceEnd($event, img.id)"
+            :class="{ 'animate-enter': fileEntrance.isEntering(file.id) }"
+            @animationend="fileEntrance.handleEntranceEnd($event, file.id)"
           >
             <button
               type="button"
               class="block w-full h-full cursor-pointer bg-transparent"
-              @click="openImage(idx)"
+              @click="openFile(idx)"
             >
-              <img
-                v-if="previewUrl(img)"
-                :src="previewUrl(img) ?? undefined"
-                class="block w-full h-full object-cover"
-                loading="lazy"
-                decoding="async"
-                :alt="t('common.preview')"
-              />
-              <span
-                v-else
-                class="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-center text-on-ghost"
-              >
-                <FileText class="h-6 w-6" />
-                <span class="text-xs font-bold uppercase">{{
-                  img.format
-                }}</span>
-              </span>
+              <TaskFileThumbnail :file="file" />
             </button>
 
-            <div
-              v-if="isPdf(img)"
-              class="absolute top-1 left-1 flex items-center gap-0.5 bg-black/60 border border-white/10 text-white px-1.5 py-0.5 rounded text-[10px] font-bold select-none pointer-events-none backdrop-blur-sm shadow-sm"
-            >
-              <FileText class="w-2.5 h-2.5 text-white" />
-              <span>PDF</span>
-            </div>
-            <div v-if="canRemoveImage(img)" class="absolute top-1 right-1">
+            <div v-if="canRemoveFile(file)" class="absolute top-1 right-1">
               <BaseButton
                 type="button"
                 variant="danger"
                 :icon="X"
                 size="xs"
-                @click="removeImg(img, initial?.id)"
+                @click="removeFile(file)"
               />
             </div>
           </div>
 
           <BaseTooltip
-            v-if="canUploadImages"
+            v-if="canAttachFiles"
             :content="t('tasks.actions.add_files')"
             placement="right"
           >
             <button
-              v-if="imgImages.length"
+              v-if="formFiles.length"
               type="button"
-              :disabled="imgUploading"
+              :disabled="filesUploading"
               class="relative flex justify-center items-center size-32 rounded-xl cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover touch-target"
-              @click="pickImages"
+              @click="pickFiles"
             >
-              <BaseSpinner v-if="imgUploading" size="32" />
+              <BaseSpinner v-if="filesUploading" size="32" />
               <Plus v-else :size="32" />
             </button>
             <BaseButton
               v-else
               type="button"
-              :disabled="imgUploading"
+              :disabled="filesUploading"
               variant="ghost"
-              :loading="imgUploading"
+              :loading="filesUploading"
               :icon="Paperclip"
-              @click="pickImages"
+              @click="pickFiles"
             />
           </BaseTooltip>
         </BaseRow>

@@ -6,7 +6,8 @@ use uuid::Uuid;
 
 /// The reported task as it was when reported, so the report still shows it
 /// after the task is gone. Snapshots taken by earlier versions lack some
-/// fields, which is why most of them may be missing.
+/// fields, which is why most of them may be missing. Its files are kept
+/// apart, in `report_attachments`, until the report is dealt with.
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ReportedTaskDto {
@@ -19,8 +20,6 @@ pub struct ReportedTaskDto {
     pub item_course: Option<String>,
     #[serde(default)]
     pub item_description: String,
-    #[serde(default)]
-    pub item_attachments: Vec<FileDto>,
     pub item_due_date: Option<DateTime<Utc>>,
     #[serde(default)]
     pub item_editor_note: String,
@@ -39,6 +38,8 @@ pub struct ReportDto {
     pub reported_at: DateTime<Utc>,
     #[serde(flatten)]
     pub task: ReportedTaskDto,
+    /// The task's files when it was reported, in their order.
+    pub item_attachments: Vec<FileDto>,
     /// The reported task no longer exists; only its snapshot is left.
     pub content_deleted: bool,
 }

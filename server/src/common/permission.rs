@@ -12,7 +12,7 @@ pub enum Permission {
     EditSubjectsCourses,
     EditSchedule,
     CreateItems,
-    UploadImages,
+    AttachFiles,
     ManageNotes,
     ManageScheduleChanges,
     ManageAnnouncements,
@@ -31,7 +31,7 @@ impl Permission {
             Self::EditSubjectsCourses => "edit_subjects_courses",
             Self::EditSchedule => "edit_schedule",
             Self::CreateItems => "create_items",
-            Self::UploadImages => "upload_images",
+            Self::AttachFiles => "attach_files",
             Self::ManageNotes => "manage_notes",
             Self::ManageScheduleChanges => "manage_schedule_changes",
             Self::ManageAnnouncements => "manage_announcements",
@@ -49,7 +49,7 @@ impl Permission {
         Self::EditSubjectsCourses,
         Self::EditSchedule,
         Self::CreateItems,
-        Self::UploadImages,
+        Self::AttachFiles,
         Self::ManageNotes,
         Self::ManageScheduleChanges,
         Self::ManageAnnouncements,
@@ -78,7 +78,7 @@ impl Permission {
             | Self::DeleteOtherContent => Some(Role::Moderator),
             Self::EditGroupProfile
             | Self::CreateItems
-            | Self::UploadImages
+            | Self::AttachFiles
             | Self::ManageNotes
             | Self::ManageScheduleChanges
             | Self::InviteMembers => Some(Role::User),
@@ -101,7 +101,7 @@ pub struct GroupPermissions {
     pub edit_subjects_courses: Role,
     pub edit_schedule: Role,
     pub create_items: Role,
-    pub upload_images: Role,
+    pub attach_files: Role,
     pub manage_notes: Role,
     pub manage_schedule_changes: Role,
     pub manage_announcements: Role,
@@ -119,7 +119,7 @@ impl Default for GroupPermissions {
             edit_subjects_courses: Role::Admin,
             edit_schedule: Role::Admin,
             create_items: Role::User,
-            upload_images: Role::User,
+            attach_files: Role::User,
             manage_notes: Role::Moderator,
             manage_schedule_changes: Role::Moderator,
             manage_announcements: Role::Moderator,
@@ -142,7 +142,7 @@ impl GroupPermissions {
             Permission::EditSubjectsCourses => self.edit_subjects_courses,
             Permission::EditSchedule => self.edit_schedule,
             Permission::CreateItems => self.create_items,
-            Permission::UploadImages => self.upload_images,
+            Permission::AttachFiles => self.attach_files,
             Permission::ManageNotes => self.manage_notes,
             Permission::ManageScheduleChanges => self.manage_schedule_changes,
             Permission::ManageAnnouncements => self.manage_announcements,
@@ -161,7 +161,7 @@ impl GroupPermissions {
             Permission::EditSubjectsCourses => &mut self.edit_subjects_courses,
             Permission::EditSchedule => &mut self.edit_schedule,
             Permission::CreateItems => &mut self.create_items,
-            Permission::UploadImages => &mut self.upload_images,
+            Permission::AttachFiles => &mut self.attach_files,
             Permission::ManageNotes => &mut self.manage_notes,
             Permission::ManageScheduleChanges => &mut self.manage_schedule_changes,
             Permission::ManageAnnouncements => &mut self.manage_announcements,
@@ -260,7 +260,7 @@ mod tests {
     fn defaults_match_original_hardcodes() {
         let p = GroupPermissions::default();
         assert_eq!(p.create_items, Role::User);
-        assert_eq!(p.upload_images, Role::User);
+        assert_eq!(p.attach_files, Role::User);
         assert_eq!(p.edit_group_profile, Role::Moderator);
         assert_eq!(p.manage_notes, Role::Moderator);
         assert_eq!(p.manage_schedule_changes, Role::Moderator);
@@ -278,11 +278,11 @@ mod tests {
         let raw = serde_json::json!({
             "create_items": "moderator",
             "create_items_typo": "user",
-            "upload_images": "superadmin",
+            "attach_files": "superadmin",
         });
         let p = GroupPermissions::from_json_with_defaults(&raw);
         assert_eq!(p.create_items, Role::Moderator);
-        assert_eq!(p.upload_images, Role::User); // default
+        assert_eq!(p.attach_files, Role::User); // default
     }
 
     #[test]

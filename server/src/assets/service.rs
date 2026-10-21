@@ -1,10 +1,11 @@
 use super::{
-    dto::{FileDto, GroupAvatarUploadDto, UploadDto},
-    file_kind::{self, FileKind},
-    quota,
+    dto::{GroupAvatarUploadDto, UploadDto},
+    file_kind::{self, FileKind, MAX_UPLOAD_BYTES, OfficeFormat, Signature},
+    image::{self, NormalizedImage},
+    quota, stored_file,
 };
 use crate::{
-    common::cloudinary::{AssetFolder, Cloudinary, CloudinaryError, ResourceType},
+    common::cloudinary::{AssetFolder, Cloudinary, CloudinaryError, Delivery, ResourceType},
     error::{AppError, AppResult},
     state::AppState,
 };
@@ -12,13 +13,12 @@ use axum::{
     extract::{Multipart, multipart::MultipartError},
     http::StatusCode,
 };
-use chrono::Utc;
-use sqlx::{PgExecutor, PgPool};
+use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-/// How long after its upload a file can still be attached. It is half the
+/// How long after its upload a file can still be put to use. It is half the
 /// grace period of `orphaned_assets()`, so the sweep never deletes a file
-/// that is being attached at that very moment.
+/// that is being claimed at that very moment.
 pub const CLAIM_WINDOW_HOURS: i32 = 12;
 const MULTIPART_FIELD: &str = "file";
 const FILE_NAME_MAX_CHARS: usize = 255;
@@ -29,6 +29,7 @@ const FILE_NAME_MAX_CHARS: usize = 255;
 #[sqlx(type_name = "text", rename_all = "snake_case")]
 pub enum AssetPurpose {
     Attachment,
+    /// The preview image an office document carries.
     Thumbnail,
     /// The PDF an office document was converted to.
     Rendition,
@@ -51,11 +52,12 @@ pub struct ReceivedFile {
 }
 
 impl ReceivedFile {
-    /// Reads the single `file` field, refusing to buffer more than `max_bytes`.
-    pub async fn read(mut multipart: Multipart, max_bytes: usize) -> AppResult<Self> {
+    /// Reads the single `file` field, refusing to buffer more than
+    /// [`MAX_UPLOAD_BYTES`].
+    pub async fn read(mut multipart: Multipart) -> AppResult<Self> {
         let multipart_error = |err: MultipartError| {
             if err.status() == StatusCode::PAYLOAD_TOO_LARGE {
-                file_too_large(max_bytes)
+                file_too_large()
             } else {
                 AppError::bad_request("Malformed upload.")
             }
@@ -69,8 +71,8 @@ impl ReceivedFile {
             let name = field.file_name().and_then(display_file_name);
             let mut bytes = Vec::new();
             while let Some(chunk) = field.chunk().await.map_err(multipart_error)? {
-                if bytes.len() + chunk.len() > max_bytes {
-                    return Err(file_too_large(max_bytes));
+                if bytes.len() + chunk.len() > MAX_UPLOAD_BYTES {
+                    return Err(file_too_large());
                 }
                 bytes.extend_from_slice(&chunk);
             }
@@ -93,78 +95,76 @@ fn display_file_name(raw: &str) -> Option<String> {
     valid.then(|| base.to_owned())
 }
 
-fn file_too_large(max_bytes: usize) -> AppError {
+fn file_too_large() -> AppError {
     AppError::FileTooLarge {
-        max_bytes: max_bytes as u64,
+        max_bytes: MAX_UPLOAD_BYTES as u64,
     }
 }
 
-/// A file whose content was recognised, with the preview an office document
-/// carries.
-struct IdentifiedFile {
-    bytes: Vec<u8>,
-    kind: FileKind,
-    thumbnail: Option<Vec<u8>>,
+/// An upload whose content was verified and, if it is an image, re-encoded.
+enum PreparedFile {
+    Image(NormalizedImage),
+    Pdf(Vec<u8>),
+    Office {
+        format: OfficeFormat,
+        bytes: Vec<u8>,
+        preview: Option<NormalizedImage>,
+    },
 }
 
-async fn identify(bytes: Vec<u8>) -> AppResult<IdentifiedFile> {
-    if let Some(kind) = file_kind::sniff(&bytes) {
-        return Ok(IdentifiedFile {
-            bytes,
-            kind,
-            thumbnail: None,
-        });
-    }
-    if !file_kind::is_zip(&bytes) {
-        return Err(AppError::UnsupportedFile);
-    }
-
-    let (bytes, document) = tokio::task::spawn_blocking(move || {
-        let document = file_kind::inspect_office(&bytes);
-        (bytes, document)
-    })
-    .await
-    .map_err(|e| AppError::internal(format!("Office inspection failed: {e}")))?;
-    let document = document.ok_or(AppError::UnsupportedFile)?;
-
-    Ok(IdentifiedFile {
-        bytes,
-        kind: FileKind::Office(document.format),
-        thumbnail: document.thumbnail,
-    })
+/// Decoding images and reading archives is CPU-bound, so it runs off the
+/// async executor.
+async fn prepare(bytes: Vec<u8>) -> AppResult<PreparedFile> {
+    tokio::task::spawn_blocking(move || prepare_blocking(bytes))
+        .await
+        .map_err(|e| AppError::internal(format!("Preparing an upload failed: {e}")))?
+        .ok_or(AppError::UnsupportedFile)
 }
 
-/// Fails unless `asset_id` names an upload of `uploader` for `purpose` that is
-/// still within its claim window.
-pub async fn ensure_claimable<'e>(
-    db: impl PgExecutor<'e>,
-    asset_id: Uuid,
+fn prepare_blocking(bytes: Vec<u8>) -> Option<PreparedFile> {
+    match file_kind::sniff(&bytes)? {
+        Signature::Image => image::normalize(&bytes).map(PreparedFile::Image),
+        Signature::Pdf => Some(PreparedFile::Pdf(bytes)),
+        Signature::Zip => {
+            let document = file_kind::inspect_office(&bytes)?;
+            // A broken preview costs only the preview.
+            let preview = document.thumbnail.as_deref().and_then(image::normalize);
+            Some(PreparedFile::Office {
+                format: document.format,
+                bytes,
+                preview,
+            })
+        }
+    }
+}
+
+/// Puts uploads of `uploader` for `purpose` to use. Each upload can be
+/// claimed once, within its claim window; fails as a whole unless every one
+/// of them was still free, so the caller's transaction changes nothing.
+pub async fn claim(
+    conn: &mut PgConnection,
+    asset_ids: &[Uuid],
     purpose: AssetPurpose,
     uploader: Uuid,
 ) -> AppResult<()> {
-    let claimable = sqlx::query_scalar!(
-        r#"SELECT EXISTS (
-               SELECT 1 FROM assets
-               WHERE id = $1 AND purpose = $2 AND uploaded_by = $3
-                 AND uploaded_at > now() - make_interval(hours => $4)
-           ) AS "claimable!""#,
-        asset_id,
+    let claimed = sqlx::query_scalar!(
+        r#"UPDATE assets SET claimed_at = now()
+           WHERE id = ANY($1) AND purpose = $2 AND uploaded_by = $3 AND claimed_at IS NULL
+             AND uploaded_at > now() - make_interval(hours => $4)
+           RETURNING id"#,
+        asset_ids,
         purpose as AssetPurpose,
         uploader,
         CLAIM_WINDOW_HOURS
     )
-    .fetch_one(db)
+    .fetch_all(conn)
     .await?;
 
-    if claimable {
+    if claimed.len() == asset_ids.len() {
         Ok(())
     } else {
-        Err(invalid_upload())
+        Err(AppError::UploadUnavailable)
     }
-}
-
-pub fn invalid_upload() -> AppError {
-    AppError::bad_request("The upload is invalid, expired or already in use.")
 }
 
 pub struct AssetService {
@@ -180,80 +180,81 @@ impl AssetService {
         }
     }
 
-    /// Stores a file for a task. Office documents bring their preview image
-    /// along, which is stored as an asset of its own.
+    /// Stores a file for a task.
     pub async fn upload_attachment(
         &self,
         uploader: Uuid,
         file: ReceivedFile,
     ) -> AppResult<UploadDto> {
-        let identified = identify(file.bytes).await?;
-        let kind = identified.kind;
-        if identified.bytes.len() > kind.max_bytes() {
-            return Err(file_too_large(kind.max_bytes()));
-        }
-
-        // Recorded before its preview, so a document over the quota stores
-        // nothing at all.
-        let document = self
-            .record(
-                Some(uploader),
-                NewAsset {
-                    purpose: AssetPurpose::Attachment,
-                    kind,
-                    name: file.name.clone(),
-                },
-                &identified.bytes,
-            )
-            .await?;
-
-        let thumbnail = match identified
-            .thumbnail
-            .and_then(|bytes| Some((file_kind::sniff(&bytes)?, bytes)))
-        {
-            Some((thumbnail_kind, bytes)) => {
-                self.store_thumbnail(uploader, thumbnail_kind, bytes).await
+        let name = file.name;
+        let stored = match prepare(file.bytes).await? {
+            PreparedFile::Image(image) => {
+                let image = NewAsset::image(AssetPurpose::Attachment, image, name);
+                self.store(Some(uploader), image).await?.id
             }
-            None => None,
+            PreparedFile::Pdf(bytes) => {
+                let pdf = NewAsset::file(AssetPurpose::Attachment, FileKind::Pdf, bytes, name);
+                self.store(Some(uploader), pdf).await?.id
+            }
+            PreparedFile::Office {
+                format,
+                bytes,
+                preview,
+            } => {
+                let kind = FileKind::Office(format);
+                let document = NewAsset::file(AssetPurpose::Attachment, kind, bytes, name);
+                self.store_document(uploader, document, preview).await?
+            }
         };
 
-        let stored = self
-            .transfer(document, identified.bytes, thumbnail.as_ref())
-            .await?;
+        let file = stored_file::load(&self.db, &[stored])
+            .await?
+            .remove(&stored)
+            .ok_or_else(|| AppError::internal("A stored upload vanished"))?;
 
         Ok(UploadDto {
-            id: stored.id,
-            file: FileDto {
-                public_id: stored.public_id,
-                resource_type: kind.resource_type(),
-                format: kind.format().to_owned(),
-                width: stored.width,
-                height: stored.height,
-                name: file.name,
-                thumbnail_public_id: thumbnail.map(|t| t.public_id),
-                pdf_public_id: None,
-            },
+            id: stored,
+            file: file.to_dto(&self.cloudinary),
         })
     }
 
-    /// A document is still worth storing when its preview is not, so a
-    /// failing preview only costs the preview.
-    async fn store_thumbnail(
+    /// Stores an office document and the preview it carries side by side. The
+    /// document is recorded first, so one over the quota stores nothing at
+    /// all, and a failing preview only costs the preview.
+    async fn store_document(
         &self,
         uploader: Uuid,
-        kind: FileKind,
-        bytes: Vec<u8>,
-    ) -> Option<StoredAsset> {
-        let preview = NewAsset {
-            purpose: AssetPurpose::Thumbnail,
-            kind,
-            name: None,
+        document: NewAsset,
+        preview: Option<NormalizedImage>,
+    ) -> AppResult<Uuid> {
+        let recorded = self.record(Some(uploader), &document).await?;
+        let store_preview = async {
+            let preview = NewAsset::image(AssetPurpose::Thumbnail, preview?, None);
+            self.store(Some(uploader), preview)
+                .await
+                .inspect_err(|e| tracing::warn!("Storing an office preview failed: {e:?}"))
+                .ok()
+                .map(|preview| preview.id)
         };
 
-        self.store(Some(uploader), preview, bytes)
-            .await
-            .inspect_err(|e| tracing::warn!("Storing an office preview failed: {e:?}"))
-            .ok()
+        let (stored, preview) =
+            tokio::join!(self.transfer(recorded, document.bytes), store_preview);
+        let stored = stored?.id;
+
+        if let Some(preview) = preview {
+            sqlx::query!(
+                r#"WITH preview AS (
+                       UPDATE assets SET claimed_at = now() WHERE id = $2 RETURNING id
+                   )
+                   UPDATE assets SET thumbnail_id = (SELECT id FROM preview) WHERE id = $1"#,
+                stored,
+                preview
+            )
+            .execute(&self.db)
+            .await?;
+        }
+
+        Ok(stored)
     }
 
     /// Group pictures are images only; they are cropped in the browser.
@@ -262,23 +263,18 @@ impl AssetService {
         uploader: Uuid,
         file: ReceivedFile,
     ) -> AppResult<GroupAvatarUploadDto> {
-        let kind = file_kind::sniff(&file.bytes)
-            .filter(|kind| matches!(kind, FileKind::Image(_)))
-            .ok_or(AppError::UnsupportedFile)?;
-        if file.bytes.len() > kind.max_bytes() {
-            return Err(file_too_large(kind.max_bytes()));
-        }
-
-        let picture = NewAsset {
-            purpose: AssetPurpose::GroupAvatar,
-            kind,
-            name: None,
+        let PreparedFile::Image(image) = prepare(file.bytes).await? else {
+            return Err(AppError::UnsupportedFile);
         };
-        let stored = self.store(Some(uploader), picture, file.bytes).await?;
+
+        let picture = NewAsset::image(AssetPurpose::GroupAvatar, image, None);
+        let stored = self.store(Some(uploader), picture).await?;
 
         Ok(GroupAvatarUploadDto {
             id: stored.id,
-            url: self.cloudinary.image_url(&stored.public_id),
+            url: self
+                .cloudinary
+                .image_url(&stored.public_id, Delivery::Image),
         })
     }
 
@@ -286,35 +282,21 @@ impl AssetService {
     /// so it counts against no quota. Linking it to its document is left to
     /// the caller, which announces the change in the same transaction.
     pub async fn store_rendition(&self, pdf: Vec<u8>) -> AppResult<Uuid> {
-        let rendition = NewAsset {
-            purpose: AssetPurpose::Rendition,
-            kind: FileKind::Pdf,
-            name: None,
-        };
+        let rendition = NewAsset::file(AssetPurpose::Rendition, FileKind::Pdf, pdf, None);
 
-        Ok(self.store(None, rendition, pdf).await?.id)
+        Ok(self.store(None, rendition).await?.id)
     }
 
-    async fn store(
-        &self,
-        uploader: Option<Uuid>,
-        asset: NewAsset,
-        bytes: Vec<u8>,
-    ) -> AppResult<StoredAsset> {
-        let recorded = self.record(uploader, asset, &bytes).await?;
-        self.transfer(recorded, bytes, None).await
+    async fn store(&self, uploader: Option<Uuid>, asset: NewAsset) -> AppResult<StoredAsset> {
+        let recorded = self.record(uploader, &asset).await?;
+        self.transfer(recorded, asset.bytes).await
     }
 
     /// Records the asset before it is uploaded, so no file can reach
     /// Cloudinary without the sweep knowing about it, not even if the server
     /// stops midway. Checking the quota in the same transaction makes the
     /// record itself count against it from the start.
-    async fn record(
-        &self,
-        uploader: Option<Uuid>,
-        asset: NewAsset,
-        bytes: &[u8],
-    ) -> AppResult<RecordedAsset> {
+    async fn record(&self, uploader: Option<Uuid>, asset: &NewAsset) -> AppResult<RecordedAsset> {
         let resource_type = asset.kind.resource_type();
         let raw_extension = match asset.kind {
             FileKind::Office(office) => Some(office.extension()),
@@ -322,25 +304,22 @@ impl AssetService {
         };
         let folder = asset.purpose.folder();
         let public_id = folder.new_public_id(raw_extension);
-        let byte_size = i64::try_from(bytes.len())
+        let byte_size = i64::try_from(asset.bytes.len())
             .map_err(|_| AppError::internal("File size is out of the database's range"))?;
 
-        // One clock for the quota and the record, so the upload counts exactly
-        // as long as the quota's windows say.
-        let now = Utc::now();
         let mut tx = self.db.begin().await?;
 
         if quota::applies_to(asset.purpose) {
             let uploader = uploader
                 .ok_or_else(|| AppError::internal("A file under the quota has no uploader"))?;
-            quota::reserve(&mut tx, uploader, bytes.len(), now).await?;
+            quota::reserve(&mut tx, uploader, asset.bytes.len()).await?;
         }
 
         let id = sqlx::query_scalar!(
             r#"INSERT INTO assets
                    (public_id, resource_type, purpose, format, original_name, byte_size,
-                    uploaded_by, uploaded_at)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                    width, height, uploaded_by)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                RETURNING id"#,
             public_id,
             resource_type as ResourceType,
@@ -348,8 +327,9 @@ impl AssetService {
             asset.kind.format(),
             asset.name,
             byte_size,
-            uploader,
-            now
+            asset.width,
+            asset.height,
+            uploader
         )
         .fetch_one(&mut *tx)
         .await?;
@@ -366,12 +346,7 @@ impl AssetService {
 
     /// Uploads the file of a recorded asset. A failed upload takes its record
     /// with it.
-    async fn transfer(
-        &self,
-        recorded: RecordedAsset,
-        bytes: Vec<u8>,
-        thumbnail: Option<&StoredAsset>,
-    ) -> AppResult<StoredAsset> {
+    async fn transfer(&self, recorded: RecordedAsset, bytes: Vec<u8>) -> AppResult<StoredAsset> {
         let RecordedAsset {
             id,
             public_id,
@@ -404,32 +379,59 @@ impl AssetService {
             }
         };
 
-        let width = uploaded.width.filter(|&w| w > 0);
-        let height = uploaded.height.filter(|&h| h > 0);
-        sqlx::query!(
-            r#"UPDATE assets SET width = $2, height = $3, thumbnail_id = $4 WHERE id = $1"#,
-            id,
-            width,
-            height,
-            thumbnail.map(|t| t.id)
-        )
-        .execute(&self.db)
-        .await?;
+        // Only PDFs need what Cloudinary measured: their pages and the size
+        // of the first one. Images were measured when they were encoded.
+        if resource_type == ResourceType::Image {
+            sqlx::query!(
+                r#"UPDATE assets
+                   SET width = COALESCE(width, $2), height = COALESCE(height, $3), page_count = $4
+                   WHERE id = $1"#,
+                id,
+                uploaded.width.filter(|&w| w > 0),
+                uploaded.height.filter(|&h| h > 0),
+                uploaded.pages.filter(|&p| p > 0)
+            )
+            .execute(&self.db)
+            .await?;
+        }
 
-        Ok(StoredAsset {
-            id,
-            public_id,
-            width,
-            height,
-        })
+        Ok(StoredAsset { id, public_id })
     }
 }
 
-/// What a file about to be recorded is, once its content was identified.
+/// A verified file about to be recorded and stored.
 struct NewAsset {
     purpose: AssetPurpose,
     kind: FileKind,
     name: Option<String>,
+    bytes: Vec<u8>,
+    width: Option<i32>,
+    height: Option<i32>,
+}
+
+impl NewAsset {
+    /// A file whose measurements, if any, Cloudinary takes when storing it.
+    fn file(purpose: AssetPurpose, kind: FileKind, bytes: Vec<u8>, name: Option<String>) -> Self {
+        Self {
+            purpose,
+            kind,
+            name,
+            bytes,
+            width: None,
+            height: None,
+        }
+    }
+
+    fn image(purpose: AssetPurpose, image: NormalizedImage, name: Option<String>) -> Self {
+        Self {
+            purpose,
+            kind: FileKind::Image(image.encoding),
+            name,
+            width: i32::try_from(image.width).ok(),
+            height: i32::try_from(image.height).ok(),
+            bytes: image.bytes,
+        }
+    }
 }
 
 /// An asset in the inventory whose file is not in Cloudinary yet.
@@ -440,11 +442,10 @@ struct RecordedAsset {
     resource_type: ResourceType,
 }
 
+/// An asset whose file is in Cloudinary.
 struct StoredAsset {
     id: Uuid,
     public_id: String,
-    width: Option<i32>,
-    height: Option<i32>,
 }
 
 #[cfg(test)]

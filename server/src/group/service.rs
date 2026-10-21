@@ -1,9 +1,9 @@
 use crate::{
-    assets::service::{AssetPurpose, ensure_claimable},
+    assets::service::{AssetPurpose, claim},
     auth::session_context::{is_superadmin, remember_visited_group, resolve_landing_group},
     common::{
         client::ClientInfo,
-        cloudinary::Cloudinary,
+        cloudinary::{Cloudinary, Delivery},
         extractors::TenantContext,
         group_type::GroupType,
         name_generator::generate_user_name,
@@ -141,7 +141,7 @@ impl GroupService {
         let mut tx = self.db.begin().await?;
 
         if let Some(avatar_id) = avatar_id {
-            ensure_claimable(&mut *tx, avatar_id, AssetPurpose::GroupAvatar, user_id).await?;
+            claim(&mut tx, &[avatar_id], AssetPurpose::GroupAvatar, user_id).await?;
         }
 
         let group = sqlx::query!(
@@ -158,8 +158,7 @@ impl GroupService {
             holiday_region.as_ref().and_then(HolidayRegion::group)
         )
         .fetch_one(&mut *tx)
-        .await
-        .map_err(avatar_in_use_on_conflict)?;
+        .await?;
 
         let group_id = group.id;
         let group_name_str = group.name;
@@ -226,7 +225,9 @@ impl GroupService {
                     owner_id: g.owner_id,
                     role,
                     schedule_config: ScheduleConfigDto::from_stored(g.schedule_config),
-                    avatar_url: g.avatar_public_id.map(|id| self.cloudinary.image_url(&id)),
+                    avatar_url: g
+                        .avatar_public_id
+                        .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
                     permissions,
                     group_type: g.group_type,
                     dalton_enabled: g.dalton_enabled,
@@ -308,7 +309,9 @@ impl GroupService {
             owner_id: tc.group_owner_id,
             role: tc.tenant_role,
             schedule_config: ScheduleConfigDto::from_stored(g.schedule_config),
-            avatar_url: g.avatar_public_id.map(|id| self.cloudinary.image_url(&id)),
+            avatar_url: g
+                .avatar_public_id
+                .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
             permissions: tc.group_permissions.clone(),
             group_type: g.group_type,
             dalton_enabled: g.dalton_enabled,
@@ -538,7 +541,7 @@ impl GroupService {
             group_name: invite.group_name,
             avatar_url: invite
                 .avatar_public_id
-                .map(|id| self.cloudinary.image_url(&id)),
+                .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
             member_count: invite.member_count,
             already_member: invite.viewer_is_member,
             group_id: invite.viewer_is_member.then_some(invite.group_id),
@@ -653,14 +656,5 @@ impl GroupService {
             group_id: membership.tenant_id,
             already_member: true,
         })
-    }
-}
-
-/// Each upload can picture one group only; a second claim of the same upload
-/// loses the race to the unique `avatar_id`.
-pub(crate) fn avatar_in_use_on_conflict(err: sqlx::Error) -> AppError {
-    match err.as_database_error() {
-        Some(db) if db.is_unique_violation() => crate::assets::service::invalid_upload(),
-        _ => AppError::Database(err),
     }
 }

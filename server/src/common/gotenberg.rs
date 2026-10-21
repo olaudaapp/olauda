@@ -1,6 +1,13 @@
 //! Client for Gotenberg, the LibreOffice service that converts office
 //! documents to PDF. It runs beside this server on the private network, so a
 //! document never reaches a processor outside the deployment.
+//!
+//! LibreOffice opens documents members wrote, and a document can link to
+//! remote images or files that LibreOffice would fetch while converting. So
+//! the container must have no route to the internet or to other services
+//! (an internal network shared with this server only), and runs with the
+//! routes it does not need turned off: `--api-disable-download-from`,
+//! `--webhook-disable` and `--chromium-disable-routes`.
 
 use reqwest::{
     Client, Response,

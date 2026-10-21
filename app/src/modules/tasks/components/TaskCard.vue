@@ -31,7 +31,7 @@ const props = defineProps<{
   isPinned: boolean;
   isMenuOpen: boolean;
   canCheck: boolean;
-  canUploadImages: boolean;
+  canAttachFiles: boolean;
   canAddNote: boolean;
   canDelete: boolean;
 }>();
@@ -42,7 +42,7 @@ const emit = defineEmits<{
   (e: 'menu-action', action: TaskMenuAction): void;
   (e: 'open-menu'): void;
   (e: 'close-menu'): void;
-  (e: 'image-drop', files: File[]): void;
+  (e: 'file-drop', files: File[]): void;
 }>();
 
 const { t } = useI18n();
@@ -83,8 +83,8 @@ const { handlers: longPressHandlers } = useLongPress(openMenuAt, {
 });
 
 const { isDragOver, handlers: dropHandlers } = useFileDrop(
-  (files) => emit('image-drop', files),
-  { enabled: () => props.canUploadImages },
+  (files) => emit('file-drop', files),
+  { enabled: () => props.canAttachFiles },
 );
 
 const startSwipeAction = computed(() => {
@@ -234,7 +234,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
           :anchor="menuPosition"
           :is-pinned="isPinned"
           :is-in-archive="isArchiveView"
-          :can-upload-images="canUploadImages"
+          :can-attach-files="canAttachFiles"
           :can-add-note="canAddNote"
           :can-delete="canDelete"
           @action="(action) => $emit('menu-action', action)"

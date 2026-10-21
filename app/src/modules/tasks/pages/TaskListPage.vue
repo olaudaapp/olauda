@@ -66,12 +66,12 @@ const {
   canCreate,
   canDelete,
   canManageNotes,
-  canUploadImages,
+  canAttachFiles,
   goTab,
   isChecked,
   toggleCheck,
   isPinned,
-  triggerImageDrop,
+  triggerFileDrop,
   subjectOptions,
   resetFilters,
   openCreateForm,
@@ -299,7 +299,7 @@ onDeactivated(settleCardEntrance);
             :is-pinned="isPinned(row.task.id)"
             :is-menu-open="openMenuId === row.task.id"
             :can-check="!!user"
-            :can-upload-images="canUploadImages"
+            :can-attach-files="canAttachFiles"
             :can-add-note="canManageNotes && !row.task.editorNote"
             :can-delete="canDelete(row.task)"
             @toggle-check="toggleCheck(row.task)"
@@ -307,7 +307,7 @@ onDeactivated(settleCardEntrance);
             @menu-action="(action) => onMenuAction(action, row.task)"
             @open-menu="openMenuId = row.task.id"
             @close-menu="openMenuId = null"
-            @image-drop="(files) => triggerImageDrop(row.task, files)"
+            @file-drop="(files) => triggerFileDrop(row.task, files)"
             @animationend="handleCardAnimationEnd($event, row.task.id)"
           />
         </template>

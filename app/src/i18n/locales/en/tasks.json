@@ -85,7 +85,10 @@
   "files": {
     "document": "Document",
     "uploading": "Uploading files",
-    "preview_unavailable": "No preview available"
+    "preview_unavailable": "No preview available",
+    "converting": "The preview is being prepared",
+    "page": "Page {page}",
+    "pages_omitted": "Only the first page is shown. Download the file to see the rest. | Only the first {count} pages are shown. Download the file to see the rest."
   },
   "confirm_duplicate": {
     "title": "Task Already Exists?",
@@ -182,6 +185,7 @@
     "due_date_too_late": "The due date is too far in the future.",
     "file_too_large": "“{name}” is too large. Files can be at most {max} MB. Nothing was uploaded.",
     "file_unsupported": "This kind of file can’t be uploaded. Use images, PDFs, or Word, PowerPoint, or Excel files.",
+    "upload_unavailable": "A file is no longer available. Add it again.",
     "own_quota_reached": "You’ve already added the maximum of {max} files to this task.",
     "own_quota_exceeded": "Too many files. You can add {remaining} more to this task, up to {max}. Nothing was uploaded.",
     "task_quota_reached": "This task already has the maximum of {max} files.",

@@ -1,22 +1,78 @@
-use crate::common::cloudinary::ResourceType;
-use serde::{Deserialize, Serialize};
+use super::file_kind::OfficeFormat;
+use crate::items::item_type::{AttachmentQuota, ItemType};
+use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-/// What clients need to display a stored file and build its delivery URLs.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+/// A stored file with the URLs clients load it from. The URLs are signed and
+/// stay valid as long as the file exists.
+#[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct FileDto {
-    pub public_id: String,
-    pub resource_type: ResourceType,
-    pub format: String,
+    /// The name it was uploaded under, if the client sent a usable one.
+    pub name: Option<String>,
+    #[serde(flatten)]
+    pub content: FileContentDto,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum FileContentDto {
+    Image(ImageDto),
+    Pdf(PdfDto),
+    /// A Word, PowerPoint or Excel document, shown as the PDF it is converted
+    /// to.
+    Document(DocumentDto),
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ImageDto {
+    pub url: String,
+    pub preview_url: String,
+    /// Missing only for images stored before sizes were recorded.
     pub width: Option<i32>,
     pub height: Option<i32>,
-    pub name: Option<String>,
-    pub thumbnail_public_id: Option<String>,
-    /// The PDF an office document was converted to, shown in its place.
-    /// Missing until the conversion is done, and for good if it failed.
-    pub pdf_public_id: Option<String>,
+}
+
+/// A PDF, shown page by page as images.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PdfDto {
+    pub download_url: String,
+    pub preview_url: String,
+    /// The first pages, as many as are shown before the PDF has to be
+    /// downloaded.
+    pub page_urls: Vec<String>,
+    /// The PDF holds pages beyond `page_urls`.
+    pub pages_omitted: bool,
+    /// The size of the first page, which the others usually share.
+    pub width: Option<i32>,
+    pub height: Option<i32>,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DocumentDto {
+    pub format: OfficeFormat,
+    pub download_url: String,
+    /// The first page of the converted PDF, or until then the preview image
+    /// the document carries, if any.
+    pub preview_url: Option<String>,
+    pub conversion: ConversionDto,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[serde(tag = "status", rename_all = "camelCase")]
+pub enum ConversionDto {
+    /// Waits for its turn or is being converted; a live update announces the
+    /// result.
+    Pending,
+    Ready {
+        pdf: PdfDto,
+    },
+    /// Could not be converted; the document can only be downloaded.
+    Failed,
 }
 
 /// A file uploaded for a task that is not attached yet. Its `id` is what the
@@ -42,4 +98,23 @@ pub struct GroupAvatarUploadDto {
 pub struct UploadForm {
     #[schema(value_type = String, format = Binary)]
     pub file: Vec<u8>,
+}
+
+/// What the server accepts, so clients can refuse a selection before
+/// sending it.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct UploadLimitsDto {
+    pub max_file_bytes: u64,
+    /// The longest side the server stores an image at.
+    pub max_image_dimension: u32,
+    pub attachments_per_task: Vec<TaskAttachmentQuotaDto>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskAttachmentQuotaDto {
+    pub item_type: ItemType,
+    #[serde(flatten)]
+    pub quota: AttachmentQuota,
 }

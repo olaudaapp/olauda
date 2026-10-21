@@ -5,9 +5,10 @@
 use crate::{
     assets::{
         dto::FileDto,
-        service::{AssetPurpose, CLAIM_WINDOW_HOURS, invalid_upload},
+        service::{AssetPurpose, claim},
+        stored_file,
     },
-    common::cloudinary::ResourceType,
+    common::cloudinary::Cloudinary,
     error::{AppError, AppResult},
 };
 use serde::Serialize;
@@ -34,50 +35,44 @@ pub struct AttachmentCount {
 }
 
 /// The attachments of `item_ids`, in the order they were added.
-pub async fn of_items<'e>(
-    db: impl PgExecutor<'e>,
+pub async fn of_items(
+    conn: &mut PgConnection,
+    cloudinary: &Cloudinary,
     item_ids: &[Uuid],
 ) -> AppResult<HashMap<Uuid, Vec<AttachmentDto>>> {
     let rows = sqlx::query!(
-        r#"SELECT at.item_id, at.id, at.created_by,
-                  a.public_id, a.resource_type AS "resource_type: ResourceType", a.format,
-                  a.width, a.height, a.original_name,
-                  thumbnail.public_id AS "thumbnail_public_id?",
-                  rendition.public_id AS "pdf_public_id?"
-           FROM item_attachments at
-           JOIN assets a ON a.id = at.asset_id
-           LEFT JOIN assets thumbnail ON thumbnail.id = a.thumbnail_id
-           LEFT JOIN assets rendition ON rendition.id = a.rendition_id
-           WHERE at.item_id = ANY($1)
-           ORDER BY at.created_at, at.id"#,
+        r#"SELECT item_id, id, created_by, asset_id FROM item_attachments
+           WHERE item_id = ANY($1)
+           ORDER BY created_at, id"#,
         item_ids
     )
-    .fetch_all(db)
+    .fetch_all(&mut *conn)
     .await?;
+
+    let asset_ids: Vec<Uuid> = rows.iter().map(|row| row.asset_id).collect();
+    let files = stored_file::load(&mut *conn, &asset_ids).await?;
 
     let mut by_item: HashMap<Uuid, Vec<AttachmentDto>> = HashMap::new();
     for row in rows {
+        let file = files
+            .get(&row.asset_id)
+            .ok_or_else(|| AppError::internal("An attachment's file is missing"))?;
         by_item.entry(row.item_id).or_default().push(AttachmentDto {
             id: row.id,
             created_by: row.created_by,
-            file: FileDto {
-                public_id: row.public_id,
-                resource_type: row.resource_type,
-                format: row.format,
-                width: row.width,
-                height: row.height,
-                name: row.original_name,
-                thumbnail_public_id: row.thumbnail_public_id,
-                pdf_public_id: row.pdf_public_id,
-            },
+            file: file.to_dto(cloudinary),
         });
     }
 
     Ok(by_item)
 }
 
-pub async fn of_item<'e>(db: impl PgExecutor<'e>, item_id: Uuid) -> AppResult<Vec<AttachmentDto>> {
-    Ok(of_items(db, &[item_id])
+pub async fn of_item(
+    conn: &mut PgConnection,
+    cloudinary: &Cloudinary,
+    item_id: Uuid,
+) -> AppResult<Vec<AttachmentDto>> {
+    Ok(of_items(conn, cloudinary, &[item_id])
         .await?
         .remove(&item_id)
         .unwrap_or_default())
@@ -116,41 +111,32 @@ pub async fn attach(
     unique.sort_unstable();
     unique.dedup();
     if unique.len() != asset_ids.len() {
-        return Err(invalid_upload());
+        return Err(AppError::UploadUnavailable);
     }
+
+    claim(&mut *conn, asset_ids, AssetPurpose::Attachment, uploader).await?;
 
     // Time-ordered IDs keep attachments added in one statement, which share
     // their `created_at`, in the order they were sent.
     let attachment_ids: Vec<Uuid> = asset_ids.iter().map(|_| Uuid::now_v7()).collect();
 
-    let attached = sqlx::query_scalar!(
+    sqlx::query!(
         r#"INSERT INTO item_attachments (id, item_id, asset_id, created_by)
-           SELECT requested.id, $1, a.id, $2
-           FROM unnest($3::uuid[], $4::uuid[]) AS requested (id, asset_id)
-           JOIN assets a ON a.id = requested.asset_id
-           WHERE a.purpose = $5 AND a.uploaded_by = $2
-             AND a.uploaded_at > now() - make_interval(hours => $6)
-           ON CONFLICT (asset_id) DO NOTHING
-           RETURNING id"#,
+           SELECT requested.id, $1, requested.asset_id, $2
+           FROM unnest($3::uuid[], $4::uuid[]) AS requested (id, asset_id)"#,
         item_id,
         uploader,
         &attachment_ids,
-        asset_ids,
-        AssetPurpose::Attachment as AssetPurpose,
-        CLAIM_WINDOW_HOURS
+        asset_ids
     )
-    .fetch_all(&mut *conn)
+    .execute(&mut *conn)
     .await?;
-
-    if attached.len() != asset_ids.len() {
-        return Err(invalid_upload());
-    }
 
     Ok(attachment_ids)
 }
 
 /// Removes an attachment of the item; the file itself is left to the asset
-/// sweep.
+/// sweep, which the caller wakes once the removal is committed.
 pub async fn detach(conn: &mut PgConnection, item_id: Uuid, attachment_id: Uuid) -> AppResult<()> {
     let removed = sqlx::query!(
         r#"DELETE FROM item_attachments WHERE id = $1 AND item_id = $2"#,

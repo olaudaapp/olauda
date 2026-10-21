@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import type { StoredFile } from '@/api/files';
-import TaskAttachmentThumbnail from './TaskAttachmentThumbnail.vue';
+import { downloadUrl } from '@/modules/tasks/utils/taskFiles';
+import TaskFileThumbnail from './TaskFileThumbnail.vue';
 import TaskDescription from './TaskDescription.vue';
 
 defineProps<{
@@ -49,16 +50,29 @@ const { t } = useI18n();
       :description="description"
     />
 
-    <!-- Columns follow the room the card gets, like the task's own grid. -->
+    <!-- Columns follow the room the card gets, like the task's own grid.
+         Images are the full picture, so it can be opened, saved or copied
+         from the browser's own menu; other files open as they were
+         uploaded. -->
     <div v-if="attachments?.length" class="@container mt-2">
       <div class="grid grid-cols-3 gap-1 @md:grid-cols-4">
-        <div
-          v-for="file in attachments"
-          :key="file.publicId"
-          class="aspect-square overflow-hidden rounded-sm bg-black/[0.12]"
+        <a
+          v-for="(file, index) in attachments"
+          :key="index"
+          :href="downloadUrl(file)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block aspect-square overflow-hidden rounded-sm bg-black/[0.12]"
         >
-          <TaskAttachmentThumbnail :file="file" />
-        </div>
+          <img
+            v-if="file.kind === 'image'"
+            :src="file.url"
+            class="block h-full w-full object-cover"
+            loading="lazy"
+            :alt="file.name ?? t('common.preview')"
+          />
+          <TaskFileThumbnail v-else :file="file" />
+        </a>
       </div>
     </div>
 

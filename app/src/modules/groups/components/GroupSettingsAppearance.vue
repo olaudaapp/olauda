@@ -2,17 +2,14 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGeneralSettings';
-import { Pencil, Camera, Trash2, Upload } from '@lucide/vue';
+import { Pencil } from '@lucide/vue';
+import type { GroupAvatarUpload } from '@/api/files';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
-import { useToast } from '@/common/composables/useToast';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { uploadGroupAvatar } from '@/api/files';
-import { apiErrorMessage } from '@/api/errors';
-import GroupAvatarCropModal from './GroupAvatarCropModal.vue';
+import GroupAvatarMenu from './GroupAvatarMenu.vue';
 import { GROUP_NAME_MAX_LENGTH } from '@/modules/groups/types';
 
 const confirmModal = useConfirmModal();
-const toast = useToast();
 const { t } = useI18n();
 const { activeGroupAvatarUrl, checkPermission } = useGroups();
 const canEditSettings = computed(() => checkPermission('edit_group_profile'));
@@ -59,67 +56,11 @@ function saveGroupName() {
   if (canSaveGroupName.value) void submitGroupName();
 }
 
-const fileInputRef = ref<HTMLInputElement | null>(null);
-const cameraInputRef = ref<HTMLInputElement | null>(null);
-const cropperOpen = ref(false);
-const selectedImageSrc = ref('');
 const savingAvatar = ref(false);
 const isMenuOpen = ref(false);
 
-function toggleMenu() {
-  isMenuOpen.value = !isMenuOpen.value;
-}
-
-function triggerUploadAndClose() {
-  isMenuOpen.value = false;
-  fileInputRef.value?.click();
-}
-
-function triggerCameraCaptureAndClose() {
-  isMenuOpen.value = false;
-  cameraInputRef.value?.click();
-}
-
-function deleteAvatarAndClose() {
-  isMenuOpen.value = false;
-  void deleteAvatar();
-}
-
-function onFileSelected(e: Event) {
-  const input = e.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file) return;
-
-  if (!file.type.startsWith('image/')) {
-    toast.error(t('groups.errors.picture_invalid'));
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = (event) => {
-    selectedImageSrc.value = event.target?.result as string;
-    cropperOpen.value = true;
-    input.value = '';
-  };
-  reader.onerror = () => {
-    toast.error(t('groups.errors.read_picture'));
-  };
-  reader.readAsDataURL(file);
-}
-
-async function onCropConfirmed(blob: Blob) {
-  cropperOpen.value = false;
-  savingAvatar.value = true;
-
-  try {
-    const upload = await uploadGroupAvatar(blob);
-    await saveGroupAvatar(upload.id);
-  } catch (e) {
-    toast.error(apiErrorMessage(e, t('groups.errors.upload_picture')));
-  } finally {
-    savingAvatar.value = false;
-  }
-}
+const saveAvatar = (upload: GroupAvatarUpload) =>
+  void saveGroupAvatar(upload.id);
 
 async function deleteAvatar() {
   const isConfirmed = await confirmModal.ask({
@@ -149,7 +90,7 @@ async function deleteAvatar() {
           aria-haspopup="menu"
           :aria-expanded="isMenuOpen"
           :disabled="savingAvatar"
-          @click.stop="toggleMenu"
+          @click.stop="isMenuOpen = !isMenuOpen"
         >
           <BaseAvatar
             :name="groupName"
@@ -178,42 +119,16 @@ async function deleteAvatar() {
           <BaseSpinner />
         </div>
 
-        <BaseMenu
+        <GroupAvatarMenu
           v-if="canEditSettings"
+          v-model:busy="savingAvatar"
           :open="isMenuOpen"
-          :title="t('groups.fields.picture.label')"
+          :has-picture="!!activeGroupAvatarUrl"
+          :save="saveAvatar"
           class="left-0 mt-2 z-30 min-w-45"
           @close="isMenuOpen = false"
-          @click.stop
-        >
-          <BaseMenuButton
-            :icon="Upload"
-            :disabled="savingAvatar"
-            @click="triggerUploadAndClose"
-          >
-            {{ t('groups.actions.upload_picture') }}
-          </BaseMenuButton>
-
-          <BaseMenuButton
-            :icon="Camera"
-            :disabled="savingAvatar"
-            @click="triggerCameraCaptureAndClose"
-          >
-            {{ t('groups.actions.take_photo') }}
-          </BaseMenuButton>
-
-          <BaseMenuDivider v-if="activeGroupAvatarUrl" />
-
-          <BaseMenuButton
-            v-if="activeGroupAvatarUrl"
-            danger
-            :icon="Trash2"
-            :disabled="savingAvatar"
-            @click="deleteAvatarAndClose"
-          >
-            {{ t('groups.actions.delete_picture') }}
-          </BaseMenuButton>
-        </BaseMenu>
+          @remove="deleteAvatar"
+        />
       </div>
 
       <div class="flex-1 min-w-0 flex flex-col">
@@ -301,29 +216,5 @@ async function deleteAvatar() {
         </div>
       </div>
     </div>
-
-    <input
-      ref="fileInputRef"
-      type="file"
-      accept="image/*"
-      class="hidden"
-      @change="onFileSelected"
-    />
-
-    <input
-      ref="cameraInputRef"
-      type="file"
-      accept="image/*"
-      capture="user"
-      class="hidden"
-      @change="onFileSelected"
-    />
-
-    <GroupAvatarCropModal
-      :open="cropperOpen"
-      :image-src="selectedImageSrc"
-      @cancel="cropperOpen = false"
-      @confirm="onCropConfirmed"
-    />
   </div>
 </template>

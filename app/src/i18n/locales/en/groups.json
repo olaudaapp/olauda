@@ -231,7 +231,7 @@
         "label": "Create Tasks",
         "description": "Add new tasks"
       },
-      "upload_images": {
+      "attach_files": {
         "label": "Add Files",
         "description": "Upload files and attach them to tasks"
       },

@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, watch, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEventListener } from '@vueuse/core';
-import { useMutation, useQueryClient } from '@tanstack/vue-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type {
   CreateItemDto,
@@ -14,11 +14,11 @@ import type {
   TaskPrefill,
   TaskType,
 } from '@/modules/tasks/types';
-import { taskKeys } from '@/modules/tasks/utils/taskQueries';
+import { taskKeys, uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 import { taskRoute } from '@/modules/tasks/utils/routes';
-import { useImageUpload } from './useImageUpload';
+import { useTaskFileUpload } from './useTaskFileUpload';
 import { useFileDrop } from './useFileDrop';
-import { IMAGE_QUOTAS } from '@/modules/tasks/utils/imageQuota';
+import { chooseFiles } from '@/modules/tasks/utils/acceptedFiles';
 import { useTaskPermissions } from './useTaskPermissions';
 import { useI18n } from 'vue-i18n';
 import {
@@ -37,7 +37,7 @@ import {
   formatSubjectDisplay,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
-import { ApiError, apiErrorMessage } from '@/api/errors';
+import { ApiError, apiErrorCode, apiErrorMessage } from '@/api/errors';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 
@@ -96,36 +96,58 @@ export function useTaskForm(
   });
 
   const {
-    images: imgImages,
-    uploading: imgUploading,
-    uploadError: imgUploadError,
-    init: imgInit,
-    uploadImage,
-    removeImg,
+    uploading: filesUploading,
+    uploadError: fileUploadError,
     uploadFiles,
-  } = useImageUpload(groupId);
+    removeAttachment,
+  } = useTaskFileUpload(groupId);
+  const { data: uploadLimits } = useQuery(uploadLimitsQuery());
 
-  const { canUploadImages, canDeleteImage } = useTaskPermissions(groupId);
+  /** The task's files, or the uploads a new task gets once it is created. */
+  const formFiles = ref<TaskFile[]>([...(initial?.attachments ?? [])]);
 
-  /** Images of a new task are only local until it is created. */
-  const canRemoveImage = (file: TaskFile) =>
-    !initial || ('createdBy' in file && canDeleteImage(initial, file));
+  const { canAttachFiles, canDeleteFile } = useTaskPermissions(groupId);
 
-  const pickImages = () => uploadImage(activeType.value, initial?.id);
+  /** Files of a new task are only local until it is created. */
+  const canRemoveFile = (file: TaskFile) =>
+    !initial || ('createdBy' in file && canDeleteFile(initial, file));
 
-  /** Switching a new task to a type with a smaller quota can leave too many images. */
-  const imageQuotaError = computed(() => {
-    if (initial) return '';
-    const max = IMAGE_QUOTAS[activeType.value].perUploader;
-    return imgImages.value.length > max
+  // uploadFiles filters unsupported types and enforces the size and quota limits.
+  async function addFiles(files: File[]) {
+    const added = await uploadFiles(files, {
+      type: activeType.value,
+      held: formFiles.value,
+      taskId: initial?.id,
+    });
+    formFiles.value = [...formFiles.value, ...added];
+  }
+
+  const pickFiles = async () => addFiles(await chooseFiles());
+
+  /** An existing task loses the file at once; a new task's form just drops it. */
+  async function removeFile(file: TaskFile) {
+    const removed = initial
+      ? await removeAttachment(initial.id, file.id)
+      : true;
+    if (removed) {
+      formFiles.value = formFiles.value.filter(({ id }) => id !== file.id);
+    }
+  }
+
+  /** Switching a new task to a type with a smaller quota can leave too many files. */
+  const fileQuotaError = computed(() => {
+    const max = uploadLimits.value?.attachmentsPerTask.find(
+      (quota) => quota.itemType === activeType.value,
+    )?.perUploader;
+    if (initial || max === undefined) return '';
+    return formFiles.value.length > max
       ? t('tasks.errors.type_quota_exceeded', { max })
       : '';
   });
 
-  // uploadFiles filters unsupported types and enforces the size and quota limits.
   const { isDragOver: isDragging, handlers: dropHandlers } = useFileDrop(
-    (files) => void uploadFiles(files, activeType.value, initial?.id),
-    { enabled: canUploadImages },
+    (files) => void addFiles(files),
+    { enabled: canAttachFiles },
   );
 
   const title = ref(initial?.title || '');
@@ -397,7 +419,7 @@ export function useTaskForm(
       hasValidationErrors = true;
     }
 
-    if (imageQuotaError.value) hasValidationErrors = true;
+    if (fileQuotaError.value) hasValidationErrors = true;
 
     const selectedDate = new Date(dueLocal.value);
     selectedDate.setHours(23, 59, 0, 0);
@@ -433,7 +455,7 @@ export function useTaskForm(
           dueDate,
           type: activeType.value,
           // An existing task's files are changed through their own endpoints.
-          attachmentIds: imgImages.value.map((file) => file.id),
+          attachmentIds: formFiles.value.map((file) => file.id),
           confirmDuplicate: doubleCheckPassed.value,
         });
       }
@@ -449,7 +471,12 @@ export function useTaskForm(
         showDoubleTaskConfirm.value = true;
         return;
       }
-      submitError.value = apiErrorMessage(e, t('tasks.errors.save'));
+      // An upload left in the form past its claim window has to be added
+      // again.
+      submitError.value =
+        apiErrorCode(e) === 'UPLOAD_UNAVAILABLE'
+          ? t('tasks.errors.upload_unavailable')
+          : apiErrorMessage(e, t('tasks.errors.save'));
     } finally {
       submitting.value = false;
     }
@@ -468,13 +495,13 @@ export function useTaskForm(
     void router.push(taskRoute(groupId.value, doubleTaskOriginalItem.value.id));
   }
 
-  /** What would be lost on closing: typed text, and a new task's images. */
+  /** What would be lost on closing: typed text, and a new task's files. */
   const hasUnsavedInput = computed(
     () =>
       title.value !== (initial?.title || '') ||
       description.value !== (initial?.description || '') ||
       subjectOther.value !== initialSubjectOther ||
-      (!initial && imgImages.value.length > 0),
+      (!initial && formFiles.value.length > 0),
   );
 
   const confirmModal = useConfirmModal();
@@ -528,7 +555,6 @@ export function useTaskForm(
 
   onMounted(() => {
     void subjectStore.loadSubjects(groupId.value);
-    imgInit(initial?.attachments ?? []);
     titleInputRef.value?.focus();
   });
 
@@ -539,16 +565,16 @@ export function useTaskForm(
     canChooseGroup,
     typeTabItems,
     activeType,
-    imgImages,
-    imgUploading,
-    imgUploadError,
-    imageQuotaError,
-    pickImages,
-    removeImg,
+    formFiles,
+    filesUploading,
+    fileUploadError,
+    fileQuotaError,
+    pickFiles,
+    removeFile,
     isDragging,
     dropHandlers,
-    canUploadImages,
-    canRemoveImage,
+    canAttachFiles,
+    canRemoveFile,
     title,
     subjectSel,
     subjectOther,

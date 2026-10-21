@@ -8,7 +8,7 @@
 //! attaching and deleting in a loop.
 
 use super::{
-    file_kind::{MAX_DOCUMENT_BYTES, MIB},
+    file_kind::{MAX_UPLOAD_BYTES, MIB},
     service::{AssetPurpose, CLAIM_WINDOW_HOURS},
 };
 use crate::error::{AppError, AppResult};
@@ -30,7 +30,7 @@ const EXEMPT: AssetPurpose = AssetPurpose::Thumbnail;
 
 // A file at its size limit always fits once the window has emptied, so every
 // refusal ends.
-const _: () = assert!(MAX_DOCUMENT_BYTES <= MAX_BYTES_PER_WINDOW);
+const _: () = assert!(MAX_UPLOAD_BYTES <= MAX_BYTES_PER_WINDOW);
 
 /// PDFs converted from a document have no uploader, so they are left out
 /// here and never show up among anyone's uploads.
@@ -38,29 +38,28 @@ pub fn applies_to(purpose: AssetPurpose) -> bool {
     !matches!(purpose, EXEMPT | AssetPurpose::Rendition)
 }
 
-/// Fails unless `uploader` may store `incoming_bytes` more at `now`. Holds a
-/// lock on the uploader until the transaction ends, so the caller records the
-/// upload in the same transaction and parallel uploads cannot all pass.
+/// Fails unless `uploader` may store `incoming_bytes` more now. Holds a lock
+/// on the uploader until the transaction ends, so the caller records the
+/// upload in the same transaction and parallel uploads cannot all pass. The
+/// transaction's time is the upload's time, so it counts exactly as long as
+/// the windows here say.
 pub async fn reserve(
     conn: &mut PgConnection,
     uploader: Uuid,
     incoming_bytes: usize,
-    now: DateTime<Utc>,
 ) -> AppResult<()> {
-    sqlx::query!(
-        "SELECT FROM pg_advisory_xact_lock(hashtextextended('uploads:' || $1::uuid, 0))",
+    let now = sqlx::query_scalar!(
+        r#"SELECT now() AS "now!"
+           FROM pg_advisory_xact_lock(hashtextextended('uploads:' || $1::uuid, 0))"#,
         uploader
     )
-    .execute(&mut *conn)
+    .fetch_one(&mut *conn)
     .await?;
 
     let recent: Vec<RecentUpload> = sqlx::query!(
         r#"SELECT a.uploaded_at,
                   COALESCE(a.byte_size, 0) AS "byte_size!",
-                  a.uploaded_at > $3
-                      AND NOT EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = a.id)
-                      AND NOT EXISTS (SELECT 1 FROM groups WHERE avatar_id = a.id)
-                      AS "awaiting_claim!"
+                  a.uploaded_at > $3 AND a.claimed_at IS NULL AS "awaiting_claim!"
            FROM assets a
            WHERE a.uploaded_by = $1 AND a.uploaded_at > $2 AND a.purpose <> $4
            ORDER BY a.uploaded_at"#,
@@ -93,7 +92,7 @@ pub async fn reserve(
 struct RecentUpload {
     uploaded_at: DateTime<Utc>,
     byte_size: usize,
-    /// Still within its claim window and attached to nothing.
+    /// Still within its claim window and not put to use yet.
     awaiting_claim: bool,
 }
 
@@ -147,7 +146,7 @@ mod tests {
     use super::*;
 
     const PHOTO: usize = 2 * MIB;
-    const DOCUMENT: usize = MAX_DOCUMENT_BYTES;
+    const DOCUMENT: usize = MAX_UPLOAD_BYTES;
 
     fn now() -> DateTime<Utc> {
         DateTime::from_timestamp(1_800_000_000, 0).unwrap()

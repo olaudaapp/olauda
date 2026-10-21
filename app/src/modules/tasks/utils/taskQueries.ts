@@ -29,6 +29,7 @@ export const taskKeys = {
   checks: () => [...taskKeys.marks(), 'checks'] as const,
   pins: () => [...taskKeys.marks(), 'pins'] as const,
   visibility: () => [...taskKeys.marks(), 'visibility'] as const,
+  uploadLimits: () => ['uploadLimits'] as const,
 };
 
 export const taskListQuery = (groupId: string, params: TaskListParams) =>
@@ -53,6 +54,14 @@ export const taskQuery = (groupId: string, taskId: string) =>
           signal,
         }),
       ),
+  });
+
+/** What the server accepts for files changes only with a new release. */
+export const uploadLimitsQuery = () =>
+  queryOptions({
+    queryKey: taskKeys.uploadLimits(),
+    queryFn: ({ signal }) => unwrap(api.GET('/uploads/limits', { signal })),
+    staleTime: Infinity,
   });
 
 export const taskChecksQuery = () =>

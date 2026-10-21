@@ -5,7 +5,7 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 use crate::common::{
-    cloudinary::Cloudinary,
+    cloudinary::{Cloudinary, Delivery},
     email::{EmailActivity, EmailQuota},
     group_type::GroupType,
     hetzner::MetricPoint,
@@ -328,7 +328,9 @@ impl AdminGroupDto {
     pub fn from_row(row: AdminGroupRow, cloudinary: &Cloudinary) -> Self {
         Self {
             owner_name: generate_user_name(&row.owner_id.to_string()),
-            avatar_url: row.avatar_public_id.map(|id| cloudinary.image_url(&id)),
+            avatar_url: row
+                .avatar_public_id
+                .map(|id| cloudinary.image_url(&id, Delivery::Image)),
             id: row.id,
             name: row.name,
             group_type: row.group_type,

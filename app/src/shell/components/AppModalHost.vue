@@ -9,7 +9,7 @@ import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnno
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
 import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
-import { useImageViewerModal } from '@/modules/tasks/stores/useImageViewerModal';
+import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
 import { useReauthModal } from '@/modules/auth/stores/useReauthModal';
@@ -54,8 +54,8 @@ const AnnouncementFormModal = defineAsyncComponent(
 const AnnouncementListModal = defineAsyncComponent(
   () => import('@/modules/announcements/components/AnnouncementListModal.vue'),
 );
-const TaskImageViewer = defineAsyncComponent(
-  () => import('@/modules/tasks/components/TaskImageViewer.vue'),
+const TaskFileViewer = defineAsyncComponent(
+  () => import('@/modules/tasks/components/TaskFileViewer.vue'),
 );
 const AuthReauthModal = defineAsyncComponent(
   () => import('@/modules/auth/components/AuthReauthModal.vue'),
@@ -90,7 +90,7 @@ const taskForm = useTaskFormModal();
 const todoForm = useTodoFormModal();
 const announcementForm = useAnnouncementFormModal();
 const announcements = useAnnouncementListModal();
-const imageViewer = useImageViewerModal();
+const fileViewer = useFileViewerModal();
 const deleteAccount = useDeleteAccountModal();
 const createGroup = useCreateGroupModal();
 const invite = useInviteModal();
@@ -204,14 +204,14 @@ async function onAuthSuccess() {
   />
 
   <!-- Stays mounted while closed: its open animation needs the visible prop
-       to change, and its close animation still reads the images. -->
-  <TaskImageViewer
-    :visible="imageViewer.isOpen"
-    :images="imageViewer.payload?.images ?? []"
-    :initial-index="imageViewer.payload?.initialIndex ?? 0"
-    :origin="imageViewer.payload?.origin"
-    :menu="imageViewer.payload?.menu"
-    @cancel="imageViewer.close()"
+       to change, and its close animation still reads the files. -->
+  <TaskFileViewer
+    :visible="fileViewer.isOpen"
+    :files="fileViewer.payload?.files ?? []"
+    :initial-index="fileViewer.payload?.initialIndex ?? 0"
+    :origin="fileViewer.payload?.origin"
+    :menu="fileViewer.payload?.menu"
+    @cancel="fileViewer.close()"
   />
 
   <AccountDeleteModal
@@ -238,7 +238,7 @@ async function onAuthSuccess() {
 
   <!-- Always lifted: the forms above mount only when opened, so they teleport
        after this dialog and would cover it at the same layer. Lifting it also
-       keeps it above the image viewer, the one overlay that raises it. -->
+       keeps it above the file viewer, the one overlay that raises it. -->
   <BaseConfirmModal
     :open="confirmModal.isOpen"
     elevated

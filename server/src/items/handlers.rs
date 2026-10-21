@@ -174,7 +174,7 @@ pub async fn add_attachment(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<AddAttachmentDto>,
 ) -> AppResult<(StatusCode, Json<AttachmentDto>)> {
-    require_permission!(tc, Permission::UploadImages);
+    require_permission!(tc, Permission::AttachFiles);
 
     let attachment = ItemsService::from_state(&s)
         .add_attachment(tc.tenant_id, id, tc.user.user_id, dto.asset_id)

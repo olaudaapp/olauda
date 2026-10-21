@@ -20,13 +20,15 @@ impl ItemType {
         }
     }
 
-    pub const fn image_quota(self) -> ImageQuota {
+    pub const ALL: [Self; 3] = [Self::Homework, Self::Dalton, Self::Exam];
+
+    pub const fn attachment_quota(self) -> AttachmentQuota {
         match self {
-            Self::Homework | Self::Dalton => ImageQuota {
+            Self::Homework | Self::Dalton => AttachmentQuota {
                 per_uploader: 8,
                 total: 12,
             },
-            Self::Exam => ImageQuota {
+            Self::Exam => AttachmentQuota {
                 per_uploader: 12,
                 total: 18,
             },
@@ -34,26 +36,27 @@ impl ItemType {
     }
 }
 
-/// How many images a task may hold. The per-uploader share keeps a single
+/// How many files a task may hold. The per-uploader share keeps a single
 /// member from filling the whole task, so others can still add theirs.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ImageQuota {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AttachmentQuota {
     pub per_uploader: usize,
     pub total: usize,
 }
 
-impl ImageQuota {
-    /// `own` and `total` count the images the task already holds.
+impl AttachmentQuota {
+    /// `own` and `total` count the files the task already holds.
     pub fn ensure_room_for(self, adding: usize, own: usize, total: usize) -> AppResult<()> {
         if own + adding > self.per_uploader {
             return Err(AppError::bad_request(format!(
-                "Maximum of {} images per member and task reached.",
+                "Maximum of {} files per member and task reached.",
                 self.per_uploader
             )));
         }
         if total + adding > self.total {
             return Err(AppError::bad_request(format!(
-                "Maximum of {} images per task reached.",
+                "Maximum of {} files per task reached.",
                 self.total
             )));
         }
@@ -65,12 +68,12 @@ impl ImageQuota {
 mod tests {
     use super::*;
 
-    const HOMEWORK: ImageQuota = ItemType::Homework.image_quota();
-    const EXAM: ImageQuota = ItemType::Exam.image_quota();
+    const HOMEWORK: AttachmentQuota = ItemType::Homework.attachment_quota();
+    const EXAM: AttachmentQuota = ItemType::Exam.attachment_quota();
 
     #[test]
     fn quotas_match_the_item_type() {
-        assert_eq!(ItemType::Dalton.image_quota(), HOMEWORK);
+        assert_eq!(ItemType::Dalton.attachment_quota(), HOMEWORK);
         assert_eq!((HOMEWORK.per_uploader, HOMEWORK.total), (8, 12));
         assert_eq!((EXAM.per_uploader, EXAM.total), (12, 18));
     }

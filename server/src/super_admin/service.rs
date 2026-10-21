@@ -14,6 +14,7 @@ use crate::{
         hetzner::{HetznerCloud, HetznerError},
         pagination::{Window, search_params},
         role::{MemberRole, Role},
+        wakeup::Wakeup,
     },
     error::{AppError, AppResult, ErrorCode},
     group::{
@@ -121,6 +122,7 @@ pub struct SuperAdminService {
     tokens: TokenService,
     cloudinary: Cloudinary,
     email: EmailService,
+    asset_sweep: Wakeup,
 }
 
 impl SuperAdminService {
@@ -130,6 +132,7 @@ impl SuperAdminService {
             tokens: TokenService::from_state(s),
             cloudinary: s.cloudinary.clone(),
             email: s.email.clone(),
+            asset_sweep: s.asset_sweep.clone(),
         }
     }
 
@@ -577,6 +580,7 @@ impl SuperAdminService {
             .chain(Notice::admin_memberships());
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
+        self.asset_sweep.wake();
 
         Ok(())
     }

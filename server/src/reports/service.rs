@@ -1,14 +1,16 @@
 use super::dto::{ReportDto, ReportedTaskDto};
 use crate::{
-    common::{client::ClientInfo, text::DisplayText},
+    assets::{dto::FileDto, stored_file},
+    common::{client::ClientInfo, cloudinary::Cloudinary, text::DisplayText, wakeup::Wakeup},
     error::{AppError, AppResult},
-    items::{attachments, item_type::ItemType},
+    items::item_type::ItemType,
     realtime::event::{AdminTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
 use serde_json::json;
 use sqlx::{PgConnection, PgPool, types::Json};
+use std::collections::HashMap;
 use uuid::Uuid;
 
 pub const REASON_MAX_CHARS: usize = 5000;
@@ -28,11 +30,17 @@ impl ReportType {
 
 pub struct ReportsService {
     db: PgPool,
+    cloudinary: Cloudinary,
+    asset_sweep: Wakeup,
 }
 
 impl ReportsService {
     pub fn from_state(s: &AppState) -> Self {
-        Self { db: s.db.clone() }
+        Self {
+            db: s.db.clone(),
+            cloudinary: s.cloudinary.clone(),
+            asset_sweep: s.asset_sweep.clone(),
+        }
     }
 
     pub async fn report_task(
@@ -63,8 +71,6 @@ impl ReportsService {
 
         // A snapshot, so the report still shows what was reported after the
         // task is gone.
-        let item_attachments = attachments::of_item(&self.db, item.id).await?;
-
         let details = ReportedTaskDto {
             item_id: item.id,
             item_title: item.title,
@@ -72,7 +78,6 @@ impl ReportsService {
             item_subject: item.subject_name,
             item_course: item.course_name,
             item_description: item.description,
-            item_attachments: item_attachments.into_iter().map(|a| a.file).collect(),
             item_due_date: Some(item.due_date),
             item_editor_note: item.editor_note,
             item_tenant_id: Some(item.tenant_id),
@@ -81,7 +86,7 @@ impl ReportsService {
 
         let mut tx = self.db.begin().await?;
 
-        Self::insert(
+        let report_id = Self::insert(
             &mut tx,
             ReportType::Task,
             reason,
@@ -89,6 +94,19 @@ impl ReportsService {
             reporter_email,
             details,
         )
+        .await?;
+
+        // The files stay until the report is dealt with, even if the task
+        // goes first.
+        sqlx::query!(
+            r#"INSERT INTO report_attachments (report_id, asset_id, position)
+               SELECT $1, asset_id,
+                      (row_number() OVER (ORDER BY created_at, id) - 1)::smallint
+               FROM item_attachments WHERE item_id = $2"#,
+            report_id,
+            item.id
+        )
+        .execute(&mut *tx)
         .await?;
 
         sqlx::query!(
@@ -106,6 +124,7 @@ impl ReportsService {
     }
 
     pub async fn list(&self) -> AppResult<Vec<ReportDto>> {
+        let mut conn = self.db.acquire().await?;
         let rows = sqlx::query!(
             r#"SELECT r.id, r.report_type, r.reason, r.reporter_id AS "reported_by", r.reporter_email,
                       r.reported_at, r.details AS "task: Json<ReportedTaskDto>",
@@ -115,12 +134,35 @@ impl ReportsService {
                FROM reports r
                ORDER BY r.reported_at DESC"#
         )
-        .fetch_all(&self.db)
+        .fetch_all(&mut *conn)
         .await?;
+
+        let report_ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
+        let pinned = sqlx::query!(
+            r#"SELECT report_id, asset_id FROM report_attachments
+               WHERE report_id = ANY($1)
+               ORDER BY report_id, position"#,
+            &report_ids
+        )
+        .fetch_all(&mut *conn)
+        .await?;
+        let asset_ids: Vec<Uuid> = pinned.iter().map(|p| p.asset_id).collect();
+        let files = stored_file::load(&mut *conn, &asset_ids).await?;
+
+        let mut attachments: HashMap<Uuid, Vec<FileDto>> = HashMap::new();
+        for pin in pinned {
+            if let Some(file) = files.get(&pin.asset_id) {
+                attachments
+                    .entry(pin.report_id)
+                    .or_default()
+                    .push(file.to_dto(&self.cloudinary));
+            }
+        }
 
         Ok(rows
             .into_iter()
             .map(|r| ReportDto {
+                item_attachments: attachments.remove(&r.id).unwrap_or_default(),
                 id: r.id,
                 report_type: r.report_type,
                 reason: r.reason,
@@ -158,6 +200,7 @@ impl ReportsService {
 
         publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
         tx.commit().await?;
+        self.asset_sweep.wake();
 
         Ok(())
     }
@@ -169,19 +212,20 @@ impl ReportsService {
         reporter_id: Uuid,
         reporter_email: &str,
         details: ReportedTaskDto,
-    ) -> AppResult<()> {
-        sqlx::query!(
+    ) -> AppResult<Uuid> {
+        let id = sqlx::query_scalar!(
             r#"INSERT INTO reports (report_type, reason, reporter_id, reporter_email, details)
-               VALUES ($1, $2, $3, $4, $5)"#,
+               VALUES ($1, $2, $3, $4, $5)
+               RETURNING id"#,
             report_type.as_str(),
             reason.map(DisplayText::as_str),
             reporter_id,
             reporter_email,
             Json(details) as _
         )
-        .execute(conn)
+        .fetch_one(conn)
         .await?;
 
-        Ok(())
+        Ok(id)
     }
 }

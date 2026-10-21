@@ -32,7 +32,7 @@ export function useTaskPermissions(groupId: MaybeRefOrGetter<string>) {
     group.value?.muted !== true && isOwn(owned);
 
   const canCreate = computed(() => can('create_items'));
-  const canUploadImages = computed(() => can('upload_images'));
+  const canAttachFiles = computed(() => can('attach_files'));
   const canManageNotes = computed(() => can('manage_notes'));
 
   const canEdit = (item: Pick<Task, 'createdBy'>) =>
@@ -41,18 +41,18 @@ export function useTaskPermissions(groupId: MaybeRefOrGetter<string>) {
   const canDelete = (item: Pick<Task, 'createdBy'>) =>
     mayChangeOwn(item) || can('delete_other_content');
 
-  const canDeleteImage = (
+  const canDeleteFile = (
     item: Pick<Task, 'createdBy'>,
-    image: Pick<Attachment, 'createdBy'>,
-  ) => mayChangeOwn(item) || mayChangeOwn(image) || can('delete_other_content');
+    file: Pick<Attachment, 'createdBy'>,
+  ) => mayChangeOwn(item) || mayChangeOwn(file) || can('delete_other_content');
 
   return {
     canCreate,
-    canUploadImages,
+    canAttachFiles,
     canManageNotes,
     canEdit,
     canDelete,
-    canDeleteImage,
+    canDeleteFile,
   };
 }
 

@@ -2441,6 +2441,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/uploads/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["upload_limits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events": {
         parameters: {
             query?: never;
@@ -2652,6 +2668,14 @@ export interface components {
              */
             createdBy?: string | null;
         };
+        /**
+         * @description How many files a task may hold. The per-uploader share keeps a single
+         *     member from filling the whole task, so others can still add theirs.
+         */
+        AttachmentQuota: {
+            perUploader: number;
+            total: number;
+        };
         BannedMemberDto: {
             /** Format: uuid */
             userId: string;
@@ -2697,6 +2721,17 @@ export interface components {
             email: string;
             code: components["schemas"]["EmailCode"];
             password: string;
+        };
+        ConversionDto: {
+            /** @enum {string} */
+            status: "pending";
+        } | {
+            pdf: components["schemas"]["PdfDto"];
+            /** @enum {string} */
+            status: "ready";
+        } | {
+            /** @enum {string} */
+            status: "failed";
         };
         CourseDto: {
             /** Format: uuid */
@@ -2828,6 +2863,16 @@ export interface components {
          * @enum {string}
          */
         DismissibleNotice: "personalizedTasks" | "personalizedSchedule" | "privateTasks";
+        DocumentDto: {
+            format: components["schemas"]["OfficeFormat"];
+            downloadUrl: string;
+            /**
+             * @description The first page of the converted PDF, or until then the preview image
+             *     the document carries, if any.
+             */
+            previewUrl?: string | null;
+            conversion: components["schemas"]["ConversionDto"];
+        };
         EditorNoteDto: {
             editorNote: string;
         };
@@ -2882,7 +2927,7 @@ export interface components {
          * @description Every reason a client may tell apart and act on.
          * @enum {string}
          */
-        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE";
+        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE";
         /**
          * @description What changed. Events carry no content: a client reloads what shows the
          *     change through the regular endpoints, which authorize every read, so an
@@ -2962,22 +3007,23 @@ export interface components {
          * @enum {string}
          */
         EventSource: "security" | "activity";
-        /** @description What clients need to display a stored file and build its delivery URLs. */
-        FileDto: {
-            publicId: string;
-            resourceType: components["schemas"]["ResourceType"];
-            format: string;
-            /** Format: int32 */
-            width?: number | null;
-            /** Format: int32 */
-            height?: number | null;
+        FileContentDto: (components["schemas"]["ImageDto"] & {
+            /** @enum {string} */
+            kind: "image";
+        }) | (components["schemas"]["PdfDto"] & {
+            /** @enum {string} */
+            kind: "pdf";
+        }) | (components["schemas"]["DocumentDto"] & {
+            /** @enum {string} */
+            kind: "document";
+        });
+        /**
+         * @description A stored file with the URLs clients load it from. The URLs are signed and
+         *     stay valid as long as the file exists.
+         */
+        FileDto: components["schemas"]["FileContentDto"] & {
+            /** @description The name it was uploaded under, if the client sent a usable one. */
             name?: string | null;
-            thumbnailPublicId?: string | null;
-            /**
-             * @description The PDF an office document was converted to, shown in its place.
-             *     Missing until the conversion is done, and for good if it failed.
-             */
-            pdfPublicId?: string | null;
         };
         FinishRegistrationDto: {
             name: string;
@@ -3063,7 +3109,7 @@ export interface components {
             edit_subjects_courses: components["schemas"]["Role"];
             edit_schedule: components["schemas"]["Role"];
             create_items: components["schemas"]["Role"];
-            upload_images: components["schemas"]["Role"];
+            attach_files: components["schemas"]["Role"];
             manage_notes: components["schemas"]["Role"];
             manage_schedule_changes: components["schemas"]["Role"];
             manage_announcements: components["schemas"]["Role"];
@@ -3170,6 +3216,17 @@ export interface components {
             name: components["schemas"]["LocalizedNameDto"];
             category?: components["schemas"]["LocalizedNameDto"] | null;
             children: components["schemas"]["HolidaySubdivisionDto"][];
+        };
+        ImageDto: {
+            url: string;
+            previewUrl: string;
+            /**
+             * Format: int32
+             * @description Missing only for images stored before sizes were recorded.
+             */
+            width?: number | null;
+            /** Format: int32 */
+            height?: number | null;
         };
         InviteAcceptedDto: {
             /** Format: uuid */
@@ -3361,6 +3418,8 @@ export interface components {
         /** @enum {string} */
         NowMarkerTime: "remaining" | "duration";
         /** @enum {string} */
+        OfficeFormat: "docx" | "pptx" | "xlsx";
+        /** @enum {string} */
         Outcome: "success" | "failure";
         /** @description What the user agent leaves out about the device the app was opened on. */
         PageLoadDto: {
@@ -3408,8 +3467,27 @@ export interface components {
             password: string;
             secondFactor?: components["schemas"]["SecondFactorProof"] | null;
         };
+        /** @description A PDF, shown page by page as images. */
+        PdfDto: {
+            downloadUrl: string;
+            previewUrl: string;
+            /**
+             * @description The first pages, as many as are shown before the PDF has to be
+             *     downloaded.
+             */
+            pageUrls: string[];
+            /** @description The PDF holds pages beyond `page_urls`. */
+            pagesOmitted: boolean;
+            /**
+             * Format: int32
+             * @description The size of the first page, which the others usually share.
+             */
+            width?: number | null;
+            /** Format: int32 */
+            height?: number | null;
+        };
         /** @enum {string} */
-        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "upload_images" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
+        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "attach_files" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
         /**
          * @description Something every user sees.
          * @enum {string}
@@ -3472,6 +3550,8 @@ export interface components {
             reporterEmail?: string | null;
             /** Format: date-time */
             reportedAt: string;
+            /** @description The task's files when it was reported, in their order. */
+            itemAttachments: components["schemas"]["FileDto"][];
             /** @description The reported task no longer exists; only its snapshot is left. */
             contentDeleted: boolean;
         };
@@ -3483,7 +3563,8 @@ export interface components {
         /**
          * @description The reported task as it was when reported, so the report still shows it
          *     after the task is gone. Snapshots taken by earlier versions lack some
-         *     fields, which is why most of them may be missing.
+         *     fields, which is why most of them may be missing. Its files are kept
+         *     apart, in `report_attachments`, until the report is dealt with.
          */
         ReportedTaskDto: {
             /** Format: uuid */
@@ -3493,7 +3574,6 @@ export interface components {
             itemSubject?: string;
             itemCourse?: string | null;
             itemDescription?: string;
-            itemAttachments?: components["schemas"]["FileDto"][];
             /** Format: date-time */
             itemDueDate?: string | null;
             itemEditorNote?: string;
@@ -3516,12 +3596,6 @@ export interface components {
             /** @description Sent along with the new password. */
             resetToken: string;
         };
-        /**
-         * @description Cloudinary keeps images, which it can transform on delivery, apart from raw
-         *     files, which it serves as they are.
-         * @enum {string}
-         */
-        ResourceType: "image" | "raw";
         /** @enum {string} */
         Role: "superadmin" | "admin" | "moderator" | "user";
         /** @description The body for both posting and rescheduling an announcement. */
@@ -3753,6 +3827,9 @@ export interface components {
         };
         /** @enum {string} */
         SystemAnnouncementStatus: "scheduled" | "active";
+        TaskAttachmentQuotaDto: components["schemas"]["AttachmentQuota"] & {
+            itemType: components["schemas"]["ItemType"];
+        };
         TaskPreferencesDto: {
             archiveChecked?: components["schemas"]["ArchiveCheckedTasks"] | null;
             groupByDueDate?: boolean | null;
@@ -3878,6 +3955,20 @@ export interface components {
             /** Format: binary */
             file: Blob;
         };
+        /**
+         * @description What the server accepts, so clients can refuse a selection before
+         *     sending it.
+         */
+        UploadLimitsDto: {
+            /** Format: u-int64 */
+            maxFileBytes: number;
+            /**
+             * Format: u-int32
+             * @description The longest side the server stores an image at.
+             */
+            maxImageDimension: number;
+            attachmentsPerTask: components["schemas"]["TaskAttachmentQuotaDto"][];
+        };
         UserMembershipDto: {
             /** Format: uuid */
             groupId: string;
@@ -3994,6 +4085,7 @@ export type AdminUserTopic = components['schemas']['AdminUserTopic'];
 export type AnnouncementDto = components['schemas']['AnnouncementDto'];
 export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];
+export type AttachmentQuota = components['schemas']['AttachmentQuota'];
 export type BannedMemberDto = components['schemas']['BannedMemberDto'];
 export type BrowserKind = components['schemas']['BrowserKind'];
 export type BrowserOpens = components['schemas']['BrowserOpens'];
@@ -4003,6 +4095,7 @@ export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
 export type CleanupJobDto = components['schemas']['CleanupJobDto'];
 export type ClientStatsDto = components['schemas']['ClientStatsDto'];
 export type ConfirmSignUpDto = components['schemas']['ConfirmSignUpDto'];
+export type ConversionDto = components['schemas']['ConversionDto'];
 export type CourseDto = components['schemas']['CourseDto'];
 export type CourseSelectionDto = components['schemas']['CourseSelectionDto'];
 export type CourseSetup = components['schemas']['CourseSetup'];
@@ -4021,6 +4114,7 @@ export type DataArchive = components['schemas']['DataArchive'];
 export type DeviceKind = components['schemas']['DeviceKind'];
 export type DeviceOpens = components['schemas']['DeviceOpens'];
 export type DismissibleNotice = components['schemas']['DismissibleNotice'];
+export type DocumentDto = components['schemas']['DocumentDto'];
 export type EditorNoteDto = components['schemas']['EditorNoteDto'];
 export type EmailActivityDto = components['schemas']['EmailActivityDto'];
 export type EmailCode = components['schemas']['EmailCode'];
@@ -4031,6 +4125,7 @@ export type Event = components['schemas']['Event'];
 export type EventLogEntryDto = components['schemas']['EventLogEntryDto'];
 export type EventLogPage = components['schemas']['EventLogPage'];
 export type EventSource = components['schemas']['EventSource'];
+export type FileContentDto = components['schemas']['FileContentDto'];
 export type FileDto = components['schemas']['FileDto'];
 export type FinishRegistrationDto = components['schemas']['FinishRegistrationDto'];
 export type ForgotPasswordDto = components['schemas']['ForgotPasswordDto'];
@@ -4053,6 +4148,7 @@ export type HolidayGroupDto = components['schemas']['HolidayGroupDto'];
 export type HolidayKind = components['schemas']['HolidayKind'];
 export type HolidayRegionDto = components['schemas']['HolidayRegionDto'];
 export type HolidaySubdivisionDto = components['schemas']['HolidaySubdivisionDto'];
+export type ImageDto = components['schemas']['ImageDto'];
 export type InviteAcceptedDto = components['schemas']['InviteAcceptedDto'];
 export type InviteCreatedDto = components['schemas']['InviteCreatedDto'];
 export type InvitePreviewDto = components['schemas']['InvitePreviewDto'];
@@ -4077,6 +4173,7 @@ export type MfaSignInDto = components['schemas']['MfaSignInDto'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
 export type MoveTodoDto = components['schemas']['MoveTodoDto'];
 export type NowMarkerTime = components['schemas']['NowMarkerTime'];
+export type OfficeFormat = components['schemas']['OfficeFormat'];
 export type Outcome = components['schemas']['Outcome'];
 export type PageLoadDto = components['schemas']['PageLoadDto'];
 export type PasskeyChallengeDto = components['schemas']['PasskeyChallengeDto'];
@@ -4085,6 +4182,7 @@ export type PasskeyReauthDto = components['schemas']['PasskeyReauthDto'];
 export type PasskeyRegistrationDto = components['schemas']['PasskeyRegistrationDto'];
 export type PasskeySummary = components['schemas']['PasskeySummary'];
 export type PasswordReauthDto = components['schemas']['PasswordReauthDto'];
+export type PdfDto = components['schemas']['PdfDto'];
 export type Permission = components['schemas']['Permission'];
 export type PlatformTopic = components['schemas']['PlatformTopic'];
 export type PreferencesDto = components['schemas']['PreferencesDto'];
@@ -4101,7 +4199,6 @@ export type ResendVerificationDto = components['schemas']['ResendVerificationDto
 export type ResetPasswordDto = components['schemas']['ResetPasswordDto'];
 export type ResetPasswordVerifyDto = components['schemas']['ResetPasswordVerifyDto'];
 export type ResetTokenDto = components['schemas']['ResetTokenDto'];
-export type ResourceType = components['schemas']['ResourceType'];
 export type Role = components['schemas']['Role'];
 export type SaveSystemAnnouncementDto = components['schemas']['SaveSystemAnnouncementDto'];
 export type ScheduleConfigDto = components['schemas']['ScheduleConfigDto'];
@@ -4125,6 +4222,7 @@ export type SubjectDto = components['schemas']['SubjectDto'];
 export type SubstitutionDto = components['schemas']['SubstitutionDto'];
 export type SystemAnnouncementDto = components['schemas']['SystemAnnouncementDto'];
 export type SystemAnnouncementStatus = components['schemas']['SystemAnnouncementStatus'];
+export type TaskAttachmentQuotaDto = components['schemas']['TaskAttachmentQuotaDto'];
 export type TaskPreferencesDto = components['schemas']['TaskPreferencesDto'];
 export type Theme = components['schemas']['Theme'];
 export type TodoCompletionDto = components['schemas']['TodoCompletionDto'];
@@ -4144,6 +4242,7 @@ export type UpdateSetupDto = components['schemas']['UpdateSetupDto'];
 export type UpdateSubjectDto = components['schemas']['UpdateSubjectDto'];
 export type UploadDto = components['schemas']['UploadDto'];
 export type UploadForm = components['schemas']['UploadForm'];
+export type UploadLimitsDto = components['schemas']['UploadLimitsDto'];
 export type UserMembershipDto = components['schemas']['UserMembershipDto'];
 export type VisibilityDto = components['schemas']['VisibilityDto'];
 export type VisibilityStatus = components['schemas']['VisibilityStatus'];
@@ -9243,6 +9342,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroupAvatarUploadDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    upload_limits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadLimitsDto"];
                 };
             };
             /** @description The request failed */

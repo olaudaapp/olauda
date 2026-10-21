@@ -1,21 +1,6 @@
 import { ref, toValue, type MaybeRefOrGetter } from 'vue';
 import { useEventListener } from '@vueuse/core';
-
-const OFFICE_TYPES = new Set([
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-]);
-
-/** Files a task accepts as attachments; some systems leave office files untyped. */
-function isAttachment(file: File) {
-  return (
-    file.type.startsWith('image/') ||
-    file.type === 'application/pdf' ||
-    OFFICE_TYPES.has(file.type) ||
-    /\.(docx|pptx|xlsx)$/i.test(file.name)
-  );
-}
+import { isAcceptedFile } from '@/modules/tasks/utils/acceptedFiles';
 
 const isFileDrag = (e: DragEvent) =>
   e.dataTransfer?.types.includes('Files') ?? false;
@@ -64,7 +49,9 @@ export function useFileDrop(
     e.preventDefault();
     depth = 0;
     isDragOver.value = false;
-    const files = Array.from(e.dataTransfer?.files ?? []).filter(isAttachment);
+    const files = Array.from(e.dataTransfer?.files ?? []).filter(
+      isAcceptedFile,
+    );
     if (files.length) onFiles(files);
   }
 
