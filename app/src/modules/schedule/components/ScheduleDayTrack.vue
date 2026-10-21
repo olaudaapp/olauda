@@ -145,10 +145,24 @@ const pickerWeeks = computed(() => {
  * day's height, and shrink back with a jump once the slide ends.
  */
 const screenFillHeight = ref(0);
+
+/** Read from the layout, so a transform moving the days for a while never counts. */
+const pageTopOf = (el: HTMLElement) => {
+  let top = 0;
+  for (
+    let node: Element | null = el;
+    node instanceof HTMLElement;
+    node = node.offsetParent
+  ) {
+    top += node.offsetTop;
+  }
+  return top;
+};
+
 const measureScreenFill = () => {
   const track = trackRef.value;
   if (!track) return;
-  const top = track.getBoundingClientRect().top + window.scrollY;
+  const top = pageTopOf(track);
   const bleed = parseFloat(getComputedStyle(track).paddingBottom) || 0;
   screenFillHeight.value = Math.max(
     0,
@@ -197,6 +211,7 @@ const panels = computed(() => {
          A sticky picker leaves none: the heading below it takes that room. -->
     <div
       ref="picker"
+      data-day-picker
       class="overflow-x-clip"
       :class="[
         bleedClass,
