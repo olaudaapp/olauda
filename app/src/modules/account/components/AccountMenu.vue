@@ -6,6 +6,7 @@ import AccountMenuTheme from './AccountMenuTheme.vue';
 import AccountMenuLocale from './AccountMenuLocale.vue';
 import { useI18n } from 'vue-i18n';
 import { useAccountMenu } from '@/modules/account/composables/useAccountMenu';
+import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import type { UserData } from '@/modules/account/stores/useUserStore';
 
 const { t } = useI18n();
@@ -44,6 +45,11 @@ const { open, popupStyle, handleLogout, openAccountSettings, toggle, cancel } =
     firstMenuBtnRef,
     baseMenu: baseMenuRef,
   });
+
+const { handlers: menuTrigger } = useMenuTrigger(
+  open,
+  (event) => void toggle(event),
+);
 </script>
 
 <template>
@@ -53,7 +59,7 @@ const { open, popupStyle, handleLogout, openAccountSettings, toggle, cancel } =
         v-wave
         type="button"
         class="relative flex items-center p-1 rounded-full w-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover transition-hover cursor-pointer text-left touch-target after:min-w-12 after:min-h-12"
-        @click="toggle"
+        v-on="menuTrigger"
       >
         <BaseAvatar
           :name="email"

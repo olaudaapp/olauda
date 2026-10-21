@@ -6,6 +6,7 @@ import { Pencil } from '@lucide/vue';
 import type { GroupAvatarUpload } from '@/api/files';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import GroupAvatarMenu from './GroupAvatarMenu.vue';
 import { GROUP_NAME_MAX_LENGTH } from '@/modules/groups/types';
 
@@ -59,6 +60,10 @@ function saveGroupName() {
 const savingAvatar = ref(false);
 const isMenuOpen = ref(false);
 
+const { handlers: menuTrigger } = useMenuTrigger(isMenuOpen, () => {
+  isMenuOpen.value = !isMenuOpen.value;
+});
+
 const saveAvatar = (upload: GroupAvatarUpload) =>
   void saveGroupAvatar(upload.id);
 
@@ -90,7 +95,8 @@ async function deleteAvatar() {
           aria-haspopup="menu"
           :aria-expanded="isMenuOpen"
           :disabled="savingAvatar"
-          @click.stop="isMenuOpen = !isMenuOpen"
+          @pointerdown="menuTrigger.pointerdown"
+          @click.stop="menuTrigger.click"
         >
           <BaseAvatar
             :name="groupName"
