@@ -51,6 +51,13 @@ own stack keeps it off the database network and away from the app's secrets.
 
 The app stack is deployed last, because it joins both networks.
 
+Coolify sets no `traefik.docker.network` label of its own, and its proxy
+reaches a service only on the stack's own network. A service on further
+networks (the server on both shared ones) would leave the proxy to pick one
+at random, so every service with a domain names the stack's network itself:
+`traefik.docker.network=${COOLIFY_RESOURCE_UUID}`. No service declares the
+Compose `default` network, which the proxy does not join either.
+
 ## Configuration
 
 ### GitHub
