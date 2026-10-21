@@ -40,9 +40,11 @@ therefore almost never fire. pg_cron runs in the DB container and is unaffected.
 
 Files in Cloudinary are outside the database's reach, so the server cleans
 them up itself. Uploads go through the server, which records every file in
-`assets` before it uploads it, and every 5 minutes deletes recorded files that
-neither a task attachment (`item_attachments`), a group picture nor a
-document's preview has referenced for a day (`orphaned_assets()`). The superadmin overview shows, per job, how many rows
+`assets` before it uploads it, and deletes recorded files nothing uses anymore
+(`orphaned_assets()`): a file that was attached, set as a group picture, or
+linked as a document's preview or PDF right after it is let go, an upload
+nobody ever used after a day. Files of reported tasks stay until the report
+is dealt with (`report_attachments`). The superadmin overview shows, per job, how many rows
 it should already have removed (`cleanup_job_backlog()`); anything above zero
 means the job is not running.
 
