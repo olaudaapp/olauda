@@ -32,6 +32,7 @@ import {
 } from '@/common/composables/useViewport';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
+import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 
 defineProps<{
   /** Shown in place of the group's name, or of the brand outside a group. */
@@ -92,9 +93,9 @@ const groupMenuOpen = ref(false);
 const groupMenuRef = ref<HTMLElement | null>(null);
 const groupButtonRef = ref<HTMLElement | null>(null);
 
-function toggleGroupMenu() {
+const { handlers: groupMenuTrigger } = useMenuTrigger(groupMenuOpen, () => {
   groupMenuOpen.value = !groupMenuOpen.value;
-}
+});
 
 function openGroupsPage() {
   groupMenuOpen.value = false;
@@ -177,7 +178,7 @@ defineExpose({ groupButton: groupButtonRef });
           ref="groupButtonRef"
           v-wave
           class="relative flex items-center gap-3 cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover transition-hover rounded-full p-1 min-w-0 touch-target after:min-w-12 after:min-h-12"
-          @click="toggleGroupMenu"
+          v-on="groupMenuTrigger"
         >
           <BaseAvatar
             :name="groupName"
