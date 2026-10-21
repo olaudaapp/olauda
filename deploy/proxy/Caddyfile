@@ -1,0 +1,34 @@
+# The only entry point from the internet: TLS for every domain, with
+# certificates Caddy obtains and renews itself, in front of the platform
+# stack's services. Domains come from the stack's .env (see compose.yaml).
+#
+# Caddy replaces any X-Forwarded-For a client sends with the address it sees,
+# so the server can take the header's first entry as the client's address.
+# Behind another proxy (Cloudflare's, for example), that proxy's ranges would
+# have to be listed as trusted_proxies here.
+{
+	email {$ACME_EMAIL}
+}
+
+# While a service restarts during a deployment, requests wait for it instead
+# of failing.
+(upstream) {
+	reverse_proxy {args[0]} {
+		lb_try_duration 30s
+	}
+}
+
+{$API_DOMAIN} {
+	import upstream olauda-server:3000
+}
+
+{$APP_DOMAIN} {
+	import upstream olauda-app:80
+}
+
+# The homepage sends a request to www. on to the bare domain itself.
+{$HOMEPAGE_DOMAINS} {
+	# The server and the web app's nginx compress their own responses.
+	encode zstd gzip
+	import upstream olauda-homepage:3001
+}

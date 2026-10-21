@@ -1,0 +1,49 @@
+# The proxy stack: Caddy, the only service the internet reaches. It answers
+# for every domain over TLS and passes requests on to the platform stack's
+# services through the shared `olauda-proxy` network, which nothing else
+# joins. See deploy/README.md.
+
+services:
+  caddy:
+    # Pinned by digest, so the image cannot change under a tag.
+    image: caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      # HTTP/3
+      - "443:443/udp"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?}
+      API_DOMAIN: ${API_DOMAIN:?}
+      APP_DOMAIN: ${APP_DOMAIN:?}
+      # The homepage's domains, comma-separated: `olauda.com, www.olauda.com`.
+      HOMEPAGE_DOMAINS: ${HOMEPAGE_DOMAINS:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and ACME accounts; losing them means requesting every
+      # certificate again, which Let's Encrypt limits per week.
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      proxy:
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      # Caddy's admin API, reachable inside the container only. A GET, as the
+      # API refuses HEAD.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  caddy-data:
+  caddy-config:
+
+networks:
+  # The platform stack's public services join this network. It is not
+  # internal, as Caddy needs the internet for its certificates.
+  proxy:
+    name: olauda-proxy

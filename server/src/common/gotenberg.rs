@@ -5,7 +5,7 @@
 //! LibreOffice opens documents members wrote, and a document can link to
 //! remote images or files that LibreOffice would fetch while converting.
 //! Gotenberg therefore runs as a stack of its own that refuses every such
-//! fetch (`deploy/converter.compose.yaml`).
+//! fetch (`deploy/converter/compose.yaml`).
 
 use reqwest::{
     Client, Response,

@@ -1,16 +1,24 @@
 # Deployment
 
-Olauda runs as three Docker Compose stacks, each a Coolify resource of its
-own. Everything about them is in this directory: which images run, how they
-are configured, which networks connect them. Coolify builds nothing; it pulls
-the images GitHub Actions built and starts them as the Compose file says.
-Only environment-specific values live in Coolify: secrets and domains.
+Olauda runs on one server as four Docker Compose stacks. Everything about
+them is in this directory: which images run, how they are configured, which
+networks connect them, and the script the server deploys them with. GitHub
+Actions builds the images and deploys over SSH; the server builds nothing.
+Only environment-specific values live on the server: secrets and domains.
 
-| Stack | File | Runs | Deployed by |
+| Stack | Directory | Runs | Deployed by |
 |---|---|---|---|
-| database | `database.compose.yaml` | Postgres with pg_cron, daily encrypted backup | `deploy-database.yaml`, after approval |
-| converter | `converter.compose.yaml` | Gotenberg (LibreOffice) | `deploy-converter.yaml` |
-| app | `app.compose.yaml` | API server, web app, homepage, GeoIP service | `deploy-app.yaml` |
+| proxy | `proxy/` | Caddy: TLS and routing for every domain | `deploy-proxy.yaml` |
+| database | `database/` | Postgres with pg_cron, daily encrypted backup | `deploy-database.yaml`, after approval |
+| converter | `converter/` | Gotenberg (LibreOffice) | `deploy-converter.yaml` |
+| platform | `platform/` | API server, web app, homepage, GeoIP service | `deploy-platform.yaml` |
+
+Stacks follow what has to stay apart, not one per service. The proxy is the
+only thing the internet reaches, the database must not restart with every
+release, and the converter opens untrusted documents. The platform's
+services hold no state, ship from this repository and are released together;
+a deployment still replaces only the services whose image or configuration
+changed, so a homepage change never restarts the server.
 
 ## How a deployment works
 
@@ -18,27 +26,59 @@ Only environment-specific values live in Coolify: secrets and domains.
 2. The stack's workflow runs CI where there is code to check, then builds the
    changed images (`build-image.yaml`) and tags each one `sha-<commit>`.
    Tags never move, so a deployment always names exactly the builds it runs.
-3. `deploy-stack.yaml` writes the new tags into the stack's variables in
-   Coolify (`SERVER_IMAGE_TAG`, …) through its API, starts a deployment and
-   waits for its result, so a failed deployment fails the workflow.
-4. Coolify pulls the Compose file at that commit and runs
-   `docker compose up -d`, which replaces only the containers whose image
-   or configuration changed.
+3. `deploy-stack.yaml` connects to the server as `deploy` and sends the
+   stack's directory along with the new tags. The key may run nothing but
+   `olauda deploy` (`host/olauda`).
+4. On the server, `olauda deploy` puts the files in
+   `/srv/olauda/<stack>/`, records the tags in `images.env`, pulls the images
+   with the workflow's own short-lived token and runs `docker compose up
+   --wait`, which replaces only the containers whose image or configuration
+   changed and waits until each one is healthy. A service that does not get
+   healthy fails the workflow.
 
-The app stack deploys once per push, with every image the push changed.
+The platform stack deploys once per push, with every image the push changed.
 The database stack restarts Postgres, so its deployment waits for an
 approval in the GitHub environment `database`.
 
+While a service restarts, Caddy holds its requests for up to 30 seconds
+instead of failing them, so a deployment shows as a short delay at most.
+
+## On the server
+
+```
+/srv/olauda/<stack>/
+  compose.yaml, …   deployed by GitHub Actions; never edit, the next deployment overwrites them
+  .env              secrets and domains, written by hand (mode 600)
+  images.env        the image tags running, written by deployments
+```
+
+`olauda` (installed by `host/bootstrap.sh`) runs Compose with the right
+project, files and variables:
+
+```bash
+olauda up platform                          # apply an edited .env
+olauda compose platform ps                  # any docker compose command
+olauda compose platform logs -f server      # follow the server's log
+olauda compose database exec postgres psql -U postgres
+olauda compose platform restart homepage
+```
+
 ## Networks
 
-Coolify attaches every service of a stack to every network the stack
-declares, and to a network of the stack's own that reaches the internet. So
-isolation happens between stacks, not within one:
+- `olauda-proxy` (created by the proxy stack): Caddy and the platform
+  services with a domain (`server`, `app`, `homepage`), under the aliases
+  the Caddyfile names. Nothing else is on it, so Caddy reaches neither the
+  database nor Gotenberg.
+- `olauda-database` (created by the database stack, internal): Postgres, its
+  backup and the server.
+- `olauda-converter` (created by the converter stack, internal): Gotenberg
+  and the server, which sends it documents.
+- The platform stack's own network, which reaches the internet: the server,
+  the homepage and the GeoIP service. The web app is static and joins only
+  the proxy network.
 
-- `olauda-database` (created by the database stack): Postgres, its backup
-  and the app stack. Gotenberg is not on it.
-- `olauda-converter` (created by the converter stack): Gotenberg and the app
-  stack, whose server sends it documents.
+Only Caddy publishes ports (80 and 443). The other stacks must exist before
+the platform stack, which joins their networks.
 
 Gotenberg is a stack of its own because LibreOffice opens documents any
 member uploaded. A document can link remote images or data that LibreOffice
@@ -47,48 +87,64 @@ Gotenberg itself refuses every such fetch
 (`--libreoffice-deny-private-ips`, `--libreoffice-deny-public-ips`), runs
 without Chromium, without the routes that download from or send to given
 URLs, without Linux capabilities and with bounded memory and processes. Its
-own stack keeps it off the database network and away from the app's secrets.
+own stack keeps it off the database network and away from the platform's
+secrets.
 
-The app stack is deployed last, because it joins both networks.
-
-Coolify sets no `traefik.docker.network` label of its own, and its proxy
-reaches a service only on the stack's own network. A service on further
-networks (the server on both shared ones) would leave the proxy to pick one
-at random, so every service with a domain names the stack's network itself:
-`traefik.docker.network=${COOLIFY_RESOURCE_UUID}`. No service declares the
-Compose `default` network, which the proxy does not join either.
+The server takes the client's address from the first `X-Forwarded-For`
+entry, which Caddy sets to the address it sees and never takes from the
+client. If a CDN or another proxy is ever put in front of Caddy, its address
+ranges have to be listed as `trusted_proxies` in the Caddyfile, or every
+request appears to come from that proxy.
 
 ## Configuration
 
 ### GitHub
 
-Repository → Settings → Secrets and variables → Actions:
+Repository → Settings → Environments: create `production` and `database`.
+In both, limit deployments to the branch `main` and add the secret
+`DEPLOY_SSH_KEY`, the private half of the deploy key. In `database`, also add
+yourself as required reviewer, so no push restarts the database unseen.
 
-| Kind | Name | Value |
-|---|---|---|
-| Secret | `COOLIFY_TOKEN` | A Coolify API token with the `read`, `write` and `deploy` permissions, created by a team admin |
-| Variable | `COOLIFY_URL` | Coolify's address, such as `https://coolify.example.com` |
-| Variable | `COOLIFY_APP_STACK_UUID` | The app stack's UUID in Coolify |
-| Variable | `COOLIFY_DATABASE_STACK_UUID` | The database stack's UUID |
-| Variable | `COOLIFY_CONVERTER_STACK_UUID` | The converter stack's UUID |
-| Variable | `VITE_API_URL` | The API's address, baked into the web app |
-| Variable | `VITE_HOMEPAGE_URL` | The homepage's address, baked into the web app |
+Repository → Settings → Secrets and variables → Actions → Variables:
 
-Repository → Settings → Environments: create `database` with yourself as
-required reviewer, so no push restarts the database unseen.
+| Variable | Value |
+|---|---|
+| `DEPLOY_HOST` | The server's address, such as `91.98.235.207` |
+| `DEPLOY_SSH_KNOWN_HOSTS` | The server's host key line, from `ssh-keyscan -t ed25519 <host>`, checked against the server (see below) |
+| `VITE_API_URL` | The API's address, baked into the web app |
+| `VITE_HOMEPAGE_URL` | The homepage's address, baked into the web app |
 
-### Coolify
+The deploy key is a dedicated key pair, used for nothing else:
 
-Each stack is a resource of type **Docker Compose** from this repository,
-branch `main`, with the Compose file as its location (for example
-`/deploy/app.compose.yaml`). Turn **Auto Deploy** off: the workflows deploy
-after CI has passed. The server pulls from GHCR with the credentials it uses
-today; private images need a `docker login ghcr.io` with a token that may
-read packages.
+```bash
+ssh-keygen -t ed25519 -N '' -C github-actions-deploy -f olauda-deploy
+```
 
-Coolify lists every `${VARIABLE}` of a Compose file under the resource's
-environment variables. Those marked `:?` in the file are required; the image
-tags are filled in by the workflows.
+`olauda-deploy` goes into `DEPLOY_SSH_KEY`, `olauda-deploy.pub` to
+`bootstrap.sh`. Whoever holds the key can deploy any Compose file, which is
+as good as root on the server; hence the environments limited to `main`.
+
+To check the host key from `ssh-keyscan`, compare its fingerprint
+(`ssh-keygen -lf <(ssh-keyscan -t ed25519 <host>)`) with the server's own
+(`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`, run on the server).
+
+### Server
+
+Each stack's `.env` holds the variables its `compose.yaml` reads. Those
+marked `:?` in the file are required; the image tags are filled in by the
+deployments.
+
+**proxy**
+
+| Variable | Value |
+|---|---|
+| `ACME_EMAIL` | Where Let's Encrypt writes about expiring or revoked certificates |
+| `API_DOMAIN` | The server's domain, the host of `VITE_API_URL` |
+| `APP_DOMAIN` | The web app's domain, such as `app.olauda.com` |
+| `HOMEPAGE_DOMAINS` | The homepage's domains, comma-separated, in single quotes: `'olauda.com, www.olauda.com'` |
+
+Every domain needs a DNS record pointing to the server before the proxy
+starts, or its certificate cannot be issued; list only domains that have one.
 
 **database**
 
@@ -109,7 +165,7 @@ weeks in all.
 
 **converter** needs no variables.
 
-**app**
+**platform**
 
 | Variable | Value |
 |---|---|
@@ -117,56 +173,99 @@ weeks in all.
 | `MAXMIND_LICENSE_KEY` | For the GeoIP service |
 | Every other required variable | As the server's `.env.example` describes them |
 
-In the app stack, turn off **Escape special characters in labels**. Coolify
-otherwise doubles every `$` in a label, and the label that tells the proxy
-which network to use (see Networks) keeps `${COOLIFY_RESOURCE_UUID}` as text
-instead of the stack's network.
+Values are written as `NAME=value`, one per line. A value with spaces, `#`
+or `$` goes in single quotes: `EMAIL_FROM='Olauda <noreply@olauda.com>'`.
+After editing a `.env`, `olauda up <stack>` applies it.
 
-Domains, per service of the app stack, with the port the service listens on:
-`server` on 3000, `app` on 80, `homepage` on 3001. `geoip-service` gets no
-domain; only the server calls it.
+## Setting up a new server
 
-## Setting up a new environment
-
-1. Configure GitHub as above.
-2. Create the three Coolify resources with their variables.
-3. Run **Deploy Database Stack**, then **Deploy Converter Stack**, then
-   **Deploy App Stack** in GitHub Actions (Run workflow). The first app
-   deployment builds every image. On its first start, the server migrates
-   the empty database, which also schedules the cleanup jobs.
-
-## Moving from separate resources
-
-A one-time move for an environment whose database and services were set up
-by hand as separate Coolify resources. The data moves through a dump, so the
-new database starts on a clean volume. Plan a few minutes without the app.
-
-1. Configure GitHub and create the three resources as above.
-2. Run **Deploy Database Stack** and **Deploy Converter Stack**.
-3. Stop the old server resource, so nothing writes to the database anymore.
-4. On the server's terminal, copy the data over. The container names are in
-   `docker ps`:
+1. Point the domains' DNS records to the server. In the Hetzner Cloud
+   Console, give the server a firewall that lets in only TCP 22, 80 and 443
+   and UDP 443. Docker bypasses a firewall on the server itself (`ufw`).
+2. Configure GitHub as above.
+3. Copy `deploy/host` to the server and run it as root:
 
    ```bash
-   docker exec <old-database-container> pg_dump -U postgres --format=custom postgres > /root/olauda.dump
-   docker exec -i <new-postgres-container> pg_restore -U postgres --dbname=postgres --no-owner < /root/olauda.dump
-   docker exec <new-postgres-container> psql -U postgres -c "SELECT count(*) FROM users;"
+   ssh root@<host> mkdir -p /root/olauda-host
+   scp deploy/host/bootstrap.sh deploy/host/olauda root@<host>:/root/olauda-host/
+   ssh root@<host> "bash /root/olauda-host/bootstrap.sh '$(cat olauda-deploy.pub)'"
    ```
 
-5. Run **Deploy App Stack**. Check sign-in, a task with files and the
-   superadmin overview, whose cleanup page should show no backlog after the
-   first backup.
-6. Delete the old resources: the database, server, app, homepage, GeoIP
-   service and Gotenberg. Then delete `/root/olauda.dump`, which holds every
-   account unencrypted.
-7. Delete the GitHub secrets the old workflows used: `COOLIFY_WEBHOOK_APP`,
-   `COOLIFY_WEBHOOK_SERVER`, `COOLIFY_WEBHOOK_HOMEPAGE`,
-   `COOLIFY_WEBHOOK_GEOIP_SERVICE`, `VITE_CLOUDINARY_CLOUD_NAME`, and
-   `VITE_API_URL` and `VITE_HOMEPAGE_URL`, which are variables now.
+   It installs Docker if it is missing, limits container logs, turns on
+   automatic security updates, creates the `deploy` user with the key, and
+   creates `/srv/olauda/<stack>/` with an empty `.env` each. Run it again
+   whenever `deploy/host` changes; it keeps every `.env`.
+4. Fill in each stack's `.env` (`nano /srv/olauda/<stack>/.env`).
+5. Run **Deploy Proxy Stack**, **Deploy Database Stack** (approve it),
+   **Deploy Converter Stack**, then **Deploy Platform Stack** in GitHub
+   Actions (Run workflow). The first platform deployment builds every image.
+   On its first start, the server migrates the empty database, which also
+   schedules the cleanup jobs.
+
+## Moving from Coolify
+
+A one-time move for the server that ran the stacks in Coolify. Coolify's
+stacks claim the same network names and its proxy holds ports 80 and 443, so
+they stop before the new ones start. The data moves through a dump; plan
+about a quarter of an hour without the app.
+
+Before:
+
+1. Configure GitHub as above and run `bootstrap.sh`.
+2. Copy every variable of Coolify's three resources into the `.env` of the
+   matching stack (Coolify's `app` stack is now `platform`), and fill in the
+   proxy's `.env`. The variables ending in `_IMAGE_TAG` go into each stack's
+   `images.env` instead, so the first deployments run what runs now.
+
+The move:
+
+3. In Coolify, stop the app stack, so nothing writes to the database anymore.
+4. Dump the database. The container's name is in `docker ps`:
+
+   ```bash
+   docker exec <coolify-postgres-container> pg_dump -U postgres --format=custom postgres > /root/olauda.dump
+   ```
+
+5. In Coolify, delete the app, converter and database resources, without
+   deleting their volumes, so the old data stays until the move is checked.
+   Then stop Coolify and its proxy, for good, so they do not come back when
+   Docker restarts:
+
+   ```bash
+   coolify=$(docker ps --all --quiet --filter name=coolify)
+   docker update --restart=no $coolify && docker stop $coolify
+   ```
+
+6. Run **Deploy Proxy Stack**, **Deploy Database Stack** and **Deploy
+   Converter Stack**, the database one without building (uncheck *build*)
+   and approved.
+7. Load the dump into the new database:
+
+   ```bash
+   olauda compose database exec -T postgres pg_restore -U postgres --dbname=postgres --no-owner < /root/olauda.dump
+   olauda compose database exec postgres psql -U postgres -c "SELECT count(*) FROM users;"
+   ```
+
+8. Run **Deploy Platform Stack** without building. Check sign-in, a task with
+   files and the superadmin overview, whose cleanup page should show no
+   backlog after the first backup.
+
+After:
+
+9. Remove Coolify and what is left of the old stacks: its containers,
+   volumes and network, `/data/coolify`, and the key Coolify added to
+   `/root/.ssh/authorized_keys`. Then delete `/root/olauda.dump`, which holds
+   every account unencrypted.
+10. Delete the GitHub secret `COOLIFY_TOKEN` and the variables `COOLIFY_URL`,
+    `COOLIFY_APP_STACK_UUID`, `COOLIFY_DATABASE_STACK_UUID` and
+    `COOLIFY_CONVERTER_STACK_UUID`.
 
 ## Rolling back
 
-Every image stays in GHCR under its commit's tag. To go back, set the
-stack's tag variable in Coolify to an earlier `sha-<commit>` and redeploy
-the resource, or re-run an earlier successful run of the stack's workflow.
-A rollback of the server does not undo its database migrations.
+Every image stays in GHCR under its commit's tag. To go back, set the tag in
+`/srv/olauda/<stack>/images.env` to an earlier `sha-<commit>` and run
+`olauda up <stack>`. Unused images built in the last week stay on the
+server; an older one needs a `docker login ghcr.io` with a GitHub token that
+may read packages. The next deployment of the stack keeps that tag for every image it
+does not build anew. A rollback of the server does not undo its database
+migrations.

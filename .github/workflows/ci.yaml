@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 jobs:
-  # The Compose stacks Coolify deploys and the backup script they run.
+  # The Compose stacks, the server's scripts and the backup script.
   deploy:
     runs-on: ubuntu-latest
     steps:
@@ -32,12 +32,22 @@ jobs:
 
       - name: Compose files are valid
         run: |
-          for stack in deploy/*.compose.yaml; do
+          for stack in deploy/*/compose.yaml; do
             docker compose --file "$stack" config --no-interpolate --quiet
           done
 
-      - name: Backup script
-        run: shellcheck database/backup/backup.sh
+      - name: Caddyfile is valid
+        env:
+          ACME_EMAIL: ci@example.com
+          API_DOMAIN: api.example.com
+          APP_DOMAIN: app.example.com
+          HOMEPAGE_DOMAINS: example.com, www.example.com
+        run: |
+          docker compose --file deploy/proxy/compose.yaml run --rm --no-deps --no-TTY \
+            caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+      - name: Shell scripts
+        run: shellcheck database/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh
 
   server:
     runs-on: ubuntu-latest
