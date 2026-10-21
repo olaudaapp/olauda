@@ -388,6 +388,35 @@ export function useDockedActionsMorph(
     if (moving) schedule();
   }
 
+  /**
+   * Lets something else carry `button` off, such as the tab bar growing out
+   * of it, so it leaves the dock without fading out on its own.
+   */
+  function release(button: HTMLButtonElement) {
+    known.delete(button);
+    const ghost = ghostOf(button);
+    if (ghost) removeGhost(ghost);
+  }
+
+  /**
+   * Keeps an arriving `button` out of sight for something else to bring in,
+   * such as the tab bar collapsing into it, until the returned function shows
+   * it where it then stands.
+   */
+  function holdBack(button: HTMLButtonElement) {
+    const remember = () => {
+      const dock = dockTarget.value;
+      if (!dock?.contains(button)) return;
+      known.set(button, { box: boxInDock(dock, button), look: lookOf(button) });
+    };
+    remember();
+    button.style.opacity = '0';
+    return () => {
+      button.style.removeProperty('opacity');
+      remember();
+    };
+  }
+
   /** Draws `ghost` at `time`; false once it has landed or left. */
   function paint(dock: HTMLElement, ghost: Ghost, time: number) {
     if (ghost.target) {
@@ -440,4 +469,6 @@ export function useDockedActionsMorph(
     else removeGhost(ghost);
     return false;
   }
+
+  return { release, holdBack };
 }
