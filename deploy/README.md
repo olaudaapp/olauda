@@ -111,6 +111,11 @@ tags are filled in by the workflows.
 | `MAXMIND_LICENSE_KEY` | For the GeoIP service |
 | Every other required variable | As the server's `.env.example` describes them |
 
+In the app stack, turn off **Escape special characters in labels**. Coolify
+otherwise doubles every `$` in a label, and the label that tells the proxy
+which network to use (see Networks) keeps `${COOLIFY_RESOURCE_UUID}` as text
+instead of the stack's network.
+
 Domains, per service of the app stack, with the port the service listens on:
 `server` on 3000, `app` on 80, `homepage` on 3001. `geoip-service` gets no
 domain; only the server calls it.
