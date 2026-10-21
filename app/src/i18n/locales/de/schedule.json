@@ -18,6 +18,7 @@
     "public": "Feiertag",
     "school": "Schulferien"
   },
+  "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Beginnt morgen | Beginnt in {count} Tagen",
   "school_starts_in": "Morgen beginnt die Schule | Noch {count} Tage bis Schulbeginn",
   "help": {

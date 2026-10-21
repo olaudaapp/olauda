@@ -6,6 +6,7 @@ import {
   isoDate,
   parseIsoDate,
 } from '@/modules/schedule/utils/weekday';
+import type { MonthWeek } from './monthWeeks';
 
 /** Days next to each other on the same holiday, which share one cell. */
 export interface HolidayRun {
@@ -125,4 +126,39 @@ export function holidayRuns(
     runs.push(previous);
   });
   return runs;
+}
+
+/** A day off in the month view, and whether the days beside it in its row are too. */
+export interface MonthHoliday {
+  holiday: Holiday;
+  joinsPrevious: boolean;
+  joinsNext: boolean;
+}
+
+/**
+ * The days off among a month's school days, by YYYY-MM-DD date. Days off next
+ * to each other in a row join whichever holidays they fall on, as no school
+ * runs on through them. The days of the months around stay out, as the month
+ * view hides them.
+ */
+export function monthHolidaysOf(
+  weeks: readonly MonthWeek[],
+  holidays: readonly Holiday[],
+): Map<string, MonthHoliday> {
+  const byDate = new Map<string, MonthHoliday>();
+  weeks.forEach(({ days }) => {
+    const holidayOfDay = days.map((day) =>
+      day.inMonth ? holidayOn(holidays, day.iso) : undefined,
+    );
+    days.forEach((day, index) => {
+      const holiday = holidayOfDay[index];
+      if (!holiday) return;
+      byDate.set(day.iso, {
+        holiday,
+        joinsPrevious: !!holidayOfDay[index - 1],
+        joinsNext: !!holidayOfDay[index + 1],
+      });
+    });
+  });
+  return byDate;
 }

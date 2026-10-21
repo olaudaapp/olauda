@@ -18,6 +18,7 @@
     "public": "Public holiday",
     "school": "School holidays"
   },
+  "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Starts tomorrow | Starts in {count} days",
   "school_starts_in": "School starts tomorrow | {count} days until school starts",
   "help": {
