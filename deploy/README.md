@@ -88,7 +88,8 @@ tags are filled in by the workflows.
 | Variable | Value |
 |---|---|
 | `POSTGRES_PASSWORD` | Random and URL-safe, for example `openssl rand -hex 32` |
-| `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET` | The bucket's S3 endpoint, region (`auto` if it has none) and name |
+| `BACKUP_S3_PROVIDER` | rclone's name for the provider: `Cloudflare` for R2, `Hetzner`, `AWS`; `Other` by default |
+| `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET` | The bucket's S3 endpoint, region (`auto` for R2) and name; for R2 the endpoint is `https://<account-id>.eu.r2.cloudflarestorage.com` for a bucket in the EU jurisdiction |
 | `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | A key that may write and delete in that bucket only |
 | `BACKUP_ENCRYPTION_PASSPHRASE` | Random and long; keep a copy outside the server, as no backup can be read without it |
 | `BACKUP_TIME`, `BACKUP_RETENTION_DAYS`, `BACKUP_S3_PREFIX` | Optional: `03:00` UTC, `30` days and `olauda` by default |
