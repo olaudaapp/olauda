@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
+import { RouterLink, type RouteLocationRaw } from 'vue-router';
 
 defineOptions({
   inheritAttrs: false,
@@ -11,6 +12,8 @@ withDefaults(
     label?: string;
     shortcut?: string[];
     page?: boolean;
+    /** Makes it a link to that page, which can open in a new tab. */
+    to?: RouteLocationRaw;
     expanded?: boolean;
     active?: boolean;
   }>(),
@@ -29,9 +32,11 @@ withDefaults(
     :shortcut="shortcut"
     :disabled="!label"
   >
-    <button
+    <component
+      :is="to ? RouterLink : 'button'"
       v-wave
       v-bind="$attrs"
+      :to="to"
       :aria-current="page && active ? 'page' : undefined"
       class="group relative gap-0 items-center flex px-3 py-2.5 lg:p-2.5! min-h-10 min-w-10 text-on-ghost-muted hover:text-on-ghost rounded-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover transition-hover cursor-pointer outline-none w-full touch-target after:min-w-[calc(100%+24px)]"
       :class="{
@@ -53,6 +58,6 @@ withDefaults(
       >
         {{ label }}
       </span>
-    </button>
+    </component>
   </BaseTooltip>
 </template>
