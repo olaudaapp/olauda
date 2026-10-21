@@ -1,0 +1,51 @@
+<script setup lang="ts">
+/*
+ * A date as the day picker and the month view both draw it, so a row of the
+ * month view turns into the picker without a seam. Its parent is the `group`
+ * that is pressed and focused.
+ */
+withDefaults(
+  defineProps<{
+    label: string;
+    isToday?: boolean;
+    /** Circled in: the picked day, or today among the months. */
+    isFilled?: boolean;
+  }>(),
+  { isToday: false, isFilled: false },
+);
+</script>
+
+<template>
+  <span
+    data-day-circle
+    class="relative isolate flex size-10 items-center justify-center rounded-full text-lg tabular-nums transition-[scale] duration-150 ease-out group-active:scale-90 group-focus-visible:ring-2 group-has-focus-visible:ring-2 group-focus-visible:ring-focus group-has-focus-visible:ring-focus motion-reduce:transition-none"
+  >
+    <!-- Grows in on a settling curve but shrinks away quickly, so a tap answers at once without the outgoing circle lingering. -->
+    <span
+      class="absolute inset-0 -z-1 rounded-full transition-[scale,opacity] motion-reduce:transition-none"
+      :class="[
+        isToday ? 'bg-accent' : 'bg-action',
+        isFilled
+          ? 'scale-100 opacity-100 duration-400 ease-(--ease-settle)'
+          : 'scale-0 opacity-0 duration-200 ease-out',
+      ]"
+      aria-hidden="true"
+    />
+    <span
+      class="transition-colors motion-reduce:transition-none"
+      :class="
+        isFilled
+          ? [
+              'font-bold duration-200',
+              isToday ? 'text-on-accent' : 'text-on-action',
+            ]
+          : [
+              'duration-150',
+              isToday ? 'text-accent font-bold' : 'text-on-ghost font-medium',
+            ]
+      "
+    >
+      {{ label }}
+    </span>
+  </span>
+</template>
