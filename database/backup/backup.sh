@@ -14,6 +14,8 @@ set -euo pipefail
 : "${BACKUP_S3_ACCESS_KEY_ID:?}"
 : "${BACKUP_S3_SECRET_ACCESS_KEY:?}"
 : "${BACKUP_ENCRYPTION_PASSPHRASE:?}"
+# rclone's name for the storage provider, such as Cloudflare, Hetzner or AWS.
+BACKUP_S3_PROVIDER="${BACKUP_S3_PROVIDER:-Other}"
 BACKUP_S3_REGION="${BACKUP_S3_REGION:-auto}"
 BACKUP_S3_PREFIX="${BACKUP_S3_PREFIX:-olauda}"
 BACKUP_TIME="${BACKUP_TIME:-03:00}"
@@ -26,7 +28,7 @@ readonly WORKER=database-backup
 # `vault` encrypts what goes into it. File names stay readable, so backups
 # can be listed and expired by age without the passphrase.
 export RCLONE_CONFIG_STORE_TYPE=s3
-export RCLONE_CONFIG_STORE_PROVIDER=Other
+export RCLONE_CONFIG_STORE_PROVIDER="$BACKUP_S3_PROVIDER"
 export RCLONE_CONFIG_STORE_ENDPOINT="$BACKUP_S3_ENDPOINT"
 export RCLONE_CONFIG_STORE_REGION="$BACKUP_S3_REGION"
 export RCLONE_CONFIG_STORE_ACCESS_KEY_ID="$BACKUP_S3_ACCESS_KEY_ID"

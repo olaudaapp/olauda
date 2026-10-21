@@ -32,6 +32,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?}@olauda-postgres:5432/postgres
+      BACKUP_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
       BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:?}
       BACKUP_S3_REGION: ${BACKUP_S3_REGION:-auto}
       BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:?}
