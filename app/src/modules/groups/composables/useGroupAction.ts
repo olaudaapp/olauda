@@ -1,4 +1,8 @@
-import { useRouter } from 'vue-router';
+import {
+  useRouter,
+  type RouteLocationNamedRaw,
+  type RouteRecordName,
+} from 'vue-router';
 import { useGroups } from './useGroups';
 import type { PermissionKey } from '@/modules/groups/types';
 
@@ -39,5 +43,11 @@ export function useGroupAction() {
     }
   };
 
-  return { withGroup, canStartAction };
+  /** Where `withGroup` leads a navigation to the group page `name`, for links. */
+  const groupPageRoute = (name: RouteRecordName): RouteLocationNamedRaw => {
+    const groupId = targetGroupId();
+    return groupId ? { name, params: { groupId } } : { name: 'groups' };
+  };
+
+  return { withGroup, canStartAction, groupPageRoute };
 }

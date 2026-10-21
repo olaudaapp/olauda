@@ -25,7 +25,7 @@ import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { storeToRefs } from 'pinia';
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { useLogout } from '@/modules/auth/composables/useLogout';
-import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
+import { useRoute } from 'vue-router';
 import AppSidebarButton from './AppSidebarButton.vue';
 import AppSidebarSection, {
   type SidebarSectionPage,
@@ -43,7 +43,6 @@ const { user, isSuperadmin } = storeToRefs(userStore);
 
 const { activeGroupId, contextGroupId, userGroups, checkPermission } =
   useGroups();
-const router = useRouter();
 const route = useRoute();
 
 const sidebarStore = useSidebarStore();
@@ -53,8 +52,8 @@ const taskFormModal = useTaskFormModal();
 const announcementsModal = useAnnouncementListModal();
 const { announcements } = storeToRefs(useAnnouncementStore());
 const createGroupModal = useCreateGroupModal();
-const { withGroup, canStartAction } = useGroupAction();
-const { openGroup } = useOpenGroup();
+const { withGroup, canStartAction, groupPageRoute } = useGroupAction();
+const { openGroupRoute } = useOpenGroup();
 const {
   navItems: adminNavItems,
   activeTab: activeAdminTab,
@@ -78,10 +77,6 @@ const showAnnouncements = computed(
 
 function toggleExpanded() {
   sidebarStore.toggle();
-}
-
-function handleNavigation(to: RouteLocationRaw) {
-  void router.push(to);
 }
 
 function handleTask() {
@@ -173,10 +168,6 @@ onMounted(() => {
   setupObserver();
 });
 
-function openGroupPage(name: string) {
-  withGroup((groupId) => handleNavigation({ name, params: { groupId } }));
-}
-
 onUnmounted(() => {
   resizeObserver?.disconnect();
 });
@@ -243,7 +234,7 @@ onUnmounted(() => {
           :expanded="isExpanded"
           :active="$route.name === 'group-dashboard'"
           :icon="House"
-          @click="openGroupPage('group-dashboard')"
+          :to="groupPageRoute('group-dashboard')"
         />
 
         <AppSidebarButton
@@ -251,7 +242,7 @@ onUnmounted(() => {
           :expanded="isExpanded"
           :active="$route.meta.navItem === 'group-tasks'"
           :icon="ListTodo"
-          @click="openGroupPage('group-tasks')"
+          :to="groupPageRoute('group-tasks')"
         />
 
         <AppSidebarButton
@@ -259,7 +250,7 @@ onUnmounted(() => {
           :expanded="isExpanded"
           :active="$route.meta.navItem === 'group-schedule'"
           :icon="CalendarDays"
-          @click="openGroupPage('group-schedule')"
+          :to="groupPageRoute('group-schedule')"
         />
 
         <AppSidebarButton
@@ -268,7 +259,7 @@ onUnmounted(() => {
           :expanded="isExpanded"
           :active="$route.name === 'group-admin'"
           :icon="Settings"
-          @click="openGroupPage('group-admin')"
+          :to="groupPageRoute('group-admin')"
         />
       </div>
 
@@ -278,7 +269,7 @@ onUnmounted(() => {
           :expanded="isExpanded"
           :active="$route.name === 'groups'"
           :icon="UsersRound"
-          @click="handleNavigation({ name: 'groups' })"
+          :to="{ name: 'groups' }"
         />
 
         <AppSidebarButton
@@ -286,7 +277,7 @@ onUnmounted(() => {
           :expanded="isExpanded"
           :active="$route.name === 'private-todos'"
           :icon="LockIcon"
-          @click="handleNavigation({ name: 'private-todos' })"
+          :to="{ name: 'private-todos' }"
         />
 
         <AppSidebarSection
@@ -297,7 +288,7 @@ onUnmounted(() => {
           :active-page-id="activeAdminTab"
           :open="isInAdminArea"
           :expanded="isExpanded"
-          @open="handleNavigation({ name: 'super-admin' })"
+          :to="{ name: 'super-admin' }"
           @select="selectAdminTab"
         />
       </div>
@@ -320,11 +311,12 @@ onUnmounted(() => {
           :content="group.name"
           placement="right"
         >
-          <button
+          <RouterLink
             v-wave
+            :to="openGroupRoute(group.id, 'group-tasks')"
+            :aria-current="activeGroupId === group.id ? 'true' : undefined"
             :class="activeGroupId === group.id ? 'active' : ''"
             class="group relative gap-0 items-center flex p-1 text-on-ghost-muted hover:text-on-ghost rounded-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover transition-hover cursor-pointer outline-none w-full touch-target after:min-w-[calc(100%+24px)] after:min-h-12"
-            @click="openGroup(group.id, 'group-tasks')"
           >
             <span
               class="absolute transition-[max-height,width,top,opacity] duration-200 -left-2.5 group-[.active]:top-0 group-hover:top-[25%] top-[45%] bottom-0 w-0.5 opacity-0 group-[.active]:w-1 group-hover:w-1 group-[.active]:opacity-100 group-hover:opacity-100 group-[.active]:max-h-full group-hover:max-h-[50%] max-h-[10%] bg-action rounded-r-full"
@@ -340,7 +332,7 @@ onUnmounted(() => {
             >
               {{ group.name }}
             </span>
-          </button>
+          </RouterLink>
         </BaseTooltip>
 
         <AppSidebarButton

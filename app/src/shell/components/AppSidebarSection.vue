@@ -13,6 +13,8 @@ export interface SidebarSectionPage {
 defineProps<{
   label: string;
   icon: Component;
+  /** The page the section's own entry opens. */
+  to: RouteLocationRaw;
   pages: SidebarSectionPage[];
   activePageId: string | null;
   /** Whether the current route lies inside the section, which shows its pages. */
@@ -21,7 +23,6 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'open'): void;
   (e: 'select', id: string): void;
 }>();
 
@@ -57,7 +58,7 @@ function onPageClick(event: MouseEvent, id: string) {
       :expanded="expanded"
       :active="open"
       :page="!open"
-      @click="emit('open')"
+      :to="to"
     />
 
     <!-- Rows of 0fr to 1fr animate the list's height without measuring it. -->
