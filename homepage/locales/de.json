@@ -57,33 +57,13 @@
   "home": {
     "hero": {
       "title": "Deine Klasse, immer auf demselben Stand.",
-      "lede": "Olauda sammelt Hausaufgaben, Prüfungen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt. Eine Person trägt es ein, alle sehen es. Kostenlos und ohne Werbung.",
-      "invite_hint": "Du hast einen Einladungslink aus deiner Klasse? Öffne ihn einfach, dann bist du drin."
-    },
-    "day": {
-      "label": "Beispielstundenplan",
-      "today": "Heute",
-      "tomorrow": "Morgen",
-      "pick_day": "Tag anzeigen",
-      "caption": "Eine Beispielwoche, die nach deiner Uhr läuft. Während der Schulzeit zeigt die blaue Linie, wo dein Tag gerade steht.",
-      "now": "Jetzt",
-      "next": "Als Nächstes",
-      "room": "Raum {room}",
-      "gym": "Halle",
-      "canceled": "Ausfall",
-      "instead_of": "statt {value}",
-      "break": "{minutes} Min. Pause",
-      "break_left": "Pause, noch {minutes} Min.",
-      "homework": "Hausaufgabe fällig: {title}",
-      "exam": "Prüfung: {title}",
-      "current_time": "Aktuelle Uhrzeit"
-    },
-    "tasks": {
-      "reading": "Kapitel 4 lesen",
-      "vocab": "Vokabeln, Unit 5",
-      "essay": "erster Entwurf der Erörterung",
-      "maths_test": "quadratische Funktionen",
-      "worksheet": "Arbeitsblatt, Seite 34"
+      "lede": "Olauda sammelt Hausaufgaben, Prüfungen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt.",
+      "invite_hint": "Du hast einen Einladungslink aus deiner Klasse? Öffne ihn einfach, dann bist du drin.",
+      "facts": {
+        "share": "Eine Person trägt ein",
+        "see": "Alle sehen es sofort",
+        "free": "Kostenlos, ohne Werbung"
+      }
     },
     "everyone": {
       "title": "Einmal eingetragen. Für alle da.",

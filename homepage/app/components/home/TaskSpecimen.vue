@@ -1,6 +1,19 @@
 <script setup lang="ts">
 import { Check, Lock, Pin } from '@lucide/vue';
-import type { DemoSubject } from '~/utils/demoWeek';
+
+type DemoSubject =
+  | 'german'
+  | 'maths'
+  | 'english'
+  | 'biology'
+  | 'history'
+  | 'geography'
+  | 'physics'
+  | 'chemistry'
+  | 'politics'
+  | 'art'
+  | 'music'
+  | 'sport';
 
 type Scope = 'mine' | 'all';
 
