@@ -63,6 +63,43 @@ olauda compose database exec postgres psql -U postgres
 olauda compose platform restart homepage
 ```
 
+## Logs
+
+Every service writes to stdout and stderr, and Docker hands that to the
+systemd journal of the server (`log-driver: journald` in
+`/etc/docker/daemon.json`). The journal keeps it for 28 days, or up to 1 GB
+(`/etc/systemd/journald.conf.d/olauda.conf`), whichever ends first. The
+journal belongs to the server, not to a container, so a deployment that
+recreates a container keeps its logs.
+
+The server writes JSON, one event per line. The other services keep the
+formats they ship with.
+
+```bash
+journalctl -f CONTAINER_NAME=olauda-platform-server-1          # follow one service live
+journalctl CONTAINER_NAME=olauda-proxy-caddy-1 --since "2 hours ago"
+journalctl CONTAINER_NAME=olauda-platform-server-1 -o cat | jq  # the server's JSON, with jq installed
+journalctl --disk-usage                                         # what the journal holds now
+olauda compose platform logs -f server                          # the same, through Compose
+```
+
+The container names follow `olauda-<stack>-<service>-1`.
+
+**Moving an existing server.** A container keeps the log driver it was
+created with, so a server whose containers started before this change keeps
+their `json-file` logs until each is recreated. Run `bootstrap.sh` as above,
+then recreate each stack once. The database stack needs approval, and the
+database restarts, so it can wait until its next change:
+
+```bash
+olauda compose proxy up --detach --force-recreate
+olauda compose converter up --detach --force-recreate
+olauda compose platform up --detach --force-recreate
+```
+
+Until then `docker logs` still reads the old files, and they go with the
+containers.
+
 ## Networks
 
 - `olauda-proxy` (created by the proxy stack): Caddy and the platform
@@ -192,10 +229,11 @@ After editing a `.env`, `olauda up <stack>` applies it.
    ssh root@<host> "bash /root/olauda-host/bootstrap.sh '$(cat olauda-deploy.pub)'"
    ```
 
-   It installs Docker if it is missing, limits container logs, turns on
-   automatic security updates, creates the `deploy` user with the key, and
-   creates `/srv/olauda/<stack>/` with an empty `.env` each. Run it again
-   whenever `deploy/host` changes; it keeps every `.env`.
+   It installs Docker if it is missing, sends container logs to the journal
+   for 28 days (see [Logs](#logs)), turns on automatic security updates,
+   creates the `deploy` user with the key, and creates `/srv/olauda/<stack>/`
+   with an empty `.env` each. Run it again whenever `deploy/host` changes; it
+   keeps every `.env`.
 4. Fill in each stack's `.env` (`nano /srv/olauda/<stack>/.env`).
 5. Run **Deploy Proxy Stack**, **Deploy Database Stack** (approve it),
    **Deploy Converter Stack**, then **Deploy Platform Stack** in GitHub

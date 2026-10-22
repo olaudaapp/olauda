@@ -25,17 +25,39 @@ if ! command -v docker > /dev/null; then
 fi
 docker compose version > /dev/null || { echo "The Docker Compose plugin is missing." >&2; exit 1; }
 
-# Docker keeps container logs forever unless told otherwise. Only a missing
-# file is written, as changing it needs a Docker restart, which restarts
-# every container.
-if [ ! -f /etc/docker/daemon.json ]; then
-  echo "Limiting container logs."
-  cat > /etc/docker/daemon.json <<'EOF'
-{
-  "log-driver": "json-file",
-  "log-opts": { "max-size": "10m", "max-file": "5" }
+# Container logs go to the systemd journal rather than a file per container,
+# which a deployment recreates along with the container. The journal keeps
+# them for 28 days, as the other retention periods do, and up to 1 GB.
+# `Storage=persistent` keeps them across reboots.
+readonly JOURNALD_CONF=/etc/systemd/journald.conf.d/olauda.conf
+readonly JOURNALD_SETTINGS='[Journal]
+Storage=persistent
+SystemMaxUse=1G
+MaxRetentionSec=28day'
+
+# Writes a file only when its content changes, and succeeds when it did.
+write_changed() {
+  local path=$1 content=$2
+  if [ -f "$path" ] && [ "$(cat "$path")" = "$content" ]; then
+    return 1
+  fi
+  install -d "$(dirname "$path")"
+  printf '%s\n' "$content" > "$path"
 }
-EOF
+
+if write_changed "$JOURNALD_CONF" "$JOURNALD_SETTINGS"; then
+  echo "Keeping container logs in the journal for 28 days."
+  systemctl restart systemd-journald
+fi
+
+# Written when missing, and replaced when it still holds the json-file
+# setting an earlier bootstrap wrote. Any other daemon.json is left alone.
+# Changing it needs a Docker restart, which restarts every container. A
+# container keeps the log driver it was created with, so it moves to the
+# journal when it is next recreated (see deploy/README.md).
+if [ ! -f /etc/docker/daemon.json ] || grep -q '"log-driver": "json-file"' /etc/docker/daemon.json; then
+  echo "Sending container logs to the journal."
+  printf '%s\n' '{' '  "log-driver": "journald"' '}' > /etc/docker/daemon.json
   systemctl restart docker
 fi
 
