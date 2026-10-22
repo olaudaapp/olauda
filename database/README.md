@@ -53,7 +53,7 @@ nobody ever used after a day. Files of reported tasks stay until the report
 is dealt with (`report_attachments`).
 
 The superadmin overview shows, per job, how many rows it should already have
-removed (`cleanup_job_backlog()`), the asset sweep and the backup included;
+removed (`background_job_backlog()`), the asset sweep and the backup included;
 anything above zero means the job is not running.
 
 ## Backups
@@ -107,7 +107,7 @@ FROM cron.job_run_details
 ORDER BY start_time DESC LIMIT 20;
 
 -- Rows each job should already have removed (all 0 when healthy)
-SELECT * FROM public.cleanup_job_backlog();
+SELECT * FROM public.background_job_backlog();
 ```
 
 ## Major upgrades (for example 18 to 19)

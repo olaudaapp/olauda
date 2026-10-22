@@ -183,16 +183,18 @@ pub async fn get_email_quota(
 
 #[utoipa::path(
     get,
-    path = "/admin/cleanup-jobs",
+    path = "/admin/background-jobs",
     tag = "admin",
-    responses((status = 200, body = Vec<CleanupJobDto>)),
+    responses((status = 200, body = Vec<BackgroundJobDto>)),
 )]
-pub async fn get_cleanup_jobs(
+pub async fn get_background_jobs(
     State(s): State<AppState>,
     _: SuperAdmin,
-) -> AppResult<Json<Vec<CleanupJobDto>>> {
+) -> AppResult<Json<Vec<BackgroundJobDto>>> {
     Ok(Json(
-        SuperAdminService::from_state(&s).get_cleanup_jobs().await?,
+        SuperAdminService::from_state(&s)
+            .get_background_jobs()
+            .await?,
     ))
 }
 
