@@ -409,11 +409,12 @@ impl From<EmailQuota> for EmailQuotaDto {
     }
 }
 
-/// A pg_cron cleanup (or the asset worker), named as scheduled, with the rows
-/// it should already have removed. Anything above zero means it is not running.
+/// A scheduled background job (a pg_cron cleanup, the asset sweep or the backup), named as
+/// scheduled, with the rows it should already have removed. Anything above zero means it is
+/// not running.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CleanupJobDto {
+pub struct BackgroundJobDto {
     pub job: String,
     pub overdue_count: i64,
 }

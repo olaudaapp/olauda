@@ -5231,12 +5231,12 @@
         }
       }
     },
-    "/admin/cleanup-jobs": {
+    "/admin/background-jobs": {
       "get": {
         "tags": [
           "admin"
         ],
-        "operationId": "get_cleanup_jobs",
+        "operationId": "get_background_jobs",
         "responses": {
           "200": {
             "description": "OK",
@@ -5245,7 +5245,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/CleanupJobDto"
+                    "$ref": "#/components/schemas/BackgroundJobDto"
                   }
                 }
               }
@@ -6982,6 +6982,23 @@
           }
         }
       },
+      "BackgroundJobDto": {
+        "type": "object",
+        "description": "A scheduled background job (a pg_cron cleanup, the asset sweep or the backup), named as\nscheduled, with the rows it should already have removed. Anything above zero means it is\nnot running.",
+        "required": [
+          "job",
+          "overdueCount"
+        ],
+        "properties": {
+          "job": {
+            "type": "string"
+          },
+          "overdueCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "BannedMemberDto": {
         "type": "object",
         "required": [
@@ -7065,23 +7082,6 @@
           },
           "newPassword": {
             "type": "string"
-          }
-        }
-      },
-      "CleanupJobDto": {
-        "type": "object",
-        "description": "A pg_cron cleanup (or the asset worker), named as scheduled, with the rows\nit should already have removed. Anything above zero means it is not running.",
-        "required": [
-          "job",
-          "overdueCount"
-        ],
-        "properties": {
-          "job": {
-            "type": "string"
-          },
-          "overdueCount": {
-            "type": "integer",
-            "format": "int64"
           }
         }
       },

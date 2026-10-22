@@ -2103,14 +2103,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/cleanup-jobs": {
+    "/admin/background-jobs": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["get_cleanup_jobs"];
+        get: operations["get_background_jobs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2676,6 +2676,16 @@ export interface components {
             perUploader: number;
             total: number;
         };
+        /**
+         * @description A scheduled background job (a pg_cron cleanup, the asset sweep or the backup), named as
+         *     scheduled, with the rows it should already have removed. Anything above zero means it is
+         *     not running.
+         */
+        BackgroundJobDto: {
+            job: string;
+            /** Format: int64 */
+            overdueCount: number;
+        };
         BannedMemberDto: {
             /** Format: uuid */
             userId: string;
@@ -2699,15 +2709,6 @@ export interface components {
         ChangePasswordDto: {
             currentPassword: string;
             newPassword: string;
-        };
-        /**
-         * @description A pg_cron cleanup (or the asset worker), named as scheduled, with the rows
-         *     it should already have removed. Anything above zero means it is not running.
-         */
-        CleanupJobDto: {
-            job: string;
-            /** Format: int64 */
-            overdueCount: number;
         };
         /**
          * @description App opens of the last 28 days by what they came from, every kind listed
@@ -4091,13 +4092,13 @@ export type AnnouncementDto = components['schemas']['AnnouncementDto'];
 export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];
 export type AttachmentQuota = components['schemas']['AttachmentQuota'];
+export type BackgroundJobDto = components['schemas']['BackgroundJobDto'];
 export type BannedMemberDto = components['schemas']['BannedMemberDto'];
 export type BrowserKind = components['schemas']['BrowserKind'];
 export type BrowserOpens = components['schemas']['BrowserOpens'];
 export type ChangeMemberRoleDto = components['schemas']['ChangeMemberRoleDto'];
 export type ChangeMembershipRoleDto = components['schemas']['ChangeMembershipRoleDto'];
 export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
-export type CleanupJobDto = components['schemas']['CleanupJobDto'];
 export type ClientStatsDto = components['schemas']['ClientStatsDto'];
 export type ConfirmSignUpDto = components['schemas']['ConfirmSignUpDto'];
 export type ConversionDto = components['schemas']['ConversionDto'];
@@ -8507,7 +8508,7 @@ export interface operations {
             };
         };
     };
-    get_cleanup_jobs: {
+    get_background_jobs: {
         parameters: {
             query?: never;
             header?: never;
@@ -8522,7 +8523,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CleanupJobDto"][];
+                    "application/json": components["schemas"]["BackgroundJobDto"][];
                 };
             };
             /** @description The request failed */

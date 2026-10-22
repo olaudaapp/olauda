@@ -358,14 +358,14 @@ impl SuperAdminService {
         })
     }
 
-    /// Whether each scheduled cleanup keeps up, judged by the rows it should
+    /// Whether each scheduled background job keeps up, judged by the rows it should
     /// already have removed. That is what the retention promised in the privacy
     /// policy depends on, and unlike pg_cron's run history (the `cron` schema)
     /// it exists in every environment, including ones without pg_cron.
-    pub async fn get_cleanup_jobs(&self) -> AppResult<Vec<CleanupJobDto>> {
+    pub async fn get_background_jobs(&self) -> AppResult<Vec<BackgroundJobDto>> {
         let jobs = sqlx::query_as!(
-            CleanupJobDto,
-            r#"SELECT job AS "job!", overdue AS "overdue_count!" FROM cleanup_job_backlog()"#
+            BackgroundJobDto,
+            r#"SELECT job AS "job!", overdue AS "overdue_count!" FROM background_job_backlog()"#
         )
         .fetch_all(&self.db)
         .await?;

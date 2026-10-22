@@ -17,7 +17,7 @@ pub fn router(state: AppState) -> OpenApiRouter<AppState> {
         .routes(routes!(get_server_metrics))
         .routes(routes!(get_email_activity))
         .routes(routes!(get_email_quota))
-        .routes(routes!(get_cleanup_jobs))
+        .routes(routes!(get_background_jobs))
         .routes(routes!(get_events))
         .routes(routes!(list_admin_groups))
         .routes(routes!(get_admin_group, delete_admin_group))

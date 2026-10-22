@@ -5,7 +5,7 @@ import type {
   AdminGroupDto,
   AdminSystemAnnouncementDto,
   AdminUserDto,
-  CleanupJobDto,
+  BackgroundJobDto,
   DailyActivityDto,
   EmailActivityDto,
   EmailQuotaDto,
@@ -41,8 +41,8 @@ export interface ListWindow<T> {
 export type AdminStats = StatsDto;
 
 /** A scheduled background job (a cleanup, the asset sweep or the backup), named
- * as in `cleanup_job_backlog()`, with the rows it should already have removed. */
-export type BackgroundJob = CleanupJobDto;
+ * as in `background_job_backlog()`, with the rows it should already have removed. */
+export type BackgroundJob = BackgroundJobDto;
 
 export type EventOutcome = Outcome;
 

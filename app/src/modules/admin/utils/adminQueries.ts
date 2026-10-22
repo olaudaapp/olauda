@@ -152,7 +152,8 @@ export const emailQuotaQuery = () =>
 export const backgroundJobsQuery = () =>
   queryOptions({
     queryKey: adminKeys.backgroundJobs(),
-    queryFn: ({ signal }) => unwrap(api.GET('/admin/cleanup-jobs', { signal })),
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/admin/background-jobs', { signal })),
     refetchInterval: LIVE_POLL_MS,
   });
 
