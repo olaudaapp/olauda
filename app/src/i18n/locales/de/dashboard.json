@@ -3,8 +3,6 @@
   "description": "Der Tag auf einen Blick",
   "schedule": {
     "next_lesson": "Nächste Stunde",
-    "lesson_time": "{day}, {time}",
-    "room": "Raum {room}",
     "no_more_lessons": "Diese Woche keine weiteren Stunden.",
     "no_changes": "Diese Woche keine Planänderungen.",
     "empty": "Diese Gruppe hat noch keinen Stundenplan."

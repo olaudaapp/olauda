@@ -7,13 +7,14 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
-import { lessonDisplayName } from '@/modules/schedule/utils/lesson';
 import {
-  lessonMinutes,
-  formatMinuteRange,
-} from '@/modules/schedule/utils/slotTimes';
+  lessonDisplayName,
+  lessonsSlotRange,
+} from '@/modules/schedule/utils/lesson';
 import { findUpcomingLesson } from '@/modules/schedule/utils/upcomingLesson';
 import type { Lesson } from '@/modules/schedule/types';
+import ScheduleStartTimeColumn from '@/modules/schedule/components/ScheduleStartTimeColumn.vue';
+import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
 
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
@@ -33,6 +34,8 @@ const {
   schoolWeekSubstitutionsFailed,
   retrySubstitutions,
   scheduleConfig,
+  groupedLessons,
+  dayLayouts,
 } = useSchedule();
 
 const now = ref(new Date());
@@ -64,26 +67,37 @@ const upcomingLesson = computed(() =>
   ),
 );
 
-const formatDayName = (day: number): string => {
-  const date = new Date(Date.UTC(2024, 0, day, 12));
-  return new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(
-    date,
-  );
-};
+const getDisplayName = (lesson: Lesson): string =>
+  lessonDisplayName(lesson, t, te);
 
-/** The next lesson as a card: its subject, when it takes place and in which room. */
-const upcomingLessonCard = computed(() => {
+/*
+ * The upcoming lesson as its day's phone schedule shows it: the whole cell it
+ * shares with parallel courses, beside the time column of the rows it spans.
+ */
+const upcomingLessonPreview = computed(() => {
   const lesson = upcomingLesson.value;
   if (!lesson) return null;
+  const group = groupedLessons.value.find(({ lessons: groupLessons }) =>
+    groupLessons.includes(lesson),
+  );
+  const layout = dayLayouts.value.get(lesson.day);
+  if (!group || !layout) return null;
 
-  const { start, end } = lessonMinutes(scheduleConfig.value, lesson);
+  const { firstSlot, lastSlot } = lessonsSlotRange(group.lessons);
+  const firstRow = layout.gridRowOfSlot(firstSlot);
+  const lastRow = layout.gridRowOfSlot(lastSlot);
+  const rowOffset = firstRow - 1;
+  const rows = layout.rows
+    .filter((row) => row.gridRow >= firstRow && row.gridRow <= lastRow)
+    .map((row) => ({ ...row, gridRow: row.gridRow - rowOffset }));
+
   return {
-    name: lessonDisplayName(lesson, t, te),
-    when: t('dashboard.schedule.lesson_time', {
-      day: formatDayName(lesson.day),
-      time: formatMinuteRange({ start, end }),
-    }),
-    room: lesson.room,
+    group,
+    rows,
+    style: {
+      ...layout.groupStyle(group.lessons, 2),
+      gridRow: `1 / ${rows.length + 1}`,
+    },
   };
 });
 
@@ -100,8 +114,12 @@ const scheduleChanges = computed(() => {
   });
 });
 
-const getDisplayName = (lesson: Lesson): string =>
-  lessonDisplayName(lesson, t, te);
+const formatDayName = (day: number): string => {
+  const date = new Date(Date.UTC(2024, 0, day, 12));
+  return new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(
+    date,
+  );
+};
 
 const hasLessons = computed(() => lessons.value && lessons.value.length > 0);
 const canEditScheduleConfig = computed(() => checkPermission('edit_schedule'));
@@ -137,96 +155,114 @@ const isScheduleVisible = computed(() => {
 
     <div
       v-if="loadingSchedule || hasLessons"
-      class="flex flex-col gap-4 w-full max-w-192 mx-auto"
+      class="flex-1 flex flex-col gap-6 min-h-55"
     >
-      <div
-        v-if="loadingSchedule"
-        class="h-20 bg-surface-highlight rounded-xl animate-pulse"
-      ></div>
-
-      <div
-        v-else-if="upcomingLessonCard"
-        class="flex flex-col gap-1 rounded-xl bg-surface-highlight p-4"
-      >
-        <span class="text-sm text-on-ghost-muted">
+      <div>
+        <h3 class="mb-1!">
           {{ t('dashboard.schedule.next_lesson') }}
-        </span>
-        <span class="text-lg font-bold text-on-ghost">
-          {{ upcomingLessonCard.name }}
-        </span>
-        <span class="text-sm text-on-ghost-muted">
-          {{ upcomingLessonCard.when }}
-          <template v-if="upcomingLessonCard.room">
-            ·
-            {{
-              t('dashboard.schedule.room', { room: upcomingLessonCard.room })
-            }}
+        </h3>
+
+        <div class="relative">
+          <div
+            v-if="loadingSchedule"
+            class="h-20 bg-surface-highlight rounded-xl animate-pulse max-w-192 mx-auto"
+          ></div>
+
+          <template v-else>
+            <div
+              v-if="upcomingLessonPreview"
+              class="grid grid-cols-[2.5rem_1fr] gap-2 w-full max-w-192 mx-auto"
+            >
+              <ScheduleStartTimeColumn :rows="upcomingLessonPreview.rows" />
+
+              <ScheduleLessonGroup
+                :group="upcomingLessonPreview.group.lessons"
+                :get-display-name="getDisplayName"
+                :style="upcomingLessonPreview.style"
+              />
+            </div>
+
+            <div v-else class="p-4 text-center text-xs text-on-ghost-muted">
+              {{ t('dashboard.schedule.no_more_lessons') }}
+            </div>
           </template>
-        </span>
+        </div>
       </div>
 
-      <div v-else class="p-4 text-center text-xs text-on-ghost-muted">
-        {{ t('dashboard.schedule.no_more_lessons') }}
-      </div>
-
-      <div v-if="!loadingSchedule" class="flex flex-col">
+      <div class="flex-1 flex flex-col">
         <h3 class="mb-1!">
           {{ t('schedule.changes.title') }}
         </h3>
 
-        <div v-if="scheduleChanges.length > 0" class="flex flex-col">
+        <div class="relative flex-1 flex flex-col">
           <div
-            v-for="(change, index) in scheduleChanges"
-            :key="change.id"
-            class="flex max-sm:flex-col sm:items-center sm:justify-between sm:gap-3 py-3"
-            :class="
-              index !== scheduleChanges.length - 1
-                ? 'border-b border-ghost-border'
-                : ''
-            "
-          >
-            <div class="min-w-0">
-              <span class="text-base text-on-ghost font-medium">
-                {{
-                  t('schedule.period', {
-                    slot: change.slot,
-                  })
-                }}
-                {{ getDisplayName(change) }},
-                {{ formatDayName(change.day) }}
-              </span>
+            v-if="loadingSchedule"
+            class="h-16 w-full max-w-192 mx-auto bg-surface-highlight rounded-xl animate-pulse"
+          ></div>
+
+          <template v-else>
+            <div
+              v-if="scheduleChanges.length > 0"
+              class="flex flex-col w-full max-w-192 mx-auto"
+            >
+              <div
+                v-for="(change, index) in scheduleChanges"
+                :key="change.id"
+                class="flex max-sm:flex-col sm:items-center sm:justify-between sm:gap-3 py-3"
+                :class="
+                  index !== scheduleChanges.length - 1
+                    ? 'border-b border-ghost-border'
+                    : ''
+                "
+              >
+                <div class="min-w-0">
+                  <span class="text-base text-on-ghost font-medium">
+                    {{
+                      t('schedule.period', {
+                        slot: change.slot,
+                      })
+                    }}
+                    {{ getDisplayName(change) }},
+                    {{ formatDayName(change.day) }}
+                  </span>
+                </div>
+
+                <i18n-t
+                  v-if="change.room !== change._original?.room"
+                  keypath="schedule.room_change"
+                  tag="span"
+                  class="text-on-ghost-muted block"
+                >
+                  <template #room>
+                    <strong>{{ change.room }}</strong>
+                  </template>
+
+                  <template #original>
+                    {{ change._original?.room || '?' }}
+                  </template>
+                </i18n-t>
+
+                <span v-if="change.cancelled" class="font-bold text-danger">
+                  {{ t('schedule.cancelled') }}
+                </span>
+              </div>
             </div>
 
-            <i18n-t
-              v-if="change.room !== change._original?.room"
-              keypath="schedule.room_change"
-              tag="span"
-              class="text-on-ghost-muted block"
+            <BaseLoadError
+              v-else-if="schoolWeekSubstitutionsFailed"
+              class="w-full max-w-192 mx-auto"
+              @retry="retrySubstitutions"
             >
-              <template #room>
-                <strong>{{ change.room }}</strong>
-              </template>
+              {{ t('schedule.errors.load_changes') }}
+            </BaseLoadError>
 
-              <template #original>
-                {{ change._original?.room || '?' }}
-              </template>
-            </i18n-t>
-
-            <span v-if="change.cancelled" class="font-bold text-danger">
-              {{ t('schedule.cancelled') }}
-            </span>
-          </div>
-        </div>
-
-        <BaseLoadError
-          v-else-if="schoolWeekSubstitutionsFailed"
-          @retry="retrySubstitutions"
-        >
-          {{ t('schedule.errors.load_changes') }}
-        </BaseLoadError>
-
-        <div v-else class="p-4 text-center text-xs text-on-ghost-muted">
-          {{ t('dashboard.schedule.no_changes') }}
+            <div
+              v-else
+              class="flex-1 flex items-center justify-center p-4 text-center text-xs text-on-ghost-muted"
+            >
+              {{ t('dashboard.schedule.no_changes') }}
+            </div>
+          </template>
         </div>
       </div>
     </div>
