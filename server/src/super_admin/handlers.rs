@@ -152,7 +152,7 @@ pub async fn get_server_metrics(
     _: SuperAdmin,
     Query(q): Query<ServerMetricsQuery>,
 ) -> AppResult<Json<ServerMetricsDto>> {
-    Ok(Json(read_server_metrics(&s.hetzner, q.range).await?))
+    Ok(Json(read_server_metrics(&s.db, &s.hetzner, q.range).await?))
 }
 
 #[utoipa::path(

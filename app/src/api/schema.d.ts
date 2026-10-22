@@ -3379,7 +3379,7 @@ export interface components {
         MemberRole: "owner" | "admin" | "moderator" | "user";
         /**
          * @description One sample of a time series: when it was taken, in Unix seconds, and its
-         *     value, which is `null` where Hetzner has no number and charts show a gap.
+         *     value, which is `null` where there is no number and charts show a gap.
          */
         MetricPoint: {
             /** Format: int64 */
@@ -3725,6 +3725,13 @@ export interface components {
             cpu: components["schemas"]["MetricPoint"][];
             networkIn: components["schemas"]["MetricPoint"][];
             networkOut: components["schemas"]["MetricPoint"][];
+            /** @description Bytes in use, the mean of the samples in each step; a gap where no sample fell. */
+            memory: components["schemas"]["MetricPoint"][];
+            /**
+             * Format: int64
+             * @description The memory the server has, in bytes; `null` until the first sample was taken.
+             */
+            memoryTotalBytes?: number | null;
         };
         SessionInfo: {
             /** Format: uuid */

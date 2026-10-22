@@ -549,6 +549,7 @@
       "28d": "28 Tage"
     },
     "cpu": "CPU-Auslastung",
+    "memory": "RAM-Auslastung",
     "usage": "Auslastung",
     "network": "Netzwerk",
     "received": "Empfangen",

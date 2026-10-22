@@ -8,7 +8,7 @@ use crate::common::{
     cloudinary::{Cloudinary, Delivery},
     email::{EmailActivity, EmailQuota},
     group_type::GroupType,
-    hetzner::MetricPoint,
+    metric::MetricPoint,
     name_generator::generate_user_name,
     pagination::{Limit, Offset, SortOrder},
     role::MemberRole,
@@ -420,7 +420,7 @@ pub struct BackgroundJobDto {
 }
 
 /// The time windows, ending now, that the server metrics can be shown for. A fixed set keeps
-/// every request to the Hetzner API small and predictable.
+/// every request to Hetzner and every read of the memory samples small and predictable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ToSchema)]
 pub enum MetricsRange {
     #[serde(rename = "1h")]
@@ -436,7 +436,7 @@ pub enum MetricsRange {
 impl MetricsRange {
     /// Samples per series whatever the window, enough for a smooth line at
     /// chart width without sending more points than there are pixels.
-    const SAMPLES: u32 = 240;
+    pub const SAMPLES: u32 = 240;
 
     pub const fn span(self) -> Duration {
         const HOUR: u64 = 60 * 60;
@@ -450,6 +450,11 @@ impl MetricsRange {
 
     pub fn step(self) -> Duration {
         self.span() / Self::SAMPLES
+    }
+
+    /// The step in whole seconds, which every window's step is.
+    pub fn step_secs(self) -> i64 {
+        i64::try_from(self.step().as_secs()).unwrap_or_default()
     }
 }
 
@@ -471,6 +476,10 @@ pub struct ServerMetricsDto {
     pub cpu: Vec<MetricPoint>,
     pub network_in: Vec<MetricPoint>,
     pub network_out: Vec<MetricPoint>,
+    /// Bytes in use, the mean of the samples in each step; a gap where no sample fell.
+    pub memory: Vec<MetricPoint>,
+    /// The memory the server has, in bytes; `null` until the first sample was taken.
+    pub memory_total_bytes: Option<i64>,
 }
 
 #[cfg(test)]

@@ -11,6 +11,7 @@ import {
 } from '@/modules/admin/composables/useServerMetrics';
 import {
   formatByteRate,
+  formatByteSize,
   formatPercent,
 } from '@/modules/admin/utils/metricFormat';
 
@@ -55,6 +56,13 @@ const charts = computed<MetricChart[]>(() => {
         { label: t('admin.server.sent'), points: m.networkOut },
       ],
       format: formatRate,
+    },
+    {
+      key: 'memory',
+      title: t('admin.server.memory'),
+      series: [{ label: t('admin.server.usage'), points: m.memory }],
+      max: m.memoryTotalBytes ?? undefined,
+      format: (value) => formatByteSize(value, locale.value),
     },
   ];
 });

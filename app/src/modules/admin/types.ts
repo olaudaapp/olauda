@@ -76,7 +76,7 @@ export type EmailActivity = EmailActivityDto;
 /** Emails used in the current month of the Resend plan. */
 export type EmailQuota = EmailQuotaDto;
 
-/** The server's load over a window, as Hetzner measures it. */
+/** The server's load over a window: CPU and network as Hetzner measures them, memory as the server samples it. */
 export type ServerMetrics = ServerMetricsDto;
 
 export type MetricsRange =
