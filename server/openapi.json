@@ -5137,7 +5137,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "The time windows, ending now, that the server metrics can be shown for. A fixed set keeps\nevery request to the Hetzner API small and predictable.",
+              "description": "The time windows, ending now, that the server metrics can be shown for. A fixed set keeps\nevery request to Hetzner and every read of the memory samples small and predictable.",
               "enum": [
                 "1h",
                 "24h",
@@ -9132,7 +9132,7 @@
       },
       "MetricPoint": {
         "type": "object",
-        "description": "One sample of a time series: when it was taken, in Unix seconds, and its\nvalue, which is `null` where Hetzner has no number and charts show a gap.",
+        "description": "One sample of a time series: when it was taken, in Unix seconds, and its\nvalue, which is `null` where there is no number and charts show a gap.",
         "required": [
           "timestamp"
         ],
@@ -10127,7 +10127,8 @@
           "cpuCores",
           "cpu",
           "networkIn",
-          "networkOut"
+          "networkOut",
+          "memory"
         ],
         "properties": {
           "start": {
@@ -10160,6 +10161,21 @@
             "items": {
               "$ref": "#/components/schemas/MetricPoint"
             }
+          },
+          "memory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricPoint"
+            },
+            "description": "Bytes in use, the mean of the samples in each step; a gap where no sample fell."
+          },
+          "memoryTotalBytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "The memory the server has, in bytes; `null` until the first sample was taken."
           }
         }
       },

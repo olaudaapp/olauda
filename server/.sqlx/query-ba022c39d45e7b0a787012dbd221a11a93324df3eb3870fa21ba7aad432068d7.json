@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM server_memory_samples\n         WHERE sampled_at < now() - make_interval(secs => $1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ba022c39d45e7b0a787012dbd221a11a93324df3eb3870fa21ba7aad432068d7"
+}

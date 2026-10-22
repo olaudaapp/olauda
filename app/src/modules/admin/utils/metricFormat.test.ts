@@ -3,6 +3,7 @@ import {
   averageOf,
   totalOf,
   formatByteRate as formatByteRateRaw,
+  formatByteSize as formatByteSizeRaw,
   formatPercent as formatPercentRaw,
 } from './metricFormat';
 
@@ -10,6 +11,8 @@ import {
 const plainSpaces = (text: string) => text.replace(/\s/g, ' ');
 const formatByteRate = (value: number, locale: string) =>
   plainSpaces(formatByteRateRaw(value, locale));
+const formatByteSize = (value: number, locale: string) =>
+  plainSpaces(formatByteSizeRaw(value, locale));
 const formatPercent = (value: number, locale: string) =>
   plainSpaces(formatPercentRaw(value, locale));
 
@@ -31,6 +34,18 @@ describe('formatByteRate', () => {
 
   it('formats in the given locale', () => {
     expect(formatByteRate(1_500, 'de')).toBe('1,5 kB/s');
+  });
+});
+
+describe('formatByteSize', () => {
+  it('counts in binary steps, so 16 GiB of memory reads 16 GB', () => {
+    expect(formatByteSize(16 * 1024 ** 3, 'en')).toBe('16 GB');
+    expect(formatByteSize(6_512_068 * 1024, 'en')).toBe('6.2 GB');
+  });
+
+  it('picks the largest unit that keeps the number at or above one', () => {
+    expect(formatByteSize(512, 'en')).toBe('512 byte');
+    expect(formatByteSize(1536, 'de')).toBe('1,5 kB');
   });
 });
 

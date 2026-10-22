@@ -12,6 +12,7 @@ use crate::{
         email::{EmailService, EmailStatsError, SecurityNotice},
         group_type::GroupType,
         hetzner::{HetznerCloud, HetznerError},
+        metric::{MetricPoint, grid_points},
         pagination::{Window, search_params},
         role::{MemberRole, Role},
         wakeup::Wakeup,
@@ -27,9 +28,10 @@ use crate::{
     state::AppState,
     user::user_agent::{BrowserKind, DeviceKind},
 };
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use serde_json::json;
 use sqlx::PgPool;
+use std::collections::HashMap;
 use uuid::Uuid;
 
 const STATS_WINDOW_DAYS: i32 = 7;
@@ -40,20 +42,28 @@ const WEEKLY_RHYTHM_WEEKS: i32 = DAILY_ACTIVITY_DAYS / 7;
 /// Inactive beyond this; it spans all the activity that is kept.
 const ACCOUNT_ACTIVITY_WEEKS: i32 = DAILY_ACTIVITY_DAYS / 7;
 
-/// The server's load as Hetzner measures it, read on every request. The
-/// overview polls it, so each open overview costs two Hetzner calls per poll.
+/// The server's load over one window, read on every request. CPU and network
+/// come from Hetzner, which measures no memory: that comes from the samples
+/// the server records itself. The overview polls this, so each open overview
+/// costs two Hetzner calls and one read of the samples per poll.
 pub async fn read_server_metrics(
+    db: &PgPool,
     hetzner: &HetznerCloud,
     range: MetricsRange,
 ) -> AppResult<ServerMetricsDto> {
     let end = Utc::now();
     let start = end - range.span();
 
-    let (cpu_cores, metrics) = tokio::try_join!(
-        hetzner.server_cores(),
-        hetzner.server_metrics(start, end, range.step()),
-    )
-    .map_err(hetzner_failure)?;
+    let (cpu_cores, metrics, memory) = tokio::try_join!(
+        async { hetzner.server_cores().await.map_err(hetzner_failure) },
+        async {
+            hetzner
+                .server_metrics(start, end, range.step())
+                .await
+                .map_err(hetzner_failure)
+        },
+        read_memory(db, range, start),
+    )?;
 
     Ok(ServerMetricsDto {
         start: start.timestamp(),
@@ -62,6 +72,54 @@ pub async fn read_server_metrics(
         cpu: metrics.cpu,
         network_in: metrics.network_in,
         network_out: metrics.network_out,
+        memory: memory.used,
+        memory_total_bytes: memory.total_bytes,
+    })
+}
+
+struct ServerMemory {
+    used: Vec<MetricPoint>,
+    total_bytes: Option<i64>,
+}
+
+/// The mean used memory per step of the window, from the samples the server
+/// recorded. Steps are aligned to the epoch, so a window that starts mid-step
+/// shows that step from its start.
+async fn read_memory(
+    db: &PgPool,
+    range: MetricsRange,
+    start: DateTime<Utc>,
+) -> AppResult<ServerMemory> {
+    let step_secs = range.step_secs();
+    let first_bucket = start.timestamp() / step_secs;
+
+    let rows = sqlx::query!(
+        r#"SELECT floor(EXTRACT(EPOCH FROM sampled_at))::bigint / $1::bigint AS "bucket!",
+                  AVG(used_bytes)::float8 AS "used_bytes!",
+                  MAX(total_bytes) AS "total_bytes!"
+           FROM server_memory_samples
+           WHERE sampled_at >= to_timestamp($2::bigint)
+           GROUP BY 1"#,
+        step_secs,
+        first_bucket * step_secs,
+    )
+    .fetch_all(db)
+    .await?;
+
+    let total_bytes = rows.iter().map(|row| row.total_bytes).max();
+    let used_by_bucket: HashMap<i64, f64> = rows
+        .iter()
+        .map(|row| (row.bucket, row.used_bytes))
+        .collect();
+
+    Ok(ServerMemory {
+        used: grid_points(
+            first_bucket,
+            step_secs,
+            MetricsRange::SAMPLES,
+            &used_by_bucket,
+        ),
+        total_bytes,
     })
 }
 

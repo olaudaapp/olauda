@@ -76,6 +76,7 @@ async fn main() -> anyhow::Result<()> {
         state.asset_sweep.clone(),
     );
     assets::conversion::spawn(&state);
+    super_admin::memory_sampler::spawn(state.db.clone());
 
     let (api, _) = api::router(&state);
 

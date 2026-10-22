@@ -2,22 +2,15 @@
 //! deployment runs on. The API token never leaves the server: superadmins only
 //! receive the metrics read with it.
 
+use crate::common::metric::MetricPoint;
 use crate::config::HetznerConfig;
 use chrono::{DateTime, SecondsFormat, Utc};
 use reqwest::{Client, RequestBuilder, StatusCode};
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{Deserialize, de::DeserializeOwned};
 use std::{collections::HashMap, sync::Arc, time::Duration};
 use tokio::sync::OnceCell;
 
 const API_BASE: &str = "https://api.hetzner.cloud/v1";
-
-/// One sample of a time series: when it was taken, in Unix seconds, and its
-/// value, which is `null` where Hetzner has no number and charts show a gap.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, utoipa::ToSchema)]
-pub struct MetricPoint {
-    pub timestamp: i64,
-    pub value: Option<f64>,
-}
 
 /// The server's CPU and network series over one time window. CPU is in
 /// percent of one vCPU (so up to 100 per core), bandwidths in bytes per second.

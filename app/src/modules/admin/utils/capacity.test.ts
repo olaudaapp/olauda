@@ -8,6 +8,8 @@ const metrics = (cpuCores: number, values: (number | null)[]) => ({
   cpu: values.map((value, timestamp) => ({ timestamp, value })),
   networkIn: [],
   networkOut: [],
+  memory: [],
+  memoryTotalBytes: null,
 });
 
 describe('serverLoadShare', () => {

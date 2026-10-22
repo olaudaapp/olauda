@@ -549,6 +549,7 @@
       "28d": "28 days"
     },
     "cpu": "CPU Usage",
+    "memory": "Memory Usage",
     "usage": "Usage",
     "network": "Network",
     "received": "Received",

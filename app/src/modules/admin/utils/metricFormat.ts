@@ -1,10 +1,10 @@
-const BYTE_UNITS = [
+const BYTE_RATE_UNITS = [
   'byte-per-second',
   'kilobyte-per-second',
   'megabyte-per-second',
   'gigabyte-per-second',
 ] as const;
-const BYTES_PER_UNIT_STEP = 1000;
+const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
 
 const fractionDigitsOf = (value: number) => (value < 10 ? 1 : 0);
 
@@ -14,24 +14,44 @@ const shownValue = (value: number) => {
   return Math.round(value * scale) / scale;
 };
 
-/** A transfer rate in the largest decimal unit that keeps the shown number below 1000. */
-export function formatByteRate(bytesPerSecond: number, locale: string) {
-  const lastUnit = BYTE_UNITS.length - 1;
+/**
+ * The amount in the largest unit that keeps the shown number below `step`,
+ * formatted in the given locale.
+ */
+function formatScaled<Unit extends string>(
+  amount: number,
+  units: readonly Unit[],
+  step: number,
+  locale: string,
+) {
+  const lastUnit = units.length - 1;
   let unitIndex = 0;
   while (
     unitIndex < lastUnit &&
-    shownValue(bytesPerSecond / BYTES_PER_UNIT_STEP ** unitIndex) >=
-      BYTES_PER_UNIT_STEP
+    shownValue(amount / step ** unitIndex) >= step
   ) {
     unitIndex++;
   }
 
-  const value = bytesPerSecond / BYTES_PER_UNIT_STEP ** unitIndex;
+  const value = amount / step ** unitIndex;
   return value.toLocaleString(locale, {
     style: 'unit',
-    unit: BYTE_UNITS[unitIndex],
+    unit: units[unitIndex],
     maximumFractionDigits: fractionDigitsOf(value),
   });
+}
+
+/** A transfer rate in decimal units, the largest that keeps the shown number below 1000. */
+export function formatByteRate(bytesPerSecond: number, locale: string) {
+  return formatScaled(bytesPerSecond, BYTE_RATE_UNITS, 1000, locale);
+}
+
+/**
+ * An amount of memory in binary steps, as the operating system counts it, so
+ * 16 GB of RAM reads 16 GB rather than 17.
+ */
+export function formatByteSize(bytes: number, locale: string) {
+  return formatScaled(bytes, BYTE_UNITS, 1024, locale);
 }
 
 export function formatPercent(percent: number, locale: string) {
