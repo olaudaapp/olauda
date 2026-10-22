@@ -12,6 +12,7 @@ import {
 import { countOverdueJobs } from '@/modules/admin/utils/backgroundJobs';
 import {
   isNearCapacity,
+  memoryShare,
   serverLoadShare,
 } from '@/modules/admin/utils/capacity';
 import {
@@ -97,6 +98,20 @@ const serverTile = computed<StatusTile>(() => {
   };
 });
 
+const memoryTile = computed<StatusTile>(() => {
+  const metrics = metricsQuery.data.value;
+  const share = metrics ? memoryShare(metrics) : null;
+  return {
+    key: 'memory',
+    label: t('admin.server.memory'),
+    to: { name: 'admin-server' },
+    value: share === null ? null : percent(share),
+    tone: toneOf(share),
+    hint: t('admin.overview.status.server_average'),
+    share,
+  };
+});
+
 const backgroundJobsTile = computed<StatusTile>(() => {
   const jobs = jobsQuery.data.value;
   const overdue = jobs ? countOverdueJobs(jobs) : 0;
@@ -118,6 +133,7 @@ const tiles = computed(() => [
   emailTile.value,
   serverTile.value,
   backgroundJobsTile.value,
+  memoryTile.value,
 ]);
 </script>
 
