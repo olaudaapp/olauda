@@ -578,14 +578,13 @@
       "load": "Die E-Mail-Statistiken konnten nicht geladen werden."
     }
   },
-  "cleanup": {
-    "title": "Bereinigung",
-    "automatic": "Automatische Bereinigung",
+  "jobs": {
+    "title": "Hintergrundjobs",
     "ok": "OK",
     "all_ok": "Alles OK",
     "jobs_overdue": "{count} überfälliger Job | {count} überfällige Jobs",
     "overdue": "{count} überfällig",
-    "jobs": {
+    "kinds": {
       "cleanup-refresh-tokens": {
         "label": "Sitzungen",
         "rule": "Abgelaufene Anmeldungen, widerrufene nach 7 Tagen"
