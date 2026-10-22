@@ -71,22 +71,26 @@ watch(
 </script>
 
 <template>
-  <p class="text-base font-sans m-0! min-h-6">
-    <span class="text-on-ghost font-bold mr-2">{{
-      new Date().toLocaleDateString(locale, {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      })
-    }}</span>
-    <span
-      v-for="(char, index) in quoteGraphemes"
-      :key="index"
-      class="italic [font-synthesis-style:none] font-medium text-on-ghost-muted pr-1 -mr-1 transition-[opacity,filter,transform] duration-250"
-      :class="isVisible ? 'opacity-100 blur-none' : 'opacity-0 blur-[3px]'"
-      :style="{ transitionDelay: `${index * 6}ms` }"
-    >
-      {{ char }}
-    </span>
-  </p>
+  <div class="flex flex-col gap-1 font-sans">
+    <p class="text-sm font-medium text-on-ghost-muted m-0!">
+      {{
+        new Date().toLocaleDateString(locale, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })
+      }}
+    </p>
+    <p class="text-xl md:text-2xl font-semibold text-on-ghost m-0! min-h-7">
+      <span
+        v-for="(char, index) in quoteGraphemes"
+        :key="index"
+        class="italic [font-synthesis-style:none] pr-1 -mr-1 transition-[opacity,filter,transform] duration-250"
+        :class="isVisible ? 'opacity-100 blur-none' : 'opacity-0 blur-[3px]'"
+        :style="{ transitionDelay: `${index * 6}ms` }"
+      >
+        {{ char }}
+      </span>
+    </p>
+  </div>
 </template>
