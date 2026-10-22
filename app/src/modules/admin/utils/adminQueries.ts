@@ -31,7 +31,7 @@ export const adminKeys = {
   emails: () => [...adminKeys.all, 'emails'] as const,
   emailActivity: () => [...adminKeys.emails(), 'activity'] as const,
   emailQuota: () => [...adminKeys.emails(), 'quota'] as const,
-  cleanupJobs: () => [...adminKeys.all, 'cleanup-jobs'] as const,
+  backgroundJobs: () => [...adminKeys.all, 'background-jobs'] as const,
   events: () => [...adminKeys.all, 'events'] as const,
   eventLog: (query: EventLogQuery) => [...adminKeys.events(), query] as const,
   users: () => [...adminKeys.all, 'users'] as const,
@@ -149,9 +149,9 @@ export const emailQuotaQuery = () =>
     refetchInterval: SLOW_POLL_MS,
   });
 
-export const cleanupJobsQuery = () =>
+export const backgroundJobsQuery = () =>
   queryOptions({
-    queryKey: adminKeys.cleanupJobs(),
+    queryKey: adminKeys.backgroundJobs(),
     queryFn: ({ signal }) => unwrap(api.GET('/admin/cleanup-jobs', { signal })),
     refetchInterval: LIVE_POLL_MS,
   });
