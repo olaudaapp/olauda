@@ -195,8 +195,8 @@
           "a": "Sign in with a password, Google or a passkey, and turn on two-factor authentication with any authenticator app. You can see every device you're signed in on and sign them out."
         },
         {
-          "q": "I'm under 18. Can I use Olauda?",
-          "a": "Yes, as long as a parent or guardian agrees. You confirm that when you sign up."
+          "q": "I'm under 16. Can I use Olauda?",
+          "a": "No. Olauda is for people aged 16 and over. You confirm that you are at least 16 when you sign up."
         },
         {
           "q": "Can I take my data with me, or delete it?",
