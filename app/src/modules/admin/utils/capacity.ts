@@ -18,3 +18,13 @@ export function serverLoadShare({
   if (average === null || cpuCores <= 0) return null;
   return Math.min(average / (cpuCores * 100), 1);
 }
+
+/** The memory in use averaged over the window, as a share of the memory the server has. */
+export function memoryShare({
+  memory,
+  memoryTotalBytes,
+}: ServerMetrics): number | null {
+  const average = averageOf(memory.map((point) => point.value ?? null));
+  if (average === null || !memoryTotalBytes) return null;
+  return Math.min(average / memoryTotalBytes, 1);
+}

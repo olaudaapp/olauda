@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNearCapacity, serverLoadShare } from './capacity';
+import { isNearCapacity, memoryShare, serverLoadShare } from './capacity';
 
 const metrics = (cpuCores: number, values: (number | null)[]) => ({
   start: 0,
@@ -10,6 +10,15 @@ const metrics = (cpuCores: number, values: (number | null)[]) => ({
   networkOut: [],
   memory: [],
   memoryTotalBytes: null,
+});
+
+const memoryMetrics = (
+  memoryTotalBytes: number | null,
+  values: (number | null)[],
+) => ({
+  ...metrics(1, []),
+  memory: values.map((value, timestamp) => ({ timestamp, value })),
+  memoryTotalBytes,
 });
 
 describe('serverLoadShare', () => {
@@ -28,6 +37,26 @@ describe('serverLoadShare', () => {
   it('is null without measurements', () => {
     expect(serverLoadShare(metrics(2, [null]))).toBeNull();
     expect(serverLoadShare(metrics(2, []))).toBeNull();
+  });
+});
+
+describe('memoryShare', () => {
+  it('averages the memory in use as a share of the memory the server has', () => {
+    expect(memoryShare(memoryMetrics(1000, [200, 400]))).toBe(0.3);
+  });
+
+  it('leaves gaps out of the average', () => {
+    expect(memoryShare(memoryMetrics(1000, [300, null, 500]))).toBe(0.4);
+  });
+
+  it('caps at the whole memory', () => {
+    expect(memoryShare(memoryMetrics(1000, [1300]))).toBe(1);
+  });
+
+  it('is null without a total or measurements', () => {
+    expect(memoryShare(memoryMetrics(null, [500]))).toBeNull();
+    expect(memoryShare(memoryMetrics(1000, [null]))).toBeNull();
+    expect(memoryShare(memoryMetrics(1000, []))).toBeNull();
   });
 });
 
