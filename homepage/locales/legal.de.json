@@ -41,7 +41,7 @@
         {
           "title": "Dein Konto",
           "paragraphs": [
-            "Für ein Konto brauchen wir deine E-Mail-Adresse und ein Passwort. Das Passwort speichern wir nur als Hash (Argon2), nie im Klartext. Außerdem speichern wir zu deinem Konto:"
+            "Olauda richtet sich an Personen ab 16 Jahren. Bei der Anmeldung bestätigst du, dass du mindestens 16 Jahre alt bist. Für ein Konto brauchen wir deine E-Mail-Adresse und ein Passwort. Das Passwort speichern wir nur als Hash (Argon2), nie im Klartext. Außerdem speichern wir zu deinem Konto:"
           ],
           "items": [
             "deine Einstellungen (Sprache, Farbschema, Personalisierung) und deine Kurswahl,",
@@ -193,7 +193,7 @@
         "title": "Dein Konto",
         "item0": "Du musst eine gültige E-Mail-Adresse angeben, um ein Konto zu erstellen.",
         "item1": "Du bist dafür verantwortlich, deine Zugangsdaten sicher zu verwahren.",
-        "item2": "Du musst mindestens 18 Jahre alt sein oder die Zustimmung deiner Erziehungsberechtigten haben, um diesen Dienst zu nutzen.",
+        "item2": "Du musst mindestens 16 Jahre alt sein, um diesen Dienst zu nutzen.",
         "item3": "Ein Konto pro Person. Teile dein Konto nicht mit anderen."
       },
       "conduct": {

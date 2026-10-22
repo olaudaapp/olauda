@@ -41,7 +41,7 @@
         {
           "title": "Your account",
           "paragraphs": [
-            "To create an account we need your email address and a password. We only store a hash of your password (Argon2), never the password itself. We also store for your account:"
+            "Olauda is for people aged 16 and over. When you sign up, you confirm that you are at least 16 years old. To create an account we need your email address and a password. We only store a hash of your password (Argon2), never the password itself. We also store for your account:"
           ],
           "items": [
             "your settings (language, colour scheme, personalisation) and your course selection,",
@@ -193,7 +193,7 @@
         "title": "Your Account",
         "item0": "You must provide a valid email address to create an account.",
         "item1": "You are responsible for keeping your login credentials secure.",
-        "item2": "You must be at least 18 years old or have the consent of your legal guardians to use this service.",
+        "item2": "You must be at least 16 years old to use this service.",
         "item3": "One account per person. Do not share accounts."
       },
       "conduct": {

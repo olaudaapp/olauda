@@ -195,8 +195,8 @@
           "a": "Melde dich mit Passwort, Google oder Passkey an und schalte die Zwei-Faktor-Authentifizierung mit einer beliebigen Authenticator-App ein. Du siehst jedes Gerät, auf dem du angemeldet bist, und kannst es abmelden."
         },
         {
-          "q": "Ich bin unter 18. Darf ich Olauda nutzen?",
-          "a": "Ja, wenn deine Eltern oder Erziehungsberechtigten einverstanden sind. Das bestätigst du bei der Anmeldung."
+          "q": "Ich bin unter 16. Darf ich Olauda nutzen?",
+          "a": "Nein. Olauda richtet sich an Personen ab 16 Jahren. Bei der Anmeldung bestätigst du, dass du mindestens 16 bist."
         },
         {
           "q": "Kann ich meine Daten mitnehmen oder löschen?",
