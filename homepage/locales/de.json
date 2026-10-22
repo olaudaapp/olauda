@@ -57,13 +57,8 @@
   "home": {
     "hero": {
       "title": "Deine Klasse, immer auf demselben Stand.",
-      "lede": "Olauda sammelt Hausaufgaben, Prüfungen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt.",
-      "invite_hint": "Du hast einen Einladungslink aus deiner Klasse? Öffne ihn einfach, dann bist du drin.",
-      "facts": {
-        "share": "Eine Person trägt ein",
-        "see": "Alle sehen es sofort",
-        "free": "Kostenlos, ohne Werbung"
-      }
+      "lede": "Olauda sammelt Hausaufgaben, Prüfungen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt. Eine Person trägt es ein, alle sehen es. Kostenlos und ohne Werbung.",
+      "invite_hint": "Du hast einen Einladungslink aus deiner Klasse? Öffne ihn einfach, dann bist du drin."
     },
     "everyone": {
       "title": "Einmal eingetragen. Für alle da.",
