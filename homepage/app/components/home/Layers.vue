@@ -38,8 +38,9 @@ const layers = [
           {{ t(`home.${layer.key}.body`) }}
         </p>
 
-        <div v-if="layer.key === 'you'" class="mt-10">
-          <HomeTaskSpecimen />
+        <div class="mt-10">
+          <HomeClassRoster v-if="layer.key === 'everyone'" />
+          <HomeTaskSpecimen v-else />
         </div>
 
         <dl class="mt-10 grid gap-x-8 sm:grid-cols-2">
