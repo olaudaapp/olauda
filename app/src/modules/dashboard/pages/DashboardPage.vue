@@ -11,7 +11,7 @@ const TASK_COUNT = 3;
 
 <template>
   <div class="p-4">
-    <div class="relative mb-4">
+    <div class="w-full max-w-192 mx-auto mb-8 md:mb-10">
       <DashboardTagline :show-quote="dashboardSettings.tagline" />
     </div>
 

@@ -3,6 +3,8 @@
   "description": "Today at a glance",
   "schedule": {
     "next_lesson": "Next Lesson",
+    "lesson_time": "{day}, {time}",
+    "room": "Room {room}",
     "no_more_lessons": "No more lessons this week.",
     "no_changes": "No schedule changes this week.",
     "empty": "This group has no schedule yet."
