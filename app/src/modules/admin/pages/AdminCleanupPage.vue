@@ -17,8 +17,8 @@ const rows = computed(() =>
   jobs.value.map(({ job, overdueCount }) => ({
     job,
     overdueCount,
-    label: optionalText(`admin.cleanup.jobs.${job}.label`) ?? job,
-    rule: optionalText(`admin.cleanup.jobs.${job}.rule`),
+    label: optionalText(`admin.jobs.kinds.${job}.label`) ?? job,
+    rule: optionalText(`admin.jobs.kinds.${job}.rule`),
   })),
 );
 
@@ -27,7 +27,7 @@ const overdueJobCount = computed(() => countOverdueJobs(jobs.value));
 
 <template>
   <BasePageHeader>
-    {{ t('admin.cleanup.automatic') }}
+    {{ t('admin.jobs.title') }}
     <template v-if="!loading && !failed && rows.length" #info>
       <span
         class="text-sm font-semibold"
@@ -35,8 +35,8 @@ const overdueJobCount = computed(() => countOverdueJobs(jobs.value));
       >
         {{
           overdueJobCount
-            ? t('admin.cleanup.jobs_overdue', { count: overdueJobCount })
-            : t('admin.cleanup.all_ok')
+            ? t('admin.jobs.jobs_overdue', { count: overdueJobCount })
+            : t('admin.jobs.all_ok')
         }}
       </span>
     </template>
@@ -72,8 +72,8 @@ const overdueJobCount = computed(() => countOverdueJobs(jobs.value));
           >
             {{
               row.overdueCount > 0
-                ? t('admin.cleanup.overdue', { count: row.overdueCount })
-                : t('admin.cleanup.ok')
+                ? t('admin.jobs.overdue', { count: row.overdueCount })
+                : t('admin.jobs.ok')
             }}
           </span>
         </li>

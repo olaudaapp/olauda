@@ -29,7 +29,7 @@ const groups = computed<AdminSectionGroup[]>(() => [
       },
       {
         name: 'admin-cleanup',
-        label: t('admin.cleanup.title'),
+        label: t('admin.jobs.title'),
         icon: markRaw(Eraser),
         count: countOverdueJobs(cleanupJobs.data.value ?? []),
         urgent: true,

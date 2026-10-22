@@ -578,14 +578,13 @@
       "load": "Couldn’t load the email statistics."
     }
   },
-  "cleanup": {
-    "title": "Cleanup",
-    "automatic": "Automatic Cleanup",
+  "jobs": {
+    "title": "Background Jobs",
     "ok": "OK",
     "all_ok": "All OK",
     "jobs_overdue": "{count} overdue job | {count} overdue jobs",
     "overdue": "{count} overdue",
-    "jobs": {
+    "kinds": {
       "cleanup-refresh-tokens": {
         "label": "Sessions",
         "rule": "Expired sign-ins, revoked ones after 7 days"

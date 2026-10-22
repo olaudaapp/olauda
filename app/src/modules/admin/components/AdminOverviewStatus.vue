@@ -102,13 +102,13 @@ const cleanupTile = computed<StatusTile>(() => {
   const overdue = jobs ? countOverdueJobs(jobs) : 0;
   return {
     key: 'cleanup',
-    label: t('admin.cleanup.automatic'),
+    label: t('admin.jobs.title'),
     to: { name: 'admin-cleanup' },
     value: !jobs
       ? null
       : overdue
-        ? t('admin.cleanup.jobs_overdue', { count: overdue })
-        : t('admin.cleanup.all_ok'),
+        ? t('admin.jobs.jobs_overdue', { count: overdue })
+        : t('admin.jobs.all_ok'),
     tone: !jobs ? 'neutral' : overdue ? 'danger' : 'success',
   };
 });
