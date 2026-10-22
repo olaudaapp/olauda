@@ -53,10 +53,7 @@ const isSaved = ref(false);
       </BaseButton>
     </div>
 
-    <ul
-      class="mt-6 grid grid-cols-[repeat(7,auto)] justify-between gap-y-2.5 sm:gap-y-3"
-      aria-hidden="true"
-    >
+    <ul class="mt-6 grid grid-cols-[repeat(7,auto)] justify-between gap-y-2.5 sm:gap-y-3" aria-hidden="true">
       <li
         v-for="(classmate, index) in classmates"
         :key="index"
