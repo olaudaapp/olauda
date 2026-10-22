@@ -57,33 +57,13 @@
   "home": {
     "hero": {
       "title": "Your class, always on the same page.",
-      "lede": "Olauda keeps homework, exams and timetable changes in one place your whole class shares. One person adds it, everyone sees it. Free, without ads.",
-      "invite_hint": "Got an invite link from your class? Open it and you're in."
-    },
-    "day": {
-      "label": "Sample timetable",
-      "today": "Today",
-      "tomorrow": "Tomorrow",
-      "pick_day": "Show a day",
-      "caption": "A sample week that runs on your clock. During school hours, the blue line shows where your day would be right now.",
-      "now": "Now",
-      "next": "Next",
-      "room": "Room {room}",
-      "gym": "Gym",
-      "canceled": "Canceled",
-      "instead_of": "instead of {value}",
-      "break": "{minutes} min break",
-      "break_left": "Break, {minutes} min left",
-      "homework": "Homework due: {title}",
-      "exam": "Exam: {title}",
-      "current_time": "Current time"
-    },
-    "tasks": {
-      "reading": "read chapter 4",
-      "vocab": "vocabulary, unit 5",
-      "essay": "first draft of the essay",
-      "maths_test": "quadratic functions",
-      "worksheet": "worksheet, page 34"
+      "lede": "Olauda keeps homework, exams and timetable changes in one place your whole class shares.",
+      "invite_hint": "Got an invite link from your class? Open it and you're in.",
+      "facts": {
+        "share": "One person adds it",
+        "see": "Everyone sees it at once",
+        "free": "Free, without ads"
+      }
     },
     "everyone": {
       "title": "Entered once. There for everyone.",
