@@ -3,12 +3,12 @@ import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
 import { apiErrorMessage } from '@/api/errors';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
-import { cleanupJobsQuery } from '@/modules/admin/utils/adminQueries';
+import { backgroundJobsQuery } from '@/modules/admin/utils/adminQueries';
 
-/** The health of the scheduled cleanups. */
-export function useCleanupJobs() {
+/** The health of the scheduled background jobs. */
+export function useBackgroundJobs() {
   const { t } = useI18n();
-  const query = useQuery(cleanupJobsQuery());
+  const query = useQuery(backgroundJobsQuery());
 
   useLoadErrorToast(query, (error) =>
     apiErrorMessage(error, t('admin.jobs.errors.load')),

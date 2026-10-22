@@ -5,11 +5,11 @@ import type { RouteLocationRaw } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
 import {
   adminStatsQuery,
-  cleanupJobsQuery,
+  backgroundJobsQuery,
   emailQuotaQuery,
   serverMetricsQuery,
 } from '@/modules/admin/utils/adminQueries';
-import { countOverdueJobs } from '@/modules/admin/utils/cleanupJobs';
+import { countOverdueJobs } from '@/modules/admin/utils/backgroundJobs';
 import {
   isNearCapacity,
   serverLoadShare,
@@ -47,7 +47,7 @@ const { t, n, locale } = useI18n();
 const statsQuery = useQuery(adminStatsQuery());
 const quotaQuery = useQuery(emailQuotaQuery());
 const metricsQuery = useQuery(serverMetricsQuery('1h'));
-const jobsQuery = useQuery(cleanupJobsQuery());
+const jobsQuery = useQuery(backgroundJobsQuery());
 
 const percent = (share: number) => formatPercent(share * 100, locale.value);
 const toneOf = (share: number | null): Tone =>
@@ -97,13 +97,13 @@ const serverTile = computed<StatusTile>(() => {
   };
 });
 
-const cleanupTile = computed<StatusTile>(() => {
+const backgroundJobsTile = computed<StatusTile>(() => {
   const jobs = jobsQuery.data.value;
   const overdue = jobs ? countOverdueJobs(jobs) : 0;
   return {
-    key: 'cleanup',
+    key: 'background-jobs',
     label: t('admin.jobs.title'),
-    to: { name: 'admin-cleanup' },
+    to: { name: 'admin-background-jobs' },
     value: !jobs
       ? null
       : overdue
@@ -117,7 +117,7 @@ const tiles = computed(() => [
   reportsTile.value,
   emailTile.value,
   serverTile.value,
-  cleanupTile.value,
+  backgroundJobsTile.value,
 ]);
 </script>
 

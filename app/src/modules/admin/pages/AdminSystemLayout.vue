@@ -4,13 +4,13 @@ import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
 import { Cpu, DoorOpen, Eraser, Mail, Megaphone } from '@lucide/vue';
 import AdminSectionFrame from '@/modules/admin/components/AdminSectionFrame.vue';
-import { cleanupJobsQuery } from '@/modules/admin/utils/adminQueries';
-import { countOverdueJobs } from '@/modules/admin/utils/cleanupJobs';
+import { backgroundJobsQuery } from '@/modules/admin/utils/adminQueries';
+import { countOverdueJobs } from '@/modules/admin/utils/backgroundJobs';
 import type { AdminSectionGroup } from '@/modules/admin/types';
 
 const { t } = useI18n();
 // A failed load only leaves the count out.
-const cleanupJobs = useQuery(cleanupJobsQuery());
+const backgroundJobs = useQuery(backgroundJobsQuery());
 
 const groups = computed<AdminSectionGroup[]>(() => [
   {
@@ -28,10 +28,10 @@ const groups = computed<AdminSectionGroup[]>(() => [
         icon: markRaw(Mail),
       },
       {
-        name: 'admin-cleanup',
+        name: 'admin-background-jobs',
         label: t('admin.jobs.title'),
         icon: markRaw(Eraser),
-        count: countOverdueJobs(cleanupJobs.data.value ?? []),
+        count: countOverdueJobs(backgroundJobs.data.value ?? []),
         urgent: true,
       },
     ],

@@ -40,9 +40,9 @@ export interface ListWindow<T> {
 
 export type AdminStats = StatsDto;
 
-/** A scheduled cleanup or background worker, named as in
- * `cleanup_job_backlog()`, with the rows it should already have removed. */
-export type CleanupJob = CleanupJobDto;
+/** A scheduled background job (a cleanup, the asset sweep or the backup), named
+ * as in `cleanup_job_backlog()`, with the rows it should already have removed. */
+export type BackgroundJob = CleanupJobDto;
 
 export type EventOutcome = Outcome;
 

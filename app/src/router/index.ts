@@ -341,10 +341,10 @@ const routes: RouteRecordRaw[] = [
                   import('@/modules/admin/pages/AdminEmailPage.vue'),
               },
               {
-                path: 'cleanup',
-                name: 'admin-cleanup',
+                path: 'background-jobs',
+                name: 'admin-background-jobs',
                 component: () =>
-                  import('@/modules/admin/pages/AdminCleanupPage.vue'),
+                  import('@/modules/admin/pages/AdminBackgroundJobsPage.vue'),
               },
               {
                 path: 'access',

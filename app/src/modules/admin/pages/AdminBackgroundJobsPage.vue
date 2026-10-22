@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useCleanupJobs } from '@/modules/admin/composables/useCleanupJobs';
-import { countOverdueJobs } from '@/modules/admin/utils/cleanupJobs';
+import { useBackgroundJobs } from '@/modules/admin/composables/useBackgroundJobs';
+import { countOverdueJobs } from '@/modules/admin/utils/backgroundJobs';
 
 const i18n = useI18n();
 const { t } = i18n;
-const { jobs, loading, failed, loadJobs } = useCleanupJobs();
+const { jobs, loading, failed, loadJobs } = useBackgroundJobs();
 
 function optionalText(key: string): string | undefined {
   return i18n.te(key) ? t(key) : undefined;
