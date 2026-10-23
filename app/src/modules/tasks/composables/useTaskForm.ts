@@ -264,6 +264,22 @@ export function useTaskForm(
     },
   );
 
+  // A field's error goes as soon as the field is edited; submitting checks
+  // again. The course error names the subject, so a new subject ends it too.
+  const fieldsOfErrors = [
+    [title, titleError],
+    [subjectSel, subjectError],
+    [[subjectSel, courseSel], courseError],
+    [subjectOther, subjectOtherError],
+    [description, descriptionError],
+    [dueLocal, dueDateError],
+  ] as const;
+  for (const [field, error] of fieldsOfErrors) {
+    watch(field, () => {
+      error.value = '';
+    });
+  }
+
   const submitting = ref(false);
   const submitError = ref('');
 

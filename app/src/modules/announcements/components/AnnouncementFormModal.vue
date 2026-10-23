@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { useI18n } from 'vue-i18n';
@@ -55,6 +55,10 @@ const contentError = ref('');
 const submitError = ref('');
 
 const contentInputRef = ref<{ focus: () => void } | null>(null);
+
+watch(annContent, () => {
+  contentError.value = '';
+});
 
 onMounted(() => {
   contentInputRef.value?.focus();
