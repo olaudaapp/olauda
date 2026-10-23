@@ -264,8 +264,9 @@ defineExpose({ sheetEl, scrollEl });
       <div
         v-if="open"
         ref="sheetEl"
+        tabindex="-1"
         v-bind="$attrs"
-        class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh]"
+        class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh] outline-none"
         :class="elevated ? 'z-[100004]' : 'z-[var(--z-tooltip)]'"
         @click.stop
         @touchstart="onTouchStart"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { X } from '@lucide/vue';
-import { computed, useId } from 'vue';
+import { computed, useId, useTemplateRef } from 'vue';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { expandFrom, type MorphOrigin } from '@/common/utils/morph';
 
@@ -95,7 +95,15 @@ const dialogTransition = computed(() => ({
   }),
 }));
 
-useOverlayLayer(() => props.open, { dismiss });
+const card = useTemplateRef<{ dialogEl: HTMLElement | null }>('card');
+const sheetComponent = useTemplateRef<{ sheetEl: HTMLElement | null }>(
+  'sheetComponent',
+);
+useOverlayLayer(() => props.open, {
+  dismiss,
+  element: () => card.value?.dialogEl ?? sheetComponent.value?.sheetEl,
+  trapFocus: true,
+});
 </script>
 
 <template>
@@ -103,6 +111,7 @@ useOverlayLayer(() => props.open, { dismiss });
     <Transition v-bind="dialogTransition" appear>
       <BaseModalCard
         v-if="open && (!isMobile || !sheet)"
+        ref="card"
         v-bind="$attrs"
         :labelledby="titleId"
         :elevated="elevated"
@@ -166,6 +175,7 @@ useOverlayLayer(() => props.open, { dismiss });
 
   <BaseSheet
     v-if="sheet && isMobile"
+    ref="sheetComponent"
     v-bind="$attrs"
     :open="open"
     :elevated="elevated"

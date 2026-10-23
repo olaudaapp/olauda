@@ -200,7 +200,11 @@ function openMenu(event: MouseEvent) {
   props.menu?.(event, currentIndex.value);
 }
 
-useOverlayLayer(() => props.visible, { dismiss: cancel });
+useOverlayLayer(() => props.visible, {
+  dismiss: cancel,
+  element: backdropEl,
+  trapFocus: true,
+});
 
 function handleKeydown(e: KeyboardEvent) {
   if (e.key === 'ArrowRight') track.next();
