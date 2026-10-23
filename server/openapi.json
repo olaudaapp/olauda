@@ -2588,6 +2588,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "signUp",
+            "in": "query",
+            "description": "Opens the sign-up instead of the sign-in, such as for an invite.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {

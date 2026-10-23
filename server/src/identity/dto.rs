@@ -30,6 +30,9 @@ pub struct CurrentUserDto {
 pub struct LoginQuery {
     /// The app's path to open once signed in.
     pub return_to: Option<String>,
+    /// Opens the sign-up instead of the sign-in, such as for an invite.
+    #[serde(default)]
+    pub sign_up: bool,
 }
 
 /// Where the authorization server sends the browser back (RFC 6749 section

@@ -93,6 +93,9 @@ pub async fn login(
         .append_pair("nonce", &pending.nonce)
         .append_pair("code_challenge", &challenge)
         .append_pair("code_challenge_method", "S256");
+    if query.sign_up {
+        url.query_pairs_mut().append_pair("prompt", "create");
+    }
 
     let sealed = state
         .sessions

@@ -18,7 +18,7 @@ pub struct AuthorizeQuery {
     pub nonce: Option<String>,
     pub code_challenge: Option<String>,
     pub code_challenge_method: Option<String>,
-    /// `none` or `login`.
+    /// `none`, `login` or `create`.
     pub prompt: Option<String>,
     /// Seconds a previous sign-in may be old to count.
     pub max_age: Option<u64>,
