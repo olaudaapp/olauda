@@ -24,11 +24,13 @@ function formatRecentDueDate(
   dueDate: Date,
   locale: string,
   nameLength: DueDateNameLength,
+  timeZone: string,
 ): string {
   const parts = new Intl.DateTimeFormat(locale, {
     weekday: nameLength,
     day: 'numeric',
     month: nameLength,
+    timeZone,
   }).formatToParts(dueDate);
   if (!COMMALESS_WEEKDAY_LANGUAGES.has(new Intl.Locale(locale).language)) {
     return parts.map((part) => part.value).join('');
@@ -45,16 +47,18 @@ function formatRecentDueDate(
     .join('');
 }
 
+/** The day the task is due, in the group's time zone like its list sections. */
 export function formatDueDate(
   dueDate: Date,
   locale: string,
   nameLength: DueDateNameLength,
+  timeZone: string,
   now: Date = new Date(),
 ): string {
   const distanceDays = Math.abs(dueDate.getTime() - now.getTime()) / MS_PER_DAY;
   return distanceDays <= RECENT_WINDOW_DAYS
-    ? formatRecentDueDate(dueDate, locale, nameLength)
-    : dueDate.toLocaleDateString(locale, DISTANT_FORMAT);
+    ? formatRecentDueDate(dueDate, locale, nameLength, timeZone)
+    : dueDate.toLocaleDateString(locale, { ...DISTANT_FORMAT, timeZone });
 }
 
 export function isPastDue(

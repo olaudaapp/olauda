@@ -229,7 +229,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
               />
             </div>
 
-            <TaskMeta :item="item" :show-type="showType" />
+            <TaskMeta :item="item" :group-id="groupId" :show-type="showType" />
           </div>
         </div>
 
