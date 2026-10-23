@@ -65,7 +65,6 @@ const {
   useListTransitions,
   canCreate,
   canDelete,
-  canManageNotes,
   canAttachFiles,
   goTab,
   isChecked,
@@ -300,7 +299,6 @@ onDeactivated(settleCardEntrance);
             :is-menu-open="openMenuId === row.task.id"
             :can-check="!!user"
             :can-attach-files="canAttachFiles"
-            :can-add-note="canManageNotes && !row.task.editorNote"
             :can-delete="canDelete(row.task)"
             @toggle-check="toggleCheck(row.task)"
             @swipe="archiveItem(row.task)"

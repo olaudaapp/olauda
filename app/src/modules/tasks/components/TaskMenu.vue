@@ -23,8 +23,9 @@ const props = defineProps<{
   anchor: MenuAnchor | null;
   isPinned: boolean;
   isInArchive: boolean;
-  canAttachFiles: boolean;
-  canAddNote: boolean;
+  // Content edits are offered only on the task's own page, never on a card.
+  canAttachFiles?: boolean;
+  canAddNote?: boolean;
   canDelete: boolean;
 }>();
 

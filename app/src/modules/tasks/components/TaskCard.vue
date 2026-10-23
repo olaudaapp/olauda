@@ -33,7 +33,6 @@ const props = defineProps<{
   isMenuOpen: boolean;
   canCheck: boolean;
   canAttachFiles: boolean;
-  canAddNote: boolean;
   canDelete: boolean;
 }>();
 
@@ -239,8 +238,6 @@ function runSecondarySwipeAction(event: MouseEvent) {
           :anchor="menuPosition"
           :is-pinned="isPinned"
           :is-in-archive="isArchiveView"
-          :can-attach-files="canAttachFiles"
-          :can-add-note="canAddNote"
           :can-delete="canDelete"
           @action="(action) => $emit('menu-action', action)"
           @close="$emit('close-menu')"
