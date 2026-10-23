@@ -38,7 +38,10 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 pub const NATIVE_APP_ORIGINS: [&str; 2] = ["capacitor://localhost", "https://localhost"];
 
 #[derive(OpenApi)]
-#[openapi(info(title = "Olauda Authorization Server"), components(schemas(ErrorBody)))]
+#[openapi(
+    info(title = "Olauda Authorization Server"),
+    components(schemas(ErrorBody))
+)]
 struct ApiDoc;
 
 /// The server's routes and their description.

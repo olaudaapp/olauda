@@ -5,5 +5,5 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(health))
-        .routes(routes!(csrf_init))
+        .routes(routes!(app_config))
 }

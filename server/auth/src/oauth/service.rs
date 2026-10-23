@@ -53,7 +53,9 @@ pub enum OAuthIntent {
     /// Signs in at the login UI, or starts a sign-up when neither the Google
     /// account nor its email is known. `request` is the authorization request
     /// the sign-in is for.
-    Login { request: Option<Uuid> },
+    Login {
+        request: Option<Uuid>,
+    },
     Link {
         user_id: Uuid,
     },
@@ -187,7 +189,10 @@ impl OAuthService {
     }
 
     /// The URL to send the browser to, and the state cookie to set before.
-    pub fn build_google_auth_url(&self, intent: OAuthIntent) -> AppResult<(String, Cookie<'static>)> {
+    pub fn build_google_auth_url(
+        &self,
+        intent: OAuthIntent,
+    ) -> AppResult<(String, Cookie<'static>)> {
         let state_bytes: [u8; 32] = rand::random();
 
         let state_val = hex::encode(state_bytes);
@@ -322,7 +327,9 @@ impl OAuthService {
         };
 
         match state.intent {
-            OAuthIntent::Login { request } => self.complete_login(jar, request, &profile, client).await,
+            OAuthIntent::Login { request } => {
+                self.complete_login(jar, request, &profile, client).await
+            }
             OAuthIntent::Link { user_id } => (
                 empty_jar,
                 self.complete_link(user_id, &profile, client).await,
@@ -390,10 +397,7 @@ impl OAuthService {
                     return self.login_failure(&e);
                 }
                 return match self.sign_up_jar(jar, profile) {
-                    Ok(jar) => (
-                        jar,
-                        self.login_result_url("signup-required", request),
-                    ),
+                    Ok(jar) => (jar, self.login_result_url("signup-required", request)),
                     Err(_) => server_error(),
                 };
             }
@@ -563,8 +567,13 @@ impl OAuthService {
     /// Where a sign-in at the login UI returns, keeping the authorization
     /// request it is for.
     fn login_result_url(&self, result: &str, request: Option<Uuid>) -> String {
-        let request = request.map(|id| format!("&request={id}")).unwrap_or_default();
-        format!("{}/?{LOGIN_RESULT_PARAM}={result}{request}", self.config.issuer)
+        let request = request
+            .map(|id| format!("&request={id}"))
+            .unwrap_or_default();
+        format!(
+            "{}/?{LOGIN_RESULT_PARAM}={result}{request}",
+            self.config.issuer
+        )
     }
 
     /// A sign-in reports to the login UI; a link or confirmation, which the

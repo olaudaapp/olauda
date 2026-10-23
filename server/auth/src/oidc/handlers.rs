@@ -61,7 +61,14 @@ pub async fn discovery(State(state): State<AppState>) -> Json<DiscoveryDto> {
         revocation_endpoint_auth_methods_supported: vec!["private_key_jwt", "none"],
         code_challenge_methods_supported: vec![pkce::S256],
         prompt_values_supported: vec!["none", "login"],
-        claims_supported: vec!["sub", "email", "email_verified", "auth_time", "sid", "locale"],
+        claims_supported: vec![
+            "sub",
+            "email",
+            "email_verified",
+            "auth_time",
+            "sid",
+            "locale",
+        ],
         authorization_response_iss_parameter_supported: true,
     })
 }
@@ -107,7 +114,10 @@ pub async fn authorize(
     if query.response_type.as_deref() != Some("code") {
         return Ok(reply.error("unsupported_response_type"));
     }
-    let challenge_ok = query.code_challenge.as_deref().is_some_and(pkce::is_valid_challenge)
+    let challenge_ok = query
+        .code_challenge
+        .as_deref()
+        .is_some_and(pkce::is_valid_challenge)
         && query.code_challenge_method.as_deref() == Some(pkce::S256);
     if !challenge_ok {
         return Ok(reply.error("invalid_request"));
@@ -120,7 +130,8 @@ pub async fn authorize(
     let prompt = query.prompt.as_deref();
     let recent_enough = |authenticated_at: chrono::DateTime<Utc>| {
         query.max_age.is_none_or(|max_age| {
-            (Utc::now() - authenticated_at).num_seconds() <= i64::try_from(max_age).unwrap_or(i64::MAX)
+            (Utc::now() - authenticated_at).num_seconds()
+                <= i64::try_from(max_age).unwrap_or(i64::MAX)
         })
     };
 
@@ -179,9 +190,9 @@ pub async fn resume_authorization(
 
     // A request that asked for a fresh sign-in is answered only by one made
     // after it arrived.
-    let Some(session) = session.filter(|session| {
-        !request.prompt_login || session.authenticated_at >= request.created_at
-    }) else {
+    let Some(session) = session
+        .filter(|session| !request.prompt_login || session.authenticated_at >= request.created_at)
+    else {
         return Ok(to_login_ui(&state, LOGIN_PAGE, "request", &request_id));
     };
 
@@ -393,7 +404,10 @@ pub async fn logout(
 ) -> AppResult<(CookieJar, Redirect)> {
     let clients = Clients::from_config(&state.config);
     let hint = query.id_token_hint.as_deref().and_then(|token| {
-        let aud = query.client_id.as_deref().or_else(|| unverified_audience(token))?;
+        let aud = query
+            .client_id
+            .as_deref()
+            .or_else(|| unverified_audience(token))?;
         tokens::verify_ignoring_expiry::<IdTokenHint>(
             token,
             &state.own_keys,

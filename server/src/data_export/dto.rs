@@ -5,6 +5,10 @@ use crate::{common::cloudinary::ResourceType, todos::dto::TodoDto};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::Value;
+pub use shared::service::{
+    EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset, RecoveryCodeRecord,
+    SecurityEventEntry, Session,
+};
 use uuid::Uuid;
 
 /// The ZIP the export downloads as.
@@ -65,15 +69,6 @@ pub struct Account {
     pub banned_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LinkedAccount {
-    pub provider: String,
-    pub provider_user_id: String,
-    pub provider_email: String,
-    pub linked_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Serialize)]
@@ -266,67 +261,6 @@ pub struct SecurityExport {
     pub events: Vec<SecurityEventEntry>,
     pub password_resets: Vec<PasswordReset>,
     pub email_verifications: Vec<EmailVerification>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PasskeyRecord {
-    pub name: String,
-    /// Hex-encoded, the same identifier the authenticator holds.
-    pub credential_id: String,
-    pub created_at: DateTime<Utc>,
-    pub last_used_at: Option<DateTime<Utc>>,
-}
-
-/// Only when a code was created and used: the codes themselves are stored as
-/// keyed hashes that identify nothing on their own.
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RecoveryCodeRecord {
-    pub created_at: DateTime<Utc>,
-    pub used_at: Option<DateTime<Utc>>,
-}
-
-/// One sign-in, summarised over all of its rotated refresh tokens.
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Session {
-    pub id: Uuid,
-    pub started_at: DateTime<Utc>,
-    pub last_used_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
-    pub revoked_at: Option<DateTime<Utc>>,
-    pub revoked_reason: Option<String>,
-    pub ip_addresses: Vec<String>,
-    pub user_agents: Vec<String>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SecurityEventEntry {
-    pub event_type: String,
-    pub outcome: String,
-    pub ip_address: Option<String>,
-    pub user_agent: Option<String>,
-    pub group_id: Option<Uuid>,
-    pub metadata: Value,
-    pub created_at: DateTime<Utc>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PasswordReset {
-    pub created_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
-    pub used: bool,
-    pub attempts: i32,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct EmailVerification {
-    pub created_at: DateTime<Utc>,
-    pub expires_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Serialize)]

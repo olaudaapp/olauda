@@ -13,8 +13,7 @@ use super::{
 use crate::state::AppState;
 use chrono::DateTime;
 use shared::tokens::{
-    self, API_CLIENT_ID, CLIENT_ASSERTION_TTL, ClientAssertionClaims, Expected, JWT_TYPE,
-    now_secs,
+    self, API_CLIENT_ID, CLIENT_ASSERTION_TTL, ClientAssertionClaims, Expected, JWT_TYPE, now_secs,
 };
 
 pub const JWT_BEARER_ASSERTION: &str = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
@@ -59,8 +58,8 @@ pub async fn authenticate<'c>(
     )
     .map_err(|_| OAuthError::invalid_client())?;
 
-    let named_itself = claims.sub == API_CLIENT_ID
-        && credentials.client_id.is_none_or(|id| id == API_CLIENT_ID);
+    let named_itself =
+        claims.sub == API_CLIENT_ID && credentials.client_id.is_none_or(|id| id == API_CLIENT_ID);
     if !named_itself || claims.exp > now_secs() + MAX_ASSERTION_LIFETIME_SECS {
         return Err(OAuthError::invalid_client());
     }

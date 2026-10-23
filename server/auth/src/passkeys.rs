@@ -34,7 +34,9 @@ pub fn relying_party(config: &WebauthnConfig) -> anyhow::Result<Webauthn> {
 
     others
         .iter()
-        .fold(builder, |builder, origin| builder.append_allowed_origin(origin))
+        .fold(builder, |builder, origin| {
+            builder.append_allowed_origin(origin)
+        })
         .rp_name(RP_NAME)
         .timeout(PASSKEY_CEREMONY_TTL)
         .build()

@@ -68,7 +68,10 @@ impl From<AppError> for OAuthError {
             AppError::Database(e) => tracing::error!("Token endpoint failed: {e}"),
             other => tracing::warn!("Token endpoint refused: {other}"),
         }
-        Self::new(OAuthErrorCode::ServerError, "The request could not be served.")
+        Self::new(
+            OAuthErrorCode::ServerError,
+            "The request could not be served.",
+        )
     }
 }
 

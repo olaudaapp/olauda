@@ -78,8 +78,13 @@ impl ReauthService {
                 .await?;
         }
 
-        self.confirm(user.user_id, user.session_id, SignInMethod::Password, client)
-            .await
+        self.confirm(
+            user.user_id,
+            user.session_id,
+            SignInMethod::Password,
+            client,
+        )
+        .await
     }
 
     pub async fn start_passkey(

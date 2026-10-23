@@ -5,8 +5,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
-use thiserror::Error;
 pub use shared::error_code::ErrorCode;
+use thiserror::Error;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -33,48 +33,22 @@ pub enum AppError {
     #[error("Access token is invalid or has expired.")]
     TokenExpired,
 
-    /// The second-factor challenge is missing, expired or invalid. Every case
-    /// means the same to the client: the sign-in has to start over.
-    #[error("Two-factor sign-in has expired. Please sign in again.")]
-    MfaChallengeExpired,
-
-    /// Too many wrong passwords at sign-in in a row; the password accepts none
-    /// until the lock ends, while passkeys, Google and a reset still work.
-    #[error("Too many incorrect passwords. Please try again later.")]
-    LoginLocked { retry_after: chrono::TimeDelta },
-
-    /// Too many wrong second-factor codes in a row; the factor accepts none
-    /// until the lock ends.
-    #[error("Too many incorrect codes. Please try again later.")]
-    MfaLocked { retry_after: chrono::TimeDelta },
-
-    /// The address received as many emailed codes as it may for now.
-    #[error("Too many codes requested. Please try again later.")]
-    EmailCodeThrottled { retry_after: chrono::TimeDelta },
-
-    #[error("{0}")]
-    Passkey(PasskeyFailure),
-
-    #[error("{0}")]
-    Auth(AuthFailure),
-
-    /// The action needs a recent sign-in; the client confirms who the user is
-    /// and repeats the request.
-    #[error("Please confirm it's you to continue.")]
-    ReauthRequired,
-
-    /// Too many wrong passwords while confirming an action.
-    #[error("Too many incorrect attempts. Please try again later.")]
-    ReauthLocked { retry_after: chrono::TimeDelta },
-
-    /// A superadmin paused sign-ups.
-    #[error("Sign-ups are paused.")]
-    RegistrationPaused,
-
     /// A superadmin shut the platform down, which admits nobody
     /// but superadmins.
     #[error("The platform is shut down.")]
     Shutdown,
+
+    /// The native app is older than the oldest version the API serves.
+    #[error("This version of the app is no longer supported. Please update it.")]
+    ClientOutdated,
+
+    /// The authorization server refused what the API passed on for the user;
+    /// its answer goes back to the client as it came.
+    #[error("{}", reply.error)]
+    Forwarded {
+        status: StatusCode,
+        reply: shared::error_code::ErrorReply,
+    },
 
     /// The invite link is unknown, expired, used, revoked, or its group is
     /// banned. The cases share one answer, so a link reveals nothing about
@@ -232,48 +206,15 @@ impl IntoResponse for AppError {
             AppError::AuthRequired | AppError::TokenExpired => {
                 coded(StatusCode::UNAUTHORIZED, ErrorCode::AuthRequired)
             }
-            AppError::MfaChallengeExpired => {
-                coded(StatusCode::UNAUTHORIZED, ErrorCode::MfaChallengeExpired)
-            }
-            AppError::LoginLocked { retry_after } => {
-                return too_many_requests(
-                    message,
-                    ErrorCode::LoginLocked,
-                    whole_seconds(retry_after),
-                );
-            }
-            AppError::MfaLocked { retry_after } => {
-                return too_many_requests(
-                    message,
-                    ErrorCode::MfaLocked,
-                    whole_seconds(retry_after),
-                );
-            }
-            AppError::EmailCodeThrottled { retry_after } => {
-                return too_many_requests(
-                    message,
-                    ErrorCode::EmailCodeThrottled,
-                    whole_seconds(retry_after),
-                );
-            }
-            AppError::Passkey(failure) => coded(failure.status(), failure.code()),
-            AppError::Auth(failure) => coded(failure.status(), failure.code()),
-            // A 403, not a 401: the session is valid, and a 401 would send the
-            // client to refresh it instead of asking the user to confirm.
-            AppError::ReauthRequired => coded(StatusCode::FORBIDDEN, ErrorCode::ReauthRequired),
-            AppError::ReauthLocked { retry_after } => {
-                return too_many_requests(
-                    message,
-                    ErrorCode::ReauthLocked,
-                    whole_seconds(retry_after),
-                );
-            }
-            AppError::RegistrationPaused => {
-                coded(StatusCode::FORBIDDEN, ErrorCode::RegistrationPaused)
-            }
             // A 503, not a 401: the session stays valid through shutdown,
             // and a 401 would send the client to refresh it and then sign out.
             AppError::Shutdown => coded(StatusCode::SERVICE_UNAVAILABLE, ErrorCode::Shutdown),
+            AppError::ClientOutdated => {
+                coded(StatusCode::UPGRADE_REQUIRED, ErrorCode::ClientOutdated)
+            }
+            AppError::Forwarded { status, reply } => {
+                return forwarded_response(status, reply);
+            }
             AppError::InvalidInvite => coded(StatusCode::NOT_FOUND, ErrorCode::InvalidInvite),
             AppError::TooManyStreams => {
                 return too_many_requests(message, ErrorCode::RateLimited, STREAM_RETRY_SECS);
@@ -358,137 +299,28 @@ pub fn too_many_requests(message: String, code: ErrorCode, secs: i64) -> Respons
         .into_response()
 }
 
+/// The answer of the authorization server as it came, in the API's form.
+fn forwarded_response(status: StatusCode, reply: shared::error_code::ErrorReply) -> Response {
+    let body = ErrorBody {
+        code: reply.code,
+        retry_after: reply.retry_after,
+        fields: reply.fields,
+        ..ErrorBody::new(reply.error)
+    };
+    match reply.retry_after {
+        Some(secs) => (
+            status,
+            [(header::RETRY_AFTER, secs.to_string())],
+            Json(body),
+        )
+            .into_response(),
+        None => (status, Json(body)).into_response(),
+    }
+}
+
 /// Rounded up, so a client that waits exactly this long is never refused again.
 fn whole_seconds(delta: chrono::TimeDelta) -> i64 {
     (delta.num_milliseconds().max(0) + 999) / 1000
-}
-
-/// Why a passkey registration or sign-in was refused. Each case has its own
-/// code, so the client can explain it in the user's language.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
-pub enum PasskeyFailure {
-    /// The ceremony is unknown, already answered or past its deadline; the
-    /// client has to start a new one.
-    #[error("The passkey request has expired. Please try again.")]
-    ChallengeExpired,
-
-    /// No account holds the credential, e.g. because its passkey was removed
-    /// from the account but not from the device.
-    #[error("This passkey is not registered.")]
-    UnknownCredential,
-
-    #[error("The passkey could not be verified.")]
-    SignInRejected,
-
-    #[error("The passkey could not be registered.")]
-    RegistrationRejected,
-
-    #[error("This passkey is already registered.")]
-    AlreadyRegistered,
-
-    #[error("You have reached the maximum number of passkeys.")]
-    LimitReached,
-}
-
-impl PasskeyFailure {
-    // Failed registrations come from a signed-in user, who must not be sent
-    // to refresh their session, so only sign-in failures are a 401.
-    fn status(self) -> StatusCode {
-        match self {
-            Self::UnknownCredential | Self::SignInRejected => StatusCode::UNAUTHORIZED,
-            Self::AlreadyRegistered => StatusCode::CONFLICT,
-            Self::ChallengeExpired | Self::RegistrationRejected | Self::LimitReached => {
-                StatusCode::BAD_REQUEST
-            }
-        }
-    }
-
-    fn code(self) -> ErrorCode {
-        match self {
-            Self::ChallengeExpired => ErrorCode::PasskeyChallengeExpired,
-            Self::UnknownCredential => ErrorCode::PasskeyUnknown,
-            Self::SignInRejected => ErrorCode::PasskeyRejected,
-            Self::RegistrationRejected => ErrorCode::PasskeyRegistrationRejected,
-            Self::AlreadyRegistered => ErrorCode::PasskeyAlreadyRegistered,
-            Self::LimitReached => ErrorCode::PasskeyLimitReached,
-        }
-    }
-}
-
-impl From<PasskeyFailure> for AppError {
-    fn from(failure: PasskeyFailure) -> Self {
-        Self::Passkey(failure)
-    }
-}
-
-/// Why signing in, or confirming an action, was refused. Each case has its own
-/// code, so the client can explain it in the user's language.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
-pub enum AuthFailure {
-    #[error("Invalid credentials.")]
-    InvalidCredentials,
-
-    /// A signed-in user confirming an action entered the wrong password.
-    #[error("The password is incorrect.")]
-    IncorrectPassword,
-
-    /// A confirmed account already uses the address.
-    #[error("Email address is already registered.")]
-    EmailAlreadyRegistered,
-
-    /// The account exists but its email address was never confirmed.
-    #[error("Please verify your email address first.")]
-    EmailNotVerified,
-
-    /// The account has two-factor authentication on, and no code was sent.
-    #[error("A two-factor code is required.")]
-    SecondFactorRequired,
-
-    #[error("The code is incorrect.")]
-    InvalidSecondFactor,
-
-    /// The emailed code took too many wrong guesses and was used up; only a
-    /// new code can continue.
-    #[error("Too many attempts. Please request a new code.")]
-    EmailCodeExhausted,
-
-    /// The change would leave the account without any way to sign in.
-    #[error("Your account needs at least one other way to sign in.")]
-    LastSignInMethod,
-}
-
-impl AuthFailure {
-    // Failures while confirming an action come from a signed-in user, who must
-    // not be sent to refresh their session, so only sign-in failures are a 401.
-    fn status(self) -> StatusCode {
-        match self {
-            Self::InvalidCredentials | Self::EmailNotVerified => StatusCode::UNAUTHORIZED,
-            Self::IncorrectPassword
-            | Self::SecondFactorRequired
-            | Self::InvalidSecondFactor
-            | Self::EmailCodeExhausted => StatusCode::BAD_REQUEST,
-            Self::EmailAlreadyRegistered | Self::LastSignInMethod => StatusCode::CONFLICT,
-        }
-    }
-
-    fn code(self) -> ErrorCode {
-        match self {
-            Self::InvalidCredentials => ErrorCode::InvalidCredentials,
-            Self::IncorrectPassword => ErrorCode::IncorrectPassword,
-            Self::EmailAlreadyRegistered => ErrorCode::EmailAlreadyRegistered,
-            Self::EmailNotVerified => ErrorCode::EmailNotVerified,
-            Self::SecondFactorRequired => ErrorCode::SecondFactorRequired,
-            Self::InvalidSecondFactor => ErrorCode::InvalidSecondFactor,
-            Self::EmailCodeExhausted => ErrorCode::EmailCodeExhausted,
-            Self::LastSignInMethod => ErrorCode::LastSignInMethod,
-        }
-    }
-}
-
-impl From<AuthFailure> for AppError {
-    fn from(failure: AuthFailure) -> Self {
-        Self::Auth(failure)
-    }
 }
 
 pub type AppResult<T> = Result<T, AppError>;

@@ -1,5 +1,7 @@
-//! The security audit log (`security_events`): sign-ins, changes to how an
-//! account is secured, access to groups and every admin action.
+//! The security audit log (`security_events`): access to groups and every
+//! admin action. Sign-ins and changes to how an account is secured are logged
+//! by the authorization server in its own; entries from before it took over
+//! sign-in stay here.
 //!
 //! It is kept apart from the activity log on purpose. Entries outlive the
 //! accounts and groups they name, can be about attempts against no known
@@ -38,34 +40,7 @@ impl Outcome {
 /// counts as a failure, so the two can never contradict each other.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SecurityEventKind {
-    SignIn,
-    SignInFailed,
-    /// A wrong password started a lock of password sign-ins.
-    SignInLocked,
-    SignOut,
-    SecondFactorFailed,
-    SecondFactorLocked,
-    Reauth,
-    ReauthFailed,
-    ReauthLocked,
-    /// A rotated refresh token came back, so its session was ended as stolen.
-    RefreshTokenReused,
-
-    AccountCreated,
-    AccountDeleted,
-    PasswordChanged,
-    PasswordSet,
-    PasswordRemoved,
-    PasswordResetRequested,
-    PasswordReset,
-    GoogleLinked,
-    GoogleUnlinked,
     DataExported,
-    TwoFactorEnabled,
-    TwoFactorDisabled,
-    RecoveryCodesRegenerated,
-    PasskeyAdded,
-    PasskeyRemoved,
 
     GroupCreated,
     GroupDeleted,
@@ -100,34 +75,10 @@ impl SecurityEventKind {
     /// A failure shares the type of the success it failed at, so both are
     /// found under one name.
     const fn stored_as(self) -> (&'static str, Outcome) {
-        use Outcome::{Failure, Success};
+        use Outcome::Success;
 
         match self {
-            Self::SignIn => ("auth:sign_in", Success),
-            Self::SignInFailed => ("auth:sign_in", Failure),
-            Self::SignInLocked => ("auth:sign_in_locked", Failure),
-            Self::SignOut => ("auth:sign_out", Success),
-            Self::SecondFactorFailed => ("auth:second_factor", Failure),
-            Self::SecondFactorLocked => ("auth:second_factor_locked", Failure),
-            Self::Reauth => ("auth:reauth", Success),
-            Self::ReauthFailed => ("auth:reauth", Failure),
-            Self::ReauthLocked => ("auth:reauth_locked", Failure),
-            Self::RefreshTokenReused => ("auth:refresh_token_reused", Failure),
-            Self::AccountCreated => ("account:created", Success),
-            Self::AccountDeleted => ("account:deleted", Success),
-            Self::PasswordChanged => ("account:password_changed", Success),
-            Self::PasswordSet => ("account:password_set", Success),
-            Self::PasswordRemoved => ("account:password_removed", Success),
-            Self::PasswordResetRequested => ("account:password_reset_requested", Success),
-            Self::PasswordReset => ("account:password_reset", Success),
-            Self::GoogleLinked => ("account:google_linked", Success),
-            Self::GoogleUnlinked => ("account:google_unlinked", Success),
             Self::DataExported => ("account:data_exported", Success),
-            Self::TwoFactorEnabled => ("mfa:enabled", Success),
-            Self::TwoFactorDisabled => ("mfa:disabled", Success),
-            Self::RecoveryCodesRegenerated => ("mfa:recovery_codes_regenerated", Success),
-            Self::PasskeyAdded => ("passkey:added", Success),
-            Self::PasskeyRemoved => ("passkey:removed", Success),
             Self::GroupCreated => ("group:created", Success),
             Self::GroupDeleted => ("group:deleted", Success),
             Self::InviteCreated => ("group:invite_created", Success),
@@ -250,22 +201,5 @@ impl<'a> SecurityEvent<'a> {
         .await?;
 
         Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn failures_share_the_type_of_their_success() {
-        for (success, failure) in [
-            (SecurityEventKind::SignIn, SecurityEventKind::SignInFailed),
-            (SecurityEventKind::Reauth, SecurityEventKind::ReauthFailed),
-        ] {
-            assert_eq!(success.event_type(), failure.event_type());
-            assert_eq!(success.outcome(), Outcome::Success);
-            assert_eq!(failure.outcome(), Outcome::Failure);
-        }
     }
 }

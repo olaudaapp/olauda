@@ -1,6 +1,5 @@
 use crate::{
     assets::service::{AssetPurpose, claim},
-    auth::session_context::{is_superadmin, remember_visited_group, resolve_landing_group},
     common::{
         client::ClientInfo,
         cloudinary::{Cloudinary, Delivery},
@@ -25,6 +24,7 @@ use crate::{
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
+    user::standing::{is_superadmin, remember_visited_group, resolve_landing_group},
 };
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};

@@ -3,11 +3,14 @@
 //! `openapi.json` and the client's types are generated from it.
 
 use crate::{
-    access_control, announcements, assets, auth,
-    common::{csrf::csrf_middleware, extractors::resolve_tenant, rate_limit},
+    access_control, announcements, assets,
+    common::{
+        app_version::require_supported_client, extractors::resolve_tenant,
+        origin_check::require_app_origin, rate_limit,
+    },
     data_export,
     error::ErrorBody,
-    group, holidays, items, mfa, oauth, passkeys, realtime, reauth, schedule,
+    group, holidays, identity, items, realtime, schedule, security_settings,
     state::AppState,
     super_admin, system, system_announcements, todos, user,
 };
@@ -36,6 +39,10 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 const UPLOAD_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
 const GROUP_PREFIX: &str = "/groups/{group_id}";
+
+/// Where the native apps' web views run: Capacitor serves the bundled app from
+/// `capacitor://localhost` on iOS and `https://localhost` on Android.
+pub const NATIVE_APP_ORIGINS: [&str; 2] = ["capacitor://localhost", "https://localhost"];
 
 #[derive(OpenApi)]
 #[openapi(info(title = "Olauda API"), components(schemas(ErrorBody)))]
@@ -74,19 +81,15 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
 
     let (router, mut doc) = OpenApiRouter::with_openapi(ApiDoc::openapi())
         .nest(GROUP_PREFIX, group_scoped)
-        .merge(system::routes::router())
         .merge(access_control::routes::router())
         .merge(system_announcements::routes::router())
-        .merge(auth::routes::router())
+        .merge(identity::routes::router())
+        .merge(security_settings::routes::router())
         .merge(user::routes::router())
         .merge(data_export::routes::router())
         .merge(group::routes::router())
         .merge(holidays::routes::router())
         .merge(todos::routes::router())
-        .merge(mfa::routes::router())
-        .merge(oauth::routes::router())
-        .merge(passkeys::routes::router())
-        .merge(reauth::routes::router())
         .merge(super_admin::routes::router(state.clone()))
         .route_layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
@@ -94,11 +97,18 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         ))
         .merge(uploads)
         .merge(realtime::routes::router())
+        // An app too old to keep up gets one answer for everything, except
+        // what tells it so.
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            require_supported_client,
+        ))
+        .merge(system::routes::router())
         .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT_BYTES))
         .layer(rate_limit::global())
         .layer(middleware::from_fn_with_state(
             state.clone(),
-            csrf_middleware,
+            require_app_origin,
         ))
         .split_for_parts();
 
@@ -120,7 +130,7 @@ fn document_conventions(doc: &mut openapi::OpenApi) {
         .build()
         .into();
 
-    doc.info.description = Some("The API of the Olauda web app.".to_owned());
+    doc.info.description = Some("The API of the Olauda apps.".to_owned());
     doc.info.license = None;
 
     for (path, item) in &mut doc.paths.paths {

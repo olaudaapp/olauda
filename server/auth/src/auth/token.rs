@@ -235,13 +235,8 @@ impl TokenService {
         .execute(&mut *conn)
         .await?;
 
-        let access_token = self.sign_access(
-            p.user_id,
-            p.email,
-            p.client_id,
-            family_id,
-            authenticated_at,
-        )?;
+        let access_token =
+            self.sign_access(p.user_id, p.email, p.client_id, family_id, authenticated_at)?;
 
         Ok((
             family_id,

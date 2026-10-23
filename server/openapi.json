@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Olauda API",
-    "description": "The API of the Olauda web app.",
+    "description": "The API of the Olauda apps.",
     "version": "0.1.0"
   },
   "paths": {
@@ -2474,61 +2474,6 @@
         }
       }
     },
-    "/system/status": {
-      "get": {
-        "tags": [
-          "system"
-        ],
-        "summary": "Liveness check for the deployment.",
-        "operationId": "health",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HealthDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/system/csrf/init": {
-      "get": {
-        "tags": [
-          "system"
-        ],
-        "summary": "Sets the cookie whose value every changing request repeats in the\n`x-csrf-token` header.",
-        "operationId": "csrf_init",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/system/access": {
       "get": {
         "tags": [
@@ -2627,238 +2572,27 @@
         }
       }
     },
-    "/auth/mfa/verify": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "operationId": "verify_mfa",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SecondFactorProof"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MfaSignInDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/mfa/passkey/challenge": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "operationId": "start_mfa_passkey",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyChallengeDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/mfa/passkey/verify": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "operationId": "verify_mfa_passkey",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SignInDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/register": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Stores the sign-up and mails its confirmation code.",
-        "operationId": "register",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegisterDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/verify/resend": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Answers the same whether or not a code was sent, so it reveals nothing\nabout the address.",
-        "operationId": "resend_verification",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResendVerificationDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/forgot": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Answers the same whether or not the address has an account.",
-        "operationId": "forgot_password",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ForgotPasswordDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/auth/login": {
-      "post": {
+      "get": {
         "tags": [
           "auth"
         ],
-        "summary": "Signs in with email and password. An account with two-factor\nauthentication gets a pending sign-in instead of a session.",
+        "summary": "Sends the browser to the authorization server to sign in, and back to the\napp's `returnTo` afterwards.",
         "operationId": "login",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LoginDto"
-              }
+        "parameters": [
+          {
+            "name": "returnTo",
+            "in": "query",
+            "description": "The app's path to open once signed in.",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SignInResultDto"
-                }
-              }
-            }
+          "303": {
+            "description": "Redirect to the authorization server"
           },
           "default": {
             "description": "The request failed",
@@ -2873,23 +2607,71 @@
         }
       }
     },
-    "/auth/verify": {
+    "/auth/callback": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Where the authorization server returns a sign-in. It redeems the code,\nstarts the web session and opens the app.",
+        "operationId": "callback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "iss",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Redirect into the app"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
       "post": {
         "tags": [
           "auth"
         ],
-        "summary": "Entering the emailed code with the password chosen at sign-up creates the\naccount and signs it in.",
-        "operationId": "confirm_sign_up",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConfirmSignUpDto"
-              }
-            }
-          },
-          "required": true
-        },
+        "summary": "Renews the web session's access token at the authorization server.",
+        "operationId": "refresh",
         "responses": {
           "204": {
             "description": "No Content"
@@ -2907,30 +2689,20 @@
         }
       }
     },
-    "/auth/reset/verify": {
+    "/auth/logout": {
       "post": {
         "tags": [
           "auth"
         ],
-        "summary": "Trades the emailed code for the token that sets the new password.",
-        "operationId": "verify_reset_token",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResetPasswordVerifyDto"
-              }
-            }
-          },
-          "required": true
-        },
+        "summary": "Ends the web session here and at the authorization server. The browser\ngoes to the returned URL next, which ends the sign-in there as well.",
+        "operationId": "logout",
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResetTokenDto"
+                  "$ref": "#/components/schemas/LogoutDto"
                 }
               }
             }
@@ -2948,17 +2720,108 @@
         }
       }
     },
-    "/auth/reset": {
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "The signed-in user, or `null` without a session.",
+        "operationId": "get_me",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CurrentUserDto"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Deletes the account. Groups the user owns have to go to someone else or\nbe deleted first; superadmins cannot delete their own account.",
+        "operationId": "delete_me",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/sign-in-methods": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "get_sign_in_methods",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInMethods"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/change-password": {
       "post": {
         "tags": [
           "auth"
         ],
-        "operationId": "reset_password",
+        "summary": "Every other session ends; this one continues.",
+        "operationId": "change_password",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ResetPasswordDto"
+                "$ref": "#/components/schemas/ChangePasswordDto"
               }
             }
           },
@@ -3038,236 +2901,12 @@
         }
       }
     },
-    "/auth/mfa/challenge": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Tells the sign-in page whether to offer a passkey besides the code. Only\nwhoever already passed the first factor can ask.",
-        "operationId": "get_mfa_challenge",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MfaChallengeDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/mfa/cancel": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "operationId": "cancel_mfa",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/me": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "The signed-in user, or `null` without a session.",
-        "operationId": "get_me",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "$ref": "#/components/schemas/CurrentUserDto"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "auth"
-        ],
-        "operationId": "delete_me",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/change-password": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Every other session ends; this one continues with new tokens.",
-        "operationId": "change_password",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangePasswordDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/auth/password": {
       "delete": {
         "tags": [
           "auth"
         ],
         "operationId": "remove_password",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/sign-in-methods": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "operationId": "get_sign_in_methods",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SignInMethods"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/refresh": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Rotates the session's tokens, which share one cookie across tabs.",
-        "operationId": "refresh",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/logout": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "operationId": "logout",
         "responses": {
           "204": {
             "description": "No Content"
@@ -3378,6 +3017,613 @@
             }
           }
         ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mfa/status": {
+      "get": {
+        "tags": [
+          "mfa"
+        ],
+        "operationId": "get_mfa_status",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaStatusDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mfa/setup": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "operationId": "setup_mfa",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaSetupDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mfa/activate": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "operationId": "activate_mfa",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaCodeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mfa/deactivate": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "operationId": "deactivate_mfa",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mfa/recovery-codes": {
+      "post": {
+        "tags": [
+          "mfa"
+        ],
+        "operationId": "regenerate_recovery_codes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passkeys": {
+      "get": {
+        "tags": [
+          "passkeys"
+        ],
+        "operationId": "list_passkeys",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passkeys/registration/start": {
+      "post": {
+        "tags": [
+          "passkeys"
+        ],
+        "operationId": "start_passkey_registration",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyRegistrationDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passkeys/registration/finish": {
+      "post": {
+        "tags": [
+          "passkeys"
+        ],
+        "operationId": "finish_passkey_registration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishRegistrationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeySummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passkeys/{id}": {
+      "delete": {
+        "tags": [
+          "passkeys"
+        ],
+        "operationId": "remove_passkey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "passkeys"
+        ],
+        "operationId": "rename_passkey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenamePasskeyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google/link/start": {
+      "post": {
+        "tags": [
+          "oauth"
+        ],
+        "summary": "The link the browser follows to link a Google account. The round trip\nruns through the authorization server and returns to the settings.",
+        "operationId": "start_google_link",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleAuthUrlDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google/unlink": {
+      "delete": {
+        "tags": [
+          "oauth"
+        ],
+        "operationId": "unlink_google_account",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/providers": {
+      "get": {
+        "tags": [
+          "oauth"
+        ],
+        "operationId": "get_linked_providers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkedProviderDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/reauth": {
+      "get": {
+        "tags": [
+          "reauth"
+        ],
+        "summary": "How the user can confirm who they are, and until when a confirmation\nstill counts.",
+        "operationId": "get_reauth_status",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReauthStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/reauth/password": {
+      "post": {
+        "tags": [
+          "reauth"
+        ],
+        "operationId": "confirm_with_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordReauthDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/reauth/passkey/start": {
+      "post": {
+        "tags": [
+          "reauth"
+        ],
+        "operationId": "start_passkey_reauth",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyChallengeDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/reauth/passkey/finish": {
+      "post": {
+        "tags": [
+          "reauth"
+        ],
+        "operationId": "confirm_with_passkey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyReauthDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/reauth/google/start": {
+      "post": {
+        "tags": [
+          "reauth"
+        ],
+        "summary": "The link the browser follows to confirm with Google.",
+        "operationId": "start_google_reauth",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleAuthUrlDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/reauth/google/second-factor": {
+      "post": {
+        "tags": [
+          "reauth"
+        ],
+        "operationId": "confirm_google_second_factor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -3639,7 +3885,7 @@
         "tags": [
           "user"
         ],
-        "summary": "A ZIP of everything stored about the account. It needs a recent sign-in,\nas a stolen session must not be enough to take it.",
+        "summary": "A ZIP of everything stored about the account. It needs a recent sign-in,\nas a stolen session must not be enough to take it; the authorization\nserver, which knows when the user last confirmed who they are, checks.",
         "operationId": "export_data",
         "responses": {
           "200": {
@@ -4138,795 +4384,6 @@
                 }
               }
             }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mfa/activate": {
-      "post": {
-        "tags": [
-          "mfa"
-        ],
-        "summary": "Only a secret from a recent `setup` can be activated, which already\nrequired a recent sign-in.",
-        "operationId": "activate",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MfaCodeDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoveryCodesDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mfa/deactivate": {
-      "post": {
-        "tags": [
-          "mfa"
-        ],
-        "operationId": "deactivate",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mfa/recovery-codes": {
-      "post": {
-        "tags": [
-          "mfa"
-        ],
-        "operationId": "regenerate_recovery_codes",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoveryCodesDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mfa/status": {
-      "get": {
-        "tags": [
-          "mfa"
-        ],
-        "operationId": "get_mfa_status",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MfaStatusDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/mfa/setup": {
-      "post": {
-        "tags": [
-          "mfa"
-        ],
-        "summary": "Shows a new secret, so it needs a recent sign-in: otherwise a stolen\nsession could tie the account to the thief's authenticator.",
-        "operationId": "setup",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MfaSetupDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/google": {
-      "get": {
-        "tags": [
-          "oauth"
-        ],
-        "summary": "Sends the browser to Google to sign in.",
-        "operationId": "initiate_google_oauth",
-        "responses": {
-          "307": {
-            "description": "Redirect to Google"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/google/signup": {
-      "post": {
-        "tags": [
-          "oauth"
-        ],
-        "summary": "Finishes a Google sign-up the callback could not complete on its own: the\nuser has to accept the terms before an account is created.",
-        "operationId": "sign_up_with_google",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GoogleSignUpDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SignInResultDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/google/callback": {
-      "get": {
-        "tags": [
-          "oauth"
-        ],
-        "summary": "Where Google sends the browser back; it always redirects into the app,\nwith the outcome in the query.",
-        "operationId": "handle_google_callback",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "error",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "307": {
-            "description": "Redirect into the app"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/google/link/start": {
-      "post": {
-        "tags": [
-          "oauth"
-        ],
-        "summary": "A POST rather than a navigation: it needs the CSRF check and lets the\nclient refresh an expired access token before the flow starts. A linked\nGoogle account is a lasting way in, so it needs a recent sign-in.",
-        "operationId": "start_google_link",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GoogleAuthUrlDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/google/unlink": {
-      "delete": {
-        "tags": [
-          "oauth"
-        ],
-        "operationId": "unlink_google_account",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/providers": {
-      "get": {
-        "tags": [
-          "oauth"
-        ],
-        "operationId": "get_linked_providers",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LinkedProviderDto"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/passkey/challenge": {
-      "post": {
-        "tags": [
-          "passkeys"
-        ],
-        "summary": "Starts a sign-in with any passkey the browser holds for this site.",
-        "operationId": "start_sign_in",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyChallengeDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/passkey/verify": {
-      "post": {
-        "tags": [
-          "passkeys"
-        ],
-        "operationId": "finish_sign_in",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SignInDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/passkeys/registration/start": {
-      "post": {
-        "tags": [
-          "passkeys"
-        ],
-        "summary": "A new passkey is a lasting way in, so adding one needs a recent sign-in:\notherwise a stolen session could outlive its own revocation. Finishing only\nredeems the registration started here.",
-        "operationId": "start_registration",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyRegistrationDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/passkeys/registration/finish": {
-      "post": {
-        "tags": [
-          "passkeys"
-        ],
-        "operationId": "finish_registration",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FinishRegistrationDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeySummary"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/passkeys": {
-      "get": {
-        "tags": [
-          "passkeys"
-        ],
-        "operationId": "list_passkeys",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyList"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/passkeys/{id}": {
-      "delete": {
-        "tags": [
-          "passkeys"
-        ],
-        "operationId": "remove_passkey",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "passkeys"
-        ],
-        "operationId": "rename_passkey",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RenamePasskeyDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/reauth": {
-      "get": {
-        "tags": [
-          "reauth"
-        ],
-        "summary": "How the user can confirm who they are, and until when a confirmation\nstill counts.",
-        "operationId": "get_reauth_status",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReauthStatus"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/reauth/password": {
-      "post": {
-        "tags": [
-          "reauth"
-        ],
-        "operationId": "confirm_with_password",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasswordReauthDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/reauth/passkey/start": {
-      "post": {
-        "tags": [
-          "reauth"
-        ],
-        "operationId": "start_passkey",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyChallengeDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/reauth/passkey/finish": {
-      "post": {
-        "tags": [
-          "reauth"
-        ],
-        "operationId": "confirm_with_passkey",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasskeyReauthDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/reauth/google/start": {
-      "post": {
-        "tags": [
-          "reauth"
-        ],
-        "summary": "A POST rather than a navigation, like linking Google: it needs the CSRF\ncheck and lets the client refresh an expired access token first.",
-        "operationId": "start_google",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GoogleAuthUrlDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/reauth/google/second-factor": {
-      "post": {
-        "tags": [
-          "reauth"
-        ],
-        "operationId": "confirm_google_second_factor",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SecondFactorProof"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
           },
           "default": {
             "description": "The request failed",
@@ -6616,6 +6073,68 @@
           }
         }
       }
+    },
+    "/system/status": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Liveness check for the deployment.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/app-config": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "What a native app checks at start, before anything else: whether it is\nstill recent enough. Open to every version, so an outdated app can tell\nits user to update.",
+        "operationId": "app_config",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppConfigDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6928,6 +6447,17 @@
           }
         }
       },
+      "AppConfigDto": {
+        "type": "object",
+        "required": [
+          "minVersions"
+        ],
+        "properties": {
+          "minVersions": {
+            "$ref": "#/components/schemas/MinAppVersionsDto"
+          }
+        }
+      },
       "ArchiveCheckedTasks": {
         "type": "string",
         "description": "When checked tasks leave the list for the archive. The task list query\nreads the stored names, so they must not change.",
@@ -7104,25 +6634,6 @@
             "items": {
               "$ref": "#/components/schemas/BrowserOpens"
             }
-          }
-        }
-      },
-      "ConfirmSignUpDto": {
-        "type": "object",
-        "required": [
-          "email",
-          "code",
-          "password"
-        ],
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "code": {
-            "$ref": "#/components/schemas/EmailCode"
-          },
-          "password": {
-            "type": "string"
           }
         }
       },
@@ -7616,7 +7127,7 @@
       },
       "EmailCode": {
         "type": "string",
-        "description": "A code as we mail it: six digits, quick to read off a phone and type on\nanother device. Anything else is rejected before it can cost a guess.",
+        "description": "A code as it is mailed: six digits, quick to read off a phone and type on\nanother device. Anything else is rejected before it can cost a guess.",
         "pattern": "^[0-9]{6}$"
       },
       "EmailQuotaDto": {
@@ -7757,7 +7268,8 @@
           "HETZNER_TOKEN_REJECTED",
           "HETZNER_SERVER_NOT_FOUND",
           "HETZNER_UNREACHABLE",
-          "HOLIDAYS_UNREACHABLE"
+          "HOLIDAYS_UNREACHABLE",
+          "CLIENT_OUTDATED"
         ]
       },
       "Event": {
@@ -8131,17 +7643,6 @@
           "credential": {}
         }
       },
-      "ForgotPasswordDto": {
-        "type": "object",
-        "required": [
-          "email"
-        ],
-        "properties": {
-          "email": {
-            "type": "string"
-          }
-        }
-      },
       "GoogleAuthUrlDto": {
         "type": "object",
         "description": "Where the browser goes to continue with Google.",
@@ -8175,17 +7676,6 @@
             "type": "integer",
             "format": "int64",
             "description": "No password: the account signs in with Google or a passkey only."
-          }
-        }
-      },
-      "GoogleSignUpDto": {
-        "type": "object",
-        "required": [
-          "acceptedTerms"
-        ],
-        "properties": {
-          "acceptedTerms": {
-            "type": "boolean"
           }
         }
       },
@@ -9089,18 +8579,15 @@
           }
         }
       },
-      "LoginDto": {
+      "LogoutDto": {
         "type": "object",
         "required": [
-          "email",
-          "password"
+          "logoutUrl"
         ],
         "properties": {
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
+          "logoutUrl": {
+            "type": "string",
+            "description": "Where the browser goes next, so the authorization server ends its\nsign-in as well."
           }
         }
       },
@@ -9150,24 +8637,6 @@
           }
         }
       },
-      "MfaChallengeDto": {
-        "type": "object",
-        "description": "What the second-factor step of a sign-in may offer.",
-        "required": [
-          "expiresIn",
-          "passkeyAvailable"
-        ],
-        "properties": {
-          "expiresIn": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Seconds left to finish the sign-in."
-          },
-          "passkeyAvailable": {
-            "type": "boolean"
-          }
-        }
-      },
       "MfaCodeDto": {
         "type": "object",
         "required": [
@@ -9201,19 +8670,6 @@
           }
         }
       },
-      "MfaSignInDto": {
-        "type": "object",
-        "properties": {
-          "recoveryCodesLeft": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "description": "Set when a recovery code was used, so the client can warn early.",
-            "minimum": 0
-          }
-        }
-      },
       "MfaStatusDto": {
         "type": "object",
         "required": [
@@ -9230,6 +8686,26 @@
             ],
             "description": "Only while two-factor authentication is on.",
             "minimum": 0
+          }
+        }
+      },
+      "MinAppVersionsDto": {
+        "type": "object",
+        "description": "The oldest app version the API serves, per platform; `null` where every\nversion is served.",
+        "properties": {
+          "ios": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1.4.0"
+          },
+          "android": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1.4.0"
           }
         }
       },
@@ -9546,39 +9022,6 @@
           }
         }
       },
-      "RegisterDto": {
-        "type": "object",
-        "required": [
-          "email",
-          "password",
-          "acceptedTerms"
-        ],
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
-          },
-          "acceptedTerms": {
-            "type": "boolean"
-          },
-          "preferences": {
-            "$ref": "#/components/schemas/RegisterPreferencesDto"
-          }
-        }
-      },
-      "RegisterPreferencesDto": {
-        "type": "object",
-        "properties": {
-          "theme": {
-            "$ref": "#/components/schemas/Theme"
-          },
-          "language": {
-            "$ref": "#/components/schemas/Locale"
-          }
-        }
-      },
       "RenamePasskeyDto": {
         "type": "object",
         "required": [
@@ -9744,59 +9187,6 @@
               "string",
               "null"
             ]
-          }
-        }
-      },
-      "ResendVerificationDto": {
-        "type": "object",
-        "required": [
-          "email"
-        ],
-        "properties": {
-          "email": {
-            "type": "string"
-          }
-        }
-      },
-      "ResetPasswordDto": {
-        "type": "object",
-        "required": [
-          "resetToken",
-          "password"
-        ],
-        "properties": {
-          "resetToken": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
-          }
-        }
-      },
-      "ResetPasswordVerifyDto": {
-        "type": "object",
-        "required": [
-          "email",
-          "code"
-        ],
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "code": {
-            "$ref": "#/components/schemas/EmailCode"
-          }
-        }
-      },
-      "ResetTokenDto": {
-        "type": "object",
-        "required": [
-          "resetToken"
-        ],
-        "properties": {
-          "resetToken": {
-            "type": "string",
-            "description": "Sent along with the new password."
           }
         }
       },
@@ -10269,20 +9659,6 @@
           }
         }
       },
-      "SignInDto": {
-        "type": "object",
-        "required": [
-          "challengeId",
-          "credential"
-        ],
-        "properties": {
-          "challengeId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "credential": {}
-        }
-      },
       "SignInMethods": {
         "type": "object",
         "required": [
@@ -10305,18 +9681,6 @@
           "twoFactor": {
             "type": "boolean",
             "description": "Not a way to sign in, but what each of them asks for in addition."
-          }
-        }
-      },
-      "SignInResultDto": {
-        "type": "object",
-        "required": [
-          "requiresMfa"
-        ],
-        "properties": {
-          "requiresMfa": {
-            "type": "boolean",
-            "description": "The password was right; the second factor is asked next."
           }
         }
       },

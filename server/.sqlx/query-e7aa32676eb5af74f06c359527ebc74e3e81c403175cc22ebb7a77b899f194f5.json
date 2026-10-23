@@ -1,0 +1,125 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id AS \"id!\", email AS \"email!\", password_hash, mfa_secret, mfa_last_used_step,\n                  language AS \"language!\", suspended AS \"suspended!\", last_login_at,\n                  created_at AS \"created_at!\"\n           FROM legacy_auth.accounts\n           WHERE id > $1\n           ORDER BY id\n           LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.accounts",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.accounts",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "password_hash",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.accounts",
+            "name": "password_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "mfa_secret",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.accounts",
+            "name": "mfa_secret"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "mfa_last_used_step",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.accounts",
+            "name": "mfa_last_used_step"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "language!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.accounts",
+            "name": "language"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "suspended!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.accounts",
+            "name": "suspended"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "last_login_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.accounts",
+            "name": "last_login_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.accounts",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "e7aa32676eb5af74f06c359527ebc74e3e81c403175cc22ebb7a77b899f194f5"
+}

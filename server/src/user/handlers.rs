@@ -12,6 +12,8 @@ use axum::{
     extract::{Path, State},
     http::{HeaderMap, StatusCode, header},
 };
+use reqwest::Method;
+use shared::service::AccountLanguageDto;
 
 #[utoipa::path(
     patch,
@@ -45,11 +47,24 @@ pub async fn update_preferences(
     user: AuthUser,
     Json(changes): Json<UpdatePreferencesDto>,
 ) -> AppResult<Json<PreferencesDto>> {
-    Ok(Json(
-        UserService::from_state(&s)
-            .update_preferences(user.user_id, &changes)
-            .await?,
-    ))
+    let preferences = UserService::from_state(&s)
+        .update_preferences(user.user_id, &changes)
+        .await?;
+
+    // The authorization server writes the account's emails in the language
+    // the user reads.
+    if let Some(language) = changes.language {
+        s.auth_server
+            .execute(
+                Method::PUT,
+                &format!("/accounts/{}/language", user.user_id),
+                None,
+                Some(&AccountLanguageDto { language }),
+            )
+            .await?;
+    }
+
+    Ok(Json(preferences))
 }
 
 #[utoipa::path(

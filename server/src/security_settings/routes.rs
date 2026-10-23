@@ -1,0 +1,35 @@
+use super::handlers::*;
+use crate::state::AppState;
+use utoipa_axum::{router::OpenApiRouter, routes};
+
+pub fn router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new()
+        .routes(routes!(get_sign_in_methods))
+        .routes(routes!(change_password))
+        .routes(routes!(request_password_setup_code))
+        .routes(routes!(set_password))
+        .routes(routes!(remove_password))
+        .routes(routes!(logout_all))
+        .routes(routes!(logout_all_others))
+        .routes(routes!(list_sessions))
+        .routes(routes!(revoke_session))
+        .routes(routes!(delete_me))
+        .routes(routes!(get_mfa_status))
+        .routes(routes!(setup_mfa))
+        .routes(routes!(activate_mfa))
+        .routes(routes!(deactivate_mfa))
+        .routes(routes!(regenerate_recovery_codes))
+        .routes(routes!(list_passkeys))
+        .routes(routes!(start_passkey_registration))
+        .routes(routes!(finish_passkey_registration))
+        .routes(routes!(rename_passkey, remove_passkey))
+        .routes(routes!(start_google_link))
+        .routes(routes!(unlink_google_account))
+        .routes(routes!(get_linked_providers))
+        .routes(routes!(get_reauth_status))
+        .routes(routes!(confirm_with_password))
+        .routes(routes!(start_passkey_reauth))
+        .routes(routes!(confirm_with_passkey))
+        .routes(routes!(start_google_reauth))
+        .routes(routes!(confirm_google_second_factor))
+}

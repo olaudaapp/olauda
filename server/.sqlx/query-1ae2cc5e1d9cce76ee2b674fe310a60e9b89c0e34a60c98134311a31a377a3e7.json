@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE web_sessions\n           SET access_token = $2, access_expires_at = $3, refresh_token = $4, expires_at = $5\n           WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1ae2cc5e1d9cce76ee2b674fe310a60e9b89c0e34a60c98134311a31a377a3e7"
+}

@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO web_sessions\n               (token_hash, user_id, family_id, access_token, access_expires_at, refresh_token,\n                id_token, expires_at)\n           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a0ee9a72556cc87878e27569c943eb8a9eafd2f85d6354ce4bc21683b8a2b952"
+}
