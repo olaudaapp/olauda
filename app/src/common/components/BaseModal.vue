@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useEventListener } from '@vueuse/core';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { X } from '@lucide/vue';
 import { computed, useId } from 'vue';
+import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { expandFrom, type MorphOrigin } from '@/common/utils/morph';
 
 // Two roots (dialog and sheet), so attributes and listeners such as drag and
@@ -53,11 +53,14 @@ const props = withDefaults(
   },
 );
 
+const dismiss = () => emit('cancel');
+// Only the form's cancel button can be given another action; Escape, the
+// backdrop and the close button always just dismiss.
 const handleCancel = () => {
   if (props.cancel) {
     props.cancel();
   } else {
-    emit('cancel');
+    dismiss();
   }
 };
 
@@ -92,9 +95,7 @@ const dialogTransition = computed(() => ({
   }),
 }));
 
-useEventListener(window, 'keydown', (e: KeyboardEvent) => {
-  if (e.key === 'Escape') handleCancel();
-});
+useOverlayLayer(() => props.open, { dismiss });
 </script>
 
 <template>
@@ -106,7 +107,7 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
         :labelledby="titleId"
         :elevated="elevated"
         :round="!showCornerCloseButton"
-        @cancel="handleCancel"
+        @cancel="dismiss"
       >
         <BaseRow
           class="sticky top-0 z-10"
@@ -139,7 +140,7 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
             type="button"
             variant="ghost"
             :icon="X"
-            @click="handleCancel"
+            @click="dismiss"
           />
         </template>
 
@@ -169,7 +170,7 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
     :open="open"
     :elevated="elevated"
     :origin="origin"
-    @cancel="handleCancel"
+    @cancel="dismiss"
   >
     <div class="px-4 pb-4">
       <!-- Sticks below the drag handle. The fade reaches up under the handle

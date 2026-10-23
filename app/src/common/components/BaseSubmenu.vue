@@ -79,6 +79,13 @@ useEventListener(document, 'focusin', (e: FocusEvent) => {
   }
 });
 
+// Escape or a press outside it. A press on its own item, which the pointer
+// rests on, keeps it open like the hover that opened it.
+function closeSubmenu() {
+  if (triggerRef.value?.matches(':hover')) return;
+  if (activeTrigger.value === triggerRef.value) activeTrigger.value = null;
+}
+
 onBeforeUnmount(() => {
   if (activeTrigger.value === triggerRef.value) {
     activeTrigger.value = null;
@@ -137,6 +144,7 @@ const submenuStyles = computed(() => ({
         desktop-transition="fade-dropdown-side"
         :style="submenuStyles"
         class="z-[1100]"
+        @close="closeSubmenu"
       >
         <slot></slot>
       </BaseMenu>

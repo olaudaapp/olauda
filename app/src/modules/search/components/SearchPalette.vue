@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId, useTemplateRef, type InputHTMLAttributes } from 'vue';
-import { onKeyStroke } from '@vueuse/core';
+import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useSearchPalette } from '@/modules/search/composables/useSearchPalette';
 import { optionElementId } from '@/modules/search/utils/sections';
@@ -49,7 +49,7 @@ function backToFullList() {
   shell.value?.focus();
 }
 
-onKeyStroke('Escape', () => emit('cancel'));
+useOverlayLayer(true, { dismiss: () => emit('cancel') });
 </script>
 
 <template>
