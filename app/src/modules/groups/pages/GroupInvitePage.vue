@@ -94,11 +94,12 @@ async function openExistingGroup(groupId: string) {
 }
 
 // The token is only persisted once the visitor chooses to sign in or sign up,
-// so merely viewing a link never leaves it behind on a shared device. The
-// login page links to registration, so one button covers both.
+// so merely viewing a link never leaves it behind on a shared device. Signed-out
+// visitors rarely have an account yet, so the button leads to registration,
+// which links to sign-in for those who do.
 function continueWithAuth() {
   savePendingInvite(props.token);
-  void router.push({ name: 'login' });
+  void router.push({ name: 'register' });
 }
 
 function goHome() {
@@ -116,7 +117,7 @@ const submitLabel = computed(() => {
   if (isInvalid.value) return t('groups.actions.go_to_groups');
   if (isUnloaded.value) return t('common.actions.retry');
   return t(
-    isLoggedIn.value ? 'groups.actions.join' : 'groups.actions.sign_in_to_join',
+    isLoggedIn.value ? 'groups.actions.join' : 'groups.actions.sign_up_to_join',
   );
 });
 
