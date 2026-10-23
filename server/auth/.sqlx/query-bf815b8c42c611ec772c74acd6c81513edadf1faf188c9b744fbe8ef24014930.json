@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts SET language = $2 WHERE id = $1 AND language <> $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bf815b8c42c611ec772c74acd6c81513edadf1faf188c9b744fbe8ef24014930"
+}

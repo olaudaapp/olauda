@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH settled AS (DELETE FROM verifications WHERE email = $1 RETURNING id)\n           SELECT EXISTS (SELECT 1 FROM settled WHERE id = $2) AS \"used!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "used!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b831253cefe0bc5a4a4a2b41516be74e4c097cbf81a72d66cf99e92d85bffaf3"
+}

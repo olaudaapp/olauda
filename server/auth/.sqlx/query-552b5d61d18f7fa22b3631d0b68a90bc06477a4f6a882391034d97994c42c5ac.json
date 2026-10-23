@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO client_assertions (jti, client_id, expires_at)\n           VALUES ($1, $2, $3)\n           ON CONFLICT (jti) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "552b5d61d18f7fa22b3631d0b68a90bc06477a4f6a882391034d97994c42c5ac"
+}

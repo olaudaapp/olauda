@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT email, mfa_secret AS \"mfa_secret!\", mfa_failed_attempts,\n                  mfa_locked_until, mfa_last_used_step\n           FROM accounts\n           WHERE id = $1 AND mfa_enabled AND mfa_secret IS NOT NULL\n           FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "mfa_secret!",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "mfa_secret"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "mfa_failed_attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "mfa_failed_attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "mfa_locked_until",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "mfa_locked_until"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "mfa_last_used_step",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "mfa_last_used_step"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "70162adea1f9d47627d7e969f72dc5a68279e0f350f7db16b4419ab5d81d8d1a"
+}

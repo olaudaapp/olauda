@@ -213,6 +213,54 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
+name = "auth"
+version = "0.1.0"
+dependencies = [
+ "aes-gcm",
+ "anyhow",
+ "argon2",
+ "axum",
+ "axum-extra",
+ "base32",
+ "base64 0.22.1",
+ "chrono",
+ "cookie",
+ "dotenvy",
+ "futures-util",
+ "governor",
+ "hex",
+ "hmac 0.13.0",
+ "ipnetwork",
+ "jsonwebtoken",
+ "rand 0.10.3",
+ "reqwest",
+ "resend-rs",
+ "scrypt",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "shared",
+ "sqlx",
+ "subtle",
+ "thiserror 2.0.21",
+ "tokio",
+ "totp-rs",
+ "tower",
+ "tower-http",
+ "tower_governor",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+ "urlencoding",
+ "utoipa",
+ "utoipa-axum",
+ "uuid",
+ "validator",
+ "webauthn-rs",
+ "webauthn-rs-proto",
+]
+
+[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3291,6 +3339,7 @@ dependencies = [
  "serde_json",
  "sha1 0.11.0",
  "sha2 0.11.1",
+ "shared",
  "sqlx",
  "subtle",
  "thiserror 2.0.21",
@@ -3364,6 +3413,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6"
 dependencies = [
  "lazy_static",
+]
+
+[[package]]
+name = "shared"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "chrono",
+ "ed25519-dalek",
+ "jsonwebtoken",
+ "rand 0.10.3",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "thiserror 2.0.21",
+ "tokio",
+ "utoipa",
+ "uuid",
+ "validator",
+ "webauthn-rs-proto",
 ]
 
 [[package]]

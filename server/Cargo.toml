@@ -7,6 +7,12 @@ edition = "2024"
 name = "server"
 path = "src/main.rs"
 
+# The API is the workspace's root package; the authorization server and what
+# both of them agree on are its other members.
+[workspace]
+members = ["auth", "shared"]
+resolver = "3"
+
 [profile.release]
 lto = "thin"
 codegen-units = 1
@@ -14,6 +20,7 @@ strip = true
 opt-level = 3
 
 [dependencies]
+shared = { path = "shared" }
 axum = { version = "0.8", features = ["macros", "http2", "multipart"] }
 axum-extra = { version = "0.12", features = ["cookie", "cookie-private", "typed-header"] }
 tower-http = { version = "0.6", features = ["trace", "cors", "compression-gzip", "request-id", "timeout"] }

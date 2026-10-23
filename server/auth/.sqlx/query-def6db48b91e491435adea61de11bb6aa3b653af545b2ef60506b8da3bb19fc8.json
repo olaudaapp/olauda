@@ -1,0 +1,131 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT email, password_hash IS NOT NULL AS \"has_password!\",\n                      mfa_enabled, mfa_failed_attempts, mfa_locked_until,\n                      password_failed_attempts, password_locked_until,\n                      reauth_failed_attempts, reauth_locked_until, last_login_at\n               FROM accounts WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "has_password!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "mfa_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "mfa_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "mfa_failed_attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "mfa_failed_attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "mfa_locked_until",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "mfa_locked_until"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "password_failed_attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "password_failed_attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "password_locked_until",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "password_locked_until"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "reauth_failed_attempts",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "reauth_failed_attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "reauth_locked_until",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "reauth_locked_until"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "last_login_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "last_login_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "def6db48b91e491435adea61de11bb6aa3b653af545b2ef60506b8da3bb19fc8"
+}

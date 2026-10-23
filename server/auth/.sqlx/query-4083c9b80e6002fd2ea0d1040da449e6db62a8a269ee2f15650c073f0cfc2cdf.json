@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts SET reauth_failed_attempts = $2, reauth_locked_until = $3 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4083c9b80e6002fd2ea0d1040da449e6db62a8a269ee2f15650c073f0cfc2cdf"
+}
