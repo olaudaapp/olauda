@@ -10,8 +10,10 @@ const props = withDefaults(
   defineProps<{
     id: string;
     invalid?: boolean;
+    /** Focuses the code field once it is mounted. */
+    autofocus?: boolean;
   }>(),
-  { invalid: false },
+  { invalid: false, autofocus: false },
 );
 
 const emit = defineEmits<{
@@ -51,6 +53,7 @@ defineExpose({ focus: () => field.value?.focus() });
       :model-value="draft.value"
       :aria-label="t('auth.fields.code')"
       :invalid="props.invalid"
+      :autofocus="props.autofocus"
       @update:model-value="draft = { mode: 'code', value: $event }"
       @input="emit('input')"
       @complete="emit('complete')"
