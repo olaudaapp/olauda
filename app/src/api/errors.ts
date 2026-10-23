@@ -6,6 +6,7 @@ const FORBIDDEN = 403;
 const TOO_MANY_REQUESTS = 429;
 const FIRST_SERVER_ERROR = 500;
 const SERVICE_UNAVAILABLE = 503;
+const UPGRADE_REQUIRED = 426;
 const SECONDS_PER_MINUTE = 60;
 
 /**
@@ -109,6 +110,17 @@ export function isShutdown(err: unknown): boolean {
   return (
     apiErrorStatus(err) === SERVICE_UNAVAILABLE &&
     apiErrorCode(err) === 'SHUTDOWN'
+  );
+}
+
+/**
+ * Whether the API no longer serves this version of the native app, which
+ * has to be updated from the store first.
+ */
+export function isClientOutdated(err: unknown): boolean {
+  return (
+    apiErrorStatus(err) === UPGRADE_REQUIRED &&
+    apiErrorCode(err) === 'CLIENT_OUTDATED'
   );
 }
 

@@ -1,6 +1,7 @@
 import { ref, reactive, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import api, { unwrap } from '@/api/client';
+import authApi from '@/api/authClient';
+import { unwrap } from '@/api/client';
 import type { SignUpCredentials } from './useConfirmSignUp';
 import { apiErrorCode } from '@/api/errors';
 import { authErrorMessage } from '@/modules/auth/utils/authErrors';
@@ -74,7 +75,7 @@ export function useLogin(
     submitting.value = true;
     try {
       const { requiresMfa } = await unwrap(
-        api.POST('/auth/login', {
+        authApi.POST('/auth/login', {
           body: { email: email.value, password: password.value },
         }),
       );

@@ -3,7 +3,7 @@ import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AuthGoogleIcon from './AuthGoogleIcon.vue';
 import AuthTermsCheckbox from './AuthTermsCheckbox.vue';
-import { useOAuth } from '@/modules/auth/composables/useOAuth';
+import { useGoogleSignIn } from '@/modules/auth/composables/useGoogleSignIn';
 
 const props = defineProps<{
   open: boolean;
@@ -15,7 +15,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const { signUpWithGoogle } = useOAuth();
+const { signUpWithGoogle } = useGoogleSignIn();
 
 const acceptedTerms = ref(false);
 const submitting = ref(false);

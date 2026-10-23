@@ -29,5 +29,9 @@
     "imprint": "Legal Notice",
     "privacy": "Privacy Policy",
     "terms": "Terms of Use"
+  },
+  "update_required": {
+    "title": "Update Required",
+    "description": "This version of Olauda is no longer supported. Update the app to continue."
   }
 }

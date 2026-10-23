@@ -1,6 +1,7 @@
-import api, { unwrap } from '@/api/client';
+import authApi from '@/api/authClient';
+import { unwrap } from '@/api/client';
 import i18n from '@/i18n';
-import type { MfaChallengeDto, SecondFactorProof } from '@/api/schema';
+import type { MfaChallengeDto, SecondFactorProof } from '@/api/authSchema';
 import {
   apiErrorCode,
   apiErrorMessage,
@@ -51,7 +52,7 @@ export function useMfa() {
   ): Promise<MfaResult<{ data: number | null }>> {
     try {
       const { recoveryCodesLeft } = await unwrap(
-        api.POST('/auth/mfa/verify', { body: proof }),
+        authApi.POST('/auth/mfa/verify', { body: proof }),
       );
       return { ok: true, data: recoveryCodesLeft ?? null };
     } catch (err: unknown) {
@@ -62,7 +63,7 @@ export function useMfa() {
   /** The pending sign-in challenge, or `null` if there is none. */
   async function fetchMfaChallenge(): Promise<MfaChallengeDto | null> {
     try {
-      return await unwrap(api.GET('/auth/mfa/challenge'));
+      return await unwrap(authApi.GET('/auth/mfa/challenge'));
     } catch (err: unknown) {
       if (isMfaChallengeExpired(err)) return null;
       throw err;
@@ -71,7 +72,7 @@ export function useMfa() {
 
   async function cancelMfaLogin(): Promise<void> {
     try {
-      await unwrap(api.POST('/auth/mfa/cancel'));
+      await unwrap(authApi.POST('/auth/mfa/cancel'));
     } catch {
       // Best-effort cleanup; the pending token expires on its own.
     }

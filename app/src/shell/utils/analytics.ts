@@ -1,10 +1,16 @@
+import { appVersion, clientPlatform } from '@/api/platform';
+
 const UMAMI_SCRIPT_URL = 'https://cloud.umami.is/script.js';
 const UMAMI_WEBSITE_ID = '5a9ea238-5aa1-4c7e-bf0f-d9577b223b3d';
 const BEFORE_SEND_HOOK = 'umamiBeforeSend';
 
+// Tells the web app and each native app version apart in every event.
+const CLIENT_PROPERTIES = { platform: clientPlatform, app_version: appVersion };
+
 export interface UmamiPayload {
   url?: string;
   referrer?: string;
+  data?: Record<string, unknown>;
   [key: string]: unknown;
 }
 
@@ -25,6 +31,7 @@ export function loadAnalytics(): void {
     ...payload,
     url: redactInviteToken(payload.url),
     referrer: redactInviteToken(payload.referrer),
+    data: { ...payload.data, ...CLIENT_PROPERTIES },
   });
 
   const script = document.createElement('script');

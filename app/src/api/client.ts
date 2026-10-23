@@ -3,19 +3,21 @@ import {
   ApiError,
   bannedGroupId,
   isAccessTokenRejected,
+  isClientOutdated,
   isReauthRequired,
   isSessionRejected,
   isShutdown,
   mutedGroupId,
 } from './errors';
+import { appVersion, clientPlatform, isNativeApp } from './platform';
 import { requestReauth } from './reauth';
 import type { paths } from './schema';
 
 /** Where the API lives; `/api` in development, proxied by Vite. */
 export const API_BASE_URL: string = import.meta.env.VITE_API_URL || '';
 
-const CSRF_COOKIE = 'csrf_token';
-const CSRF_HEADER = 'x-csrf-token';
+const PLATFORM_HEADER = 'x-client-platform';
+const VERSION_HEADER = 'x-client-version';
 const REFRESH_PATH = '/auth/refresh';
 // The confirmation dialog's own requests: waiting on a confirmation from
 // inside it would never settle.
@@ -31,7 +33,9 @@ const REFRESH_TIMEOUT_MS = 15_000;
  */
 const api = createClient<paths>({
   baseUrl: API_BASE_URL,
-  credentials: 'include',
+  // The web app's session is a cookie the API keeps; the native apps send
+  // their access token instead.
+  credentials: isNativeApp ? 'omit' : 'include',
   fetch: sendWithSession,
 });
 
@@ -53,16 +57,20 @@ export async function unwrap<R extends ApiResult>(
   throw new ApiError(result.response.status, result.error);
 }
 
-const csrfToken = (): string | null => {
-  const match = document.cookie.match(
-    new RegExp(`(?:^|;\\s*)${CSRF_COOKIE}=([^;]*)`),
-  );
-  return match?.[1] ? decodeURIComponent(match[1]) : null;
-};
+// Loaded only in the native apps, so the web bundle carries none of their
+// plugins.
+const nativeSession = isNativeApp ? import('./nativeSession') : null;
 
-/** Sets the CSRF cookie the changing requests have to repeat as a header. */
-export async function ensureCsrf(): Promise<void> {
-  if (!csrfToken()) await unwrap(api.GET('/system/csrf/init'));
+/**
+ * What a native app sends with every request: its access token, and its
+ * platform and version, which the API turns away once they are too old.
+ */
+async function identifyNativeApp(headers: Headers): Promise<void> {
+  if (!nativeSession) return;
+  headers.set(PLATFORM_HEADER, clientPlatform);
+  headers.set(VERSION_HEADER, appVersion);
+  const token = await (await nativeSession).nativeAccessToken();
+  if (token) headers.set('authorization', `Bearer ${token}`);
 }
 
 /** The path of a request as the API names it, without the base URL's. */
@@ -86,8 +94,7 @@ async function sendWithSession(request: Request): Promise<Response> {
   for (;;) {
     // The body can only be read once, so every attempt gets its own copy.
     const attempt = request.clone();
-    const token = csrfToken();
-    if (token) attempt.headers.set(CSRF_HEADER, token);
+    await identifyNativeApp(attempt.headers);
 
     const response = await fetch(attempt);
     if (response.ok) return response;
@@ -127,6 +134,9 @@ async function sendWithSession(request: Request): Promise<Response> {
 
 /** Tells the app about conditions no single caller can handle alone. */
 function announce(error: ApiError): void {
+  // Nothing works until the app is updated, which only the store can do.
+  if (isClientOutdated(error)) return notify('client-outdated');
+
   // Nothing is retried after shutdown: it lasts until a superadmin ends it.
   if (isShutdown(error)) return notify('shutdown');
 
@@ -193,8 +203,15 @@ async function refreshAcrossTabs(): Promise<void> {
   });
 }
 
+// The native apps keep their own tokens and are one tab only.
+async function refreshNatively(): Promise<void> {
+  if (nativeSession) await (await nativeSession).refreshNativeSession();
+}
+
 function performRefresh(): Promise<void> {
-  refreshInFlight ??= refreshAcrossTabs().finally(() => {
+  refreshInFlight ??= (
+    isNativeApp ? refreshNatively() : refreshAcrossTabs()
+  ).finally(() => {
     refreshInFlight = null;
   });
   return refreshInFlight;

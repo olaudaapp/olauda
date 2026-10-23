@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { watch, onMounted } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { useEventListener } from '@vueuse/core';
-import { CloudOff } from '@lucide/vue';
+import { CloudOff, Download } from '@lucide/vue';
 import { storeToRefs } from 'pinia';
 import { START_LOCATION, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -14,22 +14,22 @@ import {
   markGroupBanned,
   markGroupMuted,
 } from '@/modules/groups/composables/useGroups';
-import {
-  consumeLoginReturn,
-  saveLoginReturn,
-} from '@/modules/auth/utils/loginReturn';
+import { saveLoginReturn } from '@/modules/auth/utils/loginReturn';
 import AppLoadingBar from '@/shell/components/AppLoadingBar.vue';
 import AppModalHost from '@/shell/components/AppModalHost.vue';
 import AppConnectionStatus from '@/shell/components/AppConnectionStatus.vue';
 import { useLiveUpdates } from '@/shell/composables/useLiveUpdates';
 import api, { unwrap } from '@/api/client';
+import { isNativeApp } from '@/api/platform';
 
 const router = useRouter();
 const { t } = useI18n();
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
 const { isAuthReady, isApiUnreachable, checkAuthStatus } = useSession();
-const { handleOAuthReturn } = useOAuth();
+const { handleOAuthReturn, reportSignInFailure } = useOAuth();
+/** The API no longer serves this version of the native app. */
+const isOutdated = ref(false);
 useLiveUpdates();
 useResumeAfterShutdown();
 
@@ -75,6 +75,22 @@ function handleShutdown() {
   void returnToLogin();
 }
 
+// The native apps come back from the system browser through a link, without
+// a page load; the web app's sign-in lands on its page directly.
+async function listenForNativeSignIn(): Promise<void> {
+  const { listenForSignIn } = await import('@/api/nativeSession');
+  listenForSignIn((result) => {
+    if (result.ok) void enterAfterNativeSignIn(result.returnTo);
+    else reportSignInFailure(result.reason);
+  });
+}
+
+async function enterAfterNativeSignIn(returnTo: string): Promise<void> {
+  await checkAuthStatus();
+  await userStore.fetchUser();
+  await router.replace(returnTo);
+}
+
 watch(user, (newUser, oldUser) => {
   if (newUser && !oldUser) logPageload();
 });
@@ -96,15 +112,14 @@ watch(
 onMounted(() => {
   logPageload();
 
-  handleOAuthReturn(async () => {
-    await checkAuthStatus();
-    await userStore.fetchUser();
-    const returnPath = consumeLoginReturn();
-    if (returnPath) await router.replace(returnPath);
-  });
+  handleOAuthReturn();
+  if (isNativeApp) void listenForNativeSignIn();
 
   useEventListener(window, 'auth-expired', () => void returnToLogin());
   useEventListener(window, 'shutdown', handleShutdown);
+  useEventListener(window, 'client-outdated', () => {
+    isOutdated.value = true;
+  });
   useEventListener(window, 'group-banned', (event) => {
     if (event instanceof CustomEvent && typeof event.detail === 'string') {
       markGroupBanned(event.detail);
@@ -130,6 +145,18 @@ onMounted(() => {
         <BaseSpinner on="ghost" size="40px" />
       </div>
     </template>
+
+    <main
+      v-else-if="isOutdated"
+      class="flex flex-1 items-center justify-center px-4"
+    >
+      <BaseEmptyState :icon="Download" full-page>
+        {{ t('shell.update_required.title') }}
+        <template #message>{{
+          t('shell.update_required.description')
+        }}</template>
+      </BaseEmptyState>
+    </main>
 
     <main
       v-else-if="isApiUnreachable"

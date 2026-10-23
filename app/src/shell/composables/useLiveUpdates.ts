@@ -2,6 +2,7 @@ import { computed } from 'vue';
 import { useQueryClient } from '@tanstack/vue-query';
 import { refreshSessionOrSignOut } from '@/api/client';
 import { eventStreamUrl } from '@/api/eventStream';
+import { isNativeApp } from '@/api/platform';
 import { useEventStream } from '@/common/composables/useEventStream';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { invalidationsFor, resyncFilters } from '@/shell/utils/liveUpdates';
@@ -18,6 +19,10 @@ export function useLiveUpdates(): void {
 
   const url = computed(() => {
     if (!isAuthReady.value) return null;
+    // TODO: EventSource sends cookies but no Authorization header, so the
+    // native apps need a fetch-based stream for the signed-in events. Until
+    // then they reload on focus, as they do without a stream.
+    if (isNativeApp && isLoggedIn.value) return null;
     return eventStreamUrl(isLoggedIn.value ? '/events' : '/events/public');
   });
 

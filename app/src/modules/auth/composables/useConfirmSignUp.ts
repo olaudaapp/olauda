@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import api, { unwrap } from '@/api/client';
+import authApi from '@/api/authClient';
+import { unwrap } from '@/api/client';
 import { apiErrorCode, apiErrorStatus } from '@/api/errors';
 import { useCooldown } from './useCooldown';
 import { useToast } from '@/common/composables/useToast';
@@ -65,7 +66,7 @@ export function useConfirmSignUp(
     submitting.value = true;
     try {
       await unwrap(
-        api.POST('/auth/verify', {
+        authApi.POST('/auth/verify', {
           body: { ...credentials, code: code.value },
         }),
       );
@@ -85,7 +86,9 @@ export function useConfirmSignUp(
     resending.value = true;
     try {
       await unwrap(
-        api.POST('/auth/verify/resend', { body: { email: credentials.email } }),
+        authApi.POST('/auth/verify/resend', {
+          body: { email: credentials.email },
+        }),
       );
       cooldown.start();
       code.value = '';

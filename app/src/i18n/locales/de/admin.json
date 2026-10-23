@@ -586,13 +586,13 @@
     "jobs_overdue": "{count} überfälliger Job | {count} überfällige Jobs",
     "overdue": "{count} überfällig",
     "kinds": {
-      "cleanup-refresh-tokens": {
+      "cleanup-web-sessions": {
         "label": "Sitzungen",
-        "rule": "Abgelaufene Anmeldungen, widerrufene nach 7 Tagen"
+        "rule": "Anmeldungen im Web nach Ablauf (7 Tage)"
       },
-      "cleanup-mfa-pending": {
-        "label": "Zwei-Faktor-Einrichtung",
-        "rule": "Abgebrochene Einrichtungen nach Ablauf"
+      "cleanup-deleted-accounts": {
+        "label": "Gelöschte Konten",
+        "rule": "1 Stunde nach dem Löschen"
       },
       "cleanup-group-invites": {
         "label": "Einladungslinks",
@@ -605,14 +605,6 @@
       "cleanup-security-events": {
         "label": "Sicherheitsereignisse",
         "rule": "Älter als 90 Tage"
-      },
-      "cleanup-unverified-users": {
-        "label": "Unbestätigte Registrierungen",
-        "rule": "Nicht innerhalb von 2 Tagen bestätigt"
-      },
-      "cleanup-password-resets": {
-        "label": "Passwort-Reset-Codes",
-        "rule": "Nach Ablauf (30 Minuten)"
       },
       "cleanup-old-items": {
         "label": "Aufgaben",

@@ -586,13 +586,13 @@
     "jobs_overdue": "{count} overdue job | {count} overdue jobs",
     "overdue": "{count} overdue",
     "kinds": {
-      "cleanup-refresh-tokens": {
+      "cleanup-web-sessions": {
         "label": "Sessions",
-        "rule": "Expired sign-ins, revoked ones after 7 days"
+        "rule": "Web sign-ins after they expire (7 days)"
       },
-      "cleanup-mfa-pending": {
-        "label": "Two-Factor Setup",
-        "rule": "Abandoned setups after they expire"
+      "cleanup-deleted-accounts": {
+        "label": "Deleted Accounts",
+        "rule": "1 hour after deletion"
       },
       "cleanup-group-invites": {
         "label": "Invite Links",
@@ -605,14 +605,6 @@
       "cleanup-security-events": {
         "label": "Security Events",
         "rule": "Older than 90 days"
-      },
-      "cleanup-unverified-users": {
-        "label": "Unconfirmed Sign-Ups",
-        "rule": "Not confirmed within 2 days"
-      },
-      "cleanup-password-resets": {
-        "label": "Password Reset Codes",
-        "rule": "After they expire (30 minutes)"
       },
       "cleanup-old-items": {
         "label": "Tasks",

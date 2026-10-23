@@ -1,37 +1,47 @@
-// Generates src/api/schema.d.ts from the server's OpenAPI description.
-// `--check` fails instead of writing when the committed file is outdated.
+// Generates the clients' types from the servers' OpenAPI descriptions: the
+// API's for the app, the authorization server's for the login UI.
+// `--check` fails instead of writing when a committed file is outdated.
 import { readFile, writeFile } from 'node:fs/promises';
 import openapiTS, { astToString } from 'openapi-typescript';
 import ts from 'typescript';
 
-const SPEC = new URL('../../server/openapi.json', import.meta.url);
-const OUTPUT = new URL('../src/api/schema.d.ts', import.meta.url);
-
-const HEADER = `// Generated from server/openapi.json by scripts/generate-api-types.mjs.
-// Do not edit; run \`pnpm api:types\` after changing the API.\n\n`;
+const TARGETS = [
+  { spec: 'server/openapi.json', output: 'src/api/schema.d.ts' },
+  { spec: 'server/auth/openapi.json', output: 'src/api/authSchema.d.ts' },
+];
 
 // Files travel as Blobs in the browser, which the default `string` hides.
 const BLOB = ts.factory.createTypeReferenceNode('Blob');
 
-const ast = await openapiTS(SPEC, {
-  rootTypes: true,
-  rootTypesNoSchemaPrefix: true,
-  transform(schema) {
-    if (schema.format === 'binary') return BLOB;
-  },
-});
-const generated = HEADER + astToString(ast);
+let outdated = false;
 
-if (process.argv.includes('--check')) {
-  // Git may check the file out with CRLF line endings on Windows.
-  const committed = (await readFile(OUTPUT, 'utf8').catch(() => '')).replace(
-    /\r\n/g,
-    '\n',
-  );
-  if (committed !== generated) {
-    console.error('src/api/schema.d.ts is outdated; run `pnpm api:types`.');
-    process.exit(1);
+for (const { spec, output } of TARGETS) {
+  const header = `// Generated from ${spec} by scripts/generate-api-types.mjs.
+// Do not edit; run \`pnpm api:types\` after changing the API.\n\n`;
+
+  const ast = await openapiTS(new URL(`../../${spec}`, import.meta.url), {
+    rootTypes: true,
+    rootTypesNoSchemaPrefix: true,
+    transform(schema) {
+      if (schema.format === 'binary') return BLOB;
+    },
+  });
+  const generated = header + astToString(ast);
+  const file = new URL(`../${output}`, import.meta.url);
+
+  if (process.argv.includes('--check')) {
+    // Git may check the file out with CRLF line endings on Windows.
+    const committed = (await readFile(file, 'utf8').catch(() => '')).replace(
+      /\r\n/g,
+      '\n',
+    );
+    if (committed !== generated) {
+      console.error(`${output} is outdated; run \`pnpm api:types\`.`);
+      outdated = true;
+    }
+  } else {
+    await writeFile(file, generated);
   }
-} else {
-  await writeFile(OUTPUT, generated);
 }
+
+if (outdated) process.exit(1);

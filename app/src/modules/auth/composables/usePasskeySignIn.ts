@@ -7,9 +7,10 @@ import {
   startAuthentication,
   type AuthenticationResponseJSON,
 } from '@simplewebauthn/browser';
-import api, { unwrap } from '@/api/client';
+import authApi from '@/api/authClient';
+import { unwrap } from '@/api/client';
 import { ApiError, apiErrorCode } from '@/api/errors';
-import type { PasskeyChallengeDto } from '@/api/schema';
+import type { PasskeyChallengeDto } from '@/api/authSchema';
 import { useToast } from '@/common/composables/useToast';
 import {
   isPasskeyDismissed,
@@ -41,7 +42,7 @@ export function usePasskeySignIn(onSignedIn: () => void | Promise<void>) {
   }
 
   const requestChallenge = (): Promise<PasskeyChallengeDto> =>
-    unwrap(api.POST('/auth/passkey/challenge'));
+    unwrap(authApi.POST('/auth/passkey/challenge'));
 
   async function verify(
     challenge: PasskeyChallengeDto,
@@ -50,7 +51,7 @@ export function usePasskeySignIn(onSignedIn: () => void | Promise<void>) {
     signingIn.value = true;
     try {
       await unwrap(
-        api.POST('/auth/passkey/verify', {
+        authApi.POST('/auth/passkey/verify', {
           body: { challengeId: challenge.challengeId, credential },
         }),
       );

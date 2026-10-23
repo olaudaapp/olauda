@@ -91,7 +91,6 @@ beforeEach(() => {
     location: { origin: 'http://app.test' },
   });
   vi.stubGlobal('window', window);
-  vi.stubGlobal('document', { cookie: '' });
 });
 
 afterEach(() => {
@@ -117,18 +116,18 @@ describe('api', () => {
   it('does not refresh for a 401 that is not about the access token', async () => {
     const requests = serve(() => ({
       status: 401,
-      body: { error: 'Invalid credentials.', code: 'INVALID_CREDENTIALS' },
+      body: { error: 'Incorrect password.', code: 'INCORRECT_PASSWORD' },
     }));
     const signOuts = countSignOuts();
 
-    const login = client.unwrap(
-      client.default.POST('/auth/login', {
-        body: { email: 'a@example.com', password: 'wrong' },
+    const change = client.unwrap(
+      client.default.POST('/auth/change-password', {
+        body: { currentPassword: 'wrong', newPassword: 'a new password' },
       }),
     );
 
-    await expect(login).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
-    expect(pathsOf(requests)).toEqual(['/auth/login']);
+    await expect(change).rejects.toMatchObject({ code: 'INCORRECT_PASSWORD' });
+    expect(pathsOf(requests)).toEqual(['/auth/change-password']);
     expect(signOuts()).toBe(0);
   });
 
@@ -225,12 +224,15 @@ describe('api', () => {
     expect(requests).toHaveLength(2);
   });
 
-  it('repeats the CSRF cookie as a header', async () => {
-    const requests = serve(() => NO_CONTENT);
-    vi.stubGlobal('document', { cookie: 'theme=dark; csrf_token=abc%3D' });
+  it('reports an outdated app without refreshing or retrying', async () => {
+    const requests = serve(() => ({
+      status: 426,
+      body: { error: 'Update the app.', code: 'CLIENT_OUTDATED' },
+    }));
+    const outdated = countEvents('client-outdated');
 
-    await deleteTodo();
-
-    expect(requests[0]?.headers.get('x-csrf-token')).toBe('abc=');
+    await expect(deleteTodo()).rejects.toBeInstanceOf(ApiError);
+    expect(requests).toHaveLength(1);
+    expect(outdated()).toBe(1);
   });
 });

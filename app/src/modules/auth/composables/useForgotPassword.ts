@@ -1,6 +1,7 @@
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import api, { unwrap } from '@/api/client';
+import authApi from '@/api/authClient';
+import { unwrap } from '@/api/client';
 import { apiErrorMessage, apiErrorStatus } from '@/api/errors';
 import { authErrorMessage } from '@/modules/auth/utils/authErrors';
 import { useCooldown } from './useCooldown';
@@ -18,7 +19,7 @@ export type ForgotPasswordStep = 'email' | 'code' | 'password';
 
 export function useForgotPassword(
   initialEmail: string,
-  onReset: (email: string) => Promise<void>,
+  onReset: () => Promise<void>,
 ) {
   const { t } = useI18n();
   // Every request replaces the previous code and sends another email, so a
@@ -76,7 +77,9 @@ export function useForgotPassword(
     if (cooldownSeconds.value > 0) return;
     try {
       await unwrap(
-        api.POST('/auth/forgot', { body: { email: normalizedEmail.value } }),
+        authApi.POST('/auth/forgot', {
+          body: { email: normalizedEmail.value },
+        }),
       );
       cooldownEmail.value = normalizedEmail.value;
       cooldown.start();
@@ -94,7 +97,7 @@ export function useForgotPassword(
     }
     try {
       ({ resetToken } = await unwrap(
-        api.POST('/auth/reset/verify', {
+        authApi.POST('/auth/reset/verify', {
           body: { email: normalizedEmail.value, code: code.value },
         }),
       ));
@@ -125,7 +128,7 @@ export function useForgotPassword(
     }
     try {
       await unwrap(
-        api.POST('/auth/reset', {
+        authApi.POST('/auth/reset', {
           body: { resetToken, password: password.value },
         }),
       );
@@ -136,7 +139,7 @@ export function useForgotPassword(
       else error.value = apiErrorMessage(e, t('auth.errors.reset_password'));
       return;
     }
-    await onReset(normalizedEmail.value);
+    await onReset();
   }
 
   const stepActions: Record<ForgotPasswordStep, () => Promise<void>> = {

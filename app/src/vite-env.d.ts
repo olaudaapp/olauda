@@ -13,6 +13,9 @@ declare module '*.vue' {
 }
 
 declare global {
+  /** The app's version from `package.json`, set at build time. */
+  const __APP_VERSION__: string;
+
   interface Window {
     umamiBeforeSend?: (type: string, payload: UmamiPayload) => UmamiPayload;
   }

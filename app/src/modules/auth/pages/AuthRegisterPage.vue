@@ -5,16 +5,15 @@ import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
 import AuthConfirmSignUpForm from '@/modules/auth/components/AuthConfirmSignUpForm.vue';
 import AuthTermsCheckbox from '@/modules/auth/components/AuthTermsCheckbox.vue';
 import { useRegister } from '@/modules/auth/composables/useRegister';
-import { useOAuth } from '@/modules/auth/composables/useOAuth';
-import { useEnterApp } from '@/modules/auth/composables/useEnterApp';
-import { useAccessStatus } from '@/modules/auth/composables/useAccessStatus';
+import { useGoogleSignIn } from '@/modules/auth/composables/useGoogleSignIn';
+import { useSignInAccess } from '@/modules/auth/composables/useSignInAccess';
+import { continueAuthorization } from '@/modules/auth/utils/authorization';
 import { useI18n } from 'vue-i18n';
 
 const router = useRouter();
 const { t } = useI18n();
-const { initiateGoogleLogin } = useOAuth();
-const enterApp = useEnterApp();
-const { registrationOpen } = useAccessStatus();
+const { initiateGoogleSignIn } = useGoogleSignIn();
+const { registrationOpen } = useSignInAccess();
 
 const {
   email,
@@ -45,7 +44,7 @@ function navigateToLogin() {
       v-if="signUp"
       :credentials="signUp"
       code-just-sent
-      @confirmed="enterApp"
+      @confirmed="continueAuthorization"
       @back="restartRegistration"
     />
 
@@ -153,7 +152,7 @@ function navigateToLogin() {
         variant="ghost"
         class="w-full justify-center pl-5"
         :icon="AuthGoogleIcon"
-        @click="initiateGoogleLogin"
+        @click="initiateGoogleSignIn"
       >
         {{ t('auth.actions.sign_up_with_google') }}
       </BaseButton>
