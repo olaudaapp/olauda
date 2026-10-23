@@ -7,7 +7,7 @@ import {
   inject,
   type InjectionKey,
 } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { useEventListener } from '@vueuse/core';
@@ -22,7 +22,6 @@ import { useTaskFileUpload } from './useTaskFileUpload';
 import { useTaskPermissions } from './useTaskPermissions';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import type { Task, TaskMenuAction } from '@/modules/tasks/types';
-import { taskRoute } from '@/modules/tasks/utils/routes';
 import { taskKeys } from '@/modules/tasks/utils/taskQueries';
 
 import { useTaskFilters, type TaskFilters } from './useTaskFilters';
@@ -43,7 +42,6 @@ const MENU_CLOSE_MS = 200;
 
 function createTasks(fixedFilters: Partial<TaskFilters>) {
   const route = useRoute();
-  const router = useRouter();
   const subjectStore = useSubjectStore();
   const { userSubjectsFirst } = useEnrolledCourses();
   const taskFormModal = useTaskFormModal();
@@ -156,10 +154,6 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     await queryClient.invalidateQueries({ queryKey: taskKeys.lists(groupId) });
   }
 
-  function openItem(task: Task) {
-    return router.push(taskRoute(groupId, task.id));
-  }
-
   function editItem(task: Task) {
     taskFormModal.openEdit(groupId, task);
   }
@@ -182,10 +176,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
       case 'edit':
         return editItem(task);
       case 'addNote':
-        notes.startEditNote(task);
-        // The note is only shown on the task's own page.
-        if (openedItemId.value !== task.id) await openItem(task);
-        return;
+        return notes.startEditNote(task);
       case 'delete':
         return actions.deleteItem(task.id);
       case 'report':
