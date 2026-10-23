@@ -13,9 +13,13 @@ function searchFields(item: SearchItem): SearchField[] {
   ];
 }
 
+/** Enough to find anything worth typing for, few enough to render on every keystroke. */
+export const MAX_RESULTS = 50;
+
 /**
  * What `view` lists for `query`. Browsing keeps the view's sections without
- * their search-only items; searching ranks every item into a single section.
+ * their search-only items; searching ranks every item into a single section
+ * of the best `MAX_RESULTS`.
  */
 export function visibleSections(
   view: SearchView,
@@ -34,7 +38,7 @@ export function visibleSections(
     view.sections.flatMap((section) => section.items),
     query,
     searchFields,
-  );
+  ).slice(0, MAX_RESULTS);
   return matches.length ? [{ title: view.resultsTitle, items: matches }] : [];
 }
 

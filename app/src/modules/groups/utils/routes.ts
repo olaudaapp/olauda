@@ -18,6 +18,16 @@ export function groupMemberRoute(
   };
 }
 
+export function groupSubjectRoute(
+  groupId: string,
+  subjectId: string,
+): RouteLocationNamedRaw {
+  return {
+    name: 'group-admin',
+    params: { groupId, tab: 'subjects', subTab: subjectId },
+  };
+}
+
 /**
  * Where switching to another group leads. A group page opens the same page of
  * the other group, so a settings tab keeps its tab. A page inside a

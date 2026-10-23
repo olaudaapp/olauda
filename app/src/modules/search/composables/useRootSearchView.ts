@@ -1,4 +1,4 @@
-import { computed, type ComputedRef } from 'vue';
+import { computed, type Component, type ComputedRef, type Ref } from 'vue';
 import {
   useRouter,
   type RouteLocationRaw,
@@ -34,6 +34,13 @@ import {
   LogOut,
   PanelLeft,
   ScrollText,
+  School,
+  MapPin,
+  Ban,
+  Contrast,
+  ShieldCheck,
+  Link2,
+  MonitorSmartphone,
 } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
@@ -47,23 +54,127 @@ import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
+import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
+import type { PermissionKey } from '@/modules/groups/types';
 import type { SearchItem, SearchView } from '@/modules/search/types';
+import { useContentSearchItems } from './useContentSearchItems';
 
 type Command = SearchItem & { available?: boolean };
 
 const isAvailable = (command: Command) => command.available ?? true;
 
-const GROUP_SETTINGS_TABS = [
+/** A page of a settings page, opened by the route's `tab` and `subTab`. */
+interface SettingsPage {
+  tab: string;
+  subTab?: string;
+  /** The translation key of its title. */
+  label: string;
+  icon: Component;
+}
+
+interface GroupSettingsPage extends SettingsPage {
+  /** Left out for members without it, like the page's own link. */
+  permission?: PermissionKey;
+}
+
+const GROUP_SETTINGS_PAGES: GroupSettingsPage[] = [
   { tab: 'general', label: 'groups.settings.general.title', icon: Cog },
+  {
+    tab: 'general',
+    subTab: 'type',
+    label: 'groups.settings.type.title',
+    icon: School,
+  },
+  {
+    tab: 'general',
+    subTab: 'region',
+    label: 'groups.settings.region.title',
+    icon: MapPin,
+  },
   { tab: 'members', label: 'groups.members.title', icon: UsersRound },
+  {
+    tab: 'members',
+    subTab: 'invites',
+    label: 'groups.invites.title',
+    icon: UserRoundPlus,
+    permission: 'moderate_members',
+  },
+  {
+    tab: 'members',
+    subTab: 'banned',
+    label: 'groups.members.banned.title',
+    icon: Ban,
+    permission: 'moderate_members',
+  },
   { tab: 'permissions', label: 'groups.permissions.title', icon: Key },
   { tab: 'schedule', label: 'schedule.title', icon: CalendarDays },
   { tab: 'subjects', label: 'courses.subject_list.title', icon: Library },
   { tab: 'announcements', label: 'announcements.title', icon: Megaphone },
-] as const;
+];
 
-/** The search's full list: every page and app-wide action the user may reach. */
-export function useRootSearchView(): ComputedRef<SearchView> {
+const ACCOUNT_SETTINGS_PAGES: SettingsPage[] = [
+  { tab: 'general', label: 'account.settings.general.title', icon: Cog },
+  {
+    tab: 'appearance',
+    label: 'account.settings.appearance.title',
+    icon: Contrast,
+  },
+  { tab: 'dashboard', label: 'account.settings.dashboard.title', icon: House },
+  { tab: 'tasks', label: 'account.settings.tasks.title', icon: ListTodo },
+  {
+    tab: 'schedule',
+    label: 'account.settings.schedule.title',
+    icon: CalendarDays,
+  },
+  { tab: 'todos', label: 'account.settings.todos.title', icon: Lock },
+  {
+    tab: 'security',
+    subTab: 'password',
+    label: 'account.password.title',
+    icon: LucideKeyRound,
+  },
+  {
+    tab: 'security',
+    subTab: 'passkeys',
+    label: 'account.passkeys.title',
+    icon: passkeyIcon,
+  },
+  {
+    tab: 'security',
+    subTab: 'two-factor',
+    label: 'account.two_factor.title',
+    icon: ShieldCheck,
+  },
+  {
+    tab: 'security',
+    subTab: 'connected-accounts',
+    label: 'account.connected_accounts.title',
+    icon: Link2,
+  },
+  {
+    tab: 'security',
+    subTab: 'sessions',
+    label: 'account.sessions.title',
+    icon: MonitorSmartphone,
+  },
+];
+
+const settingsPageId = (prefix: string, { tab, subTab }: SettingsPage) =>
+  [prefix, tab, subTab].filter(Boolean).join('-');
+
+const settingsPageParams = ({
+  tab,
+  subTab,
+}: SettingsPage): Record<string, string> =>
+  subTab ? { tab, subTab } : { tab };
+
+/**
+ * The search's full list: every page and app-wide action the user may reach,
+ * and once `searching`, the content it finds.
+ */
+export function useRootSearchView(
+  searching: Readonly<Ref<boolean>>,
+): ComputedRef<SearchView> {
   const { t } = useI18n();
   const router = useRouter();
   const { activeGroupId, checkPermission, canInAnyGroup } = useGroups();
@@ -78,6 +189,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
   const announcementFormModal = useAnnouncementFormModal();
   const createGroupModal = useCreateGroupModal();
   const deleteAccountModal = useDeleteAccountModal();
+  const content = useContentSearchItems(searching);
 
   const navigate = (to: RouteLocationRaw) => router.push(to);
 
@@ -127,14 +239,15 @@ export function useRootSearchView(): ComputedRef<SearchView> {
         run: () => navigateInGroup('group-admin'),
         available: inGroup,
       },
-      ...GROUP_SETTINGS_TABS.map(({ tab, label, icon }): Command => ({
-        id: `group-settings-${tab}`,
-        label: t(label),
+      ...GROUP_SETTINGS_PAGES.map((page): Command => ({
+        id: settingsPageId('group-settings', page),
+        label: t(page.label),
         parent: t('groups.settings.title'),
         kind: 'link',
-        icon,
-        run: () => navigateInGroup('group-admin', { tab }),
-        available: inGroup,
+        icon: page.icon,
+        run: () => navigateInGroup('group-admin', settingsPageParams(page)),
+        available:
+          inGroup && (!page.permission || checkPermission(page.permission)),
         searchOnly: true,
       })),
       {
@@ -235,6 +348,19 @@ export function useRootSearchView(): ComputedRef<SearchView> {
           navigate({ name: 'account-settings', params: { tab: 'account' } }),
         searchOnly: true,
       },
+      ...ACCOUNT_SETTINGS_PAGES.map((page): Command => ({
+        id: settingsPageId('account-settings', page),
+        label: t(page.label),
+        parent: t('account.settings.title'),
+        kind: 'link',
+        icon: page.icon,
+        run: () =>
+          navigate({
+            name: 'account-settings',
+            params: settingsPageParams(page),
+          }),
+        searchOnly: true,
+      })),
     ];
   });
 
@@ -389,6 +515,7 @@ export function useRootSearchView(): ComputedRef<SearchView> {
         title: t('search.palette.actions'),
         items: actions.value.filter(isAvailable),
       },
+      { items: content.value },
     ],
   }));
 }

@@ -2,7 +2,7 @@
   "title": "Search",
   "palette": {
     "title": "Quick Search",
-    "placeholder": "Search pages and actions",
+    "placeholder": "Search tasks, pages, and more",
     "pages": "Pages",
     "actions": "Actions",
     "results": "Results"
