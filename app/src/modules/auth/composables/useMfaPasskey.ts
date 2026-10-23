@@ -4,7 +4,8 @@ import {
   browserSupportsWebAuthn,
   startAuthentication,
 } from '@simplewebauthn/browser';
-import api, { unwrap } from '@/api/client';
+import authApi from '@/api/authClient';
+import { unwrap } from '@/api/client';
 import { isMfaChallengeExpired } from './useMfa';
 import {
   isPasskeyDismissed,
@@ -32,12 +33,14 @@ export function useMfaPasskey({ onVerified, onExpired }: MfaPasskeyCallbacks) {
     verifying.value = true;
     error.value = '';
     try {
-      const challenge = await unwrap(api.POST('/auth/mfa/passkey/challenge'));
+      const challenge = await unwrap(
+        authApi.POST('/auth/mfa/passkey/challenge'),
+      );
       const credential = await startAuthentication({
         optionsJSON: requestOptions(challenge),
       });
       await unwrap(
-        api.POST('/auth/mfa/passkey/verify', {
+        authApi.POST('/auth/mfa/passkey/verify', {
           body: { challengeId: challenge.challengeId, credential },
         }),
       );

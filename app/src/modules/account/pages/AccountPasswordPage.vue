@@ -6,6 +6,7 @@ import { useToast } from '@/common/composables/useToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useChangePassword } from '@/modules/account/composables/useChangePassword';
 import { useSetPassword } from '@/modules/account/composables/useSetPassword';
+import { loginUiUrl } from '@/modules/auth/utils/signIn';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -141,7 +142,7 @@ watchPostEffect(() => firstInput.value?.focus());
       </template>
 
       <div v-if="isChange" class="flex justify-end">
-        <BaseLink :to="{ name: 'forgot-password' }">
+        <BaseLink :to="loginUiUrl('/forgot-password', { email })">
           {{ t('auth.actions.forgot_password') }}
         </BaseLink>
       </div>

@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue';
 import { hashKey, useQuery } from '@tanstack/vue-query';
-import api, { ensureCsrf, unwrap } from '@/api/client';
+import api, { unwrap } from '@/api/client';
+import { isNativeApp } from '@/api/platform';
 import { isTransientFailure } from '@/api/errors';
 import { appScope, queryClient } from '@/api/queryClient';
 import type { GroupStatusDto } from '@/api/schema';
@@ -94,7 +95,6 @@ function installSignedOutHandlersOnce(): void {
 }
 
 async function resolveSession(): Promise<void> {
-  await ensureCsrf();
   await queryClient.fetchQuery(sessionStatusQuery());
 }
 
@@ -157,14 +157,31 @@ export function useSession() {
     return initPromise;
   }
 
-  async function endSession(path: '/auth/logout' | '/auth/logout-all') {
+  /**
+   * Ends this session. The web app then leaves for the authorization
+   * server's logout, which ends the sign-in there too and comes back to the
+   * app; the native apps revoke their tokens themselves. Says whether the
+   * page is leaving.
+   */
+  async function logout(): Promise<boolean> {
+    if (isNativeApp) {
+      const { signOutNatively } = await import('@/api/nativeSession');
+      await signOutNatively();
+      clearSession();
+      return false;
+    }
+
+    let logoutUrl: string | null = null;
     try {
-      await unwrap(api.POST(path));
+      ({ logoutUrl } = await unwrap(api.POST('/auth/logout')));
     } catch {
       // Local state is cleared regardless of what the server replies.
     } finally {
       clearSession();
     }
+    if (!logoutUrl) return false;
+    window.location.assign(logoutUrl);
+    return true;
   }
 
   return {
@@ -173,7 +190,6 @@ export function useSession() {
     isApiUnreachable,
     initAuth,
     checkAuthStatus,
-    logout: () => endSession('/auth/logout'),
-    logoutAllDevices: () => endSession('/auth/logout-all'),
+    logout,
   };
 }

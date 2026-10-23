@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watchPostEffect } from 'vue';
 import { useRouter } from 'vue-router';
-import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
 import AuthCenteredModal from '@/modules/auth/components/AuthCenteredModal.vue';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useLogout } from '@/modules/auth/composables/useLogout';
 import {
   type ForgotPasswordStep,
   useForgotPassword,
@@ -15,8 +12,6 @@ import {
 const router = useRouter();
 const { t } = useI18n();
 const toast = useToast();
-const { user } = storeToRefs(useUserStore());
-const logout = useLogout();
 
 const {
   step,
@@ -31,7 +26,7 @@ const {
   submit,
   resendCode,
   backToEmail,
-} = useForgotPassword(user.value?.email ?? '', onPasswordReset);
+} = useForgotPassword(emailFromLink(), onPasswordReset);
 
 const stepInput = useTemplateRef<{ focus: () => void }>('stepInput');
 watchPostEffect(() => stepInput.value?.focus());
@@ -62,28 +57,24 @@ const resendLabel = computed(() =>
     : t('auth.actions.resend_code'),
 );
 
-// Signed-in users arrive from their account settings and return there.
+// Signed-in users arrive from their account settings with their address.
+function emailFromLink(): string {
+  const email = router.currentRoute.value.query.email;
+  return typeof email === 'string' ? email : '';
+}
+
 function exitPage() {
-  return router.push(
-    user.value
-      ? { name: 'account-settings', params: { tab: 'security' } }
-      : { name: 'login' },
-  );
+  return router.push({ name: 'login' });
 }
 
 function leave() {
   if (!submitting.value) void exitPage();
 }
 
-async function onPasswordReset(resetEmail: string) {
+// A reset ends every session of the account, so its owner signs in anew.
+async function onPasswordReset() {
   toast.success(t('auth.success.reset_password'));
-  // A reset revokes every session of that account, so resetting your
-  // own signs you out here as well.
-  if (user.value?.email.toLowerCase() === resetEmail) {
-    await logout();
-  } else {
-    await exitPage();
-  }
+  await exitPage();
 }
 </script>
 

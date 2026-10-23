@@ -1,7 +1,9 @@
 import { ref, reactive, onMounted, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
-import api, { unwrap } from '@/api/client';
-import { usePreferences } from '@/modules/account/composables/usePreferences';
+import authApi from '@/api/authClient';
+import { unwrap } from '@/api/client';
+import i18n from '@/i18n';
+import { useTheme } from '@/common/composables/useTheme';
 import { authErrorMessage } from '@/modules/auth/utils/authErrors';
 import { isStrongPassword } from '@/modules/auth/utils/password';
 import type { SignUpCredentials } from './useConfirmSignUp';
@@ -13,7 +15,9 @@ interface FocusableInput {
 
 export function useRegister() {
   const { t } = useI18n();
-  const { currentTheme, currentLanguage } = usePreferences();
+  // The login UI has no account to keep these yet; the sign-up takes what
+  // the page shows, and the account keeps them from then on.
+  const { selectedThemeMode } = useTheme();
 
   const email = ref('');
   const password = ref('');
@@ -91,14 +95,14 @@ export function useRegister() {
     submitting.value = true;
     try {
       await unwrap(
-        api.POST('/auth/register', {
+        authApi.POST('/auth/register', {
           body: {
             email: email.value,
             password: password.value,
             acceptedTerms: acceptedTerms.value,
             preferences: {
-              theme: currentTheme.value,
-              language: currentLanguage.value,
+              theme: selectedThemeMode.value,
+              language: i18n.global.locale.value,
             },
           },
         }),

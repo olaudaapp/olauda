@@ -16,6 +16,8 @@ import {
   saveLoginReturn,
 } from '@/modules/auth/utils/loginReturn';
 import { accessStatusQuery } from '@/modules/auth/utils/sessionQueries';
+import { startSignIn } from '@/modules/auth/utils/signIn';
+import { isNativeApp } from '@/api/platform';
 import { queryClient } from '@/api/queryClient';
 
 const routes: RouteRecordRaw[] = [
@@ -23,6 +25,10 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     redirect: { name: 'groups' },
   },
+  // Signing in and up happens at the login UI. The routes stay, so every
+  // page that sends a visitor there names them as before. The web app
+  // leaves as soon as one is entered; the native apps offer both choices,
+  // since the system browser can be closed without signing in.
   {
     path: '/login',
     component: () => import('@/modules/auth/pages/AuthLayout.vue'),
@@ -30,8 +36,11 @@ const routes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'login',
-        component: () => import('@/modules/auth/pages/AuthLoginPage.vue'),
+        component: () => import('@/modules/auth/pages/AuthStartPage.vue'),
         meta: { title: 'auth.sign_in.title', access: 'guest' },
+        beforeEnter: () => {
+          if (!isNativeApp) void startSignIn();
+        },
       },
     ],
   },
@@ -42,35 +51,19 @@ const routes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'register',
-        component: () => import('@/modules/auth/pages/AuthRegisterPage.vue'),
+        component: () => import('@/modules/auth/pages/AuthStartPage.vue'),
         meta: { title: 'auth.sign_up.title', access: 'guest' },
+        beforeEnter: () => {
+          void startSignIn({ signUp: true });
+        },
       },
     ],
   },
+  // Where the native apps are opened after signing in. A browser without
+  // the app opens it as a page; the code it carries is only the app's.
   {
-    path: '/verify-mfa',
-    component: () => import('@/modules/auth/pages/AuthLayout.vue'),
-    children: [
-      {
-        path: '',
-        name: 'verify-mfa',
-        component: () => import('@/modules/auth/pages/AuthMfaPage.vue'),
-        meta: { title: 'auth.two_factor.title', access: 'guest' },
-      },
-    ],
-  },
-  {
-    path: '/forgot-password',
-    component: () => import('@/modules/auth/pages/AuthLayout.vue'),
-    children: [
-      {
-        path: '',
-        name: 'forgot-password',
-        component: () =>
-          import('@/modules/auth/pages/AuthForgotPasswordPage.vue'),
-        meta: { title: 'auth.reset_password.title', access: 'public' },
-      },
-    ],
+    path: '/app/callback',
+    redirect: { name: 'groups' },
   },
   {
     path: '/maintenance',

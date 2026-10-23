@@ -1,30 +1,20 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useToast } from '@/common/composables/useToast';
-import { useSession } from '@/modules/auth/composables/useSession';
-import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useMfaChallenge } from '@/modules/auth/composables/useMfaChallenge';
-import { consumeLoginReturn } from '@/modules/auth/utils/loginReturn';
+import { continueAuthorization } from '@/modules/auth/utils/authorization';
 import AuthMfaModal from '@/modules/auth/components/AuthMfaModal.vue';
 
 const router = useRouter();
 const { t } = useI18n();
-const userStore = useUserStore();
-const { checkAuthStatus } = useSession();
-const { homeRoute } = useGroups();
 const { ready, passkeyAvailable, expire, settle } = useMfaChallenge(
   () => void handleMfaExpired(),
 );
 
-async function handleMfaVerified() {
+function handleMfaVerified() {
   settle();
-
-  await checkAuthStatus();
-  await userStore.fetchUser();
-
-  await router.push(consumeLoginReturn() ?? homeRoute.value);
+  continueAuthorization();
 }
 
 async function handleMfaCancelled() {

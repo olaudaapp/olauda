@@ -11,6 +11,7 @@ export default tseslint.config(
     ignores: [
       'eslint.config.mjs',
       'dist/**',
+      'dist-login/**',
       'components.d.ts',
       'scripts/**',
       'src/api/schema.d.ts',

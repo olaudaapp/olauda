@@ -1,7 +1,7 @@
 import { readonly, ref } from 'vue';
 import { useEventListener, useTimeoutFn } from '@vueuse/core';
 import { useMfa } from './useMfa';
-import type { MfaChallengeDto } from '@/api/schema';
+import type { MfaChallengeDto } from '@/api/authSchema';
 
 const MS_PER_SECOND = 1000;
 

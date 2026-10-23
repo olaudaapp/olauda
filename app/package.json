@@ -10,7 +10,10 @@
   },
   "scripts": {
     "dev": "vite --host",
+    "dev:login": "vite --host --mode login",
     "build": "vite build",
+    "build:login": "vite build --mode login",
+    "build:native": "VITE_CLIENT=native vite build && cap sync",
     "preview": "vite preview",
     "lint": "eslint \"src/**/*.{ts,vue}\" --fix",
     "format": "prettier --write \"src/**/*.{ts,vue,css}\"",
@@ -20,6 +23,10 @@
     "api:check": "node scripts/generate-api-types.mjs --check"
   },
   "dependencies": {
+    "@aparajita/capacitor-secure-storage": "8.0.1",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/browser": "8.0.5",
+    "@capacitor/core": "8.5.3",
     "@floating-ui/vue": "^1.1.11",
     "@lucide/vue": "^1.51.0",
     "@simplewebauthn/browser": "^14.0.0",
@@ -37,6 +44,7 @@
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.5.3",
     "@eslint/js": "^9.39.5",
     "@tailwindcss/typography": "^0.5.20",
     "@tanstack/eslint-plugin-query": "^5.104.3",

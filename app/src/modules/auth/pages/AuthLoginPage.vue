@@ -3,16 +3,15 @@ import { useRouter } from 'vue-router';
 import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
 import AuthConfirmSignUpForm from '@/modules/auth/components/AuthConfirmSignUpForm.vue';
 import { useLogin } from '@/modules/auth/composables/useLogin';
-import { useOAuth } from '@/modules/auth/composables/useOAuth';
-import { useEnterApp } from '@/modules/auth/composables/useEnterApp';
+import { useGoogleSignIn } from '@/modules/auth/composables/useGoogleSignIn';
 import { usePasskeySignIn } from '@/modules/auth/composables/usePasskeySignIn';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
+import { continueAuthorization } from '@/modules/auth/utils/authorization';
 import { useI18n } from 'vue-i18n';
 
 const router = useRouter();
 const { t } = useI18n();
-const { initiateGoogleLogin } = useOAuth();
-const enterApp = useEnterApp();
+const { initiateGoogleSignIn } = useGoogleSignIn();
 
 const {
   email,
@@ -24,7 +23,7 @@ const {
   unconfirmedSignUp,
   clearFieldError,
   submit: submitLogin,
-} = useLogin(enterApp, async () => {
+} = useLogin(continueAuthorization, async () => {
   await router.push({ name: 'verify-mfa' });
 });
 
@@ -32,7 +31,7 @@ const {
   supported: passkeysSupported,
   signingIn: passkeySigningIn,
   signInWithPasskey,
-} = usePasskeySignIn(enterApp);
+} = usePasskeySignIn(continueAuthorization);
 
 async function handleSubmit() {
   await submitLogin();
@@ -47,7 +46,7 @@ async function handleSubmit() {
     <AuthConfirmSignUpForm
       v-if="unconfirmedSignUp"
       :credentials="unconfirmedSignUp"
-      @confirmed="enterApp"
+      @confirmed="continueAuthorization"
       @back="unconfirmedSignUp = null"
     />
 
@@ -127,7 +126,7 @@ async function handleSubmit() {
         variant="ghost"
         class="w-full justify-center pl-5"
         :icon="AuthGoogleIcon"
-        @click="initiateGoogleLogin"
+        @click="initiateGoogleSignIn"
       >
         {{ t('auth.actions.sign_in_with_google') }}
       </BaseButton>

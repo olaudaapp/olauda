@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { useToast } from '@/common/composables/useToast';
 import { storeToRefs } from 'pinia';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
@@ -17,11 +16,7 @@ import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { setReauthHandler } from '@/api/reauth';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { useSession } from '@/modules/auth/composables/useSession';
-import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useLogout } from '@/modules/auth/composables/useLogout';
-import { consumeLoginReturn } from '@/modules/auth/utils/loginReturn';
-import { useOAuth } from '@/modules/auth/composables/useOAuth';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 
 // Modals are split out of the entry chunk so they never delay first paint.
@@ -30,9 +25,6 @@ const loadSearchPalette = () =>
   import('@/modules/search/components/SearchPalette.vue');
 
 const SearchPalette = defineAsyncComponent(loadSearchPalette);
-const AuthGoogleSignUpModal = defineAsyncComponent(
-  () => import('@/modules/auth/components/AuthGoogleSignUpModal.vue'),
-);
 const TaskFormModal = defineAsyncComponent(
   () => import('@/modules/tasks/components/TaskFormModal.vue'),
 );
@@ -66,15 +58,11 @@ onMounted(() => {
 });
 
 const { t } = useI18n();
-const router = useRouter();
 const toast = useToast();
 
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
-const { checkAuthStatus } = useSession();
-const { homeRoute } = useGroups();
 const performLogout = useLogout();
-const { showSignUpModal, closeSignUpModal } = useOAuth();
 const isMobile = useIsMobileViewport();
 
 // On phones the search grows out of the header (SearchHeaderOverlay). Its
@@ -139,23 +127,9 @@ async function onAccountDeleted() {
 function onAccountDeleteError(msg: string) {
   toast.error(msg);
 }
-
-// The Google dialogs open on the sign-in pages; the route guard forwards to
-// a pending invite instead of the home route if there is one.
-async function onAuthSuccess() {
-  await checkAuthStatus();
-  await userStore.fetchUser();
-  await router.replace(consumeLoginReturn() ?? homeRoute.value);
-}
 </script>
 
 <template>
-  <AuthGoogleSignUpModal
-    :open="showSignUpModal"
-    @signed-up="onAuthSuccess"
-    @cancel="closeSignUpModal"
-  />
-
   <Teleport to="body">
     <Transition
       v-bind="searchTransition"
