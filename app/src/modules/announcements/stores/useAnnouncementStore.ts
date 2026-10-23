@@ -26,6 +26,14 @@ export const useAnnouncementStore = defineStore('announcements', () => {
     activeGroupId.value ? (query.data.value ?? []) : [],
   );
   const unread = computed(() => announcements.value.filter((a) => !a.read));
+  const loading = computed(
+    () => !!activeGroupId.value && query.isPending.value,
+  );
+  const loadFailed = computed(() => query.isLoadingError.value);
+
+  function reload() {
+    return query.refetch();
+  }
 
   async function markRead(ids: string[]) {
     const groupId = activeGroupId.value;
@@ -52,5 +60,13 @@ export const useAnnouncementStore = defineStore('announcements', () => {
     return markRead(unread.value.map((a) => a.id));
   }
 
-  return { announcements, unread, markRead, markAllRead };
+  return {
+    announcements,
+    unread,
+    loading,
+    loadFailed,
+    reload,
+    markRead,
+    markAllRead,
+  };
 });

@@ -10,7 +10,8 @@ import AnnouncementList from '@/modules/announcements/components/AnnouncementLis
 import { fromGroupAnnouncement } from '@/modules/announcements/composables/useAnnouncementFeed';
 
 const groupId = useGroupPageId();
-const { announcements, deleteAnnouncement } = useGroupAnnouncementsAdmin();
+const { announcements, loading, loadFailed, reload, deleteAnnouncement } =
+  useGroupAnnouncementsAdmin();
 const listedAnnouncements = computed(() =>
   announcements.value.map(fromGroupAnnouncement),
 );
@@ -44,7 +45,13 @@ const canManageAnnouncements = computed(() =>
       </template>
     </BasePageHeader>
 
-    <AnnouncementList class="flex-1" :announcements="listedAnnouncements">
+    <AnnouncementList
+      class="flex-1"
+      :announcements="listedAnnouncements"
+      :loading="loading"
+      :load-failed="loadFailed"
+      @retry="reload"
+    >
       <template #actions="{ announcement }">
         <BaseTooltip
           v-if="canManageAnnouncements"

@@ -22,7 +22,8 @@
   "errors": {
     "text_missing": "Enter the announcement.",
     "publish": "Couldn’t publish the announcement.",
-    "delete": "Couldn’t delete the announcement."
+    "delete": "Couldn’t delete the announcement.",
+    "load": "Couldn’t load the announcements."
   },
   "success": {
     "publish": "Announcement published."

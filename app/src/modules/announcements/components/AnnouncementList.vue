@@ -4,8 +4,16 @@ import { formatDate } from '@/common/utils/formatDate';
 import type { FeedAnnouncement } from '@/modules/announcements/types';
 import { Megaphone } from '@lucide/vue';
 
-defineProps<{
+const props = defineProps<{
   announcements: FeedAnnouncement[];
+  /** Still loading, so an empty list does not mean there are none yet. */
+  loading?: boolean;
+  /** Failed to load, so an empty list does not mean there are none. */
+  loadFailed?: boolean;
+}>();
+
+defineEmits<{
+  retry: [];
 }>();
 
 defineSlots<{
@@ -16,7 +24,19 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <BaseEmptyState v-if="announcements.length === 0" :icon="Megaphone">
+  <div
+    v-if="props.loading && announcements.length === 0"
+    class="flex justify-center p-8"
+  >
+    <BaseSpinner />
+  </div>
+  <BaseLoadError
+    v-else-if="props.loadFailed && announcements.length === 0"
+    @retry="$emit('retry')"
+  >
+    {{ t('announcements.errors.load') }}
+  </BaseLoadError>
+  <BaseEmptyState v-else-if="announcements.length === 0" :icon="Megaphone">
     {{ t('announcements.empty') }}
   </BaseEmptyState>
   <ul v-else class="flex flex-col">
