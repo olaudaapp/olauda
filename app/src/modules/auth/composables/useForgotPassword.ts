@@ -29,7 +29,6 @@ export function useForgotPassword(
   const email = ref(initialEmail);
   const code = ref('');
   const password = ref('');
-  const password2 = ref('');
   const submitting = ref(false);
   const error = ref('');
   const errors = reactive<ForgotPasswordErrors>({});
@@ -50,7 +49,6 @@ export function useForgotPassword(
       email: undefined,
       code: undefined,
       password: undefined,
-      confirm: undefined,
     });
   }
 
@@ -110,11 +108,7 @@ export function useForgotPassword(
     errors.password = isStrongPassword(password.value)
       ? undefined
       : t('auth.errors.new_password_too_short');
-    errors.confirm =
-      password.value !== password2.value
-        ? t('auth.errors.confirm_password_mismatch')
-        : undefined;
-    return !errors.password && !errors.confirm;
+    return !errors.password;
   }
 
   function startOverExpired() {
@@ -170,7 +164,6 @@ export function useForgotPassword(
     email,
     code,
     password,
-    password2,
     submitting,
     error,
     errors,

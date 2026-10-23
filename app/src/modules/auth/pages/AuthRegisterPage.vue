@@ -19,7 +19,6 @@ const { registrationOpen } = useAccessStatus();
 const {
   email,
   password,
-  passwordConfirm,
   acceptedTerms,
   submitting,
   formError,
@@ -122,23 +121,6 @@ function navigateToLogin() {
                 errors.password ? 'register-password-error' : undefined
               "
               @input="clearFieldError('password')"
-            />
-          </BaseFormGroup>
-
-          <BaseFormGroup id="register-confirm" :error="errors.passwordConfirm">
-            <BaseLabel for="register-confirm">
-              {{ t('auth.fields.confirm_password') }}
-            </BaseLabel>
-            <BaseInput
-              id="register-confirm"
-              v-model="passwordConfirm"
-              type="password"
-              autocomplete="new-password"
-              required
-              :aria-describedby="
-                errors.passwordConfirm ? 'register-confirm-error' : undefined
-              "
-              @input="clearFieldError('passwordConfirm')"
             />
           </BaseFormGroup>
 

@@ -17,7 +17,6 @@ export function useRegister() {
 
   const email = ref('');
   const password = ref('');
-  const passwordConfirm = ref('');
   const acceptedTerms = ref(false);
   const submitting = ref(false);
   const formError = ref('');
@@ -29,7 +28,6 @@ export function useRegister() {
   const errors = reactive<{
     email?: string;
     password?: string;
-    passwordConfirm?: string;
     terms?: string;
   }>({});
 
@@ -40,13 +38,10 @@ export function useRegister() {
   function clearAllErrors() {
     errors.email = undefined;
     errors.password = undefined;
-    errors.passwordConfirm = undefined;
     errors.terms = undefined;
   }
 
-  function clearFieldError(
-    field: 'email' | 'password' | 'passwordConfirm' | 'terms',
-  ) {
+  function clearFieldError(field: 'email' | 'password' | 'terms') {
     errors[field] = undefined;
     formError.value = '';
   }
@@ -68,14 +63,6 @@ export function useRegister() {
       ok = false;
     } else if (!isStrongPassword(password.value)) {
       errors.password = t('auth.errors.new_password_too_short');
-      ok = false;
-    }
-
-    if (!passwordConfirm.value) {
-      errors.passwordConfirm = t('auth.errors.confirm_password_missing');
-      ok = false;
-    } else if (password.value !== passwordConfirm.value) {
-      errors.passwordConfirm = t('auth.errors.confirm_password_mismatch');
       ok = false;
     }
 
@@ -119,7 +106,6 @@ export function useRegister() {
 
       signUp.value = { email: email.value.trim(), password: password.value };
       password.value = '';
-      passwordConfirm.value = '';
     } catch (e: unknown) {
       formError.value = authErrorMessage(e, t('auth.errors.sign_up'));
     } finally {
@@ -130,7 +116,6 @@ export function useRegister() {
   return {
     email,
     password,
-    passwordConfirm,
     acceptedTerms,
     submitting,
     formError,

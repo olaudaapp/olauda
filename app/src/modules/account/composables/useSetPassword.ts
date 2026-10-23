@@ -23,7 +23,6 @@ export function useSetPassword(onSuccess: () => void) {
   const step = ref<SetPasswordStep>('request');
   const code = ref('');
   const newPassword = ref('');
-  const newPassword2 = ref('');
   const submitting = ref(false);
   const error = ref('');
   const errors = reactive<SetPasswordErrors>({});
@@ -47,15 +46,7 @@ export function useSetPassword(onSuccess: () => void) {
       errors.new = undefined;
     }
 
-    if (!newPassword2.value) {
-      errors.confirm = t('auth.errors.confirm_password_missing');
-    } else if (newPassword.value !== newPassword2.value) {
-      errors.confirm = t('auth.errors.confirm_password_mismatch');
-    } else {
-      errors.confirm = undefined;
-    }
-
-    return !errors.code && !errors.new && !errors.confirm;
+    return !errors.code && !errors.new;
   }
 
   async function requestCode() {
@@ -103,7 +94,6 @@ export function useSetPassword(onSuccess: () => void) {
     step,
     code,
     newPassword,
-    newPassword2,
     submitting,
     error,
     errors,
