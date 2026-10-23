@@ -6,9 +6,12 @@ import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import type { Task } from '@/modules/tasks/types';
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 
 const props = defineProps<{
   item: Task;
+  /** The task's group, whose time zone names the day it is due. */
+  groupId: string;
   /** Redundant under a tab that holds a single type. */
   showType: boolean;
 }>();
@@ -28,11 +31,13 @@ const leadingParts = computed(() => [
   ...(props.showType ? [t(`tasks.types.${props.item.type}`)] : []),
 ]);
 const isPhoneViewport = useIsPhoneViewport();
+const { timeZoneOf } = useGroups();
 const dueDate = computed(() =>
   formatDueDate(
     new Date(props.item.dueDate),
     i18n.locale.value,
     isPhoneViewport.value ? 'short' : 'long',
+    timeZoneOf(props.groupId),
   ),
 );
 </script>

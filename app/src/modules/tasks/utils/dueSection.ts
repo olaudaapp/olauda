@@ -1,3 +1,5 @@
+import { schoolDayOf } from './dueDate';
+
 const MS_PER_DAY = 86_400_000;
 const DAYS_PER_WEEK = 7;
 const MONDAY = 1;
@@ -30,30 +32,30 @@ export function firstDayOfWeek(locale: string): number {
   return (weekInfo?.firstDay ?? MONDAY) % DAYS_PER_WEEK;
 }
 
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
-// Rounded, as a day across a daylight saving change is an hour short or long.
-function calendarDaysBetween(from: Date, to: Date): number {
-  return Math.round(
-    (startOfDay(to).getTime() - startOfDay(from).getTime()) / MS_PER_DAY,
-  );
+/**
+ * The school calendar day of an instant as midnight UTC of that date, so its
+ * UTC fields read the day in the group's time zone and days are all 24 hours.
+ */
+function schoolDate(instant: Date, timeZone: string): Date {
+  return new Date(`${schoolDayOf(instant, timeZone)}T00:00:00Z`);
 }
 
 export function dueSectionOf(
-  dueDate: Date,
-  now: Date,
+  dueInstant: Date,
+  nowInstant: Date,
   weekStart: number,
+  timeZone: string,
 ): DueSection {
-  const daysAhead = calendarDaysBetween(now, dueDate);
+  const dueDate = schoolDate(dueInstant, timeZone);
+  const now = schoolDate(nowInstant, timeZone);
+  const daysAhead = (dueDate.getTime() - now.getTime()) / MS_PER_DAY;
   if (daysAhead === 0) return { kind: 'today' };
   if (daysAhead === 1) return { kind: 'tomorrow' };
   if (daysAhead === -1) return { kind: 'yesterday' };
 
   // Anchored on the day before yesterday, so on a Monday it is still last week.
   const daysIntoAnchorWeek =
-    (now.getDay() -
+    (now.getUTCDay() -
       DAY_BEFORE_YESTERDAY_OFFSET -
       weekStart +
       2 * DAYS_PER_WEEK) %
@@ -66,7 +68,7 @@ export function dueSectionOf(
   }
 
   const daysIntoWeek =
-    (now.getDay() - weekStart + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+    (now.getUTCDay() - weekStart + DAYS_PER_WEEK) % DAYS_PER_WEEK;
   const daysUntilNextWeek = DAYS_PER_WEEK - daysIntoWeek;
   if (daysAhead > 0 && daysAhead < daysUntilNextWeek) {
     return { kind: 'this_week' };
@@ -81,13 +83,13 @@ export function dueSectionOf(
   // runs from them through the coming weeks, so the rest of the month needs a
   // name of its own to not open a second section of the same name.
   const isThisMonth =
-    dueDate.getFullYear() === now.getFullYear() &&
-    dueDate.getMonth() === now.getMonth();
+    dueDate.getUTCFullYear() === now.getUTCFullYear() &&
+    dueDate.getUTCMonth() === now.getUTCMonth();
   if (daysAhead > 0 && isThisMonth) return { kind: 'later_this_month' };
   return {
     kind: 'month',
-    year: dueDate.getFullYear(),
-    month: dueDate.getMonth(),
+    year: dueDate.getUTCFullYear(),
+    month: dueDate.getUTCMonth(),
   };
 }
 
@@ -102,8 +104,9 @@ export function formatSectionMonth(
   section: Extract<DueSection, { kind: 'month' }>,
   locale: string,
   now: Date,
+  timeZone: string,
 ): string {
-  const showsYear = section.year !== now.getFullYear();
+  const showsYear = section.year !== schoolDate(now, timeZone).getUTCFullYear();
   return new Intl.DateTimeFormat(locale, {
     month: 'long',
     year: showsYear ? 'numeric' : undefined,
