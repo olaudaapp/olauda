@@ -21,6 +21,12 @@ export function useGroupAnnouncementsAdmin() {
   // Announcements are supplementary: a failed load keeps what was loaded.
   const query = useQuery(groupAnnouncementsQuery(groupId));
   const announcements = computed<Announcement[]>(() => query.data.value ?? []);
+  const loading = computed(() => query.isPending.value);
+  const loadFailed = computed(() => query.isLoadingError.value);
+
+  function reload() {
+    return query.refetch();
+  }
 
   const removal = useMutation({
     mutationFn: (id: string) =>
@@ -47,5 +53,5 @@ export function useGroupAnnouncementsAdmin() {
     if (isConfirmed) removal.mutate(id);
   }
 
-  return { announcements, deleteAnnouncement };
+  return { announcements, loading, loadFailed, reload, deleteAnnouncement };
 }

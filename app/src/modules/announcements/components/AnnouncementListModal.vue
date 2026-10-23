@@ -7,6 +7,7 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { MorphOrigin } from '@/common/utils/morph';
 import AnnouncementList from './AnnouncementList.vue';
 import { useAnnouncementFeed } from '@/modules/announcements/composables/useAnnouncementFeed';
+import { useAnnouncementStore } from '@/modules/announcements/stores/useAnnouncementStore';
 
 defineProps<{
   open: boolean;
@@ -19,6 +20,7 @@ defineEmits<{
 
 const { t } = useI18n();
 const { groupAnnouncements } = useAnnouncementFeed();
+const groupAnnouncementStore = useAnnouncementStore();
 const { activeGroupId, checkPermission } = useGroups();
 const announcementsModal = useAnnouncementListModal();
 const announcementForm = useAnnouncementFormModal();
@@ -48,7 +50,12 @@ function createAnnouncement() {
         {{ t('announcements.actions.create') }}
       </BaseButton>
 
-      <AnnouncementList :announcements="groupAnnouncements" />
+      <AnnouncementList
+        :announcements="groupAnnouncements"
+        :loading="groupAnnouncementStore.loading"
+        :load-failed="groupAnnouncementStore.loadFailed"
+        @retry="groupAnnouncementStore.reload"
+      />
     </template>
   </BaseModal>
 </template>
