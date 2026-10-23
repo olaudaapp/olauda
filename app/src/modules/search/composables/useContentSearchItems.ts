@@ -1,8 +1,15 @@
-import { computed, type ComputedRef, type Ref } from 'vue';
+import { computed, type Component, type ComputedRef, type Ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
-import { GraduationCap, Library, ListTodo, Lock, Megaphone } from '@lucide/vue';
+import {
+  Archive,
+  GraduationCap,
+  Library,
+  ListTodo,
+  Lock,
+  Megaphone,
+} from '@lucide/vue';
 import { formatDate } from '@/common/utils/formatDate';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
@@ -20,6 +27,7 @@ import {
   groupMemberRoute,
   groupSubjectRoute,
 } from '@/modules/groups/utils/routes';
+import type { Task } from '@/modules/tasks/types';
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
@@ -28,10 +36,10 @@ import type { SearchItem } from '@/modules/search/types';
 
 /**
  * What the search finds besides pages and actions: the user's groups and
- * private tasks, and the tasks, members, subjects and announcements of the
- * group its group actions target. All of it is search-only, so nothing loads
- * before the user starts `searching`. A failed load leaves its kind out
- * silently: pages and actions still fill the search.
+ * private tasks, and the tasks (archive included), members, subjects and
+ * announcements of the group its group actions target. All of it is
+ * search-only, so nothing loads before the user starts `searching`. A failed
+ * load leaves its kind out silently: pages and actions still fill the search.
  */
 export function useContentSearchItems(
   searching: Readonly<Ref<boolean>>,
@@ -49,17 +57,20 @@ export function useContentSearchItems(
   const groupId = computed(() => contextGroupId.value ?? '');
   const loadsGroup = computed(() => searching.value && !!contextGroupId.value);
 
-  // The task list's unfiltered view, so the two share one cache entry.
-  const tasks = useQuery(
-    computed(() => ({
-      ...taskListQuery(groupId.value, {
-        archived: false,
-        hideChecked: false,
-        personalized: userStore.user?.personalized ?? false,
-      }),
-      enabled: loadsGroup.value,
-    })),
-  );
+  // The task list's unfiltered views, so the two share their cache entries.
+  const taskList = (archived: boolean) =>
+    useQuery(
+      computed(() => ({
+        ...taskListQuery(groupId.value, {
+          archived,
+          hideChecked: false,
+          personalized: userStore.user?.personalized ?? false,
+        }),
+        enabled: loadsGroup.value,
+      })),
+    );
+  const tasks = taskList(false);
+  const archivedTasks = taskList(true);
   const members = useQuery(
     computed(() => ({
       ...groupMembersQuery(groupId.value),
@@ -93,22 +104,38 @@ export function useContentSearchItems(
     if (activeGroupId.value === targetGroupId) announcementListModal.show();
   }
 
-  const taskItems = computed<SearchItem[]>(() =>
-    (tasks.data.value?.items ?? []).map((task) => ({
+  function taskItem(task: Task, parent: string, icon: Component): SearchItem {
+    return {
       id: `task-${task.id}`,
       label: task.title,
-      parent: t('tasks.list.title'),
+      parent,
       description: [
         subjectLabel(task.subjectName, t, te),
         t(`tasks.types.${task.type}`),
         formatDueDate(new Date(task.dueDate), i18n.locale.value, 'short'),
       ].join(' • '),
       kind: 'link',
-      icon: ListTodo,
+      icon,
       run: () => router.push(taskRoute(groupId.value, task.id)),
       searchOnly: true,
-    })),
-  );
+    };
+  }
+
+  const taskItems = computed<SearchItem[]>(() => {
+    const current = tasks.data.value?.items ?? [];
+    const currentIds = new Set(current.map((task) => task.id));
+    // Archiving reloads the two lists one after the other, so a task can
+    // briefly be in both.
+    const archived = (archivedTasks.data.value?.items ?? []).filter(
+      (task) => !currentIds.has(task.id),
+    );
+    return [
+      ...current.map((task) => taskItem(task, t('tasks.list.title'), ListTodo)),
+      ...archived.map((task) =>
+        taskItem(task, t('tasks.filters.archive'), Archive),
+      ),
+    ];
+  });
 
   // Private tasks have no page of their own yet.
   const todoItems = computed<SearchItem[]>(() =>
