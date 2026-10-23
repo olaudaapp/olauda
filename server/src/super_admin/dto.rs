@@ -256,7 +256,6 @@ pub struct WeeklyRhythmDto {
 pub struct AdminUserRow {
     pub id: Uuid,
     pub email: String,
-    pub mfa_enabled: bool,
     pub is_superadmin: bool,
     pub is_banned: bool,
     pub created_at: DateTime<Utc>,
@@ -276,13 +275,15 @@ pub struct AdminUserDto {
     pub last_login_at: Option<DateTime<Utc>>,
 }
 
-impl From<AdminUserRow> for AdminUserDto {
-    fn from(row: AdminUserRow) -> Self {
+impl AdminUserDto {
+    /// `mfa_enabled` comes from the authorization server, which keeps the
+    /// second factors.
+    pub fn new(row: AdminUserRow, mfa_enabled: bool) -> Self {
         Self {
             username: generate_user_name(&row.id.to_string()),
             id: row.id,
             email: row.email,
-            mfa_enabled: row.mfa_enabled,
+            mfa_enabled,
             is_superadmin: row.is_superadmin,
             is_banned: row.is_banned,
             created_at: row.created_at,

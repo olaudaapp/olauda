@@ -141,7 +141,13 @@ pub async fn verify_mfa_passkey(
     ValidatedJson(dto): ValidatedJson<crate::passkeys::dto::SignInDto>,
 ) -> AppResult<(CookieJar, StatusCode)> {
     let jar = PasskeyService::from_state(&state)
-        .finish_second_factor(jar, pending.user_id, dto.challenge_id, &dto.credential, &client)
+        .finish_second_factor(
+            jar,
+            pending.user_id,
+            dto.challenge_id,
+            &dto.credential,
+            &client,
+        )
         .await?;
 
     Ok((jar, StatusCode::NO_CONTENT))

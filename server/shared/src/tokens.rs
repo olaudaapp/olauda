@@ -238,10 +238,7 @@ MC4CAQAwBQYDK2VwBCIEIPNB/+gttRo42pj/B1yTUBKxelbFQBzcl5RlPO6wfUCi
 
         let verified: AccessClaims = verify(&token, &keys.verification_keys(), EXPECTED).unwrap();
         assert_eq!(verified.sub, issued.sub);
-        assert_eq!(
-            verified.authenticated_at().timestamp(),
-            issued.auth_time
-        );
+        assert_eq!(verified.authenticated_at().timestamp(), issued.auth_time);
     }
 
     #[test]
@@ -276,7 +273,10 @@ MC4CAQAwBQYDK2VwBCIEIPNB/+gttRo42pj/B1yTUBKxelbFQBzcl5RlPO6wfUCi
         let keys = keys(KEY);
         let token = keys
             .active()
-            .sign(ACCESS_TOKEN_TYPE, &claims(now_secs() - CLOCK_LEEWAY_SECS - 1))
+            .sign(
+                ACCESS_TOKEN_TYPE,
+                &claims(now_secs() - CLOCK_LEEWAY_SECS - 1),
+            )
             .unwrap();
 
         assert_eq!(

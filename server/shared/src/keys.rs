@@ -249,7 +249,12 @@ MC4CAQAwBQYDK2VwBCIEIPNB/+gttRo42pj/B1yTUBKxelbFQBzcl5RlPO6wfUCi
             SigningKeys::from_pem_list(""),
             Err(KeyError::Missing)
         ));
-        assert!(SigningKeys::from_pem_list("-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----").is_err());
+        assert!(
+            SigningKeys::from_pem_list(
+                "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----"
+            )
+            .is_err()
+        );
     }
 
     #[test]

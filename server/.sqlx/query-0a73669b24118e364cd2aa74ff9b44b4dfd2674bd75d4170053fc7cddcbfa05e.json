@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM web_sessions WHERE token_hash = $1 RETURNING refresh_token, id_token",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "refresh_token",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "web_sessions",
+            "name": "refresh_token"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id_token",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "web_sessions",
+            "name": "id_token"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "0a73669b24118e364cd2aa74ff9b44b4dfd2674bd75d4170053fc7cddcbfa05e"
+}

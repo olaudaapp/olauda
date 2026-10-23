@@ -3,10 +3,10 @@ use super::{
     feed::Feed,
 };
 use crate::{
-    auth::session_context::{SessionStatus, is_superadmin, session_status},
     common::extractors::AuthUser,
     error::AppResult,
     state::AppState,
+    user::standing::{SessionStatus, is_superadmin, session_status},
 };
 use chrono::Utc;
 use sqlx::PgPool;
@@ -104,7 +104,8 @@ impl UserFeed {
                 topic: PlatformTopic::Access,
             } => {
                 let status =
-                    session_status(&self.state.db, self.user.user_id, self.user.session_id).await?;
+                    session_status(&self.state.db, self.user.user_id, self.user.web_session)
+                        .await?;
                 // The client learns why when it reconnects.
                 if status != SessionStatus::Active {
                     return Ok(Delivery::End);

@@ -2,22 +2,19 @@ mod access_control;
 mod announcements;
 mod api;
 mod assets;
-mod auth;
 mod common;
 mod config;
 mod data_export;
 mod error;
 mod group;
 mod holidays;
+mod identity;
 mod items;
-mod mfa;
-mod oauth;
-mod passkeys;
 mod realtime;
-mod reauth;
 mod reports;
 mod schedule;
 mod security_log;
+mod security_settings;
 mod state;
 mod super_admin;
 mod system;
@@ -53,8 +50,6 @@ async fn main() -> anyhow::Result<()> {
 
     let port = config.port;
 
-    let cors_origin = config.cors_origin.clone();
-
     let db = PgPoolOptions::new()
         .max_connections(20)
         .connect(&config.database_url)
@@ -70,6 +65,20 @@ async fn main() -> anyhow::Result<()> {
 
     let state = AppState::new(db, config)?;
 
+    // `server migrate-accounts` copies the accounts held here before sign-in
+    // moved to the authorization server, then exits.
+    if std::env::args().nth(1).as_deref() == Some("migrate-accounts") {
+        return identity::migrate_accounts::run(&state.db, &state.encryption, &state.auth_server)
+            .await;
+    }
+
+    // Requests arriving before the keys can verify nothing; the keys are
+    // fetched again when a token names one the API does not know.
+    state.auth_keys.refetch().await;
+    if let Err(e) = access_control::service::mirror(&state).await {
+        tracing::warn!("Access controls not mirrored to the authorization server: {e}");
+    }
+
     assets::sweep::spawn(
         state.db.clone(),
         state.cloudinary.clone(),
@@ -80,12 +89,17 @@ async fn main() -> anyhow::Result<()> {
 
     let (api, _) = api::router(&state);
 
+    // The web app sends its session cookie; the native apps' web views send
+    // bearer tokens from their own origins.
+    let origins = [state.config.app_origin.as_str()]
+        .into_iter()
+        .chain(api::NATIVE_APP_ORIGINS)
+        .map(|origin| origin.parse::<axum::http::HeaderValue>())
+        .collect::<Result<Vec<_>, _>>()
+        .context("Invalid APP_ORIGIN")?;
+
     let cors = CorsLayer::new()
-        .allow_origin(
-            cors_origin
-                .parse::<axum::http::HeaderValue>()
-                .context("Invalid CORS_ORIGIN")?,
-        )
+        .allow_origin(origins)
         .allow_credentials(true)
         .allow_methods(AllowMethods::list([
             axum::http::Method::GET,
@@ -98,7 +112,8 @@ async fn main() -> anyhow::Result<()> {
         .allow_headers(AllowHeaders::list([
             axum::http::header::CONTENT_TYPE,
             axum::http::header::AUTHORIZATION,
-            axum::http::HeaderName::from_static("x-csrf-token"),
+            axum::http::HeaderName::from_static(common::app_version::PLATFORM_HEADER),
+            axum::http::HeaderName::from_static(common::app_version::VERSION_HEADER),
         ]));
 
     let realtime = state.realtime.clone();
@@ -131,9 +146,9 @@ async fn main() -> anyhow::Result<()> {
 }
 
 /// Every deploy replaces the container with SIGTERM. Requests in flight must
-/// still finish: a refresh cut off after its rotation commits leaves the
-/// browser holding a spent token, and replaying that later revokes the whole
-/// session as theft.
+/// still finish: a refresh cut off after the authorization server rotated
+/// the token leaves the session holding a spent one, and replaying that later
+/// revokes it as theft.
 async fn shutdown_signal() {
     let ctrl_c = async {
         if tokio::signal::ctrl_c().await.is_err() {

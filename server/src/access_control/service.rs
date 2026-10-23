@@ -1,14 +1,16 @@
 use super::dto::{AccessStatusDto, UpdateAccessControlsDto};
 use crate::{
-    common::{client::ClientInfo, role::Role},
+    common::client::ClientInfo,
     error::{AppError, AppResult},
     realtime::event::{Notice, PlatformTopic, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
+use reqwest::Method;
 use serde::Serialize;
 use serde_json::json;
-use sqlx::{PgExecutor, PgPool};
+use shared::service::AccessControlsDto;
+use sqlx::PgPool;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -48,67 +50,32 @@ pub async fn load(db: &PgPool) -> AppResult<AccessControls> {
     Ok(controls)
 }
 
-pub async fn ensure_registration_open(db: &PgPool) -> AppResult<()> {
-    if load(db).await?.registration_open() {
-        Ok(())
-    } else {
-        Err(AppError::RegistrationPaused)
-    }
-}
-
-/// Whether the user may get a session. Superadmins are exempt from
-/// shutdown, so they can still look into whatever it is for and end it.
-pub async fn ensure_admitted<'e>(db: impl PgExecutor<'e>, user_id: Uuid) -> AppResult<()> {
-    let admitted = sqlx::query_scalar!(
-        r#"SELECT NOT ac.shutdown OR EXISTS (
-                      SELECT 1 FROM user_roles
-                      WHERE user_id = $1 AND tenant_id IS NULL AND role_id = $2
-                  ) AS "admitted!"
-           FROM access_controls ac"#,
-        user_id,
-        Role::Superadmin.db_id_i32()
-    )
-    .fetch_one(db)
-    .await?;
-
-    if admitted {
-        Ok(())
-    } else {
-        Err(AppError::Shutdown)
-    }
-}
-
-/// [`ensure_admitted`] for a password sign-in, before the password is
-/// checked: during shutdown everyone but a superadmin gets the same answer
-/// whether the password is right, wrong, or the account does not exist.
-pub async fn ensure_email_admitted(db: &PgPool, email: &str) -> AppResult<()> {
-    let admitted = sqlx::query_scalar!(
-        r#"SELECT NOT ac.shutdown OR EXISTS (
-                      SELECT 1 FROM users u
-                      JOIN user_roles r ON r.user_id = u.id
-                      WHERE u.email = $1 AND r.tenant_id IS NULL AND r.role_id = $2
-                  ) AS "admitted!"
-           FROM access_controls ac"#,
-        email,
-        Role::Superadmin.db_id_i32()
-    )
-    .fetch_one(db)
-    .await?;
-
-    if admitted {
-        Ok(())
-    } else {
-        Err(AppError::Shutdown)
-    }
+/// The authorization server mirrors the switches for its login UI. A
+/// mirror that fell behind, because it was down while they changed, catches
+/// up when the API starts.
+pub async fn mirror(state: &AppState) -> AppResult<()> {
+    let controls = load(&state.db).await?;
+    state
+        .auth_server
+        .execute(
+            Method::PUT,
+            "/access-controls",
+            None,
+            Some(&AccessControlsDto {
+                registration_paused: controls.registration_paused,
+                shutdown: controls.shutdown,
+            }),
+        )
+        .await
 }
 
 pub struct AccessControlService {
-    db: PgPool,
+    state: AppState,
 }
 
 impl AccessControlService {
     pub fn from_state(s: &AppState) -> Self {
-        Self { db: s.db.clone() }
+        Self { state: s.clone() }
     }
 
     pub async fn update(
@@ -121,7 +88,7 @@ impl AccessControlService {
             return Err(AppError::bad_request("No switch to change."));
         }
 
-        let mut tx = self.db.begin().await?;
+        let mut tx = self.state.db.begin().await?;
 
         let controls = sqlx::query_as!(
             AccessControls,
@@ -143,6 +110,21 @@ impl AccessControlService {
             .await?;
 
         publish(&mut *tx, [Notice::platform(PlatformTopic::Access)]).await?;
+
+        // Before the commit, so a switch never takes effect here without the
+        // login UI knowing.
+        self.state
+            .auth_server
+            .execute(
+                Method::PUT,
+                "/access-controls",
+                None,
+                Some(&AccessControlsDto {
+                    registration_paused: controls.registration_paused,
+                    shutdown: controls.shutdown,
+                }),
+            )
+            .await?;
         tx.commit().await?;
 
         Ok(controls)

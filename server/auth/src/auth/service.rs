@@ -185,12 +185,10 @@ impl AuthService {
         method: SignInMethod,
         client: &ClientInfo,
     ) -> AppResult<LoginResult> {
-        let suspended = sqlx::query_scalar!(
-            r#"SELECT suspended FROM accounts WHERE id = $1"#,
-            user_id
-        )
-        .fetch_one(&self.db)
-        .await?;
+        let suspended =
+            sqlx::query_scalar!(r#"SELECT suspended FROM accounts WHERE id = $1"#, user_id)
+                .fetch_one(&self.db)
+                .await?;
 
         if suspended {
             SecurityEvent::new(SecurityEventKind::SignInFailed)
@@ -210,7 +208,9 @@ impl AuthService {
                 .sign_mfa_pending(user_id, email, MFA_PENDING_TTL)
                 .map_err(|e| AppError::internal(e.to_string()))?;
 
-            return Ok(LoginResult::MfaRequired(jar.add(mfa_pending_cookie(mfa_token))));
+            return Ok(LoginResult::MfaRequired(
+                jar.add(mfa_pending_cookie(mfa_token)),
+            ));
         }
 
         self.start_session(jar, user_id, method, client)
@@ -556,11 +556,13 @@ impl AuthService {
 
         email_code::redeem(&self.db, &email, code).await?;
 
-        let current_hash =
-            sqlx::query_scalar!(r#"SELECT password_hash FROM accounts WHERE email = $1"#, email)
-                .fetch_optional(&self.db)
-                .await?
-                .ok_or_else(|| AppError::BadRequest("Invalid code.".into()))?;
+        let current_hash = sqlx::query_scalar!(
+            r#"SELECT password_hash FROM accounts WHERE email = $1"#,
+            email
+        )
+        .fetch_optional(&self.db)
+        .await?
+        .ok_or_else(|| AppError::BadRequest("Invalid code.".into()))?;
 
         let reset_token = self
             .jwt
@@ -631,7 +633,8 @@ impl AuthService {
             ));
         }
 
-        self.end_other_sessions(&mut tx, user_id, session_id).await?;
+        self.end_other_sessions(&mut tx, user_id, session_id)
+            .await?;
 
         SecurityEvent::new(SecurityEventKind::PasswordSet)
             .user(user_id)
@@ -787,7 +790,8 @@ impl AuthService {
             .record(&mut *tx)
             .await?;
 
-        self.end_other_sessions(&mut tx, user_id, session_id).await?;
+        self.end_other_sessions(&mut tx, user_id, session_id)
+            .await?;
         tx.commit().await?;
 
         security_notice::notify(
@@ -841,7 +845,8 @@ impl AuthService {
         .execute(&mut *tx)
         .await?;
 
-        self.end_other_sessions(&mut tx, user_id, session_id).await?;
+        self.end_other_sessions(&mut tx, user_id, session_id)
+            .await?;
 
         SecurityEvent::new(SecurityEventKind::PasswordChanged)
             .user(user_id)
@@ -973,7 +978,9 @@ fn mfa_pending_cookie(token: String) -> Cookie<'static> {
     c.set_secure(true);
     c.set_path("/");
     c.set_same_site(SameSite::Strict);
-    c.set_max_age(cookie::time::Duration::seconds(MFA_PENDING_TTL.as_secs() as i64));
+    c.set_max_age(cookie::time::Duration::seconds(
+        MFA_PENDING_TTL.as_secs() as i64
+    ));
     c
 }
 

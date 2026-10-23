@@ -2063,24 +2063,13 @@
         }
       }
     },
-    "/internal/accounts/{user_id}/export": {
+    "/internal/auth/export": {
       "get": {
         "tags": [
           "internal"
         ],
-        "summary": "The credentials part of the user's data export. The API asks only after\nthe user confirmed who they are.",
+        "summary": "The credentials part of the user's data export. An export holds every\nway into the account, so it needs a recent sign-in.",
         "operationId": "get_credentials_export",
-        "parameters": [
-          {
-            "name": "user_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "OK",

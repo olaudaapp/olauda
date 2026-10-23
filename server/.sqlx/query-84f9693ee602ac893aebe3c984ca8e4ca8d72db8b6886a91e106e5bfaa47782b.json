@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO users (id, email, preferences, created_at, last_login_at)\n           VALUES ($1, $2, $3, $4, $5)\n           ON CONFLICT (id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Jsonb",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "84f9693ee602ac893aebe3c984ca8e4ca8d72db8b6886a91e106e5bfaa47782b"
+}

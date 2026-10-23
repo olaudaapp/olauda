@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT user_id AS \"user_id!\", provider_user_id AS \"provider_user_id!\",\n                  provider_email AS \"provider_email!\", linked_at AS \"linked_at!\"\n           FROM legacy_auth.google_links\n           WHERE user_id = ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.google_links",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "provider_user_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.google_links",
+            "name": "provider_user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "provider_email!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.google_links",
+            "name": "provider_email"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "linked_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "legacy_auth.google_links",
+            "name": "linked_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "f5c3ee3c22364f9b6a18e82834b0e9187ccc3d07210a0ef313d9072e85e7a7ea"
+}

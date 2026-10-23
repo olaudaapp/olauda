@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH tombstone AS (\n               INSERT INTO deleted_accounts (user_id) VALUES ($1)\n               ON CONFLICT (user_id) DO UPDATE SET deleted_at = now()\n           )\n           DELETE FROM users WHERE id = $1 RETURNING email",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7d67e298482b0958ea155ef781f1c3e86973eed7f6c40ba04f1e2aacf2328331"
+}

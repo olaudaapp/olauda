@@ -1,6 +1,5 @@
-use crate::{common::csrf::generate_csrf_token, state::AppState};
-use axum::{extract::State, http::StatusCode};
-use axum_extra::extract::CookieJar;
+use crate::{common::app_version::AppVersion, state::AppState};
+use axum::extract::State;
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -25,17 +24,39 @@ pub async fn health() -> axum::Json<HealthDto> {
     })
 }
 
-/// Sets the cookie whose value every changing request repeats in the
-/// `x-csrf-token` header.
+/// The oldest app version the API serves, per platform; `null` where every
+/// version is served.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct MinAppVersionsDto {
+    #[schema(value_type = Option<String>, example = "1.4.0")]
+    pub ios: Option<AppVersion>,
+    #[schema(value_type = Option<String>, example = "1.4.0")]
+    pub android: Option<AppVersion>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AppConfigDto {
+    pub min_versions: MinAppVersionsDto,
+}
+
+/// What a native app checks at start, before anything else: whether it is
+/// still recent enough. Open to every version, so an outdated app can tell
+/// its user to update.
 #[utoipa::path(
     get,
-    path = "/system/csrf/init",
+    path = "/app-config",
     tag = "system",
-    responses((status = 204)),
+    responses((status = 200, body = AppConfigDto)),
 )]
-pub async fn csrf_init(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, StatusCode) {
-    let token = generate_csrf_token();
-    let cookie = crate::common::csrf::csrf_cookie(&token, &state.config.base_cookie_options());
+pub async fn app_config(State(state): State<AppState>) -> axum::Json<AppConfigDto> {
+    let minimums = state.config.min_app_versions;
 
-    (jar.add(cookie), StatusCode::NO_CONTENT)
+    axum::Json(AppConfigDto {
+        min_versions: MinAppVersionsDto {
+            ios: minimums.ios,
+            android: minimums.android,
+        },
+    })
 }

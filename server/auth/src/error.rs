@@ -4,8 +4,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde::Serialize;
-use thiserror::Error;
 pub use shared::error_code::ErrorCode;
+use thiserror::Error;
 use utoipa::ToSchema;
 
 const UNEXPECTED: &str = "An unexpected error occurred.";

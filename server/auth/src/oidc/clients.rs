@@ -84,7 +84,19 @@ mod tests {
     fn only_the_api_may_call_the_service_api() {
         let clients = Clients::from_config(&Config::for_tests());
 
-        assert!(clients.find(API_CLIENT_ID).unwrap().service_scopes.contains(&ACCOUNTS_SCOPE));
-        assert!(clients.find(NATIVE_CLIENT_ID).unwrap().service_scopes.is_empty());
+        assert!(
+            clients
+                .find(API_CLIENT_ID)
+                .unwrap()
+                .service_scopes
+                .contains(&ACCOUNTS_SCOPE)
+        );
+        assert!(
+            clients
+                .find(NATIVE_CLIENT_ID)
+                .unwrap()
+                .service_scopes
+                .is_empty()
+        );
     }
 }

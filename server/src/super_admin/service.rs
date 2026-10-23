@@ -1,15 +1,9 @@
 use super::dto::*;
 use crate::{
-    auth::{
-        security_notice,
-        service::security_changed,
-        session_context::is_superadmin,
-        token::{ADMIN_REVOKE, SessionInfo, TokenService},
-    },
     common::{
         client::ClientInfo,
         cloudinary::Cloudinary,
-        email::{EmailService, EmailStatsError, SecurityNotice},
+        email::{EmailService, EmailStatsError},
         group_type::GroupType,
         hetzner::{HetznerCloud, HetznerError},
         metric::{MetricPoint, grid_points},
@@ -22,14 +16,22 @@ use crate::{
         member_policy::{self, Caller, Target},
         service::{leave_all_groups, role_from_db},
     },
-    mfa::service::disable_mfa,
+    identity::{client::AuthServerClient, users, web_session},
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
-    user::user_agent::{BrowserKind, DeviceKind},
+    user::{
+        standing::is_superadmin,
+        user_agent::{BrowserKind, DeviceKind},
+    },
 };
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
+use reqwest::Method;
 use serde_json::json;
+use shared::{
+    account::SessionInfo,
+    service::{AccountIdsDto, AccountSecurityStatsDto, AccountSummaryDto, SignInDayDto},
+};
 use sqlx::PgPool;
 use std::collections::HashMap;
 use uuid::Uuid;
@@ -177,9 +179,8 @@ fn hetzner_failure(error: HetznerError) -> AppError {
 
 pub struct SuperAdminService {
     db: PgPool,
-    tokens: TokenService,
+    auth_server: AuthServerClient,
     cloudinary: Cloudinary,
-    email: EmailService,
     asset_sweep: Wakeup,
 }
 
@@ -187,9 +188,8 @@ impl SuperAdminService {
     pub fn from_state(s: &AppState) -> Self {
         Self {
             db: s.db.clone(),
-            tokens: TokenService::from_state(s),
+            auth_server: s.auth_server.clone(),
             cloudinary: s.cloudinary.clone(),
-            email: s.email.clone(),
             asset_sweep: s.asset_sweep.clone(),
         }
     }
@@ -225,38 +225,24 @@ impl SuperAdminService {
         })
     }
 
-    /// One scan of the accounts, with the passkey and Google lookups served by
-    /// the indexes on `user_id`.
+    /// The authorization server keeps how accounts sign in, so it counts.
     pub async fn get_account_security(&self) -> AppResult<AccountSecurityDto> {
-        let row = sqlx::query!(
-            r#"SELECT COUNT(*) FILTER (WHERE NOT mfa AND NOT passkey) AS "neither!",
-                      COUNT(*) FILTER (WHERE mfa AND NOT passkey) AS "mfa_only!",
-                      COUNT(*) FILTER (WHERE passkey AND NOT mfa) AS "passkey_only!",
-                      COUNT(*) FILTER (WHERE mfa AND passkey) AS "both!",
-                      COUNT(*) FILTER (WHERE NOT google) AS "not_linked!",
-                      COUNT(*) FILTER (WHERE google AND password) AS "linked!",
-                      COUNT(*) FILTER (WHERE google AND NOT password) AS "google_only!"
-               FROM (SELECT u.mfa_enabled AND u.mfa_secret IS NOT NULL AS mfa,
-                            u.password_hash IS NOT NULL AS password,
-                            EXISTS (SELECT 1 FROM passkeys p WHERE p.user_id = u.id) AS passkey,
-                            EXISTS (SELECT 1 FROM oauth_accounts o
-                                    WHERE o.user_id = u.id AND o.provider = 'google') AS google
-                     FROM users u) accounts"#
-        )
-        .fetch_one(&self.db)
-        .await?;
+        let stats: AccountSecurityStatsDto = self
+            .auth_server
+            .call::<(), _>(Method::GET, "/stats/account-security", None, None)
+            .await?;
 
         Ok(AccountSecurityDto {
             second_factor: SecondFactorBreakdown {
-                neither: row.neither,
-                mfa_only: row.mfa_only,
-                passkey_only: row.passkey_only,
-                both: row.both,
+                neither: stats.neither,
+                mfa_only: stats.mfa_only,
+                passkey_only: stats.passkey_only,
+                both: stats.both,
             },
             google: GoogleBreakdown {
-                not_linked: row.not_linked,
-                linked: row.linked,
-                google_only: row.google_only,
+                not_linked: stats.google_not_linked,
+                linked: stats.google_linked,
+                google_only: stats.google_only,
             },
         })
     }
@@ -289,17 +275,21 @@ impl SuperAdminService {
         })
     }
 
-    /// Growth, usage and sign-ins per day, oldest first, with empty days included.
+    /// Growth, usage and sign-ins per day, oldest first, with empty days
+    /// included. The sign-ins come from the authorization server, the rest
+    /// from here.
     pub async fn get_daily_activity(&self) -> AppResult<Vec<DailyActivityDto>> {
+        let sign_ins_path = format!("/stats/sign-ins?days={DAILY_ACTIVITY_DAYS}");
+        let sign_ins =
+            self.auth_server
+                .call::<(), Vec<SignInDayDto>>(Method::GET, &sign_ins_path, None, None);
         let rows = sqlx::query!(
             r#"SELECT d.day AS "day!",
                       COALESCE(u.n, 0) AS "new_users!",
                       COALESCE(g.n, 0) AS "new_groups!",
                       COALESCE(i.n, 0) AS "new_items!",
                       COALESCE(a.app_opens, 0) AS "app_opens!",
-                      COALESCE(a.active_users, 0) AS "active_users!",
-                      COALESCE(s.succeeded, 0) AS "sign_ins!",
-                      COALESCE(s.failed, 0) AS "failed_sign_ins!"
+                      COALESCE(a.active_users, 0) AS "active_users!"
                FROM (SELECT current_date - offset_days AS day
                      FROM generate_series($1 - 1, 0, -1) AS offset_days) d
                LEFT JOIN (SELECT created_at::date AS day, COUNT(*) AS n FROM users
@@ -317,33 +307,30 @@ impl SuperAdminService {
                           FROM user_activity
                           WHERE created_at >= current_date - ($1 - 1)
                           GROUP BY 1) a USING (day)
-               LEFT JOIN (SELECT created_at::date AS day,
-                                 COUNT(*) FILTER (WHERE outcome = $3) AS succeeded,
-                                 COUNT(*) FILTER (WHERE outcome = $4) AS failed
-                          FROM security_events
-                          WHERE event_type = $2
-                            AND created_at >= current_date - ($1 - 1)
-                          GROUP BY 1) s USING (day)
                ORDER BY d.day"#,
             DAILY_ACTIVITY_DAYS,
-            SecurityEventKind::SignIn.event_type(),
-            SecurityEventKind::SignIn.outcome().as_str(),
-            SecurityEventKind::SignInFailed.outcome().as_str(),
         )
-        .fetch_all(&self.db)
-        .await?;
+        .fetch_all(&self.db);
+
+        let (rows, sign_ins) =
+            tokio::try_join!(async { rows.await.map_err(AppError::from) }, sign_ins)?;
+        let sign_ins: HashMap<NaiveDate, SignInDayDto> =
+            sign_ins.into_iter().map(|day| (day.day, day)).collect();
 
         Ok(rows
             .into_iter()
-            .map(|r| DailyActivityDto {
-                day: r.day,
-                new_users: r.new_users,
-                new_groups: r.new_groups,
-                new_items: r.new_items,
-                app_opens: r.app_opens,
-                active_users: r.active_users,
-                sign_ins: r.sign_ins,
-                failed_sign_ins: r.failed_sign_ins,
+            .map(|r| {
+                let signed_in = sign_ins.get(&r.day);
+                DailyActivityDto {
+                    day: r.day,
+                    new_users: r.new_users,
+                    new_groups: r.new_groups,
+                    new_items: r.new_items,
+                    app_opens: r.app_opens,
+                    active_users: r.active_users,
+                    sign_ins: signed_in.map_or(0, |d| d.succeeded),
+                    failed_sign_ins: signed_in.map_or(0, |d| d.failed),
+                }
             })
             .collect())
     }
@@ -650,7 +637,6 @@ impl SuperAdminService {
         let rows_query = sqlx::query_as!(
             AdminUserRow,
             r#"SELECT u.id, u.email, u.created_at, u.last_login_at,
-                      u.mfa_enabled AND u.mfa_secret IS NOT NULL AS "mfa_enabled!",
                       EXISTS (SELECT 1 FROM user_roles ur
                               WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
                                 AND ur.role_id = $4) AS "is_superadmin!",
@@ -706,7 +692,16 @@ impl SuperAdminService {
 
         let (rows, total) = tokio::try_join!(rows_query, count_query)?;
 
-        let users = rows.into_iter().map(AdminUserDto::from).collect();
+        let two_factor = self
+            .two_factor_by_account(rows.iter().map(|row| row.id).collect())
+            .await?;
+        let users = rows
+            .into_iter()
+            .map(|row| {
+                let mfa_enabled = two_factor.get(&row.id).copied().unwrap_or(false);
+                AdminUserDto::new(row, mfa_enabled)
+            })
+            .collect();
 
         Ok(Window {
             items: users,
@@ -718,7 +713,6 @@ impl SuperAdminService {
         let row = sqlx::query_as!(
             AdminUserRow,
             r#"SELECT u.id, u.email, u.created_at, u.last_login_at,
-                      u.mfa_enabled AND u.mfa_secret IS NOT NULL AS "mfa_enabled!",
                       EXISTS (SELECT 1 FROM user_roles ur
                               WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
                                 AND ur.role_id = $2) AS "is_superadmin!",
@@ -732,7 +726,31 @@ impl SuperAdminService {
         .await?
         .ok_or_else(|| AppError::not_found("User not found."))?;
 
-        Ok(row.into())
+        let two_factor = self.two_factor_by_account(vec![row.id]).await?;
+        let mfa_enabled = two_factor.get(&row.id).copied().unwrap_or(false);
+        Ok(AdminUserDto::new(row, mfa_enabled))
+    }
+
+    /// Whether each account has a second factor, as the authorization server
+    /// knows it.
+    async fn two_factor_by_account(&self, ids: Vec<Uuid>) -> AppResult<HashMap<Uuid, bool>> {
+        if ids.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let summaries: Vec<AccountSummaryDto> = self
+            .auth_server
+            .call(
+                Method::POST,
+                "/accounts/summaries",
+                None,
+                Some(&AccountIdsDto { ids }),
+            )
+            .await?;
+
+        Ok(summaries
+            .into_iter()
+            .map(|summary| (summary.id, summary.mfa_enabled))
+            .collect())
     }
 
     /// The roles offered per group come from the same policy the group admin
@@ -804,9 +822,17 @@ impl SuperAdminService {
             .record(&mut *tx)
             .await?;
 
-        self.tokens
-            .revoke_all_for_user(&mut tx, target_id, ADMIN_REVOKE, None)
+        // The authorization server ends every session and refuses new ones;
+        // the web sessions here end with it.
+        self.auth_server
+            .execute::<()>(
+                Method::PUT,
+                &format!("/accounts/{target_id}/suspension"),
+                None,
+                None,
+            )
             .await?;
+        web_session::end_for_user(&mut *tx, target_id, None).await?;
         publish(
             &mut *tx,
             [
@@ -839,6 +865,14 @@ impl SuperAdminService {
             .record(&mut *tx)
             .await?;
 
+        self.auth_server
+            .execute::<()>(
+                Method::DELETE,
+                &format!("/accounts/{target_id}/suspension"),
+                None,
+                None,
+            )
+            .await?;
         publish(&mut *tx, [Notice::admin(AdminTopic::Users)]).await?;
         tx.commit().await?;
 
@@ -856,11 +890,15 @@ impl SuperAdminService {
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
-        if !disable_mfa(&mut tx, target_id).await? {
-            return Err(AppError::bad_request(
-                "Two-factor authentication is not enabled for this user.",
-            ));
-        }
+        // The authorization server tells the user by email.
+        self.auth_server
+            .execute::<()>(
+                Method::DELETE,
+                &format!("/accounts/{target_id}/two-factor"),
+                None,
+                None,
+            )
+            .await?;
 
         SecurityEvent::new(SecurityEventKind::AdminTwoFactorReset)
             .user(target_id)
@@ -879,18 +917,18 @@ impl SuperAdminService {
         .await?;
         tx.commit().await?;
 
-        security_notice::notify(
-            &self.db,
-            &self.email,
-            target_id,
-            SecurityNotice::TwoFactorResetBySupport,
-        );
-
         Ok(())
     }
 
     pub async fn list_user_sessions(&self, target_id: Uuid) -> AppResult<Vec<SessionInfo>> {
-        self.tokens.list_active_sessions(target_id).await
+        self.auth_server
+            .call::<(), _>(
+                Method::GET,
+                &format!("/accounts/{target_id}/sessions"),
+                None,
+                None,
+            )
+            .await
     }
 
     /// Ends one session of the user. Superadmins' sessions stay theirs to
@@ -908,15 +946,17 @@ impl SuperAdminService {
             ));
         }
 
-        let mut tx = self.db.begin().await?;
-
-        let ended = self
-            .tokens
-            .revoke_own_session(&mut tx, target_id, session_id, ADMIN_REVOKE)
+        self.auth_server
+            .execute::<()>(
+                Method::DELETE,
+                &format!("/accounts/{target_id}/sessions/{session_id}"),
+                None,
+                None,
+            )
             .await?;
-        if !ended {
-            return Err(AppError::not_found("Session not found."));
-        }
+
+        let mut tx = self.db.begin().await?;
+        web_session::end_family(&mut *tx, target_id, session_id).await?;
 
         SecurityEvent::new(SecurityEventKind::AdminDeviceSignedOut)
             .user(target_id)
@@ -957,15 +997,22 @@ impl SuperAdminService {
             ));
         }
 
+        // The account goes first, so nobody can sign in to what remains if
+        // the rest fails; a repeated deletion picks up where it stopped.
+        self.auth_server
+            .execute::<()>(
+                Method::DELETE,
+                &format!("/accounts/{target_id}"),
+                None,
+                None,
+            )
+            .await?;
+
         let groups = leave_all_groups(&mut tx, target_id).await?;
 
-        let email = sqlx::query_scalar!(
-            r#"DELETE FROM users WHERE id = $1 RETURNING email"#,
-            target_id
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(|| AppError::not_found("User not found."))?;
+        let email = users::forget(&mut tx, target_id)
+            .await?
+            .ok_or_else(|| AppError::not_found("User not found."))?;
 
         // The address is all that still says whose account it was.
         SecurityEvent::new(SecurityEventKind::AdminUserDeleted)
@@ -1007,4 +1054,10 @@ pub fn superadmin_caller(admin_id: Uuid) -> Caller {
         moderate_members_role: Role::User,
         mute_members_role: Role::User,
     }
+}
+
+/// Sign-in methods, second factors and sessions show on every device, and an
+/// ended session's event stream closes with the notice.
+const fn security_changed(user_id: Uuid) -> Notice {
+    Notice::account(user_id, AccountTopic::Security)
 }

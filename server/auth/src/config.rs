@@ -70,10 +70,9 @@ impl Config {
 
         let signing_keys = SigningKeys::from_pem_list(&require("AUTH_SIGNING_KEYS")?)
             .context("AUTH_SIGNING_KEYS must hold Ed25519 private keys in PEM form")?;
-        let api_client_keys = VerificationKeys::from_public_pem_list(&require(
-            "API_CLIENT_PUBLIC_KEYS",
-        )?)
-        .context("API_CLIENT_PUBLIC_KEYS must hold Ed25519 public keys in PEM form")?;
+        let api_client_keys =
+            VerificationKeys::from_public_pem_list(&require("API_CLIENT_PUBLIC_KEYS")?)
+                .context("API_CLIENT_PUBLIC_KEYS must hold Ed25519 public keys in PEM form")?;
 
         let key_pepper = require("AUTH_KEY_PEPPER")?;
 
@@ -123,22 +122,18 @@ impl Config {
 
 impl WebauthnConfig {
     /// The ceremony runs on the login UI or in the app's settings, so both
-    /// origins are allowed; the ID is the domain they share.
+    /// origins are allowed. The ID is required: a default taken from either
+    /// host would bind every passkey to that host alone.
     fn from_env(issuer: &str, app_origin: &str) -> Result<Self> {
         let rp_origins = [issuer, app_origin]
             .iter()
             .map(|origin| Url::parse(origin).context("invalid origin"))
             .collect::<Result<Vec<_>>>()?;
 
-        let rp_id = match optional("WEBAUTHN_RP_ID") {
-            Some(rp_id) => rp_id,
-            None => rp_origins[0]
-                .domain()
-                .context("WEBAUTHN_RP_ID must be set when the origin has no domain")?
-                .to_owned(),
-        };
-
-        Ok(Self { rp_id, rp_origins })
+        Ok(Self {
+            rp_id: require("WEBAUTHN_RP_ID")?,
+            rp_origins,
+        })
     }
 }
 

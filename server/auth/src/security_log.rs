@@ -64,8 +64,6 @@ pub enum SecurityEventKind {
     RecoveryCodesRegenerated,
     PasskeyAdded,
     PasskeyRemoved,
-
-
 }
 
 impl SecurityEventKind {

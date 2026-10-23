@@ -12,6 +12,7 @@ use crate::{
 };
 use chrono::Utc;
 use serde_json::{Map, Value};
+use shared::service::CredentialsExport;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -45,26 +46,25 @@ impl DataExportService {
 
     /// Everything stored about `user_id`, read from one snapshot so the parts
     /// agree with each other.
-    pub async fn collect(&self, user_id: Uuid) -> AppResult<DataExport> {
+    /// `credentials` is what the authorization server holds about the user.
+    pub async fn collect(
+        &self,
+        user_id: Uuid,
+        credentials: CredentialsExport,
+    ) -> AppResult<DataExport> {
         let mut tx = self.db.begin().await?;
 
         sqlx::query!("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             .execute(&mut *tx)
             .await?;
 
-        let account = sqlx::query_as!(
-            Account,
-            r#"SELECT u.id, u.email,
-                      u.password_hash IS NOT NULL AS "has_password!",
-                      u.mfa_enabled, u.mfa_failed_attempts, u.mfa_locked_until,
-                      u.password_failed_attempts, u.password_locked_until,
-                      u.reauth_failed_attempts, u.reauth_locked_until,
-                      u.personalized, u.preferences,
+        let profile = sqlx::query!(
+            r#"SELECT u.id, u.email, u.personalized, u.preferences,
                       (SELECT r.name FROM user_roles ur
                        JOIN roles r ON r.id = ur.role_id
                        WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
                        ORDER BY r.id LIMIT 1) AS "platform_role?",
-                      u.last_active_group_id, u.last_login_at,
+                      u.last_active_group_id,
                       (SELECT b.banned_at FROM banned_users b WHERE b.user_id = u.id) AS "banned_at?",
                       u.created_at, u.updated_at
                FROM users u
@@ -75,16 +75,26 @@ impl DataExportService {
         .await?
         .ok_or_else(|| AppError::not_found("User not found"))?;
 
-        let linked_accounts = sqlx::query_as!(
-            LinkedAccount,
-            r#"SELECT provider, provider_user_id, provider_email, linked_at
-               FROM oauth_accounts
-               WHERE user_id = $1
-               ORDER BY linked_at"#,
-            user_id
-        )
-        .fetch_all(&mut *tx)
-        .await?;
+        let account = Account {
+            id: profile.id,
+            email: profile.email,
+            has_password: credentials.has_password,
+            mfa_enabled: credentials.mfa_enabled,
+            mfa_failed_attempts: credentials.mfa_failed_attempts,
+            mfa_locked_until: credentials.mfa_locked_until,
+            password_failed_attempts: credentials.password_failed_attempts,
+            password_locked_until: credentials.password_locked_until,
+            reauth_failed_attempts: credentials.reauth_failed_attempts,
+            reauth_locked_until: credentials.reauth_locked_until,
+            personalized: profile.personalized,
+            preferences: profile.preferences,
+            platform_role: profile.platform_role,
+            last_active_group_id: profile.last_active_group_id,
+            last_login_at: credentials.last_login_at,
+            banned_at: profile.banned_at,
+            created_at: profile.created_at,
+            updated_at: profile.updated_at,
+        };
 
         let memberships = sqlx::query_as!(
             Membership,
@@ -301,49 +311,6 @@ impl DataExportService {
         })
         .collect();
 
-        let sessions = sqlx::query_as!(
-            Session,
-            r#"SELECT family_id AS id,
-                      min(issued_at) AS "started_at!",
-                      max(last_used_at) AS "last_used_at!",
-                      max(expires_at) AS "expires_at!",
-                      max(revoked_at) AS "revoked_at?",
-                      (array_agg(revoked_reason ORDER BY issued_at DESC))[1] AS "revoked_reason?",
-                      COALESCE(array_agg(DISTINCT host(ip_address))
-                               FILTER (WHERE ip_address IS NOT NULL), '{}') AS "ip_addresses!",
-                      COALESCE(array_agg(DISTINCT user_agent)
-                               FILTER (WHERE user_agent IS NOT NULL), '{}') AS "user_agents!"
-               FROM refresh_tokens
-               WHERE user_id = $1
-               GROUP BY family_id
-               ORDER BY min(issued_at)"#,
-            user_id
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
-        let passkeys = sqlx::query_as!(
-            PasskeyRecord,
-            r#"SELECT name, encode(credential_id, 'hex') AS "credential_id!", created_at, last_used_at
-               FROM passkeys
-               WHERE user_id = $1
-               ORDER BY created_at"#,
-            user_id
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
-        let recovery_codes = sqlx::query_as!(
-            RecoveryCodeRecord,
-            r#"SELECT created_at, used_at
-               FROM mfa_recovery_codes
-               WHERE user_id = $1
-               ORDER BY created_at, used_at NULLS LAST"#,
-            user_id
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
         // Where someone else acted on the account, such as an admin, the
         // address and browser are theirs and stay out.
         let security_events = sqlx::query_as!(
@@ -358,28 +325,6 @@ impl DataExportService {
                WHERE user_id = $1 OR actor_id = $1
                ORDER BY created_at"#,
             user_id
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
-        let password_resets = sqlx::query_as!(
-            PasswordReset,
-            r#"SELECT created_at, expires_at, used, attempts
-               FROM password_resets
-               WHERE email = $1
-               ORDER BY created_at"#,
-            account.email
-        )
-        .fetch_all(&mut *tx)
-        .await?;
-
-        let email_verifications = sqlx::query_as!(
-            EmailVerification,
-            r#"SELECT created_at, expires_at
-               FROM verifications
-               WHERE email = $1
-               ORDER BY created_at"#,
-            account.email
         )
         .fetch_all(&mut *tx)
         .await?;
@@ -408,7 +353,7 @@ impl DataExportService {
                 display_name: generate_user_name(&user_id.to_string()),
                 account,
             },
-            linked_accounts,
+            linked_accounts: credentials.linked_accounts,
             groups: GroupsExport {
                 memberships,
                 courses,
@@ -433,12 +378,17 @@ impl DataExportService {
                 about_your_content: reports_about_you,
             },
             security: SecurityExport {
-                passkeys,
-                recovery_codes,
-                sessions,
-                events: security_events,
-                password_resets,
-                email_verifications,
+                passkeys: credentials.passkeys,
+                recovery_codes: credentials.recovery_codes,
+                sessions: credentials.sessions,
+                // Sign-in's events first, then those of the API, each in order.
+                events: credentials
+                    .events
+                    .into_iter()
+                    .chain(security_events)
+                    .collect(),
+                password_resets: credentials.password_resets,
+                email_verifications: credentials.email_verifications,
             },
             activity_log,
         })

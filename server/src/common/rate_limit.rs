@@ -121,14 +121,6 @@ pub fn reports() -> ClientRateLimit {
     per_client(10, Duration::from_secs(60))
 }
 
-/// For routes that email an address the caller names. Registration has no
-/// fixed recipient a per-address limit could hold on to, so this is what
-/// bounds how much mail one client can make us send. The burst lets a class
-/// sign up together; the refill allows about 30 emails an hour after that.
-pub fn outgoing_mail() -> ClientRateLimit {
-    per_client(30, Duration::from_secs(2 * 60))
-}
-
 /// Holds the limiter weakly, so the task ends along with its layer.
 fn prune_idle_clients(limiter: &SharedRateLimiter<IpAddr, Middleware>) {
     let limiter = Arc::downgrade(limiter);

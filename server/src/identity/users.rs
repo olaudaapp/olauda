@@ -1,0 +1,144 @@
+//! The API's side of an account: the `users` row under the id the
+//! authorization server gave it, created the first time a valid token names
+//! it, and checked on every request.
+
+use super::client::AuthServerClient;
+use crate::{
+    common::{extractors::AuthUser, role::Role},
+    error::{AppError, AppResult},
+    realtime::event::{AdminTopic, Notice, publish},
+};
+use chrono::{DateTime, Utc};
+use reqwest::Method;
+use serde_json::json;
+use shared::service::AccountProfileDto;
+use sqlx::PgPool;
+use uuid::Uuid;
+
+/// Where the account a valid token names stands here.
+struct AccountStanding {
+    known: bool,
+    banned: bool,
+    deleted: bool,
+    shutdown_applies: bool,
+    email: Option<String>,
+    last_login_at: Option<DateTime<Utc>>,
+}
+
+/// Lets the token's user in, or says why not. One round trip in the common
+/// case: the user is known, and nothing about them changed.
+pub async fn admit(db: &PgPool, auth_server: &AuthServerClient, user: &AuthUser) -> AppResult<()> {
+    let standing = sqlx::query_as!(
+        AccountStanding,
+        r#"SELECT u.id IS NOT NULL AS "known!",
+                  EXISTS (SELECT 1 FROM banned_users WHERE user_id = $1) AS "banned!",
+                  EXISTS (SELECT 1 FROM deleted_accounts WHERE user_id = $1) AS "deleted!",
+                  ac.shutdown AND NOT EXISTS (
+                      SELECT 1 FROM user_roles
+                      WHERE user_id = $1 AND tenant_id IS NULL AND role_id = $2
+                  ) AS "shutdown_applies!",
+                  u.email AS "email?",
+                  u.last_login_at
+           FROM access_controls ac
+           LEFT JOIN users u ON u.id = $1"#,
+        user.user_id,
+        Role::Superadmin.db_id_i32()
+    )
+    .fetch_one(db)
+    .await?;
+
+    // A 401 sends the client to refresh, which the ended session fails, so a
+    // banned or deleted user is signed out on their next request.
+    if standing.deleted || standing.banned {
+        return Err(AppError::TokenExpired);
+    }
+
+    if !standing.known {
+        create(db, auth_server, user).await?;
+    } else if standing.email.as_deref() != Some(user.email.as_str())
+        || standing
+            .last_login_at
+            .is_none_or(|last| last < user.authenticated_at)
+    {
+        remember_sign_in(db, user).await?;
+    }
+
+    if standing.shutdown_applies {
+        return Err(AppError::Shutdown);
+    }
+    Ok(())
+}
+
+/// The first request of an account the API has not seen: the user is
+/// created with what they chose at sign-up.
+async fn create(db: &PgPool, auth_server: &AuthServerClient, user: &AuthUser) -> AppResult<()> {
+    let profile: AccountProfileDto = auth_server
+        .call::<(), _>(
+            Method::GET,
+            &format!("/accounts/{}", user.user_id),
+            None,
+            None,
+        )
+        .await?;
+
+    let preferences = json!({
+        "theme": profile.sign_up_preferences.theme.unwrap_or_default(),
+        "language": profile.sign_up_preferences.language.unwrap_or_default(),
+    });
+
+    let mut tx = db.begin().await?;
+    let created = sqlx::query!(
+        r#"INSERT INTO users (id, email, preferences, created_at, last_login_at)
+           VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT (id) DO NOTHING"#,
+        user.user_id,
+        user.email,
+        preferences,
+        profile.created_at,
+        user.authenticated_at,
+    )
+    .execute(&mut *tx)
+    .await?
+    .rows_affected()
+        == 1;
+
+    if created {
+        publish(&mut *tx, [Notice::admin(AdminTopic::Users)]).await?;
+    }
+    tx.commit().await?;
+    Ok(())
+}
+
+/// Keeps the copy of the address and the time of the last sign-in current.
+async fn remember_sign_in(db: &PgPool, user: &AuthUser) -> AppResult<()> {
+    sqlx::query!(
+        r#"UPDATE users
+           SET email = $2,
+               last_login_at = GREATEST(last_login_at, $3)
+           WHERE id = $1"#,
+        user.user_id,
+        user.email,
+        user.authenticated_at,
+    )
+    .execute(db)
+    .await?;
+
+    Ok(())
+}
+
+/// Deletes the user here and refuses their id for longer than any of their
+/// access tokens lives. The authorization server deleted the account first.
+pub async fn forget(conn: &mut sqlx::PgConnection, user_id: Uuid) -> AppResult<Option<String>> {
+    let email = sqlx::query_scalar!(
+        r#"WITH tombstone AS (
+               INSERT INTO deleted_accounts (user_id) VALUES ($1)
+               ON CONFLICT (user_id) DO UPDATE SET deleted_at = now()
+           )
+           DELETE FROM users WHERE id = $1 RETURNING email"#,
+        user_id
+    )
+    .fetch_optional(&mut *conn)
+    .await?;
+
+    Ok(email)
+}

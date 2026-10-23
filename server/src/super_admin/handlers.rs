@@ -10,7 +10,6 @@ use super::{
     },
 };
 use crate::{
-    auth::token::SessionInfo,
     common::{
         client::ClientInfo,
         extractors::SuperAdmin,
@@ -28,6 +27,7 @@ use axum::{
     http::StatusCode,
 };
 use serde::Deserialize;
+use shared::account::SessionInfo;
 use utoipa::IntoParams;
 use uuid::Uuid;
 

@@ -116,7 +116,6 @@ impl JwtService {
             .map(|d| d.claims)
             .map_err(|_| AppError::BadRequest("Invalid or expired reset token.".into()))
     }
-
 }
 
 #[cfg(test)]

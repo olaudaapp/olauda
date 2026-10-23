@@ -1,6 +1,8 @@
 use super::service::InternalService;
 use crate::{
-    common::extractors::ServiceCaller, error::AppResult, state::AppState,
+    common::extractors::{RecentAuth, ServiceCaller},
+    error::AppResult,
+    state::AppState,
 };
 use axum::{
     Json,
@@ -79,23 +81,21 @@ pub async fn set_language(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// The credentials part of the user's data export. The API asks only after
-/// the user confirmed who they are.
+/// The credentials part of the user's data export. An export holds every
+/// way into the account, so it needs a recent sign-in.
 #[utoipa::path(
     get,
-    path = "/accounts/{user_id}/export",
+    path = "/auth/export",
     tag = "internal",
-    params(AccountPath),
     responses((status = 200, body = CredentialsExport)),
 )]
 pub async fn get_credentials_export(
     State(state): State<AppState>,
-    _: ServiceCaller,
-    Path(path): Path<AccountPath>,
+    RecentAuth(user): RecentAuth,
 ) -> AppResult<Json<CredentialsExport>> {
     Ok(Json(
         InternalService::from_state(&state)
-            .credentials_export(path.user_id)
+            .credentials_export(user.user_id)
             .await?,
     ))
 }
@@ -245,9 +245,7 @@ pub async fn get_security_stats(
     _: ServiceCaller,
 ) -> AppResult<Json<AccountSecurityStatsDto>> {
     Ok(Json(
-        InternalService::from_state(&state)
-            .security_stats()
-            .await?,
+        InternalService::from_state(&state).security_stats().await?,
     ))
 }
 

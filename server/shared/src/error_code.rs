@@ -56,7 +56,6 @@ pub enum ErrorCode {
     ClientOutdated,
 }
 
-
 /// An error response as both services send it, read back by the API when it
 /// passes on a failure of the authorization server.
 #[derive(Debug, Clone, Serialize, Deserialize)]

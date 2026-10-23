@@ -102,7 +102,10 @@ pub async fn current(db: &PgPool, jar: &CookieJar) -> AppResult<Option<BrowserSe
 
 /// Ends the browser's session and clears its cookie.
 pub async fn end(db: impl PgExecutor<'_>, jar: CookieJar) -> AppResult<CookieJar> {
-    if let Some(token) = jar.get(BROWSER_SESSION_COOKIE).map(|c| c.value().to_owned()) {
+    if let Some(token) = jar
+        .get(BROWSER_SESSION_COOKIE)
+        .map(|c| c.value().to_owned())
+    {
         sqlx::query!(
             r#"DELETE FROM browser_sessions WHERE token_hash = $1"#,
             hash_token(&token)
