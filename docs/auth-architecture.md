@@ -1,0 +1,142 @@
+# Auth Architecture
+
+Olauda separates who someone is from what they may do. The authorization
+server (AS) at `auth.olauda.com` owns identities and credentials and issues
+tokens. The API at `api.olauda.com` owns everything else and only verifies
+tokens. Every client signs in at the AS: the web app through the API as its
+backend for frontend (BFF), the native apps directly with PKCE.
+
+| Host | Runs | Code | Database |
+|---|---|---|---|
+| `auth.olauda.com` | Authorization server, issuer, login UI | `server/auth/`, `app/` (login build) | `auth` (own Postgres) |
+| `api.olauda.com` | Resource server, BFF for the web app | `server/` | `postgres` (own Postgres) |
+| `app.olauda.com` | Web app (SPA), universal/app link target | `app/` (app build) | — |
+
+Caddy only terminates TLS and routes hosts. It makes no auth decisions.
+
+## Who owns what
+
+| Fact | Owner | Notes |
+|---|---|---|
+| Email, password hash, MFA secret and recovery codes, passkeys, Google link | AS `accounts` and its tables | Changed only by the AS. |
+| Sessions (refresh token families), sign-in history, auth security events | AS | |
+| Profile, preferences, roles, bans, groups and all domain data | API `users` and its tables | `users.id` is the token's `sub`. |
+| `users.email` | Replica in the API | Copied from the access token's `email` claim; the AS stays the source. |
+
+The API creates its `users` row just in time: the first request with a valid
+token whose `sub` the API does not know inserts it. A deleted account leaves a
+tombstone (`deleted_accounts`) for longer than an access token lives, so a
+token issued before the deletion cannot bring the account back.
+
+## Clients
+
+| Client | Type | Authenticates with | Redirect URI |
+|---|---|---|---|
+| `olauda-api` | Confidential | `private_key_jwt` (Ed25519) | `https://api.olauda.com/auth/callback` |
+| `olauda-native` | Public | PKCE only | `https://app.olauda.com/app/callback` |
+
+`olauda-api` uses two grants: `authorization_code` (+ `refresh_token`) as the
+web app's BFF, and `client_credentials` for service calls to the AS's internal
+API (scope `accounts`). `olauda-native` uses `authorization_code` with PKCE
+(S256) and `refresh_token`. No implicit, password or device grant exists.
+
+## Tokens
+
+Every token is a JWT signed with EdDSA (Ed25519). Verifiers pin the algorithm,
+the issuer, the audience and the type.
+
+| Token | `typ` | `aud` | Lifetime | Claims |
+|---|---|---|---|---|
+| Access token (RFC 9068) | `at+jwt` | `https://api.olauda.com` | 5 minutes | `iss sub aud exp iat jti client_id sid email auth_time` |
+| Service token | `at+jwt` | `https://auth.olauda.com` | 5 minutes | `iss sub=client_id aud exp iat jti client_id scope` |
+| ID token | `JWT` | client id | 5 minutes | `iss sub aud exp iat auth_time sid nonce email` |
+| Client assertion (RFC 7523) | `JWT` | `https://auth.olauda.com` | 1 minute | `iss=sub=client_id aud jti exp iat` |
+
+Refresh tokens are opaque, stored hashed, rotate on every use and belong to a
+family (`sid`). A rotated token presented again outside a 30 second grace
+window revokes its whole family. The AS publishes its public keys at
+`/.well-known/jwks.json`; each key has a `kid`. Rotation adds the new key to
+`AUTH_SIGNING_KEYS` as the first entry, keeps the old one listed for at least
+the longest token lifetime, then removes it.
+
+The API verifies access tokens locally against the JWKS (cached, refetched on
+an unknown `kid`). It never asks the AS whether a token is still valid. A
+revoked session therefore ends for native apps when their access token expires
+(at most 5 minutes) because the AS refuses its refresh. Web sessions end at
+once, since the API deletes its own session row. Bans and deletions are checked
+by the API itself on every request.
+
+## Endpoints of the AS
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /.well-known/openid-configuration` | Discovery |
+| `GET /.well-known/jwks.json` | Public signing keys |
+| `GET /authorize` | Authorization code with PKCE; sends the browser to the login UI when no AS session exists |
+| `POST /token` | `authorization_code`, `refresh_token`, `client_credentials` |
+| `POST /revoke` | RFC 7009, refresh tokens |
+| `GET /userinfo` | OIDC userinfo for an access token |
+| `GET /logout` | OIDC RP-initiated logout (`end_session_endpoint`) |
+| `/login/*` | JSON API of the login UI (same origin) |
+| `/internal/*` | Service API for `olauda-api`, bearer service token |
+
+## Flows
+
+**Web sign-in.** The app asks the API for the current user and gets `401`.
+It navigates to `api.olauda.com/auth/login?return_to=…`. The API stores state,
+nonce and PKCE verifier in a short-lived encrypted cookie and redirects to
+`/authorize`. Without an AS session the AS sends the browser to its login UI.
+After sign-in the AS issues a code and redirects to
+`api.olauda.com/auth/callback`. The API exchanges the code with
+`private_key_jwt`, verifies the tokens, upserts the user, stores the session
+(`web_sessions`, tokens encrypted at rest) and sets `__Host-session`. Then it
+redirects into the app.
+
+**Web requests.** `__Host-session` is host-only on `api.olauda.com`, `Secure`,
+`HttpOnly`, `Path=/`, `SameSite=Lax`. The API looks up the session and
+verifies the stored access token. An expired access token answers `401
+token_expired`; the app calls `POST /auth/refresh`, and the API rotates the
+tokens at the AS.
+
+**Native sign-in.** The app opens `/authorize` in the system browser with
+PKCE. The AS redirects to `https://app.olauda.com/app/callback`, which the
+operating system hands to the app as a universal link (iOS) or app link
+(Android). The app exchanges the code at `/token`, keeps the refresh token in
+the keychain or keystore and sends `Authorization: Bearer` to the API.
+
+**Sign-out.** The web app posts `/auth/logout`. The API deletes its session,
+revokes the refresh token at the AS and answers with the AS's `/logout` URL,
+which ends the AS session and redirects back to the app.
+
+**Account settings.** The settings stay in the app. The API exposes the same
+endpoints as before and forwards security-relevant ones (password, two-factor
+authentication, passkeys, Google link, sessions, confirmation, deletion) to
+the AS's internal API with a service token, naming the user and session. The
+AS enforces recent authentication itself, from the session's
+`authenticated_at`.
+
+## Origins, CORS and CSRF
+
+| Service | CORS origins (credentials) | CSRF |
+|---|---|---|
+| API | `https://app.olauda.com`, `capacitor://localhost`, `https://localhost` | A changing request that carries cookies must come from the app's exact `Origin`. |
+| AS | `capacitor://localhost`, `https://localhost` for `/token` and `/revoke` (no credentials) | The login API only accepts requests from its own exact `Origin`. |
+
+## App versions
+
+Native apps send `X-Client-Platform` (`ios` or `android`) and
+`X-Client-Version` (semver) with every request. `GET /app-config` tells them
+the minimum supported version per platform, which the server reads from
+`MIN_APP_VERSION_IOS` and `MIN_APP_VERSION_ANDROID`. A request from an older
+version answers `426` with code `client_outdated`. The web app sends neither
+header and is never refused. A minimum may be raised no earlier than 30 days
+after its successor is available in the store.
+
+## Data migration
+
+The API's migration moves the credential tables and columns into the schema
+`legacy_auth` instead of dropping them. `auth import-legacy` copies them into
+the AS's database (re-encrypting MFA secrets), after which a later migration
+drops `legacy_auth`. Sessions are not migrated, so everyone signs in once
+again. Passkeys are not migrated: their relying party ID changes to
+`olauda.com`.
