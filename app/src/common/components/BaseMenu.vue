@@ -28,11 +28,17 @@ const props = withDefaults(
     title?: string;
     /** Opens the mobile sheet above a fullscreen overlay; see BaseSheet. */
     elevated?: boolean;
+    /**
+     * Moves focus into the menu when it opens, so arrow keys work right away.
+     * Off for a submenu, which opens as focus passes its item.
+     */
+    takesFocus?: boolean;
   }>(),
   {
     open: true,
     desktopTransition: 'fade-dropdown',
     elevated: false,
+    takesFocus: true,
   },
 );
 
@@ -55,11 +61,19 @@ function startClose() {
   emit('close');
 }
 
-useMenuDragRelease(() =>
-  isMobile.value ? sheetEl.value : desktopMenuEl.value,
-);
+const activeMenuEl = () =>
+  isMobile.value ? sheetEl.value : desktopMenuEl.value;
 
-useOverlayLayer(() => props.open, { dismiss: startClose });
+useMenuDragRelease(activeMenuEl);
+
+useOverlayLayer(() => props.open, {
+  dismiss: startClose,
+  element: activeMenuEl,
+  // A select's menu starts on the option chosen.
+  initialFocus: () =>
+    activeMenuEl()?.querySelector<HTMLElement>('[aria-checked="true"]'),
+  takesFocus: props.takesFocus,
+});
 
 // On the performance clock, like event time stamps.
 let openedAt = 0;
