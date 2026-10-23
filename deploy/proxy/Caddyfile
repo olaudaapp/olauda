@@ -22,16 +22,9 @@
 	import upstream olauda-server:3000
 }
 
+# Caddy makes no auth decisions: the app shell holds no secrets and is served
+# to everyone. The app finds out whether it is signed in by asking the API.
 {$APP_DOMAIN} {
-	# Without an auth cookie only the routes that work signed out are served.
-	# Caddy checks that a cookie exists, not that it is valid: the API verifies
-	# every request, and a forged cookie gets only the public app shell.
-	@signed_out {
-		not header_regexp Cookie (^|;\s*)(access_token|refresh_token)=
-		not path /login* /register* /verify-mfa* /forgot-password* /maintenance* /invite/* /account/security/password/edit* /assets/*
-	}
-	redir @signed_out /login 302
-
 	import upstream olauda-app:80
 }
 
