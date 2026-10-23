@@ -138,22 +138,6 @@ watchPostEffect(() => firstInput.value?.focus());
             @input="form.clearFieldError('new')"
           />
         </BaseFormGroup>
-
-        <BaseFormGroup id="newPassword2" :error="form.errors.confirm">
-          <BaseLabel for="newPassword2">
-            {{ t('auth.fields.confirm_password') }}
-          </BaseLabel>
-          <BaseInput
-            id="newPassword2"
-            v-model="form.newPassword2"
-            type="password"
-            autocomplete="new-password"
-            :aria-describedby="
-              form.errors.confirm ? 'newPassword2-error' : undefined
-            "
-            @input="form.clearFieldError('confirm')"
-          />
-        </BaseFormGroup>
       </template>
 
       <div v-if="isChange" class="flex justify-end">

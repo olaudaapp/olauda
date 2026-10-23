@@ -10,7 +10,6 @@ export function useChangePassword(onSuccess: () => void) {
 
   const currentPassword = ref('');
   const newPassword = ref('');
-  const newPassword2 = ref('');
 
   const submitting = ref(false);
   const error = ref('');
@@ -20,10 +19,9 @@ export function useChangePassword(onSuccess: () => void) {
   function clearAllErrors() {
     errors.current = undefined;
     errors.new = undefined;
-    errors.confirm = undefined;
   }
 
-  function clearFieldError(field: 'current' | 'new' | 'confirm') {
+  function clearFieldError(field: 'current' | 'new') {
     errors[field] = undefined;
     error.value = '';
   }
@@ -42,14 +40,6 @@ export function useChangePassword(onSuccess: () => void) {
       ok = false;
     } else if (!isStrongPassword(newPassword.value)) {
       errors.new = t('auth.errors.new_password_too_short');
-      ok = false;
-    }
-
-    if (!newPassword2.value) {
-      errors.confirm = t('auth.errors.confirm_password_missing');
-      ok = false;
-    } else if (newPassword.value !== newPassword2.value) {
-      errors.confirm = t('auth.errors.confirm_password_mismatch');
       ok = false;
     }
 
@@ -98,7 +88,6 @@ export function useChangePassword(onSuccess: () => void) {
   return {
     currentPassword,
     newPassword,
-    newPassword2,
     submitting,
     error,
     errors,

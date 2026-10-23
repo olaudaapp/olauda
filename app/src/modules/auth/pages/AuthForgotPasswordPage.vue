@@ -23,7 +23,6 @@ const {
   email,
   code,
   password,
-  password2,
   submitting,
   error,
   errors,
@@ -169,22 +168,6 @@ async function onPasswordReset(resetEmail: string) {
                 errors.password ? 'reset-password-error' : undefined
               "
               @input="clearFieldError('password')"
-            />
-          </BaseFormGroup>
-          <BaseFormGroup id="reset-password-confirm" :error="errors.confirm">
-            <BaseLabel for="reset-password-confirm">
-              {{ t('auth.fields.confirm_password') }}
-            </BaseLabel>
-            <BaseInput
-              id="reset-password-confirm"
-              v-model="password2"
-              type="password"
-              autocomplete="new-password"
-              required
-              :aria-describedby="
-                errors.confirm ? 'reset-password-confirm-error' : undefined
-              "
-              @input="clearFieldError('confirm')"
             />
           </BaseFormGroup>
         </template>
