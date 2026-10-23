@@ -20,17 +20,27 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm run build
 
-FROM nginx:alpine AS runner
+# Alpine's nginx instead of the official image, which has no brotli module.
+FROM alpine:3 AS runner
 
 ARG VITE_API_URL
 
+RUN apk add --no-cache nginx nginx-mod-http-brotli \
+    && ln -sf /dev/stdout /var/log/nginx/access.log \
+    && ln -sf /dev/stderr /var/log/nginx/error.log \
+    && rm /etc/nginx/http.d/default.conf
+
 COPY nginx/render-security-headers.sh nginx/security-headers.conf.template /tmp/nginx/
-RUN mkdir -p /etc/nginx/snippets \
+RUN apk add --no-cache --virtual .render-deps gettext-envsubst \
+    && mkdir -p /etc/nginx/snippets \
     && /tmp/nginx/render-security-headers.sh \
         /tmp/nginx/security-headers.conf.template /etc/nginx/snippets/security-headers.conf \
+    && apk del .render-deps \
     && rm -r /tmp/nginx
 
 COPY --from=builder /app/dist /usr/share/nginx/html
-COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY nginx/default.conf /etc/nginx/http.d/default.conf
 
 EXPOSE 80
+STOPSIGNAL SIGQUIT
+CMD ["nginx", "-g", "daemon off;"]
