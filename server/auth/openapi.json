@@ -141,7 +141,7 @@
           {
             "name": "prompt",
             "in": "query",
-            "description": "`none` or `login`.",
+            "description": "`none`, `login` or `create`.",
             "required": false,
             "schema": {
               "type": "string"

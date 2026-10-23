@@ -28,6 +28,9 @@ use uuid::Uuid;
 
 /// Where the login UI asks the user to sign in for a parked request.
 const LOGIN_PAGE: &str = "/login";
+/// Where it asks them to sign up instead (`prompt=create`, OpenID Connect
+/// Prompt Create 1.0).
+const REGISTER_PAGE: &str = "/register";
 /// Where the login UI explains a request that cannot be answered to its
 /// client, because the client or its redirect URI is unknown.
 const ERROR_PAGE: &str = "/error";
@@ -60,7 +63,7 @@ pub async fn discovery(State(state): State<AppState>) -> Json<DiscoveryDto> {
         token_endpoint_auth_signing_alg_values_supported: vec!["EdDSA"],
         revocation_endpoint_auth_methods_supported: vec!["private_key_jwt", "none"],
         code_challenge_methods_supported: vec![pkce::S256],
-        prompt_values_supported: vec!["none", "login"],
+        prompt_values_supported: vec!["none", "login", "create"],
         claims_supported: vec![
             "sub",
             "email",
@@ -137,7 +140,7 @@ pub async fn authorize(
 
     let oidc = OidcService::from_state(&state);
     if let Some(session) = &session
-        && prompt != Some("login")
+        && !matches!(prompt, Some("login" | "create"))
         && recent_enough(session.authenticated_at)
     {
         let request = PendingAuthorization {
@@ -161,10 +164,14 @@ pub async fn authorize(
         return Ok(reply.error("login_required"));
     }
 
-    let id = oidc
-        .park(&query, prompt == Some("login") || session.is_some())
-        .await?;
-    Ok(to_login_ui(&state, LOGIN_PAGE, "request", &id.to_string()))
+    let prompt_login = matches!(prompt, Some("login" | "create")) || session.is_some();
+    let id = oidc.park(&query, prompt_login).await?;
+    let page = if prompt == Some("create") {
+        REGISTER_PAGE
+    } else {
+        LOGIN_PAGE
+    };
+    Ok(to_login_ui(&state, page, "request", &id.to_string()))
 }
 
 /// Where the login UI sends the browser once the user signed in.
