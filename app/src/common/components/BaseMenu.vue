@@ -11,6 +11,7 @@ import {
 import { useEventListener } from '@vueuse/core';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useMenuDragRelease } from '@/common/composables/useMenuDragRelease';
+import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { ChevronLeft } from '@lucide/vue';
 import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
 import { useI18n } from 'vue-i18n';
@@ -57,6 +58,8 @@ function startClose() {
 useMenuDragRelease(() =>
   isMobile.value ? sheetEl.value : desktopMenuEl.value,
 );
+
+useOverlayLayer(() => props.open, { dismiss: startClose });
 
 // On the performance clock, like event time stamps.
 let openedAt = 0;
@@ -180,11 +183,6 @@ watch(
 
 function handleKeydown(e: KeyboardEvent) {
   if (!props.open) return;
-
-  if (e.key === 'Escape') {
-    startClose();
-    return;
-  }
 
   const target = e.target as HTMLElement;
   const isMenuInteraction =

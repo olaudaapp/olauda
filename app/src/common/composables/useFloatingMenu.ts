@@ -5,7 +5,7 @@ import {
   type CSSProperties,
   type Ref,
 } from 'vue';
-import { onClickOutside, useEventListener } from '@vueuse/core';
+import { onClickOutside } from '@vueuse/core';
 import {
   autoUpdate,
   flip,
@@ -34,7 +34,7 @@ interface FloatingMenu {
 
 /**
  * Anchored menu wiring shared by the toolbar dropdowns: floating-ui positioning
- * plus the outside-click and Escape handlers that dismiss it.
+ * plus the outside-click handler that dismisses it. `BaseMenu` handles Escape.
  */
 export function useFloatingMenu(
   options: FloatingMenuOptions = {},
@@ -68,10 +68,6 @@ export function useFloatingMenu(
   };
 
   onClickOutside(triggerRef, close, { ignore: [menuRef] });
-
-  useEventListener(document, 'keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Escape') close();
-  });
 
   return { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close };
 }
