@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
@@ -58,6 +58,10 @@ const submitting = save.isPending;
 const titleError = ref('');
 const submitError = ref('');
 const titleInputRef = ref<HTMLInputElement | null>(null);
+
+watch(title, () => {
+  titleError.value = '';
+});
 
 onMounted(() => {
   titleInputRef.value?.focus();
