@@ -76,7 +76,7 @@
           "paragraphs": [
             "Jeden Tag erstellen wir eine Sicherung der Datenbank. Sie enthält die Kontodaten und die Inhalte aus Gruppen, aber nicht die Bilder und Dateien, die bei Cloudinary liegen. Wir verschlüsseln die Sicherung, bevor sie unseren Server verlässt.",
             "Die Sicherungen speichern wir bei der Backblaze, Inc. (USA) in einem Rechenzentrum in der EU (Amsterdam). Backblaze verarbeitet die Daten in unserem Auftrag.",
-            "Wir bewahren jede Sicherung 28 Tage auf und löschen sie danach. Daten, die wir aus dem Dienst entfernt haben, zum Beispiel nach der Löschung deines Kontos, können bis dahin noch in Sicherungen enthalten sein.",
+            "Wir bewahren jede Sicherung 28 Tage auf. Danach behält der Speicher sie noch einmal 28 Tage als ältere Version, bevor sie endgültig gelöscht wird. Daten, die wir aus dem Dienst entfernt haben, zum Beispiel nach der Löschung deines Kontos, können so bis zu acht Wochen in Sicherungen enthalten sein.",
             "Rechtsgrundlage ist unser berechtigtes Interesse daran, den Dienst nach einem Ausfall wiederherstellen zu können (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
         },
@@ -147,7 +147,7 @@
             "Codes zum Zurücksetzen oder Festlegen des Passworts sind 30 Minuten gültig. Wir löschen sie nach 24 Stunden; bis dahin begrenzen wir mit ihnen, wie viele Codes eine E-Mail-Adresse erhält.",
             "Sitzungsdaten mit IP-Adresse und Browserkennung löschen wir etwa 7 Tage nach ihrer letzten Nutzung.",
             "Das Aktivitätsprotokoll löschen wir nach 28 Tagen, das Sicherheitsprotokoll nach 90 Tagen. Angriffe auf ein Konto fallen oft erst Wochen später auf, deshalb bewahren wir es länger auf.",
-            "Datenbank-Sicherungen bewahren wir 28 Tage auf und löschen sie danach.",
+            "Datenbank-Sicherungen bewahren wir insgesamt acht Wochen auf: 28 Tage als aktuelle Sicherung und weitere 28 Tage als ältere Version.",
             "Aufgaben und Klausuren in Gruppen löschen wir automatisch 90 Tage nach ihrem Datum.",
             "Stundenplanänderungen wie Vertretungen und Ausfälle löschen wir automatisch 90 Tage nach dem Tag, für den sie gelten.",
             "Meldungen speichern wir, bis wir sie bearbeitet haben.",
@@ -158,7 +158,7 @@
           "title": "Löschung deines Kontos",
           "paragraphs": [
             "Du kannst dein Konto jederzeit in den Kontoeinstellungen löschen. Wenn du Eigentümer einer Gruppe bist, musst du sie vorher übertragen oder löschen.",
-            "Beim Löschen entfernen wir sofort deine Kontodaten, Sitzungen, Gruppenmitgliedschaften, privaten Aufgaben, die Verknüpfung mit Google und dein Aktivitätsprotokoll. Kopien davon in den Datenbank-Sicherungen löschen wir mit deren Ablauf nach 28 Tagen.",
+            "Beim Löschen entfernen wir sofort deine Kontodaten, Sitzungen, Gruppenmitgliedschaften, privaten Aufgaben, die Verknüpfung mit Google und dein Aktivitätsprotokoll. Kopien davon in den Datenbank-Sicherungen löschen wir mit deren Ablauf nach acht Wochen.",
             "Aufgaben und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Einträge im Sicherheitsprotokoll löschen wir nach Ablauf ihrer Frist von 90 Tagen, Meldungen nach ihrer Bearbeitung."
           ]
         },
