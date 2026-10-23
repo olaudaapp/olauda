@@ -5,8 +5,9 @@ export function inviteRoute(token: string): RouteLocationNamedRaw {
 }
 
 /*
- * A pending invite survives the login / registration flow so the user lands
- * straight on the join prompt once they are authenticated.
+ * A pending invite survives the login / registration flow so the user joins
+ * its group as soon as they are authenticated: tapping the invite's button
+ * while signed out already confirmed the join.
  *
  * localStorage (not sessionStorage) is used on purpose: registration involves
  * an email verification link that may open in another tab, and OAuth leaves
@@ -65,10 +66,9 @@ export function getPendingInvite(): string | null {
   }
 }
 
-/** Returns the invite route for a stored token and removes it (one-shot). */
-export function consumePendingInviteRoute(): RouteLocationNamedRaw | null {
+/** Returns the stored token and removes it (one-shot). */
+export function consumePendingInvite(): string | null {
   const token = getPendingInvite();
-  if (!token) return null;
-  clearPendingInvite();
-  return inviteRoute(token);
+  if (token) clearPendingInvite();
+  return token;
 }

@@ -1,11 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import type { RouteRecordRaw } from 'vue-router';
+import type { RouteLocationRaw, RouteRecordRaw } from 'vue-router';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useLoadingBar } from '@/shell/composables/useLoadingBar';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import i18n from '@/i18n';
-import { consumePendingInviteRoute } from '@/modules/groups/utils/invites';
+import { useInvite } from '@/modules/groups/composables/useInvite';
+import {
+  consumePendingInvite,
+  inviteRoute,
+} from '@/modules/groups/utils/invites';
+import { useToast } from '@/common/composables/useToast';
 import {
   consumeLoginReturn,
   saveLoginReturn,
@@ -442,6 +447,7 @@ const router = createRouter({
 const { start, finish } = useLoadingBar();
 const { isLoggedIn, isAuthReady, isApiUnreachable, initAuth } = useSession();
 const { homeRoute, canShowGroup, showGroup, findGroup } = useGroups();
+const { acceptInvite } = useInvite();
 
 /**
  * Group pages a member with a pending course setup may still open: the setup
@@ -478,6 +484,28 @@ function reloadOnNewBuild(path: string): void {
   window.location.assign(path);
 }
 
+/**
+ * Joins the group of an invite the user confirmed before signing in, so they
+ * don't confirm it twice. When joining doesn't work, the invite page says why
+ * or offers to try again.
+ */
+async function joinPendingInvite(token: string): Promise<RouteLocationRaw> {
+  const result = await acceptInvite(token);
+  if (!result.ok) {
+    if (result.error) useToast().error(result.error);
+    return { ...inviteRoute(token), replace: true };
+  }
+  if (result.alreadyMember) {
+    useToast().info(i18n.global.t('groups.notices.already_member'));
+  }
+  // The guard sends a member who still has courses to pick to the setup.
+  return {
+    name: 'group-dashboard',
+    params: { groupId: result.groupId },
+    replace: true,
+  };
+}
+
 router.beforeEach(async (to, from) => {
   if (to.path !== from.path) start();
 
@@ -500,10 +528,10 @@ router.beforeEach(async (to, from) => {
   // Resume an invite that was opened before signing in, regardless of which
   // auth flow (password, MFA, OAuth, registration) brought the user back.
   if (isLoggedIn.value && to.name !== 'group-invite') {
-    const inviteRoute = consumePendingInviteRoute();
-    if (inviteRoute) {
+    const pendingInvite = consumePendingInvite();
+    if (pendingInvite) {
       finish();
-      return { ...inviteRoute, replace: true };
+      return joinPendingInvite(pendingInvite);
     }
   }
 
