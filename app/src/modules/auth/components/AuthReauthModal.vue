@@ -83,6 +83,7 @@ watch(
             id="reauth-second-factor"
             v-model="secondFactor"
             :invalid="!!error"
+            autofocus
             @input="error = ''"
             @complete="confirmGoogleSecondFactor"
           />

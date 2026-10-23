@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   type SignUpCredentials,
@@ -37,9 +37,6 @@ const {
   { codeJustSent: props.codeJustSent },
   () => emit('confirmed'),
 );
-
-const codeInput = useTemplateRef<{ focus: () => void }>('codeInput');
-onMounted(() => codeInput.value?.focus());
 
 const resendLabel = computed(() =>
   cooldownSeconds.value > 0
@@ -80,10 +77,10 @@ const resendLabel = computed(() =>
              without an extra click. -->
         <BaseCodeInput
           id="verify-code"
-          ref="codeInput"
           v-model="code"
           :aria-label="t('auth.fields.code')"
           :invalid="!!error"
+          autofocus
           required
           @input="clearError"
           @complete="submit"
