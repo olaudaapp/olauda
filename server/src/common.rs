@@ -1,4 +1,6 @@
-pub mod client;
+// Request plumbing the API shares with the authorization server.
+pub use shared::{client, locale, theme};
+
 pub mod cloudinary;
 pub mod created;
 pub mod csrf;
@@ -9,7 +11,6 @@ pub mod gotenberg;
 pub mod group_type;
 pub mod hetzner;
 pub mod jwt;
-pub mod locale;
 pub mod lockout;
 pub mod meminfo;
 pub mod memory_hard;
@@ -27,5 +28,4 @@ pub mod role;
 pub mod school_week;
 pub mod send_limit;
 pub mod text;
-pub mod theme;
 pub mod wakeup;

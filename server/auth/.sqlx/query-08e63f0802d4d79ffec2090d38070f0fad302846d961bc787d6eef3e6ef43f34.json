@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE access_controls SET registration_paused = $1, shutdown = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "08e63f0802d4d79ffec2090d38070f0fad302846d961bc787d6eef3e6ef43f34"
+}

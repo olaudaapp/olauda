@@ -1,0 +1,311 @@
+use super::service::InternalService;
+use crate::{
+    common::extractors::ServiceCaller, error::AppResult, state::AppState,
+};
+use axum::{
+    Json,
+    extract::{Path, Query, State},
+    http::StatusCode,
+};
+use serde::Deserialize;
+use shared::{
+    account::SessionInfo,
+    service::{
+        AccessControlsDto, AccountIdsDto, AccountLanguageDto, AccountProfileDto,
+        AccountSecurityStatsDto, AccountSummaryDto, CredentialsExport, ImportResultDto,
+        ImportedAccountsDto, SignInDayDto,
+    },
+};
+use utoipa::IntoParams;
+use uuid::Uuid;
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Path)]
+pub struct AccountPath {
+    pub user_id: Uuid,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Path)]
+pub struct AccountSessionPath {
+    pub user_id: Uuid,
+    pub family_id: Uuid,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct SignInDaysQuery {
+    pub days: i32,
+}
+
+/// What the API copies when it first sees the account.
+#[utoipa::path(
+    get,
+    path = "/accounts/{user_id}",
+    tag = "internal",
+    params(AccountPath),
+    responses((status = 200, body = AccountProfileDto)),
+)]
+pub async fn get_profile(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountPath>,
+) -> AppResult<Json<AccountProfileDto>> {
+    Ok(Json(
+        InternalService::from_state(&state)
+            .profile(path.user_id)
+            .await?,
+    ))
+}
+
+#[utoipa::path(
+    put,
+    path = "/accounts/{user_id}/language",
+    tag = "internal",
+    params(AccountPath),
+    request_body = AccountLanguageDto,
+    responses((status = 204)),
+)]
+pub async fn set_language(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountPath>,
+    Json(dto): Json<AccountLanguageDto>,
+) -> AppResult<StatusCode> {
+    InternalService::from_state(&state)
+        .set_language(path.user_id, dto.language)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// The credentials part of the user's data export. The API asks only after
+/// the user confirmed who they are.
+#[utoipa::path(
+    get,
+    path = "/accounts/{user_id}/export",
+    tag = "internal",
+    params(AccountPath),
+    responses((status = 200, body = CredentialsExport)),
+)]
+pub async fn get_credentials_export(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountPath>,
+) -> AppResult<Json<CredentialsExport>> {
+    Ok(Json(
+        InternalService::from_state(&state)
+            .credentials_export(path.user_id)
+            .await?,
+    ))
+}
+
+#[utoipa::path(
+    put,
+    path = "/accounts/{user_id}/suspension",
+    tag = "internal",
+    params(AccountPath),
+    responses((status = 204)),
+)]
+pub async fn suspend_account(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountPath>,
+) -> AppResult<StatusCode> {
+    InternalService::from_state(&state)
+        .set_suspended(path.user_id, true)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/accounts/{user_id}/suspension",
+    tag = "internal",
+    params(AccountPath),
+    responses((status = 204)),
+)]
+pub async fn lift_suspension(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountPath>,
+) -> AppResult<StatusCode> {
+    InternalService::from_state(&state)
+        .set_suspended(path.user_id, false)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/accounts/{user_id}",
+    tag = "internal",
+    params(AccountPath),
+    responses((status = 204)),
+)]
+pub async fn delete_account_by_admin(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountPath>,
+) -> AppResult<StatusCode> {
+    InternalService::from_state(&state)
+        .delete(path.user_id)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/accounts/{user_id}/two-factor",
+    tag = "internal",
+    params(AccountPath),
+    responses((status = 204)),
+)]
+pub async fn reset_two_factor(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountPath>,
+) -> AppResult<StatusCode> {
+    InternalService::from_state(&state)
+        .reset_two_factor(path.user_id)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    get,
+    path = "/accounts/{user_id}/sessions",
+    tag = "internal",
+    params(AccountPath),
+    responses((status = 200, body = Vec<SessionInfo>)),
+)]
+pub async fn list_account_sessions(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountPath>,
+) -> AppResult<Json<Vec<SessionInfo>>> {
+    Ok(Json(
+        crate::auth::token::TokenService::from_state(&state)
+            .list_active_sessions(path.user_id)
+            .await?,
+    ))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/accounts/{user_id}/sessions/{family_id}",
+    tag = "internal",
+    params(AccountSessionPath),
+    responses((status = 204)),
+)]
+pub async fn end_account_session(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Path(path): Path<AccountSessionPath>,
+) -> AppResult<StatusCode> {
+    InternalService::from_state(&state)
+        .end_session(path.user_id, path.family_id)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// A POST, so a page of ids fits whatever its size.
+#[utoipa::path(
+    post,
+    path = "/accounts/summaries",
+    tag = "internal",
+    request_body = AccountIdsDto,
+    responses((status = 200, body = Vec<AccountSummaryDto>)),
+)]
+pub async fn summarize_accounts(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Json(dto): Json<AccountIdsDto>,
+) -> AppResult<Json<Vec<AccountSummaryDto>>> {
+    Ok(Json(
+        InternalService::from_state(&state)
+            .summaries(&dto.ids)
+            .await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/stats/account-security",
+    tag = "internal",
+    responses((status = 200, body = AccountSecurityStatsDto)),
+)]
+pub async fn get_security_stats(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+) -> AppResult<Json<AccountSecurityStatsDto>> {
+    Ok(Json(
+        InternalService::from_state(&state)
+            .security_stats()
+            .await?,
+    ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/stats/sign-ins",
+    tag = "internal",
+    params(SignInDaysQuery),
+    responses((status = 200, body = Vec<SignInDayDto>)),
+)]
+pub async fn get_sign_in_days(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Query(query): Query<SignInDaysQuery>,
+) -> AppResult<Json<Vec<SignInDayDto>>> {
+    Ok(Json(
+        InternalService::from_state(&state)
+            .sign_in_days(query.days)
+            .await?,
+    ))
+}
+
+#[utoipa::path(
+    put,
+    path = "/access-controls",
+    tag = "internal",
+    request_body = AccessControlsDto,
+    responses((status = 204)),
+)]
+pub async fn set_access_controls(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Json(dto): Json<AccessControlsDto>,
+) -> AppResult<StatusCode> {
+    InternalService::from_state(&state)
+        .set_access_controls(dto)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Copies accounts the API held before sign-in moved here; see the API's
+/// `migrate-accounts` command.
+#[utoipa::path(
+    post,
+    path = "/accounts/import",
+    tag = "internal",
+    request_body = ImportedAccountsDto,
+    responses((status = 200, body = ImportResultDto)),
+)]
+pub async fn import_accounts(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Json(dto): Json<ImportedAccountsDto>,
+) -> AppResult<Json<ImportResultDto>> {
+    let imported = InternalService::from_state(&state)
+        .import(&dto.accounts)
+        .await?;
+
+    Ok(Json(ImportResultDto { imported }))
+}

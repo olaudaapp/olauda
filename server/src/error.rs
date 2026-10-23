@@ -6,6 +6,7 @@ use axum::{
 };
 use serde::Serialize;
 use thiserror::Error;
+pub use shared::error_code::ErrorCode;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -211,54 +212,6 @@ impl ErrorBody {
             ..Self::new(error)
         }
     }
-}
-
-/// Every reason a client may tell apart and act on.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-pub enum ErrorCode {
-    /// The access token is missing or expired; a refresh can fix it.
-    AuthRequired,
-    MfaChallengeExpired,
-    LoginLocked,
-    MfaLocked,
-    EmailCodeThrottled,
-    PasskeyChallengeExpired,
-    PasskeyUnknown,
-    PasskeyRejected,
-    PasskeyRegistrationRejected,
-    PasskeyAlreadyRegistered,
-    PasskeyLimitReached,
-    InvalidCredentials,
-    IncorrectPassword,
-    EmailAlreadyRegistered,
-    EmailNotVerified,
-    SecondFactorRequired,
-    InvalidSecondFactor,
-    EmailCodeExhausted,
-    LastSignInMethod,
-    ReauthRequired,
-    ReauthLocked,
-    RegistrationPaused,
-    Shutdown,
-    InvalidInvite,
-    BannedFromGroup,
-    GroupBanned,
-    MutedInGroup,
-    FileTooLarge,
-    UnsupportedFile,
-    UploadUnavailable,
-    UploadQuotaExceeded,
-    DuplicateItem,
-    NameTaken,
-    RateLimited,
-    ResendNotConfigured,
-    ResendKeyRejected,
-    ResendUnreachable,
-    HetznerTokenRejected,
-    HetznerServerNotFound,
-    HetznerUnreachable,
-    HolidaysUnreachable,
 }
 
 impl IntoResponse for AppError {

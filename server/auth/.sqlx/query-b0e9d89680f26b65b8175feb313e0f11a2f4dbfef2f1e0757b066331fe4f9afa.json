@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT max(t.authenticated_at) AS \"authenticated_at!\"\n           FROM accounts a\n           JOIN refresh_tokens t ON t.user_id = a.id\n           WHERE a.id = $1 AND NOT a.suspended\n             AND t.family_id = $2 AND t.revoked_at IS NULL AND t.expires_at > now()\n           GROUP BY a.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "authenticated_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b0e9d89680f26b65b8175feb313e0f11a2f4dbfef2f1e0757b066331fe4f9afa"
+}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE authorization_codes SET redeemed_at = now(), family_id = $2\n               WHERE code_hash = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "736bdb3eb6ab65d4b45d2eab0d5535abd5ffade169f5e560515d3d360cdde48b"
+}

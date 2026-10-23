@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE accounts\n               SET password_hash = NULL, reauth_failed_attempts = 0, reauth_locked_until = NULL,\n                   password_failed_attempts = 0, password_locked_until = NULL\n               WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4907c05b10c98fe7ebb77e296f37b31c8a939e2adb6b7293a1a91a0d375c1325"
+}

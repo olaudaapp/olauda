@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE refresh_tokens SET revoked_at = now(), revoked_reason = $1\n               WHERE revoked_at IS NULL\n                 AND family_id = (SELECT family_id FROM refresh_tokens\n                                  WHERE token_hash = $2 AND client_id = $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5df9ad0d3a0fb5f9f0511aac090c2f0d930115f50ed17dd3b94a16cc9391dff4"
+}
