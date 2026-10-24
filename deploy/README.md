@@ -9,9 +9,9 @@ Only environment-specific values live on the server: secrets and domains.
 | Stack | Directory | Runs | Deployed by |
 |---|---|---|---|
 | proxy | `proxy/` | Caddy: TLS and routing for every domain | `deploy-proxy.yaml` |
-| database | `database/` | Postgres with pg_cron, daily encrypted backup | `deploy-database.yaml`, after approval |
+| database | `database/` | The API's and the authorization server's Postgres with pg_cron, a daily encrypted backup of each | `deploy-database.yaml`, after approval |
 | converter | `converter/` | Gotenberg (LibreOffice) | `deploy-converter.yaml` |
-| platform | `platform/` | API server, web app, homepage, GeoIP service | `deploy-platform.yaml` |
+| platform | `platform/` | API server, authorization server and login UI, web app, homepage, GeoIP service | `deploy-platform.yaml` |
 
 Stacks follow what has to stay apart, not one per service. The proxy is the
 only thing the internet reaches, the database must not restart with every
@@ -103,17 +103,23 @@ containers.
 ## Networks
 
 - `olauda-proxy` (created by the proxy stack): Caddy and the platform
-  services with a domain (`server`, `app`, `homepage`), under the aliases
-  the Caddyfile names. Nothing else is on it, so Caddy reaches neither the
+  services with a domain (`server`, `auth`, `login`, `app`, `homepage`),
+  under the aliases the Caddyfile names. Nothing else is on it, so Caddy reaches neither the
   database nor Gotenberg.
 - `olauda-database` (created by the database stack, internal): Postgres, its
   backup and the server. The backup also joins its stack's own network, which
   reaches the internet, to upload to the bucket.
+- `olauda-auth-database` (created by the database stack, internal): the
+  authorization server's Postgres, its backup and the authorization server.
+  The API is not on it: it reaches accounts and credentials only through
+  the authorization server's service API.
 - `olauda-converter` (created by the converter stack, internal): Gotenberg
   and the server, which sends it documents.
 - The platform stack's own network, which reaches the internet: the server,
-  the homepage and the GeoIP service. The web app is static and joins only
-  the proxy network.
+  the authorization server, the homepage and the GeoIP service. The API
+  calls the authorization server's token endpoint and service API
+  (`/internal`) on it; Caddy answers `/internal` from the internet with 404.
+  The web app and the login UI are static and join only the proxy network.
 
 Only Caddy publishes ports (80 and 443). The other stacks must exist before
 the platform stack, which joins their networks.
@@ -150,7 +156,9 @@ Repository → Settings → Secrets and variables → Actions → Variables:
 | `DEPLOY_HOST` | The server's address, such as `91.98.235.207` |
 | `DEPLOY_SSH_KNOWN_HOSTS` | The server's host key line, from `ssh-keyscan -t ed25519 <host>`, checked against the server (see below) |
 | `VITE_API_URL` | The API's address, baked into the web app |
-| `VITE_HOMEPAGE_URL` | The homepage's address, baked into the web app |
+| `VITE_HOMEPAGE_URL` | The homepage's address, baked into the web app and the login UI |
+| `VITE_APP_URL` | The web app's address, such as `https://app.olauda.com` |
+| `VITE_AUTH_URL` | The authorization server's address, such as `https://auth.olauda.com` |
 
 The deploy key is a dedicated key pair, used for nothing else:
 
@@ -179,6 +187,7 @@ deployments.
 | `ACME_EMAIL` | Where Let's Encrypt writes about expiring or revoked certificates |
 | `API_DOMAIN` | The server's domain, the host of `VITE_API_URL` |
 | `APP_DOMAIN` | The web app's domain, such as `app.olauda.com` |
+| `AUTH_DOMAIN` | The authorization server's and login UI's domain, such as `auth.olauda.com` |
 | `HOMEPAGE_DOMAINS` | The homepage's domains, comma-separated, in single quotes: `'olauda.com, www.olauda.com'` |
 
 Every domain needs a DNS record pointing to the server before the proxy
@@ -194,6 +203,11 @@ starts, or its certificate cannot be issued; list only domains that have one.
 | `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | A key that may write and delete in that bucket only |
 | `BACKUP_ENCRYPTION_PASSPHRASE` | Random and long; keep a copy outside the server, as no backup can be read without it |
 | `BACKUP_TIME`, `BACKUP_RETENTION_DAYS`, `BACKUP_S3_PREFIX` | Optional: `03:00` UTC, `28` days and `olauda` by default |
+| `AUTH_POSTGRES_PASSWORD` | The authorization server's database, random like `POSTGRES_PASSWORD` and different from it |
+| `AUTH_BACKUP_S3_BUCKET` | A bucket of its own for the authorization server's backups, at the same endpoint |
+| `AUTH_BACKUP_S3_ACCESS_KEY_ID`, `AUTH_BACKUP_S3_SECRET_ACCESS_KEY` | A key that may write and delete in that bucket only |
+| `AUTH_BACKUP_ENCRYPTION_PASSPHRASE` | A passphrase of its own; keep a copy outside the server |
+| `AUTH_BACKUP_TIME`, `AUTH_BACKUP_S3_PREFIX` | Optional: `03:30` UTC and `olauda-auth` by default |
 
 Set the bucket to keep a deleted file's prior version for 28 days (in
 Backblaze B2: Lifecycle Settings, "Keep prior versions for this number of
@@ -208,12 +222,39 @@ weeks in all.
 | Variable | Value |
 |---|---|
 | `DATABASE_URL` | `postgres://postgres:<POSTGRES_PASSWORD>@olauda-postgres:5432/postgres` |
+| `AUTH_DATABASE_URL` | `postgres://postgres:<AUTH_POSTGRES_PASSWORD>@olauda-auth-postgres:5432/postgres` |
+| `APP_ORIGIN`, `API_ORIGIN`, `AUTH_ISSUER` | `https://app.olauda.com`, `https://api.olauda.com`, `https://auth.olauda.com` |
+| `WEBAUTHN_RP_ID` | `olauda.com`, for good: passkeys are bound to it |
 | `MAXMIND_LICENSE_KEY` | For the GeoIP service |
-| Every other required variable | As the server's `.env.example` describes them |
+| Every other required variable | As `server/.env.example` (the API) and `server/auth/.env.example` (the authorization server) describe them |
 
 Values are written as `NAME=value`, one per line. A value with spaces, `#`
 or `$` goes in single quotes: `EMAIL_FROM='Olauda <noreply@olauda.com>'`.
 After editing a `.env`, `olauda up <stack>` applies it.
+
+## Moving sign-in to the authorization server
+
+Until the split, the API held the accounts' credentials. Its migration
+`0094_move_sign_in_to_auth_server.sql` sets them aside in the schema
+`legacy_auth` and drops them from everything else; `server migrate-accounts`
+copies them to the authorization server once. Everyone signs in again
+afterwards, as the old sessions are gone; passwords, Google links, two-factor
+authentication and recovery codes keep working. Passkeys do not carry over
+and have to be added again.
+
+1. Back up the database: `olauda compose database exec backup olauda-backup now`.
+2. Fill in the new variables above and deploy the database stack, then the
+   proxy stack, then the platform stack. The authorization server migrates
+   its empty database on start; the API migrates its own.
+3. Copy the accounts:
+
+   ```bash
+   olauda compose platform exec server /app/service migrate-accounts
+   ```
+
+   It skips accounts copied before, so it can run again after a failure.
+4. Once sign-ins work, drop the copies: `DROP SCHEMA legacy_auth CASCADE;`
+   in the API's database.
 
 ## Setting up a new server
 

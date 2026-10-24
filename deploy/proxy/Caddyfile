@@ -22,6 +22,24 @@
 	import upstream olauda-server:3000
 }
 
+# The authorization server and its login UI share the auth domain, so the
+# login UI's requests and the server's cookies stay on one origin. The
+# server's routes go to it, every other path is the login UI's. Its service
+# API is only for the API, which reaches it inside the platform stack.
+{$AUTH_DOMAIN} {
+	@internal path /internal /internal/*
+	respond @internal 404
+
+	@auth_server path /auth/* /authorize /authorize/* /token /revoke /userinfo /logout /.well-known/*
+	handle @auth_server {
+		import upstream olauda-auth:3000
+	}
+
+	handle {
+		import upstream olauda-login:80
+	}
+}
+
 # Caddy makes no auth decisions: the app shell holds no secrets and is served
 # to everyone. The app finds out whether it is signed in by asking the API.
 {$APP_DOMAIN} {

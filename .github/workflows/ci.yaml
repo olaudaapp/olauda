@@ -41,6 +41,7 @@ jobs:
           ACME_EMAIL: ci@example.com
           API_DOMAIN: api.example.com
           APP_DOMAIN: app.example.com
+          AUTH_DOMAIN: auth.example.com
           HOMEPAGE_DOMAINS: example.com, www.example.com
         run: |
           docker compose --file deploy/proxy/compose.yaml run --rm --no-deps --no-TTY \
@@ -65,17 +66,19 @@ jobs:
         with:
           workspaces: server
 
+      # The API, the authorization server and the crate they share.
       - name: Format
-        run: cargo fmt --check
+        run: cargo fmt --all --check
 
       # Queries are checked against the committed .sqlx cache (SQLX_OFFLINE in
       # .cargo/config.toml), so a query without `cargo sqlx prepare` fails here.
       - name: Clippy
-        run: cargo clippy --all-targets --locked -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-      # Includes the check that server/openapi.json matches the handlers.
+      # Includes the checks that server/openapi.json and
+      # server/auth/openapi.json match the handlers.
       - name: Test
-        run: cargo test --locked
+        run: cargo test --workspace --locked
 
   app:
     runs-on: ubuntu-latest
@@ -97,7 +100,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: API types match server/openapi.json
+      - name: API types match server/openapi.json and server/auth/openapi.json
         run: pnpm api:check
 
       - name: Lint

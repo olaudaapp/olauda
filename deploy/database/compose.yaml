@@ -1,6 +1,12 @@
-# The database stack: Postgres with pg_cron, and its daily encrypted backup.
-# It is a stack of its own, apart from the platform, so deploying the platform
-# never restarts the database. See deploy/README.md.
+# The database stack: the API's Postgres and the authorization server's, both
+# with pg_cron, and a daily encrypted backup of each. It is a stack of its own,
+# apart from the platform, so deploying the platform never restarts a
+# database. See deploy/README.md.
+#
+# The authorization server's database holds the credentials (password hashes,
+# second factors, passkeys) and sits on a network of its own, which only the
+# authorization server joins: the API never reaches it. Its backups go to a
+# bucket of their own, with a key and passphrase of their own.
 
 services:
   postgres:
@@ -48,8 +54,51 @@ services:
       - default
       - database
 
+  auth-postgres:
+    image: ghcr.io/jacullmann/olauda-database:${DATABASE_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${AUTH_POSTGRES_PASSWORD:?}
+    volumes:
+      - auth-postgres-data:/var/lib/postgresql
+    networks:
+      auth-database:
+        aliases: [olauda-auth-postgres]
+    shm_size: 128mb
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=postgres --dbname=postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  auth-backup:
+    image: ghcr.io/jacullmann/olauda-database-backup:${DATABASE_IMAGE_TAG:?}
+    restart: unless-stopped
+    depends_on:
+      auth-postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:${AUTH_POSTGRES_PASSWORD:?}@olauda-auth-postgres:5432/postgres
+      BACKUP_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:?}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-auto}
+      BACKUP_S3_BUCKET: ${AUTH_BACKUP_S3_BUCKET:?}
+      BACKUP_S3_PREFIX: ${AUTH_BACKUP_S3_PREFIX:-olauda-auth}
+      BACKUP_S3_ACCESS_KEY_ID: ${AUTH_BACKUP_S3_ACCESS_KEY_ID:?}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${AUTH_BACKUP_S3_SECRET_ACCESS_KEY:?}
+      BACKUP_ENCRYPTION_PASSPHRASE: ${AUTH_BACKUP_ENCRYPTION_PASSPHRASE:?}
+      # Half an hour after the API's, so the two dumps don't compete.
+      BACKUP_TIME: ${AUTH_BACKUP_TIME:-03:30}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-28}
+    networks:
+      - default
+      - auth-database
+
 volumes:
   postgres-data:
+  auth-postgres-data:
 
 networks:
   default:
@@ -57,4 +106,8 @@ networks:
   # route to the internet, so Postgres has none either.
   database:
     name: olauda-database
+    internal: true
+  # The authorization server joins this one; nothing else does.
+  auth-database:
+    name: olauda-auth-database
     internal: true

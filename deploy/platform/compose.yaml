@@ -1,13 +1,15 @@
-# The platform stack: the API server, the web app, the homepage and the GeoIP
-# service. They hold no state of their own and ship from the same repository,
+# The platform stack: the API server, the authorization server and its login
+# UI, the web app, the homepage and the GeoIP service. They hold no state of their own and ship from the same repository,
 # so they deploy as one stack, and a deployment replaces only the services
 # whose image or configuration changed. Every image is built by GitHub Actions
 # and pinned to the commit it was built from. See deploy/README.md.
 #
 # Each service joins only the networks it needs: the proxy stack's for the
 # services with a domain, the database and converter stacks' for the server,
-# and the stack's own `default` network for those that reach the internet or
-# the GeoIP service.
+# the authorization server's own database network for it alone, and the
+# stack's own `default` network for those that reach the internet, the GeoIP
+# service or each other: the API reaches the authorization server's token
+# endpoint and service API on it, which Caddy keeps from the internet.
 
 services:
   server:
@@ -17,32 +19,27 @@ services:
       NODE_ENV: production
       PORT: "3000"
       DATABASE_URL: ${DATABASE_URL:?}
-      CORS_ORIGIN: ${CORS_ORIGIN:?}
-      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
-      WEBAUTHN_RP_ORIGIN: ${WEBAUTHN_RP_ORIGIN:-}
-      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-}
+      APP_ORIGIN: ${APP_ORIGIN:?}
+      API_ORIGIN: ${API_ORIGIN:?}
+      AUTH_ISSUER: ${AUTH_ISSUER:?}
+      AUTH_INTERNAL_URL: http://auth:3000
+      API_CLIENT_SIGNING_KEY: ${API_CLIENT_SIGNING_KEY:?}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
       USER_KEY_PEPPER: ${USER_KEY_PEPPER:?}
-      USER_JWT_SECRET: ${USER_JWT_SECRET:?}
-      PASSWORD_RESET_JWT_SECRET: ${PASSWORD_RESET_JWT_SECRET:?}
-      MFA_PENDING_JWT_SECRET: ${MFA_PENDING_JWT_SECRET:?}
-      OAUTH_PENDING_JWT_SECRET: ${OAUTH_PENDING_JWT_SECRET:?}
-      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
-      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
-      GOOGLE_OAUTH_REDIRECT_URI: ${GOOGLE_OAUTH_REDIRECT_URI:-}
+      MIN_APP_VERSION_IOS: ${MIN_APP_VERSION_IOS:-}
+      MIN_APP_VERSION_ANDROID: ${MIN_APP_VERSION_ANDROID:-}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:?}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:?}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:?}
-      RESEND_API_KEY: ${RESEND_API_KEY:?}
-      EMAIL_FROM: "${EMAIL_FROM:-Olauda <noreply@olauda.com>}"
+      # Only for the superadmins' email statistics.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
       HETZNER_API_TOKEN: ${HETZNER_API_TOKEN:?}
       HETZNER_SERVER_ID: ${HETZNER_SERVER_ID:?}
-      GEOIP_SERVICE_URL: http://geoip-service:8080
       # The converter stack's service, on the network it shares.
       GOTENBERG_URL: http://olauda-gotenberg:3000
     depends_on:
-      geoip-service:
-        condition: service_started
+      auth:
+        condition: service_healthy
     networks:
       default:
       proxy:
@@ -57,6 +54,61 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+
+  # The authorization server on the auth domain: sign-in, credentials and
+  # the tokens the API accepts. See docs/auth-architecture.md.
+  auth:
+    image: ghcr.io/jacullmann/olauda-auth:${AUTH_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: ${AUTH_DATABASE_URL:?}
+      AUTH_ISSUER: ${AUTH_ISSUER:?}
+      APP_ORIGIN: ${APP_ORIGIN:?}
+      API_ORIGIN: ${API_ORIGIN:?}
+      AUTH_SIGNING_KEYS: ${AUTH_SIGNING_KEYS:?}
+      API_CLIENT_PUBLIC_KEYS: ${API_CLIENT_PUBLIC_KEYS:?}
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:?}
+      AUTH_ENCRYPTION_KEY: ${AUTH_ENCRYPTION_KEY:?}
+      AUTH_KEY_PEPPER: ${AUTH_KEY_PEPPER:?}
+      AUTH_RECOVERY_CODE_KEY: ${AUTH_RECOVERY_CODE_KEY:-}
+      PASSWORD_RESET_JWT_SECRET: ${PASSWORD_RESET_JWT_SECRET:?}
+      MFA_PENDING_JWT_SECRET: ${MFA_PENDING_JWT_SECRET:?}
+      OAUTH_PENDING_JWT_SECRET: ${OAUTH_PENDING_JWT_SECRET:?}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:?}
+      EMAIL_FROM: "${EMAIL_FROM:-Olauda <noreply@olauda.com>}"
+      GEOIP_SERVICE_URL: http://geoip-service:8080
+    depends_on:
+      geoip-service:
+        condition: service_started
+    networks:
+      default:
+      proxy:
+        aliases: [olauda-auth]
+      auth-database:
+    # Like the server: listening means migrated.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  # The login UI, the static half of the auth domain.
+  login:
+    image: ghcr.io/jacullmann/olauda-login:${LOGIN_IMAGE_TAG:?}
+    restart: unless-stopped
+    networks:
+      proxy:
+        aliases: [olauda-login]
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   app:
     image: ghcr.io/jacullmann/olauda-app:${APP_IMAGE_TAG:?}
@@ -114,6 +166,9 @@ networks:
     external: true
   database:
     name: olauda-database
+    external: true
+  auth-database:
+    name: olauda-auth-database
     external: true
   converter:
     name: olauda-converter
