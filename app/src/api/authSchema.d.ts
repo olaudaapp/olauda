@@ -1088,26 +1088,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/internal/accounts/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Copies accounts the API held before sign-in moved here; see the API's
-         *     `migrate-accounts` command.
-         */
-        post: operations["import_accounts"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/internal/stats/account-security": {
         parameters: {
             query?: never;
@@ -1362,56 +1342,6 @@ export interface components {
             acceptedTerms: boolean;
             /** @description The language the login UI shows, for the account's emails. */
             language?: components["schemas"]["Locale"];
-        };
-        ImportResultDto: {
-            /** @description Accounts created now; ones imported before are left as they are. */
-            imported: number;
-        };
-        /**
-         * @description An account the API held before sign-in moved to the authorization server,
-         *     copied once (see the API's `migrate-accounts` command).
-         */
-        ImportedAccount: {
-            /** Format: uuid */
-            id: string;
-            email: string;
-            passwordHash?: string | null;
-            /**
-             * @description The authenticator secret in base32, decrypted by the API and
-             *     encrypted again with the authorization server's own key.
-             */
-            totpSecret?: string | null;
-            /** Format: int64 */
-            mfaLastUsedStep?: number | null;
-            language: components["schemas"]["Locale"];
-            suspended: boolean;
-            /** Format: date-time */
-            lastLoginAt?: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            google?: components["schemas"]["ImportedGoogleLink"] | null;
-            recoveryCodes: components["schemas"]["ImportedRecoveryCode"][];
-        };
-        ImportedAccountsDto: {
-            accounts: components["schemas"]["ImportedAccount"][];
-        };
-        ImportedGoogleLink: {
-            providerUserId: string;
-            providerEmail: string;
-            /** Format: date-time */
-            linkedAt: string;
-        };
-        /**
-         * @description Stays usable as long as the authorization server keys recovery codes with
-         *     the secret the API hashed them with.
-         */
-        ImportedRecoveryCode: {
-            /** @description The keyed hash, hex-encoded. */
-            codeHash: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            usedAt?: string | null;
         };
         IpLocation: {
             city?: string | null;
@@ -1805,11 +1735,6 @@ export type FinishRegistrationDto = components['schemas']['FinishRegistrationDto
 export type ForgotPasswordDto = components['schemas']['ForgotPasswordDto'];
 export type GoogleAuthUrlDto = components['schemas']['GoogleAuthUrlDto'];
 export type GoogleSignUpDto = components['schemas']['GoogleSignUpDto'];
-export type ImportResultDto = components['schemas']['ImportResultDto'];
-export type ImportedAccount = components['schemas']['ImportedAccount'];
-export type ImportedAccountsDto = components['schemas']['ImportedAccountsDto'];
-export type ImportedGoogleLink = components['schemas']['ImportedGoogleLink'];
-export type ImportedRecoveryCode = components['schemas']['ImportedRecoveryCode'];
 export type IpLocation = components['schemas']['IpLocation'];
 export type JobBacklogDto = components['schemas']['JobBacklogDto'];
 export type JwksDto = components['schemas']['JwksDto'];
@@ -3854,39 +3779,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountSummaryDto"][];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    import_accounts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ImportedAccountsDto"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportResultDto"];
                 };
             };
             /** @description The request failed */

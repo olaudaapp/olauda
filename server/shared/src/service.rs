@@ -185,58 +185,6 @@ pub struct EmailVerification {
     pub expires_at: DateTime<Utc>,
 }
 
-/// An account the API held before sign-in moved to the authorization server,
-/// copied once (see the API's `migrate-accounts` command).
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ImportedAccount {
-    pub id: Uuid,
-    pub email: String,
-    pub password_hash: Option<String>,
-    /// The authenticator secret in base32, decrypted by the API and
-    /// encrypted again with the authorization server's own key.
-    pub totp_secret: Option<String>,
-    pub mfa_last_used_step: Option<i64>,
-    pub language: Locale,
-    pub suspended: bool,
-    pub last_login_at: Option<DateTime<Utc>>,
-    pub created_at: DateTime<Utc>,
-    pub google: Option<ImportedGoogleLink>,
-    pub recovery_codes: Vec<ImportedRecoveryCode>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ImportedGoogleLink {
-    pub provider_user_id: String,
-    pub provider_email: String,
-    pub linked_at: DateTime<Utc>,
-}
-
-/// Stays usable as long as the authorization server keys recovery codes with
-/// the secret the API hashed them with.
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ImportedRecoveryCode {
-    /// The keyed hash, hex-encoded.
-    pub code_hash: String,
-    pub created_at: DateTime<Utc>,
-    pub used_at: Option<DateTime<Utc>>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ImportedAccountsDto {
-    pub accounts: Vec<ImportedAccount>,
-}
-
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ImportResultDto {
-    /// Accounts created now; ones imported before are left as they are.
-    pub imported: usize,
-}
-
 /// Where a page of the security log starts: after the entry at this position
 /// in the order asked for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]

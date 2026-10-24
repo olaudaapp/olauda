@@ -14,9 +14,8 @@ use shared::{
     account::SessionInfo,
     service::{
         AccessControlsDto, AccountIdsDto, AccountLanguageDto, AccountProfileDto,
-        AccountSecurityStatsDto, AccountSummaryDto, CredentialsExport, ImportResultDto,
-        ImportedAccountsDto, JobBacklogDto, SecurityEventPageDto, SecurityEventSearchDto,
-        SignInDayDto,
+        AccountSecurityStatsDto, AccountSummaryDto, CredentialsExport, JobBacklogDto,
+        SecurityEventPageDto, SecurityEventSearchDto, SignInDayDto,
     },
 };
 use utoipa::IntoParams;
@@ -286,27 +285,6 @@ pub async fn set_access_controls(
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
-}
-
-/// Copies accounts the API held before sign-in moved here; see the API's
-/// `migrate-accounts` command.
-#[utoipa::path(
-    post,
-    path = "/accounts/import",
-    tag = "internal",
-    request_body = ImportedAccountsDto,
-    responses((status = 200, body = ImportResultDto)),
-)]
-pub async fn import_accounts(
-    State(state): State<AppState>,
-    _: ServiceCaller,
-    Json(dto): Json<ImportedAccountsDto>,
-) -> AppResult<Json<ImportResultDto>> {
-    let imported = InternalService::from_state(&state)
-        .import(&dto.accounts)
-        .await?;
-
-    Ok(Json(ImportResultDto { imported }))
 }
 
 /// A page of the security events, for the superadmins' event log.
