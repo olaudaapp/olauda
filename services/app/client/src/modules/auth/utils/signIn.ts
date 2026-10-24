@@ -29,8 +29,8 @@ export interface SignInOptions {
 /**
  * Leaves the app to sign in at the auth client and comes back to the page the
  * visitor asked for. The web app goes through the API, which keeps the
- * session as the app's backend; the native apps open the system browser and
- * keep their tokens themselves.
+ * session as the app's backend; the native apps open the system's browser for
+ * signing in and keep their tokens themselves.
  */
 export async function startSignIn({
   signUp = false,

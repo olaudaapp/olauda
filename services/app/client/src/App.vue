@@ -77,7 +77,7 @@ function handleShutdown() {
   void returnToLogin();
 }
 
-// The native apps come back from the system browser through a link, without
+// The native apps come back from the browser for signing in with a link, without
 // a page load; the web app's sign-in lands on its page directly.
 async function listenForNativeSignIn(): Promise<void> {
   const { listenForSignIn } = await import('@/api/nativeSession');

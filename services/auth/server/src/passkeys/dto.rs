@@ -1,6 +1,5 @@
 pub use crate::common::account::{
-    FinishRegistrationDto, PasskeyChallengeDto, PasskeyList, PasskeyRegistrationDto,
-    PasskeySummary, RenamePasskeyDto,
+    PasskeyChallengeDto, PasskeyList, PasskeySummary, RenamePasskeyDto,
 };
 use serde::Deserialize;
 use utoipa::ToSchema;

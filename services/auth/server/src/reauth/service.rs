@@ -1,4 +1,5 @@
-//! Confirming who the user is before a sensitive action ("sudo mode").
+//! Confirming who the user is before a sensitive action ("sudo mode"), on
+//! the page of an account action.
 //!
 //! A confirmation is as strong as signing in: the password together with the
 //! second factor if the account has one, a passkey (which always verifies the
@@ -13,16 +14,11 @@ use crate::{
         token::TokenService,
     },
     common::{
-        account::{ReauthStatus, SecondFactorProof},
-        client::ClientInfo,
-        extractors::AuthUser,
-        lockout,
+        account::SecondFactorProof, client::ClientInfo, extractors::AuthUser, lockout,
         password::verify_password,
     },
-    config::{REAUTH_PENDING_TTL, REAUTH_WINDOW, chrono_ttl},
     error::{AppError, AppResult, AuthFailure},
     mfa::second_factor::{self, CodeCheck},
-    oauth::service::{OAuthIntent, OAuthService},
     passkeys::service::PasskeyService,
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
@@ -37,8 +33,7 @@ use webauthn_rs_proto::PublicKeyCredentialRequestOptions;
 /// Where a confirmation with Google stands once Google has answered.
 pub enum GoogleReauth {
     Confirmed,
-    /// The account has a second factor, which the user enters next in the
-    /// app.
+    /// The account has a second factor, which the user enters next.
     SecondFactorPending,
 }
 
@@ -53,18 +48,6 @@ impl ReauthService {
             state: state.clone(),
             tokens: TokenService::from_state(state),
         }
-    }
-
-    /// The ways this user can confirm, and until when the last confirmation
-    /// still counts.
-    pub async fn status(&self, user: &AuthUser) -> AppResult<ReauthStatus> {
-        let methods = sign_in_methods::load(&self.state.db, user.user_id).await?;
-        let recent_until = user.authenticated_at + chrono_ttl(REAUTH_WINDOW);
-
-        Ok(ReauthStatus {
-            methods,
-            recent_until: (recent_until > Utc::now()).then_some(recent_until),
-        })
     }
 
     pub async fn with_password(
@@ -116,42 +99,28 @@ impl ReauthService {
             .await
     }
 
-    /// The Google round trip remembers the user and the session in its signed
-    /// state, so only the Google account linked to them can complete it, and
-    /// only for that session.
-    pub async fn start_google(&self, user: &AuthUser) -> AppResult<String> {
-        let methods = sign_in_methods::load(&self.state.db, user.user_id).await?;
-        if !methods.google {
-            return Err(AppError::bad_request("No Google account is linked."));
-        }
-
-        OAuthService::from_state(&self.state).ticket_url(OAuthIntent::Reauth {
-            user_id: user.user_id,
-            session_id: user.session_id,
-        })
-    }
-
-    /// Called once Google confirmed `google_subject`.
-    pub async fn after_google(
+    /// Confirms the user with the Google account linked to them, once Google
+    /// vouched for `google_subject`. An account with a second factor still
+    /// owes it ([`Self::finish_google`]).
+    pub async fn with_google(
         &self,
-        user_id: Uuid,
-        session_id: Uuid,
+        user: &AuthUser,
         google_subject: &str,
         client: &ClientInfo,
     ) -> AppResult<GoogleReauth> {
         let Some(account) = sqlx::query!(
-            r#"SELECT u.email, u.mfa_enabled AND u.mfa_secret IS NOT NULL AS "two_factor!"
+            r#"SELECT u.mfa_enabled AND u.mfa_secret IS NOT NULL AS "two_factor!"
                FROM accounts u
                JOIN oauth_accounts o ON o.user_id = u.id
                WHERE u.id = $1 AND o.provider = 'google' AND o.provider_user_id = $2"#,
-            user_id,
+            user.user_id,
             google_subject
         )
         .fetch_optional(&self.state.db)
         .await?
         else {
             SecurityEvent::new(SecurityEventKind::ReauthFailed)
-                .user(user_id)
+                .user(user.user_id)
                 .client(client)
                 .metadata(json!({
                     "method": SignInMethod::Google.as_str(),
@@ -162,56 +131,25 @@ impl ReauthService {
             return Err(AuthFailure::InvalidCredentials.into());
         };
 
-        if !account.two_factor {
-            self.confirm(user_id, session_id, SignInMethod::Google, client)
-                .await?;
-            return Ok(GoogleReauth::Confirmed);
+        if account.two_factor {
+            return Ok(GoogleReauth::SecondFactorPending);
         }
 
-        sqlx::query!(
-            r#"INSERT INTO reauth_pending (family_id, user_id, expires_at)
-               VALUES ($1, $2, $3)
-               ON CONFLICT (family_id) DO UPDATE SET expires_at = EXCLUDED.expires_at"#,
-            session_id,
-            user_id,
-            Utc::now() + chrono_ttl(REAUTH_PENDING_TTL),
-        )
-        .execute(&self.state.db)
-        .await?;
-
-        Ok(GoogleReauth::SecondFactorPending)
+        self.confirm(user.user_id, user.session_id, SignInMethod::Google, client)
+            .await?;
+        Ok(GoogleReauth::Confirmed)
     }
 
     /// Completes a confirmation with Google by the account's second factor.
+    /// The caller makes sure Google confirmed the user first.
     pub async fn finish_google(
         &self,
         user: &AuthUser,
         proof: &SecondFactorProof,
         client: &ClientInfo,
     ) -> AppResult<()> {
-        let pending = sqlx::query_scalar!(
-            r#"SELECT EXISTS (
-                   SELECT 1 FROM reauth_pending
-                   WHERE family_id = $1 AND user_id = $2 AND expires_at > now()
-               ) AS "pending!""#,
-            user.session_id,
-            user.user_id
-        )
-        .fetch_one(&self.state.db)
-        .await?;
-        if !pending {
-            return Err(AppError::ReauthRequired);
-        }
-
         self.check_second_factor(user.user_id, proof, client)
             .await?;
-
-        sqlx::query!(
-            r#"DELETE FROM reauth_pending WHERE family_id = $1"#,
-            user.session_id
-        )
-        .execute(&self.state.db)
-        .await?;
 
         self.confirm(user.user_id, user.session_id, SignInMethod::Google, client)
             .await

@@ -1,8 +1,9 @@
-//! The account settings the app shows and the API passes on to this server:
-//! sign-in methods, password, two-factor authentication, passkeys, Google,
-//! sessions and confirming who the user is. The API keeps copies of these
-//! types and checks them against `openapi.json`, so a change here is a change
-//! of the service API.
+//! The account settings: what the app shows and the API passes on to this
+//! server (sign-in methods, two-factor authentication, passkeys, Google,
+//! sessions), and what the user enters for them on the pages of account
+//! actions here (passwords, codes, passkeys). The API keeps copies of the
+//! types it passes on and checks them against `openapi.json`, so a change to
+//! those is a change of the service API.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -251,26 +252,12 @@ pub struct PasskeyList {
     pub user_handle: String,
 }
 
-/// Where the browser goes to continue with Google.
-#[derive(Debug, Serialize, Deserialize, ToSchema)]
-pub struct GoogleAuthUrlDto {
-    pub url: String,
-}
-
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct LinkedProviderDto {
     pub provider: String,
     /// The address the provider account belongs to.
     pub email: String,
-}
-
-#[derive(Debug, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ReauthStatus {
-    pub methods: SignInMethods,
-    /// Until when the last confirmation still counts; `None` once it lapsed.
-    pub recent_until: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Validate, ToSchema)]

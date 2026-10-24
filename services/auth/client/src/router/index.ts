@@ -3,8 +3,10 @@ import type { RouteRecordRaw } from 'vue-router';
 import i18n from '@/i18n';
 
 /**
- * The pages of the authorization server's origin. Google sends its results
- * to `/`, which keeps them in the query for the sign-in to read.
+ * The pages of the authorization server's origin: signing in and up, and
+ * the account actions the app hands over. Google sends a sign-in's results
+ * to `/`, which keeps them in the query for the sign-in to read, and an
+ * account action's to its page.
  */
 const routes: RouteRecordRaw[] = [
   {
@@ -39,6 +41,22 @@ const routes: RouteRecordRaw[] = [
         component: () =>
           import('@/modules/auth/pages/AuthForgotPasswordPage.vue'),
         meta: { title: 'auth.reset_password.title' },
+      },
+      // Account actions the app hands over, opened through the link the
+      // authorization server gave it (`/auth/account-action?ticket=…`).
+      {
+        path: 'account/expired',
+        name: 'account-action-expired',
+        component: () =>
+          import('@/modules/account/pages/AccountActionExpiredPage.vue'),
+        meta: { title: 'account.expired.title' },
+      },
+      {
+        path: 'account/:action',
+        name: 'account-action',
+        component: () =>
+          import('@/modules/account/pages/AccountActionPage.vue'),
+        meta: { title: 'account.security.title' },
       },
       {
         path: 'error',

@@ -1,4 +1,5 @@
 use crate::{
+    account_actions::{dto::AccountAction, service::AccountActionService},
     auth::{
         access, security_notice,
         service::{AuthService, LoginResult},
@@ -11,7 +12,7 @@ use crate::{
         jwt::{hs256_validation, now_secs},
         locale::Locale,
     },
-    config::{Config, GOOGLE_TICKET_TTL, OAUTH_PENDING_COOKIE, OAUTH_STATE_COOKIE},
+    config::{Config, OAUTH_PENDING_COOKIE, OAUTH_STATE_COOKIE},
     error::{AppError, AppResult},
     reauth::service::{GoogleReauth, ReauthService},
     security_log::{SecurityEvent, SecurityEventKind},
@@ -24,8 +25,6 @@ use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
 
-const TICKET_PURPOSE: &str = "google_ticket";
-
 /// The cookie and the JWT inside it expire together.
 const STATE_COOKIE_TTL_MINS: i64 = 10;
 const PENDING_COOKIE_TTL_MINS: i64 = 15;
@@ -34,45 +33,54 @@ const PENDING_COOKIE_TTL_SECS: u64 = PENDING_COOKIE_TTL_MINS as u64 * 60;
 
 /// Query parameter under which the frontend reads the result of a sign-in.
 const LOGIN_RESULT_PARAM: &str = "auth";
-/// Query parameter under which the frontend reads the result of a link from
-/// the account settings.
-const LINK_RESULT_PARAM: &str = "link";
-/// Query parameter under which the frontend reads the result of confirming a
-/// sensitive action with Google.
-const REAUTH_RESULT_PARAM: &str = "reauth";
+/// Query parameter under which the page of an account action reads the
+/// result of a confirmation or a link.
+const ACCOUNT_ACTION_RESULT_PARAM: &str = "google";
 
 const GOOGLE_ACCOUNT_TAKEN_CONSTRAINT: &str = "oauth_accounts_provider_provider_user_id_key";
 const PROVIDER_ALREADY_LINKED_CONSTRAINT: &str = "oauth_accounts_user_id_provider_key";
 
 /// Why the user went to Google. It travels inside the signed state cookie, so
-/// only a request authenticated as `user_id` can make the callback link a
-/// Google account to that user.
+/// only the browser that started the round trip can complete it.
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "intent", rename_all = "snake_case")]
 pub enum OAuthIntent {
     /// Signs in at the auth client, or starts a sign-up when neither the Google
     /// account nor its email is known. `request` is the authorization request
     /// the sign-in is for.
-    Login {
-        request: Option<Uuid>,
-    },
-    Link {
-        user_id: Uuid,
-    },
-    /// Confirms a sensitive action with the Google account linked to the user,
-    /// in the session the action is taken in.
-    Reauth {
-        user_id: Uuid,
-        session_id: Uuid,
+    Login { request: Option<Uuid> },
+    /// Confirms who the user is, or links Google, on the page of an account
+    /// action, which names the user and the session.
+    AccountAction {
+        action_id: Uuid,
+        action: AccountAction,
+        google: GoogleUse,
     },
 }
 
+/// What Google is asked for on the page of an account action.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GoogleUse {
+    /// Confirms who the user is with the Google account linked to them.
+    Confirm,
+    /// Links the Google account as a way to sign in.
+    Link,
+}
+
+/// Where a round trip reports its result.
+enum ResultPage {
+    /// The auth client's sign-in.
+    Login,
+    /// The page of an account action.
+    AccountAction(AccountAction),
+}
+
 impl OAuthIntent {
-    fn result_param(&self) -> &'static str {
+    fn result_page(&self) -> ResultPage {
         match self {
-            Self::Login { .. } => LOGIN_RESULT_PARAM,
-            Self::Link { .. } => LINK_RESULT_PARAM,
-            Self::Reauth { .. } => REAUTH_RESULT_PARAM,
+            Self::Login { .. } => ResultPage::Login,
+            Self::AccountAction { action, .. } => ResultPage::AccountAction(*action),
         }
     }
 }
@@ -151,18 +159,6 @@ impl From<LinkError> for AppError {
     }
 }
 
-/// Lets a browser start a Google round trip that the API asked for on a
-/// signed-in user's behalf: the API cannot set this server's state cookie, so
-/// the browser comes here first with the ticket.
-#[derive(Debug, serde::Serialize, serde::Deserialize)]
-struct TicketClaims {
-    #[serde(flatten)]
-    intent: OAuthIntent,
-    purpose: String,
-    iat: u64,
-    exp: u64,
-}
-
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct OAuthPendingClaims {
     pub google_id: String,
@@ -236,40 +232,6 @@ impl OAuthService {
         Ok((url, c))
     }
 
-    /// A link that starts a Google round trip for the user the API acts for.
-    pub fn ticket_url(&self, intent: OAuthIntent) -> AppResult<String> {
-        let now = now_secs();
-        let ticket = self.sign_oauth_cookie(&TicketClaims {
-            intent,
-            purpose: TICKET_PURPOSE.into(),
-            iat: now,
-            exp: now + GOOGLE_TICKET_TTL.as_secs(),
-        })?;
-
-        Ok(format!(
-            "{}/auth/google/start?ticket={}",
-            self.config.issuer,
-            urlencoding::encode(&ticket)
-        ))
-    }
-
-    /// The round trip a ticket from [`Self::ticket_url`] starts.
-    pub fn redeem_ticket(&self, ticket: &str) -> AppResult<(String, Cookie<'static>)> {
-        let claims = jsonwebtoken::decode::<TicketClaims>(
-            ticket,
-            &jsonwebtoken::DecodingKey::from_secret(
-                self.config.oauth_pending_jwt_secret.as_bytes(),
-            ),
-            &hs256_validation(),
-        )
-        .ok()
-        .map(|data| data.claims)
-        .filter(|claims| claims.purpose == TICKET_PURPOSE)
-        .ok_or_else(|| AppError::bad_request("The link has expired."))?;
-
-        self.build_google_auth_url(claims.intent)
-    }
-
     pub async fn handle_callback(
         &self,
         jar: CookieJar,
@@ -285,7 +247,7 @@ impl OAuthService {
         let Some(state_param) = state_param else {
             return (
                 empty_jar,
-                self.error_url(LOGIN_RESULT_PARAM, "invalid_request"),
+                self.error_url(&ResultPage::Login, "invalid_request"),
             );
         };
 
@@ -296,81 +258,105 @@ impl OAuthService {
             Err(_) => {
                 return (
                     empty_jar,
-                    self.error_url(LOGIN_RESULT_PARAM, "invalid_state"),
+                    self.error_url(&ResultPage::Login, "invalid_state"),
                 );
             }
         };
 
-        let result_param = state.intent.result_param();
+        let page = state.intent.result_page();
 
         if error_param == Some("access_denied") {
-            return (empty_jar, self.error_url(result_param, "access_denied"));
+            return (empty_jar, self.error_url(&page, "access_denied"));
         }
 
         let Some(code) = code else {
-            return (empty_jar, self.error_url(result_param, "invalid_request"));
+            return (empty_jar, self.error_url(&page, "invalid_request"));
         };
 
         let id_token = match self.exchange_code(code).await {
             Ok(t) => t,
             Err(_) => {
-                return (
-                    empty_jar,
-                    self.error_url(result_param, "token_exchange_failed"),
-                );
+                return (empty_jar, self.error_url(&page, "token_exchange_failed"));
             }
         };
 
         let profile = match self.verify_id_token(&id_token, &state.nonce).await {
             Ok(p) => p,
-            Err(_) => return (empty_jar, self.error_url(result_param, "token_invalid")),
+            Err(_) => return (empty_jar, self.error_url(&page, "token_invalid")),
         };
 
         match state.intent {
             OAuthIntent::Login { request } => {
                 self.complete_login(jar, request, &profile, client).await
             }
-            OAuthIntent::Link { user_id } => (
-                empty_jar,
-                self.complete_link(user_id, &profile, client).await,
-            ),
-            OAuthIntent::Reauth {
-                user_id,
-                session_id,
-            } => (
-                empty_jar,
-                self.complete_reauth(user_id, session_id, &profile, client)
-                    .await,
-            ),
+            OAuthIntent::AccountAction {
+                action_id,
+                action,
+                google,
+            } => {
+                let result = self
+                    .complete_account_action(action_id, google, &profile, client)
+                    .await;
+                let page = ResultPage::AccountAction(action);
+                let url = match result {
+                    Ok(result) => self.account_action_url(action, result, None),
+                    Err(reason) => self.error_url(&page, reason),
+                };
+                (empty_jar, url)
+            }
         }
     }
 
-    async fn complete_reauth(
+    /// The result of a round trip from the page of an account action, or
+    /// the reason it has none.
+    async fn complete_account_action(
         &self,
-        user_id: Uuid,
-        session_id: Uuid,
+        action_id: Uuid,
+        google: GoogleUse,
         profile: &GoogleProfile,
         client: &ClientInfo,
-    ) -> String {
-        let outcome = ReauthService::from_state(&self.state)
-            .after_google(user_id, session_id, &profile.subject, client)
-            .await;
-
-        match outcome {
-            Ok(GoogleReauth::Confirmed) => self.app_result_url(REAUTH_RESULT_PARAM, "success"),
-            Ok(GoogleReauth::SecondFactorPending) => {
-                self.app_result_url(REAUTH_RESULT_PARAM, "second-factor")
-            }
+    ) -> Result<&'static str, &'static str> {
+        let actions = AccountActionService::from_state(&self.state);
+        let active = match actions.by_id(action_id).await {
+            Ok(active) => active,
+            Err(AppError::AccountActionExpired) => return Err("session_expired"),
             Err(e) => {
-                let reason = match e {
-                    AppError::TokenExpired => "session_expired",
-                    AppError::Auth(_) => "google_account_mismatch",
-                    _ => {
-                        tracing::error!(error = ?e, "Google confirmation failed");
-                        "server_error"
+                tracing::error!(error = ?e, "Account action of a Google round trip unreadable");
+                return Err("server_error");
+            }
+        };
+
+        match google {
+            GoogleUse::Confirm => {
+                let confirmed = ReauthService::from_state(&self.state)
+                    .with_google(&active.user, &profile.subject, client)
+                    .await;
+                match confirmed {
+                    Ok(GoogleReauth::Confirmed) => Ok("confirmed"),
+                    Ok(GoogleReauth::SecondFactorPending) => {
+                        match actions.await_second_factor(&active).await {
+                            Ok(()) => Ok("second-factor"),
+                            Err(_) => Err("server_error"),
+                        }
                     }
-                };
-                self.error_url(REAUTH_RESULT_PARAM, reason)
+                    Err(AppError::Auth(_)) => Err("google_account_mismatch"),
+                    Err(e) => {
+                        tracing::error!(error = ?e, "Google confirmation failed");
+                        Err("server_error")
+                    }
+                }
+            }
+            GoogleUse::Link => {
+                // Checked again here: the confirmation may have lapsed while
+                // the user was at Google.
+                let allowed = active
+                    .require(AccountAction::Google)
+                    .and_then(|()| active.require_recent_sign_in());
+                if allowed.is_err() {
+                    return Err("session_expired");
+                }
+                self.complete_link(active.user.user_id, profile, client)
+                    .await
             }
         }
     }
@@ -385,7 +371,7 @@ impl OAuthService {
         let server_error = || {
             (
                 CookieJar::new(),
-                self.error_url(LOGIN_RESULT_PARAM, "server_error"),
+                self.error_url(&ResultPage::Login, "server_error"),
             )
         };
 
@@ -407,7 +393,7 @@ impl OAuthService {
                 }
                 return (
                     CookieJar::new(),
-                    self.error_url(LOGIN_RESULT_PARAM, e.reason()),
+                    self.error_url(&ResultPage::Login, e.reason()),
                 );
             }
         };
@@ -447,7 +433,7 @@ impl OAuthService {
             AppError::RegistrationPaused => "registration_paused",
             _ => "server_error",
         };
-        (CookieJar::new(), self.error_url(LOGIN_RESULT_PARAM, reason))
+        (CookieJar::new(), self.error_url(&ResultPage::Login, reason))
     }
 
     fn sign_up_jar(&self, jar: CookieJar, profile: &GoogleProfile) -> AppResult<CookieJar> {
@@ -492,19 +478,7 @@ impl OAuthService {
         user_id: Uuid,
         profile: &GoogleProfile,
         client: &ClientInfo,
-    ) -> String {
-        let active = sqlx::query_scalar!(
-            r#"SELECT NOT suspended AS "active!" FROM accounts WHERE id = $1"#,
-            user_id
-        )
-        .fetch_optional(&self.db)
-        .await;
-        match active {
-            Ok(Some(true)) => {}
-            Ok(_) => return self.error_url(LINK_RESULT_PARAM, "session_expired"),
-            Err(_) => return self.error_url(LINK_RESULT_PARAM, "server_error"),
-        }
-
+    ) -> Result<&'static str, &'static str> {
         let linked = self
             .link_google(user_id, profile, GoogleLinkVia::Settings, client)
             .await;
@@ -517,13 +491,13 @@ impl OAuthService {
                     user_id,
                     SecurityNotice::GoogleLinked,
                 );
-                self.app_result_url(LINK_RESULT_PARAM, "success")
+                Ok("linked")
             }
             Err(e) => {
                 if let LinkError::Database(db_err) = &e {
                     tracing::error!(error = %db_err, "failed to link google account");
                 }
-                self.error_url(LINK_RESULT_PARAM, e.reason())
+                Err(e.reason())
             }
         }
     }
@@ -559,9 +533,21 @@ impl OAuthService {
         Ok(())
     }
 
-    /// Where a link or confirmation started in the app's settings returns.
-    fn app_result_url(&self, param: &str, result: &str) -> String {
-        format!("{}/?{param}={result}", self.config.app_origin)
+    /// Where a round trip from the page of an account action returns.
+    fn account_action_url(
+        &self,
+        action: AccountAction,
+        result: &str,
+        reason: Option<&str>,
+    ) -> String {
+        let reason = reason
+            .map(|reason| format!("&reason={reason}"))
+            .unwrap_or_default();
+        format!(
+            "{}/account/{}?{ACCOUNT_ACTION_RESULT_PARAM}={result}{reason}",
+            self.config.issuer,
+            action.as_str()
+        )
     }
 
     /// Where a sign-in at the auth client returns, keeping the authorization
@@ -576,15 +562,18 @@ impl OAuthService {
         )
     }
 
-    /// A sign-in reports to the auth client; a link or confirmation, which the
-    /// app started, to the app.
-    fn error_url(&self, param: &str, reason: &str) -> String {
-        let base = if param == LOGIN_RESULT_PARAM {
-            &self.config.issuer
-        } else {
-            &self.config.app_origin
-        };
-        format!("{base}/?{param}=error&reason={reason}")
+    /// A sign-in reports to the auth client's sign-in, an account action to
+    /// its page.
+    fn error_url(&self, page: &ResultPage, reason: &str) -> String {
+        match page {
+            ResultPage::Login => format!(
+                "{}/?{LOGIN_RESULT_PARAM}=error&reason={reason}",
+                self.config.issuer
+            ),
+            ResultPage::AccountAction(action) => {
+                self.account_action_url(*action, "error", Some(reason))
+            }
+        }
     }
 
     /// Creates the account a new Google user confirmed after the callback.
@@ -967,12 +956,20 @@ mod tests {
     }
 
     #[test]
-    fn link_intent_keeps_its_user_through_the_state_cookie() {
-        let user_id = Uuid::new_v4();
+    fn account_action_intent_keeps_its_action_through_the_state_cookie() {
+        let action_id = Uuid::new_v4();
 
         assert!(matches!(
-            round_trip(OAuthIntent::Link { user_id }),
-            OAuthIntent::Link { user_id: decoded } if decoded == user_id
+            round_trip(OAuthIntent::AccountAction {
+                action_id,
+                action: AccountAction::Google,
+                google: GoogleUse::Link,
+            }),
+            OAuthIntent::AccountAction {
+                action_id: decoded,
+                action: AccountAction::Google,
+                google: GoogleUse::Link,
+            } if decoded == action_id
         ));
         assert!(matches!(
             round_trip(OAuthIntent::Login { request: None }),
@@ -1011,18 +1008,25 @@ mod tests {
         assert!(decode_pending_claims(&sign_up, b"another-secret").is_none());
     }
 
-    #[test]
-    fn link_results_return_to_the_settings_flow() {
+    #[tokio::test]
+    async fn account_action_results_return_to_the_actions_page() {
+        let service = OAuthService::from_state(&AppState::for_tests());
+        let issuer = &service.config.issuer;
+
         assert_eq!(
-            OAuthIntent::Login { request: None }.result_param(),
-            LOGIN_RESULT_PARAM
+            service.account_action_url(AccountAction::Passkey, "second-factor", None),
+            format!("{issuer}/account/passkey?google=second-factor")
         );
         assert_eq!(
-            OAuthIntent::Link {
-                user_id: Uuid::new_v4()
-            }
-            .result_param(),
-            LINK_RESULT_PARAM
+            service.error_url(
+                &ResultPage::AccountAction(AccountAction::Google),
+                "google_account_taken"
+            ),
+            format!("{issuer}/account/google?google=error&reason=google_account_taken")
+        );
+        assert_eq!(
+            service.error_url(&ResultPage::Login, "access_denied"),
+            format!("{issuer}/?auth=error&reason=access_denied")
         );
     }
 }

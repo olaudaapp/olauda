@@ -6,7 +6,6 @@
     "clear": "Leeren",
     "confirm": "Bestätigen",
     "continue": "Weiter",
-    "copy": "Kopieren",
     "create": "Erstellen",
     "delete": "Löschen",
     "discard": "Verwerfen",
@@ -19,7 +18,6 @@
     "learn_more": "Mehr erfahren",
     "load_more": "Mehr laden",
     "more": "Mehr",
-    "next": "Weiter",
     "next_month": "Nächster Monat",
     "previous_month": "Vorheriger Monat",
     "refresh": "Aktualisieren",
@@ -32,7 +30,6 @@
     "turn_on": "Einschalten"
   },
   "states": {
-    "copied": "Kopiert",
     "loading": "Wird geladen…",
     "saving": "Wird gespeichert…"
   },

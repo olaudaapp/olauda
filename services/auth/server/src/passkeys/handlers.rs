@@ -43,48 +43,6 @@ pub async fn list_passkeys(
     ))
 }
 
-/// A new passkey is a lasting way in, so adding one needs a recent sign-in:
-/// otherwise a stolen session could outlive its own revocation. Finishing only
-/// redeems the registration started here.
-#[utoipa::path(
-    post,
-    path = "/passkeys/registration/start",
-    tag = "internal",
-    responses((status = 200, body = PasskeyRegistrationDto)),
-)]
-pub async fn start_registration(
-    State(state): State<AppState>,
-    RecentAuth(user): RecentAuth,
-) -> AppResult<Json<PasskeyRegistrationDto>> {
-    let options = PasskeyService::from_state(&state)
-        .start_registration(user.user_id)
-        .await?;
-
-    Ok(Json(PasskeyRegistrationDto { options }))
-}
-
-#[utoipa::path(
-    post,
-    path = "/passkeys/registration/finish",
-    tag = "internal",
-    request_body = FinishRegistrationDto,
-    responses((status = 201, body = PasskeySummary)),
-)]
-pub async fn finish_registration(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    ValidatedJson(dto): ValidatedJson<FinishRegistrationDto>,
-) -> AppResult<(StatusCode, Json<PasskeySummary>)> {
-    let name = PasskeyName::parse(&dto.name)?;
-
-    let passkey = PasskeyService::from_state(&state)
-        .finish_registration(user.user_id, name, &dto.credential, &client)
-        .await?;
-
-    Ok((StatusCode::CREATED, Json(passkey)))
-}
-
 #[utoipa::path(
     patch,
     path = "/passkeys/{id}",

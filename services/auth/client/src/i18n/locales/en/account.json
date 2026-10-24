@@ -9,5 +9,93 @@
         "dark": "Dark"
       }
     }
+  },
+  "security": {
+    "title": "Account Security"
+  },
+  "titles": {
+    "confirm": "Confirm It’s You",
+    "two-factor": "Turn On Two-Factor Authentication",
+    "recovery-codes": "Create New Recovery Codes",
+    "passkey": "Add Passkey",
+    "google": "Link Google Account"
+  },
+  "expired": {
+    "title": "Link Expired",
+    "description": "Start the change again in Olauda."
+  },
+  "confirm": {
+    "description": "This change affects the security of your account.",
+    "second_factor": "Also enter the code from your authenticator app.",
+    "second_factor_after_google": "Google confirmed it’s you. Now enter the code from your authenticator app."
+  },
+  "fields": {
+    "current_password": "Current Password"
+  },
+  "password": {
+    "change": {
+      "title": "Change Password",
+      "description": "Enter your current password and choose a new one."
+    },
+    "set_up": {
+      "title": "Set Password",
+      "description": "Your account has no password yet. To set one, a confirmation code is sent to {email}.",
+      "code_sent": "A code was sent to {email}. If it doesn’t arrive, check your spam folder."
+    }
+  },
+  "two_factor": {
+    "scan_description": "Scan the QR code with your authenticator app, such as Google Authenticator.",
+    "qr_code": "QR code for setting up two-factor authentication",
+    "manual": "Or enter this code manually:",
+    "valid_for": "Valid for {time}",
+    "enter_code_description": "Enter the 6-digit code from your authenticator app to finish the setup."
+  },
+  "recovery_codes": {
+    "title": "Recovery Codes",
+    "description": "Use these codes to sign in if you can’t use your authenticator app. Each code works only once. Keep them somewhere safe, since they’re shown only now.",
+    "renew_description": "Your current recovery codes stop working.",
+    "file_header": "Olauda recovery codes. Each code works only once.",
+    "saved": "I stored the codes somewhere safe."
+  },
+  "passkeys": {
+    "description": "Sign in with your fingerprint, face, or device PIN instead of a password. The passkey is saved on this device or in your password manager.",
+    "unsupported": "This browser doesn’t support passkeys. Add one in another browser.",
+    "device": "{browser} on {os}",
+    "default_name": "Passkey"
+  },
+  "google": {
+    "description": "Sign in with your Google account instead of your password. The Google account may use another email address.",
+    "linked": "Your account is already linked to a Google account."
+  },
+  "actions": {
+    "confirm_with_google": "Confirm with Google",
+    "turn_on": "Turn On",
+    "restart_setup": "Start Again",
+    "regenerate_recovery_codes": "Create New Codes",
+    "add_passkey": "Add Passkey",
+    "link_google": "Link Google Account"
+  },
+  "errors": {
+    "load": "Couldn’t load the page.",
+    "return": "Couldn’t return to Olauda.",
+    "confirm": "Couldn’t confirm it’s you.",
+    "confirm_with_google": "Couldn’t confirm with Google.",
+    "password_wrong": "The password is wrong.",
+    "second_factor_missing": "Enter the code from your authenticator app.",
+    "locked": "Too many wrong attempts. Try again in a minute. | Too many wrong attempts. Try again in {count} minutes.",
+    "current_password_missing": "Enter your current password.",
+    "new_password_missing": "Enter a new password.",
+    "new_password_unchanged": "Choose a password different from your current one.",
+    "change_password": "Couldn’t change the password.",
+    "set_password": "Couldn’t set the password.",
+    "start_two_factor_setup": "Couldn’t start the two-factor setup.",
+    "turn_on_two_factor": "Couldn’t turn on two-factor authentication.",
+    "two_factor_setup_expired": "The setup has expired. Start again.",
+    "copy_recovery_codes": "Couldn’t copy the codes. Download them instead.",
+    "regenerate_recovery_codes": "Couldn’t create new recovery codes.",
+    "add_passkey": "Couldn’t add the passkey.",
+    "link_google": "Couldn’t link the Google account.",
+    "google_already_linked": "Your account is already linked to a Google account.",
+    "google_account_mismatch": "This Google account isn’t linked to your account."
   }
 }

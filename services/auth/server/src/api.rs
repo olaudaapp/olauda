@@ -4,10 +4,10 @@
 //! generated from it.
 
 use crate::{
-    auth,
+    account_actions, auth,
     common::{origin_check::require_own_origin, rate_limit},
     error::ErrorBody,
-    internal, mfa, oauth, oidc, passkeys, reauth,
+    internal, mfa, oauth, oidc, passkeys,
     state::AppState,
 };
 use axum::{
@@ -61,6 +61,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(auth::routes::auth_client_router())
         .merge(passkeys::routes::auth_client_router())
         .merge(oauth::routes::auth_client_router())
+        .merge(account_actions::routes::auth_client_router())
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             require_own_origin,
@@ -72,7 +73,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(mfa::routes::internal_router())
         .merge(passkeys::routes::internal_router())
         .merge(oauth::routes::internal_router())
-        .merge(reauth::routes::internal_router())
+        .merge(account_actions::routes::internal_router())
         .merge(internal::routes::router());
 
     let (router, mut doc) = OpenApiRouter::with_openapi(ApiDoc::openapi())

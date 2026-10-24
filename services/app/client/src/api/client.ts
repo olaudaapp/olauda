@@ -19,9 +19,6 @@ export const API_BASE_URL: string = import.meta.env.VITE_API_URL || '';
 const PLATFORM_HEADER = 'x-client-platform';
 const VERSION_HEADER = 'x-client-version';
 const REFRESH_PATH = '/auth/refresh';
-// The confirmation dialog's own requests: waiting on a confirmation from
-// inside it would never settle.
-const REAUTH_PATH_PREFIX = '/auth/reauth';
 const REFRESH_LOCK = 'auth-refresh';
 const LAST_REFRESH_KEY = 'auth:last-refresh';
 // Bounds how long other tabs can be stuck waiting on the refresh lock.
@@ -103,11 +100,7 @@ async function sendWithSession(request: Request): Promise<Response> {
     announce(error);
 
     // Only once, so a confirmation that does not take cannot loop.
-    if (
-      !reauthed &&
-      !path.startsWith(REAUTH_PATH_PREFIX) &&
-      isReauthRequired(error)
-    ) {
+    if (!reauthed && isReauthRequired(error)) {
       reauthed = true;
       if (await requestReauth()) continue;
       return response;

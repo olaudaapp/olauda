@@ -83,6 +83,7 @@ by the API itself on every request.
 | `GET /userinfo` | OIDC userinfo for an access token |
 | `GET /logout` | OIDC RP-initiated logout (`end_session_endpoint`) |
 | `/auth/*` | JSON API of the auth client (same origin only), and Google's start and callback |
+| `/auth/account-action*` | The pages of account actions: opening one with its ticket, and the steps it takes (same origin only) |
 | `/internal/*` | Service API for `olauda-api`, bearer service token |
 
 ## Flows
@@ -105,10 +106,16 @@ verifies the stored access token. An expired access token answers `401` with
 code `AUTH_REQUIRED`; the app calls `POST /auth/refresh`, and the API rotates
 the tokens at the AS under a row lock, so parallel tabs refresh once.
 
-**Native sign-in.** The app opens `/authorize` in the system browser with
-PKCE. The AS redirects to `https://app.olauda.com/app/callback`, which the
-operating system hands to the app as a universal link (iOS) or app link
-(Android). The debug builds (`com.olauda.app.debug`) use
+**Native sign-in.** The app opens `/authorize` with PKCE in the system's
+browser for signing in: `ASWebAuthenticationSession` on iOS, an Auth Tab on
+Android (`AuthSession`, a plugin the app brings itself). The AS redirects to
+`https://app.olauda.com/app/callback`, which that browser hands straight back
+to the app, without asking whether to open it: iOS (17.4 and later) checks the
+domain's `webcredentials`, Android its `assetlinks.json`. Older iOS versions
+show the page in Safari, and a browser without Auth Tabs in a Custom Tab; the
+link then reaches the app as a universal link (iOS) or app link (Android). On
+iOS the session is ephemeral: the app keeps its own session and needs none of
+Safari's cookies, and iOS opens the page without a prompt. The debug builds (`com.olauda.app.debug`) use
 `/app/debug/callback`, so they install beside the store apps without either
 catching the other's sign-ins; the app's domain vouches for each build
 separately. The app checks `state` and `iss`, exchanges the code at `/token`,
@@ -135,19 +142,53 @@ Without it, a browser whose session was ended from another device would get a
 new code at `/authorize` at once and be signed in again without anyone
 signing in.
 
-**Account settings.** The settings stay in the app. The API exposes the same
-endpoints as before and forwards security-relevant ones (password, two-factor
-authentication, passkeys, Google link, sessions, confirmation, deletion) to
-the AS's internal API with a service token, naming the user and session. The
-AS enforces recent authentication itself, from the session's
-`authenticated_at`.
+**Account settings.** The settings stay in the app, but whatever the user
+enters for them (a password, a code, a passkey, Google) reaches only the AS.
+The app shows the state and takes the changes that need no such entry
+(signing out devices, removing a passkey or the password, turning off
+two-factor authentication, unlinking Google, deleting the account); the API
+forwards them to the AS's internal API with a service token, naming the user
+and session. The AS enforces recent authentication itself, from the session's
+`authenticated_at`, and answers `403 REAUTH_REQUIRED` when it lapsed.
+
+**Account actions.** Everything that takes a credential is an account action
+on the AS's own pages: confirming who the user is, changing or setting the
+password, turning on two-factor authentication, new recovery codes, adding a
+passkey, linking Google. The app asks the API for one
+(`POST /auth/account-actions`), which forwards it for the user and session
+(`POST /internal/account-actions`) and gets a link back
+(`/auth/account-action?ticket=…`). The ticket is random, stored hashed, valid
+for five minutes and redeemable once: the browser that opens the link gets the
+`__Host-account_action` cookie instead (30 minutes, bound to that action, user
+and session) and lands on the auth client's page `/account/<action>`. A step
+of another action is refused, and so is any step once the session ended. The
+page asks the user to confirm who they are first wherever the change adds a
+way into the account (password with second factor, passkey, or Google with
+second factor); a confirmation renews the session's `authenticated_at`, which
+also lets the app repeat the action that asked for it. The password is the
+exception: changing it asks for the current one, and setting a first one for
+an emailed code.
+
+The outcome goes back to the app only, never elsewhere: the AS refuses a
+return address off the app's origin. The web app opens the page in a window of
+its own from the click that asked for it; the page posts the outcome to that
+window (`postMessage` to the app's origin, checked against the AS's origin
+there) and closes. If the browser blocks the window, the app goes there
+itself and the page returns to the app's address with `accountAction` and
+`outcome` in the query. The native apps open it like a sign-in and get the
+outcome back in their callback link. Every change of how an account signs in
+(a password, a passkey, a Google link, two-factor authentication, recovery
+codes) is announced by triggers like a session change
+(`services/auth/db/migrations/0006_account_actions.sql`), so every open screen
+of the account updates. Passkeys are only ever entered at the AS, so it
+accepts WebAuthn ceremonies from its own origin alone.
 
 ## Origins, CORS and CSRF
 
 | Service | CORS origins (credentials) | CSRF |
 |---|---|---|
 | API | `https://app.olauda.com`, `capacitor://localhost`, `https://localhost` | A changing request that carries cookies must come from the app's exact `Origin`. |
-| AS | `capacitor://localhost`, `https://localhost` for `/token` and `/revoke` (no credentials) | The auth client's API only accepts requests from its own exact `Origin`. |
+| AS | `capacitor://localhost`, `https://localhost` for `/token` and `/revoke` (no credentials) | The auth client's API, account actions included, only accepts requests from its own exact `Origin`. |
 
 ## App versions
 
@@ -170,7 +211,8 @@ has to follow at least every three weeks.
 
 The auth client (`services/auth/client/`) is a Vite app of its own, served by its own
 container on the auth domain: sign-in, sign-up, the second factor, the
-password reset and the error page of a request that cannot be answered. It
+password reset, the error page of a request that cannot be answered, and the
+pages of account actions. It
 talks only to the AS, through the typed client of `src/api/schema.d.ts`,
 generated from `services/auth/server/openapi.json`. The app's `/login` and `/register`
 routes only leave for it.

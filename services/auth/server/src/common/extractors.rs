@@ -1,4 +1,5 @@
 use crate::{
+    account_actions::service::{AccountActionService, ActiveAccountAction},
     common::tokens::{self, ACCESS_TOKEN_TYPE, ACCOUNTS_SCOPE, Expected, ServiceClaims},
     config::{MFA_PENDING_COOKIE, REAUTH_WINDOW, chrono_ttl},
     error::{AppError, AppResult},
@@ -103,7 +104,13 @@ where
     }
 }
 
-async fn load_session(db: &PgPool, user_id: Uuid, session_id: Uuid) -> AppResult<Option<AuthUser>> {
+/// The user in a live session of theirs, or `None` once it ended or the
+/// account was suspended.
+pub async fn load_session(
+    db: &PgPool,
+    user_id: Uuid,
+    session_id: Uuid,
+) -> AppResult<Option<AuthUser>> {
     let row = sqlx::query!(
         r#"SELECT max(t.authenticated_at) AS "authenticated_at!"
            FROM accounts a
@@ -140,11 +147,42 @@ where
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let user = AuthUser::from_request_parts(parts, state).await?;
 
-        if Utc::now() - user.authenticated_at > chrono_ttl(REAUTH_WINDOW) {
+        if recent_until(&user).is_none() {
             return Err(AppError::ReauthRequired);
         }
 
         Ok(Self(user))
+    }
+}
+
+/// Until when the user's last proof of who they are counts for a sensitive
+/// action, or `None` once it lapsed.
+pub fn recent_until(user: &AuthUser) -> Option<DateTime<Utc>> {
+    let until = user.authenticated_at + chrono_ttl(REAUTH_WINDOW);
+    (until > Utc::now()).then_some(until)
+}
+
+/// The account action whose page the browser shows, as its cookie names it.
+#[derive(Debug, Clone)]
+pub struct AccountActionCaller(pub ActiveAccountAction);
+
+impl<S> FromRequestParts<S> for AccountActionCaller
+where
+    AppState: FromRef<S>,
+    S: Send + Sync,
+{
+    type Rejection = AppError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
+        let jar = CookieJar::from_request_parts(parts, state)
+            .await
+            .map_err(|_| AppError::AccountActionExpired)?;
+
+        let active = AccountActionService::from_state(&AppState::from_ref(state))
+            .active(&jar)
+            .await?;
+
+        Ok(Self(active))
     }
 }
 

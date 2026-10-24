@@ -604,10 +604,7 @@ mod tests {
     fn relying_party() -> Webauthn {
         crate::passkeys::relying_party(&WebauthnConfig {
             rp_id: "olauda.com".into(),
-            rp_origins: vec![
-                Url::parse("https://auth.olauda.com").unwrap(),
-                Url::parse("https://app.olauda.com").unwrap(),
-            ],
+            rp_origin: Url::parse("https://auth.olauda.com").unwrap(),
         })
         .unwrap()
     }
@@ -663,10 +660,7 @@ mod tests {
     fn an_origin_outside_the_rp_id_is_refused() {
         let config = WebauthnConfig {
             rp_id: "olauda.com".into(),
-            rp_origins: vec![
-                Url::parse("https://auth.olauda.com").unwrap(),
-                Url::parse("https://evil.example").unwrap(),
-            ],
+            rp_origin: Url::parse("https://evil.example").unwrap(),
         };
 
         assert!(crate::passkeys::relying_party(&config).is_err());

@@ -120,14 +120,10 @@ describe('api', () => {
     }));
     const signOuts = countSignOuts();
 
-    const change = client.unwrap(
-      client.default.POST('/auth/change-password', {
-        body: { currentPassword: 'wrong', newPassword: 'a new password' },
-      }),
-    );
+    const signOut = client.unwrap(client.default.POST('/auth/logout-others'));
 
-    await expect(change).rejects.toMatchObject({ code: 'INCORRECT_PASSWORD' });
-    expect(pathsOf(requests)).toEqual(['/auth/change-password']);
+    await expect(signOut).rejects.toMatchObject({ code: 'INCORRECT_PASSWORD' });
+    expect(pathsOf(requests)).toEqual(['/auth/logout-others']);
     expect(signOuts()).toBe(0);
   });
 

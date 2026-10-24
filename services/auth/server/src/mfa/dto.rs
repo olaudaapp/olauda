@@ -1,1 +1,1 @@
-pub use crate::common::account::{MfaCodeDto, MfaSetupDto, MfaStatusDto, RecoveryCodesDto};
+pub use crate::common::account::{MfaSetupDto, MfaStatusDto, RecoveryCodesDto};

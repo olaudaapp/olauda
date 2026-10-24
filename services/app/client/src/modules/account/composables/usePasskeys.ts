@@ -1,11 +1,6 @@
 import { computed, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import {
-  browserSupportsWebAuthn,
-  sendSignal,
-  startRegistration,
-} from '@simplewebauthn/browser';
+import { sendSignal } from '@simplewebauthn/browser';
 import api, { unwrap } from '@/api/client';
 import type { PasskeyList, PasskeySummary } from '@/api/schema';
 import {
@@ -16,8 +11,6 @@ import {
   isPasskeyDismissed,
   passkeyErrorMessage,
 } from '@/modules/auth/utils/passkeyErrors';
-import { creationOptions } from '@/modules/auth/utils/passkeyOptions';
-import { parseUserAgent } from '@/common/utils/userAgent';
 import { useToast } from '@/common/composables/useToast';
 
 export type PasskeyActionResult =
@@ -40,13 +33,14 @@ function signalAcceptedPasskeys(list: PasskeyList): void {
   });
 }
 
-/** Manages the signed-in user's passkeys in the account settings. */
+/**
+ * Manages the signed-in user's passkeys in the account settings. Adding one
+ * is an account action at the authorization server.
+ */
 export function usePasskeys() {
-  const { t } = useI18n();
   const toast = useToast();
   const queryClient = useQueryClient();
 
-  const supported = browserSupportsWebAuthn();
   const list = useQuery(passkeysQuery());
   const passkeys = computed(() => list.data.value?.passkeys ?? []);
 
@@ -58,29 +52,6 @@ export function usePasskeys() {
 
   const changed = () =>
     queryClient.invalidateQueries({ queryKey: accountKeys.all });
-
-  function defaultPasskeyName(): string {
-    const { browser, os } = parseUserAgent(navigator.userAgent);
-    if (browser && os) return t('account.sessions.device', { browser, os });
-    return os ?? browser ?? t('account.passkeys.default_name');
-  }
-
-  const add = useMutation({
-    mutationFn: async () => {
-      const registration = await unwrap(
-        api.POST('/passkeys/registration/start'),
-      );
-      const credential = await startRegistration({
-        optionsJSON: creationOptions(registration),
-      });
-      return unwrap(
-        api.POST('/passkeys/registration/finish', {
-          body: { name: defaultPasskeyName(), credential },
-        }),
-      );
-    },
-    onSettled: changed,
-  });
 
   const rename = useMutation({
     mutationFn: ({
@@ -125,12 +96,10 @@ export function usePasskeys() {
   }
 
   return {
-    supported,
     passkeys,
     loading: list.isPending,
     loadFailed: list.isError,
     fetchPasskeys: () => list.refetch(),
-    addPasskey: () => settle(add.mutateAsync(), 'account.errors.add_passkey'),
     renamePasskey: (passkey: PasskeySummary, name: string) =>
       settle(
         rename.mutateAsync({ passkey, name }),

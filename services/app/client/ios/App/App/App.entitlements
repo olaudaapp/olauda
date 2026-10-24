@@ -2,13 +2,16 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Opens https://app.olauda.com/app/callback (the debug build:
-	     /app/debug/callback) in the app, where a sign-in in the system
-	     browser comes back (src/api/nativeSession.ts). The domain serves
-	     apple-app-site-association for it (nginx/render-app-links.sh). -->
+	<!-- The app's domain, which serves apple-app-site-association for it
+	     (nginx/render-app-links.sh). applinks opens
+	     https://app.olauda.com/app/callback (the debug build:
+	     /app/debug/callback) in the app; webcredentials lets the system's
+	     browser for signing in hand that link straight back
+	     (AuthSessionPlugin.swift, src/api/nativeSession.ts). -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:app.olauda.com</string>
+		<string>webcredentials:app.olauda.com</string>
 	</array>
 </dict>
 </plist>

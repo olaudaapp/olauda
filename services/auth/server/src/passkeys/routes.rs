@@ -14,16 +14,10 @@ pub fn auth_client_router() -> OpenApiRouter<AppState> {
         .layer(rate_limit::per_client(60, Duration::from_secs(1)))
 }
 
-/// Passkeys in the app's settings, passed on by the API.
+/// Passkeys in the app's settings, passed on by the API. Adding one is an
+/// account action.
 pub fn internal_router() -> OpenApiRouter<AppState> {
-    let registration = OpenApiRouter::new()
-        .routes(routes!(start_registration))
-        .routes(routes!(finish_registration))
-        .layer(rate_limit::per_client(10, Duration::from_secs(2)));
-
-    let normal = OpenApiRouter::new()
+    OpenApiRouter::new()
         .routes(routes!(list_passkeys))
-        .routes(routes!(rename_passkey, remove_passkey));
-
-    OpenApiRouter::new().merge(registration).merge(normal)
+        .routes(routes!(rename_passkey, remove_passkey))
 }

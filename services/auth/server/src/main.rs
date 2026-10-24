@@ -1,3 +1,4 @@
+mod account_actions;
 mod api;
 mod auth;
 mod common;

@@ -57,6 +57,11 @@ pub enum AppError {
     #[error("Please confirm it's you to continue.")]
     ReauthRequired,
 
+    /// The page of an account action outlived it, or the session it was
+    /// started in ended; the user starts the action again in the app.
+    #[error("This page has expired. Please start again in the app.")]
+    AccountActionExpired,
+
     /// Too many wrong passwords while confirming an action.
     #[error("Too many incorrect attempts. Please try again later.")]
     ReauthLocked { retry_after: chrono::TimeDelta },
@@ -177,6 +182,9 @@ impl IntoResponse for AppError {
             // A 403, not a 401: the session is valid, and a 401 would send the
             // client to refresh it instead of asking the user to confirm.
             AppError::ReauthRequired => coded(StatusCode::FORBIDDEN, ErrorCode::ReauthRequired),
+            AppError::AccountActionExpired => {
+                coded(StatusCode::GONE, ErrorCode::AccountActionExpired)
+            }
             AppError::ReauthLocked { retry_after } => {
                 return too_many_requests(
                     message,

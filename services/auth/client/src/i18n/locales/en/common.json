@@ -2,10 +2,16 @@
   "actions": {
     "back": "Back",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "next": "Next",
+    "retry": "Try Again",
+    "copy": "Copy",
+    "download": "Download",
+    "done": "Done"
   },
   "states": {
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "copied": "Copied"
   },
   "select": {
     "placeholder": "Select"

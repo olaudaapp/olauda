@@ -41,18 +41,11 @@ pub fn auth_client_router() -> OpenApiRouter<AppState> {
         .merge(normal)
 }
 
-/// Passwords and sessions, managed by the API on the user's behalf. The
-/// limits apply to the user's address, which the API passes on.
+/// The password and sessions, managed by the API on the user's behalf.
+/// Setting or changing the password is an account action.
 pub fn internal_router() -> OpenApiRouter<AppState> {
-    let sensitive = OpenApiRouter::new()
-        .routes(routes!(request_password_setup_code))
-        .routes(routes!(set_password))
-        .layer(rate_limit::per_client(30, Duration::from_secs(3)));
-
     OpenApiRouter::new()
-        .merge(sensitive)
         .routes(routes!(delete_account))
-        .routes(routes!(change_password))
         .routes(routes!(remove_password))
         .routes(routes!(get_sign_in_methods))
         .routes(routes!(logout_all))
