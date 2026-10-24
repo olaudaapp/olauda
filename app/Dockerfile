@@ -49,6 +49,13 @@ RUN apk add --no-cache --virtual .render-deps gettext-envsubst \
 COPY --from=builder /app/out /usr/share/nginx/html
 COPY nginx/default.conf /etc/nginx/http.d/default.conf
 
+# The app's domain vouches for the native apps (render-app-links.sh); the
+# login UI's build sets neither value and serves no such files.
+ARG APPLE_TEAM_ID
+ARG ANDROID_CERT_SHA256
+COPY nginx/render-app-links.sh /tmp/render-app-links.sh
+RUN /tmp/render-app-links.sh /usr/share/nginx/html && rm /tmp/render-app-links.sh
+
 EXPOSE 80
 STOPSIGNAL SIGQUIT
 CMD ["nginx", "-g", "daemon off;"]

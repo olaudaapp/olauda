@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Olauda</string>
+    <string name="title_activity_main">Olauda</string>
+    <string name="package_name">com.olauda.app</string>
+    <string name="custom_url_scheme">com.olauda.app</string>
+</resources>
