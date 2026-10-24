@@ -1,6 +1,7 @@
 //! One-time codes that prove control of an account's email address. A
-//! password reset and the first password of a Google-only account both redeem
-//! them, as both grant the same thing: a password for that address. Sign-ups
+//! password reset and the first password of an account signed up with Google
+//! or Apple both redeem them, as both grant the same thing: a password for
+//! that address. Sign-ups
 //! are confirmed with the same kind of code (see
 //! [`email_verification`](super::email_verification)).
 //!

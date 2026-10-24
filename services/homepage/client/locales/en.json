@@ -192,7 +192,7 @@
         },
         {
           "q": "How do I keep my account safe?",
-          "a": "Sign in with a password, Google or a passkey, and turn on two-factor authentication with any authenticator app. You can see every device you're signed in on and sign them out."
+          "a": "Sign in with a password, Google, Apple or a passkey, and turn on two-factor authentication with any authenticator app. You can see every device you're signed in on and sign them out."
         },
         {
           "q": "I'm under 16. Can I use Olauda?",
@@ -286,7 +286,7 @@
         "title": "Account and security",
         "body": "Your account is protected by a confirmed email address, optional two-factor authentication and an overview of every device you're signed in on.",
         "items": [
-          ["Sign in", "Password, Google or passkey"],
+          ["Sign in", "Password, Google, Apple or passkey"],
           ["Two-factor", "Any authenticator app, with recovery codes as a backup"],
           ["Devices", "See where you're signed in and sign out remotely"],
           ["Your data", "Export everything as a ZIP file at any time"],

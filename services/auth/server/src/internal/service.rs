@@ -11,6 +11,7 @@ use crate::{
         RecoveryCodeRecord, SecurityEventEntry, Session, SignInDayDto, SignUpPreferences,
     },
     mfa::service::disable_mfa,
+    oauth::apple,
     oidc::browser_session,
     state::AppState,
 };
@@ -97,11 +98,16 @@ impl InternalService {
         TokenService::from_state(&self.state)
             .revoke_all_for_user(&mut tx, user_id, ACCOUNT_DELETED, None)
             .await?;
+        let apple_link = apple::link_of(&mut tx, user_id).await?;
         sqlx::query!(r#"DELETE FROM accounts WHERE id = $1"#, user_id)
             .execute(&mut *tx)
             .await?;
 
         tx.commit().await?;
+
+        if let Some(link) = apple_link {
+            apple::Revoker::from_state(&self.state).revoke_in_background(link);
+        }
         Ok(())
     }
 
@@ -155,22 +161,27 @@ impl InternalService {
         Ok(rows)
     }
 
-    /// One scan of the accounts, with the passkey and Google lookups served by
-    /// the indexes on `user_id`.
+    /// One scan of the accounts, with the passkey, Google and Apple lookups
+    /// served by the indexes on `user_id`.
     pub async fn security_stats(&self) -> AppResult<AccountSecurityStatsDto> {
         let row = sqlx::query!(
             r#"SELECT COUNT(*) FILTER (WHERE NOT mfa AND NOT passkey) AS "neither!",
                       COUNT(*) FILTER (WHERE mfa AND NOT passkey) AS "mfa_only!",
                       COUNT(*) FILTER (WHERE passkey AND NOT mfa) AS "passkey_only!",
                       COUNT(*) FILTER (WHERE mfa AND passkey) AS "both!",
-                      COUNT(*) FILTER (WHERE NOT google) AS "not_linked!",
-                      COUNT(*) FILTER (WHERE google AND password) AS "linked!",
-                      COUNT(*) FILTER (WHERE google AND NOT password) AS "google_only!"
+                      COUNT(*) FILTER (WHERE NOT google) AS "google_not_linked!",
+                      COUNT(*) FILTER (WHERE google AND password) AS "google_linked!",
+                      COUNT(*) FILTER (WHERE google AND NOT password) AS "google_only!",
+                      COUNT(*) FILTER (WHERE NOT apple) AS "apple_not_linked!",
+                      COUNT(*) FILTER (WHERE apple AND password) AS "apple_linked!",
+                      COUNT(*) FILTER (WHERE apple AND NOT password) AS "apple_only!"
                FROM (SELECT a.mfa_enabled AND a.mfa_secret IS NOT NULL AS mfa,
                             a.password_hash IS NOT NULL AS password,
                             EXISTS (SELECT 1 FROM passkeys p WHERE p.user_id = a.id) AS passkey,
                             EXISTS (SELECT 1 FROM oauth_accounts o
-                                    WHERE o.user_id = a.id AND o.provider = 'google') AS google
+                                    WHERE o.user_id = a.id AND o.provider = 'google') AS google,
+                            EXISTS (SELECT 1 FROM oauth_accounts o
+                                    WHERE o.user_id = a.id AND o.provider = 'apple') AS apple
                      FROM accounts a) accounts"#
         )
         .fetch_one(&self.state.db)
@@ -181,9 +192,12 @@ impl InternalService {
             mfa_only: row.mfa_only,
             passkey_only: row.passkey_only,
             both: row.both,
-            google_not_linked: row.not_linked,
-            google_linked: row.linked,
+            google_not_linked: row.google_not_linked,
+            google_linked: row.google_linked,
             google_only: row.google_only,
+            apple_not_linked: row.apple_not_linked,
+            apple_linked: row.apple_linked,
+            apple_only: row.apple_only,
         })
     }
 

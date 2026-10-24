@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE account_actions\n               SET second_factor_provider = $2, second_factor_due_until = $3\n               WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0b21972d3fa1b96f298c6ccb6b36134086838a3051d06a3589b9a1119ba2ce35"
+}

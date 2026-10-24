@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com und die App unter app.olauda.com. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 23. Oktober 2026"
+            "Stand: 24. Oktober 2026"
           ]
         },
         {
@@ -48,10 +48,11 @@
             "den Zeitpunkt der Registrierung und der letzten Anmeldung,",
             "ob die Zwei-Faktor-Authentifizierung aktiv ist, das dafür nötige Geheimnis (verschlüsselt) und deine Wiederherstellungscodes (nur als Hash), jeweils mit dem Zeitpunkt, zu dem sie erstellt und verwendet wurden,",
             "deine Passkeys: ihren öffentlichen Schlüssel, ihre Kennung und ihren Namen sowie wann sie hinzugefügt und zuletzt verwendet wurden. Der private Schlüssel verlässt dein Gerät nie,",
-            "bei Anmeldung mit Google deine Google-Konto-ID und die E-Mail-Adresse dieses Google-Kontos."
+            "bei Anmeldung mit Google deine Google-Konto-ID und die E-Mail-Adresse dieses Google-Kontos,",
+            "bei Anmeldung mit Apple deine Apple-Account-ID, die E-Mail-Adresse, die Apple dafür übermittelt (deine eigene oder eine Weiterleitungsadresse), und ein Token, das Apple für die Verknüpfung ausstellt, verschlüsselt."
           ],
           "outro": [
-            "Wir schicken dir nur E-Mails, die für dein Konto nötig sind: den Bestätigungscode nach der Registrierung, Codes zum Zurücksetzen oder Festlegen deines Passworts und Sicherheitshinweise, sobald sich etwas am Schutz deines Kontos ändert, zum Beispiel wenn dein Passwort geändert wird, die Zwei-Faktor-Authentifizierung ein- oder ausgeschaltet wird oder ein Passkey oder ein Google-Konto hinzukommt oder entfernt wird. Newsletter oder Werbung verschicken wir nicht.",
+            "Wir schicken dir nur E-Mails, die für dein Konto nötig sind: den Bestätigungscode nach der Registrierung, Codes zum Zurücksetzen oder Festlegen deines Passworts und Sicherheitshinweise, sobald sich etwas am Schutz deines Kontos ändert, zum Beispiel wenn dein Passwort geändert wird, die Zwei-Faktor-Authentifizierung ein- oder ausgeschaltet wird oder ein Passkey, ein Google-Konto oder ein Apple Account hinzukommt oder entfernt wird. Newsletter oder Werbung verschicken wir nicht.",
             "Ohne E-Mail-Adresse können wir kein Konto anlegen. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
           ]
         },
@@ -95,11 +96,20 @@
           ]
         },
         {
+          "title": "Anmeldung mit Apple",
+          "paragraphs": [
+            "Du kannst dich mit deinem Apple Account registrieren und anmelden. Dazu leiten wir dich zu Apple weiter (Apple Distribution International Limited, Hollyhill Industrial Estate, Hollyhill, Cork, Irland). Apple übermittelt uns deine Apple-Account-ID, deine E-Mail-Adresse und ob Apple sie bestätigt hat. Wenn du deine E-Mail-Adresse verbirgst, übermittelt Apple stattdessen eine Weiterleitungsadresse, die unsere E-Mails an dich weiterleitet. Deinen Namen und weitere Daten fragen wir nicht ab.",
+            "Apple stellt außerdem ein Token für die Verknüpfung aus. Wir speichern es verschlüsselt und nutzen es nur, um Apple mitzuteilen, wenn du die Verknüpfung aufhebst oder dein Konto löschst, damit Apple die Verknüpfung ebenfalls beendet.",
+            "Was Apple bei der Anmeldung verarbeitet, regelt Apples eigene Datenschutzerklärung. Dabei können Daten an die Apple Inc. in den USA übermittelt werden, die unter dem EU-US Data Privacy Framework zertifiziert ist.",
+            "Die Anmeldung mit Apple ist freiwillig; du kannst dich genauso mit E-Mail-Adresse und Passwort registrieren. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO."
+          ]
+        },
+        {
           "title": "Anmeldungen und Sicherheit",
           "paragraphs": ["Zum Schutz deines Kontos und des Dienstes speichern wir:"],
           "items": [
             "für jede Anmeldung (Sitzung) IP-Adresse, Browserkennung und Zeitpunkte. In den Kontoeinstellungen zeigen wir dir daraus deine angemeldeten Geräte mit ungefährem Ort. Den Ort ermitteln wir mit einer Datenbank auf unserem eigenen Server, die IP-Adresse geben wir dafür nicht weiter;",
-            "ein Sicherheitsprotokoll mit IP-Adresse und Browserkennung: Anmeldungen, fehlgeschlagene Anmeldeversuche und Abmeldungen, Änderungen an Passwort, Passkeys, Zwei-Faktor-Authentifizierung und der Verknüpfung mit Google, den Export und die Löschung deines Kontos, das Erstellen und Löschen von Gruppen, Einladungen, Änderungen an Mitgliedschaften, Rollen und Gruppenrechten sowie alle Aktionen von Admins."
+            "ein Sicherheitsprotokoll mit IP-Adresse und Browserkennung: Anmeldungen, fehlgeschlagene Anmeldeversuche und Abmeldungen, Änderungen an Passwort, Passkeys, Zwei-Faktor-Authentifizierung und den Verknüpfungen mit Google und Apple, den Export und die Löschung deines Kontos, das Erstellen und Löschen von Gruppen, Einladungen, Änderungen an Mitgliedschaften, Rollen und Gruppenrechten sowie alle Aktionen von Admins."
           ],
           "outro": [
             "So erkennen und verhindern wir Missbrauch und unbefugte Zugriffe. Rechtsgrundlage ist unser berechtigtes Interesse an der Sicherheit des Dienstes (Art. 6 Abs. 1 lit. f DSGVO).",
@@ -134,7 +144,7 @@
             "Wir verwenden nur Cookies und lokalen Speicher, die für den Betrieb technisch nötig sind oder eine Einstellung speichern, die du gewählt hast (§ 25 Abs. 2 Nr. 2 TDDDG). Tracking- oder Werbe-Cookies setzen wir nicht."
           ],
           "items": [
-            "App, Anmeldung: access_token (15 Minuten), refresh_token (7 Tage), csrf_token (28 Tage, Schutz vor gefälschten Anfragen), mfa_pending_token (5 Minuten, während der Zwei-Faktor-Abfrage), oauth_state_token und oauth_pending_token (10 bzw. 15 Minuten, während der Anmeldung mit Google).",
+            "App, Anmeldung: access_token (15 Minuten), refresh_token (7 Tage), csrf_token (28 Tage, Schutz vor gefälschten Anfragen), mfa_pending_token (5 Minuten, während der Zwei-Faktor-Abfrage), oauth_state_token und oauth_pending_token (10 bzw. 15 Minuten, während der Anmeldung mit Google oder Apple).",
             "App, lokaler Speicher im Browser: Sprache, Farbschema, Zeitpunkt der letzten Sitzungsverlängerung und, bis du angemeldet bist, ein geöffneter Einladungslink (höchstens 24 Stunden).",
             "Website: i18n_locale (Sprache, 1 Jahr), nuxt-homepage-color-mode (Farbschema, 1 Jahr), cookie_notice_dismissed (Hinweis geschlossen, 180 Tage)."
           ]
@@ -158,7 +168,7 @@
           "title": "Löschung deines Kontos",
           "paragraphs": [
             "Du kannst dein Konto jederzeit in den Kontoeinstellungen löschen. Wenn du Eigentümer einer Gruppe bist, musst du sie vorher übertragen oder löschen.",
-            "Beim Löschen entfernen wir sofort deine Kontodaten, Sitzungen, Gruppenmitgliedschaften, privaten Aufgaben, die Verknüpfung mit Google und dein Aktivitätsprotokoll. Kopien davon in den Datenbank-Sicherungen löschen wir mit deren Ablauf nach acht Wochen.",
+            "Beim Löschen entfernen wir sofort deine Kontodaten, Sitzungen, Gruppenmitgliedschaften, privaten Aufgaben, die Verknüpfungen mit Google und Apple und dein Aktivitätsprotokoll; Apple teilen wir mit, dass die Verknüpfung beendet ist. Kopien davon in den Datenbank-Sicherungen löschen wir mit deren Ablauf nach acht Wochen.",
             "Aufgaben und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Einträge im Sicherheitsprotokoll löschen wir nach Ablauf ihrer Frist von 90 Tagen, Meldungen nach ihrer Bearbeitung."
           ]
         },

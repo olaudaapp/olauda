@@ -1,6 +1,7 @@
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import api, { unwrap } from '@/api/client';
+import type { AccountAction } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import { accountActionFinished } from '@/modules/account/composables/useAccountAction';
 import { authErrorMessage } from '@/modules/auth/utils/authErrors';
@@ -12,6 +13,14 @@ import {
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
+/** The providers an account can be linked to; linking is an account action. */
+export type IdentityProvider = Extract<AccountAction, 'google' | 'apple'>;
+
+const UNLINK_ERROR_KEYS: Record<IdentityProvider, string> = {
+  google: 'auth.errors.unlink_google',
+  apple: 'auth.errors.unlink_apple',
+};
+
 /**
  * The reasons a sign-in comes back with that the user can act on. Any other
  * reason is a failure on the way and gets the generic message.
@@ -21,13 +30,13 @@ const REASON_KEYS: Partial<Record<string, string>> = {
   expired: 'auth.errors.session_expired',
 };
 
-// The user cancelled on Google's side, which is their choice and no error.
+// The user cancelled at Google or Apple, which is their choice and no error.
 const CANCELLED = 'access_denied';
 
 /**
  * What comes back to the app from the authorization server in the address:
  * a sign-in that failed, or an account action the app left for in place.
- * Also unlinking Google, which takes nothing the user enters.
+ * Also unlinking Google or Apple, which takes nothing the user enters.
  */
 export function useOAuth() {
   const { t } = useI18n();
@@ -92,14 +101,20 @@ export function useOAuth() {
     }
   }
 
-  async function unlinkGoogleAccount(): Promise<ActionResult> {
+  async function unlinkAccount(
+    provider: IdentityProvider,
+  ): Promise<ActionResult> {
     try {
-      await unwrap(api.DELETE('/auth/google/unlink'));
+      await unwrap(
+        provider === 'google'
+          ? api.DELETE('/auth/google/unlink')
+          : api.DELETE('/auth/apple/unlink'),
+      );
       return { ok: true };
     } catch (err: unknown) {
       return {
         ok: false,
-        error: authErrorMessage(err, t('auth.errors.unlink_google')),
+        error: authErrorMessage(err, t(UNLINK_ERROR_KEYS[provider])),
       };
     }
   }
@@ -107,6 +122,6 @@ export function useOAuth() {
   return {
     handleOAuthReturn,
     reportSignInFailure,
-    unlinkGoogleAccount,
+    unlinkAccount,
   };
 }

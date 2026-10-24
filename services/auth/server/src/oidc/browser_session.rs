@@ -25,7 +25,7 @@ pub enum AuthMethod {
     OneTimePassword,
     /// A passkey: a hardware-bound key that verified the user.
     Passkey,
-    /// Google vouched for the user.
+    /// Google or Apple vouched for the user.
     Federated,
     /// More than one factor was used.
     MultiFactor,

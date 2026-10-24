@@ -29,8 +29,6 @@ async function open(choice: 'sign-in' | 'sign-up'): Promise<void> {
       </p>
     </div>
 
-    <!-- TODO: Sign in with Apple, which App Store review requires next to
-         Google, comes later and goes here. -->
     <BaseButton
       type="button"
       variant="action"

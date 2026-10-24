@@ -71,6 +71,9 @@ pub struct AccountSecurityStatsDto {
     pub google_not_linked: i64,
     pub google_linked: i64,
     pub google_only: i64,
+    pub apple_not_linked: i64,
+    pub apple_linked: i64,
+    pub apple_only: i64,
 }
 
 /// Sign-ins on one day, for the superadmin's daily activity.

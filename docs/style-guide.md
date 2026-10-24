@@ -93,6 +93,7 @@ One term per concept, in both languages.
 | file | Datei | Not "image" when any file type works. |
 | date (of a task) | Datum | German never says "fällig". |
 | two-factor authentication | Zwei-Faktor-Authentifizierung | |
+| Google account, Apple Account | Google-Konto, Apple Account | Each provider's own name. "Sign In with Google" / "Mit Apple anmelden" name the provider alone. |
 | recovery code | Wiederherstellungscode | |
 | turn on, turn off | einschalten, ausschalten | Never enable, disable. |
 | ban, unban | sperren, entsperren | Never "lift ban" / "bannen". |

@@ -1100,6 +1100,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/apple/unlink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Also revokes the link at Apple. */
+        delete: operations["unlink_apple_account"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/providers": {
         parameters: {
             query?: never;
@@ -1127,8 +1144,8 @@ export interface paths {
         put?: never;
         /**
          * The page of the authorization server that takes what the user enters
-         *     for a security change (a password, a code, a passkey, Google), for this
-         *     user and session. Confirming who the user is renews the session there;
+         *     for a security change (a password, a code, a passkey, Google or Apple),
+         *     for this user and session. Confirming who the user is renews the session there;
          *     every other change reaches the app through the authorization server's
          *     notices.
          */
@@ -2066,7 +2083,7 @@ export interface components {
          *     that takes whatever the user enters for it.
          * @enum {string}
          */
-        AccountAction: "confirm" | "password" | "two-factor" | "recovery-codes" | "passkey" | "google";
+        AccountAction: "confirm" | "password" | "two-factor" | "recovery-codes" | "passkey" | "google" | "apple";
         /** @description The page that takes the action; it works once, for a few minutes. */
         AccountActionLinkDto: {
             url: string;
@@ -2110,7 +2127,8 @@ export interface components {
          */
         AccountSecurityDto: {
             secondFactor: components["schemas"]["SecondFactorBreakdown"];
-            google: components["schemas"]["GoogleBreakdown"];
+            google: components["schemas"]["ProviderBreakdown"];
+            apple: components["schemas"]["ProviderBreakdown"];
         };
         /**
          * @description A part of the recipient's own account.
@@ -2351,7 +2369,10 @@ export interface components {
             courses: components["schemas"]["CourseSelectionDto"][];
             personalized: boolean;
             mfaEnabled: boolean;
-            /** @description Google-only accounts have no password until they set one. */
+            /**
+             * @description Accounts signed up with Google or Apple have no password until they
+             *     set one.
+             */
             hasPassword: boolean;
             preferences: components["schemas"]["PreferencesDto"];
             /** @description The user's pseudonym, the same in every group. */
@@ -2563,20 +2584,6 @@ export interface components {
         FileDto: components["schemas"]["FileContentDto"] & {
             /** @description The name it was uploaded under, if the client sent a usable one. */
             name?: string | null;
-        };
-        GoogleBreakdown: {
-            /** Format: int64 */
-            notLinked: number;
-            /**
-             * Format: int64
-             * @description Google linked next to a password.
-             */
-            linked: number;
-            /**
-             * Format: int64
-             * @description No password: the account signs in with Google or a passkey only.
-             */
-            googleOnly: number;
         };
         GroupAvatarUploadDto: {
             /** Format: uuid */
@@ -2999,6 +3006,22 @@ export interface components {
             /** @default [] */
             dismissedNotices: components["schemas"]["DismissibleNotice"][];
         };
+        /** @description How the accounts use one provider, Google or Apple. */
+        ProviderBreakdown: {
+            /** Format: int64 */
+            notLinked: number;
+            /**
+             * Format: int64
+             * @description The provider linked next to a password.
+             */
+            linked: number;
+            /**
+             * Format: int64
+             * @description No password: the account signs in with the provider, another one or a
+             *     passkey only.
+             */
+            withoutPassword: number;
+        };
         RenamePasskeyDto: {
             name: string;
         };
@@ -3195,6 +3218,7 @@ export interface components {
             password: boolean;
             passkeys: number;
             google: boolean;
+            apple: boolean;
             /** @description Not a way to sign in, but what each of them asks for in addition. */
             twoFactor: boolean;
         };
@@ -3569,7 +3593,6 @@ export type EventLogPage = components['schemas']['EventLogPage'];
 export type EventSource = components['schemas']['EventSource'];
 export type FileContentDto = components['schemas']['FileContentDto'];
 export type FileDto = components['schemas']['FileDto'];
-export type GoogleBreakdown = components['schemas']['GoogleBreakdown'];
 export type GroupAvatarUploadDto = components['schemas']['GroupAvatarUploadDto'];
 export type GroupInviteDto = components['schemas']['GroupInviteDto'];
 export type GroupMemberDto = components['schemas']['GroupMemberDto'];
@@ -3616,6 +3639,7 @@ export type PdfDto = components['schemas']['PdfDto'];
 export type Permission = components['schemas']['Permission'];
 export type PlatformTopic = components['schemas']['PlatformTopic'];
 export type PreferencesDto = components['schemas']['PreferencesDto'];
+export type ProviderBreakdown = components['schemas']['ProviderBreakdown'];
 export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];
 export type ReplaceScheduleDto = components['schemas']['ReplaceScheduleDto'];
 export type ReportDto = components['schemas']['ReportDto'];
@@ -6054,6 +6078,33 @@ export interface operations {
         };
     };
     unlink_google_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    unlink_apple_account: {
         parameters: {
             query?: never;
             header?: never;

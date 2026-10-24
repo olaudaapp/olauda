@@ -1,4 +1,4 @@
-use crate::auth::sign_in_methods::SignInMethods;
+use crate::{auth::sign_in_methods::SignInMethods, oauth::provider::IdentityProvider};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
@@ -19,6 +19,8 @@ pub enum AccountAction {
     Passkey,
     /// Links a Google account.
     Google,
+    /// Links an Apple Account.
+    Apple,
 }
 
 impl AccountAction {
@@ -30,6 +32,7 @@ impl AccountAction {
             Self::RecoveryCodes => "recovery-codes",
             Self::Passkey => "passkey",
             Self::Google => "google",
+            Self::Apple => "apple",
         }
     }
 
@@ -41,6 +44,7 @@ impl AccountAction {
             Self::RecoveryCodes,
             Self::Passkey,
             Self::Google,
+            Self::Apple,
         ]
         .into_iter()
         .find(|action| action.as_str() == stored)
@@ -96,8 +100,9 @@ pub struct AccountActionStateDto {
     pub methods: SignInMethods,
     /// The user confirms who they are before the action, or as the action.
     pub confirmation_due: bool,
-    /// Google confirmed the user, and the account's second factor is due.
-    pub second_factor_due: bool,
+    /// The provider that confirmed the user while the account's second
+    /// factor is due.
+    pub second_factor_due: Option<IdentityProvider>,
 }
 
 /// How the user left the page.
@@ -145,6 +150,7 @@ mod tests {
             AccountAction::RecoveryCodes,
             AccountAction::Passkey,
             AccountAction::Google,
+            AccountAction::Apple,
         ] {
             assert_eq!(AccountAction::parse(action.as_str()), Some(action));
             assert_eq!(

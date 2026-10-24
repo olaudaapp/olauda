@@ -15,7 +15,10 @@ use crate::{
     },
     error::{AppError, AppResult},
     mfa::service::MfaService,
-    oauth::service::{GoogleUse, OAuthIntent, OAuthService},
+    oauth::{
+        provider::IdentityProvider,
+        service::{AccountActionStep, OAuthIntent, OAuthService},
+    },
     passkeys::service::{PasskeyName, PasskeyService},
     reauth::service::ReauthService,
     state::AppState,
@@ -193,10 +196,38 @@ pub async fn confirm_with_google(
     jar: CookieJar,
     AccountActionCaller(active): AccountActionCaller,
 ) -> AppResult<(CookieJar, Redirect)> {
-    to_google(&state, jar, &active, GoogleUse::Confirm)
+    to_provider(
+        &state,
+        jar,
+        &active,
+        IdentityProvider::Google,
+        AccountActionStep::Confirm,
+    )
 }
 
-/// The second factor of an account that Google just confirmed.
+/// Sends the browser to Apple to confirm who the user is; it returns to
+/// the action's page.
+#[utoipa::path(
+    get,
+    path = "/auth/account-action/confirm/apple",
+    tag = "account-action",
+    responses((status = 307, description = "Redirect to Apple")),
+)]
+pub async fn confirm_with_apple(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    AccountActionCaller(active): AccountActionCaller,
+) -> AppResult<(CookieJar, Redirect)> {
+    to_provider(
+        &state,
+        jar,
+        &active,
+        IdentityProvider::Apple,
+        AccountActionStep::Confirm,
+    )
+}
+
+/// The second factor of an account that Google or Apple just confirmed.
 #[utoipa::path(
     post,
     path = "/auth/account-action/confirm/second-factor",
@@ -210,12 +241,12 @@ pub async fn confirm_second_factor(
     client: ClientInfo,
     ValidatedJson(proof): ValidatedJson<SecondFactorProof>,
 ) -> AppResult<StatusCode> {
-    if !active.second_factor_due() {
+    let Some(provider) = active.second_factor_due() else {
         return Err(AppError::ReauthRequired);
-    }
+    };
 
     ReauthService::from_state(&state)
-        .finish_google(&active.user, &proof, &client)
+        .finish_provider(&active.user, provider, &proof, &client)
         .await?;
     AccountActionService::from_state(&state)
         .second_factor_given(&active)
@@ -433,24 +464,52 @@ pub async fn link_google(
     jar: CookieJar,
     AccountActionCaller(active): AccountActionCaller,
 ) -> AppResult<(CookieJar, Redirect)> {
-    active.require(AccountAction::Google)?;
-    active.require_recent_sign_in()?;
-
-    to_google(&state, jar, &active, GoogleUse::Link)
+    link_provider(&state, jar, &active, IdentityProvider::Google)
 }
 
-fn to_google(
+/// A linked Apple Account is a lasting way in, so it needs a confirmed
+/// session. The browser returns to the action's page.
+#[utoipa::path(
+    get,
+    path = "/auth/account-action/apple/link",
+    tag = "account-action",
+    responses((status = 307, description = "Redirect to Apple")),
+)]
+pub async fn link_apple(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    AccountActionCaller(active): AccountActionCaller,
+) -> AppResult<(CookieJar, Redirect)> {
+    link_provider(&state, jar, &active, IdentityProvider::Apple)
+}
+
+fn link_provider(
     state: &AppState,
     jar: CookieJar,
     active: &ActiveAccountAction,
-    google: GoogleUse,
+    provider: IdentityProvider,
 ) -> AppResult<(CookieJar, Redirect)> {
-    let (url, state_cookie) =
-        OAuthService::from_state(state).build_google_auth_url(OAuthIntent::AccountAction {
+    active.require(provider.link_action())?;
+    active.require_recent_sign_in()?;
+
+    to_provider(state, jar, active, provider, AccountActionStep::Link)
+}
+
+fn to_provider(
+    state: &AppState,
+    jar: CookieJar,
+    active: &ActiveAccountAction,
+    provider: IdentityProvider,
+    step: AccountActionStep,
+) -> AppResult<(CookieJar, Redirect)> {
+    let (url, state_cookie) = OAuthService::from_state(state).build_auth_url(
+        provider,
+        OAuthIntent::AccountAction {
             action_id: active.id,
             action: active.action,
-            google,
-        })?;
+            step,
+        },
+    )?;
 
     Ok((jar.add(state_cookie), Redirect::temporary(&url)))
 }

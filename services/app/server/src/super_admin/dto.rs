@@ -198,7 +198,8 @@ pub struct BrowserOpens {
 #[serde(rename_all = "camelCase")]
 pub struct AccountSecurityDto {
     pub second_factor: SecondFactorBreakdown,
-    pub google: GoogleBreakdown,
+    pub google: ProviderBreakdown,
+    pub apple: ProviderBreakdown,
 }
 
 /// Authenticator app (TOTP) and passkeys, each on its own or both.
@@ -211,14 +212,16 @@ pub struct SecondFactorBreakdown {
     pub both: i64,
 }
 
+/// How the accounts use one provider, Google or Apple.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GoogleBreakdown {
+pub struct ProviderBreakdown {
     pub not_linked: i64,
-    /// Google linked next to a password.
+    /// The provider linked next to a password.
     pub linked: i64,
-    /// No password: the account signs in with Google or a passkey only.
-    pub google_only: i64,
+    /// No password: the account signs in with the provider, another one or a
+    /// passkey only.
+    pub without_password: i64,
 }
 
 /// Every account, superadmins included, by when it last opened the app. The

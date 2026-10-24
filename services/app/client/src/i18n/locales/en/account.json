@@ -104,11 +104,11 @@
     "description": "Lets you sign in with your email address.",
     "description_unset": "Your account has no password yet. Set one to sign in without a connected account.",
     "remove": {
-      "description": "Also sign in with a passkey or Google? Without a password, there’s nothing to phish or guess."
+      "description": "Also sign in with a passkey, Google, or Apple? Without a password, there’s nothing to phish or guess."
     },
     "confirm_remove": {
       "title": "Remove Password?",
-      "description": "Afterward, you sign in only with a passkey or Google, and all other devices are signed out. You can set a new password at any time."
+      "description": "Afterward, you sign in only with a passkey, Google, or Apple, and all other devices are signed out. You can set a new password at any time."
     }
   },
   "passkeys": {

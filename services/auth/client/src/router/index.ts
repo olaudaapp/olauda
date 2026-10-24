@@ -4,9 +4,9 @@ import i18n from '@/i18n';
 
 /**
  * The pages of the authorization server's origin: signing in and up, and
- * the account actions the app hands over. Google sends a sign-in's results
- * to `/`, which keeps them in the query for the sign-in to read, and an
- * account action's to its page.
+ * the account actions the app hands over. Google and Apple send a
+ * sign-in's results to `/`, which keeps them in the query for the sign-in to
+ * read, and an account action's to its page.
  */
 const routes: RouteRecordRaw[] = [
   {

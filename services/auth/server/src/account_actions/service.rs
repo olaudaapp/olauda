@@ -1,6 +1,6 @@
 //! Account actions: security changes the app hands over to this server, so
 //! that whatever the user enters for them (a password, a code, a passkey,
-//! Google) reaches only this server, never the API or the app.
+//! Google or Apple) reaches only this server, never the API or the app.
 //!
 //! The API asks for an action for the user and the session it acts in and
 //! gets a link with a ticket. The browser that opens it redeems the ticket
@@ -19,6 +19,7 @@ use crate::{
         chrono_ttl,
     },
     error::{AppError, AppResult},
+    oauth::provider::IdentityProvider,
     state::AppState,
 };
 use axum_extra::extract::{
@@ -40,7 +41,14 @@ pub struct ActiveAccountAction {
     pub action: AccountAction,
     pub user: AuthUser,
     pub return_to: AccountActionReturn,
-    second_factor_due_until: Option<DateTime<Utc>>,
+    second_factor_due: Option<SecondFactorDue>,
+}
+
+/// A provider confirmed the user, and the account's second factor follows.
+#[derive(Debug, Clone, Copy)]
+struct SecondFactorDue {
+    after: IdentityProvider,
+    until: DateTime<Utc>,
 }
 
 impl ActiveAccountAction {
@@ -64,9 +72,11 @@ impl ActiveAccountAction {
         }
     }
 
-    pub fn second_factor_due(&self) -> bool {
-        self.second_factor_due_until
-            .is_some_and(|until| until > Utc::now())
+    /// The provider that confirmed the user, while the second factor is due.
+    pub fn second_factor_due(&self) -> Option<IdentityProvider> {
+        self.second_factor_due
+            .filter(|due| due.until > Utc::now())
+            .map(|due| due.after)
     }
 }
 
@@ -173,11 +183,12 @@ impl AccountActionService {
         self.by_id(row.id).await
     }
 
-    /// The action a Google round trip started from, which the browser's
+    /// The action a provider round trip started from, which the browser's
     /// state cookie vouches for.
     pub async fn by_id(&self, id: Uuid) -> AppResult<ActiveAccountAction> {
         let row = sqlx::query!(
-            r#"SELECT user_id, family_id, action, return_to, second_factor_due_until
+            r#"SELECT user_id, family_id, action, return_to, second_factor_provider,
+                      second_factor_due_until
                FROM account_actions WHERE id = $1 AND expires_at > now()"#,
             id
         )
@@ -192,13 +203,19 @@ impl AccountActionService {
         let user = load_session(&self.state.db, row.user_id, row.family_id)
             .await?
             .ok_or(AppError::AccountActionExpired)?;
+        let second_factor_due = row
+            .second_factor_provider
+            .as_deref()
+            .and_then(IdentityProvider::parse)
+            .zip(row.second_factor_due_until)
+            .map(|(after, until)| SecondFactorDue { after, until });
 
         Ok(ActiveAccountAction {
             id,
             action,
             user,
             return_to,
-            second_factor_due_until: row.second_factor_due_until,
+            second_factor_due,
         })
     }
 
@@ -220,12 +237,19 @@ impl AccountActionService {
         })
     }
 
-    /// Google confirmed the user; the account's second factor follows on the
-    /// page.
-    pub async fn await_second_factor(&self, active: &ActiveAccountAction) -> AppResult<()> {
+    /// `provider` confirmed the user; the account's second factor follows on
+    /// the page.
+    pub async fn await_second_factor(
+        &self,
+        active: &ActiveAccountAction,
+        provider: IdentityProvider,
+    ) -> AppResult<()> {
         sqlx::query!(
-            r#"UPDATE account_actions SET second_factor_due_until = $2 WHERE id = $1"#,
+            r#"UPDATE account_actions
+               SET second_factor_provider = $2, second_factor_due_until = $3
+               WHERE id = $1"#,
             active.id,
+            provider.as_str(),
             Utc::now() + chrono_ttl(REAUTH_PENDING_TTL),
         )
         .execute(&self.state.db)
@@ -235,7 +259,9 @@ impl AccountActionService {
 
     pub async fn second_factor_given(&self, active: &ActiveAccountAction) -> AppResult<()> {
         sqlx::query!(
-            r#"UPDATE account_actions SET second_factor_due_until = NULL WHERE id = $1"#,
+            r#"UPDATE account_actions
+               SET second_factor_provider = NULL, second_factor_due_until = NULL
+               WHERE id = $1"#,
             active.id,
         )
         .execute(&self.state.db)
@@ -289,7 +315,8 @@ fn cookie(value: String) -> Cookie<'static> {
     c.set_http_only(true);
     c.set_secure(true);
     c.set_path("/");
-    // Lax: the cookie has to come along when Google sends the browser back.
+    // Lax: the cookie has to come along when a provider sends the browser
+    // back.
     c.set_same_site(SameSite::Lax);
     c.set_max_age(cookie::time::Duration::seconds(
         chrono_ttl(ACCOUNT_ACTION_TTL).num_seconds(),

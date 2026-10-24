@@ -33,7 +33,8 @@ pub enum AppError {
     MfaChallengeExpired,
 
     /// Too many wrong passwords at sign-in in a row; the password accepts none
-    /// until the lock ends, while passkeys, Google and a reset still work.
+    /// until the lock ends, while passkeys, Google, Apple and a reset still
+    /// work.
     #[error("Too many incorrect passwords. Please try again later.")]
     LoginLocked { retry_after: chrono::TimeDelta },
 

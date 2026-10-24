@@ -177,6 +177,8 @@ pub enum SecurityNotice {
     PasskeyRemoved,
     GoogleLinked,
     GoogleUnlinked,
+    AppleLinked,
+    AppleUnlinked,
 }
 
 struct NoticeText {
@@ -232,7 +234,7 @@ impl SecurityNotice {
                 "Das Passwort deines Kontos wurde entfernt",
                 "Dein Olauda-Konto hat kein Passwort mehr.",
                 &[
-                    "Soeben wurde das Passwort deines Kontos entfernt. Du meldest dich jetzt mit einem Passkey oder mit Google an. Alle anderen Geräte wurden abgemeldet.",
+                    "Soeben wurde das Passwort deines Kontos entfernt. Du meldest dich jetzt mit einem Passkey, Google oder Apple an. Alle anderen Geräte wurden abgemeldet.",
                     ADVICE_DE,
                 ],
             ),
@@ -240,7 +242,7 @@ impl SecurityNotice {
                 "The password of your account was removed",
                 "Your Olauda account no longer has a password.",
                 &[
-                    "The password of your account was just removed. You now sign in with a passkey or with Google. All other devices were signed out.",
+                    "The password of your account was just removed. You now sign in with a passkey, Google, or Apple. All other devices were signed out.",
                     ADVICE_EN,
                 ],
             ),
@@ -401,6 +403,38 @@ impl SecurityNotice {
                 "Your Olauda account was unlinked from Google.",
                 &[
                     "Your account was just unlinked from Google. Signing in with Google is no longer possible.",
+                    ADVICE_EN,
+                ],
+            ),
+            (Self::AppleLinked, Locale::De) => (
+                "Apple Account verknüpft",
+                "Dein Olauda-Konto wurde mit einem Apple Account verknüpft.",
+                &[
+                    "Soeben wurde dein Konto mit einem Apple Account verknüpft. Damit kann man sich mit Apple anmelden.",
+                    ADVICE_DE,
+                ],
+            ),
+            (Self::AppleLinked, Locale::En) => (
+                "Apple Account linked",
+                "Your Olauda account was linked to an Apple Account.",
+                &[
+                    "Your account was just linked to an Apple Account, which can now be used to sign in.",
+                    ADVICE_EN,
+                ],
+            ),
+            (Self::AppleUnlinked, Locale::De) => (
+                "Apple Account getrennt",
+                "Die Verknüpfung deines Olauda-Kontos mit Apple wurde aufgehoben.",
+                &[
+                    "Soeben wurde die Verknüpfung deines Kontos mit Apple aufgehoben. Eine Anmeldung mit Apple ist nicht mehr möglich.",
+                    ADVICE_DE,
+                ],
+            ),
+            (Self::AppleUnlinked, Locale::En) => (
+                "Apple Account unlinked",
+                "Your Olauda account was unlinked from Apple.",
+                &[
+                    "Your account was just unlinked from Apple. Signing in with Apple is no longer possible.",
                     ADVICE_EN,
                 ],
             ),

@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
-import AuthGoogleSignUpModal from '@/modules/auth/components/AuthGoogleSignUpModal.vue';
-import { useGoogleSignIn } from '@/modules/auth/composables/useGoogleSignIn';
+import AuthProviderSignUpModal from '@/modules/auth/components/AuthProviderSignUpModal.vue';
+import { useProviderSignIn } from '@/modules/auth/composables/useProviderSignIn';
 import {
   continueAuthorization,
   rememberAuthorizationRequest,
 } from '@/modules/auth/utils/authorization';
 
-const { showSignUpModal, handleGoogleReturn, closeSignUpModal } =
-  useGoogleSignIn();
+const {
+  showSignUpModal,
+  signUpProvider,
+  handleProviderReturn,
+  closeSignUpModal,
+} = useProviderSignIn();
 
 // Read from the landing URL before the router rewrites it.
 rememberAuthorizationRequest();
@@ -19,7 +23,7 @@ function removeInitialLoadingScreen() {
 }
 
 onMounted(() => {
-  handleGoogleReturn();
+  handleProviderReturn();
   requestAnimationFrame(removeInitialLoadingScreen);
 });
 </script>
@@ -28,8 +32,9 @@ onMounted(() => {
   <div class="flex flex-col min-h-dvh">
     <router-view />
 
-    <AuthGoogleSignUpModal
+    <AuthProviderSignUpModal
       :open="showSignUpModal"
+      :provider="signUpProvider"
       @signed-up="continueAuthorization"
       @cancel="closeSignUpModal"
     />

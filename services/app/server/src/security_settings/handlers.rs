@@ -404,6 +404,27 @@ pub async fn unlink_google_account(
     Ok(StatusCode::NO_CONTENT)
 }
 
+/// Also revokes the link at Apple.
+#[utoipa::path(
+    delete,
+    path = "/auth/apple/unlink",
+    tag = "oauth",
+    responses((status = 204)),
+)]
+pub async fn unlink_apple_account(
+    State(state): State<AppState>,
+    user: AuthUser,
+    client: ClientInfo,
+) -> AppResult<StatusCode> {
+    let forward = Forward::new(&state, &user, &client);
+    forward
+        .execute::<()>(Method::DELETE, "/auth/apple/unlink", None)
+        .await?;
+    forward.security_changed().await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
 #[utoipa::path(
     get,
     path = "/auth/providers",
@@ -423,8 +444,8 @@ pub async fn get_linked_providers(
 }
 
 /// The page of the authorization server that takes what the user enters
-/// for a security change (a password, a code, a passkey, Google), for this
-/// user and session. Confirming who the user is renews the session there;
+/// for a security change (a password, a code, a passkey, Google or Apple),
+/// for this user and session. Confirming who the user is renews the session there;
 /// every other change reaches the app through the authorization server's
 /// notices.
 #[utoipa::path(

@@ -242,10 +242,15 @@ impl SuperAdminService {
                 passkey_only: stats.passkey_only,
                 both: stats.both,
             },
-            google: GoogleBreakdown {
+            google: ProviderBreakdown {
                 not_linked: stats.google_not_linked,
                 linked: stats.google_linked,
-                google_only: stats.google_only,
+                without_password: stats.google_only,
+            },
+            apple: ProviderBreakdown {
+                not_linked: stats.apple_not_linked,
+                linked: stats.apple_linked,
+                without_password: stats.apple_only,
             },
         })
     }

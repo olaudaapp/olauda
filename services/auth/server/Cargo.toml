@@ -66,4 +66,5 @@ webauthn-rs-proto = "0.5.5"
 utoipa = { version = "6.0.0", features = ["axum_extras", "uuid", "chrono", "preserve_order", "preserve_path_order", "non_strict_integers"] }
 utoipa-axum = "0.3.0"
 ed25519-dalek = { version = "2.2", features = ["pkcs8", "pem"] }
+p256 = { version = "0.13", features = ["pkcs8", "pem"] }
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }

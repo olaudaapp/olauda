@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import AuthGoogleIcon from './AuthGoogleIcon.vue';
+import type { IdentityProvider } from '@/api/schema';
 import AuthTermsCheckbox from './AuthTermsCheckbox.vue';
-import { useGoogleSignIn } from '@/modules/auth/composables/useGoogleSignIn';
+import { useProviderSignIn } from '@/modules/auth/composables/useProviderSignIn';
+import { providerIcons } from '@/modules/auth/utils/providers';
 
 const props = defineProps<{
   open: boolean;
+  provider: IdentityProvider;
 }>();
 
 const emit = defineEmits<{
@@ -14,8 +16,13 @@ const emit = defineEmits<{
   (e: 'cancel'): void;
 }>();
 
+const DESCRIPTION_KEYS: Record<IdentityProvider, string> = {
+  google: 'auth.provider_sign_up.description_google',
+  apple: 'auth.provider_sign_up.description_apple',
+};
+
 const { t } = useI18n();
-const { signUpWithGoogle } = useGoogleSignIn();
+const { signUp } = useProviderSignIn();
 
 const acceptedTerms = ref(false);
 const submitting = ref(false);
@@ -35,7 +42,7 @@ async function submit() {
   submitting.value = true;
   errorMsg.value = '';
 
-  const result = await signUpWithGoogle();
+  const result = await signUp();
 
   submitting.value = false;
 
@@ -57,15 +64,15 @@ async function submit() {
     :close-button="false"
     @cancel="emit('cancel')"
   >
-    <template #title>{{ t('auth.google_sign_up.title') }}</template>
+    <template #title>{{ t('auth.provider_sign_up.title') }}</template>
 
     <template #content>
       <div class="flex flex-col items-center my-4">
-        <AuthGoogleIcon :size="40" />
+        <component :is="providerIcons[provider]" :size="40" />
       </div>
 
       <div class="text-sm text-on-ghost-muted">
-        {{ t('auth.google_sign_up.description') }}
+        {{ t(DESCRIPTION_KEYS[provider]) }}
       </div>
 
       <AuthTermsCheckbox v-model="acceptedTerms" class="mb-4" />

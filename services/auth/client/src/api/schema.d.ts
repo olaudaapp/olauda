@@ -421,26 +421,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/google/signup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Finishes a Google sign-up the callback could not complete on its own: the
-         *     user has to accept the terms before an account is created.
-         */
-        post: operations["sign_up_with_google"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/auth/google/callback": {
         parameters: {
             query?: never;
@@ -455,6 +435,44 @@ export interface paths {
         get: operations["handle_google_callback"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/apple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sends the browser to Apple to sign in at the auth client. */
+        get: operations["initiate_apple_oauth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/providers/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finishes a sign-up with Google or Apple that the callback could not
+         *     complete on its own: the user has to accept the terms before an account is
+         *     created.
+         */
+        post: operations["sign_up_with_provider"];
         delete?: never;
         options?: never;
         head?: never;
@@ -529,6 +547,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/account-action/confirm/apple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sends the browser to Apple to confirm who the user is; it returns to
+         *     the action's page.
+         */
+        get: operations["confirm_with_apple"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/account-action/confirm/second-factor": {
         parameters: {
             query?: never;
@@ -538,7 +576,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** The second factor of an account that Google just confirmed. */
+        /** The second factor of an account that Google or Apple just confirmed. */
         post: operations["confirm_second_factor"];
         delete?: never;
         options?: never;
@@ -710,6 +748,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/account-action/apple/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A linked Apple Account is a lasting way in, so it needs a confirmed
+         *     session. The browser returns to the action's page.
+         */
+        get: operations["link_apple"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/account-action": {
         parameters: {
             query?: never;
@@ -757,6 +815,30 @@ export interface paths {
         put?: never;
         /** Ends the action, done or cancelled, and says where its outcome goes. */
         post: operations["exit_account_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/apple/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where Apple's answer arrives once it is a plain navigation; it always
+         *     redirects onwards, with the outcome in the query.
+         */
+        get: operations["handle_apple_callback"];
+        put?: never;
+        /**
+         * Where Apple posts its answer from its own origin. It reads no cookie and
+         *     changes nothing: it only sends the browser on to the callback.
+         */
+        post: operations["receive_apple_answer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -954,6 +1036,23 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["unlink_google_account"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/auth/apple/unlink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Also revokes the link at Apple. */
+        delete: operations["unlink_apple_account"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1233,7 +1332,7 @@ export interface components {
          *     that takes whatever the user enters for it.
          * @enum {string}
          */
-        AccountAction: "confirm" | "password" | "two-factor" | "recovery-codes" | "passkey" | "google";
+        AccountAction: "confirm" | "password" | "two-factor" | "recovery-codes" | "passkey" | "google" | "apple";
         /** @description Where the page sends the outcome; a link already carries it. */
         AccountActionExitDto: {
             action: components["schemas"]["AccountAction"];
@@ -1265,8 +1364,7 @@ export interface components {
             methods: components["schemas"]["SignInMethods"];
             /** @description The user confirms who they are before the action, or as the action. */
             confirmationDue: boolean;
-            /** @description Google confirmed the user, and the account's second factor is due. */
-            secondFactorDue: boolean;
+            secondFactorDue?: components["schemas"]["IdentityProvider"] | null;
         };
         /** @description The accounts a page of the superadmin's user list shows. */
         AccountIdsDto: {
@@ -1300,11 +1398,27 @@ export interface components {
             googleLinked: number;
             /** Format: int64 */
             googleOnly: number;
+            /** Format: int64 */
+            appleNotLinked: number;
+            /** Format: int64 */
+            appleLinked: number;
+            /** Format: int64 */
+            appleOnly: number;
         };
         AccountSummaryDto: {
             /** Format: uuid */
             id: string;
             mfaEnabled: boolean;
+        };
+        /**
+         * @description Apple's answer, which it posts back (`response_mode=form_post`). Its ID
+         *     token and the user's name are left out: the ID token is fetched with the
+         *     code, and no name is asked for.
+         */
+        AppleAnswerForm: {
+            code?: string | null;
+            state?: string | null;
+            error?: string | null;
         };
         ChangePasswordDto: {
             currentPassword: string;
@@ -1418,11 +1532,8 @@ export interface components {
         ForgotPasswordDto: {
             email: string;
         };
-        GoogleSignUpDto: {
-            acceptedTerms: boolean;
-            /** @description The language the auth client shows, for the account's emails. */
-            language?: components["schemas"]["Locale"];
-        };
+        /** @enum {string} */
+        IdentityProvider: "google" | "apple";
         IpLocation: {
             city?: string | null;
             country?: string | null;
@@ -1551,6 +1662,11 @@ export interface components {
             used: boolean;
             /** Format: int32 */
             attempts: number;
+        };
+        ProviderSignUpDto: {
+            acceptedTerms: boolean;
+            /** @description The language the auth client shows, for the account's emails. */
+            language?: components["schemas"]["Locale"];
         };
         /**
          * @description Only when a code was created and used: the codes themselves are stored as
@@ -1729,6 +1845,7 @@ export interface components {
             password: boolean;
             passkeys: number;
             google: boolean;
+            apple: boolean;
             /** @description Not a way to sign in, but what each of them asks for in addition. */
             twoFactor: boolean;
         };
@@ -1805,6 +1922,7 @@ export type AccountLanguageDto = components['schemas']['AccountLanguageDto'];
 export type AccountProfileDto = components['schemas']['AccountProfileDto'];
 export type AccountSecurityStatsDto = components['schemas']['AccountSecurityStatsDto'];
 export type AccountSummaryDto = components['schemas']['AccountSummaryDto'];
+export type AppleAnswerForm = components['schemas']['AppleAnswerForm'];
 export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
 export type ConfirmSignUpDto = components['schemas']['ConfirmSignUpDto'];
 export type CredentialsExport = components['schemas']['CredentialsExport'];
@@ -1817,7 +1935,7 @@ export type EventPosition = components['schemas']['EventPosition'];
 export type ExitAccountActionDto = components['schemas']['ExitAccountActionDto'];
 export type FinishRegistrationDto = components['schemas']['FinishRegistrationDto'];
 export type ForgotPasswordDto = components['schemas']['ForgotPasswordDto'];
-export type GoogleSignUpDto = components['schemas']['GoogleSignUpDto'];
+export type IdentityProvider = components['schemas']['IdentityProvider'];
 export type IpLocation = components['schemas']['IpLocation'];
 export type JobBacklogDto = components['schemas']['JobBacklogDto'];
 export type JwksDto = components['schemas']['JwksDto'];
@@ -1840,6 +1958,7 @@ export type PasskeyRegistrationDto = components['schemas']['PasskeyRegistrationD
 export type PasskeySummary = components['schemas']['PasskeySummary'];
 export type PasswordReauthDto = components['schemas']['PasswordReauthDto'];
 export type PasswordReset = components['schemas']['PasswordReset'];
+export type ProviderSignUpDto = components['schemas']['ProviderSignUpDto'];
 export type RecoveryCodeRecord = components['schemas']['RecoveryCodeRecord'];
 export type RecoveryCodesDto = components['schemas']['RecoveryCodesDto'];
 export type RegisterDto = components['schemas']['RegisterDto'];
@@ -2630,39 +2749,6 @@ export interface operations {
             };
         };
     };
-    sign_up_with_google: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GoogleSignUpDto"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SignInResultDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
     handle_google_callback: {
         parameters: {
             query?: {
@@ -2682,6 +2768,69 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    initiate_apple_oauth: {
+        parameters: {
+            query?: {
+                /** @description The authorization request the sign-in is for. */
+                request?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect to Apple */
+            307: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    sign_up_with_provider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderSignUpDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInResultDto"];
+                };
             };
             /** @description The request failed */
             default: {
@@ -2795,6 +2944,33 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Redirect to Google */
+            307: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    confirm_with_apple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect to Apple */
             307: {
                 headers: {
                     [name: string]: unknown;
@@ -3112,6 +3288,33 @@ export interface operations {
             };
         };
     };
+    link_apple: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect to Apple */
+            307: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     open_account_action: {
         parameters: {
             query: {
@@ -3191,6 +3394,68 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AccountActionExitDto"];
                 };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    handle_apple_callback: {
+        parameters: {
+            query?: {
+                code?: string;
+                state?: string;
+                error?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Redirect onwards */
+            307: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    receive_apple_answer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["AppleAnswerForm"];
+            };
+        };
+        responses: {
+            /** @description Redirect to the callback */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The request failed */
             default: {
@@ -3546,6 +3811,33 @@ export interface operations {
         };
     };
     unlink_google_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    unlink_apple_account: {
         parameters: {
             query?: never;
             header?: never;

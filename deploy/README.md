@@ -216,6 +216,28 @@ line. A value with spaces, `#` or `$` goes in single quotes:
   the server too: no backup can be read without them.
 - The converter needs no variables.
 
+### Sign in with Apple
+
+Signing in with Apple is optional, like Google; without the four
+`APPLE_SIGN_IN_*` variables of the auth stack its button leads nowhere. In
+the Apple Developer account, Certificates, Identifiers & Profiles:
+
+1. Identifiers: turn on the capability Sign in with Apple for the App ID
+   `com.olauda.app`, as a primary App ID. Then register a Services ID, such
+   as `com.olauda.auth`, turn on Sign in with Apple for it with
+   `com.olauda.app` as its primary App ID, the domain `auth.olauda.com` and
+   the return URL `https://auth.olauda.com/auth/apple/callback`. The Services
+   ID is `APPLE_SIGN_IN_CLIENT_ID`.
+2. Keys: create a key with Sign in with Apple, configured for
+   `com.olauda.app`. Download the `.p8` file (only possible once); its
+   content, in single quotes over several lines like `AUTH_SIGNING_KEYS`, is
+   `APPLE_SIGN_IN_PRIVATE_KEY`, the key ID is `APPLE_SIGN_IN_KEY_ID`, and the
+   team ID (Membership details) is `APPLE_SIGN_IN_TEAM_ID`.
+3. Services → Sign in with Apple for Email Communication: register
+   `olauda.com` and the address of `EMAIL_FROM`. Whoever hides their address
+   from Olauda gets one of Apple's relay addresses, and Apple only forwards
+   emails from registered senders that pass SPF.
+
 ## Native apps
 
 **Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps on

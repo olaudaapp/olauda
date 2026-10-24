@@ -40,7 +40,13 @@
         "title": "Google Sign-In",
         "not_linked": "Without Google",
         "linked": "Linked to Google",
-        "google_only": "Google only, no password"
+        "without_password": "Google only, no password"
+      },
+      "apple": {
+        "title": "Apple Sign-In",
+        "not_linked": "Without Apple",
+        "linked": "Linked to Apple",
+        "without_password": "Apple only, no password"
       },
       "activity": {
         "title": "Last Active",
@@ -315,12 +321,14 @@
         "unmuted": "Lifted manually",
         "promoted": "Promoted",
         "google_account_mismatch": "Different Google account",
+        "apple_account_mismatch": "Different Apple Account",
         "passkey_rejected": "Passkey rejected"
       },
       "method": {
         "password": "Password",
         "passkey": "Passkey",
-        "google": "Google"
+        "google": "Google",
+        "apple": "Apple"
       },
       "factor": {
         "authenticator_app": "Authenticator app",
@@ -379,6 +387,7 @@
       "secondFactor": "Second Factor",
       "via": "Via",
       "googleEmail": "Google Account",
+      "appleEmail": "Apple Account",
       "email": "Email",
       "passkeyId": "Passkey",
       "name": "Name",
@@ -493,6 +502,8 @@
         "password_reset": "Password reset",
         "google_linked": "Google linked",
         "google_unlinked": "Google unlinked",
+        "apple_linked": "Apple linked",
+        "apple_unlinked": "Apple unlinked",
         "data_exported": "Data exported"
       },
       "mfa": {
@@ -648,7 +659,7 @@
     "platform": "Platform Access",
     "registration": {
       "label": "Pause Sign-Ups",
-      "description": "Nobody can create a new account, including with Google. Confirmation links already sent work again only after the pause ends."
+      "description": "Nobody can create a new account, including with Google or Apple. Confirmation links already sent work again only after the pause ends."
     },
     "shutdown": {
       "label": "Shutdown",
