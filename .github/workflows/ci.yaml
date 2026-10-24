@@ -12,6 +12,7 @@ on:
       - 'deploy/**'
       - 'services/app/db/backup/**'
       - 'services/auth/db/backup/**'
+      - 'services/analytics/db/backup/**'
   workflow_call:
 
 # A called run sees its caller's context, so only pull requests share a group:
@@ -44,6 +45,7 @@ jobs:
           APP_DOMAIN: app.example.com
           AUTH_DOMAIN: auth.example.com
           HOMEPAGE_DOMAINS: example.com, www.example.com
+          ANALYTICS_DOMAIN: analytics.example.com
         # The proxy network belongs to the server, which `olauda` creates.
         run: |
           docker network create olauda-proxy
@@ -51,7 +53,7 @@ jobs:
             caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
       - name: Shell scripts
-        run: shellcheck services/app/db/backup/backup.sh services/auth/db/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh services/app/client/nginx/render-app-links.sh
+        run: shellcheck services/app/db/backup/backup.sh services/auth/db/backup/backup.sh services/analytics/db/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh services/app/client/nginx/render-app-links.sh
 
   app-server:
     runs-on: ubuntu-latest

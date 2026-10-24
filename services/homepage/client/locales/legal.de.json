@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com und die App unter app.olauda.com. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 23. Oktober 2026"
+            "Stand: 24. Oktober 2026"
           ]
         },
         {
@@ -122,9 +122,9 @@
         {
           "title": "Reichweitenmessung",
           "paragraphs": [
-            "Um zu verstehen, welche Seiten genutzt werden, verwenden wir auf der Website und in der App Umami Cloud (Umami Software, Inc., USA). Die Daten werden auf Servern in der EU (Deutschland) gespeichert.",
-            "Erfasst werden die aufgerufene Seite und ihr Titel, die verweisende Seite, Browser, Betriebssystem, Gerätetyp, Bildschirmgröße, Sprache und Land. In der App entfernen wir vorher Suchparameter und den geheimen Teil von Einladungslinks.",
-            "Umami setzt keine Cookies und verfolgt dich nicht über andere Websites hinweg; deine IP-Adresse wird nach Angaben von Umami nicht gespeichert. Wir sehen nur zusammengefasste Statistiken.",
+            "Um zu verstehen, welche Seiten genutzt werden, zählen wir Besuche dieser Website mit Umami, einer Open-Source-Software, die wir selbst auf unseren Servern bei Hetzner in Deutschland betreiben. Die Daten gehen an niemanden sonst. In der App messen wir die Nutzung nicht.",
+            "Erfasst werden die aufgerufene Seite und ihr Titel, die verweisende Seite, Browser, Betriebssystem, Gerätetyp, Bildschirmgröße, Sprache sowie Land, Region und Stadt.",
+            "Umami setzt keine Cookies und verfolgt dich nicht über andere Websites hinweg. Deine IP-Adresse wird nicht gespeichert: Umami verwendet sie nur, um den ungefähren Ort zu bestimmen und die Aufrufe eines Besuchs zusammenzufassen. Wir sehen nur zusammengefasste Statistiken.",
             "Rechtsgrundlage ist unser berechtigtes Interesse daran, unser Angebot zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Du kannst dem jederzeit widersprechen."
           ]
         },

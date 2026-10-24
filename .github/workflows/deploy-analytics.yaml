@@ -1,0 +1,21 @@
+name: Deploy Analytics Stack
+
+# Deploys the analytics stack (deploy/analytics/). Its Umami image is
+# pinned in the Compose file, so nothing is built here.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "deploy/analytics/**"
+      - ".github/workflows/deploy-analytics.yaml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy-stack.yaml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      stack: analytics
+    secrets: inherit

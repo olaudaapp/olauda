@@ -1,0 +1,43 @@
+# The analytics stack: Umami, which counts visits to the homepage. Its
+# database is the analytics-db stack. The homepage loads the tracker from
+# Umami's own domain; the dashboard is there too. See deploy/README.md.
+
+services:
+  umami:
+    # Pinned by digest, so the image cannot change under a tag.
+    image: ghcr.io/umami-software/umami:3.4.1@sha256:e69d1a7932e9dab0fc523edc7be1f3a53f3c261f57856fc2167ae74a8fc022e8
+    restart: unless-stopped
+    init: true
+    environment:
+      DATABASE_URL: postgresql://postgres:${ANALYTICS_POSTGRES_PASSWORD:?}@olauda-analytics-postgres:5432/postgres
+      APP_SECRET: ${UMAMI_APP_SECRET:?}
+      TWO_FACTOR_ENCRYPTION_KEY: ${UMAMI_TWO_FACTOR_ENCRYPTION_KEY:?}
+      # Umami otherwise takes the first of a list of headers a client can set
+      # itself (True-Client-IP, CF-Connecting-IP, …), which Caddy passes on.
+      # X-Forwarded-For is the one Caddy writes from the address it sees.
+      CLIENT_IP_HEADER: x-forwarded-for
+      DISABLE_TELEMETRY: 1
+      DISABLE_UPDATES: 1
+    networks:
+      proxy:
+        aliases: [olauda-analytics]
+      analytics-db:
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:3000/api/heartbeat"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # Migrates its database before it listens.
+      start_period: 60s
+
+networks:
+  proxy:
+    name: olauda-proxy
+    external: true
+  # Internal; the analytics-db stack's Postgres is on it.
+  analytics-db:
+    name: olauda-analytics-database
+    external: true
