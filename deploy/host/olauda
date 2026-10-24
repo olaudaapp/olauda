@@ -17,7 +17,7 @@ usage() {
   cat >&2 <<'EOF'
 Usage:
   olauda up <stack>                  start the stack with its current files, after editing .env
-  olauda compose <stack> <args>...   any docker compose command, e.g. `olauda compose platform logs -f server`
+  olauda compose <stack> <args>...   any docker compose command, e.g. `olauda compose platform logs -f app-server`
   olauda deploy <stack> [NAME=sha-<commit>]...
                                      deploy a bundle from standard input (GitHub Actions does this)
 

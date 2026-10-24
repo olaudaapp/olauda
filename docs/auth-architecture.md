@@ -8,9 +8,13 @@ backend for frontend (BFF), the native apps directly with PKCE.
 
 | Host | Runs | Code | Database |
 |---|---|---|---|
-| `auth.olauda.com` | Authorization server, issuer, login UI | `server/auth/`, `app/` (login build) | `auth` (own Postgres) |
-| `api.olauda.com` | Resource server, BFF for the web app | `server/` | `postgres` (own Postgres) |
-| `app.olauda.com` | Web app (SPA), universal/app link target | `app/` (app build) | — |
+| `auth.olauda.com` | Authorization server, issuer, auth client | `auth/server/`, `auth/client/` | `auth/db/` (own Postgres) |
+| `api.olauda.com` | Resource server, BFF for the web app | `app/server/` | `app/db/` (own Postgres) |
+| `app.olauda.com` | Web app (SPA), universal/app link target | `app/client/` | — |
+
+The two domains share no code. Each server keeps its own copy of the protocol
+(token claims, key handling, `ErrorCode`, the service API's types); the API's
+copies are tested against the authorization server's `openapi.json`.
 
 Caddy only terminates TLS and routes hosts. It makes no auth decisions.
 
@@ -72,13 +76,13 @@ by the API itself on every request.
 |---|---|
 | `GET /.well-known/openid-configuration` | Discovery |
 | `GET /.well-known/jwks.json` | Public signing keys |
-| `GET /authorize` | Authorization code with PKCE; sends the browser to the login UI when no AS session exists, or to its sign-up for `prompt=create` |
-| `GET /authorize/resume` | Answers a parked request once the login UI signed the user in |
+| `GET /authorize` | Authorization code with PKCE; sends the browser to the auth client when no AS session exists, or to its sign-up for `prompt=create` |
+| `GET /authorize/resume` | Answers a parked request once the auth client signed the user in |
 | `POST /token` | `authorization_code`, `refresh_token`, `client_credentials` |
 | `POST /revoke` | RFC 7009, refresh tokens |
 | `GET /userinfo` | OIDC userinfo for an access token |
 | `GET /logout` | OIDC RP-initiated logout (`end_session_endpoint`) |
-| `/auth/*` | JSON API of the login UI (same origin only), and Google's start and callback |
+| `/auth/*` | JSON API of the auth client (same origin only), and Google's start and callback |
 | `/internal/*` | Service API for `olauda-api`, bearer service token |
 
 ## Flows
@@ -88,7 +92,7 @@ signed out and a refresh is refused). It navigates to
 `api.olauda.com/auth/login?returnTo=…`, adding `signUp=true` for an invite,
 which becomes `prompt=create`. The API stores state,
 nonce and PKCE verifier in a short-lived encrypted cookie and redirects to
-`/authorize`. Without an AS session the AS sends the browser to its login UI.
+`/authorize`. Without an AS session the AS sends the browser to its auth client.
 After sign-in the AS issues a code and redirects to
 `api.olauda.com/auth/callback`. The API exchanges the code with
 `private_key_jwt`, verifies the tokens, upserts the user, stores the session
@@ -114,7 +118,19 @@ sends the bearer token like any other request.
 **Sign-out.** The native apps revoke their refresh token at `/revoke`. The
 web app posts `/auth/logout`. The API deletes its session,
 revokes the refresh token at the AS and answers with the AS's `/logout` URL,
-which ends the AS session and redirects back to the app.
+which ends the AS session and redirects back to the app. Until the page has
+left, the app starts no sign-in of its own: a request the ending session
+refuses would otherwise navigate to the sign-in first, and the AS, still
+knowing the browser, would sign it straight back in.
+
+**Ending a session ends its browser sign-in.** A session (refresh token
+family) remembers the AS session (`browser_sessions`) whose code started it.
+Whenever the session ends, by signing out, from the session list, by a
+superadmin or through reuse detection, a trigger on `refresh_tokens` ends that
+AS session too (`auth/db/migrations/0005_end_browser_sign_in_with_session.sql`).
+Without it, a browser whose session was ended from another device would get a
+new code at `/authorize` at once and be signed in again without anyone
+signing in.
 
 **Account settings.** The settings stay in the app. The API exposes the same
 endpoints as before and forwards security-relevant ones (password, two-factor
@@ -128,26 +144,33 @@ AS enforces recent authentication itself, from the session's
 | Service | CORS origins (credentials) | CSRF |
 |---|---|---|
 | API | `https://app.olauda.com`, `capacitor://localhost`, `https://localhost` | A changing request that carries cookies must come from the app's exact `Origin`. |
-| AS | `capacitor://localhost`, `https://localhost` for `/token` and `/revoke` (no credentials) | The login API only accepts requests from its own exact `Origin`. |
+| AS | `capacitor://localhost`, `https://localhost` for `/token` and `/revoke` (no credentials) | The auth client's API only accepts requests from its own exact `Origin`. |
 
 ## App versions
 
 Native apps send `X-Client-Platform` (`ios` or `android`) and
-`X-Client-Version` (semver) with every request. `GET /app-config` tells them
-the minimum supported version per platform, which the server reads from
-`MIN_APP_VERSION_IOS` and `MIN_APP_VERSION_ANDROID`. A request from an older
-version answers `426` with code `CLIENT_OUTDATED`, and the app shows that it
-needs an update. The web app sends neither
-header and is never refused. A minimum may be raised no earlier than 30 days
-after its successor is available in the store.
+`X-Client-Version` with every request. A version is numbered by the day it
+was built, `YYYY.MMDD.N` (the N-th build of that day): the Native Apps
+workflow runs `app/client/scripts/bump-version.mjs` for every build and
+commits the version to `package.json` and the iOS project, from which
+Android derives its version code. The API reads a version's age off its
+number and serves it for 30 days (`MAX_AGE_DAYS` in
+`app/server/src/common/app_version.rs`), and always serves the newest version
+it was built with, so a pause between releases cannot lock everyone out.
+`GET /app-config` names the oldest version served today. A request from an
+older version answers `426` with code `CLIENT_OUTDATED`, and the app shows
+that it needs an update. The web app sends neither header and is never
+refused. Since a version expires 30 days after it was built, a store release
+has to follow at least every three weeks.
 
-## Login UI
+## Auth client
 
-The login UI is a second build of `app/` (`vite build --mode login`, entry
-`login.html`, router `src/router/login.ts`), served by its own container on
-the auth domain. It talks to the AS through the typed client of
-`src/api/authSchema.d.ts`, generated from `server/auth/openapi.json`. The
-app's `/login` and `/register` routes only leave for it.
+The auth client (`auth/client/`) is a Vite app of its own, served by its own
+container on the auth domain: sign-in, sign-up, the second factor, the
+password reset and the error page of a request that cannot be answered. It
+talks only to the AS, through the typed client of `src/api/schema.d.ts`,
+generated from `auth/server/openapi.json`. The app's `/login` and `/register`
+routes only leave for it.
 
 ## Sessions and the API
 

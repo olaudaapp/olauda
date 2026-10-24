@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO authorization_codes\n                (code_hash, client_id, redirect_uri, scope, nonce, code_challenge, user_id,\n                 authenticated_at, expires_at, browser_session_id)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a24350802da47bc36d30b7995834112ab7b1e2298e33c64a60012fa8f28f72f7"
+}

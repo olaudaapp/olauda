@@ -1,19 +1,23 @@
-# The platform stack: the API server, the authorization server and its login
-# UI, the web app, the homepage and the GeoIP service. They hold no state of their own and ship from the same repository,
+# The platform stack: the app's API server and web app (app/), the
+# authorization server and its auth client (auth/), the homepage and the GeoIP
+# service. They hold no state of their own and ship from the same repository,
 # so they deploy as one stack, and a deployment replaces only the services
 # whose image or configuration changed. Every image is built by GitHub Actions
 # and pinned to the commit it was built from. See deploy/README.md.
 #
 # Each service joins only the networks it needs: the proxy stack's for the
-# services with a domain, the database and converter stacks' for the server,
+# services with a domain, the database and converter stacks' for the API,
 # the authorization server's own database network for it alone, and the
 # stack's own `default` network for those that reach the internet, the GeoIP
 # service or each other: the API reaches the authorization server's token
 # endpoint and service API on it, which Caddy keeps from the internet.
 
+# Each service with a domain also keeps the alias it had before the move to
+# domain-first names, until the proxy's Caddyfile names the new ones.
+
 services:
-  server:
-    image: ghcr.io/jacullmann/olauda-server:${SERVER_IMAGE_TAG:?}
+  app-server:
+    image: ghcr.io/jacullmann/olauda-app-server:${APP_SERVER_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -22,12 +26,10 @@ services:
       APP_ORIGIN: ${APP_ORIGIN:?}
       API_ORIGIN: ${API_ORIGIN:?}
       AUTH_ISSUER: ${AUTH_ISSUER:?}
-      AUTH_INTERNAL_URL: http://auth:3000
+      AUTH_INTERNAL_URL: http://auth-server:3000
       API_CLIENT_SIGNING_KEY: ${API_CLIENT_SIGNING_KEY:?}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
       USER_KEY_PEPPER: ${USER_KEY_PEPPER:?}
-      MIN_APP_VERSION_IOS: ${MIN_APP_VERSION_IOS:-}
-      MIN_APP_VERSION_ANDROID: ${MIN_APP_VERSION_ANDROID:-}
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:?}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:?}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:?}
@@ -38,12 +40,12 @@ services:
       # The converter stack's service, on the network it shares.
       GOTENBERG_URL: http://olauda-gotenberg:3000
     depends_on:
-      auth:
+      auth-server:
         condition: service_healthy
     networks:
       default:
       proxy:
-        aliases: [olauda-server]
+        aliases: [olauda-app-server, olauda-server]
       database:
       converter:
     # The server listens only once it has migrated the database, so an open
@@ -57,8 +59,8 @@ services:
 
   # The authorization server on the auth domain: sign-in, credentials and
   # the tokens the API accepts. See docs/auth-architecture.md.
-  auth:
-    image: ghcr.io/jacullmann/olauda-auth:${AUTH_IMAGE_TAG:?}
+  auth-server:
+    image: ghcr.io/jacullmann/olauda-auth-server:${AUTH_SERVER_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -68,7 +70,7 @@ services:
       APP_ORIGIN: ${APP_ORIGIN:?}
       API_ORIGIN: ${API_ORIGIN:?}
       # Where it tells the API about sessions that started or ended.
-      API_INTERNAL_URL: http://server:3000
+      API_INTERNAL_URL: http://app-server:3000
       AUTH_SIGNING_KEYS: ${AUTH_SIGNING_KEYS:?}
       API_CLIENT_PUBLIC_KEYS: ${API_CLIENT_PUBLIC_KEYS:?}
       WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:?}
@@ -81,16 +83,16 @@ services:
       GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
       RESEND_API_KEY: ${RESEND_API_KEY:?}
       EMAIL_FROM: "${EMAIL_FROM:-Olauda <noreply@olauda.com>}"
-      GEOIP_SERVICE_URL: http://geoip-service:8080
+      GEOIP_SERVICE_URL: http://geoip:8080
     depends_on:
-      geoip-service:
+      geoip:
         condition: service_started
     networks:
       default:
       proxy:
-        aliases: [olauda-auth]
+        aliases: [olauda-auth-server, olauda-auth]
       auth-database:
-    # Like the server: listening means migrated.
+    # Like the API: listening means migrated.
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000"]
       interval: 15s
@@ -98,26 +100,26 @@ services:
       retries: 3
       start_period: 60s
 
-  # The login UI, the static half of the auth domain.
-  login:
-    image: ghcr.io/jacullmann/olauda-login:${LOGIN_IMAGE_TAG:?}
+  # The auth client, the static half of the auth domain.
+  auth-client:
+    image: ghcr.io/jacullmann/olauda-auth-client:${AUTH_CLIENT_IMAGE_TAG:?}
     restart: unless-stopped
     networks:
       proxy:
-        aliases: [olauda-login]
+        aliases: [olauda-auth-client, olauda-login]
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
       interval: 30s
       timeout: 5s
       retries: 3
 
-  app:
-    image: ghcr.io/jacullmann/olauda-app:${APP_IMAGE_TAG:?}
+  app-client:
+    image: ghcr.io/jacullmann/olauda-app-client:${APP_CLIENT_IMAGE_TAG:?}
     restart: unless-stopped
     # Static files only, so no route to anything but the proxy.
     networks:
       proxy:
-        aliases: [olauda-app]
+        aliases: [olauda-app-client, olauda-app]
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
       interval: 30s
@@ -125,7 +127,7 @@ services:
       retries: 3
 
   homepage:
-    image: ghcr.io/jacullmann/olauda-homepage:${HOMEPAGE_IMAGE_TAG:?}
+    image: ghcr.io/jacullmann/olauda-homepage-client:${HOMEPAGE_CLIENT_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       NUXT_PUBLIC_APP_URL: ${NUXT_PUBLIC_APP_URL:-https://app.olauda.com}
@@ -140,8 +142,8 @@ services:
       timeout: 5s
       retries: 3
 
-  geoip-service:
-    image: ghcr.io/jacullmann/olauda-geoip-service:${GEOIP_IMAGE_TAG:?}
+  geoip:
+    image: ghcr.io/jacullmann/olauda-geoip-server:${GEOIP_SERVER_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       MAXMIND_LICENSE_KEY: ${MAXMIND_LICENSE_KEY:?}

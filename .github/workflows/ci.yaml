@@ -10,7 +10,8 @@ on:
     paths:
       - '.github/workflows/ci.yaml'
       - 'deploy/**'
-      - 'database/backup/**'
+      - 'app/db/backup/**'
+      - 'auth/db/backup/**'
   workflow_call:
 
 # A called run sees its caller's context, so only pull requests share a group:
@@ -24,7 +25,7 @@ permissions:
   contents: read
 
 jobs:
-  # The Compose stacks, the server's scripts and the backup script.
+  # The Compose stacks, the server's scripts and the backup scripts.
   deploy:
     runs-on: ubuntu-latest
     steps:
@@ -48,13 +49,13 @@ jobs:
             caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
       - name: Shell scripts
-        run: shellcheck database/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh app/nginx/render-app-links.sh
+        run: shellcheck app/db/backup/backup.sh auth/db/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh app/client/nginx/render-app-links.sh
 
-  server:
+  app-server:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: server
+        working-directory: app/server
     steps:
       - uses: actions/checkout@v4
 
@@ -64,43 +65,106 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: server
+          workspaces: app/server
 
-      # The API, the authorization server and the crate they share.
       - name: Format
-        run: cargo fmt --all --check
+        run: cargo fmt --check
 
       # Queries are checked against the committed .sqlx cache (SQLX_OFFLINE in
       # .cargo/config.toml), so a query without `cargo sqlx prepare` fails here.
       - name: Clippy
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        run: cargo clippy --all-targets --locked -- -D warnings
 
-      # Includes the checks that server/openapi.json and
-      # server/auth/openapi.json match the handlers.
+      # Includes the checks that app/server/openapi.json matches the handlers
+      # and that the API's copies of the authorization server's types match
+      # auth/server/openapi.json.
       - name: Test
-        run: cargo test --workspace --locked
+        run: cargo test --locked
 
-  app:
+  auth-server:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: app
+        working-directory: auth/server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: auth/server
+
+      - name: Format
+        run: cargo fmt --check
+
+      # Queries are checked against the committed .sqlx cache (SQLX_OFFLINE in
+      # .cargo/config.toml), so a query without `cargo sqlx prepare` fails here.
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      # Includes the check that auth/server/openapi.json matches the handlers.
+      - name: Test
+        run: cargo test --locked
+
+  app-client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/client
     steps:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: app/package.json
+          package_json_file: app/client/package.json
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: app/pnpm-lock.yaml
+          cache-dependency-path: app/client/pnpm-lock.yaml
 
       - run: pnpm install --frozen-lockfile
 
-      - name: API types match server/openapi.json and server/auth/openapi.json
+      - name: API types match app/server/openapi.json and auth/server/openapi.json
+        run: pnpm api:check
+
+      - name: Lint
+        run: pnpm exec eslint "src/**/*.{ts,vue}"
+
+      - name: Format
+        run: pnpm exec prettier --check "src/**/*.{ts,vue,css}"
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+  auth-client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: auth/client
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: auth/client/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: auth/client/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: API types match auth/server/openapi.json
         run: pnpm api:check
 
       - name: Lint

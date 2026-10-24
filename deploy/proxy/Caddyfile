@@ -32,9 +32,9 @@
 	}
 }
 
-# The authorization server and its login UI share the auth domain, so the
-# login UI's requests and the server's cookies stay on one origin. The
-# server's routes go to it, every other path is the login UI's. Its service
+# The authorization server and its auth client share the auth domain, so the
+# auth client's requests and the server's cookies stay on one origin. The
+# server's routes go to it, every other path is the auth client's. Its service
 # API is only for the API, which reaches it inside the platform stack.
 {$AUTH_DOMAIN} {
 	@internal path /internal /internal/*

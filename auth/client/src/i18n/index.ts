@@ -1,0 +1,96 @@
+import { createI18n } from 'vue-i18n';
+import type en from '@/i18n/locales/en';
+
+const LOCALE_KEY = 'user-locale';
+const SUPPORTED_LOCALES = ['de', 'en'] as const;
+type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+type MessageSchema = typeof en;
+
+export const isSupportedLocale = (value: string): value is SupportedLocale =>
+  (SUPPORTED_LOCALES as readonly string[]).includes(value);
+
+function getInitialLocale(): SupportedLocale {
+  try {
+    const saved = localStorage.getItem(LOCALE_KEY) as SupportedLocale | null;
+    if (saved && SUPPORTED_LOCALES.includes(saved)) {
+      return saved;
+    }
+
+    const browserLang = navigator.language?.split('-')[0] as SupportedLocale;
+    if (SUPPORTED_LOCALES.includes(browserLang)) {
+      localStorage.setItem(LOCALE_KEY, browserLang);
+      return browserLang;
+    }
+  } catch (error) {
+    console.warn('Could not access localStorage:', error);
+  }
+
+  try {
+    localStorage.setItem(LOCALE_KEY, 'en');
+  } catch {
+    // Private mode or blocked storage: fall through to the default locale.
+  }
+  return 'en';
+}
+
+// One chunk per language, so a visit downloads only the language it shows.
+const messageLoaders: Record<
+  SupportedLocale,
+  () => Promise<{ default: MessageSchema }>
+> = {
+  de: () => import('@/i18n/locales/de'),
+  en: () => import('@/i18n/locales/en'),
+};
+
+const initialLocale = getInitialLocale();
+
+const i18n = createI18n({
+  legacy: false,
+  locale: initialLocale,
+  // locales.test.ts keeps both languages' keys identical, so a fallback would
+  // never be used and would only make the other language load too.
+  fallbackLocale: false,
+  // Filled by loadLocale; typed as complete so `tm` keeps each message's shape.
+  messages: {} as Record<SupportedLocale, MessageSchema>,
+});
+
+const loadingLocales = new Map<SupportedLocale, Promise<void>>();
+
+/** Fetches a language's messages once; switch to it only after this resolves. */
+export function loadLocale(locale: SupportedLocale): Promise<void> {
+  let loading = loadingLocales.get(locale);
+  if (!loading) {
+    loading = messageLoaders[locale]().then(({ default: messages }) => {
+      i18n.global.setLocaleMessage(locale, messages);
+    });
+    loading.catch(() => loadingLocales.delete(locale));
+    loadingLocales.set(locale, loading);
+  }
+  return loading;
+}
+
+let requestedLocale: SupportedLocale | null = null;
+
+/**
+ * Shows the app in `locale` once its messages are in, and keeps the choice
+ * for the next visit. A later switch that finishes first wins.
+ */
+export async function switchLocale(locale: SupportedLocale): Promise<void> {
+  requestedLocale = locale;
+  await loadLocale(locale);
+  if (requestedLocale !== locale) return;
+  i18n.global.locale.value = locale;
+  try {
+    localStorage.setItem(LOCALE_KEY, locale);
+  } catch {
+    // Without storage the choice lasts until the page is left.
+  }
+  document.documentElement.setAttribute('lang', locale);
+}
+
+/** Resolves once the language the app starts in can be shown. */
+export const initialLocaleReady = loadLocale(initialLocale);
+
+export default i18n;
+export { SUPPORTED_LOCALES, LOCALE_KEY };
+export type { SupportedLocale };

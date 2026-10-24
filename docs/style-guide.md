@@ -1,6 +1,6 @@
 # Olauda Style Guide
 
-How every word a user reads in Olauda is written and stored: the app (`app/src/i18n/locales/`) and the emails (`server/auth/src/common/email/messages.rs`). Read it before adding or changing any of that text. `app/src/i18n/locales.test.ts` and the email tests in `server/auth/src/common/email/render.rs` enforce what a machine can check; the rest is on you.
+How every word a user reads in Olauda is written and stored: the app (`app/client/src/i18n/locales/`), the auth client's sign-in pages (`auth/client/src/i18n/locales/`) and the emails (`auth/server/src/common/email/messages.rs`). Read it before adding or changing any of that text. Each client's `src/i18n/locales.test.ts` and the email tests in `auth/server/src/common/email/render.rs` enforce what a machine can check; the rest is on you.
 
 ## Philosophy
 
@@ -65,7 +65,7 @@ Messages are the toasts and inline errors that react to something the user did. 
 
 ### Emails
 
-Emails follow every rule above. Their text lives in `server/auth/src/common/email/messages.rs`, one constructor per email with both languages side by side.
+Emails follow every rule above. Their text lives in `auth/server/src/common/email/messages.rs`, one constructor per email with both languages side by side.
 
 - The subject is a statement in sentence case without a period: "Your password was changed".
 - The heading is a name in title case: "Reset Password", "Security Notice".
@@ -118,7 +118,7 @@ One term per concept, in both languages.
 
 ### Files and tree
 
-- One file per owner and language, `app/src/i18n/locales/<de|en>/<owner>.json`. The owner is `common`, `shell` or a module, decided like file ownership: a text lives with the concept it names (`courses.subjects.*`, also on the group settings page) and is reused from there. `common` holds only domain-free text (`common.actions.save`, `common.states.loading`).
+- One file per owner and language, `src/i18n/locales/<de|en>/<owner>.json` in each client. The two clients keep separate files: a text both show exists in each, with the same key and wording. The owner is `common`, `shell` or a module, decided like file ownership: a text lives with the concept it names (`courses.subjects.*`, also on the group settings page) and is reused from there. `common` holds only domain-free text (`common.actions.save`, `common.states.loading`).
 - Inside a file, nest by concept, never by component or screen position: `groups.members`, `tasks.notes`, `schedule.changes`. A page's node holds its `title` and `description`, which the router, header, sidebar, tab bar, search and not-found page all read.
 
 ### Leaves are named by role
@@ -165,5 +165,5 @@ Reuse a key wherever the words mean the same (`tasks.count`, `groups.members.cou
 1. Search the locales for a key that already means it. Reuse it if the meaning is the same.
 2. Pick the owner file and the concept node; name the leaf by its role.
 3. Write English and German together, following the wording rules and the terms table.
-4. Run `pnpm vitest run src/i18n/locales.test.ts` in `app/` (and `cargo test -p auth common::email` in `server/` for emails).
+4. Run `pnpm vitest run src/i18n/locales.test.ts` in the client you changed (and `cargo test common::email` in `auth/server` for emails).
 5. If something here didn't fit, update this guide in the same change.

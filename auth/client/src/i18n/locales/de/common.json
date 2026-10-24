@@ -1,0 +1,17 @@
+{
+  "actions": {
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen"
+  },
+  "states": {
+    "loading": "Wird geladen…"
+  },
+  "select": {
+    "placeholder": "Auswählen"
+  },
+  "notifications": "Mitteilungen",
+  "errors": {
+    "rate_limited": "Zu viele Versuche. Warte kurz und versuche es dann erneut."
+  }
+}

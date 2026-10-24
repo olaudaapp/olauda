@@ -1,0 +1,1001 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/* For Firefox rendering bugs only; feature queries cover everything else. */
+@custom-variant firefox (@supports (-moz-appearance: none));
+
+@theme {
+  --color-black: oklch(0 0 0);
+  --color-vapor: oklch(0 0 0 / 7%);
+  --color-smoke: oklch(0 0 0 / 13%);
+  --color-onyx: oklch(0.1684 0 0);
+  --color-charcoal: oklch(0.2768 0 0);
+  --color-charcoal-highlight: oklch(0.3171 0 0);
+  --color-graphite: oklch(0.3753 0 0);
+  --color-steel: oklch(0.5103 0 0);
+  --color-ghost: oklch(0.6268 0 0);
+  --color-ash: oklch(0.8452 0 0);
+  --color-cloud: oklch(0.8975 0 0);
+  --color-white-highlight: oklch(0.9491 0 0);
+  --color-mist: oklch(1 0 0 / 11%);
+  --color-white: oklch(1 0 0);
+  --color-cobalt: oklch(0.57 0.235 262.881);
+  --color-sapphire: oklch(0.623 0.214 259.815);
+  --color-cinnabar: oklch(0.64 0.23 25.33);
+  --color-cinnabar-highlight: oklch(0.675 0.21 25.33);
+  --color-coral: oklch(0.65 0.22 24.41);
+  --color-coral-highlight: oklch(0.685 0.2 24.41);
+  --color-yellow: oklch(0.7952 0.1617 86.05);
+  --color-basil: oklch(0.755 0.225 145);
+  --color-pistachio: oklch(0.82 0.22 145);
+
+  --color-canvas: var(--color-white);
+
+  --color-surface: var(--color-white);
+  --color-surface-highlight: oklch(0.9702 0 0);
+
+  --color-glass: oklch(1 0 0 / 50%);
+  --color-frost: oklch(1 0 0 / 50%);
+
+  --color-ghost-border: var(--color-smoke);
+  --color-ghost-hover: var(--color-vapor);
+  --color-on-ghost: var(--color-black);
+  --color-on-ghost-muted: var(--color-steel);
+  --color-on-ghost-subtle: var(--color-ghost);
+
+  --color-action: var(--color-black);
+  --color-action-hover: var(--color-charcoal);
+  --color-on-action: var(--color-white);
+  --color-on-action-muted: var(--color-ash);
+
+  --color-accent: var(--color-cobalt);
+  --color-on-accent: var(--color-white);
+
+  /* The ends of the ramp chart parts share, from the one that stands out most
+     to the one that stands out least. Checked for monotone lightness, visible
+     steps and contrast with the surface in each theme. */
+  --color-chart-strong: oklch(0.4 0.19 265);
+  --color-chart-soft: oklch(0.76 0.12 250);
+
+  --color-danger: var(--color-cinnabar);
+  --color-on-danger: var(--color-white);
+  --color-danger-highlight: var(--color-cinnabar-highlight);
+  --color-danger-hover: color-mix(
+    in oklab,
+    var(--color-danger) 12%,
+    transparent
+  );
+
+  --color-success: var(--color-basil);
+  --color-on-success: var(--color-onyx);
+  --color-success-hover: color-mix(
+    in oklab,
+    var(--color-success) 15%,
+    transparent
+  );
+
+  --color-warn: var(--color-yellow);
+  --color-on-warn: var(--color-onyx);
+
+  --color-focus: var(--color-ghost);
+  --color-depth: oklch(0 0 0 / 25%);
+
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Satoshi', sans-serif;
+  /* Holds only the wordmark's letters, so it loads before the app does. */
+  --font-logo: 'Satoshi Logo', 'Satoshi', sans-serif;
+
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: calc(0.75 / 0.625);
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2.25rem;
+  --radius-full: 9999px;
+
+  --shadow-input: 0 1px 2px 0 oklch(0 0 0 / 5%);
+  --color-shadow-heavy: oklch(0 0 0 / 10%);
+  --shadow-menu: 0 12px 24px -2px var(--color-shadow-heavy);
+  /* A 1px rim along the top and bottom of a fully rounded surface, thinning
+     out round its ends. A translucent `border-y` does the same, but browsers
+     paint it brighter where it curves into the ends; this is one shape in
+     one coat. */
+  --inset-shadow-rim:
+    inset 0 1px var(--color-ghost-border),
+    inset 0 -1px var(--color-ghost-border);
+  --inset-shadow-drop-target: inset 0 0 16px 2px
+    color-mix(in oklab, var(--color-accent) 45%, transparent);
+  --shadow-focus-ring: 0 0 0 3px var(--focus-ring-color, var(--color-cloud));
+
+  --duration-hover: 100ms;
+  --ease-hover: ease;
+
+  --duration-focus: 200ms;
+  --ease-focus: ease;
+
+  --duration-sidebar-expand: 400ms;
+  --ease-sidebar-expand: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-sidebar-collapse: 150ms;
+  --ease-sidebar-collapse: cubic-bezier(0.32, 0, 0.67, 1);
+
+  --duration-page-push: 400ms;
+
+  --duration-tooltip-trail: 700ms;
+  --ease-tooltip-trail: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-push-shift: -20%;
+
+  --header-height: calc(var(--spacing) * 12);
+
+  --z-base: 1;
+  --z-docked: 10;
+
+  --z-header: 300;
+  --z-tab-bar: 300;
+  --z-modal-overlay: 1000;
+  --z-modal: 1100;
+  --z-toast: 5000;
+  --z-auth-loading: 9000;
+  --z-tooltip: 20000;
+
+  /* 512px, kept in step with PHONE_BREAKPOINT in useViewport.ts. */
+  --breakpoint-xs: 32rem;
+}
+
+/* Only WebKit understands the -apple-system-body font keyword, so this
+   targets Safari without user-agent sniffing. */
+@supports (font: -apple-system-body) {
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, 'Satoshi', sans-serif;
+    --font-logo: -apple-system, BlinkMacSystemFont, 'Satoshi Logo', sans-serif;
+  }
+}
+
+:root {
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  /* Space the fixed mobile tab bar covers at the bottom; AppTabBar measures it. */
+  --tab-bar-height: 0px;
+  /*
+   * The tab bar's gap to the screen edges. Equal at the sides and the bottom,
+   * the capsule's corners share their centre with the screen's rounded corners,
+   * as native tab bars do: an iPhone's ~55px corner radius less the bar's own
+   * ~31px radius.
+   */
+  --tab-bar-margin: calc(var(--spacing) * 6);
+  --tab-bar-inset-left: max(var(--tab-bar-margin), env(safe-area-inset-left));
+  --tab-bar-inset-right: max(var(--tab-bar-margin), env(safe-area-inset-right));
+  /*
+   * How far the bar may reach past its side insets, evenly on both sides,
+   * before its tabs give up padding: as far as a small gap to the screen edge,
+   * or to the safe area.
+   */
+  --tab-bar-reach: min(
+    var(--tab-bar-inset-left) -
+      max(calc(var(--spacing) * 2), env(safe-area-inset-left)),
+    var(--tab-bar-inset-right) -
+      max(calc(var(--spacing) * 2), env(safe-area-inset-right))
+  );
+
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: var(--ease-settle);
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    /* A spring with damping ratio 0.75, sampled: it leaves rest gently and
+       settles with an overshoot too small to read as a bounce. */
+    --ease-spring: linear(
+      0,
+      0.039,
+      0.132,
+      0.255,
+      0.386,
+      0.514,
+      0.631,
+      0.732,
+      0.815,
+      0.882,
+      0.933,
+      0.97,
+      0.996,
+      1.013,
+      1.023,
+      1.027,
+      1.028,
+      1.027,
+      1.024,
+      1.021,
+      1.017,
+      1.013,
+      1.01,
+      1.007,
+      1
+    );
+  }
+}
+
+@layer base {
+  html.dark {
+    --color-canvas: var(--color-onyx);
+
+    --color-surface: var(--color-charcoal);
+    --color-surface-highlight: var(--color-charcoal-highlight);
+
+    --color-glass: oklch(0.6 0 0 / 25%);
+    --color-frost: oklch(0.35 0 0 / 60%);
+
+    --color-ghost-border: var(--color-mist);
+    --color-ghost-hover: var(--color-mist);
+    --color-on-ghost: var(--color-white);
+    --color-on-ghost-muted: var(--color-ash);
+    --color-on-ghost-subtle: var(--color-ghost);
+
+    --color-action: var(--color-white);
+    --color-action-hover: var(--color-white-highlight);
+    --color-on-action: var(--color-onyx);
+    --color-on-action-muted: var(--color-graphite);
+
+    --color-accent: var(--color-sapphire);
+    --color-on-accent: var(--color-white);
+
+    /* On a dark surface the lightest blue stands out most, so the ramp turns round. */
+    --color-chart-strong: oklch(0.88 0.07 245);
+    --color-chart-soft: oklch(0.52 0.2 262);
+
+    --color-danger: var(--color-coral);
+    --color-on-danger: var(--color-white);
+    --color-danger-highlight: var(--color-coral-highlight);
+    --color-danger-hover: color-mix(
+      in oklab,
+      var(--color-danger) 15%,
+      transparent
+    );
+
+    --color-success: var(--color-pistachio);
+    --color-on-success: var(--color-onyx);
+    --color-success-hover: color-mix(
+      in oklab,
+      var(--color-success) 15%,
+      transparent
+    );
+
+    --color-warn: var(--color-yellow);
+    --color-on-warn: var(--color-onyx);
+
+    --color-focus: var(--color-ash);
+    --color-depth: oklch(0 0 0 / 70%);
+
+    --color-shadow-heavy: oklch(0 0 0 / 40%);
+    --shadow-focus-ring: 0 0 0 3px var(--color-graphite);
+    --focus-ring-color: var(--color-graphite);
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-on-ghost-subtle);
+    border-radius: var(--radius-full);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-on-ghost-muted);
+  }
+
+  table {
+    width: 100%;
+    min-width: max-content;
+    table-layout: auto;
+    text-align: left;
+
+    th,
+    td {
+      padding: 0.75rem; /* p-3 */
+      min-width: 10rem; /* min-w-24 */
+      max-width: 20rem; /* max-w-48 */
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 0;
+    }
+
+    th {
+      font-weight: bold;
+      font-size: 1rem; /* text-base */
+    }
+
+    td {
+      position: relative;
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0.75rem; /* matches padding-left */
+        right: 0.75rem; /* matches padding-right */
+        top: 0;
+        border-top: 1px solid var(--color-ghost-border);
+      }
+    }
+
+    td:first-child::after {
+      left: 0;
+    }
+
+    td:last-child::after {
+      right: 0;
+    }
+  }
+}
+/* Reordering a list by dragging. The held card rises off the page: a tight contact
+   shadow under a wide soft one. The rest of the list steps back and quiets
+   down, so the difference is depth, not decoration. --lift and --recede run 0
+   to 1 and are driven by the springs in useDragReorder. */
+.reorder-item {
+  --reorder-shadow: oklch(0 0 0);
+
+  opacity: calc(1 - var(--recede, 0) * 0.38);
+}
+
+.reorder-item.is-lifted {
+  box-shadow:
+    0 calc(var(--lift, 0) * 1px) calc(var(--lift, 0) * 2px)
+      color-mix(
+        in oklab,
+        var(--reorder-shadow) calc(var(--lift, 0) * 8%),
+        transparent
+      ),
+    0 calc(var(--lift, 0) * 6px) calc(var(--lift, 0) * 14px) -4px
+      color-mix(
+        in oklab,
+        var(--reorder-shadow) calc(var(--lift, 0) * 10%),
+        transparent
+      ),
+    0 calc(var(--lift, 0) * 22px) calc(var(--lift, 0) * 44px) -12px
+      color-mix(
+        in oklab,
+        var(--reorder-shadow) calc(var(--lift, 0) * 22%),
+        transparent
+      );
+}
+
+html.dark .reorder-item.is-lifted {
+  box-shadow:
+    0 calc(var(--lift, 0) * 2px) calc(var(--lift, 0) * 4px)
+      color-mix(
+        in oklab,
+        var(--reorder-shadow) calc(var(--lift, 0) * 30%),
+        transparent
+      ),
+    0 calc(var(--lift, 0) * 24px) calc(var(--lift, 0) * 48px) -10px
+      color-mix(
+        in oklab,
+        var(--reorder-shadow) calc(var(--lift, 0) * 60%),
+        transparent
+      );
+}
+
+html.is-reordering {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html.is-reordering * {
+  cursor: grabbing !important;
+}
+
+::selection {
+  color: var(--color-on-action);
+  background-color: var(--color-action);
+}
+
+::-moz-selection {
+  color: var(--color-on-action);
+  background-color: var(--color-action);
+}
+
+input::selection,
+textarea::selection {
+  color: var(--color-on-action);
+  background-color: var(--color-action);
+}
+
+input::-moz-selection,
+textarea::-moz-selection {
+  color: var(--color-on-action);
+  background-color: var(--color-action);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  /* With viewport-fit=cover the page reaches under a landscape notch. */
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  color: var(--color-on-ghost);
+  font-family: var(--font-sans), sans-serif;
+  position: relative;
+}
+
+button,
+input,
+select,
+textarea,
+label {
+  font-family: var(--font-sans), sans-serif;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-on-ghost);
+  font-family: var(--font-display), sans-serif;
+  font-weight: bold;
+  text-align: left;
+  margin: 0;
+}
+
+h1 {
+  font-size: 2rem;
+}
+h2 {
+  font-size: 1.5rem;
+}
+h3 {
+  font-size: 1.25rem;
+}
+h4 {
+  font-size: 1.125rem;
+}
+h5 {
+  font-size: 1rem;
+}
+
+/* SF Pro tracks itself per optical size, so manual tracking is only for
+   Satoshi. Mirrors the -apple-system font swap above. */
+@supports not (font: -apple-system-body) {
+  h1 {
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    letter-spacing: -0.01em;
+  }
+  h5 {
+    letter-spacing: 0.02em;
+  }
+}
+
+strong,
+b {
+  color: var(--color-on-ghost);
+}
+
+p {
+  color: var(--color-on-ghost-muted);
+  font-size: var(--text-base);
+  margin: 1em 0;
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .check-animate {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+  .checkbox-checked .check-animate {
+    stroke-dashoffset: 48;
+    transition: stroke-dashoffset 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+    transition-delay: 0.05s;
+  }
+
+  .checkbox-bg-clip {
+    clip-path: circle(20% at 50% 50%);
+    opacity: 0;
+  }
+  .checkbox-checked .checkbox-bg-clip {
+    clip-path: circle(100% at 50% 50%);
+    opacity: 1;
+    transition: clip-path 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  /* A round box is fully covered at 50%; growing past its edge would spend
+     most of the transition invisibly. */
+  .checkbox-checked .checkbox-bg-clip-round {
+    clip-path: circle(50% at 50% 50%);
+  }
+
+  .fade-scale-enter-active {
+    transition: opacity 250ms ease-out;
+    opacity: 1;
+  }
+  .fade-scale-leave-active {
+    transition: opacity 150ms ease-out;
+    opacity: 1;
+  }
+  .fade-scale-enter-from,
+  .fade-scale-leave-to {
+    opacity: 0;
+  }
+  .fade-scale-enter-active [role='dialog'] {
+    filter: blur(0);
+    -webkit-filter: blur(0);
+    transition:
+      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
+      -webkit-filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
+  }
+  .fade-scale-leave-active [role='dialog'] {
+    filter: blur(0);
+    -webkit-filter: blur(0);
+    transition:
+      transform 150ms cubic-bezier(0.5, 0, 1, 1),
+      filter 150ms cubic-bezier(0.25, 0, 0.3, 1),
+      -webkit-filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+  }
+  .fade-scale-enter-from [role='dialog'],
+  .fade-scale-leave-to [role='dialog'] {
+    transform: scale(1.1);
+    filter: blur(12px);
+    -webkit-filter: blur(12px);
+  }
+
+  .fade-dropdown-enter-active,
+  .fade-dropdown-leave-active {
+    z-index: 10000;
+  }
+  .fade-dropdown-enter-active {
+    transition:
+      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.25s linear,
+      filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
+      -webkit-filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
+    opacity: 1;
+  }
+  .fade-dropdown-leave-active {
+    transition:
+      transform 150ms cubic-bezier(0.5, 0, 1, 1),
+      opacity 0.15s linear,
+      filter 150ms cubic-bezier(0.25, 0, 0.3, 1),
+      -webkit-filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+    opacity: 1;
+  }
+  .fade-dropdown-enter-from,
+  .fade-dropdown-leave-to {
+    transform: translateY(-10px) scale(0.98);
+    opacity: 0;
+    filter: blur(5px);
+    -webkit-filter: blur(5px);
+  }
+
+  .fade-dropdown-side-enter-active,
+  .fade-dropdown-side-leave-active {
+    z-index: 10000;
+  }
+  .fade-dropdown-side-enter-active {
+    transition:
+      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.25s linear,
+      filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
+      -webkit-filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
+    opacity: 1;
+  }
+  .fade-dropdown-side-leave-active {
+    transition:
+      transform 150ms cubic-bezier(0.5, 0, 1, 1),
+      opacity 0.15s linear,
+      filter 150ms cubic-bezier(0.25, 0, 0.3, 1),
+      -webkit-filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+    opacity: 1;
+  }
+  .fade-dropdown-side-enter-from,
+  .fade-dropdown-side-leave-to {
+    transform: translateX(-10px) scale(0.98);
+    opacity: 0;
+    filter: blur(5px);
+    -webkit-filter: blur(5px);
+  }
+
+  /* Stacks old and new content in one cell so a swap crossfades in place */
+  .swap-stack {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    max-width: 100%;
+    vertical-align: top;
+  }
+  .swap-stack > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  /* Let swapping text blur and slide past the line box instead of being clipped;
+     the stacked children truncate themselves */
+  .truncate:has(> .swap-stack) {
+    overflow: visible;
+    min-width: 0;
+  }
+
+  /* Ellipsis needs a clipping box, and the compositor layer clips to the box too,
+     so the box gets vertical room for descenders (g, y) without changing layout.
+     Kept on its own compositor layer at rest too: the text then renders the same
+     during and after the transition instead of snapping when the layer is dropped. */
+  .swap-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+    will-change: transform, opacity, filter;
+  }
+
+  /* Picker-wheel roll: old and new text slide together along the menu direction.
+     "down" = new option sits lower in the menu, so it rolls in from below. */
+  .swap-wheel-up-enter-active,
+  .swap-wheel-up-leave-active,
+  .swap-wheel-down-enter-active,
+  .swap-wheel-down-leave-active {
+    transition:
+      transform 450ms cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 300ms cubic-bezier(0.32, 0.72, 0, 1),
+      filter 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .swap-wheel-down-enter-from,
+  .swap-wheel-up-leave-to {
+    transform: translateY(0.75em);
+    opacity: 0;
+    filter: blur(3px);
+  }
+  .swap-wheel-down-leave-to,
+  .swap-wheel-up-enter-from {
+    transform: translateY(-0.75em);
+    opacity: 0;
+    filter: blur(3px);
+  }
+
+  .swap-icon-enter-active {
+    transition:
+      transform 450ms cubic-bezier(0.34, 1.4, 0.64, 1),
+      opacity 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
+      filter 300ms cubic-bezier(0.25, 0.5, 0.75, 1);
+  }
+  .swap-icon-leave-active {
+    transition:
+      transform 200ms cubic-bezier(0.5, 0, 1, 1),
+      opacity 150ms linear,
+      filter 200ms cubic-bezier(0.25, 0, 0.3, 1);
+  }
+  .swap-icon-enter-from,
+  .swap-icon-leave-to {
+    transform: scale(0.4);
+    opacity: 0;
+    filter: blur(4px);
+  }
+
+  /* Rows interpolate between 0fr and 1fr, so the message eases the content
+     below it into place instead of shoving it down by a full line. Clipping
+     only vertically keeps the blurred glyphs' horizontal bleed visible. */
+  .form-error {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+  .form-error > * {
+    min-height: 0;
+    overflow-y: clip;
+  }
+  .form-error-enter-active {
+    transition: grid-template-rows 350ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .form-error-leave-active {
+    transition: grid-template-rows 250ms cubic-bezier(0.32, 0.72, 0, 1) 50ms;
+  }
+  .form-error-enter-from,
+  .form-error-leave-to {
+    grid-template-rows: 0fr;
+  }
+
+  /* The text trails the row opening and leads it closing, so it never slides
+     over content that is still moving. Vue only waits for the row's transition,
+     so the text must settle within it. */
+  .form-error-enter-active > * {
+    transition:
+      opacity 250ms linear 50ms,
+      transform 300ms cubic-bezier(0.16, 1, 0.3, 1) 50ms,
+      filter 300ms cubic-bezier(0.25, 0.5, 0.75, 1) 50ms;
+  }
+  .form-error-leave-active > * {
+    transition:
+      opacity 150ms linear,
+      transform 150ms cubic-bezier(0.5, 0, 1, 1),
+      filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+  }
+  .form-error-enter-from > *,
+  .form-error-leave-to > * {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+    filter: blur(2px);
+  }
+
+  /* Old and new messages share one cell so a swap crossfades in place */
+  .form-error-message {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .form-error-message > * {
+    grid-area: 1 / 1;
+  }
+
+  .form-error-swap-enter-active {
+    transition:
+      opacity 250ms linear,
+      transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 300ms cubic-bezier(0.25, 0.5, 0.75, 1);
+  }
+  .form-error-swap-leave-active {
+    transition:
+      opacity 150ms linear,
+      filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+  }
+  .form-error-swap-enter-from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+    filter: blur(2px);
+  }
+  .form-error-swap-leave-to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@utility touch-target {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@utility long-press-target {
+  /* Opts out of double-tap zoom, and with it Safari's ~350ms delay before the
+     trailing click — long enough to outlive any click-suppression window. */
+  touch-action: manipulation;
+
+  /* WebKit answers a hold with its own callout and selection UI, and takes the
+     touch away from the page while doing it. Only touch input is held, so
+     pointer devices keep their text selection. */
+  @media (pointer: coarse) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* Set by useLongPress for as long as a finger holds a long-press target.
+   Opting the target out is not enough on iOS: a hold that starts on
+   unselectable content makes WebKit reach for the nearest selectable block
+   instead, and that selection can swallow half the page. */
+html.is-long-pressing {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* For items added to a view already on screen, and for one-time views such as
+   an invite; pages people return to are simply there. Held on its first frame
+   through --enter-delay, so items staggered into a wave stay hidden until
+   their turn. Focus and motion settle on separate curves: the blur clears
+   before the spring has finished carrying the item. */
+@utility animate-enter {
+  animation:
+    enter-focus 600ms var(--ease-settle) backwards,
+    enter-rise 1000ms var(--ease-spring) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+@keyframes enter-focus {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@utility transition-hover {
+  transition:
+    color var(--duration-hover) var(--ease-hover),
+    background-color var(--duration-hover) var(--ease-hover),
+    border-color var(--duration-hover) var(--ease-hover),
+    box-shadow var(--duration-hover) var(--ease-hover),
+    scale 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The hover tint is translucent, so it is layered over the element's own
+   background instead of replacing it: beneath the content, above the fill. */
+@utility hover-overlay {
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--color-ghost-hover);
+    opacity: 0;
+    transition: opacity var(--duration-hover) var(--ease-hover);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 1;
+    }
+  }
+
+  &:active::before {
+    opacity: 1;
+  }
+}
+
+/* A swiped task card turns into the tinted strip behind it, which the
+   separators beside it would cut into, so they fade with it. The one left
+   behind by a dismissed card returns once the card is gone. */
+@utility separator {
+  @apply border-b border-ghost-border;
+  transition: border-color var(--duration-focus) var(--ease-focus);
+
+  &:has(+ [data-revealed]),
+  [data-revealed] + & {
+    border-color: transparent;
+  }
+}
+
+/* Only the sidebar's width is laid out per frame. Its labels stay mounted and
+   fade on the compositor, clipped by the sidebar instead of squeezed by
+   max-width, so a toggle neither reflows every button nor remounts them. */
+@utility sidebar-motion {
+  --sidebar-duration: var(--duration-sidebar-collapse);
+  --sidebar-ease: var(--ease-sidebar-collapse);
+  transition: width var(--sidebar-duration) var(--sidebar-ease);
+
+  &[data-expanded] {
+    --sidebar-duration: var(--duration-sidebar-expand);
+    --sidebar-ease: var(--ease-sidebar-expand);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --sidebar-duration: 0ms;
+  }
+}
+
+@utility sidebar-fade {
+  transition: opacity var(--sidebar-duration, 0ms) var(--sidebar-ease, ease);
+}
+
+@utility transition-focus {
+  transition:
+    color var(--duration-focus) var(--ease-focus),
+    background-color var(--duration-focus) var(--ease-focus),
+    border-color var(--duration-focus) var(--ease-focus),
+    box-shadow var(--duration-focus) var(--ease-focus);
+}
+
+@layer components {
+  textarea::placeholder {
+    color: var(--color-on-ghost-subtle);
+  }
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--color-ghost-border);
+  margin: 16px 0;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-down {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: initial !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

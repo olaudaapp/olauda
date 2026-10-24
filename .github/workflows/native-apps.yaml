@@ -1,16 +1,18 @@
 name: Native Apps
 
-# Builds the iOS and Android apps (app/ios, app/android) from the web app
-# built with VITE_CLIENT=native. Android yields a debug APK to install
-# directly and, once the upload key is set up, a signed App Bundle for the
-# Play Store. iOS is compiled for the simulator without signing, which shows
-# the project builds; store builds need a signing certificate, see
-# deploy/README.md.
+# Builds the iOS and Android apps (app/client/ios, app/client/android) from
+# the app built with VITE_CLIENT=native. Every build gets the next version
+# (app/client/scripts/bump-version.mjs), committed to main first, so each
+# build can be told apart and the API reads its age off its number. Android
+# yields a debug APK to install directly and, once the upload key is set up,
+# a signed App Bundle for the Play Store. iOS is compiled for the simulator
+# without signing, which shows the project builds; store builds need a
+# signing certificate, see deploy/README.md.
 on:
   push:
     branches: ["main"]
     paths:
-      - "app/**"
+      - "app/client/**"
       - ".github/workflows/native-apps.yaml"
   workflow_dispatch:
 
@@ -31,25 +33,65 @@ env:
   VITE_HOMEPAGE_URL: ${{ vars.VITE_HOMEPAGE_URL }}
 
 jobs:
+  # Pushed with the workflow's own token, which starts no other workflow; the
+  # API learns the new version with its next deployment.
+  version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - id: bump
+        working-directory: app/client
+        run: echo "version=$(node scripts/bump-version.mjs)" >> "$GITHUB_OUTPUT"
+
+      - id: commit
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --all --message "Number the native apps $VERSION"
+          # A push that lands meanwhile is taken in rather than overwritten.
+          pushed=false
+          for _ in 1 2 3; do
+            if git push origin HEAD:main; then pushed=true; break; fi
+            git pull --rebase origin main
+          done
+          "$pushed"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   android:
+    needs: version
     runs-on: ubuntu-latest
     env:
       HAS_UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 != '' }}
     defaults:
       run:
-        working-directory: app
+        working-directory: app/client
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
 
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: app/package.json
+          package_json_file: app/client/package.json
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: app/pnpm-lock.yaml
+          cache-dependency-path: app/client/pnpm-lock.yaml
 
       - uses: actions/setup-java@v4
         with:
@@ -63,13 +105,13 @@ jobs:
         run: pnpm exec vite build && pnpm exec cap sync android
 
       - name: Debug APK
-        working-directory: app/android
+        working-directory: app/client/android
         run: ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: olauda-android-debug
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/client/android/app/build/outputs/apk/debug/app-debug.apk
 
       # Only with the upload key in the repository's secrets (see
       # deploy/README.md); without it the bundle would be unsigned.
@@ -81,7 +123,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         if: env.HAS_UPLOAD_KEY == 'true'
-        working-directory: app/android
+        working-directory: app/client/android
         run: |
           keystore="$RUNNER_TEMP/upload.jks"
           printf '%s' "$ANDROID_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$keystore"
@@ -92,25 +134,28 @@ jobs:
         if: steps.bundle.outcome == 'success'
         with:
           name: olauda-android-release
-          path: app/android/app/build/outputs/bundle/release/app-release.aab
+          path: app/client/android/app/build/outputs/bundle/release/app-release.aab
 
   ios:
+    needs: version
     runs-on: macos-latest
     defaults:
       run:
-        working-directory: app
+        working-directory: app/client
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
 
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: app/package.json
+          package_json_file: app/client/package.json
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: app/pnpm-lock.yaml
+          cache-dependency-path: app/client/pnpm-lock.yaml
 
       - run: pnpm install --frozen-lockfile
 
@@ -118,7 +163,7 @@ jobs:
         run: pnpm exec vite build && pnpm exec cap sync ios
 
       - name: Compile for the simulator, unsigned
-        working-directory: app/ios/App
+        working-directory: app/client/ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

@@ -1,13 +1,10 @@
-node_modules
-.git
-dist
-dist-login
-.nuxt
-.output
-.env
-.env.*
-*.log
-README.md
-# The native projects; the images build the web.
-android
-ios
+# The context of the API's image (server/Dockerfile): its crate, its
+# database's migrations and the app's package.json. The client's own image is
+# built from client/ with client/.dockerignore.
+client/*
+!client/package.json
+server/target
+db/backup
+**/.env
+**/.env.*
+**/*.md

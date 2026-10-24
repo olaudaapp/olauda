@@ -1,52 +1,99 @@
 name: Deploy Database Stack
 
-# Builds the database image and its backup image, then deploys the database
+# Builds the images of the API's database (app/db/) and the authorization
+# server's (auth/db/), each with its backup image, then deploys the database
 # stack (deploy/database/). Deploying restarts Postgres, so it waits for an
 # approval in the `database` environment.
 on:
   push:
     branches: ["main"]
     paths:
-      - "database/**"
+      - "app/db/Dockerfile"
+      - "app/db/backup/**"
+      - "auth/db/Dockerfile"
+      - "auth/db/backup/**"
       - "deploy/database/**"
       - ".github/workflows/deploy-database.yaml"
   workflow_dispatch:
     inputs:
       build:
-        description: Build both images; otherwise only the stack's files are deployed, with the tag the server runs.
+        description: Build every image; otherwise only the stack's files are deployed, with the tags the server runs.
         type: boolean
         default: true
 
 jobs:
-  backup-script:
-    if: github.event_name == 'push' || inputs.build
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      app-db: ${{ inputs.build || steps.filter.outputs.app-db == 'true' }}
+      auth-db: ${{ inputs.build || steps.filter.outputs.auth-db == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        if: github.event_name == 'push'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            app-db: ["app/db/Dockerfile", "app/db/backup/**"]
+            auth-db: ["auth/db/Dockerfile", "auth/db/backup/**"]
+
+  backup-scripts:
+    needs: changes
+    if: needs.changes.outputs.app-db == 'true' || needs.changes.outputs.auth-db == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: shellcheck database/backup/backup.sh
+      - run: shellcheck app/db/backup/backup.sh auth/db/backup/backup.sh
 
-  build-database:
-    if: github.event_name == 'push' || inputs.build
+  build-app-db:
+    needs: changes
+    if: needs.changes.outputs.app-db == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read
       packages: write
     with:
-      image: database
-      context: ./database
+      image: app-db
+      context: ./app/db
 
-  build-backup:
-    needs: backup-script
+  build-app-db-backup:
+    needs: [changes, backup-scripts]
+    if: needs.changes.outputs.app-db == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read
       packages: write
     with:
-      image: database-backup
-      context: ./database/backup
+      image: app-db-backup
+      context: ./app/db/backup
+
+  build-auth-db:
+    needs: changes
+    if: needs.changes.outputs.auth-db == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: auth-db
+      context: ./auth/db
+
+  build-auth-db-backup:
+    needs: [changes, backup-scripts]
+    if: needs.changes.outputs.auth-db == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: auth-db-backup
+      context: ./auth/db/backup
 
   deploy:
-    needs: [build-database, build-backup]
+    needs: [build-app-db, build-app-db-backup, build-auth-db, build-auth-db-backup]
     # Skipped builds are fine; a failed one stops the deployment.
     if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/deploy-stack.yaml
@@ -56,7 +103,9 @@ jobs:
     with:
       stack: database
       environment: database
-      # Both images come from the same commit and share its tag.
+      # A database and its backup image come from the same commit and share
+      # its tag.
       image-tags: |
-        ${{ needs.build-database.result == 'success' && needs.build-backup.result == 'success' && format('DATABASE_IMAGE_TAG={0}', needs.build-database.outputs.tag) || '' }}
+        ${{ needs.build-app-db.result == 'success' && needs.build-app-db-backup.result == 'success' && format('APP_DB_IMAGE_TAG={0}', needs.build-app-db.outputs.tag) || '' }}
+        ${{ needs.build-auth-db.result == 'success' && needs.build-auth-db-backup.result == 'success' && format('AUTH_DB_IMAGE_TAG={0}', needs.build-auth-db.outputs.tag) || '' }}
     secrets: inherit
