@@ -26,7 +26,7 @@
 
 	# Live updates stream one line per event; each goes on at once instead
 	# of waiting in a buffer.
-	reverse_proxy olauda-server:3000 {
+	reverse_proxy olauda-app-server:3000 {
 		lb_try_duration 30s
 		flush_interval -1
 	}
@@ -42,18 +42,18 @@
 
 	@auth_server path /auth/* /authorize /authorize/* /token /revoke /userinfo /logout /.well-known/*
 	handle @auth_server {
-		import upstream olauda-auth:3000
+		import upstream olauda-auth-server:3000
 	}
 
 	handle {
-		import upstream olauda-login:80
+		import upstream olauda-auth-client:80
 	}
 }
 
 # Caddy makes no auth decisions: the app shell holds no secrets and is served
 # to everyone. The app finds out whether it is signed in by asking the API.
 {$APP_DOMAIN} {
-	import upstream olauda-app:80
+	import upstream olauda-app-client:80
 }
 
 # The homepage sends a request to www. on to the bare domain itself.
