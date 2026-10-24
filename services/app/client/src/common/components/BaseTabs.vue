@@ -8,7 +8,7 @@ import {
   VelocityTracker,
 } from '@/common/utils/gesture';
 import { Spring, type SpringConfig } from '@/common/utils/spring';
-import { haptic } from '@/common/utils/haptics';
+import { haptic, prepareHaptic } from '@/common/utils/haptics';
 
 export interface NavItem {
   id: string;
@@ -742,7 +742,7 @@ function tickOnNewTab(g: Gesture, m: Metrics, center: number) {
   if (tab === g.nearestTab) return;
 
   g.nearestTab = tab;
-  haptic();
+  haptic('selection');
 }
 
 function record(g: Gesture, time: number) {
@@ -845,6 +845,7 @@ function pickUp(event: PointerEvent, claimed: boolean, fromFinger = false) {
   record(g, now);
   setPressed(true);
   isDragging.value = true;
+  prepareHaptic('selection');
 
   try {
     bar.setPointerCapture(g.pointerId);

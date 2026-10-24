@@ -81,7 +81,7 @@ function toggle(subjectId: string, level: TakenLevel) {
   if (selected && !canDrop(subjectId)) return;
 
   levels.value = { ...levels.value, [subjectId]: selected ? 'no' : level };
-  haptic();
+  haptic(selected ? 'toggleOff' : 'toggleOn');
 }
 
 function sectionTitle(category: SubjectCategory) {

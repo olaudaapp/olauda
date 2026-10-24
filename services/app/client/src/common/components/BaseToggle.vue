@@ -24,7 +24,7 @@ const props = withDefaults(
 const toggle = () => {
   if (!props.disabled) {
     model.value = !model.value;
-    haptic();
+    haptic(model.value ? 'toggleOn' : 'toggleOff');
   }
 };
 

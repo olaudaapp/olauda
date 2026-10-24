@@ -7,7 +7,7 @@ import {
   PAGE_COMMIT_FRACTION,
   VelocityTracker,
 } from '@/common/utils/gesture';
-import { haptic } from '@/common/utils/haptics';
+import { haptic, prepareHaptic } from '@/common/utils/haptics';
 
 /**
  * Space between the page on screen and the one sliding in, in px: the page's
@@ -207,6 +207,7 @@ export function useSchedulePager(pageCount?: number) {
         const dy = touch.clientY - startY;
         axis = lockAxis(dx, dy);
         if (axis !== 'x') return;
+        prepareHaptic('selection');
       }
 
       event.preventDefault();
@@ -232,7 +233,7 @@ export function useSchedulePager(pageCount?: number) {
       Math.abs(offset.value) > pageWidth() * PAGE_COMMIT_FRACTION;
 
     if (!cancelled && incomingPage.value !== null && (flicked || farEnough)) {
-      haptic();
+      haptic('selection');
       turnPage();
     } else {
       cancelPage();

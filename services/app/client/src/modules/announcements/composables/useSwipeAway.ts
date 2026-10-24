@@ -1,6 +1,6 @@
 import { computed, ref, watch, type Ref } from 'vue';
 import { useEventListener } from '@vueuse/core';
-import { haptic } from '@/common/utils/haptics';
+import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import {
   FLICK_VELOCITY,
   SNAP_BACK_MS,
@@ -28,7 +28,6 @@ const DOWN_PULL_STIFFNESS = 0.3;
 /** The shortest flick that still counts as one, rather than as a tap that moved. */
 const FLICK_MIN_DISTANCE = 12;
 const FLY_OUT_MS = { min: 160, max: 320 };
-const ARMED_VIBRATION_MS = 10;
 
 export interface SwipeAwayOptions {
   /** Runs once the card is out of sight; it stays there until `reset()`. */
@@ -81,8 +80,9 @@ export function useSwipeAway(
     return Math.hypot(across, up) >= 1;
   });
 
-  watch(isArmed, () => {
-    if (isDragging.value) haptic(ARMED_VIBRATION_MS);
+  watch(isArmed, (armed) => {
+    if (!isDragging.value) return;
+    haptic(armed ? 'thresholdActivate' : 'thresholdDeactivate');
   });
 
   const transformAt = ({ x, y }: Point) => `translate(${x}px, ${y}px)`;
@@ -211,6 +211,7 @@ export function useSwipeAway(
     trackerY.reset();
     // A card caught on its way back is already being dragged.
     isDragging.value = !isAtRest.value;
+    prepareHaptic('thresholdActivate');
   });
 
   useEventListener(target, 'pointermove', (e: PointerEvent) => {

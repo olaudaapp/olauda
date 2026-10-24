@@ -20,7 +20,7 @@ const themeOptions = computed<{ value: ThemeMode; label: string }[]>(() => [
 
 function selectTheme(theme: ThemeMode) {
   setTheme(theme);
-  haptic();
+  haptic('selection');
 }
 </script>
 
