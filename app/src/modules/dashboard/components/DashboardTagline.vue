@@ -13,19 +13,20 @@ const isVisible = ref(false);
 
 const { daysToHolidays, isSettled } = useSchoolHolidayCountdown();
 
-// Rendering with a marker tells whether a tagline counts down to the
-// holidays, whatever form vue-i18n stores the message in.
+// Rendering the plural form with a marker as its count tells whether a
+// tagline counts down to the holidays, whatever form vue-i18n stores the
+// message in.
 const HOLIDAY_MARKER = '\u0000';
 const countsDownToHolidays = (index: number) =>
   i18n
-    .t(`dashboard.taglines.${index}`, { daysToHoliday: HOLIDAY_MARKER })
+    .t(`dashboard.taglines.${index}`, { count: HOLIDAY_MARKER }, 2)
     .includes(HOLIDAY_MARKER);
 
 const displayQuote = computed(() => {
   if (!props.showQuote || randomIndex.value === null) return '';
-  return i18n.t(`dashboard.taglines.${randomIndex.value}`, {
-    daysToHoliday: daysToHolidays.value,
-  });
+  const key = `dashboard.taglines.${randomIndex.value}`;
+  const days = daysToHolidays.value;
+  return days === null ? i18n.t(key) : i18n.t(key, days);
 });
 
 // v-for over a string iterates UTF-16 code units, which splits emoji into

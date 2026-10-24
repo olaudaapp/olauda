@@ -15,6 +15,7 @@ import {
 import { holidayRegionName } from '@/modules/groups/utils/holidayRegions';
 import { localizedName } from '@/common/utils/localizedName';
 import GroupDeleteModal from './GroupDeleteModal.vue';
+import { Globe, GraduationCap } from '@lucide/vue';
 
 const { t, locale } = useI18n();
 const { activeGroupType, activeHolidayRegion, checkPermission } = useGroups();
@@ -82,6 +83,9 @@ async function confirmDeleteGroup() {
           params: { groupId, tab: 'general', subTab: 'type' },
         }"
       >
+        <template #icon>
+          <GraduationCap :size="20" :stroke-width="1.8" />
+        </template>
         <template #label>{{ t('groups.settings.type.title') }}</template>
         <template #value>{{
           t(`groups.settings.type.options.${activeGroupType}.value`)
@@ -95,6 +99,9 @@ async function confirmDeleteGroup() {
           params: { groupId, tab: 'general', subTab: 'region' },
         }"
       >
+        <template #icon>
+          <Globe :size="20" :stroke-width="1.8" />
+        </template>
         <template #label>{{ t('groups.settings.region.title') }}</template>
         <template #value>{{ regionName }}</template>
       </BaseList>
