@@ -85,7 +85,14 @@ impl AuthServerClient {
             .map_err(|e| AppError::internal(format!("Client assertion not signed: {e}")))
     }
 
-    async fn token_request(&self, grant: &[(&str, &str)]) -> AppResult<reqwest::Response> {
+    /// A request to the token endpoint for `client`'s session, which the
+    /// authorization server records with the client's address and browser,
+    /// not the API's, and rate-limits per client.
+    async fn token_request(
+        &self,
+        grant: &[(&str, &str)],
+        client: Option<&ClientInfo>,
+    ) -> AppResult<reqwest::Response> {
         let assertion = self.client_assertion()?;
         let mut form = vec![
             ("client_id", API_CLIENT_ID),
@@ -94,9 +101,11 @@ impl AuthServerClient {
         ];
         form.extend_from_slice(grant);
 
-        self.http
+        let request = self
+            .http
             .post(format!("{}/token", self.internal_url))
-            .form(&form)
+            .form(&form);
+        on_behalf_of(request, client)
             .send()
             .await
             .map_err(unreachable)
@@ -108,14 +117,18 @@ impl AuthServerClient {
         code: &str,
         code_verifier: &str,
         redirect_uri: &str,
+        client: &ClientInfo,
     ) -> AppResult<TokenResponse> {
         let response = self
-            .token_request(&[
-                ("grant_type", "authorization_code"),
-                ("code", code),
-                ("code_verifier", code_verifier),
-                ("redirect_uri", redirect_uri),
-            ])
+            .token_request(
+                &[
+                    ("grant_type", "authorization_code"),
+                    ("code", code),
+                    ("code_verifier", code_verifier),
+                    ("redirect_uri", redirect_uri),
+                ],
+                Some(client),
+            )
             .await?;
 
         if !response.status().is_success() {
@@ -127,12 +140,19 @@ impl AuthServerClient {
         response.json().await.map_err(unreachable)
     }
 
-    pub async fn refresh(&self, refresh_token: &str) -> Result<TokenResponse, RefreshFailure> {
+    pub async fn refresh(
+        &self,
+        refresh_token: &str,
+        client: &ClientInfo,
+    ) -> Result<TokenResponse, RefreshFailure> {
         let response = self
-            .token_request(&[
-                ("grant_type", "refresh_token"),
-                ("refresh_token", refresh_token),
-            ])
+            .token_request(
+                &[
+                    ("grant_type", "refresh_token"),
+                    ("refresh_token", refresh_token),
+                ],
+                Some(client),
+            )
             .await
             .map_err(RefreshFailure::Unavailable)?;
 
@@ -183,10 +203,13 @@ impl AuthServerClient {
         }
 
         let response = self
-            .token_request(&[
-                ("grant_type", "client_credentials"),
-                ("scope", ACCOUNTS_SCOPE),
-            ])
+            .token_request(
+                &[
+                    ("grant_type", "client_credentials"),
+                    ("scope", ACCOUNTS_SCOPE),
+                ],
+                None,
+            )
             .await?;
         if !response.status().is_success() {
             return Err(AppError::internal(format!(
@@ -217,12 +240,7 @@ impl AuthServerClient {
             request = request
                 .header(USER_HEADER, on_behalf.user_id.to_string())
                 .header(SESSION_HEADER, on_behalf.session_id.to_string());
-            if let Some(ip) = on_behalf.client.ip {
-                request = request.header("x-forwarded-for", ip.to_string());
-            }
-            if let Some(user_agent) = &on_behalf.client.user_agent {
-                request = request.header(header::USER_AGENT, user_agent);
-            }
+            request = on_behalf_of(request, Some(on_behalf.client));
         }
         Ok(request)
     }
@@ -278,6 +296,21 @@ impl AuthServerClient {
         }
         Err(forwarded(response).await)
     }
+}
+
+/// Passes on the address and browser of the client a call is made for, as
+/// Caddy would for a request that reached the authorization server directly.
+fn on_behalf_of(mut request: RequestBuilder, client: Option<&ClientInfo>) -> RequestBuilder {
+    let Some(client) = client else {
+        return request;
+    };
+    if let Some(ip) = client.ip {
+        request = request.header("x-forwarded-for", ip.to_string());
+    }
+    if let Some(user_agent) = &client.user_agent {
+        request = request.header(header::USER_AGENT, user_agent);
+    }
+    request
 }
 
 /// A failure of the authorization server, passed on with its status and

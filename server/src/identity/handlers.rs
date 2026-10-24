@@ -171,7 +171,12 @@ async fn complete_sign_in(
 
     let tokens = state
         .auth_server
-        .exchange_code(code, &pending.code_verifier, &state.config.redirect_uri())
+        .exchange_code(
+            code,
+            &pending.code_verifier,
+            &state.config.redirect_uri(),
+            client,
+        )
         .await
         .map_err(|e| {
             tracing::warn!("Sign-in not completed: {e}");
@@ -242,11 +247,15 @@ async fn complete_sign_in(
     tag = "auth",
     responses((status = 204)),
 )]
-pub async fn refresh(State(state): State<AppState>, jar: CookieJar) -> AppResult<StatusCode> {
+pub async fn refresh(
+    State(state): State<AppState>,
+    client: ClientInfo,
+    jar: CookieJar,
+) -> AppResult<StatusCode> {
     let token = web_session::cookie_token(&jar)
         .ok_or_else(|| AppError::Unauthorized("No session.".into()))?;
 
-    web_session::refresh(&state, token).await?;
+    web_session::refresh(&state, token, &client).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
