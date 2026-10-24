@@ -1,24 +1,34 @@
 # Deployment
 
-Olauda runs on one server as four Docker Compose stacks. Everything about
-them is in this directory: which images run, how they are configured, which
-networks connect them, and the script the server deploys them with. GitHub
-Actions builds the images and deploys over SSH; the server builds nothing.
-Only environment-specific values live on the server: secrets and domains.
+Olauda runs on one server as Docker Compose stacks. Everything about them is
+in this directory: which images run, how they are configured, which networks
+connect them, and the script the server deploys them with. GitHub Actions
+builds the images and deploys over SSH; the server builds nothing. Only
+environment-specific values live on the server: secrets and domains.
 
-| Stack | Directory | Runs | Deployed by |
+| Stack | Runs | From | Deployed by |
 |---|---|---|---|
-| proxy | `proxy/` | Caddy: TLS and routing for every domain | `deploy-proxy.yaml` |
-| database | `database/` | The API's Postgres (`app/db/`) and the authorization server's (`auth/db/`), each with pg_cron and a daily encrypted backup | `deploy-database.yaml`, after approval |
-| converter | `converter/` | Gotenberg (LibreOffice) | `deploy-converter.yaml` |
-| platform | `platform/` | API server and web app (`app/`), authorization server and auth client (`auth/`), homepage, GeoIP service | `deploy-platform.yaml` |
+| `proxy/` | Caddy: TLS and routing for every domain | | `deploy-proxy.yaml` |
+| `converter/` | Gotenberg (LibreOffice) | | `deploy-converter.yaml` |
+| `app/` | The API and the web app | `app/server`, `app/client` | `deploy-app.yaml` |
+| `app-db/` | The API's Postgres with pg_cron, its daily encrypted backup | `app/db` | `deploy-app-db.yaml`, after approval |
+| `auth/` | The authorization server and the auth client | `auth/server`, `auth/client` | `deploy-auth.yaml` |
+| `auth-db/` | The authorization server's Postgres with pg_cron, its daily encrypted backup | `auth/db` | `deploy-auth-db.yaml`, after approval |
+| `geoip/` | The GeoIP lookup | `geoip/server` | `deploy-geoip.yaml` |
+| `homepage/` | The homepage | `homepage/client` | `deploy-homepage.yaml` |
 
-Stacks follow what has to stay apart, not one per service. The proxy is the
-only thing the internet reaches, the database must not restart with every
-release, and the converter opens untrusted documents. The platform's
-services hold no state, ship from this repository and are released together;
-a deployment still replaces only the services whose image or configuration
-changed, so a homepage change never restarts the API.
+A stack is what is released and restarted together: one per domain of the
+repository, and the databases apart from the services that use them. A
+domain's release never touches another's, a database restarts only when its
+own image changes and only after an approval, the proxy is the only thing
+the internet reaches, and the converter opens untrusted documents on its own.
+Within a stack, a deployment replaces only the services whose image or
+configuration changed. Each stack keeps its own secrets; none sees another's.
+
+What the stacks share belongs to the server, not to any stack: the networks
+between them and the databases' volumes. `olauda` creates them before a
+stack that uses them starts, so removing or renaming a stack never takes them
+along.
 
 ## How a deployment works
 
@@ -36,9 +46,9 @@ changed, so a homepage change never restarts the API.
    changed and waits until each one is healthy. A service that does not get
    healthy fails the workflow.
 
-The platform stack deploys once per push, with every image the push changed.
-The database stack restarts Postgres, so its deployment waits for an
-approval in the GitHub environment `database`.
+A stack deploys once per push, with every image of it the push changed. The
+database stacks restart Postgres, so their deployments wait for an approval
+in the GitHub environment `database`.
 
 While a service restarts, Caddy holds its requests for up to 30 seconds
 instead of failing them, so a deployment shows as a short delay at most.
@@ -48,7 +58,8 @@ instead of failing them, so a deployment shows as a short delay at most.
 ```
 /srv/olauda/<stack>/
   compose.yaml, …   deployed by GitHub Actions; never edit, the next deployment overwrites them
-  .env              secrets and domains, written by hand (mode 600)
+  .env.example      the variables the stack reads, deployed along
+  .env              secrets and domains, written by hand after .env.example (mode 600)
   images.env        the image tags running, written by deployments
 ```
 
@@ -56,11 +67,11 @@ instead of failing them, so a deployment shows as a short delay at most.
 project, files and variables:
 
 ```bash
-olauda up platform                          # apply an edited .env
-olauda compose platform ps                  # any docker compose command
-olauda compose platform logs -f app-server  # follow the API's log
-olauda compose database exec postgres psql -U postgres
-olauda compose platform restart homepage
+olauda up app                               # apply an edited .env
+olauda compose app ps                       # any docker compose command
+olauda compose app logs -f server           # follow the API's log
+olauda compose app-db exec postgres psql -U postgres
+olauda compose homepage restart client
 ```
 
 ## Logs
@@ -72,15 +83,15 @@ systemd journal of the server (`log-driver: journald` in
 journal belongs to the server, not to a container, so a deployment that
 recreates a container keeps its logs.
 
-The API and the authorization server write JSON, one event per line. The other services keep the
-formats they ship with.
+The API and the authorization server write JSON, one event per line. The
+other services keep the formats they ship with.
 
 ```bash
-journalctl -f CONTAINER_NAME=olauda-platform-app-server-1      # follow one service live
+journalctl -f CONTAINER_NAME=olauda-app-server-1               # follow one service live
 journalctl CONTAINER_NAME=olauda-proxy-caddy-1 --since "2 hours ago"
-journalctl CONTAINER_NAME=olauda-platform-app-server-1 -o cat | jq  # the API's JSON, with jq installed
+journalctl CONTAINER_NAME=olauda-auth-server-1 -o cat | jq      # the authorization server's JSON, with jq installed
 journalctl --disk-usage                                         # what the journal holds now
-olauda compose platform logs -f app-server                      # the same, through Compose
+olauda compose app logs -f server                               # the API's, through Compose
 ```
 
 The container names follow `olauda-<stack>-<service>-1`.
@@ -88,13 +99,12 @@ The container names follow `olauda-<stack>-<service>-1`.
 **Moving an existing server.** A container keeps the log driver it was
 created with, so a server whose containers started before this change keeps
 their `json-file` logs until each is recreated. Run `bootstrap.sh` as above,
-then recreate each stack once. The database stack needs approval, and the
-database restarts, so it can wait until its next change:
+then recreate each stack once. The database stacks restart Postgres, so they
+can wait until their next deployment:
 
 ```bash
 olauda compose proxy up --detach --force-recreate
-olauda compose converter up --detach --force-recreate
-olauda compose platform up --detach --force-recreate
+olauda compose app up --detach --force-recreate
 ```
 
 Until then `docker logs` still reads the old files, and they go with the
@@ -102,29 +112,36 @@ containers.
 
 ## Networks
 
-- `olauda-proxy` (created by the proxy stack): Caddy and the platform
-  services with a domain (`app-server`, `app-client`, `auth-server`, `auth-client`, `homepage`),
-  under the aliases the Caddyfile names. Nothing else is on it, so Caddy reaches neither the
-  database nor Gotenberg.
-- `olauda-database` (created by the database stack, internal): Postgres, its
-  backup and the API server. The backup also joins its stack's own network, which
-  reaches the internet, to upload to the bucket.
-- `olauda-auth-database` (created by the database stack, internal): the
-  authorization server's Postgres, its backup and the authorization server.
-  The API is not on it: it reaches accounts and credentials only through
-  the authorization server's service API.
-- `olauda-converter` (created by the converter stack, internal): Gotenberg
-  and the API server, which sends it documents.
-- The platform stack's own network, which reaches the internet: the API
-  server, the authorization server, the homepage and the GeoIP service. The API
-  calls the authorization server's token endpoint and service API
-  (`/internal`) on it, and the authorization server tells the API about
-  sessions that started or ended (the API's `/internal/auth-notices`);
-  Caddy answers `/internal` from the internet with 404 on both domains.
-  The web app and the auth client are static and join only the proxy network.
+All created by `olauda` on the server; every stack names them as external.
 
-Only Caddy publishes ports (80 and 443). The other stacks must exist before
-the platform stack, which joins their networks.
+- `olauda-proxy`: Caddy and the services with a domain (the app's and the
+  auth stack's `server` and `client`, the homepage), under the aliases the
+  Caddyfile names. Nothing else is on it, so Caddy reaches neither a
+  database nor Gotenberg.
+- `olauda-services` (internal): the API, the authorization server and the
+  GeoIP service. The API calls the authorization server's token endpoint and
+  service API (`/internal`) on it, the authorization server tells the API
+  about sessions that started or ended (the API's `/internal/auth-notices`)
+  and asks the GeoIP service. Caddy answers `/internal` from the internet with
+  404 on both domains.
+- `olauda-database` (internal): the API's Postgres, its backup and the API.
+- `olauda-auth-database` (internal): the authorization server's Postgres, its
+  backup and the authorization server. The API is not on it: it reaches
+  accounts and credentials only through the authorization server's service
+  API.
+- `olauda-converter` (internal): Gotenberg and the API, which sends it
+  documents.
+- Each stack's own `default` network, which reaches the internet, for the
+  services that need it: the servers, the backups (for their bucket), the
+  GeoIP service (for MaxMind) and the homepage. The web app and the auth
+  client are static and join only the proxy network.
+
+The database networks keep the names they had before the stacks were split
+by domain, so their hosts (`olauda-postgres`, `olauda-auth-postgres`) stayed
+what every `DATABASE_URL` names. Only Caddy publishes ports (80 and 443).
+A stack starts without the others: the API waits for the authorization
+server's keys until it answers, and a lost session notice ends a web session
+at its next refresh instead.
 
 Gotenberg is a stack of its own because LibreOffice opens documents any
 member uploaded. A document can link remote images or data that LibreOffice
@@ -133,8 +150,8 @@ Gotenberg itself refuses every such fetch
 (`--libreoffice-deny-private-ips`, `--libreoffice-deny-public-ips`), runs
 without Chromium, without the routes that download from or send to given
 URLs, without Linux capabilities and with bounded memory and processes. Its
-own stack keeps it off the database network and away from the platform's
-secrets.
+own stack keeps it off the database networks and away from every other
+stack's secrets.
 
 The server takes the client's address from the first `X-Forwarded-For`
 entry, which Caddy sets to the address it sees and never takes from the
@@ -180,61 +197,23 @@ To check the host key from `ssh-keyscan`, compare its fingerprint
 
 ### Server
 
-Each stack's `.env` holds the variables its `compose.yaml` reads. Those
-marked `:?` in the file are required; the image tags are filled in by the
-deployments.
+Each stack's `.env` holds the variables its `compose.yaml` reads, as its
+`.env.example` lists and explains them; the image tags are filled in by the
+deployments (`images.env`). Values are written as `NAME=value`, one per
+line. A value with spaces, `#` or `$` goes in single quotes:
+`EMAIL_FROM='Olauda <noreply@olauda.com>'`. After editing a `.env`,
+`olauda up <stack>` applies it.
 
-**proxy**
-
-| Variable | Value |
-|---|---|
-| `ACME_EMAIL` | Where Let's Encrypt writes about expiring or revoked certificates |
-| `API_DOMAIN` | The server's domain, the host of `VITE_API_URL` |
-| `APP_DOMAIN` | The web app's domain, such as `app.olauda.com` |
-| `AUTH_DOMAIN` | The authorization server's and auth client's domain, such as `auth.olauda.com` |
-| `HOMEPAGE_DOMAINS` | The homepage's domains, comma-separated, in single quotes: `'olauda.com, www.olauda.com'` |
-
-Every domain needs a DNS record pointing to the server before the proxy
-starts, or its certificate cannot be issued; list only domains that have one.
-
-**database**
-
-| Variable | Value |
-|---|---|
-| `POSTGRES_PASSWORD` | Random and URL-safe, for example `openssl rand -hex 32` |
-| `BACKUP_S3_PROVIDER` | rclone's name for the provider: `Cloudflare` for R2, `Hetzner`, `AWS`; `Other` by default |
-| `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET` | The bucket's S3 endpoint, region (`auto` for R2) and name; for R2 the endpoint is `https://<account-id>.eu.r2.cloudflarestorage.com` for a bucket in the EU jurisdiction |
-| `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | A key that may write and delete in that bucket only |
-| `BACKUP_ENCRYPTION_PASSPHRASE` | Random and long; keep a copy outside the server, as no backup can be read without it |
-| `BACKUP_TIME`, `BACKUP_RETENTION_DAYS`, `BACKUP_S3_PREFIX` | Optional: `03:00` UTC, `28` days and `olauda` by default |
-| `AUTH_POSTGRES_PASSWORD` | The authorization server's database, random like `POSTGRES_PASSWORD` and different from it |
-| `AUTH_BACKUP_S3_BUCKET` | A bucket of its own for the authorization server's backups, at the same endpoint |
-| `AUTH_BACKUP_S3_ACCESS_KEY_ID`, `AUTH_BACKUP_S3_SECRET_ACCESS_KEY` | A key that may write and delete in that bucket only |
-| `AUTH_BACKUP_ENCRYPTION_PASSPHRASE` | A passphrase of its own; keep a copy outside the server |
-| `AUTH_BACKUP_TIME`, `AUTH_BACKUP_S3_PREFIX` | Optional: `03:30` UTC and `olauda-auth` by default |
-
-Set the bucket to keep a deleted file's prior version for 28 days (in
-Backblaze B2: Lifecycle Settings, "Keep prior versions for this number of
-days"). A deleted backup can then still be recovered for four more weeks,
-even if the key on the server is misused, and is gone for good after eight
-weeks in all.
-
-**converter** needs no variables.
-
-**platform**
-
-| Variable | Value |
-|---|---|
-| `DATABASE_URL` | `postgres://postgres:<POSTGRES_PASSWORD>@olauda-postgres:5432/postgres` |
-| `AUTH_DATABASE_URL` | `postgres://postgres:<AUTH_POSTGRES_PASSWORD>@olauda-auth-postgres:5432/postgres` |
-| `APP_ORIGIN`, `API_ORIGIN`, `AUTH_ISSUER` | `https://app.olauda.com`, `https://api.olauda.com`, `https://auth.olauda.com` |
-| `WEBAUTHN_RP_ID` | `olauda.com`, for good: passkeys are bound to it |
-| `MAXMIND_LICENSE_KEY` | For the GeoIP service |
-| Every other required variable | As `app/server/.env.example` (the API) and `auth/server/.env.example` (the authorization server) describe them |
-
-Values are written as `NAME=value`, one per line. A value with spaces, `#`
-or `$` goes in single quotes: `EMAIL_FROM='Olauda <noreply@olauda.com>'`.
-After editing a `.env`, `olauda up <stack>` applies it.
+- The proxy needs a DNS record for every domain before it starts, or the
+  certificate cannot be issued; list only domains that have one.
+- The database stacks back up to buckets of their own, with keys and
+  passphrases of their own. Set each bucket to keep a deleted file's prior
+  version for 28 days (in Backblaze B2: Lifecycle Settings, "Keep prior
+  versions for this number of days"). A deleted backup can then still be
+  recovered for four more weeks, even if the key on the server is misused,
+  and is gone for good after eight weeks in all. Keep the passphrases outside
+  the server too: no backup can be read without them.
+- The converter needs no variables.
 
 ## Native apps
 
@@ -269,26 +248,39 @@ up, and an unsigned iOS build that shows the project compiles.
   Play's app signing re-signs what is uploaded with its own key.
 - The variables `ANDROID_CERT_SHA256` and `APPLE_TEAM_ID` (see
   [GitHub](#github)) let the app's domain vouch for the apps, so sign-ins
-  return into them. Both need a deployment of the platform stack to take
+  return into them. Both need a deployment of the app stack to take
   effect.
 
-## Moving to the domain-first layout
+## Moving to the stacks by domain
 
-A one-time note for the server that ran the stacks before the repository was
-split by domain. The images are named after their domain and part now
-(`olauda-app-server`, `olauda-app-client`, `olauda-auth-server`,
-`olauda-auth-client`, `olauda-homepage-client`, `olauda-geoip-server`,
-`olauda-app-db`, `olauda-auth-db` and their backups), and so are the platform
-stack's services and image tag variables. The first deployment of each stack
-after the move builds every image, as every file moved; the variables of the
-old names stay in `images.env` without effect and may be deleted.
+A one-time move for the server that ran the `database` and `platform`
+stacks. It needs no hand-written configuration: each new stack's first
+deployment takes the variables and image tags its `compose.yaml` names from
+the stack it succeeds, and retires that one.
 
-The database stack keeps its service names (`postgres`, `auth-postgres`) and
-network aliases, which the platform's `.env` names in `DATABASE_URL` and
-`AUTH_DATABASE_URL`. The platform's services with a domain answer to their
-old aliases as well (`olauda-server`, `olauda-login`, …) until the proxy's
-Caddyfile names the new ones, since the proxy and the platform deploy
-independently.
+1. Copy `deploy/host` to the server and run `bootstrap.sh` again (see
+   [Setting up a new server](#setting-up-a-new-server), step 3). It installs
+   the new `olauda` and creates the new stacks' directories.
+2. In GitHub Actions, run **Deploy App Database Stack** and **Deploy Auth
+   Database Stack**, each approved. Each stops its Postgres and backup in the
+   `database` stack, copies the data volume to the new one
+   (`olauda-app-db-data`, `olauda-auth-db-data`) and starts on it. The API
+   and the authorization server lose their database for the minute this
+   takes. The old volumes stay as they were.
+3. Run **Deploy App Stack**, **Deploy Auth Stack**, **Deploy GeoIP Stack**
+   and **Deploy Homepage Stack** (Run workflow, without building). The
+   `platform` stack keeps running beside them until the last of them is
+   healthy, so nothing is down; then it is removed.
+4. Run **Deploy Proxy Stack** and **Deploy Converter Stack**, which now use
+   the shared networks as external ones.
+5. Check sign-in and the superadmin overview, then remove what is left:
+
+   ```bash
+   rm -r /srv/olauda/platform /srv/olauda/database
+   docker volume rm olauda-database_postgres-data olauda-database_auth-postgres-data olauda-platform_geoip-data
+   ```
+
+   In each new `.env`, delete what the stack does not read, if anything.
 
 ## Setting up a new server
 
@@ -310,71 +302,12 @@ independently.
    with an empty `.env` each. Run it again whenever `deploy/host` changes; it
    keeps every `.env`.
 4. Fill in each stack's `.env` (`nano /srv/olauda/<stack>/.env`).
-5. Run **Deploy Proxy Stack**, **Deploy Database Stack** (approve it),
-   **Deploy Converter Stack**, then **Deploy Platform Stack** in GitHub
-   Actions (Run workflow). The first platform deployment builds every image.
-   On its first start, the API migrates the empty database, which also
+5. Run every stack's workflow in GitHub Actions (Run workflow): **Deploy
+   Proxy Stack**, **Deploy Converter Stack**, the two database stacks
+   (approve them), then the app, auth, GeoIP and homepage stacks. Each first
+   deployment builds every image of its stack. On their first start, the API
+   and the authorization server migrate their empty databases, which also
    schedules the cleanup jobs.
-
-## Moving from Coolify
-
-A one-time move for the server that ran the stacks in Coolify. Coolify's
-stacks claim the same network names and its proxy holds ports 80 and 443, so
-they stop before the new ones start. The data moves through a dump; plan
-about a quarter of an hour without the app.
-
-Before:
-
-1. Configure GitHub as above and run `bootstrap.sh`.
-2. Copy every variable of Coolify's three resources into the `.env` of the
-   matching stack (Coolify's `app` stack is now `platform`), and fill in the
-   proxy's `.env`. Leave out the variables ending in `_IMAGE_TAG`: the
-   deployments below build every image. The images Coolify ran cannot be
-   reused, as once its resources are deleted they are unused, and the first
-   deployment removes unused images older than a week.
-
-The move:
-
-3. In Coolify, stop the app stack, so nothing writes to the database anymore.
-4. Dump the database. The container's name is in `docker ps`:
-
-   ```bash
-   docker exec <coolify-postgres-container> pg_dump -U postgres --format=custom postgres > /root/olauda.dump
-   ```
-
-5. In Coolify, delete the app, converter and database resources, without
-   deleting their volumes, so the old data stays until the move is checked.
-   Then stop Coolify and its proxy, for good, so they do not come back when
-   Docker restarts:
-
-   ```bash
-   coolify=$(docker ps --all --quiet --filter name=coolify)
-   docker update --restart=no $coolify && docker stop $coolify
-   ```
-
-6. Run **Deploy Proxy Stack**, **Deploy Database Stack** and **Deploy
-   Converter Stack**, the database one approved.
-7. Load the dump into the new database:
-
-   ```bash
-   olauda compose database exec -T postgres pg_restore -U postgres --dbname=postgres --no-owner < /root/olauda.dump
-   olauda compose database exec postgres psql -U postgres -c "SELECT count(*) FROM users;"
-   ```
-
-8. Run **Deploy Platform Stack**, which builds every image and takes a while.
-   Check sign-in, a task with
-   files and the superadmin overview, whose cleanup page should show no
-   backlog after the first backup.
-
-After:
-
-9. Remove Coolify and what is left of the old stacks: its containers,
-   volumes and network, `/data/coolify`, and the key Coolify added to
-   `/root/.ssh/authorized_keys`. Then delete `/root/olauda.dump`, which holds
-   every account unencrypted.
-10. Delete the GitHub secret `COOLIFY_TOKEN` and the variables `COOLIFY_URL`,
-    `COOLIFY_APP_STACK_UUID`, `COOLIFY_DATABASE_STACK_UUID` and
-    `COOLIFY_CONVERTER_STACK_UUID`.
 
 ## Rolling back
 
@@ -383,5 +316,5 @@ Every image stays in GHCR under its commit's tag. To go back, set the tag in
 `olauda up <stack>`. Unused images built in the last week stay on the
 server; an older one needs a `docker login ghcr.io` with a GitHub token that
 may read packages. The next deployment of the stack keeps that tag for every image it
-does not build anew. A rollback of the server does not undo its database
+does not build anew. A rollback of a server does not undo its database
 migrations.

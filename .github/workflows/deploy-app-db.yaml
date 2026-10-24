@@ -1,0 +1,86 @@
+name: Deploy App Database Stack
+
+# Builds the API's database image (`app/db/`) and its backup image when a push
+# changed them, then deploys the app-db stack (deploy/app-db/). Deploying
+# restarts Postgres, so it waits for an approval in the `database`
+# environment.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "app/db/Dockerfile"
+      - "app/db/backup/**"
+      - "deploy/app-db/**"
+      - ".github/workflows/deploy-app-db.yaml"
+      - ".github/workflows/build-image.yaml"
+      - ".github/workflows/deploy-stack.yaml"
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Build every image; otherwise only the stack's files are deployed, with the tags the server runs.
+        type: boolean
+        default: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      db: ${{ inputs.build || steps.filter.outputs.db == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        if: github.event_name == 'push'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            db: ["app/db/Dockerfile", "app/db/backup/**"]
+
+  backup-script:
+    needs: changes
+    if: needs.changes.outputs.db == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck app/db/backup/backup.sh
+
+  build-db:
+    needs: changes
+    if: needs.changes.outputs.db == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: app-db
+      context: ./app/db
+
+  build-backup:
+    needs: [changes, backup-script]
+    if: needs.changes.outputs.db == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: app-db-backup
+      context: ./app/db/backup
+
+  deploy:
+    needs: [build-db, build-backup]
+    # Skipped builds are fine; a failed one stops the deployment.
+    if: ${{ !failure() && !cancelled() }}
+    uses: ./.github/workflows/deploy-stack.yaml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      stack: app-db
+      environment: database
+      # The database and its backup image come from the same commit and share
+      # its tag.
+      image-tags: |
+        ${{ needs.build-db.result == 'success' && needs.build-backup.result == 'success' && format('APP_DB_IMAGE_TAG={0}', needs.build-db.outputs.tag) || '' }}
+    secrets: inherit

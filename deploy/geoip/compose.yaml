@@ -1,0 +1,33 @@
+# The geoip stack (geoip/): looks up where a sign-in came from, for the
+# authorization server's session list and security emails. It reaches
+# MaxMind on its own `default` network and answers on `olauda-services`.
+# See deploy/README.md.
+
+services:
+  server:
+    image: ghcr.io/jacullmann/olauda-geoip-server:${GEOIP_SERVER_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      MAXMIND_LICENSE_KEY: ${MAXMIND_LICENSE_KEY:?}
+    volumes:
+      # The MaxMind database it downloads, kept across restarts.
+      - geoip-data:/app/data
+    networks:
+      default:
+      services:
+        aliases: [olauda-geoip]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  geoip-data:
+
+networks:
+  default:
+  services:
+    name: olauda-services
+    external: true

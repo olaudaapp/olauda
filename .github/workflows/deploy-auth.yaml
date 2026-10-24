@@ -1,0 +1,91 @@
+name: Deploy Auth Stack
+
+# Builds the images of the auth stack (deploy/auth/: the authorization server
+# and the auth client) that a push changed, then deploys the stack with their
+# new tags. Images a push left alone keep running the tag they have.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "auth/server/**"
+      - "auth/client/**"
+      - "auth/db/migrations/**"
+      - "auth/.dockerignore"
+      - "deploy/auth/**"
+      - ".github/workflows/deploy-auth.yaml"
+      - ".github/workflows/build-image.yaml"
+      - ".github/workflows/deploy-stack.yaml"
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Build every image; otherwise only the stack's files are deployed, with the tags the server runs.
+        type: boolean
+        default: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      server: ${{ inputs.build || steps.filter.outputs.server == 'true' }}
+      client: ${{ inputs.build || steps.filter.outputs.client == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        if: github.event_name == 'push'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            server: ["auth/server/**", "auth/db/migrations/**", "auth/.dockerignore"]
+            client: ["auth/client/**"]
+
+  ci:
+    needs: changes
+    if: needs.changes.outputs.server == 'true' || needs.changes.outputs.client == 'true'
+    uses: ./.github/workflows/ci.yaml
+    permissions:
+      contents: read
+
+  build-server:
+    needs: [changes, ci]
+    if: needs.changes.outputs.server == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: auth-server
+      context: ./auth
+      dockerfile: ./auth/server/Dockerfile
+
+  build-client:
+    needs: [changes, ci]
+    if: needs.changes.outputs.client == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: auth-client
+      context: ./auth/client
+      build-args: |
+        VITE_APP_URL=${{ vars.VITE_APP_URL }}
+        VITE_AUTH_URL=${{ vars.VITE_AUTH_URL }}
+        VITE_HOMEPAGE_URL=${{ vars.VITE_HOMEPAGE_URL }}
+
+  deploy:
+    needs: [build-server, build-client]
+    # Skipped builds are fine; a failed one stops the deployment.
+    if: ${{ !failure() && !cancelled() }}
+    uses: ./.github/workflows/deploy-stack.yaml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      stack: auth
+      image-tags: |
+        ${{ needs.build-server.result == 'success' && format('AUTH_SERVER_IMAGE_TAG={0}', needs.build-server.outputs.tag) || '' }}
+        ${{ needs.build-client.result == 'success' && format('AUTH_CLIENT_IMAGE_TAG={0}', needs.build-client.outputs.tag) || '' }}
+    secrets: inherit

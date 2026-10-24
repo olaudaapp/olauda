@@ -1,6 +1,6 @@
 # The only entry point from the internet: TLS for every domain, with
-# certificates Caddy obtains and renews itself, in front of the platform
-# stack's services. Domains come from the stack's .env (see compose.yaml).
+# certificates Caddy obtains and renews itself, in front of the services with
+# a domain. Domains come from the stack's .env (see compose.yaml).
 #
 # Caddy replaces any X-Forwarded-For a client sends with the address it sees,
 # so the server can take the header's first entry as the client's address.
@@ -19,7 +19,7 @@
 }
 
 # The API's /internal routes take notices from the authorization server,
-# which reaches it inside the platform stack.
+# which reaches it on the services network.
 {$API_DOMAIN} {
 	@internal path /internal /internal/*
 	respond @internal 404
@@ -35,7 +35,7 @@
 # The authorization server and its auth client share the auth domain, so the
 # auth client's requests and the server's cookies stay on one origin. The
 # server's routes go to it, every other path is the auth client's. Its service
-# API is only for the API, which reaches it inside the platform stack.
+# API is only for the API, which reaches it on the services network.
 {$AUTH_DOMAIN} {
 	@internal path /internal /internal/*
 	respond @internal 404

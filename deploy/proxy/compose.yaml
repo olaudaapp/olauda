@@ -1,7 +1,7 @@
 # The proxy stack: Caddy, the only service the internet reaches. It answers
-# for every domain over TLS and passes requests on to the platform stack's
-# services through the shared `olauda-proxy` network, which nothing else
-# joins. See deploy/README.md.
+# for every domain over TLS and passes requests on to the services with a
+# domain through the shared `olauda-proxy` network, which nothing else joins.
+# See deploy/README.md.
 
 services:
   caddy:
@@ -44,7 +44,8 @@ volumes:
   caddy-config:
 
 networks:
-  # The platform stack's public services join this network. It is not
-  # internal, as Caddy needs the internet for its certificates.
+  # Created by `olauda`. Not internal, as Caddy needs the internet for its
+  # certificates.
   proxy:
     name: olauda-proxy
+    external: true

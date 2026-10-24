@@ -1,0 +1,65 @@
+# The auth-db stack (auth/db/): the authorization server's Postgres with
+# pg_cron and its daily encrypted backup. It holds the credentials (password
+# hashes, second factors, passkeys), so it sits on a network only the
+# authorization server joins, and its backups go to a bucket of their own,
+# with a key and passphrase of their own. See deploy/README.md and
+# auth/db/README.md.
+#
+# The data volume and the database network belong to the server (`olauda`
+# creates them), not to the stack, so neither goes away with it.
+
+services:
+  postgres:
+    image: ghcr.io/jacullmann/olauda-auth-db:${AUTH_DB_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${AUTH_POSTGRES_PASSWORD:?}
+    volumes:
+      - data:/var/lib/postgresql
+    networks:
+      auth-db:
+        # The authorization server's AUTH_DATABASE_URL names this host.
+        aliases: [olauda-auth-postgres]
+    shm_size: 128mb
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=postgres --dbname=postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  backup:
+    image: ghcr.io/jacullmann/olauda-auth-db-backup:${AUTH_DB_IMAGE_TAG:?}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:${AUTH_POSTGRES_PASSWORD:?}@olauda-auth-postgres:5432/postgres
+      BACKUP_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:?}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-auto}
+      BACKUP_S3_BUCKET: ${AUTH_BACKUP_S3_BUCKET:?}
+      BACKUP_S3_PREFIX: ${AUTH_BACKUP_S3_PREFIX:-olauda-auth}
+      BACKUP_S3_ACCESS_KEY_ID: ${AUTH_BACKUP_S3_ACCESS_KEY_ID:?}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${AUTH_BACKUP_S3_SECRET_ACCESS_KEY:?}
+      BACKUP_ENCRYPTION_PASSPHRASE: ${AUTH_BACKUP_ENCRYPTION_PASSPHRASE:?}
+      # Half an hour after the API's, so the two dumps don't compete.
+      BACKUP_TIME: ${AUTH_BACKUP_TIME:-03:30}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-28}
+    networks:
+      - default
+      - auth-db
+
+volumes:
+  data:
+    name: olauda-auth-db-data
+    external: true
+
+networks:
+  default:
+  # Internal: only the authorization server joins it.
+  auth-db:
+    name: olauda-auth-database
+    external: true
