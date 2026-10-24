@@ -11,10 +11,13 @@ import {
   lessonDisplayName,
   lessonsSlotRange,
 } from '@/modules/schedule/utils/lesson';
+import { useHolidayLabel } from '@/modules/schedule/composables/useHolidayLabel';
 import { findUpcomingLesson } from '@/modules/schedule/utils/upcomingLesson';
+import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
 import type { Lesson } from '@/modules/schedule/types';
 import ScheduleStartTimeColumn from '@/modules/schedule/components/ScheduleStartTimeColumn.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
+import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayBlock.vue';
 
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
@@ -36,7 +39,21 @@ const {
   scheduleConfig,
   groupedLessons,
   dayLayouts,
+  days,
+  now: scheduleNow,
+  defaultPage,
+  holidayOf,
 } = useSchedule();
+
+const { holidayLabel } = useHolidayLabel(scheduleNow, days);
+
+/** The holiday on the day the schedule opens on, as the schedule shows it. */
+const shownHoliday = computed(() => {
+  const week = weekOfPage(defaultPage.value);
+  const day = days[defaultPage.value - pageOf(week, 0)];
+  const holiday = day === undefined ? undefined : holidayOf(day, week);
+  return holiday ? holidayLabel(holiday) : null;
+});
 
 const now = ref(new Date());
 
@@ -157,6 +174,14 @@ const isScheduleVisible = computed(() => {
       v-if="loadingSchedule || hasLessons"
       class="flex-1 flex flex-col gap-6 min-h-55"
     >
+      <!-- Outside the schedule's grid, it stands as one cell of its own. -->
+      <ScheduleHolidayBlock
+        v-if="shownHoliday && !loadingSchedule"
+        class="w-full max-w-192 mx-auto py-4!"
+        grid-column="auto"
+        v-bind="shownHoliday"
+      />
+
       <div>
         <h3 class="mb-1!">
           {{ t('dashboard.schedule.next_lesson') }}
