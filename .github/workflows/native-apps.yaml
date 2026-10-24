@@ -120,5 +120,5 @@ jobs:
       - name: Compile for the simulator, unsigned
         working-directory: app/ios/App
         run: |
-          xcodebuild -project App.xcodeproj -target App -configuration Debug \
-            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
