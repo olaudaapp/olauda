@@ -16,6 +16,8 @@ environment-specific values live on the server: secrets and domains.
 | `auth-db/` | The authorization server's Postgres with pg_cron, its daily encrypted backup | `services/auth/db` | `deploy-auth-db.yaml`, after approval |
 | `geoip/` | The GeoIP lookup | `services/geoip/server` | `deploy-geoip.yaml` |
 | `homepage/` | The homepage | `services/homepage/client` | `deploy-homepage.yaml` |
+| `analytics/` | Umami, which counts visits to the homepage | | `deploy-analytics.yaml` |
+| `analytics-db/` | Umami's Postgres, its daily encrypted backup | `services/analytics/db` | `deploy-analytics-db.yaml`, after approval |
 
 A stack is what is released and restarted together: one per domain of the
 repository, and the databases apart from the services that use them. A
@@ -115,7 +117,7 @@ containers.
 All created by `olauda` on the server; every stack names them as external.
 
 - `olauda-proxy`: Caddy and the services with a domain (the app's and the
-  auth stack's `server` and `client`, the homepage), under the aliases the
+  auth stack's `server` and `client`, the homepage, Umami), under the aliases the
   Caddyfile names. Nothing else is on it, so Caddy reaches neither a
   database nor Gotenberg.
 - `olauda-services` (internal): the API, the authorization server and the
@@ -131,6 +133,8 @@ All created by `olauda` on the server; every stack names them as external.
   API.
 - `olauda-converter` (internal): Gotenberg and the API, which sends it
   documents.
+- `olauda-analytics-database` (internal): Umami's Postgres, its backup and
+  Umami.
 - Each stack's own `default` network, which reaches the internet, for the
   services that need it: the servers, the backups (for their bucket), the
   GeoIP service (for MaxMind) and the homepage. The web app and the auth
@@ -215,6 +219,40 @@ line. A value with spaces, `#` or `$` goes in single quotes:
   and is gone for good after eight weeks in all. Keep the passphrases outside
   the server too: no backup can be read without them.
 - The converter needs no variables.
+- The proxy needs `ANALYTICS_DOMAIN`, the homepage `NUXT_PUBLIC_ANALYTICS_URL`
+  and `NUXT_PUBLIC_ANALYTICS_WEBSITE_ID`; see [Analytics](#analytics).
+
+## Analytics
+
+The homepage counts its visits with [Umami](https://umami.is), which runs on
+the server like everything else: the `analytics` stack, with its database in
+`analytics-db`. The app counts nothing. The homepage loads the tracker
+(`/script.js`) from Umami's domain and reports there (`/api/send`); the
+dashboard is on the same domain, behind Umami's own sign-in.
+
+Umami trusts only `X-Forwarded-For` for the visitor's address
+(`CLIENT_IP_HEADER`), which Caddy writes. It needs the address for the
+country and to group a visit's pages, and stores neither the address nor a
+cookie. Telemetry and update checks are off; a new Umami version is a new
+pinned image in `analytics/compose.yaml`, and Umami migrates its database on
+its first start.
+
+Setting it up, once:
+
+1. A DNS record for Umami's domain (`analytics.olauda.com`), then
+   `ANALYTICS_DOMAIN` in the proxy's `.env`.
+2. The `.env` of `analytics-db` and `analytics`, after their `.env.example`.
+   Both name the same `ANALYTICS_POSTGRES_PASSWORD`.
+3. Run **Deploy Analytics Database Stack** (approve it), then **Deploy
+   Analytics Stack** and **Deploy Proxy Stack**.
+4. Open Umami's domain at once and sign in as `admin` with the password
+   `umami`, which every new Umami starts with; change it right away (Settings
+   → Profile), and turn on two-factor authentication.
+5. Settings → Websites → Add website: `olauda.com`. Its website ID goes into
+   the homepage's `.env` as `NUXT_PUBLIC_ANALYTICS_WEBSITE_ID`, with
+   `NUXT_PUBLIC_ANALYTICS_URL=https://analytics.olauda.com`; then
+   `olauda up homepage`. The homepage reads both at start, so no build is
+   needed.
 
 ## Native apps
 
@@ -384,7 +422,8 @@ the stack it succeeds, and retires that one.
 4. Fill in each stack's `.env` (`nano /srv/olauda/<stack>/.env`).
 5. Run every stack's workflow in GitHub Actions (Run workflow): **Deploy
    Proxy Stack**, **Deploy Converter Stack**, the two database stacks
-   (approve them), then the app, auth, GeoIP and homepage stacks. Each first
+   (approve them), then the app, auth, GeoIP and homepage stacks, and the
+   analytics stacks (see [Analytics](#analytics)). Each first
    deployment builds every image of its stack. On their first start, the API
    and the authorization server migrate their empty databases, which also
    schedules the cleanup jobs.

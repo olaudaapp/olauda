@@ -5,7 +5,7 @@ export type ClientPlatform = 'web' | 'ios' | 'android';
 /** Built for the iOS and Android apps (`VITE_CLIENT=native`). */
 export const isNativeApp: boolean = import.meta.env.VITE_CLIENT === 'native';
 
-/** The platform this build runs on, as the API and analytics name it. */
+/** The platform this build runs on, as the API names it. */
 export const clientPlatform: ClientPlatform = isNativeApp
   ? Capacitor.getPlatform() === 'ios'
     ? 'ios'

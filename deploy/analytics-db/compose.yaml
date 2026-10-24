@@ -1,0 +1,64 @@
+# The analytics-db stack (services/analytics/db/): Umami's Postgres and its
+# daily encrypted backup. A stack of its own, so updating Umami never restarts
+# the database, and a deployment of it waits for an approval. See
+# deploy/README.md and services/analytics/db/README.md.
+#
+# The data volume and the database network belong to the server (`olauda`
+# creates them), not to the stack, so neither goes away with it.
+
+services:
+  postgres:
+    image: ghcr.io/jacullmann/olauda-analytics-db:${ANALYTICS_DB_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${ANALYTICS_POSTGRES_PASSWORD:?}
+    volumes:
+      - data:/var/lib/postgresql
+    networks:
+      analytics-db:
+        # Umami's DATABASE_URL names this host.
+        aliases: [olauda-analytics-postgres]
+    shm_size: 128mb
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=postgres --dbname=postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  backup:
+    image: ghcr.io/jacullmann/olauda-analytics-db-backup:${ANALYTICS_DB_IMAGE_TAG:?}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:${ANALYTICS_POSTGRES_PASSWORD:?}@olauda-analytics-postgres:5432/postgres
+      BACKUP_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:?}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-auto}
+      BACKUP_S3_BUCKET: ${ANALYTICS_BACKUP_S3_BUCKET:?}
+      BACKUP_S3_PREFIX: ${ANALYTICS_BACKUP_S3_PREFIX:-olauda-analytics}
+      BACKUP_S3_ACCESS_KEY_ID: ${ANALYTICS_BACKUP_S3_ACCESS_KEY_ID:?}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${ANALYTICS_BACKUP_S3_SECRET_ACCESS_KEY:?}
+      BACKUP_ENCRYPTION_PASSPHRASE: ${ANALYTICS_BACKUP_ENCRYPTION_PASSPHRASE:?}
+      # After the API's and the authorization server's, so the dumps don't
+      # compete.
+      BACKUP_TIME: ${ANALYTICS_BACKUP_TIME:-04:00}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-28}
+    networks:
+      - default
+      - analytics-db
+
+volumes:
+  data:
+    name: olauda-analytics-db-data
+    external: true
+
+networks:
+  default:
+  # Internal: only Umami joins it.
+  analytics-db:
+    name: olauda-analytics-database
+    external: true

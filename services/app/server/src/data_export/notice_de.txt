@@ -148,7 +148,7 @@ Eine automatisierte Entscheidungsfindung einschließlich Profiling
   Satz 2 BDSG).
 - Daten, die nicht deinem Konto zugeordnet sind: technische Zugriffsdaten
   beim Aufruf von Website und App sowie die zusammengefassten Statistiken
-  der Reichweitenmessung (Umami).
+  der Reichweitenmessung auf der Website (Umami).
 - Daten in deinem Browser: Sprache, Farbschema und ähnliche Einstellungen im
   lokalen Speicher deines Geräts. Diese kannst du in deinem Browser selbst
   einsehen und löschen.

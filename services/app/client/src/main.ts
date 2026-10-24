@@ -7,7 +7,6 @@ import '@/assets/css/style.css';
 import router from '@/router';
 import { useTheme } from '@/common/composables/useTheme';
 import i18n, { initialLocaleReady } from '@/i18n';
-import { loadAnalytics } from '@/shell/utils/analytics';
 import VWave from 'v-wave';
 
 const { initializeTheme } = useTheme();
@@ -34,7 +33,4 @@ app.config.errorHandler = (err, instance, info) => {
 
 // Mounted once the messages are in, so nothing renders as raw keys; the
 // router's first navigation has already started meanwhile.
-void initialLocaleReady.then(() => {
-  app.mount('#app');
-  loadAnalytics();
-});
+void initialLocaleReady.then(() => app.mount('#app'));

@@ -8,6 +8,9 @@ services:
     environment:
       NUXT_PUBLIC_APP_URL: ${NUXT_PUBLIC_APP_URL:-https://app.olauda.com}
       NUXT_PUBLIC_API_URL: ${NUXT_PUBLIC_API_URL:-}
+      # Our Umami (deploy/analytics); without both, the homepage counts nothing.
+      NUXT_PUBLIC_ANALYTICS_URL: ${NUXT_PUBLIC_ANALYTICS_URL:-}
+      NUXT_PUBLIC_ANALYTICS_WEBSITE_ID: ${NUXT_PUBLIC_ANALYTICS_WEBSITE_ID:-}
     networks:
       default:
       proxy:

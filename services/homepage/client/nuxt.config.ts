@@ -150,11 +150,6 @@ export default defineNuxtConfig({
         // Lets CSS hold the sample timetable back until the client has read the clock.
         { innerHTML: "document.documentElement.classList.add('js')" },
         {
-          src: 'https://cloud.umami.is/script.js',
-          defer: true,
-          'data-website-id': '9e0ccaf1-08bb-4ab5-b42a-5f7a893090a6',
-        },
-        {
           type: 'application/ld+json',
           innerHTML: JSON.stringify({
             '@context': 'https://schema.org',
@@ -213,6 +208,9 @@ export default defineNuxtConfig({
     public: {
       appUrl: 'https://app.olauda.com',
       apiUrl: '',
+      // Our Umami (deploy/analytics); without both, nothing is counted.
+      analyticsUrl: '',
+      analyticsWebsiteId: '',
     },
   },
 

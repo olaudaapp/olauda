@@ -62,3 +62,9 @@
 	encode zstd gzip
 	import upstream olauda-homepage:3001
 }
+
+# Umami: the homepage's tracker and the endpoint it reports to, and the
+# dashboard behind Umami's own sign-in.
+{$ANALYTICS_DOMAIN} {
+	import upstream olauda-analytics:3000
+}

@@ -24,7 +24,8 @@ services/           every domain
     db/             its Postgres: migrations, image, backup
   homepage/client/  olauda.com (Nuxt, with its own server rendering)
   geoip/server/     the GeoIP lookup the authorization server asks (Rust)
-deploy/             a Compose stack per domain part (app, app-db, auth, auth-db, geoip, homepage), proxy, converter, the server's scripts
+  analytics/db/     the Postgres of our Umami, which counts the homepage's visits: image, backup
+deploy/             a Compose stack per domain part (app, app-db, auth, auth-db, geoip, homepage, analytics-db), proxy, converter, analytics (Umami), the server's scripts
 docs/
 ```
 

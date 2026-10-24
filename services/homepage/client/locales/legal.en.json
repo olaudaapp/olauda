@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com and the app at app.olauda.com. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: October 23, 2026"
+            "Last updated: October 24, 2026"
           ]
         },
         {
@@ -122,9 +122,9 @@
         {
           "title": "Audience measurement",
           "paragraphs": [
-            "To understand which pages are used, we use Umami Cloud (Umami Software, Inc., USA) on the website and in the app. The data is stored on servers in the EU (Germany).",
-            "Umami records the page visited and its title, the referring page, browser, operating system, device type, screen size, language and country. In the app we first remove query parameters and the secret part of invite links.",
-            "Umami does not set cookies or track you across other websites; according to Umami, your IP address is not stored. We only see aggregated statistics.",
+            "To understand which pages are used, we count visits to this website with Umami, open-source software we run ourselves on our servers at Hetzner in Germany. The data goes to no one else. We do not measure usage in the app.",
+            "Umami records the page visited and its title, the referring page, browser, operating system, device type, screen size, language, and country, region and city.",
+            "Umami does not set cookies or track you across other websites. Your IP address is not stored: Umami uses it only to determine your approximate location and to group the pages of one visit. We only see aggregated statistics.",
             "The legal basis is our legitimate interest in improving our service (Art. 6(1)(f) GDPR). You can object at any time."
           ]
         },

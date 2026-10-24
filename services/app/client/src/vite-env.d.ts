@@ -1,7 +1,6 @@
 /// <reference types="vite/client" />
 
 import type { DefineComponent } from 'vue';
-import type { UmamiPayload } from '@/shell/utils/analytics';
 
 declare module '*.vue' {
   const component: DefineComponent<
@@ -15,8 +14,4 @@ declare module '*.vue' {
 declare global {
   /** The app's version from `package.json`, set at build time. */
   const __APP_VERSION__: string;
-
-  interface Window {
-    umamiBeforeSend?: (type: string, payload: UmamiPayload) => UmamiPayload;
-  }
 }
