@@ -166,7 +166,12 @@ export function useSession() {
    */
   async function logout(): Promise<boolean> {
     if (isNativeApp) {
-      const { signOutNatively } = await import('@/api/nativeSession');
+      const [{ signOutNatively }, { unregisterDevice }] = await Promise.all([
+        import('@/api/nativeSession'),
+        import('@/modules/notifications/utils/pushDevice'),
+      ]);
+      // While the session still lets the app tell the API.
+      await unregisterDevice();
       await signOutNatively();
       clearSession();
       return false;

@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com and the app at app.olauda.com. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: October 23, 2026"
+            "Last updated: October 24, 2026"
           ]
         },
         {
@@ -87,6 +87,13 @@
           ]
         },
         {
+          "title": "Push notifications",
+          "paragraphs": [
+            "In the Olauda app for iOS and Android, we notify you of new announcements and schedule changes in your groups. You can turn off each kind in your account settings, and all of them in your device’s settings.",
+            "Apple Inc. (USA, Apple Push Notification service) and Google (Firebase Cloud Messaging) deliver the notifications on our behalf. They receive the push address your device gave the app and each notification, encrypted on our server so that only your device can read it: the key to it never leaves your device. Transfers to the USA are based on the EU-U.S. Data Privacy Framework, under which both are certified (Art. 45 GDPR)."
+          ]
+        },
+        {
           "title": "Sign in with Google",
           "paragraphs": [
             "You can register and sign in with your Google account. We then redirect you to Google (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland). Google sends us your Google account ID, your email address and whether Google has verified it. We do not request any other data.",
@@ -146,6 +153,7 @@
             "We delete unconfirmed sign-ups once their confirmation code has expired after 2 days.",
             "Codes to reset or set your password are valid for 30 minutes. We delete them after 24 hours; until then, we use them to limit how many codes an email address receives.",
             "We delete session data with IP address and browser identifier about 7 days after it was last used.",
+            "We delete the push address and key of a device when you sign out of the app there, or about 7 days after the app was last used.",
             "We delete the activity log after 28 days and the security log after 90 days. Attacks on an account are often noticed only weeks later, so we keep it longer.",
             "We keep database backups for eight weeks in total: 28 days as the current backup and another 28 days as a prior version.",
             "We delete tasks and exams in groups automatically 90 days after their due date.",

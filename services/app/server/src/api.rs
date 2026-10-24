@@ -10,7 +10,7 @@ use crate::{
     },
     data_export,
     error::ErrorBody,
-    group, holidays, identity, items, realtime, schedule, security_settings,
+    group, holidays, identity, items, push, realtime, schedule, security_settings,
     state::AppState,
     super_admin, system, system_announcements, todos, user,
 };
@@ -45,7 +45,10 @@ const GROUP_PREFIX: &str = "/groups/{group_id}";
 pub const NATIVE_APP_ORIGINS: [&str; 2] = ["capacitor://localhost", "https://localhost"];
 
 #[derive(OpenApi)]
-#[openapi(info(title = "Olauda API"), components(schemas(ErrorBody)))]
+#[openapi(
+    info(title = "Olauda API"),
+    components(schemas(ErrorBody, push::dto::PushTarget))
+)]
 struct ApiDoc;
 
 /// The API's routes and their description. Error responses and the group of
@@ -90,6 +93,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(group::routes::router())
         .merge(holidays::routes::router())
         .merge(todos::routes::router())
+        .merge(push::routes::router())
         .merge(super_admin::routes::router(state.clone()))
         .route_layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,

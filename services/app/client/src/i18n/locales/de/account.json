@@ -87,6 +87,27 @@
     "todos": {
       "title": "Private Aufgaben"
     },
+    "notifications": {
+      "title": "Benachrichtigungen",
+      "groups": "In deinen Gruppen",
+      "announcements": {
+        "label": "Ankündigungen",
+        "description": "Benachrichtigt dich, wenn in einer deiner Gruppen eine Ankündigung veröffentlicht wird."
+      },
+      "schedule_changes": {
+        "label": "Planänderungen",
+        "description": "Benachrichtigt dich, wenn eine deiner Stunden ausfällt, verschoben wird oder sich ändert."
+      },
+      "notices": {
+        "web": "Benachrichtigungen erscheinen in der Olauda-App auf deinem Handy oder Tablet.",
+        "denied": "Benachrichtigungen für Olauda sind auf diesem Gerät ausgeschaltet.",
+        "prompt": "Benachrichtigungen sind auf diesem Gerät noch nicht eingeschaltet."
+      },
+      "actions": {
+        "open_settings": "Einstellungen öffnen",
+        "turn_on": "Einschalten"
+      }
+    },
     "security": {
       "title": "Sicherheit",
       "description": "Passwort, Zwei-Faktor-Authentifizierung und Geräte"
@@ -195,7 +216,8 @@
     "sign_out_others": "Die anderen Geräte konnten nicht abgemeldet werden.",
     "export_data": "Deine Daten konnten nicht exportiert werden.",
     "delete": "Dein Konto konnte nicht gelöscht werden.",
-    "start_change": "Die Änderung konnte nicht gestartet werden."
+    "start_change": "Die Änderung konnte nicht gestartet werden.",
+    "turn_on_notifications": "Benachrichtigungen konnten nicht eingeschaltet werden."
   },
   "success": {
     "delete": "Konto gelöscht.",

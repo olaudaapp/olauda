@@ -10,6 +10,7 @@ use crate::{
     config::{LOGIN_COOKIE, WEB_LOGIN_TTL, chrono_ttl},
     error::{AppError, AppResult},
     identity::client::OnBehalf,
+    push,
     realtime::event::{AccountTopic, AdminUserTopic, Notice, publish},
     security_settings::dto::SignInMethods,
     state::AppState,
@@ -420,7 +421,8 @@ mod tests {
 
 /// Sessions that started or ended at the authorization server, by sign-in,
 /// sign-out, revocation or a password reset. The web sessions among the ended
-/// ones end here as well, and every open screen of the account updates.
+/// ones end here as well, their devices receive no more notifications, and
+/// every open screen of the account updates.
 #[utoipa::path(
     post,
     path = "/internal/auth-notices",
@@ -436,6 +438,7 @@ pub async fn receive_session_notice(
         for &session in &change.ended_sessions {
             web_session::end_family(&mut *tx, change.user_id, session).await?;
         }
+        push::devices::forget_sessions(&mut *tx, &change.ended_sessions).await?;
         // After the sessions ended, so open streams recheck an ended one.
         publish(
             &mut *tx,

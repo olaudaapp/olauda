@@ -104,6 +104,18 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The Firebase project's configuration for push notifications, for both
+      # builds. Without it the apps build, and receive no notifications.
+      - name: Firebase configuration
+        env:
+          ANDROID_GOOGLE_SERVICES_JSON: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$ANDROID_GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$ANDROID_GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          else
+            echo "::warning::ANDROID_GOOGLE_SERVICES_JSON is not set; the Android apps receive no push notifications."
+          fi
+
       - name: Build the web app and copy it into the project
         run: pnpm exec vite build && pnpm exec cap sync android
 

@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com und die App unter app.olauda.com. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 23. Oktober 2026"
+            "Stand: 24. Oktober 2026"
           ]
         },
         {
@@ -87,6 +87,13 @@
           ]
         },
         {
+          "title": "Push-Benachrichtigungen",
+          "paragraphs": [
+            "In der Olauda-App für iOS und Android benachrichtigen wir dich über neue Ankündigungen und Planänderungen in deinen Gruppen. Jede Art kannst du in deinen Kontoeinstellungen ausschalten, alle zusammen in den Einstellungen deines Geräts.",
+            "Die Benachrichtigungen stellen in unserem Auftrag Apple Inc. (USA, Apple Push Notification Service) und Google (Firebase Cloud Messaging) zu. Sie erhalten die Push-Adresse, die dein Gerät der App gegeben hat, und jede Benachrichtigung, auf unserem Server so verschlüsselt, dass nur dein Gerät sie lesen kann: Der Schlüssel dazu verlässt dein Gerät nie. Die Übermittlung in die USA stützt sich auf das EU-US Data Privacy Framework, unter dem beide zertifiziert sind (Art. 45 DSGVO)."
+          ]
+        },
+        {
           "title": "Anmeldung mit Google",
           "paragraphs": [
             "Du kannst dich mit deinem Google-Konto registrieren und anmelden. Dazu leiten wir dich zu Google weiter (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Google übermittelt uns deine Google-Konto-ID, deine E-Mail-Adresse und ob Google sie bestätigt hat. Weitere Daten fragen wir nicht ab.",
@@ -146,6 +153,7 @@
             "Unbestätigte Registrierungen löschen wir, sobald ihr Bestätigungscode nach 2 Tagen abgelaufen ist.",
             "Codes zum Zurücksetzen oder Festlegen des Passworts sind 30 Minuten gültig. Wir löschen sie nach 24 Stunden; bis dahin begrenzen wir mit ihnen, wie viele Codes eine E-Mail-Adresse erhält.",
             "Sitzungsdaten mit IP-Adresse und Browserkennung löschen wir etwa 7 Tage nach ihrer letzten Nutzung.",
+            "Push-Adresse und Schlüssel eines Geräts löschen wir, wenn du dich dort von der App abmeldest, oder etwa 7 Tage nach der letzten Nutzung der App.",
             "Das Aktivitätsprotokoll löschen wir nach 28 Tagen, das Sicherheitsprotokoll nach 90 Tagen. Angriffe auf ein Konto fallen oft erst Wochen später auf, deshalb bewahren wir es länger auf.",
             "Datenbank-Sicherungen bewahren wir insgesamt acht Wochen auf: 28 Tage als aktuelle Sicherung und weitere 28 Tage als ältere Version.",
             "Aufgaben und Klausuren in Gruppen löschen wir automatisch 90 Tage nach ihrem Datum.",

@@ -13,5 +13,16 @@
 		<string>applinks:app.olauda.com</string>
 		<string>webcredentials:app.olauda.com</string>
 	</array>
+	<!-- Push notifications (PushNotificationsPlugin.swift). Exporting for
+	     TestFlight and the App Store turns it into production. -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<!-- Shared with the notification service extension, which decrypts the
+	     notifications with the key the app keeps there
+	     (NotificationKey.swift). -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(NOTIFICATION_KEYCHAIN_GROUP)</string>
+	</array>
 </dict>
 </plist>

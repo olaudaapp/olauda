@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM push_notifications n\n               WHERE n.expires_at <= now()\n                  OR NOT EXISTS (SELECT 1 FROM push_deliveries d WHERE d.notification_id = n.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "5d58b7561e9d90e3d95bea3debd976a0fc8dcab3c35de3cc1c1a4638c74a67b5"
+}

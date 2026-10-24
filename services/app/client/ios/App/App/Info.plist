@@ -26,6 +26,11 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- The Keychain group the app shares with its notification service
+	     extension for the notification key (NotificationKey.swift, the
+	     project's NOTIFICATION_KEYCHAIN_GROUP). -->
+	<key>NotificationKeychainGroup</key>
+	<string>$(NOTIFICATION_KEYCHAIN_GROUP)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

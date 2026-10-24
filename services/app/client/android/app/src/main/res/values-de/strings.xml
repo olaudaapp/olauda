@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- The kinds of notifications, as the system's settings list them. -->
+    <string name="notification_channel_announcements">Ankündigungen</string>
+    <string name="notification_channel_schedule_changes">Planänderungen</string>
+</resources>

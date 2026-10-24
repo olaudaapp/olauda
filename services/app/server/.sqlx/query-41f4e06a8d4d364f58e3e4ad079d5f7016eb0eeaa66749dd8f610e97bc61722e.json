@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM push_deliveries d\n                   USING unnest($1::uuid[], $2::uuid[]) AS done(notification_id, device_id)\n                   WHERE d.notification_id = done.notification_id AND d.device_id = done.device_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "41f4e06a8d4d364f58e3e4ad079d5f7016eb0eeaa66749dd8f610e97bc61722e"
+}

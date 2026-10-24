@@ -25,13 +25,22 @@ const DEBUG_APP_ID = 'com.olauda.app.debug';
 const CALLBACK_PATH = '/app/callback';
 const DEBUG_CALLBACK_PATH = '/app/debug/callback';
 
-let callbackPath: Promise<string> | null = null;
+export type NativeBuild = 'store' | 'debug';
 
-function ownCallbackPath(): Promise<string> {
-  callbackPath ??= App.getInfo().then(({ id }) =>
-    id === DEBUG_APP_ID ? DEBUG_CALLBACK_PATH : CALLBACK_PATH,
+let build: Promise<NativeBuild> | null = null;
+
+/** Which of the two builds this is: the store app or the debug build. */
+export function nativeBuild(): Promise<NativeBuild> {
+  build ??= App.getInfo().then(({ id }) =>
+    id === DEBUG_APP_ID ? 'debug' : 'store',
   );
-  return callbackPath;
+  return build;
+}
+
+async function ownCallbackPath(): Promise<string> {
+  return (await nativeBuild()) === 'debug'
+    ? DEBUG_CALLBACK_PATH
+    : CALLBACK_PATH;
 }
 
 /**

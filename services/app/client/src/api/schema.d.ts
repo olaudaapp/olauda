@@ -915,7 +915,8 @@ export interface paths {
         /**
          * Sessions that started or ended at the authorization server, by sign-in,
          *     sign-out, revocation or a password reset. The web sessions among the ended
-         *     ones end here as well, and every open screen of the account updates.
+         *     ones end here as well, their devices receive no more notifications, and
+         *     every open screen of the account updates.
          */
         post: operations["receive_session_notice"];
         delete?: never;
@@ -1441,6 +1442,28 @@ export interface paths {
         put: operations["move_todo"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/push/device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Lets the app on this device receive the account's notifications, or
+         *     renews its registration, which the app does whenever it starts or comes
+         *     back. It lasts as long as the session it was made in.
+         */
+        put: operations["register_device"];
+        post?: never;
+        /** The app on this device receives nothing anymore, as before it signs out. */
+        delete: operations["unregister_device"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2924,6 +2947,21 @@ export interface components {
             /** Format: uuid */
             afterId?: string | null;
         };
+        /**
+         * @description Which build of the native app runs on the device. Apple addresses each by
+         *     its own app id.
+         * @enum {string}
+         */
+        NativeApp: "store" | "debug";
+        /**
+         * @description What the account is notified of on its devices. Both are on until turned
+         *     off; the push notifications read the stored names
+         *     (`push::notification`), so they must not change.
+         */
+        NotificationPreferencesDto: {
+            announcements?: boolean | null;
+            scheduleChanges?: boolean | null;
+        };
         /** @enum {string} */
         NowMarkerTime: "remaining" | "duration";
         /** @enum {string} */
@@ -2996,8 +3034,51 @@ export interface components {
             schedule: components["schemas"]["SchedulePreferencesDto"];
             /** @default {} */
             dashboard: components["schemas"]["DashboardPreferencesDto"];
+            /** @default {} */
+            notifications: components["schemas"]["NotificationPreferencesDto"];
             /** @default [] */
             dismissedNotices: components["schemas"]["DismissibleNotice"][];
+        };
+        /**
+         * @description The push service that reaches the device: Apple's for the iOS app, in its
+         *     sandbox for builds signed for development, or Google's for the Android
+         *     app.
+         * @enum {string}
+         */
+        PushService: "apns" | "apns-sandbox" | "fcm";
+        /**
+         * @description What a notification opens when it is tapped. Sent to the device inside the
+         *     encrypted notification, never through the API's responses.
+         */
+        PushTarget: {
+            /** Format: uuid */
+            groupId: string;
+            /** @enum {string} */
+            kind: "announcement";
+        } | {
+            /** Format: uuid */
+            groupId: string;
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            kind: "scheduleChange";
+        };
+        /**
+         * @description Where this app receives its notifications and the key they are encrypted
+         *     to. The private half of the key stays on the device.
+         */
+        RegisterPushDeviceDto: {
+            service: components["schemas"]["PushService"];
+            app: components["schemas"]["NativeApp"];
+            /** @description The address the push service gave the app on this device. */
+            token: string;
+            /** @description The device's P-256 public key, uncompressed, in unpadded base64url. */
+            publicKey: string;
+            /**
+             * @description The 16 bytes the device shares with the API for its notifications
+             *     (RFC 8291), in unpadded base64url.
+             */
+            authSecret: string;
         };
         RenamePasskeyDto: {
             name: string;
@@ -3374,6 +3455,7 @@ export interface components {
             tasks?: components["schemas"]["TaskPreferencesDto"] | null;
             schedule?: components["schemas"]["SchedulePreferencesDto"] | null;
             dashboard?: components["schemas"]["DashboardPreferencesDto"] | null;
+            notifications?: components["schemas"]["NotificationPreferencesDto"] | null;
         };
         UpdateSetupDto: {
             courses: components["schemas"]["CourseSelectionDto"][];
@@ -3606,6 +3688,8 @@ export type MemberRole = components['schemas']['MemberRole'];
 export type MetricPoint = components['schemas']['MetricPoint'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
 export type MoveTodoDto = components['schemas']['MoveTodoDto'];
+export type NativeApp = components['schemas']['NativeApp'];
+export type NotificationPreferencesDto = components['schemas']['NotificationPreferencesDto'];
 export type NowMarkerTime = components['schemas']['NowMarkerTime'];
 export type OfficeFormat = components['schemas']['OfficeFormat'];
 export type Outcome = components['schemas']['Outcome'];
@@ -3616,6 +3700,9 @@ export type PdfDto = components['schemas']['PdfDto'];
 export type Permission = components['schemas']['Permission'];
 export type PlatformTopic = components['schemas']['PlatformTopic'];
 export type PreferencesDto = components['schemas']['PreferencesDto'];
+export type PushService = components['schemas']['PushService'];
+export type PushTarget = components['schemas']['PushTarget'];
+export type RegisterPushDeviceDto = components['schemas']['RegisterPushDeviceDto'];
 export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];
 export type ReplaceScheduleDto = components['schemas']['ReplaceScheduleDto'];
 export type ReportDto = components['schemas']['ReportDto'];
@@ -6751,6 +6838,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TodoMovedDto"];
                 };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    register_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterPushDeviceDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    unregister_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The request failed */
             default: {

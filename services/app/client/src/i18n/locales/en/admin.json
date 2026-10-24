@@ -626,6 +626,10 @@
         "label": "Database Backup",
         "rule": "Daily, encrypted, kept for 30 days"
       },
+      "push-delivery": {
+        "label": "Push Notifications",
+        "rule": "Sent within a minute, retried for half an hour"
+      },
       "cleanup-auth-state": {
         "label": "Sign-In Data",
         "rule": "Expired sign-ins, codes, and checks; revoked sessions after 7 days"

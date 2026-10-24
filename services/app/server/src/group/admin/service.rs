@@ -20,6 +20,7 @@ use crate::{
         service::{lock_group_owner, role_from_db},
     },
     holidays::dto::HolidayRegionDto,
+    push::notification::{LessonChange, Substitution, announce_schedule_change},
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
     schedule::dto::{CourseDto, SubjectDto, SubstitutionDto},
     security_log::{SecurityEvent, SecurityEventKind},
@@ -118,6 +119,7 @@ pub struct GroupSettingsChanges<'a> {
 pub struct GroupAdminService {
     db: PgPool,
     asset_sweep: Wakeup,
+    push_deliveries: Wakeup,
 }
 
 /// Categories belong to exactly one kind of group, so a group that switched its
@@ -235,6 +237,7 @@ impl GroupAdminService {
         Self {
             db: s.db.clone(),
             asset_sweep: s.asset_sweep.clone(),
+            push_deliveries: s.push_deliveries.clone(),
         }
     }
 
@@ -1266,6 +1269,7 @@ impl GroupAdminService {
 
     /// Gives the lesson its change for one week, replacing the one it had
     /// that week, so a lesson never shows up more than once on the schedule.
+    /// The members it concerns are notified on their devices.
     pub async fn save_schedule_sub(
         &self,
         tenant_id: Uuid,
@@ -1324,9 +1328,31 @@ impl GroupAdminService {
         .execute(&mut *tx)
         .await?;
 
+        let change = LessonChange::Set(Substitution {
+            day: dto.day,
+            slot: dto.slot,
+            duration: dto.duration,
+            subject: dto.subject.clone(),
+            room: dto.room.clone(),
+            cancelled: row.cancelled,
+        });
+        let notified = announce_schedule_change(
+            &mut tx,
+            tenant_id,
+            user_id,
+            dto.lesson_id,
+            dto.week_start.monday(),
+            dto.course_id,
+            change,
+        )
+        .await?;
+
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
         tx.commit().await?;
 
+        if notified {
+            self.push_deliveries.wake();
+        }
         Ok(SubstitutionDto {
             id: row.id,
             lesson_id: dto.lesson_id,
@@ -1385,17 +1411,46 @@ impl GroupAdminService {
         }
     }
 
-    pub async fn delete_schedule_sub(&self, tenant_id: Uuid, id: Uuid) -> AppResult<()> {
-        sqlx::query!(
-            r#"DELETE FROM schedule_subs WHERE id = $1 AND tenant_id = $2"#,
+    /// Takes the change back, which the members it concerned are told.
+    pub async fn delete_schedule_sub(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        id: Uuid,
+    ) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
+
+        let deleted = sqlx::query!(
+            r#"DELETE FROM schedule_subs WHERE id = $1 AND tenant_id = $2
+               RETURNING lesson_id, week_start, course_id"#,
             id,
             tenant_id
         )
-        .execute(&self.db)
+        .fetch_optional(&mut *tx)
         .await?;
 
-        publish(&self.db, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
+        let notified = match deleted {
+            Some(sub) => {
+                announce_schedule_change(
+                    &mut tx,
+                    tenant_id,
+                    user_id,
+                    sub.lesson_id,
+                    sub.week_start,
+                    sub.course_id,
+                    LessonChange::Withdrawn,
+                )
+                .await?
+            }
+            None => false,
+        };
 
+        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
+        tx.commit().await?;
+
+        if notified {
+            self.push_deliveries.wake();
+        }
         Ok(())
     }
 

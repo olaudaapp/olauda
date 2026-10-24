@@ -26,6 +26,11 @@ const DEFAULT_PAGE_SETTINGS: PageSettings = {
     nowMarkerTime: 'remaining',
     includeBreaksInFreeTime: true,
   },
+  // Members are told of what concerns them unless they turn it off.
+  notifications: {
+    announcements: true,
+    scheduleChanges: true,
+  },
 };
 
 /** A page's settings as the member chose them, the defaults filling the rest. */

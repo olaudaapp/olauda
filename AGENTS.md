@@ -57,6 +57,12 @@ Two separate Cargo projects: the API (`services/app/server`, package `app-server
 - Async all the way in handlers; never block the executor. CPU-bound work (scrypt, hashing) goes to `tokio::task::spawn_blocking`.
 - References over `clone()` in hot paths. Log sparingly: `tracing::` at critical points only.
 
+**Push notifications:**
+- The native apps are notified of new announcements and schedule changes (`push`), unless the member turned that kind off (`preferences.notifications`). The change that warrants a notification records it with its recipients in its own transaction (`push::notification`), so a rolled-back change is never sent; `push::delivery` sends it and retries.
+- End-to-end encrypted: each notification is encrypted for the one device it goes to with RFC 8291 (`push::encryption`), and APNs and FCM carry only ciphertext (a placeholder alert on iOS, a data message on Android). The device makes its key in native code and keeps it there (the Keychain, shared only with the iOS app's notification service extension; Android: wrapped with a Keystore key), and hands the API the public half and the shared secret, which the API stores sealed. Nothing a notification says goes to a push service in the clear, not in a collapse id or thread id either.
+- A device belongs to the session it registered in: the session notice forgets it with the session, and signing out unregisters it and deletes its key.
+- What a notification says is written on the server, in the recipient's language (`push/messages.rs`).
+
 **API contract:**
 - Every handler takes and returns typed DTOs (`Deserialize`/`Serialize` + `utoipa::ToSchema`), never `serde_json::Value` or `json!`, and carries `#[utoipa::path]`. Routes are registered with `utoipa_axum` (`OpenApiRouter`, `routes!`), so the spec cannot drift from the router.
 - Errors leave as `ErrorBody`; a reason the client acts on gets an `ErrorCode`, never a parsed message.
@@ -91,7 +97,7 @@ src/
 ```
 
 - A building block both clients need is copied into each (see Repository layout); the copies are maintained separately.
-- Modules of the app: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth, opening account actions), `courses` (subjects, courses, enrollment, course setup), `dashboard`, `groups` (membership, the group on screen, permissions, invites, group settings), `schedule`, `search`, `tasks` (group tasks), `todos` (private todos).
+- Modules of the app: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth, opening account actions), `courses` (subjects, courses, enrollment, course setup), `dashboard`, `groups` (membership, the group on screen, permissions, invites, group settings), `notifications` (push notifications of the native apps: the device's registration and permission, tapped notifications), `schedule`, `search`, `tasks` (group tasks), `todos` (private todos).
 - A file lives in the module that owns its concept, even when other modules use it more; they import it from there. Domain-bound code never moves to `common/` (task swipe actions stay in `tasks`; `todos` imports them).
 - Domain-free code stays in its only module until a second module needs it, then moves to `common/`. Exception: every generic UI primitive is a `Base*` component in `common/components`, however many modules use it.
 - A module has only the folders it needs, all flat (no subfolders in `components/`, `composables/`, …); related files group by name prefix.
@@ -135,8 +141,8 @@ src/
 
 ## User-facing text (i18n)
 
-**Before adding or changing any text a user reads (`services/app/client/src/i18n/locales/`, `services/auth/client/src/i18n/locales/`, `services/auth/server/src/common/email/messages.rs`, or a new `t()` call), read [docs/style-guide.md](docs/style-guide.md) and follow it. It defines the wording, the key structure and the terms. Otherwise skip it.**
+**Before adding or changing any text a user reads (`services/app/client/src/i18n/locales/`, `services/auth/client/src/i18n/locales/`, `services/auth/server/src/common/email/messages.rs`, `services/app/server/src/push/messages.rs`, the native apps' `strings.xml`, or a new `t()` call), read [docs/style-guide.md](docs/style-guide.md) and follow it. It defines the wording, the key structure and the terms. Otherwise skip it.**
 
 - Only i18n text reaches the user, never the API's `error` text or `err.message` (English, for debugging). Use `apiErrorMessage(err, fallback)`, which also covers rate limits.
 - Keys are written out in full (no prefixes in constants), live in their owner's file, and are reused when they mean the same thing. Dates, times and plurals never get assembled in code from translated pieces.
-- Each client's `src/i18n/locales.test.ts` and the email tests in `services/auth/server/src/common/email/render.rs` must pass. Never weaken them to fit a text; fix the text, or change the guide first if a rule is wrong.
+- Each client's `src/i18n/locales.test.ts`, the email tests in `services/auth/server/src/common/email/render.rs` and the notification tests in `services/app/server/src/push/messages.rs` must pass. Never weaken them to fit a text; fix the text, or change the guide first if a rule is wrong.

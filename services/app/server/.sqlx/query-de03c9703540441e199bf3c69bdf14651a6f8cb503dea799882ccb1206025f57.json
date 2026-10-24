@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH recipients AS (\n               SELECT d.id\n               FROM push_devices d\n               JOIN user_roles ur ON ur.user_id = d.user_id AND ur.tenant_id = $1\n               JOIN users u ON u.id = d.user_id\n               WHERE d.user_id <> $2\n                 AND d.last_seen_at > now() - make_interval(days => $5)\n                 AND COALESCE((u.preferences #>> '{notifications,scheduleChanges}')::boolean, true)\n                 AND NOT EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = d.user_id)\n                 -- As the member's schedule shows it: once they picked their\n                 -- courses, a course's lesson is theirs only if they take the\n                 -- course, and a subject's lesson only if they take one of\n                 -- its courses, except in an Abitur group, where a lesson\n                 -- without a course is the whole group's.\n                 AND (\n                     NOT ur.done_course_setup\n                     OR CASE\n                         WHEN $6::uuid IS NOT NULL THEN EXISTS (\n                             SELECT 1 FROM user_courses uc\n                             WHERE uc.user_id = d.user_id AND uc.course_id = $6\n                         )\n                         ELSE $7\n                             OR $8::uuid IS NULL\n                             OR NOT EXISTS (SELECT 1 FROM courses c WHERE c.subject_id = $8)\n                             OR EXISTS (\n                                 SELECT 1 FROM user_courses uc\n                                 WHERE uc.user_id = d.user_id AND uc.subject_id = $8\n                             )\n                     END\n                 )\n           ),\n           notification AS (\n               INSERT INTO push_notifications (group_id, notification, expires_at)\n               SELECT g.id, $3, ($4::date + 1)::timestamp AT TIME ZONE g.time_zone\n               FROM groups g\n               WHERE g.id = $1\n                 AND ($4::date + 1)::timestamp AT TIME ZONE g.time_zone > now()\n                 AND EXISTS (SELECT 1 FROM recipients)\n               RETURNING id\n           )\n           INSERT INTO push_deliveries (notification_id, device_id)\n           SELECT n.id, r.id FROM notification n CROSS JOIN recipients r",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb",
+        "Date",
+        "Int4",
+        "Uuid",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "de03c9703540441e199bf3c69bdf14651a6f8cb503dea799882ccb1206025f57"
+}
