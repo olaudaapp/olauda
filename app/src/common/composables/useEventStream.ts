@@ -6,6 +6,7 @@ import {
   type MaybeRefOrGetter,
 } from 'vue';
 import { useDocumentVisibility } from '@vueuse/core';
+import { openEventStream, type EventStreamConnection } from '@/api/eventStream';
 import type { Event as LiveEvent } from '@/api/schema';
 
 const RETRY_FIRST_DELAY_MS = 1_000;
@@ -36,30 +37,31 @@ export function useEventStream(
     visibility.value === 'visible' ? toValue(url) : null,
   );
 
-  let source: EventSource | null = null;
+  let source: EventStreamConnection | null = null;
   let retryDelay = RETRY_FIRST_DELAY_MS;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
   function connect(to: string): void {
     disconnect();
-    const stream = new EventSource(to, { withCredentials: true });
-    stream.onopen = () => {
-      retryDelay = RETRY_FIRST_DELAY_MS;
-      onOpen(Date.now());
-    };
-    stream.onmessage = ({ data }: MessageEvent<string>) => {
-      try {
-        onEvent(JSON.parse(data) as LiveEvent);
-      } catch {
-        // A message this version cannot read; the next resync catches up.
-      }
-    };
-    // The browser retries a dropped connection by itself. It gives up only
-    // when the server refused the stream, which `beforeReconnect` may fix.
-    stream.onerror = () => {
-      if (stream.readyState === EventSource.CLOSED) scheduleReconnect();
-    };
-    source = stream;
+    source = openEventStream(to, {
+      onOpen() {
+        retryDelay = RETRY_FIRST_DELAY_MS;
+        onOpen(Date.now());
+      },
+      onMessage(data) {
+        try {
+          onEvent(JSON.parse(data) as LiveEvent);
+        } catch {
+          // A message this version cannot read; the next resync catches up.
+        }
+      },
+      // A dropped connection comes back by itself. It is opened again here
+      // only once the server refused or ended it, which `beforeReconnect`
+      // may fix.
+      onError(closed) {
+        if (closed) scheduleReconnect();
+      },
+    });
   }
 
   async function reconnect(): Promise<void> {
