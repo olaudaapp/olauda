@@ -25,8 +25,8 @@ function byWeek(
 
 /**
  * The tasks with those due the same day in the order they are likely due in,
- * going by the group's schedule. Until the schedule is loaded, or when it
- * cannot be, they keep the order they came in.
+ * going by the group's schedule. When the schedule cannot be loaded, they keep
+ * the order they came in.
  */
 export function useTaskDueOrder(
   groupId: string,
@@ -71,5 +71,17 @@ export function useTaskDueOrder(
     ),
   );
 
-  return { orderedItems };
+  /**
+   * The schedule or its changes for the tasks' weeks have yet to arrive for
+   * the first time, so the order would still change. Later loads keep the
+   * previous data on screen and never count.
+   */
+  const settling = computed(
+    () =>
+      items.value.length > 0 &&
+      (schedule.isPending.value ||
+        (!!weekRange.value && substitutions.isPending.value)),
+  );
+
+  return { orderedItems, settling };
 }

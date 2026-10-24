@@ -1,15 +1,21 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 const props = withDefaults(
   defineProps<{
     id: string;
     length?: number;
     invalid?: boolean;
+    /**
+     * Focuses the field once it is mounted. The native attribute only works
+     * on the document's first load and when a native dialog opens.
+     */
+    autofocus?: boolean;
   }>(),
   {
     length: 6,
     invalid: false,
+    autofocus: false,
   },
 );
 
@@ -70,6 +76,10 @@ function lineClass(index: number) {
   if (focused.value && index === activeIndex.value) return 'bg-on-ghost';
   return slots.value[index] ? 'bg-on-ghost-muted' : 'bg-ghost-border';
 }
+
+onMounted(() => {
+  if (props.autofocus) inputRef.value?.focus();
+});
 
 defineExpose({
   focus: () => inputRef.value?.focus(),

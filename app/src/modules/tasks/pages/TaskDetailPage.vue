@@ -243,7 +243,7 @@ onMounted(() => {
               {{ item.title }}
             </h2>
           </div>
-          <TaskMeta :item="item" show-type />
+          <TaskMeta :item="item" :group-id="groupId" show-type />
         </header>
 
         <TaskNote

@@ -70,6 +70,14 @@ const finishedRoute = computed<RouteLocationRaw>(() =>
 );
 
 const isAbitur = computed(() => subjectStore.groupType === 'abitur');
+const missingRequired = computed(() =>
+  isAbitur.value ? !hasAllLevels.value : !hasRequiredSelections.value,
+);
+// The member made the choices the error asked for.
+watch(missingRequired, (missing) => {
+  if (!missing) error.value = '';
+});
+
 const hasLevelChoices = computed(() => levelChoiceSubjects.value.length > 0);
 // Without a level to choose, the timetable is all there is to ask.
 const isLessonStep = computed(
@@ -155,7 +163,7 @@ function showLessonStep() {
 async function submit() {
   if (isLessonStep.value) return saveAndFinish(enrollments.value, true);
 
-  if (isAbitur.value ? !hasAllLevels.value : !hasRequiredSelections.value) {
+  if (missingRequired.value) {
     error.value = t('courses.errors.required_missing');
     return;
   }

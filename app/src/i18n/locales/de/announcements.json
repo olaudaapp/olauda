@@ -22,7 +22,8 @@
   "errors": {
     "text_missing": "Gib die Ankündigung ein.",
     "publish": "Die Ankündigung konnte nicht veröffentlicht werden.",
-    "delete": "Die Ankündigung konnte nicht gelöscht werden."
+    "delete": "Die Ankündigung konnte nicht gelöscht werden.",
+    "load": "Die Ankündigungen konnten nicht geladen werden."
   },
   "success": {
     "publish": "Ankündigung veröffentlicht."

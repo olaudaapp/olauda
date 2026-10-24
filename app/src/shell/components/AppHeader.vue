@@ -273,7 +273,7 @@ defineExpose({ groupButton: groupButtonRef });
         :class="searchHandoverClasses"
       >
         <AppLogo aria-hidden="true" />
-        <span class="logo-text truncate">Olauda</span>
+        <span class="logo-text font-logo truncate">Olauda</span>
       </router-link>
 
       <!-- Beside the sidebar, the page's own actions take the right end of

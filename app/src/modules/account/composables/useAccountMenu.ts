@@ -98,10 +98,6 @@ export function useAccountMenu(
     cancel();
   });
 
-  useEventListener(document, 'keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Escape') closeAnimated();
-  });
-
   return {
     open,
     popupStyle,

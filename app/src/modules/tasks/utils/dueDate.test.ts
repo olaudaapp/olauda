@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isDueByEndOfToday } from './dueDate';
+import { formatDueDate, isDueByEndOfToday } from './dueDate';
 
 // Berlin is UTC+2 in October, so these instants straddle its midnight.
 describe('isDueByEndOfToday', () => {
@@ -37,5 +37,27 @@ describe('isDueByEndOfToday', () => {
         new Date('2026-10-08T22:00:00Z'),
       ),
     ).toBe(true);
+  });
+});
+
+describe('formatDueDate', () => {
+  // Berlin: Monday, 12 October 2026, 00:30; New York: still Sunday evening.
+  const dueDate = new Date('2026-10-11T22:30:00Z');
+  const now = new Date('2026-10-08T12:00:00Z');
+
+  it('names the day in the group’s time zone', () => {
+    expect(formatDueDate(dueDate, 'en', 'long', 'Europe/Berlin', now)).toBe(
+      'Monday, October 12',
+    );
+    expect(formatDueDate(dueDate, 'en', 'long', 'America/New_York', now)).toBe(
+      'Sunday, October 11',
+    );
+  });
+
+  it('names distant dates in the group’s time zone too', () => {
+    const distantNow = new Date('2025-01-01T12:00:00Z');
+    expect(
+      formatDueDate(dueDate, 'en', 'long', 'Europe/Berlin', distantNow),
+    ).toBe('10/12/2026');
   });
 });
