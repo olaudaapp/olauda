@@ -1,12 +1,12 @@
 name: Deploy GeoIP Stack
 
-# Builds the GeoIP service (geoip/server) when a push changed it, then
+# Builds the GeoIP service (services/geoip/server) when a push changed it, then
 # deploys the geoip stack (deploy/geoip/).
 on:
   push:
     branches: ["main"]
     paths:
-      - "geoip/server/**"
+      - "services/geoip/server/**"
       - "deploy/geoip/**"
       - ".github/workflows/deploy-geoip.yaml"
       - ".github/workflows/build-image.yaml"
@@ -33,7 +33,7 @@ jobs:
         uses: dorny/paths-filter@v3
         with:
           filters: |
-            server: ["geoip/server/**"]
+            server: ["services/geoip/server/**"]
 
   build-server:
     needs: changes
@@ -44,7 +44,7 @@ jobs:
       packages: write
     with:
       image: geoip-server
-      context: ./geoip/server
+      context: ./services/geoip/server
 
   deploy:
     needs: [build-server]

@@ -8,9 +8,9 @@ backend for frontend (BFF), the native apps directly with PKCE.
 
 | Host | Runs | Code | Database |
 |---|---|---|---|
-| `auth.olauda.com` | Authorization server, issuer, auth client | `auth/server/`, `auth/client/` | `auth/db/` (own Postgres) |
-| `api.olauda.com` | Resource server, BFF for the web app | `app/server/` | `app/db/` (own Postgres) |
-| `app.olauda.com` | Web app (SPA), universal/app link target | `app/client/` | — |
+| `auth.olauda.com` | Authorization server, issuer, auth client | `services/auth/server/`, `services/auth/client/` | `services/auth/db/` (own Postgres) |
+| `api.olauda.com` | Resource server, BFF for the web app | `services/app/server/` | `services/app/db/` (own Postgres) |
+| `app.olauda.com` | Web app (SPA), universal/app link target | `services/app/client/` | — |
 
 The two domains share no code. Each server keeps its own copy of the protocol
 (token claims, key handling, `ErrorCode`, the service API's types); the API's
@@ -130,7 +130,7 @@ knowing the browser, would sign it straight back in.
 family) remembers the AS session (`browser_sessions`) whose code started it.
 Whenever the session ends, by signing out, from the session list, by a
 superadmin or through reuse detection, a trigger on `refresh_tokens` ends that
-AS session too (`auth/db/migrations/0005_end_browser_sign_in_with_session.sql`).
+AS session too (`services/auth/db/migrations/0005_end_browser_sign_in_with_session.sql`).
 Without it, a browser whose session was ended from another device would get a
 new code at `/authorize` at once and be signed in again without anyone
 signing in.
@@ -154,11 +154,11 @@ AS enforces recent authentication itself, from the session's
 Native apps send `X-Client-Platform` (`ios` or `android`) and
 `X-Client-Version` with every request. A version is numbered by the day it
 was built, `YYYY.MMDD.N` (the N-th build of that day): the Native Apps
-workflow runs `app/client/scripts/bump-version.mjs` for every build and
+workflow runs `services/app/client/scripts/bump-version.mjs` for every build and
 commits the version to `package.json` and the iOS project, from which
 Android derives its version code. The API reads a version's age off its
 number and serves it for 30 days (`MAX_AGE_DAYS` in
-`app/server/src/common/app_version.rs`), and always serves the newest version
+`services/app/server/src/common/app_version.rs`), and always serves the newest version
 it was built with, so a pause between releases cannot lock everyone out.
 `GET /app-config` names the oldest version served today. A request from an
 older version answers `426` with code `CLIENT_OUTDATED`, and the app shows
@@ -168,11 +168,11 @@ has to follow at least every three weeks.
 
 ## Auth client
 
-The auth client (`auth/client/`) is a Vite app of its own, served by its own
+The auth client (`services/auth/client/`) is a Vite app of its own, served by its own
 container on the auth domain: sign-in, sign-up, the second factor, the
 password reset and the error page of a request that cannot be answered. It
 talks only to the AS, through the typed client of `src/api/schema.d.ts`,
-generated from `auth/server/openapi.json`. The app's `/login` and `/register`
+generated from `services/auth/server/openapi.json`. The app's `/login` and `/register`
 routes only leave for it.
 
 ## Sessions and the API

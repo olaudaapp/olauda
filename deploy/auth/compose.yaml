@@ -1,4 +1,4 @@
-# The auth stack (auth/): the authorization server and its auth client on the
+# The auth stack (services/auth/): the authorization server and its auth client on the
 # auth domain: sign-in, credentials and the tokens the API accepts. Stateless;
 # its database is the auth-db stack. See deploy/README.md and
 # docs/auth-architecture.md.

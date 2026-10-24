@@ -1,6 +1,6 @@
 # Olauda Style Guide
 
-How every word a user reads in Olauda is written and stored: the app (`app/client/src/i18n/locales/`), the auth client's sign-in pages (`auth/client/src/i18n/locales/`) and the emails (`auth/server/src/common/email/messages.rs`). Read it before adding or changing any of that text. Each client's `src/i18n/locales.test.ts` and the email tests in `auth/server/src/common/email/render.rs` enforce what a machine can check; the rest is on you.
+How every word a user reads in Olauda is written and stored: the app (`services/app/client/src/i18n/locales/`), the auth client's sign-in pages (`services/auth/client/src/i18n/locales/`) and the emails (`services/auth/server/src/common/email/messages.rs`). Read it before adding or changing any of that text. Each client's `src/i18n/locales.test.ts` and the email tests in `services/auth/server/src/common/email/render.rs` enforce what a machine can check; the rest is on you.
 
 ## Philosophy
 
@@ -65,7 +65,7 @@ Messages are the toasts and inline errors that react to something the user did. 
 
 ### Emails
 
-Emails follow every rule above. Their text lives in `auth/server/src/common/email/messages.rs`, one constructor per email with both languages side by side.
+Emails follow every rule above. Their text lives in `services/auth/server/src/common/email/messages.rs`, one constructor per email with both languages side by side.
 
 - The subject is a statement in sentence case without a period: "Your password was changed".
 - The heading is a name in title case: "Reset Password", "Security Notice".
@@ -165,5 +165,5 @@ Reuse a key wherever the words mean the same (`tasks.count`, `groups.members.cou
 1. Search the locales for a key that already means it. Reuse it if the meaning is the same.
 2. Pick the owner file and the concept node; name the leaf by its role.
 3. Write English and German together, following the wording rules and the terms table.
-4. Run `pnpm vitest run src/i18n/locales.test.ts` in the client you changed (and `cargo test common::email` in `auth/server` for emails).
+4. Run `pnpm vitest run src/i18n/locales.test.ts` in the client you changed (and `cargo test common::email` in `services/auth/server` for emails).
 5. If something here didn't fit, update this guide in the same change.

@@ -7,10 +7,10 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "auth/server/**"
-      - "auth/client/**"
-      - "auth/db/migrations/**"
-      - "auth/.dockerignore"
+      - "services/auth/server/**"
+      - "services/auth/client/**"
+      - "services/auth/db/migrations/**"
+      - "services/auth/.dockerignore"
       - "deploy/auth/**"
       - ".github/workflows/deploy-auth.yaml"
       - ".github/workflows/build-image.yaml"
@@ -38,8 +38,8 @@ jobs:
         uses: dorny/paths-filter@v3
         with:
           filters: |
-            server: ["auth/server/**", "auth/db/migrations/**", "auth/.dockerignore"]
-            client: ["auth/client/**"]
+            server: ["services/auth/server/**", "services/auth/db/migrations/**", "services/auth/.dockerignore"]
+            client: ["services/auth/client/**"]
 
   ci:
     needs: changes
@@ -57,8 +57,8 @@ jobs:
       packages: write
     with:
       image: auth-server
-      context: ./auth
-      dockerfile: ./auth/server/Dockerfile
+      context: ./services/auth
+      dockerfile: ./services/auth/server/Dockerfile
 
   build-client:
     needs: [changes, ci]
@@ -69,7 +69,7 @@ jobs:
       packages: write
     with:
       image: auth-client
-      context: ./auth/client
+      context: ./services/auth/client
       build-args: |
         VITE_APP_URL=${{ vars.VITE_APP_URL }}
         VITE_AUTH_URL=${{ vars.VITE_AUTH_URL }}
