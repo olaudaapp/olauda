@@ -25,6 +25,11 @@ const props = withDefaults(
     classes?: string;
     /** Mobile sheet title; defaults to the text of the select's label. */
     title?: string;
+    /**
+     * What is chosen, for a select without a visible label: screen readers
+     * read it before the chosen option.
+     */
+    name?: string;
   }>(),
   {
     disabled: false,
@@ -130,6 +135,9 @@ onClickOutside(
       ]"
       aria-haspopup="true"
       :aria-expanded="isOpen"
+      :aria-label="
+        name && selectedOption ? `${name}: ${selectedOption.label}` : undefined
+      "
       :variant="form ? 'input' : 'ghost'"
       :icon="ChevronDown"
       icon-placement="trailing"
