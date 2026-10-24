@@ -20,6 +20,8 @@ services:
       AUTH_DOMAIN: ${AUTH_DOMAIN:?}
       # The homepage's domains, comma-separated: `olauda.com, www.olauda.com`.
       HOMEPAGE_DOMAINS: ${HOMEPAGE_DOMAINS:?}
+      # Umami's domain, the host of the homepage's NUXT_PUBLIC_ANALYTICS_URL.
+      ANALYTICS_DOMAIN: ${ANALYTICS_DOMAIN:?}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       # Certificates and ACME accounts; losing them means requesting every

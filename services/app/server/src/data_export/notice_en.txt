@@ -136,7 +136,8 @@ place.
   person's IP address and browser identifier, and who created other content. This protects
   their rights (Art. 15(4) GDPR, Section 29(1) sentence 2 BDSG).
 - Data not linked to your account: technical access data recorded when the
-  website and app are loaded, and the aggregated analytics statistics (Umami).
+  website and app are loaded, and the aggregated statistics of the website's
+  audience measurement (Umami).
 - Data in your browser: language, theme and similar settings in your device's
   local storage. You can view and clear these in your browser.
 
