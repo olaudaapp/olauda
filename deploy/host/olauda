@@ -147,9 +147,24 @@ seed_from_legacy() {
       # shellcheck disable=SC2016 # a literal ${, as compose.yaml writes it
       names=$(grep -o '\${[A-Z][A-Z0-9_]*' "$dir/compose.yaml" | cut -c3- | sort -u | paste -sd '|' -)
       echo "Taking the variables of $file from $legacy_dir"
-      grep -E "^(${names})=" "$legacy_dir/$file" > "$dir/$file" || true
+      variables_named "$names" < "$legacy_dir/$file" > "$dir/$file"
     }
   done
+}
+
+# The assignments of an env file whose names match the pattern, each with all
+# its lines: a quoted value, such as a PEM key, may span several.
+variables_named() {
+  awk -v names="^(${1})=" '
+    open { if (keep) print; if (index($0, quote)) open = 0; next }
+    /^[A-Za-z_][A-Za-z0-9_]*=/ {
+      keep = $0 ~ names
+      value = substr($0, index($0, "=") + 1)
+      quote = substr(value, 1, 1)
+      open = (quote == "\"" || quote == "\047") && !index(substr(value, 2), quote)
+      if (keep) print
+    }
+  '
 }
 
 # Postgres must never run twice on the same data, so the old container stops
@@ -233,7 +248,9 @@ deploy() {
     [[ $tag =~ ^[A-Z][A-Z0-9_]*_IMAGE_TAG=sha-[0-9a-f]{40}$ ]] || fail "not an image tag: '$tag'"
   done
 
-  exec 9> "$ROOT/.$stack.lock"
+  # One deployment at a time on the whole server: each ends by pruning unused
+  # images, which would pull the layers from under another stack's download.
+  exec 9> "$ROOT/.deploy.lock"
   flock 9
 
   IFS=' ' read -r registry_user registry_token || fail "expected the registry login and the bundle on standard input"
