@@ -1,8 +1,15 @@
 apply plugin: 'com.android.application'
 
 // The version the app reports to the API (X-Client-Version) comes from
-// package.json, so the store version always matches it.
+// package.json, so the store version always matches it. The Play Store wants
+// a growing number as well, derived from it: 1.4.2 is 1004002.
 def packageJson = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def (major, minor, patch) = packageJson.version.tokenize('.').collect { it as int }
+def appVersionCode = major * 1_000_000 + minor * 1_000 + patch
+
+// The upload key signs release builds. It stays out of the repository; CI
+// and local release builds point to it through these variables.
+def uploadKeystore = System.getenv('ANDROID_KEYSTORE_PATH')
 
 android {
     namespace = "com.olauda.app"
@@ -11,7 +18,7 @@ android {
         applicationId "com.olauda.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        versionCode appVersionCode
         versionName packageJson.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -20,8 +27,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadKeystore) {
+            upload {
+                storeFile file(uploadKeystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (uploadKeystore) {
+                signingConfig signingConfigs.upload
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

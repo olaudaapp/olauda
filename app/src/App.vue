@@ -19,6 +19,7 @@ import AppLoadingBar from '@/shell/components/AppLoadingBar.vue';
 import AppModalHost from '@/shell/components/AppModalHost.vue';
 import AppConnectionStatus from '@/shell/components/AppConnectionStatus.vue';
 import { useLiveUpdates } from '@/shell/composables/useLiveUpdates';
+import { useNativeShell } from '@/shell/composables/useNativeShell';
 import api, { unwrap } from '@/api/client';
 import { isNativeApp } from '@/api/platform';
 
@@ -31,6 +32,7 @@ const { handleOAuthReturn, reportSignInFailure } = useOAuth();
 /** The API no longer serves this version of the native app. */
 const isOutdated = ref(false);
 useLiveUpdates();
+useNativeShell();
 useResumeAfterShutdown();
 
 let pageloadLogged = false;
