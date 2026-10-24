@@ -1,0 +1,17 @@
+{
+  "actions": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "states": {
+    "loading": "Loading…"
+  },
+  "select": {
+    "placeholder": "Select"
+  },
+  "notifications": "Notifications",
+  "errors": {
+    "rate_limited": "Too many attempts. Wait a moment and try again."
+  }
+}

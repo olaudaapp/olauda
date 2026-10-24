@@ -1,0 +1,56 @@
+//! The reasons a client tells failures apart by. The API keeps the same list,
+//! so a failure it passes on from here keeps its code.
+
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
+
+/// Every reason a client may tell apart and act on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ErrorCode {
+    /// The access token is missing or expired; a refresh can fix it.
+    AuthRequired,
+    MfaChallengeExpired,
+    LoginLocked,
+    MfaLocked,
+    EmailCodeThrottled,
+    PasskeyChallengeExpired,
+    PasskeyUnknown,
+    PasskeyRejected,
+    PasskeyRegistrationRejected,
+    PasskeyAlreadyRegistered,
+    PasskeyLimitReached,
+    InvalidCredentials,
+    IncorrectPassword,
+    EmailAlreadyRegistered,
+    EmailNotVerified,
+    SecondFactorRequired,
+    InvalidSecondFactor,
+    EmailCodeExhausted,
+    LastSignInMethod,
+    ReauthRequired,
+    ReauthLocked,
+    RegistrationPaused,
+    Shutdown,
+    InvalidInvite,
+    BannedFromGroup,
+    GroupBanned,
+    MutedInGroup,
+    FileTooLarge,
+    UnsupportedFile,
+    UploadUnavailable,
+    UploadQuotaExceeded,
+    DuplicateItem,
+    NameTaken,
+    RateLimited,
+    ResendNotConfigured,
+    ResendKeyRejected,
+    ResendUnreachable,
+    HetznerTokenRejected,
+    HetznerServerNotFound,
+    HetznerUnreachable,
+    HolidaysUnreachable,
+    /// The native app is older than the oldest version the API supports;
+    /// it has to be updated from the store.
+    ClientOutdated,
+}

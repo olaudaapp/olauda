@@ -7,13 +7,18 @@ on:
   workflow_call:
     inputs:
       image:
-        description: The image's name after the repository's, such as `server`.
+        description: The image's name after the repository's, such as `app-server`.
         required: true
         type: string
       context:
-        description: The directory with the image's Dockerfile.
+        description: The build context.
         required: true
         type: string
+      dockerfile:
+        description: The image's Dockerfile, when it is not the context's own.
+        required: false
+        type: string
+        default: ""
       build-args:
         description: Build arguments, one `NAME=value` per line.
         required: false
@@ -59,7 +64,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ${{ inputs.context }}
-          file: ${{ inputs.context }}/Dockerfile
+          file: ${{ inputs.dockerfile || format('{0}/Dockerfile', inputs.context) }}
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

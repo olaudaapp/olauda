@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO refresh_tokens\n                (user_id, client_id, token_hash, family_id, parent_id, expires_at,\n                 user_agent, ip_address, authenticated_at, browser_session_id)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,\n                       COALESCE($10, (SELECT browser_session_id FROM refresh_tokens WHERE id = $5)))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Text",
+        "Inet",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f30efb6be3d92ba074e141022311c2edf1a9d2c8540a3bb7b58105662fa7dead"
+}

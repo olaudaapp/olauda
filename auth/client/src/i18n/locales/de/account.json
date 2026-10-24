@@ -1,0 +1,13 @@
+{
+  "settings": {
+    "language": "Sprache",
+    "theme": {
+      "label": "Design",
+      "options": {
+        "system": "System",
+        "light": "Hell",
+        "dark": "Dunkel"
+      }
+    }
+  }
+}

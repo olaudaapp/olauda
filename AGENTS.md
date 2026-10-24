@@ -8,23 +8,47 @@
 - Avoid unnecessary allocations, blocking operations and database queries. Profile before optimizing.
 - Test business logic; skip boilerplate. Write so a reviewer grasps the intent quickly.
 
+## Repository layout
+
+The repository is split by domain, not by technology: each domain holds everything it ships, and each part of it is a project of its own (own lockfile, own Dockerfile, own CI job).
+
+```
+app/                the Olauda app
+  client/           Vue app, app.olauda.com, and the iOS and Android apps (Capacitor)
+  server/           the API (Rust), api.olauda.com
+  db/               the API's Postgres: migrations, image, backup
+auth/               identity and sign-in
+  client/           the auth client: sign-in, sign-up and their steps (Vue), auth.olauda.com
+  server/           the authorization server (Rust), auth.olauda.com
+  db/               its Postgres: migrations, image, backup
+homepage/client/    olauda.com (Nuxt, with its own server rendering)
+geoip/server/       the GeoIP lookup the authorization server asks (Rust)
+deploy/             the Compose stacks and the server's scripts
+docs/
+```
+
+- Domains share no code. A building block two of them need (a component, a composable, token verification, a DTO) is copied, and each copy belongs to its domain from then on. Delete from a copy what its domain does not use.
+- What crosses a domain is a contract, never a module: the authorization server's `auth/server/openapi.json`. The API's copies of its types are tested against it (`identity::service_api`'s contract test), and the app generates `src/api/authSchema.d.ts` from it for the native apps' token requests.
+- A new service or app gets a domain folder with the parts it has (`client/`, `server/`, `db/`), not a folder per technology.
+- Names say which part is meant: the auth client (`auth/client`), the authorization server or AS (`auth/server`). "Login" means signing in itself only (the login page, `/auth/login`), never the auth domain or its pages.
+
 ## Rust backend
 
-`server/` is a Cargo workspace: the API (root package `server`, api.olauda.com), the authorization server (`auth/`, auth.olauda.com) and `shared/`, the protocol both speak (token claims and verification, keys, `ErrorCode`, settings and service DTOs). Run `cargo fmt --all`, `cargo clippy --workspace --all-targets` and `cargo test --workspace`. [docs/auth-architecture.md](docs/auth-architecture.md) is the plan of record for everything below about sign-in.
+Two separate Cargo projects: the API (`app/server`, package `app-server`) and the authorization server (`auth/server`, package `auth-server`); each keeps its own copy of the protocol they speak (token claims and verification in `common::tokens`, keys in `common::keys`, `ErrorCode`, the settings and service DTOs). In the project you changed, run `cargo fmt`, `cargo clippy --all-targets` and `cargo test`. Migrations live in the domain's `db/migrations` (`sqlx::migrate!("../db/migrations")`). [docs/auth-architecture.md](docs/auth-architecture.md) is the plan of record for everything below about sign-in.
 
 **Identity and tokens:**
 - The authorization server (AS) owns identity and credentials: accounts, passwords, second factors, passkeys, Google links, sessions, security events of sign-in. The API owns `users` (id = the token's `sub`, created just in time by `identity::users::admit`) and everything else. Neither reads the other's database; a credential column never goes into the API's.
-- Tokens follow the standards, nothing home-grown: EdDSA (Ed25519) JWTs with `kid`, access tokens per RFC 9068 (`typ` `at+jwt`, `aud` `https://api.olauda.com`, 5 minutes), authorization code with PKCE S256, rotating refresh tokens with reuse detection, `private_key_jwt` client authentication (RFC 7523), revocation (RFC 7009), RP-initiated logout, `iss` in authorization responses (RFC 9207). Verification pins algorithm, issuer, audience and type through `shared::tokens::verify`.
+- Tokens follow the standards, nothing home-grown: EdDSA (Ed25519) JWTs with `kid`, access tokens per RFC 9068 (`typ` `at+jwt`, `aud` `https://api.olauda.com`, 5 minutes), authorization code with PKCE S256, rotating refresh tokens with reuse detection, `private_key_jwt` client authentication (RFC 7523), revocation (RFC 7009), RP-initiated logout, `iss` in authorization responses (RFC 9207). Verification pins algorithm, issuer, audience and type through `common::tokens::verify`.
 - The API verifies access tokens locally against the AS's JWKS and never introspects. Revocation works through refused refreshes; bans and deletions are the API's own checks.
 - Exactly two clients exist, fixed in code: `olauda-api` (confidential, the web app's backend) and `olauda-native` (public, PKCE). A new client is a code change, not a registration.
 - The browser never holds a token. The API keeps the web session (`web_sessions`, refresh token sealed) behind the host-only `__Host-session` cookie (`Secure`, `HttpOnly`, `SameSite=Lax`); cookies set by either server are `__Host-` cookies, never with a `Domain`. The native apps send `Authorization: Bearer`.
 - Security settings stay in the app: the API forwards them to the AS's service API (`/internal`, service token from `client_credentials`) with `identity::client::AuthServerClient`, naming user and session in `x-olauda-user` / `x-olauda-session` and passing on the client's address and user agent. The AS decides (recent authentication included) and its errors pass through unchanged (`AppError::Forwarded`). `/internal` is never routed from the internet.
-- Native apps send `X-Client-Platform` and `X-Client-Version`; versions older than `MIN_APP_VERSION_IOS` / `_ANDROID` (env, not the admin dashboard) get `426` with `ErrorCode::ClientOutdated`. `/app-config` and the other `system` routes stay outside the gate, so an outdated app can still learn the minimum. Raise a minimum no earlier than 30 days after its successor is in the store.
-- Emails are the AS's (`server/auth/src/common/email/`); the API only reads Resend's statistics.
+- Native app versions are numbered by the day they were built, `YYYY.MMDD.N`: Native Apps runs `app/client/scripts/bump-version.mjs` for every build and commits the new version; nobody sets it by hand. Native apps send `X-Client-Platform` and `X-Client-Version`; the API serves a version for 30 days (`common::app_version::MAX_AGE_DAYS`, in code, not configuration) and always the newest one it was built with; anything older gets `426` with `ErrorCode::ClientOutdated`. `/app-config` and the other `system` routes stay outside the gate, so an outdated app can still learn the minimum. A store release therefore has to follow at least every three weeks.
+- Emails are the AS's (`auth/server/src/common/email/`); the API only reads Resend's statistics.
 - Sessions are the AS's: a change to `refresh_tokens` reaches the API through the session notice (`session_notices.rs` → `/internal/auth-notices`), never through a call the AS code makes itself, so every path that starts or ends a session is covered. A superadmin view of AS data merges it through the service API, never by reading the AS's database.
 - A call from the API to the AS on a user's behalf passes on the user's address and user agent (`OnBehalf`, `token_request`), so the AS records and rate-limits the user, not the API.
 
-- Queries: only `sqlx::query!()` / `sqlx::query_as!()` (compile-time checked), never `sqlx::query()`. Run `cargo sqlx prepare` after any query change. Minimize round-trips; batch when sensible.
+- Queries: only `sqlx::query!()` / `sqlx::query_as!()` (compile-time checked), never `sqlx::query()`. Run `cargo sqlx prepare` in the server after any query change. Minimize round-trips; batch when sensible.
 - Lean on the type system: newtypes for IDs (`struct UserId(i64)`), invalid state unrepresentable, extract early and fail loudly.
 - Return `Result` mapped to `AppError`; no panics in production code. Error messages help debugging without leaking internals.
 - Async all the way in handlers; never block the executor. CPU-bound work (scrypt, hashing) goes to `tokio::task::spawn_blocking`.
@@ -33,8 +57,8 @@
 **API contract:**
 - Every handler takes and returns typed DTOs (`Deserialize`/`Serialize` + `utoipa::ToSchema`), never `serde_json::Value` or `json!`, and carries `#[utoipa::path]`. Routes are registered with `utoipa_axum` (`OpenApiRouter`, `routes!`), so the spec cannot drift from the router.
 - Errors leave as `ErrorBody`; a reason the client acts on gets an `ErrorCode`, never a parsed message.
-- After changing the API or the AS: `UPDATE_OPENAPI=1 cargo test --workspace` (rewrites `server/openapi.json` and `server/auth/openapi.json`), then `pnpm api:types` in `app/` (writes `src/api/schema.d.ts` and `src/api/authSchema.d.ts`). CI fails if any is stale.
-- An endpoint the app needs for settings lives on the API, even when it forwards to the AS; the app never calls the AS. Only the login UI and the native apps' token requests do.
+- After changing a server: `UPDATE_OPENAPI=1 cargo test` in it (rewrites its `openapi.json`), then `pnpm api:types` in every client that reads it: `app/client` for both servers (`src/api/schema.d.ts`, `src/api/authSchema.d.ts`), `auth/client` for the AS (`src/api/schema.d.ts`). A changed AS type the API copies needs the copy changed too, or the contract test fails. CI fails if anything is stale.
+- An endpoint the app needs for settings lives on the API, even when it forwards to the AS; the app never calls the AS. Only the auth client and the native apps' token requests do.
 
 **Live updates:**
 - Every write publishes a `Notice` with `realtime::publish` after the change, inside its transaction when it has one, so a rolled-back change is never announced. A change that revokes sessions publishes only after the revocation, so open streams recheck the revoked state.
@@ -43,16 +67,16 @@
 
 ## Vue 3 frontend
 
-### File organization (`app/src`)
+### File organization (`app/client/src`, `auth/client/src`)
 
 Every file has one owner; its location and name say who that is and what kind of file it is. Ask "which feature is this about?" before "who uses it?".
 
-Two builds come from `app/`: the app (`index.html`, `src/main.ts`, `src/App.vue`, `src/router/index.ts`) and the login UI for auth.olauda.com (`pnpm build:login`: `login.html`, `src/login.ts`, `src/LoginApp.vue`, `src/router/login.ts`). They share modules; the login UI's pages and composables live in `modules/auth` and talk only to the AS. `VITE_CLIENT=native` builds the app for Capacitor (`pnpm build:native`).
+Both clients follow the same layout; each is its own Vite project with its own `index.html`, `src/main.ts`, `src/App.vue` and `src/router/index.ts`. `app/client` also builds the iOS and Android apps with `VITE_CLIENT=native` (`pnpm build:native`). `auth/client` has the single module `auth` and talks only to the AS, which serves it from its own origin.
 
 ```
 src/
-  main.ts  App.vue  login.ts  LoginApp.vue
-  api/        transport every request shares: typed clients (API and AS), generated schemas, query client, error mapping, reauth hook, file storage, platform and native session
+  main.ts  App.vue
+  api/        transport every request shares: typed client, generated schema, query client, error mapping (app: also the AS's client for native token requests, reauth hook, file storage, platform and native session)
   i18n/  router/  assets/
   common/     domain-free building blocks: no imports from shell/ or modules/, no feature i18n keys
     components/  Base* design-system components, registered globally
@@ -63,7 +87,8 @@ src/
     pages/ components/ composables/ stores/ utils/ types.ts
 ```
 
-- Modules: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth), `courses` (subjects, courses, enrollment, course setup), `dashboard`, `groups` (membership, the group on screen, permissions, invites, group settings), `schedule`, `search`, `tasks` (group tasks), `todos` (private todos).
+- A building block both clients need is copied into each (see Repository layout); the copies are maintained separately.
+- Modules of the app: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth), `courses` (subjects, courses, enrollment, course setup), `dashboard`, `groups` (membership, the group on screen, permissions, invites, group settings), `schedule`, `search`, `tasks` (group tasks), `todos` (private todos).
 - A file lives in the module that owns its concept, even when other modules use it more; they import it from there. Domain-bound code never moves to `common/` (task swipe actions stay in `tasks`; `todos` imports them).
 - Domain-free code stays in its only module until a second module needs it, then moves to `common/`. Exception: every generic UI primitive is a `Base*` component in `common/components`, however many modules use it.
 - A module has only the folders it needs, all flat (no subfolders in `components/`, `composables/`, …); related files group by name prefix.
@@ -90,7 +115,7 @@ src/
 
 ### Server state
 
-- Requests go through the typed client only: `unwrap(api.GET('/path/{id}', { params, body }))` from `@/api/client`, or `authApi` from `@/api/authClient` in the login UI and the native session. No `fetch`, no axios, no hand-built URLs, no hand-written copies of API types (import them from `@/api/schema` or `@/api/authSchema`). The one exception is live updates: the server streams them as NDJSON (one JSON `Event` per line, `application/x-ndjson`, no SSE), and `openEventStream` in `api/eventStream.ts` reads them with `fetch` on every platform, its URL built by `eventStreamUrl`.
+- Requests go through the typed client only: `unwrap(api.GET('/path/{id}', { params, body }))` from `@/api/client` (in `auth/client`, the AS's client), or `authApi` from `@/api/authClient` in the app's native session. No `fetch`, no axios, no hand-built URLs, no hand-written copies of API types (import them from `@/api/schema`, or `@/api/authSchema` in the app). The one exception is live updates: the server streams them as NDJSON (one JSON `Event` per line, `application/x-ndjson`, no SSE), and `openEventStream` in `api/eventStream.ts` reads them with `fetch` on every platform, its URL built by `eventStreamUrl`.
 - The app never sees a token on the web: no token in storage, no `Authorization` header. Signing in leaves the app (`startSignIn` in `modules/auth/utils/signIn.ts`); only the native session (`api/nativeSession.ts`) holds tokens, the refresh token in secure storage, the access token in memory. Code that differs per platform asks `isNativeApp` from `@/api/platform` and loads native-only code with `import()`, so the web bundle carries no Capacitor plugin.
 - Server data lives in TanStack Vue Query, not in Pinia or refs. Each module keeps its key factory and `queryOptions` factories in one `utils/<concept>Queries.ts` (`taskQueries.ts`); composables read with `useQuery` and write with `useMutation`.
 - Group data is keyed `[...groupKeys.topic(groupId, topic), ...]` with the server's live update topic, so `shell/utils/liveUpdates.ts` can invalidate it. A new topic or cross-topic dependency is added there, with a test.
@@ -107,8 +132,8 @@ src/
 
 ## User-facing text (i18n)
 
-**Before adding or changing any text a user reads (`app/src/i18n/locales/`, `server/auth/src/common/email/messages.rs`, or a new `t()` call), read [docs/style-guide.md](docs/style-guide.md) and follow it. It defines the wording, the key structure and the terms. Otherwise skip it.**
+**Before adding or changing any text a user reads (`app/client/src/i18n/locales/`, `auth/client/src/i18n/locales/`, `auth/server/src/common/email/messages.rs`, or a new `t()` call), read [docs/style-guide.md](docs/style-guide.md) and follow it. It defines the wording, the key structure and the terms. Otherwise skip it.**
 
 - Only i18n text reaches the user, never the API's `error` text or `err.message` (English, for debugging). Use `apiErrorMessage(err, fallback)`, which also covers rate limits.
 - Keys are written out in full (no prefixes in constants), live in their owner's file, and are reused when they mean the same thing. Dates, times and plurals never get assembled in code from translated pieces.
-- `app/src/i18n/locales.test.ts` and the email tests in `server/auth/src/common/email/render.rs` must pass. Never weaken them to fit a text; fix the text, or change the guide first if a rule is wrong.
+- Each client's `src/i18n/locales.test.ts` and the email tests in `auth/server/src/common/email/render.rs` must pass. Never weaken them to fit a text; fix the text, or change the guide first if a rule is wrong.

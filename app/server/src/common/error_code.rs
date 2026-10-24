@@ -1,0 +1,71 @@
+//! The reasons a client tells failures apart by. The authorization server
+//! keeps the same list, so a failure the API passes on from it keeps its
+//! code; `identity::service_api`'s contract test holds the two together.
+
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
+
+/// Every reason a client may tell apart and act on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ErrorCode {
+    /// The access token is missing or expired; a refresh can fix it.
+    AuthRequired,
+    MfaChallengeExpired,
+    LoginLocked,
+    MfaLocked,
+    EmailCodeThrottled,
+    PasskeyChallengeExpired,
+    PasskeyUnknown,
+    PasskeyRejected,
+    PasskeyRegistrationRejected,
+    PasskeyAlreadyRegistered,
+    PasskeyLimitReached,
+    InvalidCredentials,
+    IncorrectPassword,
+    EmailAlreadyRegistered,
+    EmailNotVerified,
+    SecondFactorRequired,
+    InvalidSecondFactor,
+    EmailCodeExhausted,
+    LastSignInMethod,
+    ReauthRequired,
+    ReauthLocked,
+    RegistrationPaused,
+    Shutdown,
+    InvalidInvite,
+    BannedFromGroup,
+    GroupBanned,
+    MutedInGroup,
+    FileTooLarge,
+    UnsupportedFile,
+    UploadUnavailable,
+    UploadQuotaExceeded,
+    DuplicateItem,
+    NameTaken,
+    RateLimited,
+    ResendNotConfigured,
+    ResendKeyRejected,
+    ResendUnreachable,
+    HetznerTokenRejected,
+    HetznerServerNotFound,
+    HetznerUnreachable,
+    HolidaysUnreachable,
+    /// The native app is older than the oldest version the API supports;
+    /// it has to be updated from the store.
+    ClientOutdated,
+}
+
+/// An error response as both services send it, read back by the API when it
+/// passes on a failure of the authorization server.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ErrorReply {
+    pub error: String,
+    #[serde(default)]
+    pub code: Option<ErrorCode>,
+    #[serde(default)]
+    pub retry_after: Option<i64>,
+    #[serde(default)]
+    pub fields: Option<Vec<String>>,
+}

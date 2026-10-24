@@ -7,10 +7,16 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "server/**"
-      - "app/**"
-      - "homepage/**"
-      - "geoip-service/**"
+      - "app/server/**"
+      - "app/client/**"
+      - "app/db/migrations/**"
+      - "app/.dockerignore"
+      - "auth/server/**"
+      - "auth/client/**"
+      - "auth/db/migrations/**"
+      - "auth/.dockerignore"
+      - "homepage/client/**"
+      - "geoip/server/**"
       - "deploy/platform/**"
       - ".github/workflows/deploy-platform.yaml"
       - ".github/workflows/build-image.yaml"
@@ -29,9 +35,10 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      server: ${{ inputs.build || steps.filter.outputs.server == 'true' }}
-      auth: ${{ inputs.build || steps.filter.outputs.auth == 'true' }}
-      app: ${{ inputs.build || steps.filter.outputs.app == 'true' }}
+      app-server: ${{ inputs.build || steps.filter.outputs.app-server == 'true' }}
+      app-client: ${{ inputs.build || steps.filter.outputs.app-client == 'true' }}
+      auth-server: ${{ inputs.build || steps.filter.outputs.auth-server == 'true' }}
+      auth-client: ${{ inputs.build || steps.filter.outputs.auth-client == 'true' }}
       homepage: ${{ inputs.build || steps.filter.outputs.homepage == 'true' }}
       geoip: ${{ inputs.build || steps.filter.outputs.geoip == 'true' }}
     steps:
@@ -41,73 +48,46 @@ jobs:
         uses: dorny/paths-filter@v3
         with:
           filters: |
-            # The API's image is built from the whole workspace; the
-            # authorization server's needs only its crate, the shared one
-            # and the workspace's files.
-            server: ["server/**"]
-            auth: ["server/auth/**", "server/shared/**", "server/Cargo.*", "server/Dockerfile"]
-            app: ["app/**"]
-            homepage: ["homepage/**"]
-            geoip: ["geoip-service/**"]
+            # The API embeds its migrations and the newest app version from
+            # the app's package.json.
+            app-server: ["app/server/**", "app/db/migrations/**", "app/client/package.json", "app/.dockerignore"]
+            app-client: ["app/client/**"]
+            auth-server: ["auth/server/**", "auth/db/migrations/**", "auth/.dockerignore"]
+            auth-client: ["auth/client/**"]
+            homepage: ["homepage/client/**"]
+            geoip: ["geoip/server/**"]
 
   ci:
     needs: changes
-    if: needs.changes.outputs.server == 'true' || needs.changes.outputs.auth == 'true' || needs.changes.outputs.app == 'true'
+    if: >-
+      needs.changes.outputs.app-server == 'true' || needs.changes.outputs.app-client == 'true' ||
+      needs.changes.outputs.auth-server == 'true' || needs.changes.outputs.auth-client == 'true'
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
 
-  build-server:
+  build-app-server:
     needs: [changes, ci]
-    if: needs.changes.outputs.server == 'true'
+    if: needs.changes.outputs.app-server == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read
       packages: write
     with:
-      image: server
-      context: ./server
-
-  build-auth:
-    needs: [changes, ci]
-    if: needs.changes.outputs.auth == 'true'
-    uses: ./.github/workflows/build-image.yaml
-    permissions:
-      contents: read
-      packages: write
-    with:
-      image: auth
-      context: ./server
-      build-args: |
-        BIN=auth
-
-  # The login UI, a second build of the app for the auth domain.
-  build-login:
-    needs: [changes, ci]
-    if: needs.changes.outputs.app == 'true'
-    uses: ./.github/workflows/build-image.yaml
-    permissions:
-      contents: read
-      packages: write
-    with:
-      image: login
+      image: app-server
       context: ./app
-      build-args: |
-        BUILD_MODE=login
-        VITE_APP_URL=${{ vars.VITE_APP_URL }}
-        VITE_AUTH_URL=${{ vars.VITE_AUTH_URL }}
-        VITE_HOMEPAGE_URL=${{ vars.VITE_HOMEPAGE_URL }}
+      dockerfile: ./app/server/Dockerfile
 
-  build-app:
+  build-app-client:
     needs: [changes, ci]
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.app-client == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read
       packages: write
     with:
-      image: app
-      context: ./app
+      image: app-client
+      context: ./app/client
       # Baked into the bundle, which every visitor downloads, so they are
       # variables, not secrets.
       build-args: |
@@ -118,6 +98,33 @@ jobs:
         APPLE_TEAM_ID=${{ vars.APPLE_TEAM_ID }}
         ANDROID_CERT_SHA256=${{ vars.ANDROID_CERT_SHA256 }}
 
+  build-auth-server:
+    needs: [changes, ci]
+    if: needs.changes.outputs.auth-server == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: auth-server
+      context: ./auth
+      dockerfile: ./auth/server/Dockerfile
+
+  build-auth-client:
+    needs: [changes, ci]
+    if: needs.changes.outputs.auth-client == 'true'
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      image: auth-client
+      context: ./auth/client
+      build-args: |
+        VITE_APP_URL=${{ vars.VITE_APP_URL }}
+        VITE_AUTH_URL=${{ vars.VITE_AUTH_URL }}
+        VITE_HOMEPAGE_URL=${{ vars.VITE_HOMEPAGE_URL }}
+
   build-homepage:
     needs: changes
     if: needs.changes.outputs.homepage == 'true'
@@ -126,8 +133,8 @@ jobs:
       contents: read
       packages: write
     with:
-      image: homepage
-      context: ./homepage
+      image: homepage-client
+      context: ./homepage/client
 
   build-geoip:
     needs: changes
@@ -137,11 +144,11 @@ jobs:
       contents: read
       packages: write
     with:
-      image: geoip-service
-      context: ./geoip-service
+      image: geoip-server
+      context: ./geoip/server
 
   deploy:
-    needs: [build-server, build-auth, build-login, build-app, build-homepage, build-geoip]
+    needs: [build-app-server, build-app-client, build-auth-server, build-auth-client, build-homepage, build-geoip]
     # Skipped builds are fine; a failed one stops the deployment.
     if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/deploy-stack.yaml
@@ -151,10 +158,10 @@ jobs:
     with:
       stack: platform
       image-tags: |
-        ${{ needs.build-server.result == 'success' && format('SERVER_IMAGE_TAG={0}', needs.build-server.outputs.tag) || '' }}
-        ${{ needs.build-auth.result == 'success' && format('AUTH_IMAGE_TAG={0}', needs.build-auth.outputs.tag) || '' }}
-        ${{ needs.build-login.result == 'success' && format('LOGIN_IMAGE_TAG={0}', needs.build-login.outputs.tag) || '' }}
-        ${{ needs.build-app.result == 'success' && format('APP_IMAGE_TAG={0}', needs.build-app.outputs.tag) || '' }}
-        ${{ needs.build-homepage.result == 'success' && format('HOMEPAGE_IMAGE_TAG={0}', needs.build-homepage.outputs.tag) || '' }}
-        ${{ needs.build-geoip.result == 'success' && format('GEOIP_IMAGE_TAG={0}', needs.build-geoip.outputs.tag) || '' }}
+        ${{ needs.build-app-server.result == 'success' && format('APP_SERVER_IMAGE_TAG={0}', needs.build-app-server.outputs.tag) || '' }}
+        ${{ needs.build-app-client.result == 'success' && format('APP_CLIENT_IMAGE_TAG={0}', needs.build-app-client.outputs.tag) || '' }}
+        ${{ needs.build-auth-server.result == 'success' && format('AUTH_SERVER_IMAGE_TAG={0}', needs.build-auth-server.outputs.tag) || '' }}
+        ${{ needs.build-auth-client.result == 'success' && format('AUTH_CLIENT_IMAGE_TAG={0}', needs.build-auth-client.outputs.tag) || '' }}
+        ${{ needs.build-homepage.result == 'success' && format('HOMEPAGE_CLIENT_IMAGE_TAG={0}', needs.build-homepage.outputs.tag) || '' }}
+        ${{ needs.build-geoip.result == 'success' && format('GEOIP_SERVER_IMAGE_TAG={0}', needs.build-geoip.outputs.tag) || '' }}
     secrets: inherit

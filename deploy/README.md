@@ -9,16 +9,16 @@ Only environment-specific values live on the server: secrets and domains.
 | Stack | Directory | Runs | Deployed by |
 |---|---|---|---|
 | proxy | `proxy/` | Caddy: TLS and routing for every domain | `deploy-proxy.yaml` |
-| database | `database/` | The API's and the authorization server's Postgres with pg_cron, a daily encrypted backup of each | `deploy-database.yaml`, after approval |
+| database | `database/` | The API's Postgres (`app/db/`) and the authorization server's (`auth/db/`), each with pg_cron and a daily encrypted backup | `deploy-database.yaml`, after approval |
 | converter | `converter/` | Gotenberg (LibreOffice) | `deploy-converter.yaml` |
-| platform | `platform/` | API server, authorization server and login UI, web app, homepage, GeoIP service | `deploy-platform.yaml` |
+| platform | `platform/` | API server and web app (`app/`), authorization server and auth client (`auth/`), homepage, GeoIP service | `deploy-platform.yaml` |
 
 Stacks follow what has to stay apart, not one per service. The proxy is the
 only thing the internet reaches, the database must not restart with every
 release, and the converter opens untrusted documents. The platform's
 services hold no state, ship from this repository and are released together;
 a deployment still replaces only the services whose image or configuration
-changed, so a homepage change never restarts the server.
+changed, so a homepage change never restarts the API.
 
 ## How a deployment works
 
@@ -58,7 +58,7 @@ project, files and variables:
 ```bash
 olauda up platform                          # apply an edited .env
 olauda compose platform ps                  # any docker compose command
-olauda compose platform logs -f server      # follow the server's log
+olauda compose platform logs -f app-server  # follow the API's log
 olauda compose database exec postgres psql -U postgres
 olauda compose platform restart homepage
 ```
@@ -72,15 +72,15 @@ systemd journal of the server (`log-driver: journald` in
 journal belongs to the server, not to a container, so a deployment that
 recreates a container keeps its logs.
 
-The server writes JSON, one event per line. The other services keep the
+The API and the authorization server write JSON, one event per line. The other services keep the
 formats they ship with.
 
 ```bash
-journalctl -f CONTAINER_NAME=olauda-platform-server-1          # follow one service live
+journalctl -f CONTAINER_NAME=olauda-platform-app-server-1      # follow one service live
 journalctl CONTAINER_NAME=olauda-proxy-caddy-1 --since "2 hours ago"
-journalctl CONTAINER_NAME=olauda-platform-server-1 -o cat | jq  # the server's JSON, with jq installed
+journalctl CONTAINER_NAME=olauda-platform-app-server-1 -o cat | jq  # the API's JSON, with jq installed
 journalctl --disk-usage                                         # what the journal holds now
-olauda compose platform logs -f server                          # the same, through Compose
+olauda compose platform logs -f app-server                      # the same, through Compose
 ```
 
 The container names follow `olauda-<stack>-<service>-1`.
@@ -103,25 +103,25 @@ containers.
 ## Networks
 
 - `olauda-proxy` (created by the proxy stack): Caddy and the platform
-  services with a domain (`server`, `auth`, `login`, `app`, `homepage`),
+  services with a domain (`app-server`, `app-client`, `auth-server`, `auth-client`, `homepage`),
   under the aliases the Caddyfile names. Nothing else is on it, so Caddy reaches neither the
   database nor Gotenberg.
 - `olauda-database` (created by the database stack, internal): Postgres, its
-  backup and the server. The backup also joins its stack's own network, which
+  backup and the API server. The backup also joins its stack's own network, which
   reaches the internet, to upload to the bucket.
 - `olauda-auth-database` (created by the database stack, internal): the
   authorization server's Postgres, its backup and the authorization server.
   The API is not on it: it reaches accounts and credentials only through
   the authorization server's service API.
 - `olauda-converter` (created by the converter stack, internal): Gotenberg
-  and the server, which sends it documents.
-- The platform stack's own network, which reaches the internet: the server,
-  the authorization server, the homepage and the GeoIP service. The API
+  and the API server, which sends it documents.
+- The platform stack's own network, which reaches the internet: the API
+  server, the authorization server, the homepage and the GeoIP service. The API
   calls the authorization server's token endpoint and service API
   (`/internal`) on it, and the authorization server tells the API about
   sessions that started or ended (the API's `/internal/auth-notices`);
   Caddy answers `/internal` from the internet with 404 on both domains.
-  The web app and the login UI are static and join only the proxy network.
+  The web app and the auth client are static and join only the proxy network.
 
 Only Caddy publishes ports (80 and 443). The other stacks must exist before
 the platform stack, which joins their networks.
@@ -158,7 +158,7 @@ Repository → Settings → Secrets and variables → Actions → Variables:
 | `DEPLOY_HOST` | The server's address, such as `91.98.235.207` |
 | `DEPLOY_SSH_KNOWN_HOSTS` | The server's host key line, from `ssh-keyscan -t ed25519 <host>`, checked against the server (see below) |
 | `VITE_API_URL` | The API's address, baked into the web app |
-| `VITE_HOMEPAGE_URL` | The homepage's address, baked into the web app and the login UI |
+| `VITE_HOMEPAGE_URL` | The homepage's address, baked into the web app and the auth client |
 | `VITE_APP_URL` | The web app's address, such as `https://app.olauda.com` |
 | `VITE_AUTH_URL` | The authorization server's address, such as `https://auth.olauda.com` |
 | `APPLE_TEAM_ID` | The Apple Developer team of the iOS app, such as `ABCDE12345`; the app's domain then serves `apple-app-site-association` |
@@ -191,7 +191,7 @@ deployments.
 | `ACME_EMAIL` | Where Let's Encrypt writes about expiring or revoked certificates |
 | `API_DOMAIN` | The server's domain, the host of `VITE_API_URL` |
 | `APP_DOMAIN` | The web app's domain, such as `app.olauda.com` |
-| `AUTH_DOMAIN` | The authorization server's and login UI's domain, such as `auth.olauda.com` |
+| `AUTH_DOMAIN` | The authorization server's and auth client's domain, such as `auth.olauda.com` |
 | `HOMEPAGE_DOMAINS` | The homepage's domains, comma-separated, in single quotes: `'olauda.com, www.olauda.com'` |
 
 Every domain needs a DNS record pointing to the server before the proxy
@@ -230,7 +230,7 @@ weeks in all.
 | `APP_ORIGIN`, `API_ORIGIN`, `AUTH_ISSUER` | `https://app.olauda.com`, `https://api.olauda.com`, `https://auth.olauda.com` |
 | `WEBAUTHN_RP_ID` | `olauda.com`, for good: passkeys are bound to it |
 | `MAXMIND_LICENSE_KEY` | For the GeoIP service |
-| Every other required variable | As `server/.env.example` (the API) and `server/auth/.env.example` (the authorization server) describe them |
+| Every other required variable | As `app/server/.env.example` (the API) and `auth/server/.env.example` (the authorization server) describe them |
 
 Values are written as `NAME=value`, one per line. A value with spaces, `#`
 or `$` goes in single quotes: `EMAIL_FROM='Olauda <noreply@olauda.com>'`.
@@ -239,14 +239,22 @@ After editing a `.env`, `olauda up <stack>` applies it.
 ## Native apps
 
 **Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps on
-every push that changes `app/`, and on demand: a debug APK to install
+every push that changes `app/client/`, and on demand: a debug APK to install
 directly, a signed App Bundle for the Play Store once the upload key is set
 up, and an unsigned iOS build that shows the project compiles.
 
-- The version the API checks (`X-Client-Version`) is `version` in
-  `app/package.json`. Android takes its version name and code from it
-  (1.4.2 is code 1004002); in Xcode, set `MARKETING_VERSION` to the same.
-  Raise it before every store upload.
+- Every build first numbers the next version, `YYYY.MMDD.N` for the N-th
+  build of the day (`app/client/scripts/bump-version.mjs`), and commits it to
+  `main` as `github-actions[bot]`: `version` in `app/client/package.json`
+  and `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in the iOS project;
+  Android derives its version name and code from `package.json` (2026.1024.3
+  is code 26102403). The version is what the app sends as `X-Client-Version`.
+  The API serves a version for 30 days after it was built, and always the
+  newest one it was built with, so upload a build to the stores at least
+  every three weeks. Never set a version by hand.
+- The bot's commit starts no other workflow; the API, which reads the newest
+  version from `app/client/package.json`, picks it up with its next
+  deployment.
 - The Android upload key, made once and kept outside the repository:
 
   ```bash
@@ -263,6 +271,24 @@ up, and an unsigned iOS build that shows the project compiles.
   [GitHub](#github)) let the app's domain vouch for the apps, so sign-ins
   return into them. Both need a deployment of the platform stack to take
   effect.
+
+## Moving to the domain-first layout
+
+A one-time note for the server that ran the stacks before the repository was
+split by domain. The images are named after their domain and part now
+(`olauda-app-server`, `olauda-app-client`, `olauda-auth-server`,
+`olauda-auth-client`, `olauda-homepage-client`, `olauda-geoip-server`,
+`olauda-app-db`, `olauda-auth-db` and their backups), and so are the platform
+stack's services and image tag variables. The first deployment of each stack
+after the move builds every image, as every file moved; the variables of the
+old names stay in `images.env` without effect and may be deleted.
+
+The database stack keeps its service names (`postgres`, `auth-postgres`) and
+network aliases, which the platform's `.env` names in `DATABASE_URL` and
+`AUTH_DATABASE_URL`. The platform's services with a domain answer to their
+old aliases as well (`olauda-server`, `olauda-login`, …) until the proxy's
+Caddyfile names the new ones, since the proxy and the platform deploy
+independently.
 
 ## Setting up a new server
 
@@ -287,7 +313,7 @@ up, and an unsigned iOS build that shows the project compiles.
 5. Run **Deploy Proxy Stack**, **Deploy Database Stack** (approve it),
    **Deploy Converter Stack**, then **Deploy Platform Stack** in GitHub
    Actions (Run workflow). The first platform deployment builds every image.
-   On its first start, the server migrates the empty database, which also
+   On its first start, the API migrates the empty database, which also
    schedules the cleanup jobs.
 
 ## Moving from Coolify

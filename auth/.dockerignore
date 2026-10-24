@@ -1,0 +1,9 @@
+# The context of the authorization server's image (server/Dockerfile): its
+# crate and its database's migrations. The client's own image is built from
+# client/ with client/.dockerignore.
+client
+server/target
+db/backup
+**/.env
+**/.env.*
+**/*.md

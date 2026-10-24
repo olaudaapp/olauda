@@ -19,6 +19,12 @@ A web-based platform for schools and student groups.
 - PostgreSQL
 - Docker
 
+## Layout
+
+Split by domain: `app/` (client, server, db), `auth/` (client, server, db),
+`homepage/client/`, `geoip/server/`. See
+[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
+
 ## Deployment
 
 The stacks, their configuration and how they are deployed: [deploy/README.md](deploy/README.md).
