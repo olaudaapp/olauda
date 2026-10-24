@@ -24,7 +24,6 @@ import {
   UserRoundCog,
   UserRound,
   Plus,
-  LucideGraduationCap,
   Filter,
   SunMoon,
   Languages,
@@ -34,13 +33,13 @@ import {
   LogOut,
   PanelLeft,
   ScrollText,
-  School,
-  MapPin,
+  Globe,
   Ban,
   Contrast,
   ShieldCheck,
   Link2,
   MonitorSmartphone,
+  GraduationCap,
 } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
@@ -83,13 +82,13 @@ const GROUP_SETTINGS_PAGES: GroupSettingsPage[] = [
     tab: 'general',
     subTab: 'type',
     label: 'groups.settings.type.title',
-    icon: School,
+    icon: GraduationCap,
   },
   {
     tab: 'general',
     subTab: 'region',
     label: 'groups.settings.region.title',
-    icon: MapPin,
+    icon: Globe,
   },
   { tab: 'members', label: 'groups.members.title', icon: UsersRound },
   {
@@ -442,7 +441,7 @@ export function useRootSearchView(
         label: t('courses.my_courses.title'),
         description: t('search.descriptions.edit_courses'),
         kind: 'action',
-        icon: LucideGraduationCap,
+        icon: GraduationCap,
         run: () => navigateInGroup('group-admin', { tab: 'courses' }),
         available: !!groupId,
       },
