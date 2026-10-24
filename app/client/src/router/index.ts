@@ -59,11 +59,12 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
-  // Where the native apps are opened after signing in. A browser without
-  // the app opens it as a page; the code it carries is only the app's and
-  // is dropped from the address.
+  // Where the native apps are opened after signing in, the debug build on
+  // its own link. A browser without the app opens it as a page; the code it
+  // carries is only the app's and is dropped from the address.
   {
     path: '/app/callback',
+    alias: '/app/debug/callback',
     redirect: () => ({ name: 'groups', query: {} }),
   },
   {

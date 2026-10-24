@@ -17,7 +17,26 @@ import { codeChallenge, randomUrlSafe } from './pkce';
 const CLIENT_ID = 'olauda-native';
 const SCOPE = 'openid email offline_access';
 const ISSUER: string = import.meta.env.VITE_AUTH_URL;
-const REDIRECT_URI = `${import.meta.env.VITE_APP_URL}/app/callback`;
+
+// The debug build installs beside the store app under an id of its own and
+// comes back on a link of its own, so neither catches the other's sign-ins.
+// Both carry the same web build; the app id tells them apart.
+const DEBUG_APP_ID = 'com.olauda.app.debug';
+const CALLBACK_PATH = '/app/callback';
+const DEBUG_CALLBACK_PATH = '/app/debug/callback';
+
+let callbackPath: Promise<string> | null = null;
+
+function ownCallbackPath(): Promise<string> {
+  callbackPath ??= App.getInfo().then(({ id }) =>
+    id === DEBUG_APP_ID ? DEBUG_CALLBACK_PATH : CALLBACK_PATH,
+  );
+  return callbackPath;
+}
+
+async function redirectUri(): Promise<string> {
+  return `${import.meta.env.VITE_APP_URL}${await ownCallbackPath()}`;
+}
 
 const REFRESH_TOKEN_KEY = 'session.refresh-token';
 const PENDING_SIGN_IN_KEY = 'session.pending-sign-in';
@@ -106,7 +125,7 @@ export async function signInNatively({
   url.search = new URLSearchParams({
     response_type: 'code',
     client_id: CLIENT_ID,
-    redirect_uri: REDIRECT_URI,
+    redirect_uri: await redirectUri(),
     scope: SCOPE,
     state: pending.state,
     code_challenge: await codeChallenge(pending.verifier),
@@ -149,7 +168,7 @@ async function completeSignIn(link: URL): Promise<NativeSignInResult> {
           client_id: CLIENT_ID,
           code,
           code_verifier: pending.verifier,
-          redirect_uri: REDIRECT_URI,
+          redirect_uri: await redirectUri(),
         },
         ...asForm,
       }),
@@ -168,9 +187,11 @@ export function listenForSignIn(
 ): void {
   void App.addListener('appUrlOpen', ({ url }) => {
     const link = new URL(url);
-    if (link.pathname !== '/app/callback') return;
-    void Browser.close().catch(() => undefined);
-    void completeSignIn(link).then(onResult);
+    void ownCallbackPath().then(async (callbackPath) => {
+      if (link.pathname !== callbackPath) return;
+      void Browser.close().catch(() => undefined);
+      onResult(await completeSignIn(link));
+    });
   });
 }
 

@@ -115,9 +115,13 @@ impl Config {
     }
 
     /// Where the native apps receive their codes: a universal link (iOS) and
-    /// app link (Android) on the app's domain.
-    pub fn native_redirect_uri(&self) -> String {
-        format!("{}/app/callback", self.app_origin)
+    /// app link (Android) on the app's domain. The debug build
+    /// (`com.olauda.app.debug`) has a link of its own, so it can be installed
+    /// beside the store app without either catching the other's sign-ins.
+    pub fn native_redirect_uris(&self) -> Vec<String> {
+        ["/app/callback", "/app/debug/callback"]
+            .map(|path| format!("{}{path}", self.app_origin))
+            .into()
     }
 
     /// Where Google sends the browser back to.

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- How Native Apps (.github/workflows/native-apps.yaml) exports both iOS
+     builds: signed in the cloud with the App Store Connect API key and
+     uploaded to TestFlight, the store app to "Olauda", the debug build to
+     "Olauda Debug". The build number is ours (scripts/bump-version.mjs), so
+     Xcode must not change it. -->
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>upload</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>

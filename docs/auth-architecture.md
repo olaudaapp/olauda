@@ -37,7 +37,7 @@ token issued before the deletion cannot bring the account back.
 | Client | Type | Authenticates with | Redirect URI |
 |---|---|---|---|
 | `olauda-api` | Confidential | `private_key_jwt` (Ed25519) | `https://api.olauda.com/auth/callback` |
-| `olauda-native` | Public | PKCE only | `https://app.olauda.com/app/callback` |
+| `olauda-native` | Public | PKCE only | `https://app.olauda.com/app/callback`, the debug builds `/app/debug/callback` |
 
 `olauda-api` uses two grants: `authorization_code` (+ `refresh_token`) as the
 web app's BFF, and `client_credentials` for service calls to the AS's internal
@@ -108,7 +108,10 @@ the tokens at the AS under a row lock, so parallel tabs refresh once.
 **Native sign-in.** The app opens `/authorize` in the system browser with
 PKCE. The AS redirects to `https://app.olauda.com/app/callback`, which the
 operating system hands to the app as a universal link (iOS) or app link
-(Android). The app checks `state` and `iss`, exchanges the code at `/token`,
+(Android). The debug builds (`com.olauda.app.debug`) use
+`/app/debug/callback`, so they install beside the store apps without either
+catching the other's sign-ins; the app's domain vouches for each build
+separately. The app checks `state` and `iss`, exchanges the code at `/token`,
 keeps the refresh token in the keychain or keystore (the access token only in
 memory) and sends `Authorization: Bearer` to the API. After a sign-out it asks
 with `prompt=login`, so the system browser's AS session does not let the next

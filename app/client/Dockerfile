@@ -48,6 +48,7 @@ COPY nginx/default.conf /etc/nginx/http.d/default.conf
 # The app's domain vouches for the native apps (render-app-links.sh).
 ARG APPLE_TEAM_ID
 ARG ANDROID_CERT_SHA256
+ARG ANDROID_DEBUG_CERT_SHA256
 COPY nginx/render-app-links.sh /tmp/render-app-links.sh
 RUN /tmp/render-app-links.sh /usr/share/nginx/html && rm /tmp/render-app-links.sh
 

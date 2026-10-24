@@ -178,8 +178,9 @@ Repository → Settings → Secrets and variables → Actions → Variables:
 | `VITE_HOMEPAGE_URL` | The homepage's address, baked into the web app and the auth client |
 | `VITE_APP_URL` | The web app's address, such as `https://app.olauda.com` |
 | `VITE_AUTH_URL` | The authorization server's address, such as `https://auth.olauda.com` |
-| `APPLE_TEAM_ID` | The Apple Developer team of the iOS app, such as `ABCDE12345`; the app's domain then serves `apple-app-site-association` |
-| `ANDROID_CERT_SHA256` | The SHA-256 fingerprints of the Android app's signing certificates (Play's app signing key, and the upload key for builds installed directly), comma-separated; the app's domain then serves `assetlinks.json` |
+| `APPLE_TEAM_ID` | The Apple Developer team of the iOS apps, such as `ABCDE12345`; the app's domain then serves `apple-app-site-association`, and Native Apps signs the iOS builds for it |
+| `ANDROID_CERT_SHA256` | The SHA-256 fingerprints of the Android store app's signing certificates (Play's app signing key, and the upload key), comma-separated; the app's domain then serves `assetlinks.json` |
+| `ANDROID_DEBUG_CERT_SHA256` | The SHA-256 fingerprint of the team's Android debug key (see [Native apps](#native-apps)); `assetlinks.json` then vouches for the debug builds too |
 
 The deploy key is a dedicated key pair, used for nothing else:
 
@@ -218,9 +219,24 @@ line. A value with spaces, `#` or `$` goes in single quotes:
 ## Native apps
 
 **Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps on
-every push that changes `app/client/`, and on demand: a debug APK to install
-directly, a signed App Bundle for the Play Store once the upload key is set
-up, and an unsigned iOS build that shows the project compiles.
+every push that changes `app/client/`, and on demand. Each platform gets two
+builds of the same bundle, talking to the same servers:
+
+| | Store build | Debug build |
+|---|---|---|
+| App id | `com.olauda.app` | `com.olauda.app.debug`, installs beside the store app |
+| Name on the device | Olauda | Olauda Debug |
+| Sign-in returns on | `https://app.olauda.com/app/callback` | `https://app.olauda.com/app/debug/callback` |
+| Android | Signed App Bundle (`olauda-android-release`), for the Play Store | APK (`olauda-android-debug`), installed directly, web view debuggable |
+| iOS | Uploaded to TestFlight, app "Olauda" | Uploaded to TestFlight, app "Olauda Debug", web view inspectable in Safari |
+
+The Android files are the run's artifacts (Actions → the run → Artifacts).
+The iOS builds appear in TestFlight a few minutes after the run; until the
+signing below is set up, iOS is only compiled for the simulator, unsigned.
+A sign-in returns into an app only once the app's domain vouches for it
+(`apple-app-site-association`, `assetlinks.json`, written by
+`app/client/nginx/render-app-links.sh`); without that, it ends in the
+browser.
 
 - Every build first numbers the next version, `YYYY.MMDD.N` for the N-th
   build of the day (`app/client/scripts/bump-version.mjs`), and commits it to
@@ -230,11 +246,23 @@ up, and an unsigned iOS build that shows the project compiles.
   is code 26102403). The version is what the app sends as `X-Client-Version`.
   The API serves a version for 30 days after it was built, and always the
   newest one it was built with, so upload a build to the stores at least
-  every three weeks. Never set a version by hand.
+  every three weeks. Never set a version by hand. A debug build ages the
+  same way: install a new one at least monthly.
 - The bot's commit starts no other workflow; the API, which reads the newest
   version from `app/client/package.json`, picks it up with its next
   deployment.
-- The Android upload key, made once and kept outside the repository:
+- The variables `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` and
+  `ANDROID_DEBUG_CERT_SHA256` (see [GitHub](#github)) let the app's domain
+  vouch for the apps. They are baked into the app client's image, so they
+  take effect with the next deployment of the app stack that builds it
+  (**Deploy App Stack** with building). Check the result at
+  `https://app.olauda.com/.well-known/assetlinks.json` and
+  `/.well-known/apple-app-site-association`.
+
+### Android
+
+- The upload key signs the store build, made once and kept outside the
+  repository:
 
   ```bash
   keytool -genkeypair -v -keystore olauda-upload.jks -alias olauda-upload \
@@ -245,11 +273,57 @@ up, and an unsigned iOS build that shows the project compiles.
   Repository → Settings → Secrets and variables → Actions → Secrets:
   `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
   `ANDROID_KEY_ALIAS` (`olauda-upload`), `ANDROID_KEY_PASSWORD`. Google
-  Play's app signing re-signs what is uploaded with its own key.
-- The variables `ANDROID_CERT_SHA256` and `APPLE_TEAM_ID` (see
-  [GitHub](#github)) let the app's domain vouch for the apps, so sign-ins
-  return into them. Both need a deployment of the app stack to take
-  effect.
+  Play's app signing re-signs what is uploaded with its own key; its
+  fingerprint is in Play Console → Test and release → App integrity → App
+  signing. Both fingerprints go into `ANDROID_CERT_SHA256`.
+- The team's debug key signs every debug build, so each one is vouched for
+  and installs over the last. It uses the conventional debug passwords; the
+  file is what stays secret:
+
+  ```bash
+  keytool -genkeypair -v -keystore olauda-debug.jks -alias androiddebugkey \
+    -storepass android -keypass android -keyalg RSA -keysize 4096 \
+    -validity 10000 -dname "CN=Olauda Debug"
+  base64 -w0 olauda-debug.jks    # the value of ANDROID_DEBUG_KEYSTORE_BASE64
+  keytool -list -v -keystore olauda-debug.jks -storepass android \
+    | grep SHA256                # the value of ANDROID_DEBUG_CERT_SHA256
+  ```
+
+  The secret `ANDROID_DEBUG_KEYSTORE_BASE64`, the variable
+  `ANDROID_DEBUG_CERT_SHA256`. A local debug build signs with it when
+  `ANDROID_DEBUG_KEYSTORE_PATH` points to the file; without it, Gradle uses
+  the machine's own debug key and sign-ins end in the browser.
+- To test a debug build: download `olauda-android-debug`, unzip it and
+  install `app-debug.apk` (on the phone, allow installing from the browser
+  or file manager; or `adb install -r app-debug.apk`). Its web view shows
+  up in Chrome's `chrome://inspect`.
+
+### iOS
+
+Xcode signs in the cloud with an App Store Connect API key: it registers the
+app ids, creates the provisioning profiles and certificates itself, so
+nothing of it lives in the repository and no Mac is needed.
+
+1. In the Apple Developer account, Certificates, Identifiers & Profiles →
+   Identifiers, register `com.olauda.app` and `com.olauda.app.debug` as App
+   IDs, each with the capability Associated Domains.
+2. In App Store Connect → Apps, create two apps: "Olauda" with
+   `com.olauda.app`, "Olauda Debug" with `com.olauda.app.debug`. The debug
+   app is only ever used in TestFlight and never submitted for review.
+3. App Store Connect → Users and Access → Integrations → App Store Connect
+   API → Team Keys: create a key with the role Admin (cloud signing needs
+   it). Download the `.p8` file (only possible once) and note the key ID
+   and the issuer ID.
+4. Repository secrets: `APP_STORE_CONNECT_API_KEY` (the content of the
+   `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`,
+   `APP_STORE_CONNECT_API_ISSUER_ID`; the variable `APPLE_TEAM_ID`
+   (Membership details in the developer account).
+5. In TestFlight, add the developers as internal testers of both apps. They
+   install the TestFlight app and get every build. Internal builds need no
+   review and stay installable for 90 days.
+
+To inspect the debug build's web view: Settings → Apps → Safari → Advanced
+→ Web Inspector on the device, then Safari on a Mac → Develop.
 
 ## Moving to the stacks by domain
 

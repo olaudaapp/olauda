@@ -1,27 +1,48 @@
 #!/bin/sh
 # Writes the files with which iOS and Android verify that the native apps may
-# open https://<app domain>/app/callback, where a sign-in comes back
-# (src/api/nativeSession.ts). Either file is left out while the values it
-# needs are not set, so a build without them serves no claim at all.
+# open the links where a sign-in comes back (src/api/nativeSession.ts):
+# https://<app domain>/app/callback for the store apps (com.olauda.app),
+# /app/debug/callback for the debug builds (com.olauda.app.debug). A file, or
+# a build's entry in it, is left out while the values it needs are not set,
+# so a build without them serves no claim at all.
 #
-#   APPLE_TEAM_ID        the Apple Developer team, such as ABCDE12345
-#   ANDROID_CERT_SHA256  the SHA-256 fingerprints of the certificates the
-#                        Android app is signed with, comma-separated
+#   APPLE_TEAM_ID              the Apple Developer team, such as ABCDE12345;
+#                              it signs both iOS builds
+#   ANDROID_CERT_SHA256        the SHA-256 fingerprints of the certificates
+#                              the Android store app is signed with,
+#                              comma-separated
+#   ANDROID_DEBUG_CERT_SHA256  the SHA-256 fingerprint of the team's debug
+#                              key, which signs the Android debug builds
 set -eu
 
 out="$1/.well-known"
-bundle_id="com.olauda.app"
+app_id="com.olauda.app"
+debug_app_id="com.olauda.app.debug"
 mkdir -p "$out"
+
+# "A1:B2, C3:D4" -> "A1:B2","C3:D4"
+quoted_list() {
+    printf '%s' "$1" | tr -d ' ' | sed 's/[^,][^,]*/"&"/g'
+}
+
+android_statement() {
+    printf '{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"%s","sha256_cert_fingerprints":[%s]}}' \
+        "$1" "$(quoted_list "$2")"
+}
 
 if [ -n "${APPLE_TEAM_ID:-}" ]; then
     cat > "$out/apple-app-site-association" <<JSON
-{"applinks":{"details":[{"appIDs":["${APPLE_TEAM_ID}.${bundle_id}"],"components":[{"/":"/app/callback"}]}]}}
+{"applinks":{"details":[{"appIDs":["${APPLE_TEAM_ID}.${app_id}"],"components":[{"/":"/app/callback"}]},{"appIDs":["${APPLE_TEAM_ID}.${debug_app_id}"],"components":[{"/":"/app/debug/callback"}]}]}}
 JSON
 fi
 
+statements=""
 if [ -n "${ANDROID_CERT_SHA256:-}" ]; then
-    fingerprints=$(printf '%s' "$ANDROID_CERT_SHA256" | tr -d ' ' | sed 's/[^,][^,]*/"&"/g')
-    cat > "$out/assetlinks.json" <<JSON
-[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"${bundle_id}","sha256_cert_fingerprints":[${fingerprints}]}}]
-JSON
+    statements=$(android_statement "$app_id" "$ANDROID_CERT_SHA256")
+fi
+if [ -n "${ANDROID_DEBUG_CERT_SHA256:-}" ]; then
+    statements="${statements:+$statements,}$(android_statement "$debug_app_id" "$ANDROID_DEBUG_CERT_SHA256")"
+fi
+if [ -n "$statements" ]; then
+    printf '[%s]\n' "$statements" > "$out/assetlinks.json"
 fi

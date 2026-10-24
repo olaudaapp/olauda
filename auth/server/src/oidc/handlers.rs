@@ -109,7 +109,7 @@ pub async fn authorize(
     // be sent there (RFC 6749 section 4.1.2.1).
     let Some(client) = clients
         .find(&query.client_id)
-        .filter(|client| client.redirect_uri == query.redirect_uri)
+        .filter(|client| client.accepts_redirect_uri(&query.redirect_uri))
     else {
         return Ok(to_auth_client(
             &state,
