@@ -23,7 +23,7 @@ type PathArgs<P extends EventStreamPath> = [PathParams<P>] extends [never]
   : [params: PathParams<P>];
 
 /**
- * Where to open an event stream. `EventSource` cannot go through the typed
+ * Where to open an event stream. A stream cannot go through the typed
  * client, so its URL is built from the same paths, checked against the API.
  */
 export function eventStreamUrl<P extends EventStreamPath>(
@@ -41,10 +41,11 @@ export interface EventStreamCallbacks {
   onOpen: () => void;
   onMessage: (data: string) => void;
   /**
-   * The stream dropped. `closed` says it will not come back by itself: the
-   * server refused it or ended it, and opening it again is the caller's.
+   * The stream ended. `refused` when the server answered with an error, such
+   * as for an expired access token, which the caller may fix before opening
+   * it again; otherwise the connection dropped or the server ended it.
    */
-  onError: (closed: boolean) => void;
+  onEnd: (refused: boolean) => void;
 }
 
 export interface EventStreamConnection {
@@ -52,26 +53,11 @@ export interface EventStreamConnection {
 }
 
 /**
- * Opens the stream at `url`. The web app uses `EventSource`, which sends the
- * session cookie. The native apps have no cookie but an access token, which
- * `EventSource` cannot send, so they read the stream with `fetch`.
+ * Opens the stream at `url` and reads its events with `fetch`, the same way
+ * on every platform: the web app sends its session cookie, the native apps
+ * their access token, which `EventSource` could not send.
  */
 export function openEventStream(
-  url: string,
-  callbacks: EventStreamCallbacks,
-): EventStreamConnection {
-  if (isNativeApp) return openWithToken(url, callbacks);
-
-  const source = new EventSource(url, { withCredentials: true });
-  source.onopen = () => callbacks.onOpen();
-  source.onmessage = ({ data }: MessageEvent<string>) =>
-    callbacks.onMessage(data);
-  source.onerror = () =>
-    callbacks.onError(source.readyState === EventSource.CLOSED);
-  return { close: () => source.close() };
-}
-
-function openWithToken(
   url: string,
   callbacks: EventStreamCallbacks,
 ): EventStreamConnection {
@@ -79,17 +65,13 @@ function openWithToken(
 
   void (async () => {
     try {
-      const { nativeAccessToken } = await import('./nativeSession');
-      const token = await nativeAccessToken();
       const response = await fetch(url, {
-        headers: {
-          accept: 'text/event-stream',
-          ...(token ? { authorization: `Bearer ${token}` } : {}),
-        },
+        headers: await streamHeaders(),
+        credentials: isNativeApp ? 'omit' : 'include',
         signal: abort.signal,
       });
       if (!response.ok || !response.body) {
-        callbacks.onError(true);
+        callbacks.onEnd(true);
         return;
       }
       callbacks.onOpen();
@@ -103,21 +85,29 @@ function openWithToken(
         if (done) break;
         for (const data of parser.push(value)) callbacks.onMessage(data);
       }
-      // The server ends a signed-in stream when its access token expires.
-      callbacks.onError(true);
+      callbacks.onEnd(false);
     } catch {
-      if (!abort.signal.aborted) callbacks.onError(true);
+      if (!abort.signal.aborted) callbacks.onEnd(false);
     }
   })();
 
   return { close: () => abort.abort() };
 }
 
+async function streamHeaders(): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { accept: 'text/event-stream' };
+  if (!isNativeApp) return headers;
+  const { nativeAccessToken } = await import('./nativeSession');
+  const token = await nativeAccessToken();
+  if (token) headers.authorization = `Bearer ${token}`;
+  return headers;
+}
+
 /**
  * Splits server-sent events (WHATWG HTML, "Server-sent events") into the data
  * of each message, from text that arrives in arbitrary pieces. Only unnamed
- * messages count, as for `EventSource.onmessage`; comments keep the
- * connection alive and are skipped.
+ * messages count; the server sends no other, and comments, which keep the
+ * connection alive, are skipped.
  */
 export class EventStreamParser {
   private buffer = '';

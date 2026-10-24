@@ -55,27 +55,30 @@ export function useEventStream(
           // A message this version cannot read; the next resync catches up.
         }
       },
-      // A dropped connection comes back by itself. It is opened again here
-      // only once the server refused or ended it, which `beforeReconnect`
-      // may fix.
-      onError(closed) {
-        if (closed) scheduleReconnect();
+      // Only a refusal can need fixing first, such as an expired access
+      // token; a dropped connection is opened again as it was. The server
+      // ends a signed-in stream when its access token expires, so the next
+      // attempt is refused once and fixed then.
+      onEnd(refused) {
+        scheduleReconnect(refused);
       },
     });
   }
 
-  async function reconnect(): Promise<void> {
-    try {
-      await beforeReconnect?.();
-    } catch {
-      // Offline or the API restarting: tried again after the next delay.
+  async function reconnect(refused: boolean): Promise<void> {
+    if (refused) {
+      try {
+        await beforeReconnect?.();
+      } catch {
+        // Offline or the API restarting: tried again after the next delay.
+      }
     }
     if (target.value) connect(target.value);
   }
 
-  function scheduleReconnect(): void {
+  function scheduleReconnect(refused: boolean): void {
     disconnect();
-    retryTimer = setTimeout(() => void reconnect(), retryDelay);
+    retryTimer = setTimeout(() => void reconnect(refused), retryDelay);
     retryDelay = Math.min(retryDelay * 2, RETRY_MAX_DELAY_MS);
   }
 
