@@ -87,6 +87,14 @@ const browserBars = computed(() =>
     }),
   ),
 );
+
+const platformBars = computed(() =>
+  (clientStats.value?.platforms ?? []).map(({ platform, opens }) => ({
+    key: platform,
+    label: t(`admin.charts.platforms_${platform}`),
+    value: opens,
+  })),
+);
 </script>
 
 <template>
@@ -125,6 +133,10 @@ const browserBars = computed(() =>
           <AdminCategoryBarChart
             :title="t('admin.charts.browsers')"
             :bars="browserBars"
+          />
+          <AdminCategoryBarChart
+            :title="t('admin.charts.platforms')"
+            :bars="platformBars"
           />
         </template>
       </div>

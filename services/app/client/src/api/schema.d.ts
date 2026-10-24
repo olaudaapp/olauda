@@ -2237,6 +2237,8 @@ export interface components {
         ChangeMembershipRoleDto: {
             role: components["schemas"]["MemberRole"];
         };
+        /** @enum {string} */
+        ClientPlatform: "web" | "ios" | "android";
         /**
          * @description App opens of the last 28 days by what they came from, every kind listed
          *     with zero where it had none.
@@ -2244,6 +2246,7 @@ export interface components {
         ClientStatsDto: {
             devices: components["schemas"]["DeviceOpens"][];
             browsers: components["schemas"]["BrowserOpens"][];
+            platforms: components["schemas"]["PlatformOpens"][];
         };
         ConversionDto: {
             /** @enum {string} */
@@ -2955,6 +2958,11 @@ export interface components {
         };
         /** @enum {string} */
         Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "attach_files" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
+        PlatformOpens: {
+            platform: components["schemas"]["ClientPlatform"];
+            /** Format: int64 */
+            opens: number;
+        };
         /**
          * @description Something every user sees.
          * @enum {string}
@@ -3516,6 +3524,7 @@ export type BrowserKind = components['schemas']['BrowserKind'];
 export type BrowserOpens = components['schemas']['BrowserOpens'];
 export type ChangeMemberRoleDto = components['schemas']['ChangeMemberRoleDto'];
 export type ChangeMembershipRoleDto = components['schemas']['ChangeMembershipRoleDto'];
+export type ClientPlatform = components['schemas']['ClientPlatform'];
 export type ClientStatsDto = components['schemas']['ClientStatsDto'];
 export type ConversionDto = components['schemas']['ConversionDto'];
 export type CourseDto = components['schemas']['CourseDto'];
@@ -3593,6 +3602,7 @@ export type PasskeyList = components['schemas']['PasskeyList'];
 export type PasskeySummary = components['schemas']['PasskeySummary'];
 export type PdfDto = components['schemas']['PdfDto'];
 export type Permission = components['schemas']['Permission'];
+export type PlatformOpens = components['schemas']['PlatformOpens'];
 export type PlatformTopic = components['schemas']['PlatformTopic'];
 export type PreferencesDto = components['schemas']['PreferencesDto'];
 export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];

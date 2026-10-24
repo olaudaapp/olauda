@@ -2,7 +2,7 @@ use super::dto::{
     DismissibleNotice, ItemIdsDto, PreferencesDto, UpdatePreferencesDto, VisibilityDto,
     VisibilityStatus,
 };
-use super::user_agent::{BrowserKind, DeviceKind};
+use super::user_agent::{BrowserKind, ClientPlatform, DeviceKind};
 use crate::{
     error::{AppError, AppResult},
     realtime::event::{AccountTopic, GroupTopic, Notice, publish},
@@ -354,6 +354,7 @@ impl UserService {
         user_id: Uuid,
         user_agent: &str,
         touch_screen: bool,
+        platform: ClientPlatform,
     ) -> AppResult<()> {
         // Classified from the whole user agent, before it is cut short for storage.
         let device = DeviceKind::classify(user_agent, touch_screen);
@@ -363,7 +364,7 @@ impl UserService {
         sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'page:load', $2)"#,
             user_id,
-            json!({ "userAgent": ua, "device": device, "browser": browser })
+            json!({ "userAgent": ua, "device": device, "browser": browser, "platform": platform })
         )
         .execute(&self.db)
         .await?;

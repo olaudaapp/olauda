@@ -13,7 +13,7 @@ use crate::common::{
     pagination::{Limit, Offset, SortOrder},
     role::MemberRole,
 };
-use crate::user::user_agent::{BrowserKind, DeviceKind};
+use crate::user::user_agent::{BrowserKind, ClientPlatform, DeviceKind};
 
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -176,6 +176,7 @@ pub struct DailyActivityDto {
 pub struct ClientStatsDto {
     pub devices: Vec<DeviceOpens>,
     pub browsers: Vec<BrowserOpens>,
+    pub platforms: Vec<PlatformOpens>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -189,6 +190,13 @@ pub struct DeviceOpens {
 #[serde(rename_all = "camelCase")]
 pub struct BrowserOpens {
     pub browser: BrowserKind,
+    pub opens: i64,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PlatformOpens {
+    pub platform: ClientPlatform,
     pub opens: i64,
 }
 

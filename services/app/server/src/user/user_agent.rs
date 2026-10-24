@@ -1,4 +1,4 @@
-//! What an app open came from, read from its user agent and stored with it.
+//! What an app open came from, read from its request and stored with it.
 
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -33,6 +33,29 @@ impl DeviceKind {
             Self::Phone
         } else {
             Self::Desktop
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, ToSchema)]
+#[serde(rename_all = "snake_case")]
+#[sqlx(type_name = "text", rename_all = "snake_case")]
+pub enum ClientPlatform {
+    Web,
+    Ios,
+    Android,
+}
+
+impl ClientPlatform {
+    pub const ALL: [Self; 3] = [Self::Web, Self::Ios, Self::Android];
+
+    /// From the `X-Client-Platform` header the native apps send; the web app
+    /// sends none.
+    pub fn from_header(platform: Option<&str>) -> Self {
+        match platform {
+            Some("ios") => Self::Ios,
+            Some("android") => Self::Android,
+            _ => Self::Web,
         }
     }
 }
@@ -130,6 +153,23 @@ mod tests {
             DeviceKind::Desktop
         );
         assert_eq!(DeviceKind::classify("unknown", false), DeviceKind::Desktop);
+    }
+
+    #[test]
+    fn takes_the_platform_the_native_apps_name() {
+        assert_eq!(
+            ClientPlatform::from_header(Some("ios")),
+            ClientPlatform::Ios
+        );
+        assert_eq!(
+            ClientPlatform::from_header(Some("android")),
+            ClientPlatform::Android
+        );
+        assert_eq!(ClientPlatform::from_header(None), ClientPlatform::Web);
+        assert_eq!(
+            ClientPlatform::from_header(Some("web")),
+            ClientPlatform::Web
+        );
     }
 
     #[test]

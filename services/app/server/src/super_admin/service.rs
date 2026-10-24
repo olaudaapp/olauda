@@ -31,7 +31,7 @@ use crate::{
     state::AppState,
     user::{
         standing::is_superadmin,
-        user_agent::{BrowserKind, DeviceKind},
+        user_agent::{BrowserKind, ClientPlatform, DeviceKind},
     },
 };
 use chrono::{DateTime, NaiveDate, Utc};
@@ -343,17 +343,20 @@ impl SuperAdminService {
     }
 
     /// One scan of the app opens in the window of the daily activity, counted
-    /// once by device and once by browser.
+    /// once by device, once by browser and once by platform. Opens logged
+    /// before the platform was stored have none and are left out of it.
     pub async fn get_client_stats(&self) -> AppResult<ClientStatsDto> {
         let rows = sqlx::query!(
             r#"SELECT meta ->> 'device' AS "device: DeviceKind",
                       meta ->> 'browser' AS "browser: BrowserKind",
+                      meta ->> 'platform' AS "platform: ClientPlatform",
                       GROUPING(meta ->> 'device') = 0 AS "by_device!",
+                      GROUPING(meta ->> 'browser') = 0 AS "by_browser!",
                       COUNT(*) AS "opens!"
                FROM user_activity
                WHERE type = 'page:load'
                  AND created_at >= current_date - ($1 - 1)
-               GROUP BY GROUPING SETS ((meta ->> 'device'), (meta ->> 'browser'))"#,
+               GROUP BY GROUPING SETS ((meta ->> 'device'), (meta ->> 'browser'), (meta ->> 'platform'))"#,
             DAILY_ACTIVITY_DAYS,
         )
         .fetch_all(&self.db)
@@ -361,20 +364,34 @@ impl SuperAdminService {
 
         let mut devices = DeviceKind::ALL.map(|device| DeviceOpens { device, opens: 0 });
         let mut browsers = BrowserKind::ALL.map(|browser| BrowserOpens { browser, opens: 0 });
+        let mut platforms =
+            ClientPlatform::ALL.map(|platform| PlatformOpens { platform, opens: 0 });
         for row in rows {
-            if row.by_device {
-                if let Some(entry) = devices.iter_mut().find(|e| Some(e.device) == row.device) {
-                    entry.opens = row.opens;
-                }
-            } else if let Some(entry) = browsers.iter_mut().find(|e| Some(e.browser) == row.browser)
-            {
-                entry.opens = row.opens;
+            let entry = if row.by_device {
+                devices
+                    .iter_mut()
+                    .find(|e| Some(e.device) == row.device)
+                    .map(|e| &mut e.opens)
+            } else if row.by_browser {
+                browsers
+                    .iter_mut()
+                    .find(|e| Some(e.browser) == row.browser)
+                    .map(|e| &mut e.opens)
+            } else {
+                platforms
+                    .iter_mut()
+                    .find(|e| Some(e.platform) == row.platform)
+                    .map(|e| &mut e.opens)
+            };
+            if let Some(opens) = entry {
+                *opens = row.opens;
             }
         }
 
         Ok(ClientStatsDto {
             devices: devices.into(),
             browsers: browsers.into(),
+            platforms: platforms.into(),
         })
     }
 
