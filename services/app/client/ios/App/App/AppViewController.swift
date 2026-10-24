@@ -5,5 +5,6 @@ import UIKit
 class AppViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(AuthSessionPlugin())
+        bridge?.registerPluginInstance(HapticsPlugin())
     }
 }

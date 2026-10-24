@@ -10,7 +10,7 @@ defineProps<{
 
 function toggle() {
   model.value = !model.value;
-  haptic();
+  haptic(model.value ? 'toggleOn' : 'toggleOff');
 }
 </script>
 

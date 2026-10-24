@@ -1,5 +1,5 @@
 import { onScopeDispose } from 'vue';
-import { haptic } from '@/common/utils/haptics';
+import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { growWhilePressed, type PressGrowth } from '@/common/utils/pressGrowth';
 import { HOLD_TOLERANCE } from '@/common/utils/gesture';
 
@@ -231,7 +231,7 @@ export function useLongPress(
 
     openedByHold = true;
     clearStraySelection();
-    haptic();
+    haptic('longPress');
     trigger(source);
   }
 
@@ -378,6 +378,7 @@ export function useLongPress(
 
     startTracking(event);
     startGrowth(event);
+    prepareHaptic('longPress');
     holdTimer = setTimeout(fire, HOLD_DELAY);
   }
 
@@ -393,8 +394,12 @@ export function useLongPress(
 
     if (openedByHold) return;
 
-    // It beat the hold to it, and the finger still owes a trailing click.
-    if (tracking) openedByHold = true;
+    // It beat the hold to it, as Android's own long press does: the finger
+    // still owes a trailing click, and the hold its haptic.
+    if (tracking) {
+      openedByHold = true;
+      haptic('longPress');
+    }
 
     trigger(event);
   }

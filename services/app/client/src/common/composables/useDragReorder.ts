@@ -1,6 +1,6 @@
 import { nextTick, onScopeDispose, readonly, ref, type Ref } from 'vue';
 import { useEventListener } from '@vueuse/core';
-import { haptic } from '@/common/utils/haptics';
+import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { growWhilePressed, type PressGrowth } from '@/common/utils/pressGrowth';
 import {
   HOLD_TOLERANCE,
@@ -374,7 +374,7 @@ export function useDragReorder(
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('blur', onBlur);
 
-    if (from.pointerType === 'touch') haptic(8);
+    if (from.pointerType === 'touch') haptic('dragStart');
 
     // Painted now rather than on the next frame, so the card never drops back
     // to rest between the growth handing over and the lift taking it.
@@ -559,6 +559,7 @@ export function useDragReorder(
     };
     pointerX = touch.clientX;
     pointerY = touch.clientY;
+    prepareHaptic('dragStart');
     if (handle) lift(pending);
     else pending.timer = setTimeout(() => pending && lift(pending), HOLD_DELAY);
 
