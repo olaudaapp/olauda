@@ -108,8 +108,8 @@ operating system hands to the app as a universal link (iOS) or app link
 keeps the refresh token in the keychain or keystore (the access token only in
 memory) and sends `Authorization: Bearer` to the API. After a sign-out it asks
 with `prompt=login`, so the system browser's AS session does not let the next
-person in. The live update stream is not followed while signed in yet:
-`EventSource` cannot send the bearer token.
+person in. Live updates come as an NDJSON stream read with `fetch`, which
+sends the bearer token like any other request.
 
 **Sign-out.** The native apps revoke their refresh token at `/revoke`. The
 web app posts `/auth/logout`. The API deletes its session,

@@ -24,7 +24,12 @@
 	@internal path /internal /internal/*
 	respond @internal 404
 
-	import upstream olauda-server:3000
+	# Live updates stream one line per event; each goes on at once instead
+	# of waiting in a buffer.
+	reverse_proxy olauda-server:3000 {
+		lb_try_duration 30s
+		flush_interval -1
+	}
 }
 
 # The authorization server and its login UI share the auth domain, so the

@@ -2180,9 +2180,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The signed-in user's live updates as server-sent events. The stream ends
-         *     when the access token expires; the browser then reconnects with a fresh
-         *     token.
+         * The signed-in user's live updates, one JSON event per line. The stream
+         *     ends when the access token expires; the app then reconnects with a fresh
+         *     one.
          */
         get: operations["events"];
         put?: never;
@@ -8629,13 +8629,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One `Event` per message */
+            /** @description One `Event` per line (NDJSON); empty lines keep the connection alive */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/event-stream": components["schemas"]["Event"];
+                    "application/x-ndjson": components["schemas"]["Event"];
                 };
             };
             /** @description The request failed */
@@ -8658,13 +8658,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One `Event` per message */
+            /** @description One `Event` per line (NDJSON); empty lines keep the connection alive */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/event-stream": components["schemas"]["Event"];
+                    "application/x-ndjson": components["schemas"]["Event"];
                 };
             };
             /** @description The request failed */
@@ -8689,13 +8689,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One `Event` per message */
+            /** @description One `Event` per line (NDJSON); empty lines keep the connection alive */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/event-stream": components["schemas"]["Event"];
+                    "application/x-ndjson": components["schemas"]["Event"];
                 };
             };
             /** @description The request failed */

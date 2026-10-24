@@ -6012,13 +6012,13 @@
         "tags": [
           "realtime"
         ],
-        "summary": "The signed-in user's live updates as server-sent events. The stream ends\nwhen the access token expires; the browser then reconnects with a fresh\ntoken.",
+        "summary": "The signed-in user's live updates, one JSON event per line. The stream\nends when the access token expires; the app then reconnects with a fresh\none.",
         "operationId": "events",
         "responses": {
           "200": {
-            "description": "One `Event` per message",
+            "description": "One `Event` per line (NDJSON); empty lines keep the connection alive",
             "content": {
-              "text/event-stream": {
+              "application/x-ndjson": {
                 "schema": {
                   "$ref": "#/components/schemas/Event"
                 }
@@ -6047,9 +6047,9 @@
         "operationId": "public_events",
         "responses": {
           "200": {
-            "description": "One `Event` per message",
+            "description": "One `Event` per line (NDJSON); empty lines keep the connection alive",
             "content": {
-              "text/event-stream": {
+              "application/x-ndjson": {
                 "schema": {
                   "$ref": "#/components/schemas/Event"
                 }
@@ -6088,9 +6088,9 @@
         ],
         "responses": {
           "200": {
-            "description": "One `Event` per message",
+            "description": "One `Event` per line (NDJSON); empty lines keep the connection alive",
             "content": {
-              "text/event-stream": {
+              "application/x-ndjson": {
                 "schema": {
                   "$ref": "#/components/schemas/Event"
                 }
