@@ -25,9 +25,11 @@
   },
   "dependencies": {
     "@aparajita/capacitor-secure-storage": "8.0.1",
+    "@capacitor/android": "8.5.3",
     "@capacitor/app": "8.1.2",
     "@capacitor/browser": "8.0.5",
     "@capacitor/core": "8.5.3",
+    "@capacitor/ios": "8.5.3",
     "@floating-ui/vue": "^1.1.11",
     "@lucide/vue": "^1.51.0",
     "@simplewebauthn/browser": "^14.0.0",

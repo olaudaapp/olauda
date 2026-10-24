@@ -48,7 +48,7 @@ jobs:
             caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
       - name: Shell scripts
-        run: shellcheck database/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh
+        run: shellcheck database/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh app/nginx/render-app-links.sh
 
   server:
     runs-on: ubuntu-latest

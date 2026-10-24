@@ -8,3 +8,6 @@ dist-login
 .env.*
 *.log
 README.md
+# The native projects; the images build the web.
+android
+ios
