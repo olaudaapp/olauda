@@ -72,18 +72,21 @@ by the API itself on every request.
 |---|---|
 | `GET /.well-known/openid-configuration` | Discovery |
 | `GET /.well-known/jwks.json` | Public signing keys |
-| `GET /authorize` | Authorization code with PKCE; sends the browser to the login UI when no AS session exists |
+| `GET /authorize` | Authorization code with PKCE; sends the browser to the login UI when no AS session exists, or to its sign-up for `prompt=create` |
+| `GET /authorize/resume` | Answers a parked request once the login UI signed the user in |
 | `POST /token` | `authorization_code`, `refresh_token`, `client_credentials` |
 | `POST /revoke` | RFC 7009, refresh tokens |
 | `GET /userinfo` | OIDC userinfo for an access token |
 | `GET /logout` | OIDC RP-initiated logout (`end_session_endpoint`) |
-| `/login/*` | JSON API of the login UI (same origin) |
+| `/auth/*` | JSON API of the login UI (same origin only), and Google's start and callback |
 | `/internal/*` | Service API for `olauda-api`, bearer service token |
 
 ## Flows
 
-**Web sign-in.** The app asks the API for the current user and gets `401`.
-It navigates to `api.olauda.com/auth/login?return_to=…`. The API stores state,
+**Web sign-in.** The app finds no session (`/groups/status` answers
+signed out and a refresh is refused). It navigates to
+`api.olauda.com/auth/login?returnTo=…`, adding `signUp=true` for an invite,
+which becomes `prompt=create`. The API stores state,
 nonce and PKCE verifier in a short-lived encrypted cookie and redirects to
 `/authorize`. Without an AS session the AS sends the browser to its login UI.
 After sign-in the AS issues a code and redirects to
@@ -94,17 +97,22 @@ redirects into the app.
 
 **Web requests.** `__Host-session` is host-only on `api.olauda.com`, `Secure`,
 `HttpOnly`, `Path=/`, `SameSite=Lax`. The API looks up the session and
-verifies the stored access token. An expired access token answers `401
-token_expired`; the app calls `POST /auth/refresh`, and the API rotates the
-tokens at the AS.
+verifies the stored access token. An expired access token answers `401` with
+code `AUTH_REQUIRED`; the app calls `POST /auth/refresh`, and the API rotates
+the tokens at the AS under a row lock, so parallel tabs refresh once.
 
 **Native sign-in.** The app opens `/authorize` in the system browser with
 PKCE. The AS redirects to `https://app.olauda.com/app/callback`, which the
 operating system hands to the app as a universal link (iOS) or app link
-(Android). The app exchanges the code at `/token`, keeps the refresh token in
-the keychain or keystore and sends `Authorization: Bearer` to the API.
+(Android). The app checks `state` and `iss`, exchanges the code at `/token`,
+keeps the refresh token in the keychain or keystore (the access token only in
+memory) and sends `Authorization: Bearer` to the API. After a sign-out it asks
+with `prompt=login`, so the system browser's AS session does not let the next
+person in. The live update stream is not followed while signed in yet:
+`EventSource` cannot send the bearer token.
 
-**Sign-out.** The web app posts `/auth/logout`. The API deletes its session,
+**Sign-out.** The native apps revoke their refresh token at `/revoke`. The
+web app posts `/auth/logout`. The API deletes its session,
 revokes the refresh token at the AS and answers with the AS's `/logout` URL,
 which ends the AS session and redirects back to the app.
 
@@ -128,15 +136,27 @@ Native apps send `X-Client-Platform` (`ios` or `android`) and
 `X-Client-Version` (semver) with every request. `GET /app-config` tells them
 the minimum supported version per platform, which the server reads from
 `MIN_APP_VERSION_IOS` and `MIN_APP_VERSION_ANDROID`. A request from an older
-version answers `426` with code `client_outdated`. The web app sends neither
+version answers `426` with code `CLIENT_OUTDATED`, and the app shows that it
+needs an update. The web app sends neither
 header and is never refused. A minimum may be raised no earlier than 30 days
 after its successor is available in the store.
 
 ## Data migration
 
 The API's migration moves the credential tables and columns into the schema
-`legacy_auth` instead of dropping them. `auth import-legacy` copies them into
-the AS's database (re-encrypting MFA secrets), after which a later migration
-drops `legacy_auth`. Sessions are not migrated, so everyone signs in once
+`legacy_auth` instead of dropping them. `server migrate-accounts` reads them,
+decrypts the MFA secrets with the API's key and posts them in batches to the
+AS's `/internal/accounts/import`, which encrypts them with its own and skips
+accounts it already has. Recovery codes stay valid when
+`AUTH_RECOVERY_CODE_KEY` is the API's former `USER_KEY_PEPPER`. Once sign-ins
+work, `legacy_auth` is dropped by hand (see `deploy/README.md`). Sessions are not migrated, so everyone signs in once
 again. Passkeys are not migrated: their relying party ID changes to
 `olauda.com`.
+
+## Login UI
+
+The login UI is a second build of `app/` (`vite build --mode login`, entry
+`login.html`, router `src/router/login.ts`), served by its own container on
+the auth domain. It talks to the AS through the typed client of
+`src/api/authSchema.d.ts`, generated from `server/auth/openapi.json`. The
+app's `/login` and `/register` routes only leave for it.

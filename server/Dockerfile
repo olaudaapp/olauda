@@ -14,7 +14,10 @@ FROM chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --recipe-path recipe.json
 COPY . .
-RUN cargo build --release --bin server
+# One image per service of the workspace: `server` (the API) or `auth` (the
+# authorization server).
+ARG BIN=server
+RUN cargo build --release --bin "$BIN" && cp "target/release/$BIN" /app/service
 
 FROM debian:bookworm-slim AS runtime
 WORKDIR /app
@@ -26,9 +29,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && groupadd --system --gid 1001 app \
     && useradd --system --uid 1001 --gid app --no-create-home app
 
-COPY --from=builder /app/target/release/server /app/server
+COPY --from=builder /app/service /app/service
 
 USER app
 EXPOSE 3000
 
-ENTRYPOINT ["/app/server"]
+ENTRYPOINT ["/app/service"]
