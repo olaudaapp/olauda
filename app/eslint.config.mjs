@@ -15,6 +15,7 @@ export default tseslint.config(
       'components.d.ts',
       'scripts/**',
       'src/api/schema.d.ts',
+      'src/api/authSchema.d.ts',
     ],
   },
   eslint.configs.recommended,
