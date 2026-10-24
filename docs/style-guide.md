@@ -1,6 +1,6 @@
 # Olauda Style Guide
 
-How every word a user reads in Olauda is written and stored: the app (`app/src/i18n/locales/`) and the emails (`server/src/common/email/messages.rs`). Read it before adding or changing any of that text. `app/src/i18n/locales.test.ts` and the email tests in `server/src/common/email/render.rs` enforce what a machine can check; the rest is on you.
+How every word a user reads in Olauda is written and stored: the app (`app/src/i18n/locales/`) and the emails (`server/auth/src/common/email/messages.rs`). Read it before adding or changing any of that text. `app/src/i18n/locales.test.ts` and the email tests in `server/auth/src/common/email/render.rs` enforce what a machine can check; the rest is on you.
 
 ## Philosophy
 
@@ -65,7 +65,7 @@ Messages are the toasts and inline errors that react to something the user did. 
 
 ### Emails
 
-Emails follow every rule above. Their text lives in `server/src/common/email/messages.rs`, one constructor per email with both languages side by side.
+Emails follow every rule above. Their text lives in `server/auth/src/common/email/messages.rs`, one constructor per email with both languages side by side.
 
 - The subject is a statement in sentence case without a period: "Your password was changed".
 - The heading is a name in title case: "Reset Password", "Security Notice".
@@ -165,5 +165,5 @@ Reuse a key wherever the words mean the same (`tasks.count`, `groups.members.cou
 1. Search the locales for a key that already means it. Reuse it if the meaning is the same.
 2. Pick the owner file and the concept node; name the leaf by its role.
 3. Write English and German together, following the wording rules and the terms table.
-4. Run `pnpm vitest run src/i18n/locales.test.ts` in `app/` (and `cargo test common::email` in `server/` for emails).
+4. Run `pnpm vitest run src/i18n/locales.test.ts` in `app/` (and `cargo test -p auth common::email` in `server/` for emails).
 5. If something here didn't fit, update this guide in the same change.
