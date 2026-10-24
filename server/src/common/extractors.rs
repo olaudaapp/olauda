@@ -21,7 +21,7 @@ use axum::{
 use axum_extra::extract::CookieJar;
 use chrono::{DateTime, Utc};
 use serde::de::DeserializeOwned;
-use shared::tokens::AccessClaims;
+use shared::tokens::{AccessClaims, SESSION_NOTICE_TYPE, SessionNoticeClaims};
 use sqlx::PgPool;
 use uuid::Uuid;
 use validator::Validate;
@@ -110,6 +110,31 @@ where
         users::admit(&state.db, &state.auth_server, &user).await?;
 
         Ok(user)
+    }
+}
+
+/// A notice from the authorization server about sessions that started or
+/// ended, signed with its token key. Nothing else may call the routes that
+/// take it.
+#[derive(Debug, Clone)]
+pub struct AuthServerNotice(pub SessionNoticeClaims);
+
+impl<S> FromRequestParts<S> for AuthServerNotice
+where
+    AppState: FromRef<S>,
+    S: Send + Sync,
+{
+    type Rejection = AppError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
+        let state = AppState::from_ref(state);
+        let token = bearer_token(parts).ok_or(AppError::AuthRequired)?;
+        state
+            .auth_keys
+            .verify(token, SESSION_NOTICE_TYPE)
+            .await
+            .map(Self)
+            .ok_or(AppError::AuthRequired)
     }
 }
 

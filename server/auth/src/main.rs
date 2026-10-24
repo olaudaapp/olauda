@@ -10,6 +10,7 @@ mod oidc;
 mod passkeys;
 mod reauth;
 mod security_log;
+mod session_notices;
 mod state;
 
 use anyhow::Context;
@@ -51,6 +52,7 @@ async fn main() -> anyhow::Result<()> {
     info!("Database connected and migrations applied.");
 
     let state = AppState::new(db, config)?;
+    session_notices::spawn(state.clone());
 
     let (api, _) = api::router(&state);
 

@@ -12,6 +12,10 @@ pub struct Config {
     pub app_origin: String,
     /// The API, the audience of access tokens and the web app's backend.
     pub api_origin: String,
+    /// Where this server reaches the API to tell it about sessions that
+    /// started or ended; without it, the API learns of ended sessions only
+    /// when their refresh is refused.
+    pub api_internal_url: Option<String>,
     /// Without an email provider, development logs emails instead of failing.
     pub log_unsent_emails: bool,
     pub database_url: String,
@@ -81,6 +85,8 @@ impl Config {
             issuer,
             app_origin,
             api_origin,
+            api_internal_url: optional("API_INTERNAL_URL")
+                .map(|url| url.trim_end_matches('/').to_owned()),
             log_unsent_emails: !is_production,
             database_url: require("DATABASE_URL")?,
             signing_keys,
@@ -184,6 +190,7 @@ MC4CAQAwBQYDK2VwBCIEIH7WPnZaHtVI9T9NzJ4n7FZ4JaIJd0hsuZkZfc5hafM/
             issuer: issuer.to_owned(),
             app_origin: app_origin.to_owned(),
             api_origin: "http://localhost:3000".to_owned(),
+            api_internal_url: None,
             log_unsent_emails: true,
             database_url: "postgres://localhost/unused".to_owned(),
             signing_keys,

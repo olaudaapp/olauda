@@ -2472,6 +2472,81 @@
           }
         }
       }
+    },
+    "/internal/events/search": {
+      "post": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "A page of the security events, for the superadmins' event log.",
+        "operationId": "search_events",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecurityEventSearchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityEventPageDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/background-jobs": {
+      "get": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "How far the scheduled jobs are behind, for the superadmin overview.",
+        "operationId": "get_job_backlog",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JobBacklogDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2993,6 +3068,24 @@
           "CLIENT_OUTDATED"
         ]
       },
+      "EventPosition": {
+        "type": "object",
+        "description": "Where a page of the security log starts: after the entry at this position\nin the order asked for.",
+        "required": [
+          "createdAt",
+          "id"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "FinishRegistrationDto": {
         "type": "object",
         "required": [
@@ -3204,6 +3297,23 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "JobBacklogDto": {
+        "type": "object",
+        "description": "How far a scheduled job of the authorization server is behind: the rows\nit should have removed already, or one for a missed backup.",
+        "required": [
+          "job",
+          "overdueCount"
+        ],
+        "properties": {
+          "job": {
+            "type": "string"
+          },
+          "overdueCount": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -3812,6 +3922,179 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "SecurityEventPageDto": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityEventRecord"
+            }
+          },
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "SecurityEventRecord": {
+        "type": "object",
+        "description": "A security event of the authorization server, with the email addresses of\nthe accounts it refers to as far as they still exist.",
+        "required": [
+          "id",
+          "eventType",
+          "outcome",
+          "metadata",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "userId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "userEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actorId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "actorEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ipAddress": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "userAgent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SecurityEventSearchDto": {
+        "type": "object",
+        "description": "The superadmins' filters of their event log, as the authorization server\napplies them to its own security events. Filters it has no data for\n(groups, the activity log) are the API's to leave it out for.",
+        "required": [
+          "newestFirst",
+          "limit",
+          "withTotal"
+        ],
+        "properties": {
+          "userId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`success` or `failure`."
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "search": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "newestFirst": {
+            "type": "boolean"
+          },
+          "after": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EventPosition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "withTotal": {
+            "type": "boolean",
+            "description": "Whether to count every matching entry, as for a first page."
           }
         }
       },

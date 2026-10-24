@@ -625,6 +625,18 @@
       "database-backup": {
         "label": "Datenbank-Backup",
         "rule": "Täglich, verschlüsselt, 30 Tage aufbewahrt"
+      },
+      "cleanup-auth-state": {
+        "label": "Anmeldedaten",
+        "rule": "Abgelaufene Anmeldungen, Codes und Prüfungen; widerrufene Sitzungen nach 7 Tagen"
+      },
+      "cleanup-auth-security-events": {
+        "label": "Sicherheitsereignisse der Anmeldung",
+        "rule": "Älter als 90 Tage"
+      },
+      "auth-database-backup": {
+        "label": "Backup der Anmeldedatenbank",
+        "rule": "Täglich, verschlüsselt, 30 Tage aufbewahrt"
       }
     },
     "errors": {

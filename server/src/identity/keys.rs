@@ -1,5 +1,6 @@
 //! The authorization server's public keys, fetched from its JWKS and kept.
 
+use serde::de::DeserializeOwned;
 use shared::{
     keys::VerificationKeys,
     tokens::{self, ACCESS_TOKEN_TYPE, AccessClaims, Expected, TokenError},
@@ -39,15 +40,26 @@ impl AuthServerKeys {
 
     /// The claims of an access token for this API, if it holds up.
     pub async fn verify_access(&self, token: &str) -> Option<AccessClaims> {
-        match self.verify_with_current(token) {
+        self.verify(token, ACCESS_TOKEN_TYPE).await
+    }
+
+    /// The claims of a token of type `typ` the authorization server signed
+    /// for this API, if it holds up. A key this API does not know yet makes
+    /// it fetch the keys once more.
+    pub async fn verify<C: DeserializeOwned>(&self, token: &str, typ: &str) -> Option<C> {
+        match self.verify_with_current(token, typ) {
             Err(TokenError::UnknownKey(_)) if self.refetch().await => {
-                self.verify_with_current(token).ok()
+                self.verify_with_current(token, typ).ok()
             }
             result => result.ok(),
         }
     }
 
-    fn verify_with_current(&self, token: &str) -> Result<AccessClaims, TokenError> {
+    fn verify_with_current<C: DeserializeOwned>(
+        &self,
+        token: &str,
+        typ: &str,
+    ) -> Result<C, TokenError> {
         let keys = self.keys.read().unwrap_or_else(|e| e.into_inner());
         tokens::verify(
             token,
@@ -55,7 +67,7 @@ impl AuthServerKeys {
             Expected {
                 issuer: &self.issuer,
                 audience: &self.audience,
-                typ: ACCESS_TOKEN_TYPE,
+                typ,
             },
         )
     }

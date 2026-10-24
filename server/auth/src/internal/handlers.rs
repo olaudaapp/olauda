@@ -1,4 +1,4 @@
-use super::service::InternalService;
+use super::{event_log::EventLogReader, service::InternalService};
 use crate::{
     common::extractors::{RecentAuth, ServiceCaller},
     error::AppResult,
@@ -15,7 +15,8 @@ use shared::{
     service::{
         AccessControlsDto, AccountIdsDto, AccountLanguageDto, AccountProfileDto,
         AccountSecurityStatsDto, AccountSummaryDto, CredentialsExport, ImportResultDto,
-        ImportedAccountsDto, SignInDayDto,
+        ImportedAccountsDto, JobBacklogDto, SecurityEventPageDto, SecurityEventSearchDto,
+        SignInDayDto,
     },
 };
 use utoipa::IntoParams;
@@ -306,4 +307,38 @@ pub async fn import_accounts(
         .await?;
 
     Ok(Json(ImportResultDto { imported }))
+}
+
+/// A page of the security events, for the superadmins' event log.
+#[utoipa::path(
+    post,
+    path = "/events/search",
+    tag = "internal",
+    request_body = SecurityEventSearchDto,
+    responses((status = 200, body = SecurityEventPageDto)),
+)]
+pub async fn search_events(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Json(search): Json<SecurityEventSearchDto>,
+) -> AppResult<Json<SecurityEventPageDto>> {
+    Ok(Json(
+        EventLogReader::from_state(&state).page(&search).await?,
+    ))
+}
+
+/// How far the scheduled jobs are behind, for the superadmin overview.
+#[utoipa::path(
+    get,
+    path = "/background-jobs",
+    tag = "internal",
+    responses((status = 200, body = Vec<JobBacklogDto>)),
+)]
+pub async fn get_job_backlog(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+) -> AppResult<Json<Vec<JobBacklogDto>>> {
+    Ok(Json(
+        EventLogReader::from_state(&state).job_backlog().await?,
+    ))
 }

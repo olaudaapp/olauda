@@ -1156,6 +1156,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/events/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A page of the security events, for the superadmins' event log. */
+        post: operations["search_events"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/background-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How far the scheduled jobs are behind, for the superadmin overview. */
+        get: operations["get_job_backlog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1303,6 +1337,16 @@ export interface components {
          * @enum {string}
          */
         ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "CLIENT_OUTDATED";
+        /**
+         * @description Where a page of the security log starts: after the entry at this position
+         *     in the order asked for.
+         */
+        EventPosition: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+        };
         FinishRegistrationDto: {
             name: string;
             credential: unknown;
@@ -1372,6 +1416,15 @@ export interface components {
         IpLocation: {
             city?: string | null;
             country?: string | null;
+        };
+        /**
+         * @description How far a scheduled job of the authorization server is behind: the rows
+         *     it should have removed already, or one for a missed backup.
+         */
+        JobBacklogDto: {
+            job: string;
+            /** Format: int64 */
+            overdueCount: number;
         };
         /** @description The public signing keys (RFC 7517 section 5). */
         JwksDto: {
@@ -1566,6 +1619,57 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        SecurityEventPageDto: {
+            items: components["schemas"]["SecurityEventRecord"][];
+            /** Format: int64 */
+            total?: number | null;
+        };
+        /**
+         * @description A security event of the authorization server, with the email addresses of
+         *     the accounts it refers to as far as they still exist.
+         */
+        SecurityEventRecord: {
+            /** Format: uuid */
+            id: string;
+            eventType: string;
+            outcome: string;
+            /** Format: uuid */
+            userId?: string | null;
+            userEmail?: string | null;
+            /** Format: uuid */
+            actorId?: string | null;
+            actorEmail?: string | null;
+            ipAddress?: string | null;
+            userAgent?: string | null;
+            metadata: Record<string, never>;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /**
+         * @description The superadmins' filters of their event log, as the authorization server
+         *     applies them to its own security events. Filters it has no data for
+         *     (groups, the activity log) are the API's to leave it out for.
+         */
+        SecurityEventSearchDto: {
+            /** Format: uuid */
+            userId?: string | null;
+            category?: string | null;
+            eventType?: string | null;
+            /** @description `success` or `failure`. */
+            outcome?: string | null;
+            ip?: string | null;
+            /** Format: date-time */
+            from?: string | null;
+            /** Format: date-time */
+            to?: string | null;
+            search?: string | null;
+            newestFirst: boolean;
+            after?: components["schemas"]["EventPosition"] | null;
+            /** Format: int64 */
+            limit: number;
+            /** @description Whether to count every matching entry, as for a first page. */
+            withTotal: boolean;
+        };
         /** @description One session, summarised over all of its rotated refresh tokens. */
         Session: {
             /** Format: uuid */
@@ -1696,6 +1800,7 @@ export type EmailCode = components['schemas']['EmailCode'];
 export type EmailVerification = components['schemas']['EmailVerification'];
 export type ErrorBody = components['schemas']['ErrorBody'];
 export type ErrorCode = components['schemas']['ErrorCode'];
+export type EventPosition = components['schemas']['EventPosition'];
 export type FinishRegistrationDto = components['schemas']['FinishRegistrationDto'];
 export type ForgotPasswordDto = components['schemas']['ForgotPasswordDto'];
 export type GoogleAuthUrlDto = components['schemas']['GoogleAuthUrlDto'];
@@ -1706,6 +1811,7 @@ export type ImportedAccountsDto = components['schemas']['ImportedAccountsDto'];
 export type ImportedGoogleLink = components['schemas']['ImportedGoogleLink'];
 export type ImportedRecoveryCode = components['schemas']['ImportedRecoveryCode'];
 export type IpLocation = components['schemas']['IpLocation'];
+export type JobBacklogDto = components['schemas']['JobBacklogDto'];
 export type JwksDto = components['schemas']['JwksDto'];
 export type LinkedAccount = components['schemas']['LinkedAccount'];
 export type LinkedProviderDto = components['schemas']['LinkedProviderDto'];
@@ -1739,6 +1845,9 @@ export type ResetTokenDto = components['schemas']['ResetTokenDto'];
 export type RevokeForm = components['schemas']['RevokeForm'];
 export type SecondFactorProof = components['schemas']['SecondFactorProof'];
 export type SecurityEventEntry = components['schemas']['SecurityEventEntry'];
+export type SecurityEventPageDto = components['schemas']['SecurityEventPageDto'];
+export type SecurityEventRecord = components['schemas']['SecurityEventRecord'];
+export type SecurityEventSearchDto = components['schemas']['SecurityEventSearchDto'];
 export type Session = components['schemas']['Session'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
@@ -3870,6 +3979,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    search_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecurityEventSearchDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityEventPageDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_job_backlog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobBacklogDto"][];
+                };
             };
             /** @description The request failed */
             default: {

@@ -67,6 +67,8 @@ services:
       AUTH_ISSUER: ${AUTH_ISSUER:?}
       APP_ORIGIN: ${APP_ORIGIN:?}
       API_ORIGIN: ${API_ORIGIN:?}
+      # Where it tells the API about sessions that started or ended.
+      API_INTERNAL_URL: http://server:3000
       AUTH_SIGNING_KEYS: ${AUTH_SIGNING_KEYS:?}
       API_CLIENT_PUBLIC_KEYS: ${API_CLIENT_PUBLIC_KEYS:?}
       WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:?}
