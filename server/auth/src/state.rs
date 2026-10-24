@@ -45,7 +45,7 @@ impl AppState {
 
         let encryption =
             EncryptionService::new(config.encryption_key.clone(), config.key_pepper.clone());
-        let recovery_codes = RecoveryCodeHasher::new(&config.recovery_code_key);
+        let recovery_codes = RecoveryCodeHasher::new(&config.key_pepper);
 
         let webauthn = relying_party(&config.webauthn).context("Invalid WebAuthn configuration")?;
 

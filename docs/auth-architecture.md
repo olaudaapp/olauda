@@ -141,18 +141,6 @@ needs an update. The web app sends neither
 header and is never refused. A minimum may be raised no earlier than 30 days
 after its successor is available in the store.
 
-## Data migration
-
-The API's migration moves the credential tables and columns into the schema
-`legacy_auth` instead of dropping them. `server migrate-accounts` reads them,
-decrypts the MFA secrets with the API's key and posts them in batches to the
-AS's `/internal/accounts/import`, which encrypts them with its own and skips
-accounts it already has. Recovery codes stay valid when
-`AUTH_RECOVERY_CODE_KEY` is the API's former `USER_KEY_PEPPER`. Once sign-ins
-work, `legacy_auth` is dropped by hand (see `deploy/README.md`). Sessions are not migrated, so everyone signs in once
-again. Passkeys are not migrated: their relying party ID changes to
-`olauda.com`.
-
 ## Login UI
 
 The login UI is a second build of `app/` (`vite build --mode login`, entry

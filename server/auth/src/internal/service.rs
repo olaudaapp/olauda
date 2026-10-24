@@ -13,9 +13,8 @@ use shared::{
     locale::Locale,
     service::{
         AccessControlsDto, AccountProfileDto, AccountSecurityStatsDto, AccountSummaryDto,
-        CredentialsExport, EmailVerification, ImportedAccount, LinkedAccount, PasskeyRecord,
-        PasswordReset, RecoveryCodeRecord, SecurityEventEntry, Session, SignInDayDto,
-        SignUpPreferences,
+        CredentialsExport, EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset,
+        RecoveryCodeRecord, SecurityEventEntry, Session, SignInDayDto, SignUpPreferences,
     },
 };
 use uuid::Uuid;
@@ -359,90 +358,6 @@ impl InternalService {
             password_resets,
             email_verifications,
         })
-    }
-}
-
-impl InternalService {
-    /// Creates the accounts the API held before the split. An account that
-    /// exists already is left alone, so the import can be repeated after it
-    /// failed halfway.
-    pub async fn import(&self, accounts: &[ImportedAccount]) -> AppResult<usize> {
-        let mut imported = 0;
-
-        for account in accounts {
-            let mfa_secret = match &account.totp_secret {
-                Some(secret) => Some(
-                    self.state
-                        .encryption
-                        .encrypt(secret, &account.id.to_string())
-                        .await?
-                        .to_json(),
-                ),
-                None => None,
-            };
-
-            let mut tx = self.state.db.begin().await?;
-
-            let created = sqlx::query!(
-                r#"INSERT INTO accounts
-                       (id, email, password_hash, mfa_enabled, mfa_secret, mfa_last_used_step,
-                        language, suspended, last_login_at, created_at)
-                   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-                   ON CONFLICT DO NOTHING"#,
-                account.id,
-                account.email,
-                account.password_hash,
-                mfa_secret.is_some(),
-                mfa_secret,
-                account.mfa_last_used_step,
-                account.language.as_str(),
-                account.suspended,
-                account.last_login_at,
-                account.created_at,
-            )
-            .execute(&mut *tx)
-            .await?
-            .rows_affected()
-                == 1;
-
-            if !created {
-                continue;
-            }
-
-            if let Some(google) = &account.google {
-                sqlx::query!(
-                    r#"INSERT INTO oauth_accounts
-                           (user_id, provider, provider_user_id, provider_email, linked_at)
-                       VALUES ($1, 'google', $2, $3, $4)"#,
-                    account.id,
-                    google.provider_user_id,
-                    google.provider_email,
-                    google.linked_at,
-                )
-                .execute(&mut *tx)
-                .await?;
-            }
-
-            for code in &account.recovery_codes {
-                let hash = hex::decode(&code.code_hash)
-                    .map_err(|_| AppError::bad_request("A recovery code hash is not hex."))?;
-                sqlx::query!(
-                    r#"INSERT INTO mfa_recovery_codes (user_id, code_hash, created_at, used_at)
-                       VALUES ($1, $2, $3, $4)"#,
-                    account.id,
-                    hash,
-                    code.created_at,
-                    code.used_at,
-                )
-                .execute(&mut *tx)
-                .await?;
-            }
-
-            tx.commit().await?;
-            imported += 1;
-        }
-
-        Ok(imported)
     }
 }
 

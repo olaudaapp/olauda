@@ -30,9 +30,6 @@ pub struct Config {
     pub google_client_secret: Option<String>,
     pub encryption_key: String,
     pub key_pepper: String,
-    /// Keys the hashes of MFA recovery codes. Codes issued before the split
-    /// stay valid while this is the API's former `USER_KEY_PEPPER`.
-    pub recovery_code_key: String,
     pub resend_api_key: String,
     pub email_from: String,
     pub geoip_service_url: String,
@@ -97,8 +94,6 @@ impl Config {
             google_client_id: optional("GOOGLE_OAUTH_CLIENT_ID"),
             google_client_secret: optional("GOOGLE_OAUTH_CLIENT_SECRET"),
             encryption_key: require("AUTH_ENCRYPTION_KEY")?,
-            recovery_code_key: optional("AUTH_RECOVERY_CODE_KEY")
-                .unwrap_or_else(|| key_pepper.clone()),
             key_pepper,
             // Development logs the emails it cannot send; production must send them.
             resend_api_key: if is_production {
@@ -207,7 +202,6 @@ MC4CAQAwBQYDK2VwBCIEIH7WPnZaHtVI9T9NzJ4n7FZ4JaIJd0hsuZkZfc5hafM/
             google_client_secret: None,
             encryption_key: "0".repeat(64),
             key_pepper: "pepper".to_owned(),
-            recovery_code_key: "pepper".to_owned(),
             resend_api_key: String::new(),
             email_from: "Olauda <test@example.com>".to_owned(),
             geoip_service_url: "http://localhost:0".to_owned(),

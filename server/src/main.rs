@@ -69,13 +69,6 @@ async fn main() -> anyhow::Result<()> {
 
     let state = AppState::new(db, config)?;
 
-    // `server migrate-accounts` copies the accounts held here before sign-in
-    // moved to the authorization server, then exits.
-    if std::env::args().nth(1).as_deref() == Some("migrate-accounts") {
-        return identity::migrate_accounts::run(&state.db, &state.encryption, &state.auth_server)
-            .await;
-    }
-
     // Requests arriving before the keys can verify nothing; the keys are
     // fetched again when a token names one the API does not know.
     state.auth_keys.refetch().await;

@@ -10,7 +10,6 @@ pub mod client;
 pub mod dto;
 pub mod handlers;
 pub mod keys;
-pub mod migrate_accounts;
 pub mod routes;
 pub mod users;
 pub mod web_session;

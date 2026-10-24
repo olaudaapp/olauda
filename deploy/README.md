@@ -236,30 +236,6 @@ Values are written as `NAME=value`, one per line. A value with spaces, `#`
 or `$` goes in single quotes: `EMAIL_FROM='Olauda <noreply@olauda.com>'`.
 After editing a `.env`, `olauda up <stack>` applies it.
 
-## Moving sign-in to the authorization server
-
-Until the split, the API held the accounts' credentials. Its migration
-`0094_move_sign_in_to_auth_server.sql` sets them aside in the schema
-`legacy_auth` and drops them from everything else; `server migrate-accounts`
-copies them to the authorization server once. Everyone signs in again
-afterwards, as the old sessions are gone; passwords, Google links, two-factor
-authentication and recovery codes keep working. Passkeys do not carry over
-and have to be added again.
-
-1. Back up the database: `olauda compose database exec backup olauda-backup now`.
-2. Fill in the new variables above and deploy the database stack, then the
-   proxy stack, then the platform stack. The authorization server migrates
-   its empty database on start; the API migrates its own.
-3. Copy the accounts:
-
-   ```bash
-   olauda compose platform exec server /app/service migrate-accounts
-   ```
-
-   It skips accounts copied before, so it can run again after a failure.
-4. Once sign-ins work, drop the copies: `DROP SCHEMA legacy_auth CASCADE;`
-   in the API's database.
-
 ## Setting up a new server
 
 1. Point the domains' DNS records to the server. In the Hetzner Cloud
