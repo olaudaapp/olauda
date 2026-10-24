@@ -10,7 +10,7 @@
 set -euo pipefail
 
 readonly ROOT=/srv/olauda
-readonly STACKS=(proxy converter app-db auth-db app auth geoip homepage)
+readonly STACKS=(proxy converter app-db auth-db analytics-db app auth geoip homepage analytics)
 # The stacks from before the split by domain. Their successors take over
 # their secrets, tags and data on their first deployment and retire them.
 readonly LEGACY_STACKS=(database platform)
@@ -26,7 +26,7 @@ Usage:
   olauda deploy <stack> [NAME=sha-<commit>]...
                                      deploy a bundle from standard input (GitHub Actions does this)
 
-Stacks: proxy, converter, app-db, auth-db, app, auth, geoip, homepage
+Stacks: proxy, converter, app-db, auth-db, analytics-db, app, auth, geoip, homepage, analytics
 EOF
   exit 2
 }
@@ -85,6 +85,7 @@ ensure_shared_networks() {
   ensure_network olauda-converter internal
   ensure_network olauda-database internal
   ensure_network olauda-auth-database internal
+  ensure_network olauda-analytics-database internal
 }
 
 stack_up() {
@@ -202,6 +203,7 @@ prepare_database_volume() {
   case $1 in
     app-db) move_legacy_database app-db postgres olauda-database_postgres-data olauda-app-db-data ;;
     auth-db) move_legacy_database auth-db auth-postgres olauda-database_auth-postgres-data olauda-auth-db-data ;;
+    analytics-db) docker volume create olauda-analytics-db-data > /dev/null ;;
   esac
 }
 

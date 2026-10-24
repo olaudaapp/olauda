@@ -14,7 +14,7 @@ on:
   workflow_call:
     inputs:
       stack:
-        description: "`proxy`, `converter`, `app-db`, `auth-db`, `app`, `auth`, `geoip` or `homepage`."
+        description: "`proxy`, `converter`, `app-db`, `auth-db`, `analytics-db`, `app`, `auth`, `geoip`, `homepage` or `analytics`."
         required: true
         type: string
       image-tags:

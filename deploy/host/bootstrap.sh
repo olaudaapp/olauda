@@ -12,7 +12,7 @@
 set -euo pipefail
 
 readonly ROOT=/srv/olauda
-readonly STACKS=(proxy converter app-db auth-db app auth geoip homepage)
+readonly STACKS=(proxy converter app-db auth-db analytics-db app auth geoip homepage analytics)
 readonly DEPLOY_USER=deploy
 
 [ "$(id -u)" -eq 0 ] || { echo "Run as root." >&2; exit 1; }
