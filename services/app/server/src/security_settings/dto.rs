@@ -109,15 +109,14 @@ pub enum AccountAction {
     Google,
 }
 
-/// Where the outcome of an account action goes.
+/// Where the outcome of an account action goes. Tagged although a link is
+/// the only target, since native apps already released send it that way.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", tag = "to")]
 pub enum AccountActionReturn {
-    /// The app window that opened the page, which gets the outcome as a
-    /// message; the page then closes.
-    Opener,
     /// An address on the app's origin, which gets the outcome in its query:
-    /// a page of the web app, or the link a native app is opened with.
+    /// the page of the web app the user left from, or the link a native app
+    /// is opened with.
     Link { url: String },
 }
 

@@ -22,8 +22,9 @@ export async function accountActionFinished(action: string): Promise<void> {
 
 /**
  * Starts a security change at the authorization server, which takes
- * whatever the user enters for it, from a click in the settings: the click
- * lets the web app open the page's window.
+ * whatever the user enters for it, from a click in the settings. The web app
+ * leaves for its page and shows the change when it comes back
+ * (`useOAuth`); a native app waits here for the outcome.
  */
 export function useAccountAction() {
   const running = ref<AccountAction | null>(null);

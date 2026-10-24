@@ -48,9 +48,8 @@ export function useOAuth() {
   }
 
   /**
-   * Back from an account action the browser kept out of its own window. A
-   * confirmation lost the action that asked for it with the page, so the
-   * user repeats it.
+   * Back from an account action the web app left for. A confirmation lost
+   * the action that asked for it with the page, so the user repeats it.
    */
   async function returnFromAccountAction({
     action,

@@ -7,7 +7,6 @@ import { apiErrorCode, apiErrorMessage } from '@/api/errors';
 import type { AccountActionOutcome } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import { accountActionQuery } from '@/modules/account/utils/accountActionQueries';
-import { returnToApp } from '@/modules/account/utils/returnToApp';
 
 const isExpired = (err: unknown) =>
   apiErrorCode(err) === 'ACCOUNT_ACTION_EXPIRED';
@@ -31,10 +30,11 @@ export function useAccountAction() {
     if (leaving.value) return;
     leaving.value = true;
     try {
-      const result = await unwrap(
+      const { returnTo } = await unwrap(
         api.POST('/auth/account-action/exit', { body: { outcome } }),
       );
-      returnToApp(result, window);
+      // The link back to the app already carries the outcome.
+      window.location.assign(returnTo.url);
     } catch (err: unknown) {
       leaving.value = false;
       if (isExpired(err)) {

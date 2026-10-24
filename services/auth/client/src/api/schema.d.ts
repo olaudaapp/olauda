@@ -1249,11 +1249,11 @@ export interface components {
          * @enum {string}
          */
         AccountActionOutcome: "done" | "cancelled";
-        /** @description Where the outcome of an account action goes. */
+        /**
+         * @description Where the outcome of an account action goes. Tagged although a link is
+         *     the only target, since native apps already released send it that way.
+         */
         AccountActionReturn: {
-            /** @enum {string} */
-            to: "opener";
-        } | {
             url: string;
             /** @enum {string} */
             to: "link";
