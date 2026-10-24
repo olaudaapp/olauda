@@ -118,7 +118,9 @@ containers.
 - The platform stack's own network, which reaches the internet: the server,
   the authorization server, the homepage and the GeoIP service. The API
   calls the authorization server's token endpoint and service API
-  (`/internal`) on it; Caddy answers `/internal` from the internet with 404.
+  (`/internal`) on it, and the authorization server tells the API about
+  sessions that started or ended (the API's `/internal/auth-notices`);
+  Caddy answers `/internal` from the internet with 404 on both domains.
   The web app and the login UI are static and join only the proxy network.
 
 Only Caddy publishes ports (80 and 443). The other stacks must exist before
@@ -159,6 +161,8 @@ Repository → Settings → Secrets and variables → Actions → Variables:
 | `VITE_HOMEPAGE_URL` | The homepage's address, baked into the web app and the login UI |
 | `VITE_APP_URL` | The web app's address, such as `https://app.olauda.com` |
 | `VITE_AUTH_URL` | The authorization server's address, such as `https://auth.olauda.com` |
+| `APPLE_TEAM_ID` | The Apple Developer team of the iOS app, such as `ABCDE12345`; the app's domain then serves `apple-app-site-association` |
+| `ANDROID_CERT_SHA256` | The SHA-256 fingerprints of the Android app's signing certificates (Play's app signing key, and the upload key for builds installed directly), comma-separated; the app's domain then serves `assetlinks.json` |
 
 The deploy key is a dedicated key pair, used for nothing else:
 
