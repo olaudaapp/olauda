@@ -179,7 +179,9 @@ export default defineConfig(({ mode }) => {
     plugins: [
       ...(isLogin ? [loginPage()] : []),
       themeInitScript(),
-      precompressedAssets(),
+      // nginx serves the .br and .gz copies; the native apps load the files
+      // from the device, and Android refuses x.js beside x.js.gz.
+      ...(process.env.VITE_CLIENT === 'native' ? [] : [precompressedAssets()]),
       vue(),
       tailwindcss(),
       Components({
