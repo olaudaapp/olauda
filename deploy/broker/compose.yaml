@@ -1,0 +1,99 @@
+# The broker stack: Redis as the event broker between the services. A service
+# publishes its events on streams under its own prefix (`auth:` for the
+# authorization server) through a transactional outbox, and reads another's
+# with a consumer group of its own. See docs/event-architecture.md and
+# deploy/README.md.
+#
+# Every service has a Redis user of its own: it may add entries only to its
+# own streams and only read the streams it consumes. The default user is off,
+# so nothing gets in without one. The stack holds only the hashes of the
+# users' passwords; each password stays with the stack of its service, in
+# its EVENT_BROKER_URL.
+#
+# The data volume and the broker network belong to the server (`olauda`
+# creates them), not to the stack, so neither goes away with it.
+
+services:
+  redis:
+    # Pinned by digest, so the image cannot change under a tag.
+    image: redis:8.6.7-alpine@sha256:7033ad495c19b6bca38aea38f9130d1a3d5b647ac94f3ebe644c8c0fb804e039
+    restart: unless-stopped
+    command:
+      - redis-server
+      # Every write is on disk before Redis answers. A relay deletes an
+      # event from its outbox once the broker answered, so an answered event
+      # must survive a crash of the broker.
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - always
+      - --save
+      - ""
+      # Streams are all it holds; a full broker refuses new events, which
+      # then wait in the outboxes, rather than dropping old ones.
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - noeviction
+      - --user
+      - default
+      - "off"
+      # The authorization server's outbox relay: adds to `auth:*`.
+      - --user
+      - auth
+      - "on"
+      - "#${AUTH_BROKER_PASSWORD_SHA256:?}"
+      - resetchannels
+      - -@all
+      - +ping
+      - +multi
+      - +exec
+      - +discard
+      - +xadd
+      - "%W~auth:*"
+      # The API: reads `auth:events` with its consumer group `app`, and
+      # looks at the group's backlog for the superadmin overview.
+      - --user
+      - app
+      - "on"
+      - "#${APP_BROKER_PASSWORD_SHA256:?}"
+      - resetchannels
+      - -@all
+      - +ping
+      - +xreadgroup
+      - +xack
+      - +xautoclaim
+      - +xpending
+      - +xrange
+      - +xgroup|create
+      - +xgroup|delconsumer
+      - +xinfo|groups
+      - +xinfo|consumers
+      - "%RW~auth:events"
+    volumes:
+      - data:/data
+    networks:
+      broker:
+        # Every EVENT_BROKER_URL names this host.
+        aliases: [olauda-broker]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    stop_grace_period: 30s
+    # Without a user Redis answers NOAUTH, which still shows it is up.
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping 2>&1 | grep -qE 'PONG|NOAUTH'"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  data:
+    name: olauda-broker-data
+    external: true
+
+networks:
+  # Internal: only the services that publish or consume events join it.
+  broker:
+    name: olauda-broker
+    external: true

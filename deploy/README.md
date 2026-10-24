@@ -10,6 +10,7 @@ environment-specific values live on the server: secrets and domains.
 |---|---|---|---|
 | `proxy/` | Caddy: TLS and routing for every domain | | `deploy-proxy.yaml` |
 | `converter/` | Gotenberg (LibreOffice) | | `deploy-converter.yaml` |
+| `broker/` | Redis, the event broker between the services | | `deploy-broker.yaml` |
 | `app/` | The API and the web app | `services/app/server`, `services/app/client` | `deploy-app.yaml` |
 | `app-db/` | The API's Postgres with pg_cron, its daily encrypted backup | `services/app/db` | `deploy-app-db.yaml`, after approval |
 | `auth/` | The authorization server and the auth client | `services/auth/server`, `services/auth/client` | `deploy-auth.yaml` |
@@ -26,7 +27,7 @@ Within a stack, a deployment replaces only the services whose image or
 configuration changed. Each stack keeps its own secrets; none sees another's.
 
 What the stacks share belongs to the server, not to any stack: the networks
-between them and the databases' volumes. `olauda` creates them before a
+between them and the volumes of the databases and the broker. `olauda` creates them before a
 stack that uses them starts, so removing or renaming a stack never takes them
 along.
 
@@ -120,10 +121,13 @@ All created by `olauda` on the server; every stack names them as external.
   database nor Gotenberg.
 - `olauda-services` (internal): the API, the authorization server and the
   GeoIP service. The API calls the authorization server's token endpoint and
-  service API (`/internal`) on it, the authorization server tells the API
-  about sessions that started or ended (the API's `/internal/auth-notices`)
-  and asks the GeoIP service. Caddy answers `/internal` from the internet with
-  404 on both domains.
+  service API (`/internal`) on it, and the authorization server asks the
+  GeoIP service. Caddy answers `/internal` from the internet with 404 on both
+  domains.
+- `olauda-broker` (internal): Redis and the services that publish or consume
+  events, today the authorization server and the API. Each signs in as a
+  Redis user of its own, which may add only to its own streams and read only
+  the ones it consumes (see [docs/event-architecture.md](../docs/event-architecture.md)).
 - `olauda-database` (internal): the API's Postgres, its backup and the API.
 - `olauda-auth-database` (internal): the authorization server's Postgres, its
   backup and the authorization server. The API is not on it: it reaches
@@ -140,8 +144,9 @@ The database networks keep the names they had before the stacks were split
 by domain, so their hosts (`olauda-postgres`, `olauda-auth-postgres`) stayed
 what every `DATABASE_URL` names. Only Caddy publishes ports (80 and 443).
 A stack starts without the others: the API waits for the authorization
-server's keys until it answers, and a lost session notice ends a web session
-at its next refresh instead.
+server's keys until it answers, both servers connect to the broker once it
+answers (the authorization server's events wait in its outbox until then),
+and a lost event ends a web session at its next refresh instead.
 
 Gotenberg is a stack of its own because LibreOffice opens documents any
 member uploaded. A document can link remote images or data that LibreOffice
@@ -215,6 +220,12 @@ line. A value with spaces, `#` or `$` goes in single quotes:
   and is gone for good after eight weeks in all. Keep the passphrases outside
   the server too: no backup can be read without them.
 - The converter needs no variables.
+- The broker's `.env` holds only the SHA-256 hashes of the services' broker
+  passwords; each password goes into the `EVENT_BROKER_URL` of its own
+  service's stack (`auth`, `app`), so no stack holds another's. To change a
+  password, write the new hash and run `olauda up broker`, then write the new
+  URL and run `olauda up` for the service. Its events wait in the outbox
+  meanwhile.
 
 ## Native apps
 
@@ -362,6 +373,37 @@ the stack it succeeds, and retires that one.
 
    In each new `.env`, delete what the stack does not read, if anything.
 
+## Adding the event broker
+
+A one-time step for a server that ran before the broker stack existed. Until
+it is done, the deployments of the auth and app stacks fail before they
+touch a container (their `EVENT_BROKER_URL` is missing), so the running
+versions stay up.
+
+1. Copy `deploy/host` to the server and run `bootstrap.sh` again (see
+   [Setting up a new server](#setting-up-a-new-server), step 3). It installs
+   the new `olauda` and creates `/srv/olauda/broker/`.
+2. Make a password for each service and note its hash:
+
+   ```bash
+   for service in auth app; do
+     password=$(openssl rand -hex 32)
+     echo "$service: $password $(printf %s "$password" | sha256sum | cut -d' ' -f1)"
+   done
+   ```
+
+   Write the hashes into `/srv/olauda/broker/.env`
+   (`AUTH_BROKER_PASSWORD_SHA256`, `APP_BROKER_PASSWORD_SHA256`), and
+   `EVENT_BROKER_URL=redis://auth:<password>@olauda-broker:6379` into
+   `/srv/olauda/auth/.env`, `EVENT_BROKER_URL=redis://app:<password>@olauda-broker:6379`
+   into `/srv/olauda/app/.env`.
+3. Run **Deploy Broker Stack**, then **Deploy Auth Stack** and **Deploy App
+   Stack** (Run workflow, with building if their last push failed). In
+   either order: events the authorization server records before the API
+   reads them wait in the stream.
+4. In the superadmin overview, the background jobs `auth-event-outbox` and
+   `auth-event-consumer` show OK once both run.
+
 ## Setting up a new server
 
 1. Point the domains' DNS records to the server. In the Hetzner Cloud
@@ -383,8 +425,9 @@ the stack it succeeds, and retires that one.
    keeps every `.env`.
 4. Fill in each stack's `.env` (`nano /srv/olauda/<stack>/.env`).
 5. Run every stack's workflow in GitHub Actions (Run workflow): **Deploy
-   Proxy Stack**, **Deploy Converter Stack**, the two database stacks
-   (approve them), then the app, auth, GeoIP and homepage stacks. Each first
+   Proxy Stack**, **Deploy Converter Stack**, **Deploy Broker Stack**, the
+   two database stacks (approve them), then the app, auth, GeoIP and
+   homepage stacks. Each first
    deployment builds every image of its stack. On their first start, the API
    and the authorization server migrate their empty databases, which also
    schedules the cleanup jobs.

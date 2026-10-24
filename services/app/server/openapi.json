@@ -2789,33 +2789,6 @@
         }
       }
     },
-    "/internal/auth-notices": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "summary": "Sessions that started or ended at the authorization server, by sign-in,\nsign-out, revocation or a password reset. The web sessions among the ended\nones end here as well, and every open screen of the account updates.",
-        "operationId": "receive_session_notice",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "401": {
-            "description": "Unauthorized"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/auth/sign-in-methods": {
       "get": {
         "tags": [

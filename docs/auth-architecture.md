@@ -13,8 +13,9 @@ backend for frontend (BFF), the native apps directly with PKCE.
 | `app.olauda.com` | Web app (SPA), universal/app link target | `services/app/client/` | — |
 
 The two domains share no code. Each server keeps its own copy of the protocol
-(token claims, key handling, `ErrorCode`, the service API's types); the API's
-copies are tested against the authorization server's `openapi.json`.
+(token claims, key handling, `ErrorCode`, the service API's types, the
+events); the API's copies are tested against the authorization server's
+`openapi.json` and `asyncapi.json`.
 
 Caddy only terminates TLS and routes hosts. It makes no auth decisions.
 
@@ -220,14 +221,21 @@ routes only leave for it.
 ## Sessions and the API
 
 Every session that starts or ends at the AS (a sign-in, a sign-out, a
-revocation, a password reset, reuse detection) is announced by a trigger on
-`refresh_tokens` once its transaction commits. The AS collects the
-announcements for a moment and sends them to the API's
-`POST /internal/auth-notices` as a JWT signed with its token key, with its own
-`typ` (`session-notice+jwt`) so it can never pass for an access token. The API
-verifies it against the JWKS, ends the web sessions among the ended ones and
-publishes the account's and the superadmin view's live updates. A lost notice
-costs nothing lasting: an ended web session still ends at its next refresh.
+revocation, a password reset, reuse detection) and every change of how an
+account signs in is recorded as an event by a trigger, in the transaction
+that made the change (`event_outbox`,
+`services/auth/db/migrations/0007_event_outbox.sql`): `sessionStarted`,
+`sessionEnded` or `signInMethodsChanged`, naming the account and the session.
+The AS's outbox relay hands the events to the event broker, the Redis stream
+`auth:events`; the API reads it with its consumer group `app`
+(`services/app/server/src/identity/auth_events.rs`), ends the web sessions
+among the ended ones and publishes the account's and the superadmin view's
+live updates. Only the AS's broker user may add to the stream, so the API can
+trust what it reads there without a signature. A lost event costs nothing
+lasting: an ended web session still ends at its next refresh. How events
+travel between services, and how a new one joins, is in
+[event-architecture.md](event-architecture.md); the events are described in
+`services/auth/server/asyncapi.json`.
 
 ## Superadmin views
 

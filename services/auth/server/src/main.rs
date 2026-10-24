@@ -4,6 +4,7 @@ mod auth;
 mod common;
 mod config;
 mod error;
+mod events;
 mod internal;
 mod mfa;
 mod oauth;
@@ -11,12 +12,12 @@ mod oidc;
 mod passkeys;
 mod reauth;
 mod security_log;
-mod session_notices;
 mod state;
 
 use anyhow::Context;
 use axum::Router;
 use config::Config;
+use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 use sqlx::postgres::PgPoolOptions;
 use state::AppState;
 use tower_http::{
@@ -52,8 +53,13 @@ async fn main() -> anyhow::Result<()> {
 
     info!("Database connected and migrations applied.");
 
+    let broker = redis::Client::open(config.event_broker_url.as_str())
+        .context("EVENT_BROKER_URL must be a redis:// URL")?;
+    let broker = ConnectionManager::new_lazy_with_config(broker, ConnectionManagerConfig::new())
+        .context("Failed to set up the event broker connection")?;
+    events::relay::spawn(db.clone(), broker);
+
     let state = AppState::new(db, config)?;
-    session_notices::spawn(state.clone());
 
     let (api, _) = api::router(&state);
 

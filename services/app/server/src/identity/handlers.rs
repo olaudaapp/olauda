@@ -2,7 +2,7 @@ use super::{dto::*, users, web_session};
 use crate::{
     common::{
         client::ClientInfo,
-        extractors::{AuthServerNotice, AuthUser, OptionalAuth},
+        extractors::{AuthUser, OptionalAuth},
         name_generator::generate_user_name,
         role::Role,
         tokens::{self, API_CLIENT_ID, Expected, JWT_TYPE},
@@ -10,7 +10,6 @@ use crate::{
     config::{LOGIN_COOKIE, WEB_LOGIN_TTL, chrono_ttl},
     error::{AppError, AppResult},
     identity::client::OnBehalf,
-    realtime::event::{AccountTopic, AdminUserTopic, Notice, publish},
     security_settings::dto::SignInMethods,
     state::AppState,
     user::{
@@ -416,36 +415,4 @@ mod tests {
         assert_eq!(safe_return_path(Some("/a\nb")), "/");
         assert_eq!(safe_return_path(None), "/");
     }
-}
-
-/// Sessions that started or ended at the authorization server, by sign-in,
-/// sign-out, revocation or a password reset. The web sessions among the ended
-/// ones end here as well, and every open screen of the account updates.
-#[utoipa::path(
-    post,
-    path = "/internal/auth-notices",
-    tag = "internal",
-    responses((status = 204), (status = 401)),
-)]
-pub async fn receive_session_notice(
-    State(state): State<AppState>,
-    AuthServerNotice(notice): AuthServerNotice,
-) -> AppResult<StatusCode> {
-    let mut tx = state.db.begin().await?;
-    for change in &notice.changes {
-        for &session in &change.ended_sessions {
-            web_session::end_family(&mut *tx, change.user_id, session).await?;
-        }
-        // After the sessions ended, so open streams recheck an ended one.
-        publish(
-            &mut *tx,
-            [
-                Notice::account(change.user_id, AccountTopic::Security),
-                Notice::admin_user(change.user_id, AdminUserTopic::Sessions),
-            ],
-        )
-        .await?;
-    }
-    tx.commit().await?;
-    Ok(StatusCode::NO_CONTENT)
 }

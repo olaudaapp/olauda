@@ -4,6 +4,7 @@ use crate::{
         client::ClientInfo,
         cloudinary::Cloudinary,
         email::{EmailService, EmailStatsError},
+        event_consumer,
         group_type::GroupType,
         hetzner::{HetznerCloud, HetznerError},
         metric::{MetricPoint, grid_points},
@@ -17,6 +18,7 @@ use crate::{
         service::{leave_all_groups, role_from_db},
     },
     identity::{
+        auth_events,
         client::AuthServerClient,
         service_api::{
             AccountIdsDto, AccountSecurityStatsDto, AccountSummaryDto, JobBacklogDto, SignInDayDto,
@@ -185,6 +187,7 @@ pub struct SuperAdminService {
     auth_server: AuthServerClient,
     cloudinary: Cloudinary,
     asset_sweep: Wakeup,
+    event_broker: redis::Client,
 }
 
 impl SuperAdminService {
@@ -194,6 +197,7 @@ impl SuperAdminService {
             auth_server: s.auth_server.clone(),
             cloudinary: s.cloudinary.clone(),
             asset_sweep: s.asset_sweep.clone(),
+            event_broker: s.event_broker.clone(),
         }
     }
 
@@ -410,7 +414,8 @@ impl SuperAdminService {
     /// already have removed. That is what the retention promised in the privacy
     /// policy depends on, and unlike pg_cron's run history (the `cron` schema)
     /// it exists in every environment, including ones without pg_cron. The
-    /// authorization server's jobs follow the API's.
+    /// authorization server's jobs follow the API's, then the API's handling
+    /// of the authorization server's events.
     pub async fn get_background_jobs(&self) -> AppResult<Vec<BackgroundJobDto>> {
         let local = sqlx::query_as!(
             BackgroundJobDto,
@@ -423,12 +428,25 @@ impl SuperAdminService {
             None,
             None,
         );
-        let (mut jobs, remote) = tokio::try_join!(async { Ok(local.await?) }, remote)?;
+        let (local, remote, event_backlog) = tokio::join!(
+            local,
+            remote,
+            event_consumer::overdue_count(&self.event_broker, auth_events::SUBSCRIPTION)
+        );
+        let (mut jobs, remote) = (local?, remote?);
 
         jobs.extend(remote.into_iter().map(|job| BackgroundJobDto {
             job: job.job,
             overdue_count: job.overdue_count,
         }));
+        jobs.push(BackgroundJobDto {
+            job: "auth-event-consumer".to_owned(),
+            // A broker that cannot be asked counts as behind.
+            overdue_count: event_backlog.unwrap_or_else(|err| {
+                tracing::warn!("Event broker not reachable for the backlog: {err}");
+                1
+            }),
+        });
         Ok(jobs)
     }
 

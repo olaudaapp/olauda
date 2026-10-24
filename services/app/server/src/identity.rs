@@ -6,6 +6,7 @@
 //! holds nothing but a session cookie. Native apps send their access token as
 //! a bearer token.
 
+pub mod auth_events;
 pub mod client;
 pub mod dto;
 pub mod handlers;

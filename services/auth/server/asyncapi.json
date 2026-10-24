@@ -1,0 +1,172 @@
+{
+  "asyncapi": "3.0.0",
+  "channels": {
+    "authEvents": {
+      "address": "auth:events",
+      "description": "A Redis stream. Entries stay for seven days.",
+      "messages": {
+        "authEvent": {
+          "$ref": "#/components/messages/AuthEvent"
+        }
+      },
+      "x-entry-field": "event"
+    }
+  },
+  "components": {
+    "messages": {
+      "AuthEvent": {
+        "contentType": "application/json",
+        "name": "AuthEvent",
+        "payload": {
+          "$ref": "#/components/schemas/AuthEvent"
+        }
+      }
+    },
+    "schemas": {
+      "AccountRef": {
+        "properties": {
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "type": "object"
+      },
+      "AuthChange": {
+        "description": "What changed. A consumer acknowledges a `type` it does not know without\nacting on it, so a new one can be added before every consumer handles it.",
+        "oneOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SessionRef",
+                "description": "Someone signed in: a new refresh token family."
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "sessionStarted"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "Someone signed in: a new refresh token family."
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SessionRef",
+                "description": "A session ended, whichever way: a sign-out, a revocation, a password\nreset, reuse detection. Its refresh token is refused from now on."
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "sessionEnded"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "A session ended, whichever way: a sign-out, a revocation, a password\nreset, reuse detection. Its refresh token is refused from now on."
+          },
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef",
+                "description": "How the account signs in changed: a password, a passkey, a Google\nlink, two-factor authentication or its recovery codes."
+              },
+              {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "signInMethodsChanged"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "type": "object"
+              }
+            ],
+            "description": "How the account signs in changed: a password, a passkey, a Google\nlink, two-factor authentication or its recovery codes."
+          }
+        ]
+      },
+      "AuthEvent": {
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/AuthChange"
+          },
+          "id": {
+            "description": "Stays the same when the event is delivered again.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "change"
+        ],
+        "type": "object"
+      },
+      "SessionRef": {
+        "properties": {
+          "sessionId": {
+            "description": "The refresh token family, the tokens' `sid`.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "sessionId"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "What changed at the authorization server, for the services that keep state of their own about it. Each entry of the Redis stream holds one AuthEvent as JSON in its `event` field. Delivery is at least once: consumers read with a consumer group of their own, handle each event idempotently by its id and acknowledge a type they do not know.",
+    "title": "Olauda Authorization Server Events",
+    "version": "1"
+  },
+  "operations": {
+    "publishAuthEvent": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/authEvents"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/authEvents/messages/authEvent"
+        }
+      ]
+    }
+  }
+}

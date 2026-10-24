@@ -3,7 +3,7 @@ use crate::{
         path_params::GroupPath,
         permission::{GroupPermissions, Permission, Standing},
         role::Role,
-        tokens::{AccessClaims, SESSION_NOTICE_TYPE, SessionNoticeClaims},
+        tokens::AccessClaims,
     },
     error::{AppError, AppResult},
     identity::{users, web_session},
@@ -110,31 +110,6 @@ where
         users::admit(&state.db, &state.auth_server, &user).await?;
 
         Ok(user)
-    }
-}
-
-/// A notice from the authorization server about sessions that started or
-/// ended, signed with its token key. Nothing else may call the routes that
-/// take it.
-#[derive(Debug, Clone)]
-pub struct AuthServerNotice(pub SessionNoticeClaims);
-
-impl<S> FromRequestParts<S> for AuthServerNotice
-where
-    AppState: FromRef<S>,
-    S: Send + Sync,
-{
-    type Rejection = AppError;
-
-    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
-        let state = AppState::from_ref(state);
-        let token = bearer_token(parts).ok_or(AppError::AuthRequired)?;
-        state
-            .auth_keys
-            .verify(token, SESSION_NOTICE_TYPE)
-            .await
-            .map(Self)
-            .ok_or(AppError::AuthRequired)
     }
 }
 

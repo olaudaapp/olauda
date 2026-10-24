@@ -5,6 +5,7 @@ pub mod created;
 pub mod email;
 pub mod encryption;
 pub mod error_code;
+pub mod event_consumer;
 pub mod extractors;
 pub mod gotenberg;
 pub mod group_type;
