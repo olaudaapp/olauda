@@ -7,6 +7,7 @@ use crate::{
     },
     error::{AppError, AppResult},
     identity::service_api::CredentialsExport,
+    push::dto::{NativeApp, PushService},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
     todos::service::TodoService,
@@ -329,6 +330,18 @@ impl DataExportService {
         .fetch_all(&mut *tx)
         .await?;
 
+        let push_devices = sqlx::query_as!(
+            PushDevice,
+            r#"SELECT app AS "app: NativeApp", service AS "service: PushService",
+                      registered_at, last_seen_at
+               FROM push_devices
+               WHERE user_id = $1
+               ORDER BY registered_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
         let activity_log = sqlx::query_as!(
             ActivityEntry,
             r#"SELECT type AS kind, meta, created_at
@@ -381,6 +394,7 @@ impl DataExportService {
                 passkeys: credentials.passkeys,
                 recovery_codes: credentials.recovery_codes,
                 sessions: credentials.sessions,
+                push_devices,
                 // Sign-in's events first, then those of the API, each in order.
                 events: credentials
                     .events

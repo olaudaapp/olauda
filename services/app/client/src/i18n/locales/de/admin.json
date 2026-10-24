@@ -626,6 +626,10 @@
         "label": "Datenbank-Backup",
         "rule": "Täglich, verschlüsselt, 30 Tage aufbewahrt"
       },
+      "push-delivery": {
+        "label": "Push-Benachrichtigungen",
+        "rule": "Innerhalb einer Minute gesendet, eine halbe Stunde lang erneut versucht"
+      },
       "cleanup-auth-state": {
         "label": "Anmeldedaten",
         "rule": "Abgelaufene Anmeldungen, Codes und Prüfungen; widerrufene Sitzungen nach 7 Tagen"

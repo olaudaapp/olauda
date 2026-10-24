@@ -158,6 +158,7 @@ mod tests {
                 passkeys: vec![],
                 recovery_codes: vec![],
                 sessions: vec![],
+                push_devices: vec![],
                 events: vec![],
                 password_resets: vec![],
                 email_verifications: vec![],

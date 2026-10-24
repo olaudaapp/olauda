@@ -20,6 +20,7 @@ import AppModalHost from '@/shell/components/AppModalHost.vue';
 import AppConnectionStatus from '@/shell/components/AppConnectionStatus.vue';
 import { useLiveUpdates } from '@/shell/composables/useLiveUpdates';
 import { useNativeShell } from '@/shell/composables/useNativeShell';
+import { usePushNotifications } from '@/modules/notifications/composables/usePushNotifications';
 import api, { unwrap } from '@/api/client';
 import { isNativeApp } from '@/api/platform';
 
@@ -33,6 +34,7 @@ const { handleOAuthReturn, reportSignInFailure } = useOAuth();
 const isOutdated = ref(false);
 useLiveUpdates();
 useNativeShell();
+usePushNotifications();
 useResumeAfterShutdown();
 
 let pageloadLogged = false;

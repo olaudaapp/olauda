@@ -16,6 +16,7 @@ import { useSession } from '@/modules/auth/composables/useSession';
 import type { TaskPreferences } from '@/modules/tasks/types';
 import type { SchedulePreferences } from '@/modules/schedule/types';
 import type { DashboardPreferences } from '@/modules/dashboard/types';
+import type { NotificationPreferences } from '@/modules/notifications/types';
 
 export type { DismissibleNotice };
 
@@ -26,6 +27,7 @@ export interface PageSettings {
   dashboard: DashboardPreferences;
   tasks: TaskPreferences;
   schedule: SchedulePreferences;
+  notifications: NotificationPreferences;
 }
 
 export type SettingsPage = keyof PageSettings;

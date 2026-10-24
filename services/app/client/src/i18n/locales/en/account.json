@@ -87,6 +87,27 @@
     "todos": {
       "title": "Private Tasks"
     },
+    "notifications": {
+      "title": "Notifications",
+      "groups": "In Your Groups",
+      "announcements": {
+        "label": "Announcements",
+        "description": "Notifies you when an announcement is posted in one of your groups."
+      },
+      "schedule_changes": {
+        "label": "Schedule Changes",
+        "description": "Notifies you when one of your lessons is canceled, moved, or changed."
+      },
+      "notices": {
+        "web": "Notifications appear in the Olauda app on your phone or tablet.",
+        "denied": "Notifications for Olauda are turned off on this device.",
+        "prompt": "Notifications aren’t turned on for this device yet."
+      },
+      "actions": {
+        "open_settings": "Open Settings",
+        "turn_on": "Turn On"
+      }
+    },
     "security": {
       "title": "Security",
       "description": "Password, two-factor authentication, and devices"
@@ -195,7 +216,8 @@
     "sign_out_others": "Couldn’t sign out the other devices.",
     "export_data": "Couldn’t export your data.",
     "delete": "Couldn’t delete your account.",
-    "start_change": "Couldn’t start the change."
+    "start_change": "Couldn’t start the change.",
+    "turn_on_notifications": "Couldn’t turn on notifications."
   },
   "success": {
     "delete": "Account deleted.",

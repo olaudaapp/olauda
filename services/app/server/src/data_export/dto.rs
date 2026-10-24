@@ -5,7 +5,11 @@ pub use crate::identity::service_api::{
     EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset, RecoveryCodeRecord,
     SecurityEventEntry, Session,
 };
-use crate::{common::cloudinary::ResourceType, todos::dto::TodoDto};
+use crate::{
+    common::cloudinary::ResourceType,
+    push::dto::{NativeApp, PushService},
+    todos::dto::TodoDto,
+};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::Value;
@@ -258,9 +262,21 @@ pub struct SecurityExport {
     pub passkeys: Vec<PasskeyRecord>,
     pub recovery_codes: Vec<RecoveryCodeRecord>,
     pub sessions: Vec<Session>,
+    pub push_devices: Vec<PushDevice>,
     pub events: Vec<SecurityEventEntry>,
     pub password_resets: Vec<PasswordReset>,
     pub email_verifications: Vec<EmailVerification>,
+}
+
+/// A device that receives the account's notifications. Its push token and
+/// keys are left out: they are secrets of the device.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PushDevice {
+    pub app: NativeApp,
+    pub service: PushService,
+    pub registered_at: DateTime<Utc>,
+    pub last_seen_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Serialize)]

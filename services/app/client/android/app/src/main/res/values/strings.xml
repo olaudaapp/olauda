@@ -4,4 +4,7 @@
     <string name="title_activity_main">Olauda</string>
     <string name="package_name">com.olauda.app</string>
     <string name="custom_url_scheme">com.olauda.app</string>
+    <!-- The kinds of notifications, as the system's settings list them. -->
+    <string name="notification_channel_announcements">Announcements</string>
+    <string name="notification_channel_schedule_changes">Schedule Changes</string>
 </resources>

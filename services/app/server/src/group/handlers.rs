@@ -780,7 +780,7 @@ pub async fn delete_schedule_sub(
     require_permission!(tc, Permission::ManageScheduleChanges);
 
     GroupAdminService::from_state(&s)
-        .delete_schedule_sub(tc.tenant_id, id)
+        .delete_schedule_sub(tc.tenant_id, tc.user.user_id, id)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

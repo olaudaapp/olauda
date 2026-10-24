@@ -303,6 +303,15 @@ App Link. Either way Android checks the build's signature against
   install `app-debug.apk` (on the phone, allow installing from the browser
   or file manager; or `adb install -r app-debug.apk`). Its web view shows
   up in Chrome's `chrome://inspect`.
+- Push notifications reach the Android apps through Firebase Cloud
+  Messaging (see [Push notifications](#push-notifications)). In the
+  [Firebase console](https://console.firebase.google.com), create a project
+  (Google Analytics is not needed) and add two Android apps to it,
+  `com.olauda.app` and `com.olauda.app.debug`. Download `google-services.json`
+  afterwards, so it names both, and put its content into the repository
+  secret `ANDROID_GOOGLE_SERVICES_JSON`. It is not a secret as such, but
+  belongs to the environment, not the repository. Without it the apps build
+  and receive no notifications.
 
 ### iOS
 
@@ -312,7 +321,10 @@ nothing of it lives in the repository and no Mac is needed.
 
 1. In the Apple Developer account, Certificates, Identifiers & Profiles →
    Identifiers, register `com.olauda.app` and `com.olauda.app.debug` as App
-   IDs, each with the capability Associated Domains.
+   IDs, each with the capabilities Associated Domains and Push
+   Notifications, and `com.olauda.app.NotificationService` and
+   `com.olauda.app.debug.NotificationService` for the notification service
+   extension each app carries, without capabilities.
 2. In App Store Connect → Apps, create two apps: "Olauda" with
    `com.olauda.app`, "Olauda Debug" with `com.olauda.app.debug`. The debug
    app is only ever used in TestFlight and never submitted for review.
@@ -330,6 +342,41 @@ nothing of it lives in the repository and no Mac is needed.
 
 To inspect the debug build's web view: Settings → Apps → Safari → Advanced
 → Web Inspector on the device, then Safari on a Mac → Develop.
+
+### Push notifications
+
+The apps get notified of new announcements and schedule changes in the
+member's groups (`services/app/server/src/push.rs`), unless the member turned
+either off in the account settings. Every notification is encrypted for the
+one device it goes to (RFC 8291, the encryption of Web Push), so Apple and
+Google, which deliver it, see only that a device got something and roughly
+how large it was. Each device makes its key in its native code and keeps it
+there: the iOS app in the Keychain, shared only with its notification
+service extension, which decrypts a notification before it is shown; the
+Android app wrapped with a key of the Android Keystore, for its messaging
+service. Only the public half and a shared secret reach the API. A device is
+registered for the session it signed in with and forgotten when that session
+ends; signing out deletes its key.
+
+The API needs a key for each service in the app stack's `.env`; a platform
+without one registers its devices but sends them nothing:
+
+- iOS: in the Apple Developer account, Certificates, Identifiers & Profiles
+  → Keys, create a key with Apple Push Notifications service (APNs) for
+  Sandbox & Production. Download the `.p8` file (only possible once). Its
+  content goes into `APNS_KEY` in double quotes, the key's ID into
+  `APNS_KEY_ID`, the team ID into `APNS_TEAM_ID`. One key serves both apps
+  and both of Apple's environments: TestFlight and App Store builds use
+  production, builds signed for development the sandbox, and each app tells
+  the API which it uses.
+- Android: in the Firebase console, Project settings → Service accounts,
+  generate a new private key. The downloaded file goes into
+  `FCM_SERVICE_ACCOUNT` on one line (`jq -c . <file>`) in single quotes. The
+  account needs no role beyond what Firebase gives it.
+
+The superadmin overview's background jobs show notifications that should
+have gone out a quarter of an hour ago, which means the API cannot reach a
+service or its key is refused.
 
 ## Moving to the stacks by domain
 

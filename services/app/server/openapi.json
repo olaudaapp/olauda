@@ -2794,7 +2794,7 @@
         "tags": [
           "internal"
         ],
-        "summary": "Sessions that started or ended at the authorization server, by sign-in,\nsign-out, revocation or a password reset. The web sessions among the ended\nones end here as well, and every open screen of the account updates.",
+        "summary": "Sessions that started or ended at the authorization server, by sign-in,\nsign-out, revocation or a password reset. The web sessions among the ended\nones end here as well, their devices receive no more notifications, and\nevery open screen of the account updates.",
         "operationId": "receive_session_notice",
         "responses": {
           "204": {
@@ -3978,6 +3978,65 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/push/device": {
+      "put": {
+        "tags": [
+          "push"
+        ],
+        "summary": "Lets the app on this device receive the account's notifications, or\nrenews its registration, which the app does whenever it starts or comes\nback. It lasts as long as the session it was made in.",
+        "operationId": "register_device",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterPushDeviceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "push"
+        ],
+        "summary": "The app on this device receives nothing anymore, as before it signs out.",
+        "operationId": "unregister_device",
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "default": {
             "description": "The request failed",
@@ -8284,6 +8343,32 @@
           }
         }
       },
+      "NativeApp": {
+        "type": "string",
+        "description": "Which build of the native app runs on the device. Apple addresses each by\nits own app id.",
+        "enum": [
+          "store",
+          "debug"
+        ]
+      },
+      "NotificationPreferencesDto": {
+        "type": "object",
+        "description": "What the account is notified of on its devices. Both are on until turned\noff; the push notifications read the stored names\n(`push::notification`), so they must not change.",
+        "properties": {
+          "announcements": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "scheduleChanges": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
       "NowMarkerTime": {
         "type": "string",
         "enum": [
@@ -8481,12 +8566,106 @@
             "$ref": "#/components/schemas/DashboardPreferencesDto",
             "default": {}
           },
+          "notifications": {
+            "$ref": "#/components/schemas/NotificationPreferencesDto",
+            "default": {}
+          },
           "dismissedNotices": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DismissibleNotice"
             },
             "default": []
+          }
+        }
+      },
+      "PushService": {
+        "type": "string",
+        "description": "The push service that reaches the device: Apple's for the iOS app, in its\nsandbox for builds signed for development, or Google's for the Android\napp.",
+        "enum": [
+          "apns",
+          "apns-sandbox",
+          "fcm"
+        ]
+      },
+      "PushTarget": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "The group's announcements.",
+            "required": [
+              "groupId",
+              "kind"
+            ],
+            "properties": {
+              "groupId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "announcement"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The group's schedule on the day the changed lesson now takes place.",
+            "required": [
+              "groupId",
+              "date",
+              "kind"
+            ],
+            "properties": {
+              "groupId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "scheduleChange"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "What a notification opens when it is tapped. Sent to the device inside the\nencrypted notification, never through the API's responses."
+      },
+      "RegisterPushDeviceDto": {
+        "type": "object",
+        "description": "Where this app receives its notifications and the key they are encrypted\nto. The private half of the key stays on the device.",
+        "required": [
+          "service",
+          "app",
+          "token",
+          "publicKey",
+          "authSecret"
+        ],
+        "properties": {
+          "service": {
+            "$ref": "#/components/schemas/PushService"
+          },
+          "app": {
+            "$ref": "#/components/schemas/NativeApp"
+          },
+          "token": {
+            "type": "string",
+            "description": "The address the push service gave the app on this device."
+          },
+          "publicKey": {
+            "type": "string",
+            "description": "The device's P-256 public key, uncompressed, in unpadded base64url."
+          },
+          "authSecret": {
+            "type": "string",
+            "description": "The 16 bytes the device shares with the API for its notifications\n(RFC 8291), in unpadded base64url."
           }
         }
       },
@@ -9706,6 +9885,16 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/DashboardPreferencesDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notifications": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotificationPreferencesDto"
               },
               {
                 "type": "null"

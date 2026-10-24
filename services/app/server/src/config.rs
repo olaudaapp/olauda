@@ -23,6 +23,7 @@ pub struct Config {
     pub resend_api_key: String,
     pub gotenberg_url: String,
     pub hetzner: HetznerConfig,
+    pub push: PushConfig,
 }
 
 /// Where the authorization server is and how the API proves who it is.
@@ -49,6 +50,64 @@ impl std::fmt::Debug for HetznerConfig {
             .field("server_id", &self.server_id)
             .finish()
     }
+}
+
+/// The push services that reach the native apps. Either may be left out;
+/// devices of its platform then register but receive nothing.
+#[derive(Debug, Clone, Default)]
+pub struct PushConfig {
+    pub apns: Option<ApnsConfig>,
+    pub fcm: Option<FcmConfig>,
+}
+
+/// Apple's push service, reached with the team's APNs key.
+#[derive(Clone)]
+pub struct ApnsConfig {
+    pub team_id: String,
+    pub key_id: String,
+    /// The key in PKCS#8 DER, as ES256 signing takes it.
+    pub key_der: Vec<u8>,
+}
+
+impl std::fmt::Debug for ApnsConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ApnsConfig")
+            .field("team_id", &self.team_id)
+            .field("key_id", &self.key_id)
+            .field("key_der", &"[redacted]")
+            .finish()
+    }
+}
+
+/// Firebase Cloud Messaging, reached as the project's service account.
+#[derive(Clone)]
+pub struct FcmConfig {
+    pub project_id: String,
+    pub client_email: String,
+    pub private_key_id: String,
+    pub token_uri: String,
+    /// The account's RSA key in PKCS#1 DER, as RS256 signing takes it.
+    pub private_key_der: Vec<u8>,
+}
+
+impl std::fmt::Debug for FcmConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FcmConfig")
+            .field("project_id", &self.project_id)
+            .field("client_email", &self.client_email)
+            .field("private_key_der", &"[redacted]")
+            .finish_non_exhaustive()
+    }
+}
+
+/// The fields of a Google service account's key file the API reads.
+#[derive(serde::Deserialize)]
+struct ServiceAccountKey {
+    project_id: String,
+    client_email: String,
+    private_key_id: String,
+    private_key: String,
+    token_uri: String,
 }
 
 impl Config {
@@ -92,6 +151,10 @@ impl Config {
             gotenberg_url: std::env::var("GOTENBERG_URL")
                 .unwrap_or_else(|_| "http://gotenberg:3000".into()),
             hetzner: hetzner_from_env()?,
+            push: PushConfig {
+                apns: apns_from_env()?,
+                fcm: fcm_from_env()?,
+            },
         })
     }
 
@@ -128,6 +191,46 @@ fn hetzner_from_env() -> Result<HetznerConfig> {
     })
 }
 
+fn apns_from_env() -> Result<Option<ApnsConfig>> {
+    use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey};
+
+    let Some(key) = optional("APNS_KEY") else {
+        return Ok(None);
+    };
+    let key = p256::SecretKey::from_pkcs8_pem(key.trim())
+        .ok()
+        .and_then(|key| key.to_pkcs8_der().ok())
+        .context("APNS_KEY must be the content of the .p8 file of an APNs key")?;
+
+    Ok(Some(ApnsConfig {
+        team_id: require("APNS_TEAM_ID")?,
+        key_id: require("APNS_KEY_ID")?,
+        key_der: key.as_bytes().to_vec(),
+    }))
+}
+
+fn fcm_from_env() -> Result<Option<FcmConfig>> {
+    use rsa::{pkcs1::EncodeRsaPrivateKey, pkcs8::DecodePrivateKey};
+
+    let Some(account) = optional("FCM_SERVICE_ACCOUNT") else {
+        return Ok(None);
+    };
+    let account: ServiceAccountKey = serde_json::from_str(&account)
+        .context("FCM_SERVICE_ACCOUNT must be the key file of a Google service account")?;
+    let key = rsa::RsaPrivateKey::from_pkcs8_pem(&account.private_key)
+        .ok()
+        .and_then(|key| key.to_pkcs1_der().ok())
+        .context("The private key of FCM_SERVICE_ACCOUNT is not an RSA key in PEM form")?;
+
+    Ok(Some(FcmConfig {
+        project_id: account.project_id,
+        client_email: account.client_email,
+        private_key_id: account.private_key_id,
+        token_uri: account.token_uri,
+        private_key_der: key.as_bytes().to_vec(),
+    }))
+}
+
 #[cfg(test)]
 impl Config {
     /// A complete configuration that reaches nothing, for tests that build
@@ -158,6 +261,7 @@ MC4CAQAwBQYDK2VwBCIEIH7WPnZaHtVI9T9NzJ4n7FZ4JaIJd0hsuZkZfc5hafM/
                 api_token: String::new(),
                 server_id: 0,
             },
+            push: PushConfig::default(),
         }
     }
 }

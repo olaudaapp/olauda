@@ -6,6 +6,7 @@ import {
 } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
+  Bell,
   House,
   ListTodo,
   CalendarDays,
@@ -127,6 +128,11 @@ const ACCOUNT_SETTINGS_PAGES: SettingsPage[] = [
     icon: CalendarDays,
   },
   { tab: 'todos', label: 'account.settings.todos.title', icon: Lock },
+  {
+    tab: 'notifications',
+    label: 'account.settings.notifications.title',
+    icon: Bell,
+  },
   {
     tab: 'security',
     subTab: 'password',

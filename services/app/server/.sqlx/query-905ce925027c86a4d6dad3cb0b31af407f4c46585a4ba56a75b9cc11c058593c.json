@@ -1,0 +1,168 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH due AS (\n                   SELECT d.notification_id, d.device_id\n                   FROM push_deliveries d\n                   JOIN push_notifications n ON n.id = d.notification_id\n                   WHERE d.next_attempt_at <= now() AND n.expires_at > now()\n                   ORDER BY d.next_attempt_at\n                   LIMIT $1\n                   FOR UPDATE OF d SKIP LOCKED\n               ),\n               claimed AS (\n                   UPDATE push_deliveries d\n                   SET attempts = d.attempts + 1,\n                       next_attempt_at = now() + make_interval(secs => $2 * power(2, d.attempts))\n                   FROM due\n                   WHERE d.notification_id = due.notification_id AND d.device_id = due.device_id\n                   RETURNING d.notification_id, d.device_id, d.attempts\n               )\n               SELECT c.notification_id, c.device_id, c.attempts,\n                      n.group_id, g.name AS group_name,\n                      n.notification AS \"notification: Json<Notification>\", n.expires_at,\n                      dev.service AS \"service: PushService\", dev.app AS \"app: NativeApp\",\n                      dev.token, dev.public_key, dev.auth_secret,\n                      u.preferences ->> 'language' AS language\n               FROM claimed c\n               JOIN push_notifications n ON n.id = c.notification_id\n               JOIN groups g ON g.id = n.group_id\n               JOIN push_devices dev ON dev.id = c.device_id\n               JOIN users u ON u.id = dev.user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "notification_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "notification_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "device_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "device_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "attempts",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "attempts"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_notifications",
+            "name": "group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "group_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "notification: Json<Notification>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "push_notifications",
+            "name": "notification"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "push_notifications",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "service: PushService",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_devices",
+            "name": "service"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "app: NativeApp",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_devices",
+            "name": "app"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "token",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_devices",
+            "name": "token"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "public_key",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "push_devices",
+            "name": "public_key"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "auth_secret",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_devices",
+            "name": "auth_secret"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "language",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "905ce925027c86a4d6dad3cb0b31af407f4c46585a4ba56a75b9cc11c058593c"
+}

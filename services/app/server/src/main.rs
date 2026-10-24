@@ -10,6 +10,7 @@ mod group;
 mod holidays;
 mod identity;
 mod items;
+mod push;
 mod realtime;
 mod reports;
 mod schedule;
@@ -82,6 +83,7 @@ async fn main() -> anyhow::Result<()> {
         state.asset_sweep.clone(),
     );
     assets::conversion::spawn(&state);
+    push::delivery::spawn(&state).context("Failed to start the push sender")?;
     super_admin::memory_sampler::spawn(state.db.clone());
 
     let (api, _) = api::router(&state);

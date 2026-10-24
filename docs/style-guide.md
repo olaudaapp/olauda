@@ -1,6 +1,6 @@
 # Olauda Style Guide
 
-How every word a user reads in Olauda is written and stored: the app (`services/app/client/src/i18n/locales/`), the auth client's sign-in pages (`services/auth/client/src/i18n/locales/`) and the emails (`services/auth/server/src/common/email/messages.rs`). Read it before adding or changing any of that text. Each client's `src/i18n/locales.test.ts` and the email tests in `services/auth/server/src/common/email/render.rs` enforce what a machine can check; the rest is on you.
+How every word a user reads in Olauda is written and stored: the app (`services/app/client/src/i18n/locales/`), the auth client's sign-in pages (`services/auth/client/src/i18n/locales/`), the emails (`services/auth/server/src/common/email/messages.rs`) and the push notifications (`services/app/server/src/push/messages.rs`, with the native apps' notification categories in `services/app/client/android/app/src/main/res/values*/strings.xml`). Read it before adding or changing any of that text. Each client's `src/i18n/locales.test.ts`, the email tests in `services/auth/server/src/common/email/render.rs` and the notification tests in `services/app/server/src/push/messages.rs` enforce what a machine can check; the rest is on you.
 
 ## Philosophy
 
@@ -72,6 +72,16 @@ Emails follow every rule above. Their text lives in `services/auth/server/src/co
 - Counts get their own sentence per number (none, one, several), because Rust has no plural forms.
 - Where a person has to act, name Olauda support or the address: "write to contact@olauda.com".
 
+### Push notifications
+
+Push notifications follow every rule above. The server writes them in the recipient's language (`services/app/server/src/push/messages.rs`, both languages side by side), because the device that shows one cannot reach the app's locale files.
+
+- An announcement is a message from its group: the group's name is the title, the announcement the text.
+- A schedule change says in its title what happens to the lesson, as a statement in sentence case without a period ("Mathe fällt aus", "Math is canceled"), and below it the group and when: "10b · Mo., 27.10., 3. Stunde". A moved lesson shows both times with an arrow.
+- Subjects, courses and periods read as the app shows them (`courses.subjects.*`, `courses.teacher_titles.*`, `schedule.period`); the tests compare the subjects with the app's locale files. Dates read as `Intl` writes them with a short weekday, day and month ("Mo., 27.10.", "Mon, Oct 27"), from the weekday and month names kept there.
+- What a push service shows when the device cannot read a notification is only "New notification" / "Neue Benachrichtigung": it passes Apple unencrypted.
+- The Android apps' notification categories are names, in title case: "Announcements", "Schedule Changes".
+
 ### Terms
 
 One term per concept, in both languages.
@@ -89,6 +99,7 @@ One term per concept, in both languages.
 | lesson, period | Stunde | |
 | schedule, schedule change | Stundenplan, Planänderung | |
 | announcement | Ankündigung | Never "Info". |
+| notification | Benachrichtigung | What the device shows. Never "push" alone or "Mitteilung". |
 | invite link | Einladungslink | |
 | file | Datei | Not "image" when any file type works. |
 | date (of a task) | Datum | German never says "fällig". |

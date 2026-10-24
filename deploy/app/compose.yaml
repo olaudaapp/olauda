@@ -6,7 +6,8 @@
 # Networks, all created by `olauda` on the server: the proxy's for the two
 # domains, the app's database network, the converter's, and `olauda-services`,
 # on which the API and the authorization server reach each other. The stack's
-# own `default` network reaches the internet (Cloudinary, Hetzner, Resend).
+# own `default` network reaches the internet (Cloudinary, Hetzner, Resend, and
+# Apple's and Google's push services).
 
 services:
   server:
@@ -30,6 +31,11 @@ services:
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       HETZNER_API_TOKEN: ${HETZNER_API_TOKEN:?}
       HETZNER_SERVER_ID: ${HETZNER_SERVER_ID:?}
+      # Push notifications; a platform left out gets none.
+      APNS_KEY: ${APNS_KEY:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
       GOTENBERG_URL: http://olauda-gotenberg:3000
     networks:
       default:

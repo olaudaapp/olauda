@@ -1,7 +1,8 @@
 use super::dto::AnnouncementDto;
 use crate::{
-    common::text::DisplayText,
+    common::{text::DisplayText, wakeup::Wakeup},
     error::{AppError, AppResult},
+    push,
     realtime::event::{GroupTopic, Notice, publish},
     state::AppState,
 };
@@ -10,11 +11,15 @@ use uuid::Uuid;
 
 pub struct AnnouncementService {
     db: PgPool,
+    push_deliveries: Wakeup,
 }
 
 impl AnnouncementService {
     pub fn from_state(s: &AppState) -> Self {
-        Self { db: s.db.clone() }
+        Self {
+            db: s.db.clone(),
+            push_deliveries: s.push_deliveries.clone(),
+        }
     }
 
     /// Carries the read flag along so a client learns what is unread in the
@@ -81,6 +86,7 @@ impl AnnouncementService {
         Ok(())
     }
 
+    /// Posts the announcement and notifies the members on their devices.
     pub async fn create(
         &self,
         tenant_id: Uuid,
@@ -88,6 +94,8 @@ impl AnnouncementService {
         content: &DisplayText,
         important: bool,
     ) -> AppResult<AnnouncementDto> {
+        let mut tx = self.db.begin().await?;
+
         let announcement = sqlx::query_as!(
             AnnouncementDto,
             r#"INSERT INTO announcements (tenant_id, content, important, created_by)
@@ -99,15 +107,27 @@ impl AnnouncementService {
             important,
             user_id
         )
-        .fetch_one(&self.db)
+        .fetch_one(&mut *tx)
         .await?;
 
+        let notified = push::notification::announce(
+            &mut tx,
+            tenant_id,
+            user_id,
+            announcement.id,
+            content.as_str(),
+        )
+        .await?;
         publish(
-            &self.db,
+            &mut *tx,
             [Notice::group(tenant_id, GroupTopic::Announcements)],
         )
         .await?;
+        tx.commit().await?;
 
+        if notified {
+            self.push_deliveries.wake();
+        }
         Ok(announcement)
     }
 

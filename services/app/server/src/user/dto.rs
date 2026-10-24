@@ -103,6 +103,8 @@ pub struct UpdatePreferencesDto {
     pub schedule: Option<SchedulePreferencesDto>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dashboard: Option<DashboardPreferencesDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notifications: Option<NotificationPreferencesDto>,
 }
 
 /// When checked tasks leave the list for the archive. The task list query
@@ -153,6 +155,18 @@ pub struct DashboardPreferencesDto {
     pub tagline: Option<bool>,
 }
 
+/// What the account is notified of on its devices. Both are on until turned
+/// off; the push notifications read the stored names
+/// (`push::notification`), so they must not change.
+#[derive(Debug, Default, Deserialize, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NotificationPreferencesDto {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub announcements: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub schedule_changes: Option<bool>,
+}
+
 /// The settings as stored. Settings the user never changed are absent, and
 /// the client applies its defaults for them.
 #[derive(Debug, Default, Deserialize, Serialize, ToSchema)]
@@ -165,6 +179,7 @@ pub struct PreferencesDto {
     pub tasks: TaskPreferencesDto,
     pub schedule: SchedulePreferencesDto,
     pub dashboard: DashboardPreferencesDto,
+    pub notifications: NotificationPreferencesDto,
     pub dismissed_notices: Vec<DismissibleNotice>,
 }
 
@@ -230,6 +245,15 @@ mod tests {
             preferences.dismissed_notices,
             [DismissibleNotice::PrivateTasks]
         );
+    }
+
+    #[test]
+    fn notification_settings_keep_the_names_the_notifications_read() {
+        let changed = serde_json::json!({
+            "notifications": { "announcements": false, "scheduleChanges": true }
+        });
+        let dto: UpdatePreferencesDto = serde_json::from_value(changed.clone()).unwrap();
+        assert_eq!(serde_json::to_value(dto).unwrap(), changed);
     }
 
     #[test]

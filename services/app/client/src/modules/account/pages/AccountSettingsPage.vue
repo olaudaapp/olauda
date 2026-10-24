@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import {
+  Bell,
   CalendarDays,
   Home,
   Contrast,
@@ -27,6 +28,7 @@ import AccountSettingsAppearance from '@/modules/account/components/AccountSetti
 import AccountSettingsTasks from '@/modules/account/components/AccountSettingsTasks.vue';
 import AccountSettingsSchedule from '@/modules/account/components/AccountSettingsSchedule.vue';
 import AccountSettingsTodos from '@/modules/account/components/AccountSettingsTodos.vue';
+import AccountSettingsNotifications from '@/modules/account/components/AccountSettingsNotifications.vue';
 import AccountSettingsProfile from '@/modules/account/components/AccountSettingsProfile.vue';
 import AppLegalLinks from '@/shell/components/AppLegalLinks.vue';
 
@@ -72,6 +74,11 @@ const navItems = computed<NavListItem[]>(() => [
     id: 'todos',
     label: t('account.settings.todos.title'),
     icon: markRaw(Lock),
+  },
+  {
+    id: 'notifications',
+    label: t('account.settings.notifications.title'),
+    icon: markRaw(Bell),
   },
   {
     id: 'security',
@@ -206,6 +213,10 @@ useHeaderOverlay(() =>
           <AccountSettingsSchedule v-else-if="activeTab === 'schedule'" />
 
           <AccountSettingsTodos v-else-if="activeTab === 'todos'" />
+
+          <AccountSettingsNotifications
+            v-else-if="activeTab === 'notifications'"
+          />
         </div>
       </div>
     </template>

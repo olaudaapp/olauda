@@ -15,6 +15,8 @@ use std::sync::Arc;
 /// Separates the key the web sessions are sealed with from every other use of
 /// the server's encryption key.
 const SESSION_SEALING_CONTEXT: &str = "olauda/web-session/v1";
+/// Separates the key the push devices' secrets are sealed with.
+const PUSH_SEALING_CONTEXT: &str = "olauda/push-device/v1";
 
 #[derive(Clone)]
 pub struct AppState {
@@ -26,6 +28,10 @@ pub struct AppState {
     pub conversions: Wakeup,
     /// Wakes the sweep that deletes files nothing uses anymore.
     pub asset_sweep: Wakeup,
+    /// Wakes the sender of push notifications.
+    pub push_deliveries: Wakeup,
+    /// Seals the secrets the push devices share with the API.
+    pub push_secrets: SealingKey,
     pub hetzner: HetznerCloud,
     pub holidays: OpenHolidays,
     pub email: EmailService,
@@ -65,6 +71,7 @@ impl AppState {
         );
         let auth_server = AuthServerClient::new(http.clone(), &config.auth);
         let sessions = SealingKey::derive(&config.encryption_key, SESSION_SEALING_CONTEXT);
+        let push_secrets = SealingKey::derive(&config.encryption_key, PUSH_SEALING_CONTEXT);
 
         Ok(Self {
             db,
@@ -73,6 +80,8 @@ impl AppState {
             gotenberg,
             conversions: Wakeup::default(),
             asset_sweep: Wakeup::default(),
+            push_deliveries: Wakeup::default(),
+            push_secrets,
             hetzner,
             holidays,
             email,

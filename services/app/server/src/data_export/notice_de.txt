@@ -40,7 +40,8 @@ reports            Meldungen, die du abgegeben hast, und Meldungen zu Inhalten,
                    die du erstellt hast.
 security           Deine Passkeys, wann deine Wiederherstellungscodes erstellt
                    und benutzt wurden, deine Sitzungen (angemeldete Geräte) mit
-                   IP-Adressen und Browserkennung, Sicherheitsereignisse mit
+                   IP-Adressen und Browserkennung, die Geräte, die deine
+                   Push-Benachrichtigungen erhalten, Sicherheitsereignisse mit
                    IP-Adresse und Browserkennung (z. B. Anmeldungen und
                    fehlgeschlagene Anmeldeversuche, Änderungen an Passwort,
                    Passkeys und Zwei-Faktor-Authentifizierung, Erstellen einer
@@ -79,6 +80,10 @@ automatisch gelöscht, sobald die Aufgabe gelöscht wird, an der sie hängen.
 - Resend, Inc. (USA) verschickt E-Mails zu deinem Konto in unserem Auftrag.
 - Google erhält bei der Anmeldung mit Google die dafür nötigen Daten und
   verarbeitet sie in eigener Verantwortung.
+- Apple Inc. (USA) und Google stellen Push-Benachrichtigungen an die
+  Olauda-App auf deinen Geräten zu. Sie erhalten die Push-Adresse deines
+  Geräts und jede Benachrichtigung, so verschlüsselt, dass nur dein Gerät sie
+  lesen kann.
 - Microsoft erhält beim Öffnen einer Office-Datei in der Vorschau deine
   IP-Adresse, deine Browserkennung und die Adresse der Datei und verarbeitet
   sie in eigener Verantwortung.
@@ -92,7 +97,7 @@ Wir verkaufen keine Daten und geben sie nicht zu Werbezwecken weiter.
 Cloudinary und Resend sitzen in den USA. Die Übermittlung stützt sich auf den
 Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework,
 unter dem beide Unternehmen zertifiziert sind (Art. 45 DSGVO). Dasselbe gilt
-für Google und Microsoft, soweit sie Daten in die USA übermitteln.
+für Apple, Google und Microsoft, soweit sie Daten in die USA übermitteln.
 
 
 5. Speicherdauer
@@ -101,6 +106,8 @@ für Google und Microsoft, soweit sie Daten in die USA übermitteln.
 - Kontodaten, Gruppenmitgliedschaften, Kurswahl und private Aufgaben: bis du
   dein Konto löschst.
 - Sitzungen: etwa 7 Tage nach ihrer letzten Nutzung.
+- Geräte, die Push-Benachrichtigungen erhalten: bis du dich dort von der App
+  abmeldest, oder etwa 7 Tage nach ihrer letzten Nutzung.
 - Aktivitätsprotokoll: 28 Tage.
 - Sicherheitsereignisse: 90 Tage, auch wenn du dein Konto vorher löschst.
 - Aufgaben und Klausuren in Gruppen: 90 Tage nach dem Fälligkeitsdatum.
@@ -137,7 +144,8 @@ Eine automatisierte Entscheidungsfindung einschließlich Profiling
 
 - Zugangsgeheimnisse: den Hash deines Passworts, das Geheimnis der
   Zwei-Faktor-Authentifizierung, deine Wiederherstellungscodes, Sitzungs-Token,
-  Einladungs-Token sowie Codes zum Zurücksetzen des Passworts. Sie würden die Sicherheit deines Kontos
+  Einladungs-Token, Codes zum Zurücksetzen des Passworts sowie Push-Adressen
+  und Benachrichtigungsschlüssel deiner Geräte. Sie würden die Sicherheit deines Kontos
   gefährden, wenn die Datei in falsche Hände gerät. Ob sie vorhanden sind,
   steht in data.json (z. B. hasPassword, mfaEnabled).
 - Angaben über andere Personen: wer einen Inhalt von dir gemeldet hat und mit
