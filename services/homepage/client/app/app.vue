@@ -3,9 +3,13 @@ const { analyticsUrl, analyticsWebsiteId } = useRuntimeConfig().public;
 
 if (analyticsUrl && analyticsWebsiteId) {
   useHead({
-    script: [
-      { src: `${analyticsUrl}/script.js`, defer: true, 'data-website-id': analyticsWebsiteId },
-    ],
+    // The recorder reads which captures are on (heatmaps, replays) from
+    // Umami's website settings and reports under the tracker's session.
+    script: ['script.js', 'recorder.js'].map((file) => ({
+      src: `${analyticsUrl}/${file}`,
+      defer: true,
+      'data-website-id': analyticsWebsiteId,
+    })),
   });
 }
 </script>
