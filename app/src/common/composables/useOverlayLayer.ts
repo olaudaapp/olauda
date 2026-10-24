@@ -81,6 +81,17 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+/**
+ * Closes the overlay on top, as Escape does, for a back gesture such as
+ * Android's back button. `false` when none is open.
+ */
+export function dismissTopOverlay(): boolean {
+  const top = layers.at(-1);
+  if (!top) return false;
+  top.dismiss();
+  return true;
+}
+
 function focusInto(layer: Layer) {
   const element = layer.element();
   // Content that focuses a field of its own when it mounts keeps it.

@@ -236,6 +236,34 @@ Values are written as `NAME=value`, one per line. A value with spaces, `#`
 or `$` goes in single quotes: `EMAIL_FROM='Olauda <noreply@olauda.com>'`.
 After editing a `.env`, `olauda up <stack>` applies it.
 
+## Native apps
+
+**Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps on
+every push that changes `app/`, and on demand: a debug APK to install
+directly, a signed App Bundle for the Play Store once the upload key is set
+up, and an unsigned iOS build that shows the project compiles.
+
+- The version the API checks (`X-Client-Version`) is `version` in
+  `app/package.json`. Android takes its version name and code from it
+  (1.4.2 is code 1004002); in Xcode, set `MARKETING_VERSION` to the same.
+  Raise it before every store upload.
+- The Android upload key, made once and kept outside the repository:
+
+  ```bash
+  keytool -genkeypair -v -keystore olauda-upload.jks -alias olauda-upload \
+    -keyalg RSA -keysize 4096 -validity 10000
+  base64 -w0 olauda-upload.jks   # the value of ANDROID_UPLOAD_KEYSTORE_BASE64
+  ```
+
+  Repository → Settings → Secrets and variables → Actions → Secrets:
+  `ANDROID_UPLOAD_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS` (`olauda-upload`), `ANDROID_KEY_PASSWORD`. Google
+  Play's app signing re-signs what is uploaded with its own key.
+- The variables `ANDROID_CERT_SHA256` and `APPLE_TEAM_ID` (see
+  [GitHub](#github)) let the app's domain vouch for the apps, so sign-ins
+  return into them. Both need a deployment of the platform stack to take
+  effect.
+
 ## Setting up a new server
 
 1. Point the domains' DNS records to the server. In the Hetzner Cloud

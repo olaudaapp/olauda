@@ -1,0 +1,40 @@
+import { watch } from 'vue';
+import { useRouter } from 'vue-router';
+import { isNativeApp } from '@/api/platform';
+import { dismissTopOverlay } from '@/common/composables/useOverlayLayer';
+import { useTheme } from '@/common/composables/useTheme';
+
+/**
+ * What only the native apps need from the frame around every page: system
+ * bars whose icons stay readable on the app's theme, which may differ from
+ * the device's, and Android's back button, which closes the overlay on top
+ * before it goes back and leaves the app last.
+ */
+export function useNativeShell(): void {
+  if (!isNativeApp) return;
+  const router = useRouter();
+  const { appliedThemeClass } = useTheme();
+
+  void (async () => {
+    const [{ App }, { SystemBars, SystemBarsStyle }] = await Promise.all([
+      import('@capacitor/app'),
+      import('@capacitor/core'),
+    ]);
+
+    watch(
+      appliedThemeClass,
+      (theme) =>
+        void SystemBars.setStyle({
+          style:
+            theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+        }),
+      { immediate: true },
+    );
+
+    void App.addListener('backButton', ({ canGoBack }) => {
+      if (dismissTopOverlay()) return;
+      if (canGoBack) router.back();
+      else void App.exitApp();
+    });
+  })();
+}

@@ -7,6 +7,14 @@ const config: CapacitorConfig = {
   appId: 'com.olauda.app',
   appName: 'Olauda',
   webDir: 'dist',
+  plugins: {
+    // The app draws under the system bars (viewport-fit=cover) and keeps its
+    // content clear of them with env(safe-area-inset-*).
+    SystemBars: {
+      insetsHandling: 'css',
+      initialViewportFitValueHint: 'cover',
+    },
+  },
 };
 
 export default config;

@@ -1,0 +1,124 @@
+name: Native Apps
+
+# Builds the iOS and Android apps (app/ios, app/android) from the web app
+# built with VITE_CLIENT=native. Android yields a debug APK to install
+# directly and, once the upload key is set up, a signed App Bundle for the
+# Play Store. iOS is compiled for the simulator without signing, which shows
+# the project builds; store builds need a signing certificate, see
+# deploy/README.md.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "app/**"
+      - ".github/workflows/native-apps.yaml"
+  workflow_dispatch:
+
+concurrency:
+  group: native-apps-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Baked into the bundle like the web app's, but absolute: the apps load it
+  # from capacitor://localhost or https://localhost.
+  VITE_CLIENT: native
+  VITE_API_URL: ${{ vars.VITE_API_URL }}
+  VITE_APP_URL: ${{ vars.VITE_APP_URL }}
+  VITE_AUTH_URL: ${{ vars.VITE_AUTH_URL }}
+  VITE_HOMEPAGE_URL: ${{ vars.VITE_HOMEPAGE_URL }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      HAS_UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 != '' }}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the web app and copy it into the project
+        run: pnpm exec vite build && pnpm exec cap sync android
+
+      - name: Debug APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: olauda-android-debug
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+
+      # Only with the upload key in the repository's secrets (see
+      # deploy/README.md); without it the bundle would be unsigned.
+      - name: Signed App Bundle
+        id: bundle
+        env:
+          ANDROID_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        if: env.HAS_UPLOAD_KEY == 'true'
+        working-directory: app/android
+        run: |
+          keystore="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$ANDROID_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          ANDROID_KEYSTORE_PATH="$keystore" ./gradlew bundleRelease
+          rm -f "$keystore"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.bundle.outcome == 'success'
+        with:
+          name: olauda-android-release
+          path: app/android/app/build/outputs/bundle/release/app-release.aab
+
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: app/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the web app and copy it into the project
+        run: pnpm exec vite build && pnpm exec cap sync ios
+
+      - name: Compile for the simulator, unsigned
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -target App -configuration Debug \
+            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
