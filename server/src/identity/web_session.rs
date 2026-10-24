@@ -7,6 +7,7 @@
 
 use super::client::{RefreshFailure, TokenResponse};
 use crate::{
+    common::client::ClientInfo,
     config::{SESSION_COOKIE, WEB_SESSION_TTL, chrono_ttl},
     error::{AppError, AppResult},
     state::AppState,
@@ -101,7 +102,7 @@ pub async fn find(db: &PgPool, token: &str) -> AppResult<Option<StoredSession>> 
 /// Renews the session's access token at the authorization server. The row
 /// stays locked while it does, so parallel refreshes of one session wait
 /// for the first instead of rotating the refresh token twice.
-pub async fn refresh(state: &AppState, token: &str) -> AppResult<()> {
+pub async fn refresh(state: &AppState, token: &str, client: &ClientInfo) -> AppResult<()> {
     let mut tx = state.db.begin().await?;
 
     let session = sqlx::query!(
@@ -126,7 +127,7 @@ pub async fn refresh(state: &AppState, token: &str) -> AppResult<()> {
         .and_then(|bytes| String::from_utf8(bytes).ok())
         .ok_or_else(|| AppError::internal("A web session's refresh token does not open"))?;
 
-    let renewed = match state.auth_server.refresh(&refresh_token).await {
+    let renewed = match state.auth_server.refresh(&refresh_token, client).await {
         Ok(renewed) => renewed,
         Err(RefreshFailure::Ended) => {
             sqlx::query!(r#"DELETE FROM web_sessions WHERE id = $1"#, session.id)

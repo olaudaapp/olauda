@@ -100,7 +100,12 @@ impl Config {
             recovery_code_key: optional("AUTH_RECOVERY_CODE_KEY")
                 .unwrap_or_else(|| key_pepper.clone()),
             key_pepper,
-            resend_api_key: require("RESEND_API_KEY")?,
+            // Development logs the emails it cannot send; production must send them.
+            resend_api_key: if is_production {
+                require("RESEND_API_KEY")?
+            } else {
+                optional("RESEND_API_KEY").unwrap_or_default()
+            },
             email_from: std::env::var("EMAIL_FROM")
                 .unwrap_or_else(|_| "Olauda <noreply@olauda.com>".into()),
             geoip_service_url: std::env::var("GEOIP_SERVICE_URL")

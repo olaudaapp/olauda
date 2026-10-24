@@ -69,10 +69,15 @@ async fn main() -> anyhow::Result<()> {
 
     info!("Authorization server listening on {addr}");
 
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await
-        .context("Server error")?;
+    // The peer's address is what rate limits fall back to without a
+    // forwarding header, as for the calls between the two servers.
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await
+    .context("Server error")?;
 
     Ok(())
 }

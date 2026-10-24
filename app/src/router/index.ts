@@ -60,10 +60,11 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   // Where the native apps are opened after signing in. A browser without
-  // the app opens it as a page; the code it carries is only the app's.
+  // the app opens it as a page; the code it carries is only the app's and
+  // is dropped from the address.
   {
     path: '/app/callback',
-    redirect: { name: 'groups' },
+    redirect: () => ({ name: 'groups', query: {} }),
   },
   {
     path: '/maintenance',
