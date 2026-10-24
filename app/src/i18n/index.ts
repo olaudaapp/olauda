@@ -69,6 +69,25 @@ export function loadLocale(locale: SupportedLocale): Promise<void> {
   return loading;
 }
 
+let requestedLocale: SupportedLocale | null = null;
+
+/**
+ * Shows the app in `locale` once its messages are in, and keeps the choice
+ * for the next visit. A later switch that finishes first wins.
+ */
+export async function switchLocale(locale: SupportedLocale): Promise<void> {
+  requestedLocale = locale;
+  await loadLocale(locale);
+  if (requestedLocale !== locale) return;
+  i18n.global.locale.value = locale;
+  try {
+    localStorage.setItem(LOCALE_KEY, locale);
+  } catch {
+    // Without storage the choice lasts until the page is left.
+  }
+  document.documentElement.setAttribute('lang', locale);
+}
+
 /** Resolves once the language the app starts in can be shown. */
 export const initialLocaleReady = loadLocale(initialLocale);
 

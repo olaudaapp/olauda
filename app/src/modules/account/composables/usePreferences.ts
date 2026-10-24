@@ -3,19 +3,7 @@ import api, { unwrap } from '@/api/client';
 import type { PreferencesDto, UpdatePreferencesDto } from '@/api/schema';
 import { useTheme, type ThemeMode } from '@/common/composables/useTheme';
 import { useSession } from '@/modules/auth/composables/useSession';
-import i18n, { type SupportedLocale, LOCALE_KEY, loadLocale } from '@/i18n';
-
-let requestedLanguage: SupportedLocale | null = null;
-
-async function applyLanguage(language: SupportedLocale): Promise<void> {
-  requestedLanguage = language;
-  await loadLocale(language);
-  // A later switch may have finished first while this one was loading.
-  if (requestedLanguage !== language) return;
-  i18n.global.locale.value = language;
-  localStorage.setItem(LOCALE_KEY, language);
-  document.documentElement.setAttribute('lang', language);
-}
+import i18n, { type SupportedLocale, switchLocale } from '@/i18n';
 
 /** Saves a change to the account's preferences. */
 export function savePreferences(
@@ -44,7 +32,7 @@ export function usePreferences() {
   }
 
   function setLanguage(language: SupportedLocale): void {
-    void applyLanguage(language);
+    void switchLocale(language);
     persist({ language });
   }
 
@@ -55,7 +43,7 @@ export function usePreferences() {
   }: PreferencesDto): Promise<void> {
     if (theme && theme !== currentTheme.value) applyTheme(theme);
     if (language && language !== currentLanguage.value) {
-      await applyLanguage(language);
+      await switchLocale(language);
     }
   }
 
