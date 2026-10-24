@@ -3,11 +3,14 @@ name: Native Apps
 # Builds the iOS and Android apps (app/client/ios, app/client/android) from
 # the app built with VITE_CLIENT=native. Every build gets the next version
 # (app/client/scripts/bump-version.mjs), committed to main first, so each
-# build can be told apart and the API reads its age off its number. Android
-# yields a debug APK to install directly and, once the upload key is set up,
-# a signed App Bundle for the Play Store. iOS is compiled for the simulator
-# without signing, which shows the project builds; store builds need a
-# signing certificate, see deploy/README.md.
+# build can be told apart and the API reads its age off its number. Each
+# platform yields a store build (com.olauda.app) and a debug build
+# (com.olauda.app.debug) that installs beside it and signs in on its own
+# link. Android: a debug APK to install directly, signed with the team's
+# debug key, and a signed App Bundle for the Play Store. iOS: both builds
+# uploaded to TestFlight once the App Store Connect API key is set up, and
+# until then a simulator build without signing, which shows the project
+# compiles. What to set up: deploy/README.md, "Native apps".
 on:
   push:
     branches: ["main"]
@@ -104,9 +107,22 @@ jobs:
       - name: Build the web app and copy it into the project
         run: pnpm exec vite build && pnpm exec cap sync android
 
+      # Without the team's debug key, the APK is signed with the runner's own,
+      # which the app's domain does not vouch for: sign-ins then open in the
+      # browser instead of returning to the app.
       - name: Debug APK
+        env:
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         working-directory: app/client/android
-        run: ./gradlew assembleDebug
+        run: |
+          if [ -n "$ANDROID_DEBUG_KEYSTORE_BASE64" ]; then
+            export ANDROID_DEBUG_KEYSTORE_PATH="$RUNNER_TEMP/debug.jks"
+            printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_DEBUG_KEYSTORE_PATH"
+          else
+            echo "::warning::ANDROID_DEBUG_KEYSTORE_BASE64 is not set; sign-ins will not return to this debug APK."
+          fi
+          ./gradlew assembleDebug
+          rm -f "$RUNNER_TEMP/debug.jks"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -139,6 +155,8 @@ jobs:
   ios:
     needs: version
     runs-on: macos-latest
+    env:
+      HAS_SIGNING: ${{ secrets.APP_STORE_CONNECT_API_KEY != '' && vars.APPLE_TEAM_ID != '' }}
     defaults:
       run:
         working-directory: app/client
@@ -163,7 +181,38 @@ jobs:
         run: pnpm exec vite build && pnpm exec cap sync ios
 
       - name: Compile for the simulator, unsigned
+        if: env.HAS_SIGNING != 'true'
         working-directory: app/client/ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+
+      # Xcode signs in the cloud with the API key (-allowProvisioningUpdates):
+      # it registers the app ids, creates the profiles and needs no
+      # certificate in the repository. Release is the store app, Debug the
+      # debug build; ExportOptions.plist uploads each to its app in TestFlight.
+      - name: Archive both builds and upload them to TestFlight
+        if: env.HAS_SIGNING == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        working-directory: app/client/ios/App
+        run: |
+          key="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$APP_STORE_CONNECT_API_KEY" > "$key"
+          signing=(-allowProvisioningUpdates
+            -authenticationKeyPath "$key"
+            -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID"
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_API_ISSUER_ID")
+          for configuration in Release Debug; do
+            archive="$RUNNER_TEMP/$configuration.xcarchive"
+            xcodebuild archive -project App.xcodeproj -scheme App \
+              -configuration "$configuration" -destination 'generic/platform=iOS' \
+              -archivePath "$archive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" "${signing[@]}"
+            xcodebuild -exportArchive -archivePath "$archive" \
+              -exportOptionsPlist ../ExportOptions.plist \
+              -exportPath "$RUNNER_TEMP/$configuration" "${signing[@]}"
+          done

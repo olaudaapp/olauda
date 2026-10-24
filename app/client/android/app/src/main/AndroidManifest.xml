@@ -23,7 +23,7 @@
             </intent-filter>
 
             <!-- Where a sign-in in the system browser comes back
-                 (src/api/nativeSession.ts). Verified against the domain's
+                 (src/api/nativeSession.ts), per build type (build.gradle). Verified against the domain's
                  assetlinks.json (nginx/render-app-links.sh), so no other app can claim it. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -32,7 +32,7 @@
                 <data
                     android:scheme="https"
                     android:host="app.olauda.com"
-                    android:path="/app/callback" />
+                    android:path="${signInCallbackPath}" />
             </intent-filter>
 
         </activity>

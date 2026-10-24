@@ -18,7 +18,8 @@ pub enum ClientKind {
 pub struct Client {
     pub id: &'static str,
     pub kind: ClientKind,
-    pub redirect_uri: String,
+    /// Where codes may be sent, compared exactly (RFC 9700 section 2.1).
+    pub redirect_uris: Vec<String>,
     /// Where `/logout` may send the browser afterwards.
     pub post_logout_redirect_uri: Option<String>,
     /// Whether it may get a service token for itself.
@@ -31,20 +32,26 @@ pub struct Clients {
     native: Client,
 }
 
+impl Client {
+    pub fn accepts_redirect_uri(&self, redirect_uri: &str) -> bool {
+        self.redirect_uris.iter().any(|known| known == redirect_uri)
+    }
+}
+
 impl Clients {
     pub fn from_config(config: &Config) -> Self {
         Self {
             api: Client {
                 id: API_CLIENT_ID,
                 kind: ClientKind::Confidential,
-                redirect_uri: config.api_redirect_uri(),
+                redirect_uris: vec![config.api_redirect_uri()],
                 post_logout_redirect_uri: Some(format!("{}/", config.app_origin)),
                 service_scopes: &[ACCOUNTS_SCOPE],
             },
             native: Client {
                 id: NATIVE_CLIENT_ID,
                 kind: ClientKind::Public,
-                redirect_uri: config.native_redirect_uri(),
+                redirect_uris: config.native_redirect_uris(),
                 post_logout_redirect_uri: None,
                 service_scopes: &[],
             },
@@ -80,6 +87,19 @@ mod tests {
             ClientKind::Public
         );
         assert!(clients.find("someone-else").is_none());
+    }
+
+    #[test]
+    fn redirect_uris_match_exactly() {
+        let clients = Clients::from_config(&Config::for_tests());
+        let native = clients.find(NATIVE_CLIENT_ID).unwrap();
+        let app_origin = &Config::for_tests().app_origin;
+
+        assert!(native.accepts_redirect_uri(&format!("{app_origin}/app/callback")));
+        assert!(native.accepts_redirect_uri(&format!("{app_origin}/app/debug/callback")));
+        assert!(!native.accepts_redirect_uri(&format!("{app_origin}/app/callback/")));
+        assert!(!native.accepts_redirect_uri(&format!("{app_origin}/app/callback?x=1")));
+        assert!(!native.accepts_redirect_uri("https://attacker.example/app/callback"));
     }
 
     #[test]
