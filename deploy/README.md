@@ -264,10 +264,6 @@ Setting it up, once:
    `NUXT_PUBLIC_ANALYTICS_URL=https://analytics.olauda.com`; then
    `olauda up homepage`. The homepage reads both at start, so no build is
    needed.
-6. In the website's settings, Replays & Heatmaps: heatmaps on, replays off.
-   The homepage loads Umami's recorder beside the tracker, which takes these
-   settings from Umami; the privacy policy describes heatmaps only, so
-   replays need it changed first.
 
 ## Native apps
 
