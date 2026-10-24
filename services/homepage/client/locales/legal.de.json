@@ -123,7 +123,7 @@
           "title": "Reichweitenmessung",
           "paragraphs": [
             "Um zu verstehen, welche Seiten genutzt werden, zählen wir Besuche dieser Website mit Umami, einer Open-Source-Software, die wir selbst auf unseren Servern bei Hetzner in Deutschland betreiben. Die Daten gehen an niemanden sonst. In der App messen wir die Nutzung nicht.",
-            "Erfasst werden die aufgerufene Seite und ihr Titel, die verweisende Seite, Browser, Betriebssystem, Gerätetyp, Bildschirmgröße, Sprache sowie Land, Region und Stadt. Bei einem zufälligen Teil der Besuche erfasst Umami außerdem, an welche Stelle einer Seite geklickt und wie weit gescrollt wird, damit wir sehen, welche Teile einer Seite genutzt werden (Heatmap). Eingaben, Bildschirmaufnahmen oder Mausbewegungen werden nicht erfasst.",
+            "Erfasst werden die aufgerufene Seite und ihr Titel, die verweisende Seite, Browser, Betriebssystem, Gerätetyp, Bildschirmgröße, Sprache sowie Land, Region und Stadt.",
             "Umami setzt keine Cookies und verfolgt dich nicht über andere Websites hinweg. Deine IP-Adresse wird nicht gespeichert: Umami verwendet sie nur, um den ungefähren Ort zu bestimmen und die Aufrufe eines Besuchs zusammenzufassen. Wir sehen nur zusammengefasste Statistiken.",
             "Rechtsgrundlage ist unser berechtigtes Interesse daran, unser Angebot zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Du kannst dem jederzeit widersprechen."
           ]
