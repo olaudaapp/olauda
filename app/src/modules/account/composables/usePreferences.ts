@@ -3,9 +3,15 @@ import api, { unwrap } from '@/api/client';
 import type { PreferencesDto, UpdatePreferencesDto } from '@/api/schema';
 import { useTheme, type ThemeMode } from '@/common/composables/useTheme';
 import { useSession } from '@/modules/auth/composables/useSession';
-import i18n, { type SupportedLocale, LOCALE_KEY } from '@/i18n';
+import i18n, { type SupportedLocale, LOCALE_KEY, loadLocale } from '@/i18n';
 
-function applyLanguage(language: SupportedLocale): void {
+let requestedLanguage: SupportedLocale | null = null;
+
+async function applyLanguage(language: SupportedLocale): Promise<void> {
+  requestedLanguage = language;
+  await loadLocale(language);
+  // A later switch may have finished first while this one was loading.
+  if (requestedLanguage !== language) return;
   i18n.global.locale.value = language;
   localStorage.setItem(LOCALE_KEY, language);
   document.documentElement.setAttribute('lang', language);
@@ -38,15 +44,18 @@ export function usePreferences() {
   }
 
   function setLanguage(language: SupportedLocale): void {
-    applyLanguage(language);
+    void applyLanguage(language);
     persist({ language });
   }
 
   /** Applies what the account saved, e.g. on another device. */
-  function syncFromBackend({ theme, language }: PreferencesDto): void {
+  async function syncFromBackend({
+    theme,
+    language,
+  }: PreferencesDto): Promise<void> {
     if (theme && theme !== currentTheme.value) applyTheme(theme);
     if (language && language !== currentLanguage.value) {
-      applyLanguage(language);
+      await applyLanguage(language);
     }
   }
 

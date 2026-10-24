@@ -6,7 +6,7 @@ import { queryClient } from '@/api/queryClient';
 import '@/assets/css/style.css';
 import router from '@/router';
 import { useTheme } from '@/common/composables/useTheme';
-import i18n from '@/i18n';
+import i18n, { initialLocaleReady } from '@/i18n';
 import { loadAnalytics } from '@/shell/utils/analytics';
 import VWave from 'v-wave';
 
@@ -32,5 +32,9 @@ app.config.errorHandler = (err, instance, info) => {
   console.error('Info:', info);
 };
 
-app.mount('#app');
-loadAnalytics();
+// Mounted once the messages are in, so nothing renders as raw keys; the
+// router's first navigation has already started meanwhile.
+void initialLocaleReady.then(() => {
+  app.mount('#app');
+  loadAnalytics();
+});

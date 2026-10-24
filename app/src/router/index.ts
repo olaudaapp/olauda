@@ -4,7 +4,7 @@ import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useLoadingBar } from '@/shell/composables/useLoadingBar';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import i18n from '@/i18n';
+import i18n, { initialLocaleReady } from '@/i18n';
 import { useInvite } from '@/modules/groups/composables/useInvite';
 import {
   consumePendingInvite,
@@ -509,7 +509,9 @@ async function joinPendingInvite(token: string): Promise<RouteLocationRaw> {
 router.beforeEach(async (to, from) => {
   if (to.path !== from.path) start();
 
-  if (!isAuthReady.value) await initAuth();
+  // The messages load alongside the session, so the page title below is
+  // translated without either waiting for the other.
+  if (!isAuthReady.value) await Promise.all([initAuth(), initialLocaleReady]);
 
   // The app shows the unreachable notice instead of any page; redirecting to
   // the login page would tell a signed-in user they had been signed out.
