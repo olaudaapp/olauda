@@ -3,7 +3,7 @@
 The authorization server's migrations, its database image and its backup
 image. It holds the credentials (password hashes, second factors, passkeys),
 so it runs as a database of its own on a network only the authorization
-server joins; the API never reaches it. How the database stack is deployed
+server joins; the API never reaches it. How its stack (`deploy/auth-db/`) is deployed
 is in [`deploy/README.md`](../../deploy/README.md).
 
 | Image | Source | Contents |
@@ -11,11 +11,11 @@ is in [`deploy/README.md`](../../deploy/README.md).
 | `ghcr.io/jacullmann/olauda-auth-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron loaded for the `postgres` database |
 | `ghcr.io/jacullmann/olauda-auth-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
 
-Both are built by `.github/workflows/deploy-database.yaml`. The image and the
+Both are built by `.github/workflows/deploy-auth-db.yaml`. The image and the
 backup are copies of the API's (`app/db/`), kept apart so either domain can
 change its own; `app/db/README.md` describes how backups, restores and major
-upgrades work, which applies here with the `auth-postgres` and `auth-backup`
-services and the `AUTH_*` variables.
+upgrades work, which applies here with the `auth-db` stack and its `AUTH_*`
+variables, and with the auth stack in place of the app stack.
 
 ## Cleanup jobs
 

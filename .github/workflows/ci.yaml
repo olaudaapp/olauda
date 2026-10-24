@@ -44,7 +44,9 @@ jobs:
           APP_DOMAIN: app.example.com
           AUTH_DOMAIN: auth.example.com
           HOMEPAGE_DOMAINS: example.com, www.example.com
+        # The proxy network belongs to the server, which `olauda` creates.
         run: |
+          docker network create olauda-proxy
           docker compose --file deploy/proxy/compose.yaml run --rm --no-deps --no-TTY \
             caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 

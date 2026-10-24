@@ -1,0 +1,77 @@
+# The auth stack (auth/): the authorization server and its auth client on the
+# auth domain: sign-in, credentials and the tokens the API accepts. Stateless;
+# its database is the auth-db stack. See deploy/README.md and
+# docs/auth-architecture.md.
+#
+# Networks, all created by `olauda` on the server: the proxy's for the auth
+# domain, the authorization server's own database network, which nothing else
+# joins, and `olauda-services`, on which it reaches the API (session notices)
+# and the GeoIP service, and the API reaches its token endpoint and service
+# API. Caddy keeps `/internal` from the internet. The stack's own `default`
+# network reaches the internet (Google, Resend).
+
+services:
+  server:
+    image: ghcr.io/jacullmann/olauda-auth-server:${AUTH_SERVER_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: ${AUTH_DATABASE_URL:?}
+      AUTH_ISSUER: ${AUTH_ISSUER:?}
+      APP_ORIGIN: ${APP_ORIGIN:?}
+      API_ORIGIN: ${API_ORIGIN:?}
+      # Where it tells the API about sessions that started or ended.
+      API_INTERNAL_URL: http://olauda-app-server:3000
+      AUTH_SIGNING_KEYS: ${AUTH_SIGNING_KEYS:?}
+      API_CLIENT_PUBLIC_KEYS: ${API_CLIENT_PUBLIC_KEYS:?}
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:?}
+      AUTH_ENCRYPTION_KEY: ${AUTH_ENCRYPTION_KEY:?}
+      AUTH_KEY_PEPPER: ${AUTH_KEY_PEPPER:?}
+      PASSWORD_RESET_JWT_SECRET: ${PASSWORD_RESET_JWT_SECRET:?}
+      MFA_PENDING_JWT_SECRET: ${MFA_PENDING_JWT_SECRET:?}
+      OAUTH_PENDING_JWT_SECRET: ${OAUTH_PENDING_JWT_SECRET:?}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:?}
+      EMAIL_FROM: "${EMAIL_FROM:-Olauda <noreply@olauda.com>}"
+      GEOIP_SERVICE_URL: http://olauda-geoip:8080
+    networks:
+      default:
+      proxy:
+        aliases: [olauda-auth-server]
+      services:
+        aliases: [olauda-auth-server]
+      auth-db:
+    # Like the API: listening means migrated.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  # The static half of the auth domain.
+  client:
+    image: ghcr.io/jacullmann/olauda-auth-client:${AUTH_CLIENT_IMAGE_TAG:?}
+    restart: unless-stopped
+    networks:
+      proxy:
+        aliases: [olauda-auth-client]
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  default:
+  proxy:
+    name: olauda-proxy
+    external: true
+  services:
+    name: olauda-services
+    external: true
+  auth-db:
+    name: olauda-auth-database
+    external: true

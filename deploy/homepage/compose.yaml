@@ -1,0 +1,25 @@
+# The homepage stack (homepage/): olauda.com, rendered by Nuxt. See
+# deploy/README.md.
+
+services:
+  client:
+    image: ghcr.io/jacullmann/olauda-homepage-client:${HOMEPAGE_CLIENT_IMAGE_TAG:?}
+    restart: unless-stopped
+    environment:
+      NUXT_PUBLIC_APP_URL: ${NUXT_PUBLIC_APP_URL:-https://app.olauda.com}
+      NUXT_PUBLIC_API_URL: ${NUXT_PUBLIC_API_URL:-}
+    networks:
+      default:
+      proxy:
+        aliases: [olauda-homepage]
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3001/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  default:
+  proxy:
+    name: olauda-proxy
+    external: true

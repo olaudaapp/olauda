@@ -2,6 +2,8 @@
 # Prepares a server to run Olauda, or brings an existing one up to date: the
 # `deploy` user GitHub Actions connects as, the `olauda` command beside this
 # script, a directory per stack, and the host settings the stacks rely on.
+# The shared networks and the databases' volumes are created by `olauda`
+# when a stack that needs them is deployed.
 # Safe to run again; it never touches a stack's secrets or a running stack.
 #
 # Run as root, from a copy of deploy/host on the server:
@@ -10,7 +12,7 @@
 set -euo pipefail
 
 readonly ROOT=/srv/olauda
-readonly STACKS=(proxy database converter platform)
+readonly STACKS=(proxy converter app-db auth-db app auth geoip homepage)
 readonly DEPLOY_USER=deploy
 
 [ "$(id -u)" -eq 0 ] || { echo "Run as root." >&2; exit 1; }
@@ -96,4 +98,4 @@ for stack in "${STACKS[@]}"; do
   done
 done
 
-echo "Done. Fill in the secrets in $ROOT/<stack>/.env (see deploy/README.md)."
+echo "Done. Fill in the secrets in $ROOT/<stack>/.env as each stack's .env.example describes (see deploy/README.md)."

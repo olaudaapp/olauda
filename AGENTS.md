@@ -23,13 +23,14 @@ auth/               identity and sign-in
   db/               its Postgres: migrations, image, backup
 homepage/client/    olauda.com (Nuxt, with its own server rendering)
 geoip/server/       the GeoIP lookup the authorization server asks (Rust)
-deploy/             the Compose stacks and the server's scripts
+deploy/             a Compose stack per domain part (app, app-db, auth, auth-db, geoip, homepage), proxy, converter, the server's scripts
 docs/
 ```
 
 - Domains share no code. A building block two of them need (a component, a composable, token verification, a DTO) is copied, and each copy belongs to its domain from then on. Delete from a copy what its domain does not use.
 - What crosses a domain is a contract, never a module: the authorization server's `auth/server/openapi.json`. The API's copies of its types are tested against it (`identity::service_api`'s contract test), and the app generates `src/api/authSchema.d.ts` from it for the native apps' token requests.
 - A new service or app gets a domain folder with the parts it has (`client/`, `server/`, `db/`), not a folder per technology.
+- Each domain deploys as a stack of its own, and its database as another, so a release never restarts a database or another domain. A stack declares its variables in `deploy/<stack>/.env.example` and holds only its own secrets. Networks between stacks and database volumes belong to the server (`deploy/host/olauda` creates them); stacks name them as external, never own them.
 - Names say which part is meant: the auth client (`auth/client`), the authorization server or AS (`auth/server`). "Login" means signing in itself only (the login page, `/auth/login`), never the auth domain or its pages.
 
 ## Rust backend

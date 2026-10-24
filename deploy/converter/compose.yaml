@@ -1,6 +1,6 @@
 # The converter stack: Gotenberg, which turns office documents into PDFs with
 # LibreOffice. LibreOffice opens files any member uploaded, so it runs on its
-# own, apart from the database and the app's secrets, and may not fetch
+# own, apart from the databases and the app's secrets, and may not fetch
 # anything a document links to. See deploy/README.md.
 
 services:
@@ -35,7 +35,8 @@ services:
       start_period: 30s
 
 networks:
-  # The platform's server joins this network to send documents.
+  # Created internal by `olauda`, with no route to the internet; the API
+  # joins it to send documents.
   converter:
     name: olauda-converter
-    internal: true
+    external: true

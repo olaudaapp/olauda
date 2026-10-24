@@ -2,7 +2,7 @@
 
 The API's migrations, its database image, its backup image and how the
 database maintains itself. The authorization server's database is
-`auth/db/`. How the database stack is deployed is in
+`auth/db/`. How its stack (`deploy/app-db/`) is deployed is in
 [`deploy/README.md`](../../deploy/README.md).
 
 Database maintenance (expired tokens and invites, expired MFA pendings, and
@@ -18,7 +18,7 @@ with multi-hour intervals would almost never fire there.
 | `ghcr.io/jacullmann/olauda-app-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron loaded for the `postgres` database |
 | `ghcr.io/jacullmann/olauda-app-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
 
-Both are built by `.github/workflows/deploy-database.yaml` and tagged with
+Both are built by `.github/workflows/deploy-app-db.yaml` and tagged with
 the commit they were built from (`sha-<commit>`).
 
 ## Cleanup jobs
@@ -71,7 +71,7 @@ The passphrase (`BACKUP_ENCRYPTION_PASSPHRASE`) is the only way to read a
 backup. Keep a copy outside the server, for example in a password manager:
 without it, every backup is lost along with the server.
 
-In the backup container, which `olauda compose database exec backup sh` opens
+In the backup container, which `olauda compose app-db exec backup sh` opens
 on the server:
 
 ```bash
@@ -80,9 +80,9 @@ olauda-backup list                 # the stored backups
 olauda-backup restore <name>       # replaces the database's content with a backup
 ```
 
-`restore` overwrites the current data. Stop the platform stack first
-(`olauda compose platform stop`), so nothing writes in between, and start it
-again afterwards (`olauda up platform`).
+`restore` overwrites the current data. Stop the app stack first
+(`olauda compose app stop`), so nothing writes in between, and start it
+again afterwards (`olauda up app`).
 
 ## Audit log
 
@@ -117,9 +117,10 @@ SELECT * FROM public.background_job_backlog();
 A new major version cannot read the old one's data directory, so the data
 moves through a backup:
 
-1. `olauda-backup now`, then stop the platform stack.
+1. `olauda-backup now`, then stop the app stack.
 2. In `Dockerfile` and `backup/Dockerfile`, bump `FROM postgres:NN` and the
    `postgresql-NN-cron` package.
-3. Deploy the database stack with a fresh volume (rename `postgres-data` in
-   `deploy/database/compose.yaml`), then `olauda-backup restore <name>`.
-4. Start the platform stack again.
+3. Deploy the app-db stack with a fresh volume (a new `name` for the `data`
+   volume in `deploy/app-db/compose.yaml`; `olauda` creates it empty), then
+   `olauda-backup restore <name>`.
+4. Start the app stack again.
