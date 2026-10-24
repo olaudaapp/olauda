@@ -17,4 +17,6 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_security_stats))
         .routes(routes!(get_sign_in_days))
         .routes(routes!(set_access_controls))
+        .routes(routes!(search_events))
+        .routes(routes!(get_job_backlog))
 }

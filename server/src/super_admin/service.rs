@@ -30,7 +30,9 @@ use reqwest::Method;
 use serde_json::json;
 use shared::{
     account::SessionInfo,
-    service::{AccountIdsDto, AccountSecurityStatsDto, AccountSummaryDto, SignInDayDto},
+    service::{
+        AccountIdsDto, AccountSecurityStatsDto, AccountSummaryDto, JobBacklogDto, SignInDayDto,
+    },
 };
 use sqlx::PgPool;
 use std::collections::HashMap;
@@ -406,15 +408,26 @@ impl SuperAdminService {
     /// Whether each scheduled background job keeps up, judged by the rows it should
     /// already have removed. That is what the retention promised in the privacy
     /// policy depends on, and unlike pg_cron's run history (the `cron` schema)
-    /// it exists in every environment, including ones without pg_cron.
+    /// it exists in every environment, including ones without pg_cron. The
+    /// authorization server's jobs follow the API's.
     pub async fn get_background_jobs(&self) -> AppResult<Vec<BackgroundJobDto>> {
-        let jobs = sqlx::query_as!(
+        let local = sqlx::query_as!(
             BackgroundJobDto,
             r#"SELECT job AS "job!", overdue AS "overdue_count!" FROM background_job_backlog()"#
         )
-        .fetch_all(&self.db)
-        .await?;
+        .fetch_all(&self.db);
+        let remote = self.auth_server.call::<(), Vec<JobBacklogDto>>(
+            Method::GET,
+            "/background-jobs",
+            None,
+            None,
+        );
+        let (mut jobs, remote) = tokio::try_join!(async { Ok(local.await?) }, remote)?;
 
+        jobs.extend(remote.into_iter().map(|job| BackgroundJobDto {
+            job: job.job,
+            overdue_count: job.overdue_count,
+        }));
         Ok(jobs)
     }
 

@@ -625,6 +625,18 @@
       "database-backup": {
         "label": "Database Backup",
         "rule": "Daily, encrypted, kept for 30 days"
+      },
+      "cleanup-auth-state": {
+        "label": "Sign-In Data",
+        "rule": "Expired sign-ins, codes, and checks; revoked sessions after 7 days"
+      },
+      "cleanup-auth-security-events": {
+        "label": "Sign-In Security Events",
+        "rule": "Older than 90 days"
+      },
+      "auth-database-backup": {
+        "label": "Sign-In Database Backup",
+        "rule": "Daily, encrypted, kept for 30 days"
       }
     },
     "errors": {

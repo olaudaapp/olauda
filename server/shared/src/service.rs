@@ -236,3 +236,70 @@ pub struct ImportResultDto {
     /// Accounts created now; ones imported before are left as they are.
     pub imported: usize,
 }
+
+/// Where a page of the security log starts: after the entry at this position
+/// in the order asked for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct EventPosition {
+    pub created_at: DateTime<Utc>,
+    pub id: Uuid,
+}
+
+/// The superadmins' filters of their event log, as the authorization server
+/// applies them to its own security events. Filters it has no data for
+/// (groups, the activity log) are the API's to leave it out for.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SecurityEventSearchDto {
+    pub user_id: Option<Uuid>,
+    pub category: Option<String>,
+    pub event_type: Option<String>,
+    /// `success` or `failure`.
+    pub outcome: Option<String>,
+    #[schema(value_type = Option<String>)]
+    pub ip: Option<std::net::IpAddr>,
+    pub from: Option<DateTime<Utc>>,
+    pub to: Option<DateTime<Utc>>,
+    pub search: Option<String>,
+    pub newest_first: bool,
+    pub after: Option<EventPosition>,
+    pub limit: i64,
+    /// Whether to count every matching entry, as for a first page.
+    pub with_total: bool,
+}
+
+/// A security event of the authorization server, with the email addresses of
+/// the accounts it refers to as far as they still exist.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SecurityEventRecord {
+    pub id: Uuid,
+    pub event_type: String,
+    pub outcome: String,
+    pub user_id: Option<Uuid>,
+    pub user_email: Option<String>,
+    pub actor_id: Option<Uuid>,
+    pub actor_email: Option<String>,
+    pub ip_address: Option<String>,
+    pub user_agent: Option<String>,
+    #[schema(value_type = Object)]
+    pub metadata: Value,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SecurityEventPageDto {
+    pub items: Vec<SecurityEventRecord>,
+    pub total: Option<i64>,
+}
+
+/// How far a scheduled job of the authorization server is behind: the rows
+/// it should have removed already, or one for a missed backup.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct JobBacklogDto {
+    pub job: String,
+    pub overdue_count: i64,
+}

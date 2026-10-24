@@ -1,0 +1,154 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id, e.event_type AS \"event_type!\", e.outcome AS \"outcome!\",\n                  e.user_id, u.email AS \"user_email?\", e.actor_id, a.email AS \"actor_email?\",\n                  host(e.ip_address) AS ip_address, e.user_agent,\n                  e.metadata, e.created_at\n           FROM security_events e\n           LEFT JOIN accounts u ON u.id = e.user_id\n           LEFT JOIN accounts a ON a.id = e.actor_id\n           WHERE ($1::uuid IS NULL OR e.user_id = $1 OR e.actor_id = $1)\n             AND ($2::text IS NULL OR split_part(e.event_type, ':', 1) = $2)\n             AND ($3::text IS NULL OR e.event_type = $3)\n             AND ($4::text IS NULL OR e.outcome = $4)\n             AND ($5::inet IS NULL OR e.ip_address = $5)\n             AND ($6::timestamptz IS NULL OR e.created_at >= $6)\n             AND ($7::timestamptz IS NULL OR e.created_at < $7)\n             AND ($8::text IS NULL\n                  OR e.event_type ILIKE $8 OR host(e.ip_address) ILIKE $8\n                  OR e.user_agent ILIKE $8 OR e.metadata::text ILIKE $8\n                  OR e.user_id IN (SELECT id FROM accounts WHERE email ILIKE $8)\n                  OR e.actor_id IN (SELECT id FROM accounts WHERE email ILIKE $8)\n                  OR $9 IN (e.id, e.user_id, e.actor_id))\n             AND ($10::timestamptz IS NULL OR (e.created_at, e.id) < ($10, $11::uuid))\n           ORDER BY e.created_at DESC, e.id DESC\n           LIMIT $12",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "security_events",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "event_type!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "security_events",
+            "name": "event_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "outcome!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "security_events",
+            "name": "outcome"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "security_events",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "user_email?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "actor_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "security_events",
+            "name": "actor_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "actor_email?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "ip_address",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "user_agent",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "security_events",
+            "name": "user_agent"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "metadata",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "security_events",
+            "name": "metadata"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "security_events",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Inet",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      null,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "0f6245d1a9ca4bf0502a1f6188170464b0be348cf0fe147af31c5b44537cc2b9"
+}

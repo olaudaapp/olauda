@@ -16,4 +16,5 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(refresh))
         .routes(routes!(logout))
         .routes(routes!(get_me))
+        .routes(routes!(receive_session_notice))
 }
