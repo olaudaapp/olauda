@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM oauth_accounts WHERE user_id = $1 AND provider = $2\n               RETURNING provider_user_id, encrypted_refresh_token",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "provider_user_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "oauth_accounts",
+            "name": "provider_user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "encrypted_refresh_token",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "oauth_accounts",
+            "name": "encrypted_refresh_token"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "075727e6977679d17b417449bf89417bfeb1d574731b82a91e309c9d9c0e0340"
+}

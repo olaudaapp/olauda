@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { AccountActionStateDto } from '@/api/schema';
+import type { AccountActionStateDto, IdentityProvider } from '@/api/schema';
+import AuthAppleIcon from '@/modules/auth/components/AuthAppleIcon.vue';
 import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
 import AuthSecondFactorInput from '@/modules/auth/components/AuthSecondFactorInput.vue';
 import { useAccountConfirm } from '@/modules/account/composables/useAccountConfirm';
@@ -22,6 +23,7 @@ const { t } = useI18n();
 
 const {
   methods,
+  secondFactorAfter,
   secondFactorOnly,
   submitting,
   error,
@@ -32,7 +34,7 @@ const {
   passwordReady,
   confirmWithPassword,
   confirmWithPasskey,
-  confirmWithGoogle,
+  confirmWithProvider,
   confirmSecondFactor,
 } = useAccountConfirm(
   () => props.state,
@@ -45,8 +47,14 @@ const offersPassword = computed(
 );
 const offersOthers = computed(
   () =>
-    !secondFactorOnly.value && (passkeysUsable.value || methods.value.google),
+    !secondFactorOnly.value &&
+    (passkeysUsable.value || methods.value.google || methods.value.apple),
 );
+
+const SECOND_FACTOR_KEYS: Record<IdentityProvider, string> = {
+  google: 'account.confirm.second_factor_after_google',
+  apple: 'account.confirm.second_factor_after_apple',
+};
 
 const submit = computed(() => {
   if (secondFactorOnly.value) return confirmSecondFactor;
@@ -61,8 +69,8 @@ const requirement = computed(() =>
   <div class="flex flex-col gap-4">
     <p class="m-0! text-sm/relaxed text-on-ghost-muted">
       {{
-        secondFactorOnly
-          ? t('account.confirm.second_factor_after_google')
+        secondFactorAfter
+          ? t(SECOND_FACTOR_KEYS[secondFactorAfter])
           : t('account.confirm.description')
       }}
     </p>
@@ -87,9 +95,21 @@ const requirement = computed(() =>
         full
         :icon="AuthGoogleIcon"
         :disabled="submitting"
-        @click="confirmWithGoogle"
+        @click="confirmWithProvider('google')"
       >
         {{ t('account.actions.confirm_with_google') }}
+      </BaseButton>
+      <BaseButton
+        v-if="methods.apple"
+        type="button"
+        surface
+        variant="ghost"
+        full
+        :icon="AuthAppleIcon"
+        :disabled="submitting"
+        @click="confirmWithProvider('apple')"
+      >
+        {{ t('account.actions.confirm_with_apple') }}
       </BaseButton>
     </div>
 

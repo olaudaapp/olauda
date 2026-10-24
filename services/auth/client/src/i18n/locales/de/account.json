@@ -18,7 +18,8 @@
     "two-factor": "Zwei-Faktor-Authentifizierung einschalten",
     "recovery-codes": "Neue Wiederherstellungscodes erstellen",
     "passkey": "Passkey hinzufügen",
-    "google": "Google-Konto verknüpfen"
+    "google": "Google-Konto verknüpfen",
+    "apple": "Apple Account verknüpfen"
   },
   "expired": {
     "title": "Link abgelaufen",
@@ -27,7 +28,8 @@
   "confirm": {
     "description": "Diese Änderung betrifft die Sicherheit deines Kontos.",
     "second_factor": "Gib außerdem den Code aus deiner Authenticator-App ein.",
-    "second_factor_after_google": "Google hat bestätigt, dass du es bist. Gib jetzt den Code aus deiner Authenticator-App ein."
+    "second_factor_after_google": "Google hat bestätigt, dass du es bist. Gib jetzt den Code aus deiner Authenticator-App ein.",
+    "second_factor_after_apple": "Apple hat bestätigt, dass du es bist. Gib jetzt den Code aus deiner Authenticator-App ein."
   },
   "fields": {
     "current_password": "Aktuelles Passwort"
@@ -67,19 +69,26 @@
     "description": "Melde dich mit deinem Google-Konto statt mit deinem Passwort an. Das Google-Konto darf eine andere E-Mail-Adresse haben.",
     "linked": "Dein Konto ist schon mit einem Google-Konto verknüpft."
   },
+  "apple": {
+    "description": "Melde dich mit deinem Apple Account statt mit deinem Passwort an. Der Apple Account darf eine andere E-Mail-Adresse haben.",
+    "linked": "Dein Konto ist schon mit einem Apple Account verknüpft."
+  },
   "actions": {
     "confirm_with_google": "Mit Google bestätigen",
+    "confirm_with_apple": "Mit Apple bestätigen",
     "turn_on": "Einschalten",
     "restart_setup": "Neu starten",
     "regenerate_recovery_codes": "Neue Codes erstellen",
     "add_passkey": "Passkey hinzufügen",
-    "link_google": "Google-Konto verknüpfen"
+    "link_google": "Google-Konto verknüpfen",
+    "link_apple": "Apple Account verknüpfen"
   },
   "errors": {
     "load": "Die Seite konnte nicht geladen werden.",
     "return": "Die Rückkehr zu Olauda hat nicht geklappt.",
     "confirm": "Es konnte nicht bestätigt werden, dass du es bist.",
     "confirm_with_google": "Die Bestätigung mit Google hat nicht geklappt.",
+    "confirm_with_apple": "Die Bestätigung mit Apple hat nicht geklappt.",
     "password_wrong": "Das Passwort ist falsch.",
     "second_factor_missing": "Gib den Code aus deiner Authenticator-App ein.",
     "locked": "Zu viele Fehlversuche. Versuche es in einer Minute erneut. | Zu viele Fehlversuche. Versuche es in {count} Minuten erneut.",
@@ -95,7 +104,10 @@
     "regenerate_recovery_codes": "Es konnten keine neuen Wiederherstellungscodes erstellt werden.",
     "add_passkey": "Der Passkey konnte nicht hinzugefügt werden.",
     "link_google": "Das Google-Konto konnte nicht verknüpft werden.",
+    "link_apple": "Der Apple Account konnte nicht verknüpft werden.",
     "google_already_linked": "Dein Konto ist schon mit einem Google-Konto verknüpft.",
-    "google_account_mismatch": "Dieses Google-Konto ist nicht mit deinem Konto verknüpft."
+    "google_account_mismatch": "Dieses Google-Konto ist nicht mit deinem Konto verknüpft.",
+    "apple_already_linked": "Dein Konto ist schon mit einem Apple Account verknüpft.",
+    "apple_account_mismatch": "Dieser Apple Account ist nicht mit deinem Konto verknüpft."
   }
 }

@@ -8,7 +8,7 @@
 # joins, and `olauda-services`, on which it reaches the API (session notices)
 # and the GeoIP service, and the API reaches its token endpoint and service
 # API. Caddy keeps `/internal` from the internet. The stack's own `default`
-# network reaches the internet (Google, Resend).
+# network reaches the internet (Google, Apple, Resend).
 
 services:
   server:
@@ -33,6 +33,10 @@ services:
       OAUTH_PENDING_JWT_SECRET: ${OAUTH_PENDING_JWT_SECRET:?}
       GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
       GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      APPLE_SIGN_IN_CLIENT_ID: ${APPLE_SIGN_IN_CLIENT_ID:-}
+      APPLE_SIGN_IN_TEAM_ID: ${APPLE_SIGN_IN_TEAM_ID:-}
+      APPLE_SIGN_IN_KEY_ID: ${APPLE_SIGN_IN_KEY_ID:-}
+      APPLE_SIGN_IN_PRIVATE_KEY: ${APPLE_SIGN_IN_PRIVATE_KEY:-}
       RESEND_API_KEY: ${RESEND_API_KEY:?}
       EMAIL_FROM: "${EMAIL_FROM:-Olauda <noreply@olauda.com>}"
       GEOIP_SERVICE_URL: http://olauda-geoip:8080

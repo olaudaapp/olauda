@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (SELECT count(*) FROM passkeys WHERE user_id = $1) AS \"passkeys!\",\n                      EXISTS (\n                          SELECT 1 FROM oauth_accounts\n                          WHERE user_id = $1 AND provider = 'google'\n                      ) AS \"google!\",\n                      EXISTS (\n                          SELECT 1 FROM oauth_accounts\n                          WHERE user_id = $1 AND provider = 'apple'\n                      ) AS \"apple!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "passkeys!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "google!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "apple!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "bf2999814ec9d7723c998f4cfda29f03f6417c2dcff6e0b9d84eaad26f7abf5a"
+}

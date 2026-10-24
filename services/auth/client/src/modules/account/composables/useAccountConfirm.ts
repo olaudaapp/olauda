@@ -6,7 +6,11 @@ import {
 } from '@simplewebauthn/browser';
 import api, { unwrap } from '@/api/client';
 import { apiErrorCode, apiErrorMessage, retryAfterMinutes } from '@/api/errors';
-import type { AccountActionStateDto, ErrorCode } from '@/api/schema';
+import type {
+  AccountActionStateDto,
+  ErrorCode,
+  IdentityProvider,
+} from '@/api/schema';
 import {
   isPasskeyDismissed,
   passkeyErrorMessage,
@@ -25,8 +29,8 @@ const ERROR_KEYS: Partial<Record<ErrorCode, string>> = {
 
 /**
  * Confirms who the user is with any way the account can sign in: the
- * password with the second factor, a passkey, or Google followed by the
- * second factor. `onConfirmed` runs once the server accepted it, and
+ * password with the second factor, a passkey, or Google or Apple followed
+ * by the second factor. `onConfirmed` runs once the server accepted it, and
  * `onFailure` gets every failure first, so the page can handle an expired
  * action.
  */
@@ -43,7 +47,11 @@ export function useAccountConfirm(
   const secondFactor = ref(emptySecondFactor());
 
   const methods = computed(() => toValue(state).methods);
-  const secondFactorOnly = computed(() => toValue(state).secondFactorDue);
+  /** The provider that confirmed the user while the second factor is due. */
+  const secondFactorAfter = computed(
+    () => toValue(state).secondFactorDue ?? null,
+  );
+  const secondFactorOnly = computed(() => !!secondFactorAfter.value);
   const proof = computed(() => secondFactorProof(secondFactor.value));
   const passkeysUsable = computed(
     () => methods.value.passkeys > 0 && browserSupportsWebAuthn(),
@@ -140,15 +148,16 @@ export function useAccountConfirm(
     }
   }
 
-  // A full navigation: the server sends the browser to Google, and Google
-  // back to this page with the result in the query.
-  function confirmWithGoogle(): void {
+  // A full navigation: the server sends the browser to the provider, and
+  // the provider back to this page with the result in the query.
+  function confirmWithProvider(provider: IdentityProvider): void {
     submitting.value = true;
-    window.location.assign('/auth/account-action/confirm/google');
+    window.location.assign(`/auth/account-action/confirm/${provider}`);
   }
 
   return {
     methods,
+    secondFactorAfter,
     secondFactorOnly,
     submitting,
     error,
@@ -159,7 +168,7 @@ export function useAccountConfirm(
     passwordReady,
     confirmWithPassword,
     confirmWithPasskey,
-    confirmWithGoogle,
+    confirmWithProvider,
     confirmSecondFactor,
   };
 }

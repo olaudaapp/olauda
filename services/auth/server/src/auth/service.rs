@@ -22,6 +22,7 @@ use crate::{
         recovery_codes::RecoveryCodeHasher,
         second_factor::{self, CodeCheck, SecondFactorKeys, Verified},
     },
+    oauth::apple,
     oidc::browser_session::{self, AuthMethod},
     reauth::service::confirm_password,
     security_log::{SecurityEvent, SecurityEventKind},
@@ -72,6 +73,7 @@ pub struct AuthService {
     jwt: JwtService,
     enc: crate::common::encryption::EncryptionService,
     recovery_codes: RecoveryCodeHasher,
+    apple: apple::Revoker,
 }
 
 impl AuthService {
@@ -83,6 +85,7 @@ impl AuthService {
             jwt: state.jwt.clone(),
             enc: state.encryption.clone(),
             recovery_codes: state.recovery_codes.clone(),
+            apple: apple::Revoker::from_state(state),
         }
     }
 
@@ -173,9 +176,9 @@ impl AuthService {
         .await
     }
 
-    /// The one gate every sign-in passes once its first factor (password or
-    /// Google) is verified, so no entry point can skip the ban check or the
-    /// second factor.
+    /// The one gate every sign-in passes once its first factor (a password,
+    /// Google or Apple) is verified, so no entry point can skip the ban check
+    /// or the second factor.
     pub async fn complete_sign_in(
         &self,
         jar: CookieJar,
@@ -426,6 +429,7 @@ impl AuthService {
         self.tokens
             .revoke_all_for_user(&mut tx, user_id, ACCOUNT_DELETED, None)
             .await?;
+        let apple_link = apple::link_of(&mut tx, user_id).await?;
 
         let deleted = sqlx::query!(r#"DELETE FROM accounts WHERE id = $1"#, user_id)
             .execute(&mut *tx)
@@ -442,6 +446,10 @@ impl AuthService {
         }
 
         tx.commit().await?;
+
+        if let Some(link) = apple_link {
+            self.apple.revoke_in_background(link);
+        }
         Ok(())
     }
 
@@ -494,7 +502,7 @@ impl AuthService {
         )
         .fetch_one(&mut *tx)
         .await
-        // A Google sign-up for the address may have come first.
+        // A sign-up with Google or Apple for the address may have come first.
         .map_err(|e| match e.as_database_error() {
             Some(db) if db.is_unique_violation() => {
                 AppError::from(AuthFailure::EmailAlreadyRegistered)
@@ -757,8 +765,8 @@ impl AuthService {
         Ok(())
     }
 
-    /// Leaves the account to its passkeys and Google. Every other session
-    /// ends, as after any password change.
+    /// Leaves the account to its passkeys, Google and Apple. Every other
+    /// session ends, as after any password change.
     pub async fn remove_password(
         &self,
         user_id: Uuid,

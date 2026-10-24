@@ -2,28 +2,46 @@
 import { computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
+import type { IdentityProvider } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import AccountConfirm from '@/modules/account/components/AccountConfirm.vue';
-import AccountGoogleLink from '@/modules/account/components/AccountGoogleLink.vue';
 import AccountPasskeyForm from '@/modules/account/components/AccountPasskeyForm.vue';
 import AccountPasswordForm from '@/modules/account/components/AccountPasswordForm.vue';
+import AccountProviderLink from '@/modules/account/components/AccountProviderLink.vue';
 import AccountRecoveryCodesRenewal from '@/modules/account/components/AccountRecoveryCodesRenewal.vue';
 import AccountTwoFactorSetup from '@/modules/account/components/AccountTwoFactorSetup.vue';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
-import { googleResult } from '@/modules/account/utils/googleResult';
+import { providerResult } from '@/modules/account/utils/providerResult';
 
 /**
- * The reasons a round trip to Google comes back with that the user can act
- * on. Any other reason is a failure on the way and gets the step's own
- * message.
+ * What a failed round trip to a provider tells: the reasons the user can act
+ * on, and otherwise the step's own message.
  */
-const REASON_KEYS: Partial<Record<string, string>> = {
-  google_account_taken: 'auth.errors.google_account_taken',
-  provider_already_linked: 'account.errors.google_already_linked',
-  google_account_mismatch: 'account.errors.google_account_mismatch',
+const FAILURE_KEYS: Record<
+  IdentityProvider,
+  { link: string; confirm: string; reasons: Partial<Record<string, string>> }
+> = {
+  google: {
+    link: 'account.errors.link_google',
+    confirm: 'account.errors.confirm_with_google',
+    reasons: {
+      google_account_taken: 'auth.errors.google_account_taken',
+      provider_already_linked: 'account.errors.google_already_linked',
+      google_account_mismatch: 'account.errors.google_account_mismatch',
+    },
+  },
+  apple: {
+    link: 'account.errors.link_apple',
+    confirm: 'account.errors.confirm_with_apple',
+    reasons: {
+      apple_account_taken: 'auth.errors.apple_account_taken',
+      provider_already_linked: 'account.errors.apple_already_linked',
+      apple_account_mismatch: 'account.errors.apple_account_mismatch',
+    },
+  },
 };
 
-// The user cancelled on Google's side, which is their choice and no error.
+// The user cancelled at the provider, which is their choice and no error.
 const CANCELLED = 'access_denied';
 
 const { t } = useI18n();
@@ -74,22 +92,24 @@ async function confirmed(): Promise<void> {
   else await reload();
 }
 
-// Google brings its result back in the query, which is read once and then
-// dropped from the address.
+// The provider brings its result back in the query, which is read once and
+// then dropped from the address.
 onMounted(async () => {
-  const result = googleResult(route.query);
+  const result = providerResult(route.query);
   if (!result) return;
   await router.replace({ query: {} });
 
   if (result.kind === 'linked') {
     done();
   } else if (result.kind === 'error' && result.reason !== CANCELLED) {
-    const fallback =
-      state.value?.action === 'google' && !confirming.value
-        ? 'account.errors.link_google'
-        : 'account.errors.confirm_with_google';
+    const keys = FAILURE_KEYS[result.provider];
+    const linking =
+      state.value?.action === result.provider && !confirming.value;
     useToast().error(
-      t((result.reason && REASON_KEYS[result.reason]) || fallback),
+      t(
+        (result.reason && keys.reasons[result.reason]) ||
+          (linking ? keys.link : keys.confirm),
+      ),
     );
   }
 });
@@ -144,9 +164,10 @@ onMounted(async () => {
         @done="done"
         @cancel="cancel"
       />
-      <AccountGoogleLink
-        v-else-if="state.action === 'google'"
+      <AccountProviderLink
+        v-else-if="state.action === 'google' || state.action === 'apple'"
         :state="state"
+        :provider="state.action"
         @cancel="cancel"
       />
     </template>

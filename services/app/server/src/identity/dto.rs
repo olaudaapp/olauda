@@ -17,7 +17,8 @@ pub struct CurrentUserDto {
     pub courses: Vec<CourseSelectionDto>,
     pub personalized: bool,
     pub mfa_enabled: bool,
-    /// Google-only accounts have no password until they set one.
+    /// Accounts signed up with Google or Apple have no password until they
+    /// set one.
     pub has_password: bool,
     pub preferences: PreferencesDto,
     /// The user's pseudonym, the same in every group.

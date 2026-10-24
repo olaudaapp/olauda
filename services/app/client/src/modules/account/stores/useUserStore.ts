@@ -49,7 +49,8 @@ export const useUserStore = defineStore('user', () => {
   const isLoggedIn = computed(() => user.value !== null);
   const isSuperadmin = computed(() => user.value?.role === 'superadmin');
   const mfaEnabled = computed(() => user.value?.mfaEnabled === true);
-  // Google-only accounts have no password until they set one.
+  // Accounts signed up with Google or Apple have no password until they set
+  // one.
   const hasPassword = computed(() => user.value?.hasPassword !== false);
 
   const { syncFromBackend } = usePreferences();

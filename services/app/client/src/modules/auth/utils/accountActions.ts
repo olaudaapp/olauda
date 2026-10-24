@@ -26,8 +26,8 @@ const [ACTION_PARAM, OUTCOME_PARAM] = ACCOUNT_ACTION_PARAMS;
 
 /**
  * Hands a security change to the authorization server, whose page takes
- * whatever the user enters for it (a password, a code, a passkey, Google),
- * so none of it passes the app or the API. Resolves with how the user left
+ * whatever the user enters for it (a password, a code, a passkey, Google or
+ * Apple), so none of it passes the app or the API. Resolves with how the user left
  * the page.
  *
  * The web app opens the page in a window of its own, opened right away so

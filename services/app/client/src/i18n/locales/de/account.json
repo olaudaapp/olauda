@@ -104,11 +104,11 @@
     "description": "Damit meldest du dich mit deiner E-Mail-Adresse an.",
     "description_unset": "Dein Konto hat noch kein Passwort. Lege eins fest, um dich auch ohne verbundenes Konto anzumelden.",
     "remove": {
-      "description": "Du meldest dich auch mit Passkey oder Google an? Ohne Passwort kann nichts durch Phishing gestohlen oder erraten werden."
+      "description": "Du meldest dich auch mit Passkey, Google oder Apple an? Ohne Passwort kann nichts durch Phishing gestohlen oder erraten werden."
     },
     "confirm_remove": {
       "title": "Passwort entfernen?",
-      "description": "Danach meldest du dich nur noch mit Passkey oder Google an, und alle anderen Geräte werden abgemeldet. Ein neues Passwort kannst du jederzeit festlegen."
+      "description": "Danach meldest du dich nur noch mit Passkey, Google oder Apple an, und alle anderen Geräte werden abgemeldet. Ein neues Passwort kannst du jederzeit festlegen."
     }
   },
   "passkeys": {

@@ -120,7 +120,7 @@ mod tests {
     use super::*;
     use crate::common::{email::SecurityNotice, locale::Locale};
 
-    const SECURITY_NOTICES: [SecurityNotice; 13] = [
+    const SECURITY_NOTICES: [SecurityNotice; 15] = [
         SecurityNotice::PasswordChanged,
         SecurityNotice::PasswordSet,
         SecurityNotice::PasswordRemoved,
@@ -134,6 +134,8 @@ mod tests {
         SecurityNotice::PasskeyRemoved,
         SecurityNotice::GoogleLinked,
         SecurityNotice::GoogleUnlinked,
+        SecurityNotice::AppleLinked,
+        SecurityNotice::AppleUnlinked,
     ];
 
     fn every_message(locale: Locale) -> impl Iterator<Item = Message> {

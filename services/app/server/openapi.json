@@ -3161,6 +3161,30 @@
         }
       }
     },
+    "/auth/apple/unlink": {
+      "delete": {
+        "tags": [
+          "oauth"
+        ],
+        "summary": "Also revokes the link at Apple.",
+        "operationId": "unlink_apple_account",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/providers": {
       "get": {
         "tags": [
@@ -3199,7 +3223,7 @@
         "tags": [
           "auth"
         ],
-        "summary": "The page of the authorization server that takes what the user enters\nfor a security change (a password, a code, a passkey, Google), for this\nuser and session. Confirming who the user is renews the session there;\nevery other change reaches the app through the authorization server's\nnotices.",
+        "summary": "The page of the authorization server that takes what the user enters\nfor a security change (a password, a code, a passkey, Google or Apple),\nfor this user and session. Confirming who the user is renews the session there;\nevery other change reaches the app through the authorization server's\nnotices.",
         "operationId": "start_account_action",
         "requestBody": {
           "content": {
@@ -5774,7 +5798,8 @@
           "two-factor",
           "recovery-codes",
           "passkey",
-          "google"
+          "google",
+          "apple"
         ]
       },
       "AccountActionLinkDto": {
@@ -5864,14 +5889,18 @@
         "description": "How every account, superadmins included, is secured and signs in. Each\nbreakdown splits all accounts into disjoint parts that add up to the total.",
         "required": [
           "secondFactor",
-          "google"
+          "google",
+          "apple"
         ],
         "properties": {
           "secondFactor": {
             "$ref": "#/components/schemas/SecondFactorBreakdown"
           },
           "google": {
-            "$ref": "#/components/schemas/GoogleBreakdown"
+            "$ref": "#/components/schemas/ProviderBreakdown"
+          },
+          "apple": {
+            "$ref": "#/components/schemas/ProviderBreakdown"
           }
         }
       },
@@ -6585,7 +6614,7 @@
           },
           "hasPassword": {
             "type": "boolean",
-            "description": "Google-only accounts have no password until they set one."
+            "description": "Accounts signed up with Google or Apple have no password until they\nset one."
           },
           "preferences": {
             "$ref": "#/components/schemas/PreferencesDto"
@@ -7269,30 +7298,6 @@
           }
         ],
         "description": "A stored file with the URLs clients load it from. The URLs are signed and\nstay valid as long as the file exists."
-      },
-      "GoogleBreakdown": {
-        "type": "object",
-        "required": [
-          "notLinked",
-          "linked",
-          "googleOnly"
-        ],
-        "properties": {
-          "notLinked": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "linked": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Google linked next to a password."
-          },
-          "googleOnly": {
-            "type": "integer",
-            "format": "int64",
-            "description": "No password: the account signs in with Google or a passkey only."
-          }
-        }
       },
       "GroupAvatarUploadDto": {
         "type": "object",
@@ -8490,6 +8495,31 @@
           }
         }
       },
+      "ProviderBreakdown": {
+        "type": "object",
+        "description": "How the accounts use one provider, Google or Apple.",
+        "required": [
+          "notLinked",
+          "linked",
+          "withoutPassword"
+        ],
+        "properties": {
+          "notLinked": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "linked": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The provider linked next to a password."
+          },
+          "withoutPassword": {
+            "type": "integer",
+            "format": "int64",
+            "description": "No password: the account signs in with the provider, another one or a\npasskey only."
+          }
+        }
+      },
       "RenamePasskeyDto": {
         "type": "object",
         "required": [
@@ -9091,6 +9121,7 @@
           "password",
           "passkeys",
           "google",
+          "apple",
           "twoFactor"
         ],
         "properties": {
@@ -9102,6 +9133,9 @@
             "minimum": 0
           },
           "google": {
+            "type": "boolean"
+          },
+          "apple": {
             "type": "boolean"
           },
           "twoFactor": {

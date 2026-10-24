@@ -25,7 +25,7 @@ const charts = computed(() => {
   const result: AccountChart[] = [];
 
   if (security.value) {
-    const { secondFactor: factor, google } = security.value;
+    const { secondFactor: factor, google, apple } = security.value;
     result.push(
       {
         key: 'second_factor',
@@ -39,9 +39,17 @@ const charts = computed(() => {
       {
         key: 'google',
         slices: [
-          slice('google', 'google_only', google.googleOnly),
+          slice('google', 'without_password', google.withoutPassword),
           slice('google', 'linked', google.linked),
           slice('google', 'not_linked', google.notLinked),
+        ],
+      },
+      {
+        key: 'apple',
+        slices: [
+          slice('apple', 'without_password', apple.withoutPassword),
+          slice('apple', 'linked', apple.linked),
+          slice('apple', 'not_linked', apple.notLinked),
         ],
       },
     );

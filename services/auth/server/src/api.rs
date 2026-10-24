@@ -67,6 +67,10 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
             require_own_origin,
         ));
 
+    // Apple posts its answer from its own origin. That post reads no cookie
+    // and changes nothing, so it needs no origin check.
+    let apple_callback = oauth::routes::apple_callback_router();
+
     // Reached by the API only: every route takes a service token.
     let service = OpenApiRouter::new()
         .merge(auth::routes::internal_router())
@@ -79,6 +83,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
     let (router, mut doc) = OpenApiRouter::with_openapi(ApiDoc::openapi())
         .merge(protocol)
         .merge(auth_client)
+        .merge(apple_callback)
         .nest("/internal", service)
         .route_layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,

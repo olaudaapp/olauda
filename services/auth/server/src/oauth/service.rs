@@ -1,28 +1,36 @@
+use super::{
+    apple::{self, EndedLink},
+    dto::AppleAnswerForm,
+    id_token::{self, Expected, ProviderProfile},
+    provider::IdentityProvider,
+};
 use crate::{
     account_actions::{dto::AccountAction, service::AccountActionService},
     auth::{
         access, security_notice,
         service::{AuthService, LoginResult},
-        sign_in_methods::{self, SignInMethod},
+        sign_in_methods,
     },
     common::{
         account::LinkedProviderDto,
         client::ClientInfo,
-        email::SecurityNotice,
+        encryption::EncryptedPayload,
         jwt::{hs256_validation, now_secs},
         locale::Locale,
     },
     config::{Config, OAUTH_PENDING_COOKIE, OAUTH_STATE_COOKIE},
     error::{AppError, AppResult},
-    reauth::service::{GoogleReauth, ReauthService},
+    reauth::service::{ProviderReauth, ReauthService},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
 use axum_extra::extract::{CookieJar, cookie::Cookie, cookie::SameSite};
 use cookie::time::Duration;
-use serde_json::{Value, json};
+use serde::Deserialize;
+use serde_json::json;
 use sqlx::PgPool;
 use std::sync::Arc;
+use url::{Url, form_urlencoded};
 use uuid::Uuid;
 
 /// The cookie and the JWT inside it expire together.
@@ -33,38 +41,41 @@ const PENDING_COOKIE_TTL_SECS: u64 = PENDING_COOKIE_TTL_MINS as u64 * 60;
 
 /// Query parameter under which the frontend reads the result of a sign-in.
 const LOGIN_RESULT_PARAM: &str = "auth";
-/// Query parameter under which the page of an account action reads the
-/// result of a confirmation or a link.
-const ACCOUNT_ACTION_RESULT_PARAM: &str = "google";
 
-const GOOGLE_ACCOUNT_TAKEN_CONSTRAINT: &str = "oauth_accounts_provider_provider_user_id_key";
+/// The reason a round trip comes back with when the user cancelled at the
+/// provider.
+const CANCELLED: &str = "access_denied";
+/// What Apple calls a cancel.
+const APPLE_CANCELLED: &str = "user_cancelled_authorize";
+
+const ACCOUNT_TAKEN_CONSTRAINT: &str = "oauth_accounts_provider_provider_user_id_key";
 const PROVIDER_ALREADY_LINKED_CONSTRAINT: &str = "oauth_accounts_user_id_provider_key";
 
-/// Why the user went to Google. It travels inside the signed state cookie, so
-/// only the browser that started the round trip can complete it.
+/// Why the user went to the provider. It travels inside the signed state
+/// cookie, so only the browser that started the round trip can complete it.
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "intent", rename_all = "snake_case")]
 pub enum OAuthIntent {
-    /// Signs in at the auth client, or starts a sign-up when neither the Google
-    /// account nor its email is known. `request` is the authorization request
-    /// the sign-in is for.
+    /// Signs in at the auth client, or starts a sign-up when neither the
+    /// provider's identity nor its email is known. `request` is the
+    /// authorization request the sign-in is for.
     Login { request: Option<Uuid> },
-    /// Confirms who the user is, or links Google, on the page of an account
-    /// action, which names the user and the session.
+    /// Confirms who the user is, or links the provider, on the page of an
+    /// account action, which names the user and the session.
     AccountAction {
         action_id: Uuid,
         action: AccountAction,
-        google: GoogleUse,
+        step: AccountActionStep,
     },
 }
 
-/// What Google is asked for on the page of an account action.
+/// What the provider is asked for on the page of an account action.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub enum GoogleUse {
-    /// Confirms who the user is with the Google account linked to them.
+pub enum AccountActionStep {
+    /// Confirms who the user is with the identity linked to them.
     Confirm,
-    /// Links the Google account as a way to sign in.
+    /// Links the identity as a way to sign in.
     Link,
 }
 
@@ -89,6 +100,8 @@ impl OAuthIntent {
 struct OAuthStateClaims {
     state: String,
     nonce: String,
+    /// So that no other provider's callback can complete the round trip.
+    provider: IdentityProvider,
     #[serde(flatten)]
     intent: OAuthIntent,
     purpose: String,
@@ -96,21 +109,29 @@ struct OAuthStateClaims {
     exp: u64,
 }
 
-struct GoogleProfile {
-    subject: String,
-    email: String,
+#[derive(Deserialize)]
+struct ProviderTokens {
+    id_token: String,
+    /// Only Apple's is kept, to revoke the link with.
+    refresh_token: Option<String>,
 }
 
-/// How a Google identity came to be linked, as the security log records it.
+/// What a provider answered a round trip with.
+struct ProviderAnswer {
+    profile: ProviderProfile,
+    refresh_token: Option<String>,
+}
+
+/// How an identity came to be linked, as the security log records it.
 #[derive(Debug, Clone, Copy)]
-enum GoogleLinkVia {
+enum LinkVia {
     /// The user linked it in their account settings.
     Settings,
-    /// A Google sign-in matched the account's email and linked it.
+    /// A sign-in with the provider matched the account's email and linked it.
     SignIn,
 }
 
-impl GoogleLinkVia {
+impl LinkVia {
     const fn as_str(self) -> &'static str {
         match self {
             Self::Settings => "settings",
@@ -120,17 +141,17 @@ impl GoogleLinkVia {
 }
 
 enum LinkError {
-    GoogleAccountTaken,
+    AccountTaken,
     ProviderAlreadyLinked,
-    Database(sqlx::Error),
+    Failed(AppError),
 }
 
 impl LinkError {
-    fn reason(&self) -> &'static str {
+    fn reason(&self, provider: IdentityProvider) -> &'static str {
         match self {
-            Self::GoogleAccountTaken => "google_account_taken",
+            Self::AccountTaken => provider.account_taken_reason(),
             Self::ProviderAlreadyLinked => "provider_already_linked",
-            Self::Database(_) => "server_error",
+            Self::Failed(_) => "server_error",
         }
     }
 }
@@ -138,33 +159,56 @@ impl LinkError {
 impl From<sqlx::Error> for LinkError {
     fn from(e: sqlx::Error) -> Self {
         match e.as_database_error().and_then(|db| db.constraint()) {
-            Some(GOOGLE_ACCOUNT_TAKEN_CONSTRAINT) => Self::GoogleAccountTaken,
+            Some(ACCOUNT_TAKEN_CONSTRAINT) => Self::AccountTaken,
             Some(PROVIDER_ALREADY_LINKED_CONSTRAINT) => Self::ProviderAlreadyLinked,
-            _ => Self::Database(e),
+            _ => Self::Failed(AppError::Database(e)),
         }
     }
 }
 
-impl From<LinkError> for AppError {
-    fn from(e: LinkError) -> Self {
-        match e {
-            LinkError::GoogleAccountTaken => {
-                AppError::bad_request("This Google account is already linked to an account.")
-            }
-            LinkError::ProviderAlreadyLinked => {
-                AppError::bad_request("This account is already linked to a Google account.")
-            }
-            LinkError::Database(e) => AppError::Database(e),
-        }
+impl From<AppError> for LinkError {
+    fn from(e: AppError) -> Self {
+        Self::Failed(e)
     }
 }
 
+/// The identity the callback verified for a sign-up, until the user
+/// accepted the terms.
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
 pub struct OAuthPendingClaims {
-    pub google_id: String,
-    pub google_email: String,
+    pub provider: IdentityProvider,
+    pub subject: String,
+    pub email: String,
+    /// Apple's refresh token for the link the sign-up creates.
+    pub sealed_refresh_token: Option<EncryptedPayload>,
     pub iat: u64,
     pub exp: u64,
+}
+
+/// Where Apple's posted answer continues: the callback as a plain
+/// navigation, which brings the state cookie along. A post from Apple's
+/// origin carries none of this origin's cookies, since they are `SameSite=Lax`,
+/// and changing that would weaken them for every request.
+pub fn apple_callback_location(answer: &AppleAnswerForm) -> String {
+    let mut query = form_urlencoded::Serializer::new(String::new());
+    let pairs = [
+        ("code", answer.code.as_deref()),
+        ("state", answer.state.as_deref()),
+        (
+            "error",
+            answer.error.as_deref().map(|error| match error {
+                APPLE_CANCELLED => CANCELLED,
+                other => other,
+            }),
+        ),
+    ];
+    for (key, value) in pairs {
+        if let Some(value) = value {
+            query.append_pair(key, value);
+        }
+    }
+
+    format!("/auth/apple/callback?{}", query.finish())
 }
 
 pub struct OAuthService {
@@ -185,19 +229,15 @@ impl OAuthService {
     }
 
     /// The URL to send the browser to, and the state cookie to set before.
-    pub fn build_google_auth_url(
+    pub fn build_auth_url(
         &self,
+        provider: IdentityProvider,
         intent: OAuthIntent,
     ) -> AppResult<(String, Cookie<'static>)> {
-        let state_bytes: [u8; 32] = rand::random();
+        let state_val = hex::encode(rand::random::<[u8; 32]>());
+        let nonce = hex::encode(rand::random::<[u8; 32]>());
 
-        let state_val = hex::encode(state_bytes);
-
-        let nonce_bytes: [u8; 32] = rand::random();
-
-        let nonce = hex::encode(nonce_bytes);
-
-        let token = self.sign_state_cookie(&state_val, &nonce, intent)?;
+        let token = self.sign_state_cookie(provider, &state_val, &nonce, intent)?;
 
         let mut c = Cookie::new(OAUTH_STATE_COOKIE, token);
         c.set_http_only(true);
@@ -206,34 +246,25 @@ impl OAuthService {
         c.set_same_site(SameSite::Lax);
         c.set_max_age(Duration::minutes(STATE_COOKIE_TTL_MINS));
 
-        let client_id = self.config.google_client_id.as_deref().unwrap_or("");
-
-        let redirect = self.config.google_redirect_uri();
-
+        let redirect = self.redirect_uri(provider);
         let params = [
-            ("client_id", client_id),
+            ("client_id", self.client_id(provider)?),
             ("redirect_uri", redirect.as_str()),
             ("response_type", "code"),
-            ("scope", "openid email"),
             ("state", &state_val),
             ("nonce", &nonce),
-            ("access_type", "online"),
-            ("prompt", "select_account"),
-        ];
-        let url = format!(
-            "https://accounts.google.com/o/oauth2/v2/auth?{}",
-            params
-                .iter()
-                .map(|(k, v)| format!("{k}={}", urlencoding::encode(v)))
-                .collect::<Vec<_>>()
-                .join("&")
-        );
+        ]
+        .into_iter()
+        .chain(provider.authorization_params().iter().copied());
+        let url = Url::parse_with_params(provider.authorization_endpoint(), params)
+            .map_err(|e| AppError::internal(e.to_string()))?;
 
-        Ok((url, c))
+        Ok((url.into(), c))
     }
 
     pub async fn handle_callback(
         &self,
+        provider: IdentityProvider,
         jar: CookieJar,
         code: Option<&str>,
         state_param: Option<&str>,
@@ -247,60 +278,80 @@ impl OAuthService {
         let Some(state_param) = state_param else {
             return (
                 empty_jar,
-                self.error_url(&ResultPage::Login, "invalid_request"),
+                self.error_url(provider, &ResultPage::Login, "invalid_request"),
             );
         };
 
         // The state is verified first so that every later result, including a
         // cancelled consent screen, reaches the page the flow started from.
-        let state = match self.verify_state_cookie(state_cookie, state_param) {
+        let state = match self.verify_state_cookie(provider, state_cookie, state_param) {
             Ok(s) => s,
             Err(_) => {
                 return (
                     empty_jar,
-                    self.error_url(&ResultPage::Login, "invalid_state"),
+                    self.error_url(provider, &ResultPage::Login, "invalid_state"),
                 );
             }
         };
 
         let page = state.intent.result_page();
 
-        if error_param == Some("access_denied") {
-            return (empty_jar, self.error_url(&page, "access_denied"));
+        if error_param == Some(CANCELLED) {
+            return (empty_jar, self.error_url(provider, &page, CANCELLED));
         }
 
         let Some(code) = code else {
-            return (empty_jar, self.error_url(&page, "invalid_request"));
+            return (
+                empty_jar,
+                self.error_url(provider, &page, "invalid_request"),
+            );
         };
 
-        let id_token = match self.exchange_code(code).await {
+        let tokens = match self.exchange_code(provider, code).await {
             Ok(t) => t,
-            Err(_) => {
-                return (empty_jar, self.error_url(&page, "token_exchange_failed"));
+            Err(e) => {
+                tracing::warn!(error = ?e, provider = provider.as_str(), "Code not exchanged");
+                return (
+                    empty_jar,
+                    self.error_url(provider, &page, "token_exchange_failed"),
+                );
             }
         };
 
-        let profile = match self.verify_id_token(&id_token, &state.nonce).await {
-            Ok(p) => p,
-            Err(_) => return (empty_jar, self.error_url(&page, "token_invalid")),
+        let expected = Expected {
+            provider,
+            audience: self.client_id(provider).unwrap_or_default(),
+            nonce: &state.nonce,
+            now: chrono::Utc::now().timestamp(),
+        };
+        let answer = match id_token::verify(&tokens.id_token, &expected) {
+            Ok(profile) => ProviderAnswer {
+                profile,
+                refresh_token: tokens.refresh_token,
+            },
+            Err(_) => {
+                return (empty_jar, self.error_url(provider, &page, "token_invalid"));
+            }
         };
 
         match state.intent {
             OAuthIntent::Login { request } => {
-                self.complete_login(jar, request, &profile, client).await
+                self.complete_login(provider, jar, request, &answer, client)
+                    .await
             }
             OAuthIntent::AccountAction {
                 action_id,
                 action,
-                google,
+                step,
             } => {
                 let result = self
-                    .complete_account_action(action_id, google, &profile, client)
+                    .complete_account_action(provider, action_id, step, &answer, client)
                     .await;
-                let page = ResultPage::AccountAction(action);
                 let url = match result {
-                    Ok(result) => self.account_action_url(action, result, None),
-                    Err(reason) => self.error_url(&page, reason),
+                    Ok(result) => self.account_action_url(provider, action, result, None),
+                    Err(reason) => {
+                        self.error_url(provider, &ResultPage::AccountAction(action), reason)
+                    }
                 };
                 (empty_jar, url)
             }
@@ -311,9 +362,10 @@ impl OAuthService {
     /// the reason it has none.
     async fn complete_account_action(
         &self,
+        provider: IdentityProvider,
         action_id: Uuid,
-        google: GoogleUse,
-        profile: &GoogleProfile,
+        step: AccountActionStep,
+        answer: &ProviderAnswer,
         client: &ClientInfo,
     ) -> Result<&'static str, &'static str> {
         let actions = AccountActionService::from_state(&self.state);
@@ -321,41 +373,41 @@ impl OAuthService {
             Ok(active) => active,
             Err(AppError::AccountActionExpired) => return Err("session_expired"),
             Err(e) => {
-                tracing::error!(error = ?e, "Account action of a Google round trip unreadable");
+                tracing::error!(error = ?e, "Account action of a provider round trip unreadable");
                 return Err("server_error");
             }
         };
 
-        match google {
-            GoogleUse::Confirm => {
+        match step {
+            AccountActionStep::Confirm => {
                 let confirmed = ReauthService::from_state(&self.state)
-                    .with_google(&active.user, &profile.subject, client)
+                    .with_provider(&active.user, provider, &answer.profile.subject, client)
                     .await;
                 match confirmed {
-                    Ok(GoogleReauth::Confirmed) => Ok("confirmed"),
-                    Ok(GoogleReauth::SecondFactorPending) => {
-                        match actions.await_second_factor(&active).await {
+                    Ok(ProviderReauth::Confirmed) => Ok("confirmed"),
+                    Ok(ProviderReauth::SecondFactorPending) => {
+                        match actions.await_second_factor(&active, provider).await {
                             Ok(()) => Ok("second-factor"),
                             Err(_) => Err("server_error"),
                         }
                     }
-                    Err(AppError::Auth(_)) => Err("google_account_mismatch"),
+                    Err(AppError::Auth(_)) => Err(provider.account_mismatch_reason()),
                     Err(e) => {
-                        tracing::error!(error = ?e, "Google confirmation failed");
+                        tracing::error!(error = ?e, "Confirmation with a provider failed");
                         Err("server_error")
                     }
                 }
             }
-            GoogleUse::Link => {
+            AccountActionStep::Link => {
                 // Checked again here: the confirmation may have lapsed while
-                // the user was at Google.
+                // the user was at the provider.
                 let allowed = active
-                    .require(AccountAction::Google)
+                    .require(provider.link_action())
                     .and_then(|()| active.require_recent_sign_in());
                 if allowed.is_err() {
                     return Err("session_expired");
                 }
-                self.complete_link(active.user.user_id, profile, client)
+                self.complete_link(provider, active.user.user_id, answer, client)
                     .await
             }
         }
@@ -363,37 +415,41 @@ impl OAuthService {
 
     async fn complete_login(
         &self,
+        provider: IdentityProvider,
         jar: CookieJar,
         request: Option<Uuid>,
-        profile: &GoogleProfile,
+        answer: &ProviderAnswer,
         client: &ClientInfo,
     ) -> (CookieJar, String) {
         let server_error = || {
             (
                 CookieJar::new(),
-                self.error_url(&ResultPage::Login, "server_error"),
+                self.error_url(provider, &ResultPage::Login, "server_error"),
             )
         };
 
-        let account = match self.resolve_account(profile, client).await {
+        let account = match self.resolve_account(provider, answer, client).await {
             Ok(Some(account)) => account,
             Ok(None) => {
                 // Told now rather than after the sign-up form was filled in.
                 if let Err(e) = access::ensure_registration_open(&self.db).await {
-                    return self.login_failure(&e);
+                    return self.login_failure(provider, &e);
                 }
-                return match self.sign_up_jar(jar, profile) {
-                    Ok(jar) => (jar, self.login_result_url("signup-required", request)),
+                return match self.sign_up_jar(jar, provider, answer).await {
+                    Ok(jar) => (
+                        jar,
+                        self.login_result_url("signup-required", provider, request),
+                    ),
                     Err(_) => server_error(),
                 };
             }
             Err(e) => {
-                if let LinkError::Database(db_err) = &e {
-                    tracing::error!(error = %db_err, "failed to resolve google account");
+                if let LinkError::Failed(err) = &e {
+                    tracing::error!(error = ?err, "Account of a provider identity not resolved");
                 }
                 return (
                     CookieJar::new(),
-                    self.error_url(&ResultPage::Login, e.reason()),
+                    self.error_url(provider, &ResultPage::Login, e.reason(provider)),
                 );
             }
         };
@@ -405,7 +461,7 @@ impl OAuthService {
                 account.user_id,
                 &account.email,
                 account.mfa_required,
-                SignInMethod::Google,
+                provider.sign_in_method(),
                 client,
             )
             .await;
@@ -417,27 +473,35 @@ impl OAuthService {
                     jar,
                     format!("{}/authorize/resume?request={request}", self.config.issuer),
                 ),
-                None => (jar, self.login_result_url("success", None)),
+                None => (jar, self.login_result_url("success", provider, None)),
             },
             Ok(LoginResult::MfaRequired(jar)) => {
-                (jar, self.login_result_url("mfa-pending", request))
+                (jar, self.login_result_url("mfa-pending", provider, request))
             }
-            Err(e) => self.login_failure(&e),
+            Err(e) => self.login_failure(provider, &e),
         }
     }
 
     /// Paused sign-ups get their own reason, so the login page can say why
     /// instead of reporting a failure.
-    fn login_failure(&self, error: &AppError) -> (CookieJar, String) {
+    fn login_failure(&self, provider: IdentityProvider, error: &AppError) -> (CookieJar, String) {
         let reason = match error {
             AppError::RegistrationPaused => "registration_paused",
             _ => "server_error",
         };
-        (CookieJar::new(), self.error_url(&ResultPage::Login, reason))
+        (
+            CookieJar::new(),
+            self.error_url(provider, &ResultPage::Login, reason),
+        )
     }
 
-    fn sign_up_jar(&self, jar: CookieJar, profile: &GoogleProfile) -> AppResult<CookieJar> {
-        let pending_token = self.sign_pending_cookie(profile)?;
+    async fn sign_up_jar(
+        &self,
+        jar: CookieJar,
+        provider: IdentityProvider,
+        answer: &ProviderAnswer,
+    ) -> AppResult<CookieJar> {
+        let pending_token = self.sign_pending_cookie(provider, answer).await?;
         Ok(jar.add(self.pending_cookie(pending_token, Duration::minutes(PENDING_COOKIE_TTL_MINS))))
     }
 
@@ -457,8 +521,8 @@ impl OAuthService {
         c
     }
 
-    /// The Google identity the callback verified for a sign-up, if the
-    /// pending cookie has not expired.
+    /// The identity the callback verified for a sign-up, if the pending
+    /// cookie has not expired.
     pub fn verify_pending_cookie(&self, token: Option<&str>) -> AppResult<OAuthPendingClaims> {
         token
             .and_then(|token| {
@@ -471,16 +535,17 @@ impl OAuthService {
         AuthService::from_state(&self.state)
     }
 
-    /// Links by Google subject, so the Google email may differ from the
+    /// Links by the provider's subject, so its email may differ from the
     /// account email: the signed-in session already proves who the user is.
     async fn complete_link(
         &self,
+        provider: IdentityProvider,
         user_id: Uuid,
-        profile: &GoogleProfile,
+        answer: &ProviderAnswer,
         client: &ClientInfo,
     ) -> Result<&'static str, &'static str> {
         let linked = self
-            .link_google(user_id, profile, GoogleLinkVia::Settings, client)
+            .link(provider, user_id, answer, LinkVia::Settings, client)
             .await;
 
         match linked {
@@ -489,43 +554,53 @@ impl OAuthService {
                     &self.db,
                     &self.state.email,
                     user_id,
-                    SecurityNotice::GoogleLinked,
+                    provider.linked_notice(),
                 );
                 Ok("linked")
             }
             Err(e) => {
-                if let LinkError::Database(db_err) = &e {
-                    tracing::error!(error = %db_err, "failed to link google account");
+                if let LinkError::Failed(err) = &e {
+                    tracing::error!(error = ?err, "Provider identity not linked");
                 }
-                Err(e.reason())
+                Err(e.reason(provider))
             }
         }
     }
 
-    async fn link_google(
+    async fn link(
         &self,
+        provider: IdentityProvider,
         user_id: Uuid,
-        profile: &GoogleProfile,
-        via: GoogleLinkVia,
+        answer: &ProviderAnswer,
+        via: LinkVia,
         client: &ClientInfo,
     ) -> Result<(), LinkError> {
+        let profile = &answer.profile;
+        let sealed_refresh_token = self
+            .sealed_refresh_token(provider, answer)
+            .await?
+            .map(|sealed| sealed.to_json());
+
         let mut tx = self.db.begin().await?;
 
         sqlx::query!(
-            r#"INSERT INTO oauth_accounts (user_id, provider, provider_user_id, provider_email)
-               VALUES ($1, 'google', $2, $3)"#,
+            r#"INSERT INTO oauth_accounts
+                   (user_id, provider, provider_user_id, provider_email, encrypted_refresh_token)
+               VALUES ($1, $2, $3, $4, $5)"#,
             user_id,
+            provider.as_str(),
             profile.subject,
-            profile.email
+            profile.email,
+            sealed_refresh_token,
         )
         .execute(&mut *tx)
         .await?;
 
-        SecurityEvent::new(SecurityEventKind::GoogleLinked)
+        SecurityEvent::new(provider.linked_event())
             .user(user_id)
             .actor(user_id)
             .client(client)
-            .metadata(json!({ "via": via.as_str(), "googleEmail": profile.email }))
+            .metadata(link_metadata(provider, via, &profile.email))
             .record(&mut *tx)
             .await?;
 
@@ -533,9 +608,28 @@ impl OAuthService {
         Ok(())
     }
 
-    /// Where a round trip from the page of an account action returns.
+    /// Apple's refresh token, sealed for the link about to be stored. Only
+    /// Apple's links are revoked when they end.
+    async fn sealed_refresh_token(
+        &self,
+        provider: IdentityProvider,
+        answer: &ProviderAnswer,
+    ) -> AppResult<Option<EncryptedPayload>> {
+        match (provider, &answer.refresh_token) {
+            (IdentityProvider::Apple, Some(token)) => {
+                apple::seal_refresh_token(&self.state.encryption, &answer.profile.subject, token)
+                    .await
+                    .map(Some)
+            }
+            _ => Ok(None),
+        }
+    }
+
+    /// Where a round trip from the page of an account action returns, with
+    /// the result under the provider's name.
     fn account_action_url(
         &self,
+        provider: IdentityProvider,
         action: AccountAction,
         result: &str,
         reason: Option<&str>,
@@ -544,41 +638,50 @@ impl OAuthService {
             .map(|reason| format!("&reason={reason}"))
             .unwrap_or_default();
         format!(
-            "{}/account/{}?{ACCOUNT_ACTION_RESULT_PARAM}={result}{reason}",
+            "{}/account/{}?{}={result}{reason}",
             self.config.issuer,
-            action.as_str()
+            action.as_str(),
+            provider.as_str()
         )
     }
 
     /// Where a sign-in at the auth client returns, keeping the authorization
     /// request it is for.
-    fn login_result_url(&self, result: &str, request: Option<Uuid>) -> String {
+    fn login_result_url(
+        &self,
+        result: &str,
+        provider: IdentityProvider,
+        request: Option<Uuid>,
+    ) -> String {
         let request = request
             .map(|id| format!("&request={id}"))
             .unwrap_or_default();
         format!(
-            "{}/?{LOGIN_RESULT_PARAM}={result}{request}",
-            self.config.issuer
+            "{}/?{LOGIN_RESULT_PARAM}={result}&provider={}{request}",
+            self.config.issuer,
+            provider.as_str()
         )
     }
 
     /// A sign-in reports to the auth client's sign-in, an account action to
     /// its page.
-    fn error_url(&self, page: &ResultPage, reason: &str) -> String {
+    fn error_url(&self, provider: IdentityProvider, page: &ResultPage, reason: &str) -> String {
         match page {
             ResultPage::Login => format!(
-                "{}/?{LOGIN_RESULT_PARAM}=error&reason={reason}",
-                self.config.issuer
+                "{}/?{LOGIN_RESULT_PARAM}=error&provider={}&reason={reason}",
+                self.config.issuer,
+                provider.as_str()
             ),
             ResultPage::AccountAction(action) => {
-                self.account_action_url(*action, "error", Some(reason))
+                self.account_action_url(provider, *action, "error", Some(reason))
             }
         }
     }
 
-    /// Creates the account a new Google user confirmed after the callback.
-    /// Google has verified the email, so the account starts verified.
-    pub async fn sign_up_with_google(
+    /// Creates the account a new user of the provider confirmed after the
+    /// callback. The provider has verified the email, so the account starts
+    /// verified.
+    pub async fn sign_up_with_provider(
         &self,
         jar: CookieJar,
         pending: &OAuthPendingClaims,
@@ -587,7 +690,8 @@ impl OAuthService {
     ) -> AppResult<LoginResult> {
         access::ensure_registration_open(&self.db).await?;
 
-        let email = &pending.google_email;
+        let email = &pending.email;
+        let method = pending.provider.sign_in_method();
         let mut tx = self.db.begin().await?;
 
         let user_id = sqlx::query_scalar!(
@@ -602,11 +706,17 @@ impl OAuthService {
         .map_err(account_exists_on_conflict)?;
 
         sqlx::query!(
-            r#"INSERT INTO oauth_accounts (user_id, provider, provider_user_id, provider_email)
-               VALUES ($1, 'google', $2, $3)"#,
+            r#"INSERT INTO oauth_accounts
+                   (user_id, provider, provider_user_id, provider_email, encrypted_refresh_token)
+               VALUES ($1, $2, $3, $4, $5)"#,
             user_id,
-            pending.google_id,
-            email
+            pending.provider.as_str(),
+            pending.subject,
+            email,
+            pending
+                .sealed_refresh_token
+                .as_ref()
+                .map(EncryptedPayload::to_json),
         )
         .execute(&mut *tx)
         .await
@@ -616,33 +726,39 @@ impl OAuthService {
             .user(user_id)
             .actor(user_id)
             .client(client)
-            .metadata(json!({ "method": SignInMethod::Google.as_str() }))
+            .metadata(json!({ "method": method.as_str() }))
             .record(&mut *tx)
             .await?;
 
         tx.commit().await?;
 
         self.auth()
-            .complete_sign_in(jar, user_id, email, false, SignInMethod::Google, client)
+            .complete_sign_in(jar, user_id, email, false, method, client)
             .await
     }
 
-    pub async fn unlink_google_account(&self, user_id: Uuid, client: &ClientInfo) -> AppResult<()> {
+    pub async fn unlink(
+        &self,
+        provider: IdentityProvider,
+        user_id: Uuid,
+        client: &ClientInfo,
+    ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
         let methods = sign_in_methods::lock(&mut tx, user_id).await?;
-        sign_in_methods::ensure_one_left_without(&methods, SignInMethod::Google)?;
+        sign_in_methods::ensure_one_left_without(&methods, provider.sign_in_method())?;
 
         let unlinked = sqlx::query!(
-            r#"DELETE FROM oauth_accounts WHERE user_id = $1 AND provider = 'google'"#,
-            user_id
+            r#"DELETE FROM oauth_accounts WHERE user_id = $1 AND provider = $2
+               RETURNING provider_user_id, encrypted_refresh_token"#,
+            user_id,
+            provider.as_str()
         )
-        .execute(&mut *tx)
-        .await?
-        .rows_affected();
+        .fetch_optional(&mut *tx)
+        .await?;
 
-        if unlinked > 0 {
-            SecurityEvent::new(SecurityEventKind::GoogleUnlinked)
+        if unlinked.is_some() {
+            SecurityEvent::new(provider.unlinked_event())
                 .user(user_id)
                 .actor(user_id)
                 .client(client)
@@ -652,13 +768,20 @@ impl OAuthService {
 
         tx.commit().await?;
 
-        if unlinked > 0 {
-            security_notice::notify(
-                &self.db,
-                &self.state.email,
-                user_id,
-                SecurityNotice::GoogleUnlinked,
-            );
+        let Some(unlinked) = unlinked else {
+            return Ok(());
+        };
+        security_notice::notify(
+            &self.db,
+            &self.state.email,
+            user_id,
+            provider.unlinked_notice(),
+        );
+        if provider == IdentityProvider::Apple {
+            apple::Revoker::from_state(&self.state).revoke_in_background(EndedLink::new(
+                unlinked.provider_user_id,
+                unlinked.encrypted_refresh_token,
+            ));
         }
 
         Ok(())
@@ -681,22 +804,25 @@ impl OAuthService {
             .collect())
     }
 
-    /// The account the Google identity signs in to, or `None` when no account
-    /// has it or its email yet. An account that only shares the email gets the
-    /// Google identity linked right away: Google verified the address, and
-    /// every account here proved it at sign-up and cannot change it, so both
-    /// belong to the same person.
+    /// The account the provider's identity signs in to, or `None` when no
+    /// account has it or its email yet. An account that only shares the email
+    /// gets the identity linked right away: the provider verified the
+    /// address, and every account here proved it at sign-up and cannot change
+    /// it, so both belong to the same person.
     async fn resolve_account(
         &self,
-        profile: &GoogleProfile,
+        provider: IdentityProvider,
+        answer: &ProviderAnswer,
         client: &ClientInfo,
     ) -> Result<Option<SignInAccount>, LinkError> {
+        let profile = &answer.profile;
         let linked = sqlx::query!(
-            r#"SELECT user_id FROM oauth_accounts WHERE provider = 'google' AND provider_user_id = $1"#,
+            r#"SELECT user_id FROM oauth_accounts WHERE provider = $1 AND provider_user_id = $2"#,
+            provider.as_str(),
             profile.subject
         )
-            .fetch_optional(&self.db)
-            .await?;
+        .fetch_optional(&self.db)
+        .await?;
 
         if let Some(row) = linked {
             let user = sqlx::query!(
@@ -725,17 +851,17 @@ impl OAuthService {
             return Ok(None);
         };
 
-        self.link_google(user.id, profile, GoogleLinkVia::SignIn, client)
+        self.link(provider, user.id, answer, LinkVia::SignIn, client)
             .await?;
         security_notice::notify(
             &self.db,
             &self.state.email,
             user.id,
-            SecurityNotice::GoogleLinked,
+            provider.linked_notice(),
         );
 
-        // Linking opens no way around the second factor: signing in with
-        // Google still demands it.
+        // Linking opens no way around the second factor: signing in with the
+        // provider still demands it.
         Ok(Some(SignInAccount {
             user_id: user.id,
             email: user.email,
@@ -743,102 +869,73 @@ impl OAuthService {
         }))
     }
 
-    async fn exchange_code(&self, code: &str) -> AppResult<String> {
-        let redirect_uri = self.config.google_redirect_uri();
+    async fn exchange_code(
+        &self,
+        provider: IdentityProvider,
+        code: &str,
+    ) -> AppResult<ProviderTokens> {
+        let redirect_uri = self.redirect_uri(provider);
+        let client_secret = self.client_secret(provider)?;
         let params = [
             ("code", code),
-            (
-                "client_id",
-                self.config.google_client_id.as_deref().unwrap_or(""),
-            ),
-            (
-                "client_secret",
-                self.config.google_client_secret.as_deref().unwrap_or(""),
-            ),
+            ("client_id", self.client_id(provider)?),
+            ("client_secret", client_secret.as_str()),
             ("redirect_uri", redirect_uri.as_str()),
             ("grant_type", "authorization_code"),
         ];
 
         let resp = self
             .http
-            .post("https://oauth2.googleapis.com/token")
+            .post(provider.token_endpoint())
             .form(&params)
             .send()
             .await
             .map_err(|e| AppError::internal(format!("Token exchange failed: {e}")))?;
 
         if !resp.status().is_success() {
-            return Err(AppError::internal("Google token exchange failed"));
+            return Err(AppError::internal(format!(
+                "{} refused the code with {}",
+                provider.name(),
+                resp.status()
+            )));
         }
 
-        let data: Value = resp
-            .json()
+        resp.json()
             .await
-            .map_err(|_| AppError::internal("Failed to parse token response"))?;
-
-        Ok(data["id_token"].as_str().unwrap_or("").to_string())
+            .map_err(|_| AppError::internal("Failed to parse token response"))
     }
 
-    async fn verify_id_token(
-        &self,
-        id_token: &str,
-        expected_nonce: &str,
-    ) -> AppResult<GoogleProfile> {
-        let parts: Vec<&str> = id_token.split('.').collect();
+    /// Where the provider sends the browser back to.
+    fn redirect_uri(&self, provider: IdentityProvider) -> String {
+        format!("{}/auth/{}/callback", self.config.issuer, provider.as_str())
+    }
 
-        if parts.len() != 3 {
-            return Err(AppError::Unauthorized("Malformed ID token.".into()));
+    fn client_id(&self, provider: IdentityProvider) -> AppResult<&str> {
+        match provider {
+            IdentityProvider::Google => self.config.google_client_id.as_deref(),
+            IdentityProvider::Apple => self
+                .config
+                .apple
+                .as_ref()
+                .map(|apple| apple.client_id.as_str()),
         }
+        .ok_or_else(|| not_set_up(provider))
+    }
 
-        let payload =
-            base64::Engine::decode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, parts[1])
-                .map_err(|_| AppError::Unauthorized("Invalid token encoding.".into()))?;
-
-        let claims: Value = serde_json::from_slice(&payload)
-            .map_err(|_| AppError::Unauthorized("Invalid token payload.".into()))?;
-
-        let sub = claims["sub"].as_str().unwrap_or("").to_string();
-
-        let email = claims["email"].as_str().unwrap_or("").to_string();
-
-        if sub.is_empty() || email.is_empty() {
-            return Err(AppError::Unauthorized(
-                "ID token missing subject or email.".into(),
-            ));
+    fn client_secret(&self, provider: IdentityProvider) -> AppResult<String> {
+        match provider {
+            IdentityProvider::Google => self
+                .config
+                .google_client_secret
+                .clone()
+                .ok_or_else(|| not_set_up(provider)),
+            IdentityProvider::Apple => apple::client_secret(
+                self.config
+                    .apple
+                    .as_ref()
+                    .ok_or_else(|| not_set_up(provider))?,
+            ),
         }
-
-        let nonce = claims["nonce"].as_str().unwrap_or("");
-
-        let email_verified = claims["email_verified"].as_bool().unwrap_or(false);
-
-        let aud = claims["aud"].as_str().unwrap_or("");
-        let expected_aud = self.config.google_client_id.as_deref().unwrap_or("");
-        if expected_aud.is_empty() || aud != expected_aud {
-            return Err(AppError::Unauthorized("ID token audience mismatch.".into()));
-        }
-
-        let iss = claims["iss"].as_str().unwrap_or("");
-        if iss != "accounts.google.com" && iss != "https://accounts.google.com" {
-            return Err(AppError::Unauthorized("ID token issuer mismatch.".into()));
-        }
-
-        if !email_verified {
-            return Err(AppError::Unauthorized("Google email not verified.".into()));
-        }
-        if nonce != expected_nonce {
-            return Err(AppError::Unauthorized("Nonce mismatch.".into()));
-        }
-
-        let exp = claims["exp"].as_i64().unwrap_or(0);
-
-        if exp < chrono::Utc::now().timestamp() {
-            return Err(AppError::Unauthorized("ID token expired.".into()));
-        }
-
-        Ok(GoogleProfile {
-            subject: sub,
-            email,
-        })
     }
 
     fn sign_oauth_cookie<T: serde::Serialize>(&self, claims: &T) -> AppResult<String> {
@@ -854,6 +951,7 @@ impl OAuthService {
 
     fn sign_state_cookie(
         &self,
+        provider: IdentityProvider,
         state: &str,
         nonce: &str,
         intent: OAuthIntent,
@@ -863,6 +961,7 @@ impl OAuthService {
         self.sign_oauth_cookie(&OAuthStateClaims {
             state: state.to_string(),
             nonce: nonce.to_string(),
+            provider,
             intent,
             purpose: "oauth_state".into(),
             iat: now,
@@ -870,12 +969,18 @@ impl OAuthService {
         })
     }
 
-    fn sign_pending_cookie(&self, profile: &GoogleProfile) -> AppResult<String> {
+    async fn sign_pending_cookie(
+        &self,
+        provider: IdentityProvider,
+        answer: &ProviderAnswer,
+    ) -> AppResult<String> {
         let now = now_secs();
 
         self.sign_oauth_cookie(&OAuthPendingClaims {
-            google_id: profile.subject.clone(),
-            google_email: profile.email.to_lowercase(),
+            provider,
+            subject: answer.profile.subject.clone(),
+            email: answer.profile.email.to_lowercase(),
+            sealed_refresh_token: self.sealed_refresh_token(provider, answer).await?,
             iat: now,
             exp: now + PENDING_COOKIE_TTL_SECS,
         })
@@ -883,6 +988,7 @@ impl OAuthService {
 
     fn verify_state_cookie(
         &self,
+        provider: IdentityProvider,
         cookie: Option<&str>,
         state_param: &str,
     ) -> AppResult<OAuthStateClaims> {
@@ -898,11 +1004,15 @@ impl OAuthService {
         )
         .map_err(|_| AppError::Unauthorized("Invalid OAuth state.".into()))?;
 
-        if data.claims.purpose != "oauth_state" || data.claims.state != state_param {
+        let claims = data.claims;
+        if claims.purpose != "oauth_state"
+            || claims.state != state_param
+            || claims.provider != provider
+        {
             return Err(AppError::Unauthorized("OAuth state mismatch.".into()));
         }
 
-        Ok(data.claims)
+        Ok(claims)
     }
 }
 
@@ -910,6 +1020,18 @@ struct SignInAccount {
     user_id: Uuid,
     email: String,
     mfa_required: bool,
+}
+
+fn not_set_up(provider: IdentityProvider) -> AppError {
+    AppError::internal(format!("Signing in with {} is not set up", provider.name()))
+}
+
+/// The security log's details of a new link. Google's address has been
+/// logged as `googleEmail`, so each provider's keeps its own name.
+fn link_metadata(provider: IdentityProvider, via: LinkVia, email: &str) -> serde_json::Value {
+    let mut metadata = json!({ "via": via.as_str() });
+    metadata[format!("{}Email", provider.as_str())] = json!(email);
+    metadata
 }
 
 fn decode_pending_claims(token: &str, secret: &[u8]) -> Option<OAuthPendingClaims> {
@@ -922,7 +1044,7 @@ fn decode_pending_claims(token: &str, secret: &[u8]) -> Option<OAuthPendingClaim
     .map(|data| data.claims)
 }
 
-/// An account for the email or the Google identity appeared after the
+/// An account for the email or the provider's identity appeared after the
 /// callback, e.g. through a parallel email registration.
 fn account_exists_on_conflict(err: sqlx::Error) -> AppError {
     match err.as_database_error() {
@@ -941,6 +1063,7 @@ mod tests {
         OAuthStateClaims {
             state: "state".into(),
             nonce: "nonce".into(),
+            provider: IdentityProvider::Apple,
             intent,
             purpose: "oauth_state".into(),
             iat: 0,
@@ -962,13 +1085,13 @@ mod tests {
         assert!(matches!(
             round_trip(OAuthIntent::AccountAction {
                 action_id,
-                action: AccountAction::Google,
-                google: GoogleUse::Link,
+                action: AccountAction::Apple,
+                step: AccountActionStep::Link,
             }),
             OAuthIntent::AccountAction {
                 action_id: decoded,
-                action: AccountAction::Google,
-                google: GoogleUse::Link,
+                action: AccountAction::Apple,
+                step: AccountActionStep::Link,
             } if decoded == action_id
         ));
         assert!(matches!(
@@ -979,15 +1102,46 @@ mod tests {
 
     #[test]
     fn state_without_intent_is_rejected() {
-        let json = r#"{"state":"s","nonce":"n","purpose":"oauth_state","iat":0,"exp":0}"#;
+        let json = r#"{"state":"s","nonce":"n","provider":"google","purpose":"oauth_state","iat":0,"exp":0}"#;
         assert!(serde_json::from_str::<OAuthStateClaims>(json).is_err());
+    }
+
+    #[tokio::test]
+    async fn a_round_trip_completes_only_at_its_own_providers_callback() {
+        let service = OAuthService::from_state(&AppState::for_tests());
+        let token = service
+            .sign_state_cookie(
+                IdentityProvider::Google,
+                "state",
+                "nonce",
+                OAuthIntent::Login { request: None },
+            )
+            .unwrap();
+
+        assert!(
+            service
+                .verify_state_cookie(IdentityProvider::Google, Some(&token), "state")
+                .is_ok()
+        );
+        assert!(
+            service
+                .verify_state_cookie(IdentityProvider::Apple, Some(&token), "state")
+                .is_err()
+        );
+        assert!(
+            service
+                .verify_state_cookie(IdentityProvider::Google, Some(&token), "other")
+                .is_err()
+        );
     }
 
     fn pending_token(secret: &[u8]) -> String {
         let now = now_secs();
         let claims = OAuthPendingClaims {
-            google_id: "google-subject".into(),
-            google_email: "user@example.com".into(),
+            provider: IdentityProvider::Google,
+            subject: "google-subject".into(),
+            email: "user@example.com".into(),
+            sealed_refresh_token: None,
             iat: now,
             exp: now + PENDING_COOKIE_TTL_SECS,
         };
@@ -1009,24 +1163,70 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn account_action_results_return_to_the_actions_page() {
+    async fn results_return_under_the_providers_name() {
         let service = OAuthService::from_state(&AppState::for_tests());
         let issuer = &service.config.issuer;
 
         assert_eq!(
-            service.account_action_url(AccountAction::Passkey, "second-factor", None),
+            service.account_action_url(
+                IdentityProvider::Google,
+                AccountAction::Passkey,
+                "second-factor",
+                None
+            ),
             format!("{issuer}/account/passkey?google=second-factor")
         );
         assert_eq!(
             service.error_url(
-                &ResultPage::AccountAction(AccountAction::Google),
-                "google_account_taken"
+                IdentityProvider::Apple,
+                &ResultPage::AccountAction(AccountAction::Apple),
+                "apple_account_taken"
             ),
-            format!("{issuer}/account/google?google=error&reason=google_account_taken")
+            format!("{issuer}/account/apple?apple=error&reason=apple_account_taken")
         );
         assert_eq!(
-            service.error_url(&ResultPage::Login, "access_denied"),
-            format!("{issuer}/?auth=error&reason=access_denied")
+            service.error_url(IdentityProvider::Google, &ResultPage::Login, CANCELLED),
+            format!("{issuer}/?auth=error&provider=google&reason=access_denied")
+        );
+        let request = Uuid::nil();
+        assert_eq!(
+            service.login_result_url("signup-required", IdentityProvider::Apple, Some(request)),
+            format!("{issuer}/?auth=signup-required&provider=apple&request={request}")
+        );
+    }
+
+    #[test]
+    fn apples_answer_continues_at_the_callback() {
+        let answer = AppleAnswerForm {
+            code: Some("c0de".into()),
+            state: Some("a b&c".into()),
+            error: None,
+        };
+        assert_eq!(
+            apple_callback_location(&answer),
+            "/auth/apple/callback?code=c0de&state=a+b%26c"
+        );
+
+        let cancelled = AppleAnswerForm {
+            code: None,
+            state: Some("state".into()),
+            error: Some(APPLE_CANCELLED.into()),
+        };
+        assert_eq!(
+            apple_callback_location(&cancelled),
+            "/auth/apple/callback?state=state&error=access_denied"
+        );
+    }
+
+    #[test]
+    fn a_link_logs_the_address_under_its_providers_name() {
+        assert_eq!(
+            link_metadata(IdentityProvider::Google, LinkVia::Settings, "a@example.com"),
+            json!({ "via": "settings", "googleEmail": "a@example.com" })
+        );
+        assert_eq!(
+            link_metadata(IdentityProvider::Apple, LinkVia::SignIn, "b@example.com"),
+            json!({ "via": "sign_in", "appleEmail": "b@example.com" })
         );
     }
 }

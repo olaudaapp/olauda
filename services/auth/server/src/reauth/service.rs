@@ -3,9 +3,10 @@
 //!
 //! A confirmation is as strong as signing in: the password together with the
 //! second factor if the account has one, a passkey (which always verifies the
-//! user), or Google followed by the second factor. It renews the session's
-//! `authenticated_at`, which [`RecentAuth`](crate::common::extractors::RecentAuth)
-//! accepts for [`REAUTH_WINDOW`](crate::config::REAUTH_WINDOW).
+//! user), or Google or Apple followed by the second factor. It renews the
+//! session's `authenticated_at`, which
+//! [`RecentAuth`](crate::common::extractors::RecentAuth) accepts for
+//! [`REAUTH_WINDOW`](crate::config::REAUTH_WINDOW).
 
 use crate::{
     auth::{
@@ -19,6 +20,7 @@ use crate::{
     },
     error::{AppError, AppResult, AuthFailure},
     mfa::second_factor::{self, CodeCheck},
+    oauth::provider::IdentityProvider,
     passkeys::service::PasskeyService,
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
@@ -30,8 +32,9 @@ use uuid::Uuid;
 use webauthn_rs::prelude::PublicKeyCredential;
 use webauthn_rs_proto::PublicKeyCredentialRequestOptions;
 
-/// Where a confirmation with Google stands once Google has answered.
-pub enum GoogleReauth {
+/// Where a confirmation with a provider stands once the provider has
+/// answered.
+pub enum ProviderReauth {
     Confirmed,
     /// The account has a second factor, which the user enters next.
     SecondFactorPending,
@@ -99,22 +102,25 @@ impl ReauthService {
             .await
     }
 
-    /// Confirms the user with the Google account linked to them, once Google
-    /// vouched for `google_subject`. An account with a second factor still
-    /// owes it ([`Self::finish_google`]).
-    pub async fn with_google(
+    /// Confirms the user with the identity of `provider` linked to them, once
+    /// the provider vouched for `subject`. An account with a second factor
+    /// still owes it ([`Self::finish_provider`]).
+    pub async fn with_provider(
         &self,
         user: &AuthUser,
-        google_subject: &str,
+        provider: IdentityProvider,
+        subject: &str,
         client: &ClientInfo,
-    ) -> AppResult<GoogleReauth> {
+    ) -> AppResult<ProviderReauth> {
+        let method = provider.sign_in_method();
         let Some(account) = sqlx::query!(
             r#"SELECT u.mfa_enabled AND u.mfa_secret IS NOT NULL AS "two_factor!"
                FROM accounts u
                JOIN oauth_accounts o ON o.user_id = u.id
-               WHERE u.id = $1 AND o.provider = 'google' AND o.provider_user_id = $2"#,
+               WHERE u.id = $1 AND o.provider = $2 AND o.provider_user_id = $3"#,
             user.user_id,
-            google_subject
+            provider.as_str(),
+            subject
         )
         .fetch_optional(&self.state.db)
         .await?
@@ -123,8 +129,8 @@ impl ReauthService {
                 .user(user.user_id)
                 .client(client)
                 .metadata(json!({
-                    "method": SignInMethod::Google.as_str(),
-                    "reason": "google_account_mismatch",
+                    "method": method.as_str(),
+                    "reason": provider.account_mismatch_reason(),
                 }))
                 .record(&self.state.db)
                 .await?;
@@ -132,27 +138,33 @@ impl ReauthService {
         };
 
         if account.two_factor {
-            return Ok(GoogleReauth::SecondFactorPending);
+            return Ok(ProviderReauth::SecondFactorPending);
         }
 
-        self.confirm(user.user_id, user.session_id, SignInMethod::Google, client)
+        self.confirm(user.user_id, user.session_id, method, client)
             .await?;
-        Ok(GoogleReauth::Confirmed)
+        Ok(ProviderReauth::Confirmed)
     }
 
-    /// Completes a confirmation with Google by the account's second factor.
-    /// The caller makes sure Google confirmed the user first.
-    pub async fn finish_google(
+    /// Completes a confirmation with a provider by the account's second
+    /// factor. The caller makes sure the provider confirmed the user first.
+    pub async fn finish_provider(
         &self,
         user: &AuthUser,
+        provider: IdentityProvider,
         proof: &SecondFactorProof,
         client: &ClientInfo,
     ) -> AppResult<()> {
         self.check_second_factor(user.user_id, proof, client)
             .await?;
 
-        self.confirm(user.user_id, user.session_id, SignInMethod::Google, client)
-            .await
+        self.confirm(
+            user.user_id,
+            user.session_id,
+            provider.sign_in_method(),
+            client,
+        )
+        .await
     }
 
     async fn check_second_factor(

@@ -22,7 +22,7 @@ Caddy only terminates TLS and routes hosts. It makes no auth decisions.
 
 | Fact | Owner | Notes |
 |---|---|---|
-| Email, password hash, MFA secret and recovery codes, passkeys, Google link | AS `accounts` and its tables | Changed only by the AS. |
+| Email, password hash, MFA secret and recovery codes, passkeys, Google and Apple links | AS `accounts` and its tables | Changed only by the AS. |
 | Sessions (refresh token families), sign-in history, auth security events | AS | |
 | Profile, preferences, roles, bans, groups and all domain data | API `users` and its tables | `users.id` is the token's `sub`. |
 | `users.email` | Replica in the API | Copied from the access token's `email` claim; the AS stays the source. |
@@ -82,7 +82,7 @@ by the API itself on every request.
 | `POST /revoke` | RFC 7009, refresh tokens |
 | `GET /userinfo` | OIDC userinfo for an access token |
 | `GET /logout` | OIDC RP-initiated logout (`end_session_endpoint`) |
-| `/auth/*` | JSON API of the auth client (same origin only), and Google's start and callback |
+| `/auth/*` | JSON API of the auth client (same origin only), and the start and callback of Google and Apple |
 | `/auth/account-action*` | The pages of account actions: opening one with its ticket, and the steps it takes (same origin only) |
 | `/internal/*` | Service API for `olauda-api`, bearer service token |
 
@@ -143,18 +143,18 @@ new code at `/authorize` at once and be signed in again without anyone
 signing in.
 
 **Account settings.** The settings stay in the app, but whatever the user
-enters for them (a password, a code, a passkey, Google) reaches only the AS.
-The app shows the state and takes the changes that need no such entry
+enters for them (a password, a code, a passkey, Google or Apple) reaches only
+the AS. The app shows the state and takes the changes that need no such entry
 (signing out devices, removing a passkey or the password, turning off
-two-factor authentication, unlinking Google, deleting the account); the API
-forwards them to the AS's internal API with a service token, naming the user
-and session. The AS enforces recent authentication itself, from the session's
+two-factor authentication, unlinking Google or Apple, deleting the account);
+the API forwards them to the AS's internal API with a service token, naming
+the user and session. The AS enforces recent authentication itself, from the session's
 `authenticated_at`, and answers `403 REAUTH_REQUIRED` when it lapsed.
 
 **Account actions.** Everything that takes a credential is an account action
 on the AS's own pages: confirming who the user is, changing or setting the
 password, turning on two-factor authentication, new recovery codes, adding a
-passkey, linking Google. The app asks the API for one
+passkey, linking Google or Apple. The app asks the API for one
 (`POST /auth/account-actions`), which forwards it for the user and session
 (`POST /internal/account-actions`) and gets a link back
 (`/auth/account-action?ticket=…`). The ticket is random, stored hashed, valid
@@ -163,8 +163,8 @@ for five minutes and redeemable once: the browser that opens the link gets the
 and session) and lands on the auth client's page `/account/<action>`. A step
 of another action is refused, and so is any step once the session ended. The
 page asks the user to confirm who they are first wherever the change adds a
-way into the account (password with second factor, passkey, or Google with
-second factor); a confirmation renews the session's `authenticated_at`, which
+way into the account (password with second factor, passkey, or Google or
+Apple with second factor); a confirmation renews the session's `authenticated_at`, which
 also lets the app repeat the action that asked for it. The password is the
 exception: changing it asks for the current one, and setting a first one for
 an emailed code.
@@ -177,18 +177,47 @@ there) and closes. If the browser blocks the window, the app goes there
 itself and the page returns to the app's address with `accountAction` and
 `outcome` in the query. The native apps open it like a sign-in and get the
 outcome back in their callback link. Every change of how an account signs in
-(a password, a passkey, a Google link, two-factor authentication, recovery
-codes) is announced by triggers like a session change
+(a password, a passkey, a Google or Apple link, two-factor authentication,
+recovery codes) is announced by triggers like a session change
 (`services/auth/db/migrations/0006_account_actions.sql`), so every open screen
 of the account updates. Passkeys are only ever entered at the AS, so it
 accepts WebAuthn ceremonies from its own origin alone.
+
+**Google and Apple.** Both are OpenID Connect providers the AS signs in with
+by the authorization code flow, at the auth client and on the pages of
+account actions; the app, the API and the native apps never talk to them. A
+signed, short-lived state cookie carries the state, the nonce, the provider
+and why the user went (a sign-in, or confirming or linking on an account
+action), so only the browser that started a round trip can complete it, and
+only at that provider's callback. The ID token comes straight from the
+provider's token endpoint, so the AS checks its issuer, audience, nonce,
+expiry and verified email, not its signature (OpenID Connect Core 3.1.3.7).
+An identity signs in to the account it is linked to; one that is not linked
+yet is linked to the account with its email, since both providers verified
+the address and accounts here cannot change theirs. Anything else asks the
+user to accept the terms and creates an account. Signing in with either
+still asks for the account's second factor.
+
+Apple differs in three ways. It takes no fixed client secret: the AS signs
+one for each call (ES256, with the key of `APPLE_SIGN_IN_PRIVATE_KEY`). It
+posts its answer from its own origin (`response_mode=form_post`), which
+carries none of the AS's `SameSite=Lax` cookies; `POST /auth/apple/callback`
+reads none and changes nothing, but sends the browser on to
+`GET /auth/apple/callback` with the answer in the query, where the state
+cookie comes along as for Google. And it asks for its refresh token to be
+revoked when a link or the account ends, so the AS keeps it sealed with the
+link (`oauth_accounts.encrypted_refresh_token`) and revokes it at Apple once
+an unlink or a deletion is committed. Someone who hides their address from
+Olauda gets one of Apple's relay addresses as their account's email; Apple
+forwards the AS's emails there only from the senders registered with it
+(`deploy/README.md`, Sign in with Apple).
 
 ## Origins, CORS and CSRF
 
 | Service | CORS origins (credentials) | CSRF |
 |---|---|---|
 | API | `https://app.olauda.com`, `capacitor://localhost`, `https://localhost` | A changing request that carries cookies must come from the app's exact `Origin`. |
-| AS | `capacitor://localhost`, `https://localhost` for `/token` and `/revoke` (no credentials) | The auth client's API, account actions included, only accepts requests from its own exact `Origin`. |
+| AS | `capacitor://localhost`, `https://localhost` for `/token` and `/revoke` (no credentials) | The auth client's API, account actions included, only accepts requests from its own exact `Origin`. Apple's posted answer is the exception: it reads no cookie and only redirects. |
 
 ## App versions
 

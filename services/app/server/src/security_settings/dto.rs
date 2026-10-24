@@ -1,8 +1,8 @@
 //! The account settings the app shows and the API passes on to the
 //! authorization server: sign-in methods, two-factor authentication,
-//! passkeys, Google, sessions, and the account actions that take whatever the
-//! user enters (a password, a code, a passkey, Google) to the authorization
-//! server's own pages. They are copies of the authorization server's types,
+//! passkeys, Google and Apple, sessions, and the account actions that take
+//! whatever the user enters (a password, a code, a passkey, Google or Apple)
+//! to the authorization server's own pages. They are copies of the authorization server's types,
 //! held to its description by the contract test in `identity::service_api`.
 
 use chrono::{DateTime, Utc};
@@ -17,6 +17,7 @@ pub struct SignInMethods {
     pub password: bool,
     pub passkeys: usize,
     pub google: bool,
+    pub apple: bool,
     /// Not a way to sign in, but what each of them asks for in addition.
     pub two_factor: bool,
 }
@@ -107,6 +108,8 @@ pub enum AccountAction {
     Passkey,
     /// Links a Google account.
     Google,
+    /// Links an Apple Account.
+    Apple,
 }
 
 /// Where the outcome of an account action goes.

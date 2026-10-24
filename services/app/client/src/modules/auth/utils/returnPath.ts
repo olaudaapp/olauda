@@ -13,8 +13,8 @@ export function isAppPath(path: unknown): path is string {
 
 /**
  * A path remembered in this tab across a round trip that may leave the app
- * (Google, a full reload). sessionStorage, not localStorage: the round trip
- * stays in this tab.
+ * (Google, Apple, a full reload). sessionStorage, not localStorage: the round
+ * trip stays in this tab.
  */
 export function createReturnPath(storageKey: string) {
   function save(path: string): void {

@@ -2,7 +2,7 @@ import { createReturnPath } from './returnPath';
 
 /**
  * The page a signed-out visitor asked for, opened once they signed in,
- * whichever flow (password, passkey, MFA, Google) got them there.
+ * whichever flow (password, passkey, MFA, Google, Apple) got them there.
  */
 const loginReturn = createReturnPath('olauda:login-return');
 

@@ -192,7 +192,7 @@
         },
         {
           "q": "Wie schütze ich mein Konto?",
-          "a": "Melde dich mit Passwort, Google oder Passkey an und schalte die Zwei-Faktor-Authentifizierung mit einer beliebigen Authenticator-App ein. Du siehst jedes Gerät, auf dem du angemeldet bist, und kannst es abmelden."
+          "a": "Melde dich mit Passwort, Google, Apple oder Passkey an und schalte die Zwei-Faktor-Authentifizierung mit einer beliebigen Authenticator-App ein. Du siehst jedes Gerät, auf dem du angemeldet bist, und kannst es abmelden."
         },
         {
           "q": "Ich bin unter 16. Darf ich Olauda nutzen?",
@@ -295,7 +295,7 @@
         "title": "Konto und Sicherheit",
         "body": "Dein Konto ist durch eine bestätigte E-Mail-Adresse, optionale Zwei-Faktor-Authentifizierung und eine Übersicht aller angemeldeten Geräte geschützt.",
         "items": [
-          ["Anmeldung", "Passwort, Google oder Passkey"],
+          ["Anmeldung", "Passwort, Google, Apple oder Passkey"],
           ["Zwei-Faktor", "Mit jeder Authenticator-App, Wiederherstellungscodes zur Absicherung"],
           ["Geräte", "Sehen, wo du angemeldet bist, und aus der Ferne abmelden"],
           ["Deine Daten", "Jederzeit alles als ZIP-Datei exportieren"],

@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { Construction } from '@lucide/vue';
+import AuthAppleIcon from '@/modules/auth/components/AuthAppleIcon.vue';
 import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
 import AuthConfirmSignUpForm from '@/modules/auth/components/AuthConfirmSignUpForm.vue';
 import AuthTermsCheckbox from '@/modules/auth/components/AuthTermsCheckbox.vue';
 import { useRegister } from '@/modules/auth/composables/useRegister';
-import { useGoogleSignIn } from '@/modules/auth/composables/useGoogleSignIn';
+import { useProviderSignIn } from '@/modules/auth/composables/useProviderSignIn';
 import { useSignInAccess } from '@/modules/auth/composables/useSignInAccess';
 import { continueAuthorization } from '@/modules/auth/utils/authorization';
 import { useI18n } from 'vue-i18n';
 
 const router = useRouter();
 const { t } = useI18n();
-const { initiateGoogleSignIn } = useGoogleSignIn();
+const { startSignIn } = useProviderSignIn();
 const { registrationOpen } = useSignInAccess();
 
 const {
@@ -152,9 +153,19 @@ function navigateToLogin() {
         variant="ghost"
         class="w-full justify-center pl-5"
         :icon="AuthGoogleIcon"
-        @click="initiateGoogleSignIn"
+        @click="startSignIn('google')"
       >
         {{ t('auth.actions.sign_up_with_google') }}
+      </BaseButton>
+      <BaseButton
+        type="button"
+        surface
+        variant="ghost"
+        class="w-full justify-center pl-5 mt-2"
+        :icon="AuthAppleIcon"
+        @click="startSignIn('apple')"
+      >
+        {{ t('auth.actions.sign_up_with_apple') }}
       </BaseButton>
 
       <!-- Switch to Login -->

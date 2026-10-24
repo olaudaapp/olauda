@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com and the app at app.olauda.com. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: October 23, 2026"
+            "Last updated: October 24, 2026"
           ]
         },
         {
@@ -48,10 +48,11 @@
             "when you registered and when you last signed in,",
             "whether two-factor authentication is enabled, the secret it needs (encrypted) and your recovery codes (as a hash only), each with when they were created and used,",
             "your passkeys: their public key, identifier and name, and when they were added and last used. The private key never leaves your device,",
-            "if you sign in with Google, your Google account ID and that Google account's email address."
+            "if you sign in with Google, your Google account ID and that Google account's email address,",
+            "if you sign in with Apple, your Apple Account ID, the email address Apple passes on for it (your own or a relay address), and a token Apple issues for the link, encrypted."
           ],
           "outro": [
-            "We only send you emails your account needs: the confirmation code after registration, codes to reset or set your password, and security notices whenever the protection of your account changes, for example when your password is changed, two-factor authentication is turned on or off, or a passkey or Google account is added or removed. We do not send newsletters or ads.",
+            "We only send you emails your account needs: the confirmation code after registration, codes to reset or set your password, and security notices whenever the protection of your account changes, for example when your password is changed, two-factor authentication is turned on or off, or a passkey, Google account or Apple Account is added or removed. We do not send newsletters or ads.",
             "We cannot create an account without an email address. The legal basis is the performance of our terms of use (Art. 6(1)(b) GDPR)."
           ]
         },
@@ -95,11 +96,20 @@
           ]
         },
         {
+          "title": "Sign in with Apple",
+          "paragraphs": [
+            "You can register and sign in with your Apple Account. We then redirect you to Apple (Apple Distribution International Limited, Hollyhill Industrial Estate, Hollyhill, Cork, Ireland). Apple sends us your Apple Account ID, your email address and whether Apple has verified it. If you choose to hide your email address, Apple sends us a relay address instead, which forwards our emails to you. We do not request your name or any other data.",
+            "Apple also issues a token for the link. We store it encrypted and use it only to tell Apple when you unlink your Apple Account or delete your account, so that Apple ends the link as well.",
+            "What Apple processes during sign-in is governed by Apple's own privacy policy. Data may be transferred to Apple Inc. in the USA, which is certified under the EU-U.S. Data Privacy Framework.",
+            "Signing in with Apple is optional; you can just as well register with an email address and password. The legal basis is Art. 6(1)(b) GDPR."
+          ]
+        },
+        {
           "title": "Sign-ins and security",
           "paragraphs": ["To protect your account and the service, we store:"],
           "items": [
             "for each sign-in (session) the IP address, browser identifier and timestamps. In your account settings we use this to show your signed-in devices with an approximate location. We determine the location with a database on our own server and do not pass your IP address on for this;",
-            "a security log with IP address and browser identifier: sign-ins, failed sign-in attempts and sign-outs, changes to your password, passkeys, two-factor authentication and Google link, the export and deletion of your account, the creation and deletion of groups, invites, changes to memberships, roles and group permissions, and every action by admins."
+            "a security log with IP address and browser identifier: sign-ins, failed sign-in attempts and sign-outs, changes to your password, passkeys, two-factor authentication and Google and Apple links, the export and deletion of your account, the creation and deletion of groups, invites, changes to memberships, roles and group permissions, and every action by admins."
           ],
           "outro": [
             "This lets us detect and prevent abuse and unauthorised access. The legal basis is our legitimate interest in the security of the service (Art. 6(1)(f) GDPR).",
@@ -134,7 +144,7 @@
             "We only use cookies and local storage that are technically necessary or that store a setting you chose (Section 25(2) no. 2 TDDDG). We do not use tracking or advertising cookies."
           ],
           "items": [
-            "App, sign-in: access_token (15 minutes), refresh_token (7 days), csrf_token (28 days, protection against forged requests), mfa_pending_token (5 minutes, during the two-factor prompt), oauth_state_token and oauth_pending_token (10 and 15 minutes, during sign-in with Google).",
+            "App, sign-in: access_token (15 minutes), refresh_token (7 days), csrf_token (28 days, protection against forged requests), mfa_pending_token (5 minutes, during the two-factor prompt), oauth_state_token and oauth_pending_token (10 and 15 minutes, during sign-in with Google or Apple).",
             "App, local browser storage: language, colour scheme, time of the last session renewal and, until you are signed in, an opened invite link (at most 24 hours).",
             "Website: i18n_locale (language, 1 year), nuxt-homepage-color-mode (colour scheme, 1 year), cookie_notice_dismissed (notice closed, 180 days)."
           ]
@@ -158,7 +168,7 @@
           "title": "Deleting your account",
           "paragraphs": [
             "You can delete your account at any time in your account settings. If you own a group, you need to transfer or delete it first.",
-            "On deletion we immediately remove your account data, sessions, group memberships, private tasks, your Google link and your activity log. Copies in the database backups are deleted when those backups expire after eight weeks.",
+            "On deletion we immediately remove your account data, sessions, group memberships, private tasks, your Google and Apple links and your activity log; Apple is told that the link ended. Copies in the database backups are deleted when those backups expire after eight weeks.",
             "Tasks and announcements you created in groups remain available to the group but are no longer linked to your account. Security log entries are deleted once their 90-day period ends, reports once they have been handled."
           ]
         },
