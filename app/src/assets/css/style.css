@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './fonts.css';
 @plugin '@tailwindcss/typography';
 
 /* For Firefox rendering bugs only; feature queries cover everything else. */
@@ -82,6 +83,8 @@
 
   --font-sans: 'Inter', sans-serif;
   --font-display: 'Satoshi', sans-serif;
+  /* Holds only the wordmark's letters, so it loads before the app does. */
+  --font-logo: 'Satoshi Logo', 'Satoshi', sans-serif;
 
   --text-2xs: 0.625rem;
   --text-2xs--line-height: calc(0.75 / 0.625);
@@ -142,36 +145,13 @@
   --breakpoint-xs: 32rem;
 }
 
-@font-face {
-  font-family: 'Inter';
-  src: url('@/assets/fonts/InterVariable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Inter';
-  src: url('@/assets/fonts/InterVariable-Italic.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-  font-style: italic;
-}
-
-@font-face {
-  font-family: 'Satoshi';
-  src: url('@/assets/fonts/Satoshi-Variable.woff2') format('woff2');
-  font-weight: 300 900;
-  font-display: swap;
-  font-style: normal;
-}
-
 /* Only WebKit understands the -apple-system-body font keyword, so this
    targets Safari without user-agent sniffing. */
 @supports (font: -apple-system-body) {
   :root {
     --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
     --font-display: -apple-system, BlinkMacSystemFont, 'Satoshi', sans-serif;
+    --font-logo: -apple-system, BlinkMacSystemFont, 'Satoshi Logo', sans-serif;
   }
 }
 

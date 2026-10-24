@@ -123,6 +123,12 @@ export default defineConfig({
     __VUE_I18N_LEGACY_API__: false,
     __INTLIFY_PROD_DEVTOOLS__: false,
   },
+  build: {
+    // The CSP's font-src 'self' refuses data: URLs, so even the small font
+    // subsets stay files.
+    assetsInlineLimit: (filePath) =>
+      filePath.endsWith('.woff2') ? false : undefined,
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
