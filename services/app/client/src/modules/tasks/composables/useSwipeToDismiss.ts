@@ -14,7 +14,7 @@ import {
   executeTransition,
   until,
 } from '@vueuse/core';
-import { haptic } from '@/common/utils/haptics';
+import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { FLICK_VELOCITY, VelocityTracker } from '@/common/utils/gesture';
 import { SETTLE_CURVE, SETTLE_EASING } from '@/common/utils/motion';
 
@@ -53,7 +53,6 @@ const MIN_COMMIT_TRAVEL = 64;
 const POINTER_SWIPE_THRESHOLD = 10;
 const HORIZONTAL_LOCK_RATIO = 1.2;
 const SLIDE_OUT_OVERSHOOT = 20;
-const ARMED_VIBRATION_MS = 10;
 
 /**
  * Touch only: a mouse has the card's menu for the same actions, and dragging
@@ -141,8 +140,9 @@ export function useSwipeToDismiss(
     if (offset !== 0) activeSide.value = offset > 0 ? 'right' : 'left';
   });
 
-  watch([isArmed, isStartArmed], () => {
-    if (isSwiping.value) haptic(ARMED_VIBRATION_MS);
+  watch([isArmed, isStartArmed], ([armed, startArmed]) => {
+    if (!isSwiping.value) return;
+    haptic(armed || startArmed ? 'thresholdActivate' : 'thresholdDeactivate');
   });
 
   function open(side: SwipeSide) {
@@ -231,7 +231,10 @@ export function useSwipeToDismiss(
         gestureDecided = true;
         gestureLockedHorizontal = Math.abs(dx) > dy * HORIZONTAL_LOCK_RATIO;
         isSwiping.value = gestureLockedHorizontal;
-        if (gestureLockedHorizontal) swallowNextClick = true;
+        if (gestureLockedHorizontal) {
+          swallowNextClick = true;
+          prepareHaptic('thresholdActivate');
+        }
       }
 
       if (!gestureLockedHorizontal) {

@@ -7,7 +7,7 @@ import {
   SNAP_BACK_MS,
   unRubberBand,
 } from '@/common/utils/gesture';
-import { haptic } from '@/common/utils/haptics';
+import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { prefersReducedMotion, SETTLE_EASING } from '@/common/utils/motion';
 import {
   dimAt,
@@ -114,6 +114,7 @@ export function useFileViewerDismiss({ viewport }: ViewerDismissOptions) {
     sidewaysBase = unRubberBand(sideways.value, sidewaysLimit());
     clearReturnTimer();
     transition.value = null;
+    prepareHaptic('thresholdActivate');
   }
 
   function drag(dx: number, dy: number) {
@@ -121,7 +122,10 @@ export function useFileViewerDismiss({ viewport }: ViewerDismissOptions) {
     const pulled = offsetBase + dy;
     // A pull upwards has nowhere to go, so it only hints at the movement.
     offset.value = pulled < 0 ? pulled * PULL_AGAINST_RESISTANCE : pulled;
-    if (wasPastDistance !== offset.value > DISMISS_DISTANCE) haptic();
+    const isPastDistance = offset.value > DISMISS_DISTANCE;
+    if (wasPastDistance !== isPastDistance) {
+      haptic(isPastDistance ? 'thresholdActivate' : 'thresholdDeactivate');
+    }
     // Sideways the image is not going anywhere, so it only leans after the
     // finger, and less the further it already leans.
     sideways.value = rubberBand(sidewaysBase + dx, sidewaysLimit());

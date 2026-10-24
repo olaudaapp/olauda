@@ -39,7 +39,7 @@ const emit = defineEmits<{
 
 function handleChange(event: Event) {
   const target = event.target as HTMLInputElement;
-  haptic();
+  haptic(target.checked ? 'toggleOn' : 'toggleOff');
   emit('update:modelValue', target.checked);
   emit('change', event);
 }

@@ -1,6 +1,6 @@
 import { computed, nextTick, onScopeDispose, ref, watch, type Ref } from 'vue';
 import { useEventListener } from '@vueuse/core';
-import { haptic } from '@/common/utils/haptics';
+import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import {
   FLICK_VELOCITY,
   PULL_AGAINST_RESISTANCE,
@@ -20,7 +20,6 @@ const COMMIT_FRACTION = 0.35;
 /** The shortest flick that still counts as one, rather than as a tap that moved. */
 const FLICK_MIN_DISTANCE = 12;
 const FLY_OUT_MS = { min: 160, max: 320 };
-const ARMED_VIBRATION_MS = 10;
 
 export interface SwipeableToast {
   id: number;
@@ -73,8 +72,9 @@ export function useToastSwipe(
     () => width.value > 0 && offset.value <= -width.value * COMMIT_FRACTION,
   );
 
-  watch(isArmed, () => {
-    if (isDragging.value) haptic(ARMED_VIBRATION_MS);
+  watch(isArmed, (armed) => {
+    if (!isDragging.value) return;
+    haptic(armed ? 'thresholdActivate' : 'thresholdDeactivate');
   });
 
   function clear() {
@@ -129,6 +129,7 @@ export function useToastSwipe(
 
   function startDragging(e: PointerEvent) {
     isDragging.value = true;
+    prepareHaptic('thresholdActivate');
     swallowClick = true;
     clearTimeout(settleTimeout);
     motion.value = '0s';

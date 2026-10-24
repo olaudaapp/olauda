@@ -9,7 +9,7 @@ import {
   VelocityTracker,
 } from '@/common/utils/gesture';
 import { SETTLE_EASING } from '@/common/utils/motion';
-import { haptic } from '@/common/utils/haptics';
+import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { expandFrom, type MorphOrigin } from '@/common/utils/morph';
 
 defineOptions({ inheritAttrs: false });
@@ -98,6 +98,7 @@ function onTouchStart(e: TouchEvent) {
   currentDragY = 0;
   isDragging = true;
   isHorizontalDrag = false;
+  prepareHaptic('thresholdActivate');
 }
 
 function onTouchMove(e: TouchEvent) {
@@ -133,7 +134,10 @@ function onTouchMove(e: TouchEvent) {
 
   const wasPastThreshold = currentDragY > DISMISS_THRESHOLD;
   currentDragY = deltaY;
-  if (wasPastThreshold !== currentDragY > DISMISS_THRESHOLD) haptic();
+  const isPastThreshold = currentDragY > DISMISS_THRESHOLD;
+  if (wasPastThreshold !== isPastThreshold) {
+    haptic(isPastThreshold ? 'thresholdActivate' : 'thresholdDeactivate');
+  }
   dragVelocity.record(e.timeStamp, deltaY);
   sheetEl.value.style.transform = `translateY(${deltaY}px)`;
   sheetEl.value.style.transition = 'none';

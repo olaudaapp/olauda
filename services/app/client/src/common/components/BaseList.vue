@@ -82,7 +82,7 @@ function handleClick(event: MouseEvent) {
   if (props.select) menuTrigger.click(event);
   else if (props.toggle) {
     emit('update:checked', !props.checked);
-    haptic();
+    haptic(props.checked ? 'toggleOff' : 'toggleOn');
   }
 }
 
