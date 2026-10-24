@@ -1,11 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { WebAuthnError } from '@simplewebauthn/browser';
 import { ApiError } from '@/api/errors';
-import i18n from '@/i18n';
+import i18n, { initialLocaleReady } from '@/i18n';
 import { isPasskeyDismissed, passkeyErrorMessage } from './passkeyErrors';
 
 const FALLBACK = 'auth.errors.sign_in_with_passkey';
 const { t } = i18n.global;
+// Without the messages, t() and the code under test would both return keys.
+beforeAll(() => initialLocaleReady);
 
 const apiError = (status: number, body: unknown) => new ApiError(status, body);
 

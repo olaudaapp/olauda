@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import i18n from '@/i18n';
+import { beforeAll, describe, expect, it } from 'vitest';
+import i18n, { initialLocaleReady } from '@/i18n';
 import { ApiError, apiErrorMessage, isTransientFailure } from './errors';
 
 const failure = (status: number, code?: string) =>
@@ -28,6 +28,8 @@ describe('isTransientFailure', () => {
 
 describe('apiErrorMessage', () => {
   const { t } = i18n.global;
+  // Without the messages, t() and the code under test would both return keys.
+  beforeAll(() => initialLocaleReady);
 
   it('tells a full upload quota apart from a short rate limit', () => {
     expect(apiErrorMessage(failure(429, 'UPLOAD_QUOTA_EXCEEDED'), 'x')).toBe(
