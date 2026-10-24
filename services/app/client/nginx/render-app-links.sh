@@ -1,6 +1,8 @@
 #!/bin/sh
 # Writes the files with which iOS and Android verify that the native apps may
-# open the links where a sign-in comes back (src/api/nativeSession.ts):
+# open the links where a sign-in or an account action comes back
+# (src/api/nativeSession.ts), and that the system's browser for signing in may
+# hand those links straight back to them (iOS: webcredentials):
 # https://<app domain>/app/callback for the store apps (com.olauda.app),
 # /app/debug/callback for the debug builds (com.olauda.app.debug). A file, or
 # a build's entry in it, is left out while the values it needs are not set,
@@ -32,7 +34,7 @@ android_statement() {
 
 if [ -n "${APPLE_TEAM_ID:-}" ]; then
     cat > "$out/apple-app-site-association" <<JSON
-{"applinks":{"details":[{"appIDs":["${APPLE_TEAM_ID}.${app_id}"],"components":[{"/":"/app/callback"}]},{"appIDs":["${APPLE_TEAM_ID}.${debug_app_id}"],"components":[{"/":"/app/debug/callback"}]}]}}
+{"applinks":{"details":[{"appIDs":["${APPLE_TEAM_ID}.${app_id}"],"components":[{"/":"/app/callback"}]},{"appIDs":["${APPLE_TEAM_ID}.${debug_app_id}"],"components":[{"/":"/app/debug/callback"}]}]},"webcredentials":{"apps":["${APPLE_TEAM_ID}.${app_id}","${APPLE_TEAM_ID}.${debug_app_id}"]}}
 JSON
 fi
 

@@ -2,20 +2,21 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import api, { unwrap } from '@/api/client';
 import { useToast } from '@/common/composables/useToast';
+import { accountActionFinished } from '@/modules/account/composables/useAccountAction';
 import { authErrorMessage } from '@/modules/auth/utils/authErrors';
-import { consumeReauthReturn } from '@/modules/auth/utils/reauthReturn';
-import { useReauthModal } from '@/modules/auth/stores/useReauthModal';
+import {
+  ACCOUNT_ACTION_PARAMS,
+  linkOutcome,
+  type ReturnedAccountAction,
+} from '@/modules/auth/utils/accountActions';
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
 /**
- * The reasons a Google redirect comes back with that the user can act on.
- * Any other reason is a failure on the way and gets the flow's own message.
+ * The reasons a sign-in comes back with that the user can act on. Any other
+ * reason is a failure on the way and gets the generic message.
  */
 const REASON_KEYS: Partial<Record<string, string>> = {
-  google_account_taken: 'auth.errors.google_account_taken',
-  provider_already_linked: 'auth.errors.google_already_linked',
-  google_account_mismatch: 'auth.errors.google_account_mismatch',
   session_expired: 'auth.errors.session_expired',
   expired: 'auth.errors.session_expired',
 };
@@ -24,9 +25,9 @@ const REASON_KEYS: Partial<Record<string, string>> = {
 const CANCELLED = 'access_denied';
 
 /**
- * Google in the app: linking it in the settings, confirming an action with
- * it, and the results these and a sign-in bring back to the app. Signing in
- * with Google happens at the auth client (see `useGoogleSignIn`).
+ * What comes back to the app from the authorization server in the address:
+ * a sign-in that failed, or an account action the app left for in place.
+ * Also unlinking Google, which takes nothing the user enters.
  */
 export function useOAuth() {
   const { t } = useI18n();
@@ -37,90 +38,47 @@ export function useOAuth() {
     useToast().error(t((reason && REASON_KEYS[reason]) || fallbackKey));
   }
 
-  // The backend binds the flow to the signed-in user before Google is
-  // opened, so the Google account may use a different email address.
-  async function initiateGoogleLink(): Promise<ActionResult> {
-    try {
-      const { url } = await unwrap(api.POST('/auth/google/link/start'));
-      window.location.assign(url);
-      return { ok: true };
-    } catch (err: unknown) {
-      return {
-        ok: false,
-        error: authErrorMessage(err, t('auth.errors.link_google')),
-      };
-    }
-  }
-
   // Stripped through the router: a raw history.replaceState would be undone
   // when the pending initial navigation commits its own URL.
-  async function stripSignInParams(): Promise<void> {
+  async function stripParams(params: readonly string[]): Promise<void> {
     await router.isReady();
     const query = { ...router.currentRoute.value.query };
-    delete query.auth;
-    delete query.reason;
+    for (const param of params) delete query[param];
     await router.replace({ query });
   }
 
-  async function returnToConnectedAccounts(
-    result: string,
-    reason: string | null,
-  ): Promise<void> {
-    if (result !== 'success') {
-      showRedirectError(reason, 'auth.errors.link_google');
-    }
-    await router.isReady();
-    await router.replace({
-      name: 'account-settings',
-      params: { tab: 'security', subTab: 'connected-accounts' },
-    });
-  }
-
   /**
-   * Back from confirming an action with Google: on the page the user left,
-   * where they repeat the action, after entering their second factor if the
-   * account has one.
+   * Back from an account action the browser kept out of its own window. A
+   * confirmation lost the action that asked for it with the page, so the
+   * user repeats it.
    */
-  async function returnFromReauth(
-    result: string,
-    reason: string | null,
-  ): Promise<void> {
-    await router.isReady();
-    await router.replace(consumeReauthReturn() ?? '/');
-
-    if (result === 'error') {
-      showRedirectError(reason, 'auth.errors.confirm_with_google');
-      return;
+  async function returnFromAccountAction({
+    action,
+    outcome,
+  }: ReturnedAccountAction): Promise<void> {
+    await stripParams(ACCOUNT_ACTION_PARAMS);
+    if (outcome !== 'done') return;
+    if (action === 'confirm') {
+      useToast().info(t('auth.notices.reauth_confirmed'));
+    } else {
+      await accountActionFinished(action);
     }
-
-    const confirmed =
-      result === 'success' ||
-      (result === 'second-factor' &&
-        (await useReauthModal().request('google-second-factor')));
-    if (confirmed) useToast().success(t('auth.notices.reauth_confirmed'));
   }
 
   // The backend redirect is a full page load, so App calls this exactly once
   // with the landing URL, before the router has resolved or redirected it.
   function handleOAuthReturn(): void {
-    const params = new URLSearchParams(window.location.search);
-
-    const reauth = params.get('reauth');
-    if (reauth) {
-      void returnFromReauth(reauth, params.get('reason'));
-      return;
-    }
-
-    const link = params.get('link');
-    if (link) {
-      void returnToConnectedAccounts(link, params.get('reason'));
+    const returned = linkOutcome(new URL(window.location.href));
+    if (returned) {
+      void returnFromAccountAction(returned);
       return;
     }
 
     // A sign-in that failed on its way back from the auth client. One that
     // succeeded opened the page it was for directly.
+    const params = new URLSearchParams(window.location.search);
     if (params.get('auth') === 'error') {
-      void stripSignInParams();
+      void stripParams(['auth', 'reason']);
       reportSignInFailure(params.get('reason'));
     }
   }
@@ -147,7 +105,6 @@ export function useOAuth() {
   }
 
   return {
-    initiateGoogleLink,
     handleOAuthReturn,
     reportSignInFailure,
     unlinkGoogleAccount,

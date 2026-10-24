@@ -226,17 +226,23 @@ builds of the same bundle, talking to the same servers:
 |---|---|---|
 | App id | `com.olauda.app` | `com.olauda.app.debug`, installs beside the store app |
 | Name on the device | Olauda | Olauda Debug |
-| Sign-in returns on | `https://app.olauda.com/app/callback` | `https://app.olauda.com/app/debug/callback` |
+| Sign-ins and account actions return on | `https://app.olauda.com/app/callback` | `https://app.olauda.com/app/debug/callback` |
 | Android | Signed App Bundle (`olauda-android-release`), for the Play Store | APK (`olauda-android-debug`), installed directly, web view debuggable |
 | iOS | Uploaded to TestFlight, app "Olauda" | Uploaded to TestFlight, app "Olauda Debug", web view inspectable in Safari |
 
 The Android files are the run's artifacts (Actions → the run → Artifacts).
 The iOS builds appear in TestFlight a few minutes after the run; until the
 signing below is set up, iOS is only compiled for the simulator, unsigned.
-A sign-in returns into an app only once the app's domain vouches for it
-(`apple-app-site-association`, `assetlinks.json`, written by
+A sign-in or an account action returns into an app only once the app's
+domain vouches for it (`apple-app-site-association` with `applinks` and
+`webcredentials`, `assetlinks.json`, written by
 `services/app/client/nginx/render-app-links.sh`); without that, it ends in the
-browser.
+browser. The apps open these pages in the system's browser for signing in
+(iOS: `ASWebAuthenticationSession`, Android: an Auth Tab), which hands the
+link straight back without asking whether to open the app. A browser without
+Auth Tabs shows the page in a Custom Tab, and the link reaches the app as an
+App Link. Either way Android checks the build's signature against
+`assetlinks.json`: a debug APK signed with another key gets no sign-in back.
 
 - Every build first numbers the next version, `YYYY.MMDD.N` for the N-th
   build of the day (`services/app/client/scripts/bump-version.mjs`), and commits it to

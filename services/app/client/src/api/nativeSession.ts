@@ -1,5 +1,5 @@
+import { registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
-import { Browser } from '@capacitor/browser';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 import authApi, { asForm } from './authClient';
 import { unwrap } from './client';
@@ -8,10 +8,10 @@ import { codeChallenge, randomUrlSafe } from './pkce';
 
 /**
  * The native apps' session. They are a public OAuth client (`olauda-native`):
- * they sign in with an authorization code and PKCE in the system browser
- * (RFC 8252), come back through the App/Universal Link
- * `${VITE_APP_URL}/app/callback`, and keep the refresh token in the
- * Keychain or Keystore. The access token stays in memory only.
+ * they sign in with an authorization code and PKCE in the system's browser
+ * for signing in (RFC 8252), which hands the App/Universal Link
+ * `${VITE_APP_URL}/app/callback` straight back, and keep the refresh token
+ * in the Keychain or Keystore. The access token stays in memory only.
  */
 
 const CLIENT_ID = 'olauda-native';
@@ -34,8 +34,53 @@ function ownCallbackPath(): Promise<string> {
   return callbackPath;
 }
 
-async function redirectUri(): Promise<string> {
+/**
+ * The link the system's browser hands back to this app: where a sign-in
+ * and an account action return.
+ */
+export async function callbackUrl(): Promise<string> {
   return `${import.meta.env.VITE_APP_URL}${await ownCallbackPath()}`;
+}
+
+interface AuthSessionPlugin {
+  /**
+   * Opens `url` in the system's browser for signing in (iOS:
+   * ASWebAuthenticationSession, Android: Auth Tab, else a Custom Tab) and
+   * resolves with the link it reached on `host` and `path`, or with `null`
+   * once the user closed it.
+   */
+  start(options: {
+    url: string;
+    host: string;
+    path: string;
+  }): Promise<{ url: string | null }>;
+}
+
+// Native code of the app itself (ios/App/App/AuthSessionPlugin.swift,
+// android/app/src/main/java/com/olauda/app/AuthSessionPlugin.java).
+const AuthSession = registerPlugin<AuthSessionPlugin>('AuthSession');
+
+// Set while the browser is open, so the same link reaching the app as an
+// App Link as well is not handled twice.
+let sessionOpen = false;
+
+/**
+ * Opens a page of the authorization server and resolves with the callback
+ * link it returned to, or `null` once the user closed it.
+ */
+export async function openAuthSession(url: string): Promise<URL | null> {
+  const callback = new URL(await callbackUrl());
+  sessionOpen = true;
+  try {
+    const result = await AuthSession.start({
+      url,
+      host: callback.host,
+      path: callback.pathname,
+    });
+    return result.url ? new URL(result.url) : null;
+  } finally {
+    sessionOpen = false;
+  }
 }
 
 const REFRESH_TOKEN_KEY = 'session.refresh-token';
@@ -100,7 +145,7 @@ export interface NativeSignInOptions {
   returnTo: string;
 }
 
-/** Opens the auth client in the system browser. */
+/** Signs in at the auth client in the system's browser. */
 export async function signInNatively({
   signUp,
   returnTo,
@@ -125,7 +170,7 @@ export async function signInNatively({
   url.search = new URLSearchParams({
     response_type: 'code',
     client_id: CLIENT_ID,
-    redirect_uri: await redirectUri(),
+    redirect_uri: await callbackUrl(),
     scope: SCOPE,
     state: pending.state,
     code_challenge: await codeChallenge(pending.verifier),
@@ -133,7 +178,8 @@ export async function signInNatively({
     ...(prompt ? { prompt } : {}),
   }).toString();
 
-  await Browser.open({ url: url.toString() });
+  const returned = await openAuthSession(url.toString());
+  if (returned) await deliver(returned);
 }
 
 export type NativeSignInResult =
@@ -168,7 +214,7 @@ async function completeSignIn(link: URL): Promise<NativeSignInResult> {
           client_id: CLIENT_ID,
           code,
           code_verifier: pending.verifier,
-          redirect_uri: await redirectUri(),
+          redirect_uri: await callbackUrl(),
         },
         ...asForm,
       }),
@@ -181,17 +227,27 @@ async function completeSignIn(link: URL): Promise<NativeSignInResult> {
   }
 }
 
-/** Handles every callback link the app is opened with. */
+let onSignInResult: ((result: NativeSignInResult) => void) | null = null;
+
+/** Finishes a sign-in a callback link brought back. */
+async function deliver(link: URL): Promise<void> {
+  if (link.pathname !== (await ownCallbackPath())) return;
+  // An account action returns here as well; its opener reads the outcome.
+  if (!link.searchParams.has('state')) return;
+  onSignInResult?.(await completeSignIn(link));
+}
+
+/**
+ * Handles every sign-in that comes back: through the browser for signing
+ * in, or as an App Link when Android ended the app while the browser was
+ * open.
+ */
 export function listenForSignIn(
   onResult: (result: NativeSignInResult) => void,
 ): void {
+  onSignInResult = onResult;
   void App.addListener('appUrlOpen', ({ url }) => {
-    const link = new URL(url);
-    void ownCallbackPath().then(async (callbackPath) => {
-      if (link.pathname !== callbackPath) return;
-      void Browser.close().catch(() => undefined);
-      onResult(await completeSignIn(link));
-    });
+    if (!sessionOpen) void deliver(new URL(url));
   });
 }
 

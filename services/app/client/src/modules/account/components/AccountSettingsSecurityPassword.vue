@@ -1,23 +1,19 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { KeyRound } from '@lucide/vue';
 import { useToast } from '@/common/composables/useToast';
+import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import { useSignInMethods } from '@/modules/account/composables/useSignInMethods';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 
 const { t } = useI18n();
-const router = useRouter();
 const toast = useToast();
 const confirmModal = useConfirmModal();
 const { hasPassword } = storeToRefs(useUserStore());
 const { removing, canRemovePassword, removePassword } = useSignInMethods();
-
-function openPasswordForm() {
-  void router.push({ name: 'account-password-edit' });
-}
+const { running, run } = useAccountAction();
 
 async function confirmRemovePassword() {
   const confirmed = await confirmModal.ask({
@@ -66,7 +62,13 @@ async function confirmRemovePassword() {
       }}
     </p>
 
-    <BaseButton variant="action" full @click="openPasswordForm">
+    <BaseButton
+      variant="action"
+      full
+      :loading="running === 'password'"
+      :disabled="!!running"
+      @click="run('password')"
+    >
       {{
         hasPassword
           ? t('account.actions.change_password')

@@ -7,10 +7,7 @@ use crate::{
         token::TokenService,
     },
     common::{
-        account::{
-            ChangePasswordDto, PasskeyChallengeDto, SecondFactorProof, SessionListDto,
-            SetPasswordDto,
-        },
+        account::{PasskeyChallengeDto, SecondFactorProof, SessionListDto},
         client::ClientInfo,
         extractors::{AuthUser, MfaPending, RecentAuth, ValidatedJson},
     },
@@ -296,77 +293,6 @@ pub async fn delete_account(
 ) -> AppResult<StatusCode> {
     AuthService::from_state(&state)
         .delete_account(user.user_id, &client)
-        .await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-/// Every other session ends; this one continues.
-#[utoipa::path(
-    post,
-    path = "/auth/change-password",
-    tag = "internal",
-    request_body = ChangePasswordDto,
-    responses((status = 204)),
-)]
-pub async fn change_password(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    ValidatedJson(dto): ValidatedJson<ChangePasswordDto>,
-) -> AppResult<StatusCode> {
-    AuthService::from_state(&state)
-        .change_password(
-            user.user_id,
-            user.session_id,
-            dto.current_password,
-            dto.new_password,
-            &client,
-        )
-        .await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-/// Mails the code that lets a passwordless account set its first password.
-#[utoipa::path(
-    post,
-    path = "/auth/set-password/code",
-    tag = "internal",
-    responses((status = 204)),
-)]
-pub async fn request_password_setup_code(
-    State(state): State<AppState>,
-    user: AuthUser,
-) -> AppResult<StatusCode> {
-    AuthService::from_state(&state)
-        .request_password_setup_code(user.user_id)
-        .await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-#[utoipa::path(
-    post,
-    path = "/auth/set-password",
-    tag = "internal",
-    request_body = SetPasswordDto,
-    responses((status = 204)),
-)]
-pub async fn set_password(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    ValidatedJson(dto): ValidatedJson<SetPasswordDto>,
-) -> AppResult<StatusCode> {
-    AuthService::from_state(&state)
-        .set_initial_password(
-            user.user_id,
-            user.session_id,
-            &dto.code,
-            dto.new_password,
-            &client,
-        )
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

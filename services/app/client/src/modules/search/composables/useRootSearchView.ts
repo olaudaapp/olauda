@@ -49,6 +49,7 @@ import { useIsSidebarViewport } from '@/common/composables/useViewport';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
 import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
+import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useSidebarStore } from '@/shell/stores/useSidebarStore';
@@ -188,6 +189,7 @@ export function useRootSearchView(
   const announcementFormModal = useAnnouncementFormModal();
   const createGroupModal = useCreateGroupModal();
   const deleteAccountModal = useDeleteAccountModal();
+  const accountAction = useAccountAction();
   const content = useContentSearchItems(searching);
 
   const navigate = (to: RouteLocationRaw) => router.push(to);
@@ -479,7 +481,7 @@ export function useRootSearchView(
           : t('search.descriptions.set_password'),
         kind: 'action',
         icon: LucideKeyRound,
-        run: () => navigate({ name: 'account-password-edit' }),
+        run: () => void accountAction.run('password'),
       },
       {
         id: 'delete-account',

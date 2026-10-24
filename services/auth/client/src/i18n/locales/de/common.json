@@ -2,10 +2,16 @@
   "actions": {
     "back": "Zurück",
     "cancel": "Abbrechen",
-    "confirm": "Bestätigen"
+    "confirm": "Bestätigen",
+    "next": "Weiter",
+    "retry": "Erneut versuchen",
+    "copy": "Kopieren",
+    "download": "Herunterladen",
+    "done": "Fertig"
   },
   "states": {
-    "loading": "Wird geladen…"
+    "loading": "Wird geladen…",
+    "copied": "Kopiert"
   },
   "select": {
     "placeholder": "Auswählen"

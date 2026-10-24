@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { AlertCircle, Check, Pencil, Plus, Trash2, X } from '@lucide/vue';
+import { Check, Pencil, Plus, Trash2, X } from '@lucide/vue';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 import { usePasskeys } from '@/modules/account/composables/usePasskeys';
+import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import type { PasskeySummary as Passkey } from '@/api/schema';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useToast } from '@/common/composables/useToast';
@@ -17,17 +18,15 @@ const toast = useToast();
 const confirmModal = useConfirmModal();
 
 const {
-  supported,
   passkeys,
   loading,
   loadFailed,
   fetchPasskeys,
-  addPasskey,
   renamePasskey,
   removePasskey,
 } = usePasskeys();
+const { running, run } = useAccountAction();
 
-const adding = ref(false);
 const editingId = ref<string | null>(null);
 const draftName = ref('');
 const saving = ref(false);
@@ -37,14 +36,6 @@ let renameInput: { focus: () => void; select: () => void } | null = null;
 
 function setRenameInput(el: unknown) {
   renameInput = el as typeof renameInput;
-}
-
-async function handleAdd() {
-  adding.value = true;
-  const result = await addPasskey();
-  adding.value = false;
-
-  if (!result.ok && !result.dismissed) toast.error(result.error);
 }
 
 async function startRename(passkey: Passkey) {
@@ -114,14 +105,6 @@ function usageLabel(passkey: Passkey): string {
     <p class="text-sm/relaxed text-on-ghost-muted m-0!">
       {{ t('account.passkeys.description') }}
     </p>
-
-    <div
-      v-if="!supported"
-      class="flex items-center gap-2 p-3 bg-surface border border-ghost-border rounded-xl text-sm text-on-ghost-muted"
-    >
-      <AlertCircle :size="20" class="shrink-0" />
-      {{ t('account.passkeys.unsupported') }}
-    </div>
 
     <div v-if="loadFailed" class="flex justify-center">
       <BaseButton variant="ghost" @click="fetchPasskeys">
@@ -243,13 +226,12 @@ function usageLabel(passkey: Passkey): string {
       </div>
 
       <BaseButton
-        v-if="supported"
         variant="action"
         full
         :icon="Plus"
-        :loading="adding"
-        :disabled="adding"
-        @click="handleAdd"
+        :loading="!!running"
+        :disabled="!!running"
+        @click="run('passkey')"
       >
         {{ t('account.actions.add_passkey') }}
       </BaseButton>

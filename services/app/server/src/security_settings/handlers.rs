@@ -9,10 +9,8 @@ use crate::{
     identity::{client::OnBehalf, users, web_session},
     realtime::event::{AccountTopic, AdminUserTopic, GroupTopic, Notice, publish},
     security_settings::dto::{
-        ChangePasswordDto, FinishRegistrationDto, GoogleAuthUrlDto, LinkedProviderDto, MfaCodeDto,
-        MfaSetupDto, MfaStatusDto, PasskeyChallengeDto, PasskeyList, PasskeyReauthDto,
-        PasskeyRegistrationDto, PasskeySummary, PasswordReauthDto, ReauthStatus, RecoveryCodesDto,
-        RenamePasskeyDto, SecondFactorProof, SessionListDto, SetPasswordDto, SignInMethods,
+        AccountActionLinkDto, LinkedProviderDto, MfaStatusDto, PasskeyList, RenamePasskeyDto,
+        SessionListDto, SignInMethods, StartAccountActionDto,
     },
     state::AppState,
     user::standing::is_superadmin,
@@ -123,70 +121,6 @@ pub async fn get_sign_in_methods(
             .get("/auth/sign-in-methods")
             .await?,
     ))
-}
-
-/// Every other session ends; this one continues.
-#[utoipa::path(
-    post,
-    path = "/auth/change-password",
-    tag = "auth",
-    request_body = ChangePasswordDto,
-    responses((status = 204)),
-)]
-pub async fn change_password(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    ValidatedJson(dto): ValidatedJson<ChangePasswordDto>,
-) -> AppResult<StatusCode> {
-    let forward = Forward::new(&state, &user, &client);
-    forward
-        .execute(Method::POST, "/auth/change-password", Some(&dto))
-        .await?;
-    forward.other_sessions_ended().await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-/// Mails the code that lets a passwordless account set its first password.
-#[utoipa::path(
-    post,
-    path = "/auth/set-password/code",
-    tag = "auth",
-    responses((status = 204)),
-)]
-pub async fn request_password_setup_code(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-) -> AppResult<StatusCode> {
-    Forward::new(&state, &user, &client)
-        .execute::<()>(Method::POST, "/auth/set-password/code", None)
-        .await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-#[utoipa::path(
-    post,
-    path = "/auth/set-password",
-    tag = "auth",
-    request_body = SetPasswordDto,
-    responses((status = 204)),
-)]
-pub async fn set_password(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    ValidatedJson(dto): ValidatedJson<SetPasswordDto>,
-) -> AppResult<StatusCode> {
-    let forward = Forward::new(&state, &user, &client);
-    forward
-        .execute(Method::POST, "/auth/set-password", Some(&dto))
-        .await?;
-    forward.other_sessions_ended().await?;
-
-    Ok(StatusCode::NO_CONTENT)
 }
 
 #[utoipa::path(
@@ -368,46 +302,6 @@ pub async fn get_mfa_status(
 
 #[utoipa::path(
     post,
-    path = "/mfa/setup",
-    tag = "mfa",
-    responses((status = 200, body = MfaSetupDto)),
-)]
-pub async fn setup_mfa(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-) -> AppResult<Json<MfaSetupDto>> {
-    Ok(Json(
-        Forward::new(&state, &user, &client)
-            .call::<(), _>(Method::POST, "/mfa/setup", None)
-            .await?,
-    ))
-}
-
-#[utoipa::path(
-    post,
-    path = "/mfa/activate",
-    tag = "mfa",
-    request_body = MfaCodeDto,
-    responses((status = 200, body = RecoveryCodesDto)),
-)]
-pub async fn activate_mfa(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    ValidatedJson(dto): ValidatedJson<MfaCodeDto>,
-) -> AppResult<Json<RecoveryCodesDto>> {
-    let forward = Forward::new(&state, &user, &client);
-    let codes = forward
-        .call(Method::POST, "/mfa/activate", Some(&dto))
-        .await?;
-    forward.other_sessions_ended().await?;
-
-    Ok(Json(codes))
-}
-
-#[utoipa::path(
-    post,
     path = "/mfa/deactivate",
     tag = "mfa",
     responses((status = 204)),
@@ -427,26 +321,6 @@ pub async fn deactivate_mfa(
 }
 
 #[utoipa::path(
-    post,
-    path = "/mfa/recovery-codes",
-    tag = "mfa",
-    responses((status = 200, body = RecoveryCodesDto)),
-)]
-pub async fn regenerate_recovery_codes(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-) -> AppResult<Json<RecoveryCodesDto>> {
-    let forward = Forward::new(&state, &user, &client);
-    let codes = forward
-        .call::<(), _>(Method::POST, "/mfa/recovery-codes", None)
-        .await?;
-    forward.security_changed().await?;
-
-    Ok(Json(codes))
-}
-
-#[utoipa::path(
     get,
     path = "/passkeys",
     tag = "passkeys",
@@ -462,46 +336,6 @@ pub async fn list_passkeys(
             .get("/passkeys")
             .await?,
     ))
-}
-
-#[utoipa::path(
-    post,
-    path = "/passkeys/registration/start",
-    tag = "passkeys",
-    responses((status = 200, body = PasskeyRegistrationDto)),
-)]
-pub async fn start_passkey_registration(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-) -> AppResult<Json<PasskeyRegistrationDto>> {
-    Ok(Json(
-        Forward::new(&state, &user, &client)
-            .call::<(), _>(Method::POST, "/passkeys/registration/start", None)
-            .await?,
-    ))
-}
-
-#[utoipa::path(
-    post,
-    path = "/passkeys/registration/finish",
-    tag = "passkeys",
-    request_body = FinishRegistrationDto,
-    responses((status = 201, body = PasskeySummary)),
-)]
-pub async fn finish_passkey_registration(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    ValidatedJson(dto): ValidatedJson<FinishRegistrationDto>,
-) -> AppResult<(StatusCode, Json<PasskeySummary>)> {
-    let forward = Forward::new(&state, &user, &client);
-    let passkey = forward
-        .call(Method::POST, "/passkeys/registration/finish", Some(&dto))
-        .await?;
-    forward.security_changed().await?;
-
-    Ok((StatusCode::CREATED, Json(passkey)))
 }
 
 #[utoipa::path(
@@ -550,26 +384,6 @@ pub async fn remove_passkey(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// The link the browser follows to link a Google account. The round trip
-/// runs through the authorization server and returns to the settings.
-#[utoipa::path(
-    post,
-    path = "/auth/google/link/start",
-    tag = "oauth",
-    responses((status = 200, body = GoogleAuthUrlDto)),
-)]
-pub async fn start_google_link(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-) -> AppResult<Json<GoogleAuthUrlDto>> {
-    Ok(Json(
-        Forward::new(&state, &user, &client)
-            .call::<(), _>(Method::POST, "/auth/google/link/start", None)
-            .await?,
-    ))
-}
-
 #[utoipa::path(
     delete,
     path = "/auth/google/unlink",
@@ -608,123 +422,27 @@ pub async fn get_linked_providers(
     ))
 }
 
-/// How the user can confirm who they are, and until when a confirmation
-/// still counts.
+/// The page of the authorization server that takes what the user enters
+/// for a security change (a password, a code, a passkey, Google), for this
+/// user and session. Confirming who the user is renews the session there;
+/// every other change reaches the app through the authorization server's
+/// notices.
 #[utoipa::path(
-    get,
-    path = "/auth/reauth",
-    tag = "reauth",
-    responses((status = 200, body = ReauthStatus)),
+    post,
+    path = "/auth/account-actions",
+    tag = "auth",
+    request_body = StartAccountActionDto,
+    responses((status = 200, body = AccountActionLinkDto)),
 )]
-pub async fn get_reauth_status(
+pub async fn start_account_action(
     State(state): State<AppState>,
     user: AuthUser,
     client: ClientInfo,
-) -> AppResult<Json<ReauthStatus>> {
+    Json(dto): Json<StartAccountActionDto>,
+) -> AppResult<Json<AccountActionLinkDto>> {
     Ok(Json(
         Forward::new(&state, &user, &client)
-            .get("/auth/reauth")
+            .call(Method::POST, "/account-actions", Some(&dto))
             .await?,
     ))
-}
-
-#[utoipa::path(
-    post,
-    path = "/auth/reauth/password",
-    tag = "reauth",
-    request_body = PasswordReauthDto,
-    responses((status = 204)),
-)]
-pub async fn confirm_with_password(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    ValidatedJson(dto): ValidatedJson<PasswordReauthDto>,
-) -> AppResult<StatusCode> {
-    Forward::new(&state, &user, &client)
-        .execute(Method::POST, "/auth/reauth/password", Some(&dto))
-        .await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-#[utoipa::path(
-    post,
-    path = "/auth/reauth/passkey/start",
-    tag = "reauth",
-    responses((status = 200, body = PasskeyChallengeDto)),
-)]
-pub async fn start_passkey_reauth(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-) -> AppResult<Json<PasskeyChallengeDto>> {
-    Ok(Json(
-        Forward::new(&state, &user, &client)
-            .call::<(), _>(Method::POST, "/auth/reauth/passkey/start", None)
-            .await?,
-    ))
-}
-
-#[utoipa::path(
-    post,
-    path = "/auth/reauth/passkey/finish",
-    tag = "reauth",
-    request_body = PasskeyReauthDto,
-    responses((status = 204)),
-)]
-pub async fn confirm_with_passkey(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    Json(dto): Json<PasskeyReauthDto>,
-) -> AppResult<StatusCode> {
-    Forward::new(&state, &user, &client)
-        .execute(Method::POST, "/auth/reauth/passkey/finish", Some(&dto))
-        .await?;
-
-    Ok(StatusCode::NO_CONTENT)
-}
-
-/// The link the browser follows to confirm with Google.
-#[utoipa::path(
-    post,
-    path = "/auth/reauth/google/start",
-    tag = "reauth",
-    responses((status = 200, body = GoogleAuthUrlDto)),
-)]
-pub async fn start_google_reauth(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-) -> AppResult<Json<GoogleAuthUrlDto>> {
-    Ok(Json(
-        Forward::new(&state, &user, &client)
-            .call::<(), _>(Method::POST, "/auth/reauth/google/start", None)
-            .await?,
-    ))
-}
-
-#[utoipa::path(
-    post,
-    path = "/auth/reauth/google/second-factor",
-    tag = "reauth",
-    request_body = SecondFactorProof,
-    responses((status = 204)),
-)]
-pub async fn confirm_google_second_factor(
-    State(state): State<AppState>,
-    user: AuthUser,
-    client: ClientInfo,
-    ValidatedJson(proof): ValidatedJson<SecondFactorProof>,
-) -> AppResult<StatusCode> {
-    Forward::new(&state, &user, &client)
-        .execute(
-            Method::POST,
-            "/auth/reauth/google/second-factor",
-            Some(&proof),
-        )
-        .await?;
-
-    Ok(StatusCode::NO_CONTENT)
 }

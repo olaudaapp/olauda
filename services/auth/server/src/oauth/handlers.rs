@@ -5,7 +5,7 @@ use super::{
 use crate::{
     auth::dto::SignInResultDto,
     common::{
-        account::{GoogleAuthUrlDto, LinkedProviderDto},
+        account::LinkedProviderDto,
         client::ClientInfo,
         extractors::{AuthUser, RecentAuth, ValidatedJson},
     },
@@ -37,41 +37,6 @@ pub async fn initiate_google_oauth(
     let (url, state_cookie) = OAuthService::from_state(&s)
         .build_google_auth_url(OAuthIntent::Login { request: q.request })?;
     Ok((jar.add(state_cookie), Redirect::temporary(&url)))
-}
-
-/// Starts a Google round trip that the API asked for in the app's settings,
-/// with the ticket it got for the user.
-#[utoipa::path(
-    get,
-    path = "/auth/google/start",
-    tag = "oauth",
-    params(GoogleTicketQuery),
-    responses((status = 307, description = "Redirect to Google")),
-)]
-pub async fn start_google_from_ticket(
-    State(s): State<AppState>,
-    jar: CookieJar,
-    Query(q): Query<GoogleTicketQuery>,
-) -> AppResult<(CookieJar, Redirect)> {
-    let (url, state_cookie) = OAuthService::from_state(&s).redeem_ticket(&q.ticket)?;
-    Ok((jar.add(state_cookie), Redirect::temporary(&url)))
-}
-
-/// A linked Google account is a lasting way in, so it needs a recent sign-in.
-#[utoipa::path(
-    post,
-    path = "/auth/google/link/start",
-    tag = "internal",
-    responses((status = 200, body = GoogleAuthUrlDto)),
-)]
-pub async fn start_google_link(
-    State(s): State<AppState>,
-    RecentAuth(user): RecentAuth,
-) -> AppResult<Json<GoogleAuthUrlDto>> {
-    let url = OAuthService::from_state(&s).ticket_url(OAuthIntent::Link {
-        user_id: user.user_id,
-    })?;
-    Ok(Json(GoogleAuthUrlDto { url }))
 }
 
 /// Where Google sends the browser back; it always redirects onwards, with the

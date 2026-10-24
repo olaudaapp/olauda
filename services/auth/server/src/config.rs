@@ -37,13 +37,13 @@ pub struct Config {
 }
 
 /// Who passkeys are bound to. The browser checks both against the page the
-/// ceremony runs on: the auth client here, or the account settings in the app.
+/// ceremony runs on, which is always the auth client here.
 #[derive(Debug, Clone)]
 pub struct WebauthnConfig {
     /// Every passkey is bound to this domain for good: changing it later
     /// makes all registered passkeys unusable.
     pub rp_id: String,
-    pub rp_origins: Vec<Url>,
+    pub rp_origin: Url,
 }
 
 impl Config {
@@ -67,7 +67,7 @@ impl Config {
         let issuer = origin("AUTH_ISSUER")?;
         let app_origin = origin("APP_ORIGIN")?;
         let api_origin = origin("API_ORIGIN")?;
-        let webauthn = WebauthnConfig::from_env(&issuer, &app_origin)?;
+        let webauthn = WebauthnConfig::from_env(&issuer)?;
 
         let signing_keys = SigningKeys::from_pem_list(&require("AUTH_SIGNING_KEYS")?)
             .context("AUTH_SIGNING_KEYS must hold Ed25519 private keys in PEM form")?;
@@ -131,18 +131,14 @@ impl Config {
 }
 
 impl WebauthnConfig {
-    /// The ceremony runs on the auth client or in the app's settings, so both
-    /// origins are allowed. The ID is required: a default taken from either
-    /// host would bind every passkey to that host alone.
-    fn from_env(issuer: &str, app_origin: &str) -> Result<Self> {
-        let rp_origins = [issuer, app_origin]
-            .iter()
-            .map(|origin| Url::parse(origin).context("invalid origin"))
-            .collect::<Result<Vec<_>>>()?;
-
+    /// Passkeys are only ever entered at the auth client, so only its origin
+    /// is allowed. The ID is required: a default taken from the host would
+    /// bind every passkey to that host alone, and the app's domain could no
+    /// longer tell the passkey manager about them.
+    fn from_env(issuer: &str) -> Result<Self> {
         Ok(Self {
             rp_id: require("WEBAUTHN_RP_ID")?,
-            rp_origins,
+            rp_origin: Url::parse(issuer).context("invalid origin")?,
         })
     }
 }
@@ -211,10 +207,7 @@ MC4CAQAwBQYDK2VwBCIEIH7WPnZaHtVI9T9NzJ4n7FZ4JaIJd0hsuZkZfc5hafM/
             geoip_service_url: "http://localhost:0".to_owned(),
             webauthn: WebauthnConfig {
                 rp_id: "localhost".to_owned(),
-                rp_origins: vec![
-                    Url::parse(issuer).expect("valid origin"),
-                    Url::parse(app_origin).expect("valid origin"),
-                ],
+                rp_origin: Url::parse(issuer).expect("valid origin"),
             },
         }
     }
@@ -246,8 +239,12 @@ pub const PASSKEY_CEREMONY_TTL: Duration = Duration::from_secs(5 * 60);
 pub const REAUTH_WINDOW: Duration = Duration::from_secs(10 * 60);
 /// How long the second factor may take after a Google confirmation.
 pub const REAUTH_PENDING_TTL: Duration = Duration::from_secs(5 * 60);
-/// How long a link that starts a Google round trip from the app stays valid.
-pub const GOOGLE_TICKET_TTL: Duration = Duration::from_secs(5 * 60);
+/// How long the link to an account action stays valid. The app opens it as
+/// soon as it got it.
+pub const ACCOUNT_ACTION_TICKET_TTL: Duration = Duration::from_secs(5 * 60);
+/// How long the user may take for an account action once its page is open,
+/// such as for setting up an authenticator app.
+pub const ACCOUNT_ACTION_TTL: Duration = Duration::from_secs(30 * 60);
 
 /// `chrono` arithmetic counterpart of the TTL constants above. The values are
 /// small, fixed multiples of a second, so the conversion is always in range.
@@ -262,3 +259,4 @@ pub const BROWSER_SESSION_COOKIE: &str = "__Host-auth_session";
 pub const MFA_PENDING_COOKIE: &str = "__Host-mfa_pending";
 pub const OAUTH_STATE_COOKIE: &str = "__Host-oauth_state";
 pub const OAUTH_PENDING_COOKIE: &str = "__Host-oauth_pending";
+pub const ACCOUNT_ACTION_COOKIE: &str = "__Host-account_action";

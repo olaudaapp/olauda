@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE account_actions SET ticket_hash = NULL, cookie_hash = $2\n               WHERE ticket_hash = $1 AND ticket_expires_at > now() AND expires_at > now()\n               RETURNING action",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "action",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "account_actions",
+            "name": "action"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2e255ce01f2a272524a365701b3b670ef33902c445c02218a1cb422a4475bf0a"
+}

@@ -6,7 +6,6 @@
     "clear": "Clear",
     "confirm": "Confirm",
     "continue": "Continue",
-    "copy": "Copy",
     "create": "Create",
     "delete": "Delete",
     "discard": "Discard",
@@ -19,7 +18,6 @@
     "learn_more": "Learn More",
     "load_more": "Load More",
     "more": "More",
-    "next": "Next",
     "next_month": "Next Month",
     "previous_month": "Previous Month",
     "refresh": "Refresh",
@@ -32,7 +30,6 @@
     "turn_on": "Turn On"
   },
   "states": {
-    "copied": "Copied",
     "loading": "Loading…",
     "saving": "Saving…"
   },

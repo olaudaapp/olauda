@@ -940,56 +940,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/change-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Every other session ends; this one continues. */
-        post: operations["change_password"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/set-password/code": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mails the code that lets a passwordless account set its first password. */
-        post: operations["request_password_setup_code"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/set-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["set_password"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/auth/password": {
         parameters: {
             query?: never;
@@ -1086,38 +1036,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/mfa/setup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["setup_mfa"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/mfa/activate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["activate_mfa"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/mfa/deactivate": {
         parameters: {
             query?: never;
@@ -1128,22 +1046,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["deactivate_mfa"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/mfa/recovery-codes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["regenerate_recovery_codes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1166,38 +1068,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/passkeys/registration/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["start_passkey_registration"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/passkeys/registration/finish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["finish_passkey_registration"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/passkeys/{id}": {
         parameters: {
             query?: never;
@@ -1212,26 +1082,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["rename_passkey"];
-        trace?: never;
-    };
-    "/auth/google/link/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * The link the browser follows to link a Google account. The round trip
-         *     runs through the authorization server and returns to the settings.
-         */
-        post: operations["start_google_link"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/auth/google/unlink": {
@@ -1266,101 +1116,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/reauth": {
+    "/auth/account-actions": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        get?: never;
+        put?: never;
         /**
-         * How the user can confirm who they are, and until when a confirmation
-         *     still counts.
+         * The page of the authorization server that takes what the user enters
+         *     for a security change (a password, a code, a passkey, Google), for this
+         *     user and session. Confirming who the user is renews the session there;
+         *     every other change reaches the app through the authorization server's
+         *     notices.
          */
-        get: operations["get_reauth_status"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/reauth/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["confirm_with_password"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/reauth/passkey/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["start_passkey_reauth"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/reauth/passkey/finish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["confirm_with_passkey"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/reauth/google/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** The link the browser follows to confirm with Google. */
-        post: operations["start_google_reauth"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/reauth/google/second-factor": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["confirm_google_second_factor"];
+        post: operations["start_account_action"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2290,6 +2062,25 @@ export interface components {
             shutdown: boolean;
         };
         /**
+         * @description What the app hands over to the authorization server. Each is a page there
+         *     that takes whatever the user enters for it.
+         * @enum {string}
+         */
+        AccountAction: "confirm" | "password" | "two-factor" | "recovery-codes" | "passkey" | "google";
+        /** @description The page that takes the action; it works once, for a few minutes. */
+        AccountActionLinkDto: {
+            url: string;
+        };
+        /** @description Where the outcome of an account action goes. */
+        AccountActionReturn: {
+            /** @enum {string} */
+            to: "opener";
+        } | {
+            url: string;
+            /** @enum {string} */
+            to: "link";
+        };
+        /**
          * @description Every account, superadmins included, by when it last opened the app. The
          *     parts are disjoint: an account counts only in the most recent window it
          *     was active in, so they add up to the total.
@@ -2467,10 +2258,6 @@ export interface components {
         ChangeMembershipRoleDto: {
             role: components["schemas"]["MemberRole"];
         };
-        ChangePasswordDto: {
-            currentPassword: string;
-            newPassword: string;
-        };
         /**
          * @description App opens of the last 28 days by what they came from, every kind listed
          *     with zero where it had none.
@@ -2640,11 +2427,6 @@ export interface components {
         EmailActivityDto: {
             days: components["schemas"]["DailyEmailsDto"][];
         };
-        /**
-         * @description A code as it is mailed: six digits, quick to read off a phone and type on
-         *     another device. Anything else is rejected before it can cost a guess.
-         */
-        EmailCode: string;
         /** @description Emails used in the current billing month of the Resend plan. */
         EmailQuotaDto: {
             /** Format: u-int32 */
@@ -2684,7 +2466,7 @@ export interface components {
          * @description Every reason a client may tell apart and act on.
          * @enum {string}
          */
-        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "CLIENT_OUTDATED";
+        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "CLIENT_OUTDATED";
         /**
          * @description What changed. Events carry no content: a client reloads what shows the
          *     change through the regular endpoints, which authorize every read, so an
@@ -2781,14 +2563,6 @@ export interface components {
         FileDto: components["schemas"]["FileContentDto"] & {
             /** @description The name it was uploaded under, if the client sent a usable one. */
             name?: string | null;
-        };
-        FinishRegistrationDto: {
-            name: string;
-            credential: unknown;
-        };
-        /** @description Where the browser goes to continue with Google. */
-        GoogleAuthUrlDto: {
-            url: string;
         };
         GoogleBreakdown: {
             /** Format: int64 */
@@ -3140,17 +2914,6 @@ export interface components {
             /** Format: double */
             value?: number | null;
         };
-        MfaCodeDto: {
-            code: string;
-        };
-        /** @description A new authenticator secret, valid until confirmed with a code from it. */
-        MfaSetupDto: {
-            otpauthUrl: string;
-            /** @description Base32, for typing into an authenticator app by hand. */
-            secret: string;
-            /** Format: date-time */
-            expiresAt: string;
-        };
         MfaStatusDto: {
             mfaEnabled: boolean;
             /** @description Only while two-factor authentication is on. */
@@ -3172,28 +2935,11 @@ export interface components {
             /** @description iPadOS Safari presents itself as a Mac; a touch screen tells them apart. */
             touchScreen?: boolean;
         };
-        /**
-         * @description A started passkey check: the options for the browser and the id to finish
-         *     it with.
-         */
-        PasskeyChallengeDto: {
-            /** Format: uuid */
-            challengeId: string;
-            options: unknown;
-        };
         PasskeyList: {
             passkeys: components["schemas"]["PasskeySummary"][];
             rpId: string;
             /** @description The user handle the passkeys carry, base64url-encoded. */
             userHandle: string;
-        };
-        PasskeyReauthDto: {
-            /** Format: uuid */
-            challengeId: string;
-            credential: unknown;
-        };
-        PasskeyRegistrationDto: {
-            options: unknown;
         };
         PasskeySummary: {
             /** Format: uuid */
@@ -3208,10 +2954,6 @@ export interface components {
              *     passkey manager which credentials still exist.
              */
             credentialId: string;
-        };
-        PasswordReauthDto: {
-            password: string;
-            secondFactor?: components["schemas"]["SecondFactorProof"] | null;
         };
         /** @description A PDF, shown page by page as images. */
         PdfDto: {
@@ -3256,18 +2998,6 @@ export interface components {
             dashboard: components["schemas"]["DashboardPreferencesDto"];
             /** @default [] */
             dismissedNotices: components["schemas"]["DismissibleNotice"][];
-        };
-        ReauthStatus: {
-            methods: components["schemas"]["SignInMethods"];
-            /**
-             * Format: date-time
-             * @description Until when the last confirmation still counts; `None` once it lapsed.
-             */
-            recentUntil?: string | null;
-        };
-        /** @description Shown this once; only their hashes are stored. */
-        RecoveryCodesDto: {
-            recoveryCodes: string[];
         };
         RenamePasskeyDto: {
             name: string;
@@ -3418,15 +3148,6 @@ export interface components {
             both: number;
         };
         /**
-         * @description What the user offers as their second factor, sent as `{ "code": "…" }` or
-         *     `{ "recoveryCode": "…" }`.
-         */
-        SecondFactorProof: {
-            code: string;
-        } | {
-            recoveryCode: string;
-        };
-        /**
          * @description The window is sent along so charts span all of it, even where the series
          *     start late or have gaps.
          */
@@ -3467,10 +3188,6 @@ export interface components {
              */
             currentFamilyId: string;
         };
-        SetPasswordDto: {
-            code: components["schemas"]["EmailCode"];
-            newPassword: string;
-        };
         SetTodoCompletedDto: {
             completed: boolean;
         };
@@ -3480,6 +3197,11 @@ export interface components {
             google: boolean;
             /** @description Not a way to sign in, but what each of them asks for in addition. */
             twoFactor: boolean;
+        };
+        /** @description The API asks for an account action on the user's behalf. */
+        StartAccountActionDto: {
+            action: components["schemas"]["AccountAction"];
+            returnTo: components["schemas"]["AccountActionReturn"];
         };
         StatsDto: {
             /** Format: int64 */
@@ -3792,6 +3514,9 @@ export interface components {
 }
 export type AccessControls = components['schemas']['AccessControls'];
 export type AccessStatusDto = components['schemas']['AccessStatusDto'];
+export type AccountAction = components['schemas']['AccountAction'];
+export type AccountActionLinkDto = components['schemas']['AccountActionLinkDto'];
+export type AccountActionReturn = components['schemas']['AccountActionReturn'];
 export type AccountActivityDto = components['schemas']['AccountActivityDto'];
 export type AccountSecurityDto = components['schemas']['AccountSecurityDto'];
 export type AccountTopic = components['schemas']['AccountTopic'];
@@ -3812,7 +3537,6 @@ export type BrowserKind = components['schemas']['BrowserKind'];
 export type BrowserOpens = components['schemas']['BrowserOpens'];
 export type ChangeMemberRoleDto = components['schemas']['ChangeMemberRoleDto'];
 export type ChangeMembershipRoleDto = components['schemas']['ChangeMembershipRoleDto'];
-export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
 export type ClientStatsDto = components['schemas']['ClientStatsDto'];
 export type ConversionDto = components['schemas']['ConversionDto'];
 export type CourseDto = components['schemas']['CourseDto'];
@@ -3836,7 +3560,6 @@ export type DismissibleNotice = components['schemas']['DismissibleNotice'];
 export type DocumentDto = components['schemas']['DocumentDto'];
 export type EditorNoteDto = components['schemas']['EditorNoteDto'];
 export type EmailActivityDto = components['schemas']['EmailActivityDto'];
-export type EmailCode = components['schemas']['EmailCode'];
 export type EmailQuotaDto = components['schemas']['EmailQuotaDto'];
 export type ErrorBody = components['schemas']['ErrorBody'];
 export type ErrorCode = components['schemas']['ErrorCode'];
@@ -3846,8 +3569,6 @@ export type EventLogPage = components['schemas']['EventLogPage'];
 export type EventSource = components['schemas']['EventSource'];
 export type FileContentDto = components['schemas']['FileContentDto'];
 export type FileDto = components['schemas']['FileDto'];
-export type FinishRegistrationDto = components['schemas']['FinishRegistrationDto'];
-export type GoogleAuthUrlDto = components['schemas']['GoogleAuthUrlDto'];
 export type GoogleBreakdown = components['schemas']['GoogleBreakdown'];
 export type GroupAvatarUploadDto = components['schemas']['GroupAvatarUploadDto'];
 export type GroupInviteDto = components['schemas']['GroupInviteDto'];
@@ -3883,26 +3604,18 @@ export type LogoutDto = components['schemas']['LogoutDto'];
 export type MarkAnnouncementsReadDto = components['schemas']['MarkAnnouncementsReadDto'];
 export type MemberRole = components['schemas']['MemberRole'];
 export type MetricPoint = components['schemas']['MetricPoint'];
-export type MfaCodeDto = components['schemas']['MfaCodeDto'];
-export type MfaSetupDto = components['schemas']['MfaSetupDto'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
 export type MoveTodoDto = components['schemas']['MoveTodoDto'];
 export type NowMarkerTime = components['schemas']['NowMarkerTime'];
 export type OfficeFormat = components['schemas']['OfficeFormat'];
 export type Outcome = components['schemas']['Outcome'];
 export type PageLoadDto = components['schemas']['PageLoadDto'];
-export type PasskeyChallengeDto = components['schemas']['PasskeyChallengeDto'];
 export type PasskeyList = components['schemas']['PasskeyList'];
-export type PasskeyReauthDto = components['schemas']['PasskeyReauthDto'];
-export type PasskeyRegistrationDto = components['schemas']['PasskeyRegistrationDto'];
 export type PasskeySummary = components['schemas']['PasskeySummary'];
-export type PasswordReauthDto = components['schemas']['PasswordReauthDto'];
 export type PdfDto = components['schemas']['PdfDto'];
 export type Permission = components['schemas']['Permission'];
 export type PlatformTopic = components['schemas']['PlatformTopic'];
 export type PreferencesDto = components['schemas']['PreferencesDto'];
-export type ReauthStatus = components['schemas']['ReauthStatus'];
-export type RecoveryCodesDto = components['schemas']['RecoveryCodesDto'];
 export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];
 export type ReplaceScheduleDto = components['schemas']['ReplaceScheduleDto'];
 export type ReportDto = components['schemas']['ReportDto'];
@@ -3916,13 +3629,12 @@ export type ScheduleLessonDto = components['schemas']['ScheduleLessonDto'];
 export type SchedulePreferencesDto = components['schemas']['SchedulePreferencesDto'];
 export type ScheduleSubDto = components['schemas']['ScheduleSubDto'];
 export type SecondFactorBreakdown = components['schemas']['SecondFactorBreakdown'];
-export type SecondFactorProof = components['schemas']['SecondFactorProof'];
 export type ServerMetricsDto = components['schemas']['ServerMetricsDto'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
-export type SetPasswordDto = components['schemas']['SetPasswordDto'];
 export type SetTodoCompletedDto = components['schemas']['SetTodoCompletedDto'];
 export type SignInMethods = components['schemas']['SignInMethods'];
+export type StartAccountActionDto = components['schemas']['StartAccountActionDto'];
 export type StatsDto = components['schemas']['StatsDto'];
 export type SubjectCategory = components['schemas']['SubjectCategory'];
 export type SubjectDto = components['schemas']['SubjectDto'];
@@ -6055,95 +5767,6 @@ export interface operations {
             };
         };
     };
-    change_password: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangePasswordDto"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    request_password_setup_code: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    set_password: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetPasswordDto"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
     remove_password: {
         parameters: {
             query?: never;
@@ -6312,68 +5935,6 @@ export interface operations {
             };
         };
     };
-    setup_mfa: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MfaSetupDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    activate_mfa: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaCodeDto"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecoveryCodesDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
     deactivate_mfa: {
         parameters: {
             query?: never;
@@ -6389,35 +5950,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    regenerate_recovery_codes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecoveryCodesDto"];
-                };
             };
             /** @description The request failed */
             default: {
@@ -6446,68 +5978,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PasskeyList"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    start_passkey_registration: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PasskeyRegistrationDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    finish_passkey_registration: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FinishRegistrationDto"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PasskeySummary"];
                 };
             };
             /** @description The request failed */
@@ -6583,35 +6053,6 @@ export interface operations {
             };
         };
     };
-    start_google_link: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GoogleAuthUrlDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
     unlink_google_account: {
         parameters: {
             query?: never;
@@ -6668,36 +6109,7 @@ export interface operations {
             };
         };
     };
-    get_reauth_status: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReauthStatus"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    confirm_with_password: {
+    start_account_action: {
         parameters: {
             query?: never;
             header?: never;
@@ -6706,36 +6118,9 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PasswordReauthDto"];
+                "application/json": components["schemas"]["StartAccountActionDto"];
             };
         };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    start_passkey_reauth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -6743,99 +6128,8 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PasskeyChallengeDto"];
+                    "application/json": components["schemas"]["AccountActionLinkDto"];
                 };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    confirm_with_passkey: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasskeyReauthDto"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    start_google_reauth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GoogleAuthUrlDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    confirm_google_second_factor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SecondFactorProof"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description The request failed */
             default: {

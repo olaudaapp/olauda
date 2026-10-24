@@ -22,9 +22,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Where a sign-in in the system browser comes back
-                 (src/api/nativeSession.ts), per build type (build.gradle). Verified against the domain's
-                 assetlinks.json (nginx/render-app-links.sh), so no other app can claim it. -->
+            <!-- Where a sign-in or an account action comes back (src/api/nativeSession.ts), per
+                 build type (build.gradle). An Auth Tab hands it straight back
+                 (AuthSessionPlugin.java); a browser without them opens the app with it. Verified
+                 against the domain's assetlinks.json (nginx/render-app-links.sh), so no other app
+                 can claim it. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

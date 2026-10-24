@@ -1,7 +1,9 @@
-//! Tells the API about sessions that started or ended here, so it ends its
-//! web sessions at once and open screens (the sessions in the settings, a
-//! superadmin's view of the account) update live. The database announces
-//! every change after it commits (migrations/0003_session_notices.sql); this
+//! Tells the API about sessions that started or ended here, and about changes
+//! of how an account signs in, so it ends its web sessions at once and open
+//! screens (the security settings, a superadmin's view of the account) update
+//! live. The database announces
+//! every change after it commits (0003_session_notices.sql,
+//! 0006_account_actions.sql); this
 //! collects what arrives within a moment and sends it as one notice, signed
 //! with this server's token key.
 
@@ -24,7 +26,8 @@ const RECONNECT_DELAY: Duration = Duration::from_secs(5);
 #[serde(rename_all = "camelCase")]
 struct Announcement {
     user_id: Uuid,
-    session_id: Uuid,
+    /// Unset when how the account signs in changed, which ends no session.
+    session_id: Option<Uuid>,
     ended: bool,
 }
 
@@ -77,8 +80,11 @@ fn changes_by_user(payloads: &[String]) -> Vec<SessionChange> {
             continue;
         };
         let ended = by_user.entry(announcement.user_id).or_default();
-        if announcement.ended && !ended.contains(&announcement.session_id) {
-            ended.push(announcement.session_id);
+        if let Some(session_id) = announcement.session_id
+            && announcement.ended
+            && !ended.contains(&session_id)
+        {
+            ended.push(session_id);
         }
     }
     by_user
@@ -117,11 +123,16 @@ mod tests {
 
     #[test]
     fn announcements_merge_into_one_change_per_account() {
+        let sign_in_change = format!(
+            r#"{{"userId":"{}","sessionId":null,"ended":false}}"#,
+            Uuid::from_u128(3)
+        );
         let changes = changes_by_user(&[
             announcement(1, 10, true),
             announcement(2, 20, false),
             announcement(1, 11, true),
             announcement(1, 10, true),
+            sign_in_change,
             "not json".to_owned(),
         ]);
 
@@ -134,6 +145,10 @@ mod tests {
                 },
                 SessionChange {
                     user_id: Uuid::from_u128(2),
+                    ended_sessions: vec![],
+                },
+                SessionChange {
+                    user_id: Uuid::from_u128(3),
                     ended_sessions: vec![],
                 },
             ]

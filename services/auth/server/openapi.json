@@ -932,40 +932,6 @@
         }
       }
     },
-    "/auth/google/start": {
-      "get": {
-        "tags": [
-          "oauth"
-        ],
-        "summary": "Starts a Google round trip that the API asked for in the app's settings,\nwith the ticket it got for the user.",
-        "operationId": "start_google_from_ticket",
-        "parameters": [
-          {
-            "name": "ticket",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "307": {
-            "description": "Redirect to Google"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/auth/google/signup": {
       "post": {
         "tags": [
@@ -1057,10 +1023,198 @@
         }
       }
     },
-    "/internal/auth/set-password/code": {
+    "/auth/account-action/confirm/password": {
       "post": {
         "tags": [
-          "internal"
+          "account-action"
+        ],
+        "operationId": "confirm_with_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordReauthDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/confirm/passkey/start": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "operationId": "start_passkey_confirmation",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyChallengeDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/confirm/passkey/finish": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "operationId": "confirm_with_passkey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyReauthDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/confirm/google": {
+      "get": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "Sends the browser to Google to confirm who the user is; it returns to\nthe action's page.",
+        "operationId": "confirm_with_google",
+        "responses": {
+          "307": {
+            "description": "Redirect to Google"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/confirm/second-factor": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "The second factor of an account that Google just confirmed.",
+        "operationId": "confirm_second_factor",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondFactorProof"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/password": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "Every other session ends; this one continues.",
+        "operationId": "change_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/password/code": {
+      "post": {
+        "tags": [
+          "account-action"
         ],
         "summary": "Mails the code that lets a passwordless account set its first password.",
         "operationId": "request_password_setup_code",
@@ -1081,12 +1235,13 @@
         }
       }
     },
-    "/internal/auth/set-password": {
+    "/auth/account-action/password/first": {
       "post": {
         "tags": [
-          "internal"
+          "account-action"
         ],
-        "operationId": "set_password",
+        "summary": "Every other session ends; this one continues.",
+        "operationId": "set_first_password",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1114,16 +1269,23 @@
         }
       }
     },
-    "/internal/auth/me": {
-      "delete": {
+    "/auth/account-action/two-factor/setup": {
+      "post": {
         "tags": [
-          "internal"
+          "account-action"
         ],
-        "summary": "Deletes the account. The API calls this once it has checked that the\naccount may go, and deletes the user's data after it.",
-        "operationId": "delete_account",
+        "summary": "Shows a new secret, so it needs a confirmed session: otherwise a stolen\nsession could tie the account to the thief's authenticator.",
+        "operationId": "set_up_two_factor",
         "responses": {
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MfaSetupDto"
+                }
+              }
+            }
           },
           "default": {
             "description": "The request failed",
@@ -1138,23 +1300,284 @@
         }
       }
     },
-    "/internal/auth/change-password": {
+    "/auth/account-action/two-factor/activate": {
       "post": {
         "tags": [
-          "internal"
+          "account-action"
         ],
-        "summary": "Every other session ends; this one continues.",
-        "operationId": "change_password",
+        "summary": "Only a secret from a recent setup can be turned on, which already needed\na confirmed session. Every other session ends.",
+        "operationId": "turn_on_two_factor",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangePasswordDto"
+                "$ref": "#/components/schemas/MfaCodeDto"
               }
             }
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/recovery-codes": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "operationId": "replace_recovery_codes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/passkey/start": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "A new passkey is a lasting way in, so adding one needs a confirmed\nsession: otherwise a stolen session could outlive its own revocation.\nFinishing only redeems the registration started here.",
+        "operationId": "start_passkey_registration",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyRegistrationDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/passkey/finish": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "operationId": "finish_passkey_registration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishRegistrationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeySummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/google/link": {
+      "get": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "A linked Google account is a lasting way in, so it needs a confirmed\nsession. The browser returns to the action's page.",
+        "operationId": "link_google",
+        "responses": {
+          "307": {
+            "description": "Redirect to Google"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action": {
+      "get": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "Redeems the ticket of the link once, for this browser, and opens the\naction's page without the ticket in its address.",
+        "operationId": "open_account_action",
+        "parameters": [
+          {
+            "name": "ticket",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Redirect to the action's page"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/state": {
+      "get": {
+        "tags": [
+          "account-action"
+        ],
+        "operationId": "get_account_action",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountActionStateDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/exit": {
+      "post": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "Ends the action, done or cancelled, and says where its outcome goes.",
+        "operationId": "exit_account_action",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExitAccountActionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountActionExitDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/auth/me": {
+      "delete": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Deletes the account. The API calls this once it has checked that the\naccount may go, and deletes the user's data after it.",
+        "operationId": "delete_account",
         "responses": {
           "204": {
             "description": "No Content"
@@ -1335,47 +1758,6 @@
         }
       }
     },
-    "/internal/mfa/activate": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "summary": "Only a secret from a recent `setup` can be activated, which already\nrequired a recent sign-in.",
-        "operationId": "activate",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MfaCodeDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoveryCodesDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/internal/mfa/deactivate": {
       "post": {
         "tags": [
@@ -1385,36 +1767,6 @@
         "responses": {
           "204": {
             "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/internal/mfa/recovery-codes": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "operationId": "regenerate_recovery_codes",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecoveryCodesDto"
-                }
-              }
-            }
           },
           "default": {
             "description": "The request failed",
@@ -1442,108 +1794,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MfaStatusDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/internal/mfa/setup": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "summary": "Shows a new secret, so it needs a recent sign-in: otherwise a stolen\nsession could tie the account to the thief's authenticator.",
-        "operationId": "setup",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MfaSetupDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/internal/passkeys/registration/start": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "summary": "A new passkey is a lasting way in, so adding one needs a recent sign-in:\notherwise a stolen session could outlive its own revocation. Finishing only\nredeems the registration started here.",
-        "operationId": "start_registration",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeyRegistrationDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/internal/passkeys/registration/finish": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "operationId": "finish_registration",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FinishRegistrationDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PasskeySummary"
                 }
               }
             }
@@ -1667,37 +1917,6 @@
         }
       }
     },
-    "/internal/auth/google/link/start": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "summary": "A linked Google account is a lasting way in, so it needs a recent sign-in.",
-        "operationId": "start_google_link",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GoogleAuthUrlDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/internal/auth/google/unlink": {
       "delete": {
         "tags": [
@@ -1754,183 +1973,33 @@
         }
       }
     },
-    "/internal/auth/reauth": {
-      "get": {
-        "tags": [
-          "internal"
-        ],
-        "summary": "How the user can confirm who they are, and until when a confirmation\nstill counts.",
-        "operationId": "get_reauth_status",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReauthStatus"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/internal/auth/reauth/password": {
+    "/internal/account-actions": {
       "post": {
         "tags": [
           "internal"
         ],
-        "operationId": "confirm_with_password",
+        "summary": "The link the API asked for: the page of the action, for the user and\nsession the API acts for.",
+        "operationId": "start_account_action",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PasswordReauthDto"
+                "$ref": "#/components/schemas/StartAccountActionDto"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/internal/auth/reauth/passkey/start": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "operationId": "start_passkey",
-        "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PasskeyChallengeDto"
+                  "$ref": "#/components/schemas/AccountActionLinkDto"
                 }
               }
             }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/internal/auth/reauth/passkey/finish": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "operationId": "confirm_with_passkey",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PasskeyReauthDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/internal/auth/reauth/google/start": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "summary": "The link the browser follows to confirm with Google.",
-        "operationId": "start_google",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GoogleAuthUrlDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/internal/auth/reauth/google/second-factor": {
-      "post": {
-        "tags": [
-          "internal"
-        ],
-        "operationId": "confirm_google_second_factor",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SecondFactorProof"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
           },
           "default": {
             "description": "The request failed",
@@ -2542,6 +2611,127 @@
           }
         }
       },
+      "AccountAction": {
+        "type": "string",
+        "description": "What the app hands over to the authorization server. Each is a page there\nthat takes whatever the user enters for it.",
+        "enum": [
+          "confirm",
+          "password",
+          "two-factor",
+          "recovery-codes",
+          "passkey",
+          "google"
+        ]
+      },
+      "AccountActionExitDto": {
+        "type": "object",
+        "description": "Where the page sends the outcome; a link already carries it.",
+        "required": [
+          "action",
+          "outcome",
+          "returnTo"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/AccountAction"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AccountActionOutcome"
+          },
+          "returnTo": {
+            "$ref": "#/components/schemas/AccountActionReturn"
+          }
+        }
+      },
+      "AccountActionLinkDto": {
+        "type": "object",
+        "description": "The page that takes the action; it works once, for a few minutes.",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "AccountActionOutcome": {
+        "type": "string",
+        "description": "How the user left the page.",
+        "enum": [
+          "done",
+          "cancelled"
+        ]
+      },
+      "AccountActionReturn": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "The app window that opened the page, which gets the outcome as a\nmessage; the page then closes.",
+            "required": [
+              "to"
+            ],
+            "properties": {
+              "to": {
+                "type": "string",
+                "enum": [
+                  "opener"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "An address on the app's origin, which gets the outcome in its query:\na page of the web app, or the link a native app is opened with.",
+            "required": [
+              "url",
+              "to"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string",
+                "enum": [
+                  "link"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Where the outcome of an account action goes."
+      },
+      "AccountActionStateDto": {
+        "type": "object",
+        "description": "What the page of an account action shows.",
+        "required": [
+          "action",
+          "email",
+          "methods",
+          "confirmationDue",
+          "secondFactorDue"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/AccountAction"
+          },
+          "email": {
+            "type": "string"
+          },
+          "methods": {
+            "$ref": "#/components/schemas/SignInMethods"
+          },
+          "confirmationDue": {
+            "type": "boolean",
+            "description": "The user confirms who they are before the action, or as the action."
+          },
+          "secondFactorDue": {
+            "type": "boolean",
+            "description": "Google confirmed the user, and the account's second factor is due."
+          }
+        }
+      },
       "AccountIdsDto": {
         "type": "object",
         "description": "The accounts a page of the superadmin's user list shows.",
@@ -3004,6 +3194,7 @@
           "LAST_SIGN_IN_METHOD",
           "REAUTH_REQUIRED",
           "REAUTH_LOCKED",
+          "ACCOUNT_ACTION_EXPIRED",
           "REGISTRATION_PAUSED",
           "SHUTDOWN",
           "INVALID_INVITE",
@@ -3045,6 +3236,17 @@
           }
         }
       },
+      "ExitAccountActionDto": {
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/AccountActionOutcome"
+          }
+        }
+      },
       "FinishRegistrationDto": {
         "type": "object",
         "required": [
@@ -3065,18 +3267,6 @@
         ],
         "properties": {
           "email": {
-            "type": "string"
-          }
-        }
-      },
-      "GoogleAuthUrlDto": {
-        "type": "object",
-        "description": "Where the browser goes to continue with Google.",
-        "required": [
-          "url"
-        ],
-        "properties": {
-          "url": {
             "type": "string"
           }
         }
@@ -3484,25 +3674,6 @@
           "attempts": {
             "type": "integer",
             "format": "int32"
-          }
-        }
-      },
-      "ReauthStatus": {
-        "type": "object",
-        "required": [
-          "methods"
-        ],
-        "properties": {
-          "methods": {
-            "$ref": "#/components/schemas/SignInMethods"
-          },
-          "recentUntil": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time",
-            "description": "Until when the last confirmation still counts; `None` once it lapsed."
           }
         }
       },
@@ -4141,6 +4312,22 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "StartAccountActionDto": {
+        "type": "object",
+        "description": "The API asks for an account action on the user's behalf.",
+        "required": [
+          "action",
+          "returnTo"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/AccountAction"
+          },
+          "returnTo": {
+            "$ref": "#/components/schemas/AccountActionReturn"
           }
         }
       },

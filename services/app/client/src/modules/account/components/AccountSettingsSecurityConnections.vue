@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { useOAuth } from '@/modules/auth/composables/useOAuth';
+import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
 import { useToast } from '@/common/composables/useToast';
 import {
@@ -14,7 +15,8 @@ const { t } = useI18n();
 const toast = useToast();
 const queryClient = useQueryClient();
 
-const { unlinkGoogleAccount, initiateGoogleLink } = useOAuth();
+const { unlinkGoogleAccount } = useOAuth();
+const { running, run } = useAccountAction();
 
 const { data: providers, isPending: loading } = useQuery(
   linkedProvidersQuery(),
@@ -33,18 +35,6 @@ async function handleUnlink() {
   actionLoading.value = false;
 
   if (!result.ok && result.error) toast.error(result.error);
-}
-
-async function handleLink() {
-  actionLoading.value = true;
-
-  const result = await initiateGoogleLink();
-
-  // On success the page is already navigating to Google.
-  if (!result.ok) {
-    actionLoading.value = false;
-    if (result.error) toast.error(result.error);
-  }
 }
 </script>
 
@@ -84,9 +74,10 @@ async function handleLink() {
         <BaseButton
           v-else
           variant="action"
-          :loading="actionLoading"
+          :loading="running === 'google'"
+          :disabled="!!running"
           class="max-sm:w-full"
-          @click="handleLink"
+          @click="run('google')"
         >
           {{ t('account.actions.link') }}
         </BaseButton>

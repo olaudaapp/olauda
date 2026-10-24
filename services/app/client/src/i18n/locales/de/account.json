@@ -103,15 +103,6 @@
     "not_set": "Nicht festgelegt",
     "description": "Damit meldest du dich mit deiner E-Mail-Adresse an.",
     "description_unset": "Dein Konto hat noch kein Passwort. Lege eins fest, um dich auch ohne verbundenes Konto anzumelden.",
-    "change": {
-      "title": "Passwort ändern",
-      "description": "Gib dein aktuelles Passwort ein und wähle ein neues."
-    },
-    "set_up": {
-      "title": "Passwort festlegen",
-      "description": "Dein Konto hat noch kein Passwort. Um eins festzulegen, wird ein Bestätigungscode an {email} gesendet.",
-      "code_sent": "Ein Code wurde an {email} gesendet. Falls er nicht ankommt, schau in deinen Spam-Ordner."
-    },
     "remove": {
       "description": "Du meldest dich auch mit Passkey oder Google an? Ohne Passwort kann nichts durch Phishing gestohlen oder erraten werden."
     },
@@ -123,12 +114,10 @@
   "passkeys": {
     "title": "Passkeys",
     "description": "Melde dich per Fingerabdruck, Gesichtserkennung oder Geräte-PIN statt mit einem Passwort an. Passkeys können nicht durch Phishing gestohlen werden und brauchen keinen zusätzlichen Zwei-Faktor-Code.",
-    "unsupported": "Dieser Browser unterstützt keine Passkeys. Vorhandene kannst du hier trotzdem entfernen.",
     "empty": "Noch keine Passkeys.",
     "added": "Hinzugefügt {date}",
     "last_used": "zuletzt verwendet {date}",
     "never_used": "nie verwendet",
-    "default_name": "Passkey",
     "name": "Name des Passkeys",
     "confirm_remove": {
       "title": "Passkey entfernen?",
@@ -140,35 +129,13 @@
     "description": "Schützt dein Konto zusätzlich zum Passwort mit einem Code aus einer Authenticator-App wie Google Authenticator.",
     "on": "Ein",
     "off": "Aus",
-    "setup": {
-      "scan": "QR-Code scannen",
-      "enter_code": "Code eingeben",
-      "scan_description": "Scanne den QR-Code mit deiner Authenticator-App.",
-      "qr_code": "QR-Code zum Einrichten der Zwei-Faktor-Authentifizierung",
-      "manual": "Oder gib diesen Code manuell ein:",
-      "valid_for": "Gültig für {time}",
-      "expired": "Abgelaufen",
-      "enter_code_description": "Gib den 6-stelligen Code aus deiner Authenticator-App ein, um die Einrichtung abzuschließen."
-    },
     "confirm_turn_off": {
       "title": "Zwei-Faktor-Authentifizierung ausschalten?",
       "description": "Dein Konto ist dann weniger sicher. Deine Wiederherstellungscodes funktionieren nicht mehr, und alle anderen Geräte werden abgemeldet."
     }
   },
   "recovery_codes": {
-    "title": "Wiederherstellungscodes",
-    "description": "Mit diesen Codes meldest du dich an, falls du deine Authenticator-App nicht verwenden kannst. Jeder Code funktioniert nur einmal. Bewahre sie sicher auf, denn sie werden nur jetzt angezeigt.",
-    "file_header": "Olauda-Wiederherstellungscodes. Jeder Code funktioniert nur einmal.",
-    "saved": "Ich habe die Codes sicher aufbewahrt.",
-    "remaining": "Du hast keine Wiederherstellungscodes mehr. Erstelle neue, um dich ohne Authenticator-App anmelden zu können. | Dir bleibt noch ein Wiederherstellungscode. | Dir bleiben noch {count} Wiederherstellungscodes.",
-    "confirm_regenerate": {
-      "title": "Neue Wiederherstellungscodes erstellen?",
-      "description": "Deine bisherigen Wiederherstellungscodes funktionieren dann nicht mehr."
-    },
-    "confirm_leave": {
-      "title": "Ohne Sichern der Codes verlassen?",
-      "description": "Die Wiederherstellungscodes werden nur jetzt angezeigt. Wenn du die Seite verlässt, kannst du sie nicht mehr sehen."
-    }
+    "remaining": "Du hast keine Wiederherstellungscodes mehr. Erstelle neue, um dich ohne Authenticator-App anmelden zu können. | Dir bleibt noch ein Wiederherstellungscode. | Dir bleiben noch {count} Wiederherstellungscodes."
   },
   "connected_accounts": {
     "title": "Verbundene Konten",
@@ -215,31 +182,23 @@
     "sign_out_device": "Gerät abmelden",
     "sign_out_others": "Andere Geräte abmelden",
     "export_data": "Daten exportieren",
-    "delete": "Konto löschen",
-    "leave_anyway": "Trotzdem verlassen"
+    "delete": "Konto löschen"
   },
   "errors": {
     "save_setting": "Die Einstellung konnte nicht gespeichert werden.",
-    "change_password": "Das Passwort konnte nicht geändert werden.",
-    "set_password": "Das Passwort konnte nicht festgelegt werden.",
     "remove_password": "Das Passwort konnte nicht entfernt werden.",
-    "current_password_missing": "Gib dein aktuelles Passwort ein.",
-    "new_password_unchanged": "Wähle ein anderes Passwort als dein aktuelles.",
     "load_passkeys": "Deine Passkeys konnten nicht geladen werden.",
-    "add_passkey": "Der Passkey konnte nicht hinzugefügt werden.",
     "rename_passkey": "Der Passkey konnte nicht umbenannt werden.",
     "remove_passkey": "Der Passkey konnte nicht entfernt werden.",
-    "two_factor_setup_expired": "Die Einrichtung ist abgelaufen. Starte sie neu.",
-    "copy_recovery_codes": "Die Codes konnten nicht kopiert werden. Lade sie stattdessen herunter.",
     "load_sessions": "Deine angemeldeten Geräte konnten nicht geladen werden.",
     "sign_out_device": "Das Gerät konnte nicht abgemeldet werden.",
     "sign_out_others": "Die anderen Geräte konnten nicht abgemeldet werden.",
     "export_data": "Deine Daten konnten nicht exportiert werden.",
-    "delete": "Dein Konto konnte nicht gelöscht werden."
+    "delete": "Dein Konto konnte nicht gelöscht werden.",
+    "start_change": "Die Änderung konnte nicht gestartet werden."
   },
   "success": {
-    "change_password": "Passwort geändert.",
-    "set_password": "Passwort festgelegt.",
-    "delete": "Konto gelöscht."
+    "delete": "Konto gelöscht.",
+    "save_password": "Passwort gespeichert."
   }
 }

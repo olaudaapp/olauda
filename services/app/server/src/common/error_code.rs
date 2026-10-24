@@ -31,6 +31,9 @@ pub enum ErrorCode {
     LastSignInMethod,
     ReauthRequired,
     ReauthLocked,
+    /// The page of an account action expired; it has to be started again in
+    /// the app.
+    AccountActionExpired,
     RegistrationPaused,
     Shutdown,
     InvalidInvite,

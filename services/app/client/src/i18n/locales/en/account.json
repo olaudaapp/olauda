@@ -103,15 +103,6 @@
     "not_set": "Not set",
     "description": "Lets you sign in with your email address.",
     "description_unset": "Your account has no password yet. Set one to sign in without a connected account.",
-    "change": {
-      "title": "Change Password",
-      "description": "Enter your current password and choose a new one."
-    },
-    "set_up": {
-      "title": "Set Password",
-      "description": "Your account has no password yet. To set one, a confirmation code is sent to {email}.",
-      "code_sent": "A code was sent to {email}. If it doesn’t arrive, check your spam folder."
-    },
     "remove": {
       "description": "Also sign in with a passkey or Google? Without a password, there’s nothing to phish or guess."
     },
@@ -123,12 +114,10 @@
   "passkeys": {
     "title": "Passkeys",
     "description": "Sign in with your fingerprint, face, or device PIN instead of a password. Passkeys can’t be phished and need no extra two-factor code.",
-    "unsupported": "This browser doesn’t support passkeys. You can still remove existing ones here.",
     "empty": "No passkeys yet.",
     "added": "Added {date}",
     "last_used": "last used {date}",
     "never_used": "never used",
-    "default_name": "Passkey",
     "name": "Passkey Name",
     "confirm_remove": {
       "title": "Remove Passkey?",
@@ -140,35 +129,13 @@
     "description": "Protects your account with a code from an authenticator app, such as Google Authenticator, in addition to your password.",
     "on": "On",
     "off": "Off",
-    "setup": {
-      "scan": "Scan QR Code",
-      "enter_code": "Enter Code",
-      "scan_description": "Scan the QR code with your authenticator app.",
-      "qr_code": "QR code for setting up two-factor authentication",
-      "manual": "Or enter this code manually:",
-      "valid_for": "Valid for {time}",
-      "expired": "Expired",
-      "enter_code_description": "Enter the 6-digit code from your authenticator app to finish the setup."
-    },
     "confirm_turn_off": {
       "title": "Turn Off Two-Factor Authentication?",
       "description": "Your account becomes less secure. Your recovery codes stop working, and all other devices are signed out."
     }
   },
   "recovery_codes": {
-    "title": "Recovery Codes",
-    "description": "Use these codes to sign in if you can’t use your authenticator app. Each code works only once. Keep them somewhere safe, since they’re shown only now.",
-    "file_header": "Olauda recovery codes. Each code works only once.",
-    "saved": "I stored the codes somewhere safe.",
-    "remaining": "You have no recovery codes left. Create new ones to sign in without your authenticator app. | You have one recovery code left. | You have {count} recovery codes left.",
-    "confirm_regenerate": {
-      "title": "Create New Recovery Codes?",
-      "description": "Your current recovery codes stop working."
-    },
-    "confirm_leave": {
-      "title": "Leave Without Saving the Codes?",
-      "description": "The recovery codes are shown only now. After you leave, you can’t see them again."
-    }
+    "remaining": "You have no recovery codes left. Create new ones to sign in without your authenticator app. | You have one recovery code left. | You have {count} recovery codes left."
   },
   "connected_accounts": {
     "title": "Connected Accounts",
@@ -215,31 +182,23 @@
     "sign_out_device": "Sign Out Device",
     "sign_out_others": "Sign Out Other Devices",
     "export_data": "Export Data",
-    "delete": "Delete Account",
-    "leave_anyway": "Leave Anyway"
+    "delete": "Delete Account"
   },
   "errors": {
     "save_setting": "Couldn’t save the setting.",
-    "change_password": "Couldn’t change the password.",
-    "set_password": "Couldn’t set the password.",
     "remove_password": "Couldn’t remove the password.",
-    "current_password_missing": "Enter your current password.",
-    "new_password_unchanged": "Choose a password different from your current one.",
     "load_passkeys": "Couldn’t load your passkeys.",
-    "add_passkey": "Couldn’t add the passkey.",
     "rename_passkey": "Couldn’t rename the passkey.",
     "remove_passkey": "Couldn’t remove the passkey.",
-    "two_factor_setup_expired": "The setup has expired. Start again.",
-    "copy_recovery_codes": "Couldn’t copy the codes. Download them instead.",
     "load_sessions": "Couldn’t load your signed-in devices.",
     "sign_out_device": "Couldn’t sign out the device.",
     "sign_out_others": "Couldn’t sign out the other devices.",
     "export_data": "Couldn’t export your data.",
-    "delete": "Couldn’t delete your account."
+    "delete": "Couldn’t delete your account.",
+    "start_change": "Couldn’t start the change."
   },
   "success": {
-    "change_password": "Password changed.",
-    "set_password": "Password set.",
-    "delete": "Account deleted."
+    "delete": "Account deleted.",
+    "save_password": "Password saved."
   }
 }

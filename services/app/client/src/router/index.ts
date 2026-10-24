@@ -380,25 +380,6 @@ const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/account/security/password/edit',
-    component: () => import('@/shell/pages/AppSimpleLayout.vue'),
-    children: [
-      {
-        path: '',
-        name: 'account-password-edit',
-        component: () =>
-          import('@/modules/account/pages/AccountPasswordPage.vue'),
-        meta: {
-          title: () =>
-            useUserStore().hasPassword
-              ? 'account.password.change.title'
-              : 'account.password.set_up.title',
-        },
-      },
-    ],
-  },
-
-  {
     // Kept out of the group's own layout until the member is done with it.
     path: '/groups/:groupId/setup',
     component: () => import('@/shell/pages/AppSimpleLayout.vue'),

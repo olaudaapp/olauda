@@ -45,6 +45,7 @@ Two separate Cargo projects: the API (`services/app/server`, package `app-server
 - Exactly two clients exist, fixed in code: `olauda-api` (confidential, the web app's backend) and `olauda-native` (public, PKCE). A new client is a code change, not a registration.
 - The browser never holds a token. The API keeps the web session (`web_sessions`, refresh token sealed) behind the host-only `__Host-session` cookie (`Secure`, `HttpOnly`, `SameSite=Lax`); cookies set by either server are `__Host-` cookies, never with a `Domain`. The native apps send `Authorization: Bearer`.
 - Security settings stay in the app: the API forwards them to the AS's service API (`/internal`, service token from `client_credentials`) with `identity::client::AuthServerClient`, naming user and session in `x-olauda-user` / `x-olauda-session` and passing on the client's address and user agent. The AS decides (recent authentication included) and its errors pass through unchanged (`AppError::Forwarded`). `/internal` is never routed from the internet.
+- Credentials are entered at the AS only: a password, a second-factor code, recovery codes, a passkey ceremony or a Google round trip never passes the app or the API. Anything that takes one is an account action (`account_actions` in the AS, `openAccountAction` in the app): the app gets a one-time link through the API and opens the auth client's page for it (a window of its own on the web, the system's browser for signing in in the native apps), which hands only the outcome back. Confirming who the user is (reauth) is one of them.
 - Native app versions are numbered by the day they were built, `YYYY.MMDD.N`: Native Apps runs `services/app/client/scripts/bump-version.mjs` for every build and commits the new version; nobody sets it by hand. Native apps send `X-Client-Platform` and `X-Client-Version`; the API serves a version for 30 days (`common::app_version::MAX_AGE_DAYS`, in code, not configuration) and always the newest one it was built with; anything older gets `426` with `ErrorCode::ClientOutdated`. `/app-config` and the other `system` routes stay outside the gate, so an outdated app can still learn the minimum. A store release therefore has to follow at least every three weeks.
 - Emails are the AS's (`services/auth/server/src/common/email/`); the API only reads Resend's statistics.
 - Sessions are the AS's: a change to `refresh_tokens` reaches the API through the session notice (`session_notices.rs` → `/internal/auth-notices`), never through a call the AS code makes itself, so every path that starts or ends a session is covered. A superadmin view of AS data merges it through the service API, never by reading the AS's database.
@@ -73,12 +74,12 @@ Two separate Cargo projects: the API (`services/app/server`, package `app-server
 
 Every file has one owner; its location and name say who that is and what kind of file it is. Ask "which feature is this about?" before "who uses it?".
 
-Both clients follow the same layout; each is its own Vite project with its own `index.html`, `src/main.ts`, `src/App.vue` and `src/router/index.ts`. `services/app/client` also builds the iOS and Android apps with `VITE_CLIENT=native` (`pnpm build:native`). `services/auth/client` has the single module `auth` and talks only to the AS, which serves it from its own origin.
+Both clients follow the same layout; each is its own Vite project with its own `index.html`, `src/main.ts`, `src/App.vue` and `src/router/index.ts`. `services/app/client` also builds the iOS and Android apps with `VITE_CLIENT=native` (`pnpm build:native`). `services/auth/client` has the modules `auth` (signing in and up) and `account` (the pages of account actions) and talks only to the AS, which serves it from its own origin.
 
 ```
 src/
   main.ts  App.vue
-  api/        transport every request shares: typed client, generated schema, query client, error mapping (app: also the AS's client for native token requests, reauth hook, file storage, platform and native session)
+  api/        transport every request shares: typed client, generated schema, query client, error mapping (app: also the AS's client for native token requests, reauth hook, file storage, platform and native session with its browser for signing in)
   i18n/  router/  assets/
   common/     domain-free building blocks: no imports from shell/ or modules/, no feature i18n keys
     components/  Base* design-system components, registered globally
@@ -90,7 +91,7 @@ src/
 ```
 
 - A building block both clients need is copied into each (see Repository layout); the copies are maintained separately.
-- Modules of the app: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth), `courses` (subjects, courses, enrollment, course setup), `dashboard`, `groups` (membership, the group on screen, permissions, invites, group settings), `schedule`, `search`, `tasks` (group tasks), `todos` (private todos).
+- Modules of the app: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth, opening account actions), `courses` (subjects, courses, enrollment, course setup), `dashboard`, `groups` (membership, the group on screen, permissions, invites, group settings), `schedule`, `search`, `tasks` (group tasks), `todos` (private todos).
 - A file lives in the module that owns its concept, even when other modules use it more; they import it from there. Domain-bound code never moves to `common/` (task swipe actions stay in `tasks`; `todos` imports them).
 - Domain-free code stays in its only module until a second module needs it, then moves to `common/`. Exception: every generic UI primitive is a `Base*` component in `common/components`, however many modules use it.
 - A module has only the folders it needs, all flat (no subfolders in `components/`, `composables/`, …); related files group by name prefix.
