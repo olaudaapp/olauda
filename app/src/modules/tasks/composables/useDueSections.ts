@@ -2,6 +2,7 @@ import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useNow } from '@vueuse/core';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Task } from '@/modules/tasks/types';
 import {
   dueSectionKey,
@@ -25,10 +26,12 @@ const NOW_INTERVAL_MS = 60_000;
  * date order, so they are a section of their own.
  */
 export function useDueSections(
+  groupId: string,
   items: Readonly<Ref<Task[]>>,
   isPinned: (id: string) => boolean,
 ) {
   const { t, locale } = useI18n();
+  const { timeZoneOf } = useGroups();
   const now = useNow({ interval: NOW_INTERVAL_MS });
   const weekStart = computed(() => firstDayOfWeek(locale.value));
   const { settings } = usePageSettings('tasks');
@@ -49,16 +52,18 @@ export function useDueSections(
       };
     }
     if (!settings.value.groupByDueDate) return ungroupedSection(hasPinned);
+    const timeZone = timeZoneOf(groupId);
     const section = dueSectionOf(
       new Date(task.dueDate),
       now.value,
       weekStart.value,
+      timeZone,
     );
     return {
       key: dueSectionKey(section),
       label:
         section.kind === 'month'
-          ? formatSectionMonth(section, locale.value, now.value)
+          ? formatSectionMonth(section, locale.value, now.value, timeZone)
           : t(`tasks.sections.${section.kind}`),
     };
   }

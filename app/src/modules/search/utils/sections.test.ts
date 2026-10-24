@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { visibleSections } from './sections';
+import { MAX_RESULTS, visibleSections } from './sections';
 import type { SearchItem, SearchView } from '@/modules/search/types';
 
 const item = (id: string, extra: Partial<SearchItem> = {}): SearchItem => ({
@@ -52,6 +52,19 @@ describe('visibleSections', () => {
   it('lists matches untitled in views without a results title', () => {
     const picker: SearchView = { ...view, resultsTitle: undefined };
     expect(visibleSections(picker, 'tasks')[0]?.title).toBeUndefined();
+  });
+
+  it('keeps only the best matches when many match', () => {
+    const tasks = Array.from({ length: MAX_RESULTS + 5 }, (_, index) =>
+      item(`task ${index}`, { searchOnly: true }),
+    );
+    const crowded: SearchView = {
+      ...view,
+      sections: [...view.sections, { items: tasks }],
+    };
+    const [results] = ids(visibleSections(crowded, 'task'));
+    expect(results).toHaveLength(MAX_RESULTS);
+    expect(results?.slice(0, 2)).toEqual(['tasks', 'task schedule']);
   });
 
   it('lists nothing when nothing matches', () => {

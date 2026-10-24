@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef, onMounted } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AuthCenteredModal from './AuthCenteredModal.vue';
 import AuthSecondFactorInput from './AuthSecondFactorInput.vue';
@@ -58,9 +58,6 @@ async function confirmWithPasskey() {
   await verifyWithPasskey();
 }
 
-const codeInput = useTemplateRef<{ focus: () => void }>('codeInput');
-onMounted(() => codeInput.value?.focus());
-
 async function cancel() {
   if (busy.value) return;
   await cancelMfaLogin();
@@ -93,9 +90,9 @@ async function cancel() {
              code submits without an extra click. -->
         <AuthSecondFactorInput
           id="mfa-code"
-          ref="codeInput"
           v-model="secondFactor"
           :invalid="!!error"
+          autofocus
           @input="clearErrors"
           @complete="submitCode"
         />

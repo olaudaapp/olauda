@@ -6,7 +6,7 @@ import { queryClient } from '@/api/queryClient';
 import '@/assets/css/style.css';
 import router from '@/router/login';
 import { useTheme } from '@/common/composables/useTheme';
-import i18n from '@/i18n';
+import i18n, { initialLocaleReady } from '@/i18n';
 import VWave from 'v-wave';
 
 // The login UI on the authorization server's origin: a build of its own
@@ -27,4 +27,5 @@ app.use(VWave, {
   disabled: window.matchMedia('(hover: none) and (pointer: coarse)').matches,
 });
 
-app.mount('#app');
+// Mounted once the messages are in, so nothing renders as raw keys.
+void initialLocaleReady.then(() => app.mount('#app'));

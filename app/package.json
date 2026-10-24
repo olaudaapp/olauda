@@ -20,7 +20,8 @@
     "test": "vitest run",
     "typecheck": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.node.json",
     "api:types": "node scripts/generate-api-types.mjs",
-    "api:check": "node scripts/generate-api-types.mjs --check"
+    "api:check": "node scripts/generate-api-types.mjs --check",
+    "fonts:subset": "python scripts/subset-fonts.py && prettier --write src/assets/css/fonts.css"
   },
   "dependencies": {
     "@aparajita/capacitor-secure-storage": "8.0.1",

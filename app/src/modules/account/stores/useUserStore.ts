@@ -55,7 +55,9 @@ export const useUserStore = defineStore('user', () => {
   const { syncFromBackend } = usePreferences();
   watch(
     () => user.value?.preferences,
-    (preferences) => preferences && syncFromBackend(preferences),
+    (preferences) => {
+      if (preferences) void syncFromBackend(preferences);
+    },
   );
 
   /**
@@ -63,9 +65,12 @@ export const useUserStore = defineStore('user', () => {
    * the profile as it was; the route guard asks again on the next navigation.
    */
   async function fetchUser(): Promise<void> {
-    await queryClient
+    const fetched = await queryClient
       .fetchQuery({ ...currentUserQuery(), staleTime: 0 })
       .catch(() => undefined);
+    // The account's language may still have to load; waiting for it keeps the
+    // first page from showing in the device's language and then switching.
+    if (fetched?.preferences) await syncFromBackend(fetched.preferences);
   }
 
   /** Mirrors a change the server accepted, or is about to accept. */

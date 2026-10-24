@@ -319,7 +319,11 @@ function openFile(index: number) {
         :attachments="doubleTaskOriginalItem.attachments"
       >
         <template #meta>
-          <TaskMeta :item="doubleTaskOriginalItem" show-type />
+          <TaskMeta
+            :item="doubleTaskOriginalItem"
+            :group-id="groupId"
+            show-type
+          />
         </template>
       </TaskPreview>
     </template>

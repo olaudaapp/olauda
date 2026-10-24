@@ -1,6 +1,5 @@
 import { onBeforeUnmount, onMounted, ref, watch, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { useEventListener } from '@vueuse/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type {
@@ -264,6 +263,22 @@ export function useTaskForm(
     },
   );
 
+  // A field's error goes as soon as the field is edited; submitting checks
+  // again. The course error names the subject, so a new subject ends it too.
+  const fieldsOfErrors = [
+    [title, titleError],
+    [subjectSel, subjectError],
+    [[subjectSel, courseSel], courseError],
+    [subjectOther, subjectOtherError],
+    [description, descriptionError],
+    [dueLocal, dueDateError],
+  ] as const;
+  for (const [field, error] of fieldsOfErrors) {
+    watch(field, () => {
+      error.value = '';
+    });
+  }
+
   const submitting = ref(false);
   const submitError = ref('');
 
@@ -505,8 +520,7 @@ export function useTaskForm(
   );
 
   const confirmModal = useConfirmModal();
-  // Escape reaches the form and its dialog alike, and the dialog answering it
-  // must not have the form ask again right away.
+  // A second cancel while the question is up must not ask again.
   let askingToDiscard = false;
 
   async function requestCancel() {
@@ -525,19 +539,7 @@ export function useTaskForm(
     emit('cancel');
   }
 
-  function onKeyDown(e: KeyboardEvent) {
-    if (e.key === 'Escape') {
-      if (showDoubleTaskConfirm.value) {
-        showDoubleTaskConfirm.value = false;
-      } else {
-        void requestCancel();
-      }
-    }
-  }
-
   const titleInputRef = ref<{ focus: () => void } | null>(null);
-
-  useEventListener(window, 'keydown', onKeyDown);
 
   // Subjects belong to one group, so choosing another one swaps the whole list.
   watch(groupId, (id) => {

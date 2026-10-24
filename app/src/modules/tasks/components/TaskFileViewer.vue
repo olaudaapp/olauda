@@ -7,6 +7,7 @@ import {
   type ComponentPublicInstance,
 } from 'vue';
 import { useWindowSize } from '@vueuse/core';
+import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { useI18n } from 'vue-i18n';
 import { X, Ellipsis, ChevronLeft, ChevronRight, Download } from '@lucide/vue';
 import type { StoredFile } from '@/api/files';
@@ -199,13 +200,13 @@ function openMenu(event: MouseEvent) {
   props.menu?.(event, currentIndex.value);
 }
 
+useOverlayLayer(() => props.visible, {
+  dismiss: cancel,
+  element: backdropEl,
+  trapFocus: true,
+});
+
 function handleKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
-    // A modal the viewer was opened from closes on any Escape that reaches the
-    // window, and this one is only meant for the viewer.
-    e.stopPropagation();
-    cancel();
-  }
   if (e.key === 'ArrowRight') track.next();
   if (e.key === 'ArrowLeft') track.prev();
 }

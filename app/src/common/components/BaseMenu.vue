@@ -11,6 +11,7 @@ import {
 import { useEventListener } from '@vueuse/core';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useMenuDragRelease } from '@/common/composables/useMenuDragRelease';
+import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { ChevronLeft } from '@lucide/vue';
 import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
 import { useI18n } from 'vue-i18n';
@@ -27,11 +28,17 @@ const props = withDefaults(
     title?: string;
     /** Opens the mobile sheet above a fullscreen overlay; see BaseSheet. */
     elevated?: boolean;
+    /**
+     * Moves focus into the menu when it opens, so arrow keys work right away.
+     * Off for a submenu, which opens as focus passes its item.
+     */
+    takesFocus?: boolean;
   }>(),
   {
     open: true,
     desktopTransition: 'fade-dropdown',
     elevated: false,
+    takesFocus: true,
   },
 );
 
@@ -54,9 +61,19 @@ function startClose() {
   emit('close');
 }
 
-useMenuDragRelease(() =>
-  isMobile.value ? sheetEl.value : desktopMenuEl.value,
-);
+const activeMenuEl = () =>
+  isMobile.value ? sheetEl.value : desktopMenuEl.value;
+
+useMenuDragRelease(activeMenuEl);
+
+useOverlayLayer(() => props.open, {
+  dismiss: startClose,
+  element: activeMenuEl,
+  // A select's menu starts on the option chosen.
+  initialFocus: () =>
+    activeMenuEl()?.querySelector<HTMLElement>('[aria-checked="true"]'),
+  takesFocus: props.takesFocus,
+});
 
 // On the performance clock, like event time stamps.
 let openedAt = 0;
@@ -180,11 +197,6 @@ watch(
 
 function handleKeydown(e: KeyboardEvent) {
   if (!props.open) return;
-
-  if (e.key === 'Escape') {
-    startClose();
-    return;
-  }
 
   const target = e.target as HTMLElement;
   const isMenuInteraction =

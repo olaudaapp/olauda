@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { computed, useId, useTemplateRef, type InputHTMLAttributes } from 'vue';
-import { onKeyStroke } from '@vueuse/core';
+import {
+  computed,
+  useId,
+  useTemplateRef,
+  type ComponentPublicInstance,
+  type InputHTMLAttributes,
+} from 'vue';
+import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useSearchPalette } from '@/modules/search/composables/useSearchPalette';
 import { optionElementId } from '@/modules/search/utils/sections';
@@ -12,7 +18,9 @@ const emit = defineEmits<{ cancel: [] }>();
 
 const isMobile = useIsMobileViewport();
 const listboxId = useId();
-const shell = useTemplateRef<{ focus: () => void }>('shell');
+const shell = useTemplateRef<ComponentPublicInstance & { focus: () => void }>(
+  'shell',
+);
 
 const {
   query,
@@ -49,7 +57,11 @@ function backToFullList() {
   shell.value?.focus();
 }
 
-onKeyStroke('Escape', () => emit('cancel'));
+useOverlayLayer(true, {
+  dismiss: () => emit('cancel'),
+  element: () => shell.value?.$el as HTMLElement | undefined,
+  trapFocus: true,
+});
 </script>
 
 <template>

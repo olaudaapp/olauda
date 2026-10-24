@@ -17,6 +17,7 @@ import { useTasks } from '@/modules/tasks/composables/useTasks';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
 import { useDueSections } from '@/modules/tasks/composables/useDueSections';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useDaltonBanner } from '@/modules/tasks/composables/useDaltonBanner';
 
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
@@ -93,7 +94,7 @@ const visibleItems = computed(() =>
   limitedItems.value.filter((item) => !dismissedItems.has(item.id)),
 );
 
-const { rows } = useDueSections(visibleItems, isPinned);
+const { rows } = useDueSections(useGroupPageId(), visibleItems, isPinned);
 
 const typeFilter = computed({
   get: () => tab.value,

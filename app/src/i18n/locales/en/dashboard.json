@@ -12,7 +12,7 @@
   },
   "taglines": [
     "I miss the old Kanye",
-    "Keep your head up. Only {daysToHoliday} days left until the holidays",
+    "Keep your head up. Only one day left until the holidays | Keep your head up. Only {count} days left until the holidays",
     "Easy. Better. Organized. Olauda!",
     "Paper is a thing of the past. Go digital!",
     "#EatTheRich",
@@ -105,6 +105,8 @@
     "If you cant explain it simply, you dont understand it well enough",
     "21 cars? What? They coulda gave me a car",
     "Ouu shii👀",
-    "Wouldnt you like to know weather boy"
+    "Wouldnt you like to know weather boy",
+    "One day until the holidays. The teachers are happy too | Holidays in {count} days. The teachers are already counting too",
+    "Just one last day before the holidays | Hold on for {count} days more, then there are holidays"
   ]
 }

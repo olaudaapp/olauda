@@ -97,8 +97,11 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     openMenuId.value = null;
   });
 
+  // Waits for the due order, so a cold load does not re-sort the cards once
+  // the schedule changes arrive.
   const loading = computed(
-    () => taskItems.loading.value || marks.loading.value,
+    () =>
+      taskItems.loading.value || marks.loading.value || dueOrder.settling.value,
   );
 
   const hasLoadedOnce = ref(false);

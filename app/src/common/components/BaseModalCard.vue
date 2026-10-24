@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue';
+
 defineOptions({ inheritAttrs: false });
 
 defineProps<{
@@ -17,6 +19,10 @@ defineProps<{
 defineEmits<{
   cancel: [];
 }>();
+
+const dialogEl = useTemplateRef<HTMLElement>('dialogEl');
+
+defineExpose({ dialogEl });
 </script>
 
 <template>
@@ -26,9 +32,13 @@ defineEmits<{
     :class="elevated ? 'z-[100003]!' : ''"
     @cancel="$emit('cancel')"
   >
+    <!-- Focusable, so it can hold focus when it opens with no field of its
+         own focused. -->
     <div
+      ref="dialogEl"
       v-bind="$attrs"
-      class="bg-canvas rounded-(--card-radius) w-[calc(100%-2rem)] max-h-[min(56rem,calc(100dvh-5rem))] flex flex-col fixed text-left z-(--z-modal)"
+      tabindex="-1"
+      class="bg-canvas rounded-(--card-radius) w-[calc(100%-2rem)] max-h-[min(56rem,calc(100dvh-5rem))] flex flex-col fixed text-left z-(--z-modal) outline-none"
       :class="['max-w-160', elevated ? 'z-[100004]!' : '']"
       :style="{
         '--card-radius': round ? 'var(--radius-3xl)' : 'var(--radius-2xl)',

@@ -13,12 +13,19 @@ import type { SearchItem, SearchMode } from '@/modules/search/types';
  */
 export function useSearchPalette(close: () => void) {
   const searchModal = useSearchModal();
-  const views = { default: useRootSearchView(), ...usePickerSearchViews() };
 
   const query = ref('');
   const mode = computed(() => searchModal.mode);
-  const view = computed(() => views[mode.value].value);
   const isNested = computed(() => mode.value !== 'default');
+  const searchesContent = computed(
+    () => !isNested.value && !!query.value.trim(),
+  );
+
+  const views = {
+    default: useRootSearchView(searchesContent),
+    ...usePickerSearchViews(),
+  };
+  const view = computed(() => views[mode.value].value);
   const sections = computed(() => visibleSections(view.value, query.value));
   const items = computed(() => sections.value.flatMap(({ items }) => items));
 

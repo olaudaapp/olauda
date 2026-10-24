@@ -1,4 +1,4 @@
-import { reactive, ref } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
@@ -24,6 +24,12 @@ export function useSystemAnnouncementForm(
   const draft = reactive(draftFrom(announcement, new Date()));
   const fieldErrors = ref<Partial<Record<DraftField, string>>>({});
   const submitError = ref('');
+
+  // Only one field shows an error at a time, and the end can be wrong because
+  // of the start, so any edit ends it; submitting checks again.
+  watch(draft, () => {
+    fieldErrors.value = {};
+  });
 
   const save = useMutation({
     mutationFn: (body: SaveSystemAnnouncementRequest) =>
