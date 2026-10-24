@@ -1,6 +1,6 @@
 name: Deploy App Database Stack
 
-# Builds the API's database image (`app/db/`) and its backup image when a push
+# Builds the API's database image (`services/app/db/`) and its backup image when a push
 # changed them, then deploys the app-db stack (deploy/app-db/). Deploying
 # restarts Postgres, so it waits for an approval in the `database`
 # environment.
@@ -8,8 +8,8 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "app/db/Dockerfile"
-      - "app/db/backup/**"
+      - "services/app/db/Dockerfile"
+      - "services/app/db/backup/**"
       - "deploy/app-db/**"
       - ".github/workflows/deploy-app-db.yaml"
       - ".github/workflows/build-image.yaml"
@@ -36,7 +36,7 @@ jobs:
         uses: dorny/paths-filter@v3
         with:
           filters: |
-            db: ["app/db/Dockerfile", "app/db/backup/**"]
+            db: ["services/app/db/Dockerfile", "services/app/db/backup/**"]
 
   backup-script:
     needs: changes
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: shellcheck app/db/backup/backup.sh
+      - run: shellcheck services/app/db/backup/backup.sh
 
   build-db:
     needs: changes
@@ -55,7 +55,7 @@ jobs:
       packages: write
     with:
       image: app-db
-      context: ./app/db
+      context: ./services/app/db
 
   build-backup:
     needs: [changes, backup-script]
@@ -66,7 +66,7 @@ jobs:
       packages: write
     with:
       image: app-db-backup
-      context: ./app/db/backup
+      context: ./services/app/db/backup
 
   deploy:
     needs: [build-db, build-backup]

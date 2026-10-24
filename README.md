@@ -21,7 +21,7 @@ A web-based platform for schools and student groups.
 
 ## Layout
 
-Split by domain: `app/` (client, server, db), `auth/` (client, server, db),
+Split by domain under `services/`: `app/` (client, server, db), `auth/` (client, server, db),
 `homepage/client/`, `geoip/server/`. See
 [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 

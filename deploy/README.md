@@ -10,12 +10,12 @@ environment-specific values live on the server: secrets and domains.
 |---|---|---|---|
 | `proxy/` | Caddy: TLS and routing for every domain | | `deploy-proxy.yaml` |
 | `converter/` | Gotenberg (LibreOffice) | | `deploy-converter.yaml` |
-| `app/` | The API and the web app | `app/server`, `app/client` | `deploy-app.yaml` |
-| `app-db/` | The API's Postgres with pg_cron, its daily encrypted backup | `app/db` | `deploy-app-db.yaml`, after approval |
-| `auth/` | The authorization server and the auth client | `auth/server`, `auth/client` | `deploy-auth.yaml` |
-| `auth-db/` | The authorization server's Postgres with pg_cron, its daily encrypted backup | `auth/db` | `deploy-auth-db.yaml`, after approval |
-| `geoip/` | The GeoIP lookup | `geoip/server` | `deploy-geoip.yaml` |
-| `homepage/` | The homepage | `homepage/client` | `deploy-homepage.yaml` |
+| `app/` | The API and the web app | `services/app/server`, `services/app/client` | `deploy-app.yaml` |
+| `app-db/` | The API's Postgres with pg_cron, its daily encrypted backup | `services/app/db` | `deploy-app-db.yaml`, after approval |
+| `auth/` | The authorization server and the auth client | `services/auth/server`, `services/auth/client` | `deploy-auth.yaml` |
+| `auth-db/` | The authorization server's Postgres with pg_cron, its daily encrypted backup | `services/auth/db` | `deploy-auth-db.yaml`, after approval |
+| `geoip/` | The GeoIP lookup | `services/geoip/server` | `deploy-geoip.yaml` |
+| `homepage/` | The homepage | `services/homepage/client` | `deploy-homepage.yaml` |
 
 A stack is what is released and restarted together: one per domain of the
 repository, and the databases apart from the services that use them. A
@@ -219,7 +219,7 @@ line. A value with spaces, `#` or `$` goes in single quotes:
 ## Native apps
 
 **Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps on
-every push that changes `app/client/`, and on demand. Each platform gets two
+every push that changes `services/app/client/`, and on demand. Each platform gets two
 builds of the same bundle, talking to the same servers:
 
 | | Store build | Debug build |
@@ -235,12 +235,12 @@ The iOS builds appear in TestFlight a few minutes after the run; until the
 signing below is set up, iOS is only compiled for the simulator, unsigned.
 A sign-in returns into an app only once the app's domain vouches for it
 (`apple-app-site-association`, `assetlinks.json`, written by
-`app/client/nginx/render-app-links.sh`); without that, it ends in the
+`services/app/client/nginx/render-app-links.sh`); without that, it ends in the
 browser.
 
 - Every build first numbers the next version, `YYYY.MMDD.N` for the N-th
-  build of the day (`app/client/scripts/bump-version.mjs`), and commits it to
-  `main` as `github-actions[bot]`: `version` in `app/client/package.json`
+  build of the day (`services/app/client/scripts/bump-version.mjs`), and commits it to
+  `main` as `github-actions[bot]`: `version` in `services/app/client/package.json`
   and `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in the iOS project;
   Android derives its version name and code from `package.json` (2026.1024.3
   is code 26102403). The version is what the app sends as `X-Client-Version`.
@@ -249,7 +249,7 @@ browser.
   every three weeks. Never set a version by hand. A debug build ages the
   same way: install a new one at least monthly.
 - The bot's commit starts no other workflow; the API, which reads the newest
-  version from `app/client/package.json`, picks it up with its next
+  version from `services/app/client/package.json`, picks it up with its next
   deployment.
 - The variables `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` and
   `ANDROID_DEBUG_CERT_SHA256` (see [GitHub](#github)) let the app's domain

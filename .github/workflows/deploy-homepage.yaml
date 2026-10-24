@@ -1,12 +1,12 @@
 name: Deploy Homepage Stack
 
-# Builds the homepage (homepage/client) when a push changed it, then deploys
+# Builds the homepage (services/homepage/client) when a push changed it, then deploys
 # the homepage stack (deploy/homepage/).
 on:
   push:
     branches: ["main"]
     paths:
-      - "homepage/client/**"
+      - "services/homepage/client/**"
       - "deploy/homepage/**"
       - ".github/workflows/deploy-homepage.yaml"
       - ".github/workflows/build-image.yaml"
@@ -33,7 +33,7 @@ jobs:
         uses: dorny/paths-filter@v3
         with:
           filters: |
-            client: ["homepage/client/**"]
+            client: ["services/homepage/client/**"]
 
   build-client:
     needs: changes
@@ -44,7 +44,7 @@ jobs:
       packages: write
     with:
       image: homepage-client
-      context: ./homepage/client
+      context: ./services/homepage/client
 
   deploy:
     needs: [build-client]

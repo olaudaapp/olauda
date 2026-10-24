@@ -1,4 +1,4 @@
-# The app stack (app/): the API server and the web app. Stateless; its
+# The app stack (services/app/): the API server and the web app. Stateless; its
 # database is the app-db stack, so deploying the app never restarts it.
 # Every image is built by GitHub Actions and pinned to the commit it was built
 # from. See deploy/README.md.

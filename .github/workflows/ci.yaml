@@ -10,8 +10,8 @@ on:
     paths:
       - '.github/workflows/ci.yaml'
       - 'deploy/**'
-      - 'app/db/backup/**'
-      - 'auth/db/backup/**'
+      - 'services/app/db/backup/**'
+      - 'services/auth/db/backup/**'
   workflow_call:
 
 # A called run sees its caller's context, so only pull requests share a group:
@@ -51,13 +51,13 @@ jobs:
             caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
       - name: Shell scripts
-        run: shellcheck app/db/backup/backup.sh auth/db/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh app/client/nginx/render-app-links.sh
+        run: shellcheck services/app/db/backup/backup.sh services/auth/db/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh services/app/client/nginx/render-app-links.sh
 
   app-server:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: app/server
+        working-directory: services/app/server
     steps:
       - uses: actions/checkout@v4
 
@@ -67,7 +67,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: app/server
+          workspaces: services/app/server
 
       - name: Format
         run: cargo fmt --check
@@ -77,9 +77,9 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
 
-      # Includes the checks that app/server/openapi.json matches the handlers
+      # Includes the checks that services/app/server/openapi.json matches the handlers
       # and that the API's copies of the authorization server's types match
-      # auth/server/openapi.json.
+      # services/auth/server/openapi.json.
       - name: Test
         run: cargo test --locked
 
@@ -87,7 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: auth/server
+        working-directory: services/auth/server
     steps:
       - uses: actions/checkout@v4
 
@@ -97,7 +97,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: auth/server
+          workspaces: services/auth/server
 
       - name: Format
         run: cargo fmt --check
@@ -107,7 +107,7 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
 
-      # Includes the check that auth/server/openapi.json matches the handlers.
+      # Includes the check that services/auth/server/openapi.json matches the handlers.
       - name: Test
         run: cargo test --locked
 
@@ -115,23 +115,23 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: app/client
+        working-directory: services/app/client
     steps:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: app/client/package.json
+          package_json_file: services/app/client/package.json
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: app/client/pnpm-lock.yaml
+          cache-dependency-path: services/app/client/pnpm-lock.yaml
 
       - run: pnpm install --frozen-lockfile
 
-      - name: API types match app/server/openapi.json and auth/server/openapi.json
+      - name: API types match services/app/server/openapi.json and services/auth/server/openapi.json
         run: pnpm api:check
 
       - name: Lint
@@ -150,23 +150,23 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: auth/client
+        working-directory: services/auth/client
     steps:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
         with:
-          package_json_file: auth/client/package.json
+          package_json_file: services/auth/client/package.json
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: auth/client/pnpm-lock.yaml
+          cache-dependency-path: services/auth/client/pnpm-lock.yaml
 
       - run: pnpm install --frozen-lockfile
 
-      - name: API types match auth/server/openapi.json
+      - name: API types match services/auth/server/openapi.json
         run: pnpm api:check
 
       - name: Lint

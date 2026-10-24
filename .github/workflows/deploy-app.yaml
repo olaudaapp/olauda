@@ -7,10 +7,10 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "app/server/**"
-      - "app/client/**"
-      - "app/db/migrations/**"
-      - "app/.dockerignore"
+      - "services/app/server/**"
+      - "services/app/client/**"
+      - "services/app/db/migrations/**"
+      - "services/app/.dockerignore"
       - "deploy/app/**"
       - ".github/workflows/deploy-app.yaml"
       - ".github/workflows/build-image.yaml"
@@ -40,8 +40,8 @@ jobs:
           filters: |
             # The API embeds its migrations and the newest app version from
             # the app's package.json.
-            server: ["app/server/**", "app/db/migrations/**", "app/client/package.json", "app/.dockerignore"]
-            client: ["app/client/**"]
+            server: ["services/app/server/**", "services/app/db/migrations/**", "services/app/client/package.json", "services/app/.dockerignore"]
+            client: ["services/app/client/**"]
 
   ci:
     needs: changes
@@ -59,8 +59,8 @@ jobs:
       packages: write
     with:
       image: app-server
-      context: ./app
-      dockerfile: ./app/server/Dockerfile
+      context: ./services/app
+      dockerfile: ./services/app/server/Dockerfile
 
   build-client:
     needs: [changes, ci]
@@ -71,7 +71,7 @@ jobs:
       packages: write
     with:
       image: app-client
-      context: ./app/client
+      context: ./services/app/client
       build-args: |
         VITE_API_URL=${{ vars.VITE_API_URL }}
         VITE_HOMEPAGE_URL=${{ vars.VITE_HOMEPAGE_URL }}

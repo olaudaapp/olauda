@@ -1,7 +1,7 @@
-# The app-db stack (app/db/): the API's Postgres with pg_cron and its daily
+# The app-db stack (services/app/db/): the API's Postgres with pg_cron and its daily
 # encrypted backup. A stack of its own, so deploying the app never restarts
 # the database, and a deployment of it waits for an approval. See
-# deploy/README.md and app/db/README.md.
+# deploy/README.md and services/app/db/README.md.
 #
 # The data volume and the database network belong to the server (`olauda`
 # creates them), not to the stack, so neither goes away with it.
