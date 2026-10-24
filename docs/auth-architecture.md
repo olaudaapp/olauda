@@ -160,3 +160,23 @@ The login UI is a second build of `app/` (`vite build --mode login`, entry
 the auth domain. It talks to the AS through the typed client of
 `src/api/authSchema.d.ts`, generated from `server/auth/openapi.json`. The
 app's `/login` and `/register` routes only leave for it.
+
+## Sessions and the API
+
+Every session that starts or ends at the AS (a sign-in, a sign-out, a
+revocation, a password reset, reuse detection) is announced by a trigger on
+`refresh_tokens` once its transaction commits. The AS collects the
+announcements for a moment and sends them to the API's
+`POST /internal/auth-notices` as a JWT signed with its token key, with its own
+`typ` (`session-notice+jwt`) so it can never pass for an access token. The API
+verifies it against the JWKS, ends the web sessions among the ended ones and
+publishes the account's and the superadmin view's live updates. A lost notice
+costs nothing lasting: an ended web session still ends at its next refresh.
+
+## Superadmin views
+
+The event log merges the AS's security events (sign-ins, credential changes)
+with the API's own by the same keyset `(created_at, id)`: each page takes up
+to a page from both sides (`/internal/events/search` on the AS), merges and
+cuts. The background jobs list the AS's cleanup jobs and backup after the
+API's (`/internal/background-jobs`).
