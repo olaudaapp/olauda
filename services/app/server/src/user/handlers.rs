@@ -1,6 +1,7 @@
-use super::{dto::*, service::UserService};
+use super::{dto::*, service::UserService, user_agent::ClientPlatform};
 use crate::{
     common::{
+        app_version,
         extractors::{AuthUser, TenantContext},
         path_params::IdPath,
     },
@@ -229,10 +230,15 @@ pub async fn log_page_load(
         .get(header::USER_AGENT)
         .and_then(|v| v.to_str().ok())
         .unwrap_or("unknown");
+    let platform = ClientPlatform::from_header(
+        headers
+            .get(app_version::PLATFORM_HEADER)
+            .and_then(|v| v.to_str().ok()),
+    );
     let Json(dto) = dto.unwrap_or_default();
 
     UserService::from_state(&s)
-        .log_page_load(user.user_id, ua, dto.touch_screen)
+        .log_page_load(user.user_id, ua, dto.touch_screen, platform)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

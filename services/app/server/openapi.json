@@ -6217,12 +6217,21 @@
           }
         }
       },
+      "ClientPlatform": {
+        "type": "string",
+        "enum": [
+          "web",
+          "ios",
+          "android"
+        ]
+      },
       "ClientStatsDto": {
         "type": "object",
         "description": "App opens of the last 28 days by what they came from, every kind listed\nwith zero where it had none.",
         "required": [
           "devices",
-          "browsers"
+          "browsers",
+          "platforms"
         ],
         "properties": {
           "devices": {
@@ -6235,6 +6244,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BrowserOpens"
+            }
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformOpens"
             }
           }
         }
@@ -8392,6 +8407,22 @@
           "delete_other_content",
           "invite_members"
         ]
+      },
+      "PlatformOpens": {
+        "type": "object",
+        "required": [
+          "platform",
+          "opens"
+        ],
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/ClientPlatform"
+          },
+          "opens": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "PlatformTopic": {
         "type": "string",
