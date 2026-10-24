@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  EventStreamParser,
-  eventStreamUrl,
-  openEventStream,
-} from './eventStream';
+import { LineSplitter, eventStreamUrl, openEventStream } from './eventStream';
 
 describe('eventStreamUrl', () => {
   it('leads to a stream without parameters as named', () => {
@@ -17,26 +13,12 @@ describe('eventStreamUrl', () => {
   });
 });
 
-describe('EventStreamParser', () => {
-  it('yields each message once its blank line arrived', () => {
-    const parser = new EventStreamParser();
-    expect(parser.push('data: {"a"')).toEqual([]);
-    expect(parser.push(':1}\n')).toEqual([]);
-    expect(parser.push('\ndata: two\r\n\r\n')).toEqual(['{"a":1}', 'two']);
-  });
-
-  it('joins the data lines of one message and skips comments', () => {
-    const parser = new EventStreamParser();
-    expect(parser.push(':keep-alive\n\ndata:first\ndata: second\n\n')).toEqual([
-      'first\nsecond',
-    ]);
-  });
-
-  it('leaves named events to their own listeners', () => {
-    const parser = new EventStreamParser();
-    expect(
-      parser.push('event: ping\ndata: x\n\nevent: message\ndata: y\n\n'),
-    ).toEqual(['y']);
+describe('LineSplitter', () => {
+  it('yields each line once it is complete and skips empty ones', () => {
+    const lines = new LineSplitter();
+    expect(lines.push('{"a"')).toEqual([]);
+    expect(lines.push(':1}\n\n{"b"')).toEqual(['{"a":1}']);
+    expect(lines.push(':2}\n')).toEqual(['{"b":2}']);
   });
 });
 
@@ -69,7 +51,7 @@ describe('openEventStream', () => {
 
   it('passes on each message and tells when the server ended the stream', async () => {
     const result = await follow(
-      new Response(streamOf('data: 1\n\n:ping\n\n', 'data: 2\n\n'), {
+      new Response(streamOf('1\n\n', '2\n'), {
         status: 200,
       }),
     );

@@ -5,6 +5,8 @@
 
 pub mod event;
 mod feed;
+
+pub use feed::STREAM_CONTENT_TYPE;
 pub mod handlers;
 pub mod hub;
 mod invite_feed;

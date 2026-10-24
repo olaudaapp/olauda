@@ -24,7 +24,7 @@ export interface EventStreamHandlers {
 }
 
 /**
- * Follows the server-sent events at `url` while the page is visible, and
+ * Follows the live update stream at `url` while the page is visible, and
  * nothing while `url` is `null`. A hidden tab pauses: it would reload data
  * nobody sees, and catches up through `onOpen` once it shows again.
  */

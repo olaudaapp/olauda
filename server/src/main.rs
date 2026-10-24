@@ -25,10 +25,14 @@ mod user;
 use anyhow::Context;
 use axum::Router;
 use config::Config;
+use realtime::STREAM_CONTENT_TYPE;
 use sqlx::postgres::PgPoolOptions;
 use state::AppState;
 use tower_http::{
-    compression::CompressionLayer,
+    compression::{
+        CompressionLayer,
+        predicate::{DefaultPredicate, NotForContentType, Predicate},
+    },
     cors::{AllowHeaders, AllowMethods, CorsLayer},
     request_id::{MakeRequestUuid, SetRequestIdLayer},
     trace::TraceLayer,
@@ -122,7 +126,11 @@ async fn main() -> anyhow::Result<()> {
     let app = Router::new()
         .merge(api.with_state(state))
         .layer(cors)
-        .layer(CompressionLayer::new())
+        // Compression holds a response back until enough of it arrived,
+        // which a live update stream never sends in one go.
+        .layer(CompressionLayer::new().compress_when(
+            DefaultPredicate::new().and(NotForContentType::const_new(STREAM_CONTENT_TYPE)),
+        ))
         .layer(TraceLayer::new_for_http())
         .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid));
 

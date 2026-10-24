@@ -37,6 +37,7 @@
 **Live updates:**
 - Every write publishes a `Notice` with `realtime::publish` after the change, inside its transaction when it has one, so a rolled-back change is never announced. A change that revokes sessions publishes only after the revocation, so open streams recheck the revoked state.
 - Events name what changed (scope + topic), never its content; clients reload through the regular, authorized endpoints. A new kind of data gets a topic, not a payload.
+- Streams go out through `realtime::feed::into_stream` as NDJSON, never as server-sent events; anything between server and client (compression, proxies) must pass each line on at once.
 
 ## Vue 3 frontend
 
@@ -87,7 +88,7 @@ src/
 
 ### Server state
 
-- Requests go through the typed client only: `unwrap(api.GET('/path/{id}', { params, body }))` from `@/api/client`, or `authApi` from `@/api/authClient` in the login UI and the native session. No `fetch`, no axios, no hand-built URLs, no hand-written copies of API types (import them from `@/api/schema` or `@/api/authSchema`). The one exception is live updates: `openEventStream` in `api/eventStream.ts` reads the server-sent events with `fetch` on every platform (never `EventSource`, which cannot send the native apps' token), its URL built by `eventStreamUrl`.
+- Requests go through the typed client only: `unwrap(api.GET('/path/{id}', { params, body }))` from `@/api/client`, or `authApi` from `@/api/authClient` in the login UI and the native session. No `fetch`, no axios, no hand-built URLs, no hand-written copies of API types (import them from `@/api/schema` or `@/api/authSchema`). The one exception is live updates: the server streams them as NDJSON (one JSON `Event` per line, `application/x-ndjson`, no SSE), and `openEventStream` in `api/eventStream.ts` reads them with `fetch` on every platform, its URL built by `eventStreamUrl`.
 - The app never sees a token on the web: no token in storage, no `Authorization` header. Signing in leaves the app (`startSignIn` in `modules/auth/utils/signIn.ts`); only the native session (`api/nativeSession.ts`) holds tokens, the refresh token in secure storage, the access token in memory. Code that differs per platform asks `isNativeApp` from `@/api/platform` and loads native-only code with `import()`, so the web bundle carries no Capacitor plugin.
 - Server data lives in TanStack Vue Query, not in Pinia or refs. Each module keeps its key factory and `queryOptions` factories in one `utils/<concept>Queries.ts` (`taskQueries.ts`); composables read with `useQuery` and write with `useMutation`.
 - Group data is keyed `[...groupKeys.topic(groupId, topic), ...]` with the server's live update topic, so `shell/utils/liveUpdates.ts` can invalidate it. A new topic or cross-topic dependency is added there, with a test.
