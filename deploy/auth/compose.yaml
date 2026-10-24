@@ -5,10 +5,11 @@
 #
 # Networks, all created by `olauda` on the server: the proxy's for the auth
 # domain, the authorization server's own database network, which nothing else
-# joins, and `olauda-services`, on which it reaches the API (session notices)
-# and the GeoIP service, and the API reaches its token endpoint and service
-# API. Caddy keeps `/internal` from the internet. The stack's own `default`
-# network reaches the internet (Google, Resend).
+# joins, `olauda-services`, on which it reaches the GeoIP service and the API
+# reaches its token endpoint and service API, and `olauda-broker`, on which it
+# hands its events to the event broker (the broker stack). Caddy keeps
+# `/internal` from the internet. The stack's own `default` network reaches the
+# internet (Google, Resend).
 
 services:
   server:
@@ -21,8 +22,8 @@ services:
       AUTH_ISSUER: ${AUTH_ISSUER:?}
       APP_ORIGIN: ${APP_ORIGIN:?}
       API_ORIGIN: ${API_ORIGIN:?}
-      # Where it tells the API about sessions that started or ended.
-      API_INTERNAL_URL: http://olauda-app-server:3000
+      # Where its outbox relay hands on its events, as the broker's `auth` user.
+      EVENT_BROKER_URL: ${EVENT_BROKER_URL:?}
       AUTH_SIGNING_KEYS: ${AUTH_SIGNING_KEYS:?}
       API_CLIENT_PUBLIC_KEYS: ${API_CLIENT_PUBLIC_KEYS:?}
       WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:?}
@@ -43,6 +44,7 @@ services:
       services:
         aliases: [olauda-auth-server]
       auth-db:
+      broker:
     # Like the API: listening means migrated.
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000"]
@@ -74,4 +76,7 @@ networks:
     external: true
   auth-db:
     name: olauda-auth-database
+    external: true
+  broker:
+    name: olauda-broker
     external: true

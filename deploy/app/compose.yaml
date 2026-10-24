@@ -4,9 +4,10 @@
 # from. See deploy/README.md.
 #
 # Networks, all created by `olauda` on the server: the proxy's for the two
-# domains, the app's database network, the converter's, and `olauda-services`,
-# on which the API and the authorization server reach each other. The stack's
-# own `default` network reaches the internet (Cloudinary, Hetzner, Resend).
+# domains, the app's database network, the converter's, `olauda-services`, on
+# which the API reaches the authorization server, and `olauda-broker`, on
+# which it reads the authorization server's events. The stack's own `default`
+# network reaches the internet (Cloudinary, Hetzner, Resend).
 
 services:
   server:
@@ -20,6 +21,8 @@ services:
       API_ORIGIN: ${API_ORIGIN:?}
       AUTH_ISSUER: ${AUTH_ISSUER:?}
       AUTH_INTERNAL_URL: http://olauda-auth-server:3000
+      # Where it reads other services' events, as the broker's `app` user.
+      EVENT_BROKER_URL: ${EVENT_BROKER_URL:?}
       API_CLIENT_SIGNING_KEY: ${API_CLIENT_SIGNING_KEY:?}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
       USER_KEY_PEPPER: ${USER_KEY_PEPPER:?}
@@ -39,9 +42,11 @@ services:
         aliases: [olauda-app-server]
       app-db:
       converter:
+      broker:
     # The server listens only once it has migrated the database, so an open
     # port means it is ready. It starts without the authorization server and
-    # fetches its keys once it answers. The image has bash but no HTTP client.
+    # fetches its keys once it answers, and without the broker, whose events
+    # it reads once it answers. The image has bash but no HTTP client.
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000"]
       interval: 15s
@@ -75,4 +80,7 @@ networks:
     external: true
   converter:
     name: olauda-converter
+    external: true
+  broker:
+    name: olauda-broker
     external: true

@@ -4,7 +4,7 @@
 //! so neither a token meant for another audience nor an ID token can stand in
 //! for an access token (RFC 9068, RFC 8725).
 
-use crate::common::keys::{KeyError, SigningKey, VerificationKeys};
+use crate::common::keys::VerificationKeys;
 use jsonwebtoken::{Algorithm, Validation, decode, decode_header};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -15,16 +15,11 @@ use uuid::Uuid;
 pub const ACCESS_TOKEN_TYPE: &str = "at+jwt";
 /// Type of ID tokens and client assertions.
 pub const JWT_TYPE: &str = "JWT";
-/// Type of the notices in which the authorization server tells the API about
-/// sessions that started or ended. A type of its own, so no other token the
-/// API accepts can pass for one.
-pub const SESSION_NOTICE_TYPE: &str = "session-notice+jwt";
 
 /// Short, because the API never asks the authorization server whether a token
 /// was revoked: a revoked session ends at the latest when its token expires.
 pub const ACCESS_TOKEN_TTL: Duration = Duration::from_secs(5 * 60);
 pub const CLIENT_ASSERTION_TTL: Duration = Duration::from_secs(60);
-pub const SESSION_NOTICE_TTL: Duration = Duration::from_secs(60);
 
 /// Issuer and verifier run on clocks that are synchronized, but not on one.
 const CLOCK_LEEWAY_SECS: u64 = 30;
@@ -78,50 +73,6 @@ pub struct ServiceClaims {
 impl ServiceClaims {
     pub fn has_scope(&self, scope: &str) -> bool {
         self.scope.split(' ').any(|granted| granted == scope)
-    }
-}
-
-/// Sessions of one account that started or ended at the authorization
-/// server, whichever way: a sign-in, a sign-out, a revocation, a password
-/// reset.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SessionChange {
-    pub user_id: Uuid,
-    pub ended_sessions: Vec<Uuid>,
-}
-
-/// The authorization server's notice to the API about changed sessions,
-/// signed with its token key so the API can trust it without a secret of its
-/// own.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SessionNoticeClaims {
-    pub iss: String,
-    /// The authorization server itself, which is what the notice is from.
-    pub sub: String,
-    pub aud: String,
-    pub exp: u64,
-    pub iat: u64,
-    pub jti: Uuid,
-    pub changes: Vec<SessionChange>,
-}
-
-impl SessionNoticeClaims {
-    pub fn new(issuer: &str, audience: &str, changes: Vec<SessionChange>) -> Self {
-        let now = now_secs();
-        Self {
-            iss: issuer.to_owned(),
-            sub: issuer.to_owned(),
-            aud: audience.to_owned(),
-            exp: now + SESSION_NOTICE_TTL.as_secs(),
-            iat: now,
-            jti: Uuid::new_v4(),
-            changes,
-        }
-    }
-
-    pub fn sign(&self, key: &SigningKey) -> Result<String, KeyError> {
-        key.sign(SESSION_NOTICE_TYPE, self)
     }
 }
 
@@ -261,33 +212,6 @@ MC4CAQAwBQYDK2VwBCIEIPNB/+gttRo42pj/B1yTUBKxelbFQBzcl5RlPO6wfUCi
         assert_eq!(
             verify::<AccessClaims>(&token, &keys.verification_keys(), EXPECTED).unwrap_err(),
             TokenError::Rejected
-        );
-    }
-
-    #[test]
-    fn a_session_notice_never_passes_for_an_access_token() {
-        let keys = keys(KEY);
-        let notice = SessionNoticeClaims::new(ISSUER, AUDIENCE, Vec::new())
-            .sign(keys.active())
-            .unwrap();
-        assert_eq!(
-            verify::<AccessClaims>(&notice, &keys.verification_keys(), EXPECTED).unwrap_err(),
-            TokenError::Rejected
-        );
-
-        let access = keys
-            .active()
-            .sign(ACCESS_TOKEN_TYPE, &claims(now_secs() + 60))
-            .unwrap();
-        let as_notice = Expected {
-            typ: SESSION_NOTICE_TYPE,
-            ..EXPECTED
-        };
-        assert!(
-            verify::<SessionNoticeClaims>(&access, &keys.verification_keys(), as_notice).is_err()
-        );
-        assert!(
-            verify::<SessionNoticeClaims>(&notice, &keys.verification_keys(), as_notice).is_ok()
         );
     }
 

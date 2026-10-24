@@ -637,6 +637,14 @@
       "auth-database-backup": {
         "label": "Backup der Anmeldedatenbank",
         "rule": "Täglich, verschlüsselt, 30 Tage aufbewahrt"
+      },
+      "auth-event-outbox": {
+        "label": "Ausgang der Anmeldeereignisse",
+        "rule": "Innerhalb von Sekunden an Redis weitergegeben"
+      },
+      "auth-event-consumer": {
+        "label": "Anmeldeereignisse",
+        "rule": "Innerhalb von Sekunden von der API übernommen"
       }
     },
     "errors": {

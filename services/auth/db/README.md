@@ -31,3 +31,11 @@ pg_cron, such as one for local development, gets none.
 `job_backlog()` (`migrations/0002_job_backlog.sql`) counts what each job
 should already have removed; the API shows it in the superadmin overview
 next to its own jobs.
+
+## Event outbox
+
+`event_outbox` (`migrations/0007_event_outbox.sql`) holds the events of
+sessions and sign-in methods until the authorization server hands them to
+the event broker, so it is empty in normal operation. `job_backlog()`
+reports `auth-event-outbox` as overdue while an event waits longer than five
+minutes. See [docs/event-architecture.md](../../../docs/event-architecture.md).

@@ -17,10 +17,6 @@ use uuid::Uuid;
 pub const ACCESS_TOKEN_TYPE: &str = "at+jwt";
 /// Type of ID tokens and client assertions.
 pub const JWT_TYPE: &str = "JWT";
-/// Type of the notices in which the authorization server tells the API about
-/// sessions that started or ended. A type of its own, so no other token the
-/// API accepts can pass for one.
-pub const SESSION_NOTICE_TYPE: &str = "session-notice+jwt";
 
 /// Short, because the API never asks the authorization server whether a token
 /// was revoked: a revoked session ends at the latest when its token expires.
@@ -71,31 +67,6 @@ impl AccessClaims {
             .and_then(|exp| DateTime::from_timestamp(exp, 0))
             .unwrap_or(DateTime::UNIX_EPOCH)
     }
-}
-
-/// Sessions of one account that started or ended at the authorization
-/// server, whichever way: a sign-in, a sign-out, a revocation, a password
-/// reset.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SessionChange {
-    pub user_id: Uuid,
-    pub ended_sessions: Vec<Uuid>,
-}
-
-/// The authorization server's notice to the API about changed sessions,
-/// signed with its token key so the API can trust it without a secret of its
-/// own.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SessionNoticeClaims {
-    pub iss: String,
-    /// The authorization server itself, which is what the notice is from.
-    pub sub: String,
-    pub aud: String,
-    pub exp: u64,
-    pub iat: u64,
-    pub jti: Uuid,
-    pub changes: Vec<SessionChange>,
 }
 
 /// How a confidential client proves who it is at the token endpoint
@@ -237,39 +208,6 @@ MC4CAQAwBQYDK2VwBCIEIPNB/+gttRo42pj/B1yTUBKxelbFQBzcl5RlPO6wfUCi
         assert_eq!(
             verify::<AccessClaims>(&token, &key.verification_keys(), EXPECTED).unwrap_err(),
             TokenError::Rejected
-        );
-    }
-
-    #[test]
-    fn a_session_notice_never_passes_for_an_access_token() {
-        let key = key(KEY);
-        let notice_claims = SessionNoticeClaims {
-            iss: ISSUER.to_owned(),
-            sub: ISSUER.to_owned(),
-            aud: AUDIENCE.to_owned(),
-            exp: now_secs() + 60,
-            iat: now_secs(),
-            jti: Uuid::new_v4(),
-            changes: Vec::new(),
-        };
-        let notice = key.sign(SESSION_NOTICE_TYPE, &notice_claims).unwrap();
-        assert_eq!(
-            verify::<AccessClaims>(&notice, &key.verification_keys(), EXPECTED).unwrap_err(),
-            TokenError::Rejected
-        );
-
-        let access = key
-            .sign(ACCESS_TOKEN_TYPE, &claims(now_secs() + 60))
-            .unwrap();
-        let as_notice = Expected {
-            typ: SESSION_NOTICE_TYPE,
-            ..EXPECTED
-        };
-        assert!(
-            verify::<SessionNoticeClaims>(&access, &key.verification_keys(), as_notice).is_err()
-        );
-        assert!(
-            verify::<SessionNoticeClaims>(&notice, &key.verification_keys(), as_notice).is_ok()
         );
     }
 

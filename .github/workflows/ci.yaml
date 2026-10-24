@@ -78,8 +78,8 @@ jobs:
         run: cargo clippy --all-targets --locked -- -D warnings
 
       # Includes the checks that services/app/server/openapi.json matches the handlers
-      # and that the API's copies of the authorization server's types match
-      # services/auth/server/openapi.json.
+      # and that the API's copies of the authorization server's types and events
+      # match services/auth/server/openapi.json and asyncapi.json.
       - name: Test
         run: cargo test --locked
 
@@ -107,7 +107,8 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
 
-      # Includes the check that services/auth/server/openapi.json matches the handlers.
+      # Includes the checks that services/auth/server/openapi.json matches the
+      # handlers and asyncapi.json the events.
       - name: Test
         run: cargo test --locked
 

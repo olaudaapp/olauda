@@ -76,6 +76,7 @@ async fn main() -> anyhow::Result<()> {
         tracing::warn!("Access controls not mirrored to the authorization server: {e}");
     }
 
+    identity::auth_events::spawn(&state);
     assets::sweep::spawn(
         state.db.clone(),
         state.cloudinary.clone(),

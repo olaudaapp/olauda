@@ -8,6 +8,7 @@ use crate::{
     identity::{client::AuthServerClient, keys::AuthServerKeys},
     realtime::hub::Hub,
 };
+use anyhow::Context;
 use reqwest::Client;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -37,6 +38,8 @@ pub struct AppState {
     /// Seals the web sessions' refresh tokens and sign-ins in progress.
     pub sessions: SealingKey,
     pub realtime: Hub,
+    /// Where other services' events arrive (Redis); connects when used.
+    pub event_broker: redis::Client,
 }
 
 impl AppState {
@@ -65,6 +68,8 @@ impl AppState {
         );
         let auth_server = AuthServerClient::new(http.clone(), &config.auth);
         let sessions = SealingKey::derive(&config.encryption_key, SESSION_SEALING_CONTEXT);
+        let event_broker = redis::Client::open(config.event_broker_url.as_str())
+            .context("EVENT_BROKER_URL must be a redis:// URL")?;
 
         Ok(Self {
             db,
@@ -81,6 +86,7 @@ impl AppState {
             auth_server,
             sessions,
             realtime: Hub::default(),
+            event_broker,
         })
     }
 }

@@ -637,6 +637,14 @@
       "auth-database-backup": {
         "label": "Sign-In Database Backup",
         "rule": "Daily, encrypted, kept for 30 days"
+      },
+      "auth-event-outbox": {
+        "label": "Sign-In Event Outbox",
+        "rule": "Passed on to Redis within seconds"
+      },
+      "auth-event-consumer": {
+        "label": "Sign-In Events",
+        "rule": "Applied by the API within seconds"
       }
     },
     "errors": {

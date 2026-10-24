@@ -8,6 +8,7 @@ Web platform for schools and student groups.
 - TypeScript
 - Rust
 - PostgreSQL
+- Redis (the event broker between the services)
 - Docker
 
 ## Setup
@@ -35,4 +36,6 @@ The repository is split by domain; each part is a project of its own.
 
 Each project's `.env.example` lists its variables. In development the app
 runs on port 5173 (API on 3000) and the auth client on 5174, which proxies
-the authorization server on 3002.
+the authorization server on 3002. Both servers pass events through a local
+Redis (`docker run --rm -p 6379:6379 redis:8-alpine`); without it they still
+run, and the authorization server's events wait in its outbox.

@@ -10,7 +10,7 @@
 set -euo pipefail
 
 readonly ROOT=/srv/olauda
-readonly STACKS=(proxy converter app-db auth-db app auth geoip homepage)
+readonly STACKS=(proxy converter broker app-db auth-db app auth geoip homepage)
 # The stacks from before the split by domain. Their successors take over
 # their secrets, tags and data on their first deployment and retire them.
 readonly LEGACY_STACKS=(database platform)
@@ -26,7 +26,7 @@ Usage:
   olauda deploy <stack> [NAME=sha-<commit>]...
                                      deploy a bundle from standard input (GitHub Actions does this)
 
-Stacks: proxy, converter, app-db, auth-db, app, auth, geoip, homepage
+Stacks: proxy, converter, broker, app-db, auth-db, app, auth, geoip, homepage
 EOF
   exit 2
 }
@@ -83,6 +83,7 @@ ensure_shared_networks() {
   ensure_network olauda-proxy public
   ensure_network olauda-services internal
   ensure_network olauda-converter internal
+  ensure_network olauda-broker internal
   ensure_network olauda-database internal
   ensure_network olauda-auth-database internal
 }
@@ -196,12 +197,19 @@ move_legacy_database() {
   fi
 }
 
+ensure_volume() {
+  docker volume inspect "$1" > /dev/null 2>&1 && return
+  echo "Creating the volume $1"
+  docker volume create "$1" > /dev/null
+}
+
 # A fresh server gets empty volumes; one that ran the database stack gets
 # copies of its data.
-prepare_database_volume() {
+prepare_volume() {
   case $1 in
     app-db) move_legacy_database app-db postgres olauda-database_postgres-data olauda-app-db-data ;;
     auth-db) move_legacy_database auth-db auth-postgres olauda-database_auth-postgres-data olauda-auth-db-data ;;
+    broker) ensure_volume olauda-broker-data ;;
   esac
 }
 
@@ -274,7 +282,7 @@ deploy() {
       | docker --config "$registry_config" login ghcr.io --username "$registry_user" --password-stdin > /dev/null
   fi
   DOCKER_CONFIG=$registry_config stack_compose "$stack" pull --quiet
-  prepare_database_volume "$stack"
+  prepare_volume "$stack"
   stack_up "$stack"
   [ "$legacy" != platform ] || retire_legacy_platform
   # A changed Caddyfile restarts nothing, so Caddy is told to read it again.
