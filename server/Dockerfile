@@ -12,12 +12,15 @@ RUN cargo chef prepare --recipe-path recipe.json
 
 FROM chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
-RUN cargo chef cook --release --recipe-path recipe.json
+# Every member, so either service's dependencies come from the cache.
+RUN cargo chef cook --release --workspace --recipe-path recipe.json
 COPY . .
 # One image per service of the workspace: `server` (the API) or `auth` (the
 # authorization server).
 ARG BIN=server
-RUN cargo build --release --bin "$BIN" && cp "target/release/$BIN" /app/service
+# The package as well: a plain --bin only looks in the workspace's default
+# member, the API.
+RUN cargo build --release --package "$BIN" --bin "$BIN" && cp "target/release/$BIN" /app/service
 
 FROM debian:bookworm-slim AS runtime
 WORKDIR /app
