@@ -7,10 +7,8 @@ const APP_URL: string = import.meta.env.VITE_APP_URL || '/';
 
 const { t } = useI18n();
 
-// A window the app opened goes back to it; any other opens the app.
 function openApp(): void {
-  if (window.opener) window.close();
-  else window.location.assign(APP_URL);
+  window.location.assign(APP_URL);
 }
 </script>
 

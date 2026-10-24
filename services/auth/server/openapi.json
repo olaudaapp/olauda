@@ -2667,22 +2667,7 @@
         "oneOf": [
           {
             "type": "object",
-            "description": "The app window that opened the page, which gets the outcome as a\nmessage; the page then closes.",
-            "required": [
-              "to"
-            ],
-            "properties": {
-              "to": {
-                "type": "string",
-                "enum": [
-                  "opener"
-                ]
-              }
-            }
-          },
-          {
-            "type": "object",
-            "description": "An address on the app's origin, which gets the outcome in its query:\na page of the web app, or the link a native app is opened with.",
+            "description": "An address on the app's origin, which gets the outcome in its query:\nthe page of the web app the user left from, or the link a native app\nis opened with.",
             "required": [
               "url",
               "to"
@@ -2700,7 +2685,7 @@
             }
           }
         ],
-        "description": "Where the outcome of an account action goes."
+        "description": "Where the outcome of an account action goes. Tagged although a link is\nthe only target, since native apps already released send it that way."
       },
       "AccountActionStateDto": {
         "type": "object",

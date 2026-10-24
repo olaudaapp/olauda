@@ -232,7 +232,8 @@ let onSignInResult: ((result: NativeSignInResult) => void) | null = null;
 /** Finishes a sign-in a callback link brought back. */
 async function deliver(link: URL): Promise<void> {
   if (link.pathname !== (await ownCallbackPath())) return;
-  // An account action returns here as well; its opener reads the outcome.
+  // An account action returns here as well; `openAccountAction` reads the
+  // outcome.
   if (!link.searchParams.has('state')) return;
   onSignInResult?.(await completeSignIn(link));
 }

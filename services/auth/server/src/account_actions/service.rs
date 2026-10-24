@@ -117,9 +117,7 @@ impl AccountActionService {
 
     /// The outcome only ever goes to the app, whatever the API was asked.
     fn ensure_returns_to_app(&self, return_to: &AccountActionReturn) -> AppResult<()> {
-        let AccountActionReturn::Link { url } = return_to else {
-            return Ok(());
-        };
+        let AccountActionReturn::Link { url } = return_to;
         let on_app_origin = Url::parse(url)
             .is_ok_and(|url| url.origin().ascii_serialization() == self.state.config.app_origin);
         if on_app_origin {
@@ -272,9 +270,7 @@ fn with_outcome(
     action: AccountAction,
     outcome: AccountActionOutcome,
 ) -> AppResult<AccountActionReturn> {
-    let AccountActionReturn::Link { url } = return_to else {
-        return Ok(AccountActionReturn::Opener);
-    };
+    let AccountActionReturn::Link { url } = return_to;
     let mut url = Url::parse(url).map_err(|e| AppError::internal(e.to_string()))?;
     url.query_pairs_mut()
         .append_pair("accountAction", action.as_str())
@@ -337,18 +333,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn the_opener_gets_the_outcome_as_a_message() {
-        let back = with_outcome(
-            &AccountActionReturn::Opener,
-            AccountAction::Confirm,
-            AccountActionOutcome::Cancelled,
-        )
-        .unwrap();
-
-        assert_eq!(back, AccountActionReturn::Opener);
-    }
-
     #[tokio::test]
     async fn only_the_app_is_returned_to() {
         let service = AccountActionService::from_state(&AppState::for_tests());
@@ -358,11 +342,6 @@ mod tests {
         assert!(
             service
                 .ensure_returns_to_app(&link(format!("{app}/app/callback")))
-                .is_ok()
-        );
-        assert!(
-            service
-                .ensure_returns_to_app(&AccountActionReturn::Opener)
                 .is_ok()
         );
         for elsewhere in [

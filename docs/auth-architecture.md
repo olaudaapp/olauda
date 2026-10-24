@@ -171,13 +171,13 @@ exception: changing it asks for the current one, and setting a first one for
 an emailed code.
 
 The outcome goes back to the app only, never elsewhere: the AS refuses a
-return address off the app's origin. The web app opens the page in a window of
-its own from the click that asked for it; the page posts the outcome to that
-window (`postMessage` to the app's origin, checked against the AS's origin
-there) and closes. If the browser blocks the window, the app goes there
-itself and the page returns to the app's address with `accountAction` and
-`outcome` in the query. The native apps open it like a sign-in and get the
-outcome back in their callback link. Every change of how an account signs in
+return address off the app's origin. The web app goes there in the same tab,
+like a sign-in, never in a window of its own (blocked by popup blockers, a
+tab on phones anyway); the page returns to the app's address it left from
+with `accountAction` and `outcome` in the query. A confirmation loses the
+action that asked for it with the page, so the app asks the user to repeat
+it. The native apps open it like a sign-in and get the outcome back in their
+callback link. Every change of how an account signs in
 (a password, a passkey, a Google link, two-factor authentication, recovery
 codes) is announced by triggers like a session change
 (`services/auth/db/migrations/0006_account_actions.sql`), so every open screen

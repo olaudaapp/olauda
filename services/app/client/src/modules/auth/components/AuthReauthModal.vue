@@ -18,8 +18,9 @@ watch(isOpen, (open) => {
 });
 
 // The user confirms at the authorization server, which alone sees what
-// they enter. The click opens its page; a cancel there leaves this dialog
-// open to try again.
+// they enter. The web app leaves for its page and the user repeats the
+// action once back; in a native app a cancel leaves this dialog open to try
+// again.
 async function confirm() {
   if (confirming.value) return;
   confirming.value = true;
