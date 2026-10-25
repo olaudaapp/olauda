@@ -74,9 +74,9 @@ function countEvents(type: string): () => number {
 
 const countSignOuts = (): (() => number) => countEvents('auth-expired');
 
-const deleteTodo = () =>
+const deletePasskey = () =>
   client.unwrap(
-    client.default.DELETE('/todos/{id}', {
+    client.default.DELETE('/passkeys/{id}', {
       params: { path: { id: '6f0c1c1e-0000-4000-8000-000000000000' } },
     }),
   );
@@ -101,16 +101,18 @@ afterEach(() => {
 describe('api', () => {
   it('refreshes once for parallel requests whose access token expired, then retries them', async () => {
     const requests = serve((path, call) =>
-      path.startsWith('/todos') && call <= 2
+      path.startsWith('/passkeys') && call <= 2
         ? ACCESS_TOKEN_EXPIRED
         : NO_CONTENT,
     );
 
-    await Promise.all([deleteTodo(), deleteTodo()]);
+    await Promise.all([deletePasskey(), deletePasskey()]);
 
     const paths = pathsOf(requests);
     expect(paths.filter((path) => path === '/auth/refresh')).toHaveLength(1);
-    expect(paths.filter((path) => path.startsWith('/todos'))).toHaveLength(4);
+    expect(paths.filter((path) => path.startsWith('/passkeys'))).toHaveLength(
+      4,
+    );
   });
 
   it('does not refresh for a 401 that is not about the access token', async () => {
@@ -133,7 +135,10 @@ describe('api', () => {
     );
     const signOuts = countSignOuts();
 
-    const results = await Promise.allSettled([deleteTodo(), deleteTodo()]);
+    const results = await Promise.allSettled([
+      deletePasskey(),
+      deletePasskey(),
+    ]);
 
     expect(results.every(({ status }) => status === 'rejected')).toBe(true);
     expect(signOuts()).toBe(1);
@@ -145,7 +150,7 @@ describe('api', () => {
     );
     const signOuts = countSignOuts();
 
-    await expect(deleteTodo()).rejects.toBeInstanceOf(ApiError);
+    await expect(deletePasskey()).rejects.toBeInstanceOf(ApiError);
     expect(signOuts()).toBe(0);
   });
 
@@ -154,7 +159,7 @@ describe('api', () => {
     const signOuts = countSignOuts();
     const shutdown = countEvents('shutdown');
 
-    await expect(deleteTodo()).rejects.toMatchObject({ code: 'SHUTDOWN' });
+    await expect(deletePasskey()).rejects.toMatchObject({ code: 'SHUTDOWN' });
     expect(requests).toHaveLength(1);
     expect(shutdown()).toBe(1);
     expect(signOuts()).toBe(0);
@@ -174,7 +179,7 @@ describe('api', () => {
       if (event instanceof CustomEvent) mutedGroups.push(event.detail);
     });
 
-    await expect(deleteTodo()).rejects.toBeInstanceOf(ApiError);
+    await expect(deletePasskey()).rejects.toBeInstanceOf(ApiError);
     expect(mutedGroups).toEqual(['group-1']);
   });
 
@@ -185,7 +190,7 @@ describe('api', () => {
     const signOuts = countSignOuts();
     const shutdown = countEvents('shutdown');
 
-    await expect(deleteTodo()).rejects.toBeInstanceOf(ApiError);
+    await expect(deletePasskey()).rejects.toBeInstanceOf(ApiError);
     expect(shutdown()).toBe(1);
     expect(signOuts()).toBe(0);
   });
@@ -200,11 +205,11 @@ describe('api', () => {
 
   it('repeats a sensitive request once the user confirmed who they are', async () => {
     const requests = serve((path, call) =>
-      path.startsWith('/todos') && call === 1 ? REAUTH_REQUIRED : NO_CONTENT,
+      path.startsWith('/passkeys') && call === 1 ? REAUTH_REQUIRED : NO_CONTENT,
     );
     setReauthHandler(() => Promise.resolve(true));
 
-    await expect(deleteTodo()).resolves.toBeUndefined();
+    await expect(deletePasskey()).resolves.toBeUndefined();
     expect(requests).toHaveLength(2);
   });
 
@@ -213,7 +218,7 @@ describe('api', () => {
     const confirm = vi.fn(() => Promise.resolve(true));
     setReauthHandler(confirm);
 
-    await expect(deleteTodo()).rejects.toMatchObject({
+    await expect(deletePasskey()).rejects.toMatchObject({
       code: 'REAUTH_REQUIRED',
     });
     expect(confirm).toHaveBeenCalledTimes(1);
@@ -227,7 +232,7 @@ describe('api', () => {
     }));
     const outdated = countEvents('client-outdated');
 
-    await expect(deleteTodo()).rejects.toBeInstanceOf(ApiError);
+    await expect(deletePasskey()).rejects.toBeInstanceOf(ApiError);
     expect(requests).toHaveLength(1);
     expect(outdated()).toBe(1);
   });

@@ -78,7 +78,6 @@ pub enum GroupTopic {
 pub enum AccountTopic {
     /// The groups the user belongs to, or their standing in one of them.
     Groups,
-    Todos,
     /// Preferences, personalization and dismissed notices.
     Profile,
     /// Sign-in methods, passkeys, two-factor authentication and sessions.
@@ -369,7 +368,7 @@ mod tests {
 
     #[test]
     fn notices_survive_the_round_trip_through_postgres() {
-        let notice = Notice::account(Uuid::new_v4(), AccountTopic::Todos);
+        let notice = Notice::account(Uuid::new_v4(), AccountTopic::Groups);
         let payload = serde_json::to_string(&notice).unwrap();
 
         assert_eq!(serde_json::from_str::<Notice>(&payload).unwrap(), notice);

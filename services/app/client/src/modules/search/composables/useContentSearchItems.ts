@@ -7,7 +7,6 @@ import {
   GraduationCap,
   Library,
   ListTodo,
-  Lock,
   Megaphone,
 } from '@lucide/vue';
 import { formatDate } from '@/common/utils/formatDate';
@@ -31,13 +30,12 @@ import type { Task } from '@/modules/tasks/types';
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
-import { todosQuery } from '@/modules/todos/utils/todoQueries';
 import type { SearchItem } from '@/modules/search/types';
 
 /**
- * What the search finds besides pages and actions: the user's groups and
- * private tasks, and the tasks (archive included), members, subjects and
- * announcements of the group its group actions target. All of it is
+ * What the search finds besides pages and actions: the user's groups, and
+ * the tasks (archive included), members, subjects and announcements of the
+ * group its group actions target. All of it is
  * search-only, so nothing loads before the user starts `searching`. A failed
  * load leaves its kind out silently: pages and actions still fill the search.
  */
@@ -89,9 +87,6 @@ export function useContentSearchItems(
       enabled: loadsGroup.value,
     })),
   );
-  const todos = useQuery(
-    computed(() => ({ ...todosQuery(), enabled: searching.value })),
-  );
 
   /** The announcements list shows those of the group on screen. */
   async function showAnnouncementsOf(targetGroupId: string) {
@@ -141,19 +136,6 @@ export function useContentSearchItems(
       ),
     ];
   });
-
-  // Private tasks have no page of their own yet.
-  const todoItems = computed<SearchItem[]>(() =>
-    (todos.data.value ?? []).map((todo) => ({
-      id: `todo-${todo.id}`,
-      label: todo.title,
-      parent: t('todos.title'),
-      kind: 'link',
-      icon: Lock,
-      run: () => router.push({ name: 'private-todos' }),
-      searchOnly: true,
-    })),
-  );
 
   const memberItems = computed<SearchItem[]>(() =>
     (members.data.value ?? []).map((member) => ({
@@ -224,7 +206,6 @@ export function useContentSearchItems(
 
   return computed(() => [
     ...taskItems.value,
-    ...todoItems.value,
     ...memberItems.value,
     ...subjectItems.value,
     ...groupItems.value,

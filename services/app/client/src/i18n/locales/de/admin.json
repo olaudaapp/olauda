@@ -297,7 +297,6 @@
       "group_admin": "Gruppenverwaltung",
       "admin": "Plattformverwaltung",
       "item": "Aufgaben",
-      "todo": "Private Aufgaben",
       "schedule": "Stundenplan",
       "profile": "Profil",
       "page": "App-Aufrufe"
@@ -354,14 +353,12 @@
       },
       "notice": {
         "personalizedTasks": "Personalisierte Aufgaben",
-        "personalizedSchedule": "Personalisierter Stundenplan",
-        "privateTasks": "Private Aufgaben"
+        "personalizedSchedule": "Personalisierter Stundenplan"
       }
     },
     "entries": "{count} Eintrag | {count} Einträge",
     "fields": {
       "itemId": "Aufgabe",
-      "todoId": "Private Aufgabe",
       "subjectId": "Fach",
       "courseId": "Kurs",
       "tenantId": "Gruppe",
@@ -434,12 +431,6 @@
           "add": "Anhang hinzugefügt",
           "remove": "Anhang entfernt"
         }
-      },
-      "todo": {
-        "create": "Private Aufgabe erstellt",
-        "update": "Private Aufgabe bearbeitet",
-        "toggle": "Private Aufgabe abgehakt oder wieder geöffnet",
-        "delete": "Private Aufgabe gelöscht"
       },
       "mfa": {
         "setup": {

@@ -14,7 +14,6 @@ const CACHED: QueryKey[] = [
   ['invites', 'preview', 'token'],
   ['account', 'me'],
   ['account', 'passkeys'],
-  ['todos'],
   ['taskMarks', 'checks'],
   ['systemAnnouncements'],
   ['admin', 'system-announcements'],

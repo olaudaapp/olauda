@@ -9,7 +9,6 @@ import {
   Contrast,
   Cog,
   ListTodo,
-  Lock,
   Shield,
   UserRound,
 } from '@lucide/vue';
@@ -26,7 +25,6 @@ import AccountSettingsGeneral from '@/modules/account/components/AccountSettings
 import AccountSettingsAppearance from '@/modules/account/components/AccountSettingsAppearance.vue';
 import AccountSettingsTasks from '@/modules/account/components/AccountSettingsTasks.vue';
 import AccountSettingsSchedule from '@/modules/account/components/AccountSettingsSchedule.vue';
-import AccountSettingsTodos from '@/modules/account/components/AccountSettingsTodos.vue';
 import AccountSettingsProfile from '@/modules/account/components/AccountSettingsProfile.vue';
 import AppLegalLinks from '@/shell/components/AppLegalLinks.vue';
 
@@ -67,11 +65,6 @@ const navItems = computed<NavListItem[]>(() => [
     id: 'schedule',
     label: t('account.settings.schedule.title'),
     icon: markRaw(CalendarDays),
-  },
-  {
-    id: 'todos',
-    label: t('account.settings.todos.title'),
-    icon: markRaw(Lock),
   },
   {
     id: 'security',
@@ -204,8 +197,6 @@ useHeaderOverlay(() =>
           <AccountSettingsTasks v-else-if="activeTab === 'tasks'" />
 
           <AccountSettingsSchedule v-else-if="activeTab === 'schedule'" />
-
-          <AccountSettingsTodos v-else-if="activeTab === 'todos'" />
         </div>
       </div>
     </template>

@@ -17,7 +17,6 @@ import {
 import { personalizedViews } from '@/modules/courses/utils/personalization';
 import { groupKeys, inviteKeys } from '@/modules/groups/utils/groupQueries';
 import { taskKeys } from '@/modules/tasks/utils/taskQueries';
-import { todoKeys } from '@/modules/todos/utils/todoQueries';
 
 /** Other topics of the same group whose views show what the topic holds. */
 const SHOWN_IN: Record<GroupTopic, readonly GroupTopic[]> = {
@@ -58,7 +57,6 @@ function groupInvalidations(
 
 const ACCOUNT_INVALIDATIONS: Record<AccountTopic, InvalidateQueryFilters[]> = {
   groups: [{ queryKey: sessionKey }],
-  todos: [{ queryKey: todoKeys.all }],
   profile: [{ queryKey: accountKeys.me() }, personalizedViews],
   security: [{ queryKey: accountKeys.all }],
 };

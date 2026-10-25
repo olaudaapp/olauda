@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { House, ListTodo, CalendarDays, Lock, ChevronLeft } from '@lucide/vue';
+import { House, ListTodo, CalendarDays, ChevronLeft } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 
 const router = useRouter();
@@ -33,13 +33,6 @@ const groupLinks = computed(() => {
       description: t('schedule.description'),
       icon: CalendarDays,
       to: { name: 'group-schedule', params },
-    },
-    {
-      key: 'private',
-      title: t('todos.title'),
-      description: t('todos.description'),
-      icon: Lock,
-      to: { name: 'private-todos' },
     },
   ];
 });

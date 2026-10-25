@@ -209,20 +209,6 @@ const routes: RouteRecordRaw[] = [
           import('@/modules/account/pages/AccountSettingsPage.vue'),
         meta: { title: 'account.settings.title', fullWidth: true },
       },
-
-      {
-        path: 'private',
-        name: 'private-todos',
-        component: () => import('@/modules/todos/pages/TodoListPage.vue'),
-        meta: {
-          title: 'todos.title',
-          headerTitle: 'todos.title',
-        },
-      },
-      {
-        path: 'todos',
-        redirect: { name: 'private-todos' },
-      },
     ],
   },
 

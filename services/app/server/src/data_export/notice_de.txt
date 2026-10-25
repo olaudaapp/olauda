@@ -32,8 +32,7 @@ groups             Deine Gruppenmitgliedschaften und Rollen, deine Kurswahl,
                    Sperren und Stummschaltungen in Gruppen und Einladungs-
                    links, die du erstellt, genutzt oder widerrufen hast.
 content            Was du selbst angelegt hast: Aufgaben und Klausuren, hoch-
-                   geladene Dateien und Gruppenbilder, Ankündigungen und deine
-                   privaten Aufgaben (entschlüsselt).
+                   geladene Dateien und Gruppenbilder und Ankündigungen.
 interactions       Aufgaben, die du abgehakt, angeheftet, archiviert oder
                    behalten hast, und gelesene Ankündigungen.
 reports            Meldungen, die du abgegeben hast, und Meldungen zu Inhalten,
@@ -98,8 +97,7 @@ für Google und Microsoft, soweit sie Daten in die USA übermitteln.
 5. Speicherdauer
 ----------------
 
-- Kontodaten, Gruppenmitgliedschaften, Kurswahl und private Aufgaben: bis du
-  dein Konto löschst.
+- Kontodaten, Gruppenmitgliedschaften und Kurswahl: bis du dein Konto löschst.
 - Sitzungen: etwa 7 Tage nach ihrer letzten Nutzung.
 - Aktivitätsprotokoll: 28 Tage.
 - Sicherheitsereignisse: 90 Tage, auch wenn du dein Konto vorher löschst.
