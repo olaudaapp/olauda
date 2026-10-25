@@ -132,7 +132,6 @@ describe('locales', () => {
         en: /\b(enable|disable)/i,
         de: /\b(de)?aktivier/i,
       },
-      { name: 'private task, never to-do', ...both(/\bto-?dos?\b/i) },
       {
         name: 'no system words',
         en: /\b(errors?|failed|servers?|tokens?|items?|invalid)\b/i,

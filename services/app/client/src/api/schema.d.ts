@@ -1358,73 +1358,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/todos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The user's private tasks in their order. */
-        get: operations["get_todos"];
-        put?: never;
-        /** Adds a private task at the top of the list. */
-        post: operations["create_todo"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/todos/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["update_todo"];
-        post?: never;
-        delete: operations["delete_todo"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/todos/{id}/completed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Marks a private task as done or open again. */
-        put: operations["set_todo_completed"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/todos/{id}/position": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["move_todo"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/admin/stats": {
         parameters: {
             query?: never;
@@ -2095,7 +2028,7 @@ export interface components {
          * @description A part of the recipient's own account.
          * @enum {string}
          */
-        AccountTopic: "groups" | "todos" | "profile" | "security";
+        AccountTopic: "groups" | "profile" | "security";
         AddAttachmentDto: {
             /** Format: uuid */
             assetId: string;
@@ -2388,7 +2321,7 @@ export interface components {
          *     hint on one page leaves it in place on the others.
          * @enum {string}
          */
-        DismissibleNotice: "personalizedTasks" | "personalizedSchedule" | "privateTasks";
+        DismissibleNotice: "personalizedTasks" | "personalizedSchedule";
         DocumentDto: {
             format: components["schemas"]["OfficeFormat"];
             downloadUrl: string;
@@ -2901,11 +2834,6 @@ export interface components {
             /** @description Only while two-factor authentication is on. */
             recoveryCodesLeft?: number | null;
         };
-        /** @description Moves a private task right below another, or to the top without one. */
-        MoveTodoDto: {
-            /** Format: uuid */
-            afterId?: string | null;
-        };
         /** @enum {string} */
         NowMarkerTime: "remaining" | "duration";
         /** @enum {string} */
@@ -3175,9 +3103,6 @@ export interface components {
              */
             currentFamilyId: string;
         };
-        SetTodoCompletedDto: {
-            completed: boolean;
-        };
         SignInMethods: {
             password: boolean;
             passkeys: number;
@@ -3268,39 +3193,6 @@ export interface components {
          * @enum {string}
          */
         Theme: "system" | "light" | "dark";
-        TodoCompletionDto: {
-            /** Format: uuid */
-            id: string;
-            completed: boolean;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        /** @description Creates a private task or replaces the text of an existing one. */
-        TodoContentDto: {
-            title: string;
-            description?: string | null;
-        };
-        /** @description A private task, decrypted for its owner. */
-        TodoDto: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            description: string;
-            completed: boolean;
-            /** @description A fractional index; the list is sorted by it. */
-            position: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        TodoMovedDto: {
-            /** Format: uuid */
-            id: string;
-            position: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
         TransferOwnershipDto: {
             /** Format: uuid */
             targetUserId: string;
@@ -3593,7 +3485,6 @@ export type MarkAnnouncementsReadDto = components['schemas']['MarkAnnouncementsR
 export type MemberRole = components['schemas']['MemberRole'];
 export type MetricPoint = components['schemas']['MetricPoint'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
-export type MoveTodoDto = components['schemas']['MoveTodoDto'];
 export type NowMarkerTime = components['schemas']['NowMarkerTime'];
 export type OfficeFormat = components['schemas']['OfficeFormat'];
 export type Outcome = components['schemas']['Outcome'];
@@ -3621,7 +3512,6 @@ export type SecondFactorBreakdown = components['schemas']['SecondFactorBreakdown
 export type ServerMetricsDto = components['schemas']['ServerMetricsDto'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
-export type SetTodoCompletedDto = components['schemas']['SetTodoCompletedDto'];
 export type SignInMethods = components['schemas']['SignInMethods'];
 export type StartAccountActionDto = components['schemas']['StartAccountActionDto'];
 export type StatsDto = components['schemas']['StatsDto'];
@@ -3633,10 +3523,6 @@ export type SystemAnnouncementStatus = components['schemas']['SystemAnnouncement
 export type TaskAttachmentQuotaDto = components['schemas']['TaskAttachmentQuotaDto'];
 export type TaskPreferencesDto = components['schemas']['TaskPreferencesDto'];
 export type Theme = components['schemas']['Theme'];
-export type TodoCompletionDto = components['schemas']['TodoCompletionDto'];
-export type TodoContentDto = components['schemas']['TodoContentDto'];
-export type TodoDto = components['schemas']['TodoDto'];
-export type TodoMovedDto = components['schemas']['TodoMovedDto'];
 export type TransferOwnershipDto = components['schemas']['TransferOwnershipDto'];
 export type UpdateAccessControlsDto = components['schemas']['UpdateAccessControlsDto'];
 export type UpdateCourseDto = components['schemas']['UpdateCourseDto'];
@@ -6509,202 +6395,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HolidayAreasDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    get_todos: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoDto"][];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    create_todo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TodoContentDto"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    update_todo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TodoContentDto"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    delete_todo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    set_todo_completed: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetTodoCompletedDto"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoCompletionDto"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    move_todo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MoveTodoDto"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoMovedDto"];
                 };
             };
             /** @description The request failed */

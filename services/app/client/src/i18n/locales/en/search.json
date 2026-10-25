@@ -16,7 +16,6 @@
   "descriptions": {
     "toggle_sidebar": "Show or hide the sidebar",
     "create_task": "Add a task to the group’s list",
-    "create_private_task": "Add a task only you can see",
     "create_announcement": "Publish an announcement in your group",
     "switch_group": "Open another of your groups",
     "invite": "Share an invite link for this group",

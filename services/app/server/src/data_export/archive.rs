@@ -143,7 +143,6 @@ mod tests {
                 files: vec![],
                 announcements: vec![],
                 system_announcements: vec![],
-                private_todos: vec![],
             },
             interactions: InteractionsExport {
                 task_states: vec![],

@@ -9,7 +9,6 @@ import {
   House,
   ListTodo,
   CalendarDays,
-  Lock,
   Megaphone,
   UsersRound,
   Settings,
@@ -50,7 +49,6 @@ import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnno
 import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
 import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
-import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -126,7 +124,6 @@ const ACCOUNT_SETTINGS_PAGES: SettingsPage[] = [
     label: 'account.settings.schedule.title',
     icon: CalendarDays,
   },
-  { tab: 'todos', label: 'account.settings.todos.title', icon: Lock },
   {
     tab: 'security',
     subTab: 'password',
@@ -185,7 +182,6 @@ export function useRootSearchView(
   const userStore = useUserStore();
   const sidebarStore = useSidebarStore();
   const taskFormModal = useTaskFormModal();
-  const todoFormModal = useTodoFormModal();
   const announcementFormModal = useAnnouncementFormModal();
   const createGroupModal = useCreateGroupModal();
   const deleteAccountModal = useDeleteAccountModal();
@@ -313,14 +309,6 @@ export function useRootSearchView(
         run: () => navigate({ name: 'groups' }),
       },
       {
-        id: 'private',
-        label: t('todos.title'),
-        description: t('todos.description'),
-        kind: 'link',
-        icon: Lock,
-        run: () => navigate({ name: 'private-todos' }),
-      },
-      {
         id: 'account-settings',
         label: t('account.settings.title'),
         description: t('account.settings.description'),
@@ -388,15 +376,6 @@ export function useRootSearchView(
         shortcut: ['alt', 'n'],
         run: () => withGroup((id) => taskFormModal.openNew(id), 'create_items'),
         available: canStartAction('create_items'),
-      },
-      {
-        id: 'create-private-entry',
-        label: t('todos.actions.create'),
-        description: t('search.descriptions.create_private_task'),
-        kind: 'action',
-        icon: Lock,
-        shortcut: ['alt', 'p'],
-        run: todoFormModal.openNew,
       },
       {
         id: 'create-announcement',

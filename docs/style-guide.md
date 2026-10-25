@@ -83,7 +83,6 @@ One term per concept, in both languages.
 | group, member | Gruppe, Mitglied | |
 | task | Aufgabe | |
 | completed | erledigt | The state. The action is "check off" / "abhaken"; not done is "open" / "offen". |
-| private task | private Aufgabe | Never "to-do" or "item". |
 | homework, exam | Hausaufgabe, Prüfung | |
 | subject, course | Fach, Kurs | |
 | lesson, period | Stunde | |

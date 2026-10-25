@@ -68,7 +68,6 @@ pub struct VisibilityDto {
 pub enum DismissibleNotice {
     PersonalizedTasks,
     PersonalizedSchedule,
-    PrivateTasks,
 }
 
 impl DismissibleNotice {
@@ -76,7 +75,6 @@ impl DismissibleNotice {
         match self {
             Self::PersonalizedTasks => "personalizedTasks",
             Self::PersonalizedSchedule => "personalizedSchedule",
-            Self::PrivateTasks => "privateTasks",
         }
     }
 }
@@ -189,7 +187,6 @@ mod tests {
         for notice in [
             DismissibleNotice::PersonalizedTasks,
             DismissibleNotice::PersonalizedSchedule,
-            DismissibleNotice::PrivateTasks,
         ] {
             let parsed: DismissibleNotice =
                 serde_json::from_value(serde_json::json!(notice.as_str())).unwrap();
@@ -221,14 +218,14 @@ mod tests {
         let stored = serde_json::json!({
             "theme": "dark",
             "tasks": { "groupByDueDate": true },
-            "dismissedNotices": ["privateTasks"],
+            "dismissedNotices": ["personalizedSchedule"],
         });
         let preferences = PreferencesDto::from_stored(stored);
         assert_eq!(preferences.theme, Some(Theme::Dark));
         assert_eq!(preferences.tasks.group_by_due_date, Some(true));
         assert_eq!(
             preferences.dismissed_notices,
-            [DismissibleNotice::PrivateTasks]
+            [DismissibleNotice::PersonalizedSchedule]
         );
     }
 

@@ -1,11 +1,11 @@
 //! The shape of `data.json`. Field names are part of the export format, so
 //! renaming one is a breaking change for anyone importing the file.
 
+use crate::common::cloudinary::ResourceType;
 pub use crate::identity::service_api::{
     EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset, RecoveryCodeRecord,
     SecurityEventEntry, Session,
 };
-use crate::{common::cloudinary::ResourceType, todos::dto::TodoDto};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::Value;
@@ -21,7 +21,7 @@ use uuid::Uuid;
 pub struct DataArchive(Vec<u8>);
 
 pub const FORMAT: &str = "olauda/data-export";
-pub const FORMAT_VERSION: u32 = 3;
+pub const FORMAT_VERSION: u32 = 4;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -142,7 +142,6 @@ pub struct ContentExport {
     pub files: Vec<UploadedFile>,
     pub announcements: Vec<Announcement>,
     pub system_announcements: Vec<SystemAnnouncement>,
-    pub private_todos: Vec<TodoDto>,
 }
 
 #[derive(Debug, Serialize)]

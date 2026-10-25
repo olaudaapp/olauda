@@ -10,7 +10,6 @@ import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal
 import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
-import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
 import { useReauthModal } from '@/modules/auth/stores/useReauthModal';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
@@ -27,9 +26,6 @@ const loadSearchPalette = () =>
 const SearchPalette = defineAsyncComponent(loadSearchPalette);
 const TaskFormModal = defineAsyncComponent(
   () => import('@/modules/tasks/components/TaskFormModal.vue'),
-);
-const TodoFormModal = defineAsyncComponent(
-  () => import('@/modules/todos/components/TodoFormModal.vue'),
 );
 const AccountDeleteModal = defineAsyncComponent(
   () => import('@/modules/account/components/AccountDeleteModal.vue'),
@@ -75,7 +71,6 @@ const searchTransition = computed(() =>
 
 const searchModal = useSearchModal();
 const taskForm = useTaskFormModal();
-const todoForm = useTodoFormModal();
 const announcementForm = useAnnouncementFormModal();
 const announcements = useAnnouncementListModal();
 const fileViewer = useFileViewerModal();
@@ -98,14 +93,6 @@ function onTaskFormSuccess() {
     toast.success(t('tasks.success.create'));
   }
   taskForm.close();
-}
-
-function onPrivateTaskFormSuccess() {
-  const payload = todoForm.payload;
-  if (payload && !payload.task && !payload.local) {
-    toast.success(t('todos.success.create'));
-  }
-  todoForm.close();
 }
 
 function onAnnouncementFormSuccess() {
@@ -151,14 +138,6 @@ function onAccountDeleteError(msg: string) {
     :initial="taskForm.payload.item"
     @cancel="taskForm.close()"
     @success="onTaskFormSuccess"
-  />
-
-  <TodoFormModal
-    :key="todoForm.key"
-    :open="todoForm.isOpen"
-    :initial="todoForm.payload?.task ?? undefined"
-    @cancel="todoForm.close()"
-    @success="onPrivateTaskFormSuccess"
   />
 
   <AnnouncementFormModal
