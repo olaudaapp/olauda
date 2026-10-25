@@ -333,11 +333,6 @@
         "body": "Talk to other people using Olauda, share ideas and reach us directly.",
         "link": "Join the server"
       },
-      "status": {
-        "title": "System status",
-        "body": "Check whether something is down before you write to us.",
-        "link": "View status"
-      },
       "bugs": {
         "title": "Found a bug?",
         "body": "Tell us what you did, what you expected and what happened instead. A screenshot helps."
