@@ -3,6 +3,7 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 const navItems = useSiteNav();
 
+const STATUS_URL = 'https://status.olauda.com';
 const year = new Date().getFullYear();
 
 const legalLinks = [
@@ -40,6 +41,11 @@ const linkClass =
             <NuxtLink :to="localePath(item.name)" :class="linkClass">{{
               t(item.labelKey)
             }}</NuxtLink>
+          </li>
+          <li>
+            <a :href="STATUS_URL" target="_blank" rel="noopener noreferrer" :class="linkClass">
+              {{ t('footer.status') }}
+            </a>
           </li>
         </ul>
       </nav>

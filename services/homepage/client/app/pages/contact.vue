@@ -10,8 +10,9 @@ useSeoMetaWithI18n({
 
 const CONTACT_EMAIL = 'contact@olauda.com';
 
-const channels: { key: 'discord' | 'bugs'; href?: string }[] = [
+const channels: { key: 'discord' | 'status' | 'bugs'; href?: string }[] = [
   { key: 'discord', href: 'https://discord.gg/schul-dashboard' },
+  { key: 'status', href: 'https://status.olauda.com' },
   { key: 'bugs' },
 ];
 </script>
@@ -28,7 +29,7 @@ const channels: { key: 'discord' | 'bugs'; href?: string }[] = [
       {{ CONTACT_EMAIL }}
     </a>
 
-    <ul class="mt-[clamp(3.5rem,2rem+5vw,7rem)] grid gap-x-gutter md:grid-cols-2">
+    <ul class="mt-[clamp(3.5rem,2rem+5vw,7rem)] grid gap-x-gutter md:grid-cols-3">
       <li
         v-for="channel in channels"
         :key="channel.key"

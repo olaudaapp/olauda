@@ -342,6 +342,11 @@
         "body": "Tausch dich mit anderen aus, die Olauda nutzen, teile Ideen und erreiche uns direkt.",
         "link": "Server beitreten"
       },
+      "status": {
+        "title": "Systemstatus",
+        "body": "Schau nach, ob etwas ausgefallen ist, bevor du uns schreibst.",
+        "link": "Status ansehen"
+      },
       "bugs": {
         "title": "Einen Fehler gefunden?",
         "body": "Erzähl uns, was du gemacht hast, was du erwartet hast und was stattdessen passiert ist. Ein Screenshot hilft."
@@ -365,6 +370,7 @@
     "imprint": "Impressum",
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
+    "status": "Status",
     "rights": "© {year} Olauda"
   }
 }
