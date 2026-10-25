@@ -18,7 +18,6 @@ pub struct Config {
     /// with the API's own user: `redis://app:<password>@host:6379`.
     pub event_broker_url: String,
     pub encryption_key: String,
-    pub user_key_pepper: String,
     pub cloudinary_cloud_name: String,
     pub cloudinary_api_key: String,
     pub cloudinary_api_secret: String,
@@ -88,7 +87,6 @@ impl Config {
             database_url: require("DATABASE_URL")?,
             event_broker_url: require("EVENT_BROKER_URL")?,
             encryption_key: require("ENCRYPTION_KEY")?,
-            user_key_pepper: require("USER_KEY_PEPPER")?,
             cloudinary_cloud_name: require("CLOUDINARY_CLOUD_NAME")?,
             cloudinary_api_key: require("CLOUDINARY_API_KEY")?,
             cloudinary_api_secret: require("CLOUDINARY_API_SECRET")?,
@@ -153,7 +151,6 @@ MC4CAQAwBQYDK2VwBCIEIH7WPnZaHtVI9T9NzJ4n7FZ4JaIJd0hsuZkZfc5hafM/
             database_url: "postgres://localhost/unused".to_owned(),
             event_broker_url: "redis://localhost:0".to_owned(),
             encryption_key: "0".repeat(64),
-            user_key_pepper: "pepper".to_owned(),
             cloudinary_cloud_name: String::new(),
             cloudinary_api_key: String::new(),
             cloudinary_api_secret: String::new(),

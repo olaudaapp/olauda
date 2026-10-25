@@ -297,7 +297,6 @@
       "group_admin": "Group settings",
       "admin": "Platform admin",
       "item": "Tasks",
-      "todo": "Private tasks",
       "schedule": "Schedule",
       "profile": "Profile",
       "page": "App opens"
@@ -354,14 +353,12 @@
       },
       "notice": {
         "personalizedTasks": "Personalized tasks",
-        "personalizedSchedule": "Personalized schedule",
-        "privateTasks": "Private tasks"
+        "personalizedSchedule": "Personalized schedule"
       }
     },
     "entries": "{count} entry | {count} entries",
     "fields": {
       "itemId": "Task",
-      "todoId": "Private Task",
       "subjectId": "Subject",
       "courseId": "Course",
       "tenantId": "Group",
@@ -434,12 +431,6 @@
           "add": "Added a file",
           "remove": "Removed a file"
         }
-      },
-      "todo": {
-        "create": "Created a private task",
-        "update": "Edited a private task",
-        "toggle": "Checked or reopened a private task",
-        "delete": "Deleted a private task"
       },
       "mfa": {
         "setup": {

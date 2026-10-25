@@ -1,6 +1,5 @@
 import { onKeyStroke } from '@vueuse/core';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
-import { useTodoFormModal } from '@/modules/todos/stores/useTodoFormModal';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useSidebarStore } from '@/shell/stores/useSidebarStore';
@@ -12,7 +11,6 @@ import { isAltLetter } from '@/shell/utils/shortcutKeys';
 export function useAppShortcuts() {
   const searchModal = useSearchModal();
   const taskFormModal = useTaskFormModal();
-  const privateTaskFormModal = useTodoFormModal();
   const announcementFormModal = useAnnouncementFormModal();
   const sidebarStore = useSidebarStore();
   const userStore = useUserStore();
@@ -36,16 +34,6 @@ export function useAppShortcuts() {
 
       e.preventDefault();
       withGroup((groupId) => taskFormModal.openNew(groupId), 'create_items');
-    },
-  );
-
-  onKeyStroke(
-    (e) => isAltLetter(e, 'p'),
-    (e: KeyboardEvent) => {
-      if (!userStore.user) return;
-
-      e.preventDefault();
-      privateTaskFormModal.openNew();
     },
   );
 

@@ -5,7 +5,7 @@ describe('groupSwitchRoute', () => {
   it('opens the fallback outside a group page', () => {
     expect(
       groupSwitchRoute(
-        { name: 'private-todos', params: {}, meta: {} },
+        { name: 'groups', params: {}, meta: {} },
         'b',
         'group-tasks',
       ),

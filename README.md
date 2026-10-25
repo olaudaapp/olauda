@@ -7,7 +7,6 @@ A web-based platform for schools and student groups.
 - Tasks and homework management
 - Timetable scheduling
 - Group workspaces
-- Private encrypted notes
 - Real-time updates
 - Admin and moderation tools
 

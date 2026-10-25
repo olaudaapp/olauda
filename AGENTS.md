@@ -100,8 +100,8 @@ src/
 ```
 
 - A building block both clients need is copied into each (see Repository layout); the copies are maintained separately.
-- Modules of the app: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth, opening account actions), `courses` (subjects, courses, enrollment, course setup), `dashboard`, `groups` (membership, the group on screen, permissions, invites, group settings), `schedule`, `search`, `tasks` (group tasks), `todos` (private todos).
-- A file lives in the module that owns its concept, even when other modules use it more; they import it from there. Domain-bound code never moves to `common/` (task swipe actions stay in `tasks`; `todos` imports them).
+- Modules of the app: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth, opening account actions), `courses` (subjects, courses, enrollment, course setup), `dashboard`, `groups` (membership, the group on screen, permissions, invites, group settings), `schedule`, `search`, `tasks` (group tasks).
+- A file lives in the module that owns its concept, even when other modules use it more; they import it from there. Domain-bound code never moves to `common/` (dismissible notices stay in `account`; `tasks` and `schedule` import them).
 - Domain-free code stays in its only module until a second module needs it, then moves to `common/`. Exception: every generic UI primitive is a `Base*` component in `common/components`, however many modules use it.
 - A module has only the folders it needs, all flat (no subfolders in `components/`, `composables/`, …); related files group by name prefix.
 - Import from the same folder with `./`, everything else with `@/`, never `../`. No barrel `index.ts` files.
@@ -116,7 +116,7 @@ src/
 
 ### Naming
 
-- Components: PascalCase, at least two words, file name = component name. Prefix is the owner: `Base` in `common/`, `App` in `shell/`, the singular module name in a module (`Task`, `Todo`, `Group`, `Course`, `Account`, `Auth`, `Admin`, `Announcement`, `Dashboard`, `Schedule`, `Search`). Then general to specific, so related files sort together: `GroupSettingsMembers`, `GroupSettingsMembersInvites`, `AccountMenuTheme`.
+- Components: PascalCase, at least two words, file name = component name. Prefix is the owner: `Base` in `common/`, `App` in `shell/`, the singular module name in a module (`Task`, `Group`, `Course`, `Account`, `Auth`, `Admin`, `Announcement`, `Dashboard`, `Schedule`, `Search`). Then general to specific, so related files sort together: `GroupSettingsMembers`, `GroupSettingsMembersInvites`, `AccountMenuTheme`.
 - Role suffixes: `*Page` (route without child routes) and `*Layout` (route framing child routes) live only in `pages/`, and `pages/` holds nothing else; `*Modal` (root is `BaseModal` or another modal); `*Menu` (floating menu); `*Form` (inline form).
 - Base components are registered globally and never imported; every other component is imported explicitly.
 - Composables: `use<Thing>.ts` exporting `use<Thing>` plus its own types and constants. A function without reactivity, lifecycle or injection is not a composable: it goes to `utils/` without `use`.

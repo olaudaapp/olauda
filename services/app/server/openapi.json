@@ -3706,265 +3706,6 @@
         }
       }
     },
-    "/todos": {
-      "get": {
-        "tags": [
-          "todos"
-        ],
-        "summary": "The user's private tasks in their order.",
-        "operationId": "get_todos",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TodoDto"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "todos"
-        ],
-        "summary": "Adds a private task at the top of the list.",
-        "operationId": "create_todo",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TodoContentDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TodoDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/todos/{id}": {
-      "put": {
-        "tags": [
-          "todos"
-        ],
-        "operationId": "update_todo",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TodoContentDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TodoDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "todos"
-        ],
-        "operationId": "delete_todo",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/todos/{id}/completed": {
-      "put": {
-        "tags": [
-          "todos"
-        ],
-        "summary": "Marks a private task as done or open again.",
-        "operationId": "set_todo_completed",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetTodoCompletedDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TodoCompletionDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/todos/{id}/position": {
-      "put": {
-        "tags": [
-          "todos"
-        ],
-        "operationId": "move_todo",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MoveTodoDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TodoMovedDto"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/admin/stats": {
       "get": {
         "tags": [
@@ -5838,7 +5579,6 @@
         "description": "A part of the recipient's own account.",
         "enum": [
           "groups",
-          "todos",
           "profile",
           "security"
         ]
@@ -6686,8 +6426,7 @@
         "description": "Hints a user can hide for good. Each page keeps its own entry, so hiding a\nhint on one page leaves it in place on the others.",
         "enum": [
           "personalizedTasks",
-          "personalizedSchedule",
-          "privateTasks"
+          "personalizedSchedule"
         ]
       },
       "DocumentDto": {
@@ -8244,19 +7983,6 @@
           }
         }
       },
-      "MoveTodoDto": {
-        "type": "object",
-        "description": "Moves a private task right below another, or to the top without one.",
-        "properties": {
-          "afterId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          }
-        }
-      },
       "NowMarkerTime": {
         "type": "string",
         "enum": [
@@ -9063,17 +8789,6 @@
           }
         }
       },
-      "SetTodoCompletedDto": {
-        "type": "object",
-        "required": [
-          "completed"
-        ],
-        "properties": {
-          "completed": {
-            "type": "boolean"
-          }
-        }
-      },
       "SignInMethods": {
         "type": "object",
         "required": [
@@ -9355,106 +9070,6 @@
           "light",
           "dark"
         ]
-      },
-      "TodoCompletionDto": {
-        "type": "object",
-        "required": [
-          "id",
-          "completed",
-          "updatedAt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "completed": {
-            "type": "boolean"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "TodoContentDto": {
-        "type": "object",
-        "description": "Creates a private task or replaces the text of an existing one.",
-        "required": [
-          "title"
-        ],
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        }
-      },
-      "TodoDto": {
-        "type": "object",
-        "description": "A private task, decrypted for its owner.",
-        "required": [
-          "id",
-          "title",
-          "description",
-          "completed",
-          "position",
-          "createdAt",
-          "updatedAt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "completed": {
-            "type": "boolean"
-          },
-          "position": {
-            "type": "string",
-            "description": "A fractional index; the list is sorted by it."
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
-      "TodoMovedDto": {
-        "type": "object",
-        "required": [
-          "id",
-          "position",
-          "updatedAt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "position": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
       },
       "TransferOwnershipDto": {
         "type": "object",

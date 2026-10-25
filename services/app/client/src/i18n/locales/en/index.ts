@@ -10,7 +10,6 @@ import schedule from './schedule.json';
 import search from './search.json';
 import shell from './shell.json';
 import tasks from './tasks.json';
-import todos from './todos.json';
 
 export default {
   account,
@@ -25,5 +24,4 @@ export default {
   search,
   shell,
   tasks,
-  todos,
 };

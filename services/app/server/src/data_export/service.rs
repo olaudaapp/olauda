@@ -9,7 +9,6 @@ use crate::{
     identity::service_api::CredentialsExport,
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
-    todos::service::TodoService,
 };
 use chrono::Utc;
 use serde_json::{Map, Value};
@@ -32,7 +31,6 @@ const REPORTED_TASK_FIELDS: &[&str] = &[
 pub struct DataExportService {
     db: PgPool,
     cloudinary: Cloudinary,
-    todos: TodoService,
 }
 
 impl DataExportService {
@@ -40,7 +38,6 @@ impl DataExportService {
         Self {
             db: state.db.clone(),
             cloudinary: state.cloudinary.clone(),
-            todos: TodoService::from_state(state),
         }
     }
 
@@ -342,9 +339,6 @@ impl DataExportService {
 
         tx.commit().await?;
 
-        // Decrypting needs the user's derived key, which the service caches.
-        let private_todos = self.todos.get_todos(user_id).await?;
-
         Ok(DataExport {
             format: FORMAT,
             version: FORMAT_VERSION,
@@ -366,7 +360,6 @@ impl DataExportService {
                 files,
                 announcements,
                 system_announcements,
-                private_todos,
             },
             interactions: InteractionsExport {
                 task_states,

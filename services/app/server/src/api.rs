@@ -12,7 +12,7 @@ use crate::{
     error::ErrorBody,
     group, holidays, identity, items, realtime, schedule, security_settings,
     state::AppState,
-    super_admin, system, system_announcements, todos, user,
+    super_admin, system, system_announcements, user,
 };
 use axum::{Router, extract::DefaultBodyLimit, http::StatusCode, middleware};
 use std::time::Duration;
@@ -89,7 +89,6 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(data_export::routes::router())
         .merge(group::routes::router())
         .merge(holidays::routes::router())
-        .merge(todos::routes::router())
         .merge(super_admin::routes::router(state.clone()))
         .route_layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,
