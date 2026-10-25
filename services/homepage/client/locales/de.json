@@ -22,7 +22,7 @@
     },
     "features": {
       "title": "Funktionen — Olauda",
-      "description": "Aufgaben, Stundenplan, Planänderungen, Gruppen, Ankündigungen und private Aufgaben: alles, was Olauda kann, samt den Grenzen."
+      "description": "Aufgaben, Stundenplan, Planänderungen, Gruppen und Ankündigungen: alles, was Olauda kann, samt den Grenzen."
     },
     "about": {
       "title": "Über uns — Olauda",
@@ -130,10 +130,6 @@
         "courses": {
           "title": "Nur deine Kurse",
           "body": "In Abitur-Jahrgängen wählt jede Person einmal ihre Kurse. Stunden und Aufgaben der anderen bleiben ausgeblendet."
-        },
-        "private": {
-          "title": "Private Aufgaben",
-          "body": "Eine To-do-Liste nur für dich, verschlüsselt gespeichert. Nicht einmal die Admins deiner Gruppe können sie lesen."
         }
       }
     },
@@ -143,14 +139,12 @@
       "all": "Alle",
       "hidden": "{count} Aufgabe aus anderen Kursen ausgeblendet | {count} Aufgaben aus anderen Kursen ausgeblendet",
       "mark_done": "„{title}“ als erledigt markieren",
-      "private": "Privat",
       "rows": {
         "essay": "Erster Entwurf der Erörterung",
         "test": "Test: quadratische Funktionen",
         "lab": "Versuchsprotokoll Titration",
         "reading": "Kapitel 4 lesen",
-        "worksheet": "Arbeitsblatt, Seite 34",
-        "gift": "Geschenk für Lena kaufen"
+        "worksheet": "Arbeitsblatt, Seite 34"
       }
     },
     "setup": {
@@ -187,11 +181,11 @@
         },
         {
           "q": "Wer sieht, was ich eintrage?",
-          "a": "Aufgaben, Stundenplan und Ankündigungen sehen die Mitglieder der Gruppe. Deine Haken, angehefteten Aufgaben und privaten Aufgaben siehst nur du."
+          "a": "Aufgaben, Stundenplan und Ankündigungen sehen die Mitglieder der Gruppe. Deine Haken und angehefteten Aufgaben siehst nur du."
         },
         {
           "q": "Wo liegen meine Daten?",
-          "a": "Auf Servern in Deutschland. Anhänge und E-Mails laufen über einige Dienstleister, die alle in der Datenschutzerklärung stehen. Private Aufgaben werden mit AES-256 verschlüsselt gespeichert."
+          "a": "Auf Servern in Deutschland. Anhänge und E-Mails laufen über einige Dienstleister, die alle in der Datenschutzerklärung stehen."
         },
         {
           "q": "Wie schütze ich mein Konto?",
@@ -277,20 +271,12 @@
           ["Mehrere", "Nacheinander angezeigt, alle auf einmal ausblendbar"]
         ]
       },
-      "private": {
-        "title": "Private Aufgaben",
-        "body": "Eine To-do-Liste, die nur dir gehört: das Geschenk, das noch fehlt, das Buch, das du fertig lesen willst. Niemand sonst sieht sie, auch nicht die Admins deiner Gruppe.",
-        "items": [
-          ["Verschlüsselung", "Mit AES-256-GCM verschlüsselt gespeichert"],
-          ["Ordnung", "Durch Ziehen sortieren, duplizieren und abhaken"]
-        ]
-      },
       "search": {
         "title": "Suche und Tastenkürzel",
         "body": "Drück Strg K, auf dem Mac ⌘ K, irgendwo in der App. Ein paar Buchstaben reichen, um zu einer Seite zu springen oder eine Aktion zu starten.",
         "items": [
           ["Schnellsuche", "Seiten, Einstellungen und Aktionen in einer Liste"],
-          ["Neue Aufgabe", "Alt N, oder Alt P für eine private"],
+          ["Neue Aufgabe", "Alt N"],
           ["Gruppe wechseln", "Strg G"]
         ]
       },
@@ -322,7 +308,7 @@
         ["Werbung zeigen", "Es gibt keine Werbung, und es wird keine geben."],
         [
           "Daten verkaufen",
-          "Wir erheben, was der Dienst zum Laufen braucht, und sonst nichts. Private Aufgaben sind verschlüsselt, Passwörter liegen nur als Hash vor."
+          "Wir erheben, was der Dienst zum Laufen braucht, und sonst nichts. Passwörter liegen nur als Hash vor."
         ],
         [
           "Aufblähen",
