@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, KeyRound, ListTodo, Lock, Megaphone, Search, UsersRound } from '@lucide/vue';
+import { CalendarDays, KeyRound, ListTodo, Megaphone, Search, UsersRound } from '@lucide/vue';
 
 const { t, tm, rt } = useI18n();
 
@@ -14,7 +14,6 @@ const SECTIONS = [
   { id: 'timetable', icon: CalendarDays },
   { id: 'groups', icon: UsersRound },
   { id: 'announcements', icon: Megaphone },
-  { id: 'private', icon: Lock },
   { id: 'search', icon: Search },
   { id: 'account', icon: KeyRound },
 ] as const;

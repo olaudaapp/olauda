@@ -22,7 +22,7 @@
     },
     "features": {
       "title": "Features — Olauda",
-      "description": "Tasks, timetable, schedule changes, groups, announcements and private tasks: everything Olauda does, and the limits that come with it."
+      "description": "Tasks, timetable, schedule changes, groups and announcements: everything Olauda does, and the limits that come with it."
     },
     "about": {
       "title": "About — Olauda",
@@ -130,10 +130,6 @@
         "courses": {
           "title": "Only your courses",
           "body": "In Abitur year groups everyone picks their courses once. Lessons and tasks from the others stay hidden."
-        },
-        "private": {
-          "title": "Private tasks",
-          "body": "A to-do list only you can see, stored encrypted. Not even your group's admins can read it."
         }
       }
     },
@@ -143,14 +139,12 @@
       "all": "All",
       "hidden": "{count} task from other courses hidden | {count} tasks from other courses hidden",
       "mark_done": "Mark “{title}” as done",
-      "private": "Private",
       "rows": {
         "essay": "First draft of the essay",
         "test": "Test: quadratic functions",
         "lab": "Lab report, titration",
         "reading": "Read chapter 4",
-        "worksheet": "Worksheet, page 34",
-        "gift": "Buy a present for Lena"
+        "worksheet": "Worksheet, page 34"
       }
     },
     "setup": {
@@ -187,11 +181,11 @@
         },
         {
           "q": "Who can see what I enter?",
-          "a": "Tasks, the timetable and announcements are visible to members of the group. Your checkmarks, pins and private tasks are visible only to you."
+          "a": "Tasks, the timetable and announcements are visible to members of the group. Your checkmarks and pins are visible only to you."
         },
         {
           "q": "Where is my data stored?",
-          "a": "On servers in Germany. Attachments and emails go through a few service providers, all of which are listed in the privacy policy. Private tasks are stored encrypted with AES-256."
+          "a": "On servers in Germany. Attachments and emails go through a few service providers, all of which are listed in the privacy policy."
         },
         {
           "q": "How do I keep my account safe?",
@@ -268,20 +262,12 @@
           ["Several at once", "Shown one after another, all dismissable in one go"]
         ]
       },
-      "private": {
-        "title": "Private tasks",
-        "body": "A to-do list that belongs to you alone: the present to buy, the book to finish. Nobody else can see it, not even your group's admins.",
-        "items": [
-          ["Encryption", "Stored encrypted with AES-256-GCM"],
-          ["Order", "Drag to reorder, duplicate and tick off"]
-        ]
-      },
       "search": {
         "title": "Search and shortcuts",
         "body": "Press Ctrl K, or ⌘ K on a Mac, anywhere in the app. Type a few letters to jump to a page or start an action.",
         "items": [
           ["Quick search", "Pages, settings and actions in one list"],
-          ["New task", "Alt N, or Alt P for a private one"],
+          ["New task", "Alt N"],
           ["Switch group", "Ctrl G"]
         ]
       },
@@ -313,7 +299,7 @@
         ["Show you ads", "There's no advertising, and there won't be."],
         [
           "Sell your data",
-          "We collect what the service needs to run and nothing else. Private tasks are encrypted, passwords are only stored as a hash."
+          "We collect what the service needs to run and nothing else. Passwords are only stored as a hash."
         ],
         [
           "Add clutter",

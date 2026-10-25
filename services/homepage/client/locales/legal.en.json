@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com and the app at app.olauda.com. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: November 22, 2026"
+            "Last updated: November 24, 2026"
           ]
         },
         {
@@ -60,7 +60,6 @@
           "paragraphs": [
             "In groups we process the content you and other members create: tasks and exams with descriptions, images and files, announcements, and timetables and substitutions. We also store your membership and your role.",
             "Other members only see you under a randomly generated name, not your email address. They do see everything you post in the group.",
-            "We store private tasks encrypted (AES-256-GCM). Encryption happens on our server: it protects the data in the database but is not end-to-end encryption.",
             "The legal basis is the performance of our terms of use (Art. 6(1)(b) GDPR)."
           ]
         },
@@ -158,7 +157,7 @@
           "title": "Deleting your account",
           "paragraphs": [
             "You can delete your account at any time in your account settings. If you own a group, you need to transfer or delete it first.",
-            "On deletion we immediately remove your account data, sessions, group memberships, private tasks, your Google link and your activity log. Copies in the database backups are deleted when those backups expire after eight weeks.",
+            "On deletion we immediately remove your account data, sessions, group memberships, your Google link and your activity log. Copies in the database backups are deleted when those backups expire after eight weeks.",
             "Tasks and announcements you created in groups remain available to the group but are no longer linked to your account. Security log entries are deleted once their 90-day period ends, reports once they have been handled."
           ]
         },
