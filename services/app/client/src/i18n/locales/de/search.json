@@ -16,7 +16,6 @@
   "descriptions": {
     "toggle_sidebar": "Seitenleiste ein- oder ausblenden",
     "create_task": "Aufgabe zur Liste der Gruppe hinzufügen",
-    "create_private_task": "Aufgabe hinzufügen, die nur du siehst",
     "create_announcement": "Ankündigung in deiner Gruppe veröffentlichen",
     "switch_group": "Eine andere deiner Gruppen öffnen",
     "invite": "Einladungslink für diese Gruppe teilen",

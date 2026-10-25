@@ -84,9 +84,6 @@
         "description": "Joins free periods with the breaks around them instead of showing the breaks separately."
       }
     },
-    "todos": {
-      "title": "Private Tasks"
-    },
     "security": {
       "title": "Security",
       "description": "Password, two-factor authentication, and devices"

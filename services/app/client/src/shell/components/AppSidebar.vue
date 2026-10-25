@@ -10,7 +10,6 @@ import {
   ListTodo,
   CalendarDays,
   Settings,
-  Lock as LockIcon,
   Search,
   Plus,
   Star,
@@ -270,14 +269,6 @@ onUnmounted(() => {
           :active="$route.name === 'groups'"
           :icon="UsersRound"
           :to="{ name: 'groups' }"
-        />
-
-        <AppSidebarButton
-          :label="t('todos.title')"
-          :expanded="isExpanded"
-          :active="$route.name === 'private-todos'"
-          :icon="LockIcon"
-          :to="{ name: 'private-todos' }"
         />
 
         <AppSidebarSection

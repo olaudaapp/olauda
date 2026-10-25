@@ -14,7 +14,6 @@ export const EVENT_CATEGORIES = [
   { id: 'group-admin', sources: ['activity'] },
   { id: 'admin', sources: ['security'] },
   { id: 'item', sources: ['activity'] },
-  { id: 'todo', sources: ['activity'] },
   { id: 'schedule', sources: ['activity'] },
   { id: 'profile', sources: ['activity'] },
   { id: 'page', sources: ['activity'] },

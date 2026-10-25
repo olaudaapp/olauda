@@ -1,8 +1,7 @@
 use crate::{
     common::{
-        cloudinary::Cloudinary, email::EmailService, encryption::EncryptionService,
-        gotenberg::Gotenberg, hetzner::HetznerCloud, open_holidays::OpenHolidays,
-        sealed::SealingKey, wakeup::Wakeup,
+        cloudinary::Cloudinary, email::EmailService, gotenberg::Gotenberg, hetzner::HetznerCloud,
+        open_holidays::OpenHolidays, sealed::SealingKey, wakeup::Wakeup,
     },
     config::Config,
     identity::{client::AuthServerClient, keys::AuthServerKeys},
@@ -30,7 +29,6 @@ pub struct AppState {
     pub hetzner: HetznerCloud,
     pub holidays: OpenHolidays,
     pub email: EmailService,
-    pub encryption: EncryptionService,
     /// Verifies access tokens against the authorization server's keys.
     pub auth_keys: AuthServerKeys,
     /// Signs the web app in and manages accounts on the users' behalf.
@@ -55,11 +53,6 @@ impl AppState {
         let holidays = OpenHolidays::new(http.clone(), db.clone());
         let email = EmailService::new(&config.resend_api_key);
 
-        let encryption = EncryptionService::new(
-            config.encryption_key.clone(),
-            config.user_key_pepper.clone(),
-        );
-
         let auth_keys = AuthServerKeys::new(
             http.clone(),
             &config.auth.internal_url,
@@ -81,7 +74,6 @@ impl AppState {
             hetzner,
             holidays,
             email,
-            encryption,
             auth_keys,
             auth_server,
             sessions,

@@ -102,7 +102,7 @@ pub fn uploads() -> ClientRateLimit {
     per_client(60, Duration::from_secs(2))
 }
 
-/// For routes that create content in a group or a private list. 50 per minute
+/// For routes that create content in a group. 50 per minute
 /// per client: a whole class behind one school NAT never gets near it, while a
 /// spam script is throttled to under one per second. Each route takes its own
 /// limiter, so filling one kind of content leaves the others untouched.

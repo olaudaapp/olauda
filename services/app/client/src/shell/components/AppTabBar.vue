@@ -229,7 +229,7 @@ import {
   useResizeObserver,
   useWindowScroll,
 } from '@vueuse/core';
-import { House, ListTodo, CalendarDays, Lock } from '@lucide/vue';
+import { House, ListTodo, CalendarDays } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
 import { Spring, springMatchingOvershoot } from '@/common/utils/spring';
 import {
@@ -248,8 +248,6 @@ import {
   GLASS_SHADOW_REACH,
 } from '@/common/utils/shadowClip';
 
-const PRIVATE_TAB = 'private-todos';
-
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -266,11 +264,6 @@ const tabs = computed<NavItem[]>(() => [
     id: 'group-schedule',
     label: t('schedule.short_title'),
     icon: CalendarDays,
-  },
-  {
-    id: PRIVATE_TAB,
-    label: t('todos.short_title'),
-    icon: Lock,
   },
 ]);
 
@@ -307,11 +300,7 @@ async function openTab(name: string, location: RouteLocationRaw) {
 }
 
 function selectTab(name: string) {
-  if (name === PRIVATE_TAB) {
-    void openTab(name, { name });
-    return;
-  }
-  // The private page has no :groupId to inherit, so group tabs pass it explicitly.
+  // Pages outside a group have no :groupId to inherit, so tabs pass it explicitly.
   withGroup((groupId) => void openTab(name, { name, params: { groupId } }));
 }
 
