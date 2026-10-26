@@ -61,7 +61,7 @@ Messages are the toasts and inline errors that react to something the user did. 
 
 - **Errors:** for every failed user action and every load that leaves a view empty; none after a cancel (closed dialog, declined confirm, went back on Google). A specific reason only when the user can act on it (wrong code, name taken, locked, too large); the API names it with a `code`. "Couldn’t save the note." / "Die Notiz konnte nicht gespeichert werden." Field errors say what to do: "Enter a title." / "Gib einen Titel ein."
 - **Success:** silent; the changed screen confirms it (deleting, saving, toggling, adding, a copy button turning into a check mark). Toast only when the result is out of sight: off screen (copied to the clipboard, reported, email sent, task added from a form opened outside its list) or the action took the user away (password changed, group or account deleted). A past-tense fact: "Link copied." / "Link kopiert." Never "successfully" / "erfolgreich".
-- **Notices** (info, warning): only something unexpected to know or act on: why the user was redirected, an action to repeat, recovery codes running low.
+- **Notices** (info): only something unexpected to know or act on: why the user was redirected, an action to repeat, recovery codes running low.
 
 ### Emails
 

@@ -236,7 +236,7 @@ export function useTaskFileUpload(groupId: MaybeRefOrGetter<string>) {
           selection.files.length,
         );
         progressToast.settle(uploadError.value, {
-          type: uploaded.length > 0 ? 'warning' : 'error',
+          type: 'error',
         });
       }
       return uploaded;

@@ -10,7 +10,7 @@ import { useI18n } from 'vue-i18n';
 import { useEventListener } from '@vueuse/core';
 import { useToast, type Toast } from '@/common/composables/useToast';
 import { useToastSwipe } from '@/common/composables/useToastSwipe';
-import { Check, AlertTriangle, CircleX, Info, X } from '@lucide/vue';
+import { Check, CircleX, Info, X } from '@lucide/vue';
 
 const { toasts, dismiss, setIsHovered } = useToast();
 const { t } = useI18n();
@@ -18,14 +18,12 @@ const { t } = useI18n();
 const ICONS = {
   success: Check,
   error: CircleX,
-  warning: AlertTriangle,
   info: Info,
 };
 
 const ICON_COLORS: Record<string, string> = {
   success: 'text-on-action bg-action',
   error: 'text-on-danger bg-danger',
-  warning: 'text-on-warn bg-warn',
   info: 'text-on-ghost bg-surface border border-ghost-border',
 };
 
