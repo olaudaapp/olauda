@@ -616,7 +616,10 @@ async function handleDeleteCourse(courseId: string) {
                 (value) => (subjectCategoryInput = toCategory(value))
               "
             />
-            <span v-if="categoryNeedsMigration" class="text-xs text-warn mt-1">
+            <span
+              v-if="categoryNeedsMigration"
+              class="text-xs text-on-ghost-muted mt-1"
+            >
               {{
                 t('courses.subject.category_mismatch', {
                   category: categoryLabel(storedCategory),

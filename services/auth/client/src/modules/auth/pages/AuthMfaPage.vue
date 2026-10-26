@@ -23,7 +23,7 @@ async function handleMfaCancelled() {
 }
 
 async function handleMfaExpired() {
-  useToast().warning(t('auth.errors.session_expired'));
+  useToast().info(t('auth.errors.session_expired'));
   await router.replace({ name: 'login' });
 }
 </script>

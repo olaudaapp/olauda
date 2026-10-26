@@ -1,6 +1,6 @@
 import { reactive, readonly, ref } from 'vue';
 
-export type ToastType = 'success' | 'error' | 'warning' | 'info';
+export type ToastType = 'success' | 'error' | 'info';
 
 export interface ToastProgress {
   current: number;
@@ -214,18 +214,6 @@ const error = (
   return add(message, { ...options, type: 'error' });
 };
 
-const warning = (
-  message: string,
-  durationOrOpts?: number | Opts,
-  opts?: Opts,
-) => {
-  const options =
-    typeof durationOrOpts === 'number'
-      ? { duration: durationOrOpts, ...opts }
-      : durationOrOpts || {};
-  return add(message, { ...options, type: 'warning' });
-};
-
 const info = (message: string, durationOrOpts?: number | Opts, opts?: Opts) => {
   const options =
     typeof durationOrOpts === 'number'
@@ -241,7 +229,6 @@ export function useToast() {
     dismiss,
     success,
     error,
-    warning,
     info,
     setIsHovered,
   };

@@ -45,7 +45,7 @@ const share = computed(() => emailQuotaShare(props.quota));
     >
       <div
         class="h-full rounded-full"
-        :class="share >= EMAIL_QUOTA_WARNING_SHARE ? 'bg-warn' : 'bg-accent'"
+        :class="share >= EMAIL_QUOTA_WARNING_SHARE ? 'bg-danger' : 'bg-accent'"
         :style="{ width: `${share * 100}%` }"
       />
     </div>
