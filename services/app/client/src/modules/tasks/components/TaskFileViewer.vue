@@ -337,8 +337,9 @@ watch(
                     v-wave
                     :href="downloadUrl(files[index])"
                     download
-                    class="flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white no-underline backdrop-blur-xs transition-colors hover:bg-black/40 active:bg-black/40"
+                    class="relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-on-ghost no-underline hover-overlay transition-hover"
                   >
+                    <BaseGlass class="-z-2" />
                     <Download :size="18" />
                     {{ t('common.actions.download') }}
                   </a>
@@ -407,46 +408,51 @@ watch(
         >
           <!-- On a phone the close button sits where the thumb reaches it and
                leaves the corner it came from to the menu. -->
-          <button
-            v-wave
-            class="absolute top-4 left-4 md:left-auto md:right-4 pointer-events-auto bg-black/60 border-none text-white cursor-pointer p-2 rounded-full flex items-center justify-center transition-colors hover:bg-black/40 active:bg-black/40 backdrop-blur-xs"
-            @click.stop="cancel"
+          <div
+            class="absolute top-4 left-4 md:left-auto md:right-4 pointer-events-auto"
           >
-            <X />
-          </button>
-
-          <button
-            v-if="menu"
-            v-wave
-            class="absolute top-4 right-4 md:hidden pointer-events-auto bg-black/60 border-none text-white cursor-pointer p-2 rounded-full flex items-center justify-center transition-colors hover:bg-black/40 active:bg-black/40 backdrop-blur-xs"
-            @click.stop="openMenu"
-          >
-            <Ellipsis />
-          </button>
-
-          <!-- A pointer has no swipe, so the arrows stay on the desktop. -->
-          <button
-            v-if="hasPrev"
-            v-wave
-            class="absolute top-1/2 left-4 -translate-y-1/2 pointer-events-auto bg-black/60 border-none text-white cursor-pointer p-2 rounded-full hidden md:flex items-center justify-center transition-colors hover:bg-black/40 active:bg-black/40 backdrop-blur-xs"
-            @click.stop="track.prev()"
-          >
-            <ChevronLeft />
-          </button>
-
-          <button
-            v-if="hasNext"
-            v-wave
-            class="absolute top-1/2 right-4 -translate-y-1/2 pointer-events-auto bg-black/60 border-none text-white cursor-pointer p-2 rounded-full hidden md:flex items-center justify-center transition-colors hover:bg-black/40 active:bg-black/40 backdrop-blur-xs"
-            @click.stop="track.next()"
-          >
-            <ChevronRight />
-          </button>
+            <BaseButton variant="glass" :icon="X" @click.stop="cancel" />
+          </div>
 
           <div
-            class="absolute bottom-4 left-1/2 -translate-x-1/2 text-white bg-black/60 px-3 py-1 rounded-full text-sm backdrop-blur-xs pointer-events-auto"
+            v-if="menu"
+            class="absolute top-4 right-4 md:hidden pointer-events-auto"
+          >
+            <BaseButton
+              variant="glass"
+              :icon="Ellipsis"
+              @click.stop="openMenu"
+            />
+          </div>
+
+          <!-- A pointer has no swipe, so the arrows stay on the desktop. -->
+          <div
+            v-if="hasPrev"
+            class="absolute top-1/2 left-4 -translate-y-1/2 pointer-events-auto max-md:hidden"
+          >
+            <BaseButton
+              variant="glass"
+              :icon="ChevronLeft"
+              @click.stop="track.prev()"
+            />
+          </div>
+
+          <div
+            v-if="hasNext"
+            class="absolute top-1/2 right-4 -translate-y-1/2 pointer-events-auto max-md:hidden"
+          >
+            <BaseButton
+              variant="glass"
+              :icon="ChevronRight"
+              @click.stop="track.next()"
+            />
+          </div>
+
+          <div
+            class="absolute bottom-4 left-1/2 -translate-x-1/2 isolate text-on-ghost px-3 py-1 rounded-full text-sm pointer-events-auto"
             @click.stop
           >
+            <BaseGlass class="-z-10" />
             {{ currentIndex + 1 }} / {{ files.length }}
           </div>
         </div>
