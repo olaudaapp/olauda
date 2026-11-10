@@ -7,6 +7,8 @@ import i18n from '@/i18n';
 import { accountKeys } from '@/modules/account/utils/accountQueries';
 import { openAccountAction } from '@/modules/auth/utils/accountActions';
 
+const toast = useToast();
+
 /**
  * Shows what a finished account action changed. The authorization server
  * tells every open screen as well; this one updates without waiting for it.
@@ -16,7 +18,7 @@ import { openAccountAction } from '@/modules/auth/utils/accountActions';
 export async function accountActionFinished(action: string): Promise<void> {
   await queryClient.invalidateQueries({ queryKey: accountKeys.all });
   if (action === 'password') {
-    useToast().success(i18n.global.t('account.success.save_password'));
+    toast(i18n.global.t('account.success.save_password'));
   }
 }
 
@@ -37,7 +39,7 @@ export function useAccountAction() {
         await accountActionFinished(action);
       }
     } catch (err: unknown) {
-      useToast().error(
+      toast.error(
         apiErrorMessage(err, i18n.global.t('account.errors.start_change')),
       );
     } finally {

@@ -6,7 +6,6 @@ import { X } from '@lucide/vue';
 export interface Props {
   type?: 'button' | 'submit' | 'reset';
   variant?: 'action' | 'ghost' | 'danger' | 'success' | 'input' | 'glass';
-  on?: 'ghost' | 'action' | 'danger';
   full?: boolean;
   form?: boolean;
   icon?: Component;
@@ -17,17 +16,12 @@ export interface Props {
   loading?: boolean;
   disabled?: boolean;
   surface?: boolean;
-  /**
-   * Insets an action-coloured pill into a glass button, for one whose
-   * setting is on.
-   */
   highlighted?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   type: 'button',
   variant: 'ghost',
-  on: 'ghost',
   full: false,
   form: false,
   icon: undefined,
@@ -48,18 +42,10 @@ const iconSize = computed(
 );
 
 const classes = computed(() => {
-  const onClasses: Record<NonNullable<Props['on']>, string> = {
+  const variantClasses: Record<NonNullable<Props['variant']>, string> = {
     ghost: props.surface
       ? 'bg-ghost-hover hover-overlay text-on-ghost'
       : 'bg-transparent text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover',
-    action:
-      'bg-transparent text-on-action hover:bg-action-hover active:bg-action-hover',
-    danger:
-      'bg-transparent text-on-danger hover:bg-danger-highlight active:bg-danger-highlight',
-  };
-
-  const variantClasses: Record<NonNullable<Props['variant']>, string> = {
-    ghost: onClasses[props.on],
     input: [
       'bg-surface text-on-ghost border border-ghost-border',
       'shadow-input rounded-lg! px-3! py-2! w-full',
@@ -77,7 +63,6 @@ const classes = computed(() => {
       'bg-success text-on-success',
       'hover:bg-success-hover active:bg-success-hover',
     ].join(' '),
-    // The hover tint is a layer of its own, between the glass and the contents.
     glass: [
       'bg-transparent hover-overlay',
       props.highlighted ? 'text-on-action' : 'text-on-ghost',
@@ -129,7 +114,7 @@ defineExpose({
             ],
       size === 'lg' || size === 'xl' ? 'text-base/5' : 'text-sm/4',
     ]"
-    class="relative inline-flex items-center justify-center gap-2 rounded-full cursor-pointer select-none whitespace-nowrap transition-hover disabled:opacity-50 disabled:cursor-not-allowed touch-target after:min-w-12 after:min-h-12"
+    class="relative inline-flex items-center justify-center gap-2 rounded-full cursor-pointer select-none whitespace-nowrap transition-hover disabled:opacity-50 touch-target after:min-w-12 after:min-h-12"
     :aria-busy="loading"
     :aria-disabled="disabled"
   >

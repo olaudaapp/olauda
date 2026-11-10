@@ -90,14 +90,14 @@ onUnmounted(() => setReauthHandler(null));
 function onTaskFormSuccess() {
   const payload = taskForm.payload;
   if (payload && !payload.item && !payload.local) {
-    toast.success(t('tasks.success.create'));
+    toast(t('tasks.success.create'));
   }
   taskForm.close();
 }
 
 function onAnnouncementFormSuccess() {
   if (!announcementForm.payload?.local) {
-    toast.success(t('announcements.success.publish'));
+    toast(t('announcements.success.publish'));
   }
   announcementForm.close();
 }

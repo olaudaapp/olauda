@@ -32,10 +32,11 @@ const CANCELLED = 'access_denied';
 export function useOAuth() {
   const { t } = useI18n();
   const router = useRouter();
+  const toast = useToast();
 
   function showRedirectError(reason: string | null, fallbackKey: string): void {
     if (reason === CANCELLED) return;
-    useToast().error(t((reason && REASON_KEYS[reason]) || fallbackKey));
+    toast.error(t((reason && REASON_KEYS[reason]) || fallbackKey));
   }
 
   // Stripped through the router: a raw history.replaceState would be undone
@@ -58,7 +59,7 @@ export function useOAuth() {
     await stripParams(ACCOUNT_ACTION_PARAMS);
     if (outcome !== 'done') return;
     if (action === 'confirm') {
-      useToast().info(t('auth.notices.reauth_confirmed'));
+      toast(t('auth.notices.reauth_confirmed'));
     } else {
       await accountActionFinished(action);
     }

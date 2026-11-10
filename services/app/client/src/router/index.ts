@@ -20,6 +20,8 @@ import { startSignIn } from '@/modules/auth/utils/signIn';
 import { isNativeApp } from '@/api/platform';
 import { queryClient } from '@/api/queryClient';
 
+const toast = useToast();
+
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -454,11 +456,11 @@ function reloadOnNewBuild(path: string): void {
 async function joinPendingInvite(token: string): Promise<RouteLocationRaw> {
   const result = await acceptInvite(token);
   if (!result.ok) {
-    if (result.error) useToast().error(result.error);
+    if (result.error) toast.error(result.error);
     return { ...inviteRoute(token), replace: true };
   }
   if (result.alreadyMember) {
-    useToast().info(i18n.global.t('groups.notices.already_member'));
+    toast(i18n.global.t('groups.notices.already_member'));
   }
   // The guard sends a member who still has courses to pick to the setup.
   return {

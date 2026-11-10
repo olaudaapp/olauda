@@ -51,7 +51,7 @@ watch(
 
 <template>
   <div
-    class="note-section px-3 py-2 bg-surface border border-ghost-border rounded-xl flex justify-between gap-3"
+    class="note-section px-3 py-2 bg-surface rounded-xl flex justify-between gap-3"
   >
     <div class="w-full">
       <div class="text-on-ghost text-base font-bold">
@@ -73,7 +73,7 @@ watch(
           rows="1"
           :placeholder="t('tasks.notes.placeholder')"
           maxlength="2000"
-          class="w-full pb-2 border-b-2 shadow-none outline-none focus:border-b-4 border-on-ghost-subtle focus:border-on-ghost transition-[border,border-color] duration-200 ease-in-out resize-none overflow-hidden"
+          class="w-full pb-1 border-b-2 shadow-none outline-none border-on-ghost-subtle focus:border-focus transition-colors duration-200 resize-none overflow-hidden"
           @input="handleInput"
         />
         <BaseRow justify="end" class="mt-2 mb-1">

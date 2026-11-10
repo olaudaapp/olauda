@@ -89,7 +89,7 @@ async function handleJoin() {
 }
 
 async function openExistingGroup(groupId: string) {
-  toast.info(t('groups.notices.already_member'));
+  toast(t('groups.notices.already_member'));
   await router.replace({ name: 'group-dashboard', params: { groupId } });
 }
 

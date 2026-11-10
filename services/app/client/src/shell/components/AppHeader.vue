@@ -161,7 +161,6 @@ defineExpose({ groupButton: groupButtonRef });
       >
         <BaseButton
           variant="ghost"
-          on="ghost"
           :aria-label="t('common.actions.back')"
           :icon="ChevronLeft"
           @click="overlay.back"
@@ -291,7 +290,6 @@ defineExpose({ groupButton: groupButtonRef });
              here and brings it back once closed. -->
         <BaseButton
           variant="ghost"
-          on="ghost"
           :aria-label="t('search.title')"
           :icon="Search"
           :class="{ 'opacity-0': searchModal.isVisible }"

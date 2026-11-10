@@ -63,7 +63,6 @@ const { sessions, loading, loadFailed, reload, signingOutId, signOutSession } =
           >
             <BaseButton
               variant="ghost"
-              on="ghost"
               :icon="Trash2"
               class="self-start"
               :loading="signingOutId === session.familyId"

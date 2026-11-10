@@ -1,10 +1,16 @@
 import { reactive, readonly, ref } from 'vue';
 
-export type ToastType = 'success' | 'error' | 'info';
+/** An error stands out; every other toast is regular. */
+export type ToastType = 'regular' | 'error';
 
 export interface ToastProgress {
   current: number;
   total: number;
+}
+
+export interface ToastAction {
+  labelKey: string;
+  run: () => void;
 }
 
 export interface Toast {
@@ -13,12 +19,14 @@ export interface Toast {
   type: ToastType;
   duration: number;
   progress?: ToastProgress;
+  action?: ToastAction;
 }
 
 interface ToastOptions {
   type?: ToastType;
   duration?: number;
   progress?: ToastProgress;
+  action?: ToastAction;
 }
 
 type ToastPatch = Partial<Omit<Toast, 'id'>>;
@@ -98,9 +106,10 @@ function add(
   }
 
   const {
-    type = 'info',
+    type = 'regular',
     duration = defaultDurationFor(message),
     progress,
+    action,
   } = options;
 
   state.toasts.push({
@@ -109,6 +118,7 @@ function add(
     type,
     duration,
     progress,
+    action,
     remainingTime: duration,
   });
 
@@ -142,10 +152,9 @@ function update(id: number, patch: ToastPatch): void {
 function progress(
   message: string,
   total: number,
-  options: Omit<ToastOptions, 'progress' | 'duration'> = {},
+  options: Omit<ToastOptions, 'progress' | 'duration' | 'action'> = {},
 ): ProgressToast {
   const id = add(message, {
-    type: 'info',
     ...options,
     duration: 0,
     progress: { current: 0, total: Math.max(total, 0) },
@@ -169,8 +178,9 @@ function progress(
       update(id, {
         message: settledMessage,
         progress: undefined,
-        type: settledOptions.type ?? 'success',
+        type: settledOptions.type ?? 'regular',
         duration: settledOptions.duration ?? defaultDurationFor(settledMessage),
+        action: settledOptions.action,
       }),
     dismiss: () => dismiss(id),
   };
@@ -190,46 +200,32 @@ function dismiss(id: number): void {
 
 type Opts = Omit<ToastOptions, 'type'>;
 
-const success = (
-  message: string,
-  durationOrOpts?: number | Opts,
-  opts?: Opts,
-) => {
-  const options =
-    typeof durationOrOpts === 'number'
-      ? { duration: durationOrOpts, ...opts }
-      : durationOrOpts || {};
-  return add(message, { ...options, type: 'success' });
-};
+function adderOf(type: ToastType) {
+  return (message: string, durationOrOpts?: number | Opts, opts?: Opts) => {
+    const options =
+      typeof durationOrOpts === 'number'
+        ? { duration: durationOrOpts, ...opts }
+        : durationOrOpts || {};
+    return add(message, { ...options, type });
+  };
+}
 
-const error = (
-  message: string,
-  durationOrOpts?: number | Opts,
-  opts?: Opts,
-) => {
-  const options =
-    typeof durationOrOpts === 'number'
-      ? { duration: durationOrOpts, ...opts }
-      : durationOrOpts || {};
-  return add(message, { ...options, type: 'error' });
-};
+const error = adderOf('error');
 
-const info = (message: string, durationOrOpts?: number | Opts, opts?: Opts) => {
-  const options =
-    typeof durationOrOpts === 'number'
-      ? { duration: durationOrOpts, ...opts }
-      : durationOrOpts || {};
-  return add(message, { ...options, type: 'info' });
-};
+/**
+ * Shows a regular toast when called, `toast(message)`; its other kinds and
+ * the stack's controls hang off it, as in `toast.error(message)`.
+ */
+const toasts = readonly(state.toasts) as unknown as readonly Toast[];
+
+const toast = Object.assign(adderOf('regular'), {
+  error,
+  progress,
+  dismiss,
+  toasts,
+  setIsHovered,
+});
 
 export function useToast() {
-  return {
-    toasts: readonly(state.toasts) as unknown as readonly Toast[],
-    progress,
-    dismiss,
-    success,
-    error,
-    info,
-    setIsHovered,
-  };
+  return toast;
 }

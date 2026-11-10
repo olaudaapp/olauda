@@ -86,7 +86,7 @@ export function useTaskActions(groupId: string) {
 
     try {
       await report.mutateAsync({ itemId: task.id, reason });
-      toast.success(t('tasks.success.report'));
+      toast(t('tasks.success.report'));
     } catch (e) {
       toast.error(apiErrorMessage(e, t('tasks.errors.report')));
     }
@@ -106,7 +106,7 @@ export function useTaskActions(groupId: string) {
 
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast.success(t('common.success.copy_link'));
+      toast(t('common.success.copy_link'));
     } catch {
       toast.error(t('common.errors.copy_link'));
     }

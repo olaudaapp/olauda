@@ -165,7 +165,6 @@ function usageLabel(passkey: Passkey): string {
                 <BaseButton
                   type="submit"
                   variant="ghost"
-                  on="ghost"
                   :icon="Check"
                   :loading="saving"
                   :aria-label="t('common.actions.save')"
@@ -177,7 +176,6 @@ function usageLabel(passkey: Passkey): string {
               >
                 <BaseButton
                   variant="ghost"
-                  on="ghost"
                   :icon="X"
                   :aria-label="t('common.actions.cancel')"
                   @click="cancelRename"
@@ -201,7 +199,6 @@ function usageLabel(passkey: Passkey): string {
               >
                 <BaseButton
                   variant="ghost"
-                  on="ghost"
                   :icon="Pencil"
                   :aria-label="t('common.actions.rename')"
                   @click="startRename(passkey)"
@@ -213,7 +210,6 @@ function usageLabel(passkey: Passkey): string {
               >
                 <BaseButton
                   variant="ghost"
-                  on="ghost"
                   :icon="Trash2"
                   :loading="removingId === passkey.id"
                   :aria-label="t('common.actions.remove')"

@@ -20,7 +20,7 @@ export function useDeleteAccount(emit: {
     errorMsg.value = '';
     try {
       await unwrap(api.DELETE('/auth/me'));
-      toast.success(t('account.success.delete'));
+      toast(t('account.success.delete'));
       emit('deleted');
     } catch (e: unknown) {
       const msg = authErrorMessage(e, t('account.errors.delete'));

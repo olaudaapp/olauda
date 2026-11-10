@@ -74,7 +74,7 @@
     transparent
   );
 
-  --color-focus: var(--color-ghost);
+  --color-focus: var(--color-accent);
   --color-depth: oklch(0 0 0 / 25%);
 
   --font-sans: 'Inter', sans-serif;
@@ -105,7 +105,8 @@
     inset 0 -1px var(--color-ghost-border);
   --inset-shadow-drop-target: inset 0 0 16px 2px
     color-mix(in oklab, var(--color-accent) 45%, transparent);
-  --shadow-focus-ring: 0 0 0 3px var(--focus-ring-color, var(--color-cloud));
+  --shadow-focus-ring: 0 0 0 4px
+    color-mix(in oklab, var(--color-accent) 25%, transparent);
 
   --duration-hover: 100ms;
   --ease-hover: ease;
@@ -260,12 +261,9 @@
       transparent
     );
 
-    --color-focus: var(--color-ash);
     --color-depth: oklch(0 0 0 / 70%);
 
     --color-shadow-heavy: oklch(0 0 0 / 40%);
-    --shadow-focus-ring: 0 0 0 3px var(--color-graphite);
-    --focus-ring-color: var(--color-graphite);
   }
 
   ::-webkit-scrollbar {
