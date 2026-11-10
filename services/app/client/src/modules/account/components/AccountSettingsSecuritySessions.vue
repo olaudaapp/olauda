@@ -116,7 +116,6 @@ async function logoutAllOtherSessions() {
           :disabled="revokingAll"
           :loading="revokingAll"
           variant="ghost"
-          on="ghost"
           :icon="LogOut"
           @click="logoutAllOtherSessions"
         >
@@ -142,7 +141,6 @@ async function logoutAllOtherSessions() {
               >
                 <BaseButton
                   variant="ghost"
-                  on="ghost"
                   :icon="Trash2"
                   :loading="revokingId === session.familyId"
                   :aria-label="t('account.actions.sign_out_device')"

@@ -125,7 +125,7 @@ export function useAdminUserActions(user: Readonly<Ref<AdminUser | null>>) {
       errorKey: 'admin.users.errors.delete',
     });
     // The page is left, so the user no longer sees the account go.
-    if (done) toast.success(t('admin.users.success.delete'));
+    if (done) toast(t('admin.users.success.delete'));
     return done;
   }
 

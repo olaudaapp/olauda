@@ -146,7 +146,7 @@ function selectOption(value: string) {
 
     <span
       v-else-if="$slots.value"
-      class="flex items-center gap-1 shrink-0 text-on-ghost-muted"
+      class="flex items-center gap-1 shrink-0 text-on-ghost-muted text-base/5"
     >
       <slot name="value"></slot>
       <ChevronRight v-if="to" :size="20" />

@@ -24,7 +24,7 @@ function openAnnouncementForm() {
 // The list it lands in is on another page, so the toast confirms it.
 function onAnnouncementSaved() {
   announcementFormOpen.value = false;
-  toast.success(t('admin.announcements.success.save'));
+  toast(t('admin.announcements.success.save'));
 }
 </script>
 

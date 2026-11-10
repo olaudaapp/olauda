@@ -84,7 +84,7 @@ async function inviteAnotherPerson() {
     if (res.ok) {
       currentToken.value = res.token;
       copied.value = false;
-      toast.success(t('groups.success.invite_another_member'));
+      toast(t('groups.success.invite_another_member'));
     } else {
       toast.error(res.error);
     }

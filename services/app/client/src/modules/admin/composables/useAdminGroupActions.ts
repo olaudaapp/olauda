@@ -114,7 +114,7 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
       await deletion.mutateAsync(target.id);
       deleteModalOpen.value = false;
       // The page is left, so the user no longer sees the group go.
-      toast.success(t('admin.groups.success.delete'));
+      toast(t('admin.groups.success.delete'));
       return true;
     } catch (error) {
       toast.error(apiErrorMessage(error, t('groups.errors.delete')));

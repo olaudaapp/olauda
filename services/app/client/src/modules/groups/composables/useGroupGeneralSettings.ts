@@ -139,7 +139,7 @@ export function useGroupGeneralSettings() {
           params: { path: { group_id: groupId } },
         }),
       );
-      toast.success(t('groups.success.delete'));
+      toast(t('groups.success.delete'));
       return true;
     } catch (e) {
       toast.error(apiErrorMessage(e, t('groups.errors.delete')));

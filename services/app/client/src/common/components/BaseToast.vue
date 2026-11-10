@@ -10,22 +10,12 @@ import { useI18n } from 'vue-i18n';
 import { useEventListener } from '@vueuse/core';
 import { useToast, type Toast } from '@/common/composables/useToast';
 import { useToastSwipe } from '@/common/composables/useToastSwipe';
-import { Check, CircleX, Info, X } from '@lucide/vue';
+import { CircleX, X } from '@lucide/vue';
 
 const { toasts, dismiss, setIsHovered } = useToast();
 const { t } = useI18n();
 
-const ICONS = {
-  success: Check,
-  error: CircleX,
-  info: Info,
-};
-
-const ICON_COLORS: Record<string, string> = {
-  success: 'text-on-action bg-action',
-  error: 'text-on-danger bg-danger',
-  info: 'text-on-ghost bg-surface border border-ghost-border',
-};
+const isError = (toast: Toast) => toast.type === 'error';
 
 const VISIBLE_COUNT = 3;
 const GAP = 10;
@@ -202,14 +192,14 @@ function getToastStyle(index: number) {
     position: 'absolute',
     top: 0,
     zIndex: toasts.length - reversedIndex,
-    transition: `all ${TRANSITION_MS}ms cubic-bezier(0.16, 1, 0.3, 1)${swipeTransition(id)}`,
+    transition: `all ${TRANSITION_MS}ms cubic-bezier(0.16, 1, 0.3, 1), --toast-opacity ${TRANSITION_MS}ms cubic-bezier(0.16, 1, 0.3, 1)${swipeTransition(id)}`,
   };
 
   if (isExpanded.value) {
     return {
       ...baseStyle,
       transform: `${swipe}translateY(${expandedOffset}px) scale(1)`,
-      opacity: 1,
+      '--toast-opacity': 1,
       pointerEvents: 'auto',
     };
   }
@@ -218,7 +208,7 @@ function getToastStyle(index: number) {
     return {
       ...baseStyle,
       transform: `${swipe}translateY(${VISIBLE_COUNT * GAP}px) scale(${1 - VISIBLE_COUNT * 0.05})`,
-      opacity: 0,
+      '--toast-opacity': 0,
       pointerEvents: 'none',
     };
   }
@@ -226,7 +216,7 @@ function getToastStyle(index: number) {
   return {
     ...baseStyle,
     transform: `${swipe}translateY(${reversedIndex * GAP}px) scale(${1 - reversedIndex * 0.05})`,
-    opacity: 1,
+    '--toast-opacity': 1,
     pointerEvents: reversedIndex === 0 ? 'auto' : 'none',
   };
 }
@@ -279,13 +269,14 @@ const hitBoxHeight = computed(() => {
             v-for="(toast, index) in toasts"
             :key="toast.id"
             :ref="(el) => trackToast(toast.id, el)"
-            class="w-full flex items-start gap-2 p-1 rounded-[20px] text-base/none overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.12)] origin-top touch-pan-y"
-            :class="ICON_COLORS[toast.type]"
+            class="w-full flex items-start gap-2 p-1 rounded-[20px] text-base/none text-on-ghost origin-top touch-pan-y toast"
             :style="getToastStyle(index)"
             :role="toast.progress ? 'status' : 'alert'"
             :aria-atomic="true"
           >
+            <BaseGlass clouded rounded="[20px]" class="-z-10" />
             <span
+              v-if="toast.progress || isError(toast)"
               class="ml-1.5 my-1.5 shrink-0 flex items-center justify-center size-5"
             >
               <BaseSpinner
@@ -293,7 +284,7 @@ const hitBoxHeight = computed(() => {
                 size="20px"
                 color="currentColor"
               />
-              <component :is="ICONS[toast.type]" v-else :size="20" />
+              <CircleX v-else class="text-danger" :size="20" />
             </span>
 
             <div
@@ -321,6 +312,7 @@ const hitBoxHeight = computed(() => {
             <div
               v-else
               class="my-1.5 flex-1 min-w-0 overflow-hidden text-base leading-5 transition-[height] duration-400 ease-out-expo"
+              :class="{ 'ml-3': !isError(toast) }"
               :style="{ height: textHeight(toast.id) }"
             >
               <span
@@ -336,23 +328,23 @@ const hitBoxHeight = computed(() => {
             <BaseButton
               v-else
               size="sm"
-              :icon="X"
-              :on="
-                toast.type === 'success'
-                  ? 'action'
-                  : toast.type === 'error'
-                    ? 'danger'
-                    : 'ghost'
-              "
+              :icon="toast.action ? undefined : X"
               style="pointer-events: auto"
-              @click="dismiss(toast.id)"
-            />
+              @click="toast.action ? toast.action.run() : dismiss(toast.id)"
+            >
+              <!-- A conditional slot, so the X keeps its icon-only padding. -->
+              <template v-if="toast.action" #default>
+                {{ t(toast.action.labelKey) }}
+              </template>
+            </BaseButton>
             <div
-              class="absolute inset-0 pointer-events-none transition-opacity duration-400 ease-out-expo bg-depth"
+              class="absolute inset-0 rounded-[inherit] pointer-events-none transition-opacity duration-400 ease-out-expo bg-depth"
               :style="{
-                opacity: isExpanded
-                  ? 0
-                  : Math.min(1, (toasts.length - 1 - index) * 0.2),
+                opacity: `calc(var(--toast-opacity) * ${
+                  isExpanded
+                    ? 0
+                    : Math.min(1, (toasts.length - 1 - index) * 0.2)
+                })`,
               }"
             ></div>
           </div>
@@ -363,13 +355,30 @@ const hitBoxHeight = computed(() => {
 </template>
 
 <style scoped>
+/* A toast fades through this rather than its own opacity: opacity below 1 on
+   an ancestor of the glass cuts the glass off from the page behind it, so the
+   blur would only appear once the fade ended. It passes to the toast's parts
+   and the glass's layers instead. */
+@property --toast-opacity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+.toast > :not([data-glass]),
+.toast :deep([data-glass] > *) {
+  opacity: var(--toast-opacity);
+}
+
 .ease-out-expo {
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .toast-stack-enter-active,
 .toast-stack-leave-active {
-  transition: all 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    all 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    --toast-opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Toasts are placed by inline transforms that ease on their own. Without a
@@ -380,11 +389,11 @@ const hitBoxHeight = computed(() => {
 }
 
 .toast-stack-enter-from {
-  opacity: 0 !important;
+  --toast-opacity: 0 !important;
   transform: translateY(-24px) scale(0.9) !important;
 }
 
 .toast-stack-leave-to {
-  opacity: 0 !important;
+  --toast-opacity: 0 !important;
 }
 </style>

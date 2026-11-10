@@ -427,7 +427,6 @@ defineExpose({ menuEl: desktopMenuEl, startClose });
         >
           <BaseButton
             variant="ghost"
-            on="ghost"
             :icon="ChevronLeft"
             class="ml-1 w-fit"
             @click="popView"
