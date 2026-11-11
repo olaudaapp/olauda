@@ -61,6 +61,7 @@ declare module 'vue' {
     BaseTableWrapper: typeof import('./src/common/components/BaseTableWrapper.vue')['default']
     BaseTabs: typeof import('./src/common/components/BaseTabs.vue')['default']
     BaseToast: typeof import('./src/common/components/BaseToast.vue')['default']
+    BaseToastItem: typeof import('./src/common/components/BaseToastItem.vue')['default']
     BaseToggle: typeof import('./src/common/components/BaseToggle.vue')['default']
     BaseTooltip: typeof import('./src/common/components/BaseTooltip.vue')['default']
     BaseUnderlineTabs: typeof import('./src/common/components/BaseUnderlineTabs.vue')['default']
