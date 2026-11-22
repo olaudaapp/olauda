@@ -1,73 +1,16 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
-
-const FADE_WIDTH = 32;
+import { computed, ref } from 'vue';
+import { useScrollFade } from '@/common/composables/useScrollFade';
 
 const wrapperRef = ref<HTMLElement | null>(null);
-const showLeftFade = ref(false);
-const showRightFade = ref(false);
-
-function updateFade() {
-  const el = wrapperRef.value;
-  if (!el) return;
-  showLeftFade.value = el.scrollLeft > 1;
-  showRightFade.value = el.scrollWidth - el.scrollLeft - el.clientWidth > 1;
-}
-
-let ticking = false;
-function handleScroll() {
-  if (!ticking) {
-    requestAnimationFrame(() => {
-      updateFade();
-      ticking = false;
-    });
-    ticking = true;
-  }
-}
-
-const maskStyle = computed(() => {
-  const left = showLeftFade.value;
-  const right = showRightFade.value;
-  const fw = FADE_WIDTH;
-
-  let mask = 'none';
-  if (left && right) {
-    mask = `linear-gradient(to right, transparent 0px, black ${fw}px, black calc(100% - ${fw}px), transparent 100%)`;
-  } else if (left) {
-    mask = `linear-gradient(to right, transparent 0px, black ${fw}px)`;
-  } else if (right) {
-    mask = `linear-gradient(to left, transparent 0px, black ${fw}px)`;
-  }
-  return {
-    webkitMaskImage: mask,
-    maskImage: mask,
-  };
+const { fadeMask, onScroll: handleScroll } = useScrollFade(wrapperRef, {
+  axis: 'horizontal',
 });
 
-let resizeObserver: ResizeObserver | null = null;
-
-onMounted(() => {
-  updateFade();
-  window.addEventListener('resize', updateFade);
-
-  const el = wrapperRef.value;
-  if (el) {
-    resizeObserver = new ResizeObserver(() => {
-      updateFade();
-    });
-    resizeObserver.observe(el);
-    for (const child of el.children) {
-      resizeObserver.observe(child);
-    }
-  }
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateFade);
-  if (resizeObserver) {
-    resizeObserver.disconnect();
-  }
-});
+const maskStyle = computed(() => ({
+  webkitMaskImage: fadeMask.value,
+  maskImage: fadeMask.value,
+}));
 </script>
 
 <template>

@@ -1,16 +1,16 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT owner_id FROM groups WHERE id = $1",
+  "query": "SELECT id FROM users WHERE id = $1 FOR UPDATE",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "owner_id",
+        "name": "id",
         "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "groups",
-            "name": "owner_id"
+            "table": "users",
+            "name": "id"
           }
         }
       }
@@ -24,5 +24,5 @@
       false
     ]
   },
-  "hash": "c1e69ec3ce4bb6fe25a3eae7c51cf655c3429a60655908a41029e12c3fc286e1"
+  "hash": "a02948fc025de863ddadf3e2a61b998a2b0520acecb22e003c0b9fbb74314f6f"
 }

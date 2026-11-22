@@ -21,5 +21,8 @@ ENV PORT=3001
 
 COPY --from=builder /app/.output ./.output
 
+# The image's own unprivileged user: the server only reads its build.
+USER node
+
 EXPOSE 3001
 CMD ["node", ".output/server/index.mjs"]

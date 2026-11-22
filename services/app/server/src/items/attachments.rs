@@ -40,6 +40,10 @@ pub async fn of_items(
     cloudinary: &Cloudinary,
     item_ids: &[Uuid],
 ) -> AppResult<HashMap<Uuid, Vec<AttachmentDto>>> {
+    if item_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+
     let rows = sqlx::query!(
         r#"SELECT item_id, id, created_by, asset_id FROM item_attachments
            WHERE item_id = ANY($1)
@@ -107,6 +111,10 @@ pub async fn attach(
     uploader: Uuid,
     asset_ids: &[Uuid],
 ) -> AppResult<Vec<Uuid>> {
+    if asset_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+
     let mut unique = asset_ids.to_vec();
     unique.sort_unstable();
     unique.dedup();

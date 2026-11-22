@@ -217,7 +217,7 @@ pub async fn get_members(
 ) -> AppResult<Json<Vec<GroupMemberDto>>> {
     Ok(Json(
         GroupService::from_state(&s)
-            .list_members(tc.tenant_id, Caller::from_tenant(&tc))
+            .list_members(tc.tenant_id, tc.group_owner_id, Caller::from_tenant(&tc))
             .await?,
     ))
 }

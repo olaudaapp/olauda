@@ -1,20 +1,26 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app';
 
-defineProps<{ error: NuxtError }>();
+const props = defineProps<{ error: NuxtError }>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
 
-useSeoMeta({ title: () => `${t('pages.not_found.title')} — Olauda`, robots: 'noindex' });
+// Only a missing page is the visitor's link; anything else failed here.
+const kind = computed(() => (props.error.statusCode === 404 ? 'not_found' : 'server_error'));
+
+useSeoMeta({
+  title: () => `${t(`pages.${kind.value}.title`)} — Olauda`,
+  robots: 'noindex',
+});
 </script>
 
 <template>
   <NuxtLayout>
-    <PageIntro :title="t('not_found.title')" :lede="t('not_found.body')" />
+    <PageIntro :title="t(`${kind}.title`)" :lede="t(`${kind}.body`)" />
     <div class="page pt-10 pb-section">
       <BaseButton :href="localePath('index')" variant="action" size="lg">
-        {{ t('not_found.link') }}
+        {{ t(`${kind}.link`) }}
       </BaseButton>
     </div>
   </NuxtLayout>

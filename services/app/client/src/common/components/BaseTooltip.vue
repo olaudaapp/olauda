@@ -1,11 +1,6 @@
 <script setup lang="ts">
-import {
-  ref,
-  onMounted,
-  onBeforeUnmount,
-  computed,
-  type CSSProperties,
-} from 'vue';
+import { ref, onBeforeUnmount, computed, type CSSProperties } from 'vue';
+import { useEventListener } from '@vueuse/core';
 
 type Placement = 'top' | 'bottom' | 'left' | 'right';
 
@@ -106,18 +101,15 @@ const handleKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape' && isVisible.value) immediateHide();
 };
 
-onMounted(() => {
-  document.addEventListener('keydown', handleKeydown);
-  window.addEventListener('scroll', updatePosition, { passive: true });
-  window.addEventListener('resize', updatePosition);
-});
+// Only a tooltip on screen listens, so a page full of closed ones costs
+// nothing on every scroll.
+const visibleWindow = () => (isVisible.value ? window : null);
+const visibleDocument = () => (isVisible.value ? document : null);
+useEventListener(visibleDocument, 'keydown', handleKeydown);
+useEventListener(visibleWindow, 'scroll', updatePosition, { passive: true });
+useEventListener(visibleWindow, 'resize', updatePosition);
 
-onBeforeUnmount(() => {
-  document.removeEventListener('keydown', handleKeydown);
-  window.removeEventListener('scroll', updatePosition);
-  window.removeEventListener('resize', updatePosition);
-  immediateHide();
-});
+onBeforeUnmount(immediateHide);
 </script>
 
 <template>

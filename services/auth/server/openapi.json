@@ -1571,6 +1571,37 @@
         }
       }
     },
+    "/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Answers as soon as the server takes requests.",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/internal/auth/me": {
       "delete": {
         "tags": [
@@ -3268,6 +3299,17 @@
           "language": {
             "$ref": "#/components/schemas/Locale",
             "description": "The language the auth client shows, for the account's emails."
+          }
+        }
+      },
+      "HealthDto": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
           }
         }
       },

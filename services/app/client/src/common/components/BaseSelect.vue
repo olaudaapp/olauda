@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ComponentRootRef, MenuRef } from '@/common/types';
 import { ref, nextTick, computed, useAttrs } from 'vue';
 import { onClickOutside, useElementBounding } from '@vueuse/core';
 import { ChevronDown } from '@lucide/vue';
@@ -42,8 +43,8 @@ const emit = defineEmits<{
 }>();
 
 const isOpen = ref(false);
-const wrapperRef = ref<any>(null);
-const floatingRef = ref<any>(null);
+const wrapperRef = ref<ComponentRootRef | null>(null);
+const floatingRef = ref<MenuRef | null>(null);
 
 const triggerEl = computed(() => wrapperRef.value?.$el || null);
 const menuEl = computed(() => floatingRef.value?.menuEl || null);
@@ -76,7 +77,7 @@ const toggleMenu = async () => {
       await nextTick();
 
       if (floatingRef.value) {
-        const innerMenuEl = floatingRef.value.menuEl as HTMLElement;
+        const innerMenuEl = floatingRef.value.menuEl;
 
         const selectedElement = innerMenuEl?.querySelector(
           '[aria-checked="true"]',
@@ -110,7 +111,7 @@ const selectOption = (value: string) => {
 };
 
 onClickOutside(
-  wrapperRef,
+  triggerEl,
   () => {
     isOpen.value = false;
   },

@@ -11,7 +11,7 @@ import {
   isPasskeyDismissed,
   passkeyErrorMessage,
 } from '@/modules/auth/utils/passkeyErrors';
-import { useToast } from '@/common/composables/useToast';
+import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 
 export type PasskeyActionResult =
   | { ok: true }
@@ -38,17 +38,15 @@ function signalAcceptedPasskeys(list: PasskeyList): void {
  * is an account action at the authorization server.
  */
 export function usePasskeys() {
-  const toast = useToast();
   const queryClient = useQueryClient();
 
   const list = useQuery(passkeysQuery());
   const passkeys = computed(() => list.data.value?.passkeys ?? []);
 
   watch(list.data, (current) => current && signalAcceptedPasskeys(current));
-  watch(list.error, (error) => {
-    if (error)
-      toast.error(passkeyErrorMessage(error, 'account.errors.load_passkeys'));
-  });
+  useLoadErrorToast(list, (error) =>
+    passkeyErrorMessage(error, 'account.errors.load_passkeys'),
+  );
 
   const changed = () =>
     queryClient.invalidateQueries({ queryKey: accountKeys.all });

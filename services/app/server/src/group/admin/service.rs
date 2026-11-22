@@ -152,6 +152,14 @@ fn non_blank(text: Option<String>) -> Option<String> {
     text.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty())
 }
 
+/// Whether a room or subject typed into the schedule is more than it can show:
+/// too long once trimmed, or holding control characters (Postgres rejects NUL).
+fn unfit_schedule_text(text: Option<&str>) -> bool {
+    text.map(str::trim).is_some_and(|t| {
+        t.chars().count() > MAX_SCHEDULE_TEXT_CHARS || t.chars().any(char::is_control)
+    })
+}
+
 /// Bounds the free-form parts of a substitution to what the schedule can show,
 /// and rejects one that would leave the lesson as it is.
 fn validate_schedule_sub(dto: ScheduleSubDto) -> AppResult<ScheduleSubDto> {
@@ -160,16 +168,12 @@ fn validate_schedule_sub(dto: ScheduleSubDto) -> AppResult<ScheduleSubDto> {
         room: non_blank(dto.room),
         ..dto
     };
-    let too_long = |text: &Option<String>| {
-        text.as_deref()
-            .is_some_and(|t| t.chars().count() > MAX_SCHEDULE_TEXT_CHARS)
-    };
 
     if dto.day.is_some_and(|day| !(1..=5).contains(&day))
         || dto.slot.is_some_and(|slot| slot < 1)
         || dto.duration.is_some_and(|duration| duration < 1)
-        || too_long(&dto.subject)
-        || too_long(&dto.room)
+        || unfit_schedule_text(dto.subject.as_deref())
+        || unfit_schedule_text(dto.room.as_deref())
     {
         return Err(AppError::bad_request(
             "The substitution does not fit the school week or its texts are too long.",
@@ -712,69 +716,43 @@ impl GroupAdminService {
         // One transaction, so a refused avatar leaves the name unchanged too.
         let mut tx = self.db.begin().await?;
 
-        if let Some(enabled) = dalton_enabled {
-            sqlx::query!(
-                r#"UPDATE groups SET dalton_enabled = $1 WHERE id = $2"#,
-                enabled,
-                tenant_id
-            )
-            .execute(&mut *tx)
-            .await?;
-
-            // The pseudo-subject disappears with the setting, so its lessons
-            // cannot outlive it. Dalton subject flags stay for a re-enable.
-            if !enabled {
-                sqlx::query!(
-                    r#"DELETE FROM schedules WHERE tenant_id = $1 AND is_dalton"#,
-                    tenant_id
-                )
-                .execute(&mut *tx)
-                .await?;
-            }
+        // The previous picture is left to the asset sweep.
+        if let Some(Some(avatar_id)) = avatar_id {
+            claim(&mut tx, &[avatar_id], AssetPurpose::GroupAvatar, user_id).await?;
         }
 
-        if let Some(group_type) = group_type {
-            sqlx::query!(
-                r#"UPDATE groups SET group_type = $1 WHERE id = $2"#,
-                group_type as GroupType,
-                tenant_id
-            )
-            .execute(&mut *tx)
-            .await?;
-        }
+        // Settings left out keep their value. A region and a picture can be
+        // cleared, so whether they changed travels apart from their value.
+        let region = holiday_region.as_ref().and_then(Option::as_ref);
+        sqlx::query!(
+            r#"UPDATE groups
+               SET dalton_enabled = COALESCE($2, dalton_enabled),
+                   group_type = COALESCE($3, group_type),
+                   holiday_country = CASE WHEN $4 THEN $5 ELSE holiday_country END,
+                   holiday_subdivision = CASE WHEN $4 THEN $6 ELSE holiday_subdivision END,
+                   holiday_group = CASE WHEN $4 THEN $7 ELSE holiday_group END,
+                   name = COALESCE($8, name),
+                   avatar_id = CASE WHEN $9 THEN $10 ELSE avatar_id END
+               WHERE id = $1"#,
+            tenant_id,
+            dalton_enabled,
+            group_type as Option<GroupType>,
+            holiday_region.is_some(),
+            region.map(HolidayRegion::country),
+            region.and_then(HolidayRegion::subdivision),
+            region.and_then(HolidayRegion::group),
+            name.map(DisplayName::as_str),
+            avatar_id.is_some(),
+            avatar_id.flatten(),
+        )
+        .execute(&mut *tx)
+        .await?;
 
-        if let Some(region) = &holiday_region {
+        // The pseudo-subject disappears with the setting, so its lessons
+        // cannot outlive it. Dalton subject flags stay for a re-enable.
+        if dalton_enabled == Some(false) {
             sqlx::query!(
-                r#"UPDATE groups
-                   SET holiday_country = $1, holiday_subdivision = $2, holiday_group = $3
-                   WHERE id = $4"#,
-                region.as_ref().map(HolidayRegion::country),
-                region.as_ref().and_then(HolidayRegion::subdivision),
-                region.as_ref().and_then(HolidayRegion::group),
-                tenant_id
-            )
-            .execute(&mut *tx)
-            .await?;
-        }
-
-        if let Some(name) = name {
-            sqlx::query!(
-                r#"UPDATE groups SET name = $1 WHERE id = $2"#,
-                name.as_str(),
-                tenant_id
-            )
-            .execute(&mut *tx)
-            .await?;
-        }
-
-        if let Some(avatar_id) = avatar_id {
-            // The previous picture is left to the asset sweep.
-            if let Some(avatar_id) = avatar_id {
-                claim(&mut tx, &[avatar_id], AssetPurpose::GroupAvatar, user_id).await?;
-            }
-            sqlx::query!(
-                r#"UPDATE groups SET avatar_id = $1 WHERE id = $2"#,
-                avatar_id,
+                r#"DELETE FROM schedules WHERE tenant_id = $1 AND is_dalton"#,
                 tenant_id
             )
             .execute(&mut *tx)
@@ -1139,9 +1117,9 @@ impl GroupAdminService {
                 ));
             }
 
-            if lesson.room.as_deref().is_some_and(|room| room.len() > 100) {
+            if unfit_schedule_text(lesson.room.as_deref()) {
                 return Err(AppError::bad_request(
-                    "Room names may not exceed 100 characters.",
+                    "Room names may not exceed 100 characters or contain control characters.",
                 ));
             }
 
@@ -1386,15 +1364,22 @@ impl GroupAdminService {
     }
 
     pub async fn delete_schedule_sub(&self, tenant_id: Uuid, id: Uuid) -> AppResult<()> {
-        sqlx::query!(
+        let mut tx = self.db.begin().await?;
+
+        let deleted = sqlx::query!(
             r#"DELETE FROM schedule_subs WHERE id = $1 AND tenant_id = $2"#,
             id,
             tenant_id
         )
-        .execute(&self.db)
-        .await?;
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
+        if deleted == 0 {
+            return Err(AppError::not_found("Substitution not found"));
+        }
 
-        publish(&self.db, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
+        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
+        tx.commit().await?;
 
         Ok(())
     }

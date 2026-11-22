@@ -1,7 +1,10 @@
 use super::handlers::*;
 use crate::{common::rate_limit, state::AppState};
 use std::time::Duration;
-use utoipa_axum::{router::OpenApiRouter, routes};
+use utoipa_axum::{
+    router::{OpenApiRouter, UtoipaMethodRouterExt},
+    routes,
+};
 
 pub fn router() -> OpenApiRouter<AppState> {
     // Every sign-in passes both once; the burst covers a class signing in at
@@ -13,7 +16,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 
     OpenApiRouter::new()
         .merge(sign_in)
-        .routes(routes!(refresh))
+        .routes(routes!(refresh).layer(rate_limit::per_visit()))
         .routes(routes!(logout))
         .routes(routes!(get_me))
 }

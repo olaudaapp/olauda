@@ -10,6 +10,7 @@ use crate::{
 };
 use serde_json::json;
 use sqlx::PgPool;
+use std::collections::HashSet;
 use uuid::Uuid;
 
 pub struct UserService {
@@ -126,18 +127,31 @@ impl UserService {
     ) -> AppResult<()> {
         let (subject_ids, course_ids): (Vec<Uuid>, Vec<Uuid>) = courses.iter().copied().unzip();
 
+        // A member takes one course per subject.
+        let distinct_subjects: HashSet<Uuid> = subject_ids.iter().copied().collect();
+        if distinct_subjects.len() != subject_ids.len() {
+            return Err(AppError::bad_request("Invalid course selection."));
+        }
+
+        let mut tx = self.db.begin().await?;
+
+        // Checked inside the transaction, which locks the courses, so none is
+        // deleted between the check and the insert.
         if !courses.is_empty() {
             let valid_count = sqlx::query_scalar!(
-                r#"SELECT COUNT(*)
-                   FROM unnest($1::uuid[], $2::uuid[]) AS t(subject_id, course_id)
-                   JOIN courses c ON c.id = t.course_id AND c.subject_id = t.subject_id
-                   JOIN subjects s ON s.id = t.subject_id
-                   WHERE s.tenant_id = $3"#,
+                r#"SELECT COUNT(*) FROM (
+                       SELECT c.id
+                       FROM unnest($1::uuid[], $2::uuid[]) AS t(subject_id, course_id)
+                       JOIN courses c ON c.id = t.course_id AND c.subject_id = t.subject_id
+                       JOIN subjects s ON s.id = t.subject_id
+                       WHERE s.tenant_id = $3
+                       FOR SHARE OF c
+                   ) AS valid"#,
                 &subject_ids,
                 &course_ids,
                 tenant_id
             )
-            .fetch_one(&self.db)
+            .fetch_one(&mut *tx)
             .await?
             .unwrap_or(0);
 
@@ -145,8 +159,6 @@ impl UserService {
                 return Err(AppError::bad_request("Invalid course selection."));
             }
         }
-
-        let mut tx = self.db.begin().await?;
 
         sqlx::query!(
             r#"UPDATE user_roles SET done_course_setup = true

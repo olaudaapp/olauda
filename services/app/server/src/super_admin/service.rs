@@ -1033,14 +1033,7 @@ impl SuperAdminService {
 
         let mut tx = self.db.begin().await?;
 
-        let owns_group = sqlx::query_scalar!(
-            r#"SELECT EXISTS (SELECT 1 FROM groups WHERE owner_id = $1) AS "exists!""#,
-            target_id
-        )
-        .fetch_one(&mut *tx)
-        .await?;
-
-        if owns_group {
+        if users::lock_and_check_owns_group(&mut tx, target_id).await? {
             return Err(AppError::bad_request(
                 "User owns groups and cannot be deleted.",
             ));

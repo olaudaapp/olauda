@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n';
 import { formatDate } from '@/common/utils/formatDate';
 import { useToast } from '@/common/composables/useToast';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import { apiErrorMessage } from '@/api/errors';
 import AccountSessionRow from '@/modules/account/components/AccountSessionRow.vue';
 import {
   accountKeys,
@@ -29,7 +30,9 @@ const {
   refetch: fetchSessions,
 } = query;
 
-useLoadErrorToast(query, () => t('account.errors.load_sessions'));
+useLoadErrorToast(query, (err) =>
+  apiErrorMessage(err, t('account.errors.load_sessions')),
+);
 
 const sessions = computed(() => data.value?.sessions ?? []);
 
@@ -47,7 +50,8 @@ const revoke = useMutation({
         params: { path: { family_id: session.familyId } },
       }),
     ),
-  onError: () => toast.error(t('account.errors.sign_out_device')),
+  onError: (err) =>
+    toast.error(apiErrorMessage(err, t('account.errors.sign_out_device'))),
   onSettled: sessionsChanged,
 });
 const revokingId = computed(() =>
@@ -56,7 +60,8 @@ const revokingId = computed(() =>
 
 const revokeOthers = useMutation({
   mutationFn: () => unwrap(api.POST('/auth/logout-others')),
-  onError: () => toast.error(t('account.errors.sign_out_others')),
+  onError: (err) =>
+    toast.error(apiErrorMessage(err, t('account.errors.sign_out_others'))),
   onSettled: sessionsChanged,
 });
 const revokingAll = revokeOthers.isPending;

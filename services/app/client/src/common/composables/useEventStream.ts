@@ -78,7 +78,10 @@ export function useEventStream(
 
   function scheduleReconnect(refused: boolean): void {
     disconnect();
-    retryTimer = setTimeout(() => void reconnect(refused), retryDelay);
+    // Somewhere between half and all of the delay, so the clients a restart
+    // cut off do not all come back in the same instant.
+    const delay = retryDelay * (0.5 + Math.random() / 2);
+    retryTimer = setTimeout(() => void reconnect(refused), delay);
     retryDelay = Math.min(retryDelay * 2, RETRY_MAX_DELAY_MS);
   }
 

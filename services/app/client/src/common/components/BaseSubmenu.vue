@@ -5,7 +5,8 @@ const activeTrigger = ref<HTMLElement | null>(null);
 </script>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, inject } from 'vue';
+import type { MenuRef } from '@/common/types';
+import { computed, onBeforeUnmount, inject, useId } from 'vue';
 import { useEventListener, useWindowSize } from '@vueuse/core';
 import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
 import type { Component } from 'vue';
@@ -18,14 +19,14 @@ const props = defineProps<{
 }>();
 
 const triggerRef = ref<HTMLElement | null>(null);
-const menuComponentRef = ref<any>(null);
+const menuComponentRef = ref<MenuRef | null>(null);
 const menuRef = computed(() => menuComponentRef.value?.menuEl || null);
 
 const sheetCtx = inject(MENU_SHEET_KEY, undefined);
 const { width: vw } = useWindowSize();
 const isMobile = computed(() => vw.value < 768 && !!sheetCtx);
 
-const submenuId = `sub-${Math.random().toString(36).slice(2, 9)}`;
+const submenuId = `sub-${useId()}`;
 const isMobileActive = computed(
   () => sheetCtx?.activeViewId.value === submenuId,
 );
@@ -47,9 +48,10 @@ function onMouseEnter() {
   }
 }
 
-useEventListener(document, 'mouseover', (e: MouseEvent) => {
-  if (!isOpen.value) return;
+// Only an open submenu listens on the whole document.
+const documentWhileOpen = () => (isOpen.value ? document : null);
 
+useEventListener(documentWhileOpen, 'mouseover', (e: MouseEvent) => {
   const target = e.target as HTMLElement;
   if (triggerRef.value?.contains(target) || menuRef.value?.contains(target)) {
     return;
@@ -63,9 +65,7 @@ useEventListener(document, 'mouseover', (e: MouseEvent) => {
   }
 });
 
-useEventListener(document, 'focusin', (e: FocusEvent) => {
-  if (!isOpen.value) return;
-
+useEventListener(documentWhileOpen, 'focusin', (e: FocusEvent) => {
   const target = e.target as HTMLElement;
   if (triggerRef.value?.contains(target) || menuRef.value?.contains(target)) {
     return;

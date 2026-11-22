@@ -91,8 +91,15 @@ impl ReauthService {
         credential: &PublicKeyCredential,
         client: &ClientInfo,
     ) -> AppResult<()> {
+        let rejection = SecurityEvent::new(SecurityEventKind::ReauthFailed)
+            .user(user.user_id)
+            .client(client)
+            .metadata(json!({
+                "method": SignInMethod::Passkey.as_str(),
+                "reason": "passkey_rejected",
+            }));
         PasskeyService::from_state(&self.state)
-            .finish_bound_authentication(user.user_id, challenge_id, credential)
+            .finish_bound_authentication(user.user_id, challenge_id, credential, rejection)
             .await?;
 
         self.confirm(user.user_id, user.session_id, SignInMethod::Passkey, client)

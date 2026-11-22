@@ -56,8 +56,27 @@
 	import upstream olauda-app-client:80
 }
 
-# The homepage sends a request to www. on to the bare domain itself.
+# The headers the app's and the auth client's nginx send themselves. No
+# Content-Security-Policy: Nuxt renders inline scripts into every page.
+(homepage_security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+	}
+}
+
+# The site has one address: www. sends the same page on to the bare domain,
+# so links, bookmarks and search engines agree on it. Only the homepage's own
+# domains reach this block, so the target is always one of them.
 {$HOMEPAGE_DOMAINS} {
+	import homepage_security_headers
+
+	@www header_regexp www Host ^www\.(.+)$
+	redir @www https://{re.www.1}{uri} permanent
+
 	# The server and the web app's nginx compress their own responses.
 	encode zstd gzip
 	import upstream olauda-homepage:3001

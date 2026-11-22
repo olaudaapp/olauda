@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import type { MenuRef } from '@/common/types';
 import { Upload, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
@@ -17,6 +18,9 @@ const props = defineProps<{
 const emit = defineEmits(['cancel', 'upload', 'delete']);
 
 const menuRef = ref<HTMLElement | null>(null);
+function bindMenu(el: unknown) {
+  menuRef.value = (el as MenuRef | null)?.menuEl ?? null;
+}
 
 const virtualElement = computed(() => {
   const x = props.x;
@@ -57,10 +61,10 @@ const contextMenuStyles = computed(() => ({
          button. On a phone that menu is a sheet, which has its own backdrop to
          lift along, so it takes the elevation as a prop. -->
     <BaseMenu
-      :ref="(el: any) => (menuRef = el?.menuEl)"
+      :ref="bindMenu"
       :open="visible"
       elevated
-      class="fixed! z-[100003]! min-w-45"
+      class="fixed! z-[var(--z-over-viewer-backdrop)]! min-w-45"
       :style="contextMenuStyles"
       @close="emit('cancel')"
     >

@@ -188,6 +188,7 @@
     "rename_passkey": "Der Passkey konnte nicht umbenannt werden.",
     "remove_passkey": "Der Passkey konnte nicht entfernt werden.",
     "load_sessions": "Deine angemeldeten Geräte konnten nicht geladen werden.",
+    "load_connected_accounts": "Deine verbundenen Konten konnten nicht geladen werden.",
     "sign_out_device": "Das Gerät konnte nicht abgemeldet werden.",
     "sign_out_others": "Die anderen Geräte konnten nicht abgemeldet werden.",
     "export_data": "Deine Daten konnten nicht exportiert werden.",

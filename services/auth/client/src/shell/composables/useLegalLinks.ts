@@ -19,10 +19,12 @@ const LEGAL_PATHS: Record<string, Record<LegalPage, string>> = {
   },
 };
 
-const HOMEPAGE_URL = (import.meta.env.VITE_HOMEPAGE_URL as string).replace(
-  /\/$/,
-  '',
-);
+// A build without the variable still links to the live legal pages instead
+// of failing as the module loads.
+const HOMEPAGE_URL = (
+  (import.meta.env.VITE_HOMEPAGE_URL as string | undefined) ||
+  'https://olauda.com'
+).replace(/\/$/, '');
 
 export function useLegalLinks() {
   const { locale } = useI18n();

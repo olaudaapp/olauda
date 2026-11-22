@@ -20,6 +20,16 @@ BACKUP_S3_REGION="${BACKUP_S3_REGION:-auto}"
 BACKUP_S3_PREFIX="${BACKUP_S3_PREFIX:-olauda-analytics}"
 BACKUP_TIME="${BACKUP_TIME:-04:00}"
 BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-28}"
+# Checked at start: a time `date` cannot read would only fail at the first
+# scheduled run, leaving the stack up without a single backup.
+if ! [[ "$BACKUP_TIME" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]]; then
+    echo "BACKUP_TIME must be HH:MM in UTC, not '${BACKUP_TIME}'." >&2
+    exit 2
+fi
+if ! [[ "$BACKUP_RETENTION_DAYS" =~ ^[1-9][0-9]*$ ]]; then
+    echo "BACKUP_RETENTION_DAYS must be a whole number of days." >&2
+    exit 2
+fi
 
 # rclone reads its remotes from the environment: `store` is the bucket,
 # `vault` encrypts what goes into it. File names stay readable, so backups
@@ -90,7 +100,10 @@ restore() {
     trap 'rm -f "${dump:-}"; trap - RETURN' RETURN
 
     rclone copyto "vault:${name}" "$dump" || return 1
-    pg_restore --clean --if-exists --no-owner --dbname="$DATABASE_URL" "$dump" || return 1
+    # One transaction, stopping at the first error: a restore either replaces
+    # the whole database or leaves it as it was.
+    pg_restore --clean --if-exists --no-owner --single-transaction --exit-on-error \
+        --dbname="$DATABASE_URL" "$dump" || return 1
     log "Restored ${name}."
 }
 

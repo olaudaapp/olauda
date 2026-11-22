@@ -116,6 +116,14 @@ pub fn group_creation() -> ClientRateLimit {
     per_client(10, Duration::from_secs(6 * 60))
 }
 
+/// Routes every open app calls once per visit or every few minutes: renewing
+/// the web session (which asks the authorization server), accepting an
+/// invite and logging an app open. The burst covers a class doing it at the
+/// start of a lesson behind one address; a script gets two a second.
+pub fn per_visit() -> ClientRateLimit {
+    per_client(60, Duration::from_millis(500))
+}
+
 /// Every report lands in the superadmins' queue, which a flood would bury.
 pub fn reports() -> ClientRateLimit {
     per_client(10, Duration::from_secs(60))

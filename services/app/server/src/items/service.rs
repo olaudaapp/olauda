@@ -21,6 +21,16 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 const TITLE_MAX_CHARS: usize = 60;
+const DESCRIPTION_MAX_CHARS: usize = 1000;
+
+/// A description as stored: blank text clears it.
+fn parse_description(raw: &str) -> AppResult<String> {
+    Ok(
+        DisplayText::parse_optional(Some(raw), DESCRIPTION_MAX_CHARS, "description")?
+            .map(|text| text.as_str().to_owned())
+            .unwrap_or_default(),
+    )
+}
 
 /// A task's subject once it is known to exist in the task's group.
 enum ItemSubject {
@@ -376,6 +386,7 @@ impl ItemsService {
         dto: &CreateItemDto,
     ) -> AppResult<Uuid> {
         let title = DisplayName::parse(&dto.title, TITLE_MAX_CHARS, "title")?;
+        let description = parse_description(dto.description.as_deref().unwrap_or(""))?;
         let due_date = dto.due_date;
 
         let attachment_ids = dto.attachment_ids.as_slice();
@@ -442,7 +453,7 @@ impl ItemsService {
                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id"#,
             dto.r#type.as_str(), title.as_str(),
             subject.subject_id(), subject.course_id(), subject.custom_name(),
-            dto.description.as_deref().unwrap_or("").trim(),
+            description,
             due_date,
             actor.user_id, tenant_id
         )
@@ -487,6 +498,11 @@ impl ItemsService {
             .as_deref()
             .map(|t| DisplayName::parse(t, TITLE_MAX_CHARS, "title"))
             .transpose()?;
+        let description = dto
+            .description
+            .as_deref()
+            .map(parse_description)
+            .transpose()?;
         let subject = match &dto.subject {
             Some(subject) => Some(self.resolve_subject(tenant_id, subject).await?),
             None => None,
@@ -508,51 +524,29 @@ impl ItemsService {
             return Err(AppError::forbidden("Not allowed to edit this item."));
         }
 
-        if let Some(title) = &title {
-            sqlx::query!(
-                r#"UPDATE items SET title = $1 WHERE id = $2"#,
-                title.as_str(),
-                id
-            )
-            .execute(&mut *tx)
-            .await?;
-        }
-
-        if let Some(subject) = &subject {
-            sqlx::query!(
-                r#"UPDATE items SET subject_id = $1, course_id = $2, custom_subject = $3 WHERE id = $4"#,
-                subject.subject_id(),
-                subject.course_id(),
-                subject.custom_name(),
-                id
-            )
-            .execute(&mut *tx)
-            .await?;
-        }
-
-        if let Some(ref desc) = dto.description {
-            sqlx::query!(
-                r#"UPDATE items SET description = $1 WHERE id = $2"#,
-                desc.trim(),
-                id
-            )
-            .execute(&mut *tx)
-            .await?;
-        }
-
-        if let Some(due_date) = dto.due_date {
-            sqlx::query!(
-                r#"UPDATE items SET due_date = $1 WHERE id = $2"#,
-                due_date,
-                id
-            )
-            .execute(&mut *tx)
-            .await?;
-        }
-
-        sqlx::query!(r#"UPDATE items SET updated_at = now() WHERE id = $1"#, id)
-            .execute(&mut *tx)
-            .await?;
+        // Fields left out keep their value; a subject replaces all three of
+        // its columns, since a custom subject clears the group's and back.
+        sqlx::query!(
+            r#"UPDATE items
+               SET title = COALESCE($2, title),
+                   subject_id = CASE WHEN $3 THEN $4 ELSE subject_id END,
+                   course_id = CASE WHEN $3 THEN $5 ELSE course_id END,
+                   custom_subject = CASE WHEN $3 THEN $6 ELSE custom_subject END,
+                   description = COALESCE($7, description),
+                   due_date = COALESCE($8, due_date),
+                   updated_at = now()
+               WHERE id = $1"#,
+            id,
+            title.as_ref().map(DisplayName::as_str),
+            subject.is_some(),
+            subject.as_ref().and_then(|s| s.subject_id()),
+            subject.as_ref().and_then(|s| s.course_id()),
+            subject.as_ref().and_then(|s| s.custom_name()),
+            description,
+            dto.due_date,
+        )
+        .execute(&mut *tx)
+        .await?;
 
         sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:update', $2)"#,

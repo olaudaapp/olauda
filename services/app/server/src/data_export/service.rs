@@ -290,11 +290,12 @@ impl DataExportService {
         })
         .collect();
 
-        // Task snapshots name their author by email only.
+        // Task snapshots name their author by email only. Containment, so
+        // the GIN index on `details` finds them.
         let reports_about_you = sqlx::query!(
             r#"SELECT report_type, reported_at, details
                FROM reports
-               WHERE details->>'creatorEmail' = $1
+               WHERE details @> jsonb_build_object('creatorEmail', $1::text)
                ORDER BY reported_at"#,
             account.email
         )

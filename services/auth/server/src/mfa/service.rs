@@ -109,14 +109,20 @@ impl MfaService {
         code: &str,
         client: &ClientInfo,
     ) -> AppResult<RecoveryCodesDto> {
+        let mut tx = self.db.begin().await?;
+
+        // The account's row lock makes parallel confirmations take turns: the
+        // first one uses up the pending secret, so the next finds none and
+        // cannot replace the recovery codes the first one handed out.
         let pending = sqlx::query!(
             r#"SELECT p.encrypted_secret, u.email
                FROM mfa_pending_secrets p
                JOIN accounts u ON u.id = p.user_id
-               WHERE p.user_id = $1 AND p.expires_at > now()"#,
+               WHERE p.user_id = $1 AND p.expires_at > now() AND NOT u.mfa_enabled
+               FOR UPDATE OF u"#,
             user_id
         )
-        .fetch_optional(&self.db)
+        .fetch_optional(&mut *tx)
         .await?
         .ok_or_else(invalid_code)?;
 
@@ -132,8 +138,6 @@ impl MfaService {
         let step = totp
             .matching_step(code, now_secs())
             .ok_or_else(invalid_code)?;
-
-        let mut tx = self.db.begin().await?;
 
         // The confirming code counts as used, so it cannot sign in afterwards.
         sqlx::query!(

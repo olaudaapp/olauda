@@ -35,8 +35,15 @@ jobs:
           filters: |
             server: ["services/geoip/server/**"]
 
-  build-server:
+  ci:
     needs: changes
+    if: needs.changes.outputs.server == 'true'
+    uses: ./.github/workflows/ci.yaml
+    permissions:
+      contents: read
+
+  build-server:
+    needs: [changes, ci]
     if: needs.changes.outputs.server == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:

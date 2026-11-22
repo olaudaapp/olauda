@@ -21,7 +21,7 @@ use axum::{
     Json,
     extract::{Query, State},
     http::StatusCode,
-    response::Redirect,
+    response::{IntoResponse, Redirect, Response},
 };
 use axum_extra::extract::{
     CookieJar,
@@ -248,12 +248,23 @@ pub async fn refresh(
     State(state): State<AppState>,
     client: ClientInfo,
     jar: CookieJar,
-) -> AppResult<StatusCode> {
-    let token = web_session::cookie_token(&jar)
-        .ok_or_else(|| AppError::Unauthorized("No session.".into()))?;
+) -> Response {
+    let Some(token) = web_session::cookie_token(&jar) else {
+        return AppError::Unauthorized("No session.".into()).into_response();
+    };
 
-    web_session::refresh(&state, token, &client).await?;
-    Ok(StatusCode::NO_CONTENT)
+    match web_session::refresh(&state, token, &client).await {
+        // The cookie lives as long as the session, which every refresh
+        // extends, so it is set anew with the renewed lifetime.
+        Ok(()) => {
+            let renewed = web_session::cookie(token.to_owned());
+            (jar.add(renewed), StatusCode::NO_CONTENT).into_response()
+        }
+        // The session expired or ended for good, so the browser stops sending
+        // its cookie instead of being turned away on every request.
+        Err(e @ AppError::Unauthorized(_)) => (jar.add(web_session::removal()), e).into_response(),
+        Err(e) => e.into_response(),
+    }
 }
 
 /// Ends the web session here and at the authorization server. The browser

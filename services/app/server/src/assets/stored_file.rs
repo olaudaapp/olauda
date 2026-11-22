@@ -58,6 +58,10 @@ pub async fn load<'e>(
     db: impl PgExecutor<'e>,
     asset_ids: &[Uuid],
 ) -> AppResult<HashMap<Uuid, StoredFile>> {
+    if asset_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+
     // The joins on the same table hide from sqlx which columns are required,
     // so they are named explicitly.
     let rows = sqlx::query!(

@@ -14,7 +14,7 @@ FROM chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --recipe-path recipe.json
 COPY . .
-RUN cargo build --release --bin geoip-server
+RUN cargo build --release --locked --bin geoip-server
 
 FROM debian:bookworm-slim AS runtime
 WORKDIR /app

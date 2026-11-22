@@ -50,7 +50,7 @@
   },
   "empty": {
     "title": "No Tasks",
-    "description": "Add a task or reset the filters.",
+    "description": "Tasks you add show up here.",
     "description_read_only": "Tasks added to the group show up here.",
     "description_filtered": "No tasks match the current view. Change the filters or add a task.",
     "description_filtered_read_only": "No tasks match the current view. Change the filters."

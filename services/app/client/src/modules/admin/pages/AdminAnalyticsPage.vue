@@ -19,8 +19,14 @@ interface DailyLineChart {
   summary: SeriesSummary;
 }
 
-const { dailyActivity, weeklyRhythm, clientStats, loadingStats } =
-  useAdminStats();
+const {
+  dailyActivity,
+  weeklyRhythm,
+  clientStats,
+  loadingStats,
+  statsFailed,
+  reloadStats,
+} = useAdminStats();
 const { t, n } = useI18n();
 
 // Paired for the two-column grid: usage, growth, then content and security.
@@ -102,6 +108,11 @@ const platformBars = computed(() =>
 
   <div v-if="loadingStats" class="flex justify-center p-10">
     <BaseSpinner on="ghost" size="24px" />
+  </div>
+  <div v-else-if="statsFailed" class="flex justify-center p-10">
+    <BaseButton variant="ghost" @click="reloadStats()">{{
+      t('common.actions.retry')
+    }}</BaseButton>
   </div>
   <div v-else class="flex flex-col gap-7">
     <section class="flex flex-col gap-3">

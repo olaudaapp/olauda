@@ -1,6 +1,9 @@
 use super::handlers::*;
-use crate::state::AppState;
-use utoipa_axum::{router::OpenApiRouter, routes};
+use crate::{common::rate_limit, state::AppState};
+use utoipa_axum::{
+    router::{OpenApiRouter, UtoipaMethodRouterExt},
+    routes,
+};
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -10,7 +13,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_checks))
         .routes(routes!(get_pins))
         .routes(routes!(get_visibility))
-        .routes(routes!(log_page_load))
+        .routes(routes!(log_page_load).layer(rate_limit::per_visit()))
 }
 
 /// Mounted under `/groups/{group_id}` behind the tenant middleware: the

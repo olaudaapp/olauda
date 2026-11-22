@@ -18,6 +18,7 @@ import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCou
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useToast } from '@/common/composables/useToast';
+import { apiErrorMessage } from '@/api/errors';
 import { useTaskFileUpload } from './useTaskFileUpload';
 import { useTaskPermissions } from './useTaskPermissions';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
@@ -43,7 +44,7 @@ const MENU_CLOSE_MS = 200;
 function createTasks(fixedFilters: Partial<TaskFilters>) {
   const route = useRoute();
   const subjectStore = useSubjectStore();
-  const { userSubjectsFirst } = useEnrolledCourses();
+  const { userSubjectsFirst } = useEnrolledCourses(() => subjectStore.subjects);
   const taskFormModal = useTaskFormModal();
   const { user, isLoggedIn } = storeToRefs(useUserStore());
   const groupId = useGroupPageId();
@@ -124,21 +125,22 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     else dismissals.restore(task.id);
   }
 
-  marks.onCheckReverted(({ task, checked }) => {
+  const statusNotSaved = (error: unknown) =>
+    toast.error(apiErrorMessage(error, t('tasks.errors.save_status')));
+
+  marks.onCheckReverted(({ task, checked, error }) => {
     dismissals.followRevertedCheck(task, checked);
-    toast.error(t('tasks.errors.save_status'));
+    statusNotSaved(error);
   });
 
-  marks.onPinReverted(() => {
-    toast.error(t('tasks.errors.save_status'));
-  });
+  marks.onPinReverted(({ error }) => statusNotSaved(error));
 
   async function archiveItem(task: Task) {
     dismissals.dismiss(task.id);
-    const success = await marks.setInArchive(task, !showOldEntries.value);
-    if (success) return;
+    const refused = await marks.setInArchive(task, !showOldEntries.value);
+    if (!refused) return;
     dismissals.restore(task.id);
-    toast.error(t('tasks.errors.save_status'));
+    statusNotSaved(refused.error);
   }
 
   /**
@@ -148,8 +150,9 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   async function toggleArchive(task: Task) {
     const isInArchive = marks.isInArchive(task);
     if (isInArchive === showOldEntries.value) return archiveItem(task);
-    if (!(await marks.setInArchive(task, !isInArchive))) {
-      toast.error(t('tasks.errors.save_status'));
+    const refused = await marks.setInArchive(task, !isInArchive);
+    if (refused) {
+      statusNotSaved(refused.error);
       return;
     }
     // It joins the list, which may still hide it from an earlier dismissal.

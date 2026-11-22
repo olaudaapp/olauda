@@ -1,13 +1,20 @@
-import { Capacitor } from '@capacitor/core';
+import type { CapacitorGlobal } from '@capacitor/core';
 
 export type ClientPlatform = 'web' | 'ios' | 'android';
 
 /** Built for the iOS and Android apps (`VITE_CLIENT=native`). */
 export const isNativeApp: boolean = import.meta.env.VITE_CLIENT === 'native';
 
+// The native apps' bridge defines `window.Capacitor` before the bundle runs.
+// Reading it there, rather than importing @capacitor/core, keeps Capacitor
+// out of the web bundle.
+const bridge = isNativeApp
+  ? (window as Window & { Capacitor?: CapacitorGlobal }).Capacitor
+  : undefined;
+
 /** The platform this build runs on, as the API names it. */
 export const clientPlatform: ClientPlatform = isNativeApp
-  ? Capacitor.getPlatform() === 'ios'
+  ? bridge?.getPlatform() === 'ios'
     ? 'ios'
     : 'android'
   : 'web';

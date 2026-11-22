@@ -19,6 +19,7 @@ const {
   code,
   password,
   submitting,
+  resending,
   error,
   errors,
   cooldownSeconds,
@@ -132,6 +133,7 @@ async function onPasswordReset() {
           </BaseFormGroup>
           <BaseButton
             type="button"
+            :loading="resending"
             :disabled="submitting || cooldownSeconds > 0"
             @click="resendCode"
           >

@@ -1,4 +1,4 @@
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage, apiErrorStatus } from '@/api/errors';
@@ -30,6 +30,7 @@ export function useForgotPassword(
   const code = ref('');
   const password = ref('');
   const submitting = ref(false);
+  const resending = ref(false);
   const error = ref('');
   const errors = reactive<ForgotPasswordErrors>({});
   const cooldownEmail = ref('');
@@ -57,14 +58,15 @@ export function useForgotPassword(
     error.value = '';
   }
 
-  async function guarded(action: () => Promise<void>) {
-    if (submitting.value) return;
+  /** Runs one request at a time; `busy` shows on the control that started it. */
+  async function guarded(busy: Ref<boolean>, action: () => Promise<void>) {
+    if (submitting.value || resending.value) return;
     clearErrors();
-    submitting.value = true;
+    busy.value = true;
     try {
       await action();
     } finally {
-      submitting.value = false;
+      busy.value = false;
     }
   }
 
@@ -148,11 +150,11 @@ export function useForgotPassword(
   };
 
   function submit() {
-    return guarded(stepActions[step.value]);
+    return guarded(submitting, stepActions[step.value]);
   }
 
   function resendCode() {
-    return guarded(requestCode);
+    return guarded(resending, requestCode);
   }
 
   function backToEmail() {
@@ -167,6 +169,7 @@ export function useForgotPassword(
     code,
     password,
     submitting,
+    resending,
     error,
     errors,
     cooldownSeconds,

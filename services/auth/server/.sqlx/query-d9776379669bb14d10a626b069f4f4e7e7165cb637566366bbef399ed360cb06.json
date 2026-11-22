@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, email, mfa_enabled AND mfa_secret IS NOT NULL AS \"mfa_required!\"\n               FROM accounts WHERE email = $1",
+  "query": "SELECT id, email, mfa_enabled AND mfa_secret IS NOT NULL AS \"mfa_required!\",\n                      suspended\n               FROM accounts WHERE email = $1",
   "describe": {
     "columns": [
       {
@@ -30,6 +30,17 @@
         "name": "mfa_required!",
         "type_info": "Bool",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "suspended",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "suspended"
+          }
+        }
       }
     ],
     "parameters": {
@@ -40,8 +51,9 @@
     "nullable": [
       false,
       false,
-      null
+      null,
+      false
     ]
   },
-  "hash": "6b66fda1212edd2a4b1dc85a5d43f394c621946d8c7a7bbed3a301232a6088f7"
+  "hash": "d9776379669bb14d10a626b069f4f4e7e7165cb637566366bbef399ed360cb06"
 }

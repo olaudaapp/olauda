@@ -126,6 +126,26 @@ async fn remember_sign_in(db: &PgPool, user: &AuthUser) -> AppResult<()> {
     Ok(())
 }
 
+/// Whether the user owns a group, which keeps their account from being
+/// deleted. Locks the user's row until the transaction ends: a group created
+/// for them or handed to them references that row, so neither can slip in
+/// between this check and the deletion.
+pub async fn lock_and_check_owns_group(
+    conn: &mut sqlx::PgConnection,
+    user_id: Uuid,
+) -> AppResult<bool> {
+    sqlx::query!(r#"SELECT id FROM users WHERE id = $1 FOR UPDATE"#, user_id)
+        .fetch_optional(&mut *conn)
+        .await?;
+
+    Ok(sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM groups WHERE owner_id = $1) AS "owns!""#,
+        user_id
+    )
+    .fetch_one(&mut *conn)
+    .await?)
+}
+
 /// Deletes the user here and refuses their id for longer than any of their
 /// access tokens lives. The authorization server deleted the account first.
 pub async fn forget(conn: &mut sqlx::PgConnection, user_id: Uuid) -> AppResult<Option<String>> {

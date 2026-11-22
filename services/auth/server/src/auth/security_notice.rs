@@ -9,7 +9,15 @@ use crate::{
     error::{AppError, AppResult},
 };
 use sqlx::PgPool;
+use std::{
+    sync::{LazyLock, Mutex, PoisonError},
+    time::Duration,
+};
+use tokio::task::JoinSet;
 use uuid::Uuid;
+
+/// Notices still on their way, so a shutdown can wait for them.
+static PENDING: LazyLock<Mutex<JoinSet<()>>> = LazyLock::new(|| Mutex::new(JoinSet::new()));
 
 /// Sends the notice in the background once the change is committed: a slow or
 /// failing mail provider must neither delay nor undo a change that already
@@ -17,11 +25,33 @@ use uuid::Uuid;
 pub fn notify(db: &PgPool, email: &EmailService, user_id: Uuid, event: SecurityNotice) {
     let (db, email) = (db.clone(), email.clone());
 
-    tokio::spawn(async move {
+    let mut pending = PENDING.lock().unwrap_or_else(PoisonError::into_inner);
+    while pending.try_join_next().is_some() {}
+    pending.spawn(async move {
         if let Err(e) = send(&db, &email, user_id, event).await {
             tracing::warn!(%user_id, ?event, "Security notice not sent: {e}");
         }
     });
+}
+
+/// Waits, at most `grace`, for the notices still being sent, so a deploy does
+/// not drop the email about a change the user just made.
+pub async fn finish_pending(grace: Duration) {
+    let mut pending = std::mem::take(&mut *PENDING.lock().unwrap_or_else(PoisonError::into_inner));
+    if pending.is_empty() {
+        return;
+    }
+    if tokio::time::timeout(grace, async {
+        while pending.join_next().await.is_some() {}
+    })
+    .await
+    .is_err()
+    {
+        tracing::warn!(
+            "{} security notices not sent before shutdown",
+            pending.len()
+        );
+    }
 }
 
 async fn send(

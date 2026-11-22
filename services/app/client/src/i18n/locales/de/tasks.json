@@ -50,7 +50,7 @@
   },
   "empty": {
     "title": "Keine Aufgaben",
-    "description": "Füge eine Aufgabe hinzu oder setze die Filter zurück.",
+    "description": "Aufgaben, die du hinzufügst, erscheinen hier.",
     "description_read_only": "Aufgaben, die der Gruppe hinzugefügt werden, erscheinen hier.",
     "description_filtered": "Keine Aufgaben in der aktuellen Ansicht. Ändere die Filter oder füge eine Aufgabe hinzu.",
     "description_filtered_read_only": "Keine Aufgaben in der aktuellen Ansicht. Ändere die Filter."

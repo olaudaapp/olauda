@@ -75,7 +75,7 @@ export function useLogin(
     try {
       const { requiresMfa } = await unwrap(
         api.POST('/auth/login', {
-          body: { email: email.value, password: password.value },
+          body: { email: email.value.trim(), password: password.value },
         }),
       );
 

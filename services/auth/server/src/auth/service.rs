@@ -56,7 +56,7 @@ impl SecondFactorKind {
         }
     }
 
-    const fn as_str(self) -> &'static str {
+    pub(crate) const fn as_str(self) -> &'static str {
         match self {
             Self::AuthenticatorApp => "authenticator_app",
             Self::RecoveryCode => "recovery_code",
@@ -185,22 +185,8 @@ impl AuthService {
         method: SignInMethod,
         client: &ClientInfo,
     ) -> AppResult<LoginResult> {
-        let suspended =
-            sqlx::query_scalar!(r#"SELECT suspended FROM accounts WHERE id = $1"#, user_id)
-                .fetch_one(&self.db)
-                .await?;
-
-        if suspended {
-            SecurityEvent::new(SecurityEventKind::SignInFailed)
-                .user(user_id)
-                .client(client)
-                .metadata(json!({ "reason": "banned", "method": method.as_str() }))
-                .record(&self.db)
-                .await?;
-            return Err(AppError::Forbidden(
-                "Your account has been suspended.".into(),
-            ));
-        }
+        self.refuse_suspended(user_id, ("method", method.as_str()), client)
+            .await?;
 
         if mfa_required {
             let mfa_token = self
@@ -216,6 +202,38 @@ impl AuthService {
         self.start_session(jar, user_id, method, client)
             .await
             .map(LoginResult::Success)
+    }
+
+    /// Fails, and logs the attempt, when the account is suspended. Checked
+    /// again once the second factor is in: a ban can arrive while the sign-in
+    /// waits for it.
+    async fn refuse_suspended(
+        &self,
+        user_id: Uuid,
+        (attempt_key, attempt_value): (&str, &str),
+        client: &ClientInfo,
+    ) -> AppResult<()> {
+        let suspended =
+            sqlx::query_scalar!(r#"SELECT suspended FROM accounts WHERE id = $1"#, user_id)
+                .fetch_one(&self.db)
+                .await?;
+
+        if !suspended {
+            return Ok(());
+        }
+
+        let mut metadata = serde_json::Map::new();
+        metadata.insert("reason".into(), "banned".into());
+        metadata.insert(attempt_key.into(), attempt_value.into());
+        SecurityEvent::new(SecurityEventKind::SignInFailed)
+            .user(user_id)
+            .client(client)
+            .metadata(metadata.into())
+            .record(&self.db)
+            .await?;
+        Err(AppError::Forbidden(
+            "Your account has been suspended.".into(),
+        ))
     }
 
     /// Signs in an account that owes no second factor.
@@ -322,6 +340,9 @@ impl AuthService {
         kind: SecondFactorKind,
         client: &ClientInfo,
     ) -> AppResult<CookieJar> {
+        self.refuse_suspended(user_id, ("secondFactor", kind.as_str()), client)
+            .await?;
+
         let jar = self
             .open_session(
                 jar,

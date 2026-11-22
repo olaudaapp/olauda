@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usePlatform } from '@/common/composables/usePlatform';
+import { devicePlatform } from '@/common/utils/devicePlatform';
 
 const props = withDefaults(
   defineProps<{
@@ -11,7 +11,7 @@ const props = withDefaults(
   },
 );
 
-const { isMac, shortcutSymbol, optionSymbol, shiftSymbol } = usePlatform();
+const { isMac, shortcutSymbol, optionSymbol, shiftSymbol } = devicePlatform();
 
 const KEY_SYMBOLS: Record<string, string> = {
   control: shortcutSymbol,

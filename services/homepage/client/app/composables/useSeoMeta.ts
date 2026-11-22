@@ -3,7 +3,8 @@ export const useSeoMetaWithI18n = (options: {
   description: () => string;
   ogImage?: string;
   ogType?: 'website' | 'article';
-  structuredData?: Record<string, unknown>;
+  /** Read anew whenever its texts change, like the title. */
+  structuredData?: () => Record<string, unknown>;
 }) => {
   const { url: siteUrl } = useSiteConfig();
   const ogImage = options.ogImage ?? `${siteUrl}/og-image.png`;
@@ -22,9 +23,10 @@ export const useSeoMetaWithI18n = (options: {
     twitterImage: ogImage,
   });
 
-  if (options.structuredData) {
+  const { structuredData } = options;
+  if (structuredData) {
     useHead({
-      script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(options.structuredData) }],
+      script: [{ type: 'application/ld+json', innerHTML: () => JSON.stringify(structuredData()) }],
     });
   }
 };

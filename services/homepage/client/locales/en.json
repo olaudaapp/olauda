@@ -30,10 +30,13 @@
     },
     "contact": {
       "title": "Contact — Olauda",
-      "description": "Questions, bugs or ideas: write to kontakt{'@'}olauda.com or find us on Discord."
+      "description": "Questions, bugs or ideas: write to contact{'@'}olauda.com or find us on Discord."
     },
     "not_found": {
       "title": "Page not found"
+    },
+    "server_error": {
+      "title": "Page unavailable"
     }
   },
   "subjects": {
@@ -347,6 +350,11 @@
   "not_found": {
     "title": "Free period.",
     "body": "This page doesn't exist. Maybe it was moved, or the link has a typo.",
+    "link": "Back to the Homepage"
+  },
+  "server_error": {
+    "title": "Lesson cancelled.",
+    "body": "This page can’t be shown right now. Try again in a moment.",
     "link": "Back to the Homepage"
   },
   "cookie": {

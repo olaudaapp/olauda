@@ -3,9 +3,7 @@ import { computed } from 'vue';
 import { usePreferences } from '@/modules/account/composables/usePreferences';
 import { isThemeMode } from '@/common/composables/useTheme';
 import { Sun, Moon, SunMoon } from '@lucide/vue';
-import BaseMenuSelect, {
-  type MenuOption,
-} from '@/common/components/BaseMenuSelect.vue';
+import type { MenuOption } from '@/common/types';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();

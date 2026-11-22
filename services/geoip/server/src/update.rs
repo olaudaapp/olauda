@@ -1,37 +1,37 @@
 use flate2::read::GzDecoder;
-use std::{
-    fs::{self},
-    io::Write,
-    path::Path,
-};
+use std::{io::Write, path::Path};
 use tar::Archive;
 use tempfile::NamedTempFile;
 use tracing::info;
 
+const DOWNLOAD_URL: &str = "https://download.maxmind.com/app/geoip_download";
+
+/// Downloads the current GeoLite2 City database and puts it at `target_path`
+/// in one step, so a lookup never reads a half-written file.
 pub async fn download_and_extract_db(
+    http: &reqwest::Client,
     license_key: &str,
-    target_path: &str,
+    target_path: &Path,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let target_path_obj = Path::new(target_path);
+    let parent_dir = target_path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."))
+        .to_path_buf();
+    tokio::fs::create_dir_all(&parent_dir).await?;
 
-    if let Some(parent) = target_path_obj.parent() {
-        fs::create_dir_all(parent)?;
-    }
-
-    let parent_dir = target_path_obj.parent().unwrap_or_else(|| Path::new("."));
-
-    info!("Using MaxMind license key for download...");
-
-    let url = format!(
-        "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-City&license_key={}&suffix=tar.gz",
-        license_key
-    );
-
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(300))
-        .build()?;
-
-    let response = client.get(&url).send().await?;
+    // The key travels in the query, so reqwest's errors, which name the URL,
+    // are logged without it.
+    let mut response = http
+        .get(DOWNLOAD_URL)
+        .query(&[
+            ("edition_id", "GeoLite2-City"),
+            ("license_key", license_key),
+            ("suffix", "tar.gz"),
+        ])
+        .send()
+        .await
+        .map_err(reqwest::Error::without_url)?;
 
     if !response.status().is_success() {
         return Err(format!(
@@ -41,54 +41,59 @@ pub async fn download_and_extract_db(
         .into());
     }
 
-    let bytes = response.bytes().await?;
-    info!(
-        "Downloaded official MaxMind tar.gz file. Size: {} bytes. Extracting in background thread...",
-        bytes.len()
-    );
+    // The archive goes to disk as it arrives instead of being held in memory.
+    let archive_file = tokio::task::spawn_blocking({
+        let parent_dir = parent_dir.clone();
+        move || NamedTempFile::new_in(parent_dir)
+    })
+    .await??;
+    let mut archive_writer = tokio::fs::File::from_std(archive_file.reopen()?);
+    let mut downloaded = 0usize;
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(reqwest::Error::without_url)?
+    {
+        tokio::io::AsyncWriteExt::write_all(&mut archive_writer, &chunk).await?;
+        downloaded += chunk.len();
+    }
+    tokio::io::AsyncWriteExt::flush(&mut archive_writer).await?;
+    drop(archive_writer);
+    info!("Downloaded the MaxMind archive ({downloaded} bytes), extracting...");
 
-    let parent_dir_buf = parent_dir.to_path_buf();
-
-    let target_path_string = target_path.to_string();
-
+    let target = target_path.to_path_buf();
     tokio::task::spawn_blocking(
         move || -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-            let mut temp_file = NamedTempFile::new_in(&parent_dir_buf)?;
-            let tar_gz = std::io::Cursor::new(bytes);
-            let tar = GzDecoder::new(tar_gz);
-            let mut archive = Archive::new(tar);
+            let mut database_file = NamedTempFile::new_in(&parent_dir)?;
+            let mut archive = Archive::new(GzDecoder::new(archive_file.reopen()?));
+
             let mut found = false;
-
-            for entry_result in archive.entries()? {
-                let mut entry = entry_result?;
-                let path = entry.path()?;
-                if path.to_string_lossy().ends_with("GeoLite2-City.mmdb") {
-                    info!("Found GeoLite2-City.mmdb in archive at {:?}", path);
-
-                    std::io::copy(&mut entry, &mut temp_file)?;
-
+            for entry in archive.entries()? {
+                let mut entry = entry?;
+                if entry
+                    .path()?
+                    .to_string_lossy()
+                    .ends_with("GeoLite2-City.mmdb")
+                {
+                    std::io::copy(&mut entry, &mut database_file)?;
                     found = true;
-
                     break;
                 }
             }
-
             if !found {
                 return Err(
                     "Could not find GeoLite2-City.mmdb in the downloaded MaxMind archive.".into(),
                 );
             }
 
-            temp_file.flush()?;
-            temp_file.persist(&target_path_string)?;
+            database_file.flush()?;
+            database_file.persist(&target)?;
+            // The archive's temporary file is deleted as it goes out of scope.
             Ok(())
         },
     )
     .await??;
 
-    info!(
-        "Database successfully written and persisted to {}",
-        target_path
-    );
+    info!("Database written to {}", target_path.display());
     Ok(())
 }

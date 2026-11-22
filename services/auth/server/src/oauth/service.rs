@@ -197,16 +197,10 @@ impl OAuthService {
 
         let nonce = hex::encode(nonce_bytes);
 
+        let (client_id, _) = self.google_credentials()?;
+
         let token = self.sign_state_cookie(&state_val, &nonce, intent)?;
-
-        let mut c = Cookie::new(OAUTH_STATE_COOKIE, token);
-        c.set_http_only(true);
-        c.set_secure(true);
-        c.set_path("/");
-        c.set_same_site(SameSite::Lax);
-        c.set_max_age(Duration::minutes(STATE_COOKIE_TTL_MINS));
-
-        let client_id = self.config.google_client_id.as_deref().unwrap_or("");
+        let c = self.state_cookie(token, Duration::minutes(STATE_COOKIE_TTL_MINS));
 
         let redirect = self.config.google_redirect_uri();
 
@@ -232,7 +226,48 @@ impl OAuthService {
         Ok((url, c))
     }
 
+    /// The client ID and secret of the Google sign-in, which a deployment
+    /// without it lacks.
+    fn google_credentials(&self) -> AppResult<(&str, &str)> {
+        match (
+            self.config.google_client_id.as_deref(),
+            self.config.google_client_secret.as_deref(),
+        ) {
+            (Some(id), Some(secret)) if !id.is_empty() && !secret.is_empty() => Ok((id, secret)),
+            _ => Err(AppError::internal("Google sign-in is not configured")),
+        }
+    }
+
+    fn state_cookie(&self, value: String, max_age: Duration) -> Cookie<'static> {
+        let mut c = Cookie::new(OAUTH_STATE_COOKIE, value);
+        c.set_http_only(true);
+        c.set_secure(true);
+        c.set_path("/");
+        c.set_same_site(SameSite::Lax);
+        c.set_max_age(max_age);
+        c
+    }
+
+    /// Finishes the round trip and drops its state cookie, whatever the
+    /// outcome: a state is good for one callback only.
     pub async fn handle_callback(
+        &self,
+        jar: CookieJar,
+        code: Option<&str>,
+        state_param: Option<&str>,
+        error_param: Option<&str>,
+        client: &ClientInfo,
+    ) -> (CookieJar, String) {
+        let (jar, url) = self
+            .finish_round_trip(jar, code, state_param, error_param, client)
+            .await;
+        (
+            jar.add(self.state_cookie(String::new(), Duration::ZERO)),
+            url,
+        )
+    }
+
+    async fn finish_round_trip(
         &self,
         jar: CookieJar,
         code: Option<&str>,
@@ -715,7 +750,8 @@ impl OAuthService {
         }
 
         let Some(user) = sqlx::query!(
-            r#"SELECT id, email, mfa_enabled AND mfa_secret IS NOT NULL AS "mfa_required!"
+            r#"SELECT id, email, mfa_enabled AND mfa_secret IS NOT NULL AS "mfa_required!",
+                      suspended
                FROM accounts WHERE email = $1"#,
             profile.email.to_lowercase()
         )
@@ -725,14 +761,18 @@ impl OAuthService {
             return Ok(None);
         };
 
-        self.link_google(user.id, profile, GoogleLinkVia::SignIn, client)
-            .await?;
-        security_notice::notify(
-            &self.db,
-            &self.state.email,
-            user.id,
-            SecurityNotice::GoogleLinked,
-        );
+        // A suspended account gains no sign-in method; the sign-in itself is
+        // refused once it reaches the ban check.
+        if !user.suspended {
+            self.link_google(user.id, profile, GoogleLinkVia::SignIn, client)
+                .await?;
+            security_notice::notify(
+                &self.db,
+                &self.state.email,
+                user.id,
+                SecurityNotice::GoogleLinked,
+            );
+        }
 
         // Linking opens no way around the second factor: signing in with
         // Google still demands it.
@@ -745,16 +785,11 @@ impl OAuthService {
 
     async fn exchange_code(&self, code: &str) -> AppResult<String> {
         let redirect_uri = self.config.google_redirect_uri();
+        let (client_id, client_secret) = self.google_credentials()?;
         let params = [
             ("code", code),
-            (
-                "client_id",
-                self.config.google_client_id.as_deref().unwrap_or(""),
-            ),
-            (
-                "client_secret",
-                self.config.google_client_secret.as_deref().unwrap_or(""),
-            ),
+            ("client_id", client_id),
+            ("client_secret", client_secret),
             ("redirect_uri", redirect_uri.as_str()),
             ("grant_type", "authorization_code"),
         ];
@@ -812,8 +847,8 @@ impl OAuthService {
         let email_verified = claims["email_verified"].as_bool().unwrap_or(false);
 
         let aud = claims["aud"].as_str().unwrap_or("");
-        let expected_aud = self.config.google_client_id.as_deref().unwrap_or("");
-        if expected_aud.is_empty() || aud != expected_aud {
+        let (expected_aud, _) = self.google_credentials()?;
+        if aud != expected_aud {
             return Err(AppError::Unauthorized("ID token audience mismatch.".into()));
         }
 
@@ -831,7 +866,7 @@ impl OAuthService {
 
         let exp = claims["exp"].as_i64().unwrap_or(0);
 
-        if exp < chrono::Utc::now().timestamp() {
+        if exp <= chrono::Utc::now().timestamp() {
             return Err(AppError::Unauthorized("ID token expired.".into()));
         }
 
