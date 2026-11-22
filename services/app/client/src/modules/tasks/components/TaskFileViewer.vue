@@ -189,7 +189,7 @@ function onPointerMove(event: PointerEvent) {
   controls.show();
 }
 
-function onImageClick() {
+function onContentClick() {
   if (gestures.endedRecently()) return;
   controls.toggle();
 }
@@ -344,7 +344,7 @@ onBeforeUnmount(() => {
                 <div
                   v-else-if="files[index].kind === 'document'"
                   class="flex flex-col items-center gap-4 text-white"
-                  @click.stop
+                  @click.stop="onContentClick"
                 >
                   <span class="block size-48 overflow-hidden rounded-xl">
                     <TaskFileThumbnail :file="files[index]" />
@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
                   :data-viewer-frame="index === currentIndex ? '' : null"
                   class="relative max-w-full max-h-full overflow-hidden rounded-xl"
                   :style="frameStyle(index)"
-                  @click.stop="onImageClick"
+                  @click.stop="onContentClick"
                 >
                   <div
                     :data-viewer-inner="index === currentIndex ? '' : null"
@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
                   class="max-w-full max-h-full rounded-xl object-contain"
                   draggable="false"
                   alt=""
-                  @click.stop="onImageClick"
+                  @click.stop="onContentClick"
                 />
               </div>
             </div>
