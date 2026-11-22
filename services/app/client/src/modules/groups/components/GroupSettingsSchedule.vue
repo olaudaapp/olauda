@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue';
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue';
 import {
   Trash2,
   Plus,
@@ -104,8 +104,13 @@ const draftHistory = useManualRefHistory(draftLessons, {
 });
 const { canUndo, canRedo, undo, redo } = draftHistory;
 
+// Set while the toolbar folds away; entering again in that moment keeps
+// the leave from emptying the new draft.
+let leavingEditMode: ReturnType<typeof setTimeout> | undefined;
+
 function enterEditMode() {
   if (!canEditScheduleConfig.value) return;
+  clearTimeout(leavingEditMode);
   draftLessons.value = cloneFnJSON(lessons.value);
   clearSelection();
   draftHistory.commit();
@@ -123,12 +128,14 @@ function enterEditMode() {
 function leaveEditMode() {
   draftHistory.clear();
   showToolbar.value = false;
-  setTimeout(() => {
+  leavingEditMode = setTimeout(() => {
     isEditMode.value = false;
     draftLessons.value = [];
     clearSelection();
   }, TOOLBAR_TRANSITION_MS);
 }
+
+onBeforeUnmount(() => clearTimeout(leavingEditMode));
 
 /** Every change to the draft is a step in its history, and undone ones are no loss. */
 const hasUnsavedDraft = computed(() => isEditMode.value && canUndo.value);

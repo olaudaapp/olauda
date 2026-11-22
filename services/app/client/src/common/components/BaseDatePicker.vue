@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ButtonRef, MenuRef } from '@/common/types';
 import { ref, computed, nextTick } from 'vue';
 import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
@@ -52,8 +53,8 @@ const isDisabled = (key: string) =>
 const isOpen = ref(false);
 const sheetTitle = ref<string>();
 const cursor = ref(new Date()); // focused day, drives the visible month
-const triggerRef = ref<any>(null);
-const floatingRef = ref<any>(null);
+const triggerRef = ref<ButtonRef | null>(null);
+const floatingRef = ref<MenuRef | null>(null);
 const gridRef = ref<HTMLElement | null>(null);
 
 const triggerEl = computed(() => triggerRef.value?.$el || null);
@@ -68,7 +69,12 @@ const { floatingStyles, isPositioned } = useFloating(triggerEl, menuEl, {
 
 // Week start from locale (Mon for de, Sun for en-US); falls back to Monday.
 const weekStart = computed(() => {
-  const loc = new Intl.Locale(locale.value) as any;
+  // `getWeekInfo()` is the standard; older engines offer `weekInfo`, and
+  // some neither.
+  const loc = new Intl.Locale(locale.value) as Intl.Locale & {
+    getWeekInfo?: () => { firstDay: number };
+    weekInfo?: { firstDay: number };
+  };
   return ((loc.getWeekInfo?.() ?? loc.weekInfo)?.firstDay ?? 1) % 7;
 });
 

@@ -2,8 +2,8 @@
 const { t } = useI18n();
 
 useSeoMeta({
-  title: `${t('legal.imprint.title')} — Olauda`,
-  description: t('legal.imprint.description'),
+  title: () => `${t('legal.imprint.title')} — Olauda`,
+  description: () => t('legal.imprint.description'),
   robots: 'noindex, follow',
 });
 </script>
@@ -38,4 +38,3 @@ useSeoMeta({
     </LegalSection>
   </LegalPage>
 </template>
-

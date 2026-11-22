@@ -246,13 +246,8 @@ pub async fn delete_me(
         ));
     }
 
-    let owns_group = sqlx::query_scalar!(
-        r#"SELECT EXISTS (SELECT 1 FROM groups WHERE owner_id = $1) AS "owns!""#,
-        user.user_id
-    )
-    .fetch_one(&state.db)
-    .await?;
-    if owns_group {
+    let mut tx = state.db.begin().await?;
+    if users::lock_and_check_owns_group(&mut tx, user.user_id).await? {
         return Err(AppError::BadRequest(
             "You own at least one group. Transfer or delete the group before deleting your account.".into(),
         ));
@@ -264,7 +259,6 @@ pub async fn delete_me(
         .execute::<()>(Method::DELETE, "/auth/me", None)
         .await?;
 
-    let mut tx = state.db.begin().await?;
     let groups = leave_all_groups(&mut tx, user.user_id).await?;
     users::forget(&mut tx, user.user_id).await?;
 

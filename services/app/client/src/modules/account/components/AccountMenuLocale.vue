@@ -2,9 +2,7 @@
 import { usePreferences } from '@/modules/account/composables/usePreferences';
 import { isSupportedLocale } from '@/i18n';
 import { Languages } from '@lucide/vue';
-import BaseMenuSelect, {
-  type MenuOption,
-} from '@/common/components/BaseMenuSelect.vue';
+import type { MenuOption } from '@/common/types';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();

@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com und die App unter app.olauda.com. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 24. Oktober 2026"
+            "Stand: 22. November 2026"
           ]
         },
         {
@@ -134,7 +134,7 @@
             "Wir verwenden nur Cookies und lokalen Speicher, die für den Betrieb technisch nötig sind oder eine Einstellung speichern, die du gewählt hast (§ 25 Abs. 2 Nr. 2 TDDDG). Tracking- oder Werbe-Cookies setzen wir nicht."
           ],
           "items": [
-            "App, Anmeldung: access_token (15 Minuten), refresh_token (7 Tage), csrf_token (28 Tage, Schutz vor gefälschten Anfragen), mfa_pending_token (5 Minuten, während der Zwei-Faktor-Abfrage), oauth_state_token und oauth_pending_token (10 bzw. 15 Minuten, während der Anmeldung mit Google).",
+            "App und Anmeldung: __Host-session (deine Sitzung in der Web-App, 7 Tage, verlängert sich bei Nutzung), __Host-login (eine laufende Anmeldung, 30 Minuten), __Host-auth_session (deine Anmeldung auf den Anmeldeseiten von Olauda, 12 Stunden), __Host-mfa_pending (5 Minuten, während der Zwei-Faktor-Abfrage), __Host-oauth_state und __Host-oauth_pending (10 bzw. 15 Minuten, während der Anmeldung mit Google), __Host-account_action (30 Minuten, während du eine Sicherheitseinstellung änderst).",
             "App, lokaler Speicher im Browser: Sprache, Farbschema, Zeitpunkt der letzten Sitzungsverlängerung und, bis du angemeldet bist, ein geöffneter Einladungslink (höchstens 24 Stunden).",
             "Website: i18n_locale (Sprache, 1 Jahr), nuxt-homepage-color-mode (Farbschema, 1 Jahr), cookie_notice_dismissed (Hinweis geschlossen, 180 Tage)."
           ]

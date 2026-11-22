@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-
-export interface MenuOption {
-  value: string;
-  label: string;
-  icon?: any;
-}
+import type { MenuOption } from '@/common/types';
 
 const props = defineProps<{
   modelValue: string;

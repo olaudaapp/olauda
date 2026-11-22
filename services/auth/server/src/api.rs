@@ -7,7 +7,7 @@ use crate::{
     account_actions, auth,
     common::{origin_check::require_own_origin, rate_limit},
     error::ErrorBody,
-    internal, mfa, oauth, oidc, passkeys,
+    health, internal, mfa, oauth, oidc, passkeys,
     state::AppState,
 };
 use axum::{
@@ -79,6 +79,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
     let (router, mut doc) = OpenApiRouter::with_openapi(ApiDoc::openapi())
         .merge(protocol)
         .merge(auth_client)
+        .merge(health::router())
         .nest("/internal", service)
         .route_layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,

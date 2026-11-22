@@ -210,20 +210,30 @@ impl<H: EventHandler> Consumer<H> {
             return Ok((claimed, Vec::new()));
         };
         let Subscription { stream, group, .. } = self.subscription;
-        let deliveries: HashMap<String, usize> = conn
-            .xpending_consumer_count(
-                stream,
-                group,
-                &first.id,
-                &last.id,
-                claimed.len(),
-                &self.name,
-            )
-            .await?
-            .ids
-            .into_iter()
-            .map(|pending| (pending.id, pending.times_delivered))
-            .collect();
+        // Entries of this consumer that were not claimed now (pending but not
+        // idle long enough) can lie in the same range, so it is read page by
+        // page until its end rather than taking just the first few.
+        let mut deliveries: HashMap<String, usize> = HashMap::with_capacity(claimed.len());
+        let mut start = first.id.clone();
+        loop {
+            let page = conn
+                .xpending_consumer_count(stream, group, &start, &last.id, BATCH_SIZE, &self.name)
+                .await?
+                .ids;
+            let Some(last_seen) = page.last().map(|pending| pending.id.clone()) else {
+                break;
+            };
+            let page_len = page.len();
+            deliveries.extend(
+                page.into_iter()
+                    .map(|pending| (pending.id, pending.times_delivered)),
+            );
+            if page_len < BATCH_SIZE || last_seen == last.id {
+                break;
+            }
+            // An exclusive start, so the page ends where the next one begins.
+            start = format!("({last_seen}");
+        }
 
         let (given_up, retried): (Vec<_>, Vec<_>) = claimed
             .into_iter()

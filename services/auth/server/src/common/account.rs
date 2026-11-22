@@ -149,7 +149,7 @@ pub struct SessionInfo {
     pub location: Option<IpLocation>,
 }
 
-#[derive(Debug, Serialize, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct IpLocation {
     pub city: Option<String>,

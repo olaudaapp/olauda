@@ -30,10 +30,13 @@
     },
     "contact": {
       "title": "Kontakt — Olauda",
-      "description": "Fragen, Fehler oder Ideen: Schreib an kontakt{'@'}olauda.com oder finde uns auf Discord."
+      "description": "Fragen, Fehler oder Ideen: Schreib an contact{'@'}olauda.com oder finde uns auf Discord."
     },
     "not_found": {
       "title": "Seite nicht gefunden"
+    },
+    "server_error": {
+      "title": "Seite nicht verfügbar"
     }
   },
   "subjects": {
@@ -356,6 +359,11 @@
   "not_found": {
     "title": "Freistunde.",
     "body": "Diese Seite gibt es nicht. Vielleicht ist sie umgezogen, oder im Link steckt ein Tippfehler.",
+    "link": "Zurück zur Startseite"
+  },
+  "server_error": {
+    "title": "Stunde fällt aus.",
+    "body": "Diese Seite kann gerade nicht angezeigt werden. Versuche es gleich noch einmal.",
     "link": "Zurück zur Startseite"
   },
   "cookie": {

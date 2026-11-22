@@ -7,7 +7,7 @@ use utoipa_axum::{
 };
 
 /// A whole timetable is replaced at once. Its 250 lessons at most, each with
-/// three ids and a room name of up to 100 bytes, stay well below this.
+/// three ids and a room name of up to 100 characters, stay well below this.
 const SCHEDULE_BODY_LIMIT_BYTES: usize = 256 * 1024;
 
 pub fn router() -> OpenApiRouter<AppState> {
@@ -15,7 +15,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(create_group).layer(rate_limit::group_creation()))
         .routes(routes!(get_groups_status))
         .routes(routes!(get_invite))
-        .routes(routes!(accept_invite))
+        .routes(routes!(accept_invite).layer(rate_limit::per_visit()))
 }
 
 /// Mounted under `/groups/{group_id}` behind the tenant middleware.

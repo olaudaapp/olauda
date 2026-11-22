@@ -16,6 +16,7 @@ use ipnetwork::IpNetwork;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use sqlx::{PgConnection, PgExecutor, PgPool};
+use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
 pub type RevokeReason = &'static str;
@@ -126,10 +127,16 @@ pub struct TokenService {
 /// sibling tokens behind, and counting those would evict real sessions.
 /// Families are ranked by their newest token, which every refresh renews,
 /// so the least recently used sessions go first.
-async fn make_room_for_new_session<'e>(
-    db: impl PgExecutor<'e>,
-    user_id: Uuid,
-) -> Result<(), AppError> {
+async fn make_room_for_new_session(conn: &mut PgConnection, user_id: Uuid) -> Result<(), AppError> {
+    // The account's row lock makes parallel sign-ins take turns, so each one
+    // counts the sessions the one before it started.
+    sqlx::query!(
+        r#"SELECT id FROM accounts WHERE id = $1 FOR UPDATE"#,
+        user_id
+    )
+    .fetch_optional(&mut *conn)
+    .await?;
+
     sqlx::query!(
         r#"UPDATE refresh_tokens
            SET revoked_at = now(), revoked_reason = $1
@@ -149,7 +156,7 @@ async fn make_room_for_new_session<'e>(
         user_id,
         MAX_SESSIONS_PER_USER - 1,
     )
-    .execute(db)
+    .execute(conn)
     .await?;
 
     Ok(())
@@ -328,17 +335,20 @@ impl TokenService {
 
         let mut tx = self.db.begin().await?;
 
-        let consumed = sqlx::query!(
+        // The confirmation time comes from the row as it is now: a reauth may
+        // have renewed it since the first read.
+        let consumed = sqlx::query_scalar!(
             r#"UPDATE refresh_tokens SET used_at = now()
                WHERE id = $1 AND used_at IS NULL AND revoked_at IS NULL
-               RETURNING id"#,
+               RETURNING authenticated_at"#,
             row.id
         )
         .fetch_optional(&mut *tx)
-        .await?
-        .is_some();
+        .await?;
 
-        if !consumed {
+        let authenticated_at = if let Some(authenticated_at) = consumed {
+            authenticated_at
+        } else {
             // Re-read so a concurrent consume or revoke is judged on current state.
             let Some(current) = find_refresh_token(&mut *tx, &hash).await? else {
                 return Ok(Err(RefreshRejection::Unknown));
@@ -369,7 +379,8 @@ impl TokenService {
 
                 return Ok(Err(rejection));
             }
-        }
+            current.authenticated_at
+        };
 
         let Some(user) = load_active_user(&mut *tx, row.user_id).await? else {
             self.revoke_family(&mut tx, row.family_id, ADMIN_REVOKE)
@@ -389,7 +400,7 @@ impl TokenService {
                     origin: SessionOrigin::Rotation {
                         parent_id: row.id,
                         family_id: row.family_id,
-                        authenticated_at: row.authenticated_at,
+                        authenticated_at,
                     },
                 },
             )
@@ -506,26 +517,35 @@ impl TokenService {
         let mut rows = rows;
         rows.sort_by_key(|r| std::cmp::Reverse(r.last_used_at));
 
+        // Sessions of one network share an address, which is looked up once.
         // Each lookup may take up to its timeout, so they run side by side
-        // instead of adding up across the sessions.
-        let locations = join_all(rows.iter().map(|row| async {
-            match row.ip_address.as_deref() {
-                Some(ip) => self.lookup_ip(ip).await,
-                None => None,
-            }
-        }))
-        .await;
+        // instead of adding up across the addresses.
+        let addresses: HashSet<&str> = rows
+            .iter()
+            .filter_map(|row| row.ip_address.as_deref())
+            .collect();
+        let locations: HashMap<&str, IpLocation> = join_all(
+            addresses
+                .into_iter()
+                .map(|ip| async move { self.lookup_ip(ip).await.map(|location| (ip, location)) }),
+        )
+        .await
+        .into_iter()
+        .flatten()
+        .collect();
 
         let sessions = rows
-            .into_iter()
-            .zip(locations)
-            .map(|(row, location)| SessionInfo {
+            .iter()
+            .map(|row| SessionInfo {
                 family_id: row.family_id,
                 issued_at: row.issued_at,
                 last_used_at: row.last_used_at,
-                user_agent: row.user_agent,
-                ip_address: row.ip_address,
-                location,
+                user_agent: row.user_agent.clone(),
+                ip_address: row.ip_address.clone(),
+                location: row
+                    .ip_address
+                    .as_deref()
+                    .and_then(|ip| locations.get(ip).cloned()),
             })
             .collect();
 
@@ -549,12 +569,8 @@ impl TokenService {
             return None;
         }
 
-        let data: serde_json::Value = resp.json().await.ok()?;
-
-        Some(IpLocation {
-            city: data["city"].as_str().map(String::from),
-            country: data["country"].as_str().map(String::from),
-        })
+        // The GeoIP service answers with more fields; only these two are kept.
+        resp.json::<IpLocation>().await.ok()
     }
 }
 

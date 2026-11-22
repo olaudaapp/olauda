@@ -8,7 +8,7 @@
 //! fetch (`deploy/converter/compose.yaml`).
 
 use reqwest::{
-    Client, Response,
+    Client, Response, StatusCode,
     multipart::{Form, Part},
 };
 use std::{sync::Arc, time::Duration};
@@ -19,9 +19,12 @@ const CONVERSION_TIMEOUT: Duration = Duration::from_secs(60);
 
 #[derive(Debug, thiserror::Error)]
 pub enum ConversionError {
-    /// Gotenberg could not be reached, which says nothing about the document.
-    #[error("Gotenberg is unreachable: {0}")]
-    Unavailable(reqwest::Error),
+    /// Gotenberg could not be reached or is overloaded, which says nothing
+    /// about the document.
+    #[error("Gotenberg is unavailable: {0}")]
+    Unavailable(String),
+    /// Includes a conversion that ran out of time: that is the document's
+    /// doing more often than the converter's.
     #[error("Gotenberg could not convert the document: {0}")]
     Failed(String),
 }
@@ -29,7 +32,7 @@ pub enum ConversionError {
 impl From<reqwest::Error> for ConversionError {
     fn from(err: reqwest::Error) -> Self {
         if err.is_connect() {
-            Self::Unavailable(err)
+            Self::Unavailable(err.to_string())
         } else {
             Self::Failed(err.to_string())
         }
@@ -86,10 +89,18 @@ impl Gotenberg {
             .send()
             .await?;
 
-        if !response.status().is_success() {
-            let status = response.status();
-            let reason = response.text().await.unwrap_or_default();
-            return Err(ConversionError::Failed(format!("{status}: {reason}")));
+        let status = response.status();
+        if !status.is_success() {
+            let reason = format!("{status}: {}", response.text().await.unwrap_or_default());
+            // These say the converter, or something on the way to it, cannot
+            // take documents right now, not that this document is at fault.
+            return Err(match status {
+                StatusCode::TOO_MANY_REQUESTS
+                | StatusCode::BAD_GATEWAY
+                | StatusCode::SERVICE_UNAVAILABLE
+                | StatusCode::GATEWAY_TIMEOUT => ConversionError::Unavailable(reason),
+                _ => ConversionError::Failed(reason),
+            });
         }
 
         read_capped(response, max_bytes).await

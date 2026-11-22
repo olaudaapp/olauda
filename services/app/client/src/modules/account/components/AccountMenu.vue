@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import type { MenuRef } from '@/common/types';
 import { LogOut, Settings } from '@lucide/vue';
 import AccountMenuPersonalization from './AccountMenuPersonalization.vue';
 import AccountMenuTheme from './AccountMenuTheme.vue';
@@ -33,10 +34,14 @@ const emit = defineEmits<{
 const root = ref<HTMLElement | null>(null);
 const popupInner = ref<HTMLElement | null>(null);
 const firstMenuBtnRef = ref<{ focus: () => void } | null>(null);
-const baseMenuRef = ref<{
-  startClose: () => void;
-  menuEl: HTMLElement | null;
-} | null>(null);
+type AccountBaseMenu = MenuRef & { startClose: () => void };
+const baseMenuRef = ref<AccountBaseMenu | null>(null);
+
+function bindMenu(el: unknown) {
+  const menu = el as AccountBaseMenu | null;
+  baseMenuRef.value = menu;
+  popupInner.value = menu?.menuEl ?? null;
+}
 
 const { open, popupStyle, handleLogout, openAccountSettings, toggle, cancel } =
   useAccountMenu(emit, {
@@ -88,12 +93,7 @@ const { handlers: menuTrigger } = useMenuTrigger(
     </BaseTooltip>
 
     <BaseMenu
-      :ref="
-        (el: any) => {
-          baseMenuRef = el;
-          popupInner = el?.menuEl ?? null;
-        }
-      "
+      :ref="bindMenu"
       :open="open"
       :title="email"
       class="fixed pointer-events-auto z-[var(--z-modal)] origin-top-left min-w-80"

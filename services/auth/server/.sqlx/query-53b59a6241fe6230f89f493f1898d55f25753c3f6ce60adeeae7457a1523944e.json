@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT p.encrypted_secret, u.email\n               FROM mfa_pending_secrets p\n               JOIN accounts u ON u.id = p.user_id\n               WHERE p.user_id = $1 AND p.expires_at > now()",
+  "query": "SELECT p.encrypted_secret, u.email\n               FROM mfa_pending_secrets p\n               JOIN accounts u ON u.id = p.user_id\n               WHERE p.user_id = $1 AND p.expires_at > now() AND NOT u.mfa_enabled\n               FOR UPDATE OF u",
   "describe": {
     "columns": [
       {
@@ -36,5 +36,5 @@
       false
     ]
   },
-  "hash": "7fbd343549caea00ff07522f32fccae9c464224b0a94dca79780aa27b24f8ca6"
+  "hash": "53b59a6241fe6230f89f493f1898d55f25753c3f6ce60adeeae7457a1523944e"
 }

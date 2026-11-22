@@ -102,8 +102,15 @@ impl Feed for InviteFeed {
                 received = self.notices.recv() => received,
             };
 
+            // A resync, sent after the database connection came back, may
+            // stand for a change to the preview that was missed meanwhile.
             match received {
-                Ok(notice) if !concerns_preview(self.shown.group_id, notice) => continue,
+                Ok(notice)
+                    if !matches!(notice.event(), Event::Resync)
+                        && !concerns_preview(self.shown.group_id, notice) =>
+                {
+                    continue;
+                }
                 Ok(_) | Err(RecvError::Lagged(_)) => {}
                 Err(RecvError::Closed) => return None,
             }

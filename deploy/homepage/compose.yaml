@@ -7,22 +7,25 @@ services:
     restart: unless-stopped
     environment:
       NUXT_PUBLIC_APP_URL: ${NUXT_PUBLIC_APP_URL:-https://app.olauda.com}
-      NUXT_PUBLIC_API_URL: ${NUXT_PUBLIC_API_URL:-}
       # Our Umami (deploy/analytics); without both, the homepage counts nothing.
       NUXT_PUBLIC_ANALYTICS_URL: ${NUXT_PUBLIC_ANALYTICS_URL:-}
       NUXT_PUBLIC_ANALYTICS_WEBSITE_ID: ${NUXT_PUBLIC_ANALYTICS_WEBSITE_ID:-}
+    # It renders pages from its own build and calls nothing, so it needs no
+    # route to the internet.
     networks:
-      default:
       proxy:
         aliases: [olauda-homepage]
+    # Runs as an unprivileged user and needs no capability.
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # A route of its own, so the check renders no page.
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3001/"]
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3001/health"]
       interval: 30s
       timeout: 5s
       retries: 3
 
 networks:
-  default:
   proxy:
     name: olauda-proxy
     external: true

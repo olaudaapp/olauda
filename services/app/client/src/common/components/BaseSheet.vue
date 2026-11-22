@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import type { ComponentRootRef } from '@/common/types';
+import { onBeforeUnmount, ref } from 'vue';
+import { useEventListener } from '@vueuse/core';
 import {
   DISMISS_BACKDROP_FADE,
   lockAxis,
@@ -41,7 +43,7 @@ const emit = defineEmits<{
 
 const sheetEl = ref<HTMLElement | null>(null);
 const scrollEl = ref<HTMLElement | null>(null);
-const backdropComponent = ref<any>(null);
+const backdropComponent = ref<ComponentRootRef | null>(null);
 
 let dragStartX = 0;
 let dragStartY = 0;
@@ -62,17 +64,21 @@ function getBackdropEl(): HTMLElement | null {
   return backdropComponent.value?.$el || null;
 }
 
-watch(backdropComponent, (val) => {
-  if (val) {
-    const el = val.$el;
-    if (el) {
-      el.addEventListener('touchstart', onTouchStart, { passive: true });
-      el.addEventListener('touchmove', onTouchMove, { passive: false });
-      el.addEventListener('touchend', onTouchEnd);
-      el.addEventListener('touchcancel', onTouchEnd);
-    }
-  }
-});
+// Follows the backdrop as it comes and goes, and lets go of it on unmount.
+useEventListener(getBackdropEl, 'touchstart', onTouchStart, { passive: true });
+useEventListener(getBackdropEl, 'touchmove', onTouchMove, { passive: false });
+useEventListener(getBackdropEl, ['touchend', 'touchcancel'], onTouchEnd);
+
+// The sheet settles after a drag; an unmount in the meantime cancels it.
+const settleTimers = new Set<ReturnType<typeof setTimeout>>();
+function afterSettling(ms: number, settle: () => void) {
+  const timer = setTimeout(() => {
+    settleTimers.delete(timer);
+    settle();
+  }, ms);
+  settleTimers.add(timer);
+}
+onBeforeUnmount(() => settleTimers.forEach(clearTimeout));
 
 function onTouchStart(e: TouchEvent) {
   if (!sheetEl.value) return;
@@ -176,9 +182,9 @@ function onTouchEnd() {
       backdropEl.style.opacity = '0';
     }
 
-    setTimeout(() => {
+    afterSettling(150, () => {
       emit('cancel');
-      setTimeout(() => {
+      afterSettling(300, () => {
         isDraggingDismiss.value = false;
         if (sheetEl.value) {
           sheetEl.value.style.transform = '';
@@ -189,8 +195,8 @@ function onTouchEnd() {
           backdropEl.style.transition = '';
         }
         dragHandled = false;
-      }, 300);
-    }, 150);
+      });
+    });
   } else {
     sheetEl.value.style.transition = `transform ${SNAP_BACK_MS}ms ${SETTLE_EASING}`;
     sheetEl.value.style.transform = 'translateY(0)';
@@ -201,7 +207,7 @@ function onTouchEnd() {
       backdropEl.style.opacity = '1';
     }
 
-    setTimeout(() => {
+    afterSettling(220, () => {
       dragHandled = false;
       if (sheetEl.value) {
         sheetEl.value.style.transform = '';
@@ -211,7 +217,7 @@ function onTouchEnd() {
         backdropEl.style.opacity = '';
         backdropEl.style.transition = '';
       }
-    }, 220);
+    });
   }
 }
 
@@ -244,7 +250,7 @@ defineExpose({ sheetEl, scrollEl });
         ref="backdropComponent"
         blur-size="sm"
         opacity="light"
-        :class="elevated ? 'z-[100003]!' : ''"
+        :class="elevated ? 'z-[var(--z-over-viewer-backdrop)]!' : ''"
         @cancel="onBackdropClick"
       />
     </Transition>
@@ -271,7 +277,7 @@ defineExpose({ sheetEl, scrollEl });
         tabindex="-1"
         v-bind="$attrs"
         class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh] outline-none"
-        :class="elevated ? 'z-[100004]' : 'z-[var(--z-tooltip)]'"
+        :class="elevated ? 'z-[var(--z-over-viewer)]' : 'z-[var(--z-tooltip)]'"
         @click.stop
         @touchstart="onTouchStart"
         @touchmove="onTouchMove"

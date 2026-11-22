@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { storeToRefs } from 'pinia';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { Plus, UsersRound } from '@lucide/vue';
@@ -16,13 +14,10 @@ import { PROMINENT_ICON_CLASSES } from '@/shell/composables/usePageActions';
 const { t } = useI18n();
 
 const router = useRouter();
-const userStore = useUserStore();
 const createGroupModal = useCreateGroupModal();
-const { user } = storeToRefs(userStore);
 const { userGroups } = useGroups();
 
 const navigatingGroupId = ref<string | null>(null);
-const isSuperadmin = computed(() => user.value?.role === 'superadmin');
 
 function roleLabel(role: string): string {
   const map: Record<string, string> = {
@@ -126,7 +121,7 @@ const { handlers: longPressHandlers } = useLongPress(
     </section>
 
     <section
-      v-if="!isSuperadmin && userGroups.length === 0"
+      v-if="userGroups.length === 0"
       class="flex flex-1 flex-col max-md:p-4"
     >
       <BaseEmptyState

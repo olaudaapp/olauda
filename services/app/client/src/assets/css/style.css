@@ -137,6 +137,11 @@
   --z-toast: 5000;
   --z-auth-loading: 9000;
   --z-tooltip: 20000;
+  /* The file viewer covers everything, and what it opens (a menu, a sheet,
+     a dialog with its backdrop) goes above it. */
+  --z-viewer: 100002;
+  --z-over-viewer-backdrop: 100003;
+  --z-over-viewer: 100004;
 
   /* 512px, kept in step with PHONE_BREAKPOINT in useViewport.ts. */
   --breakpoint-xs: 32rem;

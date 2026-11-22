@@ -34,24 +34,32 @@ function calculateAppliedMode(selectedMode: ThemeMode): 'light' | 'dark' {
   return selectedMode;
 }
 
-function initializeTheme() {
-  const storedPreference = localStorage.getItem(
-    LOCAL_STORAGE_KEY,
-  ) as ThemeMode | null;
-
-  if (storedPreference && isThemeMode(storedPreference)) {
-    selectedThemeMode.value = storedPreference;
-  } else {
-    selectedThemeMode.value = 'system';
-    localStorage.setItem(LOCAL_STORAGE_KEY, 'system');
+// Storage can be blocked or full (private modes, site settings); the theme
+// then follows the system and a choice lasts until the page is left.
+function readStoredMode(): ThemeMode | null {
+  try {
+    const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+    return stored && isThemeMode(stored) ? stored : null;
+  } catch {
+    return null;
   }
+}
 
-  applyTheme(selectedThemeMode.value);
+function storeMode(mode: ThemeMode) {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, mode);
+  } catch {
+    // See readStoredMode.
+  }
+}
+
+function initializeTheme() {
+  applyTheme(readStoredMode() ?? 'system');
 }
 
 function applyTheme(newMode: ThemeMode) {
   selectedThemeMode.value = newMode;
-  localStorage.setItem(LOCAL_STORAGE_KEY, newMode);
+  storeMode(newMode);
 
   const modeToApply = calculateAppliedMode(newMode);
   applyThemeClass(modeToApply);

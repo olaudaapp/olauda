@@ -430,17 +430,13 @@ impl GroupService {
         })
     }
 
+    /// `owner_id` is the group's owner, as the tenant context read it.
     pub async fn list_members(
         &self,
         tenant_id: Uuid,
+        owner_id: Uuid,
         caller: Caller,
     ) -> AppResult<Vec<GroupMemberDto>> {
-        let owner_id =
-            sqlx::query_scalar!(r#"SELECT owner_id FROM groups WHERE id = $1"#, tenant_id)
-                .fetch_optional(&self.db)
-                .await?
-                .ok_or_else(|| AppError::not_found("Group not found."))?;
-
         let rows = sqlx::query!(
             r#"SELECT ur.user_id, ur.assigned_at, ur.role_id,
                       m.user_id IS NOT NULL AS "muted!"

@@ -1,14 +1,7 @@
 <script setup lang="ts">
-import {
-  computed,
-  ref,
-  provide,
-  watch,
-  nextTick,
-  onMounted,
-  onBeforeUnmount,
-} from 'vue';
-import { useEventListener } from '@vueuse/core';
+import { computed, ref, provide, watch, nextTick, onBeforeUnmount } from 'vue';
+import { useEventListener, useTimeoutFn } from '@vueuse/core';
+import { useScrollFade } from '@/common/composables/useScrollFade';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useMenuDragRelease } from '@/common/composables/useMenuDragRelease';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
@@ -182,16 +175,22 @@ watch(activeViewId, async (newId, oldId) => {
   });
 });
 
+// Back to the root view once the sheet has closed; a reopen in the meantime
+// keeps the view it shows.
+const { start: resetViewAfterClose, stop: keepView } = useTimeoutFn(
+  () => {
+    viewStack.value = [{ id: 'root', label: '' }];
+    menuHeight.value = 'auto';
+  },
+  300,
+  { immediate: false },
+);
+
 watch(
   () => props.open,
   (newOpen) => {
-    if (!isMobile.value) return;
-    if (!newOpen) {
-      setTimeout(() => {
-        viewStack.value = [{ id: 'root', label: '' }];
-        menuHeight.value = 'auto';
-      }, 300);
-    }
+    if (newOpen) keepView();
+    else if (isMobile.value) resetViewAfterClose();
   },
 );
 
@@ -262,9 +261,6 @@ watch(
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleKeydown);
-  if (resizeObserver) {
-    resizeObserver.disconnect();
-  }
 });
 
 const desktopScrollEl = ref<HTMLElement | null>(null);
@@ -274,84 +270,11 @@ const activeScrollEl = computed(() => {
   return isMobile.value ? mobileScrollEl.value : desktopScrollEl.value;
 });
 
-const showTopFade = ref(false);
-const showBottomFade = ref(false);
-
-function updateFadeState(el: HTMLElement | null) {
-  if (!el) {
-    showTopFade.value = false;
-    showBottomFade.value = false;
-    return;
-  }
-  showTopFade.value = el.scrollTop > 1;
-  showBottomFade.value = el.scrollHeight - el.scrollTop - el.clientHeight > 1;
-}
-
-let scrollTicking = false;
-
-function handleScroll() {
-  if (!scrollTicking) {
-    requestAnimationFrame(() => {
-      updateFadeState(activeScrollEl.value);
-      scrollTicking = false;
-    });
-    scrollTicking = true;
-  }
-}
-
-const fadeMask = computed(() => {
-  const top = showTopFade.value;
-  const bottom = showBottomFade.value;
-
-  if (top && bottom) {
-    return 'linear-gradient(to bottom, transparent 0px, black 32px, black calc(100% - 32px), transparent 100%)';
-  } else if (top) {
-    return 'linear-gradient(to bottom, transparent 0px, black 32px)';
-  } else if (bottom) {
-    return 'linear-gradient(to top, transparent 0px, black 32px)';
-  }
-  return 'none';
-});
-
-let resizeObserver: ResizeObserver | null = null;
-
-function setupObserver() {
-  if (resizeObserver) {
-    resizeObserver.disconnect();
-  }
-
-  const el = activeScrollEl.value;
-  if (!el) {
-    showTopFade.value = false;
-    showBottomFade.value = false;
-    return;
-  }
-
-  updateFadeState(el);
-
-  resizeObserver = new ResizeObserver(() => {
-    updateFadeState(activeScrollEl.value);
-  });
-  resizeObserver.observe(el);
-
-  for (const child of el.children) {
-    resizeObserver.observe(child);
-  }
-}
-
-watch(activeScrollEl, () => {
-  setupObserver();
-});
-
-watch(activeViewId, () => {
-  void nextTick(() => {
-    setupObserver();
-  });
-});
-
-onMounted(() => {
-  setupObserver();
-});
+const {
+  fadeMask,
+  fadeStart: showTopFade,
+  onScroll: handleScroll,
+} = useScrollFade(activeScrollEl, { relayout: [activeViewId] });
 
 defineExpose({ menuEl: desktopMenuEl, startClose });
 </script>

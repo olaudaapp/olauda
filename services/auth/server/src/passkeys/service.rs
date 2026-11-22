@@ -341,12 +341,14 @@ impl PasskeyService {
     }
 
     /// Verifies the answer to [`Self::start_bound_authentication`] and stores
-    /// the passkey's new signature counter.
+    /// the passkey's new signature counter. A signature that does not hold
+    /// up is logged as `rejection`, which each caller words for its purpose.
     pub async fn finish_bound_authentication(
         &self,
         user_id: Uuid,
         challenge_id: Uuid,
         credential: &PublicKeyCredential,
+        rejection: SecurityEvent<'_>,
     ) -> AppResult<()> {
         let pending = sqlx::query!(
             r#"DELETE FROM passkey_challenges WHERE id = $1 AND user_id = $2
@@ -360,13 +362,17 @@ impl PasskeyService {
         let authentication: PasskeyAuthentication =
             unexpired_state(pending.map(|p| (p.state, p.expires_at)))?;
 
-        let result = self
+        let result = match self
             .webauthn
             .finish_passkey_authentication(credential, &authentication)
-            .map_err(|e| {
+        {
+            Ok(result) => result,
+            Err(e) => {
                 tracing::warn!(%user_id, "Bound passkey authentication rejected: {e}");
-                PasskeyFailure::SignInRejected
-            })?;
+                rejection.record(&self.db).await?;
+                return Err(PasskeyFailure::SignInRejected.into());
+            }
+        };
 
         let mut tx = self.db.begin().await?;
 
@@ -415,7 +421,11 @@ impl PasskeyService {
         credential: &PublicKeyCredential,
         client: &ClientInfo,
     ) -> AppResult<CookieJar> {
-        self.finish_bound_authentication(user_id, challenge_id, credential)
+        let rejection = SecurityEvent::new(SecurityEventKind::SecondFactorFailed)
+            .user(user_id)
+            .client(client)
+            .metadata(json!({ "factor": SecondFactorKind::Passkey.as_str() }));
+        self.finish_bound_authentication(user_id, challenge_id, credential, rejection)
             .await?;
 
         self.auth

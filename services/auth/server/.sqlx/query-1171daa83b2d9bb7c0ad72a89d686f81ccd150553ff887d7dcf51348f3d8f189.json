@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE refresh_tokens SET used_at = now()\n               WHERE id = $1 AND used_at IS NULL AND revoked_at IS NULL\n               RETURNING authenticated_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "authenticated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "refresh_tokens",
+            "name": "authenticated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1171daa83b2d9bb7c0ad72a89d686f81ccd150553ff887d7dcf51348f3d8f189"
+}

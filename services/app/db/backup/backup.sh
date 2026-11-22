@@ -20,6 +20,16 @@ BACKUP_S3_REGION="${BACKUP_S3_REGION:-auto}"
 BACKUP_S3_PREFIX="${BACKUP_S3_PREFIX:-olauda}"
 BACKUP_TIME="${BACKUP_TIME:-03:00}"
 BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-28}"
+# Checked at start: a time `date` cannot read would only fail at the first
+# scheduled run, leaving the stack up without a single backup.
+if ! [[ "$BACKUP_TIME" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]]; then
+    echo "BACKUP_TIME must be HH:MM in UTC, not '${BACKUP_TIME}'." >&2
+    exit 2
+fi
+if ! [[ "$BACKUP_RETENTION_DAYS" =~ ^[1-9][0-9]*$ ]]; then
+    echo "BACKUP_RETENTION_DAYS must be a whole number of days." >&2
+    exit 2
+fi
 
 # Its heartbeat tells the superadmin overview whether backups keep coming.
 readonly WORKER=database-backup
@@ -60,10 +70,11 @@ backup_now() {
     rclone copyto --s3-no-check-bucket "$dump" "vault:${name}" || return 1
     log "Stored ${name} ($(stat -c %s "$dump") bytes)."
 
+    rclone delete --min-age "${BACKUP_RETENTION_DAYS}d" vault: || return 1
+    # Only a run that also pruned the old backups counts as done.
     psql --quiet --dbname="$DATABASE_URL" --command="
         INSERT INTO worker_heartbeats (worker, succeeded_at) VALUES ('${WORKER}', now())
         ON CONFLICT (worker) DO UPDATE SET succeeded_at = EXCLUDED.succeeded_at" || return 1
-    rclone delete --min-age "${BACKUP_RETENTION_DAYS}d" vault: || return 1
 }
 
 seconds_until_next_run() {
@@ -97,7 +108,10 @@ restore() {
     trap 'rm -f "${dump:-}"; trap - RETURN' RETURN
 
     rclone copyto "vault:${name}" "$dump" || return 1
-    pg_restore --clean --if-exists --no-owner --dbname="$DATABASE_URL" "$dump" || return 1
+    # One transaction, stopping at the first error: a restore either replaces
+    # the whole database or leaves it as it was.
+    pg_restore --clean --if-exists --no-owner --single-transaction --exit-on-error \
+        --dbname="$DATABASE_URL" "$dump" || return 1
     log "Restored ${name}."
 }
 

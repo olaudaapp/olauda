@@ -127,7 +127,7 @@ describe('useTaskMarks', () => {
 
     expect(marks.isPinned('task-1')).toBe(false);
     expect(apiMock.POST).toHaveBeenCalledTimes(1);
-    expect(reverted).toHaveBeenCalledWith(task);
+    expect(reverted).toHaveBeenCalledWith(expect.objectContaining({ task }));
   });
 
   it('keeps a confirmed pin although a refetch from before it lands later', async () => {

@@ -6,4 +6,6 @@ set -eu
 
 api_origin=$(printf '%s' "${VITE_API_URL:-}" | sed -E 's#^(https?://[^/]+).*#\1#')
 
+# envsubst takes the name of the variable to replace, unexpanded.
+# shellcheck disable=SC2016
 API_ORIGIN="$api_origin" envsubst '${API_ORIGIN}' < "$1" > "$2"

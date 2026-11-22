@@ -56,7 +56,6 @@ const {
   visibleCount,
   limitedItems,
   hasMoreItems,
-  filteredItems,
   tab,
   openMenuId,
   showMore,
@@ -80,7 +79,7 @@ const {
 } = useTasks();
 
 const emptyListMessage = computed(() => {
-  if (filteredItems.value.length) {
+  if (hasActiveFilters.value) {
     return canCreate.value
       ? t('tasks.empty.description_filtered')
       : t('tasks.empty.description_filtered_read_only');
@@ -325,10 +324,10 @@ onDeactivated(settleCardEntrance);
       </BaseEmptyState>
 
       <BaseEmptyState
-        v-else-if="!loading && !limitedItems.length"
+        v-else-if="!loading && !visibleItems.length"
         class="flex-1"
         :primary-action="canCreate ? openCreateForm : undefined"
-        :secondary-action="resetFilters"
+        :secondary-action="hasActiveFilters ? resetFilters : undefined"
       >
         {{ t('tasks.empty.title') }}
         <template #message>{{ emptyListMessage }}</template>

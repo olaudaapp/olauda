@@ -67,11 +67,16 @@ export function usePasskeySignIn(onSignedIn: () => void | Promise<void>) {
           // Best effort: most browsers do not support the signal API yet.
         });
       }
+      signingIn.value = false;
       throw err;
+    }
+    // Stays signing in while the page moves on, so the button cannot be
+    // pressed again in between.
+    try {
+      await onSignedIn();
     } finally {
       signingIn.value = false;
     }
-    await onSignedIn();
   }
 
   function reportFailure(err: unknown): void {

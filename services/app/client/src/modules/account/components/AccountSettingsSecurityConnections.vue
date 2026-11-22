@@ -6,6 +6,8 @@ import { useOAuth } from '@/modules/auth/composables/useOAuth';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
 import { useToast } from '@/common/composables/useToast';
+import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import { apiErrorMessage } from '@/api/errors';
 import {
   accountKeys,
   linkedProvidersQuery,
@@ -18,8 +20,18 @@ const queryClient = useQueryClient();
 const { unlinkGoogleAccount } = useOAuth();
 const { running, run } = useAccountAction();
 
-const { data: providers, isPending: loading } = useQuery(
-  linkedProvidersQuery(),
+const query = useQuery(linkedProvidersQuery());
+const {
+  data: providers,
+  isPending: loading,
+  isError: loadFailed,
+  refetch: fetchProviders,
+} = query;
+
+// Without the list the button would offer to link an account that may
+// already be linked.
+useLoadErrorToast(query, (err) =>
+  apiErrorMessage(err, t('account.errors.load_connected_accounts')),
 );
 const actionLoading = ref(false);
 
@@ -40,7 +52,13 @@ async function handleUnlink() {
 
 <template>
   <div class="flex flex-col gap-3">
-    <div v-if="loading" class="flex justify-center p-4">
+    <div v-if="loadFailed" class="flex justify-center">
+      <BaseButton variant="ghost" @click="fetchProviders()">{{
+        t('common.actions.retry')
+      }}</BaseButton>
+    </div>
+
+    <div v-else-if="loading" class="flex justify-center p-4">
       <BaseSpinner on="ghost" size="20" />
     </div>
 

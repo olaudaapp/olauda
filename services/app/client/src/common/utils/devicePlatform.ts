@@ -1,9 +1,10 @@
-export function usePlatform() {
+/** What the device the app runs on calls for: its modifier keys and engine. */
+export function devicePlatform() {
   const isBrowser = typeof window !== 'undefined';
 
   const nav = isBrowser ? window.navigator : ({} as Navigator);
   const ua = (isBrowser ? nav.userAgent : '').toLowerCase();
-  const platform = (isBrowser ? (nav as any).platform || '' : '').toLowerCase();
+  const platform = (isBrowser ? nav.platform || '' : '').toLowerCase();
 
   const isMac = platform.includes('mac') || ua.includes('macintosh');
 

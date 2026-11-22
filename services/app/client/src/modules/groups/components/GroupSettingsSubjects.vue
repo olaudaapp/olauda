@@ -95,7 +95,7 @@ const newSubjectNamePicker = useSubjectNamePicker();
 const newSubjectCategory = ref(defaultSubjectCategory(activeGroupType.value));
 const newSubjectIsDalton = ref(false);
 const showCreateModal = ref(false);
-const newSubjectInputRef = ref<any>(null);
+const newSubjectInputRef = ref<{ focus: () => void } | null>(null);
 
 watch(newSubjectNamePicker.selection, async (selection) => {
   if (selection !== CUSTOM_SUBJECT_OPTION) return;

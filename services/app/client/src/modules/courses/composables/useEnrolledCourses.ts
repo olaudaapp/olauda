@@ -1,18 +1,16 @@
-import { computed } from 'vue';
-import {
-  useSubjectStore,
-  type Course,
-} from '@/modules/courses/stores/useSubjectStore';
+import { computed, toValue, type MaybeRefOrGetter } from 'vue';
+import type { Course, Subject } from '@/modules/courses/stores/useSubjectStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { takenSubjectsFirst } from '@/modules/courses/utils/subjectOrder';
 
 /**
- * Resolves the course the current user attends per subject so that course
- * dropdowns can preselect it instead of starting out empty, and subject
- * dropdowns can lead with the user's subjects.
+ * Resolves the course the current user attends per subject of `subjects`, one
+ * group's, so that course dropdowns can preselect it instead of starting out
+ * empty, and subject dropdowns can lead with the user's subjects.
  */
-export function useEnrolledCourses() {
-  const subjectStore = useSubjectStore();
+export function useEnrolledCourses(
+  subjects: MaybeRefOrGetter<readonly Subject[]>,
+) {
   const userStore = useUserStore();
 
   // Enrollments pointing at courses the group no longer offers are dropped:
@@ -21,7 +19,7 @@ export function useEnrolledCourses() {
     const bySubject = new Map<string, Course>();
 
     for (const { subjectId, courseId } of userStore.user?.courses ?? []) {
-      const course = subjectStore.subjects
+      const course = toValue(subjects)
         .find((s) => s.id === subjectId)
         ?.courses.find((c) => c.id === courseId);
 

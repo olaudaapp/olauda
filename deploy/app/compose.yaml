@@ -42,12 +42,24 @@ services:
       app-db:
       converter:
       broker:
-    # The server listens only once it has migrated the database, so an open
-    # port means it is ready. It starts without the authorization server and
+    # Runs as an unprivileged user and needs no capability.
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # The server listens only once it has migrated the database, so an answer
+    # means it is ready. It starts without the authorization server and
     # fetches its keys once it answers, and without the broker, whose events
-    # it reads once it answers. The image has bash but no HTTP client.
+    # it reads once it answers.
     healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3000"]
+      # The image has bash but no HTTP client, so the request is written by
+      # hand; only a 200 counts.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/3000
+          && printf 'GET /system/status HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          && head -n 1 <&3 | grep -q ' 200 '
       interval: 15s
       timeout: 5s
       retries: 3
@@ -60,6 +72,9 @@ services:
     networks:
       proxy:
         aliases: [olauda-app-client]
+    # nginx starts as root to bind port 80 and hand off to its workers, so
+    # it keeps its default capabilities.
+    security_opt: [no-new-privileges:true]
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
       interval: 30s

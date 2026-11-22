@@ -80,10 +80,16 @@ export function openEventStream(
       const reader = response.body
         .pipeThrough(new TextDecoderStream())
         .getReader();
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        for (const line of lines.push(value)) callbacks.onMessage(line);
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          for (const line of lines.push(value)) callbacks.onMessage(line);
+        }
+        // A last event the server ended without its line break.
+        for (const line of lines.flush()) callbacks.onMessage(line);
+      } finally {
+        reader.releaseLock();
       }
       callbacks.onEnd(false);
     } catch {
@@ -115,5 +121,12 @@ export class LineSplitter {
     // The last piece may be a line still on its way.
     this.pending = lines.pop() ?? '';
     return lines.filter((line) => line.trim() !== '');
+  }
+
+  /** What is left once the stream ended. */
+  flush(): string[] {
+    const rest = this.pending;
+    this.pending = '';
+    return rest.trim() === '' ? [] : [rest];
   }
 }

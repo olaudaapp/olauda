@@ -2,6 +2,7 @@
 import { computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
+import { until } from '@vueuse/core';
 import { useToast } from '@/common/composables/useToast';
 import AccountConfirm from '@/modules/account/components/AccountConfirm.vue';
 import AccountGoogleLink from '@/modules/account/components/AccountGoogleLink.vue';
@@ -25,6 +26,9 @@ const REASON_KEYS: Partial<Record<string, string>> = {
 
 // The user cancelled on Google's side, which is their choice and no error.
 const CANCELLED = 'access_denied';
+// The action ended or its confirmation lapsed while the user was at Google;
+// the reloaded page shows which, with the step that follows.
+const SESSION_EXPIRED = 'session_expired';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -83,7 +87,13 @@ onMounted(async () => {
 
   if (result.kind === 'linked') {
     done();
-  } else if (result.kind === 'error' && result.reason !== CANCELLED) {
+  } else if (
+    result.kind === 'error' &&
+    result.reason !== CANCELLED &&
+    result.reason !== SESSION_EXPIRED
+  ) {
+    // Which step failed is known only once the action has loaded.
+    await until(loading).toBe(false);
     const fallback =
       state.value?.action === 'google' && !confirming.value
         ? 'account.errors.link_google'

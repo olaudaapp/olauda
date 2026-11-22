@@ -207,7 +207,6 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       appUrl: 'https://app.olauda.com',
-      apiUrl: '',
       // Our Umami (deploy/analytics); without both, nothing is counted.
       analyticsUrl: '',
       analyticsWebsiteId: '',

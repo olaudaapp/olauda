@@ -11,58 +11,17 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { rankByQuery } from '@/common/utils/searchRank';
 import { groupMemberRoute } from '@/modules/groups/utils/routes';
+import { timeAgo } from '@/modules/groups/utils/timeAgo';
 
 const i18n = useI18n();
 const { t, locale } = i18n;
 const tm = i18n.tm.bind(i18n);
 
-function formatRelativeTime(dateStr: string | undefined): string {
-  if (!dateStr) return '';
-  try {
-    const d = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now.getTime() - d.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-
-    if (diffMins < 1) {
-      return t('common.just_now');
-    }
-
-    const diffHours = Math.floor(diffMins / 60);
-    if (diffHours < 24) {
-      const rtf = new Intl.RelativeTimeFormat(locale.value, {
-        numeric: 'always',
-      });
-      if (diffHours < 1) {
-        return rtf.format(-diffMins, 'minute');
-      }
-      return rtf.format(-diffHours, 'hour');
-    }
-
-    const diffDays = Math.floor(diffHours / 24);
-    if (diffDays < 30) {
-      const rtf = new Intl.RelativeTimeFormat(locale.value, {
-        numeric: 'auto',
-      });
-      return rtf.format(-diffDays, 'day');
-    }
-
-    const diffMonths = Math.floor(diffDays / 30);
-    if (diffMonths < 12) {
-      const rtf = new Intl.RelativeTimeFormat(locale.value, {
-        numeric: 'always',
-      });
-      return rtf.format(-diffMonths, 'month');
-    }
-
-    const diffYears = Math.floor(diffDays / 365);
-    const rtf = new Intl.RelativeTimeFormat(locale.value, {
-      numeric: 'always',
-    });
-    return rtf.format(-diffYears, 'year');
-  } catch {
-    return '';
-  }
+function joinedAgo(joinedAt: string | undefined): string {
+  if (!joinedAt) return '';
+  const date = new Date(joinedAt);
+  if (isNaN(date.getTime())) return '';
+  return timeAgo(date, new Date(), locale.value, t('common.just_now'));
 }
 
 const {
@@ -215,7 +174,7 @@ const groupId = useGroupPageId();
             </span>
           </template>
           <template #desc>
-            {{ formatRelativeTime(member.joinedAt) }}
+            {{ joinedAgo(member.joinedAt) }}
           </template>
           <template #value>{{ roleLabels[member.role] }}</template>
         </BaseList>

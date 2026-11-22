@@ -248,7 +248,15 @@ export function listenForSignIn(
 ): void {
   onSignInResult = onResult;
   void App.addListener('appUrlOpen', ({ url }) => {
-    if (!sessionOpen) void deliver(new URL(url));
+    if (sessionOpen) return;
+    // Any app can open a link to this one, so it may not be an address.
+    let link: URL;
+    try {
+      link = new URL(url);
+    } catch {
+      return;
+    }
+    void deliver(link);
   });
 }
 

@@ -763,6 +763,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Answers as soon as the server takes requests. */
+        get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/auth/me": {
         parameters: {
             query?: never;
@@ -1423,6 +1440,9 @@ export interface components {
             /** @description The language the auth client shows, for the account's emails. */
             language?: components["schemas"]["Locale"];
         };
+        HealthDto: {
+            status: string;
+        };
         IpLocation: {
             city?: string | null;
             country?: string | null;
@@ -1818,6 +1838,7 @@ export type ExitAccountActionDto = components['schemas']['ExitAccountActionDto']
 export type FinishRegistrationDto = components['schemas']['FinishRegistrationDto'];
 export type ForgotPasswordDto = components['schemas']['ForgotPasswordDto'];
 export type GoogleSignUpDto = components['schemas']['GoogleSignUpDto'];
+export type HealthDto = components['schemas']['HealthDto'];
 export type IpLocation = components['schemas']['IpLocation'];
 export type JobBacklogDto = components['schemas']['JobBacklogDto'];
 export type JwksDto = components['schemas']['JwksDto'];
@@ -3190,6 +3211,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountActionExitDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthDto"];
                 };
             };
             /** @description The request failed */

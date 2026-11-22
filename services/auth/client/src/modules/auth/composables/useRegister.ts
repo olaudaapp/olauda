@@ -80,6 +80,8 @@ export function useRegister() {
   async function restartRegistration() {
     signUp.value = null;
     acceptedTerms.value = false;
+    clearAllErrors();
+    formError.value = '';
     await nextTick();
     emailInputRef.value?.focus();
   }
@@ -96,7 +98,7 @@ export function useRegister() {
       await unwrap(
         api.POST('/auth/register', {
           body: {
-            email: email.value,
+            email: email.value.trim(),
             password: password.value,
             acceptedTerms: acceptedTerms.value,
             preferences: {

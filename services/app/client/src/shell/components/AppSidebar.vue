@@ -22,7 +22,7 @@ import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useAnnouncementStore } from '@/modules/announcements/stores/useAnnouncementStore';
 import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { storeToRefs } from 'pinia';
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
+import { ref, computed } from 'vue';
 import { useLogout } from '@/modules/auth/composables/useLogout';
 import { useRoute } from 'vue-router';
 import AppSidebarButton from './AppSidebarButton.vue';
@@ -33,6 +33,7 @@ import { useI18n } from 'vue-i18n';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useOpenGroup } from '@/modules/groups/composables/useOpenGroup';
 import { useAdminNav } from '@/modules/admin/composables/useAdminNav';
+import { useScrollFade } from '@/common/composables/useScrollFade';
 
 const { t } = useI18n();
 const performLogout = useLogout();
@@ -84,91 +85,8 @@ function handleTask() {
 
 const sidebarScrollEl = ref<HTMLElement | null>(null);
 
-const showTopFade = ref(false);
-const showBottomFade = ref(false);
-
-function updateFadeState(el: HTMLElement | null) {
-  if (!el) {
-    showTopFade.value = false;
-    showBottomFade.value = false;
-    return;
-  }
-  showTopFade.value = el.scrollTop > 1;
-  showBottomFade.value = el.scrollHeight - el.scrollTop - el.clientHeight > 1;
-}
-
-let scrollTicking = false;
-
-function handleScroll() {
-  if (!scrollTicking) {
-    requestAnimationFrame(() => {
-      updateFadeState(sidebarScrollEl.value);
-      scrollTicking = false;
-    });
-    scrollTicking = true;
-  }
-}
-
-const fadeMask = computed(() => {
-  const top = showTopFade.value;
-  const bottom = showBottomFade.value;
-
-  if (top && bottom) {
-    return 'linear-gradient(to bottom, transparent 0px, black 32px, black calc(100% - 32px), transparent 100%)';
-  } else if (top) {
-    return 'linear-gradient(to bottom, transparent 0px, black 32px)';
-  } else if (bottom) {
-    return 'linear-gradient(to top, transparent 0px, black 32px)';
-  }
-  return 'none';
-});
-
-let resizeObserver: ResizeObserver | null = null;
-
-function setupObserver() {
-  if (resizeObserver) {
-    resizeObserver.disconnect();
-  }
-
-  const el = sidebarScrollEl.value;
-  if (!el) {
-    showTopFade.value = false;
-    showBottomFade.value = false;
-    return;
-  }
-
-  updateFadeState(el);
-
-  resizeObserver = new ResizeObserver(() => {
-    updateFadeState(sidebarScrollEl.value);
-  });
-  resizeObserver.observe(el);
-
-  for (const child of el.children) {
-    resizeObserver.observe(child);
-  }
-}
-
-watch(sidebarScrollEl, () => {
-  setupObserver();
-});
-
-watch(
-  userGroups,
-  () => {
-    void nextTick(() => {
-      setupObserver();
-    });
-  },
-  { deep: true },
-);
-
-onMounted(() => {
-  setupObserver();
-});
-
-onUnmounted(() => {
-  resizeObserver?.disconnect();
+const { fadeMask, onScroll: handleScroll } = useScrollFade(sidebarScrollEl, {
+  relayout: [userGroups],
 });
 </script>
 
@@ -297,8 +215,8 @@ onUnmounted(() => {
         @scroll="handleScroll"
       >
         <BaseTooltip
-          v-for="(group, index) in userGroups"
-          :key="index"
+          v-for="group in userGroups"
+          :key="group.id"
           :content="group.name"
           placement="right"
         >

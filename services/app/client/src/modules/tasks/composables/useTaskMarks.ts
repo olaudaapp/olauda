@@ -28,6 +28,12 @@ const PIN_SYNC_DELAY_MS = 0;
 export interface CheckReverted {
   task: Task;
   checked: boolean;
+  error: unknown;
+}
+
+export interface PinReverted {
+  task: Task;
+  error: unknown;
 }
 
 function withId(ids: string[], id: string, included: boolean): string[] {
@@ -48,7 +54,7 @@ export function useTaskMarks(
   const { settings } = usePageSettings('tasks');
   const { timeZoneOf } = useGroups();
   const checkReverted = createEventHook<CheckReverted>();
-  const pinReverted = createEventHook<Task>();
+  const pinReverted = createEventHook<PinReverted>();
 
   const checks = useQuery({ ...taskChecksQuery(), enabled: isLoggedIn });
   const pins = useQuery({ ...taskPinsQuery(), enabled: isLoggedIn });
@@ -170,14 +176,16 @@ export function useTaskMarks(
     keyOf: (task) => task.id,
     delay: CHECK_SYNC_DELAY_MS,
     send: ({ id }, checked) => checkWrite.mutateAsync({ id, checked }),
-    onFailed: (task, checked) => void checkReverted.trigger({ task, checked }),
+    onFailed: (task, checked, error) =>
+      void checkReverted.trigger({ task, checked, error }),
   });
 
   const pinSync = useKeyedSync<Task, boolean>({
     keyOf: (task) => task.id,
     delay: PIN_SYNC_DELAY_MS,
     send: ({ id }, pinned) => pinWrite.mutateAsync({ id, pinned }),
-    onFailed: (task) => void pinReverted.trigger(task),
+    onFailed: (task, _pinned, error) =>
+      void pinReverted.trigger({ task, error }),
   });
 
   const visibilityWrite = useMutation({
@@ -225,12 +233,12 @@ export function useTaskMarks(
   /**
    * Moves a task into the archive or out of it, storing only what differs
    * from where the server's list filter would put it on its own. Resolves to
-   * whether the server took it.
+   * why the server refused it, or `null` once it took it.
    */
   async function setInArchive(
     task: Task,
     inArchive: boolean,
-  ): Promise<boolean> {
+  ): Promise<{ error: unknown } | null> {
     const id = task.id;
     const naturallyOld = isNaturallyOld(task);
     const status: VisibilityStatus | null = inArchive
@@ -244,14 +252,14 @@ export function useTaskMarks(
     // Without an account, the choice lasts as long as the page.
     if (!isLoggedIn.value) {
       visibilityOverrides.set(id, status);
-      return true;
+      return null;
     }
 
     try {
       await visibilityWrite.mutateAsync({ id, status });
-      return true;
-    } catch {
-      return false;
+      return null;
+    } catch (error) {
+      return { error };
     }
   }
 

@@ -48,12 +48,9 @@ pub async fn update_preferences(
     user: AuthUser,
     Json(changes): Json<UpdatePreferencesDto>,
 ) -> AppResult<Json<PreferencesDto>> {
-    let preferences = UserService::from_state(&s)
-        .update_preferences(user.user_id, &changes)
-        .await?;
-
     // The authorization server writes the account's emails in the language
-    // the user reads.
+    // the user reads. Told first, so a refusal there leaves both languages
+    // as they were instead of the app showing one the emails do not use.
     if let Some(language) = changes.language {
         s.auth_server
             .execute(
@@ -64,6 +61,10 @@ pub async fn update_preferences(
             )
             .await?;
     }
+
+    let preferences = UserService::from_state(&s)
+        .update_preferences(user.user_id, &changes)
+        .await?;
 
     Ok(Json(preferences))
 }

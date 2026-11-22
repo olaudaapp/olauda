@@ -16,12 +16,17 @@ services:
       default:
       services:
         aliases: [olauda-geoip]
+    # Runs as an unprivileged user and needs no capability.
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # Healthy once it can answer lookups. The very first start downloads the
+    # database before that, which takes a few minutes at most.
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 60s
+      start_period: 5m
 
 volumes:
   geoip-data:

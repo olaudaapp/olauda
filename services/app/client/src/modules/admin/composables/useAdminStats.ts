@@ -36,5 +36,8 @@ export function useAdminStats() {
     weeklyRhythm: computed(() => rhythmQuery.data.value ?? null),
     clientStats: computed(() => clientsQuery.data.value ?? null),
     loadingStats: dailyQuery.isPending,
+    /** The daily figures most charts show could not be loaded. */
+    statsFailed: dailyQuery.isLoadingError,
+    reloadStats: () => Promise.all(queries.map((q) => q.refetch())),
   };
 }

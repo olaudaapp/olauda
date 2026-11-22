@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref, watch, computed } from 'vue';
+import { onMounted, ref, watch, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
@@ -24,11 +24,9 @@ import {
   CUSTOM_SUBJECT_MAX_LENGTH,
   subjectNeedsCourseChoice,
 } from '@/modules/courses/types';
-import {
-  useSubjectStore,
-  type Subject,
-} from '@/modules/courses/stores/useSubjectStore';
+import type { Subject } from '@/modules/courses/stores/useSubjectStore';
 import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCourses';
+import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
 import {
   builtInSubjectKey,
   courseLabel,
@@ -60,11 +58,12 @@ export function useTaskForm(
     i18n.t(key, named || {});
   const te = (key: string) => i18n.te(key);
 
-  const subjectStore = useSubjectStore();
-  const { enrolledCourseForSubjectId, userSubjectsFirst } =
-    useEnrolledCourses();
-  const { findGroup, activeGroupId, userGroups } = useGroups();
+  const { findGroup, userGroups } = useGroups();
   const groupId = ref(initialGroupId);
+  const subjectSource = useGroupSubjects(groupId);
+  const { enrolledCourseForSubjectId, userSubjectsFirst } = useEnrolledCourses(
+    subjectSource.subjects,
+  );
   const targetGroup = computed(() => findGroup(groupId.value));
   const daltonEnabled = computed(
     () => targetGroup.value?.daltonEnabled === true,
@@ -219,7 +218,7 @@ export function useTaskForm(
   // Subjects can still be loading while the form is open, so the preselection
   // is retried once they arrive - without overwriting an existing choice.
   watch(
-    () => subjectStore.subjects,
+    () => subjectSource.subjects.value,
     () => {
       if (!courseSel.value) {
         courseSel.value = enrolledCourseId(subjectSel.value);
@@ -313,8 +312,8 @@ export function useTaskForm(
 
   const selectableSubjects = computed(() =>
     activeType.value === 'dalton'
-      ? subjectStore.daltonSubjects
-      : subjectStore.subjects,
+      ? subjectSource.daltonSubjects.value
+      : subjectSource.subjects.value,
   );
 
   // A subject picked for another type may not be offered for Dalton tasks.
@@ -338,7 +337,7 @@ export function useTaskForm(
   ]);
 
   const selectedSubject = computed(() =>
-    subjectStore.subjects.find((s) => s.id === subjectSel.value),
+    subjectSource.subjects.value.find((s) => s.id === subjectSel.value),
   );
 
   const selectedSubjectHasCourses = computed(() => {
@@ -362,7 +361,7 @@ export function useTaskForm(
   function groupSubjectForTypedName(typed: string): Subject | undefined {
     const lower = typed.toLowerCase();
     const builtInKey = builtInSubjectKey(typed);
-    return subjectStore.subjects.find(
+    return subjectSource.subjects.value.find(
       (s) =>
         s.name.toLowerCase() === lower ||
         s.name === builtInKey ||
@@ -542,21 +541,12 @@ export function useTaskForm(
   const titleInputRef = ref<{ focus: () => void } | null>(null);
 
   // Subjects belong to one group, so choosing another one swaps the whole list.
-  watch(groupId, (id) => {
+  watch(groupId, () => {
     if (subjectSel.value !== OTHER_SUBJECT) subjectSel.value = '';
     courseSel.value = '';
-    void subjectStore.loadSubjects(id);
-  });
-
-  // The subject store follows the page, which the form must not leave behind.
-  onBeforeUnmount(() => {
-    if (activeGroupId.value && groupId.value !== activeGroupId.value) {
-      void subjectStore.loadSubjects(activeGroupId.value);
-    }
   });
 
   onMounted(() => {
-    void subjectStore.loadSubjects(groupId.value);
     titleInputRef.value?.focus();
   });
 

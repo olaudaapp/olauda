@@ -188,6 +188,7 @@
     "rename_passkey": "Couldn’t rename the passkey.",
     "remove_passkey": "Couldn’t remove the passkey.",
     "load_sessions": "Couldn’t load your signed-in devices.",
+    "load_connected_accounts": "Couldn’t load your connected accounts.",
     "sign_out_device": "Couldn’t sign out the device.",
     "sign_out_others": "Couldn’t sign out the other devices.",
     "export_data": "Couldn’t export your data.",

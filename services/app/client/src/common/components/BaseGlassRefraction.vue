@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
 import { useRefractionMap } from '@/common/composables/useRefractionMap';
-import { usePlatform } from '@/common/composables/usePlatform';
+import { devicePlatform } from '@/common/utils/devicePlatform';
 
 /**
  * Bends the backdrop along the rim of a fully rounded glass surface, like
@@ -11,7 +11,7 @@ import { usePlatform } from '@/common/composables/usePlatform';
 
 // Only Chromium runs SVG filters in `backdrop-filter`. Elsewhere the surface
 // stays frosted glass, without paying for a map nothing would read.
-const { isChromium } = usePlatform();
+const { isChromium } = devicePlatform();
 
 const layerRef = ref<HTMLElement | null>(null);
 const filterId = useId();

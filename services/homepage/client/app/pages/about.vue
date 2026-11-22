@@ -4,13 +4,13 @@ const { t, tm, rt } = useI18n();
 useSeoMetaWithI18n({
   title: () => t('pages.about.title'),
   description: () => t('pages.about.description'),
-  structuredData: {
+  structuredData: () => ({
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
     name: t('pages.about.title'),
     description: t('pages.about.description'),
     isPartOf: { '@id': 'https://olauda.com/#website' },
-  },
+  }),
 });
 
 const CONTACT_EMAIL = 'contact@olauda.com';

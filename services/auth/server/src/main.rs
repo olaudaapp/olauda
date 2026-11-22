@@ -5,6 +5,7 @@ mod common;
 mod config;
 mod error;
 mod events;
+mod health;
 mod internal;
 mod mfa;
 mod oauth;
@@ -20,6 +21,7 @@ use config::Config;
 use redis::aio::{ConnectionManager, ConnectionManagerConfig};
 use sqlx::postgres::PgPoolOptions;
 use state::AppState;
+use std::time::Duration;
 use tower_http::{
     request_id::{MakeRequestUuid, SetRequestIdLayer},
     trace::TraceLayer,
@@ -27,12 +29,17 @@ use tower_http::{
 use tracing::info;
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
 
+const BROKER_TIMEOUT: Duration = Duration::from_secs(10);
+/// Docker waits ten seconds after SIGTERM in all; requests in flight had
+/// their share of it first.
+const NOTICE_SHUTDOWN_GRACE: Duration = Duration::from_secs(5);
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     tracing_subscriber::registry()
         .with(
             EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "info,auth=debug,tower_http=debug".into()),
+                .unwrap_or_else(|_| "info,auth_server=debug,tower_http=debug".into()),
         )
         .with(tracing_subscriber::fmt::layer().json())
         .init();
@@ -55,7 +62,12 @@ async fn main() -> anyhow::Result<()> {
 
     let broker = redis::Client::open(config.event_broker_url.as_str())
         .context("EVENT_BROKER_URL must be a redis:// URL")?;
-    let broker = ConnectionManager::new_lazy_with_config(broker, ConnectionManagerConfig::new())
+    // Without timeouts a broker that stops answering holds the relay forever;
+    // with them the relay gives up and starts over.
+    let broker_config = ConnectionManagerConfig::new()
+        .set_connection_timeout(Some(BROKER_TIMEOUT))
+        .set_response_timeout(Some(BROKER_TIMEOUT));
+    let broker = ConnectionManager::new_lazy_with_config(broker, broker_config)
         .context("Failed to set up the event broker connection")?;
     events::relay::spawn(db.clone(), broker);
 
@@ -85,6 +97,10 @@ async fn main() -> anyhow::Result<()> {
     .with_graceful_shutdown(shutdown_signal())
     .await
     .context("Server error")?;
+
+    // The relay needs no such wait: its events stay in the outbox until the
+    // broker holds them.
+    auth::security_notice::finish_pending(NOTICE_SHUTDOWN_GRACE).await;
 
     Ok(())
 }

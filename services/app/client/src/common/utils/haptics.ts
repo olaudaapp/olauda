@@ -1,4 +1,3 @@
-import { registerPlugin } from '@capacitor/core';
 import { isNativeApp } from '@/api/platform';
 
 /**
@@ -29,18 +28,23 @@ interface HapticsPlugin {
 
 // Native code of the app itself (ios/App/App/HapticsPlugin.swift,
 // android/app/src/main/java/com/olauda/app/HapticsPlugin.java). Its methods
-// answer nothing, so a call costs one message and no promise.
-const nativeHaptics = isNativeApp
-  ? registerPlugin<HapticsPlugin>('Haptics')
-  : null;
+// answer nothing, so a call costs one message and no promise. Capacitor is
+// loaded only in the apps, so the web bundle does without it; feedback asked
+// for in the moment before it arrives is skipped.
+let nativeHaptics: HapticsPlugin | null = null;
+if (isNativeApp) {
+  void import('@capacitor/core').then(({ registerPlugin }) => {
+    nativeHaptics = registerPlugin<HapticsPlugin>('Haptics');
+  });
+}
 
 /** Browsers know only vibrations of a length, and most ignore them. */
 const WEB_VIBRATION_MS = 10;
 
 /** Plays `feedback` where the device can. */
 export function haptic(feedback: HapticFeedback) {
-  if (nativeHaptics) {
-    nativeHaptics.perform({ feedback });
+  if (isNativeApp) {
+    nativeHaptics?.perform({ feedback });
     return;
   }
 

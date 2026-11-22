@@ -35,8 +35,15 @@ jobs:
           filters: |
             client: ["services/homepage/client/**"]
 
-  build-client:
+  ci:
     needs: changes
+    if: needs.changes.outputs.client == 'true'
+    uses: ./.github/workflows/ci.yaml
+    permissions:
+      contents: read
+
+  build-client:
+    needs: [changes, ci]
     if: needs.changes.outputs.client == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:

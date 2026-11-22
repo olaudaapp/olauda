@@ -36,7 +36,10 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?}@olauda-postgres:5432/postgres
+      # The password travels apart from the address, so it never shows in
+      # the command lines of pg_dump and psql.
+      DATABASE_URL: postgres://postgres@olauda-postgres:5432/postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
       BACKUP_S3_PROVIDER: ${BACKUP_S3_PROVIDER:-Other}
       BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:?}
       BACKUP_S3_REGION: ${BACKUP_S3_REGION:-auto}
@@ -52,6 +55,14 @@ services:
     networks:
       - default
       - app-db
+    # Can it reach its database? `docker compose up --wait` then fails on a
+    # backup that could never run, instead of the first night.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --dbname=\"$$DATABASE_URL\""]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
 volumes:
   data:
