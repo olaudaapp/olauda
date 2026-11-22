@@ -115,7 +115,7 @@ export function useToastSwipe(
     options.onSwipedAway(toast.id);
   }
 
-  function release(time: number) {
+  function release(time: number, cancelled: boolean) {
     const velocity = tracker.velocity(time);
     tracker.reset();
     const toast = moved;
@@ -123,20 +123,20 @@ export function useToastSwipe(
 
     const isFlickAway =
       velocity <= -FLICK_VELOCITY && offset <= -FLICK_MIN_DISTANCE;
-    if (isFlickAway || isArmed) {
+    if (!cancelled && (isFlickAway || isArmed)) {
       flyOut(toast, Math.max(0, -velocity));
     } else {
       snapBack(toast);
     }
   }
 
-  function endGesture(e: PointerEvent) {
+  function endGesture(e: PointerEvent, cancelled: boolean) {
     if (e.pointerId !== pointerId) return;
     pointerId = null;
     pressed = null;
     if (!isDragging.value) return;
     isDragging.value = false;
-    release(e.timeStamp);
+    release(e.timeStamp, cancelled);
   }
 
   function startDragging(toast: SwipeableToast, e: PointerEvent) {
@@ -210,8 +210,14 @@ export function useToastSwipe(
     dragTo(pullAtStart + dx, e.timeStamp);
   });
 
-  useEventListener(area, 'pointerup', endGesture);
-  useEventListener(area, 'pointercancel', endGesture);
+  useEventListener(area, 'pointerup', (e: PointerEvent) =>
+    endGesture(e, false),
+  );
+  // A cancel is the browser taking the pointer back, not the finger letting
+  // go, so it never throws the toast away however far it was pulled.
+  useEventListener(area, 'pointercancel', (e: PointerEvent) =>
+    endGesture(e, true),
+  );
 
   // `touch-action: pan-y` alone still lets some mobile browsers scroll the
   // page along with the finger's vertical drift during a horizontal swipe.
