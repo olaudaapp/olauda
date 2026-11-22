@@ -75,14 +75,14 @@ const px = (value: number) => `${value}px`;
 const mix = (from: number, to: number, progress: number) =>
   from + (to - from) * progress;
 
-/** Fades `el` to `shown`, blurring it as it goes. */
+/** Fades `el` to `shown`, blurring it as it goes; drops the filter at either end. */
 function fade(el: HTMLElement, shown: number) {
   el.style.opacity = `${shown}`;
-  el.style.filter = shown < 1 ? `blur(${(1 - shown) * FADED_BLUR}px)` : '';
+  if (shown <= 0 || shown >= 1) el.style.removeProperty('filter');
+  else el.style.filter = `blur(${(1 - shown) * FADED_BLUR}px)`;
 }
 
-function boxInDock(dock: HTMLElement, el: HTMLElement): DockBox {
-  const frame = dock.getBoundingClientRect();
+function boxInFrame(frame: DOMRect, el: HTMLElement): DockBox {
   const rect = el.getBoundingClientRect();
   return {
     right: frame.right - rect.right,
@@ -90,6 +90,10 @@ function boxInDock(dock: HTMLElement, el: HTMLElement): DockBox {
     width: rect.width,
     height: rect.height,
   };
+}
+
+function boxInDock(dock: HTMLElement, el: HTMLElement): DockBox {
+  return boxInFrame(dock.getBoundingClientRect(), el);
 }
 
 function glassOf(button: HTMLElement) {
@@ -234,7 +238,8 @@ export function useDockedActionsMorph(
     for (const from of leaving) leave(from, time);
     for (const to of entering) enter(to, time);
     // Before the page paints, which may come before the next frame does.
-    for (const ghost of ghosts) paint(dock, ghost, time);
+    retargetGhosts(dock, time);
+    for (const ghost of ghosts) paint(ghost, time);
     onPaint();
   }
 
@@ -378,12 +383,25 @@ export function useDockedActionsMorph(
     frameId ||= requestAnimationFrame(frame);
   }
 
+  function retargetGhosts(dock: HTMLElement, time: number) {
+    let frameRect: DOMRect | null = null;
+    for (const ghost of ghosts) {
+      if (!ghost.target) continue;
+      frameRect ??= dock.getBoundingClientRect();
+      const box = boxInFrame(frameRect, ghost.target);
+      for (const side of SIDES) ghost.shape[side].retarget(box[side], time);
+    }
+  }
+
   function frame(time: number) {
     frameId = 0;
     const dock = dockTarget.value;
     if (!dock) return;
+    // Batch all target rect reads before writing ghost styles to prevent
+    // read-write layout thrashing across multiple morphing actions.
+    retargetGhosts(dock, time);
     let moving = false;
-    for (const ghost of ghosts) moving = paint(dock, ghost, time) || moving;
+    for (const ghost of ghosts) moving = paint(ghost, time) || moving;
     onPaint();
     if (moving) schedule();
   }
@@ -418,12 +436,7 @@ export function useDockedActionsMorph(
   }
 
   /** Draws `ghost` at `time`; false once it has landed or left. */
-  function paint(dock: HTMLElement, ghost: Ghost, time: number) {
-    if (ghost.target) {
-      const box = boxInDock(dock, ghost.target);
-      for (const side of SIDES) ghost.shape[side].retarget(box[side], time);
-    }
-
+  function paint(ghost: Ghost, time: number) {
     let moving = false;
     const box = {} as DockBox;
     for (const side of SIDES) {

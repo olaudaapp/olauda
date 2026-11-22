@@ -26,9 +26,14 @@ export function useFileViewerControls() {
     visible.value = false;
   }
 
+  function toggle() {
+    if (visible.value) hide();
+    else show();
+  }
+
   onScopeDispose(stopIdleTimer);
 
-  return { visible, show, hide, stopIdleTimer };
+  return { visible, show, hide, toggle, stopIdleTimer };
 }
 
 export type FileViewerControls = ReturnType<typeof useFileViewerControls>;

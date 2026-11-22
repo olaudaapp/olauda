@@ -46,20 +46,25 @@ const CAPTURE = { capture: true } as const;
 const SLIDE: SpringConfig = { response: 0.5, dampingRatio: 0.86 };
 /** Tenth of a pixel; the slide is measured in px. */
 const SLIDE_REST = 0.1;
-/** The bar springing back after a pill pulled it out: a touch of wobble. */
-const STRETCH: SpringConfig = { response: 0.4, dampingRatio: 0.6 };
+/** The bar springing back after a pill pulled it out: matched to BaseTabs' release spring. */
+const STRETCH: SpringConfig = { response: 0.36, dampingRatio: 0.82 };
 /** The most a pill pushed past the bar's ends pulls its glass out, in px. */
 const STRETCH_LIMIT = 8;
+/** Inset of the single-icon stand-in pill inside the collapsed toggle button, matching `p-1`. */
+const TOGGLE_PILL_INSET = 4;
 
 interface Point {
   x: number;
   y: number;
 }
 
-/** An icon of the collapsed bar, and how far it sits from its tab's icon in the full bar. */
+/** An icon of the collapsed bar, and its resting centres in the collapsed and full bars. */
 interface Flight {
   el: HTMLElement;
-  dx: number;
+  /** Centre x in the full bar, in px from the bar's left edge. */
+  startX: number;
+  /** Centre x in the collapsed bar, in px from the bar's left edge. */
+  endX: number;
   dy: number;
 }
 
@@ -189,23 +194,44 @@ function mix(from: number, to: number, amount: number) {
 }
 
 /**
- * The icon inside each of `landings`, offset to where `sources` shows it in
- * the full bar; one without a source starts where it rests.
+ * The icon inside each of `landings`, with its resting centres in both the
+ * collapsed bar and the full bar. `sources` are measured relative to `tabsEl`
+ * with any horizontal stretch undone so measuring mid-overdrag never bakes a
+ * stretch offset into `startX`.
  */
 function flightsOf(
   frame: HTMLElement,
+  tabsEl: HTMLElement,
+  tabsLeft: number,
   landings: HTMLElement[],
   sources: Element[],
 ): Flight[] {
   const to = centresIn(frame, landings);
-  const from = centresIn(frame, sources);
+  const frameBox = frame.getBoundingClientRect();
+  const frameScale =
+    frame.offsetWidth > 0 ? frameBox.width / frame.offsetWidth : 1;
+  const tabsBox = tabsEl.getBoundingClientRect();
+  const tabsScaleX =
+    tabsEl.offsetWidth > 0 ? tabsBox.width / tabsEl.offsetWidth : 1;
+  const from = sources.map((el) => {
+    const rect = el.getBoundingClientRect();
+    return {
+      x: tabsLeft + ((rect.left + rect.right) / 2 - tabsBox.left) / tabsScaleX,
+      y: (frameBox.bottom - (rect.top + rect.bottom) / 2) / frameScale,
+    };
+  });
   return landings.flatMap((landing, i) => {
     const el = landing.firstElementChild;
     const start = from[i];
     const end = to[i]!;
     if (!(el instanceof HTMLElement)) return [];
     return [
-      { el, dx: start ? start.x - end.x : 0, dy: start ? end.y - start.y : 0 },
+      {
+        el,
+        startX: start ? start.x : end.x,
+        endX: end.x,
+        dy: start ? end.y - start.y : 0,
+      },
     ];
   });
 }
@@ -558,6 +584,7 @@ function onOverdrag(distance: number) {
     paint(progressNow());
     return;
   }
+  if (stretchOffset === 0 && !stretchReleasing) return;
   stretch.retarget(0, performance.now());
   stretchReleasing = true;
   schedule();
@@ -616,6 +643,7 @@ function resetFlights() {
   for (const icon of icons) {
     if (!(icon instanceof HTMLElement)) continue;
     icon.style.removeProperty('translate');
+    icon.style.removeProperty('scale');
     icon.style.removeProperty('opacity');
     icon.style.removeProperty('filter');
   }
@@ -640,7 +668,12 @@ function measure() {
           standIn,
         }
       : null;
-  // Sized once per collapsed form, so its refraction map is drawn once.
+  // Sized once per form, so neither refraction map is resized during a morph.
+  const wideLens = wideLensRef.value;
+  if (geometry && wideLens) {
+    wideLens.style.width = px(geometry.width);
+    wideLens.style.height = px(geometry.height);
+  }
   const lens = collapsedLensRef.value;
   if (geometry && lens) {
     lens.style.width = px(geometry.collapsedWidth);
@@ -652,25 +685,63 @@ function measure() {
 function measureStandIn(tabsEl: HTMLElement): StandIn | null {
   const frame = barRef.value;
   const row = tabsEl.querySelector('[role=radiogroup]');
-  const selected = tabs.value.findIndex((tab) => tab.id === activeTab.value);
-  const icon = iconsRef.value?.children[selected];
-  if (!collapsesToIcons.value || !frame || !row || !icon) return null;
-  const { left, top } = boxIn(frame, row);
-  return { row: { x: left, y: top }, resting: boxIn(frame, icon) };
+  if (!frame || !row || !geometry) return null;
+
+  // Measure `row` relative to `tabsEl` with `tabsEl`'s own horizontal stretch
+  // undone, so measuring mid-overdrag never bakes a stretch offset into `row.x`.
+  const frameRect = frame.getBoundingClientRect();
+  const frameScale =
+    frame.offsetWidth > 0 ? frameRect.width / frame.offsetWidth : 1;
+  const tabsRect = tabsEl.getBoundingClientRect();
+  const tabsScaleX =
+    tabsEl.offsetWidth > 0 ? tabsRect.width / tabsEl.offsetWidth : 1;
+  const rowRect = row.getBoundingClientRect();
+  const rowOrigin: Point = {
+    x: geometry.left + (rowRect.left - tabsRect.left) / tabsScaleX,
+    y: (rowRect.top - frameRect.top) / frameScale,
+  };
+
+  if (collapsesToIcons.value) {
+    const selected = tabs.value.findIndex((tab) => tab.id === activeTab.value);
+    const icon = iconsRef.value?.children[selected];
+    if (!icon) return null;
+    return { row: rowOrigin, resting: boxIn(frame, icon) };
+  }
+
+  // Single-icon collapsed form: start from a circle centred inside the toggle
+  // button so the highlight pill emerges smoothly right from the start of an
+  // expand and shrinks cleanly into the button on collapse.
+  const toggle = toggleRef.value;
+  if (!toggle) return null;
+  const box = boxIn(frame, toggle);
+  return {
+    row: rowOrigin,
+    resting: {
+      left: box.left + TOGGLE_PILL_INSET,
+      top: box.top + TOGGLE_PILL_INSET,
+      width: Math.max(0, box.width - TOGGLE_PILL_INSET * 2),
+      height: Math.max(0, box.height - TOGGLE_PILL_INSET * 2),
+    },
+  };
 }
 
 /**
- * Draws the selected icon's pill in the collapsed icons. Opening, it grows
- * into the full bar's pill, wherever that is on its way or held by a finger,
- * and hands over to it once there, along with the tabs; collapsing, the
- * other way round.
+ * Draws the highlight pill stand-in while the bar is morphing (or collapsed
+ * into its icons). Stretches in the same coordinate frame as the capsule so
+ * overdragging mid-expand hands over to BaseTabs' own pill with zero snap.
  */
-function paintStandIn(progress: number, tabsEl: HTMLElement) {
+function paintStandIn(
+  progress: number,
+  tabsEl: HTMLElement,
+  opacity: number,
+  stretchX: (x: number) => number,
+  capsuleScale: number,
+) {
   const el = standInRef.value;
   if (!el || !geometry) return;
   geometry.standIn ??= measureStandIn(tabsEl);
   const standIn = geometry.standIn;
-  if (!standIn) {
+  if (!standIn || opacity <= 0) {
     el.style.opacity = '0';
     return;
   }
@@ -681,10 +752,13 @@ function paintStandIn(progress: number, tabsEl: HTMLElement) {
     ? { ...pill, left: pill.left + row.x, top: pill.top + row.y }
     : resting;
   const rest = 1 - progress;
-  el.style.width = px(mix(resting.width, open.width, rest));
+  const baseLeft = mix(resting.left + collapsedLeft, open.left, rest);
+  const baseWidth = mix(resting.width, open.width, rest);
+
+  el.style.width = px(baseWidth * capsuleScale);
   el.style.height = px(mix(resting.height, open.height, rest));
-  el.style.translate = `${px(mix(resting.left, open.left, rest))} ${px(mix(resting.top, open.top, rest))}`;
-  el.style.opacity = Math.abs(progress) > MORPH_REST ? '1' : '0';
+  el.style.translate = `${px(stretchX(baseLeft))} ${px(mix(resting.top, open.top, rest))}`;
+  el.style.opacity = `${opacity}`;
 }
 
 /**
@@ -694,7 +768,7 @@ function paintStandIn(progress: number, tabsEl: HTMLElement) {
 function measureFlights(tabsEl: HTMLElement) {
   const frame = barRef.value;
   const landings = landingsNow();
-  if (!frame || !landings) return [];
+  if (!frame || !landings || !geometry) return [];
   const icons = Array.from(tabsEl.querySelectorAll('label svg'));
   const selected = tabs.value.findIndex((tab) => tab.id === activeTab.value);
   const sources = collapsesToIcons.value
@@ -702,7 +776,7 @@ function measureFlights(tabsEl: HTMLElement) {
     : selected === -1
       ? []
       : icons.slice(selected, selected + 1);
-  return flightsOf(frame, landings.parts, sources);
+  return flightsOf(frame, tabsEl, geometry.left, landings.parts, sources);
 }
 
 /**
@@ -714,33 +788,60 @@ function measureFlights(tabsEl: HTMLElement) {
  * frame. Opacity and filters stay off anything around the glass layers: there
  * they would cut the glass off from the page behind.
  */
-function paint(progress: number) {
+function paint(progress: number, clipShadows = true) {
   const actions = pageActions.dockTarget.value;
   const tabsEl = elementOf(tabsRef.value);
   const capsule = capsuleRef.value;
-  const wideLens = wideLensRef.value;
-  if (!geometry || !tabsEl || !capsule || !wideLens) {
+  if (!geometry || !tabsEl || !capsule) {
     actions?.style.removeProperty('translate');
-    clipActionShadows();
+    if (clipShadows) clipActionShadows();
     return;
   }
 
   geometry.flights ??= measureFlights(tabsEl);
-  paintStandIn(progress, tabsEl);
-
   const rest = 1 - progress;
+  const isMorphActive = isMorphing || Math.abs(progress) > MORPH_REST;
+  // Collapsing into its icons, the bar's tabs travel as those icons, labels
+  // and all, and only hand back to the tabs themselves once the spring settles
+  // at rest. Keeping `isCarried` true throughout `isMorphing` prevents a
+  // single-frame handover flicker when the underdamped spring crosses 0 on
+  // overshoot.
+  const isCarried = collapsesToIcons.value && isMorphActive;
+
   // A pill pushed past the bar's ends presses that end out, and the bar
-  // stretches after it from the other: glass and tabs alike, so the pill
-  // stays as close to the end it pushes as it was.
-  const left =
-    mix(collapsedLeft, geometry.left, rest) + Math.min(stretchOffset, 0);
-  const width =
-    geometry.collapsedWidth +
-    (geometry.width - geometry.collapsedWidth) * rest +
-    Math.abs(stretchOffset);
+  // stretches after it from the other. Capsule, stand-in pill, carried icons,
+  // and full tabs all share this exact stretch frame so overdragging mid-expand
+  // reads as one cohesive object and hands over with zero snap.
+  const baseLeft = mix(collapsedLeft, geometry.left, rest);
+  const baseWidth =
+    geometry.collapsedWidth + (geometry.width - geometry.collapsedWidth) * rest;
+  const left = baseLeft + Math.min(stretchOffset, 0);
+  const width = baseWidth + Math.abs(stretchOffset);
   const height =
     geometry.collapsedHeight +
     (geometry.height - geometry.collapsedHeight) * rest;
+  const capsuleScale = baseWidth > 0 ? width / baseWidth : 1;
+  const capsuleAnchor = baseLeft + (stretchOffset < 0 ? baseWidth : 0);
+  const stretchX = (x: number) =>
+    capsuleAnchor + (x - capsuleAnchor) * capsuleScale;
+
+  // In single-icon mode the highlight pill is hidden while fully collapsed,
+  // but emerges right at the start of an expand (and shrinks into the button
+  // on collapse) while BaseTabs' own pill stays hidden until handover.
+  const standInOpacity = collapsesToIcons.value
+    ? isCarried
+      ? 1
+      : 0
+    : isMorphActive
+      ? 1 - within(progress, 0.65, 1)
+      : 0;
+  paintStandIn(progress, tabsEl, standInOpacity, stretchX, capsuleScale);
+  if (isMorphActive) {
+    tabsEl.style.setProperty('--tabs-pill-opacity', '0');
+  } else {
+    tabsEl.style.removeProperty('--tabs-pill-opacity');
+  }
+
   const stretchScale = 1 + Math.abs(stretchOffset) / geometry.width;
   const anchor = stretchOffset < 0 ? geometry.width : 0;
   const tabsLeft = geometry.left;
@@ -763,10 +864,6 @@ function paint(progress: number) {
   }
 
   tabsEl.style.clipPath = `inset(${px(insetTop)} ${px(insetRight)} 0 ${px(insetLeft)} round 9999px)`;
-  // Collapsing into its icons, the bar's tabs travel as those icons, labels
-  // and all, and only hand back to the tabs themselves once fully open, where
-  // the two match to the pixel. Into one button, the tabs fade out early.
-  const isCarried = collapsesToIcons.value && Math.abs(progress) > MORPH_REST;
   paintFade(
     tabsEl,
     collapsesToIcons.value ? (isCarried ? 0 : 1) : 1 - within(progress, 0, 0.4),
@@ -786,11 +883,13 @@ function paint(progress: number) {
     iconsRow?.style.removeProperty('--tab-label-blur');
   }
 
-  wideLens.style.width = px(geometry.width);
-  wideLens.style.height = px(geometry.height);
   const wideRefraction = elementOf(wideRefractionRef.value);
   if (wideRefraction) {
-    wideRefraction.style.clipPath = `inset(${px(insetTop)} ${px(geometry.width - width)} 0 0 round 9999px)`;
+    if (progress === 0 && stretchOffset === 0) {
+      wideRefraction.style.removeProperty('clip-path');
+    } else {
+      wideRefraction.style.clipPath = `inset(${px(insetTop)} ${px(geometry.width - width)} 0 0 round 9999px)`;
+    }
     wideRefraction.style.opacity = `${1 - within(progress, 0, 0.5)}`;
   }
   const collapsedRefraction = elementOf(collapsedRefractionRef.value);
@@ -803,8 +902,11 @@ function paint(progress: number) {
       ? 1
       : 0
     : within(progress, 0.2, 0.7);
-  for (const { el, dx, dy } of geometry.flights) {
-    el.style.translate = `${px(dx * rest + collapsedLeft * progress)} ${px(dy * rest)}`;
+  for (const { el, startX, endX, dy } of geometry.flights) {
+    const baseCenterX = mix(endX + collapsedLeft, startX, rest);
+    el.style.translate = `${px(stretchX(baseCenterX) - endX)} ${px(dy * rest)}`;
+    if (stretchOffset === 0) el.style.removeProperty('scale');
+    else el.style.scale = `${capsuleScale} 1`;
     paintFade(el, iconVisibility);
   }
 
@@ -822,13 +924,16 @@ function paint(progress: number) {
       `${px(x)} ${px(-(geometry.height + ACTIONS_GAP) * rest)}`,
     );
   }
-  clipActionShadows();
+  if (clipShadows) clipActionShadows();
 }
+
+const paintedShadowClips = new WeakMap<HTMLElement, string>();
 
 /**
  * Cuts the bar's glass out of the page actions' shadows, so they sit beside
  * it on one plane instead of hovering over it. The clip goes on each action's
  * glass surface, which casts the shadow, and keeps all of the glass itself.
+ * All geometry reads are batched before any style write to avoid layout thrashing.
  */
 function clipActionShadows() {
   const actions = pageActions.dockTarget.value;
@@ -837,15 +942,33 @@ function clipActionShadows() {
   const surfaces = actions.querySelectorAll<HTMLElement>(
     '[data-glass-surface]',
   );
+  if (surfaces.length === 0) return;
+
+  const capsuleRect = capsule?.getBoundingClientRect() ?? null;
+  const updates: Array<[HTMLElement, string]> = [];
+
   for (const surface of surfaces) {
-    const clip =
-      capsule &&
-      clipAroundCapsule(
-        surface.offsetWidth,
-        surface.offsetHeight,
-        GLASS_SHADOW_REACH,
-        boxIn(surface, capsule),
-      );
+    let clip = '';
+    if (capsuleRect) {
+      const surfaceRect = surface.getBoundingClientRect();
+      const width = surface.offsetWidth;
+      const height = surface.offsetHeight;
+      const scale = width > 0 ? surfaceRect.width / width : 1;
+      clip =
+        clipAroundCapsule(width, height, GLASS_SHADOW_REACH, {
+          left: (capsuleRect.left - surfaceRect.left) / scale,
+          top: (capsuleRect.top - surfaceRect.top) / scale,
+          width: capsuleRect.width / scale,
+          height: capsuleRect.height / scale,
+        }) ?? '';
+    }
+    if (paintedShadowClips.get(surface) !== clip) {
+      updates.push([surface, clip]);
+    }
+  }
+
+  for (const [surface, clip] of updates) {
+    paintedShadowClips.set(surface, clip);
     if (clip) surface.style.clipPath = clip;
     else surface.style.removeProperty('clip-path');
   }
@@ -860,28 +983,41 @@ function actionsArcAt(progress: number) {
   return ACTIONS_ARC * Math.sin(Math.PI * along);
 }
 
-function paintSlide(offset: number) {
+function paintSlide(offset: number, clipShadows = true) {
   const el = barRef.value;
   if (!el) return;
   if (offset === 0) el.style.removeProperty('translate');
   else el.style.translate = `${px(offset)} 0`;
-  clipActionShadows();
+  if (clipShadows) clipActionShadows();
 }
 
 function frame(now: number) {
   frameId = 0;
+  const needsMorph = isMorphing || !morph.resting || stretchReleasing;
+  const needsSlide = !slide.resting;
+  let moving = false;
+  let sliding = false;
+
   if (stretchReleasing) {
     [stretchOffset, stretchReleasing] = stretch.settle(now);
   }
-  const [progress, moving] = morph.settle(now);
-  paint(progress);
-  if (!moving && isMorphing) {
-    isMorphing = false;
-    settleCarriedAction();
-    adoptCollapsedForm();
+  if (needsMorph) {
+    let progress: number;
+    [progress, moving] = morph.settle(now);
+    const settled = !moving && isMorphing;
+    if (settled) isMorphing = false;
+    paint(progress, false);
+    if (settled) {
+      settleCarriedAction();
+      adoptCollapsedForm();
+    }
   }
-  const [offset, sliding] = slide.settle(now);
-  paintSlide(offset);
+  if (needsSlide) {
+    let offset: number;
+    [offset, sliding] = slide.settle(now);
+    paintSlide(offset, false);
+  }
+  if (needsMorph || needsSlide) clipActionShadows();
   if (moving || sliding || stretchReleasing) schedule();
 }
 
@@ -948,8 +1084,15 @@ watch(
     }
     // Still drawn at `offset`, so the new place in the row is `after - offset`.
     const after = el.getBoundingClientRect().left;
-    slide.launch(before - after + offset, velocity, 0, performance.now());
-    paintSlide(slide.sample(performance.now())[0]);
+    const delta = before - after + offset;
+    if (Math.abs(delta) < SLIDE_REST && velocity === 0) {
+      slide.jump(0);
+      paintSlide(0);
+      return;
+    }
+    const now = performance.now();
+    slide.launch(delta, velocity, 0, now);
+    paintSlide(delta);
     schedule();
   },
   { flush: 'pre' },

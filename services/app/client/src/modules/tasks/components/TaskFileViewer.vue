@@ -4,6 +4,7 @@ import {
   computed,
   watch,
   nextTick,
+  onBeforeUnmount,
   type ComponentPublicInstance,
 } from 'vue';
 import { useWindowSize } from '@vueuse/core';
@@ -13,7 +14,6 @@ import { X, Ellipsis, ChevronLeft, ChevronRight, Download } from '@lucide/vue';
 import type { StoredFile } from '@/api/files';
 import TaskFileThumbnail from '@/modules/tasks/components/TaskFileThumbnail.vue';
 import TaskFileViewerPdf from '@/modules/tasks/components/TaskFileViewerPdf.vue';
-import { FRAME_RADIUS } from '@/modules/tasks/utils/fileViewerMotion';
 import {
   downloadUrl,
   isZoomable,
@@ -65,7 +65,7 @@ function focusOverlay() {
 
 const controls = useFileViewerControls();
 const zoom = useFileViewerZoom({ currentIndex, viewport, root: backdropEl });
-const dismiss = useFileViewerDismiss({ viewport });
+const dismiss = useFileViewerDismiss({ viewport, backdrop: backdropEl });
 const track = useFileViewerTrack({
   currentIndex,
   count: () => props.files.length,
@@ -80,6 +80,9 @@ const track = useFileViewerTrack({
 const transition = useFileViewerTransition({
   originTile,
   fullLoaded: () => !!loadedSlides.value[currentIndex.value],
+  onAlreadyLoaded: () => {
+    loadedSlides.value[currentIndex.value] = true;
+  },
   controls,
   onOpened: (completed) => {
     if (completed && pendingSize) {
@@ -101,15 +104,15 @@ const gestures = useFileViewerGestures({
   canZoom: () => isZoomable(props.files[currentIndex.value]),
   onDismissStart: () => {
     const dim = transition.interruptOpenDim(backdropEl());
-    if (dim !== null) dismiss.openDim.value = dim;
+    if (dim !== null) dismiss.setOpenDim(dim);
   },
   onDismiss: cancel,
 });
 
 const { visible: controlsVisible } = controls;
-const { trackRef, slides, trackStyle, slideStyle, hasNext, hasPrev } = track;
-const { zoomedIndex, zoomStyle, zoomedAt } = zoom;
-const { stageStyle, backdropStyle } = dismiss;
+const { trackRef, slides, slideStyle, hasNext, hasPrev } = track;
+const { zoomedIndex } = zoom;
+const { stageRef } = dismiss;
 
 // The thumbnail is already in the browser cache, so it stands in for the full
 // image while that one loads and the zoom runs.
@@ -155,11 +158,6 @@ function frameStyle(index: number) {
   return {
     width: `${size.w}px`,
     height: `${size.h}px`,
-    // The zoom scales the corners along with the picture, so they are
-    // counter scaled to stay the size they are at rest.
-    borderRadius: zoomedAt(index)
-      ? `${FRAME_RADIUS / zoom.scale.value}px`
-      : undefined,
   };
 }
 
@@ -184,6 +182,16 @@ function conversionStatus(file: StoredFile): string {
   return file.kind === 'document' && file.conversion.status === 'pending'
     ? t('tasks.files.converting')
     : t('tasks.files.preview_unavailable');
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (event.pointerType !== 'mouse' || transition.isLeaving()) return;
+  controls.show();
+}
+
+function onImageClick() {
+  if (gestures.endedRecently()) return;
+  controls.toggle();
 }
 
 function onBackdropClick() {
@@ -234,11 +242,29 @@ function onFullLoad(event: Event, index: number) {
   }
 }
 
+// Keep the active index valid if the currently viewed file is deleted while open.
+watch(
+  () => props.files.length,
+  (length) => {
+    if (!props.visible) return;
+    if (length === 0) {
+      cancel();
+    } else if (currentIndex.value >= length) {
+      currentIndex.value = length - 1;
+      zoom.reset();
+      track.reset();
+    }
+  },
+);
+
 watch(
   () => props.visible,
   (val) => {
     if (val) {
-      currentIndex.value = props.initialIndex;
+      currentIndex.value = Math.min(
+        Math.max(0, props.initialIndex),
+        Math.max(0, props.files.length - 1),
+      );
       loadedSlides.value = {};
       measuredSizes.value = {};
       pendingSize = null;
@@ -256,6 +282,10 @@ watch(
     }
   },
 );
+
+onBeforeUnmount(() => {
+  document.body.style.overflow = '';
+});
 </script>
 
 <template>
@@ -267,12 +297,10 @@ watch(
     <BaseBackdrop
       v-if="visible"
       ref="overlayRef"
-      class="z-[100002] p-4"
-      :style="backdropStyle"
+      class="z-[100002] p-4 outline-none"
       tabindex="0"
-      @mousemove="controls.show()"
+      @pointermove="onPointerMove"
       @cancel="cancel"
-      @touchstart="controls.show()"
       @keydown="handleKeydown"
     >
       <div
@@ -285,19 +313,10 @@ watch(
       >
         <!-- Pushed away as one piece by the downward swipe, so the track
              underneath only ever deals with the horizontal offset. -->
-        <div
-          data-viewer-stage
-          class="absolute inset-0 will-change-transform"
-          :style="stageStyle"
-        >
+        <div ref="stageRef" data-viewer-stage class="absolute inset-0">
           <!-- Every mounted image keeps its own place on the track, and the
                track is what the gesture and the keyboard move. -->
-          <div
-            ref="trackRef"
-            data-viewer-track
-            class="absolute inset-0 will-change-transform"
-            :style="trackStyle"
-          >
+          <div ref="trackRef" data-viewer-track class="absolute inset-0">
             <div
               v-for="index in slides"
               :key="index"
@@ -308,9 +327,9 @@ watch(
                    viewport centre. -->
               <div
                 v-if="files[index]"
+                :data-viewer-slide="index"
                 :data-viewer-zoom="index === zoomedIndex ? '' : null"
                 class="absolute inset-0 flex items-center justify-center"
-                :style="zoomStyle(index)"
                 @click.self="onBackdropClick"
               >
                 <!-- Office documents are read as the PDF the server converted
@@ -344,21 +363,16 @@ watch(
                     {{ t('common.actions.download') }}
                   </a>
                 </div>
-                <!-- A layer promoted with will-change keeps the resolution it
-                     was first drawn at, which would leave a zoomed in picture
-                     blurry, so it is only promoted at rest. -->
                 <div
                   v-else-if="frameSize(index)"
                   :data-viewer-frame="index === currentIndex ? '' : null"
                   class="relative max-w-full max-h-full overflow-hidden rounded-xl"
-                  :class="{ 'will-change-transform': !zoomedAt(index) }"
                   :style="frameStyle(index)"
-                  @click.stop
+                  @click.stop="onImageClick"
                 >
                   <div
                     :data-viewer-inner="index === currentIndex ? '' : null"
                     class="absolute inset-0"
-                    :class="{ 'will-change-transform': !zoomedAt(index) }"
                   >
                     <img
                       :src="imageUrl(files[index])"
@@ -392,7 +406,7 @@ watch(
                   class="max-w-full max-h-full rounded-xl object-contain"
                   draggable="false"
                   alt=""
-                  @click.stop
+                  @click.stop="onImageClick"
                 />
               </div>
             </div>
@@ -409,14 +423,14 @@ watch(
           <!-- On a phone the close button sits where the thumb reaches it and
                leaves the corner it came from to the menu. -->
           <div
-            class="absolute top-4 left-4 md:left-auto md:right-4 pointer-events-auto"
+            class="absolute top-[max(--spacing(4),env(safe-area-inset-top))] left-4 md:left-auto md:right-4 pointer-events-auto"
           >
             <BaseButton variant="glass" :icon="X" @click.stop="cancel" />
           </div>
 
           <div
             v-if="menu"
-            class="absolute top-4 right-4 md:hidden pointer-events-auto"
+            class="absolute top-[max(--spacing(4),env(safe-area-inset-top))] right-4 md:hidden pointer-events-auto"
           >
             <BaseButton
               variant="glass"
@@ -449,7 +463,7 @@ watch(
           </div>
 
           <div
-            class="absolute bottom-4 left-1/2 -translate-x-1/2 isolate text-on-ghost px-3 py-1 rounded-full text-sm pointer-events-auto"
+            class="absolute bottom-[max(--spacing(4),env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 isolate text-on-ghost px-3 py-1 rounded-full text-sm pointer-events-auto"
             @click.stop
           >
             <BaseGlass class="-z-10" />
