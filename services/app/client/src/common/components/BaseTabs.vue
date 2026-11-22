@@ -75,6 +75,8 @@ interface Gesture {
   clientX: number;
   /** Whether every touch move is the pill's; until then a vertical pan can still scroll the page. */
   claimed: boolean;
+  /** Whether the pointer travelled past slop; taps settle without overshoot. */
+  moved: boolean;
   /** How far the pill still trails the finger, closing as it catches up. */
   lag: Spring;
   tracker: VelocityTracker;
@@ -183,10 +185,10 @@ function nearestTab(metrics: Metrics, center: number) {
   );
 }
 
-/** How much `el` is drawn scaled by the transforms around it; 1 when barely at all. */
+/** How much `el` is drawn scaled by the transforms around it; 1 when unscaled. */
 function drawnScale(el: HTMLElement, rect = el.getBoundingClientRect()) {
   const scale = el.offsetWidth > 0 ? rect.width / el.offsetWidth : 1;
-  return Math.abs(scale - 1) < 0.01 ? 1 : scale;
+  return Math.abs(scale - 1) < 0.0005 ? 1 : scale;
 }
 
 /** A length for inline CSS, rounded so it never serialises in exponent notation. */
@@ -200,8 +202,8 @@ const ROUND =
 
 /**
  * A mask for everything outside the pill: the whole row, less the pill's two
- * round ends and the two bars joining them, one of which is always empty.
- * Masks leave hit testing alone, unlike a clip, so every tab stays pressable.
+ * round ends and the bar joining them. Masks leave hit testing alone, unlike a
+ * clip, so every tab stays pressable.
  */
 function outsidePill(left: number, top: number, width: number, height: number) {
   const radius = Math.min(width, height) / 2;
@@ -209,7 +211,7 @@ function outsidePill(left: number, top: number, width: number, height: number) {
   const layer = (image: string, x: number, y: number, w: number, h: number) =>
     `${image} ${px(x)} ${px(y)} / ${px(w)} ${px(h)} no-repeat add`;
 
-  return [
+  const layers = [
     `${SOLID} 0 0 / 100% 100% no-repeat subtract`,
     layer(ROUND, left, top, diameter, diameter),
     layer(
@@ -219,9 +221,18 @@ function outsidePill(left: number, top: number, width: number, height: number) {
       diameter,
       diameter,
     ),
-    layer(SOLID, left + radius, top, width - diameter, height),
-    layer(SOLID, left, top + radius, width, height - diameter),
-  ].join(', ');
+  ];
+
+  const horizontalSpan = width - diameter;
+  if (horizontalSpan > 0) {
+    layers.push(layer(SOLID, left + radius, top, horizontalSpan, height));
+  }
+  const verticalSpan = height - diameter;
+  if (verticalSpan > 0) {
+    layers.push(layer(SOLID, left, top + radius, width, verticalSpan));
+  }
+
+  return layers.join(', ');
 }
 </script>
 
@@ -526,7 +537,12 @@ function refresh() {
 
   const previous = metrics;
   metrics = next;
-  if (next.contentShifts.some((shift, i) => shift !== contentShifts.value[i])) {
+  if (
+    next.contentShifts.length !== contentShifts.value.length ||
+    next.contentShifts.some(
+      (shift, i) => Math.abs(shift - (contentShifts.value[i] ?? 0)) > 0.01,
+    )
+  ) {
     contentShifts.value = next.contentShifts;
   }
 
@@ -547,7 +563,7 @@ function refresh() {
   }
 
   render(now);
-  schedule();
+  if (!pill.resting || !press.resting || gesture) schedule();
 }
 
 function onResize() {
@@ -607,9 +623,10 @@ function frame(now: number) {
 
   if (g) {
     autoscroll(g, elapsed, now);
-    center = dragCenter(g, m, now);
+    const reach = rowX(g.clientX) + g.lag.sample(now)[0];
+    center = resist(m, reach);
     tickOnNewTab(g, m, center);
-    reportOverdrag(overdragOf(g, m, now));
+    reportOverdrag(overdragAt(m, reach));
   } else {
     [center, moving] = pill.settle(now);
   }
@@ -720,8 +737,7 @@ function dragCenter(g: Gesture, m: Metrics, time: number) {
 }
 
 /** How far the finger holds the pill past the first or last tab, before any resistance. */
-function overdragOf(g: Gesture, m: Metrics, time: number) {
-  const reach = rowX(g.clientX) + g.lag.sample(time)[0];
+function overdragAt(m: Metrics, reach: number) {
   const first = m.centers[0]!;
   const last = m.centers[m.centers.length - 1]!;
   if (reach < first) return reach - first;
@@ -832,6 +848,7 @@ function pickUp(event: PointerEvent, claimed: boolean, fromFinger = false) {
     startY: event.clientY,
     clientX: event.clientX,
     claimed,
+    moved: fromFinger,
     lag: new Spring(CATCH_UP),
     tracker: new VelocityTracker(),
     scroll: bar.scrollLeft,
@@ -867,10 +884,9 @@ function onPointerMove(event: PointerEvent) {
   if (!g || event.pointerId !== g.pointerId) return;
 
   g.clientX = event.clientX;
+  const axis = lockAxis(event.clientX - g.startX, event.clientY - g.startY);
 
   if (!g.claimed) {
-    const axis = lockAxis(event.clientX - g.startX, event.clientY - g.startY);
-
     // A pan that sets off up or down is the page's: bowing out now, before a
     // single touch move has been taken, leaves the browser free to scroll it.
     // Once claimed, no amount of vertical travel takes the pill back.
@@ -881,6 +897,8 @@ function onPointerMove(event: PointerEvent) {
 
     g.claimed = axis === 'x';
   }
+
+  if (axis) g.moved = true;
 
   record(g, performance.now());
   schedule();
@@ -975,7 +993,7 @@ function release(g: Gesture, cancelled: boolean) {
 
   targetIndex = index;
   if (reduceMotion()) pill.jump(target);
-  else pill.launch(center, velocity, target, now, RELEASE);
+  else pill.launch(center, velocity, target, now, g.moved ? RELEASE : SELECT);
   schedule();
 
   if (cancelled) return;
@@ -1151,7 +1169,9 @@ onBeforeUnmount(() => {
           ref="pillRef"
           class="pointer-events-none relative col-start-1 row-start-1 flex [clip-path:inset(0_100%_0_0)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none"
           :class="
-            isTabBar ? '-z-1 bg-ghost-hover' : 'z-1 bg-action text-on-action'
+            isTabBar
+              ? '-z-1 bg-ghost-hover opacity-[var(--tabs-pill-opacity,1)]'
+              : 'z-1 bg-action text-on-action'
           "
           aria-hidden="true"
         >

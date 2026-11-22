@@ -1,13 +1,8 @@
-import {
-  computed,
-  onScopeDispose,
-  ref,
-  type CSSProperties,
-  type Ref,
-} from 'vue';
+import { onScopeDispose, ref, watch, type Ref } from 'vue';
 import { drawnMatrix, findTouch, rubberBand } from '@/common/utils/gesture';
 import { GLIDE_EASING, prefersReducedMotion } from '@/common/utils/motion';
 import {
+  FRAME_RADIUS,
   SNAP_DURATION,
   TRANSITION_SLACK_MS,
 } from '@/modules/tasks/utils/fileViewerMotion';
@@ -31,6 +26,8 @@ interface ViewerZoomOptions {
   root: () => HTMLElement | undefined;
 }
 
+export type PinchEndResult = 'active' | 'pan' | 'ended';
+
 function clampTo(value: number, limit: number) {
   return Math.min(limit, Math.max(-limit, value));
 }
@@ -46,73 +43,130 @@ function bandZoom(scale: number) {
 
 /**
  * Pinch to zoom. The zoom sits on a layer of its own between the slide and the
- * frame, so the open and close animations keep the frame to themselves. It is
- * held in screen pixels from the viewport centre, around which the layer
- * scales. The image it belongs to keeps it while a page turn carries it off
- * screen.
+ * frame, so the open and close animations keep the frame to themselves. Styles
+ * are written straight to the zoom layer and its frame's border radius so
+ * pinching and panning never re-render the viewer, and the corners stay in
+ * lockstep during snap-back transitions.
  */
 export function useFileViewerZoom(options: ViewerZoomOptions) {
   const { currentIndex, viewport } = options;
 
   const zoomedIndex = ref<number | null>(null);
-  const scale = ref(1);
-  const x = ref(0);
-  const y = ref(0);
-  const transition = ref<string | null>(null);
+  const isZoomed = ref(false);
+
+  let scale = 1;
+  let x = 0;
+  let y = 0;
+  let animating = false;
+  let cachedContentSize: { w: number; h: number } | null = null;
   let transitionTimer: ReturnType<typeof setTimeout> | null = null;
-
-  const isZoomed = computed(
-    () => zoomedIndex.value === currentIndex.value && scale.value > 1,
-  );
-
-  function zoomedAt(index: number) {
-    return zoomedIndex.value === index && scale.value !== 1;
-  }
-
-  function zoomStyle(index: number): CSSProperties | undefined {
-    if (index !== zoomedIndex.value) return undefined;
-    return {
-      transform: `translate3d(${x.value}px, ${y.value}px, 0) scale(${scale.value})`,
-      transition: transition.value ?? 'none',
-    };
-  }
+  let onTransitionEnd: ((event: TransitionEvent) => void) | null = null;
 
   function layer() {
+    if (zoomedIndex.value === null) return null;
     return (
-      options.root()?.querySelector<HTMLElement>('[data-viewer-zoom]') ?? null
+      options
+        .root()
+        ?.querySelector<HTMLElement>(
+          `[data-viewer-slide="${zoomedIndex.value}"]`,
+        ) ?? null
     );
   }
 
-  function clearTransitionTimer() {
+  function frameOf(el: HTMLElement | null) {
+    const child = el?.firstElementChild;
+    return child instanceof HTMLElement &&
+      child.hasAttribute('data-viewer-frame')
+      ? child
+      : null;
+  }
+
+  function syncIsZoomed() {
+    isZoomed.value = zoomedIndex.value === currentIndex.value && scale > 1;
+  }
+
+  function apply(duration: number | null) {
+    const el = layer();
+    if (!el) return;
+
+    const atRest = scale === 1 && x === 0 && y === 0;
+    const ease =
+      duration !== null && duration > 0
+        ? `${duration}ms ${GLIDE_EASING}`
+        : null;
+
+    el.style.transition = ease ? `transform ${ease}` : 'none';
+    el.style.transform = atRest
+      ? ''
+      : `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+
+    // Counter-scale the frame's corners in lockstep with the zoom layer so
+    // they neither thicken while zoomed nor snap on the first frame of a
+    // snap-back transition.
+    const frame = frameOf(el);
+    if (frame) {
+      frame.style.transition = ease ? `border-radius ${ease}` : 'none';
+      frame.style.borderRadius = scale !== 1 ? `${FRAME_RADIUS / scale}px` : '';
+    }
+  }
+
+  function clearStyles() {
+    const el = layer();
+    if (!el) return;
+    el.style.transition = '';
+    el.style.transform = '';
+    const frame = frameOf(el);
+    if (frame) {
+      frame.style.transition = '';
+      frame.style.borderRadius = '';
+    }
+  }
+
+  function clearTransition() {
     if (transitionTimer) clearTimeout(transitionTimer);
     transitionTimer = null;
+    if (onTransitionEnd) {
+      layer()?.removeEventListener('transitionend', onTransitionEnd);
+      onTransitionEnd = null;
+    }
   }
 
   function reset() {
-    clearTransitionTimer();
+    clearTransition();
+    clearStyles();
+    animating = false;
+    cachedContentSize = null;
     zoomedIndex.value = null;
-    scale.value = 1;
-    x.value = 0;
-    y.value = 0;
-    transition.value = null;
+    scale = 1;
+    x = 0;
+    y = 0;
+    isZoomed.value = false;
   }
 
   /** Puts the zoom on the current image, dropping one left on another. */
   function claim() {
     if (zoomedIndex.value !== currentIndex.value) reset();
     zoomedIndex.value = currentIndex.value;
+    cacheContentSize();
+  }
+
+  function cacheContentSize() {
+    const content = layer()?.firstElementChild as HTMLElement | null;
+    cachedContentSize = content
+      ? { w: content.offsetWidth, h: content.offsetHeight }
+      : null;
   }
 
   // How far off centre the image can sit at a scale before an edge of it comes
-  // away from the edge of the viewport. Read from the layout, which transforms
-  // leave alone, so it holds for a frame of known size and a bare image alike.
+  // away from the edge of the viewport. Read once per gesture and cached so
+  // panning never forces layout on every touchmove.
   function panLimits(at: number) {
-    const content = layer()?.firstElementChild as HTMLElement | null;
-    if (!content) return { x: 0, y: 0 };
+    if (!cachedContentSize) cacheContentSize();
+    if (!cachedContentSize) return { x: 0, y: 0 };
 
     return {
-      x: Math.max(0, (content.offsetWidth * at - viewport.width.value) / 2),
-      y: Math.max(0, (content.offsetHeight * at - viewport.height.value) / 2),
+      x: Math.max(0, (cachedContentSize.w * at - viewport.width.value) / 2),
+      y: Math.max(0, (cachedContentSize.h * at - viewport.height.value) / 2),
     };
   }
 
@@ -132,57 +186,90 @@ export function useFileViewerZoom(options: ViewerZoomOptions) {
     };
   }
 
+  function finishTransition() {
+    clearTransition();
+    animating = false;
+    if (scale === 1 && x === 0 && y === 0) {
+      reset();
+      return;
+    }
+    apply(null);
+  }
+
   function animateTo(target: ZoomState, duration: number) {
-    clearTransitionTimer();
-    if (
-      target.scale === scale.value &&
-      target.x === x.value &&
-      target.y === y.value
-    ) {
+    clearTransition();
+    if (target.scale === scale && target.x === x && target.y === y) {
+      finishTransition();
       return;
     }
 
+    scale = target.scale;
+    x = target.x;
+    y = target.y;
+    syncIsZoomed();
+
     if (prefersReducedMotion()) {
-      transition.value = null;
-    } else {
-      transition.value = `transform ${duration}ms ${GLIDE_EASING}`;
-      transitionTimer = setTimeout(() => {
-        transitionTimer = null;
-        transition.value = null;
-      }, duration + TRANSITION_SLACK_MS);
+      finishTransition();
+      return;
     }
 
-    scale.value = target.scale;
-    x.value = target.x;
-    y.value = target.y;
+    animating = true;
+    apply(duration);
+
+    const el = layer();
+    if (el) {
+      onTransitionEnd = (event: TransitionEvent) => {
+        if (event.target === el && event.propertyName === 'transform') {
+          finishTransition();
+        }
+      };
+      el.addEventListener('transitionend', onTransitionEnd);
+    }
+    transitionTimer = setTimeout(
+      finishTransition,
+      duration + TRANSITION_SLACK_MS,
+    );
   }
 
   /** Back into range from wherever a gesture left it, `momentum` carried on. */
   function settle(duration = SNAP_DURATION, momentum = { x: 0, y: 0 }) {
     if (zoomedIndex.value !== currentIndex.value) return;
     const state = {
-      scale: scale.value,
-      x: x.value + momentum.x,
-      y: y.value + momentum.y,
+      scale,
+      x: x + momentum.x,
+      y: y + momentum.y,
     };
     animateTo(nearestValid(state), duration);
+  }
+
+  /** Updates the pan offset during a drag without touching Vue reactivity. */
+  function setPosition(nextX: number, nextY: number) {
+    x = nextX;
+    y = nextY;
+    apply(null);
   }
 
   // The same handover as for the track: a zoom still easing into place is
   // picked up where it is drawn, not where it is heading.
   function takeOver() {
-    if (!transition.value) return;
+    if (!animating) {
+      if (isZoomed.value) cacheContentSize();
+      return;
+    }
 
     const el = layer();
     if (el) {
       const matrix = drawnMatrix(el);
-      scale.value = matrix.a || 1;
-      x.value = matrix.e;
-      y.value = matrix.f;
+      scale = matrix.a || 1;
+      x = matrix.e;
+      y = matrix.f;
     }
 
-    clearTransitionTimer();
-    transition.value = null;
+    clearTransition();
+    animating = false;
+    syncIsZoomed();
+    cacheContentSize();
+    apply(null);
   }
 
   // Pinch ------------------------------------------------------------------
@@ -221,7 +308,7 @@ export function useFileViewerZoom(options: ViewerZoomOptions) {
     pinch.active = true;
     pinch.ids = [first.identifier, second.identifier];
     pinch.startDistance = distance;
-    pinch.start = { scale: scale.value, x: x.value, y: y.value };
+    pinch.start = { scale, x, y };
     pinch.startFocus = focusOf(first, second);
     pinch.focus = pinch.startFocus;
     return true;
@@ -250,39 +337,50 @@ export function useFileViewerZoom(options: ViewerZoomOptions) {
     const ratio = next / pinch.start.scale;
 
     pinch.focus = focusOf(first, second);
-    scale.value = next;
-    x.value = pinch.focus.x - ratio * (pinch.startFocus.x - pinch.start.x);
-    y.value = pinch.focus.y - ratio * (pinch.startFocus.y - pinch.start.y);
+    scale = next;
+    x = pinch.focus.x - ratio * (pinch.startFocus.x - pinch.start.x);
+    y = pinch.focus.y - ratio * (pinch.startFocus.y - pinch.start.y);
+    syncIsZoomed();
+    apply(null);
   }
 
-  // Ends once either pinching finger lifts. The other one is left without a
-  // gesture until it lifts too, since the one it started with is over.
-  function endPinch(event: TouchEvent) {
-    if (pinchTouches(event.touches)) return false;
+  // When one finger lifts while zoomed within bounds, hand off to a 1-finger
+  // pan so zooming and panning flow as one gesture; otherwise snap into range.
+  function endPinch(event: TouchEvent): PinchEndResult {
+    if (pinchTouches(event.touches)) return 'active';
 
     pinch.active = false;
-    const state = { scale: scale.value, x: x.value, y: y.value };
+    if (event.touches.length === 1 && scale > 1 && scale <= MAX_ZOOM) {
+      syncIsZoomed();
+      return 'pan';
+    }
+
+    const state = { scale, x, y };
     animateTo(nearestValid(state, pinch.focus.x, pinch.focus.y), SNAP_DURATION);
-    return true;
+    return 'ended';
   }
 
   function cancelPinch() {
     pinch.active = false;
   }
 
-  onScopeDispose(clearTransitionTimer);
+  watch([viewport.width, viewport.height], () => {
+    cachedContentSize = null;
+  });
+
+  watch(currentIndex, syncIsZoomed);
+
+  onScopeDispose(clearTransition);
 
   return {
     zoomedIndex,
-    scale,
-    x,
-    y,
     isZoomed,
+    currentScale: () => scale,
+    position: () => ({ x, y }),
     isPinching: () => pinch.active,
-    zoomedAt,
-    zoomStyle,
     reset,
     panLimits,
+    setPosition,
     settle,
     takeOver,
     startPinch,

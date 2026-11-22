@@ -3,6 +3,7 @@ import {
   nextTick,
   onScopeDispose,
   ref,
+  watch,
   type CSSProperties,
   type Ref,
 } from 'vue';
@@ -33,20 +34,21 @@ interface ViewerTrackOptions {
 /**
  * Every mounted image sits at its own index on one long horizontal track, and
  * the track is what moves: a drag offsets it by the finger, a page turn
- * animates it to the next stop. That way the button and the gesture drive the
- * same movement, and a turn started mid-drag continues from where the finger
- * left the track rather than from a standstill.
+ * animates it to the next stop. The track's transform is written straight to
+ * its style so following the finger never re-renders the slides.
  */
 export function useFileViewerTrack(options: ViewerTrackOptions) {
   const { currentIndex, viewportWidth } = options;
 
   const trackRef = ref<HTMLElement | null>(null);
-  const dragOffset = ref(0);
-  const transition = ref<string | null>(null);
   // The index the track is still travelling away from. It stays mounted so it
   // does not vanish out of the middle of its own slide.
   const travellingFrom = ref<number | null>(null);
+
+  let dragOffset = 0;
+  let animating = false;
   let settleTimer: ReturnType<typeof setTimeout> | null = null;
+  let onTransitionEnd: ((event: TransitionEvent) => void) | null = null;
 
   const hasNext = computed(() => currentIndex.value < options.count() - 1);
   const hasPrev = computed(() => currentIndex.value > 0);
@@ -55,22 +57,24 @@ export function useFileViewerTrack(options: ViewerTrackOptions) {
   const pageStep = computed(() => viewportWidth.value + SLIDE_GAP);
 
   const slides = computed(() => {
+    const total = options.count();
+    if (total <= 0) return [];
     const from = travellingFrom.value ?? currentIndex.value;
     const first = Math.max(0, Math.min(from, currentIndex.value) - 1);
-    const last = Math.min(
-      options.count() - 1,
-      Math.max(from, currentIndex.value) + 1,
-    );
+    const last = Math.min(total - 1, Math.max(from, currentIndex.value) + 1);
 
     const indices: number[] = [];
     for (let index = first; index <= last; index++) indices.push(index);
     return indices;
   });
 
-  const trackStyle = computed(() => ({
-    transform: `translate3d(${dragOffset.value - currentIndex.value * pageStep.value}px, 0, 0)`,
-    transition: transition.value ?? 'none',
-  }));
+  function applyTrack(transition: string | null) {
+    const el = trackRef.value;
+    if (!el) return;
+    el.style.willChange = animating || dragOffset !== 0 ? 'transform' : '';
+    el.style.transition = transition ?? 'none';
+    el.style.transform = `translate3d(${dragOffset - currentIndex.value * pageStep.value}px, 0, 0)`;
+  }
 
   function slideStyle(index: number): CSSProperties {
     return {
@@ -84,21 +88,43 @@ export function useFileViewerTrack(options: ViewerTrackOptions) {
     };
   }
 
-  function clearSettleTimer() {
+  function clearSettle() {
     if (settleTimer) clearTimeout(settleTimer);
     settleTimer = null;
+    if (onTransitionEnd) {
+      trackRef.value?.removeEventListener('transitionend', onTransitionEnd);
+      onTransitionEnd = null;
+    }
   }
 
-  // The transition is dropped once it has played out, so the next drag picks
-  // the track up without having to fight a transition that is still installed.
+  function finishSettle() {
+    clearSettle();
+    animating = false;
+    travellingFrom.value = null;
+    applyTrack(null);
+    options.onSettled();
+  }
+
+  // Drops the transition as soon as it ends, with a fallback timer in case
+  // `transitionend` is skipped while the tab is hidden or interrupted.
   function settle(duration: number) {
-    clearSettleTimer();
-    settleTimer = setTimeout(() => {
-      settleTimer = null;
-      transition.value = null;
-      travellingFrom.value = null;
-      options.onSettled();
-    }, duration + TRANSITION_SLACK_MS);
+    clearSettle();
+    if (duration <= 0) {
+      finishSettle();
+      return;
+    }
+
+    animating = true;
+    const el = trackRef.value;
+    if (el) {
+      onTransitionEnd = (event: TransitionEvent) => {
+        if (event.target === el && event.propertyName === 'transform') {
+          finishSettle();
+        }
+      };
+      el.addEventListener('transitionend', onTransitionEnd);
+    }
+    settleTimer = setTimeout(finishSettle, duration + TRANSITION_SLACK_MS);
   }
 
   /**
@@ -108,39 +134,50 @@ export function useFileViewerTrack(options: ViewerTrackOptions) {
    */
   function grab() {
     const el = trackRef.value;
-    const offset = el
-      ? drawnMatrix(el).m41 + currentIndex.value * pageStep.value
-      : dragOffset.value;
-    clearSettleTimer();
-    transition.value = null;
-    dragOffset.value = offset;
+    const offset =
+      el && (animating || dragOffset !== 0)
+        ? drawnMatrix(el).m41 + currentIndex.value * pageStep.value
+        : dragOffset;
+    clearSettle();
+    animating = false;
+    dragOffset = offset;
+    applyTrack(null);
     return offset;
   }
 
   /** Follows a drag to `offset`, giving way past the first or last image. */
   function drag(offset: number) {
     const pulling = offset > 0 ? !hasPrev.value : !hasNext.value;
-    dragOffset.value = pulling ? offset * EDGE_RESISTANCE : offset;
+    dragOffset = pulling ? offset * EDGE_RESISTANCE : offset;
+    applyTrack(null);
+  }
+
+  /** Sets the drag offset directly without applying edge resistance. */
+  function setOffset(offset: number) {
+    dragOffset = offset;
+    applyTrack(null);
   }
 
   function slideTo(index: number, duration = SLIDE_DURATION) {
     if (index === currentIndex.value || index < 0) return;
     if (index > options.count() - 1) return;
 
+    clearSettle();
     const animate = !prefersReducedMotion();
     if (animate) {
-      transition.value = `transform ${duration}ms ${GLIDE_EASING}`;
       travellingFrom.value = currentIndex.value;
-      settle(duration);
+      animating = true;
     } else {
-      transition.value = null;
       travellingFrom.value = null;
-      clearSettleTimer();
+      animating = false;
     }
 
-    dragOffset.value = 0;
+    dragOffset = 0;
     currentIndex.value = index;
-    if (!animate) options.onSettled();
+    applyTrack(animate ? `transform ${duration}ms ${GLIDE_EASING}` : null);
+
+    if (animate) settle(duration);
+    else options.onSettled();
     void nextTick(options.onTurn);
   }
 
@@ -154,38 +191,62 @@ export function useFileViewerTrack(options: ViewerTrackOptions) {
 
   /** Back to the stop it left, for a drag that did not turn the page. */
   function snapBack() {
-    if (dragOffset.value === 0) {
-      settle(0);
+    if (dragOffset === 0) {
+      finishSettle();
       return;
     }
-    transition.value = prefersReducedMotion()
-      ? null
-      : `transform ${SNAP_DURATION}ms ${GLIDE_EASING}`;
-    dragOffset.value = 0;
-    settle(SNAP_DURATION);
+
+    const animate = !prefersReducedMotion();
+    dragOffset = 0;
+    animating = animate;
+    applyTrack(animate ? `transform ${SNAP_DURATION}ms ${GLIDE_EASING}` : null);
+    if (animate) settle(SNAP_DURATION);
+    else finishSettle();
   }
 
   function reset() {
-    clearSettleTimer();
-    dragOffset.value = 0;
-    transition.value = null;
+    clearSettle();
+    dragOffset = 0;
+    animating = false;
     travellingFrom.value = null;
+    applyTrack(null);
   }
 
-  onScopeDispose(clearSettleTimer);
+  // Align the track synchronously on mount so the open transition measures the
+  // initial slide in place even when `initialIndex > 0`.
+  watch(
+    trackRef,
+    (el) => {
+      if (el) applyTrack(null);
+    },
+    { flush: 'sync' },
+  );
+
+  // Re-align after viewport resizes once Vue has updated `slideStyle`.
+  watch(
+    viewportWidth,
+    () => {
+      if (!trackRef.value) return;
+      if (animating) finishSettle();
+      else applyTrack(null);
+    },
+    { flush: 'post' },
+  );
+
+  onScopeDispose(clearSettle);
 
   return {
     trackRef,
-    dragOffset,
+    offset: () => dragOffset,
     hasNext,
     hasPrev,
     pageStep,
     slides,
-    trackStyle,
     slideStyle,
     settle,
     grab,
     drag,
+    setOffset,
     slideTo,
     next,
     prev,

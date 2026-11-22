@@ -1,4 +1,4 @@
-import { nextTick, onScopeDispose } from 'vue';
+import { onScopeDispose } from 'vue';
 import { drawnMatrix } from '@/common/utils/gesture';
 import { GLIDE_EASING, prefersReducedMotion } from '@/common/utils/motion';
 import {
@@ -31,6 +31,8 @@ interface ViewerTransitionOptions {
   originTile: () => HTMLElement | null;
   /** Whether the current image has loaded, so the thumbnail can hand over to it. */
   fullLoaded: () => boolean;
+  /** Called when the full image was already in browser cache on open. */
+  onAlreadyLoaded: () => void;
   controls: FileViewerControls;
   /** Once the open has played out; `completed` is false when a close cut it short. */
   onOpened: (completed: boolean) => void;
@@ -152,14 +154,11 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     return Math.min(1, Math.max(0, alpha / DIM_ALPHA));
   }
 
-  async function onEnter(el: Element, done: () => void) {
+  // Starts synchronously on insert so the Web Animations run before the first
+  // paint and the full-size image or controls never flash for a frame.
+  function onEnter(el: Element, done: () => void) {
     const backdrop = el as HTMLElement;
     leaving = false;
-
-    await nextTick();
-
-    // Closed again before the open had even started.
-    if (leaving) return;
 
     const parts = zoomParts(backdrop);
     const tile = parts ? originTile() : null;
@@ -195,9 +194,17 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
       parts.inner.animate(keyframes.inner, timing),
     ];
 
-    // Without the image there is nothing to hand over to yet, so the thumbnail
-    // stays up and its own fade takes over once the image arrives.
-    if (parts.thumb && options.fullLoaded()) {
+    // Images already in the browser cache won't fire `load` until a later task;
+    // checking `complete` here lets the thumbnail hand over during the fast
+    // opening stretch instead of crossfading late.
+    const fullImg = parts.inner.querySelector<HTMLImageElement>('img');
+    const isLoaded =
+      options.fullLoaded() || (!!fullImg?.complete && fullImg.naturalWidth > 0);
+    if (isLoaded && !options.fullLoaded()) {
+      options.onAlreadyLoaded();
+    }
+
+    if (parts.thumb && isLoaded) {
       animations.push(parts.thumb.animate(keyframes.thumb, timing));
     }
 
@@ -369,5 +376,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     interruptOpenDim,
     /** Whether the open is still growing the frame out of its tile. */
     isZooming: () => zooming,
+    /** Whether the viewer is currently closing. */
+    isLeaving: () => leaving,
   };
 }

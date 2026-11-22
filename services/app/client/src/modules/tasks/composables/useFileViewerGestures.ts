@@ -71,13 +71,27 @@ export function useFileViewerGestures(options: ViewerGestureOptions) {
   const velocityX = new VelocityTracker();
   const velocityY = new VelocityTracker();
 
+  function preparePanBase() {
+    const pos = zoom.position();
+    panBaseX = pos.x;
+    panBaseY = pos.y;
+    if (zoom.isZoomed.value) {
+      const limits = zoom.panLimits(zoom.currentScale());
+      panTurnsToPrev = panBaseX >= limits.x - PAN_EDGE_TOLERANCE;
+      panTurnsToNext = panBaseX <= -limits.x + PAN_EDGE_TOLERANCE;
+    } else {
+      panTurnsToPrev = false;
+      panTurnsToNext = false;
+    }
+  }
+
   function startPinch(event: TouchEvent) {
     if (zoom.isPinching() || !options.canZoom()) return;
     // A drag that already turns the page or pushes the image away keeps the
     // gesture: scaling the image under it would leave neither in a sensible
     // place.
     if (dragging && (axis === 'x' || axis === 'y')) return;
-    if (track.dragOffset.value !== 0 || dismiss.active.value) return;
+    if (track.offset() !== 0 || dismiss.active.value) return;
 
     if (!zoom.startPinch(event.touches)) return;
 
@@ -99,18 +113,12 @@ export function useFileViewerGestures(options: ViewerGestureOptions) {
     if (event.touches.length !== 1 || !touch) return;
 
     // Dropping a running transition and taking over its offset in the same
-    // tick keeps a track caught mid-slide from jumping to its next stop.
+    // tick keeps a track or stage caught mid-motion from jumping.
     trackBase = track.grab();
     dismiss.grab();
 
     zoom.takeOver();
-    panBaseX = zoom.x.value;
-    panBaseY = zoom.y.value;
-    if (zoom.isZoomed.value) {
-      const limits = zoom.panLimits(zoom.scale.value);
-      panTurnsToPrev = panBaseX >= limits.x - PAN_EDGE_TOLERANCE;
-      panTurnsToNext = panBaseX <= -limits.x + PAN_EDGE_TOLERANCE;
-    }
+    preparePanBase();
 
     startX = touch.clientX;
     startY = touch.clientY;
@@ -133,14 +141,21 @@ export function useFileViewerGestures(options: ViewerGestureOptions) {
     const touch = event.touches[0];
     if (!touch) return;
 
-    const dx = touch.clientX - startX;
-    const dy = touch.clientY - startY;
+    let dx = touch.clientX - startX;
+    let dy = touch.clientY - startY;
 
     if (axis === 'none') {
       const locked = lockAxis(dx, dy);
       if (!locked) return;
       axis = zoom.isZoomed.value ? 'pan' : locked;
       if (axis === 'y') options.onDismissStart();
+
+      // Re-anchor at the moment the axis commits so crossing the touch slop
+      // starts smoothly from 0px instead of popping by 6-15px on frame 1.
+      startX = touch.clientX;
+      startY = touch.clientY;
+      dx = 0;
+      dy = 0;
     }
 
     if (event.cancelable) event.preventDefault();
@@ -167,7 +182,7 @@ export function useFileViewerGestures(options: ViewerGestureOptions) {
   // in without zooming out first. One that only runs into the edge on the way
   // does not: it was moving the image, not asking for the next one.
   function pan(dx: number, dy: number) {
-    const limits = zoom.panLimits(zoom.scale.value);
+    const limits = zoom.panLimits(zoom.currentScale());
 
     const rawX = panBaseX + dx;
     const clampedX = Math.min(limits.x, Math.max(-limits.x, rawX));
@@ -175,35 +190,58 @@ export function useFileViewerGestures(options: ViewerGestureOptions) {
     const turning =
       overflowX > 0 ? panTurnsToPrev : overflowX < 0 && panTurnsToNext;
 
+    let nextX: number;
     if (turning) {
-      zoom.x.value = clampedX;
+      nextX = clampedX;
       track.drag(trackBase + overflowX);
     } else {
-      zoom.x.value =
+      nextX =
         clampedX + rubberBand(overflowX, viewport.width.value * PAN_OVERSCROLL);
-      track.dragOffset.value = trackBase;
+      track.setOffset(trackBase);
     }
 
     const rawY = panBaseY + dy;
     const clampedY = Math.min(limits.y, Math.max(-limits.y, rawY));
-    zoom.y.value =
+    const nextY =
       clampedY +
       rubberBand(rawY - clampedY, viewport.height.value * PAN_OVERSCROLL);
+
+    zoom.setPosition(nextX, nextY);
   }
 
   function onTouchEnd(event: TouchEvent) {
     if (zoom.isPinching()) {
-      if (zoom.endPinch(event)) endedAt = Date.now();
+      const result = zoom.endPinch(event);
+      if (result === 'active') return;
+      endedAt = Date.now();
+
+      // Seamless handoff from a 2-finger pinch to a 1-finger pan when one
+      // finger stays down while zoomed in.
+      const remaining = event.touches[0];
+      if (result === 'pan' && remaining) {
+        trackBase = track.grab();
+        preparePanBase();
+        startX = remaining.clientX;
+        startY = remaining.clientY;
+        velocityX.reset();
+        velocityY.reset();
+        velocityX.record(event.timeStamp, remaining.clientX);
+        velocityY.record(event.timeStamp, remaining.clientY);
+        dragging = true;
+        axis = 'pan';
+        moved = true;
+      }
       return;
     }
+
     if (!dragging) return;
     dragging = false;
 
-    // A tap leaves the track where it was, but may still have taken a running
-    // slide's transition off it, so the track is handed back either way. The
-    // same goes for a zoom it caught on its way back into its limits.
+    // A tap may have caught a running slide, dismiss snap-back, or zoom
+    // settle on touchstart, so hand every layer cleanly back to rest.
     if (axis === 'none' || !moved) {
-      track.settle(0);
+      track.snapBack();
+      dismiss.returnToRest();
       zoom.settle();
       return;
     }
@@ -232,7 +270,7 @@ export function useFileViewerGestures(options: ViewerGestureOptions) {
       });
     }
 
-    const offset = track.dragOffset.value;
+    const offset = track.offset();
     const distance = Math.abs(offset);
     const enough =
       distance > viewport.width.value * PAGE_COMMIT_FRACTION ||
@@ -257,6 +295,8 @@ export function useFileViewerGestures(options: ViewerGestureOptions) {
 
   function reset() {
     dragging = false;
+    axis = 'none';
+    moved = false;
     zoom.cancelPinch();
   }
 

@@ -56,38 +56,44 @@ const state = reactive<{ toasts: ToastInternal[] }>({
 const isHovered = ref(false);
 
 function setIsHovered(hovered: boolean) {
+  if (isHovered.value === hovered) return;
   isHovered.value = hovered;
   updateTimers();
 }
 
+function clearToastTimer(toast: ToastInternal, now: number) {
+  if (!toast.timerId) return;
+  clearTimeout(toast.timerId);
+  toast.timerId = undefined;
+  if (toast.lastStartTime !== undefined) {
+    toast.remainingTime -= now - toast.lastStartTime;
+    toast.lastStartTime = undefined;
+  }
+}
+
 function updateTimers() {
-  const now = Date.now();
+  const now = performance.now();
 
-  state.toasts.forEach((toast) => {
-    if (toast.timerId) {
-      clearTimeout(toast.timerId);
-      toast.timerId = undefined;
-      if (toast.lastStartTime) {
-        toast.remainingTime -= now - toast.lastStartTime;
-        toast.lastStartTime = undefined;
-      }
-    }
-  });
-
-  if (isHovered.value) {
-    return;
+  for (const toast of state.toasts) {
+    clearToastTimer(toast, now);
   }
 
-  const frontToast = state.toasts[state.toasts.length - 1];
-  if (frontToast && frontToast.duration > 0) {
-    if (frontToast.remainingTime > 0) {
-      frontToast.lastStartTime = now;
-      frontToast.timerId = setTimeout(() => {
-        dismiss(frontToast.id);
-      }, frontToast.remainingTime);
-    } else {
-      dismiss(frontToast.id);
+  if (isHovered.value) return;
+
+  while (state.toasts.length > 0) {
+    const frontToast = state.toasts[state.toasts.length - 1]!;
+    if (frontToast.duration <= 0) return;
+
+    if (frontToast.remainingTime <= 0) {
+      state.toasts.pop();
+      continue;
     }
+
+    frontToast.lastStartTime = now;
+    frontToast.timerId = setTimeout(() => {
+      dismiss(frontToast.id);
+    }, frontToast.remainingTime);
+    return;
   }
 }
 
@@ -140,9 +146,8 @@ function update(id: number, patch: ToastPatch): void {
     }
     toast.lastStartTime = undefined;
     toast.remainingTime = patch.duration;
+    updateTimers();
   }
-
-  updateTimers();
 }
 
 /**
