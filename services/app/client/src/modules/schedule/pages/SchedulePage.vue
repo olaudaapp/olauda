@@ -156,13 +156,20 @@ async function showToday() {
   monthRange.scrollToMonth(month, 'smooth');
 }
 
-const { openTaskCountOn } = useOpenTaskCounts(groupId, isPersonalized);
+const { openTasksOn } = useOpenTaskCounts(groupId, isPersonalized);
 
-/** Blank until the tasks have loaded, rather than claiming there are none. */
+/**
+ * Blank until the tasks have loaded, rather than claiming there are none;
+ * then the open tasks, even none, and the exams if any.
+ */
 const openTasksOf = (day: number, week: number) => {
   const date = isoDate(dateOfPage(pageOf(week, days.indexOf(day))));
-  const count = openTaskCountOn(date);
-  return count === undefined ? '' : t('tasks.open_count', count);
+  const counts = openTasksOn(date);
+  if (!counts) return [];
+  const assignments = t('tasks.open_count', counts.assignments);
+  return counts.exams > 0
+    ? [assignments, t('tasks.exam_count', counts.exams)]
+    : [assignments];
 };
 
 const pageOfQueryDate = (date: unknown) => {
@@ -643,6 +650,7 @@ const skeletonRows = computed(() =>
       :days="days"
       :today="todayDate"
       :weekday-label="formatDayInitials"
+      :open-tasks-on="openTasksOn"
       :stage="zoom.stage.value"
       @select="openMonthDay"
     />

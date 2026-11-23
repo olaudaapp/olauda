@@ -5,6 +5,7 @@ import ScheduleMonth from './ScheduleMonth.vue';
 import { useScheduleMonthHolidays } from '@/modules/schedule/composables/useScheduleMonthHolidays';
 import type { MonthZoomStage } from '@/modules/schedule/composables/useScheduleMonthZoom';
 import type { MonthRow } from '@/modules/schedule/utils/monthWeeks';
+import type { OpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCounts';
 
 const props = defineProps<{
   /** The months rendered, in order; the page scrolls through them. */
@@ -13,6 +14,8 @@ const props = defineProps<{
   today: string;
   /** The weekday heading a column, as the day picker captions it. */
   weekdayLabel: (day: number) => string;
+  /** A day's open tasks, undefined until they have loaded. */
+  openTasksOn: (isoDate: string) => OpenTaskCounts | undefined;
   /** The zoom between a day and the months, while it runs. */
   stage: MonthZoomStage | null;
 }>();
@@ -85,6 +88,7 @@ const isScrolled = computed(() => scrollY.value > 0);
           :month="month"
           :today="today"
           :holidays="holidays"
+          :open-tasks-on="openTasksOn"
           :stage="stage?.row.month === month ? stage : null"
           @select="(date, monday) => emit('select', date, { month, monday })"
         />
