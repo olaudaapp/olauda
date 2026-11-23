@@ -4,9 +4,15 @@ import { FileText, PieChart, Table } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import type { StoredFile } from '@/api/files';
 
-const props = defineProps<{
-  file: StoredFile;
-}>();
+const props = withDefaults(
+  defineProps<{
+    file: StoredFile;
+    showBadge?: boolean;
+  }>(),
+  {
+    showBadge: true,
+  },
+);
 
 const { t } = useI18n();
 
@@ -70,7 +76,7 @@ const fileBadge = computed(() =>
     </span>
 
     <span
-      v-if="fileBadge && preview"
+      v-if="showBadge && fileBadge && preview"
       class="absolute top-1 left-1 flex items-center gap-1.5 bg-black/40 border border-white/10 text-white p-1.5 pr-2 rounded-md text-sm/4 font-semibold pointer-events-none backdrop-blur-sm"
     >
       <component :is="fileBadge.icon" :size="16" class="text-white" />

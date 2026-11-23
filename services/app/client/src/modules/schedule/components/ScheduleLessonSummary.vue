@@ -76,20 +76,17 @@ const periodLabel = computed(() => {
       </p>
     </div>
 
-    <ul class="flex flex-col gap-2 text-lg text-on-ghost">
-      <li class="flex items-center gap-3">
-        <CalendarDays :size="20" class="shrink-0 text-on-ghost-muted" />
+    <ul class="flex flex-col text-lg text-on-ghost">
+      <li>
         {{ dayHeading }}
       </li>
-      <li class="flex items-center gap-3 tabular-nums">
-        <Clock :size="20" class="shrink-0 text-on-ghost-muted" />
+      <li>
         <span>
           {{ time }}
           <span class="text-on-ghost-muted">· {{ periodLabel }}</span>
         </span>
       </li>
-      <li v-if="lesson.room || roomChanged" class="flex items-center gap-3">
-        <MapPin :size="20" class="shrink-0 text-on-ghost-muted" />
+      <li v-if="lesson.room || roomChanged">
         <span>
           <span
             v-if="roomChanged && shownOriginal?.room"
