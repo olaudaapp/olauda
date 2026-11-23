@@ -6,7 +6,7 @@ import {
   isoDate,
   parseIsoDate,
 } from '@/modules/schedule/utils/weekday';
-import type { MonthWeek } from './monthWeeks';
+import type { MonthDay, MonthWeek } from './monthWeeks';
 
 /** Days next to each other on the same holiday, which share one cell. */
 export interface HolidayRun {
@@ -128,18 +128,23 @@ export function holidayRuns(
   return runs;
 }
 
-/** A day off in the month view, and whether the days beside it in its row are too. */
+/** How a day off's band meets one side of its cell in the month view. */
+export type HolidayBandEdge = 'round' | 'join' | 'cutoff' | 'fade';
+
+/** A day off in the month view, how its band meets both sides, and whether it starts a visible run in its row. */
 export interface MonthHoliday {
   holiday: Holiday;
-  joinsPrevious: boolean;
-  joinsNext: boolean;
+  start: HolidayBandEdge;
+  end: HolidayBandEdge;
+  /** First visible day off of a connected group in its row, which carries the label. */
+  startsRowRun: boolean;
 }
 
 /**
  * The days off among a month's school days, by YYYY-MM-DD date. Days off next
- * to each other in a row join whichever holidays they fall on, as no school
- * runs on through them. The days of the months around stay out, as the month
- * view hides them.
+ * to each other join whichever holidays they fall on, as no school runs on
+ * through them. A streak crossing into an adjacent week meets the row's edge
+ * with a cutoff; one broken up mid-week by the month fades out into the hidden day.
  */
 export function monthHolidaysOf(
   weeks: readonly MonthWeek[],
@@ -147,16 +152,33 @@ export function monthHolidaysOf(
 ): Map<string, MonthHoliday> {
   const byDate = new Map<string, MonthHoliday>();
   weeks.forEach(({ days }) => {
-    const holidayOfDay = days.map((day) =>
-      day.inMonth ? holidayOn(holidays, day.iso) : undefined,
-    );
+    const holidayOfDay = days.map((day) => holidayOn(holidays, day.iso));
+    const edgeFor = (
+      neighbor: MonthDay | undefined,
+      neighborHoliday: Holiday | undefined,
+      adjacentWeekDay: Date,
+    ): HolidayBandEdge => {
+      if (neighbor) {
+        if (!neighborHoliday) return 'round';
+        return neighbor.inMonth ? 'join' : 'fade';
+      }
+      return holidayOn(holidays, isoDate(adjacentWeekDay)) ? 'cutoff' : 'round';
+    };
+
     days.forEach((day, index) => {
       const holiday = holidayOfDay[index];
-      if (!holiday) return;
+      if (!day.inMonth || !holiday) return;
+      const previous = days[index - 1];
+      const next = days[index + 1];
       byDate.set(day.iso, {
         holiday,
-        joinsPrevious: !!holidayOfDay[index - 1],
-        joinsNext: !!holidayOfDay[index + 1],
+        start: edgeFor(
+          previous,
+          holidayOfDay[index - 1],
+          addDays(day.date, -3),
+        ),
+        end: edgeFor(next, holidayOfDay[index + 1], addDays(day.date, 3)),
+        startsRowRun: !(previous?.inMonth && holidayOfDay[index - 1]),
       });
     });
   });

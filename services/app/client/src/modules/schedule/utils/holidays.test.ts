@@ -70,10 +70,10 @@ describe('holiday runs', () => {
 });
 
 describe('the days off of a month', () => {
-  /** Each day off by date, with whether it joins the day before and after. */
+  /** Each day off by date, with its start/end edge and whether it starts a row run. */
   const daysOffOf = (date: Date, holidays: readonly Holiday[]) =>
     [...monthHolidaysOf(schoolWeeksOf(monthIndexOf(date)), holidays)].map(
-      ([iso, { joinsPrevious, joinsNext }]) => [iso, joinsPrevious, joinsNext],
+      ([iso, { start, end, startsRowRun }]) => [iso, start, end, startsRowRun],
     );
 
   it('join next to each other in a row, whichever holidays they fall on', () => {
@@ -100,27 +100,44 @@ describe('the days off of a month', () => {
         loneFriday,
       ]),
     ).toEqual([
-      ['2026-11-02', false, true],
-      ['2026-11-03', true, true],
-      ['2026-11-04', true, true],
-      ['2026-11-05', true, true],
-      ['2026-11-06', true, false],
-      ['2026-11-16', false, true],
-      ['2026-11-17', true, true],
-      ['2026-11-18', true, false],
-      ['2026-11-20', false, false],
+      ['2026-11-02', 'round', 'join', true],
+      ['2026-11-03', 'join', 'join', false],
+      ['2026-11-04', 'join', 'join', false],
+      ['2026-11-05', 'join', 'join', false],
+      ['2026-11-06', 'join', 'round', false],
+      ['2026-11-16', 'round', 'join', true],
+      ['2026-11-17', 'join', 'join', false],
+      ['2026-11-18', 'join', 'round', false],
+      ['2026-11-20', 'round', 'round', true],
     ]);
   });
 
-  it('end where their row leaves the month', () => {
+  it('cut off at the row edge when a streak spans across a weekend', () => {
+    const twoWeeks: Holiday = {
+      ...autumn,
+      startDate: '2026-11-05',
+      endDate: '2026-11-10',
+    };
+    expect(daysOffOf(new Date(2026, 10), [twoWeeks])).toEqual([
+      ['2026-11-05', 'round', 'join', true],
+      ['2026-11-06', 'join', 'cutoff', false],
+      ['2026-11-09', 'cutoff', 'join', true],
+      ['2026-11-10', 'join', 'round', false],
+    ]);
+  });
+
+  it('fade out where the month breaks a week up', () => {
     const turnOfMonth: Holiday = {
       ...autumn,
       startDate: '2026-09-30',
       endDate: '2026-10-02',
     };
+    expect(daysOffOf(new Date(2026, 8), [turnOfMonth])).toEqual([
+      ['2026-09-30', 'round', 'fade', true],
+    ]);
     expect(daysOffOf(new Date(2026, 9), [turnOfMonth])).toEqual([
-      ['2026-10-01', false, true],
-      ['2026-10-02', true, false],
+      ['2026-10-01', 'fade', 'join', true],
+      ['2026-10-02', 'join', 'round', false],
     ]);
   });
 });
