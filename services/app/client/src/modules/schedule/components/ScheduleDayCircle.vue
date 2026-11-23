@@ -10,8 +10,10 @@ withDefaults(
     isToday?: boolean;
     /** Circled in: the picked day, or today among the months. */
     isFilled?: boolean;
+    /** Sits on an action-colored surface behind the circle (a holiday band). */
+    onAction?: boolean;
   }>(),
-  { isToday: false, isFilled: false },
+  { isToday: false, isFilled: false, onAction: false },
 );
 </script>
 
@@ -41,7 +43,11 @@ withDefaults(
             ]
           : [
               'duration-150',
-              isToday ? 'text-accent font-bold' : 'text-on-ghost font-medium',
+              isToday
+                ? 'text-accent font-bold'
+                : onAction
+                  ? 'text-on-action font-bold'
+                  : 'text-on-ghost font-medium',
             ]
       "
     >

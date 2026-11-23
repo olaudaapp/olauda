@@ -6,7 +6,7 @@
   "count": "{count} Aufgabe | {count} Aufgaben",
   "open_count": "Keine offenen Aufgaben | {count} offene Aufgabe | {count} offene Aufgaben",
   "open_count_short": "{count} offen",
-  "exam_count": "{count} Prüfung | {count} Prüfungen",
+  "exam_count": "Prüfung | {count} Prüfungen",
   "types": {
     "homework": "Hausaufgabe",
     "dalton": "Dalton",
