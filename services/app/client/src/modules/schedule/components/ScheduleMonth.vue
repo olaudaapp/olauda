@@ -70,7 +70,7 @@ function taskLabelsOf(iso: string) {
  */
 function dayLabelsOf(iso: string) {
   const holiday = holidaysByDate.value.get(iso);
-  const labels = holiday && !holiday.joinsPrevious ? [t('schedule.free')] : [];
+  const labels = holiday?.startsRowRun ? [t('schedule.free')] : [];
   return [...labels, ...taskLabelsOf(iso)];
 }
 
@@ -90,17 +90,48 @@ function dayLabel(day: MonthDay) {
   return labelListFormat.value.format([name, ...taskLabelsOf(day.iso)]);
 }
 
+// Smoothstep opacity stops avoid the Mach-band crease of a 2-stop linear fade.
+const FADE_STOPS =
+  'transparent 0px, rgb(0 0 0 / 0.04) 8px, rgb(0 0 0 / 0.16) 18px, rgb(0 0 0 / 0.42) 30px, rgb(0 0 0 / 0.74) 42px, rgb(0 0 0 / 0.94) 52px, black 62px';
+const FADE_START_MASK = `linear-gradient(to right, ${FADE_STOPS})`;
+const FADE_END_MASK = `linear-gradient(to left, ${FADE_STOPS})`;
+
 /*
- * Days off next to each other in a row share one band. Where it ends, it
- * rounds off along the date's circle, half its size-10 out from the day's
- * middle.
+ * Days off next to each other share one band. Where a streak ends on a day,
+ * it rounds off along the date's circle, half its size-10 out from the day's
+ * middle; where it crosses a week boundary it reaches the row's edge with a
+ * subtle corner; where a month breaks a week up it extends into the hidden
+ * day and fades out smoothly.
  */
 function holidayBandClass(iso: string) {
   const holiday = holidaysByDate.value.get(iso);
   return [
-    holiday?.joinsPrevious ? 'left-0' : 'left-1/2 -ml-5 rounded-l-full',
-    holiday?.joinsNext ? 'right-0' : 'right-1/2 -mr-5 rounded-r-full',
+    holiday?.start === 'round'
+      ? 'left-1/2 -ml-5 rounded-l-full'
+      : holiday?.start === 'fade'
+        ? '-left-3/4'
+        : holiday?.start === 'cutoff'
+          ? 'left-0 rounded-l-sm'
+          : 'left-0',
+    holiday?.end === 'round'
+      ? 'right-1/2 -mr-5 rounded-r-full'
+      : holiday?.end === 'fade'
+        ? '-right-3/4'
+        : holiday?.end === 'cutoff'
+          ? 'right-0 rounded-r-sm'
+          : 'right-0',
   ];
+}
+
+function holidayBandStyle(iso: string) {
+  const holiday = holidaysByDate.value.get(iso);
+  const mask =
+    holiday?.start === 'fade'
+      ? FADE_START_MASK
+      : holiday?.end === 'fade'
+        ? FADE_END_MASK
+        : undefined;
+  return mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined;
 }
 
 /** The row turning into the day picker, which then shows a day picked. */
@@ -163,11 +194,12 @@ const isFilled = (day: MonthDay, monday: string) =>
           <span
             v-if="holidaysByDate.has(day.iso)"
             aria-hidden="true"
-            class="absolute inset-y-0 bg-action transition-opacity duration-300 ease-out motion-reduce:transition-none"
+            class="pointer-events-none absolute inset-y-0 bg-action transition-opacity duration-300 ease-out motion-reduce:transition-none"
             :class="[
               holidayBandClass(day.iso),
               { 'opacity-0': pickedIn(week.monday) !== null },
             ]"
+            :style="holidayBandStyle(day.iso)"
           />
           <ScheduleDayCircle
             :label="dayNumberFormat.format(day.date)"
