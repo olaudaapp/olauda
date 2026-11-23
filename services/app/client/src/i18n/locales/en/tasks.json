@@ -5,6 +5,8 @@
   },
   "count": "{count} task | {count} tasks",
   "open_count": "No open tasks | {count} open task | {count} open tasks",
+  "open_count_short": "{count} open",
+  "exam_count": "{count} exam | {count} exams",
   "types": {
     "homework": "Homework",
     "dalton": "Dalton",

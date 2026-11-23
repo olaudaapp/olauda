@@ -9,6 +9,14 @@ import {
   taskListQuery,
 } from '@/modules/tasks/utils/taskQueries';
 
+/** A school day's open tasks: homework and Dalton tasks apart from exams. */
+export interface OpenTaskCounts {
+  assignments: number;
+  exams: number;
+}
+
+const NO_OPEN_TASKS: OpenTaskCounts = { assignments: 0, exams: 0 };
+
 /**
  * How many of the group's tasks are still open on each school day. Checks
  * come from the member's own marks rather than the server's filter, so a
@@ -35,12 +43,18 @@ export function useOpenTaskCounts(
 
   const countsByDay = computed(() => {
     const checkedIds = new Set(checks.data.value?.itemIds);
-    const counts = new Map<string, number>();
+    const counts = new Map<string, OpenTaskCounts>();
     const timeZone = timeZoneOf(groupId);
     for (const task of tasks.data.value?.items ?? []) {
       if (checkedIds.has(task.id)) continue;
       const day = schoolDayOf(new Date(task.dueDate), timeZone);
-      counts.set(day, (counts.get(day) ?? 0) + 1);
+      let dayCounts = counts.get(day);
+      if (!dayCounts) {
+        dayCounts = { assignments: 0, exams: 0 };
+        counts.set(day, dayCounts);
+      }
+      if (task.type === 'exam') dayCounts.exams += 1;
+      else dayCounts.assignments += 1;
     }
     return counts;
   });
@@ -50,8 +64,10 @@ export function useOpenTaskCounts(
   );
 
   /** Undefined until the tasks and the member's checks have loaded. */
-  const openTaskCountOn = (isoDate: string): number | undefined =>
-    hasLoaded.value ? (countsByDay.value.get(isoDate) ?? 0) : undefined;
+  const openTasksOn = (isoDate: string): OpenTaskCounts | undefined =>
+    hasLoaded.value
+      ? (countsByDay.value.get(isoDate) ?? NO_OPEN_TASKS)
+      : undefined;
 
-  return { openTaskCountOn };
+  return { openTasksOn };
 }

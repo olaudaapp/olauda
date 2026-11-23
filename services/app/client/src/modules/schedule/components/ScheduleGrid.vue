@@ -47,8 +47,8 @@ const props = withDefaults(
     tabCaption?: (day: number, week: number) => string;
     /** The heading above a phone's single day; the weekday by default. */
     dayHeading?: (day: number, week: number) => string;
-    /** The line below a phone's day heading; none by default. */
-    daySubheading?: (day: number, week: number) => string;
+    /** The labels side by side below a phone's day heading; none by default. */
+    daySubheading?: (day: number, week: number) => readonly string[];
     /** The date below each weekday of the week side by side; none by default. */
     columnDate?: (day: number, week: number) => string;
     currentPage?: number | null;
@@ -194,7 +194,7 @@ function onDayClick(day: number, event: MouseEvent) {
         :grid-column="2"
         standalone
         :label="dayHeading?.(day, week) ?? formatDayName(day)"
-        :subline="daySubheading?.(day, week)"
+        :sublines="daySubheading?.(day, week)"
         :is-current="page === currentPage"
         :is-clickable="clickableDays"
         @click.stop="onDayClick(day, $event)"
