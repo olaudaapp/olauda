@@ -192,6 +192,46 @@ const routes: RouteRecordRaw[] = [
             ],
           },
           {
+            path: 'notes',
+            component: () => import('@/modules/notes/pages/NoteLayout.vue'),
+            meta: {
+              title: 'notes.library.title',
+              // A shelf or an opened note keeps the notes entry of the
+              // navigation active.
+              navItem: 'group-notes',
+            },
+            children: [
+              {
+                path: '',
+                name: 'group-notes',
+                component: () =>
+                  import('@/modules/notes/pages/NoteLibraryPage.vue'),
+                // Kept alive behind a shelf or note, it returns to where it was.
+                meta: {
+                  headerTitle: 'notes.library.title',
+                  restoresScroll: true,
+                },
+              },
+              {
+                path: 'shelves/:shelfKey',
+                name: 'group-note-shelf',
+                component: () =>
+                  import('@/modules/notes/pages/NoteShelfPage.vue'),
+                // Kept alive behind an opened note, like the library.
+                meta: { restoresScroll: true },
+              },
+              {
+                path: ':noteId',
+                name: 'group-note',
+                component: () =>
+                  import('@/modules/notes/pages/NoteDetailPage.vue'),
+                // The page caps its own content, so files can be dropped
+                // across the whole view beside it.
+                meta: { fullWidth: true },
+              },
+            ],
+          },
+          {
             path: 'settings/:tab?/:subTab?',
             name: 'group-admin',
             component: () =>

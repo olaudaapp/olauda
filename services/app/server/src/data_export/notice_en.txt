@@ -29,8 +29,8 @@ linkedAccounts     Sign-in services linked to your account (e.g. Google) with
 groups             Your group memberships and roles, your course selection,
                    bans and mutes in groups and invite links you created,
                    used or revoked.
-content            What you created yourself: tasks and exams, uploaded files
-                   and group pictures, and announcements.
+content            What you created yourself: tasks and exams, notes, uploaded
+                   files and group pictures, and announcements.
 interactions       Tasks you checked off, pinned, archived or kept, and
                    announcements you have read.
 reports            Reports you filed and reports about content you created.
@@ -45,7 +45,7 @@ activityLog        Your account's activity log.
 
 Uploaded files are listed under content.files with a link to the original
 file. Download them soon if you need them: files are deleted automatically
-once the task they are attached to is deleted.
+once the task or note they are attached to is deleted.
 
 
 2. Purposes and legal bases
@@ -103,8 +103,8 @@ and Microsoft where they transfer data to the USA.
 - All other group content: until you, the group admins or we delete it, or the
   group is deleted.
 
-If you delete your account, tasks and announcements you created in groups stay
-available to the group but are no longer linked to your account.
+If you delete your account, tasks, notes and announcements you created in
+groups stay available to the group but are no longer linked to your account.
 
 
 6. Source of the data
@@ -112,7 +112,7 @@ available to the group but are no longer linked to your account.
 
 The data comes from you and from your use of the service. If you sign in with
 Google, we received your Google account ID and email address from Google.
-Roles, bans and mutes in groups and notes on your tasks may come from the
+Roles, bans and mutes in groups and remarks on your tasks may come from the
 admins or moderators of your groups.
 
 

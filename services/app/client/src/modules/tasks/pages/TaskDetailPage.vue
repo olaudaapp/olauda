@@ -19,6 +19,13 @@ import TaskFileGrid from '@/modules/tasks/components/TaskFileGrid.vue';
 import TaskMenu from '@/modules/tasks/components/TaskMenu.vue';
 import TaskMeta from '@/modules/tasks/components/TaskMeta.vue';
 import TaskNote from '@/modules/tasks/components/TaskNote.vue';
+import NoteShelfPreview from '@/modules/notes/components/NoteShelfPreview.vue';
+
+/*
+ * The course's latest notes below a task: what homework builds on, and for
+ * an exam what to study, so an exam shows more of them.
+ */
+const COURSE_NOTES_SHOWN = { exam: 5, other: 3 } as const;
 
 const { t } = useI18n();
 const router = useRouter();
@@ -273,6 +280,19 @@ onMounted(() => {
           :item-id="item.id"
           @open-viewer="openFile"
           @context-menu="openFileMenu"
+        />
+
+        <NoteShelfPreview
+          class="mt-4"
+          :group-id="groupId"
+          :subject-id="item.subjectId ?? null"
+          :subject-name="item.subjectName"
+          :course-id="item.courseId ?? null"
+          :limit="
+            item.type === 'exam'
+              ? COURSE_NOTES_SHOWN.exam
+              : COURSE_NOTES_SHOWN.other
+          "
         />
       </article>
 

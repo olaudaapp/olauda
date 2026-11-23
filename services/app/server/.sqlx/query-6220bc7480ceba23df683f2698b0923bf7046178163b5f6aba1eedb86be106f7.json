@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO note_attachments (id, note_id, asset_id, created_by)\n           SELECT requested.id, $1, requested.asset_id, $2\n           FROM unnest($3::uuid[], $4::uuid[]) AS requested (id, asset_id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6220bc7480ceba23df683f2698b0923bf7046178163b5f6aba1eedb86be106f7"
+}

@@ -136,7 +136,8 @@ impl Worker {
                      AND a.rendition_id IS NULL AND a.rendition_failed_at IS NULL
                      AND (a.rendition_attempted_at IS NULL
                           OR a.rendition_attempted_at < now() - make_interval(mins => $3))
-                     AND EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = a.id)
+                     AND (EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = a.id)
+                          OR EXISTS (SELECT 1 FROM note_attachments WHERE asset_id = a.id))
                    ORDER BY a.uploaded_at DESC
                    LIMIT 1
                    FOR UPDATE SKIP LOCKED
@@ -221,9 +222,10 @@ impl Worker {
     }
 }
 
-/// Tells the group of the task the document is attached to that it changed.
+/// Tells the group of the task or note the document is attached to that it
+/// changed.
 async fn announce(conn: &mut PgConnection, document: Uuid) -> sqlx::Result<()> {
-    let group = sqlx::query_scalar!(
+    let task_group = sqlx::query_scalar!(
         r#"SELECT i.tenant_id FROM item_attachments at
            JOIN items i ON i.id = at.item_id
            WHERE at.asset_id = $1"#,
@@ -232,8 +234,21 @@ async fn announce(conn: &mut PgConnection, document: Uuid) -> sqlx::Result<()> {
     .fetch_optional(&mut *conn)
     .await?;
 
-    if let Some(group) = group {
-        publish(&mut *conn, [Notice::group(group, GroupTopic::Tasks)]).await?;
+    if let Some(group) = task_group {
+        return publish(&mut *conn, [Notice::group(group, GroupTopic::Tasks)]).await;
+    }
+
+    let note_group = sqlx::query_scalar!(
+        r#"SELECT n.tenant_id FROM note_attachments at
+           JOIN notes n ON n.id = at.note_id
+           WHERE at.asset_id = $1"#,
+        document
+    )
+    .fetch_optional(&mut *conn)
+    .await?;
+
+    if let Some(group) = note_group {
+        publish(&mut *conn, [Notice::group(group, GroupTopic::Notes)]).await?;
     }
     Ok(())
 }

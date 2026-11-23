@@ -26,6 +26,7 @@ const CACHED: QueryKey[] = [
   ['admin', 'groups', 'list', { page: 1 }],
   ['groups', GROUP, 'tasks', 'list', { archived: false }],
   ['groups', GROUP, 'schedule', 'lessons'],
+  ['groups', GROUP, 'notes', 'list', { personalized: true }],
   ['groups', GROUP, 'members', 'list'],
   ['groups', GROUP, 'announcements', 'list'],
   ['groups', OTHER_GROUP, 'tasks', 'list', { archived: false }],
@@ -75,6 +76,7 @@ describe('invalidationsFor', () => {
       ['account', 'me'],
       ['groups', GROUP, 'tasks', 'list', { archived: false }],
       ['groups', GROUP, 'schedule', 'lessons'],
+      ['groups', GROUP, 'notes', 'list', { personalized: true }],
     ]);
   });
 
@@ -85,7 +87,23 @@ describe('invalidationsFor', () => {
       ['session'],
       ['groups', GROUP, 'tasks', 'list', { archived: false }],
       ['groups', GROUP, 'schedule', 'lessons'],
+      ['groups', GROUP, 'notes', 'list', { personalized: true }],
     ]);
+  });
+
+  it('reloads the notes, which name their lessons, when the schedule changed', () => {
+    expect(
+      invalidatedBy({ scope: 'group', groupId: GROUP, topic: 'schedule' }),
+    ).toEqual([
+      ['groups', GROUP, 'schedule', 'lessons'],
+      ['groups', GROUP, 'notes', 'list', { personalized: true }],
+    ]);
+  });
+
+  it('reloads only the notes when a note changed', () => {
+    expect(
+      invalidatedBy({ scope: 'group', groupId: GROUP, topic: 'notes' }),
+    ).toEqual([['groups', GROUP, 'notes', 'list', { personalized: true }]]);
   });
 
   it('reloads the marked tasks of the group and the marks themselves', () => {
@@ -102,6 +120,7 @@ describe('invalidationsFor', () => {
       ['account', 'me'],
       ['groups', GROUP, 'tasks', 'list', { archived: false }],
       ['groups', GROUP, 'schedule', 'lessons'],
+      ['groups', GROUP, 'notes', 'list', { personalized: true }],
       ['groups', OTHER_GROUP, 'tasks', 'list', { archived: false }],
       ['groups', OTHER_GROUP, 'schedule', 'lessons'],
     ]);

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notes\n               SET custom_subject = $2, subject_id = NULL, course_id = NULL\n               WHERE subject_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "930b8e931e35e58975f255dd06b2ad7d2cc8ca52aaa7bda36014e8f78d0ac3e0"
+}

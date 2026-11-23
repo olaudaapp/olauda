@@ -1,0 +1,262 @@
+import type { Subject } from '@/modules/courses/stores/useSubjectStore';
+import {
+  courseSelectionFor,
+  subjectNeedsCourseChoice,
+  type CourseType,
+} from '@/modules/courses/types';
+import type { GroupType } from '@/modules/groups/types';
+import type { NoteSummary } from '@/modules/notes/types';
+
+/** Where in the library a note belongs. */
+export type ShelfAddress = Pick<
+  NoteSummary,
+  'subjectId' | 'subjectName' | 'courseId' | 'courseName' | 'courseType'
+>;
+
+/**
+ * The notes of one subject that belong together: in a regular group those of
+ * one course, since its courses (such as the electives of a subject) cover
+ * different ground; in an Abitur group those of one level, since its GK
+ * courses of a subject cover the same ground and share their notes.
+ */
+export interface NoteShelf {
+  key: string;
+  subjectId: string | null;
+  /** A `courses.subjects.*` key or the name typed in. */
+  subjectName: string;
+  /** The course a regular group's shelf holds the notes of. */
+  courseId: string | null;
+  courseName: string | null;
+  /** The level an Abitur group's shelf holds the notes of. */
+  courseType: CourseType | null;
+  /** The member takes the shelf's course, or a course of its level. */
+  isOwn: boolean;
+  /** The latest lesson first. */
+  notes: NoteSummary[];
+}
+
+export interface ShelfContext {
+  groupType: GroupType;
+  subjects: readonly Subject[];
+  /** The courses the member takes in the group. */
+  enrolledCourseIds: ReadonlySet<string>;
+}
+
+const CUSTOM_PREFIX = 'custom:';
+
+/**
+ * Whether a subject's notes split by course at all. Where everybody attends
+ * the subject together, or a single course leaves nothing to choose, they
+ * share one shelf, whatever course a note names.
+ */
+function splitsByCourse(subject: Subject | undefined): boolean {
+  if (!subject) return true;
+  return subjectNeedsCourseChoice(subject.category, subject.courses.length);
+}
+
+/** What below its subject a shelf is narrowed to, if anything. */
+function shelfLevel(
+  address: ShelfAddress,
+  { groupType, subjects }: Pick<ShelfContext, 'groupType' | 'subjects'>,
+): string | null {
+  if (!address.courseId) return null;
+  const subject = subjects.find(({ id }) => id === address.subjectId);
+  if (!splitsByCourse(subject)) return null;
+  // A course without a level, as after switching the group type, keeps
+  // its notes to itself.
+  return groupType === 'abitur'
+    ? (address.courseType ?? address.courseId)
+    : address.courseId;
+}
+
+/** Stable, so a shelf keeps its link while notes come and go. */
+export function shelfKeyOf(
+  address: ShelfAddress,
+  context: Pick<ShelfContext, 'groupType' | 'subjects'>,
+): string {
+  if (!address.subjectId) {
+    return `${CUSTOM_PREFIX}${address.subjectName.trim().toLowerCase()}`;
+  }
+  const level = shelfLevel(address, context);
+  return level ? `${address.subjectId}:${level}` : address.subjectId;
+}
+
+function emptyShelf(
+  address: ShelfAddress,
+  context: Pick<ShelfContext, 'groupType' | 'subjects'>,
+): NoteShelf {
+  const level = shelfLevel(address, context);
+  const subject = context.subjects.find(({ id }) => id === address.subjectId);
+  const isAbitur = context.groupType === 'abitur';
+  return {
+    key: shelfKeyOf(address, context),
+    subjectId: address.subjectId ?? null,
+    subjectName: subject?.name ?? address.subjectName,
+    courseId: level && !isAbitur ? (address.courseId ?? null) : null,
+    courseName: level && !isAbitur ? (address.courseName ?? null) : null,
+    courseType: level && isAbitur ? (address.courseType ?? null) : null,
+    isOwn: false,
+    notes: [],
+  };
+}
+
+/** The shelves of the courses the member takes, which they write to most. */
+export function ownShelfAddresses({
+  subjects,
+  enrolledCourseIds,
+}: ShelfContext): ShelfAddress[] {
+  return subjects.flatMap((subject): ShelfAddress[] => {
+    const whole: ShelfAddress = {
+      subjectId: subject.id,
+      subjectName: subject.name,
+      courseId: null,
+      courseName: null,
+      courseType: null,
+    };
+    const taken = subject.courses.filter(({ id }) => enrolledCourseIds.has(id));
+
+    if (!splitsByCourse(subject)) {
+      const attendsAll =
+        subject.courses.length === 0 ||
+        courseSelectionFor(subject.category) === 'none';
+      return attendsAll || taken.length > 0 ? [whole] : [];
+    }
+    return taken.map((course) => ({
+      ...whole,
+      courseId: course.id,
+      courseName: course.name,
+      courseType: course.courseType ?? null,
+    }));
+  });
+}
+
+/**
+ * The library: every shelf that holds notes, and the member's own shelves
+ * even while empty, so they know where a note of their courses goes.
+ */
+export function buildShelves(
+  notes: readonly NoteSummary[],
+  context: ShelfContext,
+): NoteShelf[] {
+  const shelves = new Map<string, NoteShelf>();
+  const shelfFor = (address: ShelfAddress) => {
+    const key = shelfKeyOf(address, context);
+    let shelf = shelves.get(key);
+    if (!shelf) {
+      shelf = emptyShelf(address, context);
+      shelves.set(key, shelf);
+    }
+    return shelf;
+  };
+
+  for (const address of ownShelfAddresses(context)) {
+    shelfFor(address).isOwn = true;
+  }
+  for (const note of notes) {
+    const shelf = shelfFor(note);
+    shelf.notes.push(note);
+    if (note.takesCourse) shelf.isOwn = true;
+  }
+  return [...shelves.values()];
+}
+
+/** The courses of a shelf's notes, for an Abitur shelf that gathers several. */
+export function coursesOnShelf(
+  shelf: NoteShelf,
+): { id: string; name: string }[] {
+  const courses = new Map<string, string>();
+  for (const note of shelf.notes) {
+    if (note.courseId && note.courseName) {
+      courses.set(note.courseId, note.courseName);
+    }
+  }
+  return [...courses].map(([id, name]) => ({ id, name }));
+}
+
+/**
+ * The topics of the notes, the one used last first; spelt as first written,
+ * however later notes capitalise it.
+ */
+export function topicsOf(notes: readonly NoteSummary[]): string[] {
+  const topics = new Map<string, string>();
+  for (const note of notes) {
+    const topic = note.topic?.trim();
+    if (!topic) continue;
+    const key = topic.toLowerCase();
+    if (!topics.has(key)) topics.set(key, topic);
+  }
+  return [...topics.values()];
+}
+
+/** Whether a note is filed under `topic`, which matches in any case. */
+export function hasTopic(
+  note: Pick<NoteSummary, 'topic'>,
+  topic: string,
+): boolean {
+  return note.topic?.trim().toLowerCase() === topic.trim().toLowerCase();
+}
+
+/** The day a note is about: its lesson's, or the day it was written. */
+export function noteDay(
+  note: Pick<NoteSummary, 'lessonDate' | 'createdAt'>,
+): Date {
+  if (note.lessonDate) {
+    const [year = 0, month = 1, day = 1] = note.lessonDate
+      .split('-')
+      .map(Number);
+    return new Date(year, month - 1, day);
+  }
+  const created = new Date(note.createdAt);
+  return new Date(created.getFullYear(), created.getMonth(), created.getDate());
+}
+
+export interface NoteMonth {
+  /** YYYY-MM */
+  key: string;
+  /** The first day of the month. */
+  month: Date;
+  notes: NoteSummary[];
+}
+
+/** The notes by the month of their day, in the order they came in. */
+export function notesByMonth(notes: readonly NoteSummary[]): NoteMonth[] {
+  const months = new Map<string, NoteMonth>();
+  for (const note of notes) {
+    const day = noteDay(note);
+    const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}`;
+    let month = months.get(key);
+    if (!month) {
+      month = {
+        key,
+        month: new Date(day.getFullYear(), day.getMonth(), 1),
+        notes: [],
+      };
+      months.set(key, month);
+    }
+    month.notes.push(note);
+  }
+  return [...months.values()];
+}
+
+/**
+ * What a new note for the shelf starts out with: its subject, and the course
+ * the member writes for, which in an Abitur shelf is their own course of its
+ * level if they take one.
+ */
+export function shelfPrefill(
+  shelf: NoteShelf,
+  { subjects, enrolledCourseIds }: ShelfContext,
+): { subjectId?: string; courseId?: string } {
+  if (!shelf.subjectId) return {};
+  if (shelf.courseId) {
+    return { subjectId: shelf.subjectId, courseId: shelf.courseId };
+  }
+  if (!shelf.courseType) return { subjectId: shelf.subjectId };
+
+  const atLevel = (
+    subjects.find(({ id }) => id === shelf.subjectId)?.courses ?? []
+  ).filter(({ courseType }) => courseType === shelf.courseType);
+  const course =
+    atLevel.find(({ id }) => enrolledCourseIds.has(id)) ?? atLevel[0];
+  return { subjectId: shelf.subjectId, courseId: course?.id };
+}

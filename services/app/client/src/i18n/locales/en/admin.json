@@ -236,6 +236,7 @@
       "delete": "Delete Report"
     },
     "deleted": "Content deleted",
+    "note": "Note",
     "confirm_delete": {
       "title": "Delete Report?",
       "description": "The report is permanently deleted."
@@ -297,6 +298,7 @@
       "group_admin": "Group settings",
       "admin": "Platform admin",
       "item": "Tasks",
+      "note": "Notes",
       "schedule": "Schedule",
       "profile": "Profile",
       "page": "App opens"
@@ -421,7 +423,7 @@
         "unpin": "Unpinned a task",
         "report": "Reported a task",
         "note": {
-          "update": "Edited a note"
+          "update": "Edited a remark"
         },
         "visibility": {
           "set": "Archived or kept a task",
@@ -430,6 +432,16 @@
         "attachment": {
           "add": "Added a file",
           "remove": "Removed a file"
+        }
+      },
+      "note": {
+        "create": "Created a note",
+        "update": "Edited a note",
+        "delete": "Deleted a note",
+        "report": "Reported a note",
+        "attachment": {
+          "add": "Added a file to a note",
+          "remove": "Removed a file from a note"
         }
       },
       "mfa": {

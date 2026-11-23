@@ -1,0 +1,98 @@
+{
+  "library": {
+    "title": "Notes",
+    "description": "What was covered in class, sorted by course",
+    "recent": "Recently Added",
+    "own_courses": "Your Courses",
+    "other_courses": "Other Courses",
+    "all_courses": "Courses"
+  },
+  "count": "No notes | {count} note | {count} notes",
+  "form": {
+    "new": "New Note",
+    "edit": "Edit Note"
+  },
+  "fields": {
+    "title": {
+      "label": "Title",
+      "placeholder": "Linear functions"
+    },
+    "lesson": "Lesson",
+    "topic": {
+      "label": "Topic",
+      "placeholder": "Analysis"
+    },
+    "content": {
+      "label": "Text",
+      "placeholder": "What was covered, formulas, examples"
+    }
+  },
+  "topics": {
+    "label": "Topics",
+    "all": "All"
+  },
+  "lesson": {
+    "none": "No lesson",
+    "from": "Lesson on {day}"
+  },
+  "course_notes": {
+    "title": "Notes for {course}"
+  },
+  "files": {
+    "count": "No files | {count} file | {count} files"
+  },
+  "added_by": "Added by {name} · {date}",
+  "empty": {
+    "title": "No Notes",
+    "description": "Notes you add show up here, sorted by course. Everyone in the group sees them.",
+    "description_read_only": "Notes added to the group show up here, sorted by course.",
+    "description_shelf": "Notes for this course show up here."
+  },
+  "shelf": {
+    "not_found": {
+      "title": "Course Not Found",
+      "description": "This course has no notes or isn’t available anymore."
+    }
+  },
+  "not_found": {
+    "title": "Note Not Found",
+    "description": "This note was deleted or isn’t available anymore."
+  },
+  "info": {
+    "title": "Note Info"
+  },
+  "report": {
+    "title": "Report Note?"
+  },
+  "confirm_delete": {
+    "title": "Delete Note?",
+    "description": "The note and all its files are permanently deleted."
+  },
+  "actions": {
+    "create": "New Note",
+    "show_all": "Show All Notes",
+    "show_all_count": "Show All ({count})",
+    "show_course_notes": "All Notes for {course}",
+    "report_note": "Report Note"
+  },
+  "errors": {
+    "load": "Couldn’t load the notes.",
+    "load_note": "Couldn’t load the note.",
+    "save": "Couldn’t save the note.",
+    "delete": "Couldn’t delete the note.",
+    "report": "Couldn’t report the note.",
+    "title_missing": "Enter a title.",
+    "title_too_long": "The title can have at most {max} characters.",
+    "subject_missing": "Select a subject.",
+    "topic_too_long": "The topic can have at most {max} characters.",
+    "content_too_long": "The text can have at most {max} characters.",
+    "own_quota_reached": "You’ve already added the maximum of {max} files to this note.",
+    "own_quota_exceeded": "Too many files. You can add {remaining} more to this note, up to {max}. Nothing was uploaded.",
+    "note_quota_reached": "This note already has the maximum of {max} files.",
+    "note_quota_exceeded": "Too many files. This note has room for {remaining} more, up to {max}. Nothing was uploaded."
+  },
+  "success": {
+    "create": "Note added.",
+    "report": "Note reported."
+  }
+}

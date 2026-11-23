@@ -18,12 +18,14 @@ pub const REASON_MAX_CHARS: usize = 5000;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ReportType {
     Task,
+    Note,
 }
 
 impl ReportType {
     fn as_str(self) -> &'static str {
         match self {
             ReportType::Task => "task",
+            ReportType::Note => "note",
         }
     }
 }
@@ -123,14 +125,97 @@ impl ReportsService {
         Ok(())
     }
 
+    /// A note's snapshot uses the task's fields: its text stands in the
+    /// description, and it has neither type nor date.
+    pub async fn report_note(
+        &self,
+        tenant_id: Uuid,
+        reporter_id: Uuid,
+        reporter_email: &str,
+        note_id: Uuid,
+        reason: Option<&DisplayText>,
+    ) -> AppResult<()> {
+        let note = sqlx::query!(
+            r#"SELECT n.id, n.title, COALESCE(s.name, n.custom_subject) AS "subject_name!",
+                      c.name AS "course_name?", n.content, n.tenant_id,
+                      u.email AS "creator_email?: String"
+               FROM notes n
+               LEFT JOIN subjects s ON s.id = n.subject_id
+               LEFT JOIN courses c ON c.id = n.course_id
+               LEFT JOIN users u ON u.id = n.created_by
+               WHERE n.id = $1 AND n.tenant_id = $2"#,
+            note_id,
+            tenant_id
+        )
+        .fetch_optional(&self.db)
+        .await?
+        .ok_or_else(|| AppError::not_found("Note not found."))?;
+
+        let details = ReportedTaskDto {
+            item_id: note.id,
+            item_title: note.title,
+            item_type: None,
+            item_subject: note.subject_name,
+            item_course: note.course_name,
+            item_description: note.content,
+            item_due_date: None,
+            item_editor_note: String::new(),
+            item_tenant_id: Some(note.tenant_id),
+            creator_email: note.creator_email,
+        };
+
+        let mut tx = self.db.begin().await?;
+
+        let report_id = Self::insert(
+            &mut tx,
+            ReportType::Note,
+            reason,
+            reporter_id,
+            reporter_email,
+            details,
+        )
+        .await?;
+
+        // The files stay until the report is dealt with, even if the note
+        // goes first.
+        sqlx::query!(
+            r#"INSERT INTO report_attachments (report_id, asset_id, position)
+               SELECT $1, asset_id,
+                      (row_number() OVER (ORDER BY created_at, id) - 1)::smallint
+               FROM note_attachments WHERE note_id = $2"#,
+            report_id,
+            note.id
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        sqlx::query!(
+            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'note:report', $2)"#,
+            reporter_id,
+            json!({ "noteId": note.id })
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
+        tx.commit().await?;
+
+        Ok(())
+    }
+
     pub async fn list(&self) -> AppResult<Vec<ReportDto>> {
         let mut conn = self.db.acquire().await?;
         let rows = sqlx::query!(
             r#"SELECT r.id, r.report_type, r.reason, r.reporter_id AS "reported_by", r.reporter_email,
                       r.reported_at, r.details AS "task: Json<ReportedTaskDto>",
-                      NOT EXISTS (
-                        SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid
-                      ) AS "content_deleted!"
+                      CASE r.report_type
+                          WHEN 'note' THEN NOT EXISTS (
+                              SELECT 1 FROM notes WHERE id = (r.details->>'itemId')::uuid
+                          )
+                          ELSE NOT EXISTS (
+                              SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid
+                          )
+                      END AS "content_deleted!"
                FROM reports r
                ORDER BY r.reported_at DESC"#
         )

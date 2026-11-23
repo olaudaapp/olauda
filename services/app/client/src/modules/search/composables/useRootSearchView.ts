@@ -39,6 +39,8 @@ import {
   Link2,
   MonitorSmartphone,
   GraduationCap,
+  NotebookText,
+  NotebookPen,
 } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
@@ -50,6 +52,7 @@ import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal
 import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
+import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
@@ -182,6 +185,7 @@ export function useRootSearchView(
   const userStore = useUserStore();
   const sidebarStore = useSidebarStore();
   const taskFormModal = useTaskFormModal();
+  const noteFormModal = useNoteFormModal();
   const announcementFormModal = useAnnouncementFormModal();
   const createGroupModal = useCreateGroupModal();
   const deleteAccountModal = useDeleteAccountModal();
@@ -226,6 +230,14 @@ export function useRootSearchView(
         kind: 'link',
         icon: CalendarDays,
         run: () => navigateInGroup('group-schedule'),
+      },
+      {
+        id: 'notes',
+        label: t('notes.library.title'),
+        description: t('notes.library.description'),
+        kind: 'link',
+        icon: NotebookText,
+        run: () => navigateInGroup('group-notes'),
       },
       {
         id: 'admin',
@@ -376,6 +388,15 @@ export function useRootSearchView(
         shortcut: ['alt', 'n'],
         run: () => withGroup((id) => taskFormModal.openNew(id), 'create_items'),
         available: canStartAction('create_items'),
+      },
+      {
+        id: 'create-note',
+        label: t('notes.actions.create'),
+        description: t('search.descriptions.create_note'),
+        kind: 'action',
+        icon: NotebookPen,
+        run: () => withGroup((id) => noteFormModal.openNew(id), 'create_notes'),
+        available: canStartAction('create_notes'),
       },
       {
         id: 'create-announcement',

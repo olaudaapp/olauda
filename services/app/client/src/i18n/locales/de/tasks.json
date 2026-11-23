@@ -78,9 +78,9 @@
       "description": "Jede Meldung wird geprüft, und Inhalte, die gegen die Nutzungsbedingungen oder geltendes Recht verstoßen, werden entfernt. Ein Grund ist optional, hilft aber, wenn das Problem nicht offensichtlich ist."
     }
   },
-  "notes": {
-    "title": "Notiz",
-    "placeholder": "Notiz hinzufügen"
+  "remark": {
+    "title": "Anmerkung",
+    "placeholder": "Anmerkung hinzufügen"
   },
   "files": {
     "document": "Dokument",
@@ -98,9 +98,9 @@
     "title": "Aufgabe löschen?",
     "description": "Die Aufgabe und alle ihre Dateien werden endgültig gelöscht."
   },
-  "confirm_delete_note": {
-    "title": "Notiz löschen?",
-    "description": "Die Notiz wird endgültig gelöscht."
+  "confirm_delete_remark": {
+    "title": "Anmerkung löschen?",
+    "description": "Die Anmerkung wird endgültig gelöscht."
   },
   "confirm_delete_file": {
     "title": "Datei löschen?",
@@ -141,7 +141,7 @@
   },
   "actions": {
     "create": "Neue Aufgabe",
-    "add_note": "Notiz hinzufügen",
+    "add_remark": "Anmerkung hinzufügen",
     "add_files": "Dateien hinzufügen",
     "pin": "Anheften",
     "unpin": "Loslösen",
@@ -169,8 +169,8 @@
     "save_status": "Der Status konnte nicht gespeichert werden.",
     "delete": "Die Aufgabe konnte nicht gelöscht werden.",
     "report": "Die Aufgabe konnte nicht gemeldet werden.",
-    "save_note": "Die Notiz konnte nicht gespeichert werden.",
-    "delete_note": "Die Notiz konnte nicht gelöscht werden.",
+    "save_remark": "Die Anmerkung konnte nicht gespeichert werden.",
+    "delete_remark": "Die Anmerkung konnte nicht gelöscht werden.",
     "upload_files": "Die Dateien konnten nicht hochgeladen werden.",
     "upload_files_partial": "Nur {uploaded} von {total} Dateien wurden hochgeladen.",
     "upload_files_partial_quota": "Nur {uploaded} von {total} Dateien wurden hochgeladen. Lade den Rest später hoch.",

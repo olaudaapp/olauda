@@ -140,6 +140,7 @@ mod tests {
             },
             content: ContentExport {
                 tasks: vec![],
+                notes: vec![],
                 files: vec![],
                 announcements: vec![],
                 system_announcements: vec![],

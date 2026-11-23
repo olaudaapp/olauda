@@ -1,0 +1,98 @@
+{
+  "library": {
+    "title": "Notizen",
+    "description": "Was im Unterricht drankam, nach Kursen sortiert",
+    "recent": "Zuletzt hinzugefügt",
+    "own_courses": "Deine Kurse",
+    "other_courses": "Weitere Kurse",
+    "all_courses": "Kurse"
+  },
+  "count": "Keine Notizen | {count} Notiz | {count} Notizen",
+  "form": {
+    "new": "Neue Notiz",
+    "edit": "Notiz bearbeiten"
+  },
+  "fields": {
+    "title": {
+      "label": "Titel",
+      "placeholder": "Lineare Funktionen"
+    },
+    "lesson": "Stunde",
+    "topic": {
+      "label": "Thema",
+      "placeholder": "Analysis"
+    },
+    "content": {
+      "label": "Text",
+      "placeholder": "Was drankam, Formeln, Beispiele"
+    }
+  },
+  "topics": {
+    "label": "Themen",
+    "all": "Alle"
+  },
+  "lesson": {
+    "none": "Keine Stunde",
+    "from": "Stunde am {day}"
+  },
+  "course_notes": {
+    "title": "Notizen zu {course}"
+  },
+  "files": {
+    "count": "Keine Dateien | {count} Datei | {count} Dateien"
+  },
+  "added_by": "Hinzugefügt von {name} · {date}",
+  "empty": {
+    "title": "Keine Notizen",
+    "description": "Notizen, die du hinzufügst, erscheinen hier, nach Kursen sortiert. Alle in der Gruppe sehen sie.",
+    "description_read_only": "Notizen der Gruppe erscheinen hier, nach Kursen sortiert.",
+    "description_shelf": "Notizen zu diesem Kurs erscheinen hier."
+  },
+  "shelf": {
+    "not_found": {
+      "title": "Kurs nicht gefunden",
+      "description": "Dieser Kurs hat keine Notizen oder ist nicht mehr verfügbar."
+    }
+  },
+  "not_found": {
+    "title": "Notiz nicht gefunden",
+    "description": "Diese Notiz wurde gelöscht oder ist nicht mehr verfügbar."
+  },
+  "info": {
+    "title": "Notizinfo"
+  },
+  "report": {
+    "title": "Notiz melden?"
+  },
+  "confirm_delete": {
+    "title": "Notiz löschen?",
+    "description": "Die Notiz und alle ihre Dateien werden endgültig gelöscht."
+  },
+  "actions": {
+    "create": "Neue Notiz",
+    "show_all": "Alle Notizen anzeigen",
+    "show_all_count": "Alle anzeigen ({count})",
+    "show_course_notes": "Alle Notizen zu {course}",
+    "report_note": "Notiz melden"
+  },
+  "errors": {
+    "load": "Die Notizen konnten nicht geladen werden.",
+    "load_note": "Die Notiz konnte nicht geladen werden.",
+    "save": "Die Notiz konnte nicht gespeichert werden.",
+    "delete": "Die Notiz konnte nicht gelöscht werden.",
+    "report": "Die Notiz konnte nicht gemeldet werden.",
+    "title_missing": "Gib einen Titel ein.",
+    "title_too_long": "Der Titel darf höchstens {max} Zeichen lang sein.",
+    "subject_missing": "Wähle ein Fach aus.",
+    "topic_too_long": "Das Thema darf höchstens {max} Zeichen lang sein.",
+    "content_too_long": "Der Text darf höchstens {max} Zeichen lang sein.",
+    "own_quota_reached": "Du hast dieser Notiz schon die maximale Anzahl von {max} Dateien hinzugefügt.",
+    "own_quota_exceeded": "Zu viele Dateien. Du kannst dieser Notiz noch {remaining} hinzufügen, höchstens {max}. Es wurde nichts hochgeladen.",
+    "note_quota_reached": "Diese Notiz hat schon die maximale Anzahl von {max} Dateien.",
+    "note_quota_exceeded": "Zu viele Dateien. Diese Notiz hat noch Platz für {remaining}, höchstens {max}. Es wurde nichts hochgeladen."
+  },
+  "success": {
+    "create": "Notiz hinzugefügt.",
+    "report": "Notiz gemeldet."
+  }
+}

@@ -109,6 +109,7 @@ pub struct UploadLimitsDto {
     /// The longest side the server stores an image at.
     pub max_image_dimension: u32,
     pub attachments_per_task: Vec<TaskAttachmentQuotaDto>,
+    pub attachments_per_note: AttachmentQuota,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

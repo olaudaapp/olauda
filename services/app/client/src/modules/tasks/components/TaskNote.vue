@@ -55,7 +55,7 @@ watch(
   >
     <div class="w-full">
       <div class="text-on-ghost text-base font-bold">
-        {{ t('tasks.notes.title') }}
+        {{ t('tasks.remark.title') }}
       </div>
 
       <div
@@ -71,7 +71,7 @@ watch(
           ref="textareaRef"
           :value="modelValue"
           rows="1"
-          :placeholder="t('tasks.notes.placeholder')"
+          :placeholder="t('tasks.remark.placeholder')"
           maxlength="2000"
           class="w-full pb-1 border-b-2 shadow-none outline-none border-on-ghost-subtle focus:border-focus transition-colors duration-200 resize-none overflow-hidden"
           @input="handleInput"

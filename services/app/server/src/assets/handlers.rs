@@ -11,6 +11,7 @@ use crate::{
     },
     error::AppResult,
     items::item_type::ItemType,
+    notes::attachments::NOTE_ATTACHMENT_QUOTA,
     require_permission,
     state::AppState,
 };
@@ -84,5 +85,6 @@ pub async fn upload_limits(_user: AuthUser) -> Json<UploadLimitsDto> {
                 quota: item_type.attachment_quota(),
             })
             .collect(),
+        attachments_per_note: NOTE_ATTACHMENT_QUOTA,
     })
 }

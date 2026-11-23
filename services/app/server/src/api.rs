@@ -10,7 +10,7 @@ use crate::{
     },
     data_export,
     error::ErrorBody,
-    group, holidays, identity, items, realtime, schedule, security_settings,
+    group, holidays, identity, items, notes, realtime, schedule, security_settings,
     state::AppState,
     super_admin, system, system_announcements, user,
 };
@@ -59,6 +59,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(group::routes::group_router())
         .merge(holidays::routes::group_router())
         .merge(items::routes::group_router())
+        .merge(notes::routes::group_router())
         .merge(schedule::routes::group_router())
         .merge(user::routes::group_router())
         .route_layer(middleware::from_fn_with_state(

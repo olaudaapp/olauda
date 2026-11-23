@@ -623,6 +623,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /** The group's notes, the latest lesson first. */
+        get: operations["get_notes"];
+        put?: never;
+        post: operations["create_note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/notes/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["report_note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/notes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get: operations["get_note"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_note"];
+        options?: never;
+        head?: never;
+        patch: operations["update_note"];
+        trace?: never;
+    };
+    "/groups/{group_id}/notes/{id}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Any member who may add files can add them to any note, so classmates
+         *     complete each other's notes with their own photos of the board.
+         */
+        post: operations["add_note_attachment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/notes/{id}/attachments/{attachment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove_note_attachment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/schedule": {
         parameters: {
             query?: never;
@@ -2033,6 +2128,10 @@ export interface components {
             /** Format: uuid */
             assetId: string;
         };
+        AddNoteAttachmentDto: {
+            /** Format: uuid */
+            assetId: string;
+        };
         AdminGroupDto: {
             /** Format: uuid */
             id: string;
@@ -2246,6 +2345,16 @@ export interface components {
             /** @description Creates the task even though one for the same subject and day exists. */
             confirmDuplicate?: boolean;
         };
+        CreateNoteDto: {
+            title: string;
+            subject: components["schemas"]["ItemSubjectDto"];
+            /** @description A unit or chapter of the course the note belongs to; blank for none. */
+            topic?: string | null;
+            content?: string | null;
+            lesson?: components["schemas"]["NoteLessonDto"] | null;
+            /** @description Uploads of the creator to attach, in display order. */
+            attachmentIds?: string[];
+        };
         CreateSubjectDto: {
             name: string;
             category?: components["schemas"]["SubjectCategory"] | null;
@@ -2321,7 +2430,7 @@ export interface components {
          *     hint on one page leaves it in place on the others.
          * @enum {string}
          */
-        DismissibleNotice: "personalizedTasks" | "personalizedSchedule";
+        DismissibleNotice: "personalizedTasks" | "personalizedSchedule" | "personalizedNotes";
         DocumentDto: {
             format: components["schemas"]["OfficeFormat"];
             downloadUrl: string;
@@ -2549,6 +2658,7 @@ export interface components {
             edit_subjects_courses: components["schemas"]["Role"];
             edit_schedule: components["schemas"]["Role"];
             create_items: components["schemas"]["Role"];
+            create_notes: components["schemas"]["Role"];
             attach_files: components["schemas"]["Role"];
             manage_notes: components["schemas"]["Role"];
             manage_schedule_changes: components["schemas"]["Role"];
@@ -2602,7 +2712,7 @@ export interface components {
          * @description A part of one group.
          * @enum {string}
          */
-        GroupTopic: "tasks" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "courses";
+        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "courses";
         /**
          * @description How a group organises its subjects and its schedule.
          *
@@ -2748,8 +2858,9 @@ export interface components {
             hiddenByCourses: number;
         };
         /**
-         * @description What a task is about: a subject of the group, optionally narrowed to one of
-         *     its courses, or a subject typed in by hand that the group does not offer.
+         * @description What a task or note is about: a subject of the group, optionally narrowed
+         *     to one of its courses, or a subject typed in by hand that the group does
+         *     not offer.
          */
         ItemSubjectDto: {
             /** Format: uuid */
@@ -2834,6 +2945,98 @@ export interface components {
             /** @description Only while two-factor authentication is on. */
             recoveryCodesLeft?: number | null;
         };
+        NoteDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            topic?: string | null;
+            /** Format: uuid */
+            subjectId?: string | null;
+            /** Format: uuid */
+            courseId?: string | null;
+            subjectName: string;
+            courseName?: string | null;
+            courseType?: components["schemas"]["CourseType"] | null;
+            takesCourse: boolean;
+            content: string;
+            attachments: components["schemas"]["AttachmentDto"][];
+            /** Format: uuid */
+            lessonId?: string | null;
+            /** Format: date */
+            lessonDate?: string | null;
+            /** Format: uuid */
+            createdBy?: string | null;
+            createdByName?: string | null;
+            /** @description Only for superadmins, who need it to follow up on reports. */
+            createdByEmail?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description The occurrence of a weekly lesson a note was taken in. */
+        NoteLessonDto: {
+            /** Format: uuid */
+            lessonId: string;
+            /**
+             * Format: date
+             * @description The day it took place, which a schedule change can move within its
+             *     week.
+             */
+            date: string;
+        };
+        NoteListDto: {
+            /** @description The latest lesson first. */
+            notes: components["schemas"]["NoteSummaryDto"][];
+            /**
+             * @description How many notes a personalized list left out because they belong to
+             *     courses the member does not take.
+             */
+            hiddenByCourses: number;
+        };
+        /** @description A note as lists show it: everything but its full text and files. */
+        NoteSummaryDto: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            topic?: string | null;
+            /**
+             * Format: uuid
+             * @description `None` when the subject was typed in by hand instead of picked.
+             */
+            subjectId?: string | null;
+            /** Format: uuid */
+            courseId?: string | null;
+            /** @description A `courses.subjects.*` key or the name the group owner typed. */
+            subjectName: string;
+            courseName?: string | null;
+            courseType?: components["schemas"]["CourseType"] | null;
+            /**
+             * @description Whether the member takes the note's course, or in an Abitur group a
+             *     course of the same level.
+             */
+            takesCourse: boolean;
+            /** @description The start of the text. */
+            excerpt: string;
+            /** Format: u-int32 */
+            attachmentCount: number;
+            cover?: components["schemas"]["FileDto"] | null;
+            /** Format: uuid */
+            lessonId?: string | null;
+            /** Format: date */
+            lessonDate?: string | null;
+            /**
+             * Format: uuid
+             * @description `None` once the creator deleted their account.
+             */
+            createdBy?: string | null;
+            /** @description The creator's pseudonym, the same in every group. */
+            createdByName?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         /** @enum {string} */
         NowMarkerTime: "remaining" | "duration";
         /** @enum {string} */
@@ -2885,7 +3088,7 @@ export interface components {
             height?: number | null;
         };
         /** @enum {string} */
-        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "attach_files" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
+        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "create_notes" | "attach_files" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
         PlatformOpens: {
             platform: components["schemas"]["ClientPlatform"];
             /** Format: int64 */
@@ -2941,9 +3144,14 @@ export interface components {
             itemId: string;
             reason?: string | null;
         };
+        ReportNoteDto: {
+            /** Format: uuid */
+            noteId: string;
+            reason?: string | null;
+        };
         /**
-         * @description The reported task as it was when reported, so the report still shows it
-         *     after the task is gone. Snapshots taken by earlier versions lack some
+         * @description The reported task or note as it was when reported, so the report still
+         *     shows it after it is gone. A note's text is in `item_description`. Snapshots taken by earlier versions lack some
          *     fields, which is why most of them may be missing. Its files are kept
          *     apart, in `report_attachments`, until the report is dealt with.
          */
@@ -3239,6 +3447,15 @@ export interface components {
             /** Format: date-time */
             dueDate?: string | null;
         };
+        /** @description Fields left out keep their value. */
+        UpdateNoteDto: {
+            title?: string | null;
+            subject?: components["schemas"]["ItemSubjectDto"] | null;
+            /** @description Blank removes the topic. */
+            topic?: string | null;
+            content?: string | null;
+            lesson?: components["schemas"]["NoteLessonDto"] | null;
+        };
         UpdatePersonalizationDto: {
             personalized: boolean;
         };
@@ -3288,6 +3505,7 @@ export interface components {
              */
             maxImageDimension: number;
             attachmentsPerTask: components["schemas"]["TaskAttachmentQuotaDto"][];
+            attachmentsPerNote: components["schemas"]["AttachmentQuota"];
         };
         UserMembershipDto: {
             /** Format: uuid */
@@ -3400,6 +3618,7 @@ export type AccountActivityDto = components['schemas']['AccountActivityDto'];
 export type AccountSecurityDto = components['schemas']['AccountSecurityDto'];
 export type AccountTopic = components['schemas']['AccountTopic'];
 export type AddAttachmentDto = components['schemas']['AddAttachmentDto'];
+export type AddNoteAttachmentDto = components['schemas']['AddNoteAttachmentDto'];
 export type AdminGroupDto = components['schemas']['AdminGroupDto'];
 export type AdminSystemAnnouncementDto = components['schemas']['AdminSystemAnnouncementDto'];
 export type AdminTopic = components['schemas']['AdminTopic'];
@@ -3427,6 +3646,7 @@ export type CreateAnnouncementDto = components['schemas']['CreateAnnouncementDto
 export type CreateCourseDto = components['schemas']['CreateCourseDto'];
 export type CreateGroupDto = components['schemas']['CreateGroupDto'];
 export type CreateItemDto = components['schemas']['CreateItemDto'];
+export type CreateNoteDto = components['schemas']['CreateNoteDto'];
 export type CreateSubjectDto = components['schemas']['CreateSubjectDto'];
 export type CreatedDto = components['schemas']['CreatedDto'];
 export type CurrentUserDto = components['schemas']['CurrentUserDto'];
@@ -3485,6 +3705,10 @@ export type MarkAnnouncementsReadDto = components['schemas']['MarkAnnouncementsR
 export type MemberRole = components['schemas']['MemberRole'];
 export type MetricPoint = components['schemas']['MetricPoint'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
+export type NoteDto = components['schemas']['NoteDto'];
+export type NoteLessonDto = components['schemas']['NoteLessonDto'];
+export type NoteListDto = components['schemas']['NoteListDto'];
+export type NoteSummaryDto = components['schemas']['NoteSummaryDto'];
 export type NowMarkerTime = components['schemas']['NowMarkerTime'];
 export type OfficeFormat = components['schemas']['OfficeFormat'];
 export type Outcome = components['schemas']['Outcome'];
@@ -3500,6 +3724,7 @@ export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];
 export type ReplaceScheduleDto = components['schemas']['ReplaceScheduleDto'];
 export type ReportDto = components['schemas']['ReportDto'];
 export type ReportItemDto = components['schemas']['ReportItemDto'];
+export type ReportNoteDto = components['schemas']['ReportNoteDto'];
 export type ReportedTaskDto = components['schemas']['ReportedTaskDto'];
 export type Role = components['schemas']['Role'];
 export type SaveSystemAnnouncementDto = components['schemas']['SaveSystemAnnouncementDto'];
@@ -3530,6 +3755,7 @@ export type UpdateEditorNoteDto = components['schemas']['UpdateEditorNoteDto'];
 export type UpdateGroupPermissionsDto = components['schemas']['UpdateGroupPermissionsDto'];
 export type UpdateGroupSettingsDto = components['schemas']['UpdateGroupSettingsDto'];
 export type UpdateItemDto = components['schemas']['UpdateItemDto'];
+export type UpdateNoteDto = components['schemas']['UpdateNoteDto'];
 export type UpdatePersonalizationDto = components['schemas']['UpdatePersonalizationDto'];
 export type UpdatePreferencesDto = components['schemas']['UpdatePreferencesDto'];
 export type UpdateSetupDto = components['schemas']['UpdateSetupDto'];
@@ -4942,6 +5168,271 @@ export interface operations {
         };
     };
     remove_attachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+                attachment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_notes: {
+        parameters: {
+            query?: {
+                /** @description Leaves out notes of courses the member does not take. */
+                personalized?: boolean;
+            };
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteListDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateNoteDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    report_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportNoteDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNoteDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    add_note_attachment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddNoteAttachmentDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove_note_attachment: {
         parameters: {
             query?: never;
             header?: never;

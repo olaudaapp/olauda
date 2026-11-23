@@ -3,7 +3,11 @@ import type { GroupTopic } from '@/api/schema';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
 /** The views of a group the server filters by the member's courses. */
-const PERSONALIZED_TOPICS: readonly GroupTopic[] = ['tasks', 'schedule'];
+const PERSONALIZED_TOPICS: readonly GroupTopic[] = [
+  'tasks',
+  'schedule',
+  'notes',
+];
 
 /** Every group's views that depend on the member's courses. */
 export const personalizedViews: InvalidateQueryFilters = {

@@ -2018,6 +2018,384 @@
         }
       }
     },
+    "/groups/{group_id}/notes": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "notes"
+        ],
+        "summary": "The group's notes, the latest lesson first.",
+        "operationId": "get_notes",
+        "parameters": [
+          {
+            "name": "personalized",
+            "in": "query",
+            "description": "Leaves out notes of courses the member does not take.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteListDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "notes"
+        ],
+        "operationId": "create_note",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/notes/reports": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "notes"
+        ],
+        "operationId": "report_note",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportNoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/notes/{id}": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "notes"
+        ],
+        "operationId": "get_note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "notes"
+        ],
+        "operationId": "delete_note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "notes"
+        ],
+        "operationId": "update_note",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/notes/{id}/attachments": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "notes"
+        ],
+        "summary": "Any member who may add files can add them to any note, so classmates\ncomplete each other's notes with their own photos of the board.",
+        "operationId": "add_note_attachment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddNoteAttachmentDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/notes/{id}/attachments/{attachment_id}": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "notes"
+        ],
+        "operationId": "remove_note_attachment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "attachment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/schedule": {
       "parameters": [
         {
@@ -5595,6 +5973,18 @@
           }
         }
       },
+      "AddNoteAttachmentDto": {
+        "type": "object",
+        "required": [
+          "assetId"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "AdminGroupDto": {
         "type": "object",
         "required": [
@@ -6220,6 +6610,52 @@
           }
         }
       },
+      "CreateNoteDto": {
+        "type": "object",
+        "required": [
+          "title",
+          "subject"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/ItemSubjectDto"
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A unit or chapter of the course the note belongs to; blank for none."
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lesson": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NoteLessonDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attachmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Uploads of the creator to attach, in display order."
+          }
+        }
+      },
       "CreateSubjectDto": {
         "type": "object",
         "required": [
@@ -6426,7 +6862,8 @@
         "description": "Hints a user can hide for good. Each page keeps its own entry, so hiding a\nhint on one page leaves it in place on the others.",
         "enum": [
           "personalizedTasks",
-          "personalizedSchedule"
+          "personalizedSchedule",
+          "personalizedNotes"
         ]
       },
       "DocumentDto": {
@@ -7162,6 +7599,7 @@
           "edit_subjects_courses",
           "edit_schedule",
           "create_items",
+          "create_notes",
           "attach_files",
           "manage_notes",
           "manage_schedule_changes",
@@ -7183,6 +7621,9 @@
             "$ref": "#/components/schemas/Role"
           },
           "create_items": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "create_notes": {
             "$ref": "#/components/schemas/Role"
           },
           "attach_files": {
@@ -7331,6 +7772,7 @@
         "description": "A part of one group.",
         "enum": [
           "tasks",
+          "notes",
           "announcements",
           "schedule",
           "subjects",
@@ -7790,7 +8232,7 @@
             }
           }
         ],
-        "description": "What a task is about: a subject of the group, optionally narrowed to one of\nits courses, or a subject typed in by hand that the group does not offer."
+        "description": "What a task or note is about: a subject of the group, optionally narrowed\nto one of its courses, or a subject typed in by hand that the group does\nnot offer."
       },
       "ItemType": {
         "type": "string",
@@ -7983,6 +8425,287 @@
           }
         }
       },
+      "NoteDto": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "subjectName",
+          "takesCourse",
+          "content",
+          "attachments",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "courseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "courseName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "courseType": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CourseType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "takesCourse": {
+            "type": "boolean"
+          },
+          "content": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttachmentDto"
+            }
+          },
+          "lessonId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "lessonDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdByEmail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Only for superadmins, who need it to follow up on reports."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NoteLessonDto": {
+        "type": "object",
+        "description": "The occurrence of a weekly lesson a note was taken in.",
+        "required": [
+          "lessonId",
+          "date"
+        ],
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it took place, which a schedule change can move within its\nweek."
+          }
+        }
+      },
+      "NoteListDto": {
+        "type": "object",
+        "required": [
+          "notes",
+          "hiddenByCourses"
+        ],
+        "properties": {
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteSummaryDto"
+            },
+            "description": "The latest lesson first."
+          },
+          "hiddenByCourses": {
+            "type": "integer",
+            "description": "How many notes a personalized list left out because they belong to\ncourses the member does not take.",
+            "minimum": 0
+          }
+        }
+      },
+      "NoteSummaryDto": {
+        "type": "object",
+        "description": "A note as lists show it: everything but its full text and files.",
+        "required": [
+          "id",
+          "title",
+          "subjectName",
+          "takesCourse",
+          "excerpt",
+          "attachmentCount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "`None` when the subject was typed in by hand instead of picked."
+          },
+          "courseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "subjectName": {
+            "type": "string",
+            "description": "A `courses.subjects.*` key or the name the group owner typed."
+          },
+          "courseName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "courseType": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CourseType",
+                "description": "The course's level in an Abitur group, whose courses of one level\nshare their notes."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "takesCourse": {
+            "type": "boolean",
+            "description": "Whether the member takes the note's course, or in an Abitur group a\ncourse of the same level."
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "The start of the text."
+          },
+          "attachmentCount": {
+            "type": "integer",
+            "format": "u-int32",
+            "minimum": 0
+          },
+          "cover": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FileDto",
+                "description": "The first file, which lists show as the note's picture."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lessonId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "lessonDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "`None` once the creator deleted their account."
+          },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The creator's pseudonym, the same in every group."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "NowMarkerTime": {
         "type": "string",
         "enum": [
@@ -8123,6 +8846,7 @@
           "edit_subjects_courses",
           "edit_schedule",
           "create_items",
+          "create_notes",
           "attach_files",
           "manage_notes",
           "manage_schedule_changes",
@@ -8312,9 +9036,27 @@
           }
         }
       },
+      "ReportNoteDto": {
+        "type": "object",
+        "required": [
+          "noteId"
+        ],
+        "properties": {
+          "noteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ReportedTaskDto": {
         "type": "object",
-        "description": "The reported task as it was when reported, so the report still shows it\nafter the task is gone. Snapshots taken by earlier versions lack some\nfields, which is why most of them may be missing. Its files are kept\napart, in `report_attachments`, until the report is dealt with.",
+        "description": "The reported task or note as it was when reported, so the report still\nshows it after it is gone. A note's text is in `item_description`. Snapshots taken by earlier versions lack some\nfields, which is why most of them may be missing. Its files are kept\napart, in `report_attachments`, until the report is dealt with.",
         "required": [
           "itemId"
         ],
@@ -9156,6 +9898,7 @@
                 "edit_subjects_courses",
                 "edit_schedule",
                 "create_items",
+                "create_notes",
                 "attach_files",
                 "manage_notes",
                 "manage_schedule_changes",
@@ -9248,6 +9991,52 @@
               "null"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "UpdateNoteDto": {
+        "type": "object",
+        "description": "Fields left out keep their value.",
+        "properties": {
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemSubjectDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Blank removes the topic."
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lesson": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NoteLessonDto",
+                "description": "`null` unlinks the note from its lesson."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -9398,7 +10187,8 @@
         "required": [
           "maxFileBytes",
           "maxImageDimension",
-          "attachmentsPerTask"
+          "attachmentsPerTask",
+          "attachmentsPerNote"
         ],
         "properties": {
           "maxFileBytes": {
@@ -9417,6 +10207,9 @@
             "items": {
               "$ref": "#/components/schemas/TaskAttachmentQuotaDto"
             }
+          },
+          "attachmentsPerNote": {
+            "$ref": "#/components/schemas/AttachmentQuota"
           }
         }
       },

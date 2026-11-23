@@ -13,6 +13,7 @@ import { useScheduleMonthRange } from '@/modules/schedule/composables/useSchedul
 import { useScheduleMonthZoom } from '@/modules/schedule/composables/useScheduleMonthZoom';
 import { useWeekCache } from '@/modules/schedule/composables/useWeekCache';
 import { useOpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCounts';
+import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import type {
   Holiday,
   Lesson,
@@ -563,6 +564,24 @@ const lessonRouteIn = (week: number) => (lesson: Lesson) => {
   return scheduleLessonRoute(groupId, isoDate(date), lesson.id);
 };
 
+// Notes name the lesson as the weekly schedule holds it, on the day it took
+// place.
+const { notes } = useNoteLibrary(groupId);
+const lessonsWithNotes = computed(
+  () =>
+    new Set(
+      notes.value.flatMap(({ lessonId, lessonDate }) =>
+        lessonId && lessonDate ? [`${lessonId}@${lessonDate}`] : [],
+      ),
+    ),
+);
+const lessonHasNotesIn = (week: number) => (lesson: Lesson) => {
+  const date = dateOfPage(pageOf(week, days.indexOf(lesson.day)));
+  return lessonsWithNotes.value.has(
+    `${lesson._originalId ?? lesson.id}@${isoDate(date)}`,
+  );
+};
+
 /*
  * Kept alive while a lesson is open, so the page is where it was left on
  * return. Taken before leaving: once the lesson replaced the schedule, the
@@ -722,6 +741,7 @@ const skeletonRows = computed(() =>
             :is-active="isActiveGroup(key, week)"
             :get-display-name="getDisplayName"
             :lesson-route="lessonRouteIn(week)"
+            :lesson-has-notes="lessonHasNotesIn(week)"
             :time="layout.differingTimeOf(lessons)"
             :style="layout.groupStyle(lessons, column)"
           />

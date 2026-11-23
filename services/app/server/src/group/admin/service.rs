@@ -1029,9 +1029,20 @@ impl GroupAdminService {
             ));
         }
 
-        // Tasks outlive their subject: they keep its name as a custom label.
+        // Tasks and notes outlive their subject: they keep its name as a
+        // custom label.
         sqlx::query!(
             r#"UPDATE items
+               SET custom_subject = $2, subject_id = NULL, course_id = NULL
+               WHERE subject_id = $1"#,
+            id,
+            subject.name
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        sqlx::query!(
+            r#"UPDATE notes
                SET custom_subject = $2, subject_id = NULL, course_id = NULL
                WHERE subject_id = $1"#,
             id,

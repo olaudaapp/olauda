@@ -84,6 +84,9 @@ One term per concept, in both languages.
 | task | Aufgabe | |
 | completed | erledigt | The state. The action is "check off" / "abhaken"; not done is "open" / "offen". |
 | homework, exam | Hausaufgabe, Prüfung | |
+| note | Notiz | What was covered in class, kept in the group’s notes by course. |
+| remark | Anmerkung | A moderator’s addition to a task; never “note”. |
+| topic | Thema | A unit of a course that notes are gathered under. |
 | subject, course | Fach, Kurs | |
 | lesson, period | Stunde | |
 | schedule, schedule change | Stundenplan, Planänderung | |

@@ -201,7 +201,7 @@
     },
     "categories": {
       "general": "Gruppeneinstellungen",
-      "tasks": "Aufgaben",
+      "content": "Aufgaben und Notizen",
       "info": "Informationen",
       "moderation": "Moderation"
     },
@@ -231,13 +231,17 @@
         "label": "Aufgaben erstellen",
         "description": "Neue Aufgaben hinzufügen"
       },
+      "create_notes": {
+        "label": "Notizen erstellen",
+        "description": "Neue Notizen hinzufügen"
+      },
       "attach_files": {
         "label": "Dateien hinzufügen",
-        "description": "Dateien hochladen und an Aufgaben anhängen"
+        "description": "Dateien hochladen und an Aufgaben und Notizen anhängen"
       },
       "manage_notes": {
-        "label": "Notizen",
-        "description": "Notizen bei allen Aufgaben hinzufügen, bearbeiten und löschen"
+        "label": "Anmerkungen",
+        "description": "Anmerkungen bei allen Aufgaben hinzufügen, bearbeiten und löschen"
       },
       "manage_schedule_changes": {
         "label": "Planänderungen",
@@ -257,11 +261,11 @@
       },
       "edit_other_content": {
         "label": "Fremde Inhalte bearbeiten",
-        "description": "Aufgaben anderer Mitglieder bearbeiten"
+        "description": "Aufgaben und Notizen anderer Mitglieder bearbeiten"
       },
       "delete_other_content": {
         "label": "Fremde Inhalte löschen",
-        "description": "Aufgaben und Dateien anderer Mitglieder löschen"
+        "description": "Aufgaben, Notizen und Dateien anderer Mitglieder löschen"
       }
     }
   },
@@ -273,7 +277,7 @@
     "title": "Gruppe löschen",
     "warning": "„{name}“ endgültig löschen?",
     "affected": "Betroffen: {members} · {tasks}",
-    "content": "Alle Aufgaben, Prüfungen und Ankündigungen der Gruppe werden gelöscht.",
+    "content": "Alle Aufgaben, Prüfungen, Notizen und Ankündigungen der Gruppe werden gelöscht.",
     "schedule": "Fächer, Kurse und der Stundenplan samt Planänderungen werden entfernt.",
     "members": "Alle Mitglieder verlieren sofort den Zugriff auf die Gruppe.",
     "invites": "Bestehende Einladungslinks funktionieren nicht mehr.",

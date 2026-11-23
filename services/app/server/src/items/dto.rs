@@ -5,8 +5,9 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 use validator::Validate;
 
-/// What a task is about: a subject of the group, optionally narrowed to one of
-/// its courses, or a subject typed in by hand that the group does not offer.
+/// What a task or note is about: a subject of the group, optionally narrowed
+/// to one of its courses, or a subject typed in by hand that the group does
+/// not offer.
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(untagged)]
 pub enum ItemSubjectDto {

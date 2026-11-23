@@ -236,6 +236,7 @@
       "delete": "Meldung löschen"
     },
     "deleted": "Inhalt gelöscht",
+    "note": "Notiz",
     "confirm_delete": {
       "title": "Meldung löschen?",
       "description": "Die Meldung wird endgültig gelöscht."
@@ -297,6 +298,7 @@
       "group_admin": "Gruppenverwaltung",
       "admin": "Plattformverwaltung",
       "item": "Aufgaben",
+      "note": "Notizen",
       "schedule": "Stundenplan",
       "profile": "Profil",
       "page": "App-Aufrufe"
@@ -421,7 +423,7 @@
         "unpin": "Aufgabe losgelöst",
         "report": "Aufgabe gemeldet",
         "note": {
-          "update": "Notiz bearbeitet"
+          "update": "Anmerkung bearbeitet"
         },
         "visibility": {
           "set": "Aufgabe archiviert oder behalten",
@@ -430,6 +432,16 @@
         "attachment": {
           "add": "Anhang hinzugefügt",
           "remove": "Anhang entfernt"
+        }
+      },
+      "note": {
+        "create": "Notiz erstellt",
+        "update": "Notiz bearbeitet",
+        "delete": "Notiz gelöscht",
+        "report": "Notiz gemeldet",
+        "attachment": {
+          "add": "Datei zu einer Notiz hinzugefügt",
+          "remove": "Datei aus einer Notiz entfernt"
         }
       },
       "mfa": {

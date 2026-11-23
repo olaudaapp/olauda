@@ -88,7 +88,7 @@
   },
   "my_courses": {
     "title": "Meine Kurse",
-    "description": "Deine Kurse bestimmen, welche Stunden und Aufgaben du siehst."
+    "description": "Deine Kurse bestimmen, welche Stunden, Aufgaben und Notizen du siehst."
   },
   "confirm_redo_setup": {
     "title": "Einrichtung wiederholen?",
@@ -98,7 +98,7 @@
     "notice": "Nur deine Kurse werden angezeigt",
     "help": {
       "title": "Personalisierte Ansicht",
-      "description": "Manche Fächer sind in mehrere Kurse aufgeteilt, etwa nach Niveau oder als Wahlfächer. Die personalisierte Ansicht zeigt nur die Stunden und Aufgaben deiner Kurse.",
+      "description": "Manche Fächer sind in mehrere Kurse aufgeteilt, etwa nach Niveau oder als Wahlfächer. Die personalisierte Ansicht zeigt nur die Stunden, Aufgaben und Notizen deiner Kurse.",
       "sections": [
         {
           "title": "Deine Kurse",
@@ -113,11 +113,11 @@
   },
   "confirm_delete_subject": {
     "title": "Fach löschen?",
-    "description": "Bestehende Aufgaben behalten den Fachnamen."
+    "description": "Bestehende Aufgaben und Notizen behalten den Fachnamen."
   },
   "confirm_delete_course": {
     "title": "Kurs löschen?",
-    "description": "Die Stunden des Kurses werden aus dem Stundenplan entfernt, und die Aufgaben des Kurses gelten danach für das ganze Fach."
+    "description": "Die Stunden des Kurses werden aus dem Stundenplan entfernt, und die Aufgaben und Notizen des Kurses gelten danach für das ganze Fach."
   },
   "actions": {
     "redo_setup": "Einrichtung wiederholen"

@@ -4,8 +4,8 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
-/// The reported task as it was when reported, so the report still shows it
-/// after the task is gone. Snapshots taken by earlier versions lack some
+/// The reported task or note as it was when reported, so the report still
+/// shows it after it is gone. A note's text is in `item_description`. Snapshots taken by earlier versions lack some
 /// fields, which is why most of them may be missing. Its files are kept
 /// apart, in `report_attachments`, until the report is dealt with.
 #[derive(Debug, Serialize, Deserialize, ToSchema)]

@@ -8,6 +8,7 @@ import {
   Library,
   ListTodo,
   Megaphone,
+  NotebookText,
 } from '@lucide/vue';
 import { formatDate } from '@/common/utils/formatDate';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -30,12 +31,15 @@ import type { Task } from '@/modules/tasks/types';
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
+import type { NoteSummary } from '@/modules/notes/types';
+import { noteListQuery } from '@/modules/notes/utils/noteQueries';
+import { noteRoute } from '@/modules/notes/utils/routes';
 import type { SearchItem } from '@/modules/search/types';
 
 /**
  * What the search finds besides pages and actions: the user's groups, and
- * the tasks (archive included), members, subjects and announcements of the
- * group its group actions target. All of it is
+ * the tasks (archive included), notes, members, subjects and announcements of
+ * the group its group actions target. All of it is
  * search-only, so nothing loads before the user starts `searching`. A failed
  * load leaves its kind out silently: pages and actions still fill the search.
  */
@@ -69,6 +73,13 @@ export function useContentSearchItems(
     );
   const tasks = taskList(false);
   const archivedTasks = taskList(true);
+  // The library's view, so the two share their cache entry.
+  const notes = useQuery(
+    computed(() => ({
+      ...noteListQuery(groupId.value, userStore.user?.personalized ?? false),
+      enabled: loadsGroup.value,
+    })),
+  );
   const members = useQuery(
     computed(() => ({
       ...groupMembersQuery(groupId.value),
@@ -136,6 +147,29 @@ export function useContentSearchItems(
       ),
     ];
   });
+
+  // A note is found by its topic and the start of its text, too, which the
+  // description carries.
+  const noteItem = (note: NoteSummary): SearchItem => ({
+    id: `note-${note.id}`,
+    label: note.title,
+    parent: t('notes.library.title'),
+    description: [
+      subjectLabel(note.subjectName, t, te),
+      note.topic,
+      note.excerpt.replace(/\s+/g, ' ').slice(0, 80),
+    ]
+      .filter(Boolean)
+      .join(' • '),
+    kind: 'link',
+    icon: NotebookText,
+    run: () => router.push(noteRoute(groupId.value, note.id)),
+    searchOnly: true,
+  });
+
+  const noteItems = computed<SearchItem[]>(() =>
+    (notes.data.value?.notes ?? []).map(noteItem),
+  );
 
   const memberItems = computed<SearchItem[]>(() =>
     (members.data.value ?? []).map((member) => ({
@@ -206,6 +240,7 @@ export function useContentSearchItems(
 
   return computed(() => [
     ...taskItems.value,
+    ...noteItems.value,
     ...memberItems.value,
     ...subjectItems.value,
     ...groupItems.value,

@@ -56,14 +56,14 @@ export function useTaskNotes(groupId: string) {
       });
       cancelEditNote();
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('tasks.errors.save_note')));
+      toast.error(apiErrorMessage(e, t('tasks.errors.save_remark')));
     }
   }
 
   async function deleteNote(taskId: string) {
     const isConfirmed = await confirmModal.ask({
-      title: t('tasks.confirm_delete_note.title'),
-      content: t('tasks.confirm_delete_note.description'),
+      title: t('tasks.confirm_delete_remark.title'),
+      content: t('tasks.confirm_delete_remark.description'),
       submitText: t('common.actions.delete'),
       danger: true,
     });
@@ -72,7 +72,7 @@ export function useTaskNotes(groupId: string) {
     try {
       await noteWrite.mutateAsync({ taskId, editorNote: '' });
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('tasks.errors.delete_note')));
+      toast.error(apiErrorMessage(e, t('tasks.errors.delete_remark')));
     }
   }
 
