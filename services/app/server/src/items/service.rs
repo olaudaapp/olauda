@@ -1,16 +1,14 @@
 use crate::{
     common::{
-        cloudinary::Cloudinary,
-        names::{CUSTOM_SUBJECT_MAX_CHARS, DisplayName},
-        text::DisplayText,
+        cloudinary::Cloudinary, content_actor::ContentActor, names::DisplayName, text::DisplayText,
         wakeup::Wakeup,
     },
     error::{AppError, AppResult},
     items::{
         attachments::{self, AttachmentDto},
-        dto::{CreateItemDto, ItemDto, ItemListDto, ItemSubjectDto, UpdateItemDto},
+        dto::{CreateItemDto, ItemDto, ItemListDto, UpdateItemDto},
         item_type::ItemType,
-        policy::ItemActor,
+        subject::resolve_subject,
     },
     realtime::event::{AdminTopic, GroupTopic, Notice, publish},
     state::AppState,
@@ -30,38 +28,6 @@ fn parse_description(raw: &str) -> AppResult<String> {
             .map(|text| text.as_str().to_owned())
             .unwrap_or_default(),
     )
-}
-
-/// A task's subject once it is known to exist in the task's group.
-enum ItemSubject {
-    Group {
-        subject_id: Uuid,
-        course_id: Option<Uuid>,
-    },
-    Custom(DisplayName),
-}
-
-impl ItemSubject {
-    fn subject_id(&self) -> Option<Uuid> {
-        match self {
-            Self::Group { subject_id, .. } => Some(*subject_id),
-            Self::Custom(_) => None,
-        }
-    }
-
-    fn course_id(&self) -> Option<Uuid> {
-        match self {
-            Self::Group { course_id, .. } => *course_id,
-            Self::Custom(_) => None,
-        }
-    }
-
-    fn custom_name(&self) -> Option<&str> {
-        match self {
-            Self::Group { .. } => None,
-            Self::Custom(name) => Some(name.as_str()),
-        }
-    }
 }
 
 #[derive(Default)]
@@ -132,66 +98,6 @@ impl ItemsService {
             cloudinary: s.cloudinary.clone(),
             conversions: s.conversions.clone(),
             asset_sweep: s.asset_sweep.clone(),
-        }
-    }
-
-    /// Checks a subject reference against the group. A hand-typed name that the
-    /// group does offer after all is linked to that subject, so it follows
-    /// later renames and course filters like any other task.
-    async fn resolve_subject(
-        &self,
-        tenant_id: Uuid,
-        dto: &ItemSubjectDto,
-    ) -> AppResult<ItemSubject> {
-        match dto {
-            ItemSubjectDto::Group {
-                subject_id,
-                course_id,
-            } => {
-                let valid = sqlx::query_scalar!(
-                    r#"SELECT EXISTS (
-                           SELECT 1 FROM subjects s
-                           WHERE s.id = $1 AND s.tenant_id = $2
-                             AND ($3::uuid IS NULL
-                                  OR EXISTS (SELECT 1 FROM courses c WHERE c.id = $3 AND c.subject_id = s.id))
-                       ) AS "valid!""#,
-                    subject_id,
-                    tenant_id,
-                    *course_id
-                )
-                .fetch_one(&self.db)
-                .await?;
-
-                if !valid {
-                    return Err(AppError::bad_request(
-                        "The subject or course does not belong to this group.",
-                    ));
-                }
-
-                Ok(ItemSubject::Group {
-                    subject_id: *subject_id,
-                    course_id: *course_id,
-                })
-            }
-            ItemSubjectDto::Custom { custom_name } => {
-                let name = DisplayName::parse(custom_name, CUSTOM_SUBJECT_MAX_CHARS, "subject")?;
-
-                let offered = sqlx::query_scalar!(
-                    r#"SELECT id FROM subjects WHERE tenant_id = $1 AND lower(name) = lower($2)"#,
-                    tenant_id,
-                    name.as_str()
-                )
-                .fetch_optional(&self.db)
-                .await?;
-
-                Ok(match offered {
-                    Some(subject_id) => ItemSubject::Group {
-                        subject_id,
-                        course_id: None,
-                    },
-                    None => ItemSubject::Custom(name),
-                })
-            }
         }
     }
 
@@ -382,7 +288,7 @@ impl ItemsService {
     pub async fn create_item(
         &self,
         tenant_id: Uuid,
-        actor: ItemActor,
+        actor: ContentActor,
         dto: &CreateItemDto,
     ) -> AppResult<Uuid> {
         let title = DisplayName::parse(&dto.title, TITLE_MAX_CHARS, "title")?;
@@ -415,7 +321,7 @@ impl ItemsService {
             }
         }
 
-        let subject = self.resolve_subject(tenant_id, &dto.subject).await?;
+        let subject = resolve_subject(&self.db, tenant_id, &dto.subject).await?;
 
         if !dto.confirm_duplicate {
             let duplicate = sqlx::query_scalar!(
@@ -490,7 +396,7 @@ impl ItemsService {
         &self,
         tenant_id: Uuid,
         id: Uuid,
-        actor: ItemActor,
+        actor: ContentActor,
         dto: &UpdateItemDto,
     ) -> AppResult<()> {
         let title = dto
@@ -504,7 +410,7 @@ impl ItemsService {
             .map(parse_description)
             .transpose()?;
         let subject = match &dto.subject {
-            Some(subject) => Some(self.resolve_subject(tenant_id, subject).await?),
+            Some(subject) => Some(resolve_subject(&self.db, tenant_id, subject).await?),
             None => None,
         };
 
@@ -627,7 +533,7 @@ impl ItemsService {
         &self,
         tenant_id: Uuid,
         item_id: Uuid,
-        actor: ItemActor,
+        actor: ContentActor,
         attachment_id: Uuid,
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
@@ -673,7 +579,12 @@ impl ItemsService {
         Ok(())
     }
 
-    pub async fn delete_item(&self, tenant_id: Uuid, id: Uuid, actor: ItemActor) -> AppResult<()> {
+    pub async fn delete_item(
+        &self,
+        tenant_id: Uuid,
+        id: Uuid,
+        actor: ContentActor,
+    ) -> AppResult<()> {
         let item = sqlx::query!(
             r#"SELECT id, created_by as "created_by?: Uuid" FROM items WHERE id = $1 AND tenant_id = $2"#,
             id,

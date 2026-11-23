@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE assets\n               SET rendition_attempts = rendition_attempts + 1, rendition_attempted_at = now()\n               WHERE id = (\n                   SELECT a.id FROM assets a\n                   WHERE a.purpose = $1 AND a.resource_type = $2\n                     AND a.rendition_id IS NULL AND a.rendition_failed_at IS NULL\n                     AND (a.rendition_attempted_at IS NULL\n                          OR a.rendition_attempted_at < now() - make_interval(mins => $3))\n                     AND EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = a.id)\n                   ORDER BY a.uploaded_at DESC\n                   LIMIT 1\n                   FOR UPDATE SKIP LOCKED\n               )\n               RETURNING id, public_id, format, rendition_attempts AS attempts",
+  "query": "UPDATE assets\n               SET rendition_attempts = rendition_attempts + 1, rendition_attempted_at = now()\n               WHERE id = (\n                   SELECT a.id FROM assets a\n                   WHERE a.purpose = $1 AND a.resource_type = $2\n                     AND a.rendition_id IS NULL AND a.rendition_failed_at IS NULL\n                     AND (a.rendition_attempted_at IS NULL\n                          OR a.rendition_attempted_at < now() - make_interval(mins => $3))\n                     AND (EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = a.id)\n                          OR EXISTS (SELECT 1 FROM note_attachments WHERE asset_id = a.id))\n                   ORDER BY a.uploaded_at DESC\n                   LIMIT 1\n                   FOR UPDATE SKIP LOCKED\n               )\n               RETURNING id, public_id, format, rendition_attempts AS attempts",
   "describe": {
     "columns": [
       {
@@ -62,5 +62,5 @@
       false
     ]
   },
-  "hash": "c04c6fdb4005decb4a5adb98ccef5bb6b3cfcc58f6d29887e2238e803698117f"
+  "hash": "160ba0976c153060091b3c7e7042145b4316bb032b1ce5232553375142de1c85"
 }

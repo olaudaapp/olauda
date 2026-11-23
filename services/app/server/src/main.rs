@@ -10,6 +10,7 @@ mod group;
 mod holidays;
 mod identity;
 mod items;
+mod notes;
 mod realtime;
 mod reports;
 mod schedule;

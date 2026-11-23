@@ -255,7 +255,7 @@ import {
   useResizeObserver,
   useWindowScroll,
 } from '@vueuse/core';
-import { House, ListTodo, CalendarDays } from '@lucide/vue';
+import { House, ListTodo, CalendarDays, NotebookText } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
 import { Spring, springMatchingOvershoot } from '@/common/utils/spring';
 import {
@@ -291,6 +291,7 @@ const tabs = computed<NavItem[]>(() => [
     label: t('schedule.short_title'),
     icon: CalendarDays,
   },
+  { id: 'group-notes', label: t('notes.library.title'), icon: NotebookText },
 ]);
 
 /** The tab being navigated to, shown as selected until the navigation settles. */

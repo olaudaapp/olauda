@@ -88,7 +88,7 @@
   },
   "my_courses": {
     "title": "My Courses",
-    "description": "Your courses decide which lessons and tasks you see."
+    "description": "Your courses decide which lessons, tasks, and notes you see."
   },
   "confirm_redo_setup": {
     "title": "Redo Setup?",
@@ -98,7 +98,7 @@
     "notice": "Only your courses are shown",
     "help": {
       "title": "Personalized View",
-      "description": "Some subjects are split into several courses, for example by level or as electives. The personalized view shows only the lessons and tasks of your courses.",
+      "description": "Some subjects are split into several courses, for example by level or as electives. The personalized view shows only the lessons, tasks, and notes of your courses.",
       "sections": [
         {
           "title": "Your Courses",
@@ -113,11 +113,11 @@
   },
   "confirm_delete_subject": {
     "title": "Delete Subject?",
-    "description": "Existing tasks keep the subject’s name."
+    "description": "Existing tasks and notes keep the subject’s name."
   },
   "confirm_delete_course": {
     "title": "Delete Course?",
-    "description": "The course’s lessons are removed from the schedule, and its tasks then apply to the whole subject."
+    "description": "The course’s lessons are removed from the schedule, and its tasks and notes then apply to the whole subject."
   },
   "actions": {
     "redo_setup": "Redo Setup"

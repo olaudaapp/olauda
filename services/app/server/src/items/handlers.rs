@@ -1,11 +1,11 @@
 use super::{
     attachments::AttachmentDto,
     dto::*,
-    policy::ItemActor,
     service::{GetItemsFilter, ItemsService},
 };
 use crate::{
     common::{
+        content_actor::ContentActor,
         created::CreatedDto,
         extractors::{TenantContext, ValidatedJson},
         path_params::{IdPath, ItemAttachmentPath},
@@ -90,7 +90,7 @@ pub async fn create_item(
     require_permission!(tc, Permission::CreateItems);
 
     let id = ItemsService::from_state(&s)
-        .create_item(tc.tenant_id, ItemActor::from_context(&tc)?, &dto)
+        .create_item(tc.tenant_id, ContentActor::from_context(&tc)?, &dto)
         .await?;
 
     Ok((StatusCode::CREATED, Json(CreatedDto { id })))
@@ -111,7 +111,7 @@ pub async fn update_item(
     ValidatedJson(dto): ValidatedJson<UpdateItemDto>,
 ) -> AppResult<StatusCode> {
     ItemsService::from_state(&s)
-        .update_item(tc.tenant_id, id, ItemActor::from_context(&tc)?, &dto)
+        .update_item(tc.tenant_id, id, ContentActor::from_context(&tc)?, &dto)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -130,7 +130,7 @@ pub async fn delete_item(
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<StatusCode> {
     ItemsService::from_state(&s)
-        .delete_item(tc.tenant_id, id, ItemActor::from_context(&tc)?)
+        .delete_item(tc.tenant_id, id, ContentActor::from_context(&tc)?)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -199,7 +199,7 @@ pub async fn remove_attachment(
         .remove_attachment(
             tc.tenant_id,
             id,
-            ItemActor::from_context(&tc)?,
+            ContentActor::from_context(&tc)?,
             attachment_id,
         )
         .await?;

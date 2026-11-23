@@ -12,6 +12,7 @@ pub enum Permission {
     EditSubjectsCourses,
     EditSchedule,
     CreateItems,
+    CreateNotes,
     AttachFiles,
     ManageNotes,
     ManageScheduleChanges,
@@ -31,6 +32,7 @@ impl Permission {
             Self::EditSubjectsCourses => "edit_subjects_courses",
             Self::EditSchedule => "edit_schedule",
             Self::CreateItems => "create_items",
+            Self::CreateNotes => "create_notes",
             Self::AttachFiles => "attach_files",
             Self::ManageNotes => "manage_notes",
             Self::ManageScheduleChanges => "manage_schedule_changes",
@@ -43,12 +45,13 @@ impl Permission {
         }
     }
 
-    pub const ALL: [Permission; 14] = [
+    pub const ALL: [Permission; 15] = [
         Self::EditGroupProfile,
         Self::EditGroupConfiguration,
         Self::EditSubjectsCourses,
         Self::EditSchedule,
         Self::CreateItems,
+        Self::CreateNotes,
         Self::AttachFiles,
         Self::ManageNotes,
         Self::ManageScheduleChanges,
@@ -78,6 +81,7 @@ impl Permission {
             | Self::DeleteOtherContent => Some(Role::Moderator),
             Self::EditGroupProfile
             | Self::CreateItems
+            | Self::CreateNotes
             | Self::AttachFiles
             | Self::ManageNotes
             | Self::ManageScheduleChanges
@@ -101,6 +105,7 @@ pub struct GroupPermissions {
     pub edit_subjects_courses: Role,
     pub edit_schedule: Role,
     pub create_items: Role,
+    pub create_notes: Role,
     pub attach_files: Role,
     pub manage_notes: Role,
     pub manage_schedule_changes: Role,
@@ -119,6 +124,7 @@ impl Default for GroupPermissions {
             edit_subjects_courses: Role::Admin,
             edit_schedule: Role::Admin,
             create_items: Role::User,
+            create_notes: Role::User,
             attach_files: Role::User,
             manage_notes: Role::Moderator,
             manage_schedule_changes: Role::Moderator,
@@ -142,6 +148,7 @@ impl GroupPermissions {
             Permission::EditSubjectsCourses => self.edit_subjects_courses,
             Permission::EditSchedule => self.edit_schedule,
             Permission::CreateItems => self.create_items,
+            Permission::CreateNotes => self.create_notes,
             Permission::AttachFiles => self.attach_files,
             Permission::ManageNotes => self.manage_notes,
             Permission::ManageScheduleChanges => self.manage_schedule_changes,
@@ -161,6 +168,7 @@ impl GroupPermissions {
             Permission::EditSubjectsCourses => &mut self.edit_subjects_courses,
             Permission::EditSchedule => &mut self.edit_schedule,
             Permission::CreateItems => &mut self.create_items,
+            Permission::CreateNotes => &mut self.create_notes,
             Permission::AttachFiles => &mut self.attach_files,
             Permission::ManageNotes => &mut self.manage_notes,
             Permission::ManageScheduleChanges => &mut self.manage_schedule_changes,
@@ -260,6 +268,7 @@ mod tests {
     fn defaults_match_original_hardcodes() {
         let p = GroupPermissions::default();
         assert_eq!(p.create_items, Role::User);
+        assert_eq!(p.create_notes, Role::User);
         assert_eq!(p.attach_files, Role::User);
         assert_eq!(p.edit_group_profile, Role::Moderator);
         assert_eq!(p.manage_notes, Role::Moderator);

@@ -9,6 +9,7 @@ import {
   UsersRound,
   ListTodo,
   CalendarDays,
+  NotebookText,
   Settings,
   Search,
   Plus,
@@ -168,6 +169,14 @@ const { fadeMask, onScroll: handleScroll } = useScrollFade(sidebarScrollEl, {
           :active="$route.meta.navItem === 'group-schedule'"
           :icon="CalendarDays"
           :to="groupPageRoute('group-schedule')"
+        />
+
+        <AppSidebarButton
+          :label="t('notes.library.title')"
+          :expanded="isExpanded"
+          :active="$route.meta.navItem === 'group-notes'"
+          :icon="NotebookText"
+          :to="groupPageRoute('group-notes')"
         />
 
         <AppSidebarButton

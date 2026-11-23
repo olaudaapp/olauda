@@ -179,13 +179,30 @@ impl DataExportService {
         .fetch_all(&mut *tx)
         .await?;
 
+        let notes = sqlx::query_as!(
+            Note,
+            r#"SELECT n.id, n.tenant_id AS group_id, g.name AS group_name, n.title,
+                      COALESCE(s.name, n.custom_subject) AS "subject!", c.name AS "course?",
+                      n.topic, n.content, n.lesson_date, n.created_at, n.updated_at
+               FROM notes n
+               JOIN groups g ON g.id = n.tenant_id
+               LEFT JOIN subjects s ON s.id = n.subject_id
+               LEFT JOIN courses c ON c.id = n.course_id
+               WHERE n.created_by = $1
+               ORDER BY n.created_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
         // Thumbnails are derived from the user's documents, not uploaded by them.
         let files = sqlx::query!(
             r#"SELECT a.public_id, a.resource_type AS "resource_type: ResourceType",
                       a.format, a.purpose, a.original_name, a.uploaded_at,
-                      at.item_id AS "item_id?"
+                      at.item_id AS "item_id?", nat.note_id AS "note_id?"
                FROM assets a
                LEFT JOIN item_attachments at ON at.asset_id = a.id
+               LEFT JOIN note_attachments nat ON nat.asset_id = a.id
                WHERE a.uploaded_by = $1 AND a.purpose <> 'thumbnail'
                ORDER BY a.uploaded_at"#,
             user_id
@@ -202,6 +219,7 @@ impl DataExportService {
             resource_type: f.resource_type,
             purpose: f.purpose,
             task_id: f.item_id,
+            note_id: f.note_id,
             uploaded_at: f.uploaded_at,
         })
         .collect();
@@ -358,6 +376,7 @@ impl DataExportService {
             },
             content: ContentExport {
                 tasks,
+                notes,
                 files,
                 announcements,
                 system_announcements,

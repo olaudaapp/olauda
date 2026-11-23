@@ -201,7 +201,7 @@
     },
     "categories": {
       "general": "Group Settings",
-      "tasks": "Tasks",
+      "content": "Tasks and Notes",
       "info": "Information",
       "moderation": "Moderation"
     },
@@ -231,13 +231,17 @@
         "label": "Create Tasks",
         "description": "Add new tasks"
       },
+      "create_notes": {
+        "label": "Create Notes",
+        "description": "Add new notes"
+      },
       "attach_files": {
         "label": "Add Files",
-        "description": "Upload files and attach them to tasks"
+        "description": "Upload files and attach them to tasks and notes"
       },
       "manage_notes": {
-        "label": "Notes",
-        "description": "Add, edit, and delete notes on every task"
+        "label": "Remarks",
+        "description": "Add, edit, and delete remarks on every task"
       },
       "manage_schedule_changes": {
         "label": "Schedule Changes",
@@ -257,11 +261,11 @@
       },
       "edit_other_content": {
         "label": "Edit Others’ Content",
-        "description": "Edit tasks created by other members"
+        "description": "Edit tasks and notes created by other members"
       },
       "delete_other_content": {
         "label": "Delete Others’ Content",
-        "description": "Delete tasks and files added by other members"
+        "description": "Delete tasks, notes, and files added by other members"
       }
     }
   },
@@ -273,7 +277,7 @@
     "title": "Delete Group",
     "warning": "Permanently Delete “{name}”?",
     "affected": "Affected: {members} · {tasks}",
-    "content": "All of the group’s tasks, exams, and announcements are deleted.",
+    "content": "All of the group’s tasks, exams, notes, and announcements are deleted.",
     "schedule": "Subjects, courses, and the schedule, including schedule changes, are removed.",
     "members": "All members lose access to the group right away.",
     "invites": "Existing invite links stop working.",

@@ -5,7 +5,7 @@ import { RouterLink, type RouteLocationRaw } from 'vue-router';
 import { useLongPress } from '@/common/composables/useLongPress';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
 import type { Lesson } from '@/modules/schedule/types';
-import { Check } from '@lucide/vue';
+import { Check, NotebookText } from '@lucide/vue';
 
 const emit = defineEmits<{
   (e: 'select', lesson: Lesson, event?: MouseEvent): void;
@@ -23,6 +23,8 @@ const props = withDefaults(
     singleSelect?: boolean;
     hasContextMenu?: boolean;
     periodLabel?: string;
+    /** Notes were taken in the lesson. */
+    hasNotes?: boolean;
     getDisplayName: (lesson: Lesson) => string;
   }>(),
   {
@@ -32,6 +34,7 @@ const props = withDefaults(
     singleSelect: false,
     hasContextMenu: false,
     periodLabel: undefined,
+    hasNotes: false,
   },
 );
 
@@ -140,6 +143,14 @@ const showsRoom = computed(
           </template>
         </span>
 
+        <NotebookText
+          v-if="hasNotes"
+          :size="14"
+          class="ml-1 shrink-0"
+          :class="mutedText"
+          role="img"
+          :aria-label="t('schedule.lesson.has_notes')"
+        />
         <span
           v-if="lesson.courseCount && lesson.courseCount > 1"
           class="text-sm shrink-0 inline-block px-2.5 py-0.5 ml-2 rounded-full font-semibold max-w-full group-[.highlight-active]:bg-on-action/15! group-[.highlight-active]:text-on-action-muted!"

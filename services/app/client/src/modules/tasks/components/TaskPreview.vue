@@ -39,7 +39,7 @@ const { t } = useI18n();
       v-if="note"
       class="text-on-ghost text-base pb-2 mb-2 border-b border-ghost-border"
     >
-      <div class="font-bold">{{ t('tasks.notes.title') }}</div>
+      <div class="font-bold">{{ t('tasks.remark.title') }}</div>
       <!-- prettier-ignore -->
       <div class="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{{ note }}</div>
     </section>

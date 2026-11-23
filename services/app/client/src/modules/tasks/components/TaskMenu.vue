@@ -96,7 +96,7 @@ function select(action: TaskMenuAction) {
         :icon="MessageSquarePlus"
         @click="select('addNote')"
       >
-        {{ t('tasks.actions.add_note') }}
+        {{ t('tasks.actions.add_remark') }}
       </BaseMenuButton>
 
       <BaseMenuDivider v-if="canAttachFiles || canAddNote" />

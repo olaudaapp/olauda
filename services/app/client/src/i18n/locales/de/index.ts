@@ -6,6 +6,7 @@ import common from './common.json';
 import courses from './courses.json';
 import dashboard from './dashboard.json';
 import groups from './groups.json';
+import notes from './notes.json';
 import schedule from './schedule.json';
 import search from './search.json';
 import shell from './shell.json';
@@ -20,6 +21,7 @@ export default {
   courses,
   dashboard,
   groups,
+  notes,
   schedule,
   search,
   shell,

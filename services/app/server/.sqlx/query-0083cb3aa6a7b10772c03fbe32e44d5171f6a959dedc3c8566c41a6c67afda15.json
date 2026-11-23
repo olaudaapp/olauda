@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT a.public_id, a.resource_type AS \"resource_type: ResourceType\",\n                      a.format, a.purpose, a.original_name, a.uploaded_at,\n                      at.item_id AS \"item_id?\"\n               FROM assets a\n               LEFT JOIN item_attachments at ON at.asset_id = a.id\n               WHERE a.uploaded_by = $1 AND a.purpose <> 'thumbnail'\n               ORDER BY a.uploaded_at",
+  "query": "SELECT a.public_id, a.resource_type AS \"resource_type: ResourceType\",\n                      a.format, a.purpose, a.original_name, a.uploaded_at,\n                      at.item_id AS \"item_id?\", nat.note_id AS \"note_id?\"\n               FROM assets a\n               LEFT JOIN item_attachments at ON at.asset_id = a.id\n               LEFT JOIN note_attachments nat ON nat.asset_id = a.id\n               WHERE a.uploaded_by = $1 AND a.purpose <> 'thumbnail'\n               ORDER BY a.uploaded_at",
   "describe": {
     "columns": [
       {
@@ -79,6 +79,17 @@
             "name": "item_id"
           }
         }
+      },
+      {
+        "ordinal": 7,
+        "name": "note_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "note_attachments",
+            "name": "note_id"
+          }
+        }
       }
     ],
     "parameters": {
@@ -93,8 +104,9 @@
       false,
       true,
       false,
+      true,
       true
     ]
   },
-  "hash": "441d2caa6cb64f2aef05ea01d7a28b61427d69a8651c7ffad9b23ed7ee849a25"
+  "hash": "0083cb3aa6a7b10772c03fbe32e44d5171f6a959dedc3c8566c41a6c67afda15"
 }

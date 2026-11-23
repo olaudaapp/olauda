@@ -21,14 +21,16 @@ import { taskKeys } from '@/modules/tasks/utils/taskQueries';
 /** Other topics of the same group whose views show what the topic holds. */
 const SHOWN_IN: Record<GroupTopic, readonly GroupTopic[]> = {
   tasks: [],
+  // Notes name the lesson they were taken in, which can leave the schedule.
+  notes: [],
   announcements: [],
-  schedule: [],
-  subjects: ['schedule', 'tasks'],
+  schedule: ['notes'],
+  subjects: ['schedule', 'tasks', 'notes'],
   members: [],
   // The member list says what the viewer may do to each member.
   settings: ['members'],
   taskMarks: ['tasks'],
-  courses: ['schedule', 'tasks'],
+  courses: ['schedule', 'tasks', 'notes'],
 };
 
 /**

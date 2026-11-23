@@ -11,6 +11,10 @@ import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
 import ScheduleLessonSummary from '@/modules/schedule/components/ScheduleLessonSummary.vue';
 import ScheduleLessonTasks from '@/modules/schedule/components/ScheduleLessonTasks.vue';
+import ScheduleLessonNotes from '@/modules/schedule/components/ScheduleLessonNotes.vue';
+import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
+import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
+import { isoDate } from '@/modules/schedule/utils/weekday';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -77,6 +81,20 @@ const canManageScheduleChanges = computed(() =>
 
 const isChanging = ref(false);
 
+/*
+ * What comes next leads: the tasks due in a lesson still ahead, what was
+ * written down in one that has begun.
+ */
+const { scheduleConfig } = useScheduleDisplay();
+const hasBegun = computed(() => {
+  if (!lesson.value || !lessonDate.value) return false;
+  const now = new Date();
+  const today = isoDate(now);
+  if (lessonDate.value !== today) return lessonDate.value < today;
+  const start = lessonMinutes(scheduleConfig.value, lesson.value).start;
+  return start <= now.getHours() * 60 + now.getMinutes();
+});
+
 // Every navigation resets the title, also one that only moves the lesson.
 watch(
   [lesson, () => route.fullPath],
@@ -126,13 +144,22 @@ onMounted(() => {
 
       <div v-if="lesson && lessonDate" class="flex flex-col gap-10">
         <ScheduleLessonSummary
+          class="order-0"
           :lesson="lesson"
           :day-heading="dayHeading"
           :time="time"
           :get-display-name="getDisplayName"
         />
 
+        <ScheduleLessonNotes
+          v-if="!lesson.isDalton"
+          :lesson="lesson"
+          :date="lessonDate"
+          :class="hasBegun ? 'order-1' : 'order-3'"
+        />
+
         <ScheduleLessonTasks
+          class="order-2"
           :lesson="lesson"
           :date="lessonDate"
           :day-lessons="dayLessons"

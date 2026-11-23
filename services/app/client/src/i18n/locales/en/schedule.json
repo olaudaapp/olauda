@@ -41,6 +41,9 @@
     "dalton_tasks": "Dalton Tasks",
     "no_tasks": "No tasks due in this lesson.",
     "no_dalton_tasks": "No open Dalton tasks.",
+    "notes": "Notes",
+    "no_notes": "No notes from this lesson.",
+    "has_notes": "Has Notes",
     "not_found": {
       "title": "Lesson Not Found",
       "description": "The lesson may have been removed from the schedule."
@@ -126,6 +129,7 @@
     "show_months": "Show Months",
     "change_lesson": "Change Lesson",
     "add_task": "Add Task",
+    "add_note": "Add Note",
     "back_to_schedule": "Back to Schedule",
     "set_up": "Set Up Schedule",
     "set_up_subjects": "Set Up Subjects",

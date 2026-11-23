@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT r.id, r.report_type, r.reason, r.reporter_id AS \"reported_by\", r.reporter_email,\n                      r.reported_at, r.details AS \"task: Json<ReportedTaskDto>\",\n                      NOT EXISTS (\n                        SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid\n                      ) AS \"content_deleted!\"\n               FROM reports r\n               ORDER BY r.reported_at DESC",
+  "query": "SELECT r.id, r.report_type, r.reason, r.reporter_id AS \"reported_by\", r.reporter_email,\n                      r.reported_at, r.details AS \"task: Json<ReportedTaskDto>\",\n                      CASE r.report_type\n                          WHEN 'note' THEN NOT EXISTS (\n                              SELECT 1 FROM notes WHERE id = (r.details->>'itemId')::uuid\n                          )\n                          ELSE NOT EXISTS (\n                              SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid\n                          )\n                      END AS \"content_deleted!\"\n               FROM reports r\n               ORDER BY r.reported_at DESC",
   "describe": {
     "columns": [
       {
@@ -101,5 +101,5 @@
       null
     ]
   },
-  "hash": "f9ff6d0c89fbd8547c6a5ccd6ecb7edb090bdd247b7bec5cc56b04bb2f25972f"
+  "hash": "254c69ddde445deeb9d585db22631c864d9fa44459a64215b80494c7d154a60d"
 }

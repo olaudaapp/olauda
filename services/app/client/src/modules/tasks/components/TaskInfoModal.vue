@@ -2,14 +2,21 @@
 import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
 import type { Task } from '@/modules/tasks/types';
+
+/** What the dialog tells about a task, or about a note, which has the same. */
+type CreatedContent = Pick<
+  Task,
+  'createdAt' | 'updatedAt' | 'createdBy' | 'createdByName' | 'createdByEmail'
+>;
 import { formatDate as formatRelativeDate } from '@/common/utils/formatDate';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupMemberRoute } from '@/modules/groups/utils/routes';
 
 const props = defineProps<{
   open: boolean;
-  item: Task | null;
+  item: CreatedContent | null;
   isSuperAdmin?: boolean;
+  title?: string;
 }>();
 
 const emit = defineEmits<{ cancel: [] }>();
@@ -35,7 +42,7 @@ const showUpdated = computed(() => {
 <template>
   <BaseModal :open="open" sheet @cancel="emit('cancel')">
     <template #title>
-      {{ t('tasks.info.title') }}
+      {{ title ?? t('tasks.info.title') }}
     </template>
 
     <template #content>

@@ -1,0 +1,24 @@
+import { computed, toValue, type MaybeRefOrGetter } from 'vue';
+import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useTaskPermissions } from '@/modules/tasks/composables/useTaskPermissions';
+
+/**
+ * What the member may do to the notes of one group. Editing, deleting and
+ * files follow the same rules as for tasks; creating has its own permission.
+ */
+export function useNotePermissions(groupId: MaybeRefOrGetter<string>) {
+  const { findGroup } = useGroups();
+  const { canAttachFiles, canEdit, canDelete, canDeleteFile } =
+    useTaskPermissions(groupId);
+
+  const canCreate = computed(
+    () =>
+      findGroup(toValue(groupId))?.effectivePermissions.includes(
+        'create_notes',
+      ) ?? false,
+  );
+
+  return { canCreate, canAttachFiles, canEdit, canDelete, canDeleteFile };
+}
+
+export type NotePermissions = ReturnType<typeof useNotePermissions>;

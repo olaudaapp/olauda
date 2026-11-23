@@ -6,7 +6,7 @@ pub use crate::identity::service_api::{
     EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset, RecoveryCodeRecord,
     SecurityEventEntry, Session,
 };
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use serde::Serialize;
 use serde_json::Value;
 use uuid::Uuid;
@@ -139,6 +139,7 @@ pub struct GroupInvite {
 #[serde(rename_all = "camelCase")]
 pub struct ContentExport {
     pub tasks: Vec<Task>,
+    pub notes: Vec<Note>,
     pub files: Vec<UploadedFile>,
     pub announcements: Vec<Announcement>,
     pub system_announcements: Vec<SystemAnnouncement>,
@@ -164,12 +165,29 @@ pub struct Task {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct Note {
+    pub id: Uuid,
+    pub group_id: Uuid,
+    pub group_name: String,
+    pub title: String,
+    pub subject: String,
+    pub course: Option<String>,
+    pub topic: Option<String>,
+    pub content: String,
+    pub lesson_date: Option<NaiveDate>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct UploadedFile {
     pub name: Option<String>,
     pub format: String,
     pub resource_type: ResourceType,
     pub purpose: String,
     pub task_id: Option<Uuid>,
+    pub note_id: Option<Uuid>,
     pub uploaded_at: DateTime<Utc>,
     pub url: String,
 }

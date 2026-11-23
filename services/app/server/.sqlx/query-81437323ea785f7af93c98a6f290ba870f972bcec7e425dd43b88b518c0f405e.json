@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notes\n               SET title = COALESCE($2, title),\n                   subject_id = CASE WHEN $3 THEN $4 ELSE subject_id END,\n                   course_id = CASE WHEN $3 THEN $5 ELSE course_id END,\n                   custom_subject = CASE WHEN $3 THEN $6 ELSE custom_subject END,\n                   topic = CASE WHEN $7 THEN $8 ELSE topic END,\n                   content = COALESCE($9, content),\n                   lesson_id = CASE WHEN $10 THEN $11 ELSE lesson_id END,\n                   lesson_date = CASE WHEN $10 THEN $12 ELSE lesson_date END\n               WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Bool",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "81437323ea785f7af93c98a6f290ba870f972bcec7e425dd43b88b518c0f405e"
+}

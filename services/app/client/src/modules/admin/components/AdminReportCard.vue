@@ -31,7 +31,19 @@ const { getTypeLabel, getSubjectName, fmtDate } = useAdminFormat();
         <span v-if="report.contentDeleted" class="text-danger font-bold">{{
           t('admin.reports.deleted')
         }}</span>
-        <template v-if="report.itemType">
+        <template v-if="report.reportType === 'note'">
+          <span v-if="report.contentDeleted">·</span>
+          <span>{{ t('admin.reports.note') }}</span>
+          <span>·</span>
+          <span>{{
+            getSubjectName(report.itemSubject, report.itemCourse)
+          }}</span>
+          <template v-if="report.creatorEmail">
+            <span>·</span>
+            <span>{{ report.creatorEmail }}</span>
+          </template>
+        </template>
+        <template v-else-if="report.itemType">
           <span v-if="report.contentDeleted">·</span>
           <span>{{ getTypeLabel(report.itemType) }}</span>
           <span>·</span>

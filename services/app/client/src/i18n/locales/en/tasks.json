@@ -78,9 +78,9 @@
       "description": "Every report is reviewed, and content that breaks the terms of use or the law is removed. A reason is optional but helps when the problem isn’t obvious."
     }
   },
-  "notes": {
-    "title": "Note",
-    "placeholder": "Add a note"
+  "remark": {
+    "title": "Remark",
+    "placeholder": "Add a remark"
   },
   "files": {
     "document": "Document",
@@ -98,9 +98,9 @@
     "title": "Delete Task?",
     "description": "The task and all its files are permanently deleted."
   },
-  "confirm_delete_note": {
-    "title": "Delete Note?",
-    "description": "The note is permanently deleted."
+  "confirm_delete_remark": {
+    "title": "Delete Remark?",
+    "description": "The remark is permanently deleted."
   },
   "confirm_delete_file": {
     "title": "Delete File?",
@@ -141,7 +141,7 @@
   },
   "actions": {
     "create": "New Task",
-    "add_note": "Add Note",
+    "add_remark": "Add Remark",
     "add_files": "Add Files",
     "pin": "Pin",
     "unpin": "Unpin",
@@ -169,8 +169,8 @@
     "save_status": "Couldn’t save the status.",
     "delete": "Couldn’t delete the task.",
     "report": "Couldn’t report the task.",
-    "save_note": "Couldn’t save the note.",
-    "delete_note": "Couldn’t delete the note.",
+    "save_remark": "Couldn’t save the remark.",
+    "delete_remark": "Couldn’t delete the remark.",
     "upload_files": "Couldn’t upload the files.",
     "upload_files_partial": "Only {uploaded} of {total} files were uploaded.",
     "upload_files_partial_quota": "Only {uploaded} of {total} files were uploaded. Upload the rest later.",

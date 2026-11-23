@@ -41,6 +41,9 @@
     "dalton_tasks": "Daltonaufgaben",
     "no_tasks": "Keine Aufgaben zu dieser Stunde.",
     "no_dalton_tasks": "Keine offenen Daltonaufgaben.",
+    "notes": "Notizen",
+    "no_notes": "Keine Notizen aus dieser Stunde.",
+    "has_notes": "Mit Notizen",
     "not_found": {
       "title": "Stunde nicht gefunden",
       "description": "Die Stunde wurde vielleicht aus dem Stundenplan entfernt."
@@ -126,6 +129,7 @@
     "show_months": "Monate anzeigen",
     "change_lesson": "Stunde ändern",
     "add_task": "Aufgabe hinzufügen",
+    "add_note": "Notiz hinzufügen",
     "back_to_schedule": "Zum Stundenplan",
     "set_up": "Stundenplan einrichten",
     "set_up_subjects": "Fächer einrichten",

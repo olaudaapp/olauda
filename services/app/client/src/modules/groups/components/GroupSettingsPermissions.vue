@@ -27,7 +27,7 @@ const props = defineProps<{
 }>();
 
 interface PermissionSection {
-  category: 'general' | 'tasks' | 'info' | 'moderation';
+  category: 'general' | 'content' | 'info' | 'moderation';
   /** Mirrors `Permission::lowest_role`, which the server enforces. */
   permissions: { key: ConfigurablePermissionKey; lowestRole: PermissionRole }[];
 }
@@ -43,9 +43,10 @@ const PERMISSION_SECTIONS: PermissionSection[] = [
     ],
   },
   {
-    category: 'tasks',
+    category: 'content',
     permissions: [
       { key: 'create_items', lowestRole: 'user' },
+      { key: 'create_notes', lowestRole: 'user' },
       { key: 'attach_files', lowestRole: 'user' },
       { key: 'manage_notes', lowestRole: 'user' },
     ],

@@ -65,9 +65,14 @@ pub struct VisibilityDto {
 /// hint on one page leaves it in place on the others.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+#[expect(
+    clippy::enum_variant_names,
+    reason = "the names are stored in preferences and named in routes"
+)]
 pub enum DismissibleNotice {
     PersonalizedTasks,
     PersonalizedSchedule,
+    PersonalizedNotes,
 }
 
 impl DismissibleNotice {
@@ -75,6 +80,7 @@ impl DismissibleNotice {
         match self {
             Self::PersonalizedTasks => "personalizedTasks",
             Self::PersonalizedSchedule => "personalizedSchedule",
+            Self::PersonalizedNotes => "personalizedNotes",
         }
     }
 }
@@ -187,6 +193,7 @@ mod tests {
         for notice in [
             DismissibleNotice::PersonalizedTasks,
             DismissibleNotice::PersonalizedSchedule,
+            DismissibleNotice::PersonalizedNotes,
         ] {
             let parsed: DismissibleNotice =
                 serde_json::from_value(serde_json::json!(notice.as_str())).unwrap();

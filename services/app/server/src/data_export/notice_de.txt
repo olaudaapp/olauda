@@ -31,8 +31,9 @@ linkedAccounts     Mit deinem Konto verknüpfte Anmeldedienste (z. B. Google)
 groups             Deine Gruppenmitgliedschaften und Rollen, deine Kurswahl,
                    Sperren und Stummschaltungen in Gruppen und Einladungs-
                    links, die du erstellt, genutzt oder widerrufen hast.
-content            Was du selbst angelegt hast: Aufgaben und Klausuren, hoch-
-                   geladene Dateien und Gruppenbilder und Ankündigungen.
+content            Was du selbst angelegt hast: Aufgaben und Klausuren,
+                   Notizen, hochgeladene Dateien und Gruppenbilder und
+                   Ankündigungen.
 interactions       Aufgaben, die du abgehakt, angeheftet, archiviert oder
                    behalten hast, und gelesene Ankündigungen.
 reports            Meldungen, die du abgegeben hast, und Meldungen zu Inhalten,
@@ -49,7 +50,8 @@ activityLog        Das Aktivitätsprotokoll deines Kontos.
 
 Hochgeladene Dateien sind unter content.files mit einem Link zur Original-
 datei aufgeführt. Lade sie bei Bedarf bald herunter: Dateien werden
-automatisch gelöscht, sobald die Aufgabe gelöscht wird, an der sie hängen.
+automatisch gelöscht, sobald die Aufgabe oder Notiz gelöscht wird, an der
+sie hängen.
 
 
 2. Zwecke und Rechtsgrundlagen
@@ -108,9 +110,9 @@ für Google und Microsoft, soweit sie Daten in die USA übermitteln.
 - Alle anderen Inhalte in Gruppen: bis du, die Gruppenadmins oder wir sie
   löschen oder die Gruppe gelöscht wird.
 
-Löschst du dein Konto, bleiben Aufgaben und Ankündigungen, die du in Gruppen
-erstellt hast, für die Gruppe erhalten, sind aber nicht mehr deinem Konto
-zugeordnet.
+Löschst du dein Konto, bleiben Aufgaben, Notizen und Ankündigungen, die du in
+Gruppen erstellt hast, für die Gruppe erhalten, sind aber nicht mehr deinem
+Konto zugeordnet.
 
 
 6. Herkunft der Daten
@@ -118,9 +120,9 @@ zugeordnet.
 
 Die Daten stammen von dir selbst und aus deiner Nutzung des Dienstes. Bei der
 Anmeldung mit Google haben wir deine Google-Konto-ID und E-Mail-Adresse von
-Google erhalten. Rollen, Sperren und Stummschaltungen in Gruppen und Hinweise
-an deinen Aufgaben können von den Admins oder Moderatoren deiner Gruppen
-stammen.
+Google erhalten. Rollen, Sperren und Stummschaltungen in Gruppen und
+Anmerkungen an deinen Aufgaben können von den Admins oder Moderatoren deiner
+Gruppen stammen.
 
 
 7. Automatisierte Entscheidungen

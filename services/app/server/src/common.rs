@@ -1,6 +1,7 @@
 pub mod app_version;
 pub mod client;
 pub mod cloudinary;
+pub mod content_actor;
 pub mod created;
 pub mod email;
 pub mod error_code;

@@ -9,6 +9,9 @@ defineProps<{
   open: boolean;
   reason?: string;
   loading?: boolean;
+  /** For reporting something other than a task, such as a note. */
+  title?: string;
+  actionText?: string;
 }>();
 
 const emit = defineEmits(['confirm', 'cancel', 'update:reason']);
@@ -23,7 +26,7 @@ const emit = defineEmits(['confirm', 'cancel', 'update:reason']);
     @cancel="emit('cancel')"
   >
     <template #title>
-      {{ t('tasks.report.title') }}
+      {{ title ?? t('tasks.report.title') }}
     </template>
 
     <template #title-infopop>
@@ -50,6 +53,8 @@ const emit = defineEmits(['confirm', 'cancel', 'update:reason']);
       </BaseFormGroup>
     </template>
 
-    <template #action-text>{{ t('tasks.actions.report_task') }}</template>
+    <template #action-text>{{
+      actionText ?? t('tasks.actions.report_task')
+    }}</template>
   </BaseModal>
 </template>

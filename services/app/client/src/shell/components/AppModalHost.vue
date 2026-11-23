@@ -13,6 +13,7 @@ import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import { useReauthModal } from '@/modules/auth/stores/useReauthModal';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
+import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { setReauthHandler } from '@/api/reauth';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useLogout } from '@/modules/auth/composables/useLogout';
@@ -26,6 +27,9 @@ const loadSearchPalette = () =>
 const SearchPalette = defineAsyncComponent(loadSearchPalette);
 const TaskFormModal = defineAsyncComponent(
   () => import('@/modules/tasks/components/TaskFormModal.vue'),
+);
+const NoteFormModal = defineAsyncComponent(
+  () => import('@/modules/notes/components/NoteFormModal.vue'),
 );
 const AccountDeleteModal = defineAsyncComponent(
   () => import('@/modules/account/components/AccountDeleteModal.vue'),
@@ -71,6 +75,7 @@ const searchTransition = computed(() =>
 
 const searchModal = useSearchModal();
 const taskForm = useTaskFormModal();
+const noteForm = useNoteFormModal();
 const announcementForm = useAnnouncementFormModal();
 const announcements = useAnnouncementListModal();
 const fileViewer = useFileViewerModal();
@@ -93,6 +98,14 @@ function onTaskFormSuccess() {
     toast(t('tasks.success.create'));
   }
   taskForm.close();
+}
+
+function onNoteFormSuccess() {
+  const payload = noteForm.payload;
+  if (payload && !payload.note && !payload.local) {
+    toast(t('notes.success.create'));
+  }
+  noteForm.close();
 }
 
 function onAnnouncementFormSuccess() {
@@ -138,6 +151,18 @@ function onAccountDeleteError(msg: string) {
     :initial="taskForm.payload.item"
     @cancel="taskForm.close()"
     @success="onTaskFormSuccess"
+  />
+
+  <NoteFormModal
+    v-if="noteForm.payload"
+    :key="noteForm.key"
+    :group-id="noteForm.payload.groupId"
+    :local="noteForm.payload.local"
+    :open="noteForm.isOpen"
+    :prefill="noteForm.payload.prefill"
+    :initial="noteForm.payload.note"
+    @cancel="noteForm.close()"
+    @success="onNoteFormSuccess"
   />
 
   <AnnouncementFormModal

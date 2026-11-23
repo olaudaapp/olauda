@@ -58,6 +58,7 @@ impl Event {
 #[serde(rename_all = "camelCase")]
 pub enum GroupTopic {
     Tasks,
+    Notes,
     Announcements,
     Schedule,
     /// Subjects and their courses.
