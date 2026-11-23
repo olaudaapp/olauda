@@ -65,12 +65,14 @@ function taskLabelsOf(iso: string) {
 }
 
 /**
- * Visible labels below a date: "Free" on the first day of each connected
- * holiday band in a row, followed by its open tasks and exams.
+ * Visible labels below a date: the holiday's name on the first day of each
+ * connected holiday band in a row, followed by its open tasks and exams.
  */
 function dayLabelsOf(iso: string) {
   const holiday = holidaysByDate.value.get(iso);
-  const labels = holiday?.startsRowRun ? [t('schedule.free')] : [];
+  const labels = holiday?.startsRowRun
+    ? [localizedName(holiday.holiday.name, locale.value)]
+    : [];
   return [...labels, ...taskLabelsOf(iso)];
 }
 
