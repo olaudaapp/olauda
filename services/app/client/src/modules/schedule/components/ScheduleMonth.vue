@@ -64,6 +64,16 @@ function taskLabelsOf(iso: string) {
   return labels;
 }
 
+/**
+ * Visible labels below a date: "Free" on the first day of each connected
+ * holiday band in a row, followed by its open tasks and exams.
+ */
+function dayLabelsOf(iso: string) {
+  const holiday = holidaysByDate.value.get(iso);
+  const labels = holiday && !holiday.joinsPrevious ? [t('schedule.free')] : [];
+  return [...labels, ...taskLabelsOf(iso)];
+}
+
 /*
  * A day off names its holiday, which the band behind it only marks. The
  * label stands in for the button's content, so it names the tasks as well.
@@ -153,7 +163,7 @@ const isFilled = (day: MonthDay, monday: string) =>
           <span
             v-if="holidaysByDate.has(day.iso)"
             aria-hidden="true"
-            class="absolute inset-y-0 bg-ghost-hover transition-opacity duration-300 ease-out motion-reduce:transition-none"
+            class="absolute inset-y-0 bg-action transition-opacity duration-300 ease-out motion-reduce:transition-none"
             :class="[
               holidayBandClass(day.iso),
               { 'opacity-0': pickedIn(week.monday) !== null },
@@ -163,6 +173,9 @@ const isFilled = (day: MonthDay, monday: string) =>
             :label="dayNumberFormat.format(day.date)"
             :is-today="day.iso === today"
             :is-filled="isFilled(day, week.monday)"
+            :on-action="
+              holidaysByDate.has(day.iso) && pickedIn(week.monday) === null
+            "
           />
         </span>
         <!-- Room for both labels in every row, so rows keep one height and
@@ -174,7 +187,7 @@ const isFilled = (day: MonthDay, monday: string) =>
           :class="{ 'opacity-0': pickedIn(week.monday) !== null }"
         >
           <span
-            v-for="label in taskLabelsOf(day.iso)"
+            v-for="label in dayLabelsOf(day.iso)"
             :key="label"
             class="max-w-full truncate px-0.5"
           >
