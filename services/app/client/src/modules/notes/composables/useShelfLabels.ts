@@ -18,12 +18,20 @@ export function useShelfLabels() {
   const shelfTitle = (shelf: Pick<NoteShelf, 'subjectName'>) =>
     subjectLabel(shelf.subjectName, t, te);
 
-  /** The course or level below the subject, if the shelf is narrowed to one. */
+  /**
+   * The course or level below the subject, if the shelf is narrowed to one.
+   * For a course the member takes, its level (GK/LK/ZK) is omitted — they take
+   * at most one course per subject and know which one it is from the subject
+   * alone.
+   */
   const shelfSubtitle = (
-    shelf: Pick<NoteShelf, 'courseName' | 'courseType'>,
+    shelf: Pick<NoteShelf, 'courseName' | 'courseType' | 'isOwn'>,
   ): string | null => {
-    if (shelf.courseType)
-      return courseTypeHint(shelf.courseType, t, te) ?? null;
+    if (shelf.courseType) {
+      return shelf.isOwn
+        ? null
+        : (courseTypeHint(shelf.courseType, t, te) ?? null);
+    }
     return shelf.courseName ? courseLabel(shelf.courseName, t, te) : null;
   };
 

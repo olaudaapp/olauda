@@ -64,7 +64,7 @@ const excerpt = computed(() =>
   <RouterLink
     v-wave
     :to="noteRoute(groupId, note.id)"
-    class="flex items-start gap-3 rounded-none md:rounded-xl px-4 md:px-3 py-3 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring"
+    class="flex items-start gap-3 rounded-none md:rounded-xl px-4 md:px-3 py-3 md:pt-2 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring"
   >
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
       <h3 class="truncate text-lg/6!" :title="note.title">{{ note.title }}</h3>
@@ -103,10 +103,10 @@ const excerpt = computed(() =>
 
     <div
       v-if="note.cover"
-      class="relative size-16 shrink-0 overflow-hidden rounded-lg bg-ghost-hover"
+      class="relative size-16 shrink-0 overflow-hidden rounded-md mt-1 bg-ghost-hover"
       aria-hidden="true"
     >
-      <TaskFileThumbnail :file="note.cover" />
+      <TaskFileThumbnail :file="note.cover" :show-badge="false" />
     </div>
   </RouterLink>
 </template>

@@ -145,7 +145,7 @@ const showsRoom = computed(
 
         <NotebookText
           v-if="hasNotes"
-          :size="14"
+          :size="20"
           class="ml-1 shrink-0"
           :class="mutedText"
           role="img"

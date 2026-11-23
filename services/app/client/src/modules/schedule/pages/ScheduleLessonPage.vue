@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useNow } from '@vueuse/core';
 import { ChevronLeft } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -81,18 +82,21 @@ const canManageScheduleChanges = computed(() =>
 
 const isChanging = ref(false);
 
+const NOW_INTERVAL_MS = 60_000;
+
 /*
  * What comes next leads: the tasks due in a lesson still ahead, what was
  * written down in one that has begun.
  */
 const { scheduleConfig } = useScheduleDisplay();
+const now = useNow({ interval: NOW_INTERVAL_MS });
 const hasBegun = computed(() => {
   if (!lesson.value || !lessonDate.value) return false;
-  const now = new Date();
-  const today = isoDate(now);
+  const current = now.value;
+  const today = isoDate(current);
   if (lessonDate.value !== today) return lessonDate.value < today;
   const start = lessonMinutes(scheduleConfig.value, lesson.value).start;
-  return start <= now.getHours() * 60 + now.getMinutes();
+  return start <= current.getHours() * 60 + current.getMinutes();
 });
 
 // Every navigation resets the title, also one that only moves the lesson.
@@ -142,7 +146,7 @@ onMounted(() => {
         {{ t('schedule.errors.load_changes') }}
       </BaseLoadError>
 
-      <div v-if="lesson && lessonDate" class="flex flex-col gap-10">
+      <div v-if="lesson && lessonDate" class="flex flex-col gap-8">
         <ScheduleLessonSummary
           class="order-0"
           :lesson="lesson"

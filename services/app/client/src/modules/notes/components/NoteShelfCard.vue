@@ -22,7 +22,7 @@ const latest = computed(() => props.shelf.notes[0]);
   <RouterLink
     v-wave
     :to="noteShelfRoute(groupId, shelf.key)"
-    class="flex min-h-28 flex-col justify-between gap-4 rounded-2xl border border-ghost-border bg-surface p-4 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-surface-highlight active:bg-surface-highlight focus-visible:shadow-focus-ring"
+    class="relative flex flex-col justify-between gap-1 rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost transition-colors duration-(--duration-hover) ease-(--ease-hover) hover-overlay"
   >
     <div class="min-w-0">
       <div class="truncate text-lg/6 font-semibold">

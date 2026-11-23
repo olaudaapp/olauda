@@ -60,7 +60,7 @@ const day = computed(() => formatDay(lessonDay(props)));
     :is="lessonId ? 'RouterLink' : 'div'"
     v-wave="!!lessonId"
     :to="lessonId ? scheduleLessonRoute(groupId, date, lessonId) : undefined"
-    class="flex items-center gap-3 rounded-xl border border-ghost-border bg-surface px-4 py-3 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover)"
+    class="flex items-center gap-3 rounded-xl bg-surface px-4 py-3 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover)"
     :class="
       lessonId &&
       '[@media(hover:hover)]:hover:bg-surface-highlight active:bg-surface-highlight focus-visible:shadow-focus-ring'
@@ -68,7 +68,7 @@ const day = computed(() => formatDay(lessonDay(props)));
   >
     <CalendarDays :size="20" class="shrink-0 text-on-ghost-muted" />
     <div class="flex min-w-0 flex-1 flex-col">
-      <span class="font-medium">
+      <span class="font-medium text-base/snug">
         {{ t('notes.lesson.from', { day }) }}
       </span>
       <span
