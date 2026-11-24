@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { BULLET_MARKER } from '@/common/utils/bullets';
+import {
+  BULLET_MARKER,
+  bulletListEdit,
+  type BulletListKey,
+  type TextEdit,
+} from '@/common/utils/bullets';
 
 const props = withDefaults(
   defineProps<{
@@ -37,6 +42,45 @@ const handleScroll = (e: Event) => {
   }
 };
 
+function listKeyOf(event: KeyboardEvent): BulletListKey | null {
+  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) {
+    return null;
+  }
+  if (event.key === 'Tab') return event.shiftKey ? 'ShiftTab' : 'Tab';
+  if (event.shiftKey) return null;
+  if (event.key === 'Enter' || event.key === 'Backspace') return event.key;
+  return null;
+}
+
+// Inserting through the editing commands keeps the browser's undo history,
+// which assigning the model would wipe.
+function applyEdit(textarea: HTMLTextAreaElement, edit: TextEdit) {
+  textarea.setSelectionRange(edit.start, edit.end);
+  const applied = edit.text
+    ? document.execCommand('insertText', false, edit.text)
+    : edit.start === edit.end || document.execCommand('delete');
+  if (!applied) {
+    textarea.setRangeText(edit.text, edit.start, edit.end);
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  textarea.setSelectionRange(edit.caret, edit.caret);
+}
+
+const handleListKeys = (event: KeyboardEvent) => {
+  const key = listKeyOf(event);
+  const textarea = textareaRef.value;
+  if (!key || !textarea) return;
+  const edit = bulletListEdit(
+    textarea.value,
+    textarea.selectionStart,
+    textarea.selectionEnd,
+    key,
+  );
+  if (!edit) return;
+  event.preventDefault();
+  applyEdit(textarea, edit);
+};
+
 defineExpose({
   focus: () => textareaRef.value?.focus(),
   blur: () => textareaRef.value?.blur(),
@@ -70,6 +114,7 @@ defineExpose({
       :rows="props.rows"
       v-bind="$attrs"
       @scroll="handleScroll"
+      @keydown="handleListKeys"
     ></textarea>
   </div>
 </template>
