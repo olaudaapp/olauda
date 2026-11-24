@@ -1,15 +1,30 @@
 <script setup lang="ts">
 defineProps<{
+  eyebrow?: string;
   title: string;
   lede?: string;
 }>();
 </script>
 
 <template>
-  <header class="page page-grid gap-y-6 pt-[clamp(2.5rem,1rem+6vw,7rem)]">
-    <h1 class="col-span-12 max-w-[14ch] text-display lg:col-span-8">{{ title }}</h1>
-    <p v-if="lede" class="col-span-12 max-w-prose text-lede text-on-ghost-muted lg:col-span-6">
-      {{ lede }}
-    </p>
-  </header>
+  <section class="border-b border-ghost-border pt-14 pb-12 md:pt-20 md:pb-16">
+    <div class="page">
+      <p
+        v-if="eyebrow"
+        class="mb-4 text-xs font-semibold tracking-[0.08em] text-accent uppercase animate-enter"
+      >
+        {{ eyebrow }}
+      </p>
+      <h1 class="max-w-4xl text-display animate-enter" style="--enter-delay: 40ms">
+        {{ title }}
+      </h1>
+      <p
+        v-if="lede"
+        class="mt-5 max-w-2xl text-lede text-on-ghost-muted animate-enter"
+        style="--enter-delay: 90ms"
+      >
+        {{ lede }}
+      </p>
+    </div>
+  </section>
 </template>

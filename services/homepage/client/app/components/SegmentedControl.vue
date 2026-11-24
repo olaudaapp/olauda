@@ -1,87 +1,63 @@
-<script setup lang="ts" generic="T extends string | number">
-export interface SegmentedOption<V> {
-  value: V;
-  label: string;
-  /** Accessible name when the visible label is abbreviated. */
-  ariaLabel?: string;
-  marked?: boolean;
-}
-
-const props = defineProps<{
-  options: readonly SegmentedOption<T>[];
-  label: string;
-}>();
-
-const model = defineModel<T>({ required: true });
-
-const container = useTemplateRef<HTMLElement>('container');
-const buttons = useTemplateRef<HTMLButtonElement[]>('buttons');
-const pill = ref<{ left: number; width: number } | null>(null);
-
-const activeIndex = computed(() =>
-  props.options.findIndex((option) => option.value === model.value),
+<script setup lang="ts" generic="T extends string">
+const props = withDefaults(
+  defineProps<{
+    modelValue: T;
+    options: readonly { value: T; label: string }[];
+    label: string;
+    tone?: 'surface' | 'ink';
+    size?: 'sm' | 'md';
+  }>(),
+  {
+    tone: 'surface',
+    size: 'md',
+  },
 );
 
-const measure = () => {
-  const button = buttons.value?.[activeIndex.value];
-  pill.value = button ? { left: button.offsetLeft, width: button.offsetWidth } : null;
-};
+const emit = defineEmits<{
+  'update:modelValue': [value: T];
+}>();
 
-watch(activeIndex, () => nextTick(measure));
-useResizeObserver(container, measure);
+const trackClass = computed(() =>
+  props.tone === 'ink'
+    ? 'bg-stage-ink-raised border border-stage-ink-border'
+    : 'bg-surface-raised border border-ghost-border',
+);
 
-const select = (index: number) => {
-  const option = props.options[index];
-  if (!option) return;
-  model.value = option.value;
-  buttons.value?.[index]?.focus();
-};
+const activeClass = computed(() =>
+  props.tone === 'ink'
+    ? 'bg-white text-stage-ink shadow-input'
+    : 'bg-surface text-on-ghost shadow-input',
+);
 
-const onKeydown = (event: KeyboardEvent) => {
-  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-  if (step === undefined) return;
-  event.preventDefault();
-  const count = props.options.length;
-  select((activeIndex.value + step + count) % count);
-};
+const idleClass = computed(() =>
+  props.tone === 'ink'
+    ? 'text-on-ink-muted hover:text-on-ink'
+    : 'text-on-ghost-muted hover:text-on-ghost',
+);
+
+const buttonPadding = computed(() =>
+  props.size === 'sm' ? 'h-7 px-3 text-xs' : 'h-8 px-3.5 text-label',
+);
 </script>
 
 <template>
   <div
-    ref="container"
     role="radiogroup"
     :aria-label="label"
-    class="relative isolate flex w-fit rounded-full border border-ghost-border bg-surface p-0.5 shadow-input"
-    @keydown="onKeydown"
+    class="inline-flex items-center gap-0.5 rounded-full p-1"
+    :class="trackClass"
   >
-    <span
-      v-if="pill"
-      aria-hidden="true"
-      class="absolute inset-y-0.5 left-0 -z-10 rounded-full bg-action transition-[translate,width] duration-500 ease-spring"
-      :style="{ translate: `${pill.left}px 0`, width: `${pill.width}px` }"
-    />
     <button
-      v-for="(option, index) in options"
-      ref="buttons"
+      v-for="option in options"
       :key="option.value"
       type="button"
       role="radio"
-      :aria-checked="index === activeIndex"
-      :aria-label="option.ariaLabel"
-      :tabindex="index === activeIndex ? 0 : -1"
-      class="relative flex h-9 min-w-10 cursor-pointer items-center justify-center rounded-full px-3.5 text-sm/4 font-medium transition-colors duration-200"
-      :class="[
-        index === activeIndex ? 'text-on-action' : 'text-on-ghost-muted hover:text-on-ghost',
-        index === activeIndex && !pill && 'bg-action',
-      ]"
-      @click="select(index)"
+      :aria-checked="modelValue === option.value"
+      class="cursor-pointer rounded-full font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 ease-out"
+      :class="[buttonPadding, modelValue === option.value ? activeClass : idleClass]"
+      @click="emit('update:modelValue', option.value)"
     >
       {{ option.label }}
-      <span
-        v-if="option.marked"
-        aria-hidden="true"
-        class="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent"
-      />
     </button>
   </div>
 </template>

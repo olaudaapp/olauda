@@ -1,392 +1,691 @@
 {
   "common": {
-    "login": "Sign In",
-    "register": "Create Account",
-    "theme": "Theme",
-    "light": "Light",
-    "dark": "Dark",
-    "system": "System",
-    "language": "Language"
+    "create_account": "Create Account",
+    "sign_in": "Sign In",
+    "country_germany": "Germany"
   },
   "nav": {
-    "label": "Main navigation",
-    "home": "Olauda home",
+    "primary": "Main navigation",
     "features": "Features",
     "about": "About",
-    "contact": "Contact"
+    "contact": "Contact",
+    "language": "Language",
+    "theme": "Appearance",
+    "theme_system": "System theme",
+    "theme_light": "Light theme",
+    "theme_dark": "Dark theme",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "skip_to_content": "Skip to content"
   },
   "pages": {
     "home": {
-      "title": "Olauda: homework and timetable changes for your whole class",
-      "description": "Homework, exams, class notes and timetable changes in one place your whole class shares. One person adds it, everyone sees it. Free and without ads."
+      "title": "Olauda — School, organized around your courses",
+      "description": "Timetable changes, homework, exams, and class notes in one place your class shares. Free and without ads."
     },
     "features": {
       "title": "Features — Olauda",
-      "description": "Tasks, timetable, schedule changes, notes, groups and announcements: everything Olauda does, and the limits that come with it."
+      "description": "How Schedule, Tasks, Notes, course setup, search, and AI assistant access fit together for your class."
     },
     "about": {
       "title": "About — Olauda",
-      "description": "Why Olauda exists, what we won't do with it, and who runs it."
+      "description": "Why Olauda exists, what stays off the table, and how a private project in Berlin stays free without ads."
     },
     "contact": {
       "title": "Contact — Olauda",
-      "description": "Questions, bugs or ideas: write to contact{'@'}olauda.com or find us on Discord."
+      "description": "Write to contact{'@'}olauda.com, join the Discord, or check system status."
     },
     "not_found": {
       "title": "Page not found"
     },
     "server_error": {
-      "title": "Page unavailable"
+      "title": "Something went wrong"
     }
-  },
-  "subjects": {
-    "german": "German",
-    "maths": "Maths",
-    "english": "English",
-    "biology": "Biology",
-    "history": "History",
-    "geography": "Geography",
-    "physics": "Physics",
-    "chemistry": "Chemistry",
-    "politics": "Politics",
-    "art": "Art",
-    "music": "Music",
-    "sport": "PE"
-  },
-  "days": {
-    "long": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-    "short": ["Mon", "Tue", "Wed", "Thu", "Fri"]
   },
   "home": {
     "hero": {
-      "title": "Your class, always on the same page.",
-      "lede": "Olauda keeps homework, exams, class notes and timetable changes in one place your whole class shares. One person adds it, everyone sees it. Free, without ads.",
-      "invite_hint": "Got an invite link from your class? Open it and you're in."
+      "eyebrow": "Schedule · Tasks · Notes",
+      "title": "School doesn’t belong in a group chat.",
+      "lede": "Chat apps bury homework, exams, and room changes under fifty messages. Olauda structures Schedule, Tasks, and Notes around your actual courses—free and without ads.",
+      "invite_hint": "Got an invite link from your class? Open it and you’re in."
     },
-    "day": {
-      "label": "Sample timetable",
-      "today": "Today",
-      "tomorrow": "Tomorrow",
-      "pick_day": "Show a day",
-      "caption": "A sample week that runs on your clock. During school hours, the blue line shows where your day would be right now.",
-      "now": "Now",
-      "next": "Next",
-      "room": "Room {room}",
-      "gym": "Gym",
-      "canceled": "Canceled",
-      "instead_of": "instead of {value}",
-      "break": "{minutes} min break",
-      "break_left": "Break, {minutes} min left",
-      "homework": "Homework due: {title}",
-      "exam": "Exam: {title}",
-      "current_time": "Current time"
+    "chaos": {
+      "clock": "Tuesday · 09:42",
+      "caption": "Same school day. Different tool.",
+      "switch_label": "Compare Olauda and a class chat",
+      "mode_olauda": "In Olauda",
+      "mode_chat": "In a class chat",
+      "olauda": {
+        "schedule_label": "Schedule",
+        "group_badge": "Year 12 · My courses",
+        "lesson_1": "German",
+        "done_label": "Done",
+        "lesson_2": "Mathematics GK",
+        "room_changed": "Room change",
+        "now_badge": "Now · 28 min left",
+        "lesson_3": "Physics",
+        "notes_chip": "2 notes",
+        "free_period": "Free Period",
+        "my_courses_tag": "Unpicked course hidden",
+        "tasks_label": "Tasks",
+        "personal_tag": "Personal state",
+        "exam_badge": "Exam",
+        "pinned_badge": "Pinned",
+        "exam_title": "Genetics & Meiosis",
+        "exam_meta": "Biology LK · Thu, Period 1–2",
+        "exam_notes_link": "4 study notes ready",
+        "homework_title": "Worksheet p. 42, nos. 1–4",
+        "homework_meta": "Mathematics GK · Tomorrow",
+        "homework_done": "Checked off for you",
+        "try_check_hint": "Try checking off Math or opening the Bio notes.",
+        "notes_label": "Latest Note",
+        "note_lesson": "Tue · Period 5",
+        "note_title": "Optics — Refraction",
+        "note_meta": "Board diagram and formulas from fifth period.",
+        "bio_note_title": "Genetics — Crossing-over",
+        "bio_note_meta": "Linked directly from Thursday’s Biology exam."
+      },
+      "chat": {
+        "group_name": "Year 12 / 12b",
+        "members_meta": "28 members",
+        "unread_badge": "47 unread",
+        "scroll_hint": "↑ 99+ messages above",
+        "m1": "wait did math move to B204 or was that yesterday??",
+        "m2": "can someone send monday’s physics board photo pls",
+        "m3": "scroll up like 40 messages someone sent a blurry pic on tuesday",
+        "m4": "is bio exam thursday or friday",
+        "m5": "friday i think?? wait no thursday period 1-2",
+        "m6": "sorry wrong course i have chemistry",
+        "verdict": "Fifty messages to piece together one Tuesday.",
+        "switch_back": "Back to Olauda"
+      }
     },
-    "tasks": {
-      "reading": "read chapter 4",
-      "vocab": "vocabulary, unit 5",
-      "essay": "first draft of the essay",
-      "maths_test": "quadratic functions",
-      "worksheet": "worksheet, page 34"
-    },
-    "everyone": {
-      "title": "Entered once. There for everyone.",
-      "body": "Whoever hears about it first adds it: Thursday's homework, the maths lesson that's off, the board photo from biology. Everyone else sees it straight away, without asking around.",
-      "items": {
-        "tasks": {
-          "title": "Homework and exams",
-          "body": "With due date, description and attachments. Photos, PDFs, Word, PowerPoint and Excel files can all be attached."
+    "thesis": {
+      "eyebrow": "Built for school data",
+      "title": "Chats sort by timestamp. School runs on courses.",
+      "lede": "Select any layer to see how Schedule, Tasks, and Notes feed directly into each other.",
+      "nodes": {
+        "schedule": {
+          "kicker": "Schedule",
+          "title": "Thu · Period 1–2 · Biology LK",
+          "meta": "08:00–09:30 · Room N102 · Exam slot marked right on the day.",
+          "link": "Shows the exam due in this lesson and links Monday’s notes",
+          "detail": "Opening any lesson in your timetable brings up the tasks due for that exact lesson and every class note linked to it."
         },
-        "changes": {
-          "title": "Timetable changes",
-          "body": "Cancellations, substitutions and room changes show up right in the timetable, for the people they affect."
+        "tasks": {
+          "kicker": "Tasks",
+          "title": "Biology Exam — Genetics",
+          "meta": "Due Thu · Pinned on Overview · Review sheet & slides attached.",
+          "link": "Embeds recent Biology notes right inside the exam card",
+          "detail": "Because Tasks know which course an exam belongs to, recent class notes for that course surface right underneath the task."
         },
         "notes": {
-          "title": "Notes from class",
-          "body": "Board photos, summaries and worksheets, sorted by course and topic and linked to their lesson."
-        },
-        "announcements": {
-          "title": "Announcements",
-          "body": "Short notices for the whole group. The important ones are marked so they stand out."
-        },
-        "roles": {
-          "title": "Who can change what",
-          "body": "Owners, admins, moderators and members. You decide which role may add tasks and notes, enter changes or post."
+          "kicker": "Notes",
+          "title": "Meiosis & Crossing-over",
+          "meta": "Shared shelf: Biology LK1 & LK2 · 3 board photos · 1 PDF.",
+          "link": "Surfaces at the top of Notes as your Exam Study Shortcut",
+          "detail": "When an exam is coming up, Notes pins a direct study shortcut to that course shelf so you aren’t hunting through folders."
         }
       }
     },
-    "roster": {
-      "label": "Example: one change reaching a class of 28",
-      "lesson": "Maths, period 3",
-      "change": "Canceled",
-      "save": "Save Change",
-      "reset": "Undo",
-      "idle": "Only you know so far.",
-      "done": "All 28 see it now."
+    "schedule": {
+      "eyebrow": "Schedule",
+      "title": "Your timetable, without someone else’s courses.",
+      "lede": "Enter the class or year-group timetable once. Everyone picks their own courses—by clicking directly on their lessons—and unpicked blocks turn into real Free Periods.",
+      "point_1": "Live room changes, substitutions, moved periods, and canceled lessons show up inline against the original slot.",
+      "point_2": "Regional public holidays and school breaks load automatically for your state—including a break countdown.",
+      "point_3": "Select any lesson below to inspect the tasks due and class notes attached to it.",
+      "day_label": "Tuesday · Week 47",
+      "holiday_countdown": "Autumn break in 12 days",
+      "scope_label": "Timetable filter",
+      "scope_mine": "My courses",
+      "scope_all": "All courses",
+      "now_label": "Now · 28 min",
+      "inspect_hint": "Inspect",
+      "canceled_badge": "Canceled",
+      "free_period_label": "Free Period",
+      "free_period_reason": "History GK not in your courses",
+      "detail_tasks_label": "Tasks due in this lesson",
+      "detail_notes_label": "Notes from this lesson",
+      "slots": {
+        "p1": "P 1–2",
+        "p3": "P 3–4",
+        "p5": "P 5",
+        "p6": "P 6",
+        "bio_title": "Biology",
+        "chem_title": "Chemistry",
+        "math_title": "Mathematics",
+        "phys_title": "Physics",
+        "hist_title": "History"
+      },
+      "detail": {
+        "biology": {
+          "heading": "Biology LK1 · Room N102",
+          "tasks": "Exam: Genetics & Meiosis (due Thursday in Period 1–2).",
+          "notes": "2 shared notes: Meiosis diagrams (3 board photos) and DNA replication summary."
+        },
+        "math": {
+          "heading": "Mathematics GK2 · Moved A104 → B204",
+          "tasks": "Homework: Worksheet p. 42, nos. 1–4 (due tomorrow).",
+          "notes": "1 shared note: Integral calculus examples with PDF solution sheet."
+        },
+        "physics": {
+          "heading": "Physics GK1 · Room P103",
+          "tasks": "No open tasks due in this period.",
+          "notes": "2 shared notes: Optics — Refraction schematic and lecture slides (.pdf)."
+        }
+      }
     },
-    "you": {
-      "title": "Shared list, personal checkmarks.",
-      "body": "Ticking off homework, pinning what matters and archiving what's done only changes your own view. Nobody sees what you've finished, and you can't mess up anyone else's list.",
+    "tasks": {
+      "eyebrow": "Tasks",
+      "title": "Shared by the class. Tracked for yourself.",
+      "lede": "Homework, Dalton assignments, and exams live in one structured list. One person adds a task with files; everyone checks it off, pins priorities, or archives it at their own pace.",
+      "feature_1_title": "Duplicate warnings before clutter starts",
+      "feature_1_body": "If someone already entered tomorrow’s Math homework, Olauda flags it before a second copy appears.",
+      "feature_2_title": "Board photos, PDFs, and Office slides",
+      "feature_2_body": "Any classmate with permission can drop extra photos or sheets onto an existing task. Word, PowerPoint, and Excel files convert to PDF for instant viewing.",
+      "feature_3_title": "Auto-archive & moderator remarks",
+      "feature_3_body": "Checked tasks can archive themselves on the due date, while moderators add highlighted remarks without overwriting the original post.",
+      "scope_label": "Task course filter",
+      "scope_mine": "My courses",
+      "scope_all": "All",
+      "hide_completed": "Hide completed",
+      "other_course": "Other course",
+      "pin_action": "Pin task",
+      "remark_label": "Remark",
+      "types": {
+        "exam": "Exam",
+        "homework": "Homework"
+      },
       "items": {
-        "checks": {
-          "title": "Ticked off, pinned, archived",
-          "body": "Your progress, kept to yourself. Finished tasks move out of the way when you want them to."
+        "bio": {
+          "subject": "Biology LK1",
+          "title": "Genetics & Meiosis",
+          "due": "Thu · P 1–2",
+          "remark": "Focus on mitosis vs. meiosis comparison diagrams",
+          "note_hint": "2 course notes linked"
         },
-        "courses": {
-          "title": "Only your courses",
-          "body": "In Abitur year groups everyone picks their courses once. Lessons, tasks and notes from the others stay hidden."
+        "math": {
+          "subject": "Mathematics GK2",
+          "title": "Worksheet p. 42, nos. 1–4",
+          "due": "Tomorrow"
+        },
+        "german": {
+          "subject": "German GK1",
+          "title": "Read Act II and annotate monologue",
+          "due": "Fri"
+        },
+        "chem": {
+          "subject": "Chemistry LK2",
+          "title": "Titration lab protocol",
+          "due": "Thu"
         }
       }
     },
-    "specimen": {
-      "label": "Example task list",
-      "only_mine": "Only mine",
-      "all": "All",
-      "hidden": "{count} task from other courses hidden | {count} tasks from other courses hidden",
-      "mark_done": "Mark “{title}” as done",
-      "rows": {
-        "essay": "First draft of the essay",
-        "test": "Test: quadratic functions",
-        "lab": "Lab report, titration",
-        "reading": "Read chapter 4",
-        "worksheet": "Worksheet, page 34"
+    "notes": {
+      "eyebrow": "Notes",
+      "title": "Missed a lesson. Never missed the board.",
+      "lede": "Notes turns class photos, summaries, and handouts into a shared library organized by course and topic. Parallel Abitur courses at the same level can even share one shelf.",
+      "study_banner": {
+        "kicker": "Exam Study Shortcut",
+        "title": "Biology Exam is on Thursday — jump straight to your Genetics & Cell Biology notes",
+        "action": "Focus Biology notes",
+        "action_reset": "Show all subjects"
+      },
+      "filter_label": "Filter notes by topic",
+      "topics": {
+        "all": "All topics",
+        "genetics": "Genetics",
+        "cell_biology": "Cell Biology",
+        "optics": "Optics",
+        "analysis": "Analysis"
+      },
+      "cards": {
+        "n1": {
+          "subject": "Biology",
+          "shelf": "Shared shelf: LK1 & LK2",
+          "lesson": "Mon · Period 1–2",
+          "title": "Meiosis & Crossing-over",
+          "excerpt": "Full blackboard sequence from prophase I through recombination, plus practice questions from LK2.",
+          "files": "3 photos · 1 PDF"
+        },
+        "n2": {
+          "subject": "Biology",
+          "shelf": "Shared shelf: LK1 & LK2",
+          "lesson": "Last Thu · Period 3",
+          "title": "Organelles & Membrane Transport",
+          "excerpt": "Annotated cell diagram and summary table for active vs. passive transport.",
+          "files": "2 photos · summary.docx"
+        },
+        "n3": {
+          "subject": "Physics",
+          "shelf": "GK1",
+          "lesson": "Tue · Period 5",
+          "title": "Optics — Refraction & Snell’s Law",
+          "excerpt": "Worked prism example and measured angles from the demonstration bench.",
+          "files": "1 photo · slides.pdf"
+        },
+        "n4": {
+          "subject": "Mathematics",
+          "shelf": "GK2",
+          "lesson": "Fri · Period 3–4",
+          "title": "Area Between Two Curves",
+          "excerpt": "Step-by-step integral setup when graphs cross inside the interval.",
+          "files": "4 photos"
+        }
+      },
+      "footnote_1": "Up to 24 collaborative files per note",
+      "footnote_2": "Linked directly to timetable lessons and exam cards"
+    },
+    "reality": {
+      "eyebrow": "04 · Built for real classes",
+      "title": "Quiet infrastructure that keeps thirty people synced.",
+      "lede": "No noisy feeds, no real-name directories, and no waiting for school IT to install anything.",
+      "sync": {
+        "title": "Entered once, live everywhere",
+        "body": "When a moderator posts a room change or new exam, every open device in the group updates live. Four roles and fourteen permissions let your class decide who can edit what.",
+        "trigger_btn": "Post room change",
+        "reset_btn": "Undo change",
+        "lesson": "Tue · Math GK",
+        "roles_label": "Roles:",
+        "role_owner": "Owner",
+        "role_admin": "Admin",
+        "role_mod": "Moderator",
+        "role_member": "Member"
+      },
+      "privacy": {
+        "title": "Pseudonyms by default",
+        "body": "Classmates never see your real name or email address. Every account gets a generated two-word alias inside groups, and invites run through single-use 7-day links or QR codes.",
+        "invite_meta": "Single-use · 7 days"
+      },
+      "search": {
+        "title": "Command search & quiet announcements",
+        "body": "Press ⌘K to jump across tasks, archived homework, note text, lessons, and actions. Important notices sit as a single dismissible bar—never a spammy chat.",
+        "q_bio": "Biology",
+        "q_room": "B204",
+        "q_optics": "Optics",
+        "results": {
+          "biology": {
+            "query": "biology",
+            "category": "Exam · Thu, Period 1–2",
+            "title": "Genetics & Meiosis (Biology LK1)",
+            "meta": "2 attached files · 2 related course notes"
+          },
+          "b204": {
+            "query": "b204",
+            "category": "Schedule Change · Today",
+            "title": "Mathematics GK2 moved A104 → B204",
+            "meta": "Period 3–4 · 09:50–11:20"
+          },
+          "optics": {
+            "query": "optics",
+            "category": "Note · Physics GK1",
+            "title": "Optics — Refraction & Snell’s Law",
+            "meta": "Linked to Tue Period 5 · slides.pdf"
+          }
+        }
+      },
+      "assistant": {
+        "title": "Connect your AI assistant, safely",
+        "safety_badge": "Read & consented write · Never deletes",
+        "body": "Plug Olauda into assistants such as Claude via MCP. Ask what’s due this week, look up a room change, or draft a task—under strict member permissions that can never delete anything.",
+        "prompt": "“What’s due before Friday?”",
+        "answer": "Biology Exam on Thursday Period 1–2 (2 notes attached), plus Math Worksheet p. 42 tomorrow in moved room B204.",
+        "security_title": "Passkeys, 2FA & Google",
+        "security_body": "Sign in with a passkey, Google, or a password protected by two-factor authentication and active session controls."
       }
     },
-    "setup": {
-      "title": "Ready in four steps",
-      "steps": {
-        "create": {
-          "title": "Create a group",
-          "body": "Pick a standard group for a class that has every lesson together, or an Abitur group for the course system."
+    "trust": {
+      "items": {
+        "free": {
+          "figure": "€0",
+          "label": "Free for every class",
+          "body": "No student tier, no pro paywall, and no features held back for paying schools."
         },
-        "timetable": {
-          "title": "Enter the timetable",
-          "body": "Periods, breaks and lessons, once for everyone. Each day can have its own break plan."
+        "ads": {
+          "figure": "0",
+          "label": "Ads or tracking profiles",
+          "body": "No ad networks, no behavioral profiling, and no selling attention to pay the server bill."
         },
-        "invite": {
-          "title": "Invite your class",
-          "body": "Share the invite link or let people scan the QR code. You can revoke links at any time."
+        "germany": {
+          "figure": "DE",
+          "label": "Hosted in Germany",
+          "body": "Servers run in Germany under GDPR, with one-click ZIP data export and permanent self-deletion."
         },
-        "courses": {
-          "title": "Everyone picks their courses",
-          "body": "Each member chooses their own once. From then on, they only see what concerns them."
+        "direct": {
+          "figure": "2 min",
+          "label": "No school IT required",
+          "body": "Create a group, share the invite link or QR code, and start organizing with your class today."
         }
       }
     },
     "faq": {
-      "title": "Before you sign up",
+      "eyebrow": "Questions",
+      "title": "What classes usually ask before switching.",
+      "contact_prefix": "Still unsure about something? Write to",
       "items": [
         {
-          "q": "Does it cost anything?",
-          "a": "No. There's no subscription, no premium tier and no advertising. Everyone gets the whole thing."
+          "q": "Do our teachers or the school administration need to approve this?",
+          "a": "No. A single student can create a group, enter the timetable, and send out invite links. It works for one class, a friend group, or an entire Abitur year."
         },
         {
-          "q": "Does our school or our teachers need to take part?",
-          "a": "No. Anyone can create a group for their class or year group and invite the others. The school doesn't need to set anything up."
+          "q": "Does it support both Grades 1–10 and Abitur course systems?",
+          "a": "Yes. Standard groups cover Grades 1–10 with shared class lessons and electives. Abitur groups model full upper-school schedules with GK, LK, and ZK courses—where everyone picks their own courses right on the timetable."
         },
         {
-          "q": "Who can see what I enter?",
-          "a": "Tasks, notes, the timetable and announcements are visible to members of the group. Your checkmarks and pins are visible only to you."
+          "q": "How does Olauda stay free without ads?",
+          "a": "Olauda is a private, non-commercial project built and run out of Berlin. There are no ads, subscriptions, or data brokers—just straightforward infrastructure funded privately."
         },
         {
-          "q": "Where is my data stored?",
-          "a": "On servers in Germany. Attachments and emails go through a few service providers, all of which are listed in the privacy policy."
+          "q": "Who can see my real name, email, or completed tasks?",
+          "a": "No one in your class. Members appear under generated two-word pseudonyms like “quiet-falcon”, and your checkmarks, pins, and archived tasks belong strictly to your account. Accounts require you to be at least 16, and you can export your data as a ZIP or delete your account permanently anytime."
         },
         {
-          "q": "How do I keep my account safe?",
-          "a": "Sign in with a password, Google or a passkey, and turn on two-factor authentication with any authenticator app. You can see every device you're signed in on and sign them out."
-        },
-        {
-          "q": "I'm under 16. Can I use Olauda?",
-          "a": "No. Olauda is for people aged 16 and over. You confirm that you are at least 16 when you sign up."
-        },
-        {
-          "q": "Can I take my data with me, or delete it?",
-          "a": "Both, whenever you like. Your account settings export everything as a ZIP file, and you can delete your account there yourself."
+          "q": "Can everyone mess up the timetable or delete other people’s notes?",
+          "a": "Only if the group allows it. The group owner can set separate role thresholds—Everyone, Moderators, or Admins—for editing the timetable, posting schedule changes, creating tasks or notes, and editing others’ entries."
         }
-      ],
-      "more": "Anything else? Write to {email}."
+      ]
     },
     "closing": {
-      "title": "Bring your class along.",
-      "body": "Create an account, set up a group and send your class the link. That's all it takes."
+      "eyebrow": "Ready when your class is",
+      "title": "Leave the chaos in the chat.",
+      "lede": "Set up a Standard or Abitur group in two minutes, send your class the invite link, and keep every lesson, task, and note in one calm place."
     }
   },
   "features": {
-    "title": "Everything Olauda does",
-    "lede": "A complete list, including the limits. If something's missing here, Olauda doesn't do it yet.",
-    "index_label": "Sections",
-    "sections": {
-      "tasks": {
-        "title": "Tasks",
-        "body": "Homework, exams and Dalton assignments for the whole group live in one list. Someone adds a task once, and everyone has it. If the same task already exists, you're asked before a duplicate appears.",
+    "eyebrow": "Product Atlas",
+    "title": "Everything wired for how school actually works.",
+    "lede": "Eight focused modules built around classes, courses, and real school weeks—nothing generic bolted on.",
+    "index_label": "Feature chapters",
+    "chapters": {
+      "overview": {
+        "label": "Overview",
+        "title": "Today at a glance, without opening five tabs.",
+        "body": "Overview brings the current moment forward: what is due next, what lesson starts soon, and whether anything changed in your rooms today.",
         "items": [
-          ["Types", "Homework, exams and, if your group uses it, Dalton"],
-          ["Details", "Title, subject, course, due date and a description with formatting"],
-          ["Attachments", "Photos up to 2 MB, PDF, Word, PowerPoint and Excel files up to 5 MB"],
-          ["Remarks", "One shared remark per task, for whoever is allowed to write it"],
-          ["Filters", "By type and subject, with completed and archived tasks hidden if you like"],
-          ["Personal", "Tick off, pin and archive without changing anyone else's list"]
+          {
+            "title": "Next lesson card",
+            "detail": "Shows your current or upcoming lesson with room number and period time, filtered to your own courses."
+          },
+          {
+            "title": "Top three open tasks",
+            "detail": "Pinned priorities stay on top followed by your nearest deadlines, ready to check off or swipe to archive."
+          },
+          {
+            "title": "Weekly schedule changes",
+            "detail": "Surfaces every room swap, substitution, moved block, or canceled period affecting the current week."
+          },
+          {
+            "title": "Holiday countdown",
+            "detail": "Tracks upcoming regional public holidays and school breaks automatically for your federal state."
+          }
         ]
       },
-      "timetable": {
-        "title": "Timetable",
-        "body": "The timetable is set up once for the group and looks the same for everyone, except that each member sees only their own courses. Changes are entered for a single week and show up straight away.",
+      "tasks": {
+        "label": "Tasks",
+        "title": "Shared class entries, personal completion.",
+        "body": "Whether it’s daily homework, Dalton self-study, or a major exam, one entry serves the whole course while everyone manages their own progress.",
         "items": [
-          ["Views", "The whole week on large screens, one day at a time on phones"],
-          ["Changes", "Cancellations, substitutions, room changes and moved lessons"],
-          [
-            "Highlight",
-            "The running or next lesson stands out, and on phones a marker shows the current time"
-          ],
-          ["Free periods", "Shown with their length, with breaks counted in if you prefer"],
-          ["Editor", "Lessons, rooms and lengths, with undo and redo"],
-          ["Day plan", "Start time, lesson length and breaks, separately for every weekday"]
+          {
+            "title": "Homework, Dalton, and Exams",
+            "detail": "Distinct task types keep daily exercises separate from Dalton assignments and upcoming exams."
+          },
+          {
+            "title": "Personal checkmarks & pins",
+            "detail": "Checking off, pinning, or archiving a task only changes your own view and syncs across your devices."
+          },
+          {
+            "title": "Collaborative files & Office previews",
+            "detail": "Classmates can add extra photos, PDFs, or .docx/.pptx/.xlsx documents. Office files convert to PDF automatically for instant viewing."
+          },
+          {
+            "title": "Duplicate warnings & remarks",
+            "detail": "Warns before a duplicate task for the same course and date is posted, and lets moderators add highlighted remarks."
+          },
+          {
+            "title": "Embedded course notes",
+            "detail": "Task and exam detail pages display recent class notes from the same course so study material sits right next to the deadline."
+          },
+          {
+            "title": "Auto-archiving",
+            "detail": "Choose in Account Settings whether checked tasks archive immediately, on their date, or stay visible until you swipe them away."
+          }
+        ]
+      },
+      "schedule": {
+        "label": "Schedule",
+        "title": "A timetable that knows which courses you actually take.",
+        "body": "Configure periods, lesson lengths, and breaks once—including per-day break overrides—and let every student see only their own week.",
+        "items": [
+          {
+            "title": "Personalized Free Periods",
+            "detail": "Lessons from courses you don’t attend disappear when filtering to your courses, turning gaps into clear Free Periods."
+          },
+          {
+            "title": "Live Now Marker",
+            "detail": "On mobile, a live blue progress line moves down today’s schedule showing remaining minutes in the running lesson or break."
+          },
+          {
+            "title": "Five-day, day, and month views",
+            "detail": "Desktop displays the full week grid; phones offer swipeable days plus a zoomable month view with exam and task counts."
+          },
+          {
+            "title": "Lesson detail pages",
+            "detail": "Open any lesson to inspect tasks due in that period and class notes linked to it, or add new ones prefilled."
+          },
+          {
+            "title": "Week-specific changes",
+            "detail": "Enter cancellations, room changes, subject substitutions, or moved periods without altering the base template."
+          },
+          {
+            "title": "Automatic regional holidays",
+            "detail": "Pick your country and federal state once; public holidays and school breaks update automatically across every view."
+          }
         ]
       },
       "notes": {
-        "title": "Notes",
-        "body": "What was covered in class, sorted by course: board photos, summaries, formulas and worksheets. Everyone in the group sees them, and unlike tasks they stay until someone deletes them.",
+        "label": "Notes",
+        "title": "A shared class library sorted by course and topic.",
+        "body": "Turn blackboard photos, scans, and lesson summaries into organized material that stays useful months later when finals roll around.",
         "items": [
-          [
-            "Details",
-            "Title, subject, course, optional topic and formatted text up to 10,000 characters"
-          ],
-          [
-            "Attachments",
-            "Photos, PDF, Word, PowerPoint and Excel files, up to 12 per person and 24 per note"
-          ],
-          [
-            "Lessons",
-            "Link a note to the lesson it was taken in, and open or add notes straight from the timetable"
-          ],
-          [
-            "Courses",
-            "Sorted into shelves per course; in Abitur groups, courses of the same level share their notes"
-          ],
-          ["Topics", "Group notes within a course by unit or chapter and filter by them"],
-          [
-            "Exam prep",
-            "Before an upcoming exam, a shortcut at the top takes you straight to that course's notes"
-          ]
+          {
+            "title": "Exam Study Shortcut",
+            "detail": "When an exam is coming up, Notes pins a direct link at the top of the library to jump straight to that course’s notes."
+          },
+          {
+            "title": "Shared Abitur shelves",
+            "detail": "In Abitur groups, parallel courses of the same subject and level (such as Bio LK1 and LK2) share one shelf with course tags."
+          },
+          {
+            "title": "Topic chips & lesson links",
+            "detail": "Tag notes by unit or topic for instant filtering, and link any note directly to the exact timetable lesson it came from."
+          },
+          {
+            "title": "Up to 24 files per note",
+            "detail": "Classmates with file permissions can keep adding clearer board photos, handouts, or slides onto an existing note."
+          }
         ]
       },
       "groups": {
-        "title": "Groups and roles",
-        "body": "A group is a class, a year group or a club. Whoever creates it owns it and decides what everyone else may do.",
+        "label": "Groups & Courses",
+        "title": "Built for one class or an entire upper-school year.",
+        "body": "Switch seamlessly between Standard and Abitur structures, onboard classmates in seconds, and keep moderation fair.",
         "items": [
-          [
-            "Group types",
-            "Standard groups for classes, Abitur groups with basic, advanced and additional courses"
-          ],
-          ["Invites", "Links and QR codes that expire after seven days and can be revoked"],
-          ["Roles", "Owner, admin, moderator and member"],
-          ["Permissions", "Fourteen of them, each set to the lowest role that may use it"],
-          ["Members", "Remove people, or ban them if they shouldn't come back"]
-        ]
-      },
-      "announcements": {
-        "title": "Announcements",
-        "body": "A school trip, an early finish, a moved exam: announcements appear at the top of the app for every member until they've read them.",
-        "items": [
-          ["Length", "Up to 160 characters, so they stay readable at a glance"],
-          ["Important", "Marked in red when it matters"],
-          ["Several at once", "Shown one after another, all dismissable in one go"]
+          {
+            "title": "Standard & Abitur modes",
+            "detail": "Support Grades 1–10 with class subjects and electives, or full Abitur years with GK, LK, ZK levels and optional Dalton mode."
+          },
+          {
+            "title": "Visual timetable course setup",
+            "detail": "Abitur students pick their course levels and click their actual lessons right on the weekly grid—resolving conflicts automatically."
+          },
+          {
+            "title": "Single-use 7-day invite links & QR",
+            "detail": "Every invite link works once and expires after seven days, with status tracking and instant revocation."
+          },
+          {
+            "title": "14 granular permissions",
+            "detail": "Owners configure separately who can edit the timetable, post changes, create tasks or notes, attach files, or mute and ban members."
+          }
         ]
       },
       "search": {
-        "title": "Search and shortcuts",
-        "body": "Press Ctrl K, or ⌘ K on a Mac, anywhere in the app. Type a few letters to jump to a page or start an action.",
+        "label": "Search & Sync",
+        "title": "Find anything with ⌘K. Stay synced live.",
+        "body": "Fast keyboard-first lookup across active and archived schoolwork, backed by live cross-device updates.",
         "items": [
-          ["Quick search", "Pages, settings, actions, tasks and notes in one list"],
-          ["New task", "Alt N"],
-          ["Switch group", "Ctrl G"]
+          {
+            "title": "Global command palette",
+            "detail": "Search active and archived tasks, note titles and bodies, lessons, subjects, pseudonyms, and app actions from one shortcut."
+          },
+          {
+            "title": "Live cross-device updates",
+            "detail": "Changes made by classmates stream live to open browsers and devices so nobody refreshes to see a room change."
+          },
+          {
+            "title": "Quiet announcements",
+            "detail": "Important class notices appear in a single dismissible banner and tuck neatly into the menu once read."
+          },
+          {
+            "title": "Phone & desktop ready",
+            "detail": "Responsive web app with light, dark, and system themes, plus native iOS and Android builds via Capacitor."
+          }
         ]
       },
-      "account": {
-        "title": "Account and security",
-        "body": "Your account is protected by a confirmed email address, optional two-factor authentication and an overview of every device you're signed in on.",
+      "assistant": {
+        "label": "AI Assistants",
+        "title": "Bring your assistant via MCP—with hard safety rails.",
+        "body": "Connect Olauda in assistants such as Claude using your personal connector link under Account Settings → Security.",
         "items": [
-          ["Sign in", "Password, Google or passkey"],
-          ["Two-factor", "Any authenticator app, with recovery codes as a backup"],
-          ["Devices", "See where you're signed in and sign out remotely"],
-          ["Your data", "Export everything as a ZIP file at any time"],
-          ["Deleting", "Delete your account yourself, without asking anyone"],
-          ["Settings", "Light, dark or system theme, German or English"]
+          {
+            "title": "Read across your whole school week",
+            "detail": "Assistants can read your groups, schedule, holidays, announcements, tasks, and notes—including links to attached files."
+          },
+          {
+            "title": "Consented, rate-limited writes",
+            "detail": "If you grant write consent, an assistant can add or update tasks and notes, check them off, or update your course picks."
+          },
+          {
+            "title": "Can never delete anything",
+            "detail": "By design, no AI assistant tool can delete tasks, notes, or groups, upload files, or touch account and member settings."
+          },
+          {
+            "title": "Disconnect in one click",
+            "detail": "Every connected assistant appears in Security settings and can be disconnected immediately anytime."
+          }
+        ]
+      },
+      "security": {
+        "label": "Privacy & Security",
+        "title": "Strict separation between identity and classroom.",
+        "body": "Designed from day one so students don’t have to trade personal data or real names to organize their school week.",
+        "items": [
+          {
+            "title": "Two-word member pseudonyms",
+            "detail": "Generated aliases identify authors inside groups so classmates never see each other’s real names or email addresses."
+          },
+          {
+            "title": "Passkeys, 2FA & session control",
+            "detail": "Sign in with WebAuthn passkeys, Google, or a password with TOTP two-factor authentication and per-device session revocation."
+          },
+          {
+            "title": "Hosted in Germany",
+            "detail": "Core application servers run on Hetzner in Germany, with zero ad networks or third-party tracking cookies."
+          },
+          {
+            "title": "GDPR export & self-delete",
+            "detail": "Download a complete machine-readable ZIP archive of your data or permanently delete your account whenever you choose."
+          }
         ]
       }
     }
   },
   "about": {
-    "title": "Why Olauda exists",
-    "lede": "Homework used to get lost in long message threads. You found out about a canceled lesson at the classroom door. Olauda is the one place where all of it gets written down once.",
+    "eyebrow": "About Olauda",
+    "title": "Built because school deserves better than a group chat.",
+    "lede": "A private, independent project from Berlin focused on one problem: structuring school information so classes stay organized without noise.",
     "story": {
-      "title": "Built one real need at a time",
-      "body": "It started with a shared homework list. Invite links, roles, a timetable editor, courses for Abitur year groups, Dalton support and shared class notes followed, each because a class actually needed it. Nothing was added to fill a feature list."
+      "title": "Why it started",
+      "p1": "Every class tries the same workarounds: a WhatsApp or Signal group for homework, screenshots of PDF timetables buried in the camera roll, and last-minute pleas for board photos the night before an exam. Chat apps are great for talking—they are terrible at keeping track of courses, rooms, and deadlines.",
+      "p2": "Olauda treats school data as first-class structure. When lessons, tasks, and class notes understand courses and dates, thirty students can share the work of keeping everything current while each person sees only what matters to them."
     },
     "principles": {
-      "title": "What we won't do",
+      "eyebrow": "Non-negotiables",
+      "title": "What stays off the table.",
       "items": [
-        ["Charge you", "No subscriptions, no premium tier. Everyone gets the whole product."],
-        ["Show you ads", "There's no advertising, and there won't be."],
-        [
-          "Sell your data",
-          "We collect what the service needs to run and nothing else. Passwords are only stored as a hash."
-        ],
-        [
-          "Add clutter",
-          "Every feature has to solve a real problem at school. Whatever doesn't gets cut."
-        ]
+        {
+          "refusal": "Advertising and tracking profiles",
+          "detail": "Homepage visits are counted with self-hosted Umami without cookies, and the app itself carries zero ad scripts or trackers."
+        },
+        {
+          "refusal": "Paywalls for basic class tools",
+          "detail": "Exams, notes, timetable personalization, and collaborative file previews are free for every student and every group."
+        },
+        {
+          "refusal": "Exposing real names to classmates",
+          "detail": "Generated two-word pseudonyms keep group work accountable without turning your profile into a public directory."
+        },
+        {
+          "refusal": "Waiting on school bureaucracy",
+          "detail": "No contracts, no teacher onboarding, and no IT department tickets. Any class can set up a group in minutes."
+        },
+        {
+          "refusal": "Locking your data inside",
+          "detail": "Export your data as a ZIP archive or permanently delete your account whenever you want, straight from Account Settings."
+        }
       ]
     },
     "team": {
-      "title": "Who runs it",
-      "body": "Olauda is an independent project, built and run by a small team in its spare time. There's no company and no investor behind it. Want to help, or have an idea? We'd like to hear it."
+      "title": "Behind the project",
+      "body": "Olauda is designed, built, and operated privately out of Berlin. Questions, bug reports, and ideas from students always get read."
     }
   },
   "contact": {
-    "title": "Get in touch",
-    "lede": "Questions, bugs, ideas for new features: we read everything and reply as soon as we can.",
-    "email_label": "Email",
+    "eyebrow": "Contact",
+    "title": "Write directly.",
+    "lede": "Questions from your class, ideas for a new feature, or something broken in your timetable—reach out anytime.",
+    "email_label": "Direct email",
     "channels": {
       "discord": {
-        "title": "Discord",
-        "body": "Talk to other people using Olauda, share ideas and reach us directly.",
-        "link": "Join the server"
+        "title": "Discord community",
+        "body": "Follow upcoming changes, ask quick questions, and share feedback with other classes.",
+        "link": "Open Discord"
       },
       "status": {
         "title": "System status",
-        "body": "Check whether something is down before you write to us.",
+        "body": "Check live availability and past incident reports across the web app, auth server, and API.",
         "link": "View status"
       },
       "bugs": {
-        "title": "Found a bug?",
-        "body": "Tell us what you did, what you expected and what happened instead. A screenshot helps."
+        "title": "Bug reports & ideas",
+        "body": "Include your browser or device and what happened—either by email above or directly inside the Discord server."
       }
     }
   },
   "not_found": {
     "title": "Free period.",
-    "body": "This page doesn't exist. Maybe it was moved, or the link has a typo.",
-    "link": "Back to the Homepage"
+    "body": "Nothing is scheduled at this address. Check the URL or head back to the homepage.",
+    "link": "Back to homepage"
   },
   "server_error": {
-    "title": "Lesson cancelled.",
-    "body": "This page can’t be shown right now. Try again in a moment.",
-    "link": "Back to the Homepage"
+    "title": "Lesson canceled.",
+    "body": "Something went wrong while loading this page. Try again in a moment or return to the homepage.",
+    "link": "Back to homepage"
   },
   "cookie": {
-    "text": "We only use cookies the site needs to work. We count visits with Umami, without cookies or profiles.",
-    "link": "Privacy policy",
-    "dismiss": "Okay"
+    "text": "Only essential cookies for language and appearance. Visits are counted with Umami without cookies.",
+    "link": "Privacy Policy",
+    "dismiss": "Got it"
   },
   "footer": {
-    "tagline": "Homework and timetable changes, shared with your class.",
-    "product": "Olauda",
+    "tagline": "Schedule, tasks, and class notes structured around your courses—not buried in a group chat.",
+    "product": "Product",
+    "status": "Status",
+    "community": "Community",
     "legal": "Legal",
     "imprint": "Imprint",
-    "privacy": "Privacy",
-    "terms": "Terms",
-    "status": "Status",
-    "rights": "© {year} Olauda"
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "colophon": "Built in Berlin · Private, non-commercial project"
   }
 }

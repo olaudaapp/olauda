@@ -1,26 +1,37 @@
 <script setup lang="ts">
+import { ArrowRight } from '@lucide/vue';
+
 const { t } = useI18n();
 const appLinks = useAppLinks();
 </script>
 
 <template>
-  <section class="page pt-section pb-[clamp(4rem,2rem+6vw,8rem)]">
-    <!-- Inverted like the highlighted lesson in the timetable: this is what comes next. -->
-    <div
-      class="flex flex-col gap-10 rounded-3xl bg-action px-6 py-12 text-on-action sm:px-12 sm:py-16 lg:flex-row lg:items-end lg:justify-between lg:px-16 lg:py-20"
-    >
-      <div class="max-w-xl">
-        <h2 class="text-display">{{ t('home.closing.title') }}</h2>
-        <p class="mt-6 text-lede text-on-action-muted">{{ t('home.closing.body') }}</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <BaseButton :href="appLinks.register" target="_self" variant="inverse" size="lg">
-          {{ t('common.register') }}
-        </BaseButton>
-        <BaseButton :href="appLinks.login" target="_self" variant="inverse-ghost" size="lg">
-          {{ t('common.login') }}
-        </BaseButton>
+  <section class="relative overflow-hidden bg-stage-ink py-(--spacing-section) text-on-ink">
+    <div class="page relative z-10">
+      <div class="max-w-3xl">
+        <p class="text-xs font-semibold tracking-[0.08em] text-ink-accent uppercase">
+          {{ t('home.closing.eyebrow') }}
+        </p>
+        <h2 class="mt-4 text-display text-on-ink">
+          {{ t('home.closing.title') }}
+        </h2>
+        <p class="mt-5 max-w-xl text-lede text-on-ink-muted">
+          {{ t('home.closing.lede') }}
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <BaseButton :href="appLinks.register" variant="inverted" size="lg" :icon="ArrowRight">
+            {{ t('common.create_account') }}
+          </BaseButton>
+          <BaseButton :href="appLinks.login" variant="inverted-ghost" size="lg">
+            {{ t('common.sign_in') }}
+          </BaseButton>
+        </div>
       </div>
     </div>
+
+    <BrandLogo
+      class="pointer-events-none absolute -right-24 -bottom-24 size-[26rem] text-white opacity-[0.045] md:-right-16 md:-bottom-28 md:size-[34rem]"
+    />
   </section>
 </template>

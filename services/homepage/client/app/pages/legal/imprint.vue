@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { CONTACT_EMAIL } from '~/utils/site';
+
 const { t } = useI18n();
 
 useSeoMeta({
@@ -11,28 +13,25 @@ useSeoMeta({
 <template>
   <LegalPage :title="t('legal.imprint.title')" :description="t('legal.imprint.description')">
     <LegalSection :title="t('legal.imprint.responsible')">
-      <address class="not-italic text-on-ghost-muted leading-[1.8] text-base">
+      <address class="text-base leading-[1.8] text-on-ghost-muted not-italic">
         Olauda<br />
         Deniz Keskin<br />
         Berlin<br />
-        Germany
+        {{ t('common.country_germany') }}
       </address>
     </LegalSection>
 
     <LegalSection :title="t('legal.imprint.contact')">
-      <p class="text-on-ghost-muted leading-[1.7] m-0">
+      <p class="m-0 leading-[1.7] text-on-ghost-muted">
         {{ t('legal.imprint.contact_label') }}
-        <a
-          href="mailto:contact@olauda.com"
-          class="text-on-ghost underline hover:no-underline transition-all"
-        >
-          contact@olauda.com
+        <a :href="`mailto:${CONTACT_EMAIL}`" class="link font-medium text-on-ghost">
+          {{ CONTACT_EMAIL }}
         </a>
       </p>
     </LegalSection>
 
     <LegalSection :title="t('legal.imprint.disclaimer.title')">
-      <p class="text-on-ghost-muted leading-[1.7] m-0">
+      <p class="m-0 leading-[1.7] text-on-ghost-muted">
         {{ t('legal.imprint.disclaimer.text') }}
       </p>
     </LegalSection>

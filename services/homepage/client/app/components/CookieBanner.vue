@@ -11,20 +11,20 @@ const dismissed = useCookie<boolean>('cookie_notice_dismissed', { maxAge: 60 * 6
       v-if="!dismissed"
       role="region"
       :aria-label="t('cookie.link')"
-      class="fixed inset-x-4 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.25rem)] z-(--z-notice) flex items-center gap-4 rounded-3xl bg-action py-2 pr-2 pl-5 text-label text-on-action shadow-menu sm:right-auto sm:max-w-md md:bottom-4 md:left-4"
+      class="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-(--z-notice) flex items-center gap-4 rounded-3xl border border-ghost-border bg-glass py-2.5 pr-2.5 pl-5 text-label text-on-ghost shadow-menu backdrop-blur-xl sm:right-auto sm:left-4 sm:max-w-md"
     >
       <p class="flex-1">
         {{ t('cookie.text') }}
         <NuxtLink
           :to="localePath('legal-privacy-policy')"
-          class="link whitespace-nowrap decoration-on-action-muted"
+          class="link whitespace-nowrap text-on-ghost"
         >
           {{ t('cookie.link') }}
         </NuxtLink>
       </p>
       <button
         type="button"
-        class="h-9 shrink-0 cursor-pointer rounded-full bg-canvas px-4 font-medium text-on-ghost transition-opacity hover:opacity-85"
+        class="h-9 shrink-0 cursor-pointer rounded-full bg-action px-4 font-medium text-on-action transition-colors hover:bg-action-hover"
         @click="dismissed = true"
       >
         {{ t('cookie.dismiss') }}

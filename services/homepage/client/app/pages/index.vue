@@ -9,8 +9,12 @@ useSeoMetaWithI18n({
 
 <template>
   <HomeHero />
-  <HomeLayers />
-  <HomeSetup />
-  <HomeQuestions />
+  <HomeThesis />
+  <HomePillarSchedule />
+  <HomePillarTasks />
+  <HomePillarNotes />
+  <HomeClassReality />
+  <HomeTrust />
+  <HomeFaq />
   <HomeClosing />
 </template>

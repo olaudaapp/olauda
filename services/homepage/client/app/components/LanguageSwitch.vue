@@ -1,24 +1,26 @@
 <script setup lang="ts">
-const { t, locales, locale } = useI18n();
+const { locale, locales, t } = useI18n();
 const switchLocalePath = useSwitchLocalePath();
 </script>
 
 <template>
-  <nav class="flex items-center gap-4" :aria-label="t('common.language')">
+  <nav
+    :aria-label="t('nav.language')"
+    class="inline-flex items-center gap-0.5 rounded-full border border-ghost-border bg-surface-subtle p-1"
+  >
     <NuxtLink
-      v-for="option in locales"
-      :key="option.code"
-      :to="switchLocalePath(option.code)"
-      :lang="option.language"
-      :aria-current="locale === option.code ? 'true' : undefined"
-      class="text-[0.8125rem] transition-colors"
+      v-for="item in locales"
+      :key="item.code"
+      :to="switchLocalePath(item.code)"
+      :aria-current="locale === item.code ? 'true' : undefined"
+      class="inline-flex h-7 items-center rounded-full px-3 text-xs font-medium transition-colors duration-(--duration-hover)"
       :class="
-        locale === option.code
-          ? 'font-medium text-on-ghost'
-          : 'text-on-ghost-subtle hover:text-on-ghost'
+        locale === item.code
+          ? 'bg-surface text-on-ghost shadow-input'
+          : 'text-on-ghost-muted hover:text-on-ghost'
       "
     >
-      {{ option.name }}
+      {{ item.name }}
     </NuxtLink>
   </nav>
 </template>
