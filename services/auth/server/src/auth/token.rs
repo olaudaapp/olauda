@@ -3,7 +3,10 @@ use crate::{
         account::{IpLocation, SessionInfo},
         client::ClientInfo,
         keys::SigningKey,
-        tokens::{ACCESS_TOKEN_TTL, ACCESS_TOKEN_TYPE, AccessClaims, now_secs},
+        tokens::{
+            ACCESS_TOKEN_TTL, ACCESS_TOKEN_TYPE, AccessClaims, AgentAccessClaims,
+            FIRST_PARTY_CLIENT_IDS, agent_scope, now_secs,
+        },
     },
     config::{REFRESH_REUSE_GRACE, REFRESH_TOKEN_TTL, chrono_ttl},
     error::AppError,
@@ -32,8 +35,14 @@ pub const SESSION_REVOKED: RevokeReason = "session_revoked";
 /// An authorization code came back after it was redeemed, so the session it
 /// started may be in the wrong hands (RFC 6749 section 4.1.2).
 pub const CODE_REUSE: RevokeReason = "code_reuse";
+/// The user disconnected an AI assistant.
+pub const AGENT_DISCONNECTED: RevokeReason = "agent_disconnected";
 const SESSION_LIMIT: RevokeReason = "session_limit";
+/// Sessions of the Olauda apps; assistants are counted on their own.
 const MAX_SESSIONS_PER_USER: i64 = 10;
+/// Assistants connected at once. Connecting one more disconnects the one
+/// used least recently.
+const MAX_AGENTS_PER_USER: i64 = 10;
 
 /// Why a refresh bought no new session. Each one signs the client out, so the
 /// reason is logged for whoever has to explain an unexpected sign-out.
@@ -64,6 +73,17 @@ pub struct IssueTokenParams<'a> {
     pub client_id: &'a str,
     pub client: &'a ClientInfo,
     pub origin: SessionOrigin,
+    pub access: Access,
+}
+
+/// What the access tokens of a session open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Access {
+    /// The Olauda apps: the whole API, as far as the user may go.
+    App,
+    /// An AI assistant: only the API's MCP endpoint, as far as the user
+    /// granted it.
+    Agent { may_write: bool },
 }
 
 /// Whether a token pair starts a session or continues one.
@@ -119,6 +139,7 @@ pub struct TokenService {
     signing_key: SigningKey,
     issuer: String,
     audience: String,
+    agent_audience: String,
     geoip_url: String,
     http: reqwest::Client,
 }
@@ -126,8 +147,14 @@ pub struct TokenService {
 /// A session is a token family, not a row: parallel refreshes leave unused
 /// sibling tokens behind, and counting those would evict real sessions.
 /// Families are ranked by their newest token, which every refresh renews,
-/// so the least recently used sessions go first.
-async fn make_room_for_new_session(conn: &mut PgConnection, user_id: Uuid) -> Result<(), AppError> {
+/// so the least recently used sessions go first. The apps and the assistants
+/// are counted apart, so connecting assistants never signs out a device.
+async fn make_room_for_new_session(
+    conn: &mut PgConnection,
+    user_id: Uuid,
+    client_id: &str,
+    access: Access,
+) -> Result<(), AppError> {
     // The account's row lock makes parallel sign-ins take turns, so each one
     // counts the sessions the one before it started.
     sqlx::query!(
@@ -136,6 +163,23 @@ async fn make_room_for_new_session(conn: &mut PgConnection, user_id: Uuid) -> Re
     )
     .fetch_optional(&mut *conn)
     .await?;
+
+    let (first_party, limit) = match access {
+        Access::App => (true, MAX_SESSIONS_PER_USER),
+        Access::Agent { .. } => {
+            // An assistant keeps one session: connecting it again replaces it.
+            sqlx::query!(
+                r#"UPDATE refresh_tokens SET revoked_at = now(), revoked_reason = $1
+                   WHERE user_id = $2 AND client_id = $3 AND revoked_at IS NULL"#,
+                SESSION_LIMIT,
+                user_id,
+                client_id,
+            )
+            .execute(&mut *conn)
+            .await?;
+            (false, MAX_AGENTS_PER_USER)
+        }
+    };
 
     sqlx::query!(
         r#"UPDATE refresh_tokens
@@ -148,13 +192,16 @@ async fn make_room_for_new_session(conn: &mut PgConnection, user_id: Uuid) -> Re
                    AND revoked_at IS NULL
                    AND used_at IS NULL
                    AND expires_at > now()
+                   AND (client_id = ANY($4)) = $5
                  GROUP BY family_id
                  ORDER BY max(last_used_at) DESC
                  OFFSET $3
              )"#,
         SESSION_LIMIT,
         user_id,
-        MAX_SESSIONS_PER_USER - 1,
+        limit - 1,
+        &FIRST_PARTY_CLIENT_IDS as &[&str],
+        first_party,
     )
     .execute(conn)
     .await?;
@@ -198,6 +245,7 @@ impl TokenService {
             signing_key: state.config.signing_keys.active().clone(),
             issuer: state.config.issuer.clone(),
             audience: state.config.api_origin.clone(),
+            agent_audience: state.config.mcp_resource(),
             geoip_url: state.config.geoip_service_url.clone(),
             http: state.http.clone(),
         }
@@ -215,7 +263,7 @@ impl TokenService {
                 authenticated_at,
                 browser_session_id,
             } => {
-                make_room_for_new_session(&mut *conn, p.user_id).await?;
+                make_room_for_new_session(&mut *conn, p.user_id, p.client_id, p.access).await?;
                 (Uuid::new_v4(), None, authenticated_at, browser_session_id)
             }
             SessionOrigin::Rotation {
@@ -252,8 +300,17 @@ impl TokenService {
         .execute(&mut *conn)
         .await?;
 
-        let access_token =
-            self.sign_access(p.user_id, p.email, p.client_id, family_id, authenticated_at)?;
+        let session = SignedSession {
+            user_id: p.user_id,
+            email: p.email,
+            client_id: p.client_id,
+            session_id: family_id,
+            authenticated_at,
+        };
+        let access_token = match p.access {
+            Access::App => self.sign_access(&session)?,
+            Access::Agent { may_write } => self.sign_agent_access(&session, may_write)?,
+        };
 
         Ok((
             family_id,
@@ -264,26 +321,44 @@ impl TokenService {
         ))
     }
 
-    fn sign_access(
-        &self,
-        user_id: Uuid,
-        email: &str,
-        client_id: &str,
-        session_id: Uuid,
-        authenticated_at: DateTime<Utc>,
-    ) -> Result<String, AppError> {
+    fn sign_access(&self, session: &SignedSession<'_>) -> Result<String, AppError> {
         let now = now_secs();
         let claims = AccessClaims {
             iss: self.issuer.clone(),
-            sub: user_id,
+            sub: session.user_id,
             aud: self.audience.clone(),
             exp: now + ACCESS_TOKEN_TTL.as_secs(),
             iat: now,
             jti: Uuid::new_v4(),
-            client_id: client_id.to_owned(),
-            sid: session_id,
-            email: email.to_owned(),
-            auth_time: authenticated_at.timestamp(),
+            client_id: session.client_id.to_owned(),
+            sid: session.session_id,
+            email: session.email.to_owned(),
+            auth_time: session.authenticated_at.timestamp(),
+        };
+
+        self.signing_key
+            .sign(ACCESS_TOKEN_TYPE, &claims)
+            .map_err(|e| AppError::internal(format!("Failed to sign access token: {e}")))
+    }
+
+    fn sign_agent_access(
+        &self,
+        session: &SignedSession<'_>,
+        may_write: bool,
+    ) -> Result<String, AppError> {
+        let now = now_secs();
+        let claims = AgentAccessClaims {
+            iss: self.issuer.clone(),
+            sub: session.user_id,
+            aud: self.agent_audience.clone(),
+            exp: now + ACCESS_TOKEN_TTL.as_secs(),
+            iat: now,
+            jti: Uuid::new_v4(),
+            client_id: session.client_id.to_owned(),
+            sid: session.session_id,
+            email: session.email.to_owned(),
+            auth_time: session.authenticated_at.timestamp(),
+            scope: agent_scope(may_write),
         };
 
         self.signing_key
@@ -311,11 +386,22 @@ impl TokenService {
         Ok(())
     }
 
+    /// The user a refresh token was issued for, whatever became of it since.
+    pub async fn refresh_token_user(
+        &self,
+        presented_token: &str,
+    ) -> Result<Option<Uuid>, AppError> {
+        Ok(find_refresh_token(&self.db, &hash_token(presented_token))
+            .await?
+            .map(|row| row.user_id))
+    }
+
     pub async fn rotate(
         &self,
         presented_token: &str,
         client_id: &str,
         client: &ClientInfo,
+        access: Access,
     ) -> Result<Result<IssuedTokens, RefreshRejection>, AppError> {
         let hash = hash_token(presented_token);
 
@@ -402,6 +488,7 @@ impl TokenService {
                         family_id: row.family_id,
                         authenticated_at,
                     },
+                    access,
                 },
             )
             .await?;
@@ -498,6 +585,8 @@ impl TokenService {
         Ok(())
     }
 
+    /// The sessions of the Olauda apps; connected assistants are listed on
+    /// their own (`crate::agents`).
     pub async fn list_active_sessions(&self, user_id: Uuid) -> Result<Vec<SessionInfo>, AppError> {
         let rows = sqlx::query!(
             r#"SELECT DISTINCT ON (family_id)
@@ -505,11 +594,13 @@ impl TokenService {
                       host(ip_address) as ip_address
                FROM refresh_tokens
                WHERE user_id = $1
+                 AND client_id = ANY($2)
                  AND revoked_at IS NULL
                  AND used_at IS NULL
                  AND expires_at > now()
                ORDER BY family_id, last_used_at DESC"#,
-            user_id
+            user_id,
+            &FIRST_PARTY_CLIENT_IDS as &[&str],
         )
         .fetch_all(&self.db)
         .await?;
@@ -572,6 +663,15 @@ impl TokenService {
         // The GeoIP service answers with more fields; only these two are kept.
         resp.json::<IpLocation>().await.ok()
     }
+}
+
+/// Who an access token speaks for, in which session.
+struct SignedSession<'a> {
+    user_id: Uuid,
+    email: &'a str,
+    client_id: &'a str,
+    session_id: Uuid,
+    authenticated_at: DateTime<Utc>,
 }
 
 #[derive(Debug)]

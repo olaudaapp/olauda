@@ -138,6 +138,21 @@
     "title": "Connected Accounts",
     "description": "Sign in with a linked account instead of your password."
   },
+  "ai_assistants": {
+    "title": "AI Assistants",
+    "description": "Assistants such as Claude can read your groups, tasks, and schedules, and, if you allow it, add tasks, edit them, and check them off. To connect one, add Olauda in the assistant as a connector with this link.",
+    "connector_link": "Connector Link",
+    "access": {
+      "read": "Can read",
+      "write": "Can read and change"
+    },
+    "last_used": "last used {date}",
+    "empty": "No assistants connected.",
+    "confirm_disconnect": {
+      "title": "Disconnect {name}?",
+      "description": "{name} loses access to your groups right away. You can connect it again later."
+    }
+  },
   "sessions": {
     "title": "Where You’re Signed In",
     "description": "Sign out any device you don’t recognize.",
@@ -179,7 +194,9 @@
     "sign_out_device": "Sign Out Device",
     "sign_out_others": "Sign Out Other Devices",
     "export_data": "Export Data",
-    "delete": "Delete Account"
+    "delete": "Delete Account",
+    "copy_link": "Copy Link",
+    "disconnect_assistant": "Disconnect"
   },
   "errors": {
     "save_setting": "Couldn’t save the setting.",
@@ -193,7 +210,9 @@
     "sign_out_others": "Couldn’t sign out the other devices.",
     "export_data": "Couldn’t export your data.",
     "delete": "Couldn’t delete your account.",
-    "start_change": "Couldn’t start the change."
+    "start_change": "Couldn’t start the change.",
+    "load_assistants": "Couldn’t load your AI assistants.",
+    "disconnect_assistant": "Couldn’t disconnect the assistant."
   },
   "success": {
     "delete": "Account deleted.",

@@ -9,12 +9,17 @@ use super::{
     pkce,
 };
 use crate::{
+    agents::service::AgentService,
     auth::token::{
-        CODE_REUSE, IssueTokenParams, IssuedTokens, RefreshRejection, SessionOrigin, TokenService,
+        Access, CODE_REUSE, IssueTokenParams, IssuedTokens, RefreshRejection, SessionOrigin,
+        TokenService,
     },
     common::{
         client::ClientInfo,
-        tokens::{ACCESS_TOKEN_TTL, ACCESS_TOKEN_TYPE, JWT_TYPE, ServiceClaims, now_secs},
+        tokens::{
+            ACCESS_TOKEN_TTL, ACCESS_TOKEN_TYPE, AGENT_CLIENT_PREFIX, JWT_TYPE, ServiceClaims,
+            agent_scope, now_secs,
+        },
     },
     config::{AUTHORIZATION_CODE_TTL, AUTHORIZATION_REQUEST_TTL, ID_TOKEN_TTL, chrono_ttl},
     error::{AppError, AppResult},
@@ -131,6 +136,10 @@ impl OidcService {
         session: &BrowserSession,
     ) -> AppResult<String> {
         let code = BASE64_URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>());
+        // Disconnecting an assistant must not sign the browser out here, so
+        // its session is not tied to the sign-in it was agreed to in.
+        let browser_session_id =
+            (!request.client_id.starts_with(AGENT_CLIENT_PREFIX)).then_some(session.id);
 
         sqlx::query!(
             r#"INSERT INTO authorization_codes
@@ -146,7 +155,7 @@ impl OidcService {
             session.user_id,
             session.authenticated_at,
             Utc::now() + chrono_ttl(AUTHORIZATION_CODE_TTL),
-            session.id,
+            browser_session_id,
         )
         .execute(self.db())
         .await?;
@@ -204,18 +213,30 @@ impl OidcService {
             return Err(OAuthError::invalid_grant());
         }
 
+        let access = if client.is_agent() {
+            // The user agreed at the consent page; without that the code
+            // was never issued, and a grant taken back since counts too.
+            let may_write = AgentService::granted_write(&mut tx, grant.user_id, &client.id)
+                .await?
+                .ok_or_else(OAuthError::invalid_grant)?;
+            Access::Agent { may_write }
+        } else {
+            Access::App
+        };
+
         let (family_id, issued) = tokens
             .issue_pair(
                 &mut tx,
                 IssueTokenParams {
                     user_id: grant.user_id,
                     email: &grant.email,
-                    client_id: client.id,
+                    client_id: &client.id,
                     client: client_info,
                     origin: SessionOrigin::Authorization {
                         authenticated_at: grant.authenticated_at,
                         browser_session_id: grant.browser_session_id,
                     },
+                    access,
                 },
             )
             .await
@@ -230,34 +251,60 @@ impl OidcService {
         .execute(&mut *tx)
         .await?;
 
-        let id_token = self
-            .sign_id_token(IdTokenClaims {
-                iss: &self.state.config.issuer,
-                sub: grant.user_id,
-                aud: client.id,
-                exp: now_secs() + ID_TOKEN_TTL.as_secs(),
-                iat: now_secs(),
-                auth_time: grant.authenticated_at.timestamp(),
-                sid: family_id,
-                nonce: grant.nonce.as_deref(),
-                email: &grant.email,
-                email_verified: true,
-            })
-            .map_err(OAuthError::from)?;
+        let response = match access {
+            // An assistant learns who the user is from the tools it is given,
+            // not from an ID token.
+            Access::Agent { may_write } => {
+                TokenResponseDto::new(issued, None, agent_scope(may_write))
+            }
+            Access::App => {
+                let id_token = self
+                    .sign_id_token(IdTokenClaims {
+                        iss: &self.state.config.issuer,
+                        sub: grant.user_id,
+                        aud: &client.id,
+                        exp: now_secs() + ID_TOKEN_TTL.as_secs(),
+                        iat: now_secs(),
+                        auth_time: grant.authenticated_at.timestamp(),
+                        sid: family_id,
+                        nonce: grant.nonce.as_deref(),
+                        email: &grant.email,
+                        email_verified: true,
+                    })
+                    .map_err(OAuthError::from)?;
+                TokenResponseDto::new(issued, Some(id_token), grant.scope)
+            }
+        };
 
         tx.commit().await?;
 
-        Ok(TokenResponseDto::new(issued, Some(id_token), grant.scope))
+        Ok(response)
     }
 
+    /// A refresh of an assistant gets what the user grants it now, so a
+    /// change of mind applies within one access token's lifetime.
     pub async fn refresh(
         &self,
         client: &Client,
         refresh_token: &str,
         client_info: &ClientInfo,
     ) -> Result<TokenResponseDto, OAuthError> {
-        let rotated = TokenService::from_state(&self.state)
-            .rotate(refresh_token, client.id, client_info)
+        let tokens = TokenService::from_state(&self.state);
+        let access = if client.is_agent() {
+            let Some(user_id) = tokens.refresh_token_user(refresh_token).await? else {
+                return Err(OAuthError::invalid_grant());
+            };
+            let mut conn = self.db().acquire().await?;
+            let may_write = AgentService::granted_write(&mut conn, user_id, &client.id)
+                .await?
+                .ok_or_else(OAuthError::invalid_grant)?;
+            Access::Agent { may_write }
+        } else {
+            Access::App
+        };
+
+        let rotated = tokens
+            .rotate(refresh_token, &client.id, client_info, access)
             .await
             .map_err(OAuthError::from)?;
 
@@ -266,7 +313,11 @@ impl OidcService {
             OAuthError::invalid_grant()
         })?;
 
-        Ok(TokenResponseDto::new(issued, None, String::new()))
+        let scope = match access {
+            Access::Agent { may_write } => agent_scope(may_write),
+            Access::App => String::new(),
+        };
+        Ok(TokenResponseDto::new(issued, None, scope))
     }
 
     /// A token for the client itself, for the service API.
@@ -274,12 +325,12 @@ impl OidcService {
         let now = now_secs();
         let claims = ServiceClaims {
             iss: self.state.config.issuer.clone(),
-            sub: client.id.to_owned(),
+            sub: client.id.clone(),
             aud: self.state.config.issuer.clone(),
             exp: now + ACCESS_TOKEN_TTL.as_secs(),
             iat: now,
             jti: Uuid::new_v4(),
-            client_id: client.id.to_owned(),
+            client_id: client.id.clone(),
             scope: scope.to_owned(),
         };
 

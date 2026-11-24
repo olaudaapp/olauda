@@ -9,6 +9,7 @@
 pub mod auth_events;
 pub mod client;
 pub mod dto;
+pub mod ended_sessions;
 pub mod handlers;
 pub mod keys;
 pub mod routes;

@@ -32,6 +32,25 @@ pub const NATIVE_CLIENT_ID: &str = "olauda-native";
 /// API.
 pub const ACCOUNTS_SCOPE: &str = "accounts";
 
+/// The clients fixed in code. Every other client is an AI assistant that
+/// registered itself, whose id starts with [`AGENT_CLIENT_PREFIX`].
+pub const FIRST_PARTY_CLIENT_IDS: [&str; 2] = [API_CLIENT_ID, NATIVE_CLIENT_ID];
+pub const AGENT_CLIENT_PREFIX: &str = "agent-";
+
+/// An assistant may read the user's groups: what connecting it means.
+pub const AGENT_READ_SCOPE: &str = "groups:read";
+/// An assistant may also change things in them, if the user agreed to it.
+pub const AGENT_WRITE_SCOPE: &str = "groups:write";
+
+/// The scope an assistant's tokens carry for what the user granted it.
+pub fn agent_scope(may_write: bool) -> String {
+    if may_write {
+        format!("{AGENT_READ_SCOPE} {AGENT_WRITE_SCOPE}")
+    } else {
+        AGENT_READ_SCOPE.to_owned()
+    }
+}
+
 pub fn now_secs() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -54,6 +73,24 @@ pub struct AccessClaims {
     pub sid: Uuid,
     pub email: String,
     pub auth_time: i64,
+}
+
+/// An access token of an AI assistant, for the API's MCP endpoint only: its
+/// audience is that endpoint (RFC 8707), so the API's other routes refuse it,
+/// and its scope says what the user granted.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentAccessClaims {
+    pub iss: String,
+    pub sub: Uuid,
+    pub aud: String,
+    pub exp: u64,
+    pub iat: u64,
+    pub jti: Uuid,
+    pub client_id: String,
+    pub sid: Uuid,
+    pub email: String,
+    pub auth_time: i64,
+    pub scope: String,
 }
 
 /// An access token for the authorization server's own service API, issued

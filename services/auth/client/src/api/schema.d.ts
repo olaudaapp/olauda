@@ -18,6 +18,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/.well-known/oauth-authorization-server": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The same metadata where OAuth clients without OpenID Connect look for it
+         *     (RFC 8414), as the AI assistants connecting through MCP do.
+         */
+        get: operations["authorization_server_metadata"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/.well-known/jwks.json": {
         parameters: {
             query?: never;
@@ -137,6 +157,27 @@ export interface paths {
         get: operations["logout"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/oauth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dynamic Client Registration (RFC 7591) for AI assistants. Answers in the
+         *     RFC's own error format, which MCP clients read. Not at `/register`, which
+         *     is the auth client's sign-up page on the same origin.
+         */
+        post: operations["register_client"];
         delete?: never;
         options?: never;
         head?: never;
@@ -763,6 +804,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/consent/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What an assistant asks for, shown before the user connects it. Answers
+         *     `AUTH_REQUIRED` when the browser has to sign in first, and 404 once the
+         *     request expired.
+         */
+        get: operations["get_consent_request"];
+        put?: never;
+        /**
+         * Connects the assistant or refuses it, and names where the browser goes:
+         *     back to the assistant either way.
+         */
+        post: operations["decide_consent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1007,6 +1073,38 @@ export interface paths {
          */
         post: operations["start_account_action"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_connected_agents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/agents/{client_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["disconnect_agent"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1327,10 +1425,80 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        /**
+         * @description A client registration request (RFC 7591 section 2). Other metadata an
+         *     assistant sends, such as its logo or homepage, is ignored, and so is the
+         *     authentication method it asks for: assistants are registered as public
+         *     clients, which the answer says.
+         */
+        ClientRegistrationRequest: {
+            redirect_uris: string[];
+            client_name?: string | null;
+            grant_types?: string[] | null;
+            response_types?: string[] | null;
+        };
+        /** @description The registered client (RFC 7591 section 3.2.1). */
+        ClientRegistrationResponse: {
+            client_id: string;
+            /**
+             * Format: int64
+             * @description Seconds since the epoch.
+             */
+            client_id_issued_at: number;
+            client_name: string;
+            redirect_uris: string[];
+            grant_types: string[];
+            response_types: string[];
+            token_endpoint_auth_method: string;
+        };
         ConfirmSignUpDto: {
             email: string;
             code: components["schemas"]["EmailCode"];
             password: string;
+        };
+        /** @description An AI assistant connected to the account. */
+        ConnectedAgentDto: {
+            clientId: string;
+            name: string;
+            /** @description Where its connection goes, as the consent page showed it. */
+            redirectHost: string;
+            /** @description It may change things, not only read them. */
+            mayWrite: boolean;
+            /** Format: date-time */
+            connectedAt: string;
+            /** Format: date-time */
+            lastUsedAt: string;
+            /**
+             * Format: uuid
+             * @description The session it acts in, the `sid` of its tokens.
+             */
+            sessionId: string;
+        };
+        ConnectedAgentListDto: {
+            agents: components["schemas"]["ConnectedAgentDto"][];
+        };
+        ConsentDecisionDto: {
+            allow: boolean;
+            /** @description Lets the assistant change things; only honored when it asked to. */
+            allowWrite?: boolean;
+        };
+        ConsentOutcomeDto: {
+            /** @description Where the browser goes next: the assistant, with a code or the refusal. */
+            redirectTo: string;
+        };
+        /** @description What the auth client shows the user before they connect an assistant. */
+        ConsentRequestDto: {
+            /** @description The name the assistant registered with, which it chose itself. */
+            agentName: string;
+            /**
+             * @description Where the connection goes: the host of the redirect URI, or the scheme
+             *     of the app that receives it.
+             */
+            redirectHost: string;
+            /** @description The assistant asks to change things too, not only to read. */
+            writeRequested: boolean;
+            /** @description The account being connected. */
+            email: string;
         };
         /**
          * @description What the authorization server holds about a user, for their data export.
@@ -1361,7 +1529,10 @@ export interface components {
             passwordResets: components["schemas"]["PasswordReset"][];
             emailVerifications: components["schemas"]["EmailVerification"][];
         };
-        /** @description OpenID Provider Metadata (OIDC Discovery section 3, RFC 8414). */
+        /**
+         * @description OpenID Provider Metadata (OIDC Discovery section 3), also served as
+         *     authorization server metadata (RFC 8414).
+         */
         DiscoveryDto: {
             issuer: string;
             authorization_endpoint: string;
@@ -1369,6 +1540,8 @@ export interface components {
             revocation_endpoint: string;
             userinfo_endpoint: string;
             end_session_endpoint: string;
+            /** @description Where AI assistants register themselves (RFC 7591). */
+            registration_endpoint: string;
             jwks_uri: string;
             scopes_supported: string[];
             response_types_supported: string[];
@@ -1508,7 +1681,7 @@ export interface components {
             recoveryCodesLeft?: number | null;
         };
         /** @enum {string} */
-        OAuthErrorCode: "invalid_request" | "invalid_client" | "invalid_grant" | "unauthorized_client" | "unsupported_grant_type" | "invalid_scope" | "server_error";
+        OAuthErrorCode: "invalid_request" | "invalid_client" | "invalid_grant" | "unauthorized_client" | "unsupported_grant_type" | "invalid_scope" | "invalid_target" | "server_error";
         OAuthErrorDto: {
             error: components["schemas"]["OAuthErrorCode"];
             error_description: string;
@@ -1595,6 +1768,15 @@ export interface components {
         RegisterPreferencesDto: {
             theme?: components["schemas"]["Theme"];
             language?: components["schemas"]["Locale"];
+        };
+        /**
+         * @description RFC 7591 section 3.2.2.
+         * @enum {string}
+         */
+        RegistrationErrorCode: "invalid_redirect_uri" | "invalid_client_metadata";
+        RegistrationErrorDto: {
+            error: components["schemas"]["RegistrationErrorCode"];
+            error_description: string;
         };
         RenamePasskeyDto: {
             name: string;
@@ -1781,6 +1963,8 @@ export interface components {
             code_verifier?: string | null;
             refresh_token?: string | null;
             scope?: string | null;
+            /** @description What the token is for (RFC 8707); assistants name the MCP endpoint. */
+            resource?: string | null;
             client_id?: string | null;
             client_assertion_type?: string | null;
             client_assertion?: string | null;
@@ -1826,7 +2010,14 @@ export type AccountProfileDto = components['schemas']['AccountProfileDto'];
 export type AccountSecurityStatsDto = components['schemas']['AccountSecurityStatsDto'];
 export type AccountSummaryDto = components['schemas']['AccountSummaryDto'];
 export type ChangePasswordDto = components['schemas']['ChangePasswordDto'];
+export type ClientRegistrationRequest = components['schemas']['ClientRegistrationRequest'];
+export type ClientRegistrationResponse = components['schemas']['ClientRegistrationResponse'];
 export type ConfirmSignUpDto = components['schemas']['ConfirmSignUpDto'];
+export type ConnectedAgentDto = components['schemas']['ConnectedAgentDto'];
+export type ConnectedAgentListDto = components['schemas']['ConnectedAgentListDto'];
+export type ConsentDecisionDto = components['schemas']['ConsentDecisionDto'];
+export type ConsentOutcomeDto = components['schemas']['ConsentOutcomeDto'];
+export type ConsentRequestDto = components['schemas']['ConsentRequestDto'];
 export type CredentialsExport = components['schemas']['CredentialsExport'];
 export type DiscoveryDto = components['schemas']['DiscoveryDto'];
 export type EmailCode = components['schemas']['EmailCode'];
@@ -1865,6 +2056,8 @@ export type RecoveryCodeRecord = components['schemas']['RecoveryCodeRecord'];
 export type RecoveryCodesDto = components['schemas']['RecoveryCodesDto'];
 export type RegisterDto = components['schemas']['RegisterDto'];
 export type RegisterPreferencesDto = components['schemas']['RegisterPreferencesDto'];
+export type RegistrationErrorCode = components['schemas']['RegistrationErrorCode'];
+export type RegistrationErrorDto = components['schemas']['RegistrationErrorDto'];
 export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];
 export type ResendVerificationDto = components['schemas']['ResendVerificationDto'];
 export type ResetPasswordDto = components['schemas']['ResetPasswordDto'];
@@ -1893,6 +2086,35 @@ export type UserInfoDto = components['schemas']['UserInfoDto'];
 export type $defs = Record<string, never>;
 export interface operations {
     discovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    authorization_server_metadata: {
         parameters: {
             query?: never;
             header?: never;
@@ -1965,6 +2187,8 @@ export interface operations {
                 prompt?: string;
                 /** @description Seconds a previous sign-in may be old to count. */
                 max_age?: number;
+                /** @description What the token is for (RFC 8707); assistants name the MCP endpoint. */
+                resource?: string;
             };
             header?: never;
             path?: never;
@@ -2150,6 +2374,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    register_client: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientRegistrationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientRegistrationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationErrorDto"];
+                };
             };
             /** @description The request failed */
             default: {
@@ -3224,6 +3490,74 @@ export interface operations {
             };
         };
     };
+    get_consent_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The parked authorization request. */
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRequestDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    decide_consent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The parked authorization request. */
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentDecisionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentOutcomeDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     health: {
         parameters: {
             query?: never;
@@ -3672,6 +4006,64 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AccountActionLinkDto"];
                 };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_connected_agents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectedAgentListDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    disconnect_agent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The request failed */
             default: {

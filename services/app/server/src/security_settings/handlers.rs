@@ -9,8 +9,8 @@ use crate::{
     identity::{client::OnBehalf, users, web_session},
     realtime::event::{AccountTopic, AdminUserTopic, GroupTopic, Notice, publish},
     security_settings::dto::{
-        AccountActionLinkDto, LinkedProviderDto, MfaStatusDto, PasskeyList, RenamePasskeyDto,
-        SessionListDto, SignInMethods, StartAccountActionDto,
+        AccountActionLinkDto, ConnectedAgentListDto, LinkedProviderDto, MfaStatusDto, PasskeyList,
+        RenamePasskeyDto, SessionListDto, SignInMethods, StartAccountActionDto,
     },
     state::AppState,
     user::standing::is_superadmin,
@@ -439,4 +439,49 @@ pub async fn start_account_action(
             .call(Method::POST, "/account-actions", Some(&dto))
             .await?,
     ))
+}
+
+/// The AI assistants connected to the account, most recently used first.
+#[utoipa::path(
+    get,
+    path = "/auth/agents",
+    tag = "auth",
+    responses((status = 200, body = ConnectedAgentListDto)),
+)]
+pub async fn list_connected_agents(
+    State(state): State<AppState>,
+    user: AuthUser,
+    client: ClientInfo,
+) -> AppResult<Json<ConnectedAgentListDto>> {
+    Ok(Json(
+        Forward::new(&state, &user, &client).get("/agents").await?,
+    ))
+}
+
+/// Disconnects an assistant: what the user granted it is taken back and its
+/// session ends, which the MCP endpoint learns from the session's event.
+#[utoipa::path(
+    delete,
+    path = "/auth/agents/{client_id}",
+    tag = "auth",
+    params(("client_id" = String, Path)),
+    responses((status = 204)),
+)]
+pub async fn disconnect_agent(
+    State(state): State<AppState>,
+    user: AuthUser,
+    client: ClientInfo,
+    Path(client_id): Path<String>,
+) -> AppResult<StatusCode> {
+    let forward = Forward::new(&state, &user, &client);
+    forward
+        .execute::<()>(
+            Method::DELETE,
+            &format!("/agents/{}", urlencoding::encode(&client_id)),
+            None,
+        )
+        .await?;
+    forward.security_changed().await?;
+
+    Ok(StatusCode::NO_CONTENT)
 }

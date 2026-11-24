@@ -20,6 +20,8 @@ pub enum OAuthErrorCode {
     UnauthorizedClient,
     UnsupportedGrantType,
     InvalidScope,
+    /// The `resource` is not one this server issues tokens for (RFC 8707).
+    InvalidTarget,
     ServerError,
 }
 

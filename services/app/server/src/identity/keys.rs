@@ -2,7 +2,9 @@
 
 use crate::{
     common::keys::VerificationKeys,
-    common::tokens::{self, ACCESS_TOKEN_TYPE, AccessClaims, Expected, TokenError},
+    common::tokens::{
+        self, ACCESS_TOKEN_TYPE, AccessClaims, AgentAccessClaims, Expected, TokenError,
+    },
 };
 use serde::de::DeserializeOwned;
 use std::{
@@ -16,11 +18,16 @@ use tokio::sync::Mutex;
 /// the authorization server.
 const REFETCH_INTERVAL: Duration = Duration::from_secs(30);
 
+/// Where AI assistants reach the API; their tokens name it as audience.
+pub const MCP_PATH: &str = "/mcp";
+
 #[derive(Clone)]
 pub struct AuthServerKeys {
     jwks_url: String,
     issuer: String,
     audience: String,
+    /// The MCP endpoint, the audience of AI assistants' tokens.
+    agent_audience: String,
     http: reqwest::Client,
     keys: Arc<RwLock<VerificationKeys>>,
     last_fetch: Arc<Mutex<Option<Instant>>>,
@@ -32,6 +39,7 @@ impl AuthServerKeys {
             jwks_url: format!("{internal_url}/.well-known/jwks.json"),
             issuer: issuer.to_owned(),
             audience: audience.to_owned(),
+            agent_audience: format!("{audience}{MCP_PATH}"),
             http,
             keys: Arc::default(),
             last_fetch: Arc::default(),
@@ -43,13 +51,29 @@ impl AuthServerKeys {
         self.verify(token, ACCESS_TOKEN_TYPE).await
     }
 
+    /// The claims of an AI assistant's access token for the MCP endpoint, if
+    /// it holds up.
+    pub async fn verify_agent_access(&self, token: &str) -> Option<AgentAccessClaims> {
+        self.verify_for(token, ACCESS_TOKEN_TYPE, &self.agent_audience)
+            .await
+    }
+
     /// The claims of a token of type `typ` the authorization server signed
-    /// for this API, if it holds up. A key this API does not know yet makes
-    /// it fetch the keys once more.
+    /// for this API, if it holds up.
     pub async fn verify<C: DeserializeOwned>(&self, token: &str, typ: &str) -> Option<C> {
-        match self.verify_with_current(token, typ) {
+        self.verify_for(token, typ, &self.audience).await
+    }
+
+    /// A key this API does not know yet makes it fetch the keys once more.
+    async fn verify_for<C: DeserializeOwned>(
+        &self,
+        token: &str,
+        typ: &str,
+        audience: &str,
+    ) -> Option<C> {
+        match self.verify_with_current(token, typ, audience) {
             Err(TokenError::UnknownKey(_)) if self.refetch().await => {
-                self.verify_with_current(token, typ).ok()
+                self.verify_with_current(token, typ, audience).ok()
             }
             result => result.ok(),
         }
@@ -59,6 +83,7 @@ impl AuthServerKeys {
         &self,
         token: &str,
         typ: &str,
+        audience: &str,
     ) -> Result<C, TokenError> {
         let keys = self.keys.read().unwrap_or_else(|e| e.into_inner());
         tokens::verify(
@@ -66,7 +91,7 @@ impl AuthServerKeys {
             &keys,
             Expected {
                 issuer: &self.issuer,
-                audience: &self.audience,
+                audience,
                 typ,
             },
         )

@@ -4,7 +4,7 @@
 //! generated from it.
 
 use crate::{
-    account_actions, auth,
+    account_actions, agents, auth,
     common::{origin_check::require_own_origin, rate_limit},
     error::ErrorBody,
     health, internal, mfa, oauth, oidc, passkeys,
@@ -53,7 +53,9 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .allow_methods([Method::GET, Method::POST])
         .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION]);
 
-    let protocol = oidc::routes::router().layer(native_cors);
+    let protocol = oidc::routes::router()
+        .merge(agents::routes::protocol_router())
+        .layer(native_cors);
 
     // The auth client runs on this server's own origin and signs in with its
     // cookies, so a request carrying them has to come from there.
@@ -62,6 +64,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(passkeys::routes::auth_client_router())
         .merge(oauth::routes::auth_client_router())
         .merge(account_actions::routes::auth_client_router())
+        .merge(agents::routes::auth_client_router())
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             require_own_origin,
@@ -74,6 +77,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(passkeys::routes::internal_router())
         .merge(oauth::routes::internal_router())
         .merge(account_actions::routes::internal_router())
+        .merge(agents::routes::internal_router())
         .merge(internal::routes::router());
 
     let (router, mut doc) = OpenApiRouter::with_openapi(ApiDoc::openapi())

@@ -58,6 +58,14 @@ const routes: RouteRecordRaw[] = [
           import('@/modules/account/pages/AccountActionPage.vue'),
         meta: { title: 'account.security.title' },
       },
+      // An AI assistant asks to be connected to the account; the
+      // authorization server sends the signed-in browser here.
+      {
+        path: 'consent',
+        name: 'consent',
+        component: () => import('@/modules/auth/pages/AuthConsentPage.vue'),
+        meta: { title: 'auth.connect_assistant.title' },
+      },
       {
         path: 'error',
         name: 'sign-in-error',

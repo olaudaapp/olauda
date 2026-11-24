@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO agent_grants (user_id, client_id, may_write)\n               VALUES ($1, $2, $3)\n               ON CONFLICT (user_id, client_id)\n               DO UPDATE SET may_write = EXCLUDED.may_write, granted_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "81834ed84230d080f4a554d87985ff6a03ec1480b59a4eec201299141753dd89"
+}

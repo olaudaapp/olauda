@@ -17,6 +17,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 
     OpenApiRouter::new()
         .routes(routes!(discovery))
+        .routes(routes!(authorization_server_metadata))
         .routes(routes!(jwks))
         .merge(protocol)
 }

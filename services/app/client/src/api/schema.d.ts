@@ -1213,6 +1213,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The AI assistants connected to the account, most recently used first. */
+        get: operations["list_connected_agents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/agents/{client_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnects an assistant: what the user granted it is taken back and its
+         *     session ends, which the MCP endpoint learns from the session's event.
+         */
+        delete: operations["disconnect_agent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mcp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The server opens no stream of its own and keeps no session to end. */
+        get: operations["refuse_mcp_stream"];
+        put?: never;
+        /**
+         * The MCP endpoint (Streamable HTTP). One JSON-RPC message per request; the
+         *     server keeps no session and starts no stream of its own.
+         */
+        post: operations["handle_mcp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/.well-known/oauth-protected-resource/mcp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_protected_resource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/.well-known/oauth-protected-resource": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The same metadata where clients look that do not insert the resource's
+         *     path into the well-known address.
+         */
+        get: operations["get_protected_resource_root"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/user/personalization": {
         parameters: {
             query?: never;
@@ -2280,6 +2374,27 @@ export interface components {
             browsers: components["schemas"]["BrowserOpens"][];
             platforms: components["schemas"]["PlatformOpens"][];
         };
+        /** @description An AI assistant connected to the account. */
+        ConnectedAgentDto: {
+            clientId: string;
+            name: string;
+            /** @description Where its connection goes, as the consent page showed it. */
+            redirectHost: string;
+            /** @description It may change things, not only read them. */
+            mayWrite: boolean;
+            /** Format: date-time */
+            connectedAt: string;
+            /** Format: date-time */
+            lastUsedAt: string;
+            /**
+             * Format: uuid
+             * @description The session it acts in, the `sid` of its tokens.
+             */
+            sessionId: string;
+        };
+        ConnectedAgentListDto: {
+            agents: components["schemas"]["ConnectedAgentDto"][];
+        };
         ConversionDto: {
             /** @enum {string} */
             status: "pending";
@@ -2462,6 +2577,7 @@ export interface components {
             limit?: number | null;
             resetsAt: string;
         };
+        EmptyResult: Record<string, never>;
         /**
          * @description The body of every error response. `error` is English and meant for
          *     debugging; clients explain a failure by its `code`.
@@ -2783,6 +2899,13 @@ export interface components {
             /** Format: int32 */
             height?: number | null;
         };
+        InitializeResult: {
+            protocolVersion: string;
+            capabilities: components["schemas"]["ServerCapabilities"];
+            serverInfo: components["schemas"]["ServerInfo"];
+            /** @description What the assistant should know before it uses the tools. */
+            instructions: string;
+        };
         InviteAcceptedDto: {
             /** Format: uuid */
             groupId: string;
@@ -2923,6 +3046,8 @@ export interface components {
             /** @description Clearing all sends every unread id at once. */
             ids: string[];
         };
+        /** @description What the methods answer with. */
+        McpResult: components["schemas"]["InitializeResult"] | components["schemas"]["ToolList"] | components["schemas"]["ToolCallResult"] | components["schemas"]["EmptyResult"];
         /**
          * @description A member's role as clients see it. Ownership lives in `groups.owner_id`
          *     rather than `user_roles`, so it is folded in here to keep the single-owner
@@ -3117,6 +3242,17 @@ export interface components {
             /** @default [] */
             dismissedNotices: components["schemas"]["DismissibleNotice"][];
         };
+        /**
+         * @description OAuth 2.0 Protected Resource Metadata (RFC 9728): where an assistant gets
+         *     a token for the MCP endpoint.
+         */
+        ProtectedResourceDto: {
+            resource: string;
+            authorization_servers: string[];
+            scopes_supported: string[];
+            bearer_methods_supported: string[];
+            resource_name: string;
+        };
         RenamePasskeyDto: {
             name: string;
         };
@@ -3172,6 +3308,32 @@ export interface components {
         };
         /** @enum {string} */
         Role: "superadmin" | "admin" | "moderator" | "user";
+        RpcError: {
+            /** Format: int32 */
+            code: number;
+            message: string;
+        };
+        /** @description The id a client numbers its requests with. */
+        RpcId: number | string;
+        RpcOutcome: {
+            result: components["schemas"]["McpResult"];
+        } | {
+            error: components["schemas"]["RpcError"];
+        };
+        /**
+         * @description A request, or a notification when it carries no id. The parameters are
+         *     read once the method says what they are.
+         */
+        RpcRequest: {
+            jsonrpc: string;
+            id?: components["schemas"]["RpcId"] | null;
+            method: string;
+            params?: Record<string, never> | null;
+        };
+        RpcResponse: components["schemas"]["RpcOutcome"] & {
+            jsonrpc: string;
+            id?: components["schemas"]["RpcId"] | null;
+        };
         /** @description The body for both posting and rescheduling an announcement. */
         SaveSystemAnnouncementDto: {
             content: string;
@@ -3269,6 +3431,14 @@ export interface components {
             passkeyOnly: number;
             /** Format: int64 */
             both: number;
+        };
+        ServerCapabilities: {
+            tools: components["schemas"]["ToolsCapability"];
+        };
+        ServerInfo: {
+            name: string;
+            title: string;
+            version: string;
         };
         /**
          * @description The window is sent along so charts span all of it, even where the series
@@ -3396,11 +3566,50 @@ export interface components {
             groupByDueDate?: boolean | null;
             archiveOtherCoursesPastDue?: boolean | null;
         };
+        TextContent: {
+            /** @description Always `text`. */
+            type: string;
+            text: string;
+        };
         /**
          * @description The colour scheme a user picked; `System` follows the device.
          * @enum {string}
          */
         Theme: "system" | "light" | "dark";
+        /** @description Hints for the assistant's client, which may ask the user before a change. */
+        ToolAnnotations: {
+            readOnlyHint: boolean;
+            destructiveHint: boolean;
+            idempotentHint: boolean;
+            /** @description Every tool stays within Olauda. */
+            openWorldHint: boolean;
+        };
+        ToolCallResult: {
+            content: components["schemas"]["TextContent"][];
+            /**
+             * @description The tool ran but could not do what was asked; the text says why, for
+             *     the assistant to act on.
+             */
+            isError: boolean;
+        };
+        ToolDescription: {
+            name: string;
+            title: string;
+            description: string;
+            /** @description The JSON Schema of the tool's arguments. */
+            inputSchema: Record<string, never>;
+            annotations: components["schemas"]["ToolAnnotations"];
+        };
+        ToolList: {
+            tools: components["schemas"]["ToolDescription"][];
+        };
+        ToolsCapability: {
+            /**
+             * @description The tools of a connection change only when the user changes what it
+             *     may do, which starts a new connection.
+             */
+            listChanged: boolean;
+        };
         TransferOwnershipDto: {
             /** Format: uuid */
             targetUserId: string;
@@ -3637,6 +3846,8 @@ export type ChangeMemberRoleDto = components['schemas']['ChangeMemberRoleDto'];
 export type ChangeMembershipRoleDto = components['schemas']['ChangeMembershipRoleDto'];
 export type ClientPlatform = components['schemas']['ClientPlatform'];
 export type ClientStatsDto = components['schemas']['ClientStatsDto'];
+export type ConnectedAgentDto = components['schemas']['ConnectedAgentDto'];
+export type ConnectedAgentListDto = components['schemas']['ConnectedAgentListDto'];
 export type ConversionDto = components['schemas']['ConversionDto'];
 export type CourseDto = components['schemas']['CourseDto'];
 export type CourseSelectionDto = components['schemas']['CourseSelectionDto'];
@@ -3661,6 +3872,7 @@ export type DocumentDto = components['schemas']['DocumentDto'];
 export type EditorNoteDto = components['schemas']['EditorNoteDto'];
 export type EmailActivityDto = components['schemas']['EmailActivityDto'];
 export type EmailQuotaDto = components['schemas']['EmailQuotaDto'];
+export type EmptyResult = components['schemas']['EmptyResult'];
 export type ErrorBody = components['schemas']['ErrorBody'];
 export type ErrorCode = components['schemas']['ErrorCode'];
 export type Event = components['schemas']['Event'];
@@ -3687,6 +3899,7 @@ export type HolidayKind = components['schemas']['HolidayKind'];
 export type HolidayRegionDto = components['schemas']['HolidayRegionDto'];
 export type HolidaySubdivisionDto = components['schemas']['HolidaySubdivisionDto'];
 export type ImageDto = components['schemas']['ImageDto'];
+export type InitializeResult = components['schemas']['InitializeResult'];
 export type InviteAcceptedDto = components['schemas']['InviteAcceptedDto'];
 export type InviteCreatedDto = components['schemas']['InviteCreatedDto'];
 export type InvitePreviewDto = components['schemas']['InvitePreviewDto'];
@@ -3702,6 +3915,7 @@ export type Locale = components['schemas']['Locale'];
 export type LocalizedNameDto = components['schemas']['LocalizedNameDto'];
 export type LogoutDto = components['schemas']['LogoutDto'];
 export type MarkAnnouncementsReadDto = components['schemas']['MarkAnnouncementsReadDto'];
+export type McpResult = components['schemas']['McpResult'];
 export type MemberRole = components['schemas']['MemberRole'];
 export type MetricPoint = components['schemas']['MetricPoint'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
@@ -3720,6 +3934,7 @@ export type Permission = components['schemas']['Permission'];
 export type PlatformOpens = components['schemas']['PlatformOpens'];
 export type PlatformTopic = components['schemas']['PlatformTopic'];
 export type PreferencesDto = components['schemas']['PreferencesDto'];
+export type ProtectedResourceDto = components['schemas']['ProtectedResourceDto'];
 export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];
 export type ReplaceScheduleDto = components['schemas']['ReplaceScheduleDto'];
 export type ReportDto = components['schemas']['ReportDto'];
@@ -3727,6 +3942,11 @@ export type ReportItemDto = components['schemas']['ReportItemDto'];
 export type ReportNoteDto = components['schemas']['ReportNoteDto'];
 export type ReportedTaskDto = components['schemas']['ReportedTaskDto'];
 export type Role = components['schemas']['Role'];
+export type RpcError = components['schemas']['RpcError'];
+export type RpcId = components['schemas']['RpcId'];
+export type RpcOutcome = components['schemas']['RpcOutcome'];
+export type RpcRequest = components['schemas']['RpcRequest'];
+export type RpcResponse = components['schemas']['RpcResponse'];
 export type SaveSystemAnnouncementDto = components['schemas']['SaveSystemAnnouncementDto'];
 export type ScheduleConfigDto = components['schemas']['ScheduleConfigDto'];
 export type ScheduleDto = components['schemas']['ScheduleDto'];
@@ -3734,6 +3954,8 @@ export type ScheduleLessonDto = components['schemas']['ScheduleLessonDto'];
 export type SchedulePreferencesDto = components['schemas']['SchedulePreferencesDto'];
 export type ScheduleSubDto = components['schemas']['ScheduleSubDto'];
 export type SecondFactorBreakdown = components['schemas']['SecondFactorBreakdown'];
+export type ServerCapabilities = components['schemas']['ServerCapabilities'];
+export type ServerInfo = components['schemas']['ServerInfo'];
 export type ServerMetricsDto = components['schemas']['ServerMetricsDto'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
@@ -3747,7 +3969,13 @@ export type SystemAnnouncementDto = components['schemas']['SystemAnnouncementDto
 export type SystemAnnouncementStatus = components['schemas']['SystemAnnouncementStatus'];
 export type TaskAttachmentQuotaDto = components['schemas']['TaskAttachmentQuotaDto'];
 export type TaskPreferencesDto = components['schemas']['TaskPreferencesDto'];
+export type TextContent = components['schemas']['TextContent'];
 export type Theme = components['schemas']['Theme'];
+export type ToolAnnotations = components['schemas']['ToolAnnotations'];
+export type ToolCallResult = components['schemas']['ToolCallResult'];
+export type ToolDescription = components['schemas']['ToolDescription'];
+export type ToolList = components['schemas']['ToolList'];
+export type ToolsCapability = components['schemas']['ToolsCapability'];
 export type TransferOwnershipDto = components['schemas']['TransferOwnershipDto'];
 export type UpdateAccessControlsDto = components['schemas']['UpdateAccessControlsDto'];
 export type UpdateCourseDto = components['schemas']['UpdateCourseDto'];
@@ -6461,6 +6689,189 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountActionLinkDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_connected_agents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectedAgentListDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    disconnect_agent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                client_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    refuse_mcp_stream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Only POST is served */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    handle_mcp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RpcRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RpcResponse"];
+                };
+            };
+            /** @description A notification, acknowledged */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_protected_resource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProtectedResourceDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_protected_resource_root: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProtectedResourceDto"];
                 };
             };
             /** @description The request failed */
