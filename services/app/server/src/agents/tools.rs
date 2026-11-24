@@ -4,35 +4,29 @@
 //! the group's context as the member the user is. Reading needs no more than
 //! a connection; every change needs the user's consent to changes and is
 //! counted against the assistant's budget. Nothing deletes, and nothing
-//! reaches the account or another member.
+//! reaches the account or another member's state.
 
-use super::{caller::AgentCaller, limits::RetryAfter};
+mod groups;
+mod notes;
+mod schedule;
+mod tasks;
+
+use super::{caller::AgentCaller, limits::RetryAfter, subject_names::SubjectNames};
 use crate::{
-    announcements::service::AnnouncementService,
+    assets::dto::FileContentDto,
     common::{
-        content_actor::ContentActor,
         extractors::{Reach, TenantContext},
-        permission::Permission,
-        role::Role,
-        school_week::WeekStart,
+        locale::Locale,
     },
     error::{AppError, AppResult},
-    group::service::GroupService,
-    items::{
-        dto::{CreateItemDto, ItemSubjectDto, UpdateItemDto},
-        item_type::ItemType,
-        service::{GetItemsFilter, ItemsService},
-    },
-    schedule::{dto::ScheduleSubsQuery, service::ScheduleService},
+    items::attachments::AttachmentDto,
     state::AppState,
-    user::service::UserService,
 };
-use chrono::{DateTime, Datelike, Days, NaiveDate, Utc};
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use chrono::{DateTime, NaiveDate, Utc};
+use serde::{Serialize, de::DeserializeOwned};
 use serde_json::value::RawValue;
-use std::collections::HashSet;
 use utoipa::{
-    PartialSchema, ToSchema,
+    PartialSchema,
     openapi::{RefOr, schema::Schema},
 };
 use uuid::Uuid;
@@ -40,63 +34,111 @@ use validator::Validate;
 
 /// What an assistant learns when it connects.
 pub const INSTRUCTIONS: &str = "Olauda organizes a school class or study group: its tasks \
-(homework, Dalton tasks and exams), its weekly schedule and its announcements. Start with \
-list_groups to find the group the user means; every other tool takes its id. Dates are days \
-in the group's time zone. You act as the user, with their permissions in each group.";
-
-/// How many weeks of schedule changes the schedule shows, this one included.
-const SCHEDULE_CHANGE_WEEKS: u64 = 3;
-
-/// The prefix of a subject the app names in the user's language.
-const SUBJECT_KEY_PREFIX: &str = "courses.subjects.";
+(homework, Dalton tasks and exams), its class notes, its weekly schedule and its announcements. \
+Start with list_groups to find the group the user means; every other tool takes its id. For \
+what is on a day or week, get_day has lessons with their changes, holidays and the tasks due. \
+Dates are days in the group's time zone. Subject names are in the user's language. You act as \
+the user, with their permissions in each group.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tool {
     ListGroups,
-    ListTasks,
-    GetSchedule,
+    ListMembers,
     ListSubjects,
+    ListMyCourses,
+    ListTasks,
+    GetTask,
+    ListNotes,
+    GetNote,
+    GetSchedule,
+    GetDay,
+    ListHolidays,
     ListAnnouncements,
     CreateTask,
     UpdateTask,
     SetTaskCompleted,
+    SetTaskPinned,
+    SetTaskArchived,
+    CreateNote,
+    UpdateNote,
+    MarkAnnouncementsRead,
+    SetMyCourses,
 }
 
 impl Tool {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 21] = [
         Self::ListGroups,
-        Self::ListTasks,
-        Self::GetSchedule,
+        Self::ListMembers,
         Self::ListSubjects,
+        Self::ListMyCourses,
+        Self::ListTasks,
+        Self::GetTask,
+        Self::ListNotes,
+        Self::GetNote,
+        Self::GetSchedule,
+        Self::GetDay,
+        Self::ListHolidays,
         Self::ListAnnouncements,
         Self::CreateTask,
         Self::UpdateTask,
         Self::SetTaskCompleted,
+        Self::SetTaskPinned,
+        Self::SetTaskArchived,
+        Self::CreateNote,
+        Self::UpdateNote,
+        Self::MarkAnnouncementsRead,
+        Self::SetMyCourses,
     ];
 
     pub const fn name(self) -> &'static str {
         match self {
             Self::ListGroups => "list_groups",
-            Self::ListTasks => "list_tasks",
-            Self::GetSchedule => "get_schedule",
+            Self::ListMembers => "list_members",
             Self::ListSubjects => "list_subjects",
+            Self::ListMyCourses => "list_my_courses",
+            Self::ListTasks => "list_tasks",
+            Self::GetTask => "get_task",
+            Self::ListNotes => "list_notes",
+            Self::GetNote => "get_note",
+            Self::GetSchedule => "get_schedule",
+            Self::GetDay => "get_day",
+            Self::ListHolidays => "list_holidays",
             Self::ListAnnouncements => "list_announcements",
             Self::CreateTask => "create_task",
             Self::UpdateTask => "update_task",
             Self::SetTaskCompleted => "set_task_completed",
+            Self::SetTaskPinned => "set_task_pinned",
+            Self::SetTaskArchived => "set_task_archived",
+            Self::CreateNote => "create_note",
+            Self::UpdateNote => "update_note",
+            Self::MarkAnnouncementsRead => "mark_announcements_read",
+            Self::SetMyCourses => "set_my_courses",
         }
     }
 
     pub const fn title(self) -> &'static str {
         match self {
             Self::ListGroups => "List Groups",
-            Self::ListTasks => "List Tasks",
-            Self::GetSchedule => "Get Schedule",
+            Self::ListMembers => "List Members",
             Self::ListSubjects => "List Subjects",
+            Self::ListMyCourses => "List My Courses",
+            Self::ListTasks => "List Tasks",
+            Self::GetTask => "Get Task",
+            Self::ListNotes => "List Notes",
+            Self::GetNote => "Get Note",
+            Self::GetSchedule => "Get Schedule",
+            Self::GetDay => "Get Day",
+            Self::ListHolidays => "List Holidays",
             Self::ListAnnouncements => "List Announcements",
             Self::CreateTask => "Create Task",
             Self::UpdateTask => "Update Task",
             Self::SetTaskCompleted => "Check Off Task",
+            Self::SetTaskPinned => "Pin Task",
+            Self::SetTaskArchived => "Archive Task",
+            Self::CreateNote => "Create Note",
+            Self::UpdateNote => "Update Note",
+            Self::MarkAnnouncementsRead => "Mark Announcements Read",
+            Self::SetMyCourses => "Choose My Courses",
         }
     }
 
@@ -105,16 +147,37 @@ impl Tool {
             Self::ListGroups => {
                 "The groups the user is a member of, with their ids and the user's role in each."
             }
-            Self::ListTasks => {
-                "The group's current tasks (or its archive), ordered by date, with whether the user has completed each. Leaves out tasks of courses the user doesn't take."
-            }
-            Self::GetSchedule => {
-                "The group's weekly schedule: when periods start, each lesson by weekday (1 = Monday) and period, and the changes of the next weeks."
+            Self::ListMembers => {
+                "The group's members by their pseudonyms and roles. Email addresses are never shown."
             }
             Self::ListSubjects => {
-                "The group's subjects and their courses, with the ids create_task needs."
+                "The group's subjects and their courses, with the ids create_task, create_note and set_my_courses need."
             }
-            Self::ListAnnouncements => "The group's announcements, newest first.",
+            Self::ListMyCourses => {
+                "The courses the user takes in the group, one per subject at most, and whether they have chosen them yet."
+            }
+            Self::ListTasks => {
+                "The group's current tasks (or its archive), ordered by date, with whether the user has completed, pinned or archived each. Leaves out tasks of courses the user doesn't take."
+            }
+            Self::GetTask => {
+                "One task in full: its description, the moderators' remark, and its files with links."
+            }
+            Self::ListNotes => {
+                "The group's class notes, the latest lesson first, with the start of each text. Can be narrowed to a subject, a course or a topic. Leaves out notes of courses the user doesn't take."
+            }
+            Self::GetNote => "One class note in full: its whole text and its files with links.",
+            Self::GetSchedule => {
+                "The group's weekly schedule: when periods start and end, each lesson by weekday (1 = Monday) and period, and the changes of the next weeks."
+            }
+            Self::GetDay => {
+                "Everything on one day or several days in a row: the lessons with that week's changes applied (cancelled ones marked) and their times, holidays, and the tasks due."
+            }
+            Self::ListHolidays => {
+                "The public and school holidays where the group's school is, for a year."
+            }
+            Self::ListAnnouncements => {
+                "The group's announcements, newest first, with whether the user has read each."
+            }
             Self::CreateTask => {
                 "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Refused when the same kind of task exists for the subject on that day, unless allowDuplicate is set."
             }
@@ -124,6 +187,24 @@ impl Tool {
             Self::SetTaskCompleted => {
                 "Checks a task off for the user, or marks it open again. Only the user's own state changes."
             }
+            Self::SetTaskPinned => {
+                "Pins a task to the top of the user's list, or unpins it. Only the user's own list changes."
+            }
+            Self::SetTaskArchived => {
+                "Moves a task into the user's archive, or back into their list. Only the user's own list changes."
+            }
+            Self::CreateNote => {
+                "Adds a class note to the group for everyone in it, such as what was covered in a lesson. Use list_subjects for the subject and get_schedule for the lesson. The text is Markdown."
+            }
+            Self::UpdateNote => {
+                "Changes the title, topic or text of a note. Only the fields given change; the text is replaced as a whole."
+            }
+            Self::MarkAnnouncementsRead => {
+                "Marks announcements as read for the user, after you told them about them. Without ids, every announcement of the group."
+            }
+            Self::SetMyCourses => {
+                "Replaces which courses the user takes in the group: one course per subject, from list_subjects. Subjects left out are taken without a course choice."
+            }
         }
     }
 
@@ -132,23 +213,46 @@ impl Tool {
     pub const fn changes(self) -> bool {
         matches!(
             self,
-            Self::CreateTask | Self::UpdateTask | Self::SetTaskCompleted
+            Self::CreateTask
+                | Self::UpdateTask
+                | Self::SetTaskCompleted
+                | Self::SetTaskPinned
+                | Self::SetTaskArchived
+                | Self::CreateNote
+                | Self::UpdateNote
+                | Self::MarkAnnouncementsRead
+                | Self::SetMyCourses
         )
     }
 
     /// Calling it again with the same arguments changes nothing more.
     pub const fn idempotent(self) -> bool {
-        !matches!(self, Self::CreateTask)
+        !matches!(self, Self::CreateTask | Self::CreateNote)
     }
 
     pub fn input_schema(self) -> RefOr<Schema> {
         match self {
-            Self::ListGroups => NoArgs::schema(),
-            Self::ListTasks => ListTasksArgs::schema(),
-            Self::GetSchedule | Self::ListSubjects | Self::ListAnnouncements => GroupArgs::schema(),
-            Self::CreateTask => CreateTaskArgs::schema(),
-            Self::UpdateTask => UpdateTaskArgs::schema(),
-            Self::SetTaskCompleted => SetTaskCompletedArgs::schema(),
+            Self::ListGroups => groups::NoArgs::schema(),
+            Self::ListMembers
+            | Self::ListSubjects
+            | Self::ListMyCourses
+            | Self::GetSchedule
+            | Self::ListAnnouncements => GroupArgs::schema(),
+            Self::ListTasks => tasks::ListTasksArgs::schema(),
+            Self::GetTask => tasks::TaskArgs::schema(),
+            Self::ListNotes => notes::ListNotesArgs::schema(),
+            Self::GetNote => notes::NoteArgs::schema(),
+            Self::GetDay => schedule::GetDayArgs::schema(),
+            Self::ListHolidays => schedule::ListHolidaysArgs::schema(),
+            Self::CreateTask => tasks::CreateTaskArgs::schema(),
+            Self::UpdateTask => tasks::UpdateTaskArgs::schema(),
+            Self::SetTaskCompleted => tasks::SetTaskCompletedArgs::schema(),
+            Self::SetTaskPinned => tasks::SetTaskPinnedArgs::schema(),
+            Self::SetTaskArchived => tasks::SetTaskArchivedArgs::schema(),
+            Self::CreateNote => notes::CreateNoteArgs::schema(),
+            Self::UpdateNote => notes::UpdateNoteArgs::schema(),
+            Self::MarkAnnouncementsRead => groups::MarkAnnouncementsReadArgs::schema(),
+            Self::SetMyCourses => groups::SetMyCoursesArgs::schema(),
         }
     }
 
@@ -224,13 +328,28 @@ pub async fn call(
     let tools = Tools { state, caller };
     match tool {
         Tool::ListGroups => to_text(&tools.list_groups().await?),
-        Tool::ListTasks => to_text(&tools.list_tasks(parse(arguments)?).await?),
-        Tool::GetSchedule => to_text(&tools.get_schedule(parse(arguments)?).await?),
+        Tool::ListMembers => to_text(&tools.list_members(parse(arguments)?).await?),
         Tool::ListSubjects => to_text(&tools.list_subjects(parse(arguments)?).await?),
+        Tool::ListMyCourses => to_text(&tools.list_my_courses(parse(arguments)?).await?),
+        Tool::ListTasks => to_text(&tools.list_tasks(parse(arguments)?).await?),
+        Tool::GetTask => to_text(&tools.get_task(parse(arguments)?).await?),
+        Tool::ListNotes => to_text(&tools.list_notes(parse(arguments)?).await?),
+        Tool::GetNote => to_text(&tools.get_note(parse(arguments)?).await?),
+        Tool::GetSchedule => to_text(&tools.get_schedule(parse(arguments)?).await?),
+        Tool::GetDay => to_text(&tools.get_day(parse(arguments)?).await?),
+        Tool::ListHolidays => to_text(&tools.list_holidays(parse(arguments)?).await?),
         Tool::ListAnnouncements => to_text(&tools.list_announcements(parse(arguments)?).await?),
         Tool::CreateTask => to_text(&tools.create_task(parse(arguments)?).await?),
         Tool::UpdateTask => to_text(&tools.update_task(parse(arguments)?).await?),
         Tool::SetTaskCompleted => to_text(&tools.set_task_completed(parse(arguments)?).await?),
+        Tool::SetTaskPinned => to_text(&tools.set_task_pinned(parse(arguments)?).await?),
+        Tool::SetTaskArchived => to_text(&tools.set_task_archived(parse(arguments)?).await?),
+        Tool::CreateNote => to_text(&tools.create_note(parse(arguments)?).await?),
+        Tool::UpdateNote => to_text(&tools.update_note(parse(arguments)?).await?),
+        Tool::MarkAnnouncementsRead => {
+            to_text(&tools.mark_announcements_read(parse(arguments)?).await?)
+        }
+        Tool::SetMyCourses => to_text(&tools.set_my_courses(parse(arguments)?).await?),
     }
 }
 
@@ -245,158 +364,45 @@ fn to_text<T: Serialize>(value: &T) -> Result<String, ToolFailure> {
         .map_err(|e| AppError::internal(format!("Tool result not serializable: {e}")).into())
 }
 
-#[derive(Debug, Deserialize, ToSchema)]
-pub struct NoArgs {}
-
-#[derive(Debug, Deserialize, ToSchema)]
+#[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct GroupArgs {
     pub group_id: Uuid,
 }
 
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ListTasksArgs {
-    pub group_id: Uuid,
-    /// The archive of past and completed tasks instead of the current ones.
-    #[serde(default)]
-    pub archived: bool,
-    /// Every kind when left out.
-    #[schema(inline)]
-    pub r#type: Option<ItemType>,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct CreateTaskArgs {
-    pub group_id: Uuid,
-    #[schema(inline)]
-    pub r#type: ItemType,
-    /// At most 60 characters.
-    pub title: String,
-    pub subject_id: Uuid,
-    /// One of the subject's courses, when the task is for that course only.
-    pub course_id: Option<Uuid>,
-    /// At most 1000 characters.
-    pub description: Option<String>,
-    /// The day the task is due, `YYYY-MM-DD`.
-    pub due_date: NaiveDate,
-    #[serde(default)]
-    pub allow_duplicate: bool,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct UpdateTaskArgs {
-    pub group_id: Uuid,
-    pub task_id: Uuid,
-    pub title: Option<String>,
-    pub description: Option<String>,
-    /// `YYYY-MM-DD`
-    pub due_date: Option<NaiveDate>,
-}
-
-#[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct SetTaskCompletedArgs {
-    pub group_id: Uuid,
-    pub task_id: Uuid,
-    pub completed: bool,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AgentGroup {
-    id: Uuid,
-    name: String,
-    role: Role,
-    time_zone: String,
-    /// The user may read the group but change nothing in it.
-    read_only: bool,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AgentTask {
-    id: Uuid,
-    r#type: ItemType,
-    title: String,
-    subject: String,
-    course: Option<String>,
-    description: String,
-    due_date: NaiveDate,
-    completed: bool,
-    /// A moderator's addition to the task.
-    remark: String,
-    created_by: Option<String>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AgentSchedule {
-    first_period_starts: String,
-    period_minutes: i32,
-    periods_per_day: i32,
-    /// Minutes of break after a period, by period.
-    breaks: std::collections::BTreeMap<i32, i32>,
-    lessons: Vec<AgentLesson>,
-    changes: Vec<AgentScheduleChange>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AgentLesson {
-    id: Uuid,
-    /// 1 for Monday to 5 for Friday.
-    weekday: i32,
-    period: i32,
-    /// How many periods it lasts.
-    periods: i32,
-    subject: Option<String>,
-    course: Option<String>,
-    room: Option<String>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AgentScheduleChange {
-    week_starting: NaiveDate,
-    lesson_id: Uuid,
-    cancelled: bool,
-    weekday: Option<i32>,
-    period: Option<i32>,
-    subject: Option<String>,
-    room: Option<String>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AgentSubject {
-    id: Uuid,
-    name: String,
-    courses: Vec<AgentCourse>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AgentCourse {
-    id: Uuid,
-    name: String,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct AgentAnnouncement {
-    id: Uuid,
-    content: String,
-    important: bool,
-    created_at: DateTime<Utc>,
-}
-
+/// What a change reports back: the id of what it created or changed.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Done {
-    task_id: Uuid,
+    id: Uuid,
+}
+
+/// A file of a task or note, as a link the assistant can open.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AgentFile {
+    name: Option<String>,
+    /// `image`, `pdf` or `document`.
+    kind: &'static str,
+    url: String,
+}
+
+fn agent_files(attachments: Vec<AttachmentDto>) -> Vec<AgentFile> {
+    attachments
+        .into_iter()
+        .map(|attachment| {
+            let (kind, url) = match attachment.file.content {
+                FileContentDto::Image(image) => ("image", image.url),
+                FileContentDto::Pdf(pdf) => ("pdf", pdf.download_url),
+                FileContentDto::Document(document) => ("document", document.download_url),
+            };
+            AgentFile {
+                name: attachment.file.name,
+                kind,
+                url,
+            }
+        })
+        .collect()
 }
 
 struct Tools<'a> {
@@ -405,6 +411,10 @@ struct Tools<'a> {
 }
 
 impl Tools<'_> {
+    fn user_id(&self) -> Uuid {
+        self.caller.user.user_id
+    }
+
     async fn group(&self, group_id: Uuid) -> AppResult<TenantContext> {
         TenantContext::resolve_with(
             &self.state.db,
@@ -415,230 +425,64 @@ impl Tools<'_> {
         .await
     }
 
-    async fn list_groups(&self) -> AppResult<Vec<AgentGroup>> {
-        let status = GroupService::from_state(self.state)
-            .get_status(Some(self.caller.user.user_id))
-            .await?;
-        Ok(status
-            .groups
-            .into_iter()
-            .filter(|group| !group.banned)
-            .map(|group| AgentGroup {
-                id: group.id,
-                name: group.name,
-                role: group.role,
-                time_zone: group.time_zone,
-                read_only: group.muted,
-            })
-            .collect())
-    }
-
-    async fn list_tasks(&self, args: ListTasksArgs) -> AppResult<Vec<AgentTask>> {
-        let group = self.group(args.group_id).await?;
-        let user_id = self.caller.user.user_id;
-        let items = ItemsService::from_state(self.state);
-        let users = UserService::from_state(self.state);
-        let (list, checks) = tokio::try_join!(
-            items.get_items(
-                group.tenant_id,
-                user_id,
-                GetItemsFilter {
-                    item_type: args.r#type,
-                    archived: args.archived,
-                    subject_id: None,
-                    hide_checked: false,
-                    personalized: true,
-                },
-                false,
-            ),
-            users.get_checks(user_id),
-        )?;
-        let completed: HashSet<Uuid> = checks.item_ids.into_iter().collect();
-        let due_dates = local_dates(
-            self.state,
-            group.tenant_id,
-            &list
-                .items
-                .iter()
-                .map(|item| item.due_date)
-                .collect::<Vec<_>>(),
+    /// The language the user reads the app in.
+    async fn locale(&self) -> AppResult<Locale> {
+        let language = sqlx::query_scalar!(
+            r#"SELECT preferences->>'language' AS language FROM users WHERE id = $1"#,
+            self.user_id()
         )
-        .await?;
-
-        Ok(list
-            .items
-            .into_iter()
-            .zip(due_dates)
-            .map(|(item, due_date)| AgentTask {
-                completed: completed.contains(&item.id),
-                id: item.id,
-                r#type: item.r#type,
-                title: item.title,
-                subject: subject_label(&item.subject_name),
-                course: item.course_name,
-                description: item.description,
-                due_date,
-                remark: item.editor_note,
-                created_by: item.created_by_name,
-            })
-            .collect())
+        .fetch_optional(&self.state.db)
+        .await?
+        .flatten();
+        Ok(Locale::from_stored(language.as_deref()))
     }
 
-    async fn get_schedule(&self, args: GroupArgs) -> AppResult<AgentSchedule> {
-        let group = self.group(args.group_id).await?;
-        let groups = GroupService::from_state(self.state);
-        let schedules = ScheduleService::from_state(self.state);
-        let this_monday = monday_of(Utc::now().date_naive());
-        let weeks = ScheduleSubsQuery {
-            from: WeekStart::try_from(this_monday).ok(),
-            to: this_monday
-                .checked_add_days(Days::new(7 * (SCHEDULE_CHANGE_WEEKS - 1)))
-                .and_then(|monday| WeekStart::try_from(monday).ok()),
-        };
-        let (summary, schedule, subs) = tokio::try_join!(
-            groups.get_group(&group),
-            schedules.get_schedule(group.tenant_id, Some(self.caller.user.user_id)),
-            schedules.get_subs(group.tenant_id, weeks),
-        )?;
-
-        let config = summary.schedule_config;
-        Ok(AgentSchedule {
-            first_period_starts: config.start_time,
-            period_minutes: config.lesson_duration_mins,
-            periods_per_day: config.total_slots,
-            breaks: config.breaks,
-            lessons: schedule
-                .lessons
-                .into_iter()
-                .map(|lesson| AgentLesson {
-                    id: lesson.id,
-                    weekday: lesson.day,
-                    period: lesson.slot,
-                    periods: lesson.duration,
-                    subject: lesson.subject_name.as_deref().map(subject_label),
-                    course: lesson.course_name,
-                    room: lesson.room,
-                })
-                .collect(),
-            changes: subs
-                .into_iter()
-                .map(|sub| AgentScheduleChange {
-                    week_starting: sub.week_start,
-                    lesson_id: sub.lesson_id,
-                    cancelled: sub.cancelled,
-                    weekday: sub.day,
-                    period: sub.slot,
-                    subject: sub.subject.as_deref().map(subject_label),
-                    room: sub.room,
-                })
-                .collect(),
-        })
+    async fn subject_names(&self) -> AppResult<SubjectNames> {
+        Ok(SubjectNames::new(self.locale().await?))
     }
 
-    async fn list_subjects(&self, args: GroupArgs) -> AppResult<Vec<AgentSubject>> {
-        let group = self.group(args.group_id).await?;
-        let subjects = ScheduleService::from_state(self.state)
-            .get_subjects(group.tenant_id)
-            .await?;
-        Ok(subjects
-            .into_iter()
-            .map(|subject| AgentSubject {
-                id: subject.id,
-                name: subject_label(&subject.name),
-                courses: subject
-                    .courses
-                    .into_iter()
-                    .map(|course| AgentCourse {
-                        id: course.id,
-                        name: course.name,
-                    })
-                    .collect(),
-            })
-            .collect())
+    /// The day's last minute in the group's time zone, as the app sets a
+    /// task's date.
+    async fn end_of_day(&self, group_id: Uuid, day: NaiveDate) -> AppResult<DateTime<Utc>> {
+        sqlx::query_scalar!(
+            r#"SELECT (($1::date + time '23:59') AT TIME ZONE g.time_zone) AS "due!"
+               FROM groups g WHERE g.id = $2"#,
+            day,
+            group_id
+        )
+        .fetch_optional(&self.state.db)
+        .await?
+        .ok_or_else(|| AppError::not_found("Group not found."))
     }
 
-    async fn list_announcements(&self, args: GroupArgs) -> AppResult<Vec<AgentAnnouncement>> {
-        let group = self.group(args.group_id).await?;
-        let announcements = AnnouncementService::from_state(self.state)
-            .list(group.tenant_id, self.caller.user.user_id)
-            .await?;
-        Ok(announcements
-            .into_iter()
-            .map(|announcement| AgentAnnouncement {
-                id: announcement.id,
-                content: announcement.content,
-                important: announcement.important,
-                created_at: announcement.created_at,
-            })
-            .collect())
-    }
-
-    async fn create_task(&self, args: CreateTaskArgs) -> AppResult<Done> {
-        let group = self.group(args.group_id).await?;
-        group.require(Permission::CreateItems)?;
-        let dto = CreateItemDto {
-            r#type: args.r#type,
-            title: args.title,
-            subject: ItemSubjectDto::Group {
-                subject_id: args.subject_id,
-                course_id: args.course_id,
-            },
-            description: args.description,
-            attachment_ids: Vec::new(),
-            due_date: end_of_day(self.state, group.tenant_id, args.due_date).await?,
-            confirm_duplicate: args.allow_duplicate,
-        };
-        validated(&dto)?;
-
-        let task_id = ItemsService::from_state(self.state)
-            .create_item(group.tenant_id, ContentActor::from_context(&group)?, &dto)
-            .await?;
-        Ok(Done { task_id })
-    }
-
-    async fn update_task(&self, args: UpdateTaskArgs) -> AppResult<Done> {
-        let group = self.group(args.group_id).await?;
-        let due_date = match args.due_date {
-            Some(day) => Some(end_of_day(self.state, group.tenant_id, day).await?),
-            None => None,
-        };
-        let dto = UpdateItemDto {
-            title: args.title,
-            subject: None,
-            description: args.description,
-            due_date,
-        };
-        validated(&dto)?;
-
-        ItemsService::from_state(self.state)
-            .update_item(
-                group.tenant_id,
-                args.task_id,
-                ContentActor::from_context(&group)?,
-                &dto,
-            )
-            .await?;
-        Ok(Done {
-            task_id: args.task_id,
-        })
-    }
-
-    async fn set_task_completed(&self, args: SetTaskCompletedArgs) -> AppResult<Done> {
-        let group = self.group(args.group_id).await?;
-        let users = UserService::from_state(self.state);
-        let user_id = self.caller.user.user_id;
-        if args.completed {
-            users
-                .check_item(group.tenant_id, args.task_id, user_id)
-                .await?;
-        } else {
-            users
-                .uncheck_item(group.tenant_id, args.task_id, user_id)
-                .await?;
+    /// The days the moments fall on in the group's time zone, in their order.
+    async fn local_dates(
+        &self,
+        group_id: Uuid,
+        moments: &[DateTime<Utc>],
+    ) -> AppResult<Vec<NaiveDate>> {
+        if moments.is_empty() {
+            return Ok(Vec::new());
         }
-        Ok(Done {
-            task_id: args.task_id,
-        })
+        Ok(sqlx::query_scalar!(
+            r#"SELECT (m.at AT TIME ZONE g.time_zone)::date AS "day!"
+               FROM groups g, unnest($2::timestamptz[]) WITH ORDINALITY AS m(at, position)
+               WHERE g.id = $1
+               ORDER BY m.position"#,
+            group_id,
+            moments
+        )
+        .fetch_all(&self.state.db)
+        .await?)
+    }
+
+    /// Today in the group's time zone.
+    async fn today(&self, group_id: Uuid) -> AppResult<NaiveDate> {
+        Ok(self
+            .local_dates(group_id, &[Utc::now()])
+            .await?
+            .pop()
+            .unwrap_or_else(|| Utc::now().date_naive()))
     }
 }
 
@@ -648,55 +492,10 @@ fn validated<T: Validate>(dto: &T) -> AppResult<()> {
     })
 }
 
-/// The day's last minute in the group's time zone, as the app sets a task's
-/// date.
-async fn end_of_day(state: &AppState, group_id: Uuid, day: NaiveDate) -> AppResult<DateTime<Utc>> {
-    sqlx::query_scalar!(
-        r#"SELECT (($1::date + time '23:59') AT TIME ZONE g.time_zone) AS "due!"
-           FROM groups g WHERE g.id = $2"#,
-        day,
-        group_id
-    )
-    .fetch_optional(&state.db)
-    .await?
-    .ok_or_else(|| AppError::not_found("Group not found."))
-}
-
-/// The days the moments fall on in the group's time zone, in their order.
-async fn local_dates(
-    state: &AppState,
-    group_id: Uuid,
-    moments: &[DateTime<Utc>],
-) -> AppResult<Vec<NaiveDate>> {
-    if moments.is_empty() {
-        return Ok(Vec::new());
-    }
-    Ok(sqlx::query_scalar!(
-        r#"SELECT (m.at AT TIME ZONE g.time_zone)::date AS "day!"
-           FROM groups g, unnest($2::timestamptz[]) WITH ORDINALITY AS m(at, position)
-           WHERE g.id = $1
-           ORDER BY m.position"#,
-        group_id,
-        moments
-    )
-    .fetch_all(&state.db)
-    .await?)
-}
-
-fn monday_of(day: NaiveDate) -> NaiveDate {
-    day - Days::new(u64::from(day.weekday().num_days_from_monday()))
-}
-
-/// A subject the app names in the user's language is stored as its key;
-/// the assistant gets the key's last part, which reads as the subject.
-fn subject_label(name: &str) -> String {
-    name.strip_prefix(SUBJECT_KEY_PREFIX)
-        .map_or_else(|| name.to_owned(), |key| key.replace('_', " "))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashSet;
 
     #[test]
     fn every_tool_has_its_own_name() {
@@ -709,15 +508,37 @@ mod tests {
     }
 
     #[test]
+    fn no_tool_deletes_or_reaches_the_account() {
+        for tool in Tool::ALL {
+            let name = tool.name();
+            assert!(
+                ![
+                    "delete", "remove", "leave", "invite", "account", "ban", "mute"
+                ]
+                .iter()
+                .any(|word| name.contains(word)),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn only_the_changing_tools_need_consent_to_changes() {
-        let changing: Vec<&str> = Tool::ALL
+        let reading: Vec<&str> = Tool::ALL
             .into_iter()
-            .filter(|tool| tool.changes())
+            .filter(|tool| !tool.changes())
             .map(Tool::name)
             .collect();
-        assert_eq!(
-            changing,
-            ["create_task", "update_task", "set_task_completed"]
+        assert!(
+            reading
+                .iter()
+                .all(|name| name.starts_with("list_") || name.starts_with("get_"))
+        );
+        assert!(
+            Tool::ALL
+                .into_iter()
+                .filter(|tool| tool.changes())
+                .all(|tool| !tool.name().starts_with("list_") && !tool.name().starts_with("get_"))
         );
     }
 
@@ -742,32 +563,13 @@ mod tests {
             r#"{"groupId":"00000000-0000-0000-0000-000000000001","type":"exam"}"#.to_owned(),
         )
         .unwrap();
-        let args: ListTasksArgs = parse(Some(&raw)).unwrap();
-        assert_eq!(args.r#type, Some(ItemType::Exam));
+        let args: tasks::ListTasksArgs = parse(Some(&raw)).unwrap();
         assert!(!args.archived);
 
-        assert!(parse::<NoArgs>(None).is_ok());
+        assert!(parse::<groups::NoArgs>(None).is_ok());
         assert!(matches!(
             parse::<GroupArgs>(None),
             Err(ToolFailure::Arguments(_))
         ));
-    }
-
-    #[test]
-    fn subjects_read_as_words() {
-        assert_eq!(subject_label("courses.subjects.math"), "math");
-        assert_eq!(
-            subject_label("courses.subjects.computer_science"),
-            "computer science"
-        );
-        assert_eq!(subject_label("Robotics Club"), "Robotics Club");
-    }
-
-    #[test]
-    fn a_week_starts_on_its_monday() {
-        let sunday = NaiveDate::from_ymd_opt(2026, 11, 29).unwrap();
-        let monday = NaiveDate::from_ymd_opt(2026, 11, 23).unwrap();
-        assert_eq!(monday_of(sunday), monday);
-        assert_eq!(monday_of(monday), monday);
     }
 }

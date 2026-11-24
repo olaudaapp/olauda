@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT (($1::date + time '23:59') AT TIME ZONE g.time_zone) AS \"due!\"\n           FROM groups g WHERE g.id = $2",
+  "query": "SELECT (($1::date + time '23:59') AT TIME ZONE g.time_zone) AS \"due!\"\n               FROM groups g WHERE g.id = $2",
   "describe": {
     "columns": [
       {
@@ -20,5 +20,5 @@
       null
     ]
   },
-  "hash": "f6b55a67258980e661996e4203a8d2f6fbec798d54782dd65e54cbfd264720f5"
+  "hash": "a7a04fe111a2f7e128c1ce5a61dfc17efcf42956c637339c6f8f068d1a20fe4d"
 }

@@ -15,7 +15,7 @@ use chrono::{Datelike, Utc};
 
 /// How far from this year holidays can be asked for, which bounds how many
 /// years the server keeps cached.
-const HOLIDAY_YEARS_AROUND_NOW: i32 = 2;
+pub const HOLIDAY_YEARS_AROUND_NOW: i32 = 2;
 
 /// The countries OpenHolidays knows holidays for.
 #[utoipa::path(
