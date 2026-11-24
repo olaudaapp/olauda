@@ -313,6 +313,8 @@ mod contract {
             schema_of::<AccountActionReturn>(),
             schema_of::<StartAccountActionDto>(),
             schema_of::<AccountActionLinkDto>(),
+            schema_of::<ConnectedAgentDto>(),
+            schema_of::<ConnectedAgentListDto>(),
             schema_of::<ErrorCode>(),
             schema_of::<Locale>(),
             schema_of::<Theme>(),

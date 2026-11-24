@@ -21,6 +21,8 @@ pub struct AuthorizeQuery {
     pub prompt: Option<String>,
     /// Seconds a previous sign-in may be old to count.
     pub max_age: Option<u64>,
+    /// What the token is for (RFC 8707); assistants name the MCP endpoint.
+    pub resource: Option<String>,
 }
 
 /// Continues an authorization request after the user signed in.
@@ -40,6 +42,8 @@ pub struct TokenRequestForm {
     pub code_verifier: Option<String>,
     pub refresh_token: Option<String>,
     pub scope: Option<String>,
+    /// What the token is for (RFC 8707); assistants name the MCP endpoint.
+    pub resource: Option<String>,
     pub client_id: Option<String>,
     pub client_assertion_type: Option<String>,
     pub client_assertion: Option<String>,
@@ -100,7 +104,8 @@ pub struct LogoutQuery {
     pub state: Option<String>,
 }
 
-/// OpenID Provider Metadata (OIDC Discovery section 3, RFC 8414).
+/// OpenID Provider Metadata (OIDC Discovery section 3), also served as
+/// authorization server metadata (RFC 8414).
 #[derive(Debug, Serialize, ToSchema)]
 pub struct DiscoveryDto {
     pub issuer: String,
@@ -109,6 +114,8 @@ pub struct DiscoveryDto {
     pub revocation_endpoint: String,
     pub userinfo_endpoint: String,
     pub end_session_endpoint: String,
+    /// Where AI assistants register themselves (RFC 7591).
+    pub registration_endpoint: String,
     pub jwks_uri: String,
     pub scopes_supported: Vec<&'static str>,
     pub response_types_supported: Vec<&'static str>,

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE refresh_tokens\n           SET revoked_at = now(), revoked_reason = $1\n           WHERE user_id = $2\n             AND revoked_at IS NULL\n             AND family_id IN (\n                 SELECT family_id FROM refresh_tokens\n                 WHERE user_id = $2\n                   AND revoked_at IS NULL\n                   AND used_at IS NULL\n                   AND expires_at > now()\n                   AND (client_id = ANY($4)) = $5\n                 GROUP BY family_id\n                 ORDER BY max(last_used_at) DESC\n                 OFFSET $3\n             )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Int8",
+        "TextArray",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5ce35a35f3412f6a23fd0f890f14964822c414900ad535b158072495525fab56"
+}

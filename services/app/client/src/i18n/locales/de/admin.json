@@ -507,6 +507,10 @@
         "added": "Passkey hinzugefügt",
         "removed": "Passkey entfernt"
       },
+      "agent": {
+        "connected": "KI-Assistent verbunden",
+        "disconnected": "KI-Assistent getrennt"
+      },
       "group": {
         "created": "Gruppe erstellt",
         "deleted": "Gruppe gelöscht",

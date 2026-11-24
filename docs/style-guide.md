@@ -101,6 +101,8 @@ One term per concept, in both languages.
 | mute | stummschalten | |
 | delete | löschen | Gone for good. |
 | remove | entfernen | Taken out; can come back. |
+| AI assistant | KI-Assistent | An app such as Claude that acts in Olauda for the user. |
+| connect, disconnect (an assistant) | verbinden, trennen | |
 
 ### Before and after
 

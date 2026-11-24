@@ -64,6 +64,9 @@ pub enum SecurityEventKind {
     RecoveryCodesRegenerated,
     PasskeyAdded,
     PasskeyRemoved,
+    /// The user agreed to connect an AI assistant.
+    AgentConnected,
+    AgentDisconnected,
 }
 
 impl SecurityEventKind {
@@ -98,6 +101,8 @@ impl SecurityEventKind {
             Self::RecoveryCodesRegenerated => ("mfa:recovery_codes_regenerated", Success),
             Self::PasskeyAdded => ("passkey:added", Success),
             Self::PasskeyRemoved => ("passkey:removed", Success),
+            Self::AgentConnected => ("agent:connected", Success),
+            Self::AgentDisconnected => ("agent:disconnected", Success),
         }
     }
 

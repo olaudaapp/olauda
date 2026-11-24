@@ -2,8 +2,15 @@
 import { computed } from 'vue';
 import { useRoute, type RouteLocationNamedRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { KeyRound, Link2, MonitorSmartphone, ShieldCheck } from '@lucide/vue';
+import {
+  Bot,
+  KeyRound,
+  Link2,
+  MonitorSmartphone,
+  ShieldCheck,
+} from '@lucide/vue';
 import AccountSettingsSecurityMfa from './AccountSettingsSecurityMfa.vue';
+import AccountSettingsSecurityAssistants from './AccountSettingsSecurityAssistants.vue';
 import AccountSettingsSecurityConnections from './AccountSettingsSecurityConnections.vue';
 import AccountSettingsSecuritySessions from './AccountSettingsSecuritySessions.vue';
 import AccountSettingsSecurityPassword from './AccountSettingsSecurityPassword.vue';
@@ -58,6 +65,15 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
       </template>
     </BaseList>
 
+    <BaseList :to="subTabRoute('ai-assistants')">
+      <template #icon>
+        <Bot :size="20" :stroke-width="1.8" />
+      </template>
+      <template #label>
+        {{ t('account.ai_assistants.title') }}
+      </template>
+    </BaseList>
+
     <BaseList :separator="false" :to="subTabRoute('sessions')">
       <template #icon>
         <MonitorSmartphone :size="20" :stroke-width="1.8" />
@@ -88,6 +104,10 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
       {{ t('account.connected_accounts.description') }}
     </p>
     <AccountSettingsSecurityConnections />
+  </section>
+
+  <section v-else-if="subTab === 'ai-assistants'" class="max-w-160">
+    <AccountSettingsSecurityAssistants />
   </section>
 
   <section v-else-if="subTab === 'sessions'" class="max-w-160">

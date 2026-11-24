@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM agent_grants g USING agent_clients c\n               WHERE g.user_id = $1 AND g.client_id = $2 AND c.id = g.client_id\n               RETURNING c.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "agent_clients",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4ed86a16d970beae9d051db0b809b292ce21381ae0dc0b2656a5a98759c7c340"
+}

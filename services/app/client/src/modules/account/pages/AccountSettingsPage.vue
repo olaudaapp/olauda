@@ -95,6 +95,7 @@ const securitySubTabLabels = computed<Record<string, string>>(() => ({
   passkeys: t('account.passkeys.title'),
   'two-factor': t('account.two_factor.title'),
   'connected-accounts': t('account.connected_accounts.title'),
+  'ai-assistants': t('account.ai_assistants.title'),
   sessions: t('account.sessions.title'),
 }));
 

@@ -6,6 +6,7 @@ import {
 } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
+  Bot,
   House,
   ListTodo,
   CalendarDays,
@@ -150,6 +151,12 @@ const ACCOUNT_SETTINGS_PAGES: SettingsPage[] = [
     subTab: 'connected-accounts',
     label: 'account.connected_accounts.title',
     icon: Link2,
+  },
+  {
+    tab: 'security',
+    subTab: 'ai-assistants',
+    label: 'account.ai_assistants.title',
+    icon: Bot,
   },
   {
     tab: 'security',

@@ -69,6 +69,51 @@ impl AccessClaims {
     }
 }
 
+/// An access token of an AI assistant, for the MCP endpoint only: its
+/// audience is that endpoint, so every other route refuses it, and its scope
+/// says what the user granted.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AgentAccessClaims {
+    pub iss: String,
+    pub sub: Uuid,
+    pub aud: String,
+    pub exp: u64,
+    pub iat: u64,
+    pub jti: Uuid,
+    pub client_id: String,
+    pub sid: Uuid,
+    pub email: String,
+    pub auth_time: i64,
+    pub scope: String,
+}
+
+/// An assistant may read the user's groups: what connecting it means.
+pub const AGENT_READ_SCOPE: &str = "groups:read";
+/// An assistant may also change things in them, if the user agreed to it.
+pub const AGENT_WRITE_SCOPE: &str = "groups:write";
+
+impl AgentAccessClaims {
+    pub fn has_scope(&self, scope: &str) -> bool {
+        self.scope.split(' ').any(|granted| granted == scope)
+    }
+
+    /// The same user, session and times as an app's token names.
+    pub fn as_access(&self) -> AccessClaims {
+        AccessClaims {
+            iss: self.iss.clone(),
+            sub: self.sub,
+            aud: self.aud.clone(),
+            exp: self.exp,
+            iat: self.iat,
+            jti: self.jti,
+            client_id: self.client_id.clone(),
+            sid: self.sid,
+            email: self.email.clone(),
+            auth_time: self.auth_time,
+        }
+    }
+}
+
 /// How a confidential client proves who it is at the token endpoint
 /// (`private_key_jwt`, RFC 7523 and OIDC Core section 9).
 #[derive(Debug, Clone, Serialize, Deserialize)]

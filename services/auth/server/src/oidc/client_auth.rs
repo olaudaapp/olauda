@@ -3,11 +3,11 @@
 //! The API proves who it is with a JWT signed by its own key
 //! (`private_key_jwt`, RFC 7523). The audience is this server's issuer
 //! identifier, as RFC 7523bis requires, so an assertion made for another
-//! server can never be replayed here. The native apps are public clients and
-//! only name themselves.
+//! server can never be replayed here. The native apps and the AI assistants
+//! are public clients and only name themselves.
 
 use super::{
-    clients::{Client, ClientKind, Clients},
+    clients::{Client, Clients},
     error::OAuthError,
 };
 use crate::{
@@ -32,17 +32,20 @@ pub struct ClientCredentials<'a> {
     pub assertion: Option<&'a str>,
 }
 
-pub async fn authenticate<'c>(
+pub async fn authenticate(
     state: &AppState,
-    clients: &'c Clients,
+    clients: &Clients,
     credentials: ClientCredentials<'_>,
-) -> Result<&'c Client, OAuthError> {
+) -> Result<Client, OAuthError> {
     let Some(assertion) = credentials.assertion else {
         // Without an assertion only a public client may be named.
-        return credentials
-            .client_id
-            .and_then(|id| clients.find(id))
-            .filter(|client| client.kind == ClientKind::Public)
+        let Some(client_id) = credentials.client_id else {
+            return Err(OAuthError::invalid_client());
+        };
+        return clients
+            .resolve(state, client_id)
+            .await?
+            .filter(Client::is_public)
             .ok_or_else(OAuthError::invalid_client);
     };
 
@@ -71,6 +74,7 @@ pub async fn authenticate<'c>(
 
     clients
         .find(API_CLIENT_ID)
+        .cloned()
         .ok_or_else(OAuthError::invalid_client)
 }
 
