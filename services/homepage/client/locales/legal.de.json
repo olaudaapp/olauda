@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com und die App unter app.olauda.com. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 22. November 2026"
+            "Stand: 24. November 2026"
           ]
         },
         {
@@ -58,16 +58,15 @@
         {
           "title": "Gruppen und Inhalte",
           "paragraphs": [
-            "In Gruppen verarbeiten wir die Inhalte, die du und andere Mitglieder anlegen: Aufgaben und Klausuren mit Beschreibungen, Bildern und Dateien, Ankündigungen, sowie Stundenplan und Vertretungen. Dazu speichern wir deine Mitgliedschaft und deine Rolle.",
+            "In Gruppen verarbeiten wir die Inhalte, die du und andere Mitglieder anlegen: Aufgaben, Klausuren und Notizen mit Beschreibungen, Bildern und Dateien, Ankündigungen sowie Stundenplan und Vertretungen. Dazu speichern wir deine Mitgliedschaft und deine Rolle.",
             "Andere Mitglieder sehen dich nur unter einem zufällig erzeugten Namen, nicht unter deiner E-Mail-Adresse. Sie sehen aber alles, was du in der Gruppe veröffentlichst.",
-            "Private Aufgaben speichern wir verschlüsselt (AES-256-GCM). Die Verschlüsselung geschieht auf unserem Server: Sie schützt die Daten in der Datenbank, ist aber keine Ende-zu-Ende-Verschlüsselung.",
             "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
           ]
         },
         {
           "title": "Bilder und Dateien",
           "paragraphs": [
-            "Bilder und Dateien, die du an Aufgaben anhängst, und Gruppenbilder speichern wir bei der Cloudinary Inc. (USA). Beim Hochladen prüft zuerst unser Server Art und Größe der Datei und gibt sie erst dann an Cloudinary weiter. Jede Datei ist über eine zufällig erzeugte Adresse abrufbar; wer diese Adresse kennt, kann die Datei öffnen. Dateien, die nicht mehr verwendet werden, etwa weil die Aufgabe gelöscht oder das Gruppenbild ersetzt wurde, löschen wir automatisch, spätestens nach etwa einem Tag. Damit Word-, PowerPoint- und Excel-Dateien in der App angezeigt werden können, wandelt unser Server sie in PDF um; die Umwandlung läuft auf unseren eigenen Servern bei Hetzner, und das PDF speichern wir zusammen mit dem Original bei Cloudinary.",
+            "Bilder und Dateien, die du an Aufgaben und Notizen anhängst, und Gruppenbilder speichern wir bei der Cloudinary Inc. (USA). Beim Hochladen prüft zuerst unser Server Art und Größe der Datei und gibt sie erst dann an Cloudinary weiter. Jede Datei ist über eine zufällig erzeugte Adresse abrufbar; wer diese Adresse kennt, kann die Datei öffnen. Dateien, die nicht mehr verwendet werden, etwa weil die Aufgabe oder Notiz gelöscht oder das Gruppenbild ersetzt wurde, löschen wir automatisch, spätestens nach etwa einem Tag. Damit Word-, PowerPoint- und Excel-Dateien in der App angezeigt werden können, wandelt unser Server sie in PDF um; die Umwandlung läuft auf unseren eigenen Servern bei Hetzner, und das PDF speichern wir zusammen mit dem Original bei Cloudinary.",
             "Cloudinary verarbeitet die Daten in unserem Auftrag. Die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework, unter dem Cloudinary zertifiziert ist (Art. 45 DSGVO)."
           ]
         },
@@ -109,14 +108,14 @@
         {
           "title": "Aktivitätsprotokoll",
           "paragraphs": [
-            "Wir protokollieren, welche Aktionen in deinem Konto stattfinden, zum Beispiel das Öffnen der App (mit Browserkennung), das Anlegen, Bearbeiten oder Abhaken von Aufgaben und Änderungen an Einstellungen. Gespeichert werden dabei nur Art, Zeitpunkt und Kennungen der betroffenen Einträge, keine Inhalte.",
+            "Wir protokollieren, welche Aktionen in deinem Konto stattfinden, zum Beispiel das Öffnen der App (mit Browserkennung), das Anlegen oder Bearbeiten von Aufgaben und Notizen, das Abhaken von Aufgaben und Änderungen an Einstellungen. Gespeichert werden dabei nur Art, Zeitpunkt und Kennungen der betroffenen Einträge, keine Inhalte.",
             "Wir nutzen das Protokoll, um Fehler und Missbrauch aufzuklären und um zu sehen, wie viele Personen den Dienst nutzen. Einsehen können es nur wir als Betreiber. Rechtsgrundlage ist unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
         },
         {
           "title": "Meldungen",
           "paragraphs": [
-            "Wenn du eine Aufgabe meldest, speichern wir den gemeldeten Inhalt, deine Begründung, deine E-Mail-Adresse und die E-Mail-Adresse der Person, die den Inhalt erstellt hat. So können wir die Meldung prüfen und bei Bedarf nachfragen. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Dienst (Art. 6 Abs. 1 lit. f DSGVO)."
+            "Wenn du eine Aufgabe oder Notiz meldest, speichern wir den gemeldeten Inhalt, deine Begründung, deine E-Mail-Adresse und die E-Mail-Adresse der Person, die den Inhalt erstellt hat. So können wir die Meldung prüfen und bei Bedarf nachfragen. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Dienst (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
         },
         {
@@ -158,8 +157,8 @@
           "title": "Löschung deines Kontos",
           "paragraphs": [
             "Du kannst dein Konto jederzeit in den Kontoeinstellungen löschen. Wenn du Eigentümer einer Gruppe bist, musst du sie vorher übertragen oder löschen.",
-            "Beim Löschen entfernen wir sofort deine Kontodaten, Sitzungen, Gruppenmitgliedschaften, privaten Aufgaben, die Verknüpfung mit Google und dein Aktivitätsprotokoll. Kopien davon in den Datenbank-Sicherungen löschen wir mit deren Ablauf nach acht Wochen.",
-            "Aufgaben und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Einträge im Sicherheitsprotokoll löschen wir nach Ablauf ihrer Frist von 90 Tagen, Meldungen nach ihrer Bearbeitung."
+            "Beim Löschen entfernen wir sofort deine Kontodaten, Sitzungen, Gruppenmitgliedschaften, die Verknüpfung mit Google und dein Aktivitätsprotokoll. Kopien davon in den Datenbank-Sicherungen löschen wir mit deren Ablauf nach acht Wochen.",
+            "Aufgaben, Notizen und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Einträge im Sicherheitsprotokoll löschen wir nach Ablauf ihrer Frist von 90 Tagen, Meldungen nach ihrer Bearbeitung."
           ]
         },
         {

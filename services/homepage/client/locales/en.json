@@ -18,11 +18,11 @@
   "pages": {
     "home": {
       "title": "Olauda: homework and timetable changes for your whole class",
-      "description": "Homework, exams and timetable changes in one place your whole class shares. One person adds it, everyone sees it. Free and without ads."
+      "description": "Homework, exams, class notes and timetable changes in one place your whole class shares. One person adds it, everyone sees it. Free and without ads."
     },
     "features": {
       "title": "Features — Olauda",
-      "description": "Tasks, timetable, schedule changes, groups, announcements and private tasks: everything Olauda does, and the limits that come with it."
+      "description": "Tasks, timetable, schedule changes, notes, groups and announcements: everything Olauda does, and the limits that come with it."
     },
     "about": {
       "title": "About — Olauda",
@@ -60,7 +60,7 @@
   "home": {
     "hero": {
       "title": "Your class, always on the same page.",
-      "lede": "Olauda keeps homework, exams and timetable changes in one place your whole class shares. One person adds it, everyone sees it. Free, without ads.",
+      "lede": "Olauda keeps homework, exams, class notes and timetable changes in one place your whole class shares. One person adds it, everyone sees it. Free, without ads.",
       "invite_hint": "Got an invite link from your class? Open it and you're in."
     },
     "day": {
@@ -90,7 +90,7 @@
     },
     "everyone": {
       "title": "Entered once. There for everyone.",
-      "body": "Whoever hears about it first adds it: Thursday's homework, the maths lesson that's off, the room change. Everyone else sees it straight away, without asking around.",
+      "body": "Whoever hears about it first adds it: Thursday's homework, the maths lesson that's off, the board photo from biology. Everyone else sees it straight away, without asking around.",
       "items": {
         "tasks": {
           "title": "Homework and exams",
@@ -100,13 +100,17 @@
           "title": "Timetable changes",
           "body": "Cancellations, substitutions and room changes show up right in the timetable, for the people they affect."
         },
+        "notes": {
+          "title": "Notes from class",
+          "body": "Board photos, summaries and worksheets, sorted by course and topic and linked to their lesson."
+        },
         "announcements": {
           "title": "Announcements",
           "body": "Short notices for the whole group. The important ones are marked so they stand out."
         },
         "roles": {
           "title": "Who can change what",
-          "body": "Owners, admins, moderators and members. You decide which role may add tasks, enter changes or post."
+          "body": "Owners, admins, moderators and members. You decide which role may add tasks and notes, enter changes or post."
         }
       }
     },
@@ -129,11 +133,7 @@
         },
         "courses": {
           "title": "Only your courses",
-          "body": "In Abitur year groups everyone picks their courses once. Lessons and tasks from the others stay hidden."
-        },
-        "private": {
-          "title": "Private tasks",
-          "body": "A to-do list only you can see, stored encrypted. Not even your group's admins can read it."
+          "body": "In Abitur year groups everyone picks their courses once. Lessons, tasks and notes from the others stay hidden."
         }
       }
     },
@@ -143,14 +143,12 @@
       "all": "All",
       "hidden": "{count} task from other courses hidden | {count} tasks from other courses hidden",
       "mark_done": "Mark “{title}” as done",
-      "private": "Private",
       "rows": {
         "essay": "First draft of the essay",
         "test": "Test: quadratic functions",
         "lab": "Lab report, titration",
         "reading": "Read chapter 4",
-        "worksheet": "Worksheet, page 34",
-        "gift": "Buy a present for Lena"
+        "worksheet": "Worksheet, page 34"
       }
     },
     "setup": {
@@ -187,11 +185,11 @@
         },
         {
           "q": "Who can see what I enter?",
-          "a": "Tasks, the timetable and announcements are visible to members of the group. Your checkmarks, pins and private tasks are visible only to you."
+          "a": "Tasks, notes, the timetable and announcements are visible to members of the group. Your checkmarks and pins are visible only to you."
         },
         {
           "q": "Where is my data stored?",
-          "a": "On servers in Germany. Attachments and emails go through a few service providers, all of which are listed in the privacy policy. Private tasks are stored encrypted with AES-256."
+          "a": "On servers in Germany. Attachments and emails go through a few service providers, all of which are listed in the privacy policy."
         },
         {
           "q": "How do I keep my account safe?",
@@ -225,7 +223,7 @@
           ["Types", "Homework, exams and, if your group uses it, Dalton"],
           ["Details", "Title, subject, course, due date and a description with formatting"],
           ["Attachments", "Photos up to 2 MB, PDF, Word, PowerPoint and Excel files up to 5 MB"],
-          ["Notes", "One shared note per task, for whoever is allowed to write it"],
+          ["Remarks", "One shared remark per task, for whoever is allowed to write it"],
           ["Filters", "By type and subject, with completed and archived tasks hidden if you like"],
           ["Personal", "Tick off, pin and archive without changing anyone else's list"]
         ]
@@ -245,6 +243,33 @@
           ["Day plan", "Start time, lesson length and breaks, separately for every weekday"]
         ]
       },
+      "notes": {
+        "title": "Notes",
+        "body": "What was covered in class, sorted by course: board photos, summaries, formulas and worksheets. Everyone in the group sees them, and unlike tasks they stay until someone deletes them.",
+        "items": [
+          [
+            "Details",
+            "Title, subject, course, optional topic and formatted text up to 10,000 characters"
+          ],
+          [
+            "Attachments",
+            "Photos, PDF, Word, PowerPoint and Excel files, up to 12 per person and 24 per note"
+          ],
+          [
+            "Lessons",
+            "Link a note to the lesson it was taken in, and open or add notes straight from the timetable"
+          ],
+          [
+            "Courses",
+            "Sorted into shelves per course; in Abitur groups, courses of the same level share their notes"
+          ],
+          ["Topics", "Group notes within a course by unit or chapter and filter by them"],
+          [
+            "Exam prep",
+            "Before an upcoming exam, a shortcut at the top takes you straight to that course's notes"
+          ]
+        ]
+      },
       "groups": {
         "title": "Groups and roles",
         "body": "A group is a class, a year group or a club. Whoever creates it owns it and decides what everyone else may do.",
@@ -255,7 +280,7 @@
           ],
           ["Invites", "Links and QR codes that expire after seven days and can be revoked"],
           ["Roles", "Owner, admin, moderator and member"],
-          ["Permissions", "Thirteen of them, each set to the lowest role that may use it"],
+          ["Permissions", "Fourteen of them, each set to the lowest role that may use it"],
           ["Members", "Remove people, or ban them if they shouldn't come back"]
         ]
       },
@@ -268,20 +293,12 @@
           ["Several at once", "Shown one after another, all dismissable in one go"]
         ]
       },
-      "private": {
-        "title": "Private tasks",
-        "body": "A to-do list that belongs to you alone: the present to buy, the book to finish. Nobody else can see it, not even your group's admins.",
-        "items": [
-          ["Encryption", "Stored encrypted with AES-256-GCM"],
-          ["Order", "Drag to reorder, duplicate and tick off"]
-        ]
-      },
       "search": {
         "title": "Search and shortcuts",
         "body": "Press Ctrl K, or ⌘ K on a Mac, anywhere in the app. Type a few letters to jump to a page or start an action.",
         "items": [
-          ["Quick search", "Pages, settings and actions in one list"],
-          ["New task", "Alt N, or Alt P for a private one"],
+          ["Quick search", "Pages, settings, actions, tasks and notes in one list"],
+          ["New task", "Alt N"],
           ["Switch group", "Ctrl G"]
         ]
       },
@@ -304,7 +321,7 @@
     "lede": "Homework used to get lost in long message threads. You found out about a canceled lesson at the classroom door. Olauda is the one place where all of it gets written down once.",
     "story": {
       "title": "Built one real need at a time",
-      "body": "It started with a shared homework list. Invite links, roles, a timetable editor, courses for Abitur year groups and Dalton support followed, each because a class actually needed it. Nothing was added to fill a feature list."
+      "body": "It started with a shared homework list. Invite links, roles, a timetable editor, courses for Abitur year groups, Dalton support and shared class notes followed, each because a class actually needed it. Nothing was added to fill a feature list."
     },
     "principles": {
       "title": "What we won't do",
@@ -313,7 +330,7 @@
         ["Show you ads", "There's no advertising, and there won't be."],
         [
           "Sell your data",
-          "We collect what the service needs to run and nothing else. Private tasks are encrypted, passwords are only stored as a hash."
+          "We collect what the service needs to run and nothing else. Passwords are only stored as a hash."
         ],
         [
           "Add clutter",

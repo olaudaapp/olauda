@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com and the app at app.olauda.com. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: November 22, 2026"
+            "Last updated: November 24, 2026"
           ]
         },
         {
@@ -58,16 +58,15 @@
         {
           "title": "Groups and content",
           "paragraphs": [
-            "In groups we process the content you and other members create: tasks and exams with descriptions, images and files, announcements, and timetables and substitutions. We also store your membership and your role.",
+            "In groups we process the content you and other members create: tasks, exams and notes with descriptions, images and files, announcements, and timetables and substitutions. We also store your membership and your role.",
             "Other members only see you under a randomly generated name, not your email address. They do see everything you post in the group.",
-            "We store private tasks encrypted (AES-256-GCM). Encryption happens on our server: it protects the data in the database but is not end-to-end encryption.",
             "The legal basis is the performance of our terms of use (Art. 6(1)(b) GDPR)."
           ]
         },
         {
           "title": "Images and files",
           "paragraphs": [
-            "Images and files you attach to tasks, and group pictures, are stored with Cloudinary Inc. (USA). When you upload a file, our server first checks its type and size and only then passes it on to Cloudinary. Each file can be opened via a randomly generated address; anyone who knows that address can open the file. Files that are no longer used, for example because the task was deleted or the group picture replaced, are deleted automatically, within about a day. So that Word, PowerPoint and Excel files can be displayed in the app, our server converts them to PDF; the conversion runs on our own servers at Hetzner, and the PDF is stored with Cloudinary alongside the original.",
+            "Images and files you attach to tasks and notes, and group pictures, are stored with Cloudinary Inc. (USA). When you upload a file, our server first checks its type and size and only then passes it on to Cloudinary. Each file can be opened via a randomly generated address; anyone who knows that address can open the file. Files that are no longer used, for example because the task or note was deleted or the group picture replaced, are deleted automatically, within about a day. So that Word, PowerPoint and Excel files can be displayed in the app, our server converts them to PDF; the conversion runs on our own servers at Hetzner, and the PDF is stored with Cloudinary alongside the original.",
             "Cloudinary processes the data on our behalf. The transfer to the USA is based on the European Commission's adequacy decision for the EU-U.S. Data Privacy Framework, under which Cloudinary is certified (Art. 45 GDPR)."
           ]
         },
@@ -109,14 +108,14 @@
         {
           "title": "Activity log",
           "paragraphs": [
-            "We log which actions happen in your account, for example opening the app (with browser identifier), creating, editing or checking off tasks, and changes to settings. We only store the type, time and IDs of the affected entries, not their content.",
+            "We log which actions happen in your account, for example opening the app (with browser identifier), creating or editing tasks and notes, checking off tasks, and changes to settings. We only store the type, time and IDs of the affected entries, not their content.",
             "We use the log to investigate errors and abuse and to see how many people use the service. Only we as operators can view it. The legal basis is our legitimate interest (Art. 6(1)(f) GDPR)."
           ]
         },
         {
           "title": "Reports",
           "paragraphs": [
-            "When you report a task, we store the reported content, your reason, your email address and the email address of the person who created the content. This lets us review the report and follow up if needed. The legal basis is our legitimate interest in a safe service (Art. 6(1)(f) GDPR)."
+            "When you report a task or note, we store the reported content, your reason, your email address and the email address of the person who created the content. This lets us review the report and follow up if needed. The legal basis is our legitimate interest in a safe service (Art. 6(1)(f) GDPR)."
           ]
         },
         {
@@ -158,8 +157,8 @@
           "title": "Deleting your account",
           "paragraphs": [
             "You can delete your account at any time in your account settings. If you own a group, you need to transfer or delete it first.",
-            "On deletion we immediately remove your account data, sessions, group memberships, private tasks, your Google link and your activity log. Copies in the database backups are deleted when those backups expire after eight weeks.",
-            "Tasks and announcements you created in groups remain available to the group but are no longer linked to your account. Security log entries are deleted once their 90-day period ends, reports once they have been handled."
+            "On deletion we immediately remove your account data, sessions, group memberships, your Google link and your activity log. Copies in the database backups are deleted when those backups expire after eight weeks.",
+            "Tasks, notes and announcements you created in groups remain available to the group but are no longer linked to your account. Security log entries are deleted once their 90-day period ends, reports once they have been handled."
           ]
         },
         {

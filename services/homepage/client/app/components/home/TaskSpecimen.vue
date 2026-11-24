@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { Check, Lock, Pin } from '@lucide/vue';
+import { Check, Pin } from '@lucide/vue';
 import type { DemoSubject } from '~/utils/demoWeek';
 
 type Scope = 'mine' | 'all';
 
 interface SpecimenTask {
-  key: 'essay' | 'test' | 'lab' | 'reading' | 'worksheet' | 'gift';
-  subject?: DemoSubject;
-  course?: string;
+  key: 'essay' | 'test' | 'lab' | 'reading' | 'worksheet';
+  subject: DemoSubject;
+  course: string;
   /** Monday is 0, matching days.long. */
-  due?: number;
+  due: number;
   isMine: boolean;
   isPinned?: boolean;
-  isPrivate?: boolean;
 }
 
 const { t, tm, rt } = useI18n();
@@ -23,7 +22,6 @@ const TASKS: readonly SpecimenTask[] = [
   { key: 'lab', subject: 'chemistry', course: 'GK 1', due: 3, isMine: false },
   { key: 'reading', subject: 'english', course: 'LK 2', due: 4, isMine: true },
   { key: 'worksheet', subject: 'maths', course: 'GK 3', due: 4, isMine: false },
-  { key: 'gift', isMine: true, isPrivate: true },
 ];
 
 const scope = ref<Scope>('mine');
@@ -105,14 +103,8 @@ const toggle = (key: SpecimenTask['key']) => {
             <Pin v-if="task.isPinned" :size="16" class="shrink-0" aria-hidden="true" />
           </p>
           <p class="flex justify-between gap-3 text-sm text-on-ghost-muted">
-            <span v-if="task.isPrivate" class="flex items-center gap-1">
-              <Lock :size="14" aria-hidden="true" />
-              {{ t('home.specimen.private') }}
-            </span>
-            <span v-else class="truncate">
-              {{ t(`subjects.${task.subject}`) }} • {{ task.course }}
-            </span>
-            <span v-if="task.due !== undefined" class="shrink-0">{{ longDays[task.due] }}</span>
+            <span class="truncate">{{ t(`subjects.${task.subject}`) }} • {{ task.course }}</span>
+            <span class="shrink-0">{{ longDays[task.due] }}</span>
           </p>
         </div>
         <span
