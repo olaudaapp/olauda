@@ -39,11 +39,16 @@ token issued before the deletion cannot bring the account back.
 |---|---|---|---|
 | `olauda-api` | Confidential | `private_key_jwt` (Ed25519) | `https://api.olauda.com/auth/callback` |
 | `olauda-native` | Public | PKCE only | `https://app.olauda.com/app/callback`, the debug builds `/app/debug/callback` |
+| `agent-…` (AI assistants) | Public | PKCE only | Whatever it registered: HTTPS, loopback HTTP or an app's own scheme |
 
 `olauda-api` uses two grants: `authorization_code` (+ `refresh_token`) as the
 web app's BFF, and `client_credentials` for service calls to the AS's internal
 API (scope `accounts`). `olauda-native` uses `authorization_code` with PKCE
 (S256) and `refresh_token`. No implicit, password or device grant exists.
+
+The two first-party clients are fixed in code. AI assistants (MCP clients
+such as Claude) register themselves and get only what the user grants them;
+see [AI assistants](#ai-assistants).
 
 ## Tokens
 
@@ -54,6 +59,7 @@ the issuer, the audience and the type.
 |---|---|---|---|---|
 | Access token (RFC 9068) | `at+jwt` | `https://api.olauda.com` | 5 minutes | `iss sub aud exp iat jti client_id sid email auth_time` |
 | Service token | `at+jwt` | `https://auth.olauda.com` | 5 minutes | `iss sub=client_id aud exp iat jti client_id scope` |
+| Assistant's access token | `at+jwt` | `https://api.olauda.com/mcp` | 5 minutes | `iss sub aud exp iat jti client_id sid email auth_time scope` |
 | ID token | `JWT` | client id | 5 minutes | `iss sub aud exp iat auth_time sid nonce email` |
 | Client assertion (RFC 7523) | `JWT` | `https://auth.olauda.com` | 1 minute | `iss=sub=client_id aud jti exp iat` |
 
@@ -76,6 +82,8 @@ by the API itself on every request.
 | Endpoint | Purpose |
 |---|---|
 | `GET /.well-known/openid-configuration` | Discovery |
+| `GET /.well-known/oauth-authorization-server` | The same metadata for OAuth clients (RFC 8414), as MCP clients look for it |
+| `POST /oauth/register` | Dynamic Client Registration of AI assistants (RFC 7591); `/register` is the auth client's sign-up |
 | `GET /.well-known/jwks.json` | Public signing keys |
 | `GET /authorize` | Authorization code with PKCE; sends the browser to the auth client when no AS session exists, or to its sign-up for `prompt=create` |
 | `GET /authorize/resume` | Answers a parked request once the auth client signed the user in |
@@ -85,6 +93,7 @@ by the API itself on every request.
 | `GET /logout` | OIDC RP-initiated logout (`end_session_endpoint`) |
 | `/auth/*` | JSON API of the auth client (same origin only), and Google's start and callback |
 | `/auth/account-action*` | The pages of account actions: opening one with its ticket, and the steps it takes (same origin only) |
+| `/auth/consent/{request}` | What an assistant asks for, and the user's answer (same origin only) |
 | `/internal/*` | Service API for `olauda-api`, bearer service token |
 
 ## Flows
@@ -183,6 +192,82 @@ codes) is announced by triggers like a session change
 (`services/auth/db/migrations/0006_account_actions.sql`), so every open screen
 of the account updates. Passkeys are only ever entered at the AS, so it
 accepts WebAuthn ceremonies from its own origin alone.
+
+## AI assistants
+
+A user can connect AI assistants that speak the Model Context Protocol (MCP),
+such as Claude with Olauda added as a connector, and let them read and act in
+their groups. The API is the MCP server at `https://api.olauda.com/mcp`; the
+AS is its authorization server. The flow is the one the MCP specification
+prescribes, so an assistant needs nothing but that address:
+
+1. The assistant calls `/mcp` without a token and gets `401` with
+   `WWW-Authenticate: Bearer resource_metadata=…`, pointing to the API's
+   protected resource metadata (RFC 9728,
+   `/.well-known/oauth-protected-resource/mcp`), which names the AS.
+2. It reads the AS's metadata (`/.well-known/oauth-authorization-server`) and
+   registers itself at `/oauth/register` (RFC 7591). Anyone may register: a
+   registration is stored as a public client `agent-…` with its name and
+   redirect URIs (HTTPS, loopback HTTP, or an app's own scheme; never
+   `javascript:`, `data:` and the like), and removed after a day unless a
+   user connects it. Whatever authentication it asks for, it is registered
+   with `none`.
+3. It sends the user to `/authorize` with PKCE, `resource=https://api.olauda.com/mcp`
+   (RFC 8707; any other resource is `invalid_target`) and the scopes
+   `groups:read` and optionally `groups:write`. The AS never answers an
+   assistant with a code right away: it parks the request and shows the auth
+   client's consent page (`/consent`), after the sign-in if the browser has
+   none. The page shows the name the assistant chose together with the host
+   its codes go to, which it cannot make up, and the account. Reading is what
+   connecting means; changes are a box the user ticks, offered only when the
+   assistant asked for them. Declining answers `access_denied`.
+4. The consent is stored (`agent_grants`: user, client, `may_write`), and the
+   code is issued. The code is not tied to the browser's AS session, so
+   disconnecting an assistant never signs the browser out.
+5. At `/token` the assistant gets a refresh token and an access token whose
+   audience is the MCP endpoint and whose `scope` says what was granted, but
+   no ID token. Every refresh reads the grant again, so a grant taken back is
+   a refused refresh.
+
+**Sessions.** An assistant's connection is a refresh token family like any
+other, so starting and ending it reach the API as `sessionStarted` and
+`sessionEnded` and every open settings screen updates. An assistant keeps one
+session per user (connecting again replaces it), and a user has at most ten
+assistants connected; they are counted apart from the apps' sessions, which
+neither the session list nor its limit includes. Signing out everywhere and a
+password change end assistants' sessions too; the grant then lapses, and the
+assistant has to be connected again.
+
+**What an assistant can do.** Its token opens `/mcp` and nothing else: every
+other route pins the audience `https://api.olauda.com` and refuses it. The
+endpoint serves MCP's Streamable HTTP transport without server-sent streams
+(`GET` answers `405`): one JSON-RPC request per `POST`, answered with one JSON
+response. The tools (`services/app/server/src/agents/tools.rs`) are a fixed
+list: reading the user's groups, tasks, schedule, subjects and announcements,
+and with `groups:write` creating and editing tasks and checking them off.
+Nothing deletes, nothing reaches the account or the security settings, and
+the assistant acts in each group as the member the user is, never with a
+superadmin's reach, through the same services and permission checks as the
+app. A connection for reading only is not shown the changing tools.
+
+**Limits.** Beyond the user's permissions, the API paces each assistant per
+user, since assistants share their makers' servers and addresses: 60 requests
+at once and one a second after that, 30 changes at once and one every two
+minutes after that (`agents::limits`). A refused change tells the assistant
+when to try again.
+
+**Disconnecting.** The app lists the connected assistants under Settings →
+Security → AI Assistants (`GET /auth/agents`) and disconnects one
+(`DELETE /auth/agents/{client_id}`), both forwarded to the AS's service API
+(`/internal/agents`). The AS deletes the grant and revokes the session. The
+API does not wait for the access token to expire: `identity::auth_events`
+records every ended session in `ended_sessions` for 15 minutes, and the MCP
+endpoint refuses tokens of those. Connecting and disconnecting are security
+events (`agent:connected`, `agent:disconnected`).
+
+**Browsers.** Assistants call the MCP endpoint and the AS from their own
+servers. Neither sends CORS headers for other origins, so an MCP client
+running in a browser page cannot connect.
 
 ## Origins, CORS and CSRF
 

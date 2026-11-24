@@ -122,6 +122,12 @@ impl Config {
             .into()
     }
 
+    /// The API's MCP endpoint, the one resource AI assistants get tokens for
+    /// (RFC 8707) and their tokens' audience.
+    pub fn mcp_resource(&self) -> String {
+        format!("{}/mcp", self.api_origin)
+    }
+
     /// Where Google sends the browser back to.
     pub fn google_redirect_uri(&self) -> String {
         format!("{}/auth/google/callback", self.issuer)

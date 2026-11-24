@@ -5,14 +5,19 @@ use super::{
     dto::*,
     error::{OAuthError, OAuthErrorCode, no_store},
     pkce,
+    reply::Reply,
     service::{OidcService, PendingAuthorization},
 };
 use crate::{
     auth::token::{LOGOUT, TokenService},
     common::{
         client::ClientInfo,
-        tokens::{self, ACCESS_TOKEN_TYPE, AccessClaims, Expected, JWT_TYPE},
+        tokens::{
+            self, ACCESS_TOKEN_TYPE, AGENT_CLIENT_PREFIX, AGENT_READ_SCOPE, AGENT_WRITE_SCOPE,
+            AccessClaims, Expected, JWT_TYPE,
+        },
     },
+    config::Config,
     error::{AppError, AppResult},
     state::AppState,
 };
@@ -36,6 +41,18 @@ const REGISTER_PAGE: &str = "/register";
 /// Where the auth client explains a request that cannot be answered to its
 /// client, because the client or its redirect URI is unknown.
 const ERROR_PAGE: &str = "/error";
+/// Where the user decides whether to connect an AI assistant.
+const CONSENT_PAGE: &str = "/consent";
+
+/// What an assistant may ask for. The OpenID scopes are accepted and ignored,
+/// since assistants get no ID token, and a refresh token always.
+const AGENT_SCOPES: &[&str] = &[
+    AGENT_READ_SCOPE,
+    AGENT_WRITE_SCOPE,
+    OPENID_SCOPE,
+    "email",
+    "offline_access",
+];
 
 #[utoipa::path(
     get,
@@ -44,18 +61,35 @@ const ERROR_PAGE: &str = "/error";
     responses((status = 200, body = DiscoveryDto)),
 )]
 pub async fn discovery(State(state): State<AppState>) -> Json<DiscoveryDto> {
-    let issuer = &state.config.issuer;
+    Json(server_metadata(&state.config))
+}
+
+/// The same metadata where OAuth clients without OpenID Connect look for it
+/// (RFC 8414), as the AI assistants connecting through MCP do.
+#[utoipa::path(
+    get,
+    path = "/.well-known/oauth-authorization-server",
+    tag = "oidc",
+    responses((status = 200, body = DiscoveryDto)),
+)]
+pub async fn authorization_server_metadata(State(state): State<AppState>) -> Json<DiscoveryDto> {
+    Json(server_metadata(&state.config))
+}
+
+fn server_metadata(config: &Config) -> DiscoveryDto {
+    let issuer = &config.issuer;
     let endpoint = |path: &str| format!("{issuer}{path}");
 
-    Json(DiscoveryDto {
+    DiscoveryDto {
         issuer: issuer.clone(),
         authorization_endpoint: endpoint("/authorize"),
         token_endpoint: endpoint("/token"),
         revocation_endpoint: endpoint("/revoke"),
         userinfo_endpoint: endpoint("/userinfo"),
         end_session_endpoint: endpoint("/logout"),
+        registration_endpoint: endpoint("/oauth/register"),
         jwks_uri: endpoint("/.well-known/jwks.json"),
-        scopes_supported: AUTHORIZATION_SCOPES.to_vec(),
+        scopes_supported: [AUTHORIZATION_SCOPES, &[AGENT_READ_SCOPE, AGENT_WRITE_SCOPE]].concat(),
         response_types_supported: vec!["code"],
         response_modes_supported: vec!["query"],
         grant_types_supported: vec!["authorization_code", "refresh_token", "client_credentials"],
@@ -75,7 +109,7 @@ pub async fn discovery(State(state): State<AppState>) -> Json<DiscoveryDto> {
             "locale",
         ],
         authorization_response_iss_parameter_supported: true,
-    })
+    }
 }
 
 #[utoipa::path(
@@ -108,7 +142,8 @@ pub async fn authorize(
     // Until the redirect URI is known to belong to the client, nothing may
     // be sent there (RFC 6749 section 4.1.2.1).
     let Some(client) = clients
-        .find(&query.client_id)
+        .resolve(&state, &query.client_id)
+        .await?
         .filter(|client| client.accepts_redirect_uri(&query.redirect_uri))
     else {
         return Ok(to_auth_client(
@@ -119,10 +154,15 @@ pub async fn authorize(
         ));
     };
 
-    let reply = Reply::new(&state, &query.redirect_uri, query.state.as_deref());
+    let reply = Reply::new(
+        &state.config.issuer,
+        &query.redirect_uri,
+        query.state.as_deref(),
+    );
+    let refuse = |error: &str| Ok(Redirect::to(&reply.error(error)));
 
     if query.response_type.as_deref() != Some("code") {
-        return Ok(reply.error("unsupported_response_type"));
+        return refuse("unsupported_response_type");
     }
     let challenge_ok = query
         .code_challenge
@@ -130,10 +170,7 @@ pub async fn authorize(
         .is_some_and(pkce::is_valid_challenge)
         && query.code_challenge_method.as_deref() == Some(pkce::S256);
     if !challenge_ok {
-        return Ok(reply.error("invalid_request"));
-    }
-    if !scope_allowed(&query.scope) {
-        return Ok(reply.error("invalid_scope"));
+        return refuse("invalid_request");
     }
 
     let session = browser_session::current(&state.db, &jar).await?;
@@ -144,15 +181,47 @@ pub async fn authorize(
                 <= i64::try_from(max_age).unwrap_or(i64::MAX)
         })
     };
-
     let oidc = OidcService::from_state(&state);
+
+    // An assistant never gets a code without the user agreeing to it on the
+    // consent page, however recently they signed in.
+    if client.is_agent() {
+        if !agent_scope_allowed(&query.scope) {
+            return refuse("invalid_scope");
+        }
+        if !query
+            .resource
+            .as_deref()
+            .is_none_or(|resource| is_mcp_resource(&state.config, resource))
+        {
+            return refuse("invalid_target");
+        }
+        if prompt == Some("none") {
+            return refuse("consent_required");
+        }
+        let signed_in = session.as_ref().is_some_and(|session| {
+            recent_enough(session.authenticated_at) && !matches!(prompt, Some("login" | "create"))
+        });
+        let id = oidc.park(&query, !signed_in && session.is_some()).await?;
+        let page = match prompt {
+            _ if signed_in => CONSENT_PAGE,
+            Some("create") => REGISTER_PAGE,
+            _ => LOGIN_PAGE,
+        };
+        return Ok(to_auth_client(&state, page, "request", &id.to_string()));
+    }
+
+    if !scope_allowed(&query.scope) {
+        return refuse("invalid_scope");
+    }
+
     if let Some(session) = &session
         && !matches!(prompt, Some("login" | "create"))
         && recent_enough(session.authenticated_at)
     {
         let request = PendingAuthorization {
             id: Uuid::nil(),
-            client_id: client.id.to_owned(),
+            client_id: client.id.clone(),
             redirect_uri: query.redirect_uri.clone(),
             scope: query.scope.clone(),
             state: query.state.clone(),
@@ -162,11 +231,11 @@ pub async fn authorize(
             created_at: Utc::now(),
         };
         let code = oidc.issue_code(&request, session).await?;
-        return Ok(reply.code(&code));
+        return Ok(Redirect::to(&reply.code(&code)));
     }
 
     if prompt == Some("none") {
-        return Ok(reply.error("login_required"));
+        return refuse("login_required");
     }
 
     let prompt_login = matches!(prompt, Some("login" | "create")) || session.is_some();
@@ -213,6 +282,11 @@ pub async fn resume_authorization(
         return Ok(to_auth_client(&state, LOGIN_PAGE, "request", &request_id));
     };
 
+    // The code of an assistant is issued once the user agreed to connect it.
+    if request.client_id.starts_with(AGENT_CLIENT_PREFIX) {
+        return Ok(to_auth_client(&state, CONSENT_PAGE, "request", &request_id));
+    }
+
     if !oidc.forget_parked(request.id).await? {
         return Ok(to_auth_client(
             &state,
@@ -222,8 +296,13 @@ pub async fn resume_authorization(
         ));
     }
     let code = oidc.issue_code(&request, &session).await?;
+    let reply = Reply::new(
+        &state.config.issuer,
+        &request.redirect_uri,
+        request.state.as_deref(),
+    );
 
-    Ok(Reply::new(&state, &request.redirect_uri, request.state.as_deref()).code(&code))
+    Ok(Redirect::to(&reply.code(&code)))
 }
 
 #[utoipa::path(
@@ -256,6 +335,19 @@ pub async fn token(
         .await?;
         let oidc = OidcService::from_state(&state);
 
+        // An assistant's tokens are for the MCP endpoint, and nothing else.
+        if client.is_agent()
+            && !form
+                .resource
+                .as_deref()
+                .is_none_or(|resource| is_mcp_resource(&state.config, resource))
+        {
+            return Err(OAuthError::new(
+                OAuthErrorCode::InvalidTarget,
+                "Tokens are only issued for the MCP endpoint.",
+            ));
+        }
+
         match form.grant_type.as_str() {
             "authorization_code" => {
                 let (Some(code), Some(redirect_uri), Some(verifier)) =
@@ -265,7 +357,7 @@ pub async fn token(
                         "code, redirect_uri and code_verifier are required.",
                     ));
                 };
-                oidc.redeem_code(client, code, redirect_uri, verifier, &client_info)
+                oidc.redeem_code(&client, code, redirect_uri, verifier, &client_info)
                     .await
             }
             "refresh_token" => {
@@ -273,7 +365,7 @@ pub async fn token(
                     .refresh_token
                     .as_deref()
                     .ok_or(OAuthError::invalid_request("refresh_token is required."))?;
-                oidc.refresh(client, token, &client_info).await
+                oidc.refresh(&client, token, &client_info).await
             }
             "client_credentials" => {
                 if client.kind != ClientKind::Confidential {
@@ -296,7 +388,7 @@ pub async fn token(
                         "The scope is not granted to this client.",
                     ));
                 }
-                Ok(oidc.issue_service_token(client, &requested)?)
+                Ok(oidc.issue_service_token(&client, &requested)?)
             }
             _ => Err(OAuthError::new(
                 OAuthErrorCode::UnsupportedGrantType,
@@ -345,7 +437,7 @@ pub async fn revoke(
 
         let mut tx = state.db.begin().await?;
         TokenService::from_state(&state)
-            .revoke_client_family(&mut tx, &form.token, client.id, LOGOUT)
+            .revoke_client_family(&mut tx, &form.token, &client.id, LOGOUT)
             .await?;
         tx.commit().await?;
         Ok::<_, OAuthError>(())
@@ -494,55 +586,25 @@ fn scope_allowed(scope: &str) -> bool {
     scopes.contains(&OPENID_SCOPE) && scopes.iter().all(|s| AUTHORIZATION_SCOPES.contains(s))
 }
 
+/// An assistant that asks for no scope is asking to read.
+fn agent_scope_allowed(scope: &str) -> bool {
+    scope
+        .split(' ')
+        .filter(|s| !s.is_empty())
+        .all(|s| AGENT_SCOPES.contains(&s))
+}
+
+/// Clients differ on a trailing slash of the resource they name.
+fn is_mcp_resource(config: &Config, resource: &str) -> bool {
+    resource.trim_end_matches('/') == config.mcp_resource()
+}
+
 fn to_auth_client(state: &AppState, page: &str, key: &str, value: &str) -> Redirect {
     let mut url = Url::parse(&state.config.issuer)
         .and_then(|issuer| issuer.join(page))
         .expect("the issuer is a valid URL");
     url.query_pairs_mut().append_pair(key, value);
     Redirect::to(url.as_str())
-}
-
-/// Answers the client at its redirect URI, naming this server as the issuer
-/// (RFC 9207), so a client talking to several servers cannot be confused.
-struct Reply<'a> {
-    redirect_uri: &'a str,
-    state: Option<&'a str>,
-    issuer: &'a str,
-}
-
-impl<'a> Reply<'a> {
-    fn new(app: &'a AppState, redirect_uri: &'a str, state: Option<&'a str>) -> Self {
-        Self {
-            redirect_uri,
-            state,
-            issuer: &app.config.issuer,
-        }
-    }
-
-    fn code(&self, code: &str) -> Redirect {
-        self.redirect(&[("code", code)])
-    }
-
-    fn error(&self, error: &str) -> Redirect {
-        self.redirect(&[("error", error)])
-    }
-
-    fn redirect(&self, params: &[(&str, &str)]) -> Redirect {
-        let Ok(mut url) = Url::parse(self.redirect_uri) else {
-            return Redirect::to(ERROR_PAGE);
-        };
-        {
-            let mut query = url.query_pairs_mut();
-            for (key, value) in params {
-                query.append_pair(key, value);
-            }
-            if let Some(state) = self.state {
-                query.append_pair("state", state);
-            }
-            query.append_pair("iss", self.issuer);
-        }
-        Redirect::to(url.as_str())
-    }
 }
 
 #[cfg(test)]
@@ -556,5 +618,27 @@ mod tests {
         assert!(!scope_allowed("email"));
         assert!(!scope_allowed("openid accounts"));
         assert!(!scope_allowed(""));
+    }
+
+    #[test]
+    fn an_assistant_may_ask_to_read_and_write_and_nothing_else() {
+        assert!(agent_scope_allowed(""));
+        assert!(agent_scope_allowed(
+            "groups:read groups:write offline_access"
+        ));
+        assert!(agent_scope_allowed("openid groups:read"));
+        assert!(!agent_scope_allowed("groups:read accounts"));
+        assert!(!agent_scope_allowed("groups:admin"));
+    }
+
+    #[test]
+    fn the_mcp_endpoint_is_the_only_resource_of_assistants() {
+        let config = Config::for_tests();
+        let resource = config.mcp_resource();
+
+        assert!(is_mcp_resource(&config, &resource));
+        assert!(is_mcp_resource(&config, &format!("{resource}/")));
+        assert!(!is_mcp_resource(&config, &config.api_origin));
+        assert!(!is_mcp_resource(&config, "https://elsewhere.example/mcp"));
     }
 }

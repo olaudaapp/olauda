@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT may_write FROM agent_grants WHERE user_id = $1 AND client_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "may_write",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "agent_grants",
+            "name": "may_write"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "85a90fbd6a115e06bb96afecd8343ef85907d9165f1868dab5caf2efe90f1249"
+}

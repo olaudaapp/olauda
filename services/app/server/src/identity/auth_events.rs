@@ -9,7 +9,7 @@
 
 use crate::{
     common::event_consumer::{self, EventHandler, Subscription},
-    identity::web_session,
+    identity::{ended_sessions, web_session},
     realtime::event::{AccountTopic, AdminUserTopic, Notice, publish},
     state::AppState,
 };
@@ -102,10 +102,11 @@ impl EventHandler for AuthEventHandler {
 
     async fn handle(&self, events: Vec<AuthEvent>) -> anyhow::Result<()> {
         let mut tx = self.db.begin().await?;
-        for (user_id, ended_sessions) in ended_sessions_by_user(&events) {
-            for session_id in ended_sessions {
+        for (user_id, ended) in ended_sessions_by_user(&events) {
+            for &session_id in &ended {
                 web_session::end_family(&mut *tx, user_id, session_id).await?;
             }
+            ended_sessions::record(&mut tx, &ended).await?;
             // After the sessions ended, so open streams recheck an ended one.
             publish(
                 &mut *tx,

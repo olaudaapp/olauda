@@ -507,6 +507,10 @@
         "added": "Passkey added",
         "removed": "Passkey removed"
       },
+      "agent": {
+        "connected": "AI assistant connected",
+        "disconnected": "AI assistant disconnected"
+      },
       "group": {
         "created": "Group created",
         "deleted": "Group deleted",

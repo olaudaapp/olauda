@@ -18,4 +18,6 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(unlink_google_account))
         .routes(routes!(get_linked_providers))
         .routes(routes!(start_account_action))
+        .routes(routes!(list_connected_agents))
+        .routes(routes!(disconnect_agent))
 }

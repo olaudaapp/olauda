@@ -138,6 +138,21 @@
     "title": "Verbundene Konten",
     "description": "Melde dich mit einem verknüpften Konto statt mit deinem Passwort an."
   },
+  "ai_assistants": {
+    "title": "KI-Assistenten",
+    "description": "Assistenten wie Claude können deine Gruppen, Aufgaben und Stundenpläne lesen und, wenn du es erlaubst, Aufgaben hinzufügen, bearbeiten und abhaken. Um einen zu verbinden, füge Olauda im Assistenten als Connector mit diesem Link hinzu.",
+    "connector_link": "Connector-Link",
+    "access": {
+      "read": "Darf lesen",
+      "write": "Darf lesen und ändern"
+    },
+    "last_used": "zuletzt verwendet {date}",
+    "empty": "Keine Assistenten verbunden.",
+    "confirm_disconnect": {
+      "title": "{name} trennen?",
+      "description": "{name} verliert sofort den Zugriff auf deine Gruppen. Du kannst ihn später wieder verbinden."
+    }
+  },
   "sessions": {
     "title": "Wo du angemeldet bist",
     "description": "Melde jedes Gerät ab, das du nicht kennst.",
@@ -179,7 +194,9 @@
     "sign_out_device": "Gerät abmelden",
     "sign_out_others": "Andere Geräte abmelden",
     "export_data": "Daten exportieren",
-    "delete": "Konto löschen"
+    "delete": "Konto löschen",
+    "copy_link": "Link kopieren",
+    "disconnect_assistant": "Trennen"
   },
   "errors": {
     "save_setting": "Die Einstellung konnte nicht gespeichert werden.",
@@ -193,7 +210,9 @@
     "sign_out_others": "Die anderen Geräte konnten nicht abgemeldet werden.",
     "export_data": "Deine Daten konnten nicht exportiert werden.",
     "delete": "Dein Konto konnte nicht gelöscht werden.",
-    "start_change": "Die Änderung konnte nicht gestartet werden."
+    "start_change": "Die Änderung konnte nicht gestartet werden.",
+    "load_assistants": "Deine KI-Assistenten konnten nicht geladen werden.",
+    "disconnect_assistant": "Der Assistent konnte nicht getrennt werden."
   },
   "success": {
     "delete": "Konto gelöscht.",

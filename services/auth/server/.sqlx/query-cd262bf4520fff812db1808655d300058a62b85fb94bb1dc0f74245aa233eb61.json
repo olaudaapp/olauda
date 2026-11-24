@@ -1,0 +1,90 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id, c.name, c.redirect_uris, g.may_write,\n                      s.family_id AS \"family_id!\",\n                      s.connected_at AS \"connected_at!\",\n                      s.last_used_at AS \"last_used_at!\"\n               FROM agent_grants g\n               JOIN agent_clients c ON c.id = g.client_id\n               JOIN LATERAL (\n                   SELECT family_id, min(issued_at) AS connected_at,\n                          max(last_used_at) AS last_used_at\n                   FROM refresh_tokens\n                   WHERE user_id = g.user_id AND client_id = g.client_id\n                     AND revoked_at IS NULL AND expires_at > now()\n                   GROUP BY family_id\n                   ORDER BY max(last_used_at) DESC\n                   LIMIT 1\n               ) s ON true\n               WHERE g.user_id = $1\n               ORDER BY s.last_used_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "agent_clients",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "agent_clients",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "redirect_uris",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "agent_clients",
+            "name": "redirect_uris"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "may_write",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "agent_grants",
+            "name": "may_write"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "family_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "refresh_tokens",
+            "name": "family_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "connected_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "last_used_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "cd262bf4520fff812db1808655d300058a62b85fb94bb1dc0f74245aa233eb61"
+}

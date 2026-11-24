@@ -40,7 +40,7 @@
 	@internal path /internal /internal/*
 	respond @internal 404
 
-	@auth_server path /auth/* /authorize /authorize/* /token /revoke /userinfo /logout /.well-known/*
+	@auth_server path /auth/* /authorize /authorize/* /token /revoke /userinfo /logout /oauth/* /.well-known/*
 	handle @auth_server {
 		import upstream olauda-auth-server:3000
 	}

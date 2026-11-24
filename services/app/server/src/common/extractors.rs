@@ -75,7 +75,7 @@ impl AuthUser {
         Ok(Self::from_claims(claims, Some(session.id)))
     }
 
-    fn from_claims(claims: AccessClaims, web_session: Option<Uuid>) -> Self {
+    pub fn from_claims(claims: AccessClaims, web_session: Option<Uuid>) -> Self {
         Self {
             user_id: claims.sub,
             authenticated_at: claims.authenticated_at(),
@@ -151,8 +151,25 @@ pub struct TenantContext {
     pub user: AuthUser,
 }
 
+/// Whether a caller's platform role counts in a group. An AI assistant acts
+/// as the member the user is, never with a superadmin's reach.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reach {
+    Full,
+    MemberOnly,
+}
+
 impl TenantContext {
     pub async fn resolve(db: &PgPool, user: AuthUser, tenant_id: Uuid) -> AppResult<Self> {
+        Self::resolve_with(db, user, tenant_id, Reach::Full).await
+    }
+
+    pub async fn resolve_with(
+        db: &PgPool,
+        user: AuthUser,
+        tenant_id: Uuid,
+        reach: Reach,
+    ) -> AppResult<Self> {
         // One round trip for everything a group request needs to authorize.
         let row = sqlx::query!(
             r#"
@@ -186,16 +203,17 @@ impl TenantContext {
         .await?;
 
         let row = row.ok_or_else(group_not_found)?;
+        let is_superadmin = row.is_superadmin && reach == Reach::Full;
 
         // A banned user is signed out rather than told to come back later.
         if !row.session_active {
             return Err(AppError::TokenExpired);
         }
-        if row.shutdown && !row.is_superadmin {
+        if row.shutdown && !is_superadmin {
             return Err(AppError::Shutdown);
         }
 
-        let tenant_role = match (row.is_superadmin, row.tenant_role.as_deref()) {
+        let tenant_role = match (is_superadmin, row.tenant_role.as_deref()) {
             (true, _) => Role::Superadmin,
             (false, Some(role)) => Role::from_str_or_user(role),
             (false, None) => return Err(group_not_found()),
@@ -203,7 +221,7 @@ impl TenantContext {
 
         // Checked after membership, so non-members still cannot tell a banned
         // group from a missing one. Superadmins keep access to review it.
-        if row.banned && !row.is_superadmin {
+        if row.banned && !is_superadmin {
             return Err(AppError::GroupBanned {
                 group_id: tenant_id,
             });
@@ -214,7 +232,7 @@ impl TenantContext {
             tenant_role,
             group_owner_id: row.owner_id,
             group_permissions: GroupPermissions::from_json_with_defaults(&row.permissions),
-            is_superadmin: row.is_superadmin,
+            is_superadmin,
             is_muted: row.is_muted,
             user,
         })

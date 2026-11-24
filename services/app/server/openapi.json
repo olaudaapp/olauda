@@ -3586,6 +3586,198 @@
         }
       }
     },
+    "/auth/agents": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "The AI assistants connected to the account, most recently used first.",
+        "operationId": "list_connected_agents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedAgentListDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/agents/{client_id}": {
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Disconnects an assistant: what the user granted it is taken back and its\nsession ends, which the MCP endpoint learns from the session's event.",
+        "operationId": "disconnect_agent",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "The server opens no stream of its own and keeps no session to end.",
+        "operationId": "refuse_mcp_stream",
+        "responses": {
+          "405": {
+            "description": "Only POST is served"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "The MCP endpoint (Streamable HTTP). One JSON-RPC message per request; the\nserver keeps no session and starts no stream of its own.",
+        "operationId": "handle_mcp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RpcRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RpcResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "A notification, acknowledged"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-protected-resource/mcp": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "operationId": "get_protected_resource",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectedResourceDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-protected-resource": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "The same metadata where clients look that do not insert the resource's\npath into the well-known address.",
+        "operationId": "get_protected_resource_root",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectedResourceDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/personalization": {
       "patch": {
         "tags": [
@@ -6384,6 +6576,62 @@
           }
         }
       },
+      "ConnectedAgentDto": {
+        "type": "object",
+        "description": "An AI assistant connected to the account.",
+        "required": [
+          "clientId",
+          "name",
+          "redirectHost",
+          "mayWrite",
+          "connectedAt",
+          "lastUsedAt",
+          "sessionId"
+        ],
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "redirectHost": {
+            "type": "string",
+            "description": "Where its connection goes, as the consent page showed it."
+          },
+          "mayWrite": {
+            "type": "boolean",
+            "description": "It may change things, not only read them."
+          },
+          "connectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The session it acts in, the `sid` of its tokens."
+          }
+        }
+      },
+      "ConnectedAgentListDto": {
+        "type": "object",
+        "required": [
+          "agents"
+        ],
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectedAgentDto"
+            }
+          }
+        }
+      },
       "ConversionDto": {
         "oneOf": [
           {
@@ -6944,6 +7192,9 @@
             "type": "string"
           }
         }
+      },
+      "EmptyResult": {
+        "type": "object"
       },
       "ErrorBody": {
         "type": "object",
@@ -7981,6 +8232,30 @@
           }
         }
       },
+      "InitializeResult": {
+        "type": "object",
+        "required": [
+          "protocolVersion",
+          "capabilities",
+          "serverInfo",
+          "instructions"
+        ],
+        "properties": {
+          "protocolVersion": {
+            "type": "string"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ServerCapabilities"
+          },
+          "serverInfo": {
+            "$ref": "#/components/schemas/ServerInfo"
+          },
+          "instructions": {
+            "type": "string",
+            "description": "What the assistant should know before it uses the tools."
+          }
+        }
+      },
       "InviteAcceptedDto": {
         "type": "object",
         "required": [
@@ -8375,6 +8650,24 @@
             "description": "Clearing all sends every unread id at once."
           }
         }
+      },
+      "McpResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/InitializeResult"
+          },
+          {
+            "$ref": "#/components/schemas/ToolList"
+          },
+          {
+            "$ref": "#/components/schemas/ToolCallResult"
+          },
+          {
+            "$ref": "#/components/schemas/EmptyResult",
+            "description": "`ping`, and whatever else succeeds with nothing to say."
+          }
+        ],
+        "description": "What the methods answer with."
       },
       "MemberRole": {
         "type": "string",
@@ -8929,6 +9222,43 @@
           }
         }
       },
+      "ProtectedResourceDto": {
+        "type": "object",
+        "description": "OAuth 2.0 Protected Resource Metadata (RFC 9728): where an assistant gets\na token for the MCP endpoint.",
+        "required": [
+          "resource",
+          "authorization_servers",
+          "scopes_supported",
+          "bearer_methods_supported",
+          "resource_name"
+        ],
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "authorization_servers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scopes_supported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bearer_methods_supported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resource_name": {
+            "type": "string"
+          }
+        }
+      },
       "RenamePasskeyDto": {
         "type": "object",
         "required": [
@@ -9122,6 +9452,121 @@
           "admin",
           "moderator",
           "user"
+        ]
+      },
+      "RpcError": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "RpcId": {
+        "oneOf": [
+          {
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "The id a client numbers its requests with."
+      },
+      "RpcOutcome": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "result"
+            ],
+            "properties": {
+              "result": {
+                "$ref": "#/components/schemas/McpResult"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "error": {
+                "$ref": "#/components/schemas/RpcError"
+              }
+            }
+          }
+        ]
+      },
+      "RpcRequest": {
+        "type": "object",
+        "description": "A request, or a notification when it carries no id. The parameters are\nread once the method says what they are.",
+        "required": [
+          "jsonrpc",
+          "method"
+        ],
+        "properties": {
+          "jsonrpc": {
+            "type": "string"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RpcId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "params": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      },
+      "RpcResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RpcOutcome"
+          },
+          {
+            "type": "object",
+            "required": [
+              "jsonrpc"
+            ],
+            "properties": {
+              "jsonrpc": {
+                "type": "string"
+              },
+              "id": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/RpcId",
+                    "description": "`null` only when the request was too malformed to read its id."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
         ]
       },
       "SaveSystemAnnouncementDto": {
@@ -9403,6 +9848,36 @@
           "both": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "ServerCapabilities": {
+        "type": "object",
+        "required": [
+          "tools"
+        ],
+        "properties": {
+          "tools": {
+            "$ref": "#/components/schemas/ToolsCapability"
+          }
+        }
+      },
+      "ServerInfo": {
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "version"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
           }
         }
       },
@@ -9804,6 +10279,22 @@
           }
         }
       },
+      "TextContent": {
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Always `text`."
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
       "Theme": {
         "type": "string",
         "description": "The colour scheme a user picked; `System` follows the device.",
@@ -9812,6 +10303,104 @@
           "light",
           "dark"
         ]
+      },
+      "ToolAnnotations": {
+        "type": "object",
+        "description": "Hints for the assistant's client, which may ask the user before a change.",
+        "required": [
+          "readOnlyHint",
+          "destructiveHint",
+          "idempotentHint",
+          "openWorldHint"
+        ],
+        "properties": {
+          "readOnlyHint": {
+            "type": "boolean"
+          },
+          "destructiveHint": {
+            "type": "boolean"
+          },
+          "idempotentHint": {
+            "type": "boolean"
+          },
+          "openWorldHint": {
+            "type": "boolean",
+            "description": "Every tool stays within Olauda."
+          }
+        }
+      },
+      "ToolCallResult": {
+        "type": "object",
+        "required": [
+          "content",
+          "isError"
+        ],
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextContent"
+            }
+          },
+          "isError": {
+            "type": "boolean",
+            "description": "The tool ran but could not do what was asked; the text says why, for\nthe assistant to act on."
+          }
+        }
+      },
+      "ToolDescription": {
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "description",
+          "inputSchema",
+          "annotations"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "inputSchema": {
+            "type": "object",
+            "description": "The JSON Schema of the tool's arguments."
+          },
+          "annotations": {
+            "$ref": "#/components/schemas/ToolAnnotations"
+          }
+        }
+      },
+      "ToolList": {
+        "type": "object",
+        "required": [
+          "tools"
+        ],
+        "properties": {
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ToolDescription"
+            }
+          }
+        }
+      },
+      "ToolsCapability": {
+        "type": "object",
+        "required": [
+          "listChanged"
+        ],
+        "properties": {
+          "listChanged": {
+            "type": "boolean",
+            "description": "The tools of a connection change only when the user changes what it\nmay do, which starts a new connection."
+          }
+        }
       },
       "TransferOwnershipDto": {
         "type": "object",
