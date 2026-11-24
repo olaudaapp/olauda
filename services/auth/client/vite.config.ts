@@ -115,6 +115,7 @@ const AUTH_SERVER_PATHS = [
   '/revoke',
   '/userinfo',
   '/logout',
+  '/oauth',
   '/.well-known',
 ];
 

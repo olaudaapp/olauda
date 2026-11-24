@@ -134,3 +134,25 @@ pub struct StartAccountActionDto {
 pub struct AccountActionLinkDto {
     pub url: String,
 }
+
+/// An AI assistant connected to the account.
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectedAgentDto {
+    pub client_id: String,
+    pub name: String,
+    /// Where its connection goes, as the consent page showed it.
+    pub redirect_host: String,
+    /// It may change things, not only read them.
+    pub may_write: bool,
+    pub connected_at: DateTime<Utc>,
+    pub last_used_at: DateTime<Utc>,
+    /// The session it acts in, the `sid` of its tokens.
+    pub session_id: Uuid,
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectedAgentListDto {
+    pub agents: Vec<ConnectedAgentDto>,
+}

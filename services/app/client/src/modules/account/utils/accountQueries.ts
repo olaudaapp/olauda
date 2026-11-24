@@ -14,6 +14,7 @@ export const accountKeys = {
   mfa: () => [...accountKeys.all, 'mfa'] as const,
   passkeys: () => [...accountKeys.all, 'passkeys'] as const,
   sessions: () => [...accountKeys.all, 'sessions'] as const,
+  agents: () => [...accountKeys.all, 'agents'] as const,
   signInMethods: () => [...accountKeys.all, 'sign-in-methods'] as const,
   providers: () => [...accountKeys.all, 'providers'] as const,
 };
@@ -48,6 +49,13 @@ export const sessionsQuery = () =>
   queryOptions({
     queryKey: accountKeys.sessions(),
     queryFn: () => unwrap(api.GET('/auth/sessions')),
+  });
+
+/** The AI assistants connected to the account, most recently used first. */
+export const connectedAgentsQuery = () =>
+  queryOptions({
+    queryKey: accountKeys.agents(),
+    queryFn: () => unwrap(api.GET('/auth/agents')),
   });
 
 export const signInMethodsQuery = () =>

@@ -1,4 +1,5 @@
 use crate::{
+    agents::limits::AgentLimits,
     common::{
         cloudinary::Cloudinary, email::EmailService, gotenberg::Gotenberg, hetzner::HetznerCloud,
         open_holidays::OpenHolidays, sealed::SealingKey, wakeup::Wakeup,
@@ -38,6 +39,8 @@ pub struct AppState {
     pub realtime: Hub,
     /// Where other services' events arrive (Redis); connects when used.
     pub event_broker: redis::Client,
+    /// How fast AI assistants may act for their users.
+    pub agent_limits: AgentLimits,
 }
 
 impl AppState {
@@ -79,6 +82,7 @@ impl AppState {
             sessions,
             realtime: Hub::default(),
             event_broker,
+            agent_limits: AgentLimits::default(),
         })
     }
 }

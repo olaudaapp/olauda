@@ -1,4 +1,5 @@
 mod access_control;
+mod agents;
 mod announcements;
 mod api;
 mod assets;
@@ -84,6 +85,7 @@ async fn main() -> anyhow::Result<()> {
     );
     assets::conversion::spawn(&state);
     super_admin::memory_sampler::spawn(state.db.clone());
+    state.agent_limits.spawn_pruning();
 
     let (api, _) = api::router(&state);
 

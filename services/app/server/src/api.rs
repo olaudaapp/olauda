@@ -3,7 +3,7 @@
 //! `openapi.json` and the client's types are generated from it.
 
 use crate::{
-    access_control, announcements, assets,
+    access_control, agents, announcements, assets,
     common::{
         app_version::require_supported_client, extractors::resolve_tenant,
         origin_check::require_app_origin, rate_limit,
@@ -86,6 +86,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(system_announcements::routes::router())
         .merge(identity::routes::router())
         .merge(security_settings::routes::router())
+        .merge(agents::routes::router())
         .merge(user::routes::router())
         .merge(data_export::routes::router())
         .merge(group::routes::router())
