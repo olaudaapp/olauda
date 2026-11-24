@@ -124,6 +124,7 @@ const routes: RouteRecordRaw[] = [
             component: () => import('@/modules/tasks/pages/TaskLayout.vue'),
             meta: {
               title: 'tasks.list.title',
+              headerTitle: 'tasks.list.title',
               // An opened task keeps the tasks entry of the navigation active.
               navItem: 'group-tasks',
             },
@@ -134,7 +135,7 @@ const routes: RouteRecordRaw[] = [
                 component: () =>
                   import('@/modules/tasks/pages/TaskListPage.vue'),
                 // Kept alive behind an opened task, it returns to where it was.
-                meta: { headerTitle: 'tasks.list.title', restoresScroll: true },
+                meta: { restoresScroll: true },
                 // Links shared before tasks had a page of their own pointed
                 // into the list.
                 beforeEnter: (to) =>
@@ -166,6 +167,7 @@ const routes: RouteRecordRaw[] = [
               import('@/modules/schedule/pages/ScheduleLayout.vue'),
             meta: {
               title: 'schedule.title',
+              headerTitle: 'schedule.title',
               // An opened lesson keeps the schedule entry of the navigation active.
               navItem: 'group-schedule',
             },
@@ -177,7 +179,6 @@ const routes: RouteRecordRaw[] = [
                   import('@/modules/schedule/pages/SchedulePage.vue'),
                 // Kept alive behind an opened lesson, it returns to where it was.
                 meta: {
-                  headerTitle: 'schedule.title',
                   restoresScroll: true,
                   // Its sticky day picker fades the lessons out below it.
                   phoneHeaderBackdrop: true,
@@ -196,6 +197,7 @@ const routes: RouteRecordRaw[] = [
             component: () => import('@/modules/notes/pages/NoteLayout.vue'),
             meta: {
               title: 'notes.library.title',
+              headerTitle: 'notes.library.title',
               // A shelf or an opened note keeps the notes entry of the
               // navigation active.
               navItem: 'group-notes',
@@ -207,10 +209,7 @@ const routes: RouteRecordRaw[] = [
                 component: () =>
                   import('@/modules/notes/pages/NoteLibraryPage.vue'),
                 // Kept alive behind a shelf or note, it returns to where it was.
-                meta: {
-                  headerTitle: 'notes.library.title',
-                  restoresScroll: true,
-                },
+                meta: { restoresScroll: true },
               },
               {
                 path: 'shelves/:shelfKey',
