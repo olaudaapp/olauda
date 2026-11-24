@@ -242,13 +242,20 @@ assistant has to be connected again.
 other route pins the audience `https://api.olauda.com` and refuses it. The
 endpoint serves MCP's Streamable HTTP transport without server-sent streams
 (`GET` answers `405`): one JSON-RPC request per `POST`, answered with one JSON
-response. The tools (`services/app/server/src/agents/tools.rs`) are a fixed
-list: reading the user's groups, tasks, schedule, subjects and announcements,
-and with `groups:write` creating and editing tasks and checking them off.
-Nothing deletes, nothing reaches the account or the security settings, and
-the assistant acts in each group as the member the user is, never with a
-superadmin's reach, through the same services and permission checks as the
-app. A connection for reading only is not shown the changing tools.
+response. The tools (`services/app/server/src/agents/tools.rs` and
+`tools/`) are a fixed list. Reading: the user's groups, their members (by
+pseudonym), subjects and the user's courses; tasks, one task with its files;
+class notes, one note in full; the schedule with its period times, a day or
+up to two weeks with that week's changes applied, holidays and the tasks due;
+holidays; announcements. With `groups:write`: creating and editing tasks and
+notes, checking off, pinning and archiving tasks for the user, marking
+announcements read and choosing the user's courses. Subjects are named in the
+user's language (`agents::subject_names`, held to the app's translations by a
+test). Nothing deletes, nothing uploads files, nothing reaches the account,
+the security settings or other members, and the assistant acts in each group
+as the member the user is, never with a superadmin's reach, through the same
+services and permission checks as the app. A connection for reading only is
+not shown the changing tools.
 
 **Limits.** Beyond the user's permissions, the API paces each assistant per
 user, since assistants share their makers' servers and addresses: 60 requests

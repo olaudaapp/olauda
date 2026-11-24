@@ -140,7 +140,7 @@
   },
   "ai_assistants": {
     "title": "KI-Assistenten",
-    "description": "Assistenten wie Claude können deine Gruppen, Aufgaben, Stundenpläne und Ankündigungen lesen und, wenn du es erlaubst, Aufgaben hinzufügen, bearbeiten und abhaken. Um einen zu verbinden, füge Olauda im Assistenten als Connector mit diesem Link hinzu.",
+    "description": "Assistenten wie Claude können deine Gruppen, Aufgaben, Notizen, Stundenpläne und Ankündigungen lesen und, wenn du es erlaubst, Aufgaben und Notizen hinzufügen und bearbeiten und Aufgaben abhaken. Um einen zu verbinden, füge Olauda im Assistenten als Connector mit diesem Link hinzu.",
     "connector_link": "Connector-Link",
     "access": {
       "read": "Darf lesen",

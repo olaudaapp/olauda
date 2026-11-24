@@ -140,7 +140,7 @@
   },
   "ai_assistants": {
     "title": "AI Assistants",
-    "description": "Assistants such as Claude can read your groups, tasks, schedules, and announcements, and, if you allow it, add tasks, edit them, and check them off. To connect one, add Olauda in the assistant as a connector with this link.",
+    "description": "Assistants such as Claude can read your groups, tasks, notes, schedules, and announcements, and, if you allow it, add and edit tasks and notes and check off tasks. To connect one, add Olauda in the assistant as a connector with this link.",
     "connector_link": "Connector Link",
     "access": {
       "read": "Can read",

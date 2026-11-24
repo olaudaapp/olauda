@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT (m.at AT TIME ZONE g.time_zone)::date AS \"day!\"\n           FROM groups g, unnest($2::timestamptz[]) WITH ORDINALITY AS m(at, position)\n           WHERE g.id = $1\n           ORDER BY m.position",
+  "query": "SELECT (m.at AT TIME ZONE g.time_zone)::date AS \"day!\"\n               FROM groups g, unnest($2::timestamptz[]) WITH ORDINALITY AS m(at, position)\n               WHERE g.id = $1\n               ORDER BY m.position",
   "describe": {
     "columns": [
       {
@@ -20,5 +20,5 @@
       null
     ]
   },
-  "hash": "ac48a4d3da4dbdbd6a81b86e0dc4d19f6c093eb5a93b80d3d7e9c944f971cc53"
+  "hash": "c18b8e35efacb6f8d68422bec2835d31b7b9084d84476d625bf620021785f734"
 }
