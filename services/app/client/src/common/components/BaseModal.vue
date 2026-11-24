@@ -81,13 +81,13 @@ const titleRowClasses = computed(() => {
   return 'items-start h-7.5 pr-12 mb-4';
 });
 
-// Fades in without fade-scale's scale and blur, which the dialog's own
+// Blurs in without fade-scale's scale and blur on the dialog, which its own
 // growth replaces. It closes with fade-scale like any other.
 const dialogTransition = computed(() => ({
   name: 'fade-scale',
   ...(props.origin && {
-    enterFromClass: 'opacity-0',
-    enterActiveClass: 'transition-opacity duration-250 ease-out',
+    enterFromClass: 'backdrop-fade-enter-from',
+    enterActiveClass: 'backdrop-fade-enter-active',
     onEnter: (root: Element) => {
       const dialog = root.querySelector<HTMLElement>('[role="dialog"]');
       if (dialog && props.origin) expandFrom(dialog, props.origin);

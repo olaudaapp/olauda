@@ -166,16 +166,34 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     restoreTiles(tile);
 
     if (!tile || !parts) {
-      controls.show();
-      settle(
-        [
-          backdrop.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: FADE_DURATION,
-            easing: 'ease',
-          }),
-        ],
-        done,
+      const stage = backdrop.querySelector<HTMLElement>('[data-viewer-stage]');
+      const controlsEl = backdrop.querySelector<HTMLElement>(
+        '[data-viewer-controls]',
       );
+      openDimAnimation = backdrop.animate(dimKeyframes(), {
+        duration: FADE_DURATION,
+        easing: 'ease-out',
+      });
+      const animations = [openDimAnimation];
+      const contentTiming: KeyframeAnimationOptions = {
+        duration: FADE_DURATION,
+        easing: 'ease',
+      };
+      if (stage) {
+        animations.push(
+          stage.animate([{ opacity: 0 }, { opacity: 1 }], contentTiming),
+        );
+      }
+      if (controlsEl) {
+        animations.push(
+          controlsEl.animate([{ opacity: 0 }, { opacity: 1 }], contentTiming),
+        );
+      }
+      controls.show();
+      settle(animations, () => {
+        openDimAnimation = null;
+        done();
+      });
       return;
     }
 
@@ -263,28 +281,61 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     // animations that put it there are taken off. The open may still be
     // running, or a swipe may have faded the dim and moved the stage.
     const backdropStyle = getComputedStyle(backdrop);
+    const rawBlur =
+      backdropStyle.backdropFilter ||
+      backdropStyle.getPropertyValue('-webkit-backdrop-filter') ||
+      'blur(0px)';
+    const blurFrom = rawBlur === 'none' ? 'blur(0px)' : rawBlur;
     const dimFrom: Keyframe = {
       backgroundColor: backdropStyle.backgroundColor,
-      backdropFilter: backdropStyle.backdropFilter,
-      webkitBackdropFilter: backdropStyle.backdropFilter,
+      backdropFilter: blurFrom,
+      webkitBackdropFilter: blurFrom,
     };
-    const opacityFrom = Number(backdropStyle.opacity);
+    const controlsEl = backdrop.querySelector<HTMLElement>(
+      '[data-viewer-controls]',
+    );
+    const controlsStyle = controlsEl ? getComputedStyle(controlsEl) : null;
+    const controlsFrom =
+      controlsStyle && controlsStyle.display !== 'none'
+        ? Number(controlsStyle.opacity)
+        : 0;
 
     if (!tile || !parts) {
-      // The whole backdrop fades, controls included.
-      controls.hide();
+      const stageFrom = stage ? Number(getComputedStyle(stage).opacity) : 1;
       cancelAnimations(backdrop);
+      cancelAnimations(stage);
+      cancelAnimations(controlsEl);
 
-      settle(
-        [
-          backdrop.animate([{ opacity: opacityFrom }, { opacity: 0 }], {
-            duration: FADE_DURATION,
-            easing: 'ease',
-            fill: 'forwards',
-          }),
-        ],
-        done,
-      );
+      const animations = [
+        backdrop.animate([dimFrom, dimAt(0)], {
+          duration: FADE_DURATION,
+          easing: 'ease-out',
+          fill: 'forwards',
+        }),
+      ];
+      const contentTiming: KeyframeAnimationOptions = {
+        duration: FADE_DURATION,
+        easing: 'ease',
+        fill: 'forwards',
+      };
+      if (stage) {
+        animations.push(
+          stage.animate(
+            [{ opacity: stageFrom }, { opacity: 0 }],
+            contentTiming,
+          ),
+        );
+      }
+      if (controlsEl && controlsFrom > 0) {
+        animations.push(
+          controlsEl.animate(
+            [{ opacity: controlsFrom }, { opacity: 0 }],
+            contentTiming,
+          ),
+        );
+      }
+
+      settle(animations, done);
       return;
     }
 
@@ -300,13 +351,6 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     const thumbFrom = parts.thumb
       ? Number(getComputedStyle(parts.thumb).opacity)
       : 1;
-    const controlsStyle = parts.controls
-      ? getComputedStyle(parts.controls)
-      : null;
-    const controlsFrom =
-      controlsStyle && controlsStyle.display !== 'none'
-        ? Number(controlsStyle.opacity)
-        : 0;
     // The zoom only counts when it is on the frame that flies home, not on an
     // image a page turn is still carrying off.
     const zoomScaleFrom = zoom?.contains(parts.frame)

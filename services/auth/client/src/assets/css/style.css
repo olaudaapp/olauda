@@ -540,41 +540,6 @@ p {
     clip-path: circle(50% at 50% 50%);
   }
 
-  .fade-scale-enter-active {
-    transition: opacity 250ms ease-out;
-    opacity: 1;
-  }
-  .fade-scale-leave-active {
-    transition: opacity 150ms ease-out;
-    opacity: 1;
-  }
-  .fade-scale-enter-from,
-  .fade-scale-leave-to {
-    opacity: 0;
-  }
-  .fade-scale-enter-active [role='dialog'] {
-    filter: blur(0);
-    -webkit-filter: blur(0);
-    transition:
-      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
-      filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
-      -webkit-filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
-  }
-  .fade-scale-leave-active [role='dialog'] {
-    filter: blur(0);
-    -webkit-filter: blur(0);
-    transition:
-      transform 150ms cubic-bezier(0.5, 0, 1, 1),
-      filter 150ms cubic-bezier(0.25, 0, 0.3, 1),
-      -webkit-filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
-  }
-  .fade-scale-enter-from [role='dialog'],
-  .fade-scale-leave-to [role='dialog'] {
-    transform: scale(1.1);
-    filter: blur(12px);
-    -webkit-filter: blur(12px);
-  }
-
   .fade-dropdown-enter-active,
   .fade-dropdown-leave-active {
     z-index: 10000;
@@ -782,6 +747,60 @@ p {
   }
 }
 
+/* Unlayered so blur(0) and transparent always beat BaseBackdrop's utility
+   classes regardless of Tailwind's utility order. Plain ease-out keeps the
+   logarithmically perceived blur easing out alongside the sheet or dialog
+   instead of lagging behind it. */
+.backdrop-fade-enter-active,
+.fade-scale-enter-active {
+  transition-property:
+    -webkit-backdrop-filter, backdrop-filter, background-color;
+  transition-duration: 250ms;
+  transition-timing-function: ease-out;
+}
+.backdrop-fade-leave-active,
+.fade-scale-leave-active {
+  transition-property:
+    -webkit-backdrop-filter, backdrop-filter, background-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+.backdrop-fade-enter-from,
+.backdrop-fade-leave-to,
+.fade-scale-enter-from,
+.fade-scale-leave-to {
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  background-color: transparent;
+}
+.fade-scale-enter-active [role='dialog'] {
+  opacity: 1;
+  filter: blur(0);
+  -webkit-filter: blur(0);
+  transition:
+    opacity 250ms ease-out,
+    transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
+    -webkit-filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
+}
+.fade-scale-leave-active [role='dialog'] {
+  opacity: 1;
+  filter: blur(0);
+  -webkit-filter: blur(0);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms cubic-bezier(0.5, 0, 1, 1),
+    filter 150ms cubic-bezier(0.25, 0, 0.3, 1),
+    -webkit-filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
+}
+.fade-scale-enter-from [role='dialog'],
+.fade-scale-leave-to [role='dialog'] {
+  opacity: 0;
+  transform: scale(1.1);
+  filter: blur(12px);
+  -webkit-filter: blur(12px);
+}
+
 @utility touch-target {
   &::after {
     content: '';
@@ -948,24 +967,6 @@ hr {
   }
   to {
     transform: translateY(0);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
   }
 }
 

@@ -1,3 +1,8 @@
+import {
+  BACKDROP_SHADE_ALPHA,
+  backdropDimAt,
+  type BackdropSpec,
+} from '@/common/utils/backdrop';
 import { drawnMatrix } from '@/common/utils/gesture';
 
 // A slide that is not thrown decelerates on the same curve and over the same
@@ -15,8 +20,11 @@ export const TRANSITION_SLACK_MS = 40;
 export const THUMB_RADIUS = 4;
 export const FRAME_RADIUS = 16;
 // BaseBackdrop defaults: bg-black/40 with backdrop-blur-md.
-export const DIM_ALPHA = 0.4;
-const BLUR_RADIUS = 12;
+export const VIEWER_BACKDROP: BackdropSpec = {
+  blurSize: 'md',
+  opacity: 'heavy',
+};
+export const DIM_ALPHA = BACKDROP_SHADE_ALPHA.heavy;
 // Steps used to sample the counter scale of the image inside the frame.
 const ZOOM_SAMPLES = 24;
 // Where the thumbnail hands over to the image, in animation progress. Early,
@@ -169,11 +177,7 @@ export function thumbCloseKeyframes(from: number): Keyframe[] {
 // and the blur are touched: the element's own opacity would take the picture
 // down with it, since the picture sits inside the backdrop.
 export function dimAt(strength: number) {
-  return {
-    backgroundColor: `rgba(0, 0, 0, ${DIM_ALPHA * strength})`,
-    backdropFilter: `blur(${BLUR_RADIUS * strength}px)`,
-    webkitBackdropFilter: `blur(${BLUR_RADIUS * strength}px)`,
-  };
+  return backdropDimAt(strength, VIEWER_BACKDROP);
 }
 
 export function dimKeyframes(): Keyframe[] {

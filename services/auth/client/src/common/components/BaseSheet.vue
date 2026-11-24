@@ -9,6 +9,12 @@ import {
   VelocityTracker,
 } from '@/common/utils/gesture';
 import { SETTLE_EASING } from '@/common/utils/motion';
+import {
+  applyBackdropDim,
+  backdropTransition,
+  clearBackdropDim,
+  type BackdropSpec,
+} from '@/common/utils/backdrop';
 import { haptic } from '@/common/utils/haptics';
 import { expandFrom, type MorphOrigin } from '@/common/utils/morph';
 
@@ -57,6 +63,7 @@ const isDraggingDismiss = ref(false);
 const DISMISS_THRESHOLD = 100;
 /** Firmer than the image viewer's: a sheet holds a form that is easy to lose. */
 const VELOCITY_THRESHOLD = 0.5;
+const SHEET_BACKDROP: BackdropSpec = { blurSize: 'sm', opacity: 'light' };
 
 function getBackdropEl(): HTMLElement | null {
   return backdropComponent.value?.$el || null;
@@ -139,10 +146,13 @@ function onTouchMove(e: TouchEvent) {
   sheetEl.value.style.transition = 'none';
 
   const backdropEl = getBackdropEl();
-  if (backdropEl) {
+  if (backdropEl && deltaY > 0) {
     const progress = Math.min(deltaY / DISMISS_THRESHOLD, 1);
-    backdropEl.style.opacity = String(1 - progress * DISMISS_BACKDROP_FADE);
-    backdropEl.style.transition = 'none';
+    applyBackdropDim(
+      backdropEl,
+      1 - progress * DISMISS_BACKDROP_FADE,
+      SHEET_BACKDROP,
+    );
   }
 }
 
@@ -168,8 +178,7 @@ function onTouchEnd() {
 
     const backdropEl = getBackdropEl();
     if (backdropEl) {
-      backdropEl.style.transition = 'opacity 150ms ease';
-      backdropEl.style.opacity = '0';
+      applyBackdropDim(backdropEl, 0, SHEET_BACKDROP, backdropTransition(150));
     }
 
     setTimeout(() => {
@@ -181,8 +190,7 @@ function onTouchEnd() {
           sheetEl.value.style.transition = '';
         }
         if (backdropEl) {
-          backdropEl.style.opacity = '';
-          backdropEl.style.transition = '';
+          clearBackdropDim(backdropEl);
         }
         dragHandled = false;
       }, 300);
@@ -192,9 +200,14 @@ function onTouchEnd() {
     sheetEl.value.style.transform = 'translateY(0)';
 
     const backdropEl = getBackdropEl();
-    if (backdropEl) {
-      backdropEl.style.transition = `opacity ${SNAP_BACK_MS}ms ease`;
-      backdropEl.style.opacity = '1';
+    const snappedBackdrop = currentDragY > 0;
+    if (backdropEl && snappedBackdrop) {
+      applyBackdropDim(
+        backdropEl,
+        1,
+        SHEET_BACKDROP,
+        backdropTransition(SNAP_BACK_MS),
+      );
     }
 
     setTimeout(() => {
@@ -203,9 +216,8 @@ function onTouchEnd() {
         sheetEl.value.style.transform = '';
         sheetEl.value.style.transition = '';
       }
-      if (backdropEl) {
-        backdropEl.style.opacity = '';
-        backdropEl.style.transition = '';
+      if (backdropEl && snappedBackdrop) {
+        clearBackdropDim(backdropEl);
       }
     }, 220);
   }
@@ -213,6 +225,10 @@ function onTouchEnd() {
 
 function onSheetEnter(el: Element) {
   if (props.origin) expandFrom(el as HTMLElement, props.origin);
+}
+
+function onBackdropBeforeLeave(el: Element) {
+  if (!isDraggingDismiss.value) clearBackdropDim(el as HTMLElement);
 }
 
 function onBackdropClick() {
@@ -230,10 +246,13 @@ defineExpose({ sheetEl, scrollEl });
   <Teleport to="body">
     <Transition
       appear
-      enter-active-class="animate-[fade-in_200ms_ease]"
+      enter-from-class="backdrop-fade-enter-from"
+      enter-active-class="backdrop-fade-enter-active"
       :leave-active-class="
-        isDraggingDismiss ? '' : 'animate-[fade-out_280ms_ease_forwards]'
+        isDraggingDismiss ? '' : 'backdrop-fade-leave-active'
       "
+      :leave-to-class="isDraggingDismiss ? '' : 'backdrop-fade-leave-to'"
+      @before-leave="onBackdropBeforeLeave"
     >
       <BaseBackdrop
         v-if="open"

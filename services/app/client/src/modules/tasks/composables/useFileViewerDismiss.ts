@@ -9,12 +9,17 @@ import {
   unRubberBand,
 } from '@/common/utils/gesture';
 import { haptic, prepareHaptic } from '@/common/utils/haptics';
+import {
+  applyBackdropDim,
+  backdropTransition,
+  clearBackdropDim,
+} from '@/common/utils/backdrop';
 import { prefersReducedMotion, SETTLE_EASING } from '@/common/utils/motion';
 import {
   colorAlpha,
   DIM_ALPHA,
-  dimAt,
   TRANSITION_SLACK_MS,
+  VIEWER_BACKDROP,
 } from '@/modules/tasks/utils/fileViewerMotion';
 
 // Lower than BaseSheet's numbers on purpose: there is nothing to read
@@ -98,20 +103,13 @@ export function useFileViewerDismiss({
     if (!el) return;
 
     if (!active.value && openDim === 1) {
-      el.style.transition = '';
-      el.style.backgroundColor = '';
-      el.style.backdropFilter = '';
-      el.style.setProperty('-webkit-backdrop-filter', '');
+      clearBackdropDim(el);
       return;
     }
 
     const strength =
       openDim * (1 - fadeProgress(offset) * DISMISS_BACKDROP_FADE);
-    const dim = dimAt(strength);
-    el.style.transition = transition ?? 'none';
-    el.style.backgroundColor = dim.backgroundColor;
-    el.style.backdropFilter = dim.backdropFilter;
-    el.style.setProperty('-webkit-backdrop-filter', dim.webkitBackdropFilter);
+    applyBackdropDim(el, strength, VIEWER_BACKDROP, transition);
   }
 
   function clearReturn() {
@@ -211,9 +209,7 @@ export function useFileViewerDismiss({
     openDim = 1;
 
     applyStage(`transform ${SNAP_BACK_MS}ms ${SETTLE_EASING}`);
-    applyDim(
-      `background-color ${SNAP_BACK_MS}ms ease, backdrop-filter ${SNAP_BACK_MS}ms ease`,
-    );
+    applyDim(backdropTransition(SNAP_BACK_MS));
 
     const finish = () => {
       if (!returning) return;
