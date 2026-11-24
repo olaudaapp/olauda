@@ -4,11 +4,17 @@ import { examToStudyFor } from './examToStudyFor';
 
 const NOW = new Date(2026, 10, 24, 15, 0);
 
-function task(id: string, dueDate: Date, type: Task['type'] = 'exam'): Task {
+function task(
+  id: string,
+  dueDate: Date,
+  type: Task['type'] = 'exam',
+  change: Partial<Task> = {},
+): Task {
   return {
     id,
     type,
     title: id,
+    subjectId: 'math-id',
     subjectName: 'math',
     takesCourse: true,
     description: '',
@@ -17,6 +23,7 @@ function task(id: string, dueDate: Date, type: Task['type'] = 'exam'): Task {
     editorNote: '',
     createdAt: NOW.toISOString(),
     updatedAt: NOW.toISOString(),
+    ...change,
   };
 }
 
@@ -62,5 +69,20 @@ describe('examToStudyFor', () => {
       NOW,
     );
     expect(found?.id).toBe('open');
+  });
+
+  it('skips exams of courses the member does not surely take', () => {
+    const found = examToStudyFor(
+      [
+        task('other_course', new Date(2026, 10, 25), 'exam', {
+          takesCourse: false,
+        }),
+        task('typed_in', new Date(2026, 10, 25), 'exam', { subjectId: null }),
+        task('own', new Date(2026, 10, 30)),
+      ],
+      notChecked,
+      NOW,
+    );
+    expect(found?.id).toBe('own');
   });
 });
