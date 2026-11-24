@@ -6,6 +6,7 @@
     "clear": "Leeren",
     "confirm": "Bestätigen",
     "continue": "Weiter",
+    "copy_link": "Link kopieren",
     "create": "Erstellen",
     "delete": "Löschen",
     "discard": "Verwerfen",
@@ -34,10 +35,9 @@
   },
   "select": {
     "placeholder": "Auswählen",
-    "other": "Anderes",
-    "none": "Keiner",
-    "unknown": "Unbekannt"
+    "other": "Anderes"
   },
+  "unknown": "Unbekannt",
   "just_now": "Gerade eben",
   "search": {
     "empty": {
@@ -56,10 +56,10 @@
   "errors": {
     "rate_limited": "Zu viele Versuche. Warte kurz und versuche es dann erneut.",
     "too_many_uploads": "Zu viele Dateien hochgeladen. Versuche es später erneut.",
-    "copy_link": "Der Link konnte nicht kopiert werden."
+    "copy_link": "Der Link konnte nicht kopiert werden.",
+    "check_connection": "Prüfe deine Verbindung und versuche es erneut."
   },
   "success": {
     "copy_link": "Link kopiert."
-  },
-  "retry_hint": "Prüfe deine Verbindung und versuche es erneut."
+  }
 }

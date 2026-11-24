@@ -158,7 +158,6 @@
     "sessions": {
       "title": "Signed-In Devices",
       "empty": "Not signed in on any device.",
-      "unknown": "Unknown",
       "fields": {
         "signed_in": "Signed In",
         "last_active": "Last Active",

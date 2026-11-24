@@ -138,7 +138,7 @@ async function inviteAnotherPerson() {
           :icon="copied ? Check : Copy"
           @click="copyLink"
         >
-          {{ t('groups.actions.copy_link') }}
+          {{ t('common.actions.copy_link') }}
         </BaseButton>
       </div>
 

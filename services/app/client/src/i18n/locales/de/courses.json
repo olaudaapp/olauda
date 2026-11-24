@@ -70,6 +70,7 @@
     "edit": "Kurs bearbeiten",
     "name": "Kursname",
     "type": "Kursart",
+    "none": "Keiner",
     "forced_zk": "Jeder Kurs eines Zusatzfachs ist ein ZK."
   },
   "setup": {

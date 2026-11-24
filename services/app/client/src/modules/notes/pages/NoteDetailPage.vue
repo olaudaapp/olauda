@@ -262,7 +262,7 @@ onMounted(() => {
                   :to="groupMemberRoute(groupId, note.createdBy)"
                   >{{ note.createdByName }}</BaseLink
                 >
-                <template v-else>{{ t('common.select.unknown') }}</template>
+                <template v-else>{{ t('common.unknown') }}</template>
               </template>
               <template #date>{{ formatDate(note.createdAt) }}</template>
             </i18n-t>
@@ -306,7 +306,7 @@ onMounted(() => {
         <template #message>{{
           error === 'not-found'
             ? t('notes.not_found.description')
-            : t('common.retry_hint')
+            : t('common.errors.check_connection')
         }}</template>
         <template #primary-action-label>{{
           t('notes.actions.show_all')

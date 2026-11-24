@@ -76,10 +76,10 @@ function details(agent: ConnectedAgentDto): string {
   const access = agent.mayWrite
     ? t('account.ai_assistants.access.write')
     : t('account.ai_assistants.access.read');
-  const used = t('account.ai_assistants.last_used', {
+  const used = t('account.last_used', {
     date: formatDate(agent.lastUsedAt),
   });
-  return `${agent.redirectHost} • ${access} • ${used}`;
+  return `${agent.redirectHost} · ${access} · ${used}`;
 }
 
 async function copyConnectorUrl() {
@@ -105,11 +105,11 @@ async function copyConnectorUrl() {
       >
         {{ connectorUrl }}
       </code>
-      <BaseTooltip :content="t('account.actions.copy_link')" placement="bottom">
+      <BaseTooltip :content="t('common.actions.copy_link')" placement="bottom">
         <BaseButton
           variant="ghost"
           :icon="Copy"
-          :aria-label="t('account.actions.copy_link')"
+          :aria-label="t('common.actions.copy_link')"
           @click="copyConnectorUrl"
         />
       </BaseTooltip>

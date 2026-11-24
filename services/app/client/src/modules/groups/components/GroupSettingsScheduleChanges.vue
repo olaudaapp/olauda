@@ -66,7 +66,7 @@ const lessonName = (lesson: Lesson) =>
     },
     t,
     te,
-  ) || t('common.select.unknown');
+  ) || t('common.unknown');
 
 /** What the change does to its lesson, one entry per changed detail. */
 function changeSummary(change: ScheduleSubstitution): string[] {
@@ -107,7 +107,7 @@ const rows = computed(() =>
         dateLabel: formatDate(date),
         lessonLabel: lesson
           ? `${lessonName(lesson)}, ${t('schedule.period', { slot: lesson.slot })}`
-          : t('common.select.unknown'),
+          : t('common.unknown'),
         courseLabel: changedCourseName(change.courseId),
         summary: changeSummary(change),
       };

@@ -317,7 +317,7 @@ onDeactivated(settleCardEntrance);
         :primary-action="() => void reloadList()"
       >
         {{ t('tasks.errors.load') }}
-        <template #message>{{ t('common.retry_hint') }}</template>
+        <template #message>{{ t('common.errors.check_connection') }}</template>
         <template #primary-action-label>{{
           t('common.actions.retry')
         }}</template>

@@ -44,7 +44,7 @@ const { exporting, downloadDataExport } = useDataExport();
         {{ t('common.danger_zone') }}
       </h3>
       <p class="mt-0!">
-        {{ t('account.danger_zone.description') }}
+        {{ t('account.danger_zone') }}
       </p>
       <div>
         <BaseButton form variant="danger" @click="emit('deleteAccount')">

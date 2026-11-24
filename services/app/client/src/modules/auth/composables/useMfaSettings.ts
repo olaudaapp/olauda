@@ -19,7 +19,7 @@ export function useMfaSettings() {
   const queryClient = useQueryClient();
   const status = useQuery(mfaStatusQuery());
   useLoadErrorToast(status, (error) =>
-    apiErrorMessage(error, i18n.global.t('auth.errors.load_two_factor')),
+    apiErrorMessage(error, i18n.global.t('account.errors.load_two_factor')),
   );
 
   // Turning it off ends the other sessions and shows in the profile, so the
@@ -35,7 +35,7 @@ export function useMfaSettings() {
       await deactivate.mutateAsync();
       return { ok: true };
     } catch (err: unknown) {
-      return mfaFailure(err, 'auth.errors.turn_off_two_factor');
+      return mfaFailure(err, 'account.errors.turn_off_two_factor');
     }
   }
 

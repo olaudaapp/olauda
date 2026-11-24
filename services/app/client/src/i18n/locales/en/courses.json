@@ -70,6 +70,7 @@
     "edit": "Edit Course",
     "name": "Course Name",
     "type": "Course Type",
+    "none": "None",
     "forced_zk": "Every course of an additional subject is a ZK."
   },
   "setup": {

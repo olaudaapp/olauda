@@ -99,7 +99,7 @@ export function useOAuth() {
     } catch (err: unknown) {
       return {
         ok: false,
-        error: authErrorMessage(err, t('auth.errors.unlink_google')),
+        error: authErrorMessage(err, t('account.errors.unlink_google')),
       };
     }
   }

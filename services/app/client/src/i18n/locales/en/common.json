@@ -6,6 +6,7 @@
     "clear": "Clear",
     "confirm": "Confirm",
     "continue": "Continue",
+    "copy_link": "Copy Link",
     "create": "Create",
     "delete": "Delete",
     "discard": "Discard",
@@ -34,10 +35,9 @@
   },
   "select": {
     "placeholder": "Select",
-    "other": "Other",
-    "none": "None",
-    "unknown": "Unknown"
+    "other": "Other"
   },
+  "unknown": "Unknown",
   "just_now": "Just now",
   "search": {
     "empty": {
@@ -56,10 +56,10 @@
   "errors": {
     "rate_limited": "Too many attempts. Wait a moment and try again.",
     "too_many_uploads": "Too many files uploaded. Try again later.",
-    "copy_link": "Couldn’t copy the link."
+    "copy_link": "Couldn’t copy the link.",
+    "check_connection": "Check your connection and try again."
   },
   "success": {
     "copy_link": "Link copied."
-  },
-  "retry_hint": "Check your connection and try again."
+  }
 }
