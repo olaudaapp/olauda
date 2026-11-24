@@ -6,6 +6,7 @@ import { NotebookText } from '@lucide/vue';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import NoteExamRecommendation from '@/modules/notes/components/NoteExamRecommendation.vue';
 import NoteRow from '@/modules/notes/components/NoteRow.vue';
 import NoteShelfCard from '@/modules/notes/components/NoteShelfCard.vue';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
@@ -118,6 +119,8 @@ onActivated(() => {
       </BaseEmptyState>
 
       <div v-else class="flex flex-col gap-8">
+        <NoteExamRecommendation :group-id="groupId" />
+
         <section v-if="recentlyAdded.length" class="flex flex-col">
           <h3 class="px-1 pb-2">{{ t('notes.library.recent') }}</h3>
           <div class="flex flex-col max-md:-mx-4">
