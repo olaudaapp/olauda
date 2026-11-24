@@ -152,8 +152,12 @@ const isFilled = (day: MonthDay, monday: string) =>
 </script>
 
 <template>
-  <section :data-month="month">
-    <h2 data-month-block class="pt-6 pb-2 text-xl font-bold text-on-ghost">
+  <section :data-month="month" class="pb-4">
+    <h2
+      data-month-block
+      data-month-heading
+      class="sticky top-(--month-sticky-top) z-2 py-2 text-xl font-bold text-on-ghost"
+    >
       <span
         v-for="(part, index) in headingParts"
         :key="index"
@@ -167,12 +171,13 @@ const isFilled = (day: MonthDay, monday: string) =>
       :key="week.monday"
       data-month-block
       :data-month-row="week.monday"
-      class="grid grid-cols-5 py-2 select-none transition-colors duration-300 ease-out not-first-of-type:border-t motion-reduce:transition-none"
+      class="grid grid-cols-5 py-2 select-none transition-colors ease-out not-first-of-type:border-t motion-reduce:transition-none"
       :class="[
         pickedIn(week.monday) === null
-          ? 'border-ghost-border'
-          : 'border-transparent',
+          ? 'border-ghost-border duration-300 delay-150'
+          : 'border-transparent duration-200',
         {
+          'relative z-2': stage?.row.monday === week.monday,
           'transition-none! [&_*]:transition-none!':
             stage?.instant && stage.row.monday === week.monday,
         },
@@ -182,8 +187,12 @@ const isFilled = (day: MonthDay, monday: string) =>
         v-for="day in week.days"
         :key="day.iso"
         type="button"
-        class="group relative flex cursor-pointer flex-col items-center outline-none transition-opacity duration-300 ease-out motion-reduce:transition-none"
-        :class="{ 'pointer-events-none opacity-0': !isShown(day, week.monday) }"
+        class="group relative flex cursor-pointer flex-col items-center outline-none transition-opacity motion-reduce:transition-none"
+        :class="
+          isShown(day, week.monday)
+            ? 'duration-350 ease-(--ease-settle)'
+            : 'pointer-events-none opacity-0 duration-200 ease-out'
+        "
         :tabindex="day.inMonth ? undefined : -1"
         :aria-hidden="day.inMonth ? undefined : 'true'"
         :aria-label="dayLabel(day)"
@@ -196,10 +205,12 @@ const isFilled = (day: MonthDay, monday: string) =>
           <span
             v-if="holidaysByDate.has(day.iso)"
             aria-hidden="true"
-            class="pointer-events-none absolute inset-y-0 bg-action transition-opacity duration-300 ease-out motion-reduce:transition-none"
+            class="pointer-events-none absolute inset-y-0 bg-action transition-opacity ease-out motion-reduce:transition-none"
             :class="[
               holidayBandClass(day.iso),
-              { 'opacity-0': pickedIn(week.monday) !== null },
+              pickedIn(week.monday) !== null
+                ? 'opacity-0 duration-150'
+                : 'duration-300 delay-150',
             ]"
             :style="holidayBandStyle(day.iso)"
           />
@@ -217,8 +228,12 @@ const isFilled = (day: MonthDay, monday: string) =>
              row stands in for the day picker. -->
         <span
           aria-hidden="true"
-          class="mt-1 flex h-8 w-full flex-col items-center text-xs text-on-ghost-muted transition-opacity duration-300 ease-out motion-reduce:transition-none"
-          :class="{ 'opacity-0': pickedIn(week.monday) !== null }"
+          class="mt-1 flex h-8 w-full flex-col items-center text-xs text-on-ghost-muted transition-opacity ease-out motion-reduce:transition-none"
+          :class="
+            pickedIn(week.monday) !== null
+              ? 'opacity-0 duration-150'
+              : 'duration-300 delay-200'
+          "
         >
           <span
             v-for="label in dayLabelsOf(day.iso)"

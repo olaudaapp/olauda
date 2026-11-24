@@ -1,19 +1,28 @@
 import { nextTick, ref, shallowRef, type Ref } from 'vue';
 import { usePreferredReducedMotion } from '@vueuse/core';
-import { GLIDE_EASING } from '@/common/utils/motion';
 import { scrollKeepingTabBar } from '@/shell/composables/useTabBarScroll';
 import type { MonthRow } from '@/modules/schedule/utils/monthWeeks';
 
 /**
- * Long enough to follow the row the whole way, about as quick as a page push.
+ * Leaves rest softly with no initial jolt, glides evenly through the middle
+ * and feathers into place over a long tail — smooth and fluid for a
+ * full-screen spatial parting rather than a gesture-driven throw.
+ */
+const ZOOM_EASING = 'cubic-bezier(0.28, 0, 0.2, 1)';
+
+/**
+ * Long enough to follow the row and parting months smoothly without dragging.
  * Held at its end until the views have swapped, so no frame shows the day
  * jumping back to where it started.
  */
 const ZOOM_TIMING: KeyframeAnimationOptions = {
-  duration: 450,
-  easing: GLIDE_EASING,
+  duration: 520,
+  easing: ZOOM_EASING,
   fill: 'forwards',
 };
+
+const nextFrame = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 export type ScheduleView = 'day' | 'month';
 
@@ -23,8 +32,14 @@ export interface MonthZoomStage {
   row: MonthRow;
   /** Where the top of the month list sits on screen with the months at rest. */
   listTop: number;
-  /** The bottom of the row's dates on screen with the months at rest, where they part. */
-  splitAt: number;
+  /** The bottom of the row's dates on screen with the months at rest, where the upper curtain ends. */
+  aboveBottom: number;
+  /** The bottom of the row itself on screen with the months at rest, flush with the next row's separator. */
+  belowTop: number;
+  /** Where the month layer clips above the weekdays, leaving the header clear. */
+  clipTop: number;
+  /** Whether the scrolled fade below the weekdays was shown at rest. */
+  hasFade: boolean;
   /** The day the row shows picked, as the day picker does; none once it rests among the months. */
   picked: string | null;
   /** Takes on its look at once rather than fading into it. */
@@ -42,7 +57,9 @@ interface ZoomPart {
 interface MonthRest {
   scrollTop: number;
   listTop: number;
-  splitAt: number;
+  aboveBottom: number;
+  belowTop: number;
+  weekdaysTop: number;
 }
 
 const shift = (y: number): Keyframe => ({ transform: `translateY(${y}px)` });
@@ -102,6 +119,7 @@ export function useScheduleMonthZoom(
     const weekdays = find(months, '[data-month-weekdays]');
     const rowEl = rowIn(months, row);
     const monthEl = find(months, `[data-month="${row.month}"]`);
+    const heading = monthEl && find(monthEl, '[data-month-heading]');
     const dates = rowEl && datesOf(rowEl);
     if (!list || !weekdays || !rowEl || !monthEl || !dates) return null;
 
@@ -113,8 +131,9 @@ export function useScheduleMonthZoom(
       months.getBoundingClientRect().top +
       window.scrollY +
       weekdays.offsetHeight;
-    const viewTop =
-      parseFloat(getComputedStyle(weekdays).top) + weekdays.offsetHeight;
+    const weekdaysTop = parseFloat(getComputedStyle(weekdays).top) || 0;
+    const viewTop = weekdaysTop + weekdays.offsetHeight;
+    const clearTop = viewTop + (heading?.offsetHeight ?? 0);
     const viewBottom = window.innerHeight - tabBarHeight();
 
     const rowTop = pageTop + offsetOf(rowEl);
@@ -123,7 +142,7 @@ export function useScheduleMonthZoom(
       leftAt && anchor ? pageTop + offsetOf(anchor) - leftAt.top : null;
     const showsRow =
       scrollLeftAt !== null &&
-      rowTop - scrollLeftAt >= viewTop &&
+      rowTop - scrollLeftAt >= clearTop - 1 &&
       rowTop + rowEl.offsetHeight - scrollLeftAt <= viewBottom;
     const scrollTop =
       showsRow && scrollLeftAt !== null
@@ -134,7 +153,9 @@ export function useScheduleMonthZoom(
     return {
       scrollTop,
       listTop,
-      splitAt: listTop + dates.bottom - listBox.top,
+      aboveBottom: listTop + dates.bottom - listBox.top,
+      belowTop: listTop + rowEl.getBoundingClientRect().bottom - listBox.top,
+      weekdaysTop,
     };
   }
 
@@ -174,7 +195,10 @@ export function useScheduleMonthZoom(
     }
 
     const rise = dates.top - pickerDates.getBoundingClientRect().top;
-    const fall = window.innerHeight - dates.bottom;
+    const fall = Math.max(
+      0,
+      window.innerHeight - row.getBoundingClientRect().bottom,
+    );
     const weekdaysTop = weekdays.getBoundingClientRect().top;
     const weekdayShift = picker.getBoundingClientRect().top - weekdaysTop;
 
@@ -197,33 +221,71 @@ export function useScheduleMonthZoom(
     const rowIndex = blocks.indexOf(row);
     const blockParts = blocks.flatMap((block, index) => {
       if (!isOnScreen(block)) return [];
-      return [index <= rowIndex ? rises(block) : falls(block)];
+      if (index === rowIndex) return [rises(block)];
+      const move = index < rowIndex ? rises(block) : falls(block);
+      return [
+        {
+          el: block,
+          closed: { ...move.closed, opacity: 1 },
+          open: { ...move.open, opacity: 0 },
+        },
+      ];
     });
-    return [
+    const parts: ZoomPart[] = [
       rises(above),
       falls(below),
       ...blockParts,
-      { el: day, closed: shift(rise), open: shift(0) },
-      { el: weekdays, closed: shift(0), open: shift(weekdayShift) },
       {
-        el: layer,
-        closed: clipAbove(weekdaysTop),
-        open: clipAbove(weekdaysTop + weekdayShift),
-      },
-      // The day picker has no fade below it until the day is scrolled.
-      {
-        el: fade,
-        closed: { opacity: restsScrolled ? 1 : 0 },
-        open: { opacity: 0 },
+        el: day,
+        closed: { ...shift(rise), opacity: 0 },
+        open: { ...shift(0), opacity: 1 },
       },
     ];
+    const shiftsWeekdays = Math.abs(weekdayShift) > 0.5;
+    // Skip animating the weekday bar and layer clip when the picker already
+    // sits at the exact same height as the weekdays (the common case).
+    if (shiftsWeekdays) {
+      parts.push(
+        { el: weekdays, closed: shift(0), open: shift(weekdayShift) },
+        {
+          el: layer,
+          closed: clipAbove(weekdaysTop),
+          open: clipAbove(weekdaysTop + weekdayShift),
+        },
+      );
+    }
+    // The day picker has no fade below it until the day is scrolled.
+    if (restsScrolled) {
+      parts.push({
+        el: fade,
+        closed: shiftsWeekdays ? { ...shift(0), opacity: 1 } : { opacity: 1 },
+        open: shiftsWeekdays
+          ? { ...shift(weekdayShift), opacity: 0 }
+          : { opacity: 0 },
+      });
+    }
+    return parts;
   }
 
   /** Plays the zoom, then hands back how to let go of where it ended. */
   async function zoom(parts: ZoomPart[], opening: boolean) {
-    const animations = parts.map(({ el, closed, open }) =>
-      el.animate(opening ? [closed, open] : [open, closed], ZOOM_TIMING),
-    );
+    const animations = parts.map(({ el, closed, open }) => {
+      const animation = el.animate(
+        opening ? [closed, open] : [open, closed],
+        ZOOM_TIMING,
+      );
+      // Hold frame 0 while the newly revealed view paints and uploads layers,
+      // so the opening frames are never dropped into a visible jump.
+      animation.pause();
+      return animation;
+    });
+    await nextFrame();
+    await nextFrame();
+    if (!parts[0]?.el.isConnected) {
+      animations.forEach((animation) => animation.cancel());
+      return () => {};
+    }
+    animations.forEach((animation) => animation.play());
     await Promise.allSettled(animations.map((animation) => animation.finished));
     return () => animations.forEach((animation) => animation.cancel());
   }
@@ -234,17 +296,23 @@ export function useScheduleMonthZoom(
     const day = dayView.value;
     const rowEl = months && rowIn(months, row);
     const list = months && find(months, '[data-month-list]');
+    const weekdays = months && find(months, '[data-month-weekdays]');
     const dates = rowEl && datesOf(rowEl);
-    if (stage.value || !day || !rowEl || !list || !dates) return;
+    if (stage.value || !day || !rowEl || !list || !weekdays || !dates) return;
 
-    leftAt = { row, top: rowEl.getBoundingClientRect().top };
+    const rowBox = rowEl.getBoundingClientRect();
+    leftAt = { row, top: rowBox.top };
     const restsScrolled = window.scrollY > 0;
+    const weekdaysTop = weekdays.getBoundingClientRect().top;
     view.value = 'day';
     if (reducedMotion.value !== 'reduce') {
       stage.value = {
         row,
         listTop: list.getBoundingClientRect().top,
-        splitAt: dates.bottom,
+        aboveBottom: dates.bottom,
+        belowTop: rowBox.bottom,
+        clipTop: weekdaysTop,
+        hasFade: restsScrolled,
         picked: date,
         instant: false,
       };
@@ -282,7 +350,14 @@ export function useScheduleMonthZoom(
     // Lifted out of the page with the row as the day picker shows it, until
     // it is known where the months come to rest.
     const lifted = { row, picked: date, instant: true };
-    stage.value = { ...lifted, listTop: 0, splitAt: 0 };
+    stage.value = {
+      ...lifted,
+      listTop: 0,
+      aboveBottom: 0,
+      belowTop: 0,
+      clipTop: 0,
+      hasFade: false,
+    };
     await nextTick();
     const rest = restOf(months, row);
     const rowEl = rowIn(months, row);
@@ -290,15 +365,26 @@ export function useScheduleMonthZoom(
       stage.value = null;
       return;
     }
-    stage.value = { ...lifted, listTop: rest.listTop, splitAt: rest.splitAt };
+    const hasFade = rest.scrollTop > 0;
+    stage.value = {
+      ...lifted,
+      listTop: rest.listTop,
+      aboveBottom: rest.aboveBottom,
+      belowTop: rest.belowTop,
+      clipTop: rest.weekdaysTop,
+      hasFade,
+    };
     await nextTick();
-    const parts = partsOf(months, day, rowEl, rest.scrollTop > 0);
+    const parts = partsOf(months, day, rowEl, hasFade);
 
     // The row lets go of the day on the way, as the day picker would.
     stage.value = {
       row,
       listTop: rest.listTop,
-      splitAt: rest.splitAt,
+      aboveBottom: rest.aboveBottom,
+      belowTop: rest.belowTop,
+      clipTop: rest.weekdaysTop,
+      hasFade,
       picked: null,
       instant: false,
     };
