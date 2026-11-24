@@ -4,8 +4,17 @@ import type { Task } from '@/modules/tasks/types';
 export const STUDY_WINDOW_DAYS = 7;
 
 /**
+ * Whether the member surely takes the exam's subject. A subject typed in by
+ * hand counts as everybody's elsewhere, but nobody chose it, so it is left out.
+ */
+function isSurelyTaken(task: Task): boolean {
+  return task.takesCourse && !!task.subjectId;
+}
+
+/**
  * The open exam due soonest from today through the next
- * `STUDY_WINDOW_DAYS` days, which the library suggests studying for.
+ * `STUDY_WINDOW_DAYS` days, of a subject the member surely takes, which the
+ * library suggests studying for.
  */
 export function examToStudyFor(
   tasks: readonly Task[],
@@ -18,7 +27,9 @@ export function examToStudyFor(
 
   let soonest: { task: Task; due: number } | undefined;
   for (const task of tasks) {
-    if (task.type !== 'exam' || isChecked(task.id)) continue;
+    if (task.type !== 'exam' || !isSurelyTaken(task) || isChecked(task.id)) {
+      continue;
+    }
     const due = new Date(task.dueDate).getTime();
     if (due < today.getTime() || due >= end.getTime()) continue;
     if (!soonest || due < soonest.due) soonest = { task, due };
