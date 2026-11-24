@@ -619,9 +619,11 @@ const skeletonRows = computed(() =>
 </script>
 
 <template>
-  <!-- Fills the screen down to its bottom, which a swipe pages from. -->
-  <!-- A phone's day picker starts right below the header, where it stays. -->
   <div class="flex flex-1 flex-col p-4" :class="{ 'pt-0': isPhone }">
+    <!-- The root fills the screen down to its bottom, which a swipe pages from,
+         and starts right below the header on phones. Kept as the sole root
+         node (no comments beside it) so BasePageStack's transition animates it
+         when opening a lesson. -->
     <!-- Wider screens page by weeks, with their own way back in the week nav. -->
     <AppPageActions v-if="isPhone" v-slot="{ size }">
       <BaseTooltip

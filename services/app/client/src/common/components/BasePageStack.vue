@@ -74,7 +74,7 @@ function unpinRoot(el: Element) {
         :css="slidesIn"
         enter-active-class="z-(--z-base) bg-canvas motion-safe:transition-[translate] duration-(--duration-page-push) ease-(--ease-settle)"
         enter-from-class="motion-safe:translate-x-full"
-        leave-active-class="absolute inset-x-0 motion-safe:transition-[translate] duration-(--duration-page-push) ease-(--ease-settle)"
+        leave-active-class="absolute inset-x-0 isolate motion-safe:transition-[translate] duration-(--duration-page-push) ease-(--ease-settle)"
         leave-to-class="motion-safe:translate-x-(--page-push-shift)"
         @before-enter="startSlide"
         @after-enter="endSlide"
