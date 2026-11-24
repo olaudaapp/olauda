@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useRoute, type RouteLocationNamedRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
-  Bot,
+  Blocks,
   KeyRound,
   Link2,
   MonitorSmartphone,
@@ -67,7 +67,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
 
     <BaseList :to="subTabRoute('ai-assistants')">
       <template #icon>
-        <Bot :size="20" :stroke-width="1.8" />
+        <Blocks :size="20" :stroke-width="1.8" />
       </template>
       <template #label>
         {{ t('account.ai_assistants.title') }}

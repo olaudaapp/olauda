@@ -6,7 +6,7 @@ import {
 } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
-  Bot,
+  Blocks,
   House,
   ListTodo,
   CalendarDays,
@@ -156,7 +156,7 @@ const ACCOUNT_SETTINGS_PAGES: SettingsPage[] = [
     tab: 'security',
     subTab: 'ai-assistants',
     label: 'account.ai_assistants.title',
-    icon: Bot,
+    icon: Blocks,
   },
   {
     tab: 'security',
