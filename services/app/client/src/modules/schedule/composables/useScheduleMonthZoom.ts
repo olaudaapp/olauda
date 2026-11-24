@@ -1,6 +1,7 @@
 import { nextTick, ref, shallowRef, type Ref } from 'vue';
 import { usePreferredReducedMotion } from '@vueuse/core';
 import { GLIDE_EASING } from '@/common/utils/motion';
+import { scrollKeepingTabBar } from '@/shell/composables/useTabBarScroll';
 import type { MonthRow } from '@/modules/schedule/utils/monthWeeks';
 
 /**
@@ -270,7 +271,11 @@ export function useScheduleMonthZoom(
     if (reducedMotion.value === 'reduce') {
       await nextTick();
       const rest = restOf(months, row);
-      if (rest) window.scrollTo({ top: rest.scrollTop, behavior: 'instant' });
+      if (rest) {
+        scrollKeepingTabBar(() =>
+          window.scrollTo({ top: rest.scrollTop, behavior: 'instant' }),
+        );
+      }
       return;
     }
 
@@ -303,7 +308,9 @@ export function useScheduleMonthZoom(
     await nextTick();
     // Left for another page on the way, the window is that page's now.
     if (months.isConnected) {
-      window.scrollTo({ top: rest.scrollTop, behavior: 'instant' });
+      scrollKeepingTabBar(() =>
+        window.scrollTo({ top: rest.scrollTop, behavior: 'instant' }),
+      );
     }
     release?.();
   }

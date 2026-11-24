@@ -1,5 +1,6 @@
 import { computed, nextTick, ref, type Ref } from 'vue';
 import { useEventListener } from '@vueuse/core';
+import { scrollKeepingTabBar } from '@/shell/composables/useTabBarScroll';
 
 /** Months rendered on either side of the one asked for, and added at a time. */
 const MONTHS_AROUND = 12;
@@ -39,10 +40,12 @@ export function useScheduleMonthRange(
     firstMonth.value -= count;
     await nextTick();
     if (!isResting.value || !anchor || anchorTop === undefined) return;
-    window.scrollBy({
-      top: anchor.getBoundingClientRect().top - anchorTop,
-      behavior: 'instant',
-    });
+    scrollKeepingTabBar(() =>
+      window.scrollBy({
+        top: anchor.getBoundingClientRect().top - anchorTop,
+        behavior: 'instant',
+      }),
+    );
   }
 
   /**

@@ -266,6 +266,7 @@ import {
 import { useIsOnScreenKeyboardOpen } from '@/common/composables/useViewport';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useTabBarHeight } from '@/shell/composables/useTabBarHeight';
+import { useTabBarScroll } from '@/shell/composables/useTabBarScroll';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
 import { useDockedActionsMorph } from '@/shell/composables/useDockedActionsMorph';
 import { fadeStartFrom, visibilityAt } from '@/shell/utils/tabBarFade';
@@ -439,6 +440,23 @@ watch(scrollY, (scroll) => {
   if (!isOpenedByHand.value) return;
   topmostScrollSinceOpened = Math.min(topmostScrollSinceOpened, scroll);
   if (scroll <= 0 || scroll - topmostScrollSinceOpened > RECOLLAPSE_DISTANCE) {
+    isOpenedByHand.value = false;
+  }
+});
+
+// Infinite lists such as the schedule's months jump the window into the middle
+// of their content without the user scrolling; carry an open bar across.
+useTabBarScroll((scroll) => {
+  const end =
+    document.documentElement.scrollHeight -
+    document.documentElement.clientHeight;
+  const wasOpen = Math.min(window.scrollY, end) <= 0 || isOpenedByHand.value;
+  scroll();
+  const nextScroll = window.scrollY;
+  if (wasOpen && nextScroll > 0) {
+    isOpenedByHand.value = true;
+    topmostScrollSinceOpened = nextScroll;
+  } else if (nextScroll <= 0) {
     isOpenedByHand.value = false;
   }
 });
