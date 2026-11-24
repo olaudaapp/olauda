@@ -95,7 +95,7 @@ onActivated(() => {
         :primary-action="() => void library.reload()"
       >
         {{ t('notes.errors.load') }}
-        <template #message>{{ t('common.retry_hint') }}</template>
+        <template #message>{{ t('common.errors.check_connection') }}</template>
         <template #primary-action-label>{{
           t('common.actions.retry')
         }}</template>

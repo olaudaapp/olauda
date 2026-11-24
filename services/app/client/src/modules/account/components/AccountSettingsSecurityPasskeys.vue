@@ -92,11 +92,11 @@ function usageLabel(passkey: Passkey): string {
     date: formatDate(passkey.createdAt),
   });
   const used = passkey.lastUsedAt
-    ? t('account.passkeys.last_used', {
+    ? t('account.last_used', {
         date: formatDate(passkey.lastUsedAt),
       })
     : t('account.passkeys.never_used');
-  return `${added} • ${used}`;
+  return `${added} · ${used}`;
 }
 </script>
 

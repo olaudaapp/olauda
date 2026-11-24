@@ -46,13 +46,13 @@ const { sessions, loading, loadFailed, reload, signingOutId, signOutSession } =
             {{ t('admin.users.sessions.fields.ip_address') }}
           </dt>
           <dd class="m-0 font-mono break-all select-all">
-            {{ session.ipAddress ?? t('admin.users.sessions.unknown') }}
+            {{ session.ipAddress ?? t('common.unknown') }}
           </dd>
           <dt class="text-on-ghost-muted">
             {{ t('admin.users.sessions.fields.user_agent') }}
           </dt>
           <dd class="m-0 font-mono text-xs break-all select-all">
-            {{ session.userAgent ?? t('admin.users.sessions.unknown') }}
+            {{ session.userAgent ?? t('common.unknown') }}
           </dd>
         </dl>
 

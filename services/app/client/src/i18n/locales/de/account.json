@@ -16,7 +16,7 @@
     },
     "personalization": {
       "label": "Angezeigte Kurse",
-      "description": "Zeigt die Aufgaben und Stunden nur deiner Kurse oder aller Kurse.",
+      "description": "Zeigt die Stunden, Aufgaben und Notizen nur deiner Kurse oder aller Kurse.",
       "options": {
         "mine": "Nur meine",
         "all": "Alle"
@@ -56,7 +56,7 @@
       },
       "archive_other_courses": {
         "label": "Aufgaben anderer Kurse archivieren",
-        "description": "Verschiebt offene Aufgaben von anderen Kursen, die du nicht belegst, am Tag nach ihrem Datum ins Archiv."
+        "description": "Verschiebt offene Aufgaben von Kursen, die du nicht belegst, am Tag nach ihrem Datum ins Archiv."
       }
     },
     "schedule": {
@@ -72,7 +72,7 @@
       },
       "now_marker_time": {
         "label": "Zeitangaben",
-        "description": "Was Stunden, Pausen und Freistunden anzeigen, während sie laufen.",
+        "description": "Legt fest, was Stunden, Pausen und Freistunden anzeigen, während sie laufen.",
         "options": {
           "remaining": "Verbleibende Zeit",
           "duration": "Dauer"
@@ -99,7 +99,7 @@
     "set": "Festgelegt",
     "not_set": "Nicht festgelegt",
     "description": "Damit meldest du dich mit deiner E-Mail-Adresse an.",
-    "description_unset": "Dein Konto hat noch kein Passwort. Lege eins fest, um dich auch ohne verbundenes Konto anzumelden.",
+    "description_unset": "Dein Konto hat noch kein Passwort. Lege eins fest, um dich auch ohne verknüpftes Konto anzumelden.",
     "remove": {
       "description": "Du meldest dich auch mit Passkey oder Google an? Ohne Passwort kann nichts durch Phishing gestohlen oder erraten werden."
     },
@@ -108,13 +108,13 @@
       "description": "Danach meldest du dich nur noch mit Passkey oder Google an, und alle anderen Geräte werden abgemeldet. Ein neues Passwort kannst du jederzeit festlegen."
     }
   },
+  "last_used": "Zuletzt verwendet {date}",
   "passkeys": {
     "title": "Passkeys",
     "description": "Melde dich per Fingerabdruck, Gesichtserkennung oder Geräte-PIN statt mit einem Passwort an. Passkeys können nicht durch Phishing gestohlen werden und brauchen keinen zusätzlichen Zwei-Faktor-Code.",
     "empty": "Noch keine Passkeys.",
     "added": "Hinzugefügt {date}",
-    "last_used": "zuletzt verwendet {date}",
-    "never_used": "nie verwendet",
+    "never_used": "Nie verwendet",
     "name": "Name des Passkeys",
     "confirm_remove": {
       "title": "Passkey entfernen?",
@@ -135,18 +135,17 @@
     "remaining": "Du hast keine Wiederherstellungscodes mehr. Erstelle neue, um dich ohne Authenticator-App anmelden zu können. | Dir bleibt noch ein Wiederherstellungscode. | Dir bleiben noch {count} Wiederherstellungscodes."
   },
   "connected_accounts": {
-    "title": "Verbundene Konten",
+    "title": "Verknüpfte Konten",
     "description": "Melde dich mit einem verknüpften Konto statt mit deinem Passwort an."
   },
   "ai_assistants": {
     "title": "KI-Assistenten",
-    "description": "Assistenten wie Claude können deine Gruppen, Aufgaben und Stundenpläne lesen und, wenn du es erlaubst, Aufgaben hinzufügen, bearbeiten und abhaken. Um einen zu verbinden, füge Olauda im Assistenten als Connector mit diesem Link hinzu.",
+    "description": "Assistenten wie Claude können deine Gruppen, Aufgaben, Stundenpläne und Ankündigungen lesen und, wenn du es erlaubst, Aufgaben hinzufügen, bearbeiten und abhaken. Um einen zu verbinden, füge Olauda im Assistenten als Connector mit diesem Link hinzu.",
     "connector_link": "Connector-Link",
     "access": {
       "read": "Darf lesen",
       "write": "Darf lesen und ändern"
     },
-    "last_used": "zuletzt verwendet {date}",
     "empty": "Keine Assistenten verbunden.",
     "confirm_disconnect": {
       "title": "{name} trennen?",
@@ -172,15 +171,13 @@
   },
   "data_export": {
     "title": "Deine Daten",
-    "description": "Lade eine Kopie aller Informationen zu deinem Konto herunter, von Gruppen und Inhalten bis zu privaten Aufgaben und Aktivität (Art. 15 und 20 DSGVO). Die ZIP-Datei ist maschinenlesbar und enthält persönliche Informationen, bewahre sie also sicher auf."
+    "description": "Lade eine Kopie aller Informationen zu deinem Konto herunter, von Gruppen und Inhalten bis zu Sicherheit und Aktivität (Art. 15 und 20 DSGVO). Die ZIP-Datei ist maschinenlesbar und enthält persönliche Informationen, bewahre sie also sicher auf."
   },
-  "danger_zone": {
-    "description": "Das Löschen deines Kontos ist endgültig und kann nicht rückgängig gemacht werden."
-  },
+  "danger_zone": "Das Löschen deines Kontos ist endgültig und kann nicht rückgängig gemacht werden.",
   "delete": {
-    "title": "Konto löschen",
+    "title": "Konto löschen?",
     "warning": "Konto endgültig löschen?",
-    "description": "Dein Konto und deine Einstellungen werden endgültig gelöscht. Von dir erstellte Aufgaben und Ankündigungen bleiben ohne deinen Namen in ihren Gruppen, und du kannst sie nicht mehr bearbeiten oder löschen. Lösche sie vorher, wenn sie verschwinden sollen.",
+    "description": "Dein Konto und deine Einstellungen werden endgültig gelöscht. Von dir erstellte Aufgaben, Notizen und Ankündigungen bleiben ohne deinen Namen in ihren Gruppen, und du kannst sie nicht mehr bearbeiten oder löschen. Lösche sie vorher, wenn sie verschwinden sollen.",
     "confirm": "Ich verstehe, dass das Löschen meines Kontos endgültig ist."
   },
   "actions": {
@@ -190,22 +187,24 @@
     "add_passkey": "Passkey hinzufügen",
     "regenerate_recovery_codes": "Neue Wiederherstellungscodes erstellen",
     "link": "Verknüpfen",
-    "unlink": "Trennen",
+    "unlink": "Verknüpfung aufheben",
     "sign_out_device": "Gerät abmelden",
     "sign_out_others": "Andere Geräte abmelden",
     "export_data": "Daten exportieren",
     "delete": "Konto löschen",
-    "copy_link": "Link kopieren",
     "disconnect_assistant": "Trennen"
   },
   "errors": {
     "save_setting": "Die Einstellung konnte nicht gespeichert werden.",
     "remove_password": "Das Passwort konnte nicht entfernt werden.",
+    "load_two_factor": "Der Zwei-Faktor-Status konnte nicht geladen werden.",
+    "turn_off_two_factor": "Die Zwei-Faktor-Authentifizierung konnte nicht ausgeschaltet werden.",
     "load_passkeys": "Deine Passkeys konnten nicht geladen werden.",
     "rename_passkey": "Der Passkey konnte nicht umbenannt werden.",
     "remove_passkey": "Der Passkey konnte nicht entfernt werden.",
     "load_sessions": "Deine angemeldeten Geräte konnten nicht geladen werden.",
-    "load_connected_accounts": "Deine verbundenen Konten konnten nicht geladen werden.",
+    "load_connected_accounts": "Deine verknüpften Konten konnten nicht geladen werden.",
+    "unlink_google": "Die Verknüpfung mit dem Google-Konto konnte nicht aufgehoben werden.",
     "sign_out_device": "Das Gerät konnte nicht abgemeldet werden.",
     "sign_out_others": "Die anderen Geräte konnten nicht abgemeldet werden.",
     "export_data": "Deine Daten konnten nicht exportiert werden.",

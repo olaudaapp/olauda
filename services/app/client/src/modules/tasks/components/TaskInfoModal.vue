@@ -80,7 +80,7 @@ const showUpdated = computed(() => {
               >{{ item.createdByName }}</BaseLink
             >
             <template v-else>{{
-              item?.createdByName || t('common.select.unknown')
+              item?.createdByName || t('common.unknown')
             }}</template>
             <span
               v-if="isSuperAdmin && item?.createdByEmail"

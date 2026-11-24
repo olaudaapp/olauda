@@ -16,7 +16,7 @@
     },
     "personalization": {
       "label": "Displayed Courses",
-      "description": "Shows the tasks and lessons of only your courses or of all courses.",
+      "description": "Shows the lessons, tasks, and notes of only your courses or of all courses.",
       "options": {
         "mine": "Only mine",
         "all": "All"
@@ -72,7 +72,7 @@
       },
       "now_marker_time": {
         "label": "Times",
-        "description": "What lessons, breaks, and free periods show while they’re running.",
+        "description": "Decides what lessons, breaks, and free periods show while they’re running.",
         "options": {
           "remaining": "Time left",
           "duration": "Duration"
@@ -99,7 +99,7 @@
     "set": "Set",
     "not_set": "Not set",
     "description": "Lets you sign in with your email address.",
-    "description_unset": "Your account has no password yet. Set one to sign in without a connected account.",
+    "description_unset": "Your account has no password yet. Set one to sign in without a linked account.",
     "remove": {
       "description": "Also sign in with a passkey or Google? Without a password, there’s nothing to phish or guess."
     },
@@ -108,13 +108,13 @@
       "description": "Afterward, you sign in only with a passkey or Google, and all other devices are signed out. You can set a new password at any time."
     }
   },
+  "last_used": "Last used {date}",
   "passkeys": {
     "title": "Passkeys",
     "description": "Sign in with your fingerprint, face, or device PIN instead of a password. Passkeys can’t be phished and need no extra two-factor code.",
     "empty": "No passkeys yet.",
     "added": "Added {date}",
-    "last_used": "last used {date}",
-    "never_used": "never used",
+    "never_used": "Never used",
     "name": "Passkey Name",
     "confirm_remove": {
       "title": "Remove Passkey?",
@@ -135,18 +135,17 @@
     "remaining": "You have no recovery codes left. Create new ones to sign in without your authenticator app. | You have one recovery code left. | You have {count} recovery codes left."
   },
   "connected_accounts": {
-    "title": "Connected Accounts",
+    "title": "Linked Accounts",
     "description": "Sign in with a linked account instead of your password."
   },
   "ai_assistants": {
     "title": "AI Assistants",
-    "description": "Assistants such as Claude can read your groups, tasks, and schedules, and, if you allow it, add tasks, edit them, and check them off. To connect one, add Olauda in the assistant as a connector with this link.",
+    "description": "Assistants such as Claude can read your groups, tasks, schedules, and announcements, and, if you allow it, add tasks, edit them, and check them off. To connect one, add Olauda in the assistant as a connector with this link.",
     "connector_link": "Connector Link",
     "access": {
       "read": "Can read",
       "write": "Can read and change"
     },
-    "last_used": "last used {date}",
     "empty": "No assistants connected.",
     "confirm_disconnect": {
       "title": "Disconnect {name}?",
@@ -172,15 +171,13 @@
   },
   "data_export": {
     "title": "Your Data",
-    "description": "Download a copy of all information stored for your account, from groups and content to private tasks and activity (Art. 15 and 20 GDPR). The ZIP file is machine-readable and contains personal information, so keep it safe."
+    "description": "Download a copy of all information stored for your account, from groups and content to security and activity (Art. 15 and 20 GDPR). The ZIP file is machine-readable and contains personal information, so keep it safe."
   },
-  "danger_zone": {
-    "description": "Deleting your account is permanent and can’t be undone."
-  },
+  "danger_zone": "Deleting your account is permanent and can’t be undone.",
   "delete": {
-    "title": "Delete Account",
+    "title": "Delete Account?",
     "warning": "Permanently Delete Your Account?",
-    "description": "Your account and settings are permanently deleted. Tasks and announcements you created stay in their groups without your name, and you can’t edit or delete them anymore. Delete them first if you want them gone.",
+    "description": "Your account and settings are permanently deleted. Tasks, notes, and announcements you created stay in their groups without your name, and you can’t edit or delete them anymore. Delete them first if you want them gone.",
     "confirm": "I understand that deleting my account is permanent."
   },
   "actions": {
@@ -195,17 +192,19 @@
     "sign_out_others": "Sign Out Other Devices",
     "export_data": "Export Data",
     "delete": "Delete Account",
-    "copy_link": "Copy Link",
     "disconnect_assistant": "Disconnect"
   },
   "errors": {
     "save_setting": "Couldn’t save the setting.",
     "remove_password": "Couldn’t remove the password.",
+    "load_two_factor": "Couldn’t load the two-factor status.",
+    "turn_off_two_factor": "Couldn’t turn off two-factor authentication.",
     "load_passkeys": "Couldn’t load your passkeys.",
     "rename_passkey": "Couldn’t rename the passkey.",
     "remove_passkey": "Couldn’t remove the passkey.",
     "load_sessions": "Couldn’t load your signed-in devices.",
-    "load_connected_accounts": "Couldn’t load your connected accounts.",
+    "load_connected_accounts": "Couldn’t load your linked accounts.",
+    "unlink_google": "Couldn’t unlink the Google account.",
     "sign_out_device": "Couldn’t sign out the device.",
     "sign_out_others": "Couldn’t sign out the other devices.",
     "export_data": "Couldn’t export your data.",

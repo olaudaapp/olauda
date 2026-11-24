@@ -312,7 +312,7 @@ onMounted(() => {
         <template #message>{{
           openedItemError === 'not-found'
             ? t('tasks.not_found.description')
-            : t('common.retry_hint')
+            : t('common.errors.check_connection')
         }}</template>
         <template #primary-action-label>{{
           t('tasks.actions.show_all')

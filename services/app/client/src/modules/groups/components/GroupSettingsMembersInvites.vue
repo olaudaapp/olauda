@@ -159,7 +159,7 @@ function getInviteUrl(token: string): string {
                     >{{ invite.usedByName }}</BaseLink
                   >
                   <template v-else>{{
-                    invite.usedByName || t('common.select.unknown')
+                    invite.usedByName || t('common.unknown')
                   }}</template>
                 </strong>
                 ({{ formatDate(invite.usedAt) }})
@@ -173,7 +173,7 @@ function getInviteUrl(token: string): string {
                     >{{ invite.revokedByName }}</BaseLink
                   >
                   <template v-else>{{
-                    invite.revokedByName || t('common.select.unknown')
+                    invite.revokedByName || t('common.unknown')
                   }}</template>
                 </strong>
                 ({{ formatDate(invite.revokedAt) }})
@@ -186,7 +186,7 @@ function getInviteUrl(token: string): string {
             <td class="py-0! px-2! min-w-0! space-x-2">
               <BaseTooltip
                 v-if="isInviteActive(invite)"
-                :content="t('groups.actions.copy_link')"
+                :content="t('common.actions.copy_link')"
                 placement="bottom"
               >
                 <BaseButton

@@ -158,7 +158,6 @@
     "sessions": {
       "title": "Angemeldete Geräte",
       "empty": "Auf keinem Gerät angemeldet.",
-      "unknown": "Unbekannt",
       "fields": {
         "signed_in": "Angemeldet",
         "last_active": "Zuletzt aktiv",
