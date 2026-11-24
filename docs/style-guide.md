@@ -8,7 +8,7 @@ Olauda talks to students about their school day. Its text should feel like a cal
 
 1. **Say only what helps.** Every word has to earn its place. If the screen already shows it, don't say it. One sentence beats two; a title beats a sentence.
 2. **Use the user's words, not the system's.** Students know tasks, lessons and groups, not requests, tokens or items. Describe what happens to them, never how the software works.
-3. **Stay calm.** No jokes, no exclamation marks, no "please", no "Are you sure". A neutral, friendly tone ages well and translates well. The dashboard taglines are the one place for personality.
+3. **Stay calm.** No jokes, no exclamation marks, no "please", no "Are you sure". A neutral, friendly tone ages well and translates well. The overview taglines are the one place for personality.
 4. **The interface speaks, not a company.** Olauda never says "we". Write from the user's view or in the passive; name Olauda only when it has to act.
 5. **One thing, one name.** A concept has one term in each language and one key in the code. A reader who learns a word once never has to learn it again.
 6. **Design text, don't patch it.** Before adding a string, look for the key that already means it. Put new text where its concept lives, shaped like its neighbors. If a rule here doesn't fit, change the guide first, then the text, so the next writer finds the answer.
@@ -81,6 +81,7 @@ One term per concept, in both languages.
 | sign in, sign out, sign up; sign-in (noun) | anmelden, abmelden, registrieren; Anmeldung | |
 | account | Konto | |
 | group, member | Gruppe, Mitglied | |
+| overview | Übersicht | A group’s start page: the day at a glance. Never “dashboard”. |
 | task | Aufgabe | |
 | completed | erledigt | The state. The action is "check off" / "abhaken"; not done is "open" / "offen". |
 | homework, exam | Hausaufgabe, Prüfung | |

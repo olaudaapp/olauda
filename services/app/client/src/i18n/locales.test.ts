@@ -172,7 +172,7 @@ describe('locales', () => {
       ['de', deLeaves],
     ] as const) {
       for (const [key, text] of leaves) {
-        if (typeof text !== 'string' || key.startsWith('dashboard.taglines'))
+        if (typeof text !== 'string' || key.startsWith('overview.taglines'))
           continue;
         for (const rule of rules) {
           if (rule.skip?.(key)) continue;

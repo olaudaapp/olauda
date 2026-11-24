@@ -121,7 +121,7 @@ const ACCOUNT_SETTINGS_PAGES: SettingsPage[] = [
     label: 'account.settings.appearance.title',
     icon: Contrast,
   },
-  { tab: 'dashboard', label: 'account.settings.dashboard.title', icon: House },
+  { tab: 'overview', label: 'account.settings.overview.title', icon: House },
   { tab: 'tasks', label: 'account.settings.tasks.title', icon: ListTodo },
   {
     tab: 'schedule',
@@ -215,12 +215,12 @@ export function useRootSearchView(
 
     return [
       {
-        id: 'dashboard',
-        label: t('dashboard.title'),
-        description: t('dashboard.description'),
+        id: 'overview',
+        label: t('overview.title'),
+        description: t('overview.description'),
         kind: 'link',
         icon: House,
-        run: () => navigateInGroup('group-dashboard'),
+        run: () => navigateInGroup('group-overview'),
       },
       {
         id: 'tasks',

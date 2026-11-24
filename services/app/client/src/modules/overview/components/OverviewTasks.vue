@@ -149,7 +149,7 @@ const {
           </div>
           <div>
             <h3 class="text-sm font-bold text-on-ghost text-center">
-              {{ t('dashboard.tasks.empty') }}
+              {{ t('overview.tasks.empty') }}
             </h3>
           </div>
         </div>

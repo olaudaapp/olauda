@@ -101,14 +101,14 @@ src/
 ```
 
 - A building block both clients need is copied into each (see Repository layout); the copies are maintained separately.
-- Modules of the app: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth, opening account actions), `courses` (subjects, courses, enrollment, course setup), `dashboard`, `groups` (membership, the group on screen, permissions, invites, group settings), `notes` (the group's notes from class: the library, its shelves per course, and the lessons notes come from), `schedule`, `search`, `tasks` (group tasks).
+- Modules of the app: `account` (the signed-in user: settings, preferences, profile), `admin` (platform admin), `announcements`, `auth` (session, sign-in and sign-up, MFA, reauth, opening account actions), `courses` (subjects, courses, enrollment, course setup), `groups` (membership, the group on screen, permissions, invites, group settings), `notes` (the group's notes from class: the library, its shelves per course, and the lessons notes come from), `overview` (the group's start page), `schedule`, `search`, `tasks` (group tasks).
 - A file lives in the module that owns its concept, even when other modules use it more; they import it from there. Domain-bound code never moves to `common/` (dismissible notices stay in `account`; `tasks` and `schedule` import them).
 - Domain-free code stays in its only module until a second module needs it, then moves to `common/`. Exception: every generic UI primitive is a `Base*` component in `common/components`, however many modules use it.
 - A module has only the folders it needs, all flat (no subfolders in `components/`, `composables/`, …); related files group by name prefix.
 - Import from the same folder with `./`, everything else with `@/`, never `../`. No barrel `index.ts` files.
 
 **What gets its own file:**
-- Component: every route (page or layout); every component used in more than one place; every modal, menu or sheet; every part of a page that stands on its own with a name a reader would look for (a settings tab, a dashboard section, a card, a row, a toolbar), getting its data as props or loading it itself. A few lines of markup, or a fragment that only works with its parent's state, stay in the parent. Length alone is no reason to split a cohesive component.
+- Component: every route (page or layout); every component used in more than one place; every modal, menu or sheet; every part of a page that stands on its own with a name a reader would look for (a settings tab, an overview section, a card, a row, a toolbar), getting its data as props or loading it itself. A few lines of markup, or a fragment that only works with its parent's state, stay in the parent. Length alone is no reason to split a cohesive component.
 - Composable: stateful logic (reactivity, lifecycle, provide/inject, a store). One concern each; a composable may combine others.
 - Util: logic without Vue (calculations, mapping API data, formatting). Pure logic longer than a few lines moves out of components and composables into `utils/` and is tested there.
 - One store per file. Types shared within a module go in its `types.ts`; a type used by one file stays in that file.
@@ -117,7 +117,7 @@ src/
 
 ### Naming
 
-- Components: PascalCase, at least two words, file name = component name. Prefix is the owner: `Base` in `common/`, `App` in `shell/`, the singular module name in a module (`Task`, `Note`, `Group`, `Course`, `Account`, `Auth`, `Admin`, `Announcement`, `Dashboard`, `Schedule`, `Search`). Then general to specific, so related files sort together: `GroupSettingsMembers`, `GroupSettingsMembersInvites`, `AccountMenuTheme`.
+- Components: PascalCase, at least two words, file name = component name. Prefix is the owner: `Base` in `common/`, `App` in `shell/`, the singular module name in a module (`Task`, `Note`, `Group`, `Course`, `Account`, `Auth`, `Admin`, `Announcement`, `Overview`, `Schedule`, `Search`). Then general to specific, so related files sort together: `GroupSettingsMembers`, `GroupSettingsMembersInvites`, `AccountMenuTheme`.
 - Role suffixes: `*Page` (route without child routes) and `*Layout` (route framing child routes) live only in `pages/`, and `pages/` holds nothing else; `*Modal` (root is `BaseModal` or another modal); `*Menu` (floating menu); `*Form` (inline form).
 - Base components are registered globally and never imported; every other component is imported explicitly.
 - Composables: `use<Thing>.ts` exporting `use<Thing>` plus its own types and constants. A function without reactivity, lifecycle or injection is not a composable: it goes to `utils/` without `use`.

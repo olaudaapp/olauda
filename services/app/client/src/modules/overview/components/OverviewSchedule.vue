@@ -184,7 +184,7 @@ const isScheduleVisible = computed(() => {
 
       <div>
         <h3 class="mb-1!">
-          {{ t('dashboard.schedule.next_lesson') }}
+          {{ t('overview.schedule.next_lesson') }}
         </h3>
 
         <div class="relative">
@@ -208,7 +208,7 @@ const isScheduleVisible = computed(() => {
             </div>
 
             <div v-else class="p-4 text-center text-xs text-on-ghost-muted">
-              {{ t('dashboard.schedule.no_more_lessons') }}
+              {{ t('overview.schedule.no_more_lessons') }}
             </div>
           </template>
         </div>
@@ -285,7 +285,7 @@ const isScheduleVisible = computed(() => {
               v-else
               class="flex-1 flex items-center justify-center p-4 text-center text-xs text-on-ghost-muted"
             >
-              {{ t('dashboard.schedule.no_changes') }}
+              {{ t('overview.schedule.no_changes') }}
             </div>
           </template>
         </div>
@@ -314,7 +314,7 @@ const isScheduleVisible = computed(() => {
         "
         :icon="CalendarDays"
       >
-        <template #message>{{ t('dashboard.schedule.empty') }}</template>
+        <template #message>{{ t('overview.schedule.empty') }}</template>
         <template #primary-action-label>{{
           t('schedule.actions.set_up')
         }}</template>

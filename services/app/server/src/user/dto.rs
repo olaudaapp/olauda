@@ -105,8 +105,10 @@ pub struct UpdatePreferencesDto {
     pub tasks: Option<TaskPreferencesDto>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule: Option<SchedulePreferencesDto>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub dashboard: Option<DashboardPreferencesDto>,
+    // Native apps built before the overview was renamed still send its old
+    // name; drop the alias once no served version predates the rename.
+    #[serde(skip_serializing_if = "Option::is_none", alias = "dashboard")]
+    pub overview: Option<OverviewPreferencesDto>,
 }
 
 /// When checked tasks leave the list for the archive. The task list query
@@ -152,7 +154,7 @@ pub struct SchedulePreferencesDto {
 
 #[derive(Debug, Default, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct DashboardPreferencesDto {
+pub struct OverviewPreferencesDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tagline: Option<bool>,
 }
@@ -168,7 +170,7 @@ pub struct PreferencesDto {
     pub language: Option<Locale>,
     pub tasks: TaskPreferencesDto,
     pub schedule: SchedulePreferencesDto,
-    pub dashboard: DashboardPreferencesDto,
+    pub overview: OverviewPreferencesDto,
     pub dismissed_notices: Vec<DismissibleNotice>,
 }
 
@@ -213,11 +215,20 @@ mod tests {
     }
 
     #[test]
-    fn dashboard_setting_is_kept_for_storage() {
+    fn overview_setting_is_kept_for_storage() {
+        let changed = serde_json::json!({ "overview": { "tagline": false } });
+        let dto: UpdatePreferencesDto = serde_json::from_value(changed).unwrap();
+        let stored = serde_json::to_value(dto).unwrap();
+        assert_eq!(stored["overview"], serde_json::json!({ "tagline": false }));
+    }
+
+    #[test]
+    fn overview_setting_under_its_old_name_is_stored_under_the_new_one() {
         let changed = serde_json::json!({ "dashboard": { "tagline": false } });
         let dto: UpdatePreferencesDto = serde_json::from_value(changed).unwrap();
         let stored = serde_json::to_value(dto).unwrap();
-        assert_eq!(stored["dashboard"], serde_json::json!({ "tagline": false }));
+        assert_eq!(stored["overview"], serde_json::json!({ "tagline": false }));
+        assert!(stored.get("dashboard").is_none());
     }
 
     #[test]
