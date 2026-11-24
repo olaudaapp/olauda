@@ -34,25 +34,35 @@ const isScrolled = computed(() => scrollY.value > 0);
   <!-- Stays in the page even while its layer is lifted out of it, marking
        where the months rest once the zoom ends. Prepending months moves the
        window by hand, so the browser must not as well. -->
-  <div class="relative [overflow-anchor:none]">
+  <div
+    class="relative [overflow-anchor:none] [--month-weekdays-height:--spacing(5)] [--month-sticky-top:calc(var(--header-height)+var(--month-weekdays-height))] [--month-heading-height:--spacing(11)]"
+  >
     <!-- While zooming, the layer is fixed over the day, its parts moved by
          useScheduleMonthZoom: the curtains keep the day covered except
          between the parted months, and the clip leaves the space above the
-         weekdays to the day. -->
+         weekdays to the day. Overflow hidden keeps the layer a scroll
+         container, so sticky month titles stay put while lifted. -->
     <div
       data-month-layer
-      :class="stage ? 'fixed inset-0 z-(--z-docked) touch-none' : 'contents'"
+      :class="
+        stage
+          ? 'fixed inset-0 z-(--z-docked) overflow-hidden touch-none'
+          : 'contents'
+      "
+      :style="
+        stage ? { clipPath: `inset(${stage.clipTop}px 0 0 0)` } : undefined
+      "
     >
       <template v-if="stage">
         <div
           data-month-curtain="above"
-          class="absolute inset-x-0 top-0 bg-canvas"
-          :style="{ height: `${stage.splitAt}px` }"
+          class="absolute inset-x-0 top-0 bg-canvas will-change-transform"
+          :style="{ height: `${stage.aboveBottom}px` }"
         ></div>
         <div
           data-month-curtain="below"
-          class="absolute inset-x-0 h-dvh bg-canvas"
-          :style="{ top: `${stage.splitAt}px` }"
+          class="absolute inset-x-0 h-dvh bg-canvas will-change-transform"
+          :style="{ top: `${stage.belowTop}px` }"
         ></div>
       </template>
 
@@ -60,7 +70,7 @@ const isScrolled = computed(() => scrollY.value > 0);
       <div
         data-month-weekdays
         aria-hidden="true"
-        class="top-(--header-height) z-(--z-docked) grid grid-cols-5 bg-canvas px-4 pb-1"
+        class="top-(--header-height) z-(--z-docked) grid h-(--month-weekdays-height) grid-cols-5 bg-canvas px-4 pb-1"
         :class="stage ? 'absolute inset-x-0' : 'sticky -mx-4'"
       >
         <span
@@ -70,10 +80,20 @@ const isScrolled = computed(() => scrollY.value > 0);
         >
           {{ weekdayLabel(day) }}
         </span>
+      </div>
+
+      <!-- Covers the space behind the sticky month title and fades past it,
+           like the other sticky headers; sits below the titles and weekdays
+           so they stay sharp over the scrolled weeks. -->
+      <div
+        v-show="stage ? stage.hasFade : isScrolled"
+        data-month-fade
+        aria-hidden="true"
+        class="pointer-events-none top-(--month-sticky-top) z-1 h-0"
+        :class="stage ? 'absolute inset-x-0' : 'sticky -mx-4'"
+      >
         <BaseScrollFade
-          v-show="stage || isScrolled"
-          data-month-fade
-          class="inset-x-0 top-full h-4"
+          class="inset-x-0 top-0 h-[calc(var(--month-heading-height)+--spacing(4))]"
         />
       </div>
 
