@@ -90,9 +90,7 @@ export function useScheduleChangeForm(
   );
 
   const lessonSubjectName = computed(() =>
-    lesson.value
-      ? getDisplayName(lesson.value) || t('common.unknown')
-      : '',
+    lesson.value ? getDisplayName(lesson.value) || t('common.unknown') : '',
   );
 
   const lessonSubject = computed(() =>
