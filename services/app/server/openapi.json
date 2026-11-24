@@ -7065,17 +7065,6 @@
           }
         }
       },
-      "DashboardPreferencesDto": {
-        "type": "object",
-        "properties": {
-          "tagline": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          }
-        }
-      },
       "DataArchive": {
         "type": "string",
         "format": "binary",
@@ -9021,6 +9010,17 @@
           "failure"
         ]
       },
+      "OverviewPreferencesDto": {
+        "type": "object",
+        "properties": {
+          "tagline": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
       "PageLoadDto": {
         "type": "object",
         "description": "What the user agent leaves out about the device the app was opened on.",
@@ -9209,8 +9209,8 @@
             "$ref": "#/components/schemas/SchedulePreferencesDto",
             "default": {}
           },
-          "dashboard": {
-            "$ref": "#/components/schemas/DashboardPreferencesDto",
+          "overview": {
+            "$ref": "#/components/schemas/OverviewPreferencesDto",
             "default": {}
           },
           "dismissedNotices": {
@@ -10684,10 +10684,10 @@
               }
             ]
           },
-          "dashboard": {
+          "overview": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/DashboardPreferencesDto"
+                "$ref": "#/components/schemas/OverviewPreferencesDto"
               },
               {
                 "type": "null"

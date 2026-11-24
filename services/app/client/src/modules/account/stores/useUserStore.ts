@@ -15,7 +15,7 @@ import { usePreferences } from '@/modules/account/composables/usePreferences';
 import { useSession } from '@/modules/auth/composables/useSession';
 import type { TaskPreferences } from '@/modules/tasks/types';
 import type { SchedulePreferences } from '@/modules/schedule/types';
-import type { DashboardPreferences } from '@/modules/dashboard/types';
+import type { OverviewPreferences } from '@/modules/overview/types';
 
 export type { DismissibleNotice };
 
@@ -23,7 +23,7 @@ export type UserData = CurrentUserDto;
 
 /** The settings each page has, every one of them set. */
 export interface PageSettings {
-  dashboard: DashboardPreferences;
+  overview: OverviewPreferences;
   tasks: TaskPreferences;
   schedule: SchedulePreferences;
 }

@@ -103,7 +103,7 @@ export function useContentSearchItems(
   async function showAnnouncementsOf(targetGroupId: string) {
     if (activeGroupId.value !== targetGroupId) {
       await router.push({
-        name: 'group-dashboard',
+        name: 'group-overview',
         params: { groupId: targetGroupId },
       });
     }

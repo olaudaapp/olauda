@@ -10,14 +10,14 @@ export function useOpenGroup() {
 
   function openGroupRoute(
     groupId: string,
-    fallback: RouteRecordName = 'group-dashboard',
+    fallback: RouteRecordName = 'group-overview',
   ) {
     return groupSwitchRoute(router.currentRoute.value, groupId, fallback);
   }
 
   function openGroup(
     groupId: string,
-    fallback: RouteRecordName = 'group-dashboard',
+    fallback: RouteRecordName = 'group-overview',
   ) {
     return router.push(openGroupRoute(groupId, fallback));
   }

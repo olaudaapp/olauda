@@ -285,7 +285,7 @@ const pageActions = usePageActionsHost();
 
 /** Each tab's id is the name of the route it opens. */
 const tabs = computed<NavItem[]>(() => [
-  { id: 'group-dashboard', label: t('dashboard.title'), icon: House },
+  { id: 'group-overview', label: t('overview.title'), icon: House },
   { id: 'group-tasks', label: t('tasks.list.title'), icon: ListTodo },
   {
     id: 'group-schedule',

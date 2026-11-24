@@ -148,11 +148,11 @@ const { fadeMask, onScroll: handleScroll } = useScrollFade(sidebarScrollEl, {
 
       <div class="flex flex-col gap-0 w-full">
         <AppSidebarButton
-          :label="t('dashboard.title')"
+          :label="t('overview.title')"
           :expanded="isExpanded"
-          :active="$route.name === 'group-dashboard'"
+          :active="$route.name === 'group-overview'"
           :icon="House"
-          :to="groupPageRoute('group-dashboard')"
+          :to="groupPageRoute('group-overview')"
         />
 
         <AppSidebarButton

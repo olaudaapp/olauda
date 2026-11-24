@@ -29,8 +29,8 @@
     "appearance": {
       "title": "Erscheinungsbild"
     },
-    "dashboard": {
-      "title": "Dashboard",
+    "overview": {
+      "title": "Übersicht",
       "header": "Kopfzeile",
       "tagline": {
         "label": "Spruch",

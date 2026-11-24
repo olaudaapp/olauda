@@ -20,11 +20,11 @@ const groupLinks = computed(() => {
   const params = { groupId: contextGroupId.value };
   return [
     {
-      key: 'dashboard',
-      title: t('dashboard.title'),
-      description: t('dashboard.description'),
+      key: 'overview',
+      title: t('overview.title'),
+      description: t('overview.description'),
       icon: House,
-      to: { name: 'group-dashboard', params },
+      to: { name: 'group-overview', params },
     },
     {
       key: 'tasks',

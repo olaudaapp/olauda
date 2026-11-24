@@ -29,8 +29,8 @@
     "appearance": {
       "title": "Appearance"
     },
-    "dashboard": {
-      "title": "Dashboard",
+    "overview": {
+      "title": "Overview",
       "header": "Header",
       "tagline": {
         "label": "Tagline",

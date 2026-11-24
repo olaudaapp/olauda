@@ -2525,9 +2525,6 @@ export interface components {
              */
             undelivered: number;
         };
-        DashboardPreferencesDto: {
-            tagline?: boolean | null;
-        };
         /**
          * Format: binary
          * @description The ZIP the export downloads as.
@@ -3168,6 +3165,9 @@ export interface components {
         OfficeFormat: "docx" | "pptx" | "xlsx";
         /** @enum {string} */
         Outcome: "success" | "failure";
+        OverviewPreferencesDto: {
+            tagline?: boolean | null;
+        };
         /** @description What the user agent leaves out about the device the app was opened on. */
         PageLoadDto: {
             /** @description iPadOS Safari presents itself as a Mac; a touch screen tells them apart. */
@@ -3238,7 +3238,7 @@ export interface components {
             /** @default {} */
             schedule: components["schemas"]["SchedulePreferencesDto"];
             /** @default {} */
-            dashboard: components["schemas"]["DashboardPreferencesDto"];
+            overview: components["schemas"]["OverviewPreferencesDto"];
             /** @default [] */
             dismissedNotices: components["schemas"]["DismissibleNotice"][];
         };
@@ -3678,7 +3678,7 @@ export interface components {
             language?: components["schemas"]["Locale"] | null;
             tasks?: components["schemas"]["TaskPreferencesDto"] | null;
             schedule?: components["schemas"]["SchedulePreferencesDto"] | null;
-            dashboard?: components["schemas"]["DashboardPreferencesDto"] | null;
+            overview?: components["schemas"]["OverviewPreferencesDto"] | null;
         };
         UpdateSetupDto: {
             courses: components["schemas"]["CourseSelectionDto"][];
@@ -3863,7 +3863,6 @@ export type CreatedDto = components['schemas']['CreatedDto'];
 export type CurrentUserDto = components['schemas']['CurrentUserDto'];
 export type DailyActivityDto = components['schemas']['DailyActivityDto'];
 export type DailyEmailsDto = components['schemas']['DailyEmailsDto'];
-export type DashboardPreferencesDto = components['schemas']['DashboardPreferencesDto'];
 export type DataArchive = components['schemas']['DataArchive'];
 export type DeviceKind = components['schemas']['DeviceKind'];
 export type DeviceOpens = components['schemas']['DeviceOpens'];
@@ -3926,6 +3925,7 @@ export type NoteSummaryDto = components['schemas']['NoteSummaryDto'];
 export type NowMarkerTime = components['schemas']['NowMarkerTime'];
 export type OfficeFormat = components['schemas']['OfficeFormat'];
 export type Outcome = components['schemas']['Outcome'];
+export type OverviewPreferencesDto = components['schemas']['OverviewPreferencesDto'];
 export type PageLoadDto = components['schemas']['PageLoadDto'];
 export type PasskeyList = components['schemas']['PasskeyList'];
 export type PasskeySummary = components['schemas']['PasskeySummary'];

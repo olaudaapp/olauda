@@ -66,7 +66,7 @@ const error = ref('');
 const finishedRoute = computed<RouteLocationRaw>(() =>
   route.query.returnTo === 'settings'
     ? { name: 'group-admin', params: { groupId, tab: 'courses' } }
-    : { name: 'group-dashboard', params: { groupId } },
+    : { name: 'group-overview', params: { groupId } },
 );
 
 const isAbitur = computed(() => subjectStore.groupType === 'abitur');

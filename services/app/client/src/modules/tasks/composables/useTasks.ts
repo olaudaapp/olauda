@@ -287,7 +287,7 @@ const TASKS_KEY: InjectionKey<Tasks> = Symbol('tasks');
 /**
  * Owned by the tasks page, so the list and a task opened from it share one
  * state: checks, pins and notes changed on either show on both, and the list
- * is still loaded and filtered when the task is closed again. The dashboard
+ * is still loaded and filtered when the task is closed again. The overview
  * owns one of its own for its task cards.
  */
 export function provideTasks(fixedFilters: Partial<TaskFilters> = {}): Tasks {

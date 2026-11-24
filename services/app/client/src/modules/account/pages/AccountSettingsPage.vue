@@ -20,7 +20,7 @@ import { useHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import type { NavListItem } from '@/common/types';
 import AccountSettingsSecurity from '@/modules/account/components/AccountSettingsSecurity.vue';
 import AccountSettingsAccount from '@/modules/account/components/AccountSettingsAccount.vue';
-import AccountSettingsDashboard from '@/modules/account/components/AccountSettingsDashboard.vue';
+import AccountSettingsOverview from '@/modules/account/components/AccountSettingsOverview.vue';
 import AccountSettingsGeneral from '@/modules/account/components/AccountSettingsGeneral.vue';
 import AccountSettingsAppearance from '@/modules/account/components/AccountSettingsAppearance.vue';
 import AccountSettingsTasks from '@/modules/account/components/AccountSettingsTasks.vue';
@@ -52,8 +52,8 @@ const navItems = computed<NavListItem[]>(() => [
     icon: markRaw(Contrast),
   },
   {
-    id: 'dashboard',
-    label: t('account.settings.dashboard.title'),
+    id: 'overview',
+    label: t('account.settings.overview.title'),
     icon: markRaw(Home),
   },
   {
@@ -193,7 +193,7 @@ useHeaderOverlay(() =>
 
           <AccountSettingsAppearance v-else-if="activeTab === 'appearance'" />
 
-          <AccountSettingsDashboard v-else-if="activeTab === 'dashboard'" />
+          <AccountSettingsOverview v-else-if="activeTab === 'overview'" />
 
           <AccountSettingsTasks v-else-if="activeTab === 'tasks'" />
 

@@ -121,7 +121,7 @@ BUILDS = [
         family="Inter",
         style="italic",
         file_prefix="Inter-Italic",
-        # Only the dashboard tagline (medium) and admin report reasons use
+        # Only the overview tagline (medium) and admin report reasons use
         # italics; other scripts fall back to the system italic.
         weight=500,
         features=["kern", "mark", "mkmk", "ccmp", "locl", "liga"],

@@ -14,7 +14,7 @@ const sources = import.meta.glob<string>(
   },
 );
 
-/** Every leaf key with its text; arrays (taglines, help sections) count as one leaf. */
+/** Every leaf key with its text; arrays (help sections) count as one leaf. */
 function leaves(messages: Messages, prefix = ''): Map<string, unknown> {
   const result = new Map<string, unknown>();
   for (const [key, value] of Object.entries(messages)) {
@@ -172,8 +172,7 @@ describe('locales', () => {
       ['de', deLeaves],
     ] as const) {
       for (const [key, text] of leaves) {
-        if (typeof text !== 'string' || key.startsWith('dashboard.taglines'))
-          continue;
+        if (typeof text !== 'string') continue;
         for (const rule of rules) {
           if (rule.skip?.(key)) continue;
           const pattern = rule[language];
