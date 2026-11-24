@@ -18,11 +18,11 @@
   "pages": {
     "home": {
       "title": "Olauda: Hausaufgaben und Stundenplanänderungen für deine ganze Klasse",
-      "description": "Hausaufgaben, Prüfungen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt. Eine Person trägt es ein, alle sehen es. Kostenlos und ohne Werbung."
+      "description": "Hausaufgaben, Prüfungen, Notizen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt. Eine Person trägt es ein, alle sehen es. Kostenlos und ohne Werbung."
     },
     "features": {
       "title": "Funktionen — Olauda",
-      "description": "Aufgaben, Stundenplan, Planänderungen, Gruppen und Ankündigungen: alles, was Olauda kann, samt den Grenzen."
+      "description": "Aufgaben, Stundenplan, Planänderungen, Notizen, Gruppen und Ankündigungen: alles, was Olauda kann, samt den Grenzen."
     },
     "about": {
       "title": "Über uns — Olauda",
@@ -60,7 +60,7 @@
   "home": {
     "hero": {
       "title": "Deine Klasse, immer auf demselben Stand.",
-      "lede": "Olauda sammelt Hausaufgaben, Prüfungen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt. Eine Person trägt es ein, alle sehen es. Kostenlos und ohne Werbung.",
+      "lede": "Olauda sammelt Hausaufgaben, Prüfungen, Notizen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt. Eine Person trägt es ein, alle sehen es. Kostenlos und ohne Werbung.",
       "invite_hint": "Du hast einen Einladungslink aus deiner Klasse? Öffne ihn einfach, dann bist du drin."
     },
     "day": {
@@ -90,7 +90,7 @@
     },
     "everyone": {
       "title": "Einmal eingetragen. Für alle da.",
-      "body": "Wer es zuerst hört, trägt es ein: die Hausaufgabe für Donnerstag, die ausgefallene Mathestunde, den Raumwechsel. Alle anderen sehen es sofort, ohne herumfragen zu müssen.",
+      "body": "Wer es zuerst hört, trägt es ein: die Hausaufgabe für Donnerstag, die ausgefallene Mathestunde, das Tafelbild aus Biologie. Alle anderen sehen es sofort, ohne herumfragen zu müssen.",
       "items": {
         "tasks": {
           "title": "Hausaufgaben und Prüfungen",
@@ -100,13 +100,17 @@
           "title": "Planänderungen",
           "body": "Ausfall, Vertretung und Raumwechsel stehen direkt im Stundenplan, für alle, die es betrifft."
         },
+        "notes": {
+          "title": "Notizen aus dem Unterricht",
+          "body": "Tafelbilder, Zusammenfassungen und Arbeitsblätter, nach Kurs und Thema sortiert und mit der Stunde verknüpft."
+        },
         "announcements": {
           "title": "Ankündigungen",
           "body": "Kurze Hinweise an die ganze Gruppe. Wichtige werden markiert, damit sie auffallen."
         },
         "roles": {
           "title": "Wer was ändern darf",
-          "body": "Besitzer, Admins, Moderatoren und Mitglieder. Du legst fest, welche Rolle Aufgaben anlegen, Änderungen eintragen oder posten darf."
+          "body": "Besitzer, Admins, Moderatoren und Mitglieder. Du legst fest, welche Rolle Aufgaben und Notizen anlegen, Änderungen eintragen oder posten darf."
         }
       }
     },
@@ -129,7 +133,7 @@
         },
         "courses": {
           "title": "Nur deine Kurse",
-          "body": "In Abitur-Jahrgängen wählt jede Person einmal ihre Kurse. Stunden und Aufgaben der anderen bleiben ausgeblendet."
+          "body": "In Abitur-Jahrgängen wählt jede Person einmal ihre Kurse. Stunden, Aufgaben und Notizen der anderen bleiben ausgeblendet."
         }
       }
     },
@@ -181,7 +185,7 @@
         },
         {
           "q": "Wer sieht, was ich eintrage?",
-          "a": "Aufgaben, Stundenplan und Ankündigungen sehen die Mitglieder der Gruppe. Deine Haken und angehefteten Aufgaben siehst nur du."
+          "a": "Aufgaben, Notizen, Stundenplan und Ankündigungen sehen die Mitglieder der Gruppe. Deine Haken und angehefteten Aufgaben siehst nur du."
         },
         {
           "q": "Wo liegen meine Daten?",
@@ -219,7 +223,10 @@
           ["Arten", "Hausaufgaben, Prüfungen und, wenn deine Gruppe es nutzt, Dalton"],
           ["Angaben", "Titel, Fach, Kurs, Datum und eine Beschreibung mit Formatierung"],
           ["Anhänge", "Fotos bis 2 MB, PDF-, Word-, PowerPoint- und Excel-Dateien bis 5 MB"],
-          ["Notizen", "Eine gemeinsame Notiz pro Aufgabe, für alle, die sie schreiben dürfen"],
+          [
+            "Anmerkungen",
+            "Eine gemeinsame Anmerkung pro Aufgabe, für alle, die sie schreiben dürfen"
+          ],
           ["Filter", "Nach Art und Fach, Erledigtes und Archiviertes auf Wunsch ausgeblendet"],
           ["Persönlich", "Abhaken, anheften und archivieren, ohne fremde Listen zu ändern"]
         ]
@@ -242,6 +249,33 @@
           ["Tagesablauf", "Beginn, Stundenlänge und Pausen, für jeden Wochentag einzeln"]
         ]
       },
+      "notes": {
+        "title": "Notizen",
+        "body": "Was im Unterricht drankam, nach Kursen sortiert: Tafelbilder, Zusammenfassungen, Formeln und Arbeitsblätter. Alle in der Gruppe sehen sie, und anders als Aufgaben bleiben sie, bis jemand sie löscht.",
+        "items": [
+          [
+            "Angaben",
+            "Titel, Fach, Kurs, optionales Thema und formatierter Text bis 10.000 Zeichen"
+          ],
+          [
+            "Anhänge",
+            "Fotos, PDF-, Word-, PowerPoint- und Excel-Dateien, bis zu 12 pro Person und 24 pro Notiz"
+          ],
+          [
+            "Stunden",
+            "Notizen mit der Stunde verknüpfen, in der sie entstanden sind, und direkt im Stundenplan öffnen oder anlegen"
+          ],
+          [
+            "Kurse",
+            "Nach Kursen sortiert; in Abitur-Gruppen teilen sich Kurse desselben Niveaus ihre Notizen"
+          ],
+          ["Themen", "Notizen eines Kurses nach Unterrichtseinheiten ordnen und danach filtern"],
+          [
+            "Prüfungsvorbereitung",
+            "Vor einer anstehenden Prüfung führt oben ein Hinweis direkt zu den Notizen des Kurses"
+          ]
+        ]
+      },
       "groups": {
         "title": "Gruppen und Rollen",
         "body": "Eine Gruppe ist eine Klasse, ein Jahrgang oder eine AG. Wer sie erstellt, besitzt sie und legt fest, was alle anderen dürfen.",
@@ -257,7 +291,7 @@
           ["Rollen", "Besitzer, Admin, Moderator und Mitglied"],
           [
             "Berechtigungen",
-            "Dreizehn Stück, jede auf die niedrigste Rolle gesetzt, die sie nutzen darf"
+            "Vierzehn Stück, jede auf die niedrigste Rolle gesetzt, die sie nutzen darf"
           ],
           ["Mitglieder", "Leute entfernen oder sperren, wenn sie nicht wiederkommen sollen"]
         ]
@@ -275,7 +309,7 @@
         "title": "Suche und Tastenkürzel",
         "body": "Drück Strg K, auf dem Mac ⌘ K, irgendwo in der App. Ein paar Buchstaben reichen, um zu einer Seite zu springen oder eine Aktion zu starten.",
         "items": [
-          ["Schnellsuche", "Seiten, Einstellungen und Aktionen in einer Liste"],
+          ["Schnellsuche", "Seiten, Einstellungen, Aktionen, Aufgaben und Notizen in einer Liste"],
           ["Neue Aufgabe", "Alt N"],
           ["Gruppe wechseln", "Strg G"]
         ]
@@ -299,7 +333,7 @@
     "lede": "Hausaufgaben gingen in langen Nachrichtenverläufen unter. Vom Ausfall erfuhr man erst an der Klassentür. Olauda ist der eine Ort, an dem all das einmal aufgeschrieben wird.",
     "story": {
       "title": "Aus echten Bedürfnissen gewachsen",
-      "body": "Am Anfang stand eine gemeinsame Hausaufgabenliste. Einladungslinks, Rollen, ein Stundenplan-Editor, Kurse für Abitur-Jahrgänge und Dalton kamen dazu, jeweils weil eine Klasse es wirklich gebraucht hat. Nichts davon wurde eingebaut, um eine Funktionsliste zu füllen."
+      "body": "Am Anfang stand eine gemeinsame Hausaufgabenliste. Einladungslinks, Rollen, ein Stundenplan-Editor, Kurse für Abitur-Jahrgänge, Dalton und gemeinsame Notizen kamen dazu, jeweils weil eine Klasse es wirklich gebraucht hat. Nichts davon wurde eingebaut, um eine Funktionsliste zu füllen."
     },
     "principles": {
       "title": "Was wir nicht machen",

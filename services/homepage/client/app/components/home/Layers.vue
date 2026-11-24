@@ -7,7 +7,7 @@ const layers = [
   {
     key: 'everyone',
     icon: UsersRound,
-    items: ['tasks', 'changes', 'announcements', 'roles'],
+    items: ['tasks', 'changes', 'notes', 'announcements', 'roles'],
   },
   {
     key: 'you',
