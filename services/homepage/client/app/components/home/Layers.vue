@@ -7,12 +7,12 @@ const layers = [
   {
     key: 'everyone',
     icon: UsersRound,
-    items: ['tasks', 'changes', 'announcements', 'roles'],
+    items: ['tasks', 'changes', 'notes', 'announcements', 'roles'],
   },
   {
     key: 'you',
     icon: Lock,
-    items: ['checks', 'courses', 'private'],
+    items: ['checks', 'courses'],
   },
 ] as const;
 </script>
