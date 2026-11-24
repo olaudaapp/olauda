@@ -1,31 +1,52 @@
 <script setup lang="ts">
+import { ArrowRight } from '@lucide/vue';
+
 const { t } = useI18n();
 const appLinks = useAppLinks();
 </script>
 
 <template>
-  <section class="page pt-[clamp(2.5rem,1rem+6vw,7rem)]">
-    <div class="page-grid items-end gap-y-8">
-      <h1 class="col-span-12 max-w-[12ch] text-display lg:col-span-7">
-        {{ t('home.hero.title') }}
-      </h1>
+  <section class="pt-8 pb-14 md:pt-12 md:pb-20">
+    <div class="page">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <h1
+            class="text-hero tracking-[-0.04em] text-on-ghost animate-enter"
+            style="--enter-delay: 20ms"
+          >
+            {{ t('home.hero.title') }}
+          </h1>
+        </div>
 
-      <div class="col-span-12 flex max-w-prose flex-col gap-7 lg:col-span-5">
-        <p class="text-lede text-on-ghost-muted">{{ t('home.hero.lede') }}</p>
-        <div class="flex flex-col gap-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <BaseButton :href="appLinks.register" target="_self" variant="action" size="lg">
-              {{ t('common.register') }}
+        <div class="lg:col-span-5 lg:pb-1">
+          <p class="text-lede text-on-ghost-muted animate-enter" style="--enter-delay: 70ms">
+            {{ t('home.hero.lede') }}
+          </p>
+
+          <div
+            class="mt-6 flex flex-wrap items-center gap-3 animate-enter"
+            style="--enter-delay: 110ms"
+          >
+            <BaseButton :href="appLinks.register" variant="primary" size="lg" :icon="ArrowRight">
+              {{ t('common.create_account') }}
             </BaseButton>
-            <BaseButton :href="appLinks.login" target="_self" variant="surface" size="lg">
-              {{ t('common.login') }}
+            <BaseButton :href="appLinks.login" variant="secondary" size="lg">
+              {{ t('common.sign_in') }}
             </BaseButton>
           </div>
-          <p class="text-label text-on-ghost-muted">{{ t('home.hero.invite_hint') }}</p>
+
+          <p
+            class="mt-3 text-label text-on-ghost-subtle animate-enter"
+            style="--enter-delay: 140ms"
+          >
+            {{ t('home.hero.invite_hint') }}
+          </p>
         </div>
       </div>
-    </div>
 
-    <HomeLiveDay class="mt-[clamp(3.5rem,2rem+5vw,7rem)]" />
+      <div class="mt-8 md:mt-10 animate-enter" style="--enter-delay: 160ms">
+        <HomeChaosOrder />
+      </div>
+    </div>
   </section>
 </template>

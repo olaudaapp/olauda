@@ -4,35 +4,44 @@ import { Monitor, Moon, Sun } from '@lucide/vue';
 const { t } = useI18n();
 const colorMode = useColorMode();
 
-const themes = [
-  { value: 'light', icon: Sun },
-  { value: 'dark', icon: Moon },
-  { value: 'system', icon: Monitor },
-] as const;
+const modes = computed(() => [
+  { value: 'system', label: t('nav.theme_system'), icon: Monitor },
+  { value: 'light', label: t('nav.theme_light'), icon: Sun },
+  { value: 'dark', label: t('nav.theme_dark'), icon: Moon },
+]);
 </script>
 
 <template>
-  <div
-    class="flex gap-0.5 rounded-full border border-ghost-border bg-surface p-0.5 shadow-input"
-    role="group"
-    :aria-label="t('common.theme')"
-  >
-    <button
-      v-for="theme in themes"
-      :key="theme.value"
-      type="button"
-      class="flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors"
-      :class="
-        colorMode.preference === theme.value
-          ? 'bg-action text-on-action'
-          : 'text-on-ghost-muted hover:text-on-ghost'
-      "
-      :title="t(`common.${theme.value}`)"
-      :aria-label="t(`common.${theme.value}`)"
-      :aria-pressed="colorMode.preference === theme.value"
-      @click="colorMode.preference = theme.value"
+  <ClientOnly>
+    <div
+      role="radiogroup"
+      :aria-label="t('nav.theme')"
+      class="inline-flex items-center gap-0.5 rounded-full border border-ghost-border bg-surface-subtle p-1"
     >
-      <component :is="theme.icon" :size="15" aria-hidden="true" />
-    </button>
-  </div>
+      <button
+        v-for="mode in modes"
+        :key="mode.value"
+        type="button"
+        role="radio"
+        :aria-checked="colorMode.preference === mode.value"
+        :aria-label="mode.label"
+        :title="mode.label"
+        class="inline-flex h-7 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-(--duration-hover)"
+        :class="
+          colorMode.preference === mode.value
+            ? 'bg-surface text-on-ghost shadow-input'
+            : 'text-on-ghost-muted hover:text-on-ghost'
+        "
+        @click="colorMode.preference = mode.value"
+      >
+        <component :is="mode.icon" :size="14" aria-hidden="true" />
+      </button>
+    </div>
+    <template #fallback>
+      <div
+        aria-hidden="true"
+        class="inline-flex h-9.5 w-[6.5rem] items-center rounded-full border border-ghost-border bg-surface-subtle p-1"
+      />
+    </template>
+  </ClientOnly>
 </template>

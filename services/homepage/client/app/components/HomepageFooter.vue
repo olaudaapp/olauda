@@ -1,71 +1,131 @@
 <script setup lang="ts">
+import { ArrowUpRight } from '@lucide/vue';
+import { CONTACT_EMAIL, DISCORD_URL, STATUS_URL } from '~/utils/site';
+
 const { t } = useI18n();
 const localePath = useLocalePath();
-const navItems = useSiteNav();
-
-const STATUS_URL = 'https://status.olauda.com';
-const year = new Date().getFullYear();
-
-const legalLinks = [
-  { name: 'legal-imprint', labelKey: 'footer.imprint' },
-  { name: 'legal-privacy-policy', labelKey: 'footer.privacy' },
-  { name: 'legal-terms', labelKey: 'footer.terms' },
-] as const;
-
-const linkClass =
-  'text-on-ghost-muted transition-colors duration-(--duration-hover) hover:text-on-ghost';
+const nav = useSiteNav();
 </script>
 
 <template>
-  <footer class="border-t border-ghost-border pb-28 md:pb-0">
-    <div class="page page-grid gap-y-12 pt-16 pb-10 md:pt-20">
-      <div class="col-span-12 flex flex-col gap-4 md:col-span-5">
-        <NuxtLink
-          :to="localePath('index')"
-          :aria-label="t('nav.home')"
-          class="flex w-fit items-center gap-2 font-display text-[1.375rem] font-bold tracking-[-0.02em]"
-        >
-          <BrandLogo class="size-7" />
-          <span>Olauda</span>
-        </NuxtLink>
-        <p class="max-w-72 text-sm text-on-ghost-muted">{{ t('footer.tagline') }}</p>
+  <footer class="border-t border-ghost-border bg-canvas">
+    <div class="page py-16 md:py-20">
+      <div class="grid gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <NuxtLink
+            :to="localePath('index')"
+            class="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.03em] text-on-ghost"
+          >
+            <BrandLogo class="size-6.5" />
+            <span>Olauda</span>
+          </NuxtLink>
+          <p class="mt-4 max-w-sm text-sm leading-relaxed text-on-ghost-muted">
+            {{ t('footer.tagline') }}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+          <div>
+            <h2
+              class="font-sans text-xs font-semibold tracking-wider text-on-ghost-subtle uppercase"
+            >
+              {{ t('footer.product') }}
+            </h2>
+            <ul class="mt-4 flex flex-col gap-2.5 text-sm">
+              <li v-for="item in nav" :key="item.key">
+                <NuxtLink
+                  :to="localePath(item.route)"
+                  class="text-on-ghost-muted transition-colors hover:text-on-ghost"
+                >
+                  {{ t(`nav.${item.key}`) }}
+                </NuxtLink>
+              </li>
+              <li>
+                <a
+                  :href="STATUS_URL"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-on-ghost-muted transition-colors hover:text-on-ghost"
+                >
+                  <span>{{ t('footer.status') }}</span>
+                  <ArrowUpRight :size="13" aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2
+              class="font-sans text-xs font-semibold tracking-wider text-on-ghost-subtle uppercase"
+            >
+              {{ t('footer.community') }}
+            </h2>
+            <ul class="mt-4 flex flex-col gap-2.5 text-sm">
+              <li>
+                <a
+                  :href="DISCORD_URL"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-on-ghost-muted transition-colors hover:text-on-ghost"
+                >
+                  <span>Discord</span>
+                  <ArrowUpRight :size="13" aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  :href="`mailto:${CONTACT_EMAIL}`"
+                  class="text-on-ghost-muted transition-colors hover:text-on-ghost"
+                >
+                  {{ CONTACT_EMAIL }}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2
+              class="font-sans text-xs font-semibold tracking-wider text-on-ghost-subtle uppercase"
+            >
+              {{ t('footer.legal') }}
+            </h2>
+            <ul class="mt-4 flex flex-col gap-2.5 text-sm">
+              <li>
+                <NuxtLink
+                  :to="localePath('legal-imprint')"
+                  class="text-on-ghost-muted transition-colors hover:text-on-ghost"
+                >
+                  {{ t('footer.imprint') }}
+                </NuxtLink>
+              </li>
+              <li>
+                <NuxtLink
+                  :to="localePath('legal-privacy-policy')"
+                  class="text-on-ghost-muted transition-colors hover:text-on-ghost"
+                >
+                  {{ t('footer.privacy') }}
+                </NuxtLink>
+              </li>
+              <li>
+                <NuxtLink
+                  :to="localePath('legal-terms')"
+                  class="text-on-ghost-muted transition-colors hover:text-on-ghost"
+                >
+                  {{ t('footer.terms') }}
+                </NuxtLink>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
 
-      <nav
-        class="col-span-6 text-sm md:col-span-3 md:col-start-7"
-        :aria-label="t('footer.product')"
-      >
-        <h2 class="mb-4 font-sans text-sm font-medium">{{ t('footer.product') }}</h2>
-        <ul class="flex flex-col gap-2.5">
-          <li v-for="item in navItems" :key="item.name">
-            <NuxtLink :to="localePath(item.name)" :class="linkClass">{{
-              t(item.labelKey)
-            }}</NuxtLink>
-          </li>
-          <li>
-            <a :href="STATUS_URL" target="_blank" rel="noopener noreferrer" :class="linkClass">
-              {{ t('footer.status') }}
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <nav class="col-span-6 text-sm md:col-span-3" :aria-label="t('footer.legal')">
-        <h2 class="mb-4 font-sans text-sm font-medium">{{ t('footer.legal') }}</h2>
-        <ul class="flex flex-col gap-2.5">
-          <li v-for="item in legalLinks" :key="item.name">
-            <NuxtLink :to="localePath(item.name)" :class="linkClass">{{
-              t(item.labelKey)
-            }}</NuxtLink>
-          </li>
-        </ul>
-      </nav>
-
       <div
-        class="col-span-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-ghost-border pt-6 text-label text-on-ghost-muted"
+        class="mt-14 flex flex-col items-start justify-between gap-5 border-t border-ghost-border pt-8 sm:flex-row sm:items-center"
       >
-        <p class="tabular">{{ t('footer.rights', { year }) }}</p>
-        <div class="flex items-center gap-6">
+        <p class="text-label text-on-ghost-subtle">
+          {{ t('footer.colophon') }}
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
           <LanguageSwitch />
           <ThemeSwitch />
         </div>

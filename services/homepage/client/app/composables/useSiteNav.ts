@@ -1,6 +1,6 @@
 export const useSiteNav = () =>
   [
-    { name: 'features', labelKey: 'nav.features' },
-    { name: 'about', labelKey: 'nav.about' },
-    { name: 'contact', labelKey: 'nav.contact' },
+    { key: 'features', route: 'features' },
+    { key: 'about', route: 'about' },
+    { key: 'contact', route: 'contact' },
   ] as const;

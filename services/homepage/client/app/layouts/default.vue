@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n();
 const i18nHead = useLocaleHead({ seo: true });
 
 useHead({
@@ -10,11 +11,16 @@ useHead({
 
 <template>
   <div class="flex min-h-dvh flex-col">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-500 focus:rounded-full focus:bg-action focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-action"
+    >
+      {{ t('nav.skip_to_content') }}
+    </a>
     <HomepageHeader />
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
       <slot />
     </main>
     <HomepageFooter />
-    <MobileDock />
   </div>
 </template>

@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import {
+  Bot,
   CalendarDays,
+  Compass,
   KeyRound,
   ListTodo,
-  Megaphone,
   NotebookText,
   Search,
   UsersRound,
 } from '@lucide/vue';
+
+type Message = Parameters<ReturnType<typeof useI18n>['rt']>[0];
+
+interface RawFeaturePoint {
+  title: Message;
+  detail: Message;
+}
 
 const { t, tm, rt } = useI18n();
 
@@ -16,79 +24,100 @@ useSeoMetaWithI18n({
   description: () => t('pages.features.description'),
 });
 
-/** Icons match the app's navigation, so a section here looks like its place there. */
-const SECTIONS = [
-  { id: 'tasks', icon: ListTodo },
-  { id: 'timetable', icon: CalendarDays },
-  { id: 'notes', icon: NotebookText },
-  { id: 'groups', icon: UsersRound },
-  { id: 'announcements', icon: Megaphone },
-  { id: 'search', icon: Search },
-  { id: 'account', icon: KeyRound },
+const CHAPTERS = [
+  { id: 'overview', num: '01', icon: Compass },
+  { id: 'tasks', num: '02', icon: ListTodo },
+  { id: 'schedule', num: '03', icon: CalendarDays },
+  { id: 'notes', num: '04', icon: NotebookText },
+  { id: 'groups', num: '05', icon: UsersRound },
+  { id: 'search', num: '06', icon: Search },
+  { id: 'assistant', num: '07', icon: Bot },
+  { id: 'security', num: '08', icon: KeyRound },
 ] as const;
 
-const { activeId } = useScrollSpy(SECTIONS.map((section) => section.id));
+const { activeId } = useScrollSpy(CHAPTERS.map((chapter) => chapter.id));
 
-const sectionItems = (id: (typeof SECTIONS)[number]['id']) =>
-  (tm(`features.sections.${id}.items`) as [string, string][]).map(([term, detail]) => ({
-    term: rt(term),
-    detail: rt(detail),
+const chapterItems = (id: (typeof CHAPTERS)[number]['id']) =>
+  (tm(`features.chapters.${id}.items`) as RawFeaturePoint[]).map((item) => ({
+    title: rt(item.title),
+    detail: rt(item.detail),
   }));
 </script>
 
 <template>
-  <PageIntro :title="t('features.title')" :lede="t('features.lede')" />
+  <PageIntro
+    :eyebrow="t('features.eyebrow')"
+    :title="t('features.title')"
+    :lede="t('features.lede')"
+  />
 
-  <div class="page page-grid gap-y-12 pt-[clamp(3.5rem,2rem+5vw,7rem)]">
-    <nav :aria-label="t('features.index_label')" class="col-span-3 max-lg:hidden">
-      <ul class="sticky top-[calc(var(--spacing-header)+2rem)] flex flex-col gap-0.5">
-        <li v-for="section in SECTIONS" :key="section.id">
-          <!-- The app sidebar's active marker: a short bar on the leading edge. -->
-          <a
-            :href="`#${section.id}`"
-            class="relative flex h-10 items-center gap-3 rounded-full px-3 text-sm font-medium transition-colors duration-(--duration-hover) hover:bg-ghost-hover before:absolute before:top-1/2 before:left-0 before:h-0 before:w-0.5 before:-translate-y-1/2 before:rounded-r-full before:bg-action before:transition-[height] before:duration-300 before:ease-settle"
-            :class="
-              activeId === section.id
-                ? 'text-on-ghost before:h-5'
-                : 'text-on-ghost-muted hover:text-on-ghost'
-            "
-            :aria-current="activeId === section.id ? 'location' : undefined"
-          >
-            <component :is="section.icon" :size="20" aria-hidden="true" />
-            {{ t(`features.sections.${section.id}.title`) }}
-          </a>
-        </li>
-      </ul>
-    </nav>
-
-    <div
-      class="col-span-12 flex flex-col gap-[clamp(4rem,2.5rem+4vw,7rem)] lg:col-span-8 lg:col-start-5"
-    >
-      <section
-        v-for="section in SECTIONS"
-        :id="section.id"
-        :key="section.id"
-        :aria-labelledby="`${section.id}-title`"
+  <!-- Sticky chapter jump rail -->
+  <nav
+    :aria-label="t('features.index_label')"
+    class="sticky top-(--spacing-header) z-20 border-b border-ghost-border bg-glass backdrop-blur-xl"
+  >
+    <div class="page flex items-center gap-1.5 overflow-x-auto py-3">
+      <a
+        v-for="chapter in CHAPTERS"
+        :key="chapter.id"
+        :href="`#${chapter.id}`"
+        :aria-current="activeId === chapter.id ? 'location' : undefined"
+        class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium whitespace-nowrap transition-colors duration-(--duration-hover)"
+        :class="
+          activeId === chapter.id
+            ? 'bg-action text-on-action'
+            : 'bg-surface-subtle text-on-ghost-muted hover:bg-surface-raised hover:text-on-ghost'
+        "
       >
-        <component :is="section.icon" :size="24" aria-hidden="true" />
-        <h2 :id="`${section.id}-title`" class="mt-5 text-title">
-          {{ t(`features.sections.${section.id}.title`) }}
-        </h2>
-        <p class="mt-4 max-w-prose text-lede text-on-ghost-muted">
-          {{ t(`features.sections.${section.id}.body`) }}
-        </p>
-        <dl class="mt-8">
-          <div
-            v-for="item in sectionItems(section.id)"
-            :key="item.term"
-            class="grid gap-x-8 gap-y-1 border-t border-ghost-border py-4 sm:grid-cols-[11rem_1fr]"
-          >
-            <dt class="font-semibold">{{ item.term }}</dt>
-            <dd class="text-on-ghost-muted">{{ item.detail }}</dd>
-          </div>
-        </dl>
-      </section>
+        <span class="opacity-60 tabular">{{ chapter.num }}</span>
+        <span>{{ t(`features.chapters.${chapter.id}.label`) }}</span>
+      </a>
     </div>
+  </nav>
+
+  <div class="page divide-y divide-ghost-border">
+    <section
+      v-for="chapter in CHAPTERS"
+      :id="chapter.id"
+      :key="chapter.id"
+      :aria-labelledby="`${chapter.id}-title`"
+      class="grid gap-10 py-16 md:py-24 lg:grid-cols-12"
+    >
+      <div class="lg:col-span-5">
+        <div class="flex items-center gap-3">
+          <span
+            class="inline-flex size-9 items-center justify-center rounded-xl border border-ghost-border bg-surface-subtle text-accent"
+          >
+            <component :is="chapter.icon" :size="18" aria-hidden="true" />
+          </span>
+          <span class="text-xs font-semibold tracking-[0.08em] text-on-ghost-subtle tabular">
+            {{ chapter.num }}
+          </span>
+        </div>
+
+        <h2 :id="`${chapter.id}-title`" class="mt-5 text-title text-on-ghost">
+          {{ t(`features.chapters.${chapter.id}.title`) }}
+        </h2>
+        <p class="mt-4 max-w-md text-lede text-on-ghost-muted">
+          {{ t(`features.chapters.${chapter.id}.body`) }}
+        </p>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2 lg:col-span-7">
+        <div
+          v-for="item in chapterItems(chapter.id)"
+          :key="item.title"
+          class="rounded-2xl border border-ghost-border bg-surface-subtle p-5"
+        >
+          <h3 class="font-display text-base font-bold text-on-ghost">
+            {{ item.title }}
+          </h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-on-ghost-muted">
+            {{ item.detail }}
+          </p>
+        </div>
+      </div>
+    </section>
   </div>
 
   <HomeClosing />

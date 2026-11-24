@@ -6,8 +6,10 @@ const props = defineProps<{ error: NuxtError }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
 
-// Only a missing page is the visitor's link; anything else failed here.
 const kind = computed(() => (props.error.statusCode === 404 ? 'not_found' : 'server_error'));
+const code = computed(() =>
+  props.error.statusCode === 404 ? '404' : String(props.error.statusCode || 500),
+);
 
 useSeoMeta({
   title: () => `${t(`pages.${kind.value}.title`)} — Olauda`,
@@ -17,11 +19,19 @@ useSeoMeta({
 
 <template>
   <NuxtLayout>
-    <PageIntro :title="t(`${kind}.title`)" :lede="t(`${kind}.body`)" />
-    <div class="page pt-10 pb-section">
-      <BaseButton :href="localePath('index')" variant="action" size="lg">
-        {{ t(`${kind}.link`) }}
-      </BaseButton>
-    </div>
+    <section class="page py-20 md:py-28">
+      <p class="font-display text-display text-on-ghost-subtle tabular">{{ code }}</p>
+      <h1 class="mt-4 max-w-3xl text-hero text-on-ghost">
+        {{ t(`${kind}.title`) }}
+      </h1>
+      <p class="mt-5 max-w-xl text-lede text-on-ghost-muted">
+        {{ t(`${kind}.body`) }}
+      </p>
+      <div class="mt-8">
+        <BaseButton :to="localePath('index')" variant="primary" size="lg">
+          {{ t(`${kind}.link`) }}
+        </BaseButton>
+      </div>
+    </section>
   </NuxtLayout>
 </template>

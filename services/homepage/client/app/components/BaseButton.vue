@@ -4,62 +4,68 @@ import type { Component } from 'vue';
 const props = withDefaults(
   defineProps<{
     href?: string;
-    target?: string;
-    type?: 'button' | 'submit' | 'reset';
-    /** The inverse variants sit on an action-coloured background. */
-    variant?: 'action' | 'ghost' | 'surface' | 'inverse' | 'inverse-ghost';
+    to?: string | Record<string, unknown>;
+    variant?: 'primary' | 'secondary' | 'ghost' | 'inverted' | 'inverted-ghost';
     size?: 'sm' | 'md' | 'lg';
     icon?: Component;
+    target?: string;
+    type?: 'button' | 'submit';
   }>(),
   {
     href: undefined,
-    target: undefined,
-    type: 'button',
-    variant: 'ghost',
+    to: undefined,
+    variant: 'primary',
     size: 'md',
     icon: undefined,
+    target: undefined,
+    type: 'button',
   },
 );
 
-const slots = useSlots();
-const iconOnly = computed(() => Boolean(props.icon) && !slots.default);
-
-const variantClasses = {
-  action: 'bg-action text-on-action hover:bg-action-hover',
-  ghost: 'text-on-ghost hover:bg-ghost-hover',
-  surface: 'border border-ghost-border bg-surface text-on-ghost shadow-input hover:bg-ghost-hover',
-  inverse: 'bg-on-action text-action hover:bg-on-action/88',
-  'inverse-ghost': 'text-on-action hover:bg-on-action/12',
-} as const;
-
-const sizeClasses = computed(() => {
-  if (iconOnly.value) return { sm: 'size-8', md: 'size-10', lg: 'size-12' }[props.size];
-  return {
-    sm: 'h-8 px-3.5 text-sm/4',
-    md: 'h-10 px-5 text-sm/4',
-    lg: 'h-12 px-6 text-[0.9375rem]/5',
-  }[props.size];
-});
-
-const tagAttrs = computed(() =>
-  props.href
-    ? {
-        href: props.href,
-        target: props.target,
-        rel: props.target === '_blank' ? 'noopener noreferrer' : undefined,
-      }
-    : { type: props.type },
+const isExternal = computed(
+  () =>
+    typeof props.href === 'string' &&
+    (props.href.startsWith('http') || props.href.startsWith('mailto:')),
 );
+
+const variantClass: Record<NonNullable<typeof props.variant>, string> = {
+  primary: 'bg-action text-on-action hover:bg-action-hover shadow-input',
+  secondary: 'bg-surface-subtle text-on-ghost border border-ghost-border hover:bg-surface-raised',
+  ghost: 'text-on-ghost-muted hover:text-on-ghost hover:bg-ghost-hover',
+  inverted: 'bg-white text-stage-ink hover:bg-white-highlight shadow-input',
+  'inverted-ghost': 'text-on-ink border border-stage-ink-border hover:bg-stage-ink-raised',
+};
+
+const sizeClass: Record<NonNullable<typeof props.size>, string> = {
+  sm: 'h-9 px-4 text-label gap-1.5',
+  md: 'h-11 px-5 text-sm gap-2',
+  lg: 'h-12 px-6 text-[0.9375rem] gap-2.5',
+};
+
+const classes = computed(() => [
+  'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] duration-(--duration-hover) ease-out active:scale-[0.98] touch-target',
+  variantClass[props.variant],
+  sizeClass[props.size],
+]);
 </script>
 
 <template>
-  <component
-    :is="href ? 'a' : 'button'"
-    v-bind="tagAttrs"
-    :class="[variantClasses[variant], sizeClasses]"
-    class="touch-target relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors duration-(--duration-hover) select-none"
+  <a
+    v-if="isExternal"
+    :href="href"
+    :target="target"
+    :rel="target === '_blank' ? 'noopener noreferrer' : undefined"
+    :class="classes"
   >
-    <component :is="icon" v-if="icon" :size="size === 'sm' ? 16 : 18" aria-hidden="true" />
+    <component :is="icon" v-if="icon" :size="16" aria-hidden="true" />
     <slot />
-  </component>
+  </a>
+  <NuxtLink v-else-if="to || href" :to="to ?? href!" :class="classes">
+    <component :is="icon" v-if="icon" :size="16" aria-hidden="true" />
+    <slot />
+  </NuxtLink>
+  <button v-else :type="type" :class="classes">
+    <component :is="icon" v-if="icon" :size="16" aria-hidden="true" />
+    <slot />
+  </button>
 </template>

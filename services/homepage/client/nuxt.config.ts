@@ -102,7 +102,7 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            'Homework, exams and timetable changes in one place your whole class shares. Free and without ads.',
+            'Your class’s timetable, tasks, and class notes—structured around your courses instead of buried in a group chat. Free and without ads.',
         },
         { name: 'author', content: 'Olauda' },
         {
@@ -113,7 +113,8 @@ export default defineNuxtConfig({
         { property: 'og:title', content: 'Olauda' },
         {
           property: 'og:description',
-          content: 'Homework, exams and timetable changes in one place your whole class shares.',
+          content:
+            'Your class’s timetable, tasks, and class notes—structured around your courses instead of buried in a group chat.',
         },
         { property: 'og:image', content: 'https://olauda.com/og-image.png' },
         { property: 'og:image:width', content: '1200' },
@@ -123,7 +124,8 @@ export default defineNuxtConfig({
         { name: 'twitter:title', content: 'Olauda' },
         {
           name: 'twitter:description',
-          content: 'Homework, exams and timetable changes in one place your whole class shares.',
+          content:
+            'Your class’s timetable, tasks, and class notes—structured around your courses instead of buried in a group chat.',
         },
         { name: 'twitter:image', content: 'https://olauda.com/og-image.png' },
         { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
@@ -147,8 +149,6 @@ export default defineNuxtConfig({
         },
       ],
       script: [
-        // Lets CSS hold the sample timetable back until the client has read the clock.
-        { innerHTML: "document.documentElement.classList.add('js')" },
         {
           type: 'application/ld+json',
           innerHTML: JSON.stringify({
@@ -168,7 +168,7 @@ export default defineNuxtConfig({
                 url: 'https://app.olauda.com',
                 name: 'Olauda',
                 description:
-                  'Homework, exams and timetable changes in one place your whole class shares',
+                  'Your class’s timetable, tasks, and class notes—structured around your courses instead of buried in a group chat.',
                 applicationCategory: 'EducationalApplication',
                 operatingSystem: 'Web',
                 offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },

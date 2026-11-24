@@ -1,404 +1,691 @@
 {
   "common": {
-    "login": "Anmelden",
-    "register": "Konto erstellen",
-    "theme": "Design",
-    "light": "Hell",
-    "dark": "Dunkel",
-    "system": "System",
-    "language": "Sprache"
+    "create_account": "Konto erstellen",
+    "sign_in": "Anmelden",
+    "country_germany": "Deutschland"
   },
   "nav": {
-    "label": "Hauptnavigation",
-    "home": "Olauda Startseite",
+    "primary": "Hauptnavigation",
     "features": "Funktionen",
     "about": "Über uns",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "language": "Sprache",
+    "theme": "Erscheinungsbild",
+    "theme_system": "System",
+    "theme_light": "Hell",
+    "theme_dark": "Dunkel",
+    "open_menu": "Menü öffnen",
+    "close_menu": "Menü schließen",
+    "skip_to_content": "Zum Inhalt springen"
   },
   "pages": {
     "home": {
-      "title": "Olauda: Hausaufgaben und Stundenplanänderungen für deine ganze Klasse",
-      "description": "Hausaufgaben, Prüfungen, Notizen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt. Eine Person trägt es ein, alle sehen es. Kostenlos und ohne Werbung."
+      "title": "Olauda — Schule, nach deinen Kursen sortiert",
+      "description": "Stundenplan, Aufgaben, Prüfungen und Notizen an einem gemeinsamen Ort für deine Klasse. Kostenlos und ohne Werbung."
     },
     "features": {
       "title": "Funktionen — Olauda",
-      "description": "Aufgaben, Stundenplan, Planänderungen, Notizen, Gruppen und Ankündigungen: alles, was Olauda kann, samt den Grenzen."
+      "description": "Wie Stundenplan, Aufgaben, Notizen, Kurswahl, Suche und KI-Assistent für deine Klasse zusammenspielen."
     },
     "about": {
       "title": "Über uns — Olauda",
-      "description": "Warum es Olauda gibt, was wir damit nicht machen und wer dahintersteht."
+      "description": "Warum Olauda existiert, was grundsätzlich nicht passiert und wie ein privates Projekt aus Berlin ohne Werbung auskommt."
     },
     "contact": {
       "title": "Kontakt — Olauda",
-      "description": "Fragen, Fehler oder Ideen: Schreib an contact{'@'}olauda.com oder finde uns auf Discord."
+      "description": "Schreib an contact{'@'}olauda.com, komm auf den Discord-Server oder prüfe den Systemstatus."
     },
     "not_found": {
       "title": "Seite nicht gefunden"
     },
     "server_error": {
-      "title": "Seite nicht verfügbar"
+      "title": "Etwas ist schiefgelaufen"
     }
-  },
-  "subjects": {
-    "german": "Deutsch",
-    "maths": "Mathe",
-    "english": "Englisch",
-    "biology": "Biologie",
-    "history": "Geschichte",
-    "geography": "Erdkunde",
-    "physics": "Physik",
-    "chemistry": "Chemie",
-    "politics": "Politik",
-    "art": "Kunst",
-    "music": "Musik",
-    "sport": "Sport"
-  },
-  "days": {
-    "long": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag"],
-    "short": ["Mo", "Di", "Mi", "Do", "Fr"]
   },
   "home": {
     "hero": {
-      "title": "Deine Klasse, immer auf demselben Stand.",
-      "lede": "Olauda sammelt Hausaufgaben, Prüfungen, Notizen und Stundenplanänderungen an einem Ort, den deine ganze Klasse teilt. Eine Person trägt es ein, alle sehen es. Kostenlos und ohne Werbung.",
-      "invite_hint": "Du hast einen Einladungslink aus deiner Klasse? Öffne ihn einfach, dann bist du drin."
+      "eyebrow": "Stundenplan · Aufgaben · Notizen",
+      "title": "Schule passt nicht in einen Gruppenchat.",
+      "lede": "Gruppenchats begraben Hausaufgaben, Prüfungen und Raumänderungen unter fünfzig Nachrichten. Olauda sortiert Stundenplan, Aufgaben und Notizen nach deinen echten Kursen – kostenlos und ohne Werbung.",
+      "invite_hint": "Einladungslink von deiner Klasse bekommen? Einfach öffnen und beitreten."
     },
-    "day": {
-      "label": "Beispielstundenplan",
-      "today": "Heute",
-      "tomorrow": "Morgen",
-      "pick_day": "Tag anzeigen",
-      "caption": "Eine Beispielwoche, die nach deiner Uhr läuft. Während der Schulzeit zeigt die blaue Linie, wo dein Tag gerade steht.",
-      "now": "Jetzt",
-      "next": "Als Nächstes",
-      "room": "Raum {room}",
-      "gym": "Halle",
-      "canceled": "Ausfall",
-      "instead_of": "statt {value}",
-      "break": "{minutes} Min. Pause",
-      "break_left": "Pause, noch {minutes} Min.",
-      "homework": "Hausaufgabe fällig: {title}",
-      "exam": "Prüfung: {title}",
-      "current_time": "Aktuelle Uhrzeit"
+    "chaos": {
+      "clock": "Dienstag · 09:42",
+      "caption": "Derselbe Schultag. Anderes Werkzeug.",
+      "switch_label": "Olauda und Klassenchat vergleichen",
+      "mode_olauda": "In Olauda",
+      "mode_chat": "Im Klassenchat",
+      "olauda": {
+        "schedule_label": "Stundenplan",
+        "group_badge": "Q1 / 12 · Meine Kurse",
+        "lesson_1": "Deutsch",
+        "done_label": "Vorbei",
+        "lesson_2": "Mathematik GK",
+        "room_changed": "Raumänderung",
+        "now_badge": "Jetzt · noch 28 Min.",
+        "lesson_3": "Physik",
+        "notes_chip": "2 Notizen",
+        "free_period": "Freistunde",
+        "my_courses_tag": "Nicht belegter Kurs ausgeblendet",
+        "tasks_label": "Aufgaben",
+        "personal_tag": "Nur für dich abgehakt",
+        "exam_badge": "Prüfung",
+        "pinned_badge": "Angeheftet",
+        "exam_title": "Genetik & Meiose",
+        "exam_meta": "Biologie LK · Do, 1.–2. Stunde",
+        "exam_notes_link": "4 Notizen zum Lernen",
+        "homework_title": "Arbeitsblatt S. 42, Nr. 1–4",
+        "homework_meta": "Mathematik GK · Morgen",
+        "homework_done": "Für dich erledigt",
+        "try_check_hint": "Hak Mathe direkt ab oder öffne die Bio-Notizen.",
+        "notes_label": "Neueste Notiz",
+        "note_lesson": "Di · 5. Stunde",
+        "note_title": "Optik — Brechung",
+        "note_meta": "Tafelbild und Formeln aus der fünften Stunde.",
+        "bio_note_title": "Genetik — Crossing-over",
+        "bio_note_meta": "Direkt über die Biologie-Prüfung verknüpft."
+      },
+      "chat": {
+        "group_name": "Jahrgang 12 / 12b",
+        "members_meta": "28 Mitglieder",
+        "unread_badge": "47 ungelesen",
+        "scroll_hint": "↑ 99+ Nachrichten weiter oben",
+        "m1": "warte wurde mathe in B204 verlegt oder war das gestern??",
+        "m2": "kann wer schnell das tafelbild von physik schicken pls",
+        "m3": "scroll mal so 40 nachrichten hoch iwer hat montag ein bild geschickt",
+        "m4": "schreiben wir bio am donnerstag oder freitag",
+        "m5": "glaub freitag oder?? nein warte donnerstag 1-2 stunde",
+        "m6": "sorry falscher kurs hab chemie",
+        "verdict": "Fünfzig Nachrichten für einen ganz normalen Dienstag.",
+        "switch_back": "Zurück zu Olauda"
+      }
     },
-    "tasks": {
-      "reading": "Kapitel 4 lesen",
-      "vocab": "Vokabeln, Unit 5",
-      "essay": "erster Entwurf der Erörterung",
-      "maths_test": "quadratische Funktionen",
-      "worksheet": "Arbeitsblatt, Seite 34"
-    },
-    "everyone": {
-      "title": "Einmal eingetragen. Für alle da.",
-      "body": "Wer es zuerst hört, trägt es ein: die Hausaufgabe für Donnerstag, die ausgefallene Mathestunde, das Tafelbild aus Biologie. Alle anderen sehen es sofort, ohne herumfragen zu müssen.",
-      "items": {
-        "tasks": {
-          "title": "Hausaufgaben und Prüfungen",
-          "body": "Mit Datum, Beschreibung und Anhängen. Fotos, PDFs, Word-, PowerPoint- und Excel-Dateien lassen sich anhängen."
+    "thesis": {
+      "eyebrow": "Für Schuldaten gemacht",
+      "title": "Chats sortieren nach Uhrzeit. Schule läuft in Kursen.",
+      "lede": "Wähl einen Bereich aus und schau, wie Stundenplan, Aufgaben und Notizen ineinandergreifen.",
+      "nodes": {
+        "schedule": {
+          "kicker": "Stundenplan",
+          "title": "Do · 1.–2. Stunde · Biologie LK",
+          "meta": "08:00–09:30 · Raum N102 · Prüfung direkt am Tag markiert.",
+          "link": "Zeigt die anstehende Prüfung und verlinkt Notizen vom Montag",
+          "detail": "Wenn du eine Stunde im Plan öffnest, siehst du sofort alle Aufgaben zu genau dieser Stunde und die dazugehörigen Notizen."
         },
-        "changes": {
-          "title": "Planänderungen",
-          "body": "Ausfall, Vertretung und Raumwechsel stehen direkt im Stundenplan, für alle, die es betrifft."
+        "tasks": {
+          "kicker": "Aufgaben",
+          "title": "Biologie-Prüfung — Genetik",
+          "meta": "Am Donnerstag · In der Übersicht angeheftet · Übungsblatt & Folien dabei.",
+          "link": "Zeigt aktuelle Biologie-Notizen direkt unter der Prüfung",
+          "detail": "Weil Aufgaben deinen Kurs kennen, blendet Olauda die neuesten Kursnotizen automatisch direkt in der Prüfungsansicht ein."
         },
         "notes": {
-          "title": "Notizen aus dem Unterricht",
-          "body": "Tafelbilder, Zusammenfassungen und Arbeitsblätter, nach Kurs und Thema sortiert und mit der Stunde verknüpft."
-        },
-        "announcements": {
-          "title": "Ankündigungen",
-          "body": "Kurze Hinweise an die ganze Gruppe. Wichtige werden markiert, damit sie auffallen."
-        },
-        "roles": {
-          "title": "Wer was ändern darf",
-          "body": "Besitzer, Admins, Moderatoren und Mitglieder. Du legst fest, welche Rolle Aufgaben und Notizen anlegen, Änderungen eintragen oder posten darf."
+          "kicker": "Notizen",
+          "title": "Meiose & Crossing-over",
+          "meta": "Gemeinsamer Kurs: Biologie LK1 & LK2 · 3 Tafelbilder · 1 PDF.",
+          "link": "Erscheint ganz oben in Notizen als direkter Lern-Einstieg",
+          "detail": "Steht eine Prüfung an, pinnt Notizen ganz oben einen direkten Einstieg genau zu diesem Kurs – kein Ordner-Suchen mehr."
         }
       }
     },
-    "roster": {
-      "label": "Beispiel: eine Änderung erreicht eine Klasse mit 28 Leuten",
-      "lesson": "Mathe, 3. Stunde",
-      "change": "Ausfall",
-      "save": "Änderung speichern",
-      "reset": "Rückgängig",
-      "idle": "Bisher weißt nur du es.",
-      "done": "Alle 28 sehen es jetzt."
+    "schedule": {
+      "eyebrow": "Stundenplan",
+      "title": "Dein Plan, ohne die Kurse der anderen.",
+      "lede": "Der Stundenplan der Klasse oder des Jahrgangs wird einmal angelegt. Alle wählen ihre Kurse direkt im Plan aus – nicht belegte Stunden werden automatisch zu echten Freistunden.",
+      "point_1": "Raumänderungen, Vertretungen, verschobene Stunden und Ausfälle stehen direkt an der betroffenen Stunde.",
+      "point_2": "Gesetzliche Feiertage und Schulferien laden automatisch passend zu deinem Bundesland – inklusive Ferien-Countdown.",
+      "point_3": "Wähl unten eine Stunde aus, um verknüpfte Aufgaben und Notizen anzusehen.",
+      "day_label": "Dienstag · KW 47",
+      "holiday_countdown": "Herbstferien in 12 Tagen",
+      "scope_label": "Stundenplan-Filter",
+      "scope_mine": "Meine Kurse",
+      "scope_all": "Alle Kurse",
+      "now_label": "Jetzt · 28 Min.",
+      "inspect_hint": "Öffnen",
+      "canceled_badge": "Fällt aus",
+      "free_period_label": "Freistunde",
+      "free_period_reason": "Geschichte GK nicht gewählt",
+      "detail_tasks_label": "Aufgaben zu dieser Stunde",
+      "detail_notes_label": "Notizen aus dieser Stunde",
+      "slots": {
+        "p1": "1.–2. Std.",
+        "p3": "3.–4. Std.",
+        "p5": "5. Std.",
+        "p6": "6. Std.",
+        "bio_title": "Biologie",
+        "chem_title": "Chemie",
+        "math_title": "Mathematik",
+        "phys_title": "Physik",
+        "hist_title": "Geschichte"
+      },
+      "detail": {
+        "biology": {
+          "heading": "Biologie LK1 · Raum N102",
+          "tasks": "Prüfung: Genetik & Meiose (am Donnerstag in der 1.–2. Stunde).",
+          "notes": "2 Notizen: Meiose-Diagramme (3 Tafelbilder) und Zusammenfassung zur DNA-Replikation."
+        },
+        "math": {
+          "heading": "Mathematik GK2 · Verlegt A104 → B204",
+          "tasks": "Hausaufgabe: Arbeitsblatt S. 42, Nr. 1–4 (bis morgen).",
+          "notes": "1 Notiz: Beispiele zur Integralrechnung mit Lösungs-PDF."
+        },
+        "physics": {
+          "heading": "Physik GK1 · Raum P103",
+          "tasks": "Keine offenen Aufgaben in dieser Stunde.",
+          "notes": "2 Notizen: Optik — Brechung mit Skizze und Vortragsfolien (.pdf)."
+        }
+      }
     },
-    "you": {
-      "title": "Geteilte Liste, eigene Haken.",
-      "body": "Hausaufgaben abhaken, Wichtiges anheften und Erledigtes archivieren ändert nur deine eigene Ansicht. Niemand sieht, was du schon fertig hast, und du bringst keine fremde Liste durcheinander.",
+    "tasks": {
+      "eyebrow": "Aufgaben",
+      "title": "Für alle eingetragen. Für dich abgehakt.",
+      "lede": "Hausaufgaben, Dalton-Aufgaben und Prüfungen stehen in einer klaren Liste. Eine Person trägt sie mit Dateien ein – du hakst für dich ab, heftest Wichtiges an oder archivierst erledigte Aufgaben.",
+      "feature_1_title": "Duplikatwarnung statt Doppel-Einträge",
+      "feature_1_body": "Steht Mathe für morgen schon drin, weist Olauda direkt beim Erstellen darauf hin.",
+      "feature_2_title": "Tafelbilder, PDFs und Office-Dokumente",
+      "feature_2_body": "Alle mit Dateirechten können Fotos oder Blätter nachreichen. Word-, PowerPoint- und Excel-Dateien werden automatisch als PDF zur Vorschau bereitgestellt.",
+      "feature_3_title": "Auto-Archiv & Moderations-Anmerkungen",
+      "feature_3_body": "Erledigte Aufgaben archivieren sich auf Wunsch am jeweiligen Tag, während Moderatorinnen und Moderatoren klare Anmerkungen ergänzen können.",
+      "scope_label": "Aufgaben-Filter",
+      "scope_mine": "Meine Kurse",
+      "scope_all": "Alle",
+      "hide_completed": "Erledigte ausblenden",
+      "other_course": "Anderer Kurs",
+      "pin_action": "Aufgabe anheften",
+      "remark_label": "Anmerkung",
+      "types": {
+        "exam": "Prüfung",
+        "homework": "Hausaufgabe"
+      },
       "items": {
-        "checks": {
-          "title": "Abgehakt, angeheftet, archiviert",
-          "body": "Dein Fortschritt bleibt bei dir. Erledigtes rückt aus dem Weg, wann du willst."
+        "bio": {
+          "subject": "Biologie LK1",
+          "title": "Genetik & Meiose",
+          "due": "Do · 1.–2. Std.",
+          "remark": "Vergleichsdiagramme Mitose vs. Meiose sicher beherrschen",
+          "note_hint": "2 Kursnotizen verknüpft"
         },
-        "courses": {
-          "title": "Nur deine Kurse",
-          "body": "In Abitur-Jahrgängen wählt jede Person einmal ihre Kurse. Stunden, Aufgaben und Notizen der anderen bleiben ausgeblendet."
+        "math": {
+          "subject": "Mathematik GK2",
+          "title": "Arbeitsblatt S. 42, Nr. 1–4",
+          "due": "Morgen"
+        },
+        "german": {
+          "subject": "Deutsch GK1",
+          "title": "Akt II lesen und Monolog markieren",
+          "due": "Fr"
+        },
+        "chem": {
+          "subject": "Chemie LK2",
+          "title": "Protokoll zur Titration",
+          "due": "Do"
         }
       }
     },
-    "specimen": {
-      "label": "Beispiel einer Aufgabenliste",
-      "only_mine": "Nur meine",
-      "all": "Alle",
-      "hidden": "{count} Aufgabe aus anderen Kursen ausgeblendet | {count} Aufgaben aus anderen Kursen ausgeblendet",
-      "mark_done": "„{title}“ als erledigt markieren",
-      "rows": {
-        "essay": "Erster Entwurf der Erörterung",
-        "test": "Test: quadratische Funktionen",
-        "lab": "Versuchsprotokoll Titration",
-        "reading": "Kapitel 4 lesen",
-        "worksheet": "Arbeitsblatt, Seite 34"
+    "notes": {
+      "eyebrow": "Notizen",
+      "title": "Stunde verpasst. Tafelbild trotzdem da.",
+      "lede": "Notizen sammelt Tafelbilder, Mitschriften und Arbeitsblätter sortiert nach Kurs und Thema. Parallele Abiturkurse desselben Fachs und Niveaus teilen sich auf Wunsch einen gemeinsamen Bereich.",
+      "study_banner": {
+        "kicker": "Prüfungs-Einstieg",
+        "title": "Am Donnerstag steht Biologie an — spring direkt zu Genetik & Zellbiologie",
+        "action": "Biologie-Notizen zeigen",
+        "action_reset": "Alle Fächer zeigen"
+      },
+      "filter_label": "Notizen nach Thema filtern",
+      "topics": {
+        "all": "Alle Themen",
+        "genetics": "Genetik",
+        "cell_biology": "Zellbiologie",
+        "optics": "Optik",
+        "analysis": "Analysis"
+      },
+      "cards": {
+        "n1": {
+          "subject": "Biologie",
+          "shelf": "Gemeinsam: LK1 & LK2",
+          "lesson": "Mo · 1.–2. Stunde",
+          "title": "Meiose & Crossing-over",
+          "excerpt": "Komplettes Tafelbild von Prophase I bis zur Rekombination plus Übungsaufgaben aus dem LK2.",
+          "files": "3 Fotos · 1 PDF"
+        },
+        "n2": {
+          "subject": "Biologie",
+          "shelf": "Gemeinsam: LK1 & LK2",
+          "lesson": "Letzter Do · 3. Stunde",
+          "title": "Organellen & Membrantransport",
+          "excerpt": "Beschriftetes Zellschema und Übersicht zu aktivem und passivem Transport.",
+          "files": "2 Fotos · zusammenfassung.docx"
+        },
+        "n3": {
+          "subject": "Physik",
+          "shelf": "GK1",
+          "lesson": "Di · 5. Stunde",
+          "title": "Optik — Brechung & Brechungsgesetz",
+          "excerpt": "Durchgerechnetes Prisma-Beispiel und Messwerte aus dem Demo-Versuch.",
+          "files": "1 Foto · folien.pdf"
+        },
+        "n4": {
+          "subject": "Mathematik",
+          "shelf": "GK2",
+          "lesson": "Fr · 3.–4. Stunde",
+          "title": "Fläche zwischen zwei Graphen",
+          "excerpt": "Schritt-für-Schritt-Aufbau des Integrals bei Schnittpunkten im Intervall.",
+          "files": "4 Fotos"
+        }
+      },
+      "footnote_1": "Bis zu 24 gemeinsame Dateien pro Notiz",
+      "footnote_2": "Direkt mit Stunden und Prüfungen verknüpft"
+    },
+    "reality": {
+      "eyebrow": "04 · Für echte Klassen gebaut",
+      "title": "Ruhige Technik, die dreißig Leute synchron hält.",
+      "lede": "Keine endlosen Chats, keine Klarnamen-Listen und keine Genehmigung durch die Schul-IT nötig.",
+      "sync": {
+        "title": "Einmal ändern, überall aktuell",
+        "body": "Sobald eine Planänderung oder Prüfung eingetragen wird, aktualisiert sich jedes offene Gerät live. Vier Rollen und vierzehn Berechtigungen regeln genau, wer was bearbeiten darf.",
+        "trigger_btn": "Raumänderung senden",
+        "reset_btn": "Zurücksetzen",
+        "lesson": "Di · Mathe GK",
+        "roles_label": "Rollen:",
+        "role_owner": "Eigentümer",
+        "role_admin": "Admin",
+        "role_mod": "Moderation",
+        "role_member": "Mitglied"
+      },
+      "privacy": {
+        "title": "Pseudonyme als Standard",
+        "body": "Niemand in deiner Klasse sieht deinen echten Namen oder deine E-Mail-Adresse. Innerhalb von Gruppen nutzt jedes Konto ein generiertes Zwei-Wort-Pseudonym, und Einladungen laufen über einmalige 7-Tage-Links oder QR-Codes.",
+        "invite_meta": "Einmalig · 7 Tage"
+      },
+      "search": {
+        "title": "Schnellsuche & ruhige Ankündigungen",
+        "body": "Mit ⌘K durchsuchst du aktive und archivierte Aufgaben, Notiztexte, Stunden und Aktionen. Wichtige Infos erscheinen als dezentes Banner statt im Chat unterzugehen.",
+        "q_bio": "Biologie",
+        "q_room": "B204",
+        "q_optics": "Optik",
+        "results": {
+          "biology": {
+            "query": "biologie",
+            "category": "Prüfung · Do, 1.–2. Stunde",
+            "title": "Genetik & Meiose (Biologie LK1)",
+            "meta": "2 angehängte Dateien · 2 verknüpfte Notizen"
+          },
+          "b204": {
+            "query": "b204",
+            "category": "Planänderung · Heute",
+            "title": "Mathematik GK2 verlegt A104 → B204",
+            "meta": "3.–4. Stunde · 09:50–11:20"
+          },
+          "optics": {
+            "query": "optik",
+            "category": "Notiz · Physik GK1",
+            "title": "Optik — Brechung & Brechungsgesetz",
+            "meta": "Verknüpft mit Di 5. Stunde · folien.pdf"
+          }
+        }
+      },
+      "assistant": {
+        "title": "KI-Assistenten sicher verbinden",
+        "safety_badge": "Lesen & freigegebenes Schreiben · Löscht nie",
+        "body": "Verbinde Olauda über MCP mit Assistenten wie Claude. Frag nach Abgaben der Woche oder Raumänderungen – mit deinen eigenen Rechten und ohne Möglichkeit, etwas zu löschen.",
+        "prompt": "„Was steht bis Freitag noch an?“",
+        "answer": "Biologie-Prüfung am Donnerstag in der 1.–2. Stunde (2 Notizen verknüpft) sowie das Mathe-Arbeitsblatt S. 42 morgen im geänderten Raum B204.",
+        "security_title": "Passkeys, 2FA & Google",
+        "security_body": "Melde dich per Passkey, Google oder Passwort mit Zwei-Faktor-Authentifizierung und aktiver Sitzungsverwaltung an."
       }
     },
-    "setup": {
-      "title": "In vier Schritten startklar",
-      "steps": {
-        "create": {
-          "title": "Gruppe erstellen",
-          "body": "Wähl eine Standard-Gruppe für eine Klasse, die jede Stunde gemeinsam hat, oder eine Abitur-Gruppe fürs Kurssystem."
+    "trust": {
+      "items": {
+        "free": {
+          "figure": "0 €",
+          "label": "Für jede Klasse kostenlos",
+          "body": "Kein Pro-Abo, keine Bezahlschranke und keine Funktionen nur für zahlende Schulen."
         },
-        "timetable": {
-          "title": "Stundenplan eintragen",
-          "body": "Stunden, Pausen und Fächer, einmal für alle. Jeder Wochentag kann seinen eigenen Pausenplan haben."
+        "ads": {
+          "figure": "0",
+          "label": "Werbung oder Profile",
+          "body": "Keine Werbenetzwerke, kein Nutzer-Tracking und kein Datenverkauf im Hintergrund."
         },
-        "invite": {
-          "title": "Klasse einladen",
-          "body": "Teile den Einladungslink oder lass den QR-Code scannen. Links kannst du jederzeit zurückziehen."
+        "germany": {
+          "figure": "DE",
+          "label": "Server in Deutschland",
+          "body": "Betrieb auf deutschen Servern nach DSGVO – mit ZIP-Datenexport und sofortiger Selbstlöschung."
         },
-        "courses": {
-          "title": "Alle wählen ihre Kurse",
-          "body": "Jedes Mitglied wählt einmal seine Kurse. Ab dann sieht es nur noch, was es betrifft."
+        "direct": {
+          "figure": "2 Min.",
+          "label": "Ohne Schul-IT starten",
+          "body": "Gruppe anlegen, Einladungslink oder QR-Code teilen und direkt mit deiner Klasse loslegen."
         }
       }
     },
     "faq": {
-      "title": "Bevor du dich anmeldest",
+      "eyebrow": "Fragen",
+      "title": "Was Klassen vor dem Wechsel meistens wissen wollen.",
+      "contact_prefix": "Noch etwas unklar? Schreib an",
       "items": [
         {
-          "q": "Kostet das etwas?",
-          "a": "Nein. Es gibt kein Abo, keine Premium-Version und keine Werbung. Alle bekommen alles."
+          "q": "Müssen Lehrkräfte oder die Schulleitung zustimmen?",
+          "a": "Nein. Eine einzelne Person aus der Klasse legt die Gruppe an, trägt den Stundenplan ein und verschickt Einladungslinks. Das klappt für eine Klasse genauso wie für einen ganzen Jahrgang."
         },
         {
-          "q": "Müssen unsere Schule oder unsere Lehrkräfte mitmachen?",
-          "a": "Nein. Jede Person kann eine Gruppe für ihre Klasse oder ihren Jahrgang erstellen und die anderen einladen. Die Schule muss nichts einrichten."
+          "q": "Funktioniert das für die Klassen 1–10 und für Abiturkurse?",
+          "a": "Ja. Standardgruppen bilden Klassen 1–10 mit Klassenfächern und Wahlfächern ab. Abiturgruppen unterstützen komplette Oberstufen mit GK-, LK- und ZK-Kursen – inklusive Kurswahl direkt im Stundenplan."
         },
         {
-          "q": "Wer sieht, was ich eintrage?",
-          "a": "Aufgaben, Notizen, Stundenplan und Ankündigungen sehen die Mitglieder der Gruppe. Deine Haken und angehefteten Aufgaben siehst nur du."
+          "q": "Wie bleibt Olauda ohne Werbung kostenlos?",
+          "a": "Olauda ist ein privates, nicht-kommerzielles Projekt aus Berlin. Es gibt weder Werbung noch kostenpflichtige Tarife oder Datenhandel – die Infrastruktur wird privat finanziert."
         },
         {
-          "q": "Wo liegen meine Daten?",
-          "a": "Auf Servern in Deutschland. Anhänge und E-Mails laufen über einige Dienstleister, die alle in der Datenschutzerklärung stehen."
+          "q": "Wer sieht meinen echten Namen, meine E-Mail oder abgehakte Aufgaben?",
+          "a": "Niemand in deiner Klasse. Alle Gruppenmitglieder tragen generierte Zwei-Wort-Pseudonyme wie „quiet-falcon“, und deine Häkchen, Pins und archivierten Aufgaben gehören nur zu deinem Konto. Ein Konto setzt ein Mindestalter von 16 Jahren voraus; Export als ZIP und Löschung gehen jederzeit selbst."
         },
         {
-          "q": "Wie schütze ich mein Konto?",
-          "a": "Melde dich mit Passwort, Google oder Passkey an und schalte die Zwei-Faktor-Authentifizierung mit einer beliebigen Authenticator-App ein. Du siehst jedes Gerät, auf dem du angemeldet bist, und kannst es abmelden."
-        },
-        {
-          "q": "Ich bin unter 16. Darf ich Olauda nutzen?",
-          "a": "Nein. Olauda richtet sich an Personen ab 16 Jahren. Bei der Anmeldung bestätigst du, dass du mindestens 16 bist."
-        },
-        {
-          "q": "Kann ich meine Daten mitnehmen oder löschen?",
-          "a": "Beides, wann immer du willst. In den Kontoeinstellungen exportierst du alles als ZIP-Datei, und dort löschst du dein Konto auch selbst."
+          "q": "Kann einfach jede Person den Stundenplan verstellen oder Notizen löschen?",
+          "a": "Nur, wenn deine Gruppe das erlaubt. Die Eigentümerin oder der Eigentümer stellt für 14 Berechtigungen getrennt ein, ob Alle, Moderation oder Admins Änderungen vornehmen dürfen."
         }
-      ],
-      "more": "Noch etwas offen? Schreib an {email}."
+      ]
     },
     "closing": {
-      "title": "Hol deine Klasse dazu.",
-      "body": "Konto erstellen, Gruppe einrichten und deiner Klasse den Link schicken. Mehr braucht es nicht."
+      "eyebrow": "Bereit für deine Klasse",
+      "title": "Lass das Chaos im Chat.",
+      "lede": "Leg in zwei Minuten eine Standard- oder Abiturgruppe an, schick deiner Klasse den Einladungslink und haltet Stunden, Aufgaben und Notizen zusammen."
     }
   },
   "features": {
-    "title": "Alles, was Olauda kann",
-    "lede": "Eine vollständige Liste, samt Grenzen. Was hier fehlt, kann Olauda noch nicht.",
-    "index_label": "Abschnitte",
-    "sections": {
-      "tasks": {
-        "title": "Aufgaben",
-        "body": "Hausaufgaben, Prüfungen und Dalton-Aufträge der ganzen Gruppe stehen in einer Liste. Jemand trägt eine Aufgabe einmal ein, und alle haben sie. Gibt es dieselbe Aufgabe schon, wirst du gefragt, bevor ein Duplikat entsteht.",
+    "eyebrow": "Funktionsübersicht",
+    "title": "Alles darauf ausgerichtet, wie Schule wirklich läuft.",
+    "lede": "Acht klar getrennte Bereiche für echte Klassen, Kurse und Schulwochen – ohne generisches Beiwerk.",
+    "index_label": "Bereiche",
+    "chapters": {
+      "overview": {
+        "label": "Übersicht",
+        "title": "Heute auf einen Blick, ohne fünf Tabs zu öffnen.",
+        "body": "Die Übersicht holt nach vorn, was gerade zählt: was als Nächstes ansteht, welche Stunde gleich beginnt und ob sich heute Räume geändert haben.",
         "items": [
-          ["Arten", "Hausaufgaben, Prüfungen und, wenn deine Gruppe es nutzt, Dalton"],
-          ["Angaben", "Titel, Fach, Kurs, Datum und eine Beschreibung mit Formatierung"],
-          ["Anhänge", "Fotos bis 2 MB, PDF-, Word-, PowerPoint- und Excel-Dateien bis 5 MB"],
-          [
-            "Anmerkungen",
-            "Eine gemeinsame Anmerkung pro Aufgabe, für alle, die sie schreiben dürfen"
-          ],
-          ["Filter", "Nach Art und Fach, Erledigtes und Archiviertes auf Wunsch ausgeblendet"],
-          ["Persönlich", "Abhaken, anheften und archivieren, ohne fremde Listen zu ändern"]
+          {
+            "title": "Nächste-Stunde-Karte",
+            "detail": "Zeigt deine laufende oder nächste Stunde samt Raum und Uhrzeit – automatisch gefiltert auf deine Kurse."
+          },
+          {
+            "title": "Die drei nächsten Aufgaben",
+            "detail": "Angeheftete Aufgaben stehen ganz oben, gefolgt von den nächsten Abgaben – direkt zum Abhaken oder Wegwischen."
+          },
+          {
+            "title": "Planänderungen der Woche",
+            "detail": "Listet jeden Raumwechsel, jede Vertretung, Verschiebung und jeden Ausfall der aktuellen Schulwoche."
+          },
+          {
+            "title": "Ferien-Countdown",
+            "detail": "Zählt automatisch bis zu den nächsten gesetzlichen Feiertagen und Schulferien deines Bundeslands."
+          }
         ]
       },
-      "timetable": {
-        "title": "Stundenplan",
-        "body": "Der Stundenplan wird einmal für die Gruppe eingerichtet und sieht für alle gleich aus, nur dass jedes Mitglied seine eigenen Kurse sieht. Änderungen gelten für eine Woche und sind sofort sichtbar.",
+      "tasks": {
+        "label": "Aufgaben",
+        "title": "Gemeinsam gepflegt. Persönlich abgehakt.",
+        "body": "Ob tägliche Hausaufgabe, Dalton-Aufgabe oder Prüfung: Ein Eintrag gilt für den Kurs, während jede Person den eigenen Stand behält.",
         "items": [
-          [
-            "Ansichten",
-            "Die ganze Woche auf großen Bildschirmen, ein Tag nach dem anderen auf dem Handy"
-          ],
-          ["Änderungen", "Ausfall, Vertretung, Raumwechsel und verschobene Stunden"],
-          [
-            "Hervorhebung",
-            "Die laufende oder nächste Stunde sticht heraus, auf dem Handy zeigt eine Markierung die Uhrzeit"
-          ],
-          ["Freistunden", "Mit Länge, auf Wunsch samt Pausen"],
-          ["Editor", "Stunden, Räume und Längen, mit Rückgängig und Wiederholen"],
-          ["Tagesablauf", "Beginn, Stundenlänge und Pausen, für jeden Wochentag einzeln"]
+          {
+            "title": "Hausaufgaben, Dalton und Prüfungen",
+            "detail": "Klare Typen trennen tägliche Übungen sauber von Dalton-Phasen und anstehenden Prüfungen."
+          },
+          {
+            "title": "Eigene Häkchen & Pins",
+            "detail": "Abhaken, Anheften und Archivieren verändern nur deine eigene Ansicht und synchronisieren zwischen deinen Geräten."
+          },
+          {
+            "title": "Gemeinsame Dateien & Office-Vorschau",
+            "detail": "Mitschülerinnen und Mitschüler können Fotos, PDFs oder .docx/.pptx/.xlsx ergänzen. Office-Dateien erscheinen direkt als PDF-Vorschau."
+          },
+          {
+            "title": "Duplikatwarnung & Anmerkungen",
+            "detail": "Warnt vor doppelten Einträgen zum selben Kurs und Datum und erlaubt hervorgehobene Moderations-Anmerkungen."
+          },
+          {
+            "title": "Kursnotizen direkt an der Aufgabe",
+            "detail": "In jeder Aufgabe und Prüfung erscheinen passende aktuelle Notizen aus demselben Kurs zum direkten Lernen."
+          },
+          {
+            "title": "Automatisches Archivieren",
+            "detail": "Stell in den Kontoeinstellungen ein, ob erledigte Aufgaben sofort, am Abgabetag oder erst per Hand archiviert werden."
+          }
+        ]
+      },
+      "schedule": {
+        "label": "Stundenplan",
+        "title": "Ein Plan, der nur deine belegten Kurse zeigt.",
+        "body": "Stundenraster, Dauer und Pausen – inklusive abweichender Pausenzeiten pro Wochentag – einmal festlegen, dann individuell filtern.",
+        "items": [
+          {
+            "title": "Echte Freistunden",
+            "detail": "Nicht gewählte Parallelkurse verschwinden in deiner Ansicht und lassen freie Blöcke klar als Freistunden stehen."
+          },
+          {
+            "title": "Live-Zeitmarker",
+            "detail": "Auf dem Handy wandert eine blaue Linie durch deinen heutigen Tag und zeigt die verbleibenden Minuten bis zum Gong."
+          },
+          {
+            "title": "Woche, Tag und Monat",
+            "detail": "Am Desktop siehst du die ganze 5-Tage-Woche, mobil wischbare Tage plus eine zoombare Monatsansicht mit Aufgaben- und Prüfungszählern."
+          },
+          {
+            "title": "Stundendetails",
+            "detail": "Öffne jede einzelne Stunde für verknüpfte Aufgaben und Notizen oder leg neue Einträge direkt vorausgefüllt an."
+          },
+          {
+            "title": "Wochenbezogene Planänderungen",
+            "detail": "Ausfälle, Raumwechsel, Fachvertretungen und verschobene Blöcke gelten gezielt pro Woche, ohne den Grundplan zu zerstören."
+          },
+          {
+            "title": "Automatische Ferien & Feiertage",
+            "detail": "Land und Bundesland einmal auswählen – Feiertage und Schulferien erscheinen automatisch überall im Plan."
+          }
         ]
       },
       "notes": {
-        "title": "Notizen",
-        "body": "Was im Unterricht drankam, nach Kursen sortiert: Tafelbilder, Zusammenfassungen, Formeln und Arbeitsblätter. Alle in der Gruppe sehen sie, und anders als Aufgaben bleiben sie, bis jemand sie löscht.",
+        "label": "Notizen",
+        "title": "Gemeinsame Mitschriften, nach Kurs und Thema geordnet.",
+        "body": "Mach aus Tafelbildern, Scans und Zusammenfassungen ein Archiv, das auch Monate später vor der Klausur noch sofort hilft.",
         "items": [
-          [
-            "Angaben",
-            "Titel, Fach, Kurs, optionales Thema und formatierter Text bis 10.000 Zeichen"
-          ],
-          [
-            "Anhänge",
-            "Fotos, PDF-, Word-, PowerPoint- und Excel-Dateien, bis zu 12 pro Person und 24 pro Notiz"
-          ],
-          [
-            "Stunden",
-            "Notizen mit der Stunde verknüpfen, in der sie entstanden sind, und direkt im Stundenplan öffnen oder anlegen"
-          ],
-          [
-            "Kurse",
-            "Nach Kursen sortiert; in Abitur-Gruppen teilen sich Kurse desselben Niveaus ihre Notizen"
-          ],
-          ["Themen", "Notizen eines Kurses nach Unterrichtseinheiten ordnen und danach filtern"],
-          [
-            "Prüfungsvorbereitung",
-            "Vor einer anstehenden Prüfung führt oben ein Hinweis direkt zu den Notizen des Kurses"
-          ]
+          {
+            "title": "Prüfungs-Einstieg",
+            "detail": "Steht bald eine Prüfung an, blendet Notizen ganz oben einen direkten Sprung zu den Notizen dieses Kurses ein."
+          },
+          {
+            "title": "Geteilte Abitur-Bereiche",
+            "detail": "In Abiturgruppen bündeln Kurse desselben Fachs und Niveaus (etwa Bio LK1 und LK2) ihre Notizen mit klaren Kurs-Tags."
+          },
+          {
+            "title": "Themen-Filter & Stundenbezug",
+            "detail": "Ordne Notizen nach Themen wie Genetik oder Analysis und verknüpfe sie direkt mit der passenden Stunde im Plan."
+          },
+          {
+            "title": "Bis zu 24 Dateien pro Notiz",
+            "detail": "Wer Dateien anhängen darf, kann jederzeit schärfere Tafelbilder oder Arbeitsblätter zu einer bestehenden Notiz hinzufügen."
+          }
         ]
       },
       "groups": {
-        "title": "Gruppen und Rollen",
-        "body": "Eine Gruppe ist eine Klasse, ein Jahrgang oder eine AG. Wer sie erstellt, besitzt sie und legt fest, was alle anderen dürfen.",
+        "label": "Gruppen & Kurse",
+        "title": "Passend für eine Klasse oder einen ganzen Jahrgang.",
+        "body": "Wechsle zwischen Standard- und Abiturstruktur, lade neue Leute sauber ein und teile Aufgaben fair auf.",
         "items": [
-          [
-            "Gruppenarten",
-            "Standard-Gruppen für Klassen, Abitur-Gruppen mit Grund-, Leistungs- und Zusatzkursen"
-          ],
-          [
-            "Einladungen",
-            "Links und QR-Codes, die nach sieben Tagen ablaufen und sich zurückziehen lassen"
-          ],
-          ["Rollen", "Besitzer, Admin, Moderator und Mitglied"],
-          [
-            "Berechtigungen",
-            "Vierzehn Stück, jede auf die niedrigste Rolle gesetzt, die sie nutzen darf"
-          ],
-          ["Mitglieder", "Leute entfernen oder sperren, wenn sie nicht wiederkommen sollen"]
-        ]
-      },
-      "announcements": {
-        "title": "Ankündigungen",
-        "body": "Ausflug, früher Schluss, verschobene Prüfung: Ankündigungen erscheinen oben in der App, bis jedes Mitglied sie gelesen hat.",
-        "items": [
-          ["Länge", "Bis zu 160 Zeichen, damit sie auf einen Blick lesbar bleiben"],
-          ["Wichtig", "Rot markiert, wenn es darauf ankommt"],
-          ["Mehrere", "Nacheinander angezeigt, alle auf einmal ausblendbar"]
+          {
+            "title": "Standard- & Abiturgruppen",
+            "detail": "Unterstützt Klassen 1–10 mit Pflicht- und Wahlfächern genauso wie Oberstufen mit GK, LK, ZK und optionalem Dalton-Modus."
+          },
+          {
+            "title": "Kurswahl direkt im Plan",
+            "detail": "In der Oberstufe wählst du dein Niveau und klickst deine Stunden einfach im Wochenplan an – Konflikte lösen sich automatisch."
+          },
+          {
+            "title": "Einmalige 7-Tage-Links & QR-Codes",
+            "detail": "Jeder Einladungslink gilt genau einmal und läuft nach sieben Tagen ab, mit Statusübersicht und Widerruf."
+          },
+          {
+            "title": "14 fein steuerbare Rechte",
+            "detail": "Eigentümerinnen und Eigentümer legen getrennt fest, wer Plan, Änderungen, Aufgaben, Notizen, Dateien oder Mitglieder verwalten darf."
+          }
         ]
       },
       "search": {
-        "title": "Suche und Tastenkürzel",
-        "body": "Drück Strg K, auf dem Mac ⌘ K, irgendwo in der App. Ein paar Buchstaben reichen, um zu einer Seite zu springen oder eine Aktion zu starten.",
+        "label": "Suche & Sync",
+        "title": "Mit ⌘K alles finden. Live synchron bleiben.",
+        "body": "Schnelle Tastatursuche über aktive und archivierte Schulinhalte, verbunden mit sofortigen Live-Updates.",
         "items": [
-          ["Schnellsuche", "Seiten, Einstellungen, Aktionen, Aufgaben und Notizen in einer Liste"],
-          ["Neue Aufgabe", "Alt N"],
-          ["Gruppe wechseln", "Strg G"]
+          {
+            "title": "Globale Schnellsuche",
+            "detail": "Durchsucht aktive und archivierte Aufgaben, Notiztitel und -texte, Stunden, Fächer, Pseudonyme und Aktionen an einem Ort."
+          },
+          {
+            "title": "Live-Updates zwischen Geräten",
+            "detail": "Änderungen von anderen erscheinen sofort in offenen Tabs und Geräten – ganz ohne Neuladen."
+          },
+          {
+            "title": "Ruhige Ankündigungen",
+            "detail": "Wichtige Gruppenhinweise erscheinen als einzelnes wegklickbares Banner und wandern nach dem Lesen ins Menü."
+          },
+          {
+            "title": "Für Handy und Desktop gebaut",
+            "detail": "Responsive Web-App mit hellem, dunklem und System-Design sowie nativen iOS- und Android-Builds über Capacitor."
+          }
         ]
       },
-      "account": {
-        "title": "Konto und Sicherheit",
-        "body": "Dein Konto ist durch eine bestätigte E-Mail-Adresse, optionale Zwei-Faktor-Authentifizierung und eine Übersicht aller angemeldeten Geräte geschützt.",
+      "assistant": {
+        "label": "KI-Assistenten",
+        "title": "Deinen Assistenten per MCP anbinden – mit klaren Grenzen.",
+        "body": "Verbinde Olauda in Assistenten wie Claude über deinen persönlichen Connector-Link unter Kontoeinstellungen → Sicherheit.",
         "items": [
-          ["Anmeldung", "Passwort, Google oder Passkey"],
-          ["Zwei-Faktor", "Mit jeder Authenticator-App, Wiederherstellungscodes zur Absicherung"],
-          ["Geräte", "Sehen, wo du angemeldet bist, und aus der Ferne abmelden"],
-          ["Deine Daten", "Jederzeit alles als ZIP-Datei exportieren"],
-          ["Konto löschen", "Selbst erledigen, ohne jemanden fragen zu müssen"],
-          ["Einstellungen", "Helles, dunkles oder System-Design, Deutsch oder Englisch"]
+          {
+            "title": "Deine ganze Schulwoche lesen",
+            "detail": "Assistenten lesen deine Gruppen, Stundenpläne, Ferien, Ankündigungen, Aufgaben und Notizen inklusive Dateilinks."
+          },
+          {
+            "title": "Freigegebenes Schreiben mit Limit",
+            "detail": "Mit Schreibfreigabe legt ein Assistent Aufgaben oder Notizen an, aktualisiert sie, hakt ab oder passt deine Kurswahl an."
+          },
+          {
+            "title": "Kann niemals etwas löschen",
+            "detail": "Kein Werkzeug eines KI-Assistenten darf Aufgaben, Notizen oder Gruppen löschen, Dateien hochladen oder Kontodaten anfassen."
+          },
+          {
+            "title": "Jederzeit mit einem Klick trennen",
+            "detail": "Alle verbundenen Assistenten stehen sichtbar in den Sicherheitseinstellungen und lassen sich sofort widerrufen."
+          }
+        ]
+      },
+      "security": {
+        "label": "Datenschutz & Sicherheit",
+        "title": "Klare Trennung zwischen Konto und Klassenzimmer.",
+        "body": "Von Grund auf so gebaut, dass niemand Klarnamen oder private Daten gegen einen ordentlichen Stundenplan tauschen muss.",
+        "items": [
+          {
+            "title": "Zwei-Wort-Pseudonyme",
+            "detail": "Generierte Pseudonyme kennzeichnen Einträge innerhalb von Gruppen – Mitschülerinnen und Mitschüler sehen weder Namen noch E-Mail."
+          },
+          {
+            "title": "Passkeys, 2FA & Sitzungen",
+            "detail": "Anmeldung per Passkey, Google oder Passwort mit Zwei-Faktor-Authentifizierung und einzelner Sitzungsabmeldung."
+          },
+          {
+            "title": "Betrieb in Deutschland",
+            "detail": "Die Anwendungsserver laufen bei Hetzner in Deutschland, ohne Werbenetzwerke oder Tracking-Cookies."
+          },
+          {
+            "title": "DSGVO-Export & Selbstlöschung",
+            "detail": "Lade jederzeit ein maschinenlesbares ZIP-Archiv deiner Daten herunter oder lösche dein Konto endgültig selbst."
+          }
         ]
       }
     }
   },
   "about": {
-    "title": "Warum es Olauda gibt",
-    "lede": "Hausaufgaben gingen in langen Nachrichtenverläufen unter. Vom Ausfall erfuhr man erst an der Klassentür. Olauda ist der eine Ort, an dem all das einmal aufgeschrieben wird.",
+    "eyebrow": "Über Olauda",
+    "title": "Entstanden, weil Schule Besseres verdient als einen Gruppenchat.",
+    "lede": "Ein privates, unabhängiges Projekt aus Berlin mit einem klaren Ziel: Schulinformationen so ordnen, dass Klassen ruhig organisiert bleiben.",
     "story": {
-      "title": "Aus echten Bedürfnissen gewachsen",
-      "body": "Am Anfang stand eine gemeinsame Hausaufgabenliste. Einladungslinks, Rollen, ein Stundenplan-Editor, Kurse für Abitur-Jahrgänge, Dalton und gemeinsame Notizen kamen dazu, jeweils weil eine Klasse es wirklich gebraucht hat. Nichts davon wurde eingebaut, um eine Funktionsliste zu füllen."
+      "title": "Warum es Olauda gibt",
+      "p1": "Fast jede Klasse kennt dieselbe Notlösung: eine WhatsApp- oder Signal-Gruppe für Hausaufgaben, Screenshots vom Stundenplan irgendwo in der Fotomediathek und hektische Fragen nach Tafelbildern am Abend vor der Klausur. Chats sind gut zum Schreiben – aber schlecht für Kurse, Räume und Abgaben.",
+      "p2": "Olauda behandelt Schuldaten als eigene Struktur. Wenn Stunden, Aufgaben und Notizen Kurse und Daten verstehen, teilen dreißig Leute die Pflege – und trotzdem sieht jede Person nur das, was für sie gilt."
     },
     "principles": {
-      "title": "Was wir nicht machen",
+      "eyebrow": "Grundsätze",
+      "title": "Was nicht infrage kommt.",
       "items": [
-        ["Geld verlangen", "Kein Abo, keine Premium-Version. Alle bekommen das ganze Produkt."],
-        ["Werbung zeigen", "Es gibt keine Werbung, und es wird keine geben."],
-        [
-          "Daten verkaufen",
-          "Wir erheben, was der Dienst zum Laufen braucht, und sonst nichts. Passwörter liegen nur als Hash vor."
-        ],
-        [
-          "Aufblähen",
-          "Jede Funktion muss ein echtes Problem in der Schule lösen. Was das nicht tut, fliegt raus."
-        ]
+        {
+          "refusal": "Werbung und Tracking-Profile",
+          "detail": "Besuche auf dieser Website werden selbst gehostet mit Umami ohne Cookies gezählt. Die App selbst ist komplett frei von Werbung und Trackern."
+        },
+        {
+          "refusal": "Bezahlschranken für Grundfunktionen",
+          "detail": "Prüfungen, Notizen, individuelle Stundenpläne und gemeinsame Dateivorschauen sind für jede Klasse kostenlos."
+        },
+        {
+          "refusal": "Klarnamen gegenüber der Klasse",
+          "detail": "Generierte Zwei-Wort-Pseudonyme halten Beiträge nachvollziehbar, ohne aus deinem Konto ein öffentliches Verzeichnis zu machen."
+        },
+        {
+          "refusal": "Warten auf die Schulverwaltung",
+          "detail": "Keine Verträge, keine Genehmigung und keine IT-Tickets. Jede Klasse kann in wenigen Minuten direkt starten."
+        },
+        {
+          "refusal": "Daten einsperren",
+          "detail": "ZIP-Export nach DSGVO und dauerhafte Kontolöschung funktionieren jederzeit direkt in den Kontoeinstellungen."
+        }
       ]
     },
     "team": {
-      "title": "Wer dahintersteht",
-      "body": "Olauda ist ein unabhängiges Projekt, gebaut und betrieben von einem kleinen Team in seiner Freizeit. Dahinter steckt keine Firma und kein Investor. Du willst mithelfen oder hast eine Idee? Wir freuen uns, von dir zu hören."
+      "title": "Hinter dem Projekt",
+      "body": "Olauda wird privat aus Berlin gestaltet, entwickelt und betrieben. Fragen, Fehlerhinweise und Ideen aus Schulen werden immer persönlich gelesen."
     }
   },
   "contact": {
-    "title": "Schreib uns",
-    "lede": "Fragen, Fehler, Ideen für neue Funktionen: Wir lesen alles und antworten so schnell wir können.",
-    "email_label": "E-Mail",
+    "eyebrow": "Kontakt",
+    "title": "Direkt schreiben.",
+    "lede": "Fragen aus deiner Klasse, Wünsche für neue Funktionen oder ein Fehler im Stundenplan – meld dich jederzeit.",
+    "email_label": "Direkt per E-Mail",
     "channels": {
       "discord": {
-        "title": "Discord",
-        "body": "Tausch dich mit anderen aus, die Olauda nutzen, teile Ideen und erreiche uns direkt.",
-        "link": "Server beitreten"
+        "title": "Discord-Community",
+        "body": "Neuigkeiten verfolgen, kurze Fragen stellen und Rückmeldungen mit anderen Klassen teilen.",
+        "link": "Discord öffnen"
       },
       "status": {
         "title": "Systemstatus",
-        "body": "Schau nach, ob etwas ausgefallen ist, bevor du uns schreibst.",
-        "link": "Status ansehen"
+        "body": "Aktuelle Erreichbarkeit und Störungsberichte für Web-App, Anmeldung und API prüfen.",
+        "link": "Status öffnen"
       },
       "bugs": {
-        "title": "Einen Fehler gefunden?",
-        "body": "Erzähl uns, was du gemacht hast, was du erwartet hast und was stattdessen passiert ist. Ein Screenshot hilft."
+        "title": "Fehler & Feedback",
+        "body": "Schreib kurz dazu, welches Gerät oder welchen Browser du nutzt und was passiert ist – per E-Mail oder im Discord."
       }
     }
   },
   "not_found": {
     "title": "Freistunde.",
-    "body": "Diese Seite gibt es nicht. Vielleicht ist sie umgezogen, oder im Link steckt ein Tippfehler.",
-    "link": "Zurück zur Startseite"
+    "body": "Unter dieser Adresse steht nichts auf dem Plan. Prüf den Link oder geh zurück zur Startseite.",
+    "link": "Zur Startseite"
   },
   "server_error": {
     "title": "Stunde fällt aus.",
-    "body": "Diese Seite kann gerade nicht angezeigt werden. Versuche es gleich noch einmal.",
-    "link": "Zurück zur Startseite"
+    "body": "Beim Laden dieser Seite ist etwas schiefgelaufen. Versuch es gleich noch einmal oder geh zurück zur Startseite.",
+    "link": "Zur Startseite"
   },
   "cookie": {
-    "text": "Wir verwenden nur Cookies, die die Seite zum Funktionieren braucht. Besuche zählen wir mit Umami, ohne Cookies und ohne Profile.",
+    "text": "Nur notwendige Cookies für Sprache und Erscheinungsbild. Besuche zählt Umami ohne Cookies.",
     "link": "Datenschutz",
-    "dismiss": "Okay"
+    "dismiss": "Verstanden"
   },
   "footer": {
-    "tagline": "Hausaufgaben und Planänderungen, geteilt mit deiner Klasse.",
-    "product": "Olauda",
+    "tagline": "Stundenplan, Aufgaben und Notizen nach deinen Kursen sortiert – statt im Gruppenchat vergraben.",
+    "product": "Produkt",
+    "status": "Status",
+    "community": "Community",
     "legal": "Rechtliches",
     "imprint": "Impressum",
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
-    "status": "Status",
-    "rights": "© {year} Olauda"
+    "colophon": "Entwickelt in Berlin · Privates, nicht-kommerzielles Projekt"
   }
 }
