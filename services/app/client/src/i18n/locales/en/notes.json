@@ -7,6 +7,9 @@
     "other_courses": "Other Courses",
     "all_courses": "Courses"
   },
+  "study_for_exam": {
+    "title": "Study for the {subject} Exam"
+  },
   "count": "No notes | {count} note | {count} notes",
   "form": {
     "new": "New Note",

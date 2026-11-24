@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import type { Task } from '@/modules/tasks/types';
+import { examToStudyFor } from './examToStudyFor';
+
+const NOW = new Date(2026, 10, 24, 15, 0);
+
+function task(id: string, dueDate: Date, type: Task['type'] = 'exam'): Task {
+  return {
+    id,
+    type,
+    title: id,
+    subjectName: 'math',
+    takesCourse: true,
+    description: '',
+    attachments: [],
+    dueDate: dueDate.toISOString(),
+    editorNote: '',
+    createdAt: NOW.toISOString(),
+    updatedAt: NOW.toISOString(),
+  };
+}
+
+const notChecked = () => false;
+
+describe('examToStudyFor', () => {
+  it('picks the exam due soonest', () => {
+    const found = examToStudyFor(
+      [
+        task('later', new Date(2026, 10, 28)),
+        task('soonest', new Date(2026, 10, 26)),
+        task('middle', new Date(2026, 10, 27)),
+      ],
+      notChecked,
+      NOW,
+    );
+    expect(found?.id).toBe('soonest');
+  });
+
+  it('includes today and the seventh day, but not the eighth', () => {
+    expect(
+      examToStudyFor([task('today', new Date(2026, 10, 24))], notChecked, NOW)
+        ?.id,
+    ).toBe('today');
+    expect(
+      examToStudyFor([task('week', new Date(2026, 11, 1))], notChecked, NOW)
+        ?.id,
+    ).toBe('week');
+    expect(
+      examToStudyFor([task('far', new Date(2026, 11, 2))], notChecked, NOW),
+    ).toBeUndefined();
+  });
+
+  it('skips past exams, completed exams and other task types', () => {
+    const found = examToStudyFor(
+      [
+        task('past', new Date(2026, 10, 23)),
+        task('checked', new Date(2026, 10, 25)),
+        task('homework', new Date(2026, 10, 25), 'homework'),
+        task('open', new Date(2026, 10, 30)),
+      ],
+      (id) => id === 'checked',
+      NOW,
+    );
+    expect(found?.id).toBe('open');
+  });
+});
