@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import { Bot, Copy, Unplug } from '@lucide/vue';
+import { Copy, Unplug } from '@lucide/vue';
+import AccountAssistantIcon from './AccountAssistantIcon.vue';
 import api, { API_BASE_URL, unwrap } from '@/api/client';
 import type { ConnectedAgentDto } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
@@ -142,10 +143,10 @@ async function copyConnectorUrl() {
         <div v-if="index > 0" class="separator ml-13"></div>
         <div class="flex gap-3 items-center py-3">
           <div
-            class="flex items-center justify-center size-10 text-on-ghost-muted shrink-0 self-start"
+            class="flex items-center justify-center size-10 shrink-0 self-start"
             aria-hidden="true"
           >
-            <Bot :size="24" />
+            <AccountAssistantIcon :agent="agent" :size="24" />
           </div>
 
           <div class="flex flex-col flex-1 min-w-0">
