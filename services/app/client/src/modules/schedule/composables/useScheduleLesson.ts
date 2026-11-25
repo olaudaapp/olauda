@@ -10,6 +10,7 @@ import {
   schoolDayOfDate,
 } from '@/modules/schedule/utils/schedulePages';
 import { useSchedule } from './useSchedule';
+import { useScheduleLessonChange } from './useScheduleLessonChange';
 
 /**
  * One lesson as the schedule shows it in the week of a date, with that week's
@@ -25,23 +26,21 @@ export function useScheduleLesson(
   const schoolDay = computed(() => schoolDayOfDate(firstMonday, toValue(date)));
   const week = computed(() => schoolDay.value?.week ?? 0);
 
+  const schedule = useSchedule(week);
   const {
     days,
     scheduleConfig,
     loadingLessons,
     lessonsLoadError,
     scheduleOfWeek,
-    lessons: scheduledLessons,
-    substitutionsOf,
     substitutionsLoadedFor,
     substitutionsFailedFor,
     dateOfPage,
-    weekKeyOf,
     formatDayHeading,
     getDisplayName,
     retrySchedule,
     retrySubstitutions,
-  } = useSchedule(week);
+  } = schedule;
 
   /** Changes can move the lesson, so it is only looked for once they are known. */
   const loading = computed(
@@ -94,37 +93,16 @@ export function useScheduleLesson(
       : '',
   );
 
-  /*
-   * A change targets the lesson as the weekly schedule holds it, not the copy
-   * split off for the member's own course or already showing earlier changes.
-   */
-  const scheduledLesson = computed(() => {
-    const scheduledId = lesson.value?._originalId ?? lesson.value?.id;
-    return scheduledLessons.value.find(({ id }) => id === scheduledId) ?? null;
-  });
-
-  const scheduledDayHeading = computed(() =>
-    scheduledLesson.value
-      ? formatDayHeading(scheduledLesson.value.day, week.value)
-      : '',
-  );
-
-  const existingChange = computed(
-    () =>
-      substitutionsOf(week.value).find(
-        (sub) => sub.lessonId === scheduledLesson.value?.id,
-      ) ?? null,
-  );
-
-  /*
-   * The change form opens with the existing change filled in, so the lesson
-   * can only be changed once its week's changes are known; otherwise saving
-   * would silently replace a change the form never showed.
-   */
-  const changesLoaded = computed(() => substitutionsLoadedFor(week.value));
+  const {
+    weekStart,
+    scheduledLesson,
+    scheduledDayHeading,
+    existingChange,
+    changesLoaded,
+  } = useScheduleLessonChange(schedule, lesson, week);
 
   return {
-    weekStart: computed(() => weekKeyOf(week.value)),
+    weekStart,
     loading,
     loadError: lessonsLoadError,
     retrySchedule,
