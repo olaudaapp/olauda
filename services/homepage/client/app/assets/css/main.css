@@ -167,6 +167,8 @@
     1
   );
   --duration-hover: 120ms;
+  --duration-focus: 200ms;
+  --ease-focus: ease;
 
   --z-header: 300;
   --z-sheet: 350;
@@ -175,6 +177,42 @@
 
 :root {
   --color-shadow-heavy: oklch(0 0 0 / 10%);
+  --ease-checkbox-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    /* Underdamped spring with release impulse (zeta 0.56, wn 18, v0 36):
+       rebounds from the 0.84 press through ~1.10 as the fill seals into the
+       rim, then settles cleanly without ringing. */
+    --ease-checkbox-spring: linear(
+      0,
+      0.636,
+      1.1,
+      1.399,
+      1.557,
+      1.603,
+      1.571,
+      1.489,
+      1.383,
+      1.271,
+      1.168,
+      1.082,
+      1.015,
+      0.969,
+      0.942,
+      0.929,
+      0.929,
+      0.936,
+      0.947,
+      0.96,
+      0.974,
+      0.985,
+      0.994,
+      1.001,
+      1
+    );
+  }
 }
 
 @layer base {
@@ -316,22 +354,6 @@
   animation-delay: var(--enter-delay, 0ms);
 }
 
-@keyframes live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.82);
-  }
-}
-
-@utility animate-live-pulse {
-  animation: live-pulse 2.2s ease-in-out infinite;
-}
-
 .stage-swap-enter-active {
   transition:
     opacity 180ms var(--ease-settle),
@@ -367,6 +389,53 @@
   filter: blur(6px);
 }
 
+@layer utilities {
+  .checkbox-box {
+    scale: 1;
+    transition:
+      border-color 240ms ease-out,
+      box-shadow var(--duration-focus) var(--ease-focus),
+      scale 480ms var(--ease-checkbox-spring);
+  }
+
+  .checkbox-pressed .checkbox-box {
+    scale: 0.84;
+    transition:
+      border-color 240ms ease-out,
+      box-shadow var(--duration-focus) var(--ease-focus),
+      scale 100ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .check-animate {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    opacity: 0;
+  }
+
+  .checkbox-checked .check-animate {
+    stroke-dashoffset: 48;
+    opacity: 1;
+    transition:
+      stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1) 70ms,
+      opacity 40ms linear 70ms;
+  }
+
+  .checkbox-bg-clip {
+    clip-path: circle(0% at 50% 50%);
+    opacity: 0;
+  }
+
+  /* A round box is fully covered at 50%; growing past its edge would spend
+     most of the transition invisibly. */
+  .checkbox-checked .checkbox-bg-clip {
+    clip-path: circle(50% at 50% 50%);
+    opacity: 1;
+    transition:
+      clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 80ms ease-out;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -374,6 +443,7 @@
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0s !important;
+    transition-delay: 0s !important;
   }
 
   .reveal-hidden {

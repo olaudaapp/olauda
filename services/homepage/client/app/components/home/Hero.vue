@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { ArrowRight } from '@lucide/vue';
-
 const { t } = useI18n();
 const appLinks = useAppLinks();
 </script>
@@ -27,7 +25,7 @@ const appLinks = useAppLinks();
             class="mt-6 flex flex-wrap items-center gap-3 animate-enter"
             style="--enter-delay: 110ms"
           >
-            <BaseButton :href="appLinks.register" variant="primary" size="lg" :icon="ArrowRight">
+            <BaseButton :href="appLinks.register" variant="primary" size="lg">
               {{ t('common.create_account') }}
             </BaseButton>
             <BaseButton :href="appLinks.login" variant="secondary" size="lg">

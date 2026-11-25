@@ -167,20 +167,12 @@ const tasks = computed(() => {
             :style="{ transition: rowSpacingTransition }"
           >
             <div class="flex items-start gap-3">
-              <button
-                type="button"
-                class="mt-0.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors"
-                :class="
-                  taskState[task.id].done
-                    ? 'border-action bg-action text-on-action'
-                    : 'border-ghost-border bg-surface hover:border-on-ghost'
-                "
+              <BaseCheckbox
+                class="mt-0.5"
+                :checked="taskState[task.id].done"
                 :aria-label="task.title"
-                :aria-pressed="taskState[task.id].done"
-                @click="toggleDone(task.id)"
-              >
-                <Check v-if="taskState[task.id].done" :size="12" aria-hidden="true" />
-              </button>
+                @change="toggleDone(task.id)"
+              />
 
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
