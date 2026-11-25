@@ -1,17 +1,10 @@
 <script setup lang="ts">
-import {
-  ArrowRight,
-  CalendarDays,
-  Check,
-  FileText,
-  ListTodo,
-  NotebookText,
-  Pin,
-} from '@lucide/vue';
+import { CalendarDays, FileText, ListTodo, NotebookText, Pin } from '@lucide/vue';
 
 const { t } = useI18n();
 
 const mode = ref<'olauda' | 'chat'>('olauda');
+const examDone = ref(false);
 const worksheetDone = ref(false);
 const worksheetShown = ref(true);
 const highlightBioNote = ref(false);
@@ -58,128 +51,96 @@ const chatMessages = computed(() => [
 </script>
 
 <template>
-  <div class="rounded-3xl border border-ghost-border bg-surface-subtle p-2.5 shadow-stage sm:p-4">
-    <div
-      class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ghost-border bg-surface px-4 py-3 shadow-input"
-    >
-      <div class="flex items-center gap-3">
-        <span class="inline-flex items-center gap-2 text-xs font-semibold text-on-ghost tabular">
-          <span class="size-2 rounded-full bg-accent animate-live-pulse" aria-hidden="true" />
-          {{ t('home.chaos.clock') }}
-        </span>
-        <span class="hidden text-xs text-on-ghost-subtle sm:inline" aria-hidden="true">·</span>
-        <span class="hidden text-xs text-on-ghost-muted sm:inline">
-          {{ t('home.chaos.caption') }}
-        </span>
-      </div>
-
-      <SegmentedControl
-        v-model="mode"
-        :options="modeOptions"
-        :label="t('home.chaos.switch_label')"
-        size="sm"
-      />
-    </div>
+  <div class="rounded-3xl bg-surface-subtle p-2.5 shadow-stage sm:p-4">
+    <SegmentedControl
+      v-model="mode"
+      :options="modeOptions"
+      :label="t('home.chaos.switch_label')"
+      size="sm"
+    />
 
     <div class="mt-3">
       <Transition name="stage-swap" mode="out-in">
         <div v-if="mode === 'olauda'" key="olauda" class="grid gap-3 lg:grid-cols-12">
           <!-- Schedule Snapshot -->
           <div
-            class="flex flex-col justify-between rounded-2xl border border-ghost-border bg-surface p-4 shadow-card lg:col-span-5"
+            class="rounded-2xl border border-ghost-border bg-surface p-4 shadow-card lg:col-span-5"
           >
-            <div>
-              <div class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-2 text-xs font-semibold text-on-ghost">
-                  <CalendarDays :size="15" class="text-on-ghost-muted" aria-hidden="true" />
-                  {{ t('home.chaos.olauda.schedule_label') }}
+            <span class="flex items-center gap-2 text-sm font-semibold text-on-ghost">
+              <CalendarDays :size="20" aria-hidden="true" />
+              {{ t('home.chaos.olauda.schedule_label') }}
+            </span>
+
+            <div class="mt-4 flex flex-col gap-2">
+              <!-- Past lesson -->
+              <div class="flex items-center gap-2">
+                <span class="w-12 shrink-0 text-center text-xs text-on-ghost-muted tabular">
+                  08:00
                 </span>
-                <span class="text-xs text-on-ghost-subtle tabular">
-                  {{ t('home.chaos.olauda.group_badge') }}
-                </span>
+                <div class="min-w-0 flex-1 rounded-xl border border-ghost-border px-3 py-2.5">
+                  <p class="text-base font-bold text-on-ghost">
+                    {{ t('home.chaos.olauda.lesson_1') }}
+                  </p>
+                  <p class="text-sm text-on-ghost-muted">C104</p>
+                </div>
               </div>
 
-              <div class="mt-4 flex flex-col gap-2">
-                <!-- Past lesson -->
-                <div
-                  class="flex items-center justify-between rounded-xl border border-ghost-border px-3 py-2.5 opacity-65"
+              <!-- Live lesson with room change -->
+              <div class="flex items-center gap-2">
+                <span
+                  class="w-12 shrink-0 rounded-full bg-accent py-0.5 text-center text-xs font-semibold text-on-accent tabular"
                 >
-                  <div class="flex items-center gap-3">
-                    <span class="w-10 text-xs text-on-ghost-muted tabular">08:00</span>
-                    <div>
-                      <p class="text-sm font-semibold text-on-ghost">
-                        {{ t('home.chaos.olauda.lesson_1') }}
-                      </p>
-                      <p class="text-xs text-on-ghost-muted">C104</p>
-                    </div>
-                  </div>
-                  <span class="text-xs text-on-ghost-subtle">
-                    {{ t('home.chaos.olauda.done_label') }}
-                  </span>
-                </div>
-
-                <!-- Live lesson with room change -->
+                  09:50
+                </span>
                 <div
-                  class="relative overflow-hidden rounded-xl border border-accent/40 bg-accent-soft px-3 py-3"
+                  class="flex min-w-0 flex-1 items-start justify-between gap-2 rounded-xl border border-action bg-action px-3 py-3"
                 >
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-start gap-3">
-                      <span class="pt-0.5 text-xs font-semibold text-accent tabular">09:50</span>
-                      <div>
-                        <p class="text-sm font-bold text-on-ghost">
-                          {{ t('home.chaos.olauda.lesson_2') }}
-                        </p>
-                        <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
-                          <span class="text-danger line-through tabular">A104</span>
-                          <ArrowRight :size="11" class="text-on-ghost-subtle" aria-hidden="true" />
-                          <span class="font-semibold text-on-ghost tabular">B204</span>
-                          <span
-                            class="rounded-full bg-danger-soft px-2 py-0.5 text-[0.6875rem] font-medium text-danger"
-                          >
-                            {{ t('home.chaos.olauda.room_changed') }}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <span
-                      class="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-[0.6875rem] font-semibold text-on-accent tabular"
-                    >
-                      {{ t('home.chaos.olauda.now_badge') }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- Next lesson with notes badge -->
-                <div
-                  class="flex items-center justify-between rounded-xl border border-ghost-border px-3 py-2.5"
-                >
-                  <div class="flex items-center gap-3">
-                    <span class="w-10 text-xs text-on-ghost-muted tabular">11:40</span>
-                    <div>
-                      <p class="text-sm font-semibold text-on-ghost">
-                        {{ t('home.chaos.olauda.lesson_3') }}
-                      </p>
-                      <p class="text-xs text-on-ghost-muted">P103</p>
+                  <div>
+                    <p class="text-base font-bold text-on-action">
+                      {{ t('home.chaos.olauda.lesson_2') }}
+                    </p>
+                    <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm">
+                      <span class="text-on-action-muted line-through">A104</span>
+                      <span class="font-semibold text-on-action">B204</span>
                     </div>
                   </div>
                   <span
-                    class="rounded-full border border-ghost-border bg-surface-subtle px-2.5 py-0.5 text-[0.6875rem] font-medium text-on-ghost-muted"
+                    class="shrink-0 rounded-full bg-accent px-2.5 py-0.5 text-[0.6875rem] font-semibold text-on-accent tabular"
+                  >
+                    {{ t('home.chaos.olauda.now_badge') }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Free period -->
+              <div class="flex items-center gap-2">
+                <span class="w-12 shrink-0 text-center text-xs text-on-ghost-muted tabular">
+                  11:40
+                </span>
+                <p class="px-3 py-2 text-base font-bold text-on-ghost">
+                  {{ t('home.chaos.olauda.free_period') }}
+                </p>
+              </div>
+
+              <!-- Lesson with notes badge -->
+              <div class="flex items-center gap-2">
+                <span class="w-12 shrink-0 text-center text-xs text-on-ghost-muted tabular">
+                  12:35
+                </span>
+                <div
+                  class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-ghost-border px-3 py-2.5"
+                >
+                  <div>
+                    <p class="text-base font-bold text-on-ghost">
+                      {{ t('home.chaos.olauda.lesson_3') }}
+                    </p>
+                    <p class="text-sm text-on-ghost-muted">P103</p>
+                  </div>
+                  <span
+                    class="shrink-0 rounded-full border border-ghost-border bg-surface-subtle px-2.5 py-0.5 text-[0.6875rem] font-medium text-on-ghost-muted"
                   >
                     {{ t('home.chaos.olauda.notes_chip') }}
                   </span>
-                </div>
-
-                <!-- Free period -->
-                <div
-                  class="flex items-center justify-between rounded-xl border border-dashed border-ghost-border px-3 py-2 text-on-ghost-subtle"
-                >
-                  <div class="flex items-center gap-3">
-                    <span class="w-10 text-xs tabular">12:35</span>
-                    <span class="text-xs font-medium">
-                      {{ t('home.chaos.olauda.free_period') }}
-                    </span>
-                  </div>
-                  <span class="text-[0.6875rem]">{{ t('home.chaos.olauda.my_courses_tag') }}</span>
                 </div>
               </div>
             </div>
@@ -187,88 +148,67 @@ const chatMessages = computed(() => [
 
           <!-- Tasks Snapshot -->
           <div
-            class="flex flex-col justify-between rounded-2xl border border-ghost-border bg-surface p-4 shadow-card lg:col-span-4"
+            class="rounded-2xl border border-ghost-border bg-surface p-4 shadow-card lg:col-span-4"
           >
-            <div>
-              <div class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-2 text-xs font-semibold text-on-ghost">
-                  <ListTodo :size="15" class="text-on-ghost-muted" aria-hidden="true" />
-                  {{ t('home.chaos.olauda.tasks_label') }}
-                </span>
-                <span class="text-xs text-on-ghost-subtle">
-                  {{ t('home.chaos.olauda.personal_tag') }}
-                </span>
-              </div>
+            <span class="flex items-center gap-2 text-sm font-semibold text-on-ghost">
+              <ListTodo :size="20" aria-hidden="true" />
+              {{ t('home.chaos.olauda.tasks_label') }}
+            </span>
 
-              <div class="mt-4 flex flex-col">
-                <!-- Pinned Exam -->
-                <div class="rounded-xl border border-ghost-border bg-surface-subtle p-3.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span
-                      class="rounded-full bg-danger-soft px-2.5 py-0.5 text-[0.6875rem] font-semibold text-danger"
-                    >
-                      {{ t('home.chaos.olauda.exam_badge') }}
-                    </span>
-                    <span
-                      class="inline-flex items-center gap-1 text-[0.6875rem] font-medium text-on-ghost-muted"
-                    >
-                      <Pin :size="11" aria-hidden="true" />
-                      {{ t('home.chaos.olauda.pinned_badge') }}
-                    </span>
-                  </div>
-
-                  <p class="mt-2.5 text-sm font-bold text-on-ghost">
-                    {{ t('home.chaos.olauda.exam_title') }}
-                  </p>
-                  <p class="mt-0.5 text-xs text-on-ghost-muted">
+            <div class="mt-4 flex flex-col">
+              <!-- Pinned Exam -->
+              <div>
+                <BaseCheckbox :checked="examDone" class="w-full" @change="examDone = !examDone">
+                  <span
+                    class="flex items-start justify-between gap-2 text-lg/snug font-bold text-on-ghost"
+                  >
+                    <span>{{ t('home.chaos.olauda.exam_title') }}</span>
+                    <Pin
+                      :size="18"
+                      class="mt-0.5 shrink-0 fill-current text-on-ghost-muted"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span class="mt-1 block text-base/snug text-on-ghost-muted">
                     {{ t('home.chaos.olauda.exam_meta') }}
-                  </p>
+                  </span>
+                </BaseCheckbox>
 
-                  <button
-                    type="button"
-                    class="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ghost-border bg-surface px-2.5 py-1 text-xs font-medium text-on-ghost transition-colors hover:border-accent hover:text-accent"
-                    @click="highlightBioNote = !highlightBioNote"
-                  >
-                    <NotebookText :size="12" aria-hidden="true" />
-                    <span>{{ t('home.chaos.olauda.exam_notes_link') }}</span>
-                  </button>
-                </div>
-
-                <!-- Checkable Homework: the card itself folds, its gap (a margin) with it -->
-                <Transition :css="false" @leave="collapseHeight">
-                  <button
-                    v-if="worksheetShown"
-                    type="button"
-                    class="mt-2.5 flex w-full cursor-pointer items-start gap-3 rounded-xl border border-ghost-border p-3.5 text-left transition-colors hover:bg-surface-subtle"
-                    :aria-pressed="worksheetDone"
-                    @click="toggleWorksheet"
-                  >
-                    <span
-                      class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors"
-                      :class="
-                        worksheetDone
-                          ? 'border-action bg-action text-on-action'
-                          : 'border-ghost-border bg-surface'
-                      "
-                    >
-                      <Check v-if="worksheetDone" :size="12" aria-hidden="true" />
-                    </span>
-                    <div class="min-w-0 flex-1">
-                      <p class="text-sm font-semibold text-on-ghost">
-                        {{ t('home.chaos.olauda.homework_title') }}
-                      </p>
-                      <p class="mt-0.5 text-xs text-on-ghost-muted">
-                        {{ t('home.chaos.olauda.homework_meta') }}
-                      </p>
-                    </div>
-                  </button>
-                </Transition>
+                <button
+                  type="button"
+                  class="mt-3 ml-8 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
+                  :class="
+                    highlightBioNote
+                      ? 'border-accent bg-accent-soft text-accent'
+                      : 'border-ghost-border bg-surface text-on-ghost hover:border-accent hover:text-accent'
+                  "
+                  :aria-pressed="highlightBioNote"
+                  @click="highlightBioNote = !highlightBioNote"
+                >
+                  <NotebookText :size="12" aria-hidden="true" />
+                  <span>{{ t('home.chaos.olauda.exam_notes_link') }}</span>
+                </button>
               </div>
-            </div>
 
-            <p class="mt-4 text-xs text-on-ghost-subtle">
-              {{ t('home.chaos.olauda.try_check_hint') }}
-            </p>
+              <!-- Checkable Homework: the row itself folds, its gap and divider with it -->
+              <Transition :css="false" @leave="collapseHeight">
+                <div v-if="worksheetShown" class="mt-4">
+                  <div class="mr-3 ml-8 border-t border-ghost-border" aria-hidden="true" />
+                  <BaseCheckbox
+                    :checked="worksheetDone"
+                    class="w-full pt-4"
+                    @change="toggleWorksheet"
+                  >
+                    <span class="block text-lg/snug font-bold text-on-ghost">
+                      {{ t('home.chaos.olauda.homework_title') }}
+                    </span>
+                    <span class="mt-1 block text-base/snug text-on-ghost-muted">
+                      {{ t('home.chaos.olauda.homework_meta') }}
+                    </span>
+                  </BaseCheckbox>
+                </div>
+              </Transition>
+            </div>
           </div>
 
           <!-- Latest Note Snapshot -->
@@ -279,15 +219,10 @@ const chatMessages = computed(() => [
             "
           >
             <div>
-              <div class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-2 text-xs font-semibold text-on-ghost">
-                  <NotebookText :size="15" class="text-on-ghost-muted" aria-hidden="true" />
-                  {{ t('home.chaos.olauda.notes_label') }}
-                </span>
-                <span class="text-xs text-on-ghost-subtle">
-                  {{ t('home.chaos.olauda.note_lesson') }}
-                </span>
-              </div>
+              <span class="flex items-center gap-2 text-sm font-semibold text-on-ghost">
+                <NotebookText :size="20" aria-hidden="true" />
+                {{ t('home.chaos.olauda.notes_label') }}
+              </span>
 
               <!-- Physics optics board schematic -->
               <div
@@ -367,14 +302,14 @@ const chatMessages = computed(() => [
                 </svg>
               </div>
 
-              <p class="mt-3 text-sm font-bold text-on-ghost">
+              <p class="mt-3 text-base font-bold text-on-ghost">
                 {{
                   highlightBioNote
                     ? t('home.chaos.olauda.bio_note_title')
                     : t('home.chaos.olauda.note_title')
                 }}
               </p>
-              <p class="mt-1 text-xs text-on-ghost-muted">
+              <p class="mt-1 text-sm text-on-ghost-muted">
                 {{
                   highlightBioNote
                     ? t('home.chaos.olauda.bio_note_meta')
