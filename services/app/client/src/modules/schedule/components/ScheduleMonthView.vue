@@ -66,12 +66,19 @@ const isScrolled = computed(() => scrollY.value > 0);
         ></div>
       </template>
 
-      <!-- Where the day picker's captions are, so they carry over. -->
+      <!-- Where the day picker's captions are, so they carry over. Docked,
+           its color reaches a little under the fixed header: Safari snaps the
+           two layers to device pixels apart at fractional scroll positions,
+           and the weeks' dividers showed through the seam between them. -->
       <div
         data-month-weekdays
         aria-hidden="true"
         class="top-(--header-height) z-(--z-docked) grid h-(--month-weekdays-height) grid-cols-5 bg-canvas px-4 pb-1"
-        :class="stage ? 'absolute inset-x-0' : 'sticky -mx-4'"
+        :class="
+          stage
+            ? 'absolute inset-x-0'
+            : 'sticky -mx-4 shadow-[0_calc(-1*--spacing(0.5))_var(--color-canvas)]'
+        "
       >
         <span
           v-for="day in days"
