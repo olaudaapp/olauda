@@ -6,6 +6,8 @@ import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
+import { useScheduleLessonChange } from '@/modules/schedule/composables/useScheduleLessonChange';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
@@ -61,6 +63,7 @@ import ScheduleFreeBlock from '@/modules/schedule/components/ScheduleFreeBlock.v
 import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayBlock.vue';
 import ScheduleWeekNav from '@/modules/schedule/components/ScheduleWeekNav.vue';
 import ScheduleMonthView from '@/modules/schedule/components/ScheduleMonthView.vue';
+import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 
 // Pages run on past Friday into the following weeks, and back before Monday.
@@ -69,6 +72,7 @@ const { hasPaged, selectedPage, goToPage, showPage, skipToPage } = dayPager;
 
 const shownWeek = computed(() => weekOfPage(selectedPage.value));
 
+const schedule = useSchedule(shownWeek);
 const {
   isPersonalized,
   hiddenLessonCount,
@@ -95,7 +99,8 @@ const {
   holidayOf,
   holidaysFailedFor,
   retryHolidays,
-} = useSchedule(shownWeek);
+  substitutionsLoadedFor,
+} = schedule;
 
 const { t } = useI18n();
 
@@ -571,6 +576,33 @@ const lessonRouteIn = (week: number) => (lesson: Lesson) => {
   return scheduleLessonRoute(groupId, isoDate(date), lesson.id);
 };
 
+/*
+ * Whoever may change lessons changes one by holding it, as a task's menu
+ * opens; everyone else keeps the link's own preview.
+ */
+const { checkPermission } = useGroups();
+const canManageScheduleChanges = computed(() =>
+  checkPermission('manage_schedule_changes'),
+);
+
+const changing = ref<{ lesson: Lesson; week: number } | null>(null);
+const {
+  weekStart: changingWeekStart,
+  scheduledLesson: changingLesson,
+  scheduledDayHeading: changingDayHeading,
+  existingChange: changingExistingChange,
+} = useScheduleLessonChange(
+  schedule,
+  () => changing.value?.lesson ?? null,
+  () => changing.value?.week ?? shownWeek.value,
+);
+
+/** As on the lesson's page, only once the week's changes are known. */
+const changeLessonIn = (week: number) => (lesson: Lesson) => {
+  if (!substitutionsLoadedFor(week)) return;
+  changing.value = { lesson, week };
+};
+
 // Notes name the lesson as the weekly schedule holds it, on the day it took
 // place.
 const { notes } = useNoteLibrary(groupId);
@@ -752,11 +784,23 @@ const skeletonRows = computed(() =>
             :get-display-name="getDisplayName"
             :lesson-route="lessonRouteIn(week)"
             :lesson-has-notes="lessonHasNotesIn(week)"
+            :has-context-menu="canManageScheduleChanges"
             :time="layout.differingTimeOf(lessons)"
             :style="layout.groupStyle(lessons, column)"
+            @contextmenu-lesson="changeLessonIn(week)"
           />
         </template>
       </ScheduleGrid>
     </div>
+
+    <ScheduleChangeModal
+      v-if="canManageScheduleChanges"
+      :lesson="changingLesson"
+      :change="changingExistingChange"
+      :week-start="changingWeekStart"
+      :day-label="changingDayHeading"
+      @close="changing = null"
+      @saved="changing = null"
+    />
   </div>
 </template>
