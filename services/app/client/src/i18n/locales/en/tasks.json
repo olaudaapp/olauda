@@ -4,7 +4,7 @@
     "description": "Assignments and exams"
   },
   "count": "{count} task | {count} tasks",
-  "open_count": "No open tasks | {count} open task | {count} open tasks",
+  "open_count": "No open assignments | {count} open assignment | {count} open assignments",
   "open_count_short": "{count} open",
   "exam_count": "Exam | {count} exams",
   "types": {

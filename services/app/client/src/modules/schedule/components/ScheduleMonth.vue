@@ -52,21 +52,21 @@ const labelListFormat = computed(
   () => new Intl.ListFormat(locale.value, { style: 'narrow', type: 'unit' }),
 );
 
-/** Below a date, its open assignments, then its exams; each only if any. */
+/** Below a date, its exams, then its open assignments; each only if any. */
 function taskLabelsOf(iso: string) {
   const counts = props.openTasksOn(iso);
   const labels: string[] = [];
   if (!counts) return labels;
+  if (counts.exams > 0) labels.push(t('tasks.exam_count', counts.exams));
   if (counts.assignments > 0) {
     labels.push(t('tasks.open_count_short', counts.assignments));
   }
-  if (counts.exams > 0) labels.push(t('tasks.exam_count', counts.exams));
   return labels;
 }
 
 /**
  * Visible labels below a date: the holiday's name on the first day of each
- * connected holiday band in a row, followed by its open tasks and exams.
+ * connected holiday band in a row, followed by its exams and open assignments.
  */
 function dayLabelsOf(iso: string) {
   const holiday = holidaysByDate.value.get(iso);
