@@ -6,21 +6,68 @@ const rootRef = ref<HTMLElement | null>(null);
 const { revealed } = useReveal(rootRef);
 
 const scope = ref<'mine' | 'all'>('mine');
-const hideCompleted = ref(false);
+// On from the start, so checking a task off shows it leaving the list, as it does in the app.
+const hideCompleted = ref(true);
 
 const scopeOptions = computed(() => [
   { value: 'mine' as const, label: t('home.tasks.scope_mine') },
   { value: 'all' as const, label: t('home.tasks.scope_all') },
 ]);
 
-const taskState = reactive<
-  Record<'bio' | 'math' | 'german' | 'chem', { done: boolean; pinned: boolean }>
->({
+type TaskId = 'bio' | 'math' | 'german' | 'chem';
+
+const taskState = reactive<Record<TaskId, { done: boolean; pinned: boolean }>>({
   bio: { done: false, pinned: true },
   math: { done: false, pinned: false },
   german: { done: true, pinned: false },
   chem: { done: false, pinned: false },
 });
+
+/** Checked while completed tasks are hidden, but still showing their tick before they leave. */
+const leavingSoon = reactive(new Set<TaskId>());
+/** Leave the list by folding away; anything else (a filter change) leaves at once. */
+const collapsing = new Set<string>();
+const dismissTimers = new Map<TaskId, ReturnType<typeof setTimeout>>();
+
+function cancelDismissal(id: TaskId) {
+  clearTimeout(dismissTimers.get(id));
+  dismissTimers.delete(id);
+  leavingSoon.delete(id);
+}
+
+function toggleDone(id: TaskId) {
+  const state = taskState[id];
+  state.done = !state.done;
+  cancelDismissal(id);
+  if (!state.done || !hideCompleted.value) return;
+
+  leavingSoon.add(id);
+  dismissTimers.set(
+    id,
+    setTimeout(() => {
+      dismissTimers.delete(id);
+      collapsing.add(id);
+      leavingSoon.delete(id);
+    }, CHECK_DISMISS_DELAY_MS),
+  );
+}
+
+function leaveTask(el: Element, done: () => void) {
+  const id = el instanceof HTMLElement ? el.dataset.taskId : undefined;
+  if (id && collapsing.delete(id)) collapseHeight(el, done);
+  else done();
+}
+
+watch(hideCompleted, () => {
+  for (const id of [...dismissTimers.keys()]) cancelDismissal(id);
+  collapsing.clear();
+});
+onBeforeUnmount(() => {
+  for (const id of [...dismissTimers.keys()]) cancelDismissal(id);
+});
+
+/** The card below the first steps into its place; its gap closes on the collapse's curve. */
+const rowSpacingTransition = collapseTransition('margin-top');
 
 const tasks = computed(() => {
   const list = [
@@ -67,7 +114,7 @@ const tasks = computed(() => {
 
   return list
     .filter((item) => (scope.value === 'all' ? true : item.isMine))
-    .filter((item) => (hideCompleted.value ? !taskState[item.id].done : true))
+    .filter((item) => !hideCompleted.value || !taskState[item.id].done || leavingSoon.has(item.id))
     .sort((a, b) => Number(taskState[b.id].pinned) - Number(taskState[a.id].pinned));
 });
 </script>
@@ -109,16 +156,15 @@ const tasks = computed(() => {
           </button>
         </div>
 
-        <div class="flex flex-col gap-2.5">
+        <TransitionGroup tag="div" class="flex flex-col" :css="false" @leave="leaveTask">
+          <!-- Spaced by margin, not gap, so a leaving card takes its gap along as it folds away -->
           <div
             v-for="task in tasks"
             :key="task.id"
-            class="rounded-2xl border p-4 transition-colors"
-            :class="
-              task.isExam
-                ? 'border-ghost-border bg-surface-subtle'
-                : 'border-ghost-border bg-surface'
-            "
+            :data-task-id="task.id"
+            class="mt-2.5 rounded-2xl border border-ghost-border p-4 first:mt-0"
+            :class="task.isExam ? 'bg-surface-subtle' : 'bg-surface'"
+            :style="{ transition: rowSpacingTransition }"
           >
             <div class="flex items-start gap-3">
               <button
@@ -126,12 +172,12 @@ const tasks = computed(() => {
                 class="mt-0.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors"
                 :class="
                   taskState[task.id].done
-                    ? 'border-success bg-success text-white'
+                    ? 'border-action bg-action text-on-action'
                     : 'border-ghost-border bg-surface hover:border-on-ghost'
                 "
                 :aria-label="task.title"
                 :aria-pressed="taskState[task.id].done"
-                @click="taskState[task.id].done = !taskState[task.id].done"
+                @click="toggleDone(task.id)"
               >
                 <Check v-if="taskState[task.id].done" :size="12" aria-hidden="true" />
               </button>
@@ -179,12 +225,7 @@ const tasks = computed(() => {
                   </div>
                 </div>
 
-                <p
-                  class="mt-1.5 text-sm font-bold transition-colors"
-                  :class="
-                    taskState[task.id].done ? 'text-on-ghost-subtle line-through' : 'text-on-ghost'
-                  "
-                >
+                <p class="mt-1.5 text-sm font-bold text-on-ghost">
                   {{ task.title }}
                 </p>
 
@@ -218,7 +259,7 @@ const tasks = computed(() => {
               </div>
             </div>
           </div>
-        </div>
+        </TransitionGroup>
       </div>
 
       <!-- Narrative -->

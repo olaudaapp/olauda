@@ -5,7 +5,6 @@ import {
   Check,
   FileText,
   ListTodo,
-  MessageSquare,
   NotebookText,
   Pin,
 } from '@lucide/vue';
@@ -14,7 +13,22 @@ const { t } = useI18n();
 
 const mode = ref<'olauda' | 'chat'>('olauda');
 const worksheetDone = ref(false);
+const worksheetShown = ref(true);
 const highlightBioNote = ref(false);
+
+const { start: dismissWorksheetLater, stop: keepWorksheet } = useTimeoutFn(
+  () => {
+    worksheetShown.value = false;
+  },
+  CHECK_DISMISS_DELAY_MS,
+  { immediate: false },
+);
+
+function toggleWorksheet() {
+  worksheetDone.value = !worksheetDone.value;
+  if (worksheetDone.value) dismissWorksheetLater();
+  else keepWorksheet();
+}
 
 const modeOptions = computed(() => [
   { value: 'olauda' as const, label: t('home.chaos.mode_olauda') },
@@ -186,7 +200,7 @@ const chatMessages = computed(() => [
                 </span>
               </div>
 
-              <div class="mt-4 flex flex-col gap-2.5">
+              <div class="mt-4 flex flex-col">
                 <!-- Pinned Exam -->
                 <div class="rounded-xl border border-ghost-border bg-surface-subtle p-3.5">
                   <div class="flex items-center justify-between gap-2">
@@ -220,36 +234,35 @@ const chatMessages = computed(() => [
                   </button>
                 </div>
 
-                <!-- Checkable Homework -->
-                <button
-                  type="button"
-                  class="flex w-full cursor-pointer items-start gap-3 rounded-xl border border-ghost-border p-3.5 text-left transition-colors hover:bg-surface-subtle"
-                  :aria-pressed="worksheetDone"
-                  @click="worksheetDone = !worksheetDone"
-                >
-                  <span
-                    class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors"
-                    :class="
-                      worksheetDone
-                        ? 'border-action bg-action text-on-action'
-                        : 'border-ghost-border bg-surface'
-                    "
+                <!-- Checkable Homework: the card itself folds, its gap (a margin) with it -->
+                <Transition :css="false" @leave="collapseHeight">
+                  <button
+                    v-if="worksheetShown"
+                    type="button"
+                    class="mt-2.5 flex w-full cursor-pointer items-start gap-3 rounded-xl border border-ghost-border p-3.5 text-left transition-colors hover:bg-surface-subtle"
+                    :aria-pressed="worksheetDone"
+                    @click="toggleWorksheet"
                   >
-                    <Check v-if="worksheetDone" :size="12" aria-hidden="true" />
-                  </span>
-                  <div class="min-w-0 flex-1">
-                    <p class="text-on-ghost text-sm font-semibold transition-colors">
-                      {{ t('home.chaos.olauda.homework_title') }}
-                    </p>
-                    <p class="mt-0.5 text-xs text-on-ghost-muted">
-                      {{
+                    <span
+                      class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors"
+                      :class="
                         worksheetDone
-                          ? t('home.chaos.olauda.homework_done')
-                          : t('home.chaos.olauda.homework_meta')
-                      }}
-                    </p>
-                  </div>
-                </button>
+                          ? 'border-action bg-action text-on-action'
+                          : 'border-ghost-border bg-surface'
+                      "
+                    >
+                      <Check v-if="worksheetDone" :size="12" aria-hidden="true" />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold text-on-ghost">
+                        {{ t('home.chaos.olauda.homework_title') }}
+                      </p>
+                      <p class="mt-0.5 text-xs text-on-ghost-muted">
+                        {{ t('home.chaos.olauda.homework_meta') }}
+                      </p>
+                    </div>
+                  </button>
+                </Transition>
               </div>
             </div>
 
@@ -390,11 +403,15 @@ const chatMessages = computed(() => [
         >
           <div class="flex items-center justify-between border-b border-ghost-border pb-3">
             <div class="flex items-center gap-2.5">
-              <span
-                class="inline-flex size-8 items-center justify-center rounded-full bg-surface-raised text-on-ghost"
-              >
-                <MessageSquare :size="15" aria-hidden="true" />
-              </span>
+              <!-- Placeholder group photo: CC0, "Group Photograph of Students Celebrating
+                   International Peace Day at GSU 2026" by Umar Parouq, Wikimedia Commons -->
+              <img
+                src="/images/chat-group.jpg"
+                alt=""
+                width="32"
+                height="32"
+                class="size-8 shrink-0 rounded-full bg-surface-raised object-cover"
+              />
               <div>
                 <p class="text-sm font-bold text-on-ghost">
                   {{ t('home.chaos.chat.group_name') }}
@@ -428,18 +445,27 @@ const chatMessages = computed(() => [
             >
               <div
                 class="max-w-[85%] rounded-2xl px-3.5 py-2 text-sm"
-                :class="[
+                :class="
                   msg.mine
-                    ? 'rounded-br-sm border border-accent/25 bg-accent-soft text-on-ghost'
-                    : 'rounded-bl-sm border border-ghost-border bg-surface-subtle text-on-ghost',
-                  msg.muted ? 'opacity-65' : '',
-                ]"
+                    ? 'rounded-br-sm bg-accent text-on-accent'
+                    : [
+                        'rounded-bl-sm bg-surface-raised',
+                        msg.muted ? 'text-on-ghost-subtle' : 'text-on-ghost',
+                      ]
+                "
               >
-                <div class="flex items-baseline justify-between gap-4">
-                  <span class="text-[0.6875rem] font-semibold text-on-ghost-muted">
+                <div
+                  class="flex items-baseline gap-4"
+                  :class="msg.mine ? 'justify-end' : 'justify-between'"
+                >
+                  <span v-if="!msg.mine" class="text-[0.6875rem] font-semibold text-on-ghost-muted">
                     {{ msg.sender }}
                   </span>
-                  <span class="text-[0.625rem] text-on-ghost-subtle tabular">{{ msg.time }}</span>
+                  <span
+                    class="text-[0.625rem] tabular"
+                    :class="msg.mine ? 'text-on-accent/70' : 'text-on-ghost-subtle'"
+                    >{{ msg.time }}</span
+                  >
                 </div>
                 <p class="mt-0.5 leading-snug">{{ msg.text }}</p>
               </div>
