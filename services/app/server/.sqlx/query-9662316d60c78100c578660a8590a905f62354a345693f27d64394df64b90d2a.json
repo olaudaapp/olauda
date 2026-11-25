@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.type AS \"type: ItemType\", i.title, i.subject_id, i.course_id,\n                      COALESCE(s.name, i.custom_subject) as \"subject_name!\", c.name as \"course_name?\",\n                      COALESCE(i.description, '') AS \"description!\", i.due_date AS \"due_date!\",\n                      i.created_by AS \"created_by?: Uuid\", COALESCE(i.editor_note, '') AS \"editor_note!\",\n                      i.created_at, i.updated_at,\n                      u.email as \"creator_email?: String\",\n                      (\n                          i.subject_id IS NULL\n                          OR s.category = 'core'\n                          OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = i.subject_id)\n                          OR EXISTS (\n                              SELECT 1 FROM user_courses uc\n                              WHERE uc.user_id = $3\n                                AND uc.subject_id = i.subject_id\n                                AND (i.course_id IS NULL OR uc.course_id = i.course_id)\n                          )\n                      ) as \"takes_course!\"\n               FROM items i\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               LEFT JOIN users u ON u.id = i.created_by\n               WHERE i.id = $1 AND i.tenant_id = $2",
+  "query": "SELECT i.id, i.type AS \"type: ItemType\", i.tag AS \"tag: ItemTag\", i.title,\n                      i.subject_id, i.course_id,\n                      COALESCE(s.name, i.custom_subject) as \"subject_name!\", c.name as \"course_name?\",\n                      COALESCE(i.description, '') AS \"description!\", i.due_date AS \"due_date!\",\n                      i.created_by AS \"created_by?: Uuid\", COALESCE(i.editor_note, '') AS \"editor_note!\",\n                      i.created_at, i.updated_at,\n                      u.email as \"creator_email?: String\",\n                      (\n                          i.subject_id IS NULL\n                          OR s.category = 'core'\n                          OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = i.subject_id)\n                          OR EXISTS (\n                              SELECT 1 FROM user_courses uc\n                              WHERE uc.user_id = $3\n                                AND uc.subject_id = i.subject_id\n                                AND (i.course_id IS NULL OR uc.course_id = i.course_id)\n                          )\n                      ) as \"takes_course!\"\n               FROM items i\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               LEFT JOIN users u ON u.id = i.created_by\n               WHERE i.id = $1 AND i.tenant_id = $2",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,17 @@
       },
       {
         "ordinal": 2,
+        "name": "tag: ItemTag",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "tag"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "title",
         "type_info": "Text",
         "origin": {
@@ -37,7 +48,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "subject_id",
         "type_info": "Uuid",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "course_id",
         "type_info": "Uuid",
         "origin": {
@@ -59,13 +70,13 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "subject_name!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "course_name?",
         "type_info": "Text",
         "origin": {
@@ -76,13 +87,13 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "description!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "due_date!",
         "type_info": "Timestamptz",
         "origin": {
@@ -93,7 +104,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "created_by?: Uuid",
         "type_info": "Uuid",
         "origin": {
@@ -104,13 +115,13 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "editor_note!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -121,7 +132,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -132,7 +143,7 @@
         }
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "creator_email?: String",
         "type_info": "Text",
         "origin": {
@@ -143,7 +154,7 @@
         }
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "takes_course!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -159,6 +170,7 @@
     "nullable": [
       false,
       false,
+      true,
       false,
       true,
       true,
@@ -174,5 +186,5 @@
       null
     ]
   },
-  "hash": "3f63602892b31577faaf2b8af5c5c30482489a63ce753f47f3f1849d53305016"
+  "hash": "9662316d60c78100c578660a8590a905f62354a345693f27d64394df64b90d2a"
 }

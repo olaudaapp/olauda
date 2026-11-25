@@ -205,8 +205,8 @@ impl Tools<'_> {
             ),
             self.subject_names(),
             self.locale(),
-            self.tasks_of(group.tenant_id, false, None),
-            self.tasks_of(group.tenant_id, true, None),
+            self.tasks_of(group.tenant_id, false, None, None),
+            self.tasks_of(group.tenant_id, true, None, None),
         )?;
         let (holidays, holidays_unknown) =
             match self.holidays_between(group.tenant_id, first, last).await {

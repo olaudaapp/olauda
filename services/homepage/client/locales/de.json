@@ -178,7 +178,7 @@
     "tasks": {
       "eyebrow": "Aufgaben",
       "title": "Für alle eingetragen. Für dich abgehakt.",
-      "lede": "Hausaufgaben, Dalton-Aufgaben und Prüfungen stehen in einer klaren Liste. Eine Person trägt sie mit Dateien ein – du hakst für dich ab, heftest Wichtiges an oder archivierst erledigte Aufgaben.",
+      "lede": "Aufträge und Prüfungen stehen in einer klaren Liste – mit Tags wie Hausaufgabe, Dalton, Test oder Präsentation. Eine Person trägt sie mit Dateien ein – du hakst für dich ab, heftest Wichtiges an oder archivierst erledigte Aufgaben.",
       "feature_1_title": "Duplikatwarnung statt Doppel-Einträge",
       "feature_1_body": "Steht Mathe für morgen schon drin, weist Olauda direkt beim Erstellen darauf hin.",
       "feature_2_title": "Tafelbilder, PDFs und Office-Dokumente",
@@ -426,8 +426,8 @@
         "body": "Ob tägliche Hausaufgabe, Dalton-Aufgabe oder Prüfung: Ein Eintrag gilt für den Kurs, während jede Person den eigenen Stand behält.",
         "items": [
           {
-            "title": "Hausaufgaben, Dalton und Prüfungen",
-            "detail": "Klare Typen trennen tägliche Übungen sauber von Dalton-Phasen und anstehenden Prüfungen."
+            "title": "Aufträge, Prüfungen und Tags",
+            "detail": "Trennt Aufträge sauber von Prüfungen und ordnet sie mit Tags wie Hausaufgabe, Dalton, Test oder Präsentation ein."
           },
           {
             "title": "Eigene Häkchen & Pins",

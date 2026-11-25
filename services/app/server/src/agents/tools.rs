@@ -34,7 +34,8 @@ use validator::Validate;
 
 /// What an assistant learns when it connects.
 pub const INSTRUCTIONS: &str = "Olauda organizes a school class or study group: its tasks \
-(homework, Dalton tasks and exams), its class notes, its weekly schedule and its announcements. \
+(assignments and exams, optionally tagged by kind such as homework, Dalton, test or presentation), \
+its class notes, its weekly schedule and its announcements. \
 Start with list_groups to find the group the user means; every other tool takes its id. For \
 what is on a day or week, get_day has lessons with their changes, holidays and the tasks due. \
 Dates are days in the group's time zone. Subject names are in the user's language. You act as \
@@ -179,10 +180,10 @@ impl Tool {
                 "The group's announcements, newest first, with whether the user has read each."
             }
             Self::CreateTask => {
-                "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Refused when the same kind of task exists for the subject on that day, unless allowDuplicate is set."
+                "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a tag matching the type. Refused when a duplicate exists for the subject on that day (same tag for assignments, any exam for exams), unless allowDuplicate is set."
             }
             Self::UpdateTask => {
-                "Changes the title, description or date of a task. Only the fields given change."
+                "Changes the title, tag, description or date of a task. Only the fields given change."
             }
             Self::SetTaskCompleted => {
                 "Checks a task off for the user, or marks it open again. Only the user's own state changes."

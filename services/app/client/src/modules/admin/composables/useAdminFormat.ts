@@ -1,5 +1,6 @@
 import { useI18n } from 'vue-i18n';
 import { formatSubjectDisplay } from '@/modules/courses/utils/subjectLabels';
+import { isValidTag } from '@/modules/tasks/utils/taskTags';
 
 export function useAdminFormat() {
   const i18n = useI18n();
@@ -8,10 +9,14 @@ export function useAdminFormat() {
   const te = (key: string) => i18n.te(key);
 
   const getTypeLabel = (type?: string | null) => {
-    if (type === 'homework') return t('tasks.types.homework');
-    if (type === 'dalton') return t('tasks.types.dalton');
+    if (type === 'assignment') return t('tasks.types.assignment');
     if (type === 'exam') return t('tasks.types.exam');
     return type ?? '';
+  };
+
+  const getTagLabel = (tag?: string | null) => {
+    if (isValidTag(tag)) return t(`tasks.tags.${tag}`);
+    return tag ?? '';
   };
 
   const getSubjectName = (subject?: string, course?: string | null) =>
@@ -34,5 +39,5 @@ export function useAdminFormat() {
         })
       : '';
 
-  return { getTypeLabel, getSubjectName, fmtDate, fmtDateTime };
+  return { getTypeLabel, getTagLabel, getSubjectName, fmtDate, fmtDateTime };
 }

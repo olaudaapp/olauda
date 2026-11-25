@@ -52,7 +52,7 @@ const labelListFormat = computed(
   () => new Intl.ListFormat(locale.value, { style: 'narrow', type: 'unit' }),
 );
 
-/** Below a date, its open homework and Dalton tasks, then its exams; each only if any. */
+/** Below a date, its open assignments, then its exams; each only if any. */
 function taskLabelsOf(iso: string) {
   const counts = props.openTasksOn(iso);
   const labels: string[] = [];

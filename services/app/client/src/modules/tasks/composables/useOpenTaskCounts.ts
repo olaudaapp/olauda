@@ -9,7 +9,7 @@ import {
   taskListQuery,
 } from '@/modules/tasks/utils/taskQueries';
 
-/** A school day's open tasks: homework and Dalton tasks apart from exams. */
+/** A school day's open tasks: assignments apart from exams. */
 export interface OpenTaskCounts {
   assignments: number;
   exams: number;

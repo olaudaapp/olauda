@@ -56,6 +56,7 @@ const {
   triggerFileDrop,
 } = provideTasks({
   tab: 'all',
+  tag: '',
   showOldEntries: false,
   subject: '',
   hideChecked: false,
@@ -77,14 +78,18 @@ const lessonTasks = computed(() => {
     (task) =>
       !dismissedItems.has(task.id) &&
       (props.lesson.isDalton
-        ? task.type === 'dalton'
+        ? task.type === 'assignment' && task.tag === 'dalton'
         : isDueInLesson(task, lessonOnDate, courses, timeZone)),
   );
 });
 
 function addTask() {
   if (props.lesson.isDalton) {
-    taskFormModal.openNew(groupId, { type: 'dalton', local: true });
+    taskFormModal.openNew(groupId, {
+      type: 'assignment',
+      prefill: { tag: 'dalton' },
+      local: true,
+    });
     return;
   }
   taskFormModal.openNew(groupId, {
@@ -159,6 +164,7 @@ const {
               :class="{ 'animate-enter': isCardEntering(task.id) }"
               :item="task"
               :show-type="!lesson.isDalton"
+              :show-tag="!lesson.isDalton"
               :is-archive-view="showOldEntries"
               :is-checked="isChecked(task.id)"
               :is-pinned="isPinned(task.id)"

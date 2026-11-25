@@ -8,11 +8,12 @@ import {
 import type { TaskFilters } from './useTaskFilters';
 
 function listParams(
-  { tab, showOldEntries, subject, hideChecked }: TaskFilters,
+  { tab, tag, showOldEntries, subject, hideChecked }: TaskFilters,
   personalized: boolean,
 ): TaskListParams {
   return {
     type: tab === 'all' ? undefined : tab,
+    tag: tag || undefined,
     archived: showOldEntries,
     subjectId: subject || undefined,
     hideChecked,

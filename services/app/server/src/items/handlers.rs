@@ -42,6 +42,7 @@ pub async fn get_items(
             tc.user.user_id,
             GetItemsFilter {
                 item_type: q.r#type,
+                tag: q.tag,
                 archived: q.archived,
                 subject_id: q.subject_id,
                 hide_checked: q.hide_checked,
@@ -73,8 +74,9 @@ pub async fn get_item_by_id(
     ))
 }
 
-/// Refused with `DUPLICATE_ITEM` while a task of the same type, subject and
-/// day exists, unless `confirmDuplicate` is set.
+/// Refused with `DUPLICATE_ITEM` while a matching task exists for the same
+/// subject and day (same tag for assignments; any exam for exams), unless
+/// `confirmDuplicate` is set.
 #[utoipa::path(
     post,
     path = "/items",

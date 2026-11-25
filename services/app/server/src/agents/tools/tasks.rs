@@ -4,11 +4,11 @@
 use super::{AgentFile, Done, Tools, agent_files, validated};
 use crate::{
     agents::subject_names::SubjectNames,
-    common::{content_actor::ContentActor, permission::Permission},
+    common::{content_actor::ContentActor, patch, permission::Permission},
     error::AppResult,
     items::{
         dto::{CreateItemDto, ItemDto, ItemSubjectDto, UpdateItemDto},
-        item_type::ItemType,
+        item_type::{ItemTag, ItemType},
         service::{GetItemsFilter, ItemsService},
     },
     user::{dto::VisibilityStatus, service::UserService},
@@ -26,9 +26,12 @@ pub struct ListTasksArgs {
     /// The archive of past and completed tasks instead of the current ones.
     #[serde(default)]
     pub archived: bool,
-    /// Every kind when left out.
+    /// Every type when left out.
     #[schema(inline)]
     pub r#type: Option<ItemType>,
+    /// Every tag when left out.
+    #[schema(inline)]
+    pub tag: Option<ItemTag>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -44,6 +47,9 @@ pub struct CreateTaskArgs {
     pub group_id: Uuid,
     #[schema(inline)]
     pub r#type: ItemType,
+    /// Optional sub-category matching `type`.
+    #[schema(inline)]
+    pub tag: Option<ItemTag>,
     /// At most 60 characters.
     pub title: String,
     pub subject_id: Uuid,
@@ -51,7 +57,7 @@ pub struct CreateTaskArgs {
     pub course_id: Option<Uuid>,
     /// At most 1000 characters.
     pub description: Option<String>,
-    /// The day the task is due, `YYYY-MM-DD`.
+    /// The day the task is due (or the exam date), `YYYY-MM-DD`.
     pub due_date: NaiveDate,
     #[serde(default)]
     pub allow_duplicate: bool,
@@ -63,6 +69,10 @@ pub struct UpdateTaskArgs {
     pub group_id: Uuid,
     pub task_id: Uuid,
     pub title: Option<String>,
+    /// `null` clears the tag.
+    #[serde(default, deserialize_with = "patch::nullable")]
+    #[schema(inline, value_type = Option<ItemTag>)]
+    pub tag: Option<Option<ItemTag>>,
     pub description: Option<String>,
     /// `YYYY-MM-DD`
     pub due_date: Option<NaiveDate>,
@@ -99,6 +109,7 @@ pub struct SetTaskArchivedArgs {
 pub(super) struct AgentTask {
     pub id: Uuid,
     pub r#type: ItemType,
+    pub tag: Option<ItemTag>,
     pub title: String,
     pub subject: String,
     pub course: Option<String>,
@@ -141,6 +152,7 @@ impl TaskMarks {
             archived_by_user: self.archived.contains(&item.id),
             id: item.id,
             r#type: item.r#type,
+            tag: item.tag,
             title: item.title,
             subject: names.subject(&item.subject_name),
             course: item
@@ -177,6 +189,7 @@ impl Tools<'_> {
         group_id: Uuid,
         archived: bool,
         item_type: Option<ItemType>,
+        tag: Option<ItemTag>,
     ) -> AppResult<Vec<AgentTask>> {
         let items = ItemsService::from_state(self.state);
         let (list, marks, names) = tokio::try_join!(
@@ -185,6 +198,7 @@ impl Tools<'_> {
                 self.user_id(),
                 GetItemsFilter {
                     item_type,
+                    tag,
                     archived,
                     subject_id: None,
                     hide_checked: false,
@@ -216,7 +230,7 @@ impl Tools<'_> {
 
     pub(super) async fn list_tasks(&self, args: ListTasksArgs) -> AppResult<Vec<AgentTask>> {
         let group = self.group(args.group_id).await?;
-        self.tasks_of(group.tenant_id, args.archived, args.r#type)
+        self.tasks_of(group.tenant_id, args.archived, args.r#type, args.tag)
             .await
     }
 
@@ -246,6 +260,7 @@ impl Tools<'_> {
         group.require(Permission::CreateItems)?;
         let dto = CreateItemDto {
             r#type: args.r#type,
+            tag: args.tag,
             title: args.title,
             subject: ItemSubjectDto::Group {
                 subject_id: args.subject_id,
@@ -272,6 +287,7 @@ impl Tools<'_> {
         };
         let dto = UpdateItemDto {
             title: args.title,
+            tag: args.tag,
             subject: None,
             description: args.description,
             due_date,
@@ -348,6 +364,7 @@ impl Tools<'_> {
                 user_id,
                 GetItemsFilter {
                     item_type: None,
+                    tag: None,
                     archived: true,
                     subject_id: None,
                     hide_checked: false,

@@ -62,7 +62,7 @@ describe('examToStudyFor', () => {
       [
         task('past', new Date(2026, 10, 23)),
         task('checked', new Date(2026, 10, 25)),
-        task('homework', new Date(2026, 10, 25), 'homework'),
+        task('assignment', new Date(2026, 10, 25), 'assignment'),
         task('open', new Date(2026, 10, 30)),
       ],
       (id) => id === 'checked',

@@ -178,7 +178,7 @@
     "tasks": {
       "eyebrow": "Tasks",
       "title": "Shared by the class. Tracked for yourself.",
-      "lede": "Homework, Dalton assignments, and exams live in one structured list. One person adds a task with files; everyone checks it off, pins priorities, or archives it at their own pace.",
+      "lede": "Assignments and exams live in one structured list, tagged as homework, Dalton, test, presentation, and more. One person adds a task with files; everyone checks it off, pins priorities, or archives it at their own pace.",
       "feature_1_title": "Duplicate warnings before clutter starts",
       "feature_1_body": "If someone already entered tomorrow’s Math homework, Olauda flags it before a second copy appears.",
       "feature_2_title": "Board photos, PDFs, and Office slides",
@@ -426,8 +426,8 @@
         "body": "Whether it’s daily homework, Dalton self-study, or a major exam, one entry serves the whole course while everyone manages their own progress.",
         "items": [
           {
-            "title": "Homework, Dalton, and Exams",
-            "detail": "Distinct task types keep daily exercises separate from Dalton assignments and upcoming exams."
+            "title": "Assignments, exams, and tags",
+            "detail": "Keep assignments and exams apart, and tag them by kind—such as homework, Dalton, test, or presentation."
           },
           {
             "title": "Personal checkmarks & pins",

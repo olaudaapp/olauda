@@ -1,16 +1,27 @@
 {
   "list": {
     "title": "Tasks",
-    "description": "Homework, Dalton tasks, and exams"
+    "description": "Assignments and exams"
   },
   "count": "{count} task | {count} tasks",
   "open_count": "No open tasks | {count} open task | {count} open tasks",
   "open_count_short": "{count} open",
   "exam_count": "Exam | {count} exams",
   "types": {
+    "assignment": "Assignment",
+    "exam": "Exam"
+  },
+  "tags": {
     "homework": "Homework",
     "dalton": "Dalton",
-    "exam": "Exam"
+    "project": "Project",
+    "submission": "Submission",
+    "preparation": "Preparation",
+    "written_exam": "Written Exam",
+    "test": "Test",
+    "oral_exam": "Oral Exam",
+    "presentation": "Presentation",
+    "practical_exam": "Practical Exam"
   },
   "sections": {
     "pinned": "Pinned",
@@ -28,10 +39,10 @@
     "title_active": "Filter (On)",
     "types": {
       "all": "All types",
-      "homework": "Homework",
-      "dalton": "Dalton",
+      "assignment": "Assignments",
       "exam": "Exams"
     },
+    "all_tags": "All tags",
     "all_subjects": "All subjects",
     "archive": "Archive",
     "hide_completed": "Hide Completed"
@@ -39,10 +50,12 @@
   "fields": {
     "title": "Title",
     "type": "Type",
+    "tag": "Tag",
     "subject": "Subject",
     "custom_subject": "Custom Subject",
     "course": "Course",
     "due_date": "Due Date",
+    "date": "Date",
     "description": "Description",
     "files": "Files"
   },
@@ -94,7 +107,9 @@
   },
   "confirm_duplicate": {
     "title": "Task Already Exists?",
-    "description": "There’s already a {type} entry for {subject} on {date}. Could this be the same task?"
+    "description": "There’s already an assignment for {subject} on {date}. Could this be the same task?",
+    "description_tagged": "There’s already an assignment tagged “{tag}” for {subject} on {date}. Could this be the same task?",
+    "description_exam": "There’s already an exam for {subject} on {date}. Could this be the same task?"
   },
   "confirm_delete": {
     "title": "Delete Task?",
@@ -114,11 +129,11 @@
     "sections": [
       {
         "title": "Tasks",
-        "description": "Everyone in your group can add homework, Dalton tasks, and exams, unless the group’s permissions say otherwise. All members see every task, so you keep track together."
+        "description": "Everyone in your group can add assignments and exams, unless the group’s permissions say otherwise. All members see every task, so you keep track together."
       },
       {
         "title": "Adding Tasks",
-        "description": "Select <strong>+</strong>, choose the type, and enter a title, subject, and due date. Add a description or files like board photos, solutions, or study sheets if you like. Images, PDFs, and Office files are supported."
+        "description": "Select <strong>+</strong>, choose the type, and enter a title, subject, and date. You can also choose a tag, add a description, or attach files like board photos, solutions, or study sheets. Images, PDFs, and Office files are supported."
       },
       {
         "title": "Adding Files",
@@ -185,6 +200,8 @@
     "custom_subject_too_long": "The subject can have at most {max} characters.",
     "due_date_too_early": "The due date is too far in the past.",
     "due_date_too_late": "The due date is too far in the future.",
+    "date_too_early": "The date is too far in the past.",
+    "date_too_late": "The date is too far in the future.",
     "file_too_large": "“{name}” is too large. Files can be at most {max} MB. Nothing was uploaded.",
     "file_unsupported": "This kind of file can’t be uploaded. Use images, PDFs, or Word, PowerPoint, or Excel files.",
     "upload_unavailable": "A file is no longer available. Add it again.",

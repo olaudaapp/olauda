@@ -24,17 +24,21 @@ import TaskSwipeActions from './TaskSwipeActions.vue';
 import TaskMenu from './TaskMenu.vue';
 import TaskMeta from './TaskMeta.vue';
 
-const props = defineProps<{
-  item: Task;
-  showType: boolean;
-  isArchiveView: boolean;
-  isChecked: boolean;
-  isPinned: boolean;
-  isMenuOpen: boolean;
-  canCheck: boolean;
-  canAttachFiles: boolean;
-  canDelete: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    item: Task;
+    showType: boolean;
+    showTag?: boolean;
+    isArchiveView: boolean;
+    isChecked: boolean;
+    isPinned: boolean;
+    isMenuOpen: boolean;
+    canCheck: boolean;
+    canAttachFiles: boolean;
+    canDelete: boolean;
+  }>(),
+  { showTag: true },
+);
 
 const emit = defineEmits<{
   (e: 'toggle-check'): void;
@@ -229,7 +233,12 @@ function runSecondarySwipeAction(event: MouseEvent) {
               />
             </div>
 
-            <TaskMeta :item="item" :group-id="groupId" :show-type="showType" />
+            <TaskMeta
+              :item="item"
+              :group-id="groupId"
+              :show-type="showType"
+              :show-tag="showTag"
+            />
           </div>
         </div>
 
