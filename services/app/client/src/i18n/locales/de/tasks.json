@@ -4,7 +4,7 @@
     "description": "Aufträge und Prüfungen"
   },
   "count": "{count} Aufgabe | {count} Aufgaben",
-  "open_count": "Keine offenen Aufgaben | {count} offene Aufgabe | {count} offene Aufgaben",
+  "open_count": "Keine offenen Aufträge | {count} offener Auftrag | {count} offene Aufträge",
   "open_count_short": "{count} offen",
   "exam_count": "Prüfung | {count} Prüfungen",
   "types": {

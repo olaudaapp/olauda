@@ -165,7 +165,7 @@ const { openTasksOn } = useOpenTaskCounts(groupId, isPersonalized);
 
 /**
  * Blank until the tasks have loaded, rather than claiming there are none;
- * then the open tasks, even none, and the exams if any.
+ * then the exams if any, and the open assignments, even none.
  */
 const openTasksOf = (day: number, week: number) => {
   const date = isoDate(dateOfPage(pageOf(week, days.indexOf(day))));
@@ -173,7 +173,7 @@ const openTasksOf = (day: number, week: number) => {
   if (!counts) return [];
   const assignments = t('tasks.open_count', counts.assignments);
   return counts.exams > 0
-    ? [assignments, t('tasks.exam_count', counts.exams)]
+    ? [t('tasks.exam_count', counts.exams), assignments]
     : [assignments];
 };
 
