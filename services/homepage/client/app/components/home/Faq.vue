@@ -12,6 +12,9 @@ interface RawFaqItem {
 const { t, tm, rt } = useI18n();
 const rootRef = ref<HTMLElement | null>(null);
 const { revealed } = useReveal(rootRef);
+const { isOpen, toggle, sync } = useAnimatedDetails();
+/** The icon turns on the same curve as the answer's height. */
+const iconTransition = ['rotate', 'color'].map(collapseTransition).join(', ');
 
 const items = computed(() =>
   (tm('home.faq.items') as RawFaqItem[]).map((item) => ({
@@ -43,21 +46,27 @@ const items = computed(() =>
         <details
           v-for="item in items"
           :key="item.q"
-          class="group border-b border-ghost-border py-5"
+          class="border-b border-ghost-border py-5"
+          @toggle="sync($event, item.q)"
         >
           <summary
             class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-bold text-on-ghost [&::-webkit-details-marker]:hidden"
+            @click="toggle($event, item.q)"
           >
             <span>{{ item.q }}</span>
             <span
-              class="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-ghost-border text-on-ghost-muted transition-transform duration-200 group-open:rotate-45 group-open:text-on-ghost"
+              class="inline-flex shrink-0"
+              :class="isOpen(item.q) ? 'rotate-45 text-on-ghost' : 'text-on-ghost-muted'"
+              :style="{ transition: iconTransition }"
             >
-              <Plus :size="15" aria-hidden="true" />
+              <Plus :size="20" aria-hidden="true" />
             </span>
           </summary>
-          <p class="mt-3 max-w-prose text-sm leading-relaxed text-on-ghost-muted">
-            {{ item.a }}
-          </p>
+          <div data-details-content class="overflow-hidden">
+            <p class="max-w-prose pt-3 text-sm leading-relaxed text-on-ghost-muted">
+              {{ item.a }}
+            </p>
+          </div>
         </details>
       </div>
     </div>
