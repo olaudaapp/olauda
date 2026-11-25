@@ -157,7 +157,7 @@ const {
           <template v-for="(task, index) in lessonTasks" :key="task.id">
             <div
               v-if="index > 0"
-              class="separator ml-11.5 md:ml-10.5 mr-4"
+              class="separator ml-12 md:ml-11 mr-4"
               :class="{ 'animate-enter': isCardEntering(task.id) }"
             ></div>
             <TaskCard
