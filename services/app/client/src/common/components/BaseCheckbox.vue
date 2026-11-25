@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { Check } from '@lucide/vue';
 import { haptic } from '@/common/utils/haptics';
 
@@ -17,15 +18,15 @@ withDefaults(
 
 const sizeClasses = {
   md: {
-    box: 'size-4.5 rounded-sm border-2',
-    fill: 'inset-0 rounded-[1px]',
+    box: 'size-4.5 border-2',
+    fill: '-inset-0.25',
     hover: 'size-8.5',
-    check: 'size-4',
-    checkStroke: 3,
+    check: 'size-3',
+    checkStroke: 3.5,
   },
   lg: {
-    box: 'size-6 rounded-full border-3',
-    fill: '-inset-0.5 rounded-full checkbox-bg-clip-round',
+    box: 'size-6 border-3',
+    fill: '-inset-0.5',
     hover: 'size-10',
     check: 'size-4',
     checkStroke: 3,
@@ -37,7 +38,32 @@ const emit = defineEmits<{
   (e: 'change', event: Event): void;
 }>();
 
+const isPressed = ref(false);
+
+function onPointerDown(event: PointerEvent) {
+  if (event.button !== 0) return;
+  if ((event.target as HTMLElement).closest('a')) return;
+  isPressed.value = true;
+}
+
+function releasePress() {
+  isPressed.value = false;
+}
+
+function onKeyDown(event: KeyboardEvent) {
+  if (event.key === ' ') {
+    isPressed.value = true;
+  }
+}
+
+function onKeyUp(event: KeyboardEvent) {
+  if (event.key === ' ') {
+    isPressed.value = false;
+  }
+}
+
 function handleChange(event: Event) {
+  isPressed.value = false;
   const target = event.target as HTMLInputElement;
   haptic(target.checked ? 'toggleOn' : 'toggleOff');
   emit('update:modelValue', target.checked);
@@ -55,16 +81,26 @@ function handleLabelClick(event: MouseEvent) {
 <template>
   <label
     class="group inline-flex items-start gap-2 cursor-pointer select-none relative z-0"
-    :class="{ 'checkbox-checked': modelValue || checked }"
+    :class="{
+      'checkbox-checked': modelValue || checked,
+      'checkbox-pressed': isPressed,
+    }"
+    @pointerdown="onPointerDown"
+    @pointerup="releasePress"
+    @pointercancel="releasePress"
+    @pointerleave="releasePress"
   >
     <input
       type="checkbox"
       class="peer sr-only"
       :checked="modelValue || checked"
       @change="handleChange"
+      @keydown="onKeyDown"
+      @keyup="onKeyUp"
+      @blur="releasePress"
     />
     <span
-      class="relative shrink-0 touch-target after:min-w-12 after:min-h-12 border-on-ghost-muted inline-flex items-center justify-center bg-transparent group-hover:border-action peer-checked:border-action transition-colors duration-300 ease-out"
+      class="checkbox-box relative shrink-0 touch-target after:min-w-12 after:min-h-12 rounded-full border-on-ghost-muted inline-flex items-center justify-center bg-transparent group-hover:border-action peer-checked:border-action peer-focus-visible:shadow-focus-ring"
       :class="sizeClasses[size].box"
       aria-hidden="true"
     >
@@ -73,7 +109,7 @@ function handleLabelClick(event: MouseEvent) {
         :class="sizeClasses[size].hover"
       ></span>
       <span
-        class="absolute bg-action flex items-center justify-center checkbox-bg-clip"
+        class="absolute rounded-full bg-action flex items-center justify-center checkbox-bg-clip"
         :class="sizeClasses[size].fill"
       >
         <Check

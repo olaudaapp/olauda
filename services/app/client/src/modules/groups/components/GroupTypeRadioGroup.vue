@@ -55,7 +55,7 @@ const groupTypeOptions = computed(() =>
           aria-hidden="true"
         >
           <span
-            class="absolute -inset-0.25 rounded-full bg-action flex items-center justify-center checkbox-bg-clip checkbox-bg-clip-round"
+            class="absolute -inset-0.25 rounded-full bg-action flex items-center justify-center checkbox-bg-clip"
           >
             <Check
               class="text-on-action check-animate"
