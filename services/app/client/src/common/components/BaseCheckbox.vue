@@ -18,11 +18,11 @@ withDefaults(
 
 const sizeClasses = {
   md: {
-    box: 'size-4.5 border-2',
+    box: 'size-5 border-2',
     fill: '-inset-0.25',
-    hover: 'size-8.5',
-    check: 'size-3',
-    checkStroke: 3.5,
+    hover: 'size-8',
+    check: 'size-3.5',
+    checkStroke: 3,
   },
   lg: {
     box: 'size-6 border-3',
@@ -38,32 +38,43 @@ const emit = defineEmits<{
   (e: 'change', event: Event): void;
 }>();
 
-const isPressed = ref(false);
+// Track pointer and keyboard presses separately: clicking a label while its
+// hidden input already has focus blurs the input on mousedown, which must not
+// clear an active pointer press.
+const pressedBy = ref<'pointer' | 'key' | null>(null);
 
 function onPointerDown(event: PointerEvent) {
   if (event.button !== 0) return;
-  if ((event.target as HTMLElement).closest('a')) return;
-  isPressed.value = true;
+  if ((event.target as Element).closest('a')) return;
+  pressedBy.value = 'pointer';
 }
 
-function releasePress() {
-  isPressed.value = false;
+function releasePointerPress() {
+  if (pressedBy.value === 'pointer') {
+    pressedBy.value = null;
+  }
 }
 
 function onKeyDown(event: KeyboardEvent) {
   if (event.key === ' ') {
-    isPressed.value = true;
+    pressedBy.value = 'key';
   }
 }
 
 function onKeyUp(event: KeyboardEvent) {
-  if (event.key === ' ') {
-    isPressed.value = false;
+  if (event.key === ' ' && pressedBy.value === 'key') {
+    pressedBy.value = null;
+  }
+}
+
+function onInputBlur() {
+  if (pressedBy.value === 'key') {
+    pressedBy.value = null;
   }
 }
 
 function handleChange(event: Event) {
-  isPressed.value = false;
+  pressedBy.value = null;
   const target = event.target as HTMLInputElement;
   haptic(target.checked ? 'toggleOn' : 'toggleOff');
   emit('update:modelValue', target.checked);
@@ -83,12 +94,12 @@ function handleLabelClick(event: MouseEvent) {
     class="group inline-flex items-start gap-2 cursor-pointer select-none relative z-0"
     :class="{
       'checkbox-checked': modelValue || checked,
-      'checkbox-pressed': isPressed,
+      'checkbox-pressed': pressedBy !== null,
     }"
     @pointerdown="onPointerDown"
-    @pointerup="releasePress"
-    @pointercancel="releasePress"
-    @pointerleave="releasePress"
+    @pointerup="releasePointerPress"
+    @pointercancel="releasePointerPress"
+    @pointerleave="releasePointerPress"
   >
     <input
       type="checkbox"
@@ -97,7 +108,7 @@ function handleLabelClick(event: MouseEvent) {
       @change="handleChange"
       @keydown="onKeyDown"
       @keyup="onKeyUp"
-      @blur="releasePress"
+      @blur="onInputBlur"
     />
     <span
       class="checkbox-box relative shrink-0 touch-target after:min-w-12 after:min-h-12 rounded-full border-on-ghost-muted inline-flex items-center justify-center bg-transparent group-hover:border-action peer-checked:border-action peer-focus-visible:shadow-focus-ring"
@@ -121,7 +132,7 @@ function handleLabelClick(event: MouseEvent) {
     </span>
     <span
       v-if="$slots.default"
-      class="text-sm/[18px] flex-1"
+      class="text-sm/5 flex-1"
       @click="handleLabelClick"
     >
       <slot></slot>
