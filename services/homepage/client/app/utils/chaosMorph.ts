@@ -187,6 +187,7 @@ export function relativeRect(el: HTMLElement, stageRect: DOMRect): MorphRect {
 
 export function measureMorphSnapshots(stageEl: HTMLElement): MorphActorSnapshot[] {
   const stageRect = stageEl.getBoundingClientRect();
+  const lateralScale = stageRect.width < 640 ? 0.28 : 1;
   const snapshots: MorphActorSnapshot[] = [];
 
   for (const meta of MORPH_CHOREOGRAPHY) {
@@ -203,7 +204,7 @@ export function measureMorphSnapshots(stageEl: HTMLElement): MorphActorSnapshot[
     const dstText = (dstEl.dataset.morphText ?? dstEl.textContent ?? '').trim();
     const startPoint = rectCenter(srcRect);
     const endPoint = rectCenter(dstRect);
-    const controlPoint = buildArcControlPoint(startPoint, endPoint, meta.arcBias);
+    const controlPoint = buildArcControlPoint(startPoint, endPoint, meta.arcBias * lateralScale);
 
     snapshots.push({
       id: meta.id,

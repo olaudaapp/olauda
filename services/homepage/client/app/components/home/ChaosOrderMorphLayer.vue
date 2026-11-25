@@ -200,15 +200,17 @@ const actorViews = computed<ComputedActorView[]>(() =>
 </script>
 
 <template>
-  <div class="pointer-events-none absolute inset-0 z-30 overflow-visible" aria-hidden="true">
-    <!-- Calm radial energy wave radiating from the CTA click origin -->
-    <div
-      class="chaos-wave-expand absolute size-[280px] rounded-full border border-accent/40 bg-radial from-accent/14 via-accent/4 to-transparent"
-      :style="{
-        left: `${waveOrigin.x}px`,
-        top: `${waveOrigin.y}px`,
-      }"
-    />
+  <div class="pointer-events-none absolute inset-0 z-30 overflow-x-clip" aria-hidden="true">
+    <!-- Clipped wrapper keeps the 2.5x radial wave from ever expanding mobile viewport scrollWidth -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div
+        class="chaos-wave-expand absolute size-[280px] rounded-full border border-accent/40 bg-radial from-accent/14 via-accent/4 to-transparent"
+        :style="{
+          left: `${waveOrigin.x}px`,
+          top: `${waveOrigin.y}px`,
+        }"
+      />
+    </div>
 
     <!-- Gossamer curved SVG flight trails (After Effects trim-paths feel) -->
     <svg class="absolute inset-0 size-full overflow-visible">

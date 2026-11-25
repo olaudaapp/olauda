@@ -4,7 +4,7 @@ const appLinks = useAppLinks();
 </script>
 
 <template>
-  <section class="pt-8 pb-14 md:pt-12 md:pb-20">
+  <section class="overflow-x-clip pt-8 pb-14 md:pt-12 md:pb-20">
     <div class="page">
       <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-7">
