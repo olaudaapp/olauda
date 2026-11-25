@@ -50,9 +50,8 @@
       "invite_hint": "Einladungslink von deiner Klasse bekommen? Einfach öffnen und beitreten."
     },
     "chaos": {
-      "switch_label": "Olauda und Klassenchat vergleichen",
-      "mode_olauda": "In Olauda",
-      "mode_chat": "Im Klassenchat",
+      "cta": "Zu Olauda wechseln",
+      "replay": "Animation wiederholen",
       "olauda": {
         "schedule_label": "Stundenplan",
         "lesson_1": "Deutsch",
@@ -63,7 +62,8 @@
         "free_period": "Freistunde",
         "tasks_label": "Aufgaben",
         "exam_title": "Genetik & Meiose",
-        "exam_meta": "Biologie LK · Do, 1.–2. Stunde",
+        "exam_course": "Biologie LK",
+        "exam_when": "Do, 1.–2. Std.",
         "exam_notes_link": "4 Notizen zum Lernen",
         "homework_title": "Arbeitsblatt S. 42, Nr. 1–4",
         "homework_meta": "Mathematik GK · Morgen",
@@ -76,16 +76,46 @@
       "chat": {
         "group_name": "Jahrgang 12 / 12b",
         "members_meta": "28 Mitglieder",
-        "unread_badge": "47 ungelesen",
-        "scroll_hint": "↑ 99+ Nachrichten weiter oben",
-        "m1": "warte wurde mathe in B204 verlegt oder war das gestern??",
-        "m2": "kann wer schnell das tafelbild von physik schicken pls",
-        "m3": "scroll mal so 40 nachrichten hoch iwer hat montag ein bild geschickt",
-        "m4": "schreiben wir bio am donnerstag oder freitag",
-        "m5": "glaub freitag oder?? nein warte donnerstag 1-2 stunde",
+        "unread_label": "{count} ungelesen",
+        "more_below": "{count} neue Nachrichten",
+        "typing_single": "{name} schreibt…",
+        "typing_many": "Maja, Ben & 4 schreiben…",
+        "input_placeholder": "Nachricht",
+        "today_pill": "Heute",
+        "m1": "warte wurde {math} in {room} verlegt oder war das gestern??",
+        "m2": "und ist {homework} bis morgen 😭",
+        "m3": "ist die bio-klausur {examTitle} am {examDate}??",
+        "m4": "hab für die bio-klausur schon gelernt",
+        "m5": "hab das {physics}-tafelbild {noteTitle} 40 nachrichten weiter oben gefunden",
         "m6": "sorry falscher kurs hab chemie",
-        "verdict": "Fünfzig Nachrichten für einen ganz normalen Dienstag.",
-        "switch_back": "Zurück zu Olauda"
+        "m7": "WARTE JETZT A104 ODER B204?? steh vor der tür",
+        "tokens": {
+          "math": "mathe",
+          "room": "B204",
+          "homework": "arbeitsblatt s. 42, 1–4",
+          "examTitle": "genetik & meiose",
+          "examDate": "do 1.–2. std.",
+          "physics": "physik",
+          "noteTitle": "optik brechung"
+        },
+        "spam": {
+          "s1_sender": "Noah",
+          "s1_text": "scroll mal 50 nachrichten hoch iwer hats geschickt",
+          "s2_sender": "+49 170 ··· 19",
+          "s2_text": "warte schreiben wir morgen nen test???",
+          "s3_sender": "Hannah",
+          "s3_text": "kann wer das verschwommene foto nochmal schicken",
+          "s4_sender": "Tim",
+          "s4_text": "ne glaub nächste woche?? oder donnerstag",
+          "s5_sender": "Lea",
+          "s5_text": "{'@'}alle HÖRT AUF ZU SPAMMEN hab 90 ungelesene",
+          "s6_sender": "Lukas",
+          "s6_text": "hat wer ein ladekabel in raum C104",
+          "s7_sender": "Mia",
+          "s7_text": "falsche gruppe lol 💀💀💀",
+          "s8_sender": "+49 152 ··· 63",
+          "s8_text": "warte welcher raum ist französisch??"
+        }
       }
     },
     "thesis": {

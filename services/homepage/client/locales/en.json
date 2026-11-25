@@ -50,9 +50,8 @@
       "invite_hint": "Got an invite link from your class? Open it and you’re in."
     },
     "chaos": {
-      "switch_label": "Compare Olauda and a class chat",
-      "mode_olauda": "In Olauda",
-      "mode_chat": "In a class chat",
+      "cta": "Switch to Olauda",
+      "replay": "Replay animation",
       "olauda": {
         "schedule_label": "Schedule",
         "lesson_1": "German",
@@ -63,7 +62,8 @@
         "free_period": "Free Period",
         "tasks_label": "Tasks",
         "exam_title": "Genetics & Meiosis",
-        "exam_meta": "Biology LK · Thu, Period 1–2",
+        "exam_course": "Biology LK",
+        "exam_when": "Thu, Period 1–2",
         "exam_notes_link": "4 study notes ready",
         "homework_title": "Worksheet p. 42, nos. 1–4",
         "homework_meta": "Mathematics GK · Tomorrow",
@@ -76,16 +76,46 @@
       "chat": {
         "group_name": "Year 12 / 12b",
         "members_meta": "28 members",
-        "unread_badge": "47 unread",
-        "scroll_hint": "↑ 99+ messages above",
-        "m1": "wait did math move to B204 or was that yesterday??",
-        "m2": "can someone send monday’s physics board photo pls",
-        "m3": "scroll up like 40 messages someone sent a blurry pic on tuesday",
-        "m4": "is bio exam thursday or friday",
-        "m5": "friday i think?? wait no thursday period 1-2",
+        "unread_label": "{count} unread",
+        "more_below": "{count} new messages",
+        "typing_single": "{name} is typing…",
+        "typing_many": "Maja, Ben & 4 typing…",
+        "input_placeholder": "Message",
+        "today_pill": "Today",
+        "m1": "wait did {math} move to {room} or was that yesterday??",
+        "m2": "also is {homework} due tomorrow 😭",
+        "m3": "is the bio exam {examTitle} on {examDate}??",
+        "m4": "already studied for the bio exam",
+        "m5": "found {physics} {noteTitle} board pic from 40 msgs up",
         "m6": "sorry wrong course i have chemistry",
-        "verdict": "Fifty messages to piece together one Tuesday.",
-        "switch_back": "Back to Olauda"
+        "m7": "WAIT SO A104 OR B204?? im at the door",
+        "tokens": {
+          "math": "math",
+          "room": "B204",
+          "homework": "worksheet p. 42, 1–4",
+          "examTitle": "genetics & meiosis",
+          "examDate": "thu period 1–2",
+          "physics": "physics",
+          "noteTitle": "optics refraction"
+        },
+        "spam": {
+          "s1_sender": "Noah",
+          "s1_text": "scroll up like 50 msgs someone sent it tuesday",
+          "s2_sender": "+49 170 ··· 19",
+          "s2_text": "wait we have a test tomorrow???",
+          "s3_sender": "Hannah",
+          "s3_text": "can someone resend the blurry photo pls",
+          "s4_sender": "Tim",
+          "s4_text": "no that’s next week i think?? or thursday",
+          "s5_sender": "Lea",
+          "s5_text": "{'@'}everyone STOP SPAMMING i have 90 unread",
+          "s6_sender": "Lukas",
+          "s6_text": "anyone have a charger in room C104",
+          "s7_sender": "Mia",
+          "s7_text": "wrong group lol 💀💀💀",
+          "s8_sender": "+49 152 ··· 63",
+          "s8_text": "wait which room is french??"
+        }
       }
     },
     "thesis": {

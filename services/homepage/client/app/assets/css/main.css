@@ -354,26 +354,163 @@
   animation-delay: var(--enter-delay, 0ms);
 }
 
-.stage-swap-enter-active {
-  transition:
-    opacity 180ms var(--ease-settle),
-    transform 220ms var(--ease-settle);
+@property --cta-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
 }
 
-.stage-swap-leave-active {
-  transition:
-    opacity 120ms ease-out,
-    transform 120ms ease-out;
+@keyframes cta-orbit {
+  to {
+    --cta-angle: 360deg;
+  }
 }
 
-.stage-swap-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
+@keyframes cta-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
 }
 
-.stage-swap-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
+@keyframes phone-buzz {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate3d(-2px, 0.5px, 0) rotate(-0.35deg);
+  }
+  45% {
+    transform: translate3d(2px, -0.5px, 0) rotate(0.35deg);
+  }
+  70% {
+    transform: translate3d(-1px, 0, 0) rotate(-0.18deg);
+  }
+}
+
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+@keyframes morph-ring-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes morph-wave-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.06);
+    opacity: 0.5;
+  }
+  60% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.5);
+    opacity: 0;
+  }
+}
+
+@keyframes card-trace {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.95;
+  }
+  75% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes ray-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes strikethrough-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.chaos-cta-orbit {
+  background: conic-gradient(
+    from var(--cta-angle),
+    transparent 0deg,
+    color-mix(in oklab, var(--color-accent) 45%, transparent) 60deg,
+    var(--color-accent) 115deg,
+    color-mix(in oklab, var(--color-accent) 90%, white) 135deg,
+    transparent 190deg,
+    transparent 360deg
+  );
+  animation: cta-orbit 3.6s linear infinite;
+}
+
+.chaos-cta-sheen {
+  animation: cta-sheen 4.2s var(--ease-settle) 0.5s infinite;
+}
+
+.chaos-phone-buzz {
+  animation: phone-buzz 220ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.chaos-typing-dot {
+  animation: typing-dot 950ms ease-in-out infinite;
+}
+
+.chaos-ring-pop {
+  animation: morph-ring-pop 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.chaos-wave-expand {
+  animation: morph-wave-expand 880ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.chaos-card-trace {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: card-trace 780ms cubic-bezier(0.22, 1, 0.36, 1) var(--trace-delay, 0ms) forwards;
+}
+
+.chaos-ray-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ray-draw 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.chaos-strike-line {
+  transform-origin: left center;
+  animation: strikethrough-draw 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .reveal-block {
