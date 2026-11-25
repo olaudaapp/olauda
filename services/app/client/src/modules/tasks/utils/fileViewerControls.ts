@@ -14,22 +14,20 @@ interface ControlParts {
    * Fade and blur, each on its own: on anything around the glass, opacity or
    * a filter would cut it off from the page behind.
    */
-  faded: HTMLElement[];
-  refraction: HTMLElement | null;
+  faded: Element[];
+  refraction: Element | null;
 }
 
 function controlParts(control: HTMLElement): ControlParts {
   const glass = control.querySelector<HTMLElement>('[data-glass]');
   const owner = glass?.parentElement ?? control;
-  const content = Array.from(owner.children).filter(
-    (el): el is HTMLElement => el instanceof HTMLElement && el !== glass,
-  );
-  const surface = glass?.querySelector<HTMLElement>('[data-glass-surface]');
+  // Elements, not only HTML ones: an icon is an <svg>.
+  const content = Array.from(owner.children).filter((el) => el !== glass);
+  const surface = glass?.querySelector('[data-glass-surface]');
   return {
     control,
     faded: surface ? [surface, ...content] : content,
-    refraction:
-      glass?.querySelector<HTMLElement>('[data-glass-refraction]') ?? null,
+    refraction: glass?.querySelector('[data-glass-refraction]') ?? null,
   };
 }
 
