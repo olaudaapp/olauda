@@ -414,7 +414,11 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <Transition name="fade-controls">
+      <Transition
+        :css="false"
+        @enter="controls.onEnter"
+        @leave="controls.onLeave"
+      >
         <div
           v-show="controlsVisible"
           data-viewer-controls
@@ -424,6 +428,7 @@ onBeforeUnmount(() => {
                leaves the corner it came from to the menu. -->
           <div
             class="absolute top-[max(--spacing(4),env(safe-area-inset-top))] left-4 md:left-auto md:right-4 pointer-events-auto"
+            data-viewer-control
           >
             <BaseButton variant="glass" :icon="X" @click.stop="cancel" />
           </div>
@@ -431,6 +436,7 @@ onBeforeUnmount(() => {
           <div
             v-if="menu"
             class="absolute top-[max(--spacing(4),env(safe-area-inset-top))] right-4 md:hidden pointer-events-auto"
+            data-viewer-control
           >
             <BaseButton
               variant="glass"
@@ -443,6 +449,7 @@ onBeforeUnmount(() => {
           <div
             v-if="hasPrev"
             class="absolute top-1/2 left-4 -translate-y-1/2 pointer-events-auto max-md:hidden"
+            data-viewer-control
           >
             <BaseButton
               variant="glass"
@@ -454,6 +461,7 @@ onBeforeUnmount(() => {
           <div
             v-if="hasNext"
             class="absolute top-1/2 right-4 -translate-y-1/2 pointer-events-auto max-md:hidden"
+            data-viewer-control
           >
             <BaseButton
               variant="glass"
@@ -464,24 +472,14 @@ onBeforeUnmount(() => {
 
           <div
             class="absolute bottom-[max(--spacing(4),env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 isolate text-on-ghost px-3 py-1 rounded-full text-sm pointer-events-auto"
+            data-viewer-control
             @click.stop
           >
             <BaseGlass class="-z-10" />
-            {{ currentIndex + 1 }} / {{ files.length }}
+            <span>{{ currentIndex + 1 }} / {{ files.length }}</span>
           </div>
         </div>
       </Transition>
     </BaseBackdrop>
   </Transition>
 </template>
-
-<style scoped>
-.fade-controls-enter-active,
-.fade-controls-leave-active {
-  transition: opacity 0.3s ease;
-}
-.fade-controls-enter-from,
-.fade-controls-leave-to {
-  opacity: 0;
-}
-</style>

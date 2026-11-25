@@ -1,5 +1,13 @@
 import { onScopeDispose, watch, type ShallowRef } from 'vue';
 import { usePreferredReducedMotion } from '@vueuse/core';
+import {
+  PRESENCE_IN,
+  PRESENCE_OUT,
+  PRESENCE_REST,
+  presenceBlur,
+  presenceScale,
+  REFRACTION_FADE,
+} from '@/common/utils/presence';
 import { Spring, type SpringConfig } from '@/common/utils/spring';
 import {
   boxesMatch,
@@ -20,19 +28,8 @@ const RESHAPE: SpringConfig = { response: 0.5, dampingRatio: 0.68 };
 const SQUASH_PER_SPEED = 0.00025;
 /** The most the glass gives way to its own speed, as a share of its height. */
 const SQUASH_LIMIT = 0.12;
-/** Fading in, about as quick as a menu opening. */
-const FADE_IN: SpringConfig = { response: 0.3, dampingRatio: 1 };
-/** Fading out, quicker than in, as a menu closes. */
-const FADE_OUT: SpringConfig = { response: 0.2, dampingRatio: 1 };
 /** A tenth of a pixel; shapes are measured in px. */
 const SHAPE_REST = 0.1;
-const FADE_REST = 0.005;
-/** How far an action has shrunk once it has faded out entirely. */
-const FADED_SCALE = 0.9;
-/** How blurred an action's content is once it has faded out entirely, in px. */
-const FADED_BLUR = 6;
-/** The refraction comes back once the action is itself again, in ms. */
-const REFRACTION_FADE = 200;
 
 const SIDES = ['right', 'bottom', 'width', 'height'] as const;
 
@@ -72,14 +69,12 @@ interface Arrival extends DockedAction {
 }
 
 const px = (value: number) => `${value}px`;
-const mix = (from: number, to: number, progress: number) =>
-  from + (to - from) * progress;
 
 /** Fades `el` to `shown`, blurring it as it goes; drops the filter at either end. */
 function fade(el: HTMLElement, shown: number) {
   el.style.opacity = `${shown}`;
   if (shown <= 0 || shown >= 1) el.style.removeProperty('filter');
-  else el.style.filter = `blur(${(1 - shown) * FADED_BLUR}px)`;
+  else el.style.filter = `blur(${presenceBlur(shown)}px)`;
 }
 
 function boxInFrame(frame: DOMRect, el: HTMLElement): DockBox {
@@ -276,7 +271,7 @@ export function useDockedActionsMorph(
       addLayer(ghost, from.button, from.look, from.box.height, 1, time);
     }
     ghost.target = null;
-    ghost.presence.retarget(0, time, FADE_OUT);
+    ghost.presence.retarget(0, time, PRESENCE_OUT);
     schedule();
   }
 
@@ -285,14 +280,14 @@ export function useDockedActionsMorph(
     ghost.target = to.button;
     ghost.look = to.look;
     to.button.style.opacity = '0';
-    ghost.presence.retarget(1, time, FADE_IN);
+    ghost.presence.retarget(1, time, PRESENCE_IN);
 
     const twin =
       ghost.layers.find((layer) => layer.look === to.look) ??
       addLayer(ghost, to.button, to.look, to.box.height, 0, time);
     for (const layer of ghost.layers) {
-      if (layer === twin) layer.presence.retarget(1, time, FADE_IN);
-      else layer.presence.retarget(0, time, FADE_OUT);
+      if (layer === twin) layer.presence.retarget(1, time, PRESENCE_IN);
+      else layer.presence.retarget(0, time, PRESENCE_OUT);
     }
     schedule();
   }
@@ -311,7 +306,7 @@ export function useDockedActionsMorph(
       shape[side] = new Spring(RESHAPE, SHAPE_REST);
       shape[side].launch(box[side], 0, box[side], time);
     }
-    const presence = new Spring(FADE_IN, FADE_REST);
+    const presence = new Spring(PRESENCE_IN, PRESENCE_REST);
     presence.jump(1);
 
     const ghost: Ghost = {
@@ -353,7 +348,7 @@ export function useDockedActionsMorph(
       minHeight: '0',
     });
 
-    const presence = new Spring(FADE_IN, FADE_REST);
+    const presence = new Spring(PRESENCE_IN, PRESENCE_REST);
     presence.launch(shown, 0, shown, time);
     const layer: Layer = { el, look, height, presence };
     ghost.layers.push(layer);
@@ -459,7 +454,7 @@ export function useDockedActionsMorph(
     style.bottom = px(box.bottom + give / 2);
     style.width = px(box.width);
     style.height = px(box.height - give);
-    style.scale = `${mix(FADED_SCALE, 1, presence)}`;
+    style.scale = `${presenceScale(presence)}`;
     // On the surface and each layer rather than on the ghost: on anything
     // around the surface, opacity or a filter would cut it off from the page
     // behind.

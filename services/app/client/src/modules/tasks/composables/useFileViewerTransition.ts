@@ -12,6 +12,7 @@ import {
   thumbCloseKeyframes,
   tileShape,
 } from '@/modules/tasks/utils/fileViewerMotion';
+import { animateControls } from '@/modules/tasks/utils/fileViewerControls';
 import type { FileViewerControls } from './useFileViewerControls';
 
 // Both directions decelerate into their end state on the same curve, so the
@@ -185,9 +186,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
         );
       }
       if (controlsEl) {
-        animations.push(
-          controlsEl.animate([{ opacity: 0 }, { opacity: 1 }], contentTiming),
-        );
+        animations.push(...animateControls(controlsEl, 1, { from: 0 }));
       }
       controls.show();
       settle(animations, () => {
@@ -226,12 +225,10 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
       animations.push(parts.thumb.animate(keyframes.thumb, timing));
     }
 
-    // The controls belong to the frame, so they arrive with it on the same
-    // curve as the dim, rather than waiting for the zoom to be over.
+    // The controls arrive with the frame rather than waiting for the zoom to
+    // be over, the way page actions arrive with their page.
     if (parts.controls) {
-      animations.push(
-        parts.controls.animate([{ opacity: 0 }, { opacity: 1 }], timing),
-      );
+      animations.push(...animateControls(parts.controls, 1, { from: 0 }));
     }
 
     // What grows out of the tile is the viewer's own copy of the picture, so
@@ -294,19 +291,17 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     const controlsEl = backdrop.querySelector<HTMLElement>(
       '[data-viewer-controls]',
     );
-    const controlsStyle = controlsEl ? getComputedStyle(controlsEl) : null;
-    const controlsFrom =
-      controlsStyle && controlsStyle.display !== 'none'
-        ? Number(controlsStyle.opacity)
-        : 0;
+    // Picked up from where they are drawn, idle timer or not; hidden ones
+    // stay hidden.
+    const controlsLeaving = controlsEl ? animateControls(controlsEl, 0) : [];
 
     if (!tile || !parts) {
       const stageFrom = stage ? Number(getComputedStyle(stage).opacity) : 1;
       cancelAnimations(backdrop);
       cancelAnimations(stage);
-      cancelAnimations(controlsEl);
 
       const animations = [
+        ...controlsLeaving,
         backdrop.animate([dimFrom, dimAt(0)], {
           duration: FADE_DURATION,
           easing: 'ease-out',
@@ -322,14 +317,6 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
         animations.push(
           stage.animate(
             [{ opacity: stageFrom }, { opacity: 0 }],
-            contentTiming,
-          ),
-        );
-      }
-      if (controlsEl && controlsFrom > 0) {
-        animations.push(
-          controlsEl.animate(
-            [{ opacity: controlsFrom }, { opacity: 0 }],
             contentTiming,
           ),
         );
@@ -358,13 +345,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
       : 1;
     const ancestorScale = (drawnMatrix(stage).a || 1) * zoomScaleFrom;
 
-    for (const part of [
-      backdrop,
-      parts.frame,
-      parts.inner,
-      parts.thumb,
-      parts.controls,
-    ]) {
+    for (const part of [backdrop, parts.frame, parts.inner, parts.thumb]) {
       cancelAnimations(part);
     }
 
@@ -384,6 +365,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
       ancestorScale,
     );
     const animations = [
+      ...controlsLeaving,
       backdrop.animate([dimFrom, dimAt(0)], timing),
       parts.frame.animate(keyframes.frame, timing),
       parts.inner.animate(keyframes.inner, timing),
@@ -392,17 +374,6 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
     if (parts.thumb) {
       animations.push(
         parts.thumb.animate(thumbCloseKeyframes(thumbFrom), timing),
-      );
-    }
-
-    // Controls the idle timer has already taken away are gone, and fading a
-    // hidden element would only hold it in the layout for nothing.
-    if (parts.controls && controlsFrom > 0) {
-      animations.push(
-        parts.controls.animate(
-          [{ opacity: controlsFrom }, { opacity: 0 }],
-          timing,
-        ),
       );
     }
 
