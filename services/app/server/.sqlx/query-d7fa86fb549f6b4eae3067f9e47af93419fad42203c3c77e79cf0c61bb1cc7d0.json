@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.tenant_id AS group_id, g.name AS group_name, i.type AS kind,\n                      i.title, COALESCE(s.name, i.custom_subject) AS \"subject!\",\n                      c.name AS \"course?\", i.description, i.editor_note,\n                      i.due_date, i.created_at, i.updated_at\n               FROM items i\n               JOIN groups g ON g.id = i.tenant_id\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               WHERE i.created_by = $1\n               ORDER BY i.created_at",
+  "query": "SELECT i.id, i.tenant_id AS group_id, g.name AS group_name, i.type AS kind,\n                      i.tag, i.title, COALESCE(s.name, i.custom_subject) AS \"subject!\",\n                      c.name AS \"course?\", i.description, i.editor_note,\n                      i.due_date, i.created_at, i.updated_at\n               FROM items i\n               JOIN groups g ON g.id = i.tenant_id\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               WHERE i.created_by = $1\n               ORDER BY i.created_at",
   "describe": {
     "columns": [
       {
@@ -49,6 +49,17 @@
       },
       {
         "ordinal": 4,
+        "name": "tag",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "tag"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
         "name": "title",
         "type_info": "Text",
         "origin": {
@@ -59,13 +70,13 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "subject!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "course?",
         "type_info": "Text",
         "origin": {
@@ -76,7 +87,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "description",
         "type_info": "Text",
         "origin": {
@@ -87,7 +98,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "editor_note",
         "type_info": "Text",
         "origin": {
@@ -98,7 +109,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "due_date",
         "type_info": "Timestamptz",
         "origin": {
@@ -109,7 +120,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -120,7 +131,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -141,6 +152,7 @@
       false,
       false,
       false,
+      true,
       false,
       null,
       false,
@@ -151,5 +163,5 @@
       false
     ]
   },
-  "hash": "5180c473444c6c109a6598edf458ea55e2ed00e7a9dae37f852e70b1c9b2ade5"
+  "hash": "d7fa86fb549f6b4eae3067f9e47af93419fad42203c3c77e79cf0c61bb1cc7d0"
 }

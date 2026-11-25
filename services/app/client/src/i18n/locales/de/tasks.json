@@ -1,16 +1,27 @@
 {
   "list": {
     "title": "Aufgaben",
-    "description": "Hausaufgaben, Daltonaufgaben und Prüfungen"
+    "description": "Aufträge und Prüfungen"
   },
   "count": "{count} Aufgabe | {count} Aufgaben",
   "open_count": "Keine offenen Aufgaben | {count} offene Aufgabe | {count} offene Aufgaben",
   "open_count_short": "{count} offen",
   "exam_count": "Prüfung | {count} Prüfungen",
   "types": {
+    "assignment": "Auftrag",
+    "exam": "Prüfung"
+  },
+  "tags": {
     "homework": "Hausaufgabe",
     "dalton": "Dalton",
-    "exam": "Prüfung"
+    "project": "Projekt",
+    "submission": "Abgabe",
+    "preparation": "Vorbereitung",
+    "written_exam": "Schriftliche Prüfung",
+    "test": "Test",
+    "oral_exam": "Mündliche Prüfung",
+    "presentation": "Präsentation",
+    "practical_exam": "Praktische Prüfung"
   },
   "sections": {
     "pinned": "Angeheftet",
@@ -28,10 +39,10 @@
     "title_active": "Filter (an)",
     "types": {
       "all": "Alle Typen",
-      "homework": "Hausaufgaben",
-      "dalton": "Dalton",
+      "assignment": "Aufträge",
       "exam": "Prüfungen"
     },
+    "all_tags": "Alle Tags",
     "all_subjects": "Alle Fächer",
     "archive": "Archiv",
     "hide_completed": "Erledigte ausblenden"
@@ -39,10 +50,12 @@
   "fields": {
     "title": "Titel",
     "type": "Typ",
+    "tag": "Tag",
     "subject": "Fach",
     "custom_subject": "Eigenes Fach",
     "course": "Kurs",
-    "due_date": "Datum",
+    "due_date": "Abgabedatum",
+    "date": "Datum",
     "description": "Beschreibung",
     "files": "Dateien"
   },
@@ -94,7 +107,9 @@
   },
   "confirm_duplicate": {
     "title": "Aufgabe schon vorhanden?",
-    "description": "Für {subject} gibt es am {date} schon einen Eintrag vom Typ {type}. Ist das dieselbe Aufgabe?"
+    "description": "Für {subject} gibt es am {date} schon einen Auftrag. Ist das dieselbe Aufgabe?",
+    "description_tagged": "Für {subject} gibt es am {date} schon einen Auftrag mit dem Tag „{tag}“. Ist das dieselbe Aufgabe?",
+    "description_exam": "Für {subject} gibt es am {date} schon eine Prüfung. Ist das dieselbe Aufgabe?"
   },
   "confirm_delete": {
     "title": "Aufgabe löschen?",
@@ -114,11 +129,11 @@
     "sections": [
       {
         "title": "Aufgaben",
-        "description": "Alle in deiner Gruppe können Hausaufgaben, Daltonaufgaben und Prüfungen hinzufügen, sofern die Berechtigungen der Gruppe nichts anderes festlegen. Alle Mitglieder sehen jede Aufgabe, so behaltet ihr gemeinsam den Überblick."
+        "description": "Alle in deiner Gruppe können Aufträge und Prüfungen hinzufügen, sofern die Berechtigungen der Gruppe nichts anderes festlegen. Alle Mitglieder sehen jede Aufgabe, so behaltet ihr gemeinsam den Überblick."
       },
       {
         "title": "Aufgaben hinzufügen",
-        "description": "Wähle <strong>+</strong>, wähle den Typ und gib Titel, Fach und Datum ein. Füge bei Bedarf eine Beschreibung oder Dateien wie Tafelbilder, Lösungen oder Lernzettel hinzu. Unterstützt werden Bilder, PDFs und Office-Dateien."
+        "description": "Wähle <strong>+</strong>, wähle den Typ und gib Titel, Fach und Datum ein. Bei Bedarf kannst du ein Tag auswählen, eine Beschreibung ergänzen oder Dateien wie Tafelbilder, Lösungen oder Lernzettel anhängen. Unterstützt werden Bilder, PDFs und Office-Dateien."
       },
       {
         "title": "Dateien hinzufügen",
@@ -183,8 +198,10 @@
     "course_missing": "Wähle einen Kurs aus.",
     "custom_subject_missing": "Gib ein Fach ein.",
     "custom_subject_too_long": "Das Fach darf höchstens {max} Zeichen lang sein.",
-    "due_date_too_early": "Das Datum liegt zu weit in der Vergangenheit.",
-    "due_date_too_late": "Das Datum liegt zu weit in der Zukunft.",
+    "due_date_too_early": "Das Abgabedatum liegt zu weit in der Vergangenheit.",
+    "due_date_too_late": "Das Abgabedatum liegt zu weit in der Zukunft.",
+    "date_too_early": "Das Datum liegt zu weit in der Vergangenheit.",
+    "date_too_late": "Das Datum liegt zu weit in der Zukunft.",
     "file_too_large": "„{name}“ ist zu groß. Dateien dürfen höchstens {max} MB groß sein. Es wurde nichts hochgeladen.",
     "file_unsupported": "Diese Art von Datei kann nicht hochgeladen werden. Nutze Bilder, PDFs oder Word-, PowerPoint- oder Excel-Dateien.",
     "upload_unavailable": "Eine Datei ist nicht mehr verfügbar. Füge sie erneut hinzu.",

@@ -33,6 +33,9 @@ const {
   canChooseGroup,
   typeTabItems,
   activeType,
+  selectedTag,
+  availableTags,
+  toggleTag,
   formFiles,
   filesUploading,
   fileUploadError,
@@ -139,6 +142,29 @@ function openFile(index: number) {
         />
       </BaseFormGroup>
 
+      <BaseFormGroup id="tag">
+        <BaseLabel for="tag">{{ t('tasks.fields.tag') }}</BaseLabel>
+        <div
+          id="tag"
+          class="flex flex-wrap gap-2"
+          role="group"
+          :aria-label="t('tasks.fields.tag')"
+        >
+          <BaseButton
+            v-for="tag in availableTags"
+            :key="tag"
+            type="button"
+            size="sm"
+            :variant="selectedTag === tag ? 'action' : 'ghost'"
+            :surface="selectedTag !== tag"
+            :aria-pressed="selectedTag === tag"
+            @click="toggleTag(tag)"
+          >
+            {{ t(`tasks.tags.${tag}`) }}
+          </BaseButton>
+        </div>
+      </BaseFormGroup>
+
       <BaseFormGroup id="title" :error="titleError">
         <BaseLabel for="title" required>{{
           t('tasks.fields.title')
@@ -199,7 +225,9 @@ function openFile(index: number) {
 
       <BaseFormGroup id="dueDate" :error="dueDateError">
         <BaseLabel for="dueDate" required>{{
-          t('tasks.fields.due_date')
+          activeType === 'exam'
+            ? t('tasks.fields.date')
+            : t('tasks.fields.due_date')
         }}</BaseLabel>
         <BaseDatePicker
           id="dueDate"

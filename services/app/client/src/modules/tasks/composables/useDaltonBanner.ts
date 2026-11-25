@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/vue-query';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useDaltonTime } from '@/modules/schedule/composables/useDaltonTime';
-import type { ItemType } from '@/modules/tasks/types';
+import type { ItemType, TaskTag } from '@/modules/tasks/types';
 import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
 
 // Only on this device: a hint for one lesson is not worth saving to the
@@ -16,8 +16,9 @@ const DISMISSED_STORAGE_KEY = 'olauda:dismissed-dalton-banners';
  * running. Without any, there is nothing to point to.
  */
 export function useDaltonBanner(
-  tab: Readonly<Ref<ItemType>>,
+  tagFilter: Readonly<Ref<TaskTag | ''>>,
   goTab: (type: ItemType) => void,
+  goTag: (tag: TaskTag | '') => void,
 ) {
   const groupId = useGroupPageId();
   const userStore = useUserStore();
@@ -39,7 +40,8 @@ export function useDaltonBanner(
   const openDaltonTasks = useQuery(
     computed(() => ({
       ...taskListQuery(groupId, {
-        type: 'dalton',
+        type: 'assignment',
+        tag: 'dalton',
         archived: false,
         hideChecked: true,
         personalized: userStore.user?.personalized ?? false,
@@ -54,7 +56,7 @@ export function useDaltonBanner(
   const showDaltonBanner = computed(
     () =>
       !!daltonTimeKey.value &&
-      tab.value !== 'dalton' &&
+      tagFilter.value !== 'dalton' &&
       !isDismissed.value &&
       hasOpenDaltonTasks.value,
   );
@@ -71,7 +73,8 @@ export function useDaltonBanner(
   }
 
   function showDaltonTasks() {
-    goTab('dalton');
+    goTab('assignment');
+    goTag('dalton');
     dismissDaltonBanner();
   }
 

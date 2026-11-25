@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.type AS \"type: ItemType\", i.title,\n                      COALESCE(s.name, i.custom_subject) AS \"subject_name!\", c.name AS \"course_name?\",\n                      COALESCE(i.description, '') AS \"description!\", i.due_date,\n                      COALESCE(i.editor_note, '') AS \"editor_note!\", i.tenant_id,\n                      u.email AS \"creator_email?: String\"\n               FROM items i\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               LEFT JOIN users u ON u.id = i.created_by\n               WHERE i.id = $1 AND i.tenant_id = $2",
+  "query": "SELECT i.id, i.type AS \"type: ItemType\", i.tag AS \"tag: ItemTag\", i.title,\n                      COALESCE(s.name, i.custom_subject) AS \"subject_name!\", c.name AS \"course_name?\",\n                      COALESCE(i.description, '') AS \"description!\", i.due_date,\n                      COALESCE(i.editor_note, '') AS \"editor_note!\", i.tenant_id,\n                      u.email AS \"creator_email?: String\"\n               FROM items i\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               LEFT JOIN users u ON u.id = i.created_by\n               WHERE i.id = $1 AND i.tenant_id = $2",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,17 @@
       },
       {
         "ordinal": 2,
+        "name": "tag: ItemTag",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "tag"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "title",
         "type_info": "Text",
         "origin": {
@@ -37,13 +48,13 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "subject_name!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "course_name?",
         "type_info": "Text",
         "origin": {
@@ -54,13 +65,13 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "description!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "due_date",
         "type_info": "Timestamptz",
         "origin": {
@@ -71,13 +82,13 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "editor_note!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "tenant_id",
         "type_info": "Uuid",
         "origin": {
@@ -88,7 +99,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "creator_email?: String",
         "type_info": "Text",
         "origin": {
@@ -108,6 +119,7 @@
     "nullable": [
       false,
       false,
+      true,
       false,
       null,
       true,
@@ -118,5 +130,5 @@
       true
     ]
   },
-  "hash": "084e13c9355914c3f12b45dd4bdf7516318db458abbe271e17c44fe7bca4e2ca"
+  "hash": "a8d291ba3c1f977f6282b58eec47ec87c7552ed7e64c0c3b3ca80b4159a1fddd"
 }

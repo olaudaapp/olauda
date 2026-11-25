@@ -23,7 +23,7 @@ export const useTaskFormModal = defineStore('task-form-modal', () => {
 
   function openNew(
     groupId: string,
-    { type = 'homework', local = false, prefill = {} }: TaskFormOptions = {},
+    { type = 'assignment', local = false, prefill = {} }: TaskFormOptions = {},
   ) {
     modal.open({ groupId, item: null, type, local, prefill });
   }

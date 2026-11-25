@@ -22,7 +22,7 @@ import TaskNote from '@/modules/tasks/components/TaskNote.vue';
 import NoteShelfPreview from '@/modules/notes/components/NoteShelfPreview.vue';
 
 /*
- * The course's latest notes below a task: what homework builds on, and for
+ * The course's latest notes below a task: what an assignment builds on, and for
  * an exam what to study, so an exam shows more of them.
  */
 const COURSE_NOTES_SHOWN = { exam: 5, other: 3 } as const;

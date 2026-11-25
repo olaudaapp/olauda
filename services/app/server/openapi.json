@@ -1572,6 +1572,15 @@
             }
           },
           {
+            "name": "tag",
+            "in": "query",
+            "description": "Every tag when left out.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ItemTag"
+            }
+          },
+          {
             "name": "archived",
             "in": "query",
             "description": "The archive instead of the current tasks.",
@@ -1634,7 +1643,7 @@
         "tags": [
           "items"
         ],
-        "summary": "Refused with `DUPLICATE_ITEM` while a task of the same type, subject and\nday exists, unless `confirmDuplicate` is set.",
+        "summary": "Refused with `DUPLICATE_ITEM` while a matching task exists for the same\nsubject and day (same tag for assignments; any exam for exams), unless\n`confirmDuplicate` is set.",
         "operationId": "create_item",
         "requestBody": {
           "content": {
@@ -6828,6 +6837,16 @@
           "type": {
             "$ref": "#/components/schemas/ItemType"
           },
+          "tag": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemTag"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "title": {
             "type": "string"
           },
@@ -8348,6 +8367,16 @@
           "type": {
             "$ref": "#/components/schemas/ItemType"
           },
+          "tag": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemTag"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "title": {
             "type": "string"
           },
@@ -8498,11 +8527,26 @@
         ],
         "description": "What a task or note is about: a subject of the group, optionally narrowed\nto one of its courses, or a subject typed in by hand that the group does\nnot offer."
       },
-      "ItemType": {
+      "ItemTag": {
         "type": "string",
+        "description": "Optional sub-category of a task. Every tag belongs to exactly one [`ItemType`].",
         "enum": [
           "homework",
           "dalton",
+          "project",
+          "submission",
+          "preparation",
+          "written_exam",
+          "test",
+          "oral_exam",
+          "presentation",
+          "practical_exam"
+        ]
+      },
+      "ItemType": {
+        "type": "string",
+        "enum": [
+          "assignment",
           "exam"
         ]
       },
@@ -9402,6 +9446,16 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ItemType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "itemTag": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemTag"
               },
               {
                 "type": "null"
@@ -10556,6 +10610,17 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "tag": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemTag",
+                "description": "`null` clears the tag."
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "subject": {

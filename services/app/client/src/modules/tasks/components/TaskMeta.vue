@@ -8,19 +8,30 @@ import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 
-const props = defineProps<{
-  item: Task;
-  /** The task's group, whose time zone names the day it is due. */
-  groupId: string;
-  /** Redundant under a tab that holds a single type. */
-  showType: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    item: Task;
+    /** The task's group, whose time zone names the day it is due. */
+    groupId: string;
+    /** Redundant under a tab that holds a single type. */
+    showType?: boolean;
+    /** Redundant under a filter that holds a single tag. */
+    showTag?: boolean;
+  }>(),
+  { showType: false, showTag: true },
+);
 
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const te = i18n.te.bind(i18n);
 
 const courseIsImplied = useImpliedCourse(() => props.item);
+const categoryLabel = computed(() => {
+  if (props.item.tag) {
+    return props.showTag ? t(`tasks.tags.${props.item.tag}`) : null;
+  }
+  return props.showType ? t(`tasks.types.${props.item.type}`) : null;
+});
 const leadingParts = computed(() => [
   formatSubjectDisplay(
     props.item.subjectName,
@@ -28,7 +39,7 @@ const leadingParts = computed(() => [
     t,
     te,
   ),
-  ...(props.showType ? [t(`tasks.types.${props.item.type}`)] : []),
+  ...(categoryLabel.value ? [categoryLabel.value] : []),
 ]);
 const isPhoneViewport = useIsPhoneViewport();
 const { timeZoneOf } = useGroups();

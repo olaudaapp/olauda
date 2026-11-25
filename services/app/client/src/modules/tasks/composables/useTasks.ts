@@ -24,6 +24,7 @@ import { useTaskPermissions } from './useTaskPermissions';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import type { Task, TaskMenuAction } from '@/modules/tasks/types';
 import { taskKeys } from '@/modules/tasks/utils/taskQueries';
+import { typeOfTag } from '@/modules/tasks/utils/taskTags';
 
 import { useTaskFilters, type TaskFilters } from './useTaskFilters';
 import { useTaskMarks } from './useTaskMarks';
@@ -64,7 +65,8 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   const showPersonalized = computed(() => user.value?.personalized ?? false);
 
   const filters = useTaskFilters(fixedFilters);
-  const { tab, showOldEntries, subjectFilter, hideChecked } = filters;
+  const { tab, tagFilter, showOldEntries, subjectFilter, hideChecked } =
+    filters;
   const marks = useTaskMarks(groupId, isLoggedIn);
   const dismissals = useTaskDismissals({
     showOldEntries,
@@ -165,8 +167,15 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   }
 
   function openCreateForm() {
+    const type =
+      tab.value !== 'all'
+        ? tab.value
+        : tagFilter.value
+          ? typeOfTag(tagFilter.value)
+          : undefined;
     taskFormModal.openNew(groupId, {
-      type: tab.value === 'all' ? undefined : tab.value,
+      type,
+      prefill: tagFilter.value ? { tag: tagFilter.value } : {},
       local: true,
     });
   }
@@ -226,6 +235,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     initialLoad,
     marksLoading: marks.loading,
     tab,
+    tagFilter,
     subjectFilter,
     showOldEntries,
     hideChecked,
@@ -235,6 +245,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     reloadList: taskItems.reloadList,
     subjectOptions,
     goTab: filters.goTab,
+    goTag: filters.goTag,
     resetFilters: filters.resetFilters,
     visibleCount: listView.visibleCount,
     filteredItems: listView.filteredItems,

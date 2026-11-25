@@ -45,7 +45,7 @@ These follow the [Apple Style Guide](https://help.apple.com/applestyleguide/). W
 
 | Element | Rule | Example |
 |---|---|---|
-| Page description | A fragment, no period | "Homework, Dalton tasks, and exams" |
+| Page description | A fragment, no period | "Assignments and exams" |
 | Setting description | What the setting does, present tense | "Shows a line at the current time." |
 | Button | Verb plus object, unless the context names the object | "Delete Group" on the page, "Delete" in the group's menu |
 | Opening a form for something new | "New <Thing>"; the form submits with "Create", "Add" or "Save" | "New Task" |
@@ -84,7 +84,7 @@ One term per concept, in both languages.
 | overview | Übersicht | A group’s start page: the day at a glance. Never “dashboard”. |
 | task | Aufgabe | |
 | completed | erledigt | The state. The action is "check off" / "abhaken"; not done is "open" / "offen". |
-| homework, exam | Hausaufgabe, Prüfung | |
+| assignment, exam | Auftrag, Prüfung | |
 | note | Notiz | What was covered in class, kept in the group’s notes by course. |
 | remark | Anmerkung | A moderator’s addition to a task; never “note”. |
 | topic | Thema | A unit of a course that notes are gathered under. |
@@ -94,7 +94,7 @@ One term per concept, in both languages.
 | announcement | Ankündigung | Never "Info". |
 | invite link | Einladungslink | |
 | file | Datei | Not "image" when any file type works. |
-| date (of a task) | Datum | German never says "fällig". |
+| due date (assignment), date (exam) | Abgabedatum, Datum | German never says “fällig”. |
 | two-factor authentication | Zwei-Faktor-Authentifizierung | |
 | recovery code | Wiederherstellungscode | |
 | turn on, turn off | einschalten, ausschalten | Never enable, disable. |
