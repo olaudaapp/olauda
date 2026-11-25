@@ -256,6 +256,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scroll-padding-top: calc(var(--spacing-header) + 1.5rem);
+    overflow-x: clip;
     color-scheme: light;
   }
 

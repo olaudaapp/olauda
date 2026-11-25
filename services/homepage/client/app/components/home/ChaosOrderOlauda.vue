@@ -85,19 +85,19 @@ const bloomActive = computed(() => props.drawing && chromeStage.value === 'drawn
 
 const cardSurfaceTransition = computed(() =>
   bloomActive.value
-    ? 'transition-[opacity,transform] duration-550 ease-[cubic-bezier(0.16,1,0.3,1)]'
+    ? 'transition-[opacity,transform,scale,translate] duration-550 ease-[cubic-bezier(0.16,1,0.3,1)]'
     : '',
 );
 
 const noteSurfaceTransition = computed(() =>
   bloomActive.value
-    ? 'transition-[background-color,border-color,opacity,transform] duration-550 ease-[cubic-bezier(0.16,1,0.3,1)]'
+    ? 'transition-[background-color,border-color,opacity,transform,scale,translate] duration-550 ease-[cubic-bezier(0.16,1,0.3,1)]'
     : 'transition-colors duration-300',
 );
 
 const itemTransition = computed(() =>
   bloomActive.value
-    ? 'transition-[opacity,transform] duration-480 ease-[cubic-bezier(0.16,1,0.3,1)]'
+    ? 'transition-[opacity,transform,scale,translate] duration-480 ease-[cubic-bezier(0.16,1,0.3,1)]'
     : '',
 );
 </script>

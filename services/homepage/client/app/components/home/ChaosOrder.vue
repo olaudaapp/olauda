@@ -230,6 +230,26 @@ onBeforeUnmount(stopMorphLoop);
         :optics-ray-active="opticsRayActive"
         @update:exam-done="examDone = $event"
       />
+
+      <!-- Reserve the discreet replay slot inside Olauda's layout so finishing never shifts height -->
+      <div
+        class="mt-5 flex justify-center transition-[opacity,translate] duration-450 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        :class="
+          showReplay && phase === 'olauda'
+            ? 'translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-1.5 opacity-0'
+        "
+      >
+        <button
+          type="button"
+          :tabindex="showReplay && phase === 'olauda' ? 0 : -1"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-on-ghost-subtle transition-colors hover:bg-ghost-hover hover:text-on-ghost"
+          @click="replayAnimation"
+        >
+          <RotateCcw :size="13" aria-hidden="true" />
+          <span>{{ t('home.chaos.replay') }}</span>
+        </button>
+      </div>
     </div>
 
     <!-- Top-level GPU Morph Layer: Bezier flight trajectories + 9 morphing actors -->
@@ -240,31 +260,5 @@ onBeforeUnmount(stopMorphLoop);
       :wave-origin="waveOrigin"
       :landed-actors="landedActors"
     />
-
-    <!-- Discreet replay affordance once Olauda has settled -->
-    <Transition name="replay-fade">
-      <div v-if="showReplay && phase === 'olauda'" class="mt-5 flex justify-center">
-        <button
-          type="button"
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-on-ghost-subtle transition-colors hover:bg-ghost-hover hover:text-on-ghost"
-          @click="replayAnimation"
-        >
-          <RotateCcw :size="13" aria-hidden="true" />
-          <span>{{ t('home.chaos.replay') }}</span>
-        </button>
-      </div>
-    </Transition>
   </div>
 </template>
-
-<style scoped>
-.replay-fade-enter-active {
-  transition:
-    opacity 450ms cubic-bezier(0.16, 1, 0.3, 1) 180ms,
-    transform 450ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
-}
-.replay-fade-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
-</style>
