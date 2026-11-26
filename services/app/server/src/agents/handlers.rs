@@ -167,6 +167,7 @@ fn describe(tool: Tool) -> ToolDescription {
         description: tool.description(),
         input_schema: tool.input_schema(),
         annotations: ToolAnnotations {
+            title: tool.title(),
             read_only_hint: !tool.changes(),
             destructive_hint: false,
             idempotent_hint: tool.idempotent(),

@@ -10362,12 +10362,17 @@
         "type": "object",
         "description": "Hints for the assistant's client, which may ask the user before a change.",
         "required": [
+          "title",
           "readOnlyHint",
           "destructiveHint",
           "idempotentHint",
           "openWorldHint"
         ],
         "properties": {
+          "title": {
+            "type": "string",
+            "description": "The same as the tool's own title: older clients and the Claude\ndirectory read only this one."
+          },
           "readOnlyHint": {
             "type": "boolean"
           },
