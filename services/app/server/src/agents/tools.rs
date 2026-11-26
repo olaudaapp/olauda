@@ -201,7 +201,7 @@ impl Tool {
                 "Changes the title, topic or text of a note. Only the fields given change; the text is replaced as a whole."
             }
             Self::MarkAnnouncementsRead => {
-                "Marks announcements as read for the user, after you told them about them. Without ids, every announcement of the group."
+                "Marks announcements as read for the user. Without ids, every announcement of the group."
             }
             Self::SetMyCourses => {
                 "Replaces which courses the user takes in the group: one course per subject, from list_subjects. Subjects left out are taken without a course choice."
