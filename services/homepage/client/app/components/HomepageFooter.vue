@@ -41,6 +41,14 @@ const nav = useSiteNav();
                 </NuxtLink>
               </li>
               <li>
+                <NuxtLink
+                  :to="localePath('docs-ai-assistants')"
+                  class="text-on-ghost-muted transition-colors hover:text-on-ghost"
+                >
+                  {{ t('footer.ai_assistants') }}
+                </NuxtLink>
+              </li>
+              <li>
                 <a
                   :href="STATUS_URL"
                   target="_blank"

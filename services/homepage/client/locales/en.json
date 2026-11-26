@@ -35,6 +35,10 @@
       "title": "Contact — Olauda",
       "description": "Write to contact{'@'}olauda.com, join the Discord, or check system status."
     },
+    "docs_ai_assistants": {
+      "title": "AI Assistants — Olauda",
+      "description": "Connect Olauda to AI assistants such as Claude through MCP: setup, tools, permissions, and privacy."
+    },
     "not_found": {
       "title": "Page not found"
     },
@@ -574,6 +578,7 @@
         "label": "AI Assistants",
         "title": "Bring your assistant via MCP—with hard safety rails.",
         "body": "Connect Olauda in assistants such as Claude using your personal connector link under Account Settings → Security.",
+        "docs_link": "How to connect an assistant",
         "items": [
           {
             "title": "Read across your whole school week",
@@ -699,6 +704,7 @@
     "tagline": "Schedule, tasks, and class notes structured around your courses—not buried in a group chat.",
     "product": "Product",
     "status": "Status",
+    "ai_assistants": "AI Assistants",
     "community": "Community",
     "legal": "Legal",
     "imprint": "Imprint",
