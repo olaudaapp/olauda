@@ -168,6 +168,9 @@ pub struct ToolDescription {
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ToolAnnotations {
+    /// The same as the tool's own title: older clients and the Claude
+    /// directory read only this one.
+    pub title: &'static str,
     pub read_only_hint: bool,
     pub destructive_hint: bool,
     pub idempotent_hint: bool,

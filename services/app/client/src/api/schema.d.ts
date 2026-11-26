@@ -3587,6 +3587,11 @@ export interface components {
         Theme: "system" | "light" | "dark";
         /** @description Hints for the assistant's client, which may ask the user before a change. */
         ToolAnnotations: {
+            /**
+             * @description The same as the tool's own title: older clients and the Claude
+             *     directory read only this one.
+             */
+            title: string;
             readOnlyHint: boolean;
             destructiveHint: boolean;
             idempotentHint: boolean;
