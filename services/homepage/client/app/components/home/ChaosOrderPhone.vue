@@ -305,9 +305,9 @@ const noiseFadeClass = computed(() =>
       </div>
     </div>
 
-    <!-- Sleek studio smartphone frame -->
+    <!-- Sleek studio smartphone frame: deterministic width with iPhone 16 front-face proportions (69.65 × 145.69 mm glass, 393 × 852 pt display, 2.275 mm bezel) -->
     <div
-      class="relative w-full max-w-[396px] transition-all duration-280 ease-[cubic-bezier(0.4,0,0.2,1)]"
+      class="@container/phone relative w-[380px] max-w-full transition-all duration-280 ease-[cubic-bezier(0.4,0,0.2,1)]"
       :class="{ 'chaos-phone-buzz': isBuzzing }"
       :style="{
         opacity: isExiting ? 0 : 1,
@@ -319,20 +319,20 @@ const noiseFadeClass = computed(() =>
         filter: isExiting ? 'blur(12px)' : 'none',
       }"
     >
-      <!-- Outer anodized titanium/graphite bezel -->
+      <!-- Black Ceramic Shield bezel (2.275 mm -> 3.27cqw) with concentric outer corner radius (11.385 mm -> 16.35cqw) -->
       <div
-        class="rounded-[2.65rem] bg-linear-to-b from-charcoal via-onyx to-stage-ink p-[7px] shadow-[0_28px_70px_-18px_oklch(0_0_0/34%),0_2px_8px_oklch(0_0_0/12%)] ring-1 ring-white/14 dark:from-graphite dark:via-charcoal dark:to-stage-ink dark:shadow-[0_32px_80px_-14px_oklch(0_0_0/72%)] dark:ring-white/20"
+        class="flex aspect-[69.65/145.69] w-full flex-col rounded-[16.35cqw] bg-black p-[3.27cqw] shadow-[0_28px_70px_-18px_oklch(0_0_0/34%),0_2px_8px_oklch(0_0_0/12%)] ring-1 ring-white/14 dark:shadow-[0_32px_80px_-14px_oklch(0_0_0/72%)] dark:ring-white/20"
       >
-        <!-- Inner phone screen -->
+        <!-- Active OLED display (393 × 852 pt, 55 pt corner radius -> 13.08cqw) -->
         <div
-          class="relative overflow-hidden rounded-[2.2rem] bg-surface-subtle ring-1 ring-black/10 dark:ring-white/6"
+          class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[13.08cqw] bg-surface-subtle ring-1 ring-black/10 dark:ring-white/6"
         >
           <!-- Mobile/tablet top push banner dropping from Dynamic Island during peak chaos -->
           <Transition name="banner-drop" mode="out-in">
             <div
               v-if="mobileBanner && phase === 'chat'"
               :key="mobileBanner.uid"
-              class="pointer-events-none absolute top-9 right-3 left-3 z-20 rounded-2xl border border-ghost-border bg-surface px-3 py-2 shadow-menu lg:hidden"
+              class="pointer-events-none absolute top-[12.8cqw] right-3 left-3 z-20 rounded-2xl border border-ghost-border bg-surface px-3 py-2 shadow-menu lg:hidden"
               aria-hidden="true"
             >
               <div class="flex items-center justify-between gap-2">
@@ -350,41 +350,43 @@ const noiseFadeClass = computed(() =>
             </div>
           </Transition>
 
-          <!-- Status bar + Dynamic Island -->
+          <!-- Status bar + Dynamic Island (126 × 37 pt pill, 11 pt top inset -> 29.97 × 8.8cqw, 2.62cqw top) -->
           <div
-            class="relative flex items-center justify-between bg-surface/92 px-6 pt-2.5 pb-1.5 backdrop-blur-md"
+            class="relative grid shrink-0 grid-cols-[1fr_auto_1fr] items-center bg-surface/92 px-[3cqw] pt-[2.62cqw] pb-[1.43cqw] backdrop-blur-md"
             :class="noiseFadeClass"
           >
-            <span class="text-[11px] font-semibold tracking-tight text-on-ghost tabular">
+            <span
+              class="justify-self-center text-[length:3.4cqw] font-semibold tracking-tight text-on-ghost tabular"
+            >
               {{ clockText }}
             </span>
 
-            <span
-              class="h-[20px] w-[76px] rounded-full bg-black shadow-inner ring-1 ring-white/8"
-              aria-hidden="true"
-            />
+            <span class="h-[8.8cqw] w-[29.97cqw] rounded-full bg-black" aria-hidden="true" />
 
-            <div class="flex items-center gap-1.5 text-on-ghost" aria-hidden="true">
+            <div
+              class="flex items-center justify-self-center gap-[1.35cqw] text-on-ghost"
+              aria-hidden="true"
+            >
               <!-- Signal bars -->
-              <svg viewBox="0 0 14 10" class="h-2.5 w-3.5 fill-current">
+              <svg viewBox="0 0 14 10" class="h-[2.45cqw] w-[3.5cqw] fill-current">
                 <rect x="0" y="6.5" width="2.2" height="3.5" rx="0.6" />
                 <rect x="3.4" y="4.5" width="2.2" height="5.5" rx="0.6" />
                 <rect x="6.8" y="2.3" width="2.2" height="7.7" rx="0.6" />
                 <rect x="10.2" y="0" width="2.2" height="10" rx="0.6" />
               </svg>
-              <Wifi :size="11" :stroke-width="2.4" />
+              <Wifi class="size-[2.85cqw]" :stroke-width="2.4" />
               <!-- Battery -->
               <span
-                class="inline-flex h-[10px] w-[19px] items-center rounded-[3px] border border-current p-[1.5px]"
+                class="inline-flex h-[2.55cqw] w-[4.9cqw] items-center rounded-[0.75cqw] border border-current p-[0.35cqw]"
               >
-                <span class="h-full w-[72%] rounded-[1px] bg-current" />
+                <span class="h-full w-[72%] rounded-[0.25cqw] bg-current" />
               </span>
             </div>
           </div>
 
           <!-- Frosted Messenger Header -->
           <div
-            class="flex items-center justify-between border-b border-ghost-border bg-surface/92 px-4 py-2.5 backdrop-blur-md"
+            class="flex shrink-0 items-center justify-between border-b border-ghost-border bg-surface/92 px-3.5 py-1.5 backdrop-blur-md @[372px]/phone:px-4 @[372px]/phone:py-2.5"
             :class="noiseFadeClass"
           >
             <div class="flex min-w-0 items-center gap-2.5">
@@ -438,7 +440,7 @@ const noiseFadeClass = computed(() =>
 
           <!-- Chat Feed Viewport -->
           <div
-            class="relative flex min-h-[410px] flex-col justify-start gap-1.5 px-3 pt-2 pb-8"
+            class="relative flex min-h-0 flex-1 flex-col justify-start gap-1 overflow-hidden px-2.5 pt-1.5 pb-4 @[372px]/phone:gap-1.5 @[372px]/phone:px-3 @[372px]/phone:pt-2 @[372px]/phone:pb-8"
             :style="{
               backgroundImage:
                 'radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--color-on-ghost) 5%, transparent) 1px, transparent 0)',
@@ -458,11 +460,11 @@ const noiseFadeClass = computed(() =>
             <Transition name="msg-in-left">
               <div v-if="visibleCount >= 1" class="flex justify-start">
                 <div
-                  class="max-w-[88%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface px-3 py-1.5 text-[12.5px] leading-snug text-on-ghost shadow-xs"
+                  class="max-w-[88%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface px-2.5 py-1 text-[10.5px] leading-snug text-on-ghost shadow-xs @[372px]/phone:px-3 @[372px]/phone:py-1.5 @[372px]/phone:text-[12.5px]"
                 >
                   <div class="flex items-baseline justify-between gap-3" :class="noiseFadeClass">
                     <span
-                      class="text-[10.5px] font-semibold text-[oklch(0.58_0.16_62)] dark:text-[oklch(0.78_0.14_72)]"
+                      class="text-[10px] font-semibold text-[oklch(0.58_0.16_62)] @[372px]/phone:text-[10.5px] dark:text-[oklch(0.78_0.14_72)]"
                     >
                       Maja
                     </span>
@@ -488,10 +490,14 @@ const noiseFadeClass = computed(() =>
             <Transition name="msg-in-left">
               <div v-if="visibleCount >= 2" class="flex justify-start">
                 <div
-                  class="max-w-[88%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface px-3 py-1.5 text-[12.5px] leading-snug text-on-ghost shadow-xs"
+                  class="max-w-[88%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface px-2.5 py-1 text-[10.5px] leading-snug text-on-ghost shadow-xs @[372px]/phone:px-3 @[372px]/phone:py-1.5 @[372px]/phone:text-[12.5px]"
                 >
                   <div class="flex items-baseline justify-between gap-3" :class="noiseFadeClass">
-                    <span class="text-[10.5px] font-semibold text-success"> +49 176 ··· 42 </span>
+                    <span
+                      class="text-[10px] font-semibold text-success @[372px]/phone:text-[10.5px]"
+                    >
+                      +49 176 ··· 42
+                    </span>
                     <span class="text-[9.5px] text-on-ghost-subtle tabular">09:15</span>
                   </div>
                   <i18n-t keypath="home.chaos.chat.m2" tag="p" class="mt-0.5">
@@ -509,11 +515,11 @@ const noiseFadeClass = computed(() =>
             <Transition name="msg-in-left">
               <div v-if="visibleCount >= 3" class="flex justify-start">
                 <div
-                  class="max-w-[90%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface px-3 py-1.5 text-[12.5px] leading-snug text-on-ghost shadow-xs"
+                  class="max-w-[90%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface px-2.5 py-1 text-[10.5px] leading-snug text-on-ghost shadow-xs @[372px]/phone:px-3 @[372px]/phone:py-1.5 @[372px]/phone:text-[12.5px]"
                 >
                   <div class="flex items-baseline justify-between gap-3" :class="noiseFadeClass">
                     <span
-                      class="text-[10.5px] font-semibold text-[oklch(0.54_0.19_295)] dark:text-[oklch(0.76_0.15_295)]"
+                      class="text-[10px] font-semibold text-[oklch(0.54_0.19_295)] @[372px]/phone:text-[10.5px] dark:text-[oklch(0.76_0.15_295)]"
                     >
                       Lina
                     </span>
@@ -541,7 +547,7 @@ const noiseFadeClass = computed(() =>
                 <div
                   data-morph-src="examCheck"
                   :data-morph-text="t('home.chaos.chat.m4')"
-                  class="inline-flex max-w-[86%] items-end gap-2 rounded-[1.05rem] rounded-br-[0.28rem] bg-accent px-3 py-1.5 text-[12.5px] leading-snug font-medium text-on-accent shadow-xs"
+                  class="inline-flex max-w-[86%] items-end gap-2 rounded-[1.05rem] rounded-br-[0.28rem] bg-accent px-2.5 py-1 text-[10.5px] leading-snug font-medium text-on-accent shadow-xs @[372px]/phone:px-3 @[372px]/phone:py-1.5 @[372px]/phone:text-[12.5px]"
                   :class="
                     hideSources
                       ? 'invisible opacity-0'
@@ -568,13 +574,17 @@ const noiseFadeClass = computed(() =>
             <Transition name="msg-in-left">
               <div v-if="visibleCount >= 5" class="flex justify-start">
                 <div
-                  class="max-w-[90%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface p-2 text-[12.5px] leading-snug text-on-ghost shadow-xs"
+                  class="max-w-[90%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface p-1.5 text-[10.5px] leading-snug text-on-ghost shadow-xs @[372px]/phone:p-2 @[372px]/phone:text-[12.5px]"
                 >
                   <div
                     class="flex items-baseline justify-between gap-3 px-1"
                     :class="noiseFadeClass"
                   >
-                    <span class="text-[10.5px] font-semibold text-accent"> Ben </span>
+                    <span
+                      class="text-[10px] font-semibold text-accent @[372px]/phone:text-[10.5px]"
+                    >
+                      Ben
+                    </span>
                     <span class="text-[9.5px] text-on-ghost-subtle tabular">09:17</span>
                   </div>
 
@@ -582,7 +592,7 @@ const noiseFadeClass = computed(() =>
                   <div class="mt-1 px-0.5">
                     <div
                       data-morph-src="boardPhoto"
-                      class="relative h-[52px] w-[132px] overflow-hidden rounded-lg border border-black/15 bg-[oklch(0.93_0.012_85)] p-1.5 shadow-inner"
+                      class="relative h-[40px] w-[106px] overflow-hidden rounded-lg border border-black/15 bg-[oklch(0.93_0.012_85)] p-1.5 shadow-inner @[372px]/phone:h-[52px] @[372px]/phone:w-[132px]"
                       :class="
                         hideSources
                           ? 'invisible opacity-0'
@@ -633,7 +643,7 @@ const noiseFadeClass = computed(() =>
             <Transition name="msg-in-left">
               <div v-if="visibleCount >= 6" class="flex justify-start" :class="noiseFadeClass">
                 <div
-                  class="max-w-[82%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface/85 px-3 py-1.5 text-[12px] leading-snug text-on-ghost-muted shadow-xs"
+                  class="max-w-[82%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-ghost-border bg-surface/85 px-2.5 py-1 text-[10.5px] leading-snug text-on-ghost-muted shadow-xs @[372px]/phone:px-3 @[372px]/phone:py-1.5 @[372px]/phone:text-[12px]"
                 >
                   <div class="flex items-baseline justify-between gap-3">
                     <span class="text-[10px] font-semibold text-on-ghost-subtle"
@@ -654,7 +664,7 @@ const noiseFadeClass = computed(() =>
                 :class="noiseFadeClass"
               >
                 <div
-                  class="max-w-[90%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-danger/25 bg-surface px-3 py-1.5 text-[12.5px] leading-snug text-on-ghost shadow-xs"
+                  class="max-w-[90%] rounded-[1.05rem] rounded-bl-[0.28rem] border border-danger/25 bg-surface px-2.5 py-1 text-[10.5px] leading-snug text-on-ghost shadow-xs @[372px]/phone:px-3 @[372px]/phone:py-1.5 @[372px]/phone:text-[12.5px]"
                 >
                   <div class="flex items-baseline justify-between gap-3">
                     <span class="text-[10.5px] font-semibold text-danger">Jonas</span>
@@ -717,7 +727,7 @@ const noiseFadeClass = computed(() =>
 
           <!-- Realistic Messenger Composer Footer -->
           <div
-            class="flex items-center gap-2 border-t border-ghost-border bg-surface/92 px-3 py-2.5 backdrop-blur-md"
+            class="flex shrink-0 items-center gap-2 border-t border-ghost-border bg-surface/92 px-3 py-1.5 backdrop-blur-md @[372px]/phone:py-2"
             :class="noiseFadeClass"
             aria-hidden="true"
           >
@@ -738,13 +748,13 @@ const noiseFadeClass = computed(() =>
             </span>
           </div>
 
-          <!-- Subtle bottom home indicator bar -->
+          <!-- Home indicator bar (134 × 5 pt, 8 pt bottom inset -> 31.87 × 1.19cqw, 1.9cqw bottom) -->
           <div
-            class="flex justify-center bg-surface/92 pb-1.5"
+            class="flex shrink-0 justify-center bg-surface/92 pt-[1.43cqw] pb-[1.9cqw]"
             :class="noiseFadeClass"
             aria-hidden="true"
           >
-            <span class="h-1 w-28 rounded-full bg-on-ghost/18" />
+            <span class="h-[1.19cqw] w-[31.87cqw] rounded-full bg-on-ghost/18" />
           </div>
         </div>
       </div>
