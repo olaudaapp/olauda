@@ -48,6 +48,7 @@ const floatingRef = ref<MenuRef | null>(null);
 
 const triggerEl = computed(() => wrapperRef.value?.$el || null);
 const menuEl = computed(() => floatingRef.value?.menuEl || null);
+const sheetEl = computed(() => floatingRef.value?.sheetEl || null);
 
 const { floatingStyles, isPositioned } = useFloating(triggerEl, menuEl, {
   placement: 'bottom-start',
@@ -110,12 +111,14 @@ const selectOption = (value: string) => {
   isOpen.value = false;
 };
 
+// A press on an option's submenu, which a phone shows in the sheet, keeps
+// the menu open.
 onClickOutside(
   triggerEl,
   () => {
     isOpen.value = false;
   },
-  { ignore: [menuEl] },
+  { ignore: [menuEl, sheetEl] },
 );
 </script>
 
@@ -171,23 +174,32 @@ onClickOutside(
         class="max-h-80 z-[9999]"
         @close="isOpen = false"
       >
-        <BaseMenuButton
-          v-for="option in options"
-          :key="option.value"
-          type="button"
-          is-select
-          :active="modelValue === option.value"
-          :disabled="option.disabled"
-          @click="selectOption(option.value)"
-        >
-          <template v-if="$slots.icon" #icon="{ size }">
-            <slot name="icon" :option="option" :size="size" />
-          </template>
-          {{ option.label }}
-          <span v-if="option.hint" class="text-on-ghost-muted">{{
-            option.hint
-          }}</span>
-        </BaseMenuButton>
+        <!-- An option can show as something else, such as a submenu that
+             picks a value of its own; `select` chooses it and closes. -->
+        <template v-for="option in options" :key="option.value">
+          <slot
+            name="option"
+            :option="option"
+            :active="modelValue === option.value"
+            :select="() => selectOption(option.value)"
+          >
+            <BaseMenuButton
+              type="button"
+              is-select
+              :active="modelValue === option.value"
+              :disabled="option.disabled"
+              @click="selectOption(option.value)"
+            >
+              <template v-if="$slots.icon" #icon="{ size }">
+                <slot name="icon" :option="option" :size="size" />
+              </template>
+              {{ option.label }}
+              <span v-if="option.hint" class="text-on-ghost-muted">{{
+                option.hint
+              }}</span>
+            </BaseMenuButton>
+          </slot>
+        </template>
       </BaseMenu>
     </Teleport>
   </div>

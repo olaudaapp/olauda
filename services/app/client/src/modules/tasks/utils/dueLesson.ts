@@ -1,11 +1,19 @@
-import type { Lesson, Substitution } from '@/modules/schedule/types';
+import type {
+  Holiday,
+  Lesson,
+  ScheduleConfig,
+  Substitution,
+} from '@/modules/schedule/types';
 import type { Task } from '@/modules/tasks/types';
+import { holidayOn } from '@/modules/schedule/utils/holidays';
 import {
   lessonCourseId,
   lessonSubjectId,
 } from '@/modules/schedule/utils/lesson';
+import { slotStartMinutes } from '@/modules/schedule/utils/slotTimes';
 import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
 import {
+  addDays,
   daysSinceMonday,
   isoDate,
   mondayOf,
@@ -36,7 +44,8 @@ export interface DueLessonSchedule {
   timeZone: string;
 }
 
-type DueTask = Pick<Task, 'dueDate' | 'subjectId' | 'courseId'>;
+type DueSubject = Pick<Task, 'subjectId' | 'courseId'>;
+type DueTask = DueSubject & Pick<Task, 'dueDate'>;
 
 interface SchoolDay {
   /** YYYY-MM-DD, the same for every task due that day. */
@@ -80,7 +89,7 @@ export function dueWeekRange(
  */
 function isLessonOf(
   lesson: Lesson,
-  task: DueTask,
+  task: DueSubject,
   ownCourseIds: ReadonlySet<string>,
 ): boolean {
   if (lesson.isDalton || lessonSubjectId(lesson) !== task.subjectId) {
@@ -97,7 +106,7 @@ const takesPlace = (lesson: Lesson) =>
   !lesson.cancelled && !lesson.isSubstitutedSubject;
 
 const ownCourseIdsOf = (
-  task: DueTask,
+  task: DueSubject,
   courses: DueLessonSchedule['courses'],
 ): ReadonlySet<string> =>
   new Set(
@@ -108,7 +117,7 @@ const ownCourseIdsOf = (
 
 function dueLessonAmong(
   dayLessons: readonly Lesson[],
-  task: DueTask,
+  task: DueSubject,
   courses: DueLessonSchedule['courses'],
 ): DueLesson {
   if (!task.subjectId) return { kind: 'none' };
@@ -217,4 +226,66 @@ export function isDueInLesson(
     takesPlace(lesson) &&
     dueLesson.slot === Number(lesson.slot)
   );
+}
+
+/** The member's timetable for the days ahead, as a new task's form looks into it. */
+export interface LessonCalendar {
+  lessons: readonly Lesson[];
+  substitutionsOfWeek: (weekStart: string) => readonly Substitution[];
+  holidays: readonly Holiday[];
+  /** The courses the member takes. */
+  courses: DueLessonSchedule['courses'];
+  config: ScheduleConfig;
+}
+
+/** The lessons of a YYYY-MM-DD day with its week's changes applied; none on a holiday. */
+function lessonsOnDay(date: string, calendar: LessonCalendar): Lesson[] {
+  if (holidayOn(calendar.holidays, date)) return [];
+  const day = parseIsoDate(date);
+  const weekday = daysSinceMonday(day) + 1;
+  return withSubstitutions(
+    calendar.lessons,
+    calendar.substitutionsOfWeek(isoDate(mondayOf(day))),
+  ).filter((lesson) => lesson.day === weekday);
+}
+
+/**
+ * The period a task of the subject due on a YYYY-MM-DD day is due in: that of
+ * the first of the subject's lessons that day to take place. Null if none does.
+ */
+export function dueSlotOn(
+  subject: DueSubject,
+  date: string,
+  calendar: LessonCalendar,
+): number | null {
+  const dueLesson = dueLessonAmong(
+    lessonsOnDay(date, calendar),
+    subject,
+    calendar.courses,
+  );
+  return dueLesson.kind === 'lesson' ? dueLesson.slot : null;
+}
+
+/**
+ * The first day, from today up to `maxDaysAhead` days later, whose lesson of
+ * the subject has yet to start: when a new task of it is most likely due.
+ */
+export function nextLessonDay(
+  subject: DueSubject,
+  calendar: LessonCalendar,
+  now: Date,
+  maxDaysAhead: number,
+): string | null {
+  const minutesNow = now.getHours() * 60 + now.getMinutes();
+  for (let ahead = 0; ahead <= maxDaysAhead; ahead++) {
+    const day = addDays(now, ahead);
+    const slot = dueSlotOn(subject, isoDate(day), calendar);
+    if (slot === null) continue;
+    const started =
+      ahead === 0 &&
+      slotStartMinutes(calendar.config, daysSinceMonday(day) + 1, slot) <=
+        minutesNow;
+    if (!started) return isoDate(day);
+  }
+  return null;
 }

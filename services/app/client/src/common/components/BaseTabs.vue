@@ -17,9 +17,10 @@ export interface NavItem {
 }
 
 /**
- * `segmented` is an inline control sized to its labels. `tab-bar` is an app's
- * bottom navigation: tabs that share the width equally, as far as their labels
- * allow, with a large icon over a small label.
+ * `segmented` is an inline control that fills its row, scrolling once its
+ * labels no longer fit. `tab-bar` is an app's bottom navigation: tabs that
+ * share the width equally, as far as their labels allow, with a large icon
+ * over a small label.
  */
 export type TabsVariant = 'segmented' | 'tab-bar';
 
@@ -285,12 +286,10 @@ const rowRef = ref<HTMLElement | null>(null);
 const tabsRef = ref<HTMLElement | null>(null);
 const pillRef = ref<HTMLElement | null>(null);
 
-const isStretched = ref(false);
 const isScrollable = ref(false);
 const isDragging = ref(false);
 
 const isTabBar = computed(() => props.variant === 'tab-bar');
-const fillsWidth = computed(() => isTabBar.value || isStretched.value);
 
 const activeIndex = computed(() =>
   props.items.findIndex((item) => item.id === props.activeId),
@@ -301,10 +300,7 @@ const structure = computed(() => props.items.map((item) => item.id).join('\n'));
 const tabClass = computed(() =>
   isTabBar.value
     ? 'flex grow basis-0 items-center justify-center whitespace-nowrap px-[min(var(--tab-padding),var(--tab-slack,var(--tab-padding)))] py-1.5 text-2xs font-medium'
-    : [
-        'flex min-h-9 min-w-9 shrink-0 items-center whitespace-nowrap px-3.5 py-2 text-sm/4 font-medium first:pl-5 last:pr-5',
-        isStretched.value && 'grow justify-center',
-      ],
+    : 'flex min-h-9 min-w-9 shrink-0 grow items-center justify-center whitespace-nowrap px-3.5 py-2 text-sm/4 font-medium first:pl-5 last:pr-5',
 );
 const contentClass = computed(() =>
   isTabBar.value
@@ -466,31 +462,6 @@ function measure(): Metrics | null {
   };
 }
 
-/** Tabs that would take up more than half of the available width stretch to fill it. */
-function updateStretch() {
-  if (isTabBar.value) return false;
-
-  const available = containerRef.value?.clientWidth ?? 0;
-  const tabs = tabElements();
-  if (available <= 0 || tabs.length === 0) return false;
-
-  let natural = 0;
-  for (const tab of tabs) {
-    const { paddingLeft, paddingRight } = getComputedStyle(tab);
-    const label = tab.lastElementChild as HTMLElement | null;
-    natural +=
-      (label?.offsetWidth ?? 0) +
-      parseFloat(paddingLeft) +
-      parseFloat(paddingRight);
-  }
-
-  const stretched = natural > available / 2;
-  if (stretched === isStretched.value) return false;
-
-  isStretched.value = stretched;
-  return true;
-}
-
 /**
  * A tab bar's tabs give up their padding evenly once the row gets too narrow
  * for all of it, rather than one tab's label ending up hard against the next.
@@ -567,8 +538,8 @@ function refresh() {
 }
 
 function onResize() {
-  // Both reflow the tabs, so measure once Vue has applied them.
-  if (updateStretch() || updateSlack()) void nextTick(refresh);
+  // It reflows the tabs, so measure once Vue has applied it.
+  if (updateSlack()) void nextTick(refresh);
   else refresh();
 }
 
@@ -1113,7 +1084,7 @@ onBeforeUnmount(() => {
         isTabBar
           ? 'border-transparent p-1'
           : 'border-ghost-border bg-surface shadow-input',
-        fillsWidth ? 'w-full' : 'w-max',
+        'w-full',
         isDragging && 'cursor-grabbing **:cursor-grabbing',
       ]"
       @pointerdown="onPointerDown"
@@ -1123,9 +1094,7 @@ onBeforeUnmount(() => {
         ref="rowRef"
         role="radiogroup"
         class="relative grid overflow-x-clip"
-        :class="
-          isTabBar ? 'w-full' : isStretched ? 'w-full min-w-max' : 'w-max'
-        "
+        :class="isTabBar ? 'w-full' : 'w-full min-w-max'"
         :style="tabSlack === null ? undefined : { '--tab-slack': px(tabSlack) }"
       >
         <div ref="tabsRef" class="col-start-1 row-start-1 flex">

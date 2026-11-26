@@ -10,7 +10,9 @@ import {
 } from '@/modules/tasks/composables/useTaskForm';
 import { useAddedEntrance } from '@/modules/tasks/composables/useAddedEntrance';
 import { CUSTOM_SUBJECT_MAX_LENGTH } from '@/modules/courses/types';
+import { EXAM_LENGTHS_MINS } from '@/modules/tasks/utils/taskTiming';
 import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
+import TaskDueTimeSelect from './TaskDueTimeSelect.vue';
 import TaskFileThumbnail from './TaskFileThumbnail.vue';
 import TaskMeta from './TaskMeta.vue';
 import TaskPreview from './TaskPreview.vue';
@@ -57,7 +59,8 @@ const {
   subjectOtherError,
   descriptionError,
   dueDateError,
-  dueLocal,
+  latestDateError,
+  timing,
   minDateKey,
   maxDateKey,
   submitting,
@@ -80,6 +83,43 @@ const {
   props.prefill ?? {},
   emit,
 );
+
+const {
+  date,
+  latestDate,
+  lessonSlot,
+  timeChoice,
+  periods,
+  isExam,
+  canHaveIndividualDates,
+  individualDatesOn,
+  hasIndividualDates,
+  individualDatesInLessons,
+  lengthMins,
+} = timing;
+
+const dateLabel = computed(() => {
+  if (hasIndividualDates.value) return t('tasks.fields.earliest_date');
+  return isExam.value ? t('tasks.fields.date') : t('tasks.fields.due_date');
+});
+
+/** The select's value for an exam without a length. */
+const NO_LENGTH = '';
+
+const lengthOptions = computed(() => [
+  { label: t('tasks.timing.options.no_length'), value: NO_LENGTH },
+  ...EXAM_LENGTHS_MINS.map((minutes) => ({
+    label: t('schedule.minutes', { minutes }),
+    value: String(minutes),
+  })),
+]);
+
+const lengthValue = computed({
+  get: () => (lengthMins.value === null ? NO_LENGTH : String(lengthMins.value)),
+  set: (value: string) => {
+    lengthMins.value = value === NO_LENGTH ? null : Number(value);
+  },
+});
 
 const fileEntrance = useAddedEntrance(
   computed(() => formFiles.value.map((file) => file.id)),
@@ -223,19 +263,68 @@ function openFile(index: number) {
         />
       </BaseFormGroup>
 
-      <BaseFormGroup id="dueDate" :error="dueDateError">
-        <BaseLabel for="dueDate" required>{{
-          activeCategory === 'exam'
-            ? t('tasks.fields.date')
-            : t('tasks.fields.due_date')
-        }}</BaseLabel>
-        <BaseDatePicker
-          id="dueDate"
-          v-model="dueLocal"
-          :min="minDateKey"
-          :max="maxDateKey"
-          shortcuts
-          :aria-describedby="dueDateError ? 'dueDate-error' : undefined"
+      <template v-if="canHaveIndividualDates">
+        <BaseSwitchRow
+          v-model="individualDatesOn"
+          :label="t('tasks.fields.individual_dates')"
+        />
+        <BaseSwitchRow
+          v-if="hasIndividualDates"
+          v-model="individualDatesInLessons"
+          :label="t('tasks.fields.in_class')"
+        />
+      </template>
+
+      <div class="flex flex-col gap-4 sm:flex-row sm:gap-3">
+        <BaseFormGroup id="dueDate" :error="dueDateError" class="min-w-0">
+          <BaseLabel for="dueDate" required>{{ dateLabel }}</BaseLabel>
+          <BaseDatePicker
+            id="dueDate"
+            v-model="date"
+            :min="minDateKey"
+            :max="maxDateKey"
+            shortcuts
+            :aria-describedby="dueDateError ? 'dueDate-error' : undefined"
+          />
+        </BaseFormGroup>
+
+        <BaseFormGroup
+          v-if="hasIndividualDates"
+          id="latestDate"
+          :error="latestDateError"
+          class="min-w-0"
+        >
+          <BaseLabel for="latestDate" required>{{
+            t('tasks.fields.latest_date')
+          }}</BaseLabel>
+          <BaseDatePicker
+            id="latestDate"
+            v-model="latestDate"
+            :min="date ?? minDateKey"
+            :max="maxDateKey"
+            shortcuts
+            :aria-describedby="latestDateError ? 'latestDate-error' : undefined"
+          />
+        </BaseFormGroup>
+
+        <BaseFormGroup v-else id="dueTime" class="min-w-0">
+          <BaseLabel for="dueTime">{{ t('tasks.fields.time') }}</BaseLabel>
+          <TaskDueTimeSelect
+            id="dueTime"
+            v-model="timeChoice"
+            :lesson-slot="lessonSlot"
+            :periods="periods"
+            :exam="isExam"
+          />
+        </BaseFormGroup>
+      </div>
+
+      <BaseFormGroup v-if="isExam" id="examLength">
+        <BaseLabel for="examLength">{{ t('tasks.fields.length') }}</BaseLabel>
+        <BaseSelect
+          id="examLength"
+          v-model="lengthValue"
+          :options="lengthOptions"
         />
       </BaseFormGroup>
 

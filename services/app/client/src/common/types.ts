@@ -29,6 +29,8 @@ export interface ButtonRef extends ComponentRootRef {
 /** The template ref of a `BaseMenu`: the element its floating panel is in. */
 export interface MenuRef {
   menuEl: HTMLElement | null;
+  /** On a phone, the sheet it opens as instead. */
+  sheetEl?: HTMLElement | null;
 }
 
 /** A choice of a `BaseMenuSelect`. */

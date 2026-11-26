@@ -41,6 +41,7 @@ declare module 'vue' {
     BaseMenuCard: typeof import('./src/common/components/BaseMenuCard.vue')['default']
     BaseMenuDivider: typeof import('./src/common/components/BaseMenuDivider.vue')['default']
     BaseMenuSelect: typeof import('./src/common/components/BaseMenuSelect.vue')['default']
+    BaseMenuTimePicker: typeof import('./src/common/components/BaseMenuTimePicker.vue')['default']
     BaseModal: typeof import('./src/common/components/BaseModal.vue')['default']
     BaseModalCard: typeof import('./src/common/components/BaseModalCard.vue')['default']
     BaseNotice: typeof import('./src/common/components/BaseNotice.vue')['default']

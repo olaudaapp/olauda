@@ -56,12 +56,27 @@
     "course": "Course",
     "due_date": "Due Date",
     "date": "Date",
+    "time": "Time",
+    "earliest_date": "Earliest Date",
+    "latest_date": "Latest Date",
+    "individual_dates": "Individual Dates",
+    "in_class": "In Class",
+    "length": "Duration",
     "description": "Description",
     "files": "Files"
   },
   "form": {
     "new": "New Task",
     "edit": "Edit Task"
+  },
+  "timing": {
+    "options": {
+      "lesson": "In class",
+      "period": "Other period",
+      "deadline": "Deadline",
+      "other_time": "Other time",
+      "no_length": "Not specified"
+    }
   },
   "empty": {
     "title": "No Tasks",
@@ -202,6 +217,7 @@
     "due_date_too_late": "The due date is too far in the future.",
     "date_too_early": "The date is too far in the past.",
     "date_too_late": "The date is too far in the future.",
+    "latest_date_too_early": "The latest date can’t be before the earliest.",
     "file_too_large": "“{name}” is too large. Files can be at most {max} MB. Nothing was uploaded.",
     "file_unsupported": "This kind of file can’t be uploaded. Use images, PDFs, or Word, PowerPoint, or Excel files.",
     "upload_unavailable": "A file is no longer available. Add it again.",

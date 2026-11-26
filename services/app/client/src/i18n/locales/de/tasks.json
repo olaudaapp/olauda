@@ -17,7 +17,7 @@
     "project": "Projekt",
     "submission": "Abgabe",
     "preparation": "Vorbereitung",
-    "written_exam": "Schriftliche Prüfung",
+    "written_exam": "Klausur",
     "test": "Test",
     "oral_exam": "Mündliche Prüfung",
     "presentation": "Präsentation",
@@ -56,12 +56,27 @@
     "course": "Kurs",
     "due_date": "Abgabedatum",
     "date": "Datum",
+    "time": "Zeit",
+    "earliest_date": "Frühestes Datum",
+    "latest_date": "Spätestes Datum",
+    "individual_dates": "Individuelle Termine",
+    "in_class": "Im Unterricht",
+    "length": "Dauer",
     "description": "Beschreibung",
     "files": "Dateien"
   },
   "form": {
     "new": "Neue Aufgabe",
     "edit": "Aufgabe bearbeiten"
+  },
+  "timing": {
+    "options": {
+      "lesson": "Im Unterricht",
+      "period": "Andere Stunde",
+      "deadline": "Deadline",
+      "other_time": "Andere Uhrzeit",
+      "no_length": "Keine Angabe"
+    }
   },
   "empty": {
     "title": "Keine Aufgaben",
@@ -202,6 +217,7 @@
     "due_date_too_late": "Das Abgabedatum liegt zu weit in der Zukunft.",
     "date_too_early": "Das Datum liegt zu weit in der Vergangenheit.",
     "date_too_late": "Das Datum liegt zu weit in der Zukunft.",
+    "latest_date_too_early": "Das späteste Datum kann nicht vor dem frühesten liegen.",
     "file_too_large": "„{name}“ ist zu groß. Dateien dürfen höchstens {max} MB groß sein. Es wurde nichts hochgeladen.",
     "file_unsupported": "Diese Art von Datei kann nicht hochgeladen werden. Nutze Bilder, PDFs oder Word-, PowerPoint- oder Excel-Dateien.",
     "upload_unavailable": "Eine Datei ist nicht mehr verfügbar. Füge sie erneut hinzu.",
