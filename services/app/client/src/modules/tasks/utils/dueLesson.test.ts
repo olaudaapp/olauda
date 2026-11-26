@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { Lesson, Substitution } from '@/modules/schedule/types';
+import type { Holiday, Lesson, Substitution } from '@/modules/schedule/types';
+import { DEFAULT_SCHEDULE_CONFIG } from '@/modules/schedule/utils/slotTimes';
 import {
+  dueSlotOn,
   dueWeekRange,
   inDueOrder,
   isDueInLesson,
+  nextLessonDay,
   type DueLessonSchedule,
+  type LessonCalendar,
 } from './dueLesson';
 
 const TUESDAY = '2026-10-13T00:00:00.000Z';
@@ -404,5 +408,119 @@ describe('isDueInLesson', () => {
     const dalton = { ...lesson('dalton', 'math', 2, 1), isDalton: true };
 
     expect(dueIn(task('t', 'math'), dalton, [dalton])).toBe(false);
+  });
+});
+
+describe('the lesson calendar of a new task', () => {
+  // Periods start at 08:00, 08:45 and 09:30.
+  const TUESDAY_0900 = new Date(2026, 9, 13, 9, 0);
+  const math = { subjectId: 'math', courseId: null };
+
+  function calendar(
+    lessons: Lesson[],
+    {
+      substitutions = [],
+      holidays = [],
+    }: { substitutions?: Substitution[]; holidays?: Holiday[] } = {},
+  ): LessonCalendar {
+    return {
+      lessons,
+      substitutionsOfWeek: (weekStart) =>
+        substitutions.filter((sub) => sub.weekStart === weekStart),
+      holidays,
+      courses: [],
+      config: DEFAULT_SCHEDULE_CONFIG,
+    };
+  }
+
+  const holiday = (startDate: string, endDate = startDate): Holiday => ({
+    kind: 'school',
+    startDate,
+    endDate,
+    name: { de: 'Ferien', en: 'Holidays' },
+  });
+
+  it('finds the period of the subject’s first lesson that day to take place', () => {
+    const lessons = [
+      lesson('early', 'math', 2, 1),
+      lesson('late', 'math', 2, 4),
+    ];
+
+    expect(dueSlotOn(math, '2026-10-13', calendar(lessons))).toBe(1);
+    expect(
+      dueSlotOn(
+        math,
+        '2026-10-13',
+        calendar(lessons, { substitutions: [cancel('early')] }),
+      ),
+    ).toBe(4);
+  });
+
+  it('finds no period on a day without the subject’s lessons', () => {
+    const lessons = [lesson('math', 'math', 2, 1), lesson('art', 'art', 3, 1)];
+
+    expect(dueSlotOn(math, '2026-10-14', calendar(lessons))).toBeNull();
+    expect(
+      dueSlotOn(
+        math,
+        '2026-10-13',
+        calendar(lessons, { holidays: [holiday('2026-10-12', '2026-10-16')] }),
+      ),
+    ).toBeNull();
+  });
+
+  it('follows a lesson moved to another day', () => {
+    const moved: Substitution = {
+      id: 'move',
+      lessonId: 'math',
+      weekStart: WEEK,
+      day: 4,
+      cancelled: false,
+      createdAt: CREATED_AT,
+    };
+    const lessons = [lesson('math', 'math', 2, 1)];
+
+    expect(
+      dueSlotOn(
+        math,
+        '2026-10-15',
+        calendar(lessons, { substitutions: [moved] }),
+      ),
+    ).toBe(1);
+  });
+
+  it('picks today while the lesson has yet to start', () => {
+    const lessons = [lesson('math', 'math', 2, 3)];
+
+    expect(nextLessonDay(math, calendar(lessons), TUESDAY_0900, 14)).toBe(
+      '2026-10-13',
+    );
+  });
+
+  it('picks the next lesson once today’s has started', () => {
+    const lessons = [lesson('tue', 'math', 2, 1), lesson('thu', 'math', 4, 1)];
+
+    expect(nextLessonDay(math, calendar(lessons), TUESDAY_0900, 14)).toBe(
+      '2026-10-15',
+    );
+  });
+
+  it('skips cancelled lessons and holidays', () => {
+    const lessons = [lesson('wed', 'math', 3, 1), lesson('thu', 'math', 4, 1)];
+    const days = calendar(lessons, {
+      substitutions: [cancel('wed')],
+      holidays: [holiday('2026-10-15', '2026-10-19')],
+    });
+
+    expect(nextLessonDay(math, days, TUESDAY_0900, 14)).toBe('2026-10-21');
+  });
+
+  it('looks no further ahead than it is told', () => {
+    const lessons = [lesson('mon', 'math', 1, 1)];
+
+    expect(nextLessonDay(math, calendar(lessons), TUESDAY_0900, 5)).toBeNull();
+    expect(nextLessonDay(math, calendar(lessons), TUESDAY_0900, 6)).toBe(
+      '2026-10-19',
+    );
   });
 });

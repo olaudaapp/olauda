@@ -24,6 +24,8 @@ import { useTaskFileUpload } from './useTaskFileUpload';
 import { useFileDrop } from './useFileDrop';
 import { chooseFiles } from '@/modules/tasks/utils/acceptedFiles';
 import { useTaskPermissions } from './useTaskPermissions';
+import { useTaskFormTiming } from './useTaskFormTiming';
+import { parseIsoDate } from '@/modules/schedule/utils/weekday';
 import { useI18n } from 'vue-i18n';
 import {
   CUSTOM_SUBJECT_MAX_LENGTH,
@@ -196,6 +198,7 @@ export function useTaskForm(
   const subjectOtherError = ref('');
   const descriptionError = ref('');
   const dueDateError = ref('');
+  const latestDateError = ref('');
 
   const showDoubleTaskConfirm = ref(false);
   const doubleTaskOriginalItem = ref<Task | null>(null);
@@ -206,10 +209,10 @@ export function useTaskForm(
 
   const formattedDueDate = computed(() => {
     try {
-      if (!dueLocal.value) return '';
-      return new Date(dueLocal.value).toLocaleDateString();
+      if (!dueDate.value) return '';
+      return parseIsoDate(dueDate.value).toLocaleDateString();
     } catch {
-      return dueLocal.value;
+      return dueDate.value;
     }
   });
 
@@ -261,66 +264,6 @@ export function useTaskForm(
       }
     },
   );
-
-  const now = new Date();
-  const minDate = new Date();
-  minDate.setDate(now.getDate() - 2);
-  minDate.setHours(0, 0, 0, 0);
-
-  const maxDate = new Date();
-  maxDate.setDate(now.getDate() + 365);
-  maxDate.setHours(23, 59, 59, 999);
-
-  function isoDateOnlyFromIso(iso: string) {
-    try {
-      const d = new Date(iso);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    } catch {
-      return new Date().toISOString().slice(0, 10);
-    }
-  }
-
-  const initialDueKey = initial ? isoDateOnlyFromIso(initial.dueDate) : null;
-  const dueLocal = ref(
-    initialDueKey ?? prefill.dueDate ?? isoDateOnlyFromIso(now.toISOString()),
-  );
-  const dueDateUnchanged = computed(() => dueLocal.value === initialDueKey);
-  const minDateKey = isoDateOnlyFromIso(minDate.toISOString());
-  const maxDateKey = isoDateOnlyFromIso(maxDate.toISOString());
-
-  watch(
-    [
-      groupId,
-      activeCategory,
-      selectedType,
-      subjectSel,
-      subjectOther,
-      courseSel,
-      dueLocal,
-    ],
-    () => {
-      doubleCheckPassed.value = false;
-    },
-  );
-
-  // A field's error goes as soon as the field is edited; submitting checks
-  // again. The course error names the subject, so a new subject ends it too.
-  const fieldsOfErrors = [
-    [title, titleError],
-    [subjectSel, subjectError],
-    [[subjectSel, courseSel], courseError],
-    [subjectOther, subjectOtherError],
-    [description, descriptionError],
-    [dueLocal, dueDateError],
-  ] as const;
-  for (const [field, error] of fieldsOfErrors) {
-    watch(field, () => {
-      error.value = '';
-    });
-  }
 
   const submitting = ref(false);
   const submitError = ref('');
@@ -398,6 +341,88 @@ export function useTaskForm(
     })),
   );
 
+  const now = new Date();
+  const minDate = new Date();
+  minDate.setDate(now.getDate() - 2);
+  minDate.setHours(0, 0, 0, 0);
+
+  const maxDate = new Date();
+  maxDate.setDate(now.getDate() + 365);
+  maxDate.setHours(23, 59, 59, 999);
+
+  function isoDateOnlyFromIso(iso: string) {
+    try {
+      const d = new Date(iso);
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    } catch {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  const initialDueKey = initial ? isoDateOnlyFromIso(initial.dueDate) : null;
+  const minDateKey = isoDateOnlyFromIso(minDate.toISOString());
+  const maxDateKey = isoDateOnlyFromIso(maxDate.toISOString());
+
+  /** The subject's lessons tell when the task is likely due; a typed name has none. */
+  const timingSubject = computed(() =>
+    selectedSubject.value
+      ? {
+          subjectId: selectedSubject.value.id,
+          courseId: selectedSubjectHasCourses.value
+            ? courseSel.value || null
+            : null,
+        }
+      : null,
+  );
+
+  const timing = useTaskFormTiming({
+    groupId,
+    category: activeCategory,
+    type: selectedType,
+    subject: timingSubject,
+    initialDate:
+      initialDueKey ?? prefill.dueDate ?? isoDateOnlyFromIso(now.toISOString()),
+    dateGiven: !!initial || !!prefill.dueDate,
+    now,
+  });
+  const { dueDate } = timing;
+  const dueDateUnchanged = computed(() => dueDate.value === initialDueKey);
+
+  watch(
+    [
+      groupId,
+      activeCategory,
+      selectedType,
+      subjectSel,
+      subjectOther,
+      courseSel,
+      dueDate,
+    ],
+    () => {
+      doubleCheckPassed.value = false;
+    },
+  );
+
+  // A field's error goes as soon as the field is edited; submitting checks
+  // again. The course error names the subject, so a new subject ends it too.
+  const fieldsOfErrors = [
+    [title, titleError],
+    [subjectSel, subjectError],
+    [[subjectSel, courseSel], courseError],
+    [subjectOther, subjectOtherError],
+    [description, descriptionError],
+    [dueDate, dueDateError],
+    [[dueDate, timing.latestDate], latestDateError],
+  ] as const;
+  for (const [field, error] of fieldsOfErrors) {
+    watch(field, () => {
+      error.value = '';
+    });
+  }
+
   /**
    * A typed name the group offers after all, in any language or spelling,
    * becomes that subject instead of a detached label.
@@ -423,6 +448,7 @@ export function useTaskForm(
     subjectOtherError.value = '';
     descriptionError.value = '';
     dueDateError.value = '';
+    latestDateError.value = '';
 
     let hasValidationErrors = false;
     let subject: ItemSubjectDto | null = null;
@@ -479,7 +505,8 @@ export function useTaskForm(
 
     if (fileQuotaError.value) hasValidationErrors = true;
 
-    const selectedDate = new Date(dueLocal.value);
+    // Read as a local day, which `new Date` would take for midnight in UTC.
+    const selectedDate = parseIsoDate(dueDate.value);
     selectedDate.setHours(23, 59, 0, 0);
 
     // Old tasks stay editable: the allowed range only applies to a new date.
@@ -499,13 +526,24 @@ export function useTaskForm(
       }
     }
 
+    const { due } = timing.timing.value;
+    if (due.kind === 'individual') {
+      if (due.latest < due.earliest) {
+        latestDateError.value = t('tasks.errors.latest_date_too_early');
+        hasValidationErrors = true;
+      } else if (due.latest > maxDateKey) {
+        latestDateError.value = t('tasks.errors.date_too_late');
+        hasValidationErrors = true;
+      }
+    }
+
     if (hasValidationErrors || !subject) {
       submitting.value = false;
       return;
     }
 
     const payload = { title: cleanTitle, subject, description: cleanDesc };
-    const dueDate = selectedDate.toISOString();
+    const dueAt = selectedDate.toISOString();
 
     try {
       if (initial) {
@@ -514,13 +552,13 @@ export function useTaskForm(
           body: {
             ...payload,
             type: selectedType.value,
-            ...(dueDateUnchanged.value ? {} : { dueDate }),
+            ...(dueDateUnchanged.value ? {} : { dueDate: dueAt }),
           },
         });
       } else {
         await createTask.mutateAsync({
           ...payload,
-          dueDate,
+          dueDate: dueAt,
           category: activeCategory.value,
           type: selectedType.value,
           // An existing task's files are changed through their own endpoints.
@@ -636,7 +674,8 @@ export function useTaskForm(
     subjectOtherError,
     descriptionError,
     dueDateError,
-    dueLocal,
+    latestDateError,
+    timing,
     minDateKey,
     maxDateKey,
     submitting,

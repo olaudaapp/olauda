@@ -276,7 +276,7 @@ const {
   onScroll: handleScroll,
 } = useScrollFade(activeScrollEl, { relayout: [activeViewId] });
 
-defineExpose({ menuEl: desktopMenuEl, startClose });
+defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
 </script>
 
 <template>
