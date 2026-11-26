@@ -14,7 +14,8 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const { getTypeLabel, getTagLabel, getSubjectName, fmtDate } = useAdminFormat();
+const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
+  useAdminFormat();
 </script>
 
 <template>
@@ -43,12 +44,12 @@ const { getTypeLabel, getTagLabel, getSubjectName, fmtDate } = useAdminFormat();
             <span>{{ report.creatorEmail }}</span>
           </template>
         </template>
-        <template v-else-if="report.itemType">
+        <template v-else-if="report.itemCategory">
           <span v-if="report.contentDeleted">·</span>
-          <span>{{ getTypeLabel(report.itemType) }}</span>
-          <template v-if="report.itemTag">
+          <span>{{ getCategoryLabel(report.itemCategory) }}</span>
+          <template v-if="report.itemType">
             <span>·</span>
-            <span>{{ getTagLabel(report.itemTag) }}</span>
+            <span>{{ getTypeLabel(report.itemType) }}</span>
           </template>
           <span>·</span>
           <span>{{

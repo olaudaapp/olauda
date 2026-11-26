@@ -7,12 +7,12 @@ const NOW = new Date(2026, 10, 24, 15, 0);
 function task(
   id: string,
   dueDate: Date,
-  type: Task['type'] = 'exam',
+  category: Task['category'] = 'exam',
   change: Partial<Task> = {},
 ): Task {
   return {
     id,
-    type,
+    category,
     title: id,
     subjectId: 'math-id',
     subjectName: 'math',

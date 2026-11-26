@@ -1,39 +1,40 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter, type LocationQuery } from 'vue-router';
 import {
-  isValidType,
-  type ItemType,
-  type TaskTag,
+  isValidCategoryTab,
+  type TaskCategoryTab,
+  type TaskType,
 } from '@/modules/tasks/types';
-import { isValidTag, tagBelongsToType } from '@/modules/tasks/utils/taskTags';
+import {
+  isValidTaskType,
+  typeBelongsToCategory,
+} from '@/modules/tasks/utils/taskTypes';
 import { isUuid } from '@/common/utils/uuid';
 
 export interface TaskFilters {
-  tab: ItemType;
-  tag: TaskTag | '';
+  tab: TaskCategoryTab;
+  type: TaskType | '';
   showOldEntries: boolean;
   subject: string;
   hideChecked: boolean;
 }
 
 function filtersFromQuery(query: LocationQuery): TaskFilters {
-  // Links from before homework and Dalton moved into tags still land on the
-  // same filtered view.
-  const legacyTag: TaskTag | '' =
-    query.type === 'homework' || query.type === 'dalton' ? query.type : '';
-  const tab: ItemType = legacyTag
-    ? 'assignment'
-    : isValidType(query.type)
-      ? query.type
-      : 'all';
-  let tag: TaskTag | '' = isValidTag(query.tag) ? query.tag : legacyTag;
-  if (tab !== 'all' && tag && !tagBelongsToType(tag, tab)) {
-    tag = '';
+  // Links from before the rename carry the category as `type` and the type
+  // as `tag`; they still land on the same filtered view.
+  const legacyCategory = isValidCategoryTab(query.type) ? query.type : null;
+  const tab: TaskCategoryTab = isValidCategoryTab(query.category)
+    ? query.category
+    : (legacyCategory ?? 'all');
+  const typeParam = legacyCategory ? query.tag : (query.type ?? query.tag);
+  let type: TaskType | '' = isValidTaskType(typeParam) ? typeParam : '';
+  if (tab !== 'all' && type && !typeBelongsToCategory(type, tab)) {
+    type = '';
   }
 
   return {
     tab,
-    tag,
+    type,
     showOldEntries: query.archived === 'true',
     // Links from before tasks referenced subjects by id carry a subject name.
     subject: isUuid(query.subject) ? query.subject : '',
@@ -43,8 +44,8 @@ function filtersFromQuery(query: LocationQuery): TaskFilters {
 
 function queryFromFilters(filters: TaskFilters): LocationQuery {
   const query: LocationQuery = {};
-  if (filters.tab !== 'all') query.type = filters.tab;
-  if (filters.tag) query.tag = filters.tag;
+  if (filters.tab !== 'all') query.category = filters.tab;
+  if (filters.type) query.type = filters.type;
   if (filters.showOldEntries) query.archived = 'true';
   if (filters.subject) query.subject = filters.subject;
   if (filters.hideChecked) query.hideChecked = 'true';
@@ -58,38 +59,38 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
   const isListRoute = computed(() => route.name === 'group-tasks');
 
   const initialFilters = { ...filtersFromQuery(route.query), ...fixedFilters };
-  const tab = ref<ItemType>(initialFilters.tab);
-  const tagFilter = ref<TaskTag | ''>(initialFilters.tag);
+  const tab = ref<TaskCategoryTab>(initialFilters.tab);
+  const typeFilter = ref<TaskType | ''>(initialFilters.type);
   const showOldEntries = ref(initialFilters.showOldEntries);
   const subjectFilter = ref(initialFilters.subject);
   const hideChecked = ref(initialFilters.hideChecked);
 
   const filters = computed<TaskFilters>(() => ({
     tab: tab.value,
-    tag: tagFilter.value,
+    type: typeFilter.value,
     showOldEntries: showOldEntries.value,
     subject: subjectFilter.value,
     hideChecked: hideChecked.value,
   }));
 
-  function goTab(type: ItemType) {
-    tab.value = type;
+  function goTab(category: TaskCategoryTab) {
+    tab.value = category;
     if (
-      type !== 'all' &&
-      tagFilter.value &&
-      !tagBelongsToType(tagFilter.value, type)
+      category !== 'all' &&
+      typeFilter.value &&
+      !typeBelongsToCategory(typeFilter.value, category)
     ) {
-      tagFilter.value = '';
+      typeFilter.value = '';
     }
   }
 
-  function goTag(tag: TaskTag | '') {
-    tagFilter.value = tag;
+  function goType(type: TaskType | '') {
+    typeFilter.value = type;
   }
 
   function resetFilters() {
     subjectFilter.value = '';
-    tagFilter.value = '';
+    typeFilter.value = '';
     showOldEntries.value = false;
     hideChecked.value = false;
     goTab('all');
@@ -103,7 +104,7 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
       if (!isListRoute.value) return;
       const fromQuery = filtersFromQuery(query);
       tab.value = fromQuery.tab;
-      tagFilter.value = fromQuery.tag;
+      typeFilter.value = fromQuery.type;
       showOldEntries.value = fromQuery.showOldEntries;
       subjectFilter.value = fromQuery.subject;
       hideChecked.value = fromQuery.hideChecked;
@@ -117,13 +118,13 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
 
   return {
     tab,
-    tagFilter,
+    typeFilter,
     showOldEntries,
     subjectFilter,
     hideChecked,
     filters,
     goTab,
-    goTag,
+    goType,
     resetFilters,
   };
 }

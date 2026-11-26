@@ -2,15 +2,16 @@ use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
+/// Whether a task is an assignment or an exam.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, ToSchema)]
 #[serde(rename_all = "lowercase")]
 #[sqlx(type_name = "text", rename_all = "lowercase")]
-pub enum ItemType {
+pub enum ItemCategory {
     Assignment,
     Exam,
 }
 
-impl ItemType {
+impl ItemCategory {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Assignment => "assignment",
@@ -34,11 +35,12 @@ impl ItemType {
     }
 }
 
-/// Optional sub-category of a task. Every tag belongs to exactly one [`ItemType`].
+/// What kind of assignment or exam a task is, if anyone said. Every type
+/// belongs to exactly one [`ItemCategory`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, ToSchema)]
 #[serde(rename_all = "snake_case")]
 #[sqlx(type_name = "text", rename_all = "snake_case")]
-pub enum ItemTag {
+pub enum ItemType {
     Homework,
     Dalton,
     Project,
@@ -51,7 +53,7 @@ pub enum ItemTag {
     PracticalExam,
 }
 
-impl ItemTag {
+impl ItemType {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Homework => "homework",
@@ -67,25 +69,25 @@ impl ItemTag {
         }
     }
 
-    pub const fn item_type(self) -> ItemType {
+    pub const fn category(self) -> ItemCategory {
         match self {
             Self::Homework
             | Self::Dalton
             | Self::Project
             | Self::Submission
-            | Self::Preparation => ItemType::Assignment,
+            | Self::Preparation => ItemCategory::Assignment,
             Self::WrittenExam
             | Self::Test
             | Self::OralExam
             | Self::Presentation
-            | Self::PracticalExam => ItemType::Exam,
+            | Self::PracticalExam => ItemCategory::Exam,
         }
     }
 
-    pub fn ensure_valid_for(self, item_type: ItemType) -> AppResult<()> {
-        if self.item_type() != item_type {
+    pub fn ensure_valid_for(self, category: ItemCategory) -> AppResult<()> {
+        if self.category() != category {
             return Err(AppError::bad_request(
-                "This tag does not belong to this task type.",
+                "This type does not belong to this task category.",
             ));
         }
         Ok(())
@@ -124,11 +126,11 @@ impl AttachmentQuota {
 mod tests {
     use super::*;
 
-    const ASSIGNMENT: AttachmentQuota = ItemType::Assignment.attachment_quota();
-    const EXAM: AttachmentQuota = ItemType::Exam.attachment_quota();
+    const ASSIGNMENT: AttachmentQuota = ItemCategory::Assignment.attachment_quota();
+    const EXAM: AttachmentQuota = ItemCategory::Exam.attachment_quota();
 
     #[test]
-    fn quotas_match_the_item_type() {
+    fn quotas_match_the_category() {
         assert_eq!((ASSIGNMENT.per_uploader, ASSIGNMENT.total), (8, 12));
         assert_eq!((EXAM.per_uploader, EXAM.total), (12, 18));
     }
@@ -155,31 +157,35 @@ mod tests {
     }
 
     #[test]
-    fn tags_only_validate_for_their_own_type_and_match_serde() {
-        let assignment_tags = [
-            ItemTag::Homework,
-            ItemTag::Dalton,
-            ItemTag::Project,
-            ItemTag::Submission,
-            ItemTag::Preparation,
+    fn types_only_validate_for_their_own_category_and_match_serde() {
+        let assignment_types = [
+            ItemType::Homework,
+            ItemType::Dalton,
+            ItemType::Project,
+            ItemType::Submission,
+            ItemType::Preparation,
         ];
-        let exam_tags = [
-            ItemTag::WrittenExam,
-            ItemTag::Test,
-            ItemTag::OralExam,
-            ItemTag::Presentation,
-            ItemTag::PracticalExam,
+        let exam_types = [
+            ItemType::WrittenExam,
+            ItemType::Test,
+            ItemType::OralExam,
+            ItemType::Presentation,
+            ItemType::PracticalExam,
         ];
 
-        for tag in assignment_tags {
-            assert!(tag.ensure_valid_for(ItemType::Assignment).is_ok());
-            assert!(tag.ensure_valid_for(ItemType::Exam).is_err());
-            assert_eq!(serde_json::to_value(tag).unwrap(), tag.as_str());
+        for item_type in assignment_types {
+            assert!(item_type.ensure_valid_for(ItemCategory::Assignment).is_ok());
+            assert!(item_type.ensure_valid_for(ItemCategory::Exam).is_err());
+            assert_eq!(serde_json::to_value(item_type).unwrap(), item_type.as_str());
         }
-        for tag in exam_tags {
-            assert!(tag.ensure_valid_for(ItemType::Exam).is_ok());
-            assert!(tag.ensure_valid_for(ItemType::Assignment).is_err());
-            assert_eq!(serde_json::to_value(tag).unwrap(), tag.as_str());
+        for item_type in exam_types {
+            assert!(item_type.ensure_valid_for(ItemCategory::Exam).is_ok());
+            assert!(
+                item_type
+                    .ensure_valid_for(ItemCategory::Assignment)
+                    .is_err()
+            );
+            assert_eq!(serde_json::to_value(item_type).unwrap(), item_type.as_str());
         }
     }
 }

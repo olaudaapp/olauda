@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.type AS \"type: ItemType\", i.tag AS \"tag: ItemTag\", i.title,\n                      COALESCE(s.name, i.custom_subject) AS \"subject_name!\", c.name AS \"course_name?\",\n                      COALESCE(i.description, '') AS \"description!\", i.due_date,\n                      COALESCE(i.editor_note, '') AS \"editor_note!\", i.tenant_id,\n                      u.email AS \"creator_email?: String\"\n               FROM items i\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               LEFT JOIN users u ON u.id = i.created_by\n               WHERE i.id = $1 AND i.tenant_id = $2",
+  "query": "SELECT i.id, i.category AS \"category: ItemCategory\", i.type AS \"type: ItemType\", i.title,\n                      COALESCE(s.name, i.custom_subject) AS \"subject_name!\", c.name AS \"course_name?\",\n                      COALESCE(i.description, '') AS \"description!\", i.due_date,\n                      COALESCE(i.editor_note, '') AS \"editor_note!\", i.tenant_id,\n                      u.email AS \"creator_email?: String\"\n               FROM items i\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               LEFT JOIN users u ON u.id = i.created_by\n               WHERE i.id = $1 AND i.tenant_id = $2",
   "describe": {
     "columns": [
       {
@@ -16,23 +16,23 @@
       },
       {
         "ordinal": 1,
+        "name": "category: ItemCategory",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
         "name": "type: ItemType",
         "type_info": "Text",
         "origin": {
           "Table": {
             "table": "items",
             "name": "type"
-          }
-        }
-      },
-      {
-        "ordinal": 2,
-        "name": "tag: ItemTag",
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "items",
-            "name": "tag"
           }
         }
       },
@@ -130,5 +130,5 @@
       true
     ]
   },
-  "hash": "a8d291ba3c1f977f6282b58eec47ec87c7552ed7e64c0c3b3ca80b4159a1fddd"
+  "hash": "bb011560250d06a6569d01f098005c8a330336d7179a9d4d5034d2676b52e620"
 }

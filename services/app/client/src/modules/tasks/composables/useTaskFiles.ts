@@ -55,7 +55,7 @@ export function useTaskFiles({
 
   function addFiles(task: Task, files: File[]) {
     void fileUpload.uploadFiles(files, {
-      type: task.type,
+      category: task.category,
       held: task.attachments,
       taskId: task.id,
     });

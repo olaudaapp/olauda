@@ -151,9 +151,8 @@ pub struct Task {
     pub id: Uuid,
     pub group_id: Uuid,
     pub group_name: String,
-    #[serde(rename = "type")]
-    pub kind: String,
-    pub tag: Option<String>,
+    pub category: String,
+    pub r#type: Option<String>,
     pub title: String,
     pub subject: String,
     pub course: Option<String>,

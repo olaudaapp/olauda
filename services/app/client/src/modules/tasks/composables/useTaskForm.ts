@@ -11,10 +11,13 @@ import type {
   Task,
   TaskFile,
   TaskPrefill,
-  TaskTag,
+  TaskCategory,
   TaskType,
 } from '@/modules/tasks/types';
-import { tagBelongsToType, tagsForType } from '@/modules/tasks/utils/taskTags';
+import {
+  typeBelongsToCategory,
+  typesForCategory,
+} from '@/modules/tasks/utils/taskTypes';
 import { taskKeys, uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { useTaskFileUpload } from './useTaskFileUpload';
@@ -47,7 +50,7 @@ const DESCRIPTION_MAX_LENGTH = 1000;
 export function useTaskForm(
   initialGroupId: string,
   initial: Task | null | undefined,
-  initialType: TaskType | undefined,
+  initialCategory: TaskCategory | undefined,
   prefill: TaskPrefill,
   emit: {
     (e: 'cancel'): void;
@@ -73,48 +76,51 @@ export function useTaskForm(
   /** Only worth showing when the user could mean more than one group. */
   const canChooseGroup = computed(() => userGroups.value.length > 1);
 
-  const typeTabItems = computed(() => [
-    { id: 'assignment', label: t('tasks.types.assignment') },
-    { id: 'exam', label: t('tasks.types.exam') },
+  const categoryTabItems = computed(() => [
+    { id: 'assignment', label: t('tasks.categories.assignment') },
+    { id: 'exam', label: t('tasks.categories.exam') },
   ]);
 
-  const activeType = ref<TaskType>(
-    initial ? initial.type : (initialType ?? 'assignment'),
+  const activeCategory = ref<TaskCategory>(
+    initial ? initial.category : (initialCategory ?? 'assignment'),
   );
 
-  const initialTag: TaskTag | null = initial
-    ? (initial.tag ?? null)
-    : prefill.tag &&
-        tagBelongsToType(prefill.tag, activeType.value) &&
-        (prefill.tag !== 'dalton' || daltonEnabled.value)
-      ? prefill.tag
+  const initialType: TaskType | null = initial
+    ? (initial.type ?? null)
+    : prefill.type &&
+        typeBelongsToCategory(prefill.type, activeCategory.value) &&
+        (prefill.type !== 'dalton' || daltonEnabled.value)
+      ? prefill.type
       : null;
-  const selectedTag = ref<TaskTag | null>(initialTag);
+  const selectedType = ref<TaskType | null>(initialType);
 
-  const availableTags = computed<TaskTag[]>(() =>
-    tagsForType(
-      activeType.value,
-      daltonEnabled.value || initial?.tag === 'dalton',
+  const availableTypes = computed<TaskType[]>(() =>
+    typesForCategory(
+      activeCategory.value,
+      daltonEnabled.value || initial?.type === 'dalton',
     ),
   );
 
-  function toggleTag(tag: TaskTag) {
-    selectedTag.value = selectedTag.value === tag ? null : tag;
+  function toggleType(type: TaskType) {
+    selectedType.value = selectedType.value === type ? null : type;
   }
 
-  watch(activeType, (type) => {
-    if (selectedTag.value && !tagBelongsToType(selectedTag.value, type)) {
-      selectedTag.value = null;
+  watch(activeCategory, (category) => {
+    if (
+      selectedType.value &&
+      !typeBelongsToCategory(selectedType.value, category)
+    ) {
+      selectedType.value = null;
     }
   });
 
   watch(daltonEnabled, (enabled) => {
     if (
       !enabled &&
-      selectedTag.value === 'dalton' &&
-      initial?.tag !== 'dalton'
+      selectedType.value === 'dalton' &&
+      initial?.type !== 'dalton'
     ) {
-      selectedTag.value = null;
+      selectedType.value = null;
     }
   });
 
@@ -138,7 +144,7 @@ export function useTaskForm(
   // uploadFiles filters unsupported types and enforces the size and quota limits.
   async function addFiles(files: File[]) {
     const added = await uploadFiles(files, {
-      type: activeType.value,
+      category: activeCategory.value,
       held: formFiles.value,
       taskId: initial?.id,
     });
@@ -157,14 +163,14 @@ export function useTaskForm(
     }
   }
 
-  /** Switching a new task to a type with a smaller quota can leave too many files. */
+  /** Switching a new task to a category with a smaller quota can leave too many files. */
   const fileQuotaError = computed(() => {
     const max = uploadLimits.value?.attachmentsPerTask.find(
-      (quota) => quota.itemType === activeType.value,
+      (quota) => quota.category === activeCategory.value,
     )?.perUploader;
     if (initial || max === undefined) return '';
     return formFiles.value.length > max
-      ? t('tasks.errors.type_quota_exceeded', { max })
+      ? t('tasks.errors.category_quota_exceeded', { max })
       : '';
   });
 
@@ -214,16 +220,16 @@ export function useTaskForm(
 
   const doubleTaskConfirmMessage = computed(() => {
     if (!doubleTaskOriginalItem.value) return '';
-    if (activeType.value === 'exam') {
+    if (activeCategory.value === 'exam') {
       return t('tasks.confirm_duplicate.description_exam', {
         date: formattedDueDate.value,
         subject: doubleTaskSubjectName.value,
       });
     }
-    if (selectedTag.value) {
-      return t('tasks.confirm_duplicate.description_tagged', {
+    if (selectedType.value) {
+      return t('tasks.confirm_duplicate.description_with_type', {
         date: formattedDueDate.value,
-        tag: t(`tasks.tags.${selectedTag.value}`),
+        type: t(`tasks.types.${selectedType.value}`),
         subject: doubleTaskSubjectName.value,
       });
     }
@@ -288,8 +294,8 @@ export function useTaskForm(
   watch(
     [
       groupId,
-      activeType,
-      selectedTag,
+      activeCategory,
+      selectedType,
       subjectSel,
       subjectOther,
       courseSel,
@@ -349,13 +355,13 @@ export function useTaskForm(
   });
 
   const selectableSubjects = computed(() =>
-    selectedTag.value === 'dalton'
+    selectedType.value === 'dalton'
       ? subjectSource.daltonSubjects.value
       : subjectSource.subjects.value,
   );
 
-  // A subject picked for another tag may not be offered for Dalton tasks.
-  watch(selectedTag, () => {
+  // A subject picked for another type may not be offered for Dalton tasks.
+  watch(selectedType, () => {
     const current = subjectSel.value;
     if (
       current &&
@@ -480,13 +486,13 @@ export function useTaskForm(
     if (!dueDateUnchanged.value) {
       if (selectedDate < minDate) {
         dueDateError.value =
-          activeType.value === 'exam'
+          activeCategory.value === 'exam'
             ? t('tasks.errors.date_too_early')
             : t('tasks.errors.due_date_too_early');
         hasValidationErrors = true;
       } else if (selectedDate > maxDate) {
         dueDateError.value =
-          activeType.value === 'exam'
+          activeCategory.value === 'exam'
             ? t('tasks.errors.date_too_late')
             : t('tasks.errors.due_date_too_late');
         hasValidationErrors = true;
@@ -507,7 +513,7 @@ export function useTaskForm(
           id: initial.id,
           body: {
             ...payload,
-            tag: selectedTag.value,
+            type: selectedType.value,
             ...(dueDateUnchanged.value ? {} : { dueDate }),
           },
         });
@@ -515,8 +521,8 @@ export function useTaskForm(
         await createTask.mutateAsync({
           ...payload,
           dueDate,
-          type: activeType.value,
-          tag: selectedTag.value,
+          category: activeCategory.value,
+          type: selectedType.value,
           // An existing task's files are changed through their own endpoints.
           attachmentIds: formFiles.value.map((file) => file.id),
           confirmDuplicate: doubleCheckPassed.value,
@@ -604,11 +610,11 @@ export function useTaskForm(
     t,
     groupId,
     canChooseGroup,
-    typeTabItems,
-    activeType,
-    selectedTag,
-    availableTags,
-    toggleTag,
+    categoryTabItems,
+    activeCategory,
+    selectedType,
+    availableTypes,
+    toggleType,
     formFiles,
     filesUploading,
     fileUploadError,

@@ -10,7 +10,7 @@ use crate::{
         permission::Permission,
     },
     error::AppResult,
-    items::item_type::ItemType,
+    items::category::ItemCategory,
     notes::attachments::NOTE_ATTACHMENT_QUOTA,
     require_permission,
     state::AppState,
@@ -78,11 +78,11 @@ pub async fn upload_limits(_user: AuthUser) -> Json<UploadLimitsDto> {
     Json(UploadLimitsDto {
         max_file_bytes: MAX_UPLOAD_BYTES as u64,
         max_image_dimension: MAX_DIMENSION,
-        attachments_per_task: ItemType::ALL
+        attachments_per_task: ItemCategory::ALL
             .into_iter()
-            .map(|item_type| TaskAttachmentQuotaDto {
-                item_type,
-                quota: item_type.attachment_quota(),
+            .map(|category| TaskAttachmentQuotaDto {
+                category,
+                quota: category.attachment_quota(),
             })
             .collect(),
         attachments_per_note: NOTE_ATTACHMENT_QUOTA,

@@ -1,6 +1,6 @@
 use super::{
     attachments::AttachmentDto,
-    item_type::{ItemTag, ItemType},
+    category::{ItemCategory, ItemType},
 };
 use crate::common::patch;
 use chrono::{DateTime, Utc};
@@ -27,8 +27,8 @@ pub enum ItemSubjectDto {
 #[derive(Debug, Deserialize, Validate, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateItemDto {
-    pub r#type: ItemType,
-    pub tag: Option<ItemTag>,
+    pub category: ItemCategory,
+    pub r#type: Option<ItemType>,
     #[validate(length(min = 1, max = 60))]
     pub title: String,
     pub subject: ItemSubjectDto,
@@ -48,10 +48,10 @@ pub struct CreateItemDto {
 pub struct UpdateItemDto {
     #[validate(length(min = 1, max = 60))]
     pub title: Option<String>,
-    /// `null` clears the tag.
+    /// `null` clears the type.
     #[serde(default, deserialize_with = "patch::nullable")]
-    #[schema(value_type = Option<ItemTag>)]
-    pub tag: Option<Option<ItemTag>>,
+    #[schema(value_type = Option<ItemType>)]
+    pub r#type: Option<Option<ItemType>>,
     pub subject: Option<ItemSubjectDto>,
     #[validate(length(max = 1000))]
     pub description: Option<String>,
@@ -84,10 +84,10 @@ pub struct ReportItemDto {
 #[serde(rename_all = "camelCase")]
 #[into_params(parameter_in = Query)]
 pub struct ItemsQuery {
+    /// Every category when left out.
+    pub category: Option<ItemCategory>,
     /// Every type when left out.
     pub r#type: Option<ItemType>,
-    /// Every tag when left out.
-    pub tag: Option<ItemTag>,
     /// The archive instead of the current tasks.
     #[serde(default)]
     pub archived: bool,
@@ -103,8 +103,8 @@ pub struct ItemsQuery {
 #[serde(rename_all = "camelCase")]
 pub struct ItemDto {
     pub id: Uuid,
-    pub r#type: ItemType,
-    pub tag: Option<ItemTag>,
+    pub category: ItemCategory,
+    pub r#type: Option<ItemType>,
     pub title: String,
     /// `None` when the subject was typed in by hand instead of picked.
     pub subject_id: Option<Uuid>,

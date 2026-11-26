@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.tenant_id AS group_id, g.name AS group_name, i.type AS kind,\n                      i.tag, i.title, COALESCE(s.name, i.custom_subject) AS \"subject!\",\n                      c.name AS \"course?\", i.description, i.editor_note,\n                      i.due_date, i.created_at, i.updated_at\n               FROM items i\n               JOIN groups g ON g.id = i.tenant_id\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               WHERE i.created_by = $1\n               ORDER BY i.created_at",
+  "query": "SELECT i.id, i.tenant_id AS group_id, g.name AS group_name, i.category,\n                      i.type, i.title, COALESCE(s.name, i.custom_subject) AS \"subject!\",\n                      c.name AS \"course?\", i.description, i.editor_note,\n                      i.due_date, i.created_at, i.updated_at\n               FROM items i\n               JOIN groups g ON g.id = i.tenant_id\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               WHERE i.created_by = $1\n               ORDER BY i.created_at",
   "describe": {
     "columns": [
       {
@@ -38,23 +38,23 @@
       },
       {
         "ordinal": 3,
-        "name": "kind",
+        "name": "category",
         "type_info": "Text",
         "origin": {
           "Table": {
             "table": "items",
-            "name": "type"
+            "name": "category"
           }
         }
       },
       {
         "ordinal": 4,
-        "name": "tag",
+        "name": "type",
         "type_info": "Text",
         "origin": {
           "Table": {
             "table": "items",
-            "name": "tag"
+            "name": "type"
           }
         }
       },
@@ -163,5 +163,5 @@
       false
     ]
   },
-  "hash": "d7fa86fb549f6b4eae3067f9e47af93419fad42203c3c77e79cf0c61bb1cc7d0"
+  "hash": "8f720203d663bc288da3c5e826b4c7d9e90cf1f4c0382e4a412854be958e5be1"
 }

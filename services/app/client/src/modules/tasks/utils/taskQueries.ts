@@ -2,14 +2,14 @@ import { queryOptions, type QueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import type { ItemListDto } from '@/api/schema';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
-import type { Task, TaskTag, TaskType } from '@/modules/tasks/types';
+import type { Task, TaskCategory, TaskType } from '@/modules/tasks/types';
 
 /** What the server filters a group's task list by. */
 export interface TaskListParams {
+  /** Every category when left out. */
+  category?: TaskCategory;
   /** Every type when left out. */
   type?: TaskType;
-  /** Every tag when left out. */
-  tag?: TaskTag;
   archived: boolean;
   subjectId?: string;
   hideChecked: boolean;

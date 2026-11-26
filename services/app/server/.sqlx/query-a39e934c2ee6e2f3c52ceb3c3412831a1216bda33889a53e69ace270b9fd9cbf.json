@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, type AS \"type: ItemType\", tag AS \"tag: ItemTag\",\n                      created_by as \"created_by?: Uuid\"\n               FROM items\n               WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
+  "query": "SELECT id, category AS \"category: ItemCategory\", type AS \"type: ItemType\",\n                      created_by as \"created_by?: Uuid\"\n               FROM items\n               WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -16,23 +16,23 @@
       },
       {
         "ordinal": 1,
+        "name": "category: ItemCategory",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
         "name": "type: ItemType",
         "type_info": "Text",
         "origin": {
           "Table": {
             "table": "items",
             "name": "type"
-          }
-        }
-      },
-      {
-        "ordinal": 2,
-        "name": "tag: ItemTag",
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "items",
-            "name": "tag"
           }
         }
       },
@@ -61,5 +61,5 @@
       true
     ]
   },
-  "hash": "ce63cded013d06b0bd1fa4528846c1741e26bbee18b5ca6f2b3f97216e19e1da"
+  "hash": "a39e934c2ee6e2f3c52ceb3c3412831a1216bda33889a53e69ace270b9fd9cbf"
 }

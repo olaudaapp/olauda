@@ -43,7 +43,7 @@
           "list_holidays": "Public and school holidays for a year.",
           "list_announcements": "A group’s announcements and whether you’ve read them.",
           "create_task": "Adds a task for the whole group.",
-          "update_task": "Changes a task’s title, tag, description, or date.",
+          "update_task": "Changes a task’s title, type, description, or date.",
           "set_task_completed": "Checks a task off for you, or opens it again.",
           "set_task_pinned": "Pins a task in your list, or unpins it.",
           "set_task_archived": "Archives a task in your list, or brings it back.",

@@ -34,7 +34,7 @@ use validator::Validate;
 
 /// What an assistant learns when it connects.
 pub const INSTRUCTIONS: &str = "Olauda organizes a school class or study group: its tasks \
-(assignments and exams, optionally tagged by kind such as homework, Dalton, test or presentation), \
+(assignments and exams, optionally of a type such as homework, Dalton, test or presentation), \
 its class notes, its weekly schedule and its announcements. \
 Start with list_groups to find the group the user means; every other tool takes its id. For \
 what is on a day or week, get_day has lessons with their changes, holidays and the tasks due. \
@@ -180,10 +180,10 @@ impl Tool {
                 "The group's announcements, newest first, with whether the user has read each."
             }
             Self::CreateTask => {
-                "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a tag matching the type. Refused when a duplicate exists for the subject on that day (same tag for assignments, any exam for exams), unless allowDuplicate is set."
+                "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a type that belongs to the category. Refused when a duplicate exists for the subject on that day (same type for assignments, any exam for exams), unless allowDuplicate is set."
             }
             Self::UpdateTask => {
-                "Changes the title, tag, description or date of a task. Only the fields given change."
+                "Changes the title, type, description or date of a task. Only the fields given change."
             }
             Self::SetTaskCompleted => {
                 "Checks a task off for the user, or marks it open again. Only the user's own state changes."
@@ -561,7 +561,7 @@ mod tests {
     #[test]
     fn arguments_are_read_from_json_and_absent_ones_count_as_none() {
         let raw = RawValue::from_string(
-            r#"{"groupId":"00000000-0000-0000-0000-000000000001","type":"exam"}"#.to_owned(),
+            r#"{"groupId":"00000000-0000-0000-0000-000000000001","category":"exam"}"#.to_owned(),
         )
         .unwrap();
         let args: tasks::ListTasksArgs = parse(Some(&raw)).unwrap();

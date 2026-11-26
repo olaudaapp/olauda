@@ -1,19 +1,21 @@
 import type { Attachment, StoredFile, Upload } from '@/api/files';
-import type { ArchiveCheckedTasks, ItemDto, ItemTag } from '@/api/schema';
+import type { ArchiveCheckedTasks, ItemDto, ItemType } from '@/api/schema';
 
 /** A task of a group, as the API describes it. */
 export type Task = ItemDto;
 
-export type TaskType = ItemDto['type'];
+/** Whether a task is an assignment or an exam. */
+export type TaskCategory = ItemDto['category'];
 
-export type TaskTag = ItemTag;
+/** What kind of assignment or exam a task is, such as homework or a test. */
+export type TaskType = ItemType;
 
-/** A task type, or `all` for the list that shows every type. */
-export type ItemType = TaskType | 'all';
+/** A category, or `all` for the list that shows every category. */
+export type TaskCategoryTab = TaskCategory | 'all';
 
 /** What a new task's form starts out with, such as the lesson it is due in. */
 export interface TaskPrefill {
-  tag?: TaskTag;
+  type?: TaskType;
   subjectId?: string;
   courseId?: string;
   /** YYYY-MM-DD */
@@ -28,8 +30,8 @@ export interface TaskPreferences {
   archiveOtherCoursesPastDue: boolean;
 }
 
-export function isValidType(t: unknown): t is ItemType {
-  return t === 'assignment' || t === 'exam' || t === 'all';
+export function isValidCategoryTab(value: unknown): value is TaskCategoryTab {
+  return value === 'assignment' || value === 'exam' || value === 'all';
 }
 
 export type TaskMenuAction =

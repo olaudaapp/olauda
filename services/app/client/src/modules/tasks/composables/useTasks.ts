@@ -24,7 +24,7 @@ import { useTaskPermissions } from './useTaskPermissions';
 import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import type { Task, TaskMenuAction } from '@/modules/tasks/types';
 import { taskKeys } from '@/modules/tasks/utils/taskQueries';
-import { typeOfTag } from '@/modules/tasks/utils/taskTags';
+import { categoryOfType } from '@/modules/tasks/utils/taskTypes';
 
 import { useTaskFilters, type TaskFilters } from './useTaskFilters';
 import { useTaskMarks } from './useTaskMarks';
@@ -65,7 +65,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   const showPersonalized = computed(() => user.value?.personalized ?? false);
 
   const filters = useTaskFilters(fixedFilters);
-  const { tab, tagFilter, showOldEntries, subjectFilter, hideChecked } =
+  const { tab, typeFilter, showOldEntries, subjectFilter, hideChecked } =
     filters;
   const marks = useTaskMarks(groupId, isLoggedIn);
   const dismissals = useTaskDismissals({
@@ -167,15 +167,15 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   }
 
   function openCreateForm() {
-    const type =
+    const category =
       tab.value !== 'all'
         ? tab.value
-        : tagFilter.value
-          ? typeOfTag(tagFilter.value)
+        : typeFilter.value
+          ? categoryOfType(typeFilter.value)
           : undefined;
     taskFormModal.openNew(groupId, {
-      type,
-      prefill: tagFilter.value ? { tag: tagFilter.value } : {},
+      category,
+      prefill: typeFilter.value ? { type: typeFilter.value } : {},
       local: true,
     });
   }
@@ -235,7 +235,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     initialLoad,
     marksLoading: marks.loading,
     tab,
-    tagFilter,
+    typeFilter,
     subjectFilter,
     showOldEntries,
     hideChecked,
@@ -245,7 +245,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     reloadList: taskItems.reloadList,
     subjectOptions,
     goTab: filters.goTab,
-    goTag: filters.goTag,
+    goType: filters.goType,
     resetFilters: filters.resetFilters,
     visibleCount: listView.visibleCount,
     filteredItems: listView.filteredItems,

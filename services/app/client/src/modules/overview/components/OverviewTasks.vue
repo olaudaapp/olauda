@@ -80,7 +80,7 @@ const {
         $router.push({
           name: 'group-tasks',
           params: { groupId },
-          query: { type: 'all' },
+          query: { category: 'all' },
         })
       "
     >
@@ -114,7 +114,7 @@ const {
             <TaskCard
               :class="{ 'animate-enter': isCardEntering(task.id) }"
               :item="task"
-              show-type
+              show-category
               :is-archive-view="showOldEntries"
               :is-checked="isChecked(task.id)"
               :is-pinned="isPinned(task.id)"

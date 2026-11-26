@@ -1,6 +1,6 @@
 use crate::{
     assets::dto::FileDto,
-    items::item_type::{ItemTag, ItemType},
+    items::category::{ItemCategory, ItemType},
 };
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -17,9 +17,9 @@ pub struct ReportedTaskDto {
     pub item_id: Uuid,
     #[serde(default)]
     pub item_title: String,
-    pub item_type: Option<ItemType>,
+    pub item_category: Option<ItemCategory>,
     #[serde(default)]
-    pub item_tag: Option<ItemTag>,
+    pub item_type: Option<ItemType>,
     #[serde(default)]
     pub item_subject: String,
     pub item_course: Option<String>,

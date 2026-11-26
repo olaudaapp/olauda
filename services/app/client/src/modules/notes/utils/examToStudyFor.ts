@@ -27,7 +27,11 @@ export function examToStudyFor(
 
   let soonest: { task: Task; due: number } | undefined;
   for (const task of tasks) {
-    if (task.type !== 'exam' || !isSurelyTaken(task) || isChecked(task.id)) {
+    if (
+      task.category !== 'exam' ||
+      !isSurelyTaken(task) ||
+      isChecked(task.id)
+    ) {
       continue;
     }
     const due = new Date(task.dueDate).getTime();

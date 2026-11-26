@@ -28,7 +28,7 @@ export function useExamToStudyFor(groupId: MaybeRefOrGetter<string>) {
   const exams = useQuery(
     computed(() => ({
       ...taskListQuery(toValue(groupId), {
-        type: 'exam',
+        category: 'exam',
         archived: false,
         hideChecked: true,
         personalized: userStore.user?.personalized ?? false,

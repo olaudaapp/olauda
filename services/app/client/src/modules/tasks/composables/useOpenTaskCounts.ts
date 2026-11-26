@@ -53,7 +53,7 @@ export function useOpenTaskCounts(
         dayCounts = { assignments: 0, exams: 0 };
         counts.set(day, dayCounts);
       }
-      if (task.type === 'exam') dayCounts.exams += 1;
+      if (task.category === 'exam') dayCounts.exams += 1;
       else dayCounts.assignments += 1;
     }
     return counts;

@@ -43,7 +43,7 @@
           "list_holidays": "Feiertage und Schulferien eines Jahres.",
           "list_announcements": "Die Ankündigungen einer Gruppe und ob du sie gelesen hast.",
           "create_task": "Legt eine Aufgabe für die ganze Gruppe an.",
-          "update_task": "Ändert Titel, Tag, Beschreibung oder Datum einer Aufgabe.",
+          "update_task": "Ändert Titel, Typ, Beschreibung oder Datum einer Aufgabe.",
           "set_task_completed": "Hakt eine Aufgabe für dich ab oder öffnet sie wieder.",
           "set_task_pinned": "Heftet eine Aufgabe in deiner Liste an oder löst sie.",
           "set_task_archived": "Archiviert eine Aufgabe in deiner Liste oder holt sie zurück.",

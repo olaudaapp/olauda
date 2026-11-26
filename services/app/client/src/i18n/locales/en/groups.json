@@ -94,10 +94,10 @@
     },
     "dalton": {
       "label": "Dalton",
-      "description": "Adds Dalton as a tag for assignments and lets you schedule Dalton like a subject. Subjects can be marked as Dalton subjects.",
+      "description": "Adds Dalton as a type for assignments and lets you schedule Dalton like a subject. Subjects can be marked as Dalton subjects.",
       "confirm_turn_off": {
         "title": "Turn Off Dalton?",
-        "description": "All Dalton lessons are removed from the schedule, and Dalton can’t be added as a tag anymore. Existing Dalton tasks and Dalton subjects are kept."
+        "description": "All Dalton lessons are removed from the schedule, and Dalton can’t be chosen as a type anymore. Existing Dalton tasks and Dalton subjects are kept."
       }
     },
     "danger_zone": "Deleting the group is permanent and can’t be undone. All its tasks, schedule, and announcements are deleted for every member."

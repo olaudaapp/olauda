@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO items (type, tag, title, subject_id, course_id, custom_subject, description, due_date, created_by, tenant_id)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id",
+  "query": "INSERT INTO items (category, type, title, subject_id, course_id, custom_subject, description, due_date, created_by, tenant_id)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id",
   "describe": {
     "columns": [
       {
@@ -33,5 +33,5 @@
       false
     ]
   },
-  "hash": "3045a8b07d28a1f35a1c926a84daab6c4cb068e996f9a732ca0bd044ec41754e"
+  "hash": "bd2ea7558d94db05627cdfeb2c48c25f02da149acbc597bf37570404c5c288bc"
 }

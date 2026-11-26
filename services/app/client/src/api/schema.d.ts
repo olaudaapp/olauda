@@ -524,7 +524,7 @@ export interface paths {
         put?: never;
         /**
          * Refused with `DUPLICATE_ITEM` while a matching task exists for the same
-         *     subject and day (same tag for assignments; any exam for exams), unless
+         *     subject and day (same type for assignments; any exam for exams), unless
          *     `confirmDuplicate` is set.
          */
         post: operations["create_item"];
@@ -2450,8 +2450,8 @@ export interface components {
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
         };
         CreateItemDto: {
-            type: components["schemas"]["ItemType"];
-            tag?: components["schemas"]["ItemTag"] | null;
+            category: components["schemas"]["ItemCategory"];
+            type?: components["schemas"]["ItemType"] | null;
             title: string;
             subject: components["schemas"]["ItemSubjectDto"];
             description?: string | null;
@@ -2932,11 +2932,16 @@ export interface components {
             city?: string | null;
             country?: string | null;
         };
+        /**
+         * @description Whether a task is an assignment or an exam.
+         * @enum {string}
+         */
+        ItemCategory: "assignment" | "exam";
         ItemDto: {
             /** Format: uuid */
             id: string;
-            type: components["schemas"]["ItemType"];
-            tag?: components["schemas"]["ItemTag"] | null;
+            category: components["schemas"]["ItemCategory"];
+            type?: components["schemas"]["ItemType"] | null;
             title: string;
             /**
              * Format: uuid
@@ -2994,12 +2999,11 @@ export interface components {
             customName: string;
         };
         /**
-         * @description Optional sub-category of a task. Every tag belongs to exactly one [`ItemType`].
+         * @description What kind of assignment or exam a task is, if anyone said. Every type
+         *     belongs to exactly one [`ItemCategory`].
          * @enum {string}
          */
-        ItemTag: "homework" | "dalton" | "project" | "submission" | "preparation" | "written_exam" | "test" | "oral_exam" | "presentation" | "practical_exam";
-        /** @enum {string} */
-        ItemType: "assignment" | "exam";
+        ItemType: "homework" | "dalton" | "project" | "submission" | "preparation" | "written_exam" | "test" | "oral_exam" | "presentation" | "practical_exam";
         /** @description A lesson of the weekly timetable. */
         LessonDto: {
             /** Format: uuid */
@@ -3303,8 +3307,8 @@ export interface components {
             /** Format: uuid */
             itemId: string;
             itemTitle?: string;
+            itemCategory?: components["schemas"]["ItemCategory"] | null;
             itemType?: components["schemas"]["ItemType"] | null;
-            itemTag?: components["schemas"]["ItemTag"] | null;
             itemSubject?: string;
             itemCourse?: string | null;
             itemDescription?: string;
@@ -3568,7 +3572,7 @@ export interface components {
         /** @enum {string} */
         SystemAnnouncementStatus: "scheduled" | "active";
         TaskAttachmentQuotaDto: components["schemas"]["AttachmentQuota"] & {
-            itemType: components["schemas"]["ItemType"];
+            category: components["schemas"]["ItemCategory"];
         };
         TaskPreferencesDto: {
             archiveChecked?: components["schemas"]["ArchiveCheckedTasks"] | null;
@@ -3665,7 +3669,7 @@ export interface components {
         };
         UpdateItemDto: {
             title?: string | null;
-            tag?: components["schemas"]["ItemTag"] | null;
+            type?: components["schemas"]["ItemType"] | null;
             subject?: components["schemas"]["ItemSubjectDto"] | null;
             description?: string | null;
             /** Format: date-time */
@@ -3918,11 +3922,11 @@ export type InviteAcceptedDto = components['schemas']['InviteAcceptedDto'];
 export type InviteCreatedDto = components['schemas']['InviteCreatedDto'];
 export type InvitePreviewDto = components['schemas']['InvitePreviewDto'];
 export type IpLocation = components['schemas']['IpLocation'];
+export type ItemCategory = components['schemas']['ItemCategory'];
 export type ItemDto = components['schemas']['ItemDto'];
 export type ItemIdsDto = components['schemas']['ItemIdsDto'];
 export type ItemListDto = components['schemas']['ItemListDto'];
 export type ItemSubjectDto = components['schemas']['ItemSubjectDto'];
-export type ItemTag = components['schemas']['ItemTag'];
 export type ItemType = components['schemas']['ItemType'];
 export type LessonDto = components['schemas']['LessonDto'];
 export type LinkedProviderDto = components['schemas']['LinkedProviderDto'];
@@ -5138,10 +5142,10 @@ export interface operations {
     get_items: {
         parameters: {
             query?: {
+                /** @description Every category when left out. */
+                category?: components["schemas"]["ItemCategory"];
                 /** @description Every type when left out. */
                 type?: components["schemas"]["ItemType"];
-                /** @description Every tag when left out. */
-                tag?: components["schemas"]["ItemTag"];
                 /** @description The archive instead of the current tasks. */
                 archived?: boolean;
                 subjectId?: string;

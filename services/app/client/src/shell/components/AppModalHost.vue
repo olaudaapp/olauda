@@ -146,7 +146,7 @@ function onAccountDeleteError(msg: string) {
     :group-id="taskForm.payload.groupId"
     :local="taskForm.payload.local"
     :open="taskForm.isOpen"
-    :initial-type="taskForm.payload.type"
+    :initial-category="taskForm.payload.category"
     :prefill="taskForm.payload.prefill"
     :initial="taskForm.payload.item"
     @cancel="taskForm.close()"

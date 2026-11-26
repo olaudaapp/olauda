@@ -6,8 +6,8 @@ use crate::{
     error::{AppError, AppResult},
     items::{
         attachments::{self, AttachmentDto},
+        category::{ItemCategory, ItemType},
         dto::{CreateItemDto, ItemDto, ItemListDto, UpdateItemDto},
-        item_type::{ItemTag, ItemType},
         subject::resolve_subject,
     },
     realtime::event::{AdminTopic, GroupTopic, Notice, publish},
@@ -32,8 +32,8 @@ fn parse_description(raw: &str) -> AppResult<String> {
 
 #[derive(Default)]
 pub struct GetItemsFilter {
-    pub item_type: Option<ItemType>,
-    pub tag: Option<ItemTag>,
+    pub category: Option<ItemCategory>,
+    pub r#type: Option<ItemType>,
     pub archived: bool,
     pub subject_id: Option<Uuid>,
     pub hide_checked: bool,
@@ -43,8 +43,8 @@ pub struct GetItemsFilter {
 /// The columns both task queries read.
 struct ItemRow {
     id: Uuid,
-    r#type: ItemType,
-    tag: Option<ItemTag>,
+    category: ItemCategory,
+    r#type: Option<ItemType>,
     title: String,
     subject_id: Option<Uuid>,
     course_id: Option<Uuid>,
@@ -64,8 +64,8 @@ impl ItemRow {
     fn into_dto(self, attachments: Vec<AttachmentDto>, include_creator_email: bool) -> ItemDto {
         ItemDto {
             id: self.id,
+            category: self.category,
             r#type: self.r#type,
-            tag: self.tag,
             title: self.title,
             subject_id: self.subject_id,
             course_id: self.course_id,
@@ -118,7 +118,7 @@ impl ItemsService {
         // to a course the member does not take, since nobody expects them to
         // tick those off. The member's task settings can change both.
         let mut rows = sqlx::query!(
-            r#"SELECT i.id, i.type AS "type: ItemType", i.tag AS "tag: ItemTag", i.title,
+            r#"SELECT i.id, i.category AS "category: ItemCategory", i.type AS "type: ItemType", i.title,
                       i.subject_id, i.course_id,
                       COALESCE(s.name, i.custom_subject) as "subject_name!", c.name as "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date,
@@ -171,8 +171,8 @@ impl ItemsService {
                    ) AS naturally_old
                ) o
                WHERE i.tenant_id = $1
-                 AND ($3::text IS NULL OR i.type = $3)
-                 AND ($7::text IS NULL OR i.tag = $7)
+                 AND ($3::text IS NULL OR i.category = $3)
+                 AND ($7::text IS NULL OR i.type = $7)
                  AND (
                      ($4::boolean AND (v.status = 'archived' OR o.naturally_old) AND v.status IS DISTINCT FROM 'kept')
                      OR
@@ -190,11 +190,11 @@ impl ItemsService {
                ORDER BY i.due_date ASC"#,
             tenant_id,
             user_id,
-            f.item_type.map(ItemType::as_str),
+            f.category.map(ItemCategory::as_str),
             f.archived,
             f.hide_checked,
             f.subject_id,
-            f.tag.map(ItemTag::as_str)
+            f.r#type.map(ItemType::as_str)
         )
             .fetch_all(&self.db)
             .await?;
@@ -222,8 +222,8 @@ impl ItemsService {
                 let item_attachments = attachments.remove(&r.id).unwrap_or_default();
                 ItemRow {
                     id: r.id,
+                    category: r.category,
                     r#type: r.r#type,
-                    tag: r.tag,
                     title: r.title,
                     subject_id: r.subject_id,
                     course_id: r.course_id,
@@ -257,7 +257,7 @@ impl ItemsService {
     ) -> AppResult<ItemDto> {
         let row = sqlx::query_as!(
             ItemRow,
-            r#"SELECT i.id, i.type AS "type: ItemType", i.tag AS "tag: ItemTag", i.title,
+            r#"SELECT i.id, i.category AS "category: ItemCategory", i.type AS "type: ItemType", i.title,
                       i.subject_id, i.course_id,
                       COALESCE(s.name, i.custom_subject) as "subject_name!", c.name as "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date AS "due_date!",
@@ -320,8 +320,8 @@ impl ItemsService {
         let description = parse_description(dto.description.as_deref().unwrap_or(""))?;
         let due_date = dto.due_date;
 
-        if let Some(tag) = dto.tag {
-            tag.ensure_valid_for(dto.r#type)?;
+        if let Some(item_type) = dto.r#type {
+            item_type.ensure_valid_for(dto.category)?;
         }
 
         let attachment_ids = dto.attachment_ids.as_slice();
@@ -329,38 +329,38 @@ impl ItemsService {
             return Err(AppError::forbidden("Insufficient permissions."));
         }
         // Every attachment of a new task is the creator's own.
-        dto.r#type
+        dto.category
             .attachment_quota()
             .ensure_room_for(attachment_ids.len(), 0, 0)?;
 
-        // Only groups that enabled Dalton may tag an assignment as Dalton.
-        if dto.tag == Some(ItemTag::Dalton) {
+        // Only groups that enabled Dalton may mark an assignment as Dalton.
+        if dto.r#type == Some(ItemType::Dalton) {
             self.ensure_dalton_enabled(tenant_id).await?;
         }
 
         let subject = resolve_subject(&self.db, tenant_id, &dto.subject).await?;
 
-        // Assignments with different tags (e.g. homework vs Dalton) are distinct,
+        // Assignments with different types (e.g. homework vs Dalton) are distinct,
         // whereas two exams for the same subject on the same day always warn.
         if !dto.confirm_duplicate {
             let duplicate = sqlx::query_scalar!(
                 r#"SELECT i.id FROM items i
                    JOIN groups g ON g.id = i.tenant_id
                    WHERE i.tenant_id = $1
-                     AND i.type = $2
-                     AND ($2 = 'exam' OR i.tag IS NOT DISTINCT FROM $7)
+                     AND i.category = $2
+                     AND ($2 = 'exam' OR i.type IS NOT DISTINCT FROM $7)
                      AND i.subject_id IS NOT DISTINCT FROM $3
                      AND i.course_id IS NOT DISTINCT FROM $4
                      AND lower(i.custom_subject) IS NOT DISTINCT FROM lower($5)
                      AND (i.due_date AT TIME ZONE g.time_zone)::date = ($6 AT TIME ZONE g.time_zone)::date
                    LIMIT 1"#,
                 tenant_id,
-                dto.r#type.as_str(),
+                dto.category.as_str(),
                 subject.subject_id(),
                 subject.course_id(),
                 subject.custom_name(),
                 due_date,
-                dto.tag.map(ItemTag::as_str)
+                dto.r#type.map(ItemType::as_str)
             )
             .fetch_optional(&self.db)
             .await?;
@@ -376,10 +376,10 @@ impl ItemsService {
         let mut tx = self.db.begin().await?;
 
         let row = sqlx::query!(
-            r#"INSERT INTO items (type, tag, title, subject_id, course_id, custom_subject, description, due_date, created_by, tenant_id)
+            r#"INSERT INTO items (category, type, title, subject_id, course_id, custom_subject, description, due_date, created_by, tenant_id)
                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id"#,
-            dto.r#type.as_str(),
-            dto.tag.map(ItemTag::as_str),
+            dto.category.as_str(),
+            dto.r#type.map(ItemType::as_str),
             title.as_str(),
             subject.subject_id(),
             subject.course_id(),
@@ -397,7 +397,7 @@ impl ItemsService {
         sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:create', $2)"#,
             actor.user_id,
-            json!({ "id": row.id, "type": dto.r#type, "tag": dto.tag })
+            json!({ "id": row.id, "category": dto.category, "type": dto.r#type })
         )
         .execute(&mut *tx)
         .await?;
@@ -443,7 +443,7 @@ impl ItemsService {
         let mut tx = self.db.begin().await?;
 
         let item = sqlx::query!(
-            r#"SELECT id, type AS "type: ItemType", tag AS "tag: ItemTag",
+            r#"SELECT id, category AS "category: ItemCategory", type AS "type: ItemType",
                       created_by as "created_by?: Uuid"
                FROM items
                WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
@@ -458,11 +458,11 @@ impl ItemsService {
             return Err(AppError::forbidden("Not allowed to edit this item."));
         }
 
-        if let Some(Some(tag)) = dto.tag {
-            tag.ensure_valid_for(item.r#type)?;
+        if let Some(Some(item_type)) = dto.r#type {
+            item_type.ensure_valid_for(item.category)?;
             // Existing Dalton tasks stay editable after Dalton is turned off;
-            // only newly applying the Dalton tag needs the setting enabled.
-            if tag == ItemTag::Dalton && item.tag != Some(ItemTag::Dalton) {
+            // only newly applying the Dalton type needs the setting enabled.
+            if item_type == ItemType::Dalton && item.r#type != Some(ItemType::Dalton) {
                 self.ensure_dalton_enabled(tenant_id).await?;
             }
         }
@@ -477,7 +477,7 @@ impl ItemsService {
                    custom_subject = CASE WHEN $3 THEN $6 ELSE custom_subject END,
                    description = COALESCE($7, description),
                    due_date = COALESCE($8, due_date),
-                   tag = CASE WHEN $9 THEN $10 ELSE tag END,
+                   type = CASE WHEN $9 THEN $10 ELSE type END,
                    updated_at = now()
                WHERE id = $1"#,
             id,
@@ -488,8 +488,8 @@ impl ItemsService {
             subject.as_ref().and_then(|s| s.custom_name()),
             description,
             dto.due_date,
-            dto.tag.is_some(),
-            dto.tag.flatten().map(ItemTag::as_str),
+            dto.r#type.is_some(),
+            dto.r#type.flatten().map(ItemType::as_str),
         )
         .execute(&mut *tx)
         .await?;
@@ -519,8 +519,8 @@ impl ItemsService {
 
         // The row lock serialises concurrent uploads, so parallel requests
         // cannot each see room for one more attachment and overshoot the quota.
-        let item_type = sqlx::query_scalar!(
-            r#"SELECT type AS "type: ItemType" FROM items WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
+        let category = sqlx::query_scalar!(
+            r#"SELECT category AS "category: ItemCategory" FROM items WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
             item_id,
             tenant_id
         )
@@ -529,7 +529,7 @@ impl ItemsService {
         .ok_or_else(|| AppError::not_found("Item not found."))?;
 
         let held = attachments::count(&mut *tx, item_id, user_id).await?;
-        item_type
+        category
             .attachment_quota()
             .ensure_room_for(1, held.own, held.total)?;
 

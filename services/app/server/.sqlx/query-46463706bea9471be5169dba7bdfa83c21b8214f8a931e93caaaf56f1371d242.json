@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id FROM items i\n                   JOIN groups g ON g.id = i.tenant_id\n                   WHERE i.tenant_id = $1\n                     AND i.category = $2\n                     AND ($2 = 'exam' OR i.type IS NOT DISTINCT FROM $7)\n                     AND i.subject_id IS NOT DISTINCT FROM $3\n                     AND i.course_id IS NOT DISTINCT FROM $4\n                     AND lower(i.custom_subject) IS NOT DISTINCT FROM lower($5)\n                     AND (i.due_date AT TIME ZONE g.time_zone)::date = ($6 AT TIME ZONE g.time_zone)::date\n                   LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "46463706bea9471be5169dba7bdfa83c21b8214f8a931e93caaaf56f1371d242"
+}
