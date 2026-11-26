@@ -85,6 +85,7 @@ One term per concept, in both languages.
 | task | Aufgabe | |
 | completed | erledigt | The state. The action is "check off" / "abhaken"; not done is "open" / "offen". |
 | assignment, exam | Auftrag, Prüfung | |
+| category, type (of a task) | Kategorie, Typ | The category is assignment or exam; the type narrows it down, such as homework or a test. Never “tag”. |
 | note | Notiz | What was covered in class, kept in the group’s notes by course. |
 | remark | Anmerkung | A moderator’s addition to a task; never “note”. |
 | topic | Thema | A unit of a course that notes are gathered under. |

@@ -250,7 +250,7 @@ onMounted(() => {
               {{ item.title }}
             </h2>
           </div>
-          <TaskMeta :item="item" :group-id="groupId" show-type />
+          <TaskMeta :item="item" :group-id="groupId" show-category />
         </header>
 
         <TaskNote
@@ -289,7 +289,7 @@ onMounted(() => {
           :subject-name="item.subjectName"
           :course-id="item.courseId ?? null"
           :limit="
-            item.type === 'exam'
+            item.category === 'exam'
               ? COURSE_NOTES_SHOWN.exam
               : COURSE_NOTES_SHOWN.other
           "

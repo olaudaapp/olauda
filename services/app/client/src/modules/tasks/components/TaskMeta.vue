@@ -13,12 +13,12 @@ const props = withDefaults(
     item: Task;
     /** The task's group, whose time zone names the day it is due. */
     groupId: string;
-    /** Redundant under a tab that holds a single type. */
+    /** Redundant under a tab that holds a single category. */
+    showCategory?: boolean;
+    /** Redundant under a filter that holds a single type. */
     showType?: boolean;
-    /** Redundant under a filter that holds a single tag. */
-    showTag?: boolean;
   }>(),
-  { showType: false, showTag: true },
+  { showCategory: false, showType: true },
 );
 
 const i18n = useI18n();
@@ -26,11 +26,13 @@ const t = i18n.t.bind(i18n);
 const te = i18n.te.bind(i18n);
 
 const courseIsImplied = useImpliedCourse(() => props.item);
-const categoryLabel = computed(() => {
-  if (props.item.tag) {
-    return props.showTag ? t(`tasks.tags.${props.item.tag}`) : null;
+const kindLabel = computed(() => {
+  if (props.item.type) {
+    return props.showType ? t(`tasks.types.${props.item.type}`) : null;
   }
-  return props.showType ? t(`tasks.types.${props.item.type}`) : null;
+  return props.showCategory
+    ? t(`tasks.categories.${props.item.category}`)
+    : null;
 });
 const leadingParts = computed(() => [
   formatSubjectDisplay(
@@ -39,7 +41,7 @@ const leadingParts = computed(() => [
     t,
     te,
   ),
-  ...(categoryLabel.value ? [categoryLabel.value] : []),
+  ...(kindLabel.value ? [kindLabel.value] : []),
 ]);
 const isPhoneViewport = useIsPhoneViewport();
 const { timeZoneOf } = useGroups();

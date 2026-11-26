@@ -1563,21 +1563,21 @@
         "operationId": "get_items",
         "parameters": [
           {
+            "name": "category",
+            "in": "query",
+            "description": "Every category when left out.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ItemCategory"
+            }
+          },
+          {
             "name": "type",
             "in": "query",
             "description": "Every type when left out.",
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/ItemType"
-            }
-          },
-          {
-            "name": "tag",
-            "in": "query",
-            "description": "Every tag when left out.",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/ItemTag"
             }
           },
           {
@@ -1643,7 +1643,7 @@
         "tags": [
           "items"
         ],
-        "summary": "Refused with `DUPLICATE_ITEM` while a matching task exists for the same\nsubject and day (same tag for assignments; any exam for exams), unless\n`confirmDuplicate` is set.",
+        "summary": "Refused with `DUPLICATE_ITEM` while a matching task exists for the same\nsubject and day (same type for assignments; any exam for exams), unless\n`confirmDuplicate` is set.",
         "operationId": "create_item",
         "requestBody": {
           "content": {
@@ -6828,19 +6828,19 @@
       "CreateItemDto": {
         "type": "object",
         "required": [
-          "type",
+          "category",
           "title",
           "subject",
           "dueDate"
         ],
         "properties": {
-          "type": {
-            "$ref": "#/components/schemas/ItemType"
+          "category": {
+            "$ref": "#/components/schemas/ItemCategory"
           },
-          "tag": {
+          "type": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/ItemTag"
+                "$ref": "#/components/schemas/ItemType"
               },
               {
                 "type": "null"
@@ -8344,11 +8344,19 @@
           }
         }
       },
+      "ItemCategory": {
+        "type": "string",
+        "description": "Whether a task is an assignment or an exam.",
+        "enum": [
+          "assignment",
+          "exam"
+        ]
+      },
       "ItemDto": {
         "type": "object",
         "required": [
           "id",
-          "type",
+          "category",
           "title",
           "subjectName",
           "takesCourse",
@@ -8364,13 +8372,13 @@
             "type": "string",
             "format": "uuid"
           },
-          "type": {
-            "$ref": "#/components/schemas/ItemType"
+          "category": {
+            "$ref": "#/components/schemas/ItemCategory"
           },
-          "tag": {
+          "type": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/ItemTag"
+                "$ref": "#/components/schemas/ItemType"
               },
               {
                 "type": "null"
@@ -8527,9 +8535,9 @@
         ],
         "description": "What a task or note is about: a subject of the group, optionally narrowed\nto one of its courses, or a subject typed in by hand that the group does\nnot offer."
       },
-      "ItemTag": {
+      "ItemType": {
         "type": "string",
-        "description": "Optional sub-category of a task. Every tag belongs to exactly one [`ItemType`].",
+        "description": "What kind of assignment or exam a task is, if anyone said. Every type\nbelongs to exactly one [`ItemCategory`].",
         "enum": [
           "homework",
           "dalton",
@@ -8541,13 +8549,6 @@
           "oral_exam",
           "presentation",
           "practical_exam"
-        ]
-      },
-      "ItemType": {
-        "type": "string",
-        "enum": [
-          "assignment",
-          "exam"
         ]
       },
       "LessonDto": {
@@ -9442,20 +9443,20 @@
           "itemTitle": {
             "type": "string"
           },
-          "itemType": {
+          "itemCategory": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/ItemType"
+                "$ref": "#/components/schemas/ItemCategory"
               },
               {
                 "type": "null"
               }
             ]
           },
-          "itemTag": {
+          "itemType": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/ItemTag"
+                "$ref": "#/components/schemas/ItemType"
               },
               {
                 "type": "null"
@@ -10296,11 +10297,11 @@
           {
             "type": "object",
             "required": [
-              "itemType"
+              "category"
             ],
             "properties": {
-              "itemType": {
-                "$ref": "#/components/schemas/ItemType"
+              "category": {
+                "$ref": "#/components/schemas/ItemCategory"
               }
             }
           }
@@ -10617,11 +10618,11 @@
               "null"
             ]
           },
-          "tag": {
+          "type": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/ItemTag",
-                "description": "`null` clears the tag."
+                "$ref": "#/components/schemas/ItemType",
+                "description": "`null` clears the type."
               },
               {
                 "type": "null"

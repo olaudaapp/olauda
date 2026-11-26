@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia';
 import { useModalState } from '@/common/composables/useModalState';
-import type { Task, TaskPrefill, TaskType } from '@/modules/tasks/types';
+import type { Task, TaskCategory, TaskPrefill } from '@/modules/tasks/types';
 
 export interface TaskFormOptions {
-  type?: TaskType;
+  category?: TaskCategory;
   /** Opened from the group's own page, which already tells the group. */
   local?: boolean;
   prefill?: TaskPrefill;
@@ -13,7 +13,7 @@ interface TaskFormPayload {
   /** Fixed when the form opens, so navigating away cannot retarget it. */
   groupId: string;
   item: Task | null;
-  type: TaskType;
+  category: TaskCategory;
   local: boolean;
   prefill: TaskPrefill;
 }
@@ -23,13 +23,23 @@ export const useTaskFormModal = defineStore('task-form-modal', () => {
 
   function openNew(
     groupId: string,
-    { type = 'assignment', local = false, prefill = {} }: TaskFormOptions = {},
+    {
+      category = 'assignment',
+      local = false,
+      prefill = {},
+    }: TaskFormOptions = {},
   ) {
-    modal.open({ groupId, item: null, type, local, prefill });
+    modal.open({ groupId, item: null, category, local, prefill });
   }
 
   function openEdit(groupId: string, item: Task) {
-    modal.open({ groupId, item, type: item.type, local: false, prefill: {} });
+    modal.open({
+      groupId,
+      item,
+      category: item.category,
+      local: false,
+      prefill: {},
+    });
   }
 
   return { ...modal, openNew, openEdit };

@@ -1,5 +1,5 @@
 use super::file_kind::OfficeFormat;
-use crate::items::item_type::{AttachmentQuota, ItemType};
+use crate::items::category::{AttachmentQuota, ItemCategory};
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -115,7 +115,7 @@ pub struct UploadLimitsDto {
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct TaskAttachmentQuotaDto {
-    pub item_type: ItemType,
+    pub category: ItemCategory,
     #[serde(flatten)]
     pub quota: AttachmentQuota,
 }

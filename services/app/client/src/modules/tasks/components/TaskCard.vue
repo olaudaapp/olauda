@@ -27,8 +27,8 @@ import TaskMeta from './TaskMeta.vue';
 const props = withDefaults(
   defineProps<{
     item: Task;
-    showType: boolean;
-    showTag?: boolean;
+    showCategory: boolean;
+    showType?: boolean;
     isArchiveView: boolean;
     isChecked: boolean;
     isPinned: boolean;
@@ -37,7 +37,7 @@ const props = withDefaults(
     canAttachFiles: boolean;
     canDelete: boolean;
   }>(),
-  { showTag: true },
+  { showType: true },
 );
 
 const emit = defineEmits<{
@@ -236,8 +236,8 @@ function runSecondarySwipeAction(event: MouseEvent) {
             <TaskMeta
               :item="item"
               :group-id="groupId"
+              :show-category="showCategory"
               :show-type="showType"
-              :show-tag="showTag"
             />
           </div>
         </div>

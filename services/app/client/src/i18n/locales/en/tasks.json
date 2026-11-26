@@ -7,11 +7,11 @@
   "open_count": "No open assignments | {count} open assignment | {count} open assignments",
   "open_count_short": "{count} open",
   "exam_count": "Exam | {count} exams",
-  "types": {
+  "categories": {
     "assignment": "Assignment",
     "exam": "Exam"
   },
-  "tags": {
+  "types": {
     "homework": "Homework",
     "dalton": "Dalton",
     "project": "Project",
@@ -37,20 +37,20 @@
   "filters": {
     "title": "Filter",
     "title_active": "Filter (On)",
-    "types": {
-      "all": "All types",
+    "categories": {
+      "all": "All categories",
       "assignment": "Assignments",
       "exam": "Exams"
     },
-    "all_tags": "All tags",
+    "all_types": "All types",
     "all_subjects": "All subjects",
     "archive": "Archive",
     "hide_completed": "Hide Completed"
   },
   "fields": {
     "title": "Title",
+    "category": "Category",
     "type": "Type",
-    "tag": "Tag",
     "subject": "Subject",
     "custom_subject": "Custom Subject",
     "course": "Course",
@@ -108,7 +108,7 @@
   "confirm_duplicate": {
     "title": "Task Already Exists?",
     "description": "There’s already an assignment for {subject} on {date}. Could this be the same task?",
-    "description_tagged": "There’s already an assignment tagged “{tag}” for {subject} on {date}. Could this be the same task?",
+    "description_with_type": "There’s already an assignment of the type “{type}” for {subject} on {date}. Could this be the same task?",
     "description_exam": "There’s already an exam for {subject} on {date}. Could this be the same task?"
   },
   "confirm_delete": {
@@ -133,7 +133,7 @@
       },
       {
         "title": "Adding Tasks",
-        "description": "Select <strong>+</strong>, choose the type, and enter a title, subject, and date. You can also choose a tag, add a description, or attach files like board photos, solutions, or study sheets. Images, PDFs, and Office files are supported."
+        "description": "Select <strong>+</strong>, choose assignment or exam, and enter a title, subject, and date. You can also choose a type, add a description, or attach files like board photos, solutions, or study sheets. Images, PDFs, and Office files are supported."
       },
       {
         "title": "Adding Files",
@@ -209,7 +209,7 @@
     "own_quota_exceeded": "Too many files. You can add {remaining} more to this task, up to {max}. Nothing was uploaded.",
     "task_quota_reached": "This task already has the maximum of {max} files.",
     "task_quota_exceeded": "Too many files. This task has room for {remaining} more, up to {max}. Nothing was uploaded.",
-    "type_quota_exceeded": "This task type can have at most {max} files. Remove the extra ones."
+    "category_quota_exceeded": "Tasks of this category can have at most {max} files. Remove the extra ones."
   },
   "success": {
     "create": "Task added.",

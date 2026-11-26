@@ -11,7 +11,7 @@ use crate::{
     error::{AppError, AppResult},
     items::{
         attachments::{AttachmentCount, AttachmentDto},
-        item_type::AttachmentQuota,
+        category::AttachmentQuota,
     },
 };
 use sqlx::{PgConnection, PgExecutor};

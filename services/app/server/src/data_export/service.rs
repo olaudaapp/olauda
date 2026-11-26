@@ -19,8 +19,8 @@ use uuid::Uuid;
 /// author and other members' uploads, which belong to someone else.
 const REPORTED_TASK_FIELDS: &[&str] = &[
     "itemId",
+    "itemCategory",
     "itemType",
-    "itemTag",
     "itemTitle",
     "itemSubject",
     "itemCourse",
@@ -165,8 +165,8 @@ impl DataExportService {
 
         let tasks = sqlx::query_as!(
             Task,
-            r#"SELECT i.id, i.tenant_id AS group_id, g.name AS group_name, i.type AS kind,
-                      i.tag, i.title, COALESCE(s.name, i.custom_subject) AS "subject!",
+            r#"SELECT i.id, i.tenant_id AS group_id, g.name AS group_name, i.category,
+                      i.type, i.title, COALESCE(s.name, i.custom_subject) AS "subject!",
                       c.name AS "course?", i.description, i.editor_note,
                       i.due_date, i.created_at, i.updated_at
                FROM items i

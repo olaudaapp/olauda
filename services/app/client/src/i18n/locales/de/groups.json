@@ -94,10 +94,10 @@
     },
     "dalton": {
       "label": "Dalton",
-      "description": "Fügt Dalton als Tag für Aufträge hinzu und lässt sich wie ein Fach in den Stundenplan eintragen. Fächer können als Daltonfächer markiert werden.",
+      "description": "Fügt Dalton als Typ für Aufträge hinzu und lässt sich wie ein Fach in den Stundenplan eintragen. Fächer können als Daltonfächer markiert werden.",
       "confirm_turn_off": {
         "title": "Dalton ausschalten?",
-        "description": "Alle Daltonstunden werden aus dem Stundenplan entfernt, und Dalton kann nicht mehr als Tag gewählt werden. Bestehende Daltonaufgaben und Daltonfächer bleiben erhalten."
+        "description": "Alle Daltonstunden werden aus dem Stundenplan entfernt, und Dalton kann nicht mehr als Typ gewählt werden. Bestehende Daltonaufgaben und Daltonfächer bleiben erhalten."
       }
     },
     "danger_zone": "Das Löschen der Gruppe ist endgültig und kann nicht rückgängig gemacht werden. Alle Aufgaben, der Stundenplan und alle Ankündigungen werden für alle Mitglieder gelöscht."

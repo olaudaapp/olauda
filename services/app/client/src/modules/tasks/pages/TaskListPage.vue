@@ -26,8 +26,11 @@ import TaskDaltonBanner from '@/modules/tasks/components/TaskDaltonBanner.vue';
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 
-import { isValidType } from '@/modules/tasks/types';
-import { isValidTag, tagsForType } from '@/modules/tasks/utils/taskTags';
+import { isValidCategoryTab } from '@/modules/tasks/types';
+import {
+  isValidTaskType,
+  typesForCategory,
+} from '@/modules/tasks/utils/taskTypes';
 import { collapseHeight, collapseTransition } from '@/common/utils/collapse';
 
 const showFilterModal = ref(false);
@@ -36,10 +39,10 @@ const { t } = useI18n();
 
 const { activeGroupDaltonEnabled } = useGroups();
 
-const typeOptions = computed(() => [
-  { label: t('tasks.filters.types.all'), value: 'all' },
-  { label: t('tasks.filters.types.assignment'), value: 'assignment' },
-  { label: t('tasks.filters.types.exam'), value: 'exam' },
+const categoryOptions = computed(() => [
+  { label: t('tasks.filters.categories.all'), value: 'all' },
+  { label: t('tasks.filters.categories.assignment'), value: 'assignment' },
+  { label: t('tasks.filters.categories.exam'), value: 'exam' },
 ]);
 
 const {
@@ -55,7 +58,7 @@ const {
   limitedItems,
   hasMoreItems,
   tab,
-  tagFilter,
+  typeFilter,
   openMenuId,
   showMore,
   onMenuAction,
@@ -66,7 +69,7 @@ const {
   canDelete,
   canAttachFiles,
   goTab,
-  goTag,
+  goType,
   isChecked,
   toggleCheck,
   isPinned,
@@ -78,12 +81,14 @@ const {
   reloadList,
 } = useTasks();
 
-const tagOptions = computed(() => [
-  { label: t('tasks.filters.all_tags'), value: '' },
-  ...tagsForType(tab.value, activeGroupDaltonEnabled.value).map((tag) => ({
-    label: t(`tasks.tags.${tag}`),
-    value: tag,
-  })),
+const typeOptions = computed(() => [
+  { label: t('tasks.filters.all_types'), value: '' },
+  ...typesForCategory(tab.value, activeGroupDaltonEnabled.value).map(
+    (type) => ({
+      label: t(`tasks.types.${type}`),
+      value: type,
+    }),
+  ),
 ]);
 
 const emptyListMessage = computed(() => {
@@ -103,31 +108,31 @@ const visibleItems = computed(() =>
 
 const { rows } = useDueSections(useGroupPageId(), visibleItems, isPinned);
 
-const typeFilter = computed({
+const selectedCategory = computed({
   get: () => tab.value,
-  set: (type: string) => {
-    if (isValidType(type)) goTab(type);
+  set: (category: string) => {
+    if (isValidCategoryTab(category)) goTab(category);
   },
 });
 
-const selectedTagFilter = computed({
-  get: () => tagFilter.value,
-  set: (tag: string) => {
-    goTag(isValidTag(tag) ? tag : '');
+const selectedType = computed({
+  get: () => typeFilter.value,
+  set: (type: string) => {
+    goType(isValidTaskType(type) ? type : '');
   },
 });
 
 const hasActiveFilters = computed(
   () =>
     tab.value !== 'all' ||
-    tagFilter.value !== '' ||
+    typeFilter.value !== '' ||
     subjectFilter.value !== '' ||
     showOldEntries.value ||
     hideChecked.value,
 );
 
 const { daltonTime, showDaltonBanner, dismissDaltonBanner, showDaltonTasks } =
-  useDaltonBanner(tagFilter, goTab, goTag);
+  useDaltonBanner(typeFilter, goTab, goType);
 
 const personalizedNotice = useDismissibleNotice('personalizedTasks');
 
@@ -144,11 +149,11 @@ const listSpacing = computed(() => {
   return showDaltonBanner.value ? 'mt-4' : 'mt-0';
 });
 
-// The Dalton tag disappears with the setting, also for a link that chose it.
+// The Dalton type disappears with the setting, also for a link that chose it.
 watch(
-  [activeGroupDaltonEnabled, tagFilter],
-  ([daltonEnabled, activeTag]) => {
-    if (!daltonEnabled && activeTag === 'dalton') goTag('');
+  [activeGroupDaltonEnabled, typeFilter],
+  ([daltonEnabled, activeType]) => {
+    if (!daltonEnabled && activeType === 'dalton') goType('');
   },
   { immediate: true },
 );
@@ -308,8 +313,8 @@ onDeactivated(settleCardEntrance);
             v-else
             :class="{ 'animate-enter': isCardEntering(row.task.id) }"
             :item="row.task"
-            :show-type="tab === 'all'"
-            :show-tag="!tagFilter"
+            :show-category="tab === 'all'"
+            :show-type="!typeFilter"
             :is-archive-view="showOldEntries"
             :is-checked="isChecked(row.task.id)"
             :is-pinned="isPinned(row.task.id)"
@@ -376,24 +381,24 @@ onDeactivated(settleCardEntrance);
       <template #content>
         <div class="flex flex-col -mx-4">
           <BaseList
-            v-model="typeFilter"
+            v-model="selectedCategory"
+            select
+            :options="categoryOptions"
+            :title="t('tasks.fields.category')"
+          >
+            <template #label>
+              {{ t('tasks.fields.category') }}
+            </template>
+          </BaseList>
+
+          <BaseList
+            v-model="selectedType"
             select
             :options="typeOptions"
             :title="t('tasks.fields.type')"
           >
             <template #label>
               {{ t('tasks.fields.type') }}
-            </template>
-          </BaseList>
-
-          <BaseList
-            v-model="selectedTagFilter"
-            select
-            :options="tagOptions"
-            :title="t('tasks.fields.tag')"
-          >
-            <template #label>
-              {{ t('tasks.fields.tag') }}
             </template>
           </BaseList>
 

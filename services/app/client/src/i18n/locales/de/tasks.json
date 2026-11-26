@@ -7,11 +7,11 @@
   "open_count": "Keine offenen Aufträge | {count} offener Auftrag | {count} offene Aufträge",
   "open_count_short": "{count} offen",
   "exam_count": "Prüfung | {count} Prüfungen",
-  "types": {
+  "categories": {
     "assignment": "Auftrag",
     "exam": "Prüfung"
   },
-  "tags": {
+  "types": {
     "homework": "Hausaufgabe",
     "dalton": "Dalton",
     "project": "Projekt",
@@ -37,20 +37,20 @@
   "filters": {
     "title": "Filter",
     "title_active": "Filter (an)",
-    "types": {
-      "all": "Alle Typen",
+    "categories": {
+      "all": "Alle Kategorien",
       "assignment": "Aufträge",
       "exam": "Prüfungen"
     },
-    "all_tags": "Alle Tags",
+    "all_types": "Alle Typen",
     "all_subjects": "Alle Fächer",
     "archive": "Archiv",
     "hide_completed": "Erledigte ausblenden"
   },
   "fields": {
     "title": "Titel",
+    "category": "Kategorie",
     "type": "Typ",
-    "tag": "Tag",
     "subject": "Fach",
     "custom_subject": "Eigenes Fach",
     "course": "Kurs",
@@ -108,7 +108,7 @@
   "confirm_duplicate": {
     "title": "Aufgabe schon vorhanden?",
     "description": "Für {subject} gibt es am {date} schon einen Auftrag. Ist das dieselbe Aufgabe?",
-    "description_tagged": "Für {subject} gibt es am {date} schon einen Auftrag mit dem Tag „{tag}“. Ist das dieselbe Aufgabe?",
+    "description_with_type": "Für {subject} gibt es am {date} schon einen Auftrag vom Typ „{type}“. Ist das dieselbe Aufgabe?",
     "description_exam": "Für {subject} gibt es am {date} schon eine Prüfung. Ist das dieselbe Aufgabe?"
   },
   "confirm_delete": {
@@ -133,7 +133,7 @@
       },
       {
         "title": "Aufgaben hinzufügen",
-        "description": "Wähle <strong>+</strong>, wähle den Typ und gib Titel, Fach und Datum ein. Bei Bedarf kannst du ein Tag auswählen, eine Beschreibung ergänzen oder Dateien wie Tafelbilder, Lösungen oder Lernzettel anhängen. Unterstützt werden Bilder, PDFs und Office-Dateien."
+        "description": "Wähle <strong>+</strong>, wähle Auftrag oder Prüfung und gib Titel, Fach und Datum ein. Bei Bedarf kannst du einen Typ auswählen, eine Beschreibung ergänzen oder Dateien wie Tafelbilder, Lösungen oder Lernzettel anhängen. Unterstützt werden Bilder, PDFs und Office-Dateien."
       },
       {
         "title": "Dateien hinzufügen",
@@ -209,7 +209,7 @@
     "own_quota_exceeded": "Zu viele Dateien. Du kannst dieser Aufgabe noch {remaining} hinzufügen, höchstens {max}. Es wurde nichts hochgeladen.",
     "task_quota_reached": "Diese Aufgabe hat schon die maximale Anzahl von {max} Dateien.",
     "task_quota_exceeded": "Zu viele Dateien. Diese Aufgabe hat noch Platz für {remaining}, höchstens {max}. Es wurde nichts hochgeladen.",
-    "type_quota_exceeded": "Dieser Aufgabentyp kann höchstens {max} Dateien haben. Entferne die überzähligen."
+    "category_quota_exceeded": "Aufgaben dieser Kategorie können höchstens {max} Dateien haben. Entferne die überzähligen."
   },
   "success": {
     "create": "Aufgabe hinzugefügt.",

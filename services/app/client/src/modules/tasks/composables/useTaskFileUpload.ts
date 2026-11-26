@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue';
 import api, { unwrap } from '@/api/client';
 import { queryClient } from '@/api/queryClient';
-import type { TaskFile, TaskType } from '@/modules/tasks/types';
+import type { TaskCategory, TaskFile } from '@/modules/tasks/types';
 import { taskKeys } from '@/modules/tasks/utils/taskQueries';
 import {
   useAttachmentUpload,
@@ -10,7 +10,7 @@ import {
 
 /** Where a selection of files goes. */
 export interface UploadTarget {
-  type: TaskType;
+  category: TaskCategory;
   /** The files the task or form already holds, for the quota. */
   held: readonly TaskFile[];
   /** Missing for a task not created yet, whose form keeps the uploads. */
@@ -61,11 +61,11 @@ export function useTaskFileUpload(groupId: MaybeRefOrGetter<string>) {
    */
   function uploadFiles(
     files: File[],
-    { type, held, taskId }: UploadTarget,
+    { category, held, taskId }: UploadTarget,
   ): Promise<TaskFile[]> {
     return upload.uploadFiles(files, {
       quota: (limits) =>
-        limits.attachmentsPerTask.find((entry) => entry.itemType === type),
+        limits.attachmentsPerTask.find((entry) => entry.category === category),
       held,
       ownerId: taskId,
     });

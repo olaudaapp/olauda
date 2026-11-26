@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE items\n               SET title = COALESCE($2, title),\n                   subject_id = CASE WHEN $3 THEN $4 ELSE subject_id END,\n                   course_id = CASE WHEN $3 THEN $5 ELSE course_id END,\n                   custom_subject = CASE WHEN $3 THEN $6 ELSE custom_subject END,\n                   description = COALESCE($7, description),\n                   due_date = COALESCE($8, due_date),\n                   type = CASE WHEN $9 THEN $10 ELSE type END,\n                   updated_at = now()\n               WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2627d71abc4768ebc46ae70d0a32e0af177a48cc48dde3f43afcd7634eae1f7a"
+}

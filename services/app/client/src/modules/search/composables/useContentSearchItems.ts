@@ -117,7 +117,9 @@ export function useContentSearchItems(
       parent,
       description: [
         subjectLabel(task.subjectName, t, te),
-        task.tag ? t(`tasks.tags.${task.tag}`) : t(`tasks.types.${task.type}`),
+        task.type
+          ? t(`tasks.types.${task.type}`)
+          : t(`tasks.categories.${task.category}`),
         formatDueDate(
           new Date(task.dueDate),
           i18n.locale.value,

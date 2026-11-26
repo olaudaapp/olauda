@@ -3,7 +3,7 @@ use crate::{
     assets::{dto::FileDto, stored_file},
     common::{client::ClientInfo, cloudinary::Cloudinary, text::DisplayText, wakeup::Wakeup},
     error::{AppError, AppResult},
-    items::item_type::{ItemTag, ItemType},
+    items::category::{ItemCategory, ItemType},
     realtime::event::{AdminTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
@@ -54,7 +54,7 @@ impl ReportsService {
         reason: Option<&DisplayText>,
     ) -> AppResult<()> {
         let item = sqlx::query!(
-            r#"SELECT i.id, i.type AS "type: ItemType", i.tag AS "tag: ItemTag", i.title,
+            r#"SELECT i.id, i.category AS "category: ItemCategory", i.type AS "type: ItemType", i.title,
                       COALESCE(s.name, i.custom_subject) AS "subject_name!", c.name AS "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date,
                       COALESCE(i.editor_note, '') AS "editor_note!", i.tenant_id,
@@ -76,8 +76,8 @@ impl ReportsService {
         let details = ReportedTaskDto {
             item_id: item.id,
             item_title: item.title,
-            item_type: Some(item.r#type),
-            item_tag: item.tag,
+            item_category: Some(item.category),
+            item_type: item.r#type,
             item_subject: item.subject_name,
             item_course: item.course_name,
             item_description: item.description,
@@ -155,8 +155,8 @@ impl ReportsService {
         let details = ReportedTaskDto {
             item_id: note.id,
             item_title: note.title,
+            item_category: None,
             item_type: None,
-            item_tag: None,
             item_subject: note.subject_name,
             item_course: note.course_name,
             item_description: note.content,

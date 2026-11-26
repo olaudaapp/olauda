@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
-import type { Task, TaskPrefill, TaskType } from '@/modules/tasks/types';
+import type { Task, TaskCategory, TaskPrefill } from '@/modules/tasks/types';
 import { X, Plus, Paperclip } from '@lucide/vue';
 import {
   OTHER_SUBJECT,
@@ -19,7 +19,7 @@ const { t } = useI18n();
 
 const props = defineProps<{
   groupId: string;
-  initialType?: TaskType;
+  initialCategory?: TaskCategory;
   initial?: Task | null;
   /** Only for a new task. */
   prefill?: TaskPrefill;
@@ -31,11 +31,11 @@ const emit = defineEmits<{ (e: 'cancel'): void; (e: 'success'): void }>();
 const {
   groupId,
   canChooseGroup,
-  typeTabItems,
-  activeType,
-  selectedTag,
-  availableTags,
-  toggleTag,
+  categoryTabItems,
+  activeCategory,
+  selectedType,
+  availableTypes,
+  toggleType,
   formFiles,
   filesUploading,
   fileUploadError,
@@ -76,7 +76,7 @@ const {
 } = useTaskForm(
   props.groupId,
   props.initial,
-  props.initialType,
+  props.initialCategory,
   props.prefill ?? {},
   emit,
 );
@@ -134,33 +134,33 @@ function openFile(index: number) {
         :class="isDragging ? 'opacity-100' : 'opacity-0'"
       />
 
-      <BaseFormGroup v-if="!initial" id="type">
+      <BaseFormGroup v-if="!initial" id="category">
         <BaseTabs
-          :items="typeTabItems"
-          :active-id="activeType"
-          @change="(id) => (activeType = id as TaskType)"
+          :items="categoryTabItems"
+          :active-id="activeCategory"
+          @change="(id) => (activeCategory = id as TaskCategory)"
         />
       </BaseFormGroup>
 
-      <BaseFormGroup id="tag">
-        <BaseLabel for="tag">{{ t('tasks.fields.tag') }}</BaseLabel>
+      <BaseFormGroup id="type">
+        <BaseLabel for="type">{{ t('tasks.fields.type') }}</BaseLabel>
         <div
-          id="tag"
+          id="type"
           class="flex flex-wrap gap-2"
           role="group"
-          :aria-label="t('tasks.fields.tag')"
+          :aria-label="t('tasks.fields.type')"
         >
           <BaseButton
-            v-for="tag in availableTags"
-            :key="tag"
+            v-for="type in availableTypes"
+            :key="type"
             type="button"
             size="sm"
-            :variant="selectedTag === tag ? 'action' : 'ghost'"
-            :surface="selectedTag !== tag"
-            :aria-pressed="selectedTag === tag"
-            @click="toggleTag(tag)"
+            :variant="selectedType === type ? 'action' : 'ghost'"
+            :surface="selectedType !== type"
+            :aria-pressed="selectedType === type"
+            @click="toggleType(type)"
           >
-            {{ t(`tasks.tags.${tag}`) }}
+            {{ t(`tasks.types.${type}`) }}
           </BaseButton>
         </div>
       </BaseFormGroup>
@@ -225,7 +225,7 @@ function openFile(index: number) {
 
       <BaseFormGroup id="dueDate" :error="dueDateError">
         <BaseLabel for="dueDate" required>{{
-          activeType === 'exam'
+          activeCategory === 'exam'
             ? t('tasks.fields.date')
             : t('tasks.fields.due_date')
         }}</BaseLabel>
@@ -350,7 +350,7 @@ function openFile(index: number) {
           <TaskMeta
             :item="doubleTaskOriginalItem"
             :group-id="groupId"
-            show-type
+            show-category
           />
         </template>
       </TaskPreview>

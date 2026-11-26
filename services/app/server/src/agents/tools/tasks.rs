@@ -7,8 +7,8 @@ use crate::{
     common::{content_actor::ContentActor, patch, permission::Permission},
     error::AppResult,
     items::{
+        category::{ItemCategory, ItemType},
         dto::{CreateItemDto, ItemDto, ItemSubjectDto, UpdateItemDto},
-        item_type::{ItemTag, ItemType},
         service::{GetItemsFilter, ItemsService},
     },
     user::{dto::VisibilityStatus, service::UserService},
@@ -26,12 +26,12 @@ pub struct ListTasksArgs {
     /// The archive of past and completed tasks instead of the current ones.
     #[serde(default)]
     pub archived: bool,
+    /// Every category when left out.
+    #[schema(inline)]
+    pub category: Option<ItemCategory>,
     /// Every type when left out.
     #[schema(inline)]
     pub r#type: Option<ItemType>,
-    /// Every tag when left out.
-    #[schema(inline)]
-    pub tag: Option<ItemTag>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -46,10 +46,10 @@ pub struct TaskArgs {
 pub struct CreateTaskArgs {
     pub group_id: Uuid,
     #[schema(inline)]
-    pub r#type: ItemType,
-    /// Optional sub-category matching `type`.
+    pub category: ItemCategory,
+    /// Optional, and one that belongs to `category`.
     #[schema(inline)]
-    pub tag: Option<ItemTag>,
+    pub r#type: Option<ItemType>,
     /// At most 60 characters.
     pub title: String,
     pub subject_id: Uuid,
@@ -69,10 +69,10 @@ pub struct UpdateTaskArgs {
     pub group_id: Uuid,
     pub task_id: Uuid,
     pub title: Option<String>,
-    /// `null` clears the tag.
+    /// `null` clears the type.
     #[serde(default, deserialize_with = "patch::nullable")]
-    #[schema(inline, value_type = Option<ItemTag>)]
-    pub tag: Option<Option<ItemTag>>,
+    #[schema(inline, value_type = Option<ItemType>)]
+    pub r#type: Option<Option<ItemType>>,
     pub description: Option<String>,
     /// `YYYY-MM-DD`
     pub due_date: Option<NaiveDate>,
@@ -108,8 +108,8 @@ pub struct SetTaskArchivedArgs {
 #[serde(rename_all = "camelCase")]
 pub(super) struct AgentTask {
     pub id: Uuid,
-    pub r#type: ItemType,
-    pub tag: Option<ItemTag>,
+    pub category: ItemCategory,
+    pub r#type: Option<ItemType>,
     pub title: String,
     pub subject: String,
     pub course: Option<String>,
@@ -151,8 +151,8 @@ impl TaskMarks {
             pinned: self.pinned.contains(&item.id),
             archived_by_user: self.archived.contains(&item.id),
             id: item.id,
+            category: item.category,
             r#type: item.r#type,
-            tag: item.tag,
             title: item.title,
             subject: names.subject(&item.subject_name),
             course: item
@@ -188,8 +188,8 @@ impl Tools<'_> {
         &self,
         group_id: Uuid,
         archived: bool,
-        item_type: Option<ItemType>,
-        tag: Option<ItemTag>,
+        category: Option<ItemCategory>,
+        r#type: Option<ItemType>,
     ) -> AppResult<Vec<AgentTask>> {
         let items = ItemsService::from_state(self.state);
         let (list, marks, names) = tokio::try_join!(
@@ -197,8 +197,8 @@ impl Tools<'_> {
                 group_id,
                 self.user_id(),
                 GetItemsFilter {
-                    item_type,
-                    tag,
+                    category,
+                    r#type,
                     archived,
                     subject_id: None,
                     hide_checked: false,
@@ -230,7 +230,7 @@ impl Tools<'_> {
 
     pub(super) async fn list_tasks(&self, args: ListTasksArgs) -> AppResult<Vec<AgentTask>> {
         let group = self.group(args.group_id).await?;
-        self.tasks_of(group.tenant_id, args.archived, args.r#type, args.tag)
+        self.tasks_of(group.tenant_id, args.archived, args.category, args.r#type)
             .await
     }
 
@@ -259,8 +259,8 @@ impl Tools<'_> {
         let group = self.group(args.group_id).await?;
         group.require(Permission::CreateItems)?;
         let dto = CreateItemDto {
+            category: args.category,
             r#type: args.r#type,
-            tag: args.tag,
             title: args.title,
             subject: ItemSubjectDto::Group {
                 subject_id: args.subject_id,
@@ -287,7 +287,7 @@ impl Tools<'_> {
         };
         let dto = UpdateItemDto {
             title: args.title,
-            tag: args.tag,
+            r#type: args.r#type,
             subject: None,
             description: args.description,
             due_date,
@@ -363,8 +363,8 @@ impl Tools<'_> {
                 group.tenant_id,
                 user_id,
                 GetItemsFilter {
-                    item_type: None,
-                    tag: None,
+                    category: None,
+                    r#type: None,
                     archived: true,
                     subject_id: None,
                     hide_checked: false,

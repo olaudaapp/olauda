@@ -1,6 +1,6 @@
 import { useI18n } from 'vue-i18n';
 import { formatSubjectDisplay } from '@/modules/courses/utils/subjectLabels';
-import { isValidTag } from '@/modules/tasks/utils/taskTags';
+import { isValidTaskType } from '@/modules/tasks/utils/taskTypes';
 
 export function useAdminFormat() {
   const i18n = useI18n();
@@ -8,15 +8,15 @@ export function useAdminFormat() {
     i18n.t(key, named ?? {});
   const te = (key: string) => i18n.te(key);
 
-  const getTypeLabel = (type?: string | null) => {
-    if (type === 'assignment') return t('tasks.types.assignment');
-    if (type === 'exam') return t('tasks.types.exam');
-    return type ?? '';
+  const getCategoryLabel = (category?: string | null) => {
+    if (category === 'assignment') return t('tasks.categories.assignment');
+    if (category === 'exam') return t('tasks.categories.exam');
+    return category ?? '';
   };
 
-  const getTagLabel = (tag?: string | null) => {
-    if (isValidTag(tag)) return t(`tasks.tags.${tag}`);
-    return tag ?? '';
+  const getTypeLabel = (type?: string | null) => {
+    if (isValidTaskType(type)) return t(`tasks.types.${type}`);
+    return type ?? '';
   };
 
   const getSubjectName = (subject?: string, course?: string | null) =>
@@ -39,5 +39,11 @@ export function useAdminFormat() {
         })
       : '';
 
-  return { getTypeLabel, getTagLabel, getSubjectName, fmtDate, fmtDateTime };
+  return {
+    getCategoryLabel,
+    getTypeLabel,
+    getSubjectName,
+    fmtDate,
+    fmtDateTime,
+  };
 }
