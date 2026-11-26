@@ -44,13 +44,13 @@ export default defineNuxtConfig({
         code: 'en',
         language: 'en-US',
         name: 'English',
-        files: ['en.json', 'legal.en.json'],
+        files: ['en.json', 'legal.en.json', 'docs.en.json'],
       },
       {
         code: 'de',
         language: 'de-DE',
         name: 'Deutsch',
-        files: ['de.json', 'legal.de.json'],
+        files: ['de.json', 'legal.de.json', 'docs.de.json'],
       },
     ],
     strategy: 'prefix_except_default',
@@ -72,6 +72,10 @@ export default defineNuxtConfig({
       contact: {
         en: '/contact',
         de: '/kontakt',
+      },
+      'docs-ai-assistants': {
+        en: '/docs/ai-assistants',
+        de: '/docs/ki-assistenten',
       },
       'legal-imprint': {
         en: '/legal/imprint',

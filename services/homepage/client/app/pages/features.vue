@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  ArrowRight,
   Bot,
   CalendarDays,
   Compass,
@@ -18,6 +19,7 @@ interface RawFeaturePoint {
 }
 
 const { t, tm, rt } = useI18n();
+const localePath = useLocalePath();
 
 useSeoMetaWithI18n({
   title: () => t('pages.features.title'),
@@ -101,6 +103,14 @@ const chapterItems = (id: (typeof CHAPTERS)[number]['id']) =>
         <p class="mt-4 max-w-md text-lede text-on-ghost-muted">
           {{ t(`features.chapters.${chapter.id}.body`) }}
         </p>
+        <NuxtLink
+          v-if="chapter.id === 'assistant'"
+          :to="localePath('docs-ai-assistants')"
+          class="link mt-4 inline-flex items-center gap-1 text-sm font-medium text-on-ghost"
+        >
+          <span>{{ t('features.chapters.assistant.docs_link') }}</span>
+          <ArrowRight :size="14" aria-hidden="true" />
+        </NuxtLink>
       </div>
 
       <div class="grid gap-3 sm:grid-cols-2 lg:col-span-7">

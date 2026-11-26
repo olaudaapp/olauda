@@ -1,0 +1,106 @@
+{
+  "docs": {
+    "assistants": {
+      "title": "KI-Assistenten",
+      "lede": "Verbinde Olauda mit einem KI-Assistenten wie Claude. Er beantwortet dann Fragen zur Woche deiner Klasse und hält, wenn du es erlaubst, Aufgaben und Notizen für dich aktuell.",
+      "toc_label": "Auf dieser Seite",
+      "connect": {
+        "title": "Assistenten verbinden",
+        "body": "Olauda funktioniert mit Assistenten, die MCP-Connectoren mit Anmeldung unterstützen, etwa Claude. MCP (Model Context Protocol) ist der offene Standard, über den Assistenten andere Apps erreichen.",
+        "server_url": "Server-URL",
+        "copy": "Kopieren",
+        "copied": "Kopiert",
+        "steps": {
+          "add": "Füge Olauda in deinem Assistenten hinzu. Steht Olauda dort unter den Connectoren, wähle es da aus; sonst füge einen eigenen Connector mit der Server-URL hinzu.",
+          "sign_in": "Melde dich bei Olauda an, wenn der Assistent dich darum bittet.",
+          "consent": "Entscheide, ob der Assistent etwas ändern darf, und verbinde ihn. Ohne „Änderungen erlauben“ kann er nur lesen.",
+          "ask": "Frag deinen Assistenten zu deiner Klasse, zum Beispiel:"
+        },
+        "examples": {
+          "due": "Was ist bis Freitag fällig?",
+          "cancelled": "Welche Stunden fallen morgen aus?",
+          "notes": "Was hatten wir letzte Woche in Bio?",
+          "add_task": "Trag das Arbeitsblatt S. 42 als Mathe-Hausaufgabe bis Montag ein."
+        },
+        "settings_hint": "Die Server-URL findest du auch in der App unter Kontoeinstellungen → Sicherheit → KI-Assistenten."
+      },
+      "tools": {
+        "title": "Was Assistenten können",
+        "body": "Ein Assistent arbeitet über diese Werkzeuge mit Olauda. Lesen geht, sobald du ihn verbindest; Änderungen brauchen „Änderungen erlauben“.",
+        "read": "Lesen",
+        "change": "Ändern, mit „Änderungen erlauben“",
+        "items": {
+          "list_groups": "Deine Gruppen und deine Rolle in jeder.",
+          "list_members": "Die Mitglieder einer Gruppe mit Pseudonym und Rolle, nie mit E-Mail-Adresse.",
+          "list_subjects": "Die Fächer einer Gruppe und ihre Kurse.",
+          "list_my_courses": "Die Kurse, die du in einer Gruppe belegst.",
+          "list_tasks": "Aktuelle oder archivierte Aufgaben und ob du sie abgehakt, angeheftet oder archiviert hast.",
+          "get_task": "Eine Aufgabe vollständig, mit ihren Dateien.",
+          "list_notes": "Notizen aus dem Unterricht, die neueste Stunde zuerst, auf Wunsch nach Fach, Kurs oder Thema.",
+          "get_note": "Eine Notiz vollständig, mit ihren Dateien.",
+          "get_schedule": "Der Stundenplan der Woche und die Änderungen der nächsten Wochen.",
+          "get_day": "Einzelne Tage: Stunden mit Änderungen und Ausfällen, Ferien und fällige Aufgaben.",
+          "list_holidays": "Feiertage und Schulferien eines Jahres.",
+          "list_announcements": "Die Ankündigungen einer Gruppe und ob du sie gelesen hast.",
+          "create_task": "Legt eine Aufgabe für die ganze Gruppe an.",
+          "update_task": "Ändert Titel, Tag, Beschreibung oder Datum einer Aufgabe.",
+          "set_task_completed": "Hakt eine Aufgabe für dich ab oder öffnet sie wieder.",
+          "set_task_pinned": "Heftet eine Aufgabe in deiner Liste an oder löst sie.",
+          "set_task_archived": "Archiviert eine Aufgabe in deiner Liste oder holt sie zurück.",
+          "create_note": "Legt eine Notiz für die ganze Gruppe an.",
+          "update_note": "Ändert Titel, Thema oder Text einer Notiz.",
+          "mark_announcements_read": "Markiert Ankündigungen für dich als gelesen.",
+          "set_my_courses": "Wählt, welche Kurse du belegst."
+        }
+      },
+      "limits": {
+        "title": "Was Assistenten nicht können",
+        "items": {
+          "deletes": "Er löscht nie etwas: keine Aufgaben, Notizen, Gruppen oder Dateien.",
+          "reach": "Er kann keine Dateien hochladen und weder dein Konto, deine Anmeldung noch die Einstellungen anderer Mitglieder anfassen.",
+          "member": "Er handelt als du, in den Gruppen, in denen du Mitglied bist, mit den Rechten, die du dort hast. Er sieht nichts, was du in der App nicht auch sehen könntest.",
+          "courses": "Aufgaben und Notizen von Kursen, die du nicht belegst, lässt er aus.",
+          "emails": "Andere Mitglieder sieht er nur unter ihrem Pseudonym, nie mit E-Mail-Adresse.",
+          "pace": "Er kann in kurzer Zeit nur begrenzt viele Änderungen machen, damit ein fehlgeleiteter Assistent deine Gruppe nicht überflutet."
+        }
+      },
+      "privacy": {
+        "title": "Deine Daten",
+        "provider": "Was ein Assistent aus Olauda liest, geht an das Unternehmen hinter dem Assistenten, etwa Anthropic bei Claude, und unterliegt dessen Datenschutzerklärung. Verbinde nur Assistenten, denen du die Daten deiner Klasse anvertraust.",
+        "records": "Olauda hält wie bei anderen Sicherheitsereignissen fest, wann du einen Assistenten verbindest oder trennst. Mehr dazu in unserer {link}.",
+        "link": "Datenschutzerklärung"
+      },
+      "disconnect": {
+        "title": "Trennen",
+        "body": "Jeder verbundene Assistent steht in der App unter Kontoeinstellungen → Sicherheit → KI-Assistenten. Wähle „Trennen“, und sein Zugriff endet sofort. Du kannst ihn später wieder verbinden.",
+        "hint": "Entfernst du Olauda nur im Assistenten, kann sein Zugriff bestehen bleiben. Trenne ihn deshalb auch in Olauda."
+      },
+      "troubleshooting": {
+        "title": "Probleme lösen",
+        "items": {
+          "read_only": {
+            "problem": "Der Assistent sagt, Olauda sei nur zum Lesen verbunden.",
+            "solution": "Verbinde Olauda in deinem Assistenten neu und schalte „Änderungen erlauben“ ein."
+          },
+          "too_many": {
+            "problem": "Der Assistent meldet zu viele Änderungen.",
+            "solution": "Warte die genannte Zeit ab und versuch es dann noch mal."
+          },
+          "expired": {
+            "problem": "Olauda will, dass du dich neu anmeldest, oder die Verbindung ist abgelaufen.",
+            "solution": "Verbinde Olauda in deinem Assistenten neu. Deine Gruppen und Daten bleiben, wie sie sind."
+          },
+          "tools": {
+            "problem": "Werkzeuge fehlen oder sind veraltet.",
+            "solution": "Assistenten merken sich die Werkzeuge vom Verbinden. Trenne Olauda in deinem Assistenten und verbinde es neu."
+          }
+        }
+      },
+      "help": {
+        "title": "Hilfe",
+        "body": "Klappt etwas nicht? Schreib an {email} oder frag auf unserem {discord}.",
+        "discord": "Discord-Server"
+      }
+    }
+  }
+}

@@ -35,6 +35,10 @@
       "title": "Kontakt — Olauda",
       "description": "Schreib an contact{'@'}olauda.com, komm auf den Discord-Server oder prüfe den Systemstatus."
     },
+    "docs_ai_assistants": {
+      "title": "KI-Assistenten — Olauda",
+      "description": "Verbinde Olauda über MCP mit KI-Assistenten wie Claude: Einrichtung, Werkzeuge, Rechte und Datenschutz."
+    },
     "not_found": {
       "title": "Seite nicht gefunden"
     },
@@ -574,6 +578,7 @@
         "label": "KI-Assistenten",
         "title": "Deinen Assistenten per MCP anbinden – mit klaren Grenzen.",
         "body": "Verbinde Olauda in Assistenten wie Claude über deinen persönlichen Connector-Link unter Kontoeinstellungen → Sicherheit.",
+        "docs_link": "So verbindest du einen Assistenten",
         "items": [
           {
             "title": "Deine ganze Schulwoche lesen",
@@ -699,6 +704,7 @@
     "tagline": "Stundenplan, Aufgaben und Notizen nach deinen Kursen sortiert – statt im Gruppenchat vergraben.",
     "product": "Produkt",
     "status": "Status",
+    "ai_assistants": "KI-Assistenten",
     "community": "Community",
     "legal": "Rechtliches",
     "imprint": "Impressum",

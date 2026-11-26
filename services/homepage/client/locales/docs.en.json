@@ -1,0 +1,106 @@
+{
+  "docs": {
+    "assistants": {
+      "title": "AI Assistants",
+      "lede": "Connect Olauda to an AI assistant such as Claude. It can then answer questions about your class’s week and, if you allow it, keep tasks and notes up to date for you.",
+      "toc_label": "On this page",
+      "connect": {
+        "title": "Connect an assistant",
+        "body": "Olauda works with assistants that support remote MCP connectors with sign-in, such as Claude. MCP (Model Context Protocol) is the open standard assistants use to reach other apps.",
+        "server_url": "Server URL",
+        "copy": "Copy",
+        "copied": "Copied",
+        "steps": {
+          "add": "Add Olauda in your assistant. If the assistant lists Olauda among its connectors, add it from there; otherwise, add a custom connector with the server URL.",
+          "sign_in": "Sign in to Olauda when the assistant asks you to.",
+          "consent": "Choose whether the assistant may make changes, then connect. Without “Allow Changes”, it can only read.",
+          "ask": "Ask your assistant about your class, for example:"
+        },
+        "examples": {
+          "due": "What’s due before Friday?",
+          "cancelled": "Which lessons are cancelled tomorrow?",
+          "notes": "What did we cover in Biology last week?",
+          "add_task": "Add the worksheet on page 42 as Math homework, due Monday."
+        },
+        "settings_hint": "The server URL is also in the app under Account Settings → Security → AI Assistants."
+      },
+      "tools": {
+        "title": "What assistants can do",
+        "body": "An assistant works with Olauda through these tools. Reading works as soon as you connect; changes need “Allow Changes”.",
+        "read": "Read",
+        "change": "Change, with “Allow Changes”",
+        "items": {
+          "list_groups": "Your groups and your role in each.",
+          "list_members": "A group’s members by pseudonym and role, never with their email addresses.",
+          "list_subjects": "A group’s subjects and their courses.",
+          "list_my_courses": "The courses you take in a group.",
+          "list_tasks": "Current or archived tasks, and whether you’ve checked off, pinned, or archived each.",
+          "get_task": "One task in full, with its files.",
+          "list_notes": "Class notes, the latest lesson first, optionally by subject, course, or topic.",
+          "get_note": "One class note in full, with its files.",
+          "get_schedule": "The weekly schedule and the changes of the coming weeks.",
+          "get_day": "One or more days: lessons with changes and cancellations, holidays, and the tasks due.",
+          "list_holidays": "Public and school holidays for a year.",
+          "list_announcements": "A group’s announcements and whether you’ve read them.",
+          "create_task": "Adds a task for the whole group.",
+          "update_task": "Changes a task’s title, tag, description, or date.",
+          "set_task_completed": "Checks a task off for you, or opens it again.",
+          "set_task_pinned": "Pins a task in your list, or unpins it.",
+          "set_task_archived": "Archives a task in your list, or brings it back.",
+          "create_note": "Adds a class note for the whole group.",
+          "update_note": "Changes a note’s title, topic, or text.",
+          "mark_announcements_read": "Marks announcements as read for you.",
+          "set_my_courses": "Chooses which courses you take."
+        }
+      },
+      "limits": {
+        "title": "What assistants can’t do",
+        "items": {
+          "deletes": "It never deletes anything: no tasks, notes, groups, or files.",
+          "reach": "It can’t upload files or touch your account, its sign-in, or other members’ settings.",
+          "member": "It acts as you, in the groups you’re a member of, with the permissions you have there. It sees nothing you couldn’t see in the app.",
+          "courses": "It leaves out tasks and notes of courses you don’t take.",
+          "emails": "It sees other members only by their pseudonyms, never their email addresses.",
+          "pace": "It can make only a limited number of changes in a short time, so an assistant gone wrong can’t flood your group."
+        }
+      },
+      "privacy": {
+        "title": "Your data",
+        "provider": "What an assistant reads from Olauda goes to the company behind the assistant, such as Anthropic for Claude, and is handled under its privacy policy. Connect only assistants you trust with your class’s data.",
+        "records": "Olauda records when you connect or disconnect an assistant, like other security events. Read more in our {link}.",
+        "link": "Privacy Policy"
+      },
+      "disconnect": {
+        "title": "Disconnect",
+        "body": "Every connected assistant appears in the app under Account Settings → Security → AI Assistants. Choose “Disconnect”, and its access ends right away. You can connect it again later.",
+        "hint": "Removing Olauda in the assistant alone may leave its access open, so disconnect it in Olauda too."
+      },
+      "troubleshooting": {
+        "title": "Troubleshooting",
+        "items": {
+          "read_only": {
+            "problem": "The assistant says Olauda is connected for reading only.",
+            "solution": "Connect Olauda again in your assistant and turn on “Allow Changes”."
+          },
+          "too_many": {
+            "problem": "The assistant says there were too many changes.",
+            "solution": "Wait for the time it names, then try again."
+          },
+          "expired": {
+            "problem": "Olauda asks you to sign in again, or the connection has expired.",
+            "solution": "Connect Olauda again in your assistant. Your groups and data stay as they are."
+          },
+          "tools": {
+            "problem": "Tools are missing or out of date.",
+            "solution": "Assistants keep the list of tools from when you connected. Disconnect Olauda in your assistant and connect it again."
+          }
+        }
+      },
+      "help": {
+        "title": "Help",
+        "body": "Something not working? Write to {email} or ask on our {discord}.",
+        "discord": "Discord"
+      }
+    }
+  }
+}
