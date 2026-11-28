@@ -105,7 +105,7 @@ const isPickedPeriod = (slot: number) =>
           "
         >
           {{ periodName(period.slot) }}
-          <span class="text-on-ghost-muted">{{ period.start }}</span>
+          <template #value>{{ period.start }}</template>
         </BaseMenuButton>
       </BaseSubmenu>
 
