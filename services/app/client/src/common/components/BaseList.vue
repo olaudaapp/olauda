@@ -187,9 +187,7 @@ function selectOption(value: string) {
         @click="selectOption(option.value)"
       >
         {{ option.label }}
-        <span v-if="option.hint" class="text-on-ghost-muted">{{
-          option.hint
-        }}</span>
+        <template v-if="option.hint" #value>{{ option.hint }}</template>
       </BaseMenuButton>
     </BaseMenu>
   </Teleport>
