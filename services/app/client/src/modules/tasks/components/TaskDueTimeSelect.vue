@@ -109,10 +109,11 @@ const isPickedPeriod = (slot: number) =>
         </BaseMenuButton>
       </BaseSubmenu>
 
-      <BaseSubmenu v-else :label="option.label">
-        <template v-if="option.hint" #value>{{ option.hint }}</template>
-        <BaseMenuTimePicker v-model="pickedMinutes" @complete="select()" />
-      </BaseSubmenu>
+      <BaseMenuTimePicker
+        v-else
+        v-model="pickedMinutes"
+        :label="option.label"
+      />
     </template>
   </BaseSelect>
 </template>

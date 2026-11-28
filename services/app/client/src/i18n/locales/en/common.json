@@ -37,10 +37,6 @@
     "placeholder": "Select",
     "other": "Other"
   },
-  "time": {
-    "hour": "Hour",
-    "minute": "Minute"
-  },
   "unknown": "Unknown",
   "just_now": "Just now",
   "search": {
