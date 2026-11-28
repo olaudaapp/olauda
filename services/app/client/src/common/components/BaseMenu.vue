@@ -208,7 +208,7 @@ function handleKeydown(e: KeyboardEvent) {
   if (!menuContainer) return;
 
   const focusableSelectors =
-    'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    'button:not([disabled]), [href], input:not([tabindex="-1"]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
   const allFocusableElements = Array.from(
     menuContainer.querySelectorAll<HTMLElement>(focusableSelectors),
