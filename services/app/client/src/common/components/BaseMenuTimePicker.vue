@@ -31,6 +31,12 @@ function openPicker() {
   }
 }
 
+// A touch opens the picker by itself, and only that way on iOS, which
+// ignores showPicker() for times. A mouse only focuses the field.
+function onInputClick(event: MouseEvent) {
+  if ((event as PointerEvent).pointerType !== 'touch') openPicker();
+}
+
 // A cleared time keeps the last one picked.
 function onInput(event: Event) {
   const { value } = event.target as HTMLInputElement;
@@ -39,20 +45,29 @@ function onInput(event: Event) {
 </script>
 
 <template>
-  <div class="relative">
-    <BaseMenuButton type="button" is-submenu @click="openPicker">
+  <div class="group relative">
+    <!-- The button stays for the keyboard and screen readers. -->
+    <BaseMenuButton
+      type="button"
+      is-submenu
+      class="group-hover:bg-ghost-hover"
+      @click="openPicker"
+    >
       {{ label }}
       <template v-if="model !== null" #value>{{ inputValue }}</template>
     </BaseMenuButton>
-    <!-- Only the anchor of the picker, which opens below the row. -->
+    <!-- Invisible over the row so a tap lands on it. text-base keeps iOS
+         from zooming in on focus. -->
     <input
       ref="input"
       type="time"
       tabindex="-1"
       aria-hidden="true"
       :value="inputValue"
-      class="absolute inset-0 size-full opacity-0 pointer-events-none [.dark_&]:scheme-dark"
+      class="absolute inset-0 size-full opacity-0 cursor-pointer text-base appearance-none [.dark_&]:scheme-dark"
+      @click="onInputClick"
       @input="onInput"
+      @change="onInput"
     />
   </div>
 </template>
