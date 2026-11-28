@@ -111,9 +111,14 @@ defineExpose({
         :size="18"
         class="shrink-0 transition-hover text-on-ghost-muted"
       />
+      <!-- In the chevron's place, so values line up with a submenu's -->
+      <span v-else-if="isSelect" aria-hidden="true" class="flex shrink-0">
+        <Check v-if="active" :size="18" class="text-on-ghost" />
+        <span v-else class="size-4.5"></span>
+      </span>
     </span>
 
-    <span v-if="isSelect" aria-hidden="true">
+    <span v-if="isSelect && (isSubmenu || !$slots.value)" aria-hidden="true">
       <Check v-if="active" :size="18" class="text-on-ghost shrink-0" />
       <span v-else class="w-4 shrink-0 h-4"></span>
     </span>
