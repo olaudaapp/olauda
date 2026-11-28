@@ -125,7 +125,9 @@ defineExpose({
 .backdrop-div {
   margin: 0 !important;
   border: 0 !important;
-  padding: 8px 12px !important; /* py-2 px-3 matches BaseInput.vue spacing exactly */
+  /* BaseInput's py-2 plus the pixel its min-h-10 centers the line in, so one
+     line is as tall as an input and the text sits at the same height */
+  padding: 9px 12px !important;
   font-family: var(--font-sans), sans-serif !important;
   font-size: 1rem !important;
   line-height: 1.25rem !important;
@@ -167,8 +169,8 @@ defineExpose({
 @supports (field-sizing: content) {
   .custom-textarea.auto-grow {
     field-sizing: content;
-    min-height: calc(1lh + 16px);
-    max-height: calc(var(--max-rows) * 1lh + 16px);
+    min-height: calc(1lh + 18px);
+    max-height: calc(var(--max-rows) * 1lh + 18px);
     resize: none;
   }
 }

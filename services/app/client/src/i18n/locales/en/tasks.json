@@ -72,9 +72,11 @@
   "timing": {
     "options": {
       "lesson": "In class",
-      "period": "Other period",
+      "period": "Period",
+      "other_period": "Other Period",
       "deadline": "Deadline",
-      "other_time": "Other time",
+      "time": "Time",
+      "other_time": "Other Time",
       "no_length": "Not specified"
     }
   },

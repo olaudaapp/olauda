@@ -31,6 +31,8 @@ const shownKind = computed(() =>
 
 const options = computed<UnitOption[]>(() => {
   const choice = model.value;
+  // "Other" only reads right beside the subject's own lesson.
+  const hasLesson = props.lessonSlot !== null;
   return [
     ...(props.lessonSlot === null
       ? []
@@ -43,14 +45,18 @@ const options = computed<UnitOption[]>(() => {
         ]),
     {
       value: 'period',
-      label: t('tasks.timing.options.period'),
+      label: hasLesson
+        ? t('tasks.timing.options.other_period')
+        : t('tasks.timing.options.period'),
       hint: choice.kind === 'period' ? periodName(choice.slot) : undefined,
     },
     {
       value: 'time',
-      label: props.exam
-        ? t('tasks.timing.options.other_time')
-        : t('tasks.timing.options.deadline'),
+      label: !props.exam
+        ? t('tasks.timing.options.deadline')
+        : hasLesson
+          ? t('tasks.timing.options.other_time')
+          : t('tasks.timing.options.time'),
       hint:
         choice.kind === 'time' ? formatTimeOfDay(choice.minutes) : undefined,
     },
@@ -82,7 +88,7 @@ const isPickedPeriod = (slot: number) =>
         "
       >
         {{ option.label }}
-        <span class="text-on-ghost-muted">{{ option.hint }}</span>
+        <template #value>{{ option.hint }}</template>
       </BaseMenuButton>
 
       <BaseSubmenu v-else-if="option.value === 'period'" :label="option.label">

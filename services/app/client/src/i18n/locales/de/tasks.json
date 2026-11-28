@@ -72,8 +72,10 @@
   "timing": {
     "options": {
       "lesson": "Im Unterricht",
-      "period": "Andere Stunde",
+      "period": "Unterrichtsstunde",
+      "other_period": "Andere Stunde",
       "deadline": "Deadline",
+      "time": "Uhrzeit",
       "other_time": "Andere Uhrzeit",
       "no_length": "Keine Angabe"
     }
