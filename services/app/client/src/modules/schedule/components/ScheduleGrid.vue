@@ -44,7 +44,8 @@ const props = withDefaults(
     nowLabel?: (day: number, week: number) => ScheduleNowLabel | null;
     /** A template for every week carries no date, so the short weekday by default. */
     tabLabel?: (day: number, week: number) => string;
-    tabCaption?: (day: number, week: number) => string;
+    /** Weekday heading above each column of dates; stays put while weeks slide. */
+    tabCaption?: (day: number) => string;
     /** The heading above a phone's single day; the weekday by default. */
     dayHeading?: (day: number, week: number) => string;
     /** The labels side by side below a phone's day heading; none by default. */
@@ -172,6 +173,7 @@ function onDayClick(day: number, event: MouseEvent) {
     :days="days"
     :tab-label="tabLabelOf"
     :tab-caption="tabCaption"
+    :tab-aria-label="dayHeading"
     :panel-of="phonePanelOf"
     :current-page="currentPage"
     :bleed-class="bleedClass"

@@ -24,7 +24,9 @@ const props = withDefaults(
     pager: SchedulePager;
     days: readonly number[];
     tabLabel: (day: number, week: number) => string;
-    tabCaption?: (day: number, week: number) => string;
+    /** Weekday heading above each column of dates; stays put while weeks slide. */
+    tabCaption?: (day: number) => string;
+    tabAriaLabel?: (day: number, week: number) => string;
     panelOf: (day: number, week: number) => Panel;
     currentPage?: number | null;
     /**
@@ -47,6 +49,7 @@ const props = withDefaults(
   }>(),
   {
     tabCaption: undefined,
+    tabAriaLabel: undefined,
     currentPage: null,
     bleedClass: '-mx-4 px-4',
     bottomBleedClass: undefined,
@@ -131,7 +134,7 @@ const pickerWeeks = computed(() => {
       return {
         id: String(page),
         label: props.tabLabel(day, week),
-        caption: props.tabCaption?.(day, week),
+        ariaLabel: props.tabAriaLabel?.(day, week),
         isToday: page === props.currentPage,
       };
     }),
@@ -218,21 +221,37 @@ const panels = computed(() => {
         sticky ? 'sticky top-(--schedule-picker-top) z-(--z-docked)' : 'pb-4',
       ]"
     >
-      <div :ref="bindWeekTrack" class="relative touch-pan-y">
-        <ScheduleDayPicker
-          v-for="{ week, tabs } in pickerWeeks"
-          :key="week"
-          class="w-full"
-          :class="[
-            week === activeWeek ? 'relative' : 'absolute inset-x-0 top-0',
-            { 'transition-transform duration-300 ease-out': weekSettling },
-          ]"
-          :style="weekPanelStyle(week)"
-          :items="tabs"
-          :active-id="String(selectedPage)"
-          @change="(id) => goToPage(Number(id))"
-          @transitionend="onWeekTransitionEnd"
-        />
+      <div :ref="bindWeekTrack" class="touch-pan-y">
+        <div
+          v-if="tabCaption"
+          aria-hidden="true"
+          class="grid auto-cols-fr grid-flow-col pb-1 select-none"
+        >
+          <span
+            v-for="day in days"
+            :key="day"
+            class="text-center text-xs font-medium text-on-ghost-muted"
+          >
+            {{ tabCaption(day) }}
+          </span>
+        </div>
+
+        <div class="relative">
+          <ScheduleDayPicker
+            v-for="{ week, tabs } in pickerWeeks"
+            :key="week"
+            class="w-full"
+            :class="[
+              week === activeWeek ? 'relative' : 'absolute inset-x-0 top-0',
+              { 'transition-transform duration-300 ease-out': weekSettling },
+            ]"
+            :style="weekPanelStyle(week)"
+            :items="tabs"
+            :active-id="String(selectedPage)"
+            @change="(id) => goToPage(Number(id))"
+            @transitionend="onWeekTransitionEnd"
+          />
+        </div>
       </div>
     </div>
 
