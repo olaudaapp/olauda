@@ -1,0 +1,3 @@
+# unplugin-vue-components compares and writes LF verbatim; keep it LF on checkout
+# so Windows autocrlf does not make every Vite run rewrite the file.
+components.d.ts text eol=lf
