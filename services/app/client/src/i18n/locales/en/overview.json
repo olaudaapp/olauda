@@ -10,6 +10,21 @@
   "tasks": {
     "empty": "No upcoming tasks."
   },
+  "suggestions": {
+    "homework": {
+      "title": "Homework in {subject}?",
+      "description": "Your answer helps everyone who had this lesson.",
+      "actions": {
+        "no": "No",
+        "yes": "Yes",
+        "new_homework": "New Homework",
+        "not_sure": "Not Sure"
+      }
+    }
+  },
+  "errors": {
+    "answer_homework_question": "Couldn’t save your answer."
+  },
   "taglines": [
     "I miss the old Kanye",
     "Keep your head up. Only one day left until the holidays | Keep your head up. Only {count} days left until the holidays",

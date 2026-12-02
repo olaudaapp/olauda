@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE homework_lessons\n                   SET outcome = $2, exam_due = $3, settled_at = now()\n                   WHERE id = $1 AND settled_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "db94fa9d47e4179e18628707c7677f20a5b6c1851fc843c5ff246b001283b85f"
+}

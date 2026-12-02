@@ -12,7 +12,7 @@ use crate::{
     error::ErrorBody,
     group, holidays, identity, items, notes, realtime, schedule, security_settings,
     state::AppState,
-    super_admin, system, system_announcements, user,
+    suggestions, super_admin, system, system_announcements, user,
 };
 use axum::{Router, extract::DefaultBodyLimit, http::StatusCode, middleware};
 use std::time::Duration;
@@ -61,6 +61,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(items::routes::group_router())
         .merge(notes::routes::group_router())
         .merge(schedule::routes::group_router())
+        .merge(suggestions::routes::group_router())
         .merge(user::routes::group_router())
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
@@ -88,6 +89,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(security_settings::routes::router())
         .merge(agents::routes::router())
         .merge(user::routes::router())
+        .merge(suggestions::routes::router())
         .merge(data_export::routes::router())
         .merge(group::routes::router())
         .merge(holidays::routes::router())

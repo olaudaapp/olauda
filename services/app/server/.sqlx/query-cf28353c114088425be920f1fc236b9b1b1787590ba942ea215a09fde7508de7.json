@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO user_activity (user_id, type) VALUES ($1, 'profile:suggestions:reset')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cf28353c114088425be920f1fc236b9b1b1787590ba942ea215a09fde7508de7"
+}

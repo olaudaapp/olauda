@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.schedule_config,\n                      (now() AT TIME ZONE g.time_zone) AS \"now!\",\n                      g.owner_id = u.id AS \"is_owner!\",\n                      (SELECT ur.role_id FROM user_roles ur\n                       WHERE ur.user_id = u.id AND ur.tenant_id = g.id) AS \"role_id?\",\n                      ARRAY(SELECT DISTINCT c.subject_id FROM courses c\n                            WHERE c.tenant_id = g.id) AS \"subjects_with_courses!\",\n                      (SELECT count(*) FROM homework_answers a\n                       WHERE a.user_id = u.id\n                         AND a.answer = 'dismissed'\n                         AND a.answered_at > COALESCE(u.suggestions_reset_at, '-infinity')\n                         AND a.answered_at > COALESCE(\n                             (SELECT max(b.answered_at) FROM homework_answers b\n                              WHERE b.user_id = u.id AND b.answer <> 'dismissed'),\n                             '-infinity'\n                         )) AS \"dismissed_in_a_row!\"\n               FROM groups g, users u\n               WHERE g.id = $1 AND u.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "schedule_config",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "schedule_config"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "now!",
+        "type_info": "Timestamp",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "is_owner!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "role_id?",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "subjects_with_courses!",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "dismissed_in_a_row!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "325cb1f49456aa0c8f26d511d54c11c81f508d482a6cbddb67ae7da2bc7a0336"
+}

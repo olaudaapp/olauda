@@ -4,18 +4,18 @@
 use super::{GroupArgs, Tools, tasks::AgentTask};
 use crate::{
     agents::subject_names::SubjectNames,
-    common::{locale::Locale, school_week::WeekStart},
+    common::locale::Locale,
     error::{AppError, AppResult},
     group::{dto::ScheduleConfigDto, service::GroupService},
     holidays::{dto::HolidayDto, handlers::HOLIDAY_YEARS_AROUND_NOW, service::HolidayService},
     schedule::{
-        dto::{LessonDto, ScheduleSubsQuery, SubstitutionDto},
         service::ScheduleService,
+        timetable::{DayLesson, lesson_span, lessons_on, monday_of, weeks_between},
     },
 };
-use chrono::{Datelike, Days, NaiveDate, NaiveTime, TimeDelta};
+use chrono::{Datelike, Days, NaiveDate, NaiveTime};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -132,7 +132,7 @@ impl Tools<'_> {
         let groups = GroupService::from_state(self.state);
         let schedules = ScheduleService::from_state(self.state);
         let this_monday = monday_of(self.today(group.tenant_id).await?);
-        let weeks = week_range(
+        let weeks = weeks_between(
             this_monday,
             this_monday + Days::new(7 * (SCHEDULE_CHANGE_WEEKS - 1)),
         );
@@ -201,7 +201,7 @@ impl Tools<'_> {
             schedules.get_schedule(group.tenant_id, Some(self.user_id())),
             schedules.get_subs(
                 group.tenant_id,
-                week_range(monday_of(first), monday_of(last))
+                weeks_between(monday_of(first), monday_of(last))
             ),
             self.subject_names(),
             self.locale(),
@@ -310,82 +310,6 @@ fn localized(name: &crate::holidays::dto::LocalizedNameDto, locale: Locale) -> S
     }
 }
 
-fn week_range(first_monday: NaiveDate, last_monday: NaiveDate) -> ScheduleSubsQuery {
-    ScheduleSubsQuery {
-        from: WeekStart::try_from(first_monday).ok(),
-        to: WeekStart::try_from(last_monday).ok(),
-    }
-}
-
-pub(super) fn monday_of(day: NaiveDate) -> NaiveDate {
-    day - Days::new(u64::from(day.weekday().num_days_from_monday()))
-}
-
-/// A lesson as one week's change turns it out.
-#[derive(Debug, Clone)]
-struct DayLesson<'a> {
-    lesson: &'a LessonDto,
-    weekday: i32,
-    period: i32,
-    periods: i32,
-    subject: Option<&'a str>,
-    room: Option<&'a str>,
-    changed: bool,
-    cancelled: bool,
-}
-
-/// The lessons that take place on `date`, with the changes of its week
-/// applied as the app applies them: a lesson has at most one change a week,
-/// the latest wins, and a change for one course leaves the others alone.
-fn lessons_on<'a>(
-    date: NaiveDate,
-    lessons: &'a [LessonDto],
-    subs: &'a [SubstitutionDto],
-) -> Vec<DayLesson<'a>> {
-    let monday = monday_of(date);
-    let weekday = i32::try_from(date.weekday().number_from_monday()).unwrap_or(0);
-
-    let mut latest: HashMap<Uuid, &SubstitutionDto> = HashMap::new();
-    for sub in subs.iter().filter(|sub| sub.week_start == monday) {
-        if latest
-            .get(&sub.lesson_id)
-            .is_none_or(|current| sub.created_at >= current.created_at)
-        {
-            latest.insert(sub.lesson_id, sub);
-        }
-    }
-
-    let mut day: Vec<DayLesson<'a>> = lessons
-        .iter()
-        .map(|lesson| {
-            let sub = latest
-                .get(&lesson.id)
-                .filter(|sub| sub.course_id.is_none_or(|id| Some(id) == lesson.course_id));
-            let subject = sub
-                .and_then(|sub| sub.subject.as_deref())
-                .filter(|subject| !subject.is_empty())
-                .or(lesson.subject_name.as_deref());
-            let room = sub
-                .and_then(|sub| sub.room.as_deref())
-                .filter(|room| !room.is_empty())
-                .or(lesson.room.as_deref());
-            DayLesson {
-                lesson,
-                weekday: sub.and_then(|sub| sub.day).unwrap_or(lesson.day),
-                period: sub.and_then(|sub| sub.slot).unwrap_or(lesson.slot),
-                periods: sub.and_then(|sub| sub.duration).unwrap_or(lesson.duration),
-                subject,
-                room,
-                changed: sub.is_some(),
-                cancelled: sub.is_some_and(|sub| sub.cancelled),
-            }
-        })
-        .filter(|lesson| lesson.weekday == weekday)
-        .collect();
-    day.sort_by_key(|lesson| lesson.period);
-    day
-}
-
 fn day_lesson(
     config: &ScheduleConfigDto,
     lesson: DayLesson<'_>,
@@ -417,29 +341,15 @@ fn lesson_times(
     period: i32,
     periods: i32,
 ) -> (Option<String>, Option<String>) {
-    let last = period + periods.max(1) - 1;
-    let starts = period_start(config, weekday, period);
-    let ends = period_start(config, weekday, last)
-        .map(|start| start + TimeDelta::minutes(i64::from(config.lesson_duration_mins)));
     let format = |time: NaiveTime| time.format("%H:%M").to_string();
-    (starts.map(format), ends.map(format))
-}
-
-/// Periods count from 1; a break is listed under the period it follows, and a
-/// weekday with breaks of its own uses only those.
-fn period_start(config: &ScheduleConfigDto, weekday: i32, period: i32) -> Option<NaiveTime> {
-    let breaks = config.day_breaks.get(&weekday).unwrap_or(&config.breaks);
-    let first = NaiveTime::parse_from_str(&config.start_time, "%H:%M").ok()?;
-    let minutes: i32 = (1..period)
-        .map(|earlier| config.lesson_duration_mins + breaks.get(&earlier).copied().unwrap_or(0))
-        .sum();
-    Some(first + TimeDelta::minutes(i64::from(minutes)))
+    lesson_span(config, weekday, period, periods)
+        .map(|(starts, ends)| (Some(format(starts)), Some(format(ends))))
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{DateTime, Utc};
     use std::collections::BTreeMap;
 
     fn config() -> ScheduleConfigDto {
@@ -452,113 +362,16 @@ mod tests {
         }
     }
 
-    fn lesson(id: u128, day: i32, slot: i32, course: Option<u128>) -> LessonDto {
-        LessonDto {
-            id: Uuid::from_u128(id),
-            day,
-            slot,
-            duration: 1,
-            room: Some("A1".to_owned()),
-            subject_id: None,
-            subject_name: Some("math".to_owned()),
-            course_id: course.map(Uuid::from_u128),
-            course_name: None,
-            is_dalton: false,
-        }
-    }
-
-    fn change(lesson: u128, week: NaiveDate, at: i64) -> SubstitutionDto {
-        SubstitutionDto {
-            id: Uuid::new_v4(),
-            lesson_id: Uuid::from_u128(lesson),
-            course_id: None,
-            week_start: week,
-            day: None,
-            slot: None,
-            duration: None,
-            subject: None,
-            room: None,
-            cancelled: false,
-            created_at: DateTime::<Utc>::from_timestamp(at, 0).unwrap(),
-        }
-    }
-
-    fn date(text: &str) -> NaiveDate {
-        text.parse().unwrap()
-    }
-
     #[test]
-    fn periods_start_after_the_periods_and_breaks_before_them() {
+    fn lesson_times_read_as_hours_and_minutes() {
         assert_eq!(
-            lesson_times(&config(), 1, 1, 1),
-            (Some("08:00".to_owned()), Some("08:45".to_owned()))
+            lesson_times(&config(), 1, 3, 2),
+            (Some("09:50".to_owned()), Some("11:20".to_owned()))
         );
-        // 2 × 45 minutes and the 20 minute break after period 2.
-        assert_eq!(lesson_times(&config(), 1, 3, 2).0.as_deref(), Some("09:50"));
-        assert_eq!(lesson_times(&config(), 1, 3, 2).1.as_deref(), Some("11:20"));
-        // Friday has breaks of its own.
-        assert_eq!(lesson_times(&config(), 5, 3, 1).0.as_deref(), Some("09:40"));
-    }
-
-    #[test]
-    fn a_day_has_its_weekdays_lessons_in_period_order() {
-        let lessons = [
-            lesson(1, 1, 3, None),
-            lesson(2, 1, 1, None),
-            lesson(3, 2, 1, None),
-        ];
-        let monday = date("2026-11-23");
-
-        let day = lessons_on(monday, &lessons, &[]);
-        assert_eq!(
-            day.iter().map(|l| l.lesson.id).collect::<Vec<_>>(),
-            [Uuid::from_u128(2), Uuid::from_u128(1)]
-        );
-        assert!(lessons_on(date("2026-11-29"), &lessons, &[]).is_empty());
-    }
-
-    #[test]
-    fn the_latest_change_of_the_week_applies() {
-        let lessons = [lesson(1, 1, 1, None)];
-        let monday = date("2026-11-23");
-        let mut moved = change(1, monday, 10);
-        moved.day = Some(2);
-        let mut cancelled = change(1, monday, 20);
-        cancelled.cancelled = true;
-        let mut next_week = change(1, date("2026-11-30"), 30);
-        next_week.room = Some("B2".to_owned());
-
-        let subs = [moved, cancelled, next_week];
-        let day = lessons_on(monday, &lessons, &subs);
-        assert_eq!(day.len(), 1);
-        assert!(day[0].cancelled && day[0].changed);
-        assert_eq!(day[0].room, Some("A1"));
-    }
-
-    #[test]
-    fn a_moved_lesson_appears_on_its_new_day() {
-        let lessons = [lesson(1, 1, 1, None)];
-        let monday = date("2026-11-23");
-        let mut moved = change(1, monday, 10);
-        moved.day = Some(3);
-        moved.slot = Some(5);
-        let subs = [moved];
-
-        assert!(lessons_on(monday, &lessons, &subs).is_empty());
-        let wednesday = lessons_on(date("2026-11-25"), &lessons, &subs);
-        assert_eq!(wednesday[0].period, 5);
-    }
-
-    #[test]
-    fn a_change_for_one_course_leaves_the_others_alone() {
-        let lessons = [lesson(1, 1, 1, Some(7))];
-        let monday = date("2026-11-23");
-        let mut other_course = change(1, monday, 10);
-        other_course.course_id = Some(Uuid::from_u128(8));
-        other_course.cancelled = true;
-
-        let subs = [other_course];
-        let day = lessons_on(monday, &lessons, &subs);
-        assert!(!day[0].cancelled && !day[0].changed);
+        let unreadable = ScheduleConfigDto {
+            start_time: "eight".to_owned(),
+            ..config()
+        };
+        assert_eq!(lesson_times(&unreadable, 1, 1, 1), (None, None));
     }
 }

@@ -774,6 +774,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /** What the overview suggests to the member just now. */
+        get: operations["get_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/suggestions/homework-answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Answers, or dismisses, the question whether a lesson the member had today
+         *     gave homework.
+         */
+        put: operations["answer_homework_question"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/me/courses": {
         parameters: {
             query?: never;
@@ -1419,6 +1460,26 @@ export interface paths {
         put?: never;
         post: operations["log_page_load"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/user/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Forgets what suggestions learned about the user in every group, such as
+         *     questions they keep dismissing.
+         */
+        delete: operations["reset_suggestions"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2302,6 +2363,13 @@ export interface components {
             createdAt: string;
             read: boolean;
         };
+        AnswerHomeworkQuestionDto: {
+            /** Format: uuid */
+            lessonId: string;
+            /** Format: date */
+            lessonDate: string;
+            answer: components["schemas"]["HomeworkAnswer"];
+        };
         AppConfigDto: {
             /**
              * @description The oldest version of the iOS and Android apps the API serves today;
@@ -2827,7 +2895,7 @@ export interface components {
          * @description A part of one group.
          * @enum {string}
          */
-        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "courses";
+        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "courses" | "suggestions";
         /**
          * @description How a group organises its subjects and its schedule.
          *
@@ -2886,6 +2954,32 @@ export interface components {
             name: components["schemas"]["LocalizedNameDto"];
             category?: components["schemas"]["LocalizedNameDto"] | null;
             children: components["schemas"]["HolidaySubdivisionDto"][];
+        };
+        /**
+         * @description `dismissed` hides the question without counting as an answer. The names
+         *     are stored.
+         * @enum {string}
+         */
+        HomeworkAnswer: "yes" | "no" | "dismissed";
+        /** @description Asks whether a lesson the member just had gave homework. */
+        HomeworkQuestionDto: {
+            /** Format: uuid */
+            lessonId: string;
+            /** Format: date */
+            lessonDate: string;
+            /** Format: uuid */
+            subjectId: string;
+            /** @description A `courses.subjects.*` key or the name the group owner typed. */
+            subjectName: string;
+            /** Format: uuid */
+            courseId?: string | null;
+            courseName?: string | null;
+            /**
+             * Format: date
+             * @description The day the course meets next, which homework is usually due on;
+             *     unknown when it does not meet within two weeks.
+             */
+            nextLessonDate?: string | null;
         };
         ImageDto: {
             url: string;
@@ -3179,6 +3273,8 @@ export interface components {
         Outcome: "success" | "failure";
         OverviewPreferencesDto: {
             tagline?: boolean | null;
+            /** @description Questions such as whether a lesson gave homework. */
+            suggestions?: boolean | null;
         };
         /** @description What the user agent leaves out about the device the app was opened on. */
         PageLoadDto: {
@@ -3560,6 +3656,16 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        /** @description What the overview suggests to the member just now. */
+        SuggestionsDto: {
+            homeworkQuestion?: components["schemas"]["HomeworkQuestionDto"] | null;
+            /**
+             * Format: date-time
+             * @description When the suggestions change without anything else changing: when the
+             *     member's next lesson today ends, or else when the next day starts.
+             */
+            recheckAt: string;
+        };
         /** @description A running announcement a user has yet to read. */
         SystemAnnouncementDto: {
             /** Format: uuid */
@@ -3853,6 +3959,7 @@ export type AdminTopic = components['schemas']['AdminTopic'];
 export type AdminUserDto = components['schemas']['AdminUserDto'];
 export type AdminUserTopic = components['schemas']['AdminUserTopic'];
 export type AnnouncementDto = components['schemas']['AnnouncementDto'];
+export type AnswerHomeworkQuestionDto = components['schemas']['AnswerHomeworkQuestionDto'];
 export type AppConfigDto = components['schemas']['AppConfigDto'];
 export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];
@@ -3916,6 +4023,8 @@ export type HolidayGroupDto = components['schemas']['HolidayGroupDto'];
 export type HolidayKind = components['schemas']['HolidayKind'];
 export type HolidayRegionDto = components['schemas']['HolidayRegionDto'];
 export type HolidaySubdivisionDto = components['schemas']['HolidaySubdivisionDto'];
+export type HomeworkAnswer = components['schemas']['HomeworkAnswer'];
+export type HomeworkQuestionDto = components['schemas']['HomeworkQuestionDto'];
 export type ImageDto = components['schemas']['ImageDto'];
 export type InitializeResult = components['schemas']['InitializeResult'];
 export type InviteAcceptedDto = components['schemas']['InviteAcceptedDto'];
@@ -3985,6 +4094,7 @@ export type StatsDto = components['schemas']['StatsDto'];
 export type SubjectCategory = components['schemas']['SubjectCategory'];
 export type SubjectDto = components['schemas']['SubjectDto'];
 export type SubstitutionDto = components['schemas']['SubstitutionDto'];
+export type SuggestionsDto = components['schemas']['SuggestionsDto'];
 export type SystemAnnouncementDto = components['schemas']['SystemAnnouncementDto'];
 export type SystemAnnouncementStatus = components['schemas']['SystemAnnouncementStatus'];
 export type TaskAttachmentQuotaDto = components['schemas']['TaskAttachmentQuotaDto'];
@@ -5809,6 +5919,70 @@ export interface operations {
             };
         };
     };
+    get_suggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionsDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    answer_homework_question: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerHomeworkQuestionDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     reset_setup: {
         parameters: {
             query?: never;
@@ -7099,6 +7273,33 @@ export interface operations {
                 "application/json": components["schemas"]["PageLoadDto"] | null;
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    reset_suggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {

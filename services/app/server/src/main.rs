@@ -18,6 +18,7 @@ mod schedule;
 mod security_log;
 mod security_settings;
 mod state;
+mod suggestions;
 mod super_admin;
 mod system;
 mod system_announcements;

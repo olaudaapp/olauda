@@ -2553,6 +2553,93 @@
         }
       }
     },
+    "/groups/{group_id}/suggestions": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "suggestions"
+        ],
+        "summary": "What the overview suggests to the member just now.",
+        "operationId": "get_suggestions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionsDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/suggestions/homework-answer": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "suggestions"
+        ],
+        "summary": "Answers, or dismisses, the question whether a lesson the member had today\ngave homework.",
+        "operationId": "answer_homework_question",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerHomeworkQuestionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/me/courses": {
       "parameters": [
         {
@@ -4009,6 +4096,30 @@
             }
           }
         },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/suggestions": {
+      "delete": {
+        "tags": [
+          "suggestions"
+        ],
+        "summary": "Forgets what suggestions learned about the user in every group, such as\nquestions they keep dismissing.",
+        "operationId": "reset_suggestions",
         "responses": {
           "204": {
             "description": "No Content"
@@ -6393,6 +6504,27 @@
           }
         }
       },
+      "AnswerHomeworkQuestionDto": {
+        "type": "object",
+        "required": [
+          "lessonId",
+          "lessonDate",
+          "answer"
+        ],
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lessonDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/HomeworkAnswer"
+          }
+        }
+      },
       "AppConfigDto": {
         "type": "object",
         "required": [
@@ -8038,7 +8170,8 @@
           "members",
           "settings",
           "taskMarks",
-          "courses"
+          "courses",
+          "suggestions"
         ]
       },
       "GroupType": {
@@ -8207,6 +8340,64 @@
             "items": {
               "$ref": "#/components/schemas/HolidaySubdivisionDto"
             }
+          }
+        }
+      },
+      "HomeworkAnswer": {
+        "type": "string",
+        "description": "`dismissed` hides the question without counting as an answer. The names\nare stored.",
+        "enum": [
+          "yes",
+          "no",
+          "dismissed"
+        ]
+      },
+      "HomeworkQuestionDto": {
+        "type": "object",
+        "description": "Asks whether a lesson the member just had gave homework.",
+        "required": [
+          "lessonId",
+          "lessonDate",
+          "subjectId",
+          "subjectName"
+        ],
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lessonDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectName": {
+            "type": "string",
+            "description": "A `courses.subjects.*` key or the name the group owner typed."
+          },
+          "courseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "courseName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nextLessonDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day the course meets next, which homework is usually due on;\nunknown when it does not meet within two weeks."
           }
         }
       },
@@ -9063,6 +9254,13 @@
               "boolean",
               "null"
             ]
+          },
+          "suggestions": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Questions such as whether a lesson gave homework."
           }
         }
       },
@@ -10253,6 +10451,30 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "SuggestionsDto": {
+        "type": "object",
+        "description": "What the overview suggests to the member just now.",
+        "required": [
+          "recheckAt"
+        ],
+        "properties": {
+          "homeworkQuestion": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HomeworkQuestionDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recheckAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the suggestions change without anything else changing: when the\nmember's next lesson today ends, or else when the next day starts."
           }
         }
       },

@@ -157,6 +157,9 @@ pub struct SchedulePreferencesDto {
 pub struct OverviewPreferencesDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tagline: Option<bool>,
+    /// Questions such as whether a lesson gave homework.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub suggestions: Option<bool>,
 }
 
 /// The settings as stored. Settings the user never changed are absent, and

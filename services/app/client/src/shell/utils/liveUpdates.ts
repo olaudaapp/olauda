@@ -20,17 +20,21 @@ import { taskKeys } from '@/modules/tasks/utils/taskQueries';
 
 /** Other topics of the same group whose views show what the topic holds. */
 const SHOWN_IN: Record<GroupTopic, readonly GroupTopic[]> = {
-  tasks: [],
+  // Added homework answers what suggestions ask about its lesson.
+  tasks: ['suggestions'],
   // Notes name the lesson they were taken in, which can leave the schedule.
   notes: [],
   announcements: [],
-  schedule: ['notes'],
-  subjects: ['schedule', 'tasks', 'notes'],
-  members: [],
+  // Suggestions ask about the lessons the member had.
+  schedule: ['notes', 'suggestions'],
+  subjects: ['schedule', 'tasks', 'notes', 'suggestions'],
+  // Muted members are asked nothing.
+  members: ['suggestions'],
   // The member list says what the viewer may do to each member.
   settings: ['members'],
   taskMarks: ['tasks'],
-  courses: ['schedule', 'tasks', 'notes'],
+  courses: ['schedule', 'tasks', 'notes', 'suggestions'],
+  suggestions: [],
 };
 
 /**

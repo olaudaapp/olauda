@@ -620,6 +620,10 @@
         "label": "Schedule Changes",
         "rule": "90 days after the day they apply to"
       },
+      "cleanup-old-homework-lessons": {
+        "label": "Homework Answers",
+        "rule": "One year after the lesson"
+      },
       "cleanup-system-announcements": {
         "label": "Announcements",
         "rule": "After they end"

@@ -62,7 +62,7 @@ impl DataExportService {
                        JOIN roles r ON r.id = ur.role_id
                        WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
                        ORDER BY r.id LIMIT 1) AS "platform_role?",
-                      u.last_active_group_id,
+                      u.last_active_group_id, u.suggestions_reset_at,
                       (SELECT b.banned_at FROM banned_users b WHERE b.user_id = u.id) AS "banned_at?",
                       u.created_at, u.updated_at
                FROM users u
@@ -89,6 +89,7 @@ impl DataExportService {
             platform_role: profile.platform_role,
             last_active_group_id: profile.last_active_group_id,
             last_login_at: credentials.last_login_at,
+            suggestions_reset_at: profile.suggestions_reset_at,
             banned_at: profile.banned_at,
             created_at: profile.created_at,
             updated_at: profile.updated_at,
@@ -290,6 +291,21 @@ impl DataExportService {
         .fetch_all(&mut *tx)
         .await?;
 
+        let homework_answers = sqlx::query_as!(
+            HomeworkAnswerEntry,
+            r#"SELECT hl.tenant_id AS group_id, hl.lesson_date, s.name AS subject,
+                      c.name AS "course?", a.answer, a.answered_at
+               FROM homework_answers a
+               JOIN homework_lessons hl ON hl.id = a.homework_lesson_id
+               JOIN subjects s ON s.id = hl.subject_id
+               LEFT JOIN courses c ON c.id = hl.course_id
+               WHERE a.user_id = $1
+               ORDER BY a.answered_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
         let filed_reports = sqlx::query!(
             r#"SELECT report_type, reason, reporter_email, reported_at, details
                FROM reports
@@ -386,6 +402,7 @@ impl DataExportService {
                 task_states,
                 read_announcements,
                 read_system_announcements,
+                homework_answers,
             },
             reports: ReportsExport {
                 filed: filed_reports,

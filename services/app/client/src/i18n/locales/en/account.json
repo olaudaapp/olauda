@@ -35,6 +35,16 @@
       "tagline": {
         "label": "Tagline",
         "description": "Shows a quote below the date."
+      },
+      "suggestions": {
+        "title": "Suggestions",
+        "show": {
+          "label": "Show Suggestions",
+          "description": "Shows suggestions based on your schedule, such as asking whether a lesson gave homework."
+        },
+        "reset": {
+          "description": "Suggestions adapt to your answers and pause after you hide them several times in a row. Resetting them makes them start over in every group."
+        }
       }
     },
     "tasks": {
@@ -192,7 +202,8 @@
     "sign_out_others": "Sign Out Other Devices",
     "export_data": "Export Data",
     "delete": "Delete Account",
-    "disconnect_assistant": "Disconnect"
+    "disconnect_assistant": "Disconnect",
+    "reset_suggestions": "Reset Suggestions"
   },
   "errors": {
     "save_setting": "Couldn’t save the setting.",
@@ -211,10 +222,12 @@
     "delete": "Couldn’t delete your account.",
     "start_change": "Couldn’t start the change.",
     "load_assistants": "Couldn’t load your AI assistants.",
-    "disconnect_assistant": "Couldn’t disconnect the assistant."
+    "disconnect_assistant": "Couldn’t disconnect the assistant.",
+    "reset_suggestions": "Couldn’t reset suggestions."
   },
   "success": {
     "delete": "Account deleted.",
-    "save_password": "Password saved."
+    "save_password": "Password saved.",
+    "reset_suggestions": "Suggestions reset."
   }
 }

@@ -7,6 +7,7 @@ const PERSONALIZED_TOPICS: readonly GroupTopic[] = [
   'tasks',
   'schedule',
   'notes',
+  'suggestions',
 ];
 
 /** Every group's views that depend on the member's courses. */
