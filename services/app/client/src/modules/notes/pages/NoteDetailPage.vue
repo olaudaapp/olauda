@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { ChevronLeft, Ellipsis, Paperclip, Share, Upload } from '@lucide/vue';
+import { Ellipsis, Paperclip, Share, Upload } from '@lucide/vue';
 import { storeToRefs } from 'pinia';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { formatDate } from '@/common/utils/formatDate';
@@ -167,20 +167,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="view" class="relative flex flex-1 flex-col p-4">
+  <div ref="view" class="relative flex flex-1 flex-col px-4 pt-0 pb-4">
     <div class="mx-auto flex w-full max-w-192 flex-1 flex-col">
-      <div class="mb-6 flex items-center justify-between gap-2">
-        <BaseTooltip :content="t('common.actions.back')" placement="bottom">
-          <BaseButton
-            variant="ghost"
-            :aria-label="t('common.actions.back')"
-            :icon="ChevronLeft"
-            @click="leave"
-          />
-        </BaseTooltip>
-
-        <BaseRow v-if="note" class="flex-nowrap!">
-          <BaseButton v-if="canEdit(note)" variant="ghost" @click="editNote">
+      <BaseDetailHeader @back="leave">
+        <template v-if="note" #actions>
+          <BaseButton v-if="canEdit(note)" variant="glass" @click="editNote">
             {{ t('common.actions.edit') }}
           </BaseButton>
 
@@ -190,7 +181,7 @@ onMounted(() => {
             placement="bottom"
           >
             <BaseButton
-              variant="ghost"
+              variant="glass"
               :aria-label="t('tasks.actions.add_files')"
               :icon="Paperclip"
               @click="files.pickFiles(note)"
@@ -199,7 +190,7 @@ onMounted(() => {
 
           <BaseTooltip :content="t('tasks.actions.share')" placement="bottom">
             <BaseButton
-              variant="ghost"
+              variant="glass"
               :aria-label="t('tasks.actions.share')"
               :icon="Share"
               @click="shareNote(note.id)"
@@ -208,7 +199,7 @@ onMounted(() => {
 
           <BaseTooltip :content="t('common.actions.more')" placement="bottom">
             <BaseButton
-              variant="ghost"
+              variant="glass"
               :aria-label="t('common.actions.more')"
               :icon="Ellipsis"
               @pointerdown="menuTrigger.pointerdown"
@@ -224,8 +215,8 @@ onMounted(() => {
             @action="onMenuAction"
             @close="menuPosition = null"
           />
-        </BaseRow>
-      </div>
+        </template>
+      </BaseDetailHeader>
 
       <article v-if="note" class="flex flex-col gap-6">
         <header class="flex flex-col gap-2">

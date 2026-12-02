@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { ChevronLeft, Ellipsis, Paperclip, Share, Upload } from '@lucide/vue';
+import { Ellipsis, Paperclip, Share, Upload } from '@lucide/vue';
 
 import { useTasks } from '@/modules/tasks/composables/useTasks';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
@@ -164,26 +164,17 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="view" class="relative flex flex-1 flex-col p-4">
+  <div ref="view" class="relative flex flex-1 flex-col px-4 pt-0 pb-4">
     <!-- The view fills the visible height below the header, so a short task
          still gives files the whole view to land on. It is the only root
          node, not even a comment beside it, so the page transition can swap
          its hooks when it leaves. -->
     <div class="flex w-full max-w-192 flex-1 flex-col mx-auto">
-      <div class="flex items-center justify-between gap-2 mb-6">
-        <BaseTooltip :content="t('common.actions.back')" placement="bottom">
-          <BaseButton
-            variant="ghost"
-            :aria-label="t('common.actions.back')"
-            :icon="ChevronLeft"
-            @click="leave"
-          />
-        </BaseTooltip>
-
-        <BaseRow v-if="isReady && item" class="flex-nowrap!">
+      <BaseDetailHeader @back="leave">
+        <template v-if="isReady && item" #actions>
           <BaseButton
             v-if="canEdit(item)"
-            variant="ghost"
+            variant="glass"
             :aria-label="t('common.actions.edit')"
             @click="onDetailMenuAction('edit')"
           >
@@ -196,7 +187,7 @@ onMounted(() => {
             placement="bottom"
           >
             <BaseButton
-              variant="ghost"
+              variant="glass"
               :aria-label="t('tasks.actions.add_files')"
               :icon="Paperclip"
               @click="onDetailMenuAction('files')"
@@ -205,7 +196,7 @@ onMounted(() => {
 
           <BaseTooltip :content="t('tasks.actions.share')" placement="bottom">
             <BaseButton
-              variant="ghost"
+              variant="glass"
               :aria-label="t('tasks.actions.share')"
               :icon="Share"
               @click="shareItem(item)"
@@ -214,7 +205,7 @@ onMounted(() => {
 
           <BaseTooltip :content="t('common.actions.more')" placement="bottom">
             <BaseButton
-              variant="ghost"
+              variant="glass"
               :aria-label="t('common.actions.more')"
               :icon="Ellipsis"
               @pointerdown="menuTrigger.pointerdown"
@@ -233,8 +224,8 @@ onMounted(() => {
             @action="onDetailMenuAction"
             @close="menuPosition = null"
           />
-        </BaseRow>
-      </div>
+        </template>
+      </BaseDetailHeader>
 
       <article v-if="isReady && item" class="flex flex-col gap-6">
         <header>

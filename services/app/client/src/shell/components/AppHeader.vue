@@ -53,8 +53,13 @@ const { y: scrollY } = useWindowScroll();
 const isScrolled = computed(() => scrollY.value > 0);
 const route = useRoute();
 const isPhone = useIsPhoneViewport();
+const pageHasHeaderBackdrop = computed(
+  () =>
+    route.meta.headerBackdrop === true ||
+    (route.meta.headerBackdrop === 'phone' && isPhone.value),
+);
 const showsFade = computed(
-  () => isScrolled.value && !(isPhone.value && route.meta.phoneHeaderBackdrop),
+  () => isScrolled.value && !pageHasHeaderBackdrop.value,
 );
 
 const {

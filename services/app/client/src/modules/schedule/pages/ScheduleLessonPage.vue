@@ -3,7 +3,6 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useNow } from '@vueuse/core';
-import { ChevronLeft } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useScheduleLesson } from '@/modules/schedule/composables/useScheduleLesson';
@@ -116,27 +115,19 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col p-4">
+  <div class="flex flex-1 flex-col px-4 pt-0 pb-4">
     <div class="flex w-full max-w-192 flex-1 flex-col mx-auto">
-      <div class="flex items-center justify-between gap-2 mb-6">
-        <BaseTooltip :content="t('common.actions.back')" placement="bottom">
+      <BaseDetailHeader @back="leave">
+        <template v-if="canManageScheduleChanges && lesson" #actions>
           <BaseButton
-            variant="ghost"
-            :aria-label="t('common.actions.back')"
-            :icon="ChevronLeft"
-            @click="leave"
-          />
-        </BaseTooltip>
-
-        <BaseButton
-          v-if="canManageScheduleChanges && lesson"
-          variant="ghost"
-          :disabled="!changesLoaded"
-          @click="isChanging = true"
-        >
-          {{ t('schedule.actions.change_lesson') }}
-        </BaseButton>
-      </div>
+            variant="glass"
+            :disabled="!changesLoaded"
+            @click="isChanging = true"
+          >
+            {{ t('schedule.actions.change_lesson') }}
+          </BaseButton>
+        </template>
+      </BaseDetailHeader>
 
       <BaseLoadError
         v-if="changesFailed && lesson"
