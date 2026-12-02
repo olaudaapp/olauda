@@ -35,7 +35,8 @@ content            Was du selbst angelegt hast: Aufgaben und Klausuren,
                    Notizen, hochgeladene Dateien und Gruppenbilder und
                    Ankündigungen.
 interactions       Aufgaben, die du abgehakt, angeheftet, archiviert oder
-                   behalten hast, und gelesene Ankündigungen.
+                   behalten hast, gelesene Ankündigungen und deine Antworten
+                   auf die Frage, ob eine Stunde Hausaufgaben aufgab.
 reports            Meldungen, die du abgegeben hast, und Meldungen zu Inhalten,
                    die du erstellt hast.
 security           Deine Passkeys, wann deine Wiederherstellungscodes erstellt
@@ -66,6 +67,10 @@ sie hängen.
 - Aktivitätsprotokoll: Aufklärung von Fehlern und Missbrauch und Ermittlung,
   wie viele Personen den Dienst nutzen (Art. 6 Abs. 1 lit. f DSGVO).
 - Meldungen: Prüfung gemeldeter Inhalte (Art. 6 Abs. 1 lit. f DSGVO).
+- Antworten auf die Frage nach Hausaufgaben: Vorschläge in deinen Gruppen.
+  Eine Antwort zählt etwas mehr, je öfter deine früheren Antworten zutrafen;
+  das kannst du in den Einstellungen zurücksetzen
+  (Art. 6 Abs. 1 lit. b DSGVO).
 
 
 3. Empfänger
@@ -107,6 +112,7 @@ für Google und Microsoft, soweit sie Daten in die USA übermitteln.
 - Codes zum Zurücksetzen des Passworts: 30 Minuten; unbestätigte
   Registrierungen mit ihren Bestätigungscodes: 2 Tage.
 - Meldungen: bis wir sie bearbeitet haben.
+- Antworten auf die Frage nach Hausaufgaben: ein Jahr nach der Stunde.
 - Alle anderen Inhalte in Gruppen: bis du, die Gruppenadmins oder wir sie
   löschen oder die Gruppe gelöscht wird.
 

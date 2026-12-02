@@ -14,6 +14,7 @@ import {
 const DEFAULT_PAGE_SETTINGS: PageSettings = {
   overview: {
     tagline: true,
+    suggestions: true,
   },
   tasks: {
     archiveChecked: 'afterDueDate',

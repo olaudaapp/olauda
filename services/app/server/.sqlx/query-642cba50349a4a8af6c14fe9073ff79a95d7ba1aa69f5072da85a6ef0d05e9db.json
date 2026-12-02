@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT u.id, u.email, u.personalized, u.preferences,\n                      (SELECT r.name FROM user_roles ur\n                       JOIN roles r ON r.id = ur.role_id\n                       WHERE ur.user_id = u.id AND ur.tenant_id IS NULL\n                       ORDER BY r.id LIMIT 1) AS \"platform_role?\",\n                      u.last_active_group_id,\n                      (SELECT b.banned_at FROM banned_users b WHERE b.user_id = u.id) AS \"banned_at?\",\n                      u.created_at, u.updated_at\n               FROM users u\n               WHERE u.id = $1",
+  "query": "SELECT u.id, u.email, u.personalized, u.preferences,\n                      (SELECT r.name FROM user_roles ur\n                       JOIN roles r ON r.id = ur.role_id\n                       WHERE ur.user_id = u.id AND ur.tenant_id IS NULL\n                       ORDER BY r.id LIMIT 1) AS \"platform_role?\",\n                      u.last_active_group_id, u.suggestions_reset_at,\n                      (SELECT b.banned_at FROM banned_users b WHERE b.user_id = u.id) AS \"banned_at?\",\n                      u.created_at, u.updated_at\n               FROM users u\n               WHERE u.id = $1",
   "describe": {
     "columns": [
       {
@@ -66,12 +66,23 @@
       },
       {
         "ordinal": 6,
+        "name": "suggestions_reset_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "suggestions_reset_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
         "name": "banned_at?",
         "type_info": "Timestamptz",
         "origin": "Expression"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -82,7 +93,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -105,10 +116,11 @@
       false,
       null,
       true,
+      true,
       null,
       false,
       false
     ]
   },
-  "hash": "ea2529d735aa53cb4bcfe42fc15c3311224fd403b82adef24c2fc34989519c4f"
+  "hash": "642cba50349a4a8af6c14fe9073ff79a95d7ba1aa69f5072da85a6ef0d05e9db"
 }

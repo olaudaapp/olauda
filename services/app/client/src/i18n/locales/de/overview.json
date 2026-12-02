@@ -10,6 +10,21 @@
   "tasks": {
     "empty": "Keine anstehenden Aufgaben."
   },
+  "suggestions": {
+    "homework": {
+      "title": "Hausaufgaben in {subject}?",
+      "description": "Deine Antwort hilft allen, die diese Stunde hatten.",
+      "actions": {
+        "no": "Nein",
+        "yes": "Ja",
+        "new_homework": "Neue Hausaufgabe",
+        "not_sure": "Nicht sicher"
+      }
+    }
+  },
+  "errors": {
+    "answer_homework_question": "Deine Antwort konnte nicht gespeichert werden."
+  },
   "taglines": [
     "I miss the old Kanye",
     "Kopf hoch. Nur noch ein Tag bis zu den Ferien | Kopf hoch. Nur noch {count} Tage bis zu den Ferien",

@@ -620,6 +620,10 @@
         "label": "Stundenplanänderungen",
         "rule": "90 Tage nach dem betroffenen Tag"
       },
+      "cleanup-old-homework-lessons": {
+        "label": "Hausaufgabenantworten",
+        "rule": "Ein Jahr nach der Stunde"
+      },
       "cleanup-system-announcements": {
         "label": "Ankündigungen",
         "rule": "Sobald sie abgelaufen sind"

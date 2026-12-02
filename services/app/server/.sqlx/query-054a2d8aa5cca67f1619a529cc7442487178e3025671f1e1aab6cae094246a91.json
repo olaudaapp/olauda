@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT hl.lesson_id AS \"lesson_id!\"\n               FROM homework_answers a\n               JOIN homework_lessons hl ON hl.id = a.homework_lesson_id\n               WHERE a.user_id = $1\n                 AND hl.tenant_id = $2\n                 AND hl.lesson_date = $3\n                 AND hl.lesson_id IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lesson_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "homework_lessons",
+            "name": "lesson_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "054a2d8aa5cca67f1619a529cc7442487178e3025671f1e1aab6cae094246a91"
+}

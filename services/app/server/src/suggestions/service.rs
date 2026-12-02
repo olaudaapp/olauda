@@ -1,0 +1,645 @@
+use super::{
+    dto::{AnswerHomeworkQuestionDto, HomeworkAnswer, HomeworkQuestionDto, SuggestionsDto},
+    estimate::{
+        self, Answer, AnswerRecord, COURSE_RECORD_LESSONS, CourseRecord, Evidence, Outcome,
+    },
+    member_lessons::{
+        HadLesson, MAX_DAYS_TO_NEXT_LESSON, MemberCourses, SchoolDays, member_lessons,
+    },
+};
+use crate::{
+    common::{
+        extractors::TenantContext,
+        role::{MemberRole, Role},
+    },
+    error::{AppError, AppResult},
+    group::dto::ScheduleConfigDto,
+    holidays::{dto::HolidayDto, service::HolidayService},
+    items::category::{ItemCategory, ItemType},
+    realtime::event::{AccountTopic, GroupTopic, Notice, publish},
+    schedule::{
+        dto::{ScheduleDto, SubstitutionDto},
+        service::ScheduleService,
+        timetable::{monday_of, weeks_between},
+    },
+    state::AppState,
+};
+use chrono::{DateTime, Datelike, Days, NaiveDate, NaiveDateTime, NaiveTime, Utc};
+use sqlx::PgPool;
+use std::collections::{BTreeSet, HashSet};
+use uuid::Uuid;
+
+/// After this many questions dismissed in a row, the member is not asked
+/// again until they reset their suggestions.
+const DISMISSALS_BEFORE_PAUSE: i64 = 3;
+
+/// A lesson whose course does not meet again soon is settled after this many
+/// days.
+const DAYS_TO_SETTLE_WITHOUT_NEXT_LESSON: i32 = 14;
+
+/// Assignments that can be what a lesson gave as homework; one without a type
+/// can be too.
+const HOMEWORK_TYPES: [ItemType; 2] = [ItemType::Homework, ItemType::Preparation];
+
+/// Exams that fill the lesson they are written in, unlike a short test, a
+/// presentation or an oral exam.
+const LESSON_FILLING_EXAMS: [ItemType; 2] = [ItemType::WrittenExam, ItemType::PracticalExam];
+
+pub struct SuggestionService {
+    db: PgPool,
+    schedules: ScheduleService,
+    holidays: HolidayService,
+}
+
+/// The member as their suggestions see them.
+struct Member {
+    /// `None` for a superadmin looking into a group they do not belong to.
+    role: Option<MemberRole>,
+    config: ScheduleConfigDto,
+    /// The time in the group's time zone.
+    now: NaiveDateTime,
+    subjects_with_courses: Vec<Uuid>,
+    dismissed_in_a_row: i64,
+}
+
+/// The group's timetable from today on, as far as a lesson's next one is
+/// looked for.
+struct Timetable {
+    schedule: ScheduleDto,
+    subs: Vec<SubstitutionDto>,
+    /// `None` when they could not be looked up.
+    holidays: Option<Vec<HolidayDto>>,
+}
+
+impl Timetable {
+    fn school_days<'a>(&'a self, config: &'a ScheduleConfigDto) -> SchoolDays<'a> {
+        SchoolDays {
+            lessons: &self.schedule.lessons,
+            subs: &self.subs,
+            config,
+            holidays: self.holidays.as_deref().unwrap_or_default(),
+        }
+    }
+}
+
+/// One lesson on one day, once a member was asked about it.
+struct Occurrence {
+    id: Uuid,
+    settled: bool,
+}
+
+struct LessonEvidence {
+    homework_added: bool,
+    exam_due: bool,
+    course: CourseRecord,
+    answers: Vec<Answer>,
+}
+
+impl LessonEvidence {
+    fn evidence(&self) -> Evidence<'_> {
+        Evidence {
+            course: self.course,
+            exam_due: self.exam_due,
+            answers: &self.answers,
+        }
+    }
+}
+
+impl SuggestionService {
+    pub fn from_state(state: &AppState) -> Self {
+        Self {
+            db: state.db.clone(),
+            schedules: ScheduleService::from_state(state),
+            holidays: HolidayService::from_state(state),
+        }
+    }
+
+    pub async fn suggestions(&self, tc: &TenantContext) -> AppResult<SuggestionsDto> {
+        let (tenant_id, user_id) = (tc.tenant_id, tc.user.user_id);
+        let member = self.member(tenant_id, user_id).await?;
+        let today = member.now.date();
+        let now = member.now.time();
+        let (courses, timetable) = tokio::try_join!(
+            self.member_courses(tenant_id, user_id, &member),
+            self.timetable(tenant_id, today),
+        )?;
+        let school = timetable.school_days(&member.config);
+        let lessons = member_lessons(&school.lessons_on(today), &courses, &school);
+
+        // Muted members have no say in what the group adds. Without the
+        // holidays, a lesson might be asked about that never took place.
+        let asks = member.role.is_some()
+            && tc.ensure_not_muted().is_ok()
+            && member.dismissed_in_a_row < DISMISSALS_BEFORE_PAUSE
+            && timetable.holidays.is_some();
+        let homework_question = if asks {
+            self.homework_question(tenant_id, user_id, &school, &lessons, today, now)
+                .await?
+        } else {
+            None
+        };
+
+        let recheck = lessons
+            .iter()
+            .map(|lesson| lesson.ends)
+            .filter(|ends| *ends > now)
+            .min()
+            .map_or_else(
+                || next_day(today).and_time(NaiveTime::MIN),
+                |ends| today.and_time(ends),
+            );
+
+        Ok(SuggestionsDto {
+            homework_question,
+            recheck_at: self.instant(tenant_id, recheck).await?,
+        })
+    }
+
+    /// Records the member's answer to the question about one of today's
+    /// lessons they had.
+    pub async fn answer_homework_question(
+        &self,
+        tc: &TenantContext,
+        dto: AnswerHomeworkQuestionDto,
+    ) -> AppResult<()> {
+        tc.ensure_not_muted()?;
+        let (tenant_id, user_id) = (tc.tenant_id, tc.user.user_id);
+        let member = self.member(tenant_id, user_id).await?;
+        if member.role.is_none() {
+            return Err(AppError::forbidden("Only members answer suggestions."));
+        }
+        let today = member.now.date();
+        if dto.lesson_date != today {
+            return Err(no_longer_asked());
+        }
+
+        let (courses, timetable) = tokio::try_join!(
+            self.member_courses(tenant_id, user_id, &member),
+            self.timetable(tenant_id, today),
+        )?;
+        let school = timetable.school_days(&member.config);
+        let lessons = member_lessons(&school.lessons_on(today), &courses, &school);
+        let now = member.now.time();
+        let lesson = lessons
+            .iter()
+            .find(|lesson| lesson.lesson.id == dto.lesson_id && lesson.ends <= now)
+            .ok_or_else(no_longer_asked)?;
+        let occurrence = self
+            .occurrence(
+                tenant_id,
+                lesson,
+                today,
+                school.next_lesson_start(lesson, today),
+            )
+            .await?;
+
+        let mut tx = self.db.begin().await?;
+        sqlx::query!(
+            r#"INSERT INTO homework_answers (homework_lesson_id, user_id, answer)
+               VALUES ($1, $2, $3)
+               ON CONFLICT (homework_lesson_id, user_id)
+               DO UPDATE SET answer = EXCLUDED.answer, answered_at = now()"#,
+            occurrence.id,
+            user_id,
+            dto.answer.as_str()
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        // A dismissal only hides the question from the member; an answer can
+        // settle it for everyone who had the lesson.
+        let notice = match dto.answer {
+            HomeworkAnswer::Dismissed => {
+                Notice::member(user_id, tenant_id, GroupTopic::Suggestions)
+            }
+            HomeworkAnswer::Yes | HomeworkAnswer::No => {
+                Notice::group(tenant_id, GroupTopic::Suggestions)
+            }
+        };
+        publish(&mut *tx, [notice]).await?;
+        tx.commit().await?;
+
+        Ok(())
+    }
+
+    /// Forgets what suggestions learned about the user: the questions they
+    /// dismissed in a row, and how well their answers matched.
+    pub async fn reset(&self, user_id: Uuid) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
+
+        sqlx::query!(
+            r#"UPDATE users SET suggestions_reset_at = now() WHERE id = $1"#,
+            user_id
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        sqlx::query!(
+            r#"INSERT INTO user_activity (user_id, type) VALUES ($1, 'profile:suggestions:reset')"#,
+            user_id
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        publish(&mut *tx, [Notice::account(user_id, AccountTopic::Profile)]).await?;
+        tx.commit().await?;
+
+        Ok(())
+    }
+
+    /// The last lesson the member had today that is still worth asking about.
+    async fn homework_question(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        school: &SchoolDays<'_>,
+        lessons: &[HadLesson<'_>],
+        today: NaiveDate,
+        now: NaiveTime,
+    ) -> AppResult<Option<HomeworkQuestionDto>> {
+        self.settle_finished_lessons(tenant_id).await?;
+        let answered = self.answered_lessons(tenant_id, user_id, today).await?;
+
+        let unanswered = lessons
+            .iter()
+            .filter(|lesson| lesson.ends <= now && !answered.contains(&lesson.lesson.id));
+        for lesson in unanswered {
+            let next_lesson = school.next_lesson_start(lesson, today);
+            let occurrence = self
+                .occurrence(tenant_id, lesson, today, next_lesson)
+                .await?;
+            if occurrence.settled {
+                continue;
+            }
+            let evidence = self.evidence(occurrence.id).await?;
+            if estimate::worth_asking(evidence.homework_added, &evidence.evidence()) {
+                return Ok(Some(HomeworkQuestionDto {
+                    lesson_id: lesson.lesson.id,
+                    lesson_date: today,
+                    subject_id: lesson.subject_id,
+                    subject_name: lesson.lesson.subject_name.clone().unwrap_or_default(),
+                    course_id: lesson.lesson.course_id,
+                    course_name: lesson.lesson.course_name.clone(),
+                    next_lesson_date: next_lesson.map(|starts| starts.date()),
+                }));
+            }
+        }
+
+        Ok(None)
+    }
+
+    async fn member(&self, tenant_id: Uuid, user_id: Uuid) -> AppResult<Member> {
+        let row = sqlx::query!(
+            r#"SELECT g.schedule_config,
+                      (now() AT TIME ZONE g.time_zone) AS "now!",
+                      g.owner_id = u.id AS "is_owner!",
+                      (SELECT ur.role_id FROM user_roles ur
+                       WHERE ur.user_id = u.id AND ur.tenant_id = g.id) AS "role_id?",
+                      ARRAY(SELECT DISTINCT c.subject_id FROM courses c
+                            WHERE c.tenant_id = g.id) AS "subjects_with_courses!",
+                      (SELECT count(*) FROM homework_answers a
+                       WHERE a.user_id = u.id
+                         AND a.answer = 'dismissed'
+                         AND a.answered_at > COALESCE(u.suggestions_reset_at, '-infinity')
+                         AND a.answered_at > COALESCE(
+                             (SELECT max(b.answered_at) FROM homework_answers b
+                              WHERE b.user_id = u.id AND b.answer <> 'dismissed'),
+                             '-infinity'
+                         )) AS "dismissed_in_a_row!"
+               FROM groups g, users u
+               WHERE g.id = $1 AND u.id = $2"#,
+            tenant_id,
+            user_id
+        )
+        .fetch_one(&self.db)
+        .await?;
+
+        Ok(Member {
+            role: row
+                .role_id
+                .and_then(|id| Role::from_db_id(i64::from(id)))
+                .map(|role| MemberRole::resolve(role, row.is_owner)),
+            config: ScheduleConfigDto::from_stored(row.schedule_config),
+            now: row.now,
+            subjects_with_courses: row.subjects_with_courses,
+            dismissed_in_a_row: row.dismissed_in_a_row,
+        })
+    }
+
+    async fn member_courses(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        member: &Member,
+    ) -> AppResult<MemberCourses> {
+        let taken = sqlx::query!(
+            r#"SELECT uc.subject_id, uc.course_id
+               FROM user_courses uc
+               JOIN courses c ON c.id = uc.course_id
+               WHERE uc.user_id = $1 AND c.tenant_id = $2"#,
+            user_id,
+            tenant_id
+        )
+        .fetch_all(&self.db)
+        .await?;
+
+        Ok(MemberCourses::new(
+            taken.into_iter().map(|row| (row.subject_id, row.course_id)),
+            member.subjects_with_courses.iter().copied(),
+        ))
+    }
+
+    async fn timetable(&self, tenant_id: Uuid, today: NaiveDate) -> AppResult<Timetable> {
+        let last_day = today
+            .checked_add_days(Days::new(MAX_DAYS_TO_NEXT_LESSON))
+            .unwrap_or(today);
+        let (schedule, subs, holidays) = tokio::join!(
+            self.schedules.get_schedule(tenant_id, None),
+            self.schedules.get_subs(
+                tenant_id,
+                weeks_between(monday_of(today), monday_of(last_day))
+            ),
+            self.holidays_between(tenant_id, today, last_day),
+        );
+
+        Ok(Timetable {
+            schedule: schedule?,
+            subs: subs?,
+            holidays,
+        })
+    }
+
+    async fn holidays_between(
+        &self,
+        tenant_id: Uuid,
+        first: NaiveDate,
+        last: NaiveDate,
+    ) -> Option<Vec<HolidayDto>> {
+        let years: BTreeSet<i32> = [first.year(), last.year()].into();
+        let mut found = Vec::new();
+        for year in years {
+            match self.holidays.group_holidays(tenant_id, year).await {
+                Ok(holidays) => found.extend(holidays),
+                Err(error) => {
+                    tracing::warn!("Holidays not looked up for suggestions: {error}");
+                    return None;
+                }
+            }
+        }
+        Some(found)
+    }
+
+    async fn answered_lessons(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        date: NaiveDate,
+    ) -> AppResult<HashSet<Uuid>> {
+        let lessons = sqlx::query_scalar!(
+            r#"SELECT hl.lesson_id AS "lesson_id!"
+               FROM homework_answers a
+               JOIN homework_lessons hl ON hl.id = a.homework_lesson_id
+               WHERE a.user_id = $1
+                 AND hl.tenant_id = $2
+                 AND hl.lesson_date = $3
+                 AND hl.lesson_id IS NOT NULL"#,
+            user_id,
+            tenant_id,
+            date
+        )
+        .fetch_all(&self.db)
+        .await?;
+
+        Ok(lessons.into_iter().collect())
+    }
+
+    /// The lesson on the day as recorded, recorded first if no member was
+    /// asked about it yet.
+    async fn occurrence(
+        &self,
+        tenant_id: Uuid,
+        lesson: &HadLesson<'_>,
+        date: NaiveDate,
+        next_lesson: Option<NaiveDateTime>,
+    ) -> AppResult<Occurrence> {
+        let recorded = sqlx::query!(
+            r#"WITH existing AS (
+                   SELECT id, settled_at IS NOT NULL AS settled
+                   FROM homework_lessons
+                   WHERE lesson_id = $2 AND lesson_date = $3
+               ), inserted AS (
+                   INSERT INTO homework_lessons
+                       (tenant_id, lesson_id, lesson_date, subject_id, course_id, starts_at, next_lesson_at)
+                   SELECT g.id, $2, $3, $4, $5,
+                          $6::timestamp AT TIME ZONE g.time_zone,
+                          $7::timestamp AT TIME ZONE g.time_zone
+                   FROM groups g
+                   WHERE g.id = $1 AND NOT EXISTS (SELECT 1 FROM existing)
+                   ON CONFLICT (lesson_id, lesson_date) DO NOTHING
+                   RETURNING id, false AS settled
+               )
+               SELECT id AS "id!", settled AS "settled!" FROM existing
+               UNION ALL
+               SELECT id, settled FROM inserted"#,
+            tenant_id,
+            lesson.lesson.id,
+            date,
+            lesson.subject_id,
+            lesson.lesson.course_id,
+            date.and_time(lesson.starts),
+            next_lesson
+        )
+        .fetch_optional(&self.db)
+        .await?;
+
+        if let Some(recorded) = recorded {
+            return Ok(Occurrence {
+                id: recorded.id,
+                settled: recorded.settled,
+            });
+        }
+
+        // Another request recorded it at the same moment.
+        let recorded = sqlx::query!(
+            r#"SELECT id, settled_at IS NOT NULL AS "settled!"
+               FROM homework_lessons
+               WHERE lesson_id = $1 AND lesson_date = $2"#,
+            lesson.lesson.id,
+            date
+        )
+        .fetch_one(&self.db)
+        .await?;
+
+        Ok(Occurrence {
+            id: recorded.id,
+            settled: recorded.settled,
+        })
+    }
+
+    async fn evidence(&self, occurrence_id: Uuid) -> AppResult<LessonEvidence> {
+        let homework_types = HOMEWORK_TYPES.map(ItemType::as_str);
+        let lesson_filling_exams = LESSON_FILLING_EXAMS.map(ItemType::as_str);
+        let lesson = sqlx::query!(
+            r#"SELECT EXISTS (
+                          SELECT 1 FROM items i
+                          WHERE i.tenant_id = hl.tenant_id
+                            AND i.category = $3
+                            AND (i.type IS NULL OR i.type = ANY($4))
+                            AND i.subject_id = hl.subject_id
+                            AND (hl.course_id IS NULL OR i.course_id IS NULL OR i.course_id = hl.course_id)
+                            AND i.created_at >= hl.starts_at
+                            AND (hl.next_lesson_at IS NULL OR i.created_at < hl.next_lesson_at)
+                            AND (i.due_date AT TIME ZONE g.time_zone)::date > hl.lesson_date
+                      ) AS "homework_added!",
+                      EXISTS (
+                          SELECT 1 FROM items i
+                          WHERE i.tenant_id = hl.tenant_id
+                            AND i.category = $5
+                            AND i.type = ANY($6)
+                            AND i.subject_id = hl.subject_id
+                            AND (hl.course_id IS NULL OR i.course_id IS NULL OR i.course_id = hl.course_id)
+                            AND (i.due_date AT TIME ZONE g.time_zone)::date = hl.lesson_date
+                      ) AS "exam_due!",
+                      record.with_homework AS "with_homework!",
+                      record.without_homework AS "without_homework!"
+               FROM homework_lessons hl
+               JOIN groups g ON g.id = hl.tenant_id
+               CROSS JOIN LATERAL (
+                   SELECT count(*) FILTER (WHERE earlier.outcome = 'homework') AS with_homework,
+                          count(*) FILTER (WHERE earlier.outcome = 'none') AS without_homework
+                   FROM (
+                       SELECT p.outcome FROM homework_lessons p
+                       WHERE p.tenant_id = hl.tenant_id
+                         AND p.subject_id = hl.subject_id
+                         AND p.course_id IS NOT DISTINCT FROM hl.course_id
+                         AND p.outcome IS NOT NULL
+                         AND NOT p.exam_due
+                         AND p.lesson_date < hl.lesson_date
+                       ORDER BY p.lesson_date DESC
+                       LIMIT $2
+                   ) earlier
+               ) record
+               WHERE hl.id = $1"#,
+            occurrence_id,
+            COURSE_RECORD_LESSONS,
+            ItemCategory::Assignment.as_str(),
+            &homework_types[..] as &[&str],
+            ItemCategory::Exam.as_str(),
+            &lesson_filling_exams[..] as &[&str]
+        )
+        .fetch_one(&self.db)
+        .await?;
+
+        let answers = sqlx::query!(
+            r#"SELECT a.answer = 'yes' AS "has_homework!",
+                      g.owner_id = a.user_id AS "is_owner!",
+                      ur.role_id AS "role_id?",
+                      record.matched AS "matched!",
+                      record.settled AS "settled!"
+               FROM homework_answers a
+               JOIN homework_lessons hl ON hl.id = a.homework_lesson_id
+               JOIN groups g ON g.id = hl.tenant_id
+               JOIN users u ON u.id = a.user_id
+               LEFT JOIN user_roles ur ON ur.user_id = a.user_id AND ur.tenant_id = hl.tenant_id
+               CROSS JOIN LATERAL (
+                   SELECT count(*) FILTER (
+                              WHERE (earlier.answer = 'yes') = (settled.outcome = 'homework')
+                          ) AS matched,
+                          count(*) AS settled
+                   FROM homework_answers earlier
+                   JOIN homework_lessons settled ON settled.id = earlier.homework_lesson_id
+                   WHERE earlier.user_id = a.user_id
+                     AND earlier.answer <> 'dismissed'
+                     AND settled.outcome IS NOT NULL
+                     AND earlier.answered_at > COALESCE(u.suggestions_reset_at, '-infinity')
+               ) record
+               WHERE a.homework_lesson_id = $1 AND a.answer <> 'dismissed'"#,
+            occurrence_id
+        )
+        .fetch_all(&self.db)
+        .await?;
+
+        Ok(LessonEvidence {
+            homework_added: lesson.homework_added,
+            exam_due: lesson.exam_due,
+            course: CourseRecord {
+                homework: count(lesson.with_homework),
+                none: count(lesson.without_homework),
+            },
+            answers: answers
+                .into_iter()
+                .map(|answer| Answer {
+                    has_homework: answer.has_homework,
+                    role: answer
+                        .role_id
+                        .and_then(|id| Role::from_db_id(i64::from(id)))
+                        .map(|role| MemberRole::resolve(role, answer.is_owner)),
+                    record: AnswerRecord {
+                        matched: count(answer.matched),
+                        settled: count(answer.settled),
+                    },
+                })
+                .collect(),
+        })
+    }
+
+    /// Settles the group's lessons whose course met again since, or that lie
+    /// too far back to wait for it.
+    async fn settle_finished_lessons(&self, tenant_id: Uuid) -> AppResult<()> {
+        let finished = sqlx::query_scalar!(
+            r#"SELECT hl.id
+               FROM homework_lessons hl
+               JOIN groups g ON g.id = hl.tenant_id
+               WHERE hl.tenant_id = $1
+                 AND hl.settled_at IS NULL
+                 AND (hl.next_lesson_at <= now()
+                      OR hl.lesson_date < (now() AT TIME ZONE g.time_zone)::date - $2::int)"#,
+            tenant_id,
+            DAYS_TO_SETTLE_WITHOUT_NEXT_LESSON
+        )
+        .fetch_all(&self.db)
+        .await?;
+
+        for occurrence_id in finished {
+            let evidence = self.evidence(occurrence_id).await?;
+            let outcome = estimate::settled_outcome(evidence.homework_added, &evidence.evidence());
+            sqlx::query!(
+                r#"UPDATE homework_lessons
+                   SET outcome = $2, exam_due = $3, settled_at = now()
+                   WHERE id = $1 AND settled_at IS NULL"#,
+                occurrence_id,
+                outcome.map(Outcome::as_str),
+                evidence.exam_due
+            )
+            .execute(&self.db)
+            .await?;
+        }
+
+        Ok(())
+    }
+
+    /// The moment a time of day in the group's time zone falls on.
+    async fn instant(&self, tenant_id: Uuid, local: NaiveDateTime) -> AppResult<DateTime<Utc>> {
+        Ok(sqlx::query_scalar!(
+            r#"SELECT ($2::timestamp AT TIME ZONE g.time_zone) AS "at!"
+               FROM groups g WHERE g.id = $1"#,
+            tenant_id,
+            local
+        )
+        .fetch_one(&self.db)
+        .await?)
+    }
+}
+
+fn next_day(date: NaiveDate) -> NaiveDate {
+    date.succ_opt().unwrap_or(date)
+}
+
+/// Counts from the database are never negative, and never near `u32::MAX`.
+fn count(value: i64) -> u32 {
+    u32::try_from(value).unwrap_or(u32::MAX)
+}
+
+fn no_longer_asked() -> AppError {
+    AppError::bad_request("The lesson is no longer asked about.")
+}

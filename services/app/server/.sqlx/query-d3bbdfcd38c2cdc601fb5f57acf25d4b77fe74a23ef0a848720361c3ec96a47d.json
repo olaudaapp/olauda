@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.answer = 'yes' AS \"has_homework!\",\n                      g.owner_id = a.user_id AS \"is_owner!\",\n                      ur.role_id AS \"role_id?\",\n                      record.matched AS \"matched!\",\n                      record.settled AS \"settled!\"\n               FROM homework_answers a\n               JOIN homework_lessons hl ON hl.id = a.homework_lesson_id\n               JOIN groups g ON g.id = hl.tenant_id\n               JOIN users u ON u.id = a.user_id\n               LEFT JOIN user_roles ur ON ur.user_id = a.user_id AND ur.tenant_id = hl.tenant_id\n               CROSS JOIN LATERAL (\n                   SELECT count(*) FILTER (\n                              WHERE (earlier.answer = 'yes') = (settled.outcome = 'homework')\n                          ) AS matched,\n                          count(*) AS settled\n                   FROM homework_answers earlier\n                   JOIN homework_lessons settled ON settled.id = earlier.homework_lesson_id\n                   WHERE earlier.user_id = a.user_id\n                     AND earlier.answer <> 'dismissed'\n                     AND settled.outcome IS NOT NULL\n                     AND earlier.answered_at > COALESCE(u.suggestions_reset_at, '-infinity')\n               ) record\n               WHERE a.homework_lesson_id = $1 AND a.answer <> 'dismissed'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "has_homework!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "is_owner!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "role_id?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "user_roles",
+            "name": "role_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "matched!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "settled!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "d3bbdfcd38c2cdc601fb5f57acf25d4b77fe74a23ef0a848720361c3ec96a47d"
+}

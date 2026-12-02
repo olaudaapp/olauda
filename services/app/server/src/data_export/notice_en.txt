@@ -31,8 +31,9 @@ groups             Your group memberships and roles, your course selection,
                    used or revoked.
 content            What you created yourself: tasks and exams, notes, uploaded
                    files and group pictures, and announcements.
-interactions       Tasks you checked off, pinned, archived or kept, and
-                   announcements you have read.
+interactions       Tasks you checked off, pinned, archived or kept,
+                   announcements you have read, and your answers when asked
+                   whether a lesson gave homework.
 reports            Reports you filed and reports about content you created.
 security           Your passkeys, when your recovery codes were created and
                    used, your sessions (signed-in devices) with IP addresses
@@ -60,6 +61,9 @@ once the task or note they are attached to is deleted.
 - Activity log: investigating errors and abuse and measuring how many people
   use the service (Art. 6(1)(f) GDPR).
 - Reports: reviewing reported content (Art. 6(1)(f) GDPR).
+- Answers to whether a lesson gave homework: suggestions in your groups. An
+  answer counts slightly more the more often your earlier answers were right;
+  you can reset this in the settings (Art. 6(1)(b) GDPR).
 
 
 3. Recipients
@@ -100,6 +104,7 @@ and Microsoft where they transfer data to the USA.
 - Password reset codes: 30 minutes; unconfirmed sign-ups with their
   confirmation codes: 2 days.
 - Reports: until we have reviewed them.
+- Answers to whether a lesson gave homework: one year after the lesson.
 - All other group content: until you, the group admins or we delete it, or the
   group is deleted.
 

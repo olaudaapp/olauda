@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT hl.id\n               FROM homework_lessons hl\n               JOIN groups g ON g.id = hl.tenant_id\n               WHERE hl.tenant_id = $1\n                 AND hl.settled_at IS NULL\n                 AND (hl.next_lesson_at <= now()\n                      OR hl.lesson_date < (now() AT TIME ZONE g.time_zone)::date - $2::int)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "homework_lessons",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9c91aca2543245de3a52ef41659b03ee31d48920a07b7c1a68bf2244ae3b7a2a"
+}

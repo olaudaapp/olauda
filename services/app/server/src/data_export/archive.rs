@@ -124,6 +124,7 @@ mod tests {
                     platform_role: None,
                     last_active_group_id: None,
                     last_login_at: None,
+                    suggestions_reset_at: None,
                     banned_at: None,
                     created_at: at,
                     updated_at: at,
@@ -149,6 +150,7 @@ mod tests {
                 task_states: vec![],
                 read_announcements: vec![],
                 read_system_announcements: vec![],
+                homework_answers: vec![],
             },
             reports: ReportsExport {
                 filed: vec![],

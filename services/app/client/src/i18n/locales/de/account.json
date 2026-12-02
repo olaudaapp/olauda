@@ -35,6 +35,16 @@
       "tagline": {
         "label": "Spruch",
         "description": "Zeigt unter dem Datum einen Spruch."
+      },
+      "suggestions": {
+        "title": "Vorschläge",
+        "show": {
+          "label": "Vorschläge anzeigen",
+          "description": "Zeigt Vorschläge anhand deines Stundenplans, etwa die Frage, ob es in einer Stunde Hausaufgaben gab."
+        },
+        "reset": {
+          "description": "Vorschläge passen sich deinen Antworten an und pausieren, wenn du sie mehrmals hintereinander ausblendest. Wenn du sie zurücksetzt, beginnen sie in jeder Gruppe von vorn."
+        }
       }
     },
     "tasks": {
@@ -192,7 +202,8 @@
     "sign_out_others": "Andere Geräte abmelden",
     "export_data": "Daten exportieren",
     "delete": "Konto löschen",
-    "disconnect_assistant": "Trennen"
+    "disconnect_assistant": "Trennen",
+    "reset_suggestions": "Vorschläge zurücksetzen"
   },
   "errors": {
     "save_setting": "Die Einstellung konnte nicht gespeichert werden.",
@@ -211,10 +222,12 @@
     "delete": "Dein Konto konnte nicht gelöscht werden.",
     "start_change": "Die Änderung konnte nicht gestartet werden.",
     "load_assistants": "Deine KI-Assistenten konnten nicht geladen werden.",
-    "disconnect_assistant": "Der Assistent konnte nicht getrennt werden."
+    "disconnect_assistant": "Der Assistent konnte nicht getrennt werden.",
+    "reset_suggestions": "Die Vorschläge konnten nicht zurückgesetzt werden."
   },
   "success": {
     "delete": "Konto gelöscht.",
-    "save_password": "Passwort gespeichert."
+    "save_password": "Passwort gespeichert.",
+    "reset_suggestions": "Vorschläge zurückgesetzt."
   }
 }

@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                          SELECT 1 FROM items i\n                          WHERE i.tenant_id = hl.tenant_id\n                            AND i.category = $3\n                            AND (i.type IS NULL OR i.type = ANY($4))\n                            AND i.subject_id = hl.subject_id\n                            AND (hl.course_id IS NULL OR i.course_id IS NULL OR i.course_id = hl.course_id)\n                            AND i.created_at >= hl.starts_at\n                            AND (hl.next_lesson_at IS NULL OR i.created_at < hl.next_lesson_at)\n                            AND (i.due_date AT TIME ZONE g.time_zone)::date > hl.lesson_date\n                      ) AS \"homework_added!\",\n                      EXISTS (\n                          SELECT 1 FROM items i\n                          WHERE i.tenant_id = hl.tenant_id\n                            AND i.category = $5\n                            AND i.type = ANY($6)\n                            AND i.subject_id = hl.subject_id\n                            AND (hl.course_id IS NULL OR i.course_id IS NULL OR i.course_id = hl.course_id)\n                            AND (i.due_date AT TIME ZONE g.time_zone)::date = hl.lesson_date\n                      ) AS \"exam_due!\",\n                      record.with_homework AS \"with_homework!\",\n                      record.without_homework AS \"without_homework!\"\n               FROM homework_lessons hl\n               JOIN groups g ON g.id = hl.tenant_id\n               CROSS JOIN LATERAL (\n                   SELECT count(*) FILTER (WHERE earlier.outcome = 'homework') AS with_homework,\n                          count(*) FILTER (WHERE earlier.outcome = 'none') AS without_homework\n                   FROM (\n                       SELECT p.outcome FROM homework_lessons p\n                       WHERE p.tenant_id = hl.tenant_id\n                         AND p.subject_id = hl.subject_id\n                         AND p.course_id IS NOT DISTINCT FROM hl.course_id\n                         AND p.outcome IS NOT NULL\n                         AND NOT p.exam_due\n                         AND p.lesson_date < hl.lesson_date\n                       ORDER BY p.lesson_date DESC\n                       LIMIT $2\n                   ) earlier\n               ) record\n               WHERE hl.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "homework_added!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "exam_due!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "with_homework!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "without_homework!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Text",
+        "TextArray",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "378b59d190ca291cee5a1b3af9d59df420dd3d088fad19f735614ad9c1945f46"
+}

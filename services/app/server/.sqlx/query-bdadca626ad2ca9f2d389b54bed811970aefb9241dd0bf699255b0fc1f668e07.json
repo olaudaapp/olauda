@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH existing AS (\n                   SELECT id, settled_at IS NOT NULL AS settled\n                   FROM homework_lessons\n                   WHERE lesson_id = $2 AND lesson_date = $3\n               ), inserted AS (\n                   INSERT INTO homework_lessons\n                       (tenant_id, lesson_id, lesson_date, subject_id, course_id, starts_at, next_lesson_at)\n                   SELECT g.id, $2, $3, $4, $5,\n                          $6::timestamp AT TIME ZONE g.time_zone,\n                          $7::timestamp AT TIME ZONE g.time_zone\n                   FROM groups g\n                   WHERE g.id = $1 AND NOT EXISTS (SELECT 1 FROM existing)\n                   ON CONFLICT (lesson_id, lesson_date) DO NOTHING\n                   RETURNING id, false AS settled\n               )\n               SELECT id AS \"id!\", settled AS \"settled!\" FROM existing\n               UNION ALL\n               SELECT id, settled FROM inserted",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "settled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Uuid",
+        "Uuid",
+        "Timestamp",
+        "Timestamp"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "bdadca626ad2ca9f2d389b54bed811970aefb9241dd0bf699255b0fc1f668e07"
+}

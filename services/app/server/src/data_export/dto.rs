@@ -66,6 +66,8 @@ pub struct Account {
     pub platform_role: Option<String>,
     pub last_active_group_id: Option<Uuid>,
     pub last_login_at: Option<DateTime<Utc>>,
+    /// When the user last reset what suggestions learned about them.
+    pub suggestions_reset_at: Option<DateTime<Utc>>,
     pub banned_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -222,6 +224,7 @@ pub struct InteractionsExport {
     pub task_states: Vec<TaskState>,
     pub read_announcements: Vec<AnnouncementRead>,
     pub read_system_announcements: Vec<AnnouncementRead>,
+    pub homework_answers: Vec<HomeworkAnswerEntry>,
 }
 
 /// A task the user checked off, pinned, archived or kept.
@@ -231,6 +234,20 @@ pub struct TaskState {
     pub task_id: Uuid,
     pub state: String,
     pub at: DateTime<Utc>,
+}
+
+/// What the user answered when asked whether a lesson gave homework:
+/// `yes`, `no`, or `dismissed` for a question hidden without an answer.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeworkAnswerEntry {
+    pub group_id: Uuid,
+    pub lesson_date: NaiveDate,
+    /// A built-in subject's key, such as `math`, or the name the group gave it.
+    pub subject: String,
+    pub course: Option<String>,
+    pub answer: String,
+    pub answered_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Serialize)]
