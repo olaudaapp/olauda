@@ -598,10 +598,10 @@ const {
 );
 
 /** As on the lesson's page, only once the week's changes are known. */
-const changeLessonIn = (week: number) => (lesson: Lesson) => {
+function changeLesson(lesson: Lesson, week: number) {
   if (!substitutionsLoadedFor(week)) return;
   changing.value = { lesson, week };
-};
+}
 
 // Notes name the lesson as the weekly schedule holds it, on the day it took
 // place.
@@ -787,7 +787,7 @@ const skeletonRows = computed(() =>
             :has-context-menu="canManageScheduleChanges"
             :time="layout.differingTimeOf(lessons)"
             :style="layout.groupStyle(lessons, column)"
-            @contextmenu-lesson="changeLessonIn(week)"
+            @contextmenu-lesson="(lesson) => changeLesson(lesson, week)"
           />
         </template>
       </ScheduleGrid>
