@@ -149,7 +149,7 @@ const {
           :css="useListTransitions"
           name="task-list"
           tag="div"
-          class="flex flex-col relative max-md:-mx-4"
+          class="flex flex-col relative isolate max-md:-mx-4"
           @leave="collapseLeavingRow"
         >
           <!-- The fragment key prefixes both children's keys, so a separator

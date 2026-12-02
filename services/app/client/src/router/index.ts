@@ -163,7 +163,7 @@ const routes: RouteRecordRaw[] = [
                   import('@/modules/tasks/pages/TaskDetailPage.vue'),
                 // The page caps its own content, so files can be dropped
                 // across the whole view beside it.
-                meta: { fullWidth: true },
+                meta: { fullWidth: true, headerBackdrop: true },
               },
             ],
           },
@@ -187,7 +187,7 @@ const routes: RouteRecordRaw[] = [
                 meta: {
                   restoresScroll: true,
                   // Its sticky day picker fades the lessons out below it.
-                  phoneHeaderBackdrop: true,
+                  headerBackdrop: 'phone',
                 },
               },
               {
@@ -195,6 +195,7 @@ const routes: RouteRecordRaw[] = [
                 name: 'group-schedule-lesson',
                 component: () =>
                   import('@/modules/schedule/pages/ScheduleLessonPage.vue'),
+                meta: { headerBackdrop: true },
               },
             ],
           },
@@ -223,7 +224,7 @@ const routes: RouteRecordRaw[] = [
                 component: () =>
                   import('@/modules/notes/pages/NoteShelfPage.vue'),
                 // Kept alive behind an opened note, like the library.
-                meta: { restoresScroll: true },
+                meta: { restoresScroll: true, headerBackdrop: true },
               },
               {
                 path: ':noteId',
@@ -232,7 +233,7 @@ const routes: RouteRecordRaw[] = [
                   import('@/modules/notes/pages/NoteDetailPage.vue'),
                 // The page caps its own content, so files can be dropped
                 // across the whole view beside it.
-                meta: { fullWidth: true },
+                meta: { fullWidth: true, headerBackdrop: true },
               },
             ],
           },

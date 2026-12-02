@@ -2,7 +2,6 @@
 import { computed, onActivated, ref, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { ChevronLeft } from '@lucide/vue';
 import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import NoteRow from '@/modules/notes/components/NoteRow.vue';
@@ -121,18 +120,9 @@ onActivated(() => {
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col p-4">
+  <div class="flex flex-1 flex-col px-4 pt-0 pb-4">
     <div class="mx-auto flex w-full max-w-192 flex-1 flex-col">
-      <div class="mb-6 flex items-center gap-2">
-        <BaseTooltip :content="t('common.actions.back')" placement="bottom">
-          <BaseButton
-            variant="ghost"
-            :aria-label="t('common.actions.back')"
-            :icon="ChevronLeft"
-            @click="leave"
-          />
-        </BaseTooltip>
-      </div>
+      <BaseDetailHeader @back="leave" />
 
       <template v-if="shelf">
         <header class="mb-4 flex flex-col gap-1 px-1">

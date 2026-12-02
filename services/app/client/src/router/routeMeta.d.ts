@@ -14,10 +14,11 @@ declare module 'vue-router' {
      */
     headerTitle?: string;
     /**
-     * On phones the page paints its own backdrop under the header, which
-     * then stays opaque instead of fading the content scrolling under it.
+     * The page paints its own scroll backdrop under the header, which then
+     * stays opaque instead of fading the content scrolling under it. `'phone'`
+     * limits this to phone viewports.
      */
-    phoneHeaderBackdrop?: boolean;
+    headerBackdrop?: boolean | 'phone';
     /**
      * Routes are private by default, so a route that forgets this stays
      * behind the login. `public` is open to everyone, `guest` only to
