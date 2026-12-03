@@ -4,7 +4,15 @@ import { refreshSessionOrSignOut } from '@/api/client';
 import { eventStreamUrl } from '@/api/eventStream';
 import { useEventStream } from '@/common/composables/useEventStream';
 import { useSession } from '@/modules/auth/composables/useSession';
-import { invalidationsFor, resyncFilters } from '@/shell/utils/liveUpdates';
+import { accessStatusKey } from '@/modules/auth/utils/sessionQueries';
+
+// Loaded lazily so the entry chunk does not pull in every module's query
+// definitions (admin, tasks, groups, announcements) just to wait for events.
+let liveUpdatesModule: Promise<
+  typeof import('@/shell/utils/liveUpdates')
+> | null = null;
+const loadLiveUpdates = () =>
+  (liveUpdatesModule ??= import('@/shell/utils/liveUpdates'));
 
 /**
  * Keeps everything loaded from the API current. The server announces what
@@ -23,13 +31,16 @@ export function useLiveUpdates(): void {
 
   useEventStream(url, {
     onEvent(event) {
-      for (const filters of invalidationsFor(event, isLoggedIn.value)) {
-        void queryClient.invalidateQueries(filters);
-      }
+      const signedIn = isLoggedIn.value;
+      void loadLiveUpdates().then(({ invalidationsFor }) => {
+        for (const filters of invalidationsFor(event, signedIn)) {
+          void queryClient.invalidateQueries(filters);
+        }
+      });
     },
     onOpen(openedAt) {
       void queryClient.invalidateQueries({
-        ...resyncFilters(isLoggedIn.value),
+        ...(isLoggedIn.value ? {} : { queryKey: accessStatusKey }),
         predicate: ({ state }) => state.dataUpdatedAt < openedAt,
       });
     },

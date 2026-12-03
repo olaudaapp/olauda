@@ -1,9 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import type { RouteLocationRaw, RouteRecordRaw } from 'vue-router';
+import type {
+  RouteLocationNormalized,
+  RouteLocationRaw,
+  RouteRecordRaw,
+} from 'vue-router';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useLoadingBar } from '@/shell/composables/useLoadingBar';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
+import { currentUserQuery } from '@/modules/account/utils/accountQueries';
 import i18n, { initialLocaleReady } from '@/i18n';
 import { useInvite } from '@/modules/groups/composables/useInvite';
 import {
@@ -516,12 +521,31 @@ async function joinPendingInvite(token: string): Promise<RouteLocationRaw> {
   };
 }
 
+/** Starts downloading matched lazy route chunks while auth resolves. */
+function preloadMatchedComponents(to: RouteLocationNormalized): void {
+  for (const record of to.matched) {
+    for (const component of Object.values(record.components ?? {})) {
+      if (typeof component === 'function') {
+        void Promise.resolve((component as () => Promise<unknown>)()).catch(
+          () => {},
+        );
+      }
+    }
+  }
+}
+
 router.beforeEach(async (to, from) => {
   if (to.path !== from.path) start();
 
-  // The messages load alongside the session, so the page title below is
-  // translated without either waiting for the other.
-  if (!isAuthReady.value) await Promise.all([initAuth(), initialLocaleReady]);
+  // The messages, matched route chunks, and (for private pages) profile load
+  // alongside the session instead of queueing behind `/groups/status`.
+  if (!isAuthReady.value) {
+    preloadMatchedComponents(to);
+    if (!to.meta.access) {
+      void queryClient.prefetchQuery(currentUserQuery());
+    }
+    await Promise.all([initAuth(), initialLocaleReady]);
+  }
 
   // The app shows the unreachable notice instead of any page; redirecting to
   // the login page would tell a signed-in user they had been signed out.
@@ -556,7 +580,7 @@ router.beforeEach(async (to, from) => {
 
   const userStore = useUserStore();
   if (isLoggedIn.value && !to.meta.access && !userStore.user) {
-    await userStore.fetchUser();
+    await userStore.ensureUser();
   }
 
   // After the profile fetch, so a title that depends on the user sees it.

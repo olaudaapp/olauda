@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { I18nT, useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { ChevronRight, CalendarDays } from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';

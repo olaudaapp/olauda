@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
-import { useI18n } from 'vue-i18n';
+import { I18nT, useI18n } from 'vue-i18n';
 import { Ellipsis, Paperclip, Share, Upload } from '@lucide/vue';
 import { storeToRefs } from 'pinia';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';

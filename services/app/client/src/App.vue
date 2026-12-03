@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue';
-import { useEventListener } from '@vueuse/core';
-import { CloudOff, Download } from '@lucide/vue';
+import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { START_LOCATION, useRouter } from 'vue-router';
-import { useI18n } from 'vue-i18n';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useResumeAfterShutdown } from '@/modules/auth/composables/useResumeAfterShutdown';
@@ -17,29 +14,49 @@ import {
 import { saveLoginReturn } from '@/modules/auth/utils/loginReturn';
 import AppLoadingBar from '@/shell/components/AppLoadingBar.vue';
 import AppModalHost from '@/shell/components/AppModalHost.vue';
-import AppConnectionStatus from '@/shell/components/AppConnectionStatus.vue';
 import { useLiveUpdates } from '@/shell/composables/useLiveUpdates';
 import { useNativeShell } from '@/shell/composables/useNativeShell';
+import { useToast } from '@/common/composables/useToast';
 import api, { unwrap } from '@/api/client';
 import { isNativeApp } from '@/api/platform';
 
+// Rarely shown or interaction-triggered overlays stay out of the entry chunk.
+const AppStatusScreen = defineAsyncComponent(
+  () => import('@/shell/components/AppStatusScreen.vue'),
+);
+const AppConnectionStatus = defineAsyncComponent(
+  () => import('@/shell/components/AppConnectionStatus.vue'),
+);
+const BaseToast = defineAsyncComponent(
+  () => import('@/common/components/BaseToast.vue'),
+);
+
 const router = useRouter();
-const { t } = useI18n();
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
 const { isAuthReady, isApiUnreachable, checkAuthStatus } = useSession();
 const { handleOAuthReturn, reportSignInFailure } = useOAuth();
+const toast = useToast();
 /** The API no longer serves this version of the native app. */
 const isOutdated = ref(false);
+const toastMounted = ref(toast.toasts.length > 0);
+const connectionStatusMounted = ref(!navigator.onLine);
 useLiveUpdates();
 useNativeShell();
 useResumeAfterShutdown();
 
-let pageloadLogged = false;
-
-function reloadApp() {
-  window.location.reload();
+if (!toastMounted.value) {
+  const stopToastWatch = watch(
+    () => toast.toasts.length,
+    (count) => {
+      if (count === 0) return;
+      toastMounted.value = true;
+      stopToastWatch();
+    },
+  );
 }
+
+let pageloadLogged = false;
 
 function logPageload() {
   if (pageloadLogged || !user.value) return;
@@ -111,27 +128,45 @@ watch(
   { immediate: true },
 );
 
+const onAuthExpired = () => void returnToLogin();
+const onClientOutdated = () => {
+  isOutdated.value = true;
+};
+const onGroupBanned = (event: Event) => {
+  if (event instanceof CustomEvent && typeof event.detail === 'string') {
+    markGroupBanned(event.detail);
+  }
+};
+const onGroupMuted = (event: Event) => {
+  if (event instanceof CustomEvent && typeof event.detail === 'string') {
+    markGroupMuted(event.detail);
+  }
+};
+const onOffline = () => {
+  connectionStatusMounted.value = true;
+};
+
 onMounted(() => {
   logPageload();
 
   handleOAuthReturn();
   if (isNativeApp) void listenForNativeSignIn();
 
-  useEventListener(window, 'auth-expired', () => void returnToLogin());
-  useEventListener(window, 'shutdown', handleShutdown);
-  useEventListener(window, 'client-outdated', () => {
-    isOutdated.value = true;
-  });
-  useEventListener(window, 'group-banned', (event) => {
-    if (event instanceof CustomEvent && typeof event.detail === 'string') {
-      markGroupBanned(event.detail);
-    }
-  });
-  useEventListener(window, 'group-muted', (event) => {
-    if (event instanceof CustomEvent && typeof event.detail === 'string') {
-      markGroupMuted(event.detail);
-    }
-  });
+  window.addEventListener('auth-expired', onAuthExpired);
+  window.addEventListener('shutdown', handleShutdown);
+  window.addEventListener('client-outdated', onClientOutdated);
+  window.addEventListener('group-banned', onGroupBanned);
+  window.addEventListener('group-muted', onGroupMuted);
+  window.addEventListener('offline', onOffline);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('auth-expired', onAuthExpired);
+  window.removeEventListener('shutdown', handleShutdown);
+  window.removeEventListener('client-outdated', onClientOutdated);
+  window.removeEventListener('group-banned', onGroupBanned);
+  window.removeEventListener('group-muted', onGroupMuted);
+  window.removeEventListener('offline', onOffline);
 });
 </script>
 
@@ -148,32 +183,9 @@ onMounted(() => {
       </div>
     </template>
 
-    <main
-      v-else-if="isOutdated"
-      class="flex flex-1 items-center justify-center px-4"
-    >
-      <BaseEmptyState :icon="Download" full-page>
-        {{ t('shell.update_required.title') }}
-        <template #message>{{
-          t('shell.update_required.description')
-        }}</template>
-      </BaseEmptyState>
-    </main>
+    <AppStatusScreen v-else-if="isOutdated" kind="outdated" />
 
-    <main
-      v-else-if="isApiUnreachable"
-      class="flex flex-1 items-center justify-center px-4"
-    >
-      <BaseEmptyState :icon="CloudOff" full-page :primary-action="reloadApp">
-        {{ t('shell.connection.unreachable.title') }}
-        <template #message>{{
-          t('shell.connection.unreachable.description')
-        }}</template>
-        <template #primary-action-label>{{
-          t('common.actions.retry')
-        }}</template>
-      </BaseEmptyState>
-    </main>
+    <AppStatusScreen v-else-if="isApiUnreachable" kind="unreachable" />
 
     <template v-else>
       <router-view v-slot="{ Component }">
@@ -181,9 +193,9 @@ onMounted(() => {
       </router-view>
 
       <AppModalHost />
-      <BaseToast />
+      <BaseToast v-if="toastMounted" />
     </template>
 
-    <AppConnectionStatus />
+    <AppConnectionStatus v-if="connectionStatusMounted" />
   </div>
 </template>

@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import './fonts.css';
-@plugin '@tailwindcss/typography';
 
 /* For Firefox rendering bugs only; feature queries cover everything else. */
 @custom-variant firefox (@supports (-moz-appearance: none));

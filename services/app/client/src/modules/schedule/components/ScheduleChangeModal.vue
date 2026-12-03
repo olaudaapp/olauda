@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { toRef } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { I18nT, useI18n } from 'vue-i18n';
 import type { Lesson, Substitution } from '@/modules/schedule/types';
 import { useScheduleChangeForm } from '@/modules/schedule/composables/useScheduleChangeForm';
 

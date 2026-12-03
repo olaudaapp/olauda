@@ -61,6 +61,25 @@ export const useUserStore = defineStore('user', () => {
   );
 
   /**
+   * Ensures the profile is loaded on startup, reusing an in-flight prefetch so
+   * `/auth/me` does not wait for `/groups/status` to settle first.
+   */
+  async function ensureUser(): Promise<void> {
+    const cached = queryClient.getQueryData<UserData | null>(accountKeys.me());
+    const fetched =
+      cached ??
+      (await queryClient
+        .fetchQuery({
+          ...currentUserQuery(),
+          ...(cached === null ? { staleTime: 0 } : {}),
+        })
+        .catch(() => undefined));
+    // The account's language may still have to load; waiting for it keeps the
+    // first page from showing in the device's language and then switching.
+    if (fetched?.preferences) await syncFromBackend(fetched.preferences);
+  }
+
+  /**
    * Loads the profile again, e.g. right after signing in. A failed load keeps
    * the profile as it was; the route guard asks again on the next navigation.
    */
@@ -127,6 +146,7 @@ export const useUserStore = defineStore('user', () => {
     isSuperadmin,
     mfaEnabled,
     hasPassword,
+    ensureUser,
     fetchUser,
     updateUser,
     isNoticeDismissed,

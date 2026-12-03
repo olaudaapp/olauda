@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, onUnmounted } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
 import { storeToRefs } from 'pinia';
@@ -17,10 +24,10 @@ import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { setReauthHandler } from '@/api/reauth';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useLogout } from '@/modules/auth/composables/useLogout';
-import { useIsMobileViewport } from '@/common/composables/useViewport';
 
-// Modals are split out of the entry chunk so they never delay first paint.
-// The v-if ones are prefetched on mount so opening them stays instant.
+// Modals are split out of the entry chunk so they never delay first paint,
+// and stay unmounted until first opened so their chunks are only fetched when
+// needed (and stay mounted afterward so close animations keep working).
 const loadSearchPalette = () =>
   import('@/modules/search/components/SearchPalette.vue');
 
@@ -52,9 +59,34 @@ const TaskFileViewer = defineAsyncComponent(
 const AuthReauthModal = defineAsyncComponent(
   () => import('@/modules/auth/components/AuthReauthModal.vue'),
 );
+const BaseConfirmModal = defineAsyncComponent(
+  () => import('@/common/components/BaseConfirmModal.vue'),
+);
 
+/** Latches true the first time a modal opens, keeping it off the initial load. */
+function useMountedOnceOpened(isOpen: () => boolean) {
+  const mounted = ref(isOpen());
+  if (!mounted.value) {
+    const stop = watch(isOpen, (open) => {
+      if (!open) return;
+      mounted.value = true;
+      stop();
+    });
+  }
+  return mounted;
+}
+
+// Prefetch the search palette once the browser is idle so it never competes
+// with the initial page load while still feeling instant when invoked.
 onMounted(() => {
-  void loadSearchPalette().catch(() => {});
+  const prefetch = () => void loadSearchPalette().catch(() => {});
+  if (typeof window.requestIdleCallback === 'function') {
+    const handle = window.requestIdleCallback(prefetch, { timeout: 3000 });
+    onUnmounted(() => window.cancelIdleCallback(handle));
+  } else {
+    const handle = window.setTimeout(prefetch, 1500);
+    onUnmounted(() => window.clearTimeout(handle));
+  }
 });
 
 const { t } = useI18n();
@@ -63,7 +95,16 @@ const toast = useToast();
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
 const performLogout = useLogout();
-const isMobile = useIsMobileViewport();
+
+// Mirrors MOBILE_BREAKPOINT in useViewport.ts without pulling @vueuse/core
+// into the entry chunk.
+const mobileQuery = window.matchMedia('(width < 768px)');
+const isMobile = ref(mobileQuery.matches);
+const onMobileChange = (event: MediaQueryListEvent) => {
+  isMobile.value = event.matches;
+};
+mobileQuery.addEventListener('change', onMobileChange);
+onUnmounted(() => mobileQuery.removeEventListener('change', onMobileChange));
 
 // On phones the search grows out of the header (SearchHeaderOverlay). Its
 // parts animate on their own, so the transition is told the longest one.
@@ -84,6 +125,13 @@ const createGroup = useCreateGroupModal();
 const invite = useInviteModal();
 const confirmModal = useConfirmModal();
 const reauthModal = useReauthModal();
+
+const announcementsMounted = useMountedOnceOpened(() => announcements.isOpen);
+const fileViewerMounted = useMountedOnceOpened(() => fileViewer.isOpen);
+const deleteAccountMounted = useMountedOnceOpened(() => deleteAccount.isOpen);
+const createGroupMounted = useMountedOnceOpened(() => createGroup.isOpen);
+const reauthMounted = useMountedOnceOpened(() => reauthModal.isOpen);
+const confirmMounted = useMountedOnceOpened(() => confirmModal.isOpen);
 
 // Requests that need a recent sign-in ask the user here and are repeated
 // once they confirmed.
@@ -176,14 +224,16 @@ function onAccountDeleteError(msg: string) {
   />
 
   <AnnouncementListModal
+    v-if="announcementsMounted"
     :open="announcements.isOpen"
     :origin="announcements.payload?.origin ?? null"
     @cancel="announcements.close()"
   />
 
-  <!-- Stays mounted while closed: its open animation needs the visible prop
-       to change, and its close animation still reads the files. -->
+  <!-- Mounted on first open and kept mounted afterward so its close animation
+       still reads the files. -->
   <TaskFileViewer
+    v-if="fileViewerMounted"
     :visible="fileViewer.isOpen"
     :files="fileViewer.payload?.files ?? []"
     :initial-index="fileViewer.payload?.initialIndex ?? 0"
@@ -193,6 +243,7 @@ function onAccountDeleteError(msg: string) {
   />
 
   <AccountDeleteModal
+    v-if="deleteAccountMounted"
     :open="deleteAccount.isOpen"
     :email="user?.email || ''"
     @cancel="deleteAccount.close()"
@@ -200,7 +251,11 @@ function onAccountDeleteError(msg: string) {
     @error="onAccountDeleteError"
   />
 
-  <GroupCreateModal :open="createGroup.isOpen" @cancel="createGroup.close()" />
+  <GroupCreateModal
+    v-if="createGroupMounted"
+    :open="createGroup.isOpen"
+    @cancel="createGroup.close()"
+  />
 
   <GroupInviteModal
     v-if="invite.payload"
@@ -212,12 +267,13 @@ function onAccountDeleteError(msg: string) {
 
   <!-- Rendered after every other dialog, so it opens above the one whose
        action asked for it. -->
-  <AuthReauthModal />
+  <AuthReauthModal v-if="reauthMounted" />
 
   <!-- Always lifted: the forms above mount only when opened, so they teleport
        after this dialog and would cover it at the same layer. Lifting it also
        keeps it above the file viewer, the one overlay that raises it. -->
   <BaseConfirmModal
+    v-if="confirmMounted"
     :open="confirmModal.isOpen"
     elevated
     :title="confirmModal.options.title"

@@ -53,6 +53,7 @@ const pillWidth = computed(() =>
       class="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tab-bar-height)+max(--spacing(4),env(safe-area-inset-bottom)))] z-(--z-toast) flex justify-center px-4 print:hidden"
     >
       <Transition
+        appear
         enter-active-class="transition-[translate,scale,opacity,filter] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
         leave-active-class="transition-[translate,scale,opacity,filter] duration-200 ease-in"
         enter-from-class="translate-y-4 scale-90 opacity-0 blur-sm"

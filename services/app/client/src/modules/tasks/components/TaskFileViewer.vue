@@ -259,7 +259,7 @@ watch(
 
 watch(
   () => props.visible,
-  (val) => {
+  (val, prev) => {
     if (val) {
       currentIndex.value = Math.min(
         Math.max(0, props.initialIndex),
@@ -277,10 +277,11 @@ watch(
       controlsVisible.value = true;
       document.body.style.overflow = 'hidden';
       void nextTick(focusOverlay);
-    } else {
+    } else if (prev) {
       document.body.style.overflow = '';
     }
   },
+  { immediate: true },
 );
 
 onBeforeUnmount(() => {
@@ -291,6 +292,7 @@ onBeforeUnmount(() => {
 <template>
   <Transition
     :css="false"
+    appear
     @enter="transition.onEnter"
     @leave="transition.onLeave"
   >

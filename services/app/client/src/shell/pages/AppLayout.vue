@@ -3,16 +3,23 @@ import { useAppShortcuts } from '@/shell/composables/useAppShortcuts';
 import { provideHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { providePageActions } from '@/shell/composables/usePageActions';
 import AppHeader from '@/shell/components/AppHeader.vue';
-import AppSidebar from '@/shell/components/AppSidebar.vue';
-import AppTabBar from '@/shell/components/AppTabBar.vue';
 import AnnouncementBanner from '@/modules/announcements/components/AnnouncementBanner.vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { storeToRefs } from 'pinia';
 import { useIsSidebarViewport } from '@/common/composables/useViewport';
 import { useElementBounding } from '@vueuse/core';
-import { computed, useTemplateRef } from 'vue';
+import { computed, defineAsyncComponent, useTemplateRef } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+
+// Desktop uses the sidebar and narrow screens use the bottom tab bar;
+// splitting them keeps either viewport from downloading the other's chrome.
+const AppSidebar = defineAsyncComponent(
+  () => import('@/shell/components/AppSidebar.vue'),
+);
+const AppTabBar = defineAsyncComponent(
+  () => import('@/shell/components/AppTabBar.vue'),
+);
 
 const route = useRoute();
 const { t } = useI18n();
@@ -85,6 +92,6 @@ const topBarStyle = computed(() => ({
       </main>
     </div>
 
-    <AppTabBar v-if="user" />
+    <AppTabBar v-if="user && !hasSidebar" />
   </div>
 </template>
