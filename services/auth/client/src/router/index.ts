@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
-import i18n from '@/i18n';
+import i18n, { initialLocaleReady } from '@/i18n';
 
 /**
  * The pages of the authorization server's origin: signing in and up, and
@@ -86,9 +86,16 @@ const router = createRouter({
 });
 
 router.afterEach((to) => {
-  document.title = to.meta.title
-    ? `${i18n.global.t(to.meta.title)} | Olauda`
-    : 'Olauda';
+  const titleKey = to.meta.title;
+  if (!titleKey) {
+    document.title = 'Olauda';
+    return;
+  }
+  void initialLocaleReady.then(() => {
+    if (router.currentRoute.value.meta.title === titleKey) {
+      document.title = `${i18n.global.t(titleKey)} | Olauda`;
+    }
+  });
 });
 
 export default router;

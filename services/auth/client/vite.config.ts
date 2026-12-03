@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -9,30 +8,37 @@ import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import Components from 'unplugin-vue-components/vite';
 
-// The theme must be known before first paint, so this stays a classic blocking
-// script; the CSP forbids inline scripts, and nginx serves .js as immutable,
-// hence the content hash in the URL.
+/**
+ * Normalizes `theme-init.js` to a single LF-independent snippet so its inline
+ * script text (and CSP sha256 hash) is identical across Windows and Linux.
+ */
+function inlineThemeInitSource(raw: string): string {
+  return raw
+    .replace(/\r\n/g, '\n')
+    .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// The theme must be known before first paint; inlining avoids a render-blocking
+// network round-trip while CSP allows only its exact sha256 hash.
 function themeInitScript(): Plugin {
   const fileName = 'theme-init.js';
-  let base = '/';
   let publicDir = '';
 
   return {
     name: 'theme-init-script',
     configResolved(config) {
-      base = config.base;
       publicDir = config.publicDir;
     },
     transformIndexHtml() {
-      const source = readFileSync(path.join(publicDir, fileName));
-      const hash = createHash('sha256')
-        .update(source)
-        .digest('hex')
-        .slice(0, 8);
+      const source = inlineThemeInitSource(
+        readFileSync(path.join(publicDir, fileName), 'utf8'),
+      );
       return [
         {
           tag: 'script',
-          attrs: { src: `${base}${fileName}?v=${hash}` },
+          children: source,
           injectTo: 'head-prepend',
         },
       ];
@@ -42,9 +48,9 @@ function themeInitScript(): Plugin {
 
 // Fonts and images are compressed formats already.
 const COMPRESSIBLE_FILE = /\.(?:html|js|css|json|webmanifest|svg|txt|xml)$/;
-// Matches nginx's gzip_min_length: below this, compression saves too little
-// to be worth a second file.
-const MIN_COMPRESSIBLE_BYTES = 1000;
+// Below this, framing overhead outweighs any compression savings; writeIfSmaller
+// also skips files that do not shrink.
+const MIN_COMPRESSIBLE_BYTES = 256;
 
 const brotliCompressAsync = promisify(brotliCompress);
 const gzipAsync = promisify(gzip);
@@ -129,7 +135,7 @@ function authServerProxy(): Record<string, ProxyOptions> {
   );
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     themeInitScript(),
     precompressedAssets(),
@@ -141,10 +147,14 @@ export default defineConfig({
       dts: true,
     }),
   ],
-  // Lets vue-i18n tree-shake its legacy (Options) API, which is never used.
+  // Tree-shakes unused vue-i18n features (legacy API, global component
+  // registration, and the runtime message compiler replaced by compileMessage).
+  // The compiler stays enabled outside `build` so unit tests can compare
+  // against vue-i18n's built-in compiler.
   define: {
-    __VUE_I18N_FULL_INSTALL__: true,
+    __VUE_I18N_FULL_INSTALL__: false,
     __VUE_I18N_LEGACY_API__: false,
+    __INTLIFY_DROP_MESSAGE_COMPILER__: command === 'build',
     __INTLIFY_PROD_DEVTOOLS__: false,
   },
   resolve: {
@@ -157,10 +167,30 @@ export default defineConfig({
     // subsets stay files.
     assetsInlineLimit: (filePath: string) =>
       filePath.endsWith('.woff2') ? false : undefined,
+    rollupOptions: {
+      output: {
+        // Keeps Vue separate so Rollup does not hoist it into icon chunks, and
+        // groups tiny icon/floating-ui files into precompressible chunks.
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/');
+          if (
+            normalized.includes('/node_modules/@vue/') ||
+            normalized.includes('/node_modules/vue/') ||
+            normalized.includes('/node_modules/vue-router/')
+          ) {
+            return 'vue-vendor';
+          }
+          if (normalized.includes('/node_modules/@lucide/vue/')) return 'icons';
+          if (normalized.includes('/node_modules/@floating-ui/')) {
+            return 'floating-ui';
+          }
+        },
+      },
+    },
   },
   server: {
     host: '0.0.0.0',
     port: 5174,
     proxy: authServerProxy(),
   },
-});
+}));

@@ -26,7 +26,6 @@
     "@tanstack/vue-query": "^5.104.3",
     "@vueuse/core": "^14.4.0",
     "openapi-fetch": "^0.17.0",
-    "pinia": "^2.3.1",
     "qrcode": "^1.5.4",
     "tailwindcss": "^4.3.3",
     "v-wave": "^3.1.1",

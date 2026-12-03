@@ -1,13 +1,17 @@
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue';
 import { useRouter } from 'vue-router';
 import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
-import AuthConfirmSignUpForm from '@/modules/auth/components/AuthConfirmSignUpForm.vue';
 import { useLogin } from '@/modules/auth/composables/useLogin';
 import { useGoogleSignIn } from '@/modules/auth/composables/useGoogleSignIn';
 import { usePasskeySignIn } from '@/modules/auth/composables/usePasskeySignIn';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 import { continueAuthorization } from '@/modules/auth/utils/authorization';
 import { useI18n } from 'vue-i18n';
+
+const AuthConfirmSignUpForm = defineAsyncComponent(
+  () => import('@/modules/auth/components/AuthConfirmSignUpForm.vue'),
+);
 
 const router = useRouter();
 const { t } = useI18n();
