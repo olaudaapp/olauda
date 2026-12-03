@@ -1,0 +1,101 @@
+{
+  "library": {
+    "title": "Apuntes",
+    "description": "Lo que se vio en clase, ordenado por curso",
+    "recent": "Agregados recientemente",
+    "own_courses": "Tus cursos",
+    "other_courses": "Otros cursos",
+    "all_courses": "Cursos"
+  },
+  "study_for_exam": {
+    "title": "Estudiar para el examen de {subject}"
+  },
+  "count": "Sin apuntes | {count} apunte | {count} apuntes",
+  "form": {
+    "new": "Nuevo apunte",
+    "edit": "Editar apunte"
+  },
+  "fields": {
+    "title": {
+      "label": "Título",
+      "placeholder": "Funciones lineales"
+    },
+    "lesson": "Clase",
+    "topic": {
+      "label": "Tema",
+      "placeholder": "Análisis"
+    },
+    "content": {
+      "label": "Texto",
+      "placeholder": "Qué se vio, fórmulas, ejemplos"
+    }
+  },
+  "topics": {
+    "label": "Temas",
+    "all": "Todos"
+  },
+  "lesson": {
+    "none": "Sin clase",
+    "from": "Clase del {day}"
+  },
+  "course_notes": {
+    "title": "Apuntes de {course}"
+  },
+  "files": {
+    "count": "Sin archivos | {count} archivo | {count} archivos"
+  },
+  "added_by": "Agregado por {name} · {date}",
+  "empty": {
+    "title": "Sin apuntes",
+    "description": "Los apuntes que agregues aparecen aquí, ordenados por curso. Todos en el grupo los ven.",
+    "description_read_only": "Los apuntes agregados al grupo aparecen aquí, ordenados por curso.",
+    "description_shelf": "Los apuntes de este curso aparecen aquí."
+  },
+  "shelf": {
+    "not_found": {
+      "title": "Curso no encontrado",
+      "description": "Este curso no tiene apuntes o ya no está disponible."
+    }
+  },
+  "not_found": {
+    "title": "Apunte no encontrado",
+    "description": "Este apunte se eliminó o ya no está disponible."
+  },
+  "info": {
+    "title": "Información del apunte"
+  },
+  "report": {
+    "title": "¿Reportar apunte?"
+  },
+  "confirm_delete": {
+    "title": "¿Eliminar apunte?",
+    "description": "El apunte y todos sus archivos se eliminan de forma permanente."
+  },
+  "actions": {
+    "create": "Nuevo apunte",
+    "show_all": "Mostrar todos los apuntes",
+    "show_all_count": "Mostrar todos ({count})",
+    "show_course_notes": "Todos los apuntes de {course}",
+    "report_note": "Reportar apunte"
+  },
+  "errors": {
+    "load": "No se pudieron cargar los apuntes.",
+    "load_note": "No se pudo cargar el apunte.",
+    "save": "No se pudo guardar el apunte.",
+    "delete": "No se pudo eliminar el apunte.",
+    "report": "No se pudo reportar el apunte.",
+    "title_missing": "Ingresa un título.",
+    "title_too_long": "El título puede tener como máximo {max} caracteres.",
+    "subject_missing": "Selecciona una materia.",
+    "topic_too_long": "El tema puede tener como máximo {max} caracteres.",
+    "content_too_long": "El texto puede tener como máximo {max} caracteres.",
+    "own_quota_reached": "Ya agregaste el máximo de {max} archivos a este apunte.",
+    "own_quota_exceeded": "Demasiados archivos. Puedes agregar {remaining} más a este apunte, hasta un máximo de {max}. No se subió nada.",
+    "note_quota_reached": "Este apunte ya tiene el máximo de {max} archivos.",
+    "note_quota_exceeded": "Demasiados archivos. Este apunte tiene espacio para {remaining} más, hasta un máximo de {max}. No se subió nada."
+  },
+  "success": {
+    "create": "Apunte agregado.",
+    "report": "Apunte reportado."
+  }
+}

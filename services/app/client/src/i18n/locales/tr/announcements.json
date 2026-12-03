@@ -1,0 +1,31 @@
+{
+  "title": "Duyurular",
+  "empty": "Duyuru yok",
+  "important": "Önemli",
+  "from_olauda": "Olauda’dan",
+  "form": {
+    "title": "Yeni duyuru",
+    "text": {
+      "label": "Duyuru",
+      "placeholder": "Ne duyurmak istiyorsun?"
+    }
+  },
+  "confirm_delete": {
+    "title": "Duyuru silinsin mi?",
+    "description": "Duyuru gruptaki herkesin görünümünden kalkar."
+  },
+  "actions": {
+    "create": "Yeni duyuru",
+    "acknowledge": "Anladım",
+    "dismiss_all": "Tümünü gizle"
+  },
+  "errors": {
+    "text_missing": "Duyuruyu gir.",
+    "publish": "Duyuru yayınlanamadı.",
+    "delete": "Duyuru silinemedi.",
+    "load": "Duyurular yüklenemedi."
+  },
+  "success": {
+    "publish": "Duyuru yayınlandı."
+  }
+}

@@ -10,6 +10,9 @@ use utoipa::{IntoParams, ToSchema};
 pub struct LocalizedNameDto {
     pub de: String,
     pub en: String,
+    pub es: String,
+    pub fr: String,
+    pub tr: String,
 }
 
 impl From<&LocalizedName> for LocalizedNameDto {
@@ -17,6 +20,9 @@ impl From<&LocalizedName> for LocalizedNameDto {
         Self {
             de: name.de.clone(),
             en: name.en.clone(),
+            es: name.es.clone(),
+            fr: name.fr.clone(),
+            tr: name.tr.clone(),
         }
     }
 }

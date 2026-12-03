@@ -1,0 +1,101 @@
+{
+  "library": {
+    "title": "Notes",
+    "description": "Ce qui a été vu en classe, classé par cours",
+    "recent": "Ajoutées récemment",
+    "own_courses": "Tes cours",
+    "other_courses": "Autres cours",
+    "all_courses": "Cours"
+  },
+  "study_for_exam": {
+    "title": "Réviser pour l’examen en {subject}"
+  },
+  "count": "Aucune note | {count} note | {count} notes",
+  "form": {
+    "new": "Nouvelle note",
+    "edit": "Modifier la note"
+  },
+  "fields": {
+    "title": {
+      "label": "Titre",
+      "placeholder": "Fonctions affines"
+    },
+    "lesson": "Heure de cours",
+    "topic": {
+      "label": "Thème",
+      "placeholder": "Analyse"
+    },
+    "content": {
+      "label": "Texte",
+      "placeholder": "Ce qui a été vu, formules, exemples"
+    }
+  },
+  "topics": {
+    "label": "Thèmes",
+    "all": "Tous"
+  },
+  "lesson": {
+    "none": "Aucune heure de cours",
+    "from": "Heure de cours du {day}"
+  },
+  "course_notes": {
+    "title": "Notes pour {course}"
+  },
+  "files": {
+    "count": "Aucun fichier | {count} fichier | {count} fichiers"
+  },
+  "added_by": "Ajoutée par {name} · {date}",
+  "empty": {
+    "title": "Aucune note",
+    "description": "Les notes que tu ajoutes apparaissent ici, classées par cours. Tout le monde dans le groupe les voit.",
+    "description_read_only": "Les notes ajoutées au groupe apparaissent ici, classées par cours.",
+    "description_shelf": "Les notes de ce cours apparaissent ici."
+  },
+  "shelf": {
+    "not_found": {
+      "title": "Cours introuvable",
+      "description": "Ce cours n’a pas de notes ou n’est plus disponible."
+    }
+  },
+  "not_found": {
+    "title": "Note introuvable",
+    "description": "Cette note a été supprimée ou n’est plus disponible."
+  },
+  "info": {
+    "title": "Infos sur la note"
+  },
+  "report": {
+    "title": "Signaler la note ?"
+  },
+  "confirm_delete": {
+    "title": "Supprimer la note ?",
+    "description": "La note et tous ses fichiers sont définitivement supprimés."
+  },
+  "actions": {
+    "create": "Nouvelle note",
+    "show_all": "Afficher toutes les notes",
+    "show_all_count": "Tout afficher ({count})",
+    "show_course_notes": "Toutes les notes pour {course}",
+    "report_note": "Signaler la note"
+  },
+  "errors": {
+    "load": "Impossible de charger les notes.",
+    "load_note": "Impossible de charger la note.",
+    "save": "Impossible d’enregistrer la note.",
+    "delete": "Impossible de supprimer la note.",
+    "report": "Impossible de signaler la note.",
+    "title_missing": "Entre un titre.",
+    "title_too_long": "Le titre peut contenir au maximum {max} caractères.",
+    "subject_missing": "Sélectionne une matière.",
+    "topic_too_long": "Le thème peut contenir au maximum {max} caractères.",
+    "content_too_long": "Le texte peut contenir au maximum {max} caractères.",
+    "own_quota_reached": "Tu as déjà ajouté le maximum de {max} fichiers à cette note.",
+    "own_quota_exceeded": "Trop de fichiers. Tu peux encore en ajouter {remaining} à cette note, jusqu’à {max}. Rien n’a été importé.",
+    "note_quota_reached": "Cette note contient déjà le maximum de {max} fichiers.",
+    "note_quota_exceeded": "Trop de fichiers. Cette note peut encore en recevoir {remaining}, jusqu’à {max}. Rien n’a été importé."
+  },
+  "success": {
+    "create": "Note ajoutée.",
+    "report": "Note signalée."
+  }
+}

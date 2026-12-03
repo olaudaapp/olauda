@@ -2,7 +2,7 @@ import { createI18n } from 'vue-i18n';
 import type en from '@/i18n/locales/en';
 
 const LOCALE_KEY = 'user-locale';
-const SUPPORTED_LOCALES = ['de', 'en'] as const;
+const SUPPORTED_LOCALES = ['de', 'en', 'es', 'fr', 'tr'] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 type MessageSchema = typeof en;
 
@@ -40,16 +40,31 @@ const messageLoaders: Record<
 > = {
   de: () => import('@/i18n/locales/de'),
   en: () => import('@/i18n/locales/en'),
+  es: () => import('@/i18n/locales/es'),
+  fr: () => import('@/i18n/locales/fr'),
+  tr: () => import('@/i18n/locales/tr'),
 };
 
+// French treats 0 as singular in two-part plurals; three-part ones already
+// have a dedicated zero branch.
+function frenchPluralRule(choice: number, choicesLength: number): number {
+  if (choicesLength <= 1) return 0;
+  if (choicesLength === 2) return choice <= 1 ? 0 : 1;
+  return choice === 0 ? 0 : choice === 1 ? 1 : 2;
+}
+
 const initialLocale = getInitialLocale();
+if (typeof document !== 'undefined') {
+  document.documentElement.setAttribute('lang', initialLocale);
+}
 
 const i18n = createI18n({
   legacy: false,
   locale: initialLocale,
-  // locales.test.ts keeps both languages' keys identical, so a fallback would
-  // never be used and would only make the other language load too.
+  // locales.test.ts keeps every language's keys identical, so a fallback would
+  // never be used and would only make another language load too.
   fallbackLocale: false,
+  pluralRules: { fr: frenchPluralRule },
   // Filled by loadLocale; typed as complete so `tm` keeps each message's shape.
   messages: {} as Record<SupportedLocale, MessageSchema>,
 });

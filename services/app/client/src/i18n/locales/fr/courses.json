@@ -1,0 +1,139 @@
+{
+  "subjects": {
+    "art": "Arts plastiques",
+    "biology": "Biologie",
+    "chemistry": "Chimie",
+    "homeroom": "Vie de classe",
+    "cs": "Informatique",
+    "dalton": "Dalton",
+    "english": "Anglais",
+    "enrichment": "Approfondissement",
+    "ethics": "Éthique",
+    "french": "Français",
+    "geography": "Géographie",
+    "german": "Allemand",
+    "history": "Histoire",
+    "latin": "Latin",
+    "math": "Maths",
+    "music": "Musique",
+    "pe": "Sport",
+    "philosophy": "Philosophie",
+    "physics": "Physique",
+    "politics": "Politique",
+    "religion": "Religion",
+    "theater": "Théâtre",
+    "elective": "Option"
+  },
+  "teacher_titles": {
+    "mr": "M.",
+    "ms": "Mme"
+  },
+  "categories": {
+    "core": "Matière obligatoire",
+    "elective": "Matière à option",
+    "extra": "Matière complémentaire",
+    "mandatory": "Matière obligatoire",
+    "optional": "Matière à option",
+    "zk": "Matière complémentaire"
+  },
+  "types": {
+    "gk": "Cours de base (GK)",
+    "lk": "Cours avancé (LK)",
+    "zk": "Cours complémentaire (ZK)"
+  },
+  "type_abbreviations": {
+    "gk": "GK",
+    "lk": "LK",
+    "zk": "ZK"
+  },
+  "count": "Aucun cours | {count} cours | {count} cours",
+  "subject_list": {
+    "title": "Matières",
+    "empty": "Aucune matière",
+    "search": "Rechercher des matières",
+    "new": "Nouvelle matière"
+  },
+  "subject": {
+    "title": "Infos sur la matière",
+    "new": "Nouvelle matière",
+    "name": "Nom",
+    "custom_name": "Nom personnalisé",
+    "category": "Catégorie",
+    "appearance": "Apparence",
+    "dalton": "Matière Dalton",
+    "category_mismatch": "Cette matière est encore enregistrée comme « {category} », une catégorie de l’autre type de groupe. L’enregistrement la déplace dans la catégorie sélectionnée.",
+    "courses": "Cours",
+    "no_courses": "Aucun cours"
+  },
+  "course": {
+    "new": "Nouveau cours",
+    "edit": "Modifier le cours",
+    "name": "Nom du cours",
+    "type": "Type de cours",
+    "none": "Aucun",
+    "forced_zk": "Chaque cours d’une matière complémentaire est un ZK."
+  },
+  "setup": {
+    "title": "Choisis tes cours",
+    "description": "Sélectionne les cours que tu suis pour ne voir que ce qui te concerne. Tu peux modifier cela plus tard.",
+    "description_levels": "Sélectionne les cours que tu suis et laisse les autres non sélectionnés. Tu peux modifier cela plus tard.",
+    "description_lessons": "Sélectionne tes heures de cours dans l’emploi du temps. Lorsqu’il n’y a qu’un seul choix, il est déjà sélectionné.",
+    "sections": {
+      "mandatory": "Matières obligatoires",
+      "optional": "Matières à option",
+      "zk": "Cours complémentaires"
+    },
+    "all_selected": "Tous les cours sont sélectionnés",
+    "open_subjects": "Encore à choisir : {subjects}",
+    "none_offered": "Aucun cours à choisir"
+  },
+  "my_courses": {
+    "title": "Mes cours",
+    "description": "Tes cours déterminent les heures de cours, les tâches et les notes que tu vois."
+  },
+  "confirm_redo_setup": {
+    "title": "Refaire la configuration ?",
+    "description": "Ta sélection de cours est effacée et tu choisis de nouveau tes cours depuis le début."
+  },
+  "personalized_view": {
+    "notice": "Seuls tes cours sont affichés",
+    "help": {
+      "title": "Affichage personnalisé",
+      "description": "Certaines matières sont divisées en plusieurs cours, par exemple par niveau ou en option. L’affichage personnalisé montre uniquement les heures de cours, les tâches et les notes de tes cours.",
+      "sections": [
+        {
+          "title": "Tes cours",
+          "description": "Tu choisis tes cours quand tu rejoins un groupe. Modifie-les à tout moment dans les paramètres du groupe sous <strong>Mes cours</strong>."
+        },
+        {
+          "title": "Afficher tous les cours",
+          "description": "Règle <strong>Cours affichés</strong> sur <strong>Tous</strong> dans le menu de ton compte. Masquer cet avis laisse le filtre actif."
+        }
+      ]
+    }
+  },
+  "confirm_delete_subject": {
+    "title": "Supprimer la matière ?",
+    "description": "Les tâches et notes existantes conservent le nom de la matière."
+  },
+  "confirm_delete_course": {
+    "title": "Supprimer le cours ?",
+    "description": "Les heures de ce cours sont retirées de l’emploi du temps, et ses tâches et notes s’appliquent ensuite à toute la matière."
+  },
+  "actions": {
+    "redo_setup": "Refaire la configuration"
+  },
+  "errors": {
+    "load_subjects": "Impossible de charger les matières.",
+    "create_subject": "Impossible de créer la matière.",
+    "save_subject": "Impossible d’enregistrer la matière.",
+    "delete_subject": "Impossible de supprimer la matière.",
+    "create_course": "Impossible de créer le cours.",
+    "save_course": "Impossible d’enregistrer le cours.",
+    "delete_course": "Impossible de supprimer le cours.",
+    "name_taken": "Ce nom est déjà pris.",
+    "subject_in_use": "Cette matière est encore utilisée dans l’emploi du temps ou par des cours. Retire d’abord ses heures de cours et ses cours.",
+    "save": "Impossible d’enregistrer tes cours.",
+    "required_missing": "Sélectionne tous les cours obligatoires."
+  }
+}

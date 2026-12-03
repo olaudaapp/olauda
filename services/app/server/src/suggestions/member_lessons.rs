@@ -223,6 +223,9 @@ mod tests {
             name: LocalizedNameDto {
                 de: "Ferien".to_owned(),
                 en: "Holidays".to_owned(),
+                es: "Vacaciones".to_owned(),
+                fr: "Vacances".to_owned(),
+                tr: "Tatil".to_owned(),
             },
         }
     }

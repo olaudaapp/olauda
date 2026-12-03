@@ -1,0 +1,139 @@
+{
+  "subjects": {
+    "art": "Sanat",
+    "biology": "Biyoloji",
+    "chemistry": "Kimya",
+    "homeroom": "Sınıf saati",
+    "cs": "Bilişim",
+    "dalton": "Dalton",
+    "english": "İngilizce",
+    "enrichment": "Zenginleştirme",
+    "ethics": "Etik",
+    "french": "Fransızca",
+    "geography": "Coğrafya",
+    "german": "Almanca",
+    "history": "Tarih",
+    "latin": "Latince",
+    "math": "Matematik",
+    "music": "Müzik",
+    "pe": "Beden eğitimi",
+    "philosophy": "Felsefe",
+    "physics": "Fizik",
+    "politics": "Siyaset",
+    "religion": "Din kültürü",
+    "theater": "Tiyatro",
+    "elective": "Seçmeli"
+  },
+  "teacher_titles": {
+    "mr": "Bay",
+    "ms": "Bayan"
+  },
+  "categories": {
+    "core": "Zorunlu ders",
+    "elective": "Seçmeli ders",
+    "extra": "Ek ders",
+    "mandatory": "Zorunlu ders",
+    "optional": "Seçmeli ders",
+    "zk": "Ek ders"
+  },
+  "types": {
+    "gk": "Temel kurs (GK)",
+    "lk": "İleri kurs (LK)",
+    "zk": "Ek kurs (ZK)"
+  },
+  "type_abbreviations": {
+    "gk": "GK",
+    "lk": "LK",
+    "zk": "ZK"
+  },
+  "count": "Kurs yok | {count} kurs | {count} kurs",
+  "subject_list": {
+    "title": "Dersler",
+    "empty": "Ders yok",
+    "search": "Ders ara",
+    "new": "Yeni ders"
+  },
+  "subject": {
+    "title": "Ders bilgisi",
+    "new": "Yeni ders",
+    "name": "Ad",
+    "custom_name": "Özel ad",
+    "category": "Kategori",
+    "appearance": "Görünüm",
+    "dalton": "Dalton dersi",
+    "category_mismatch": "Bu ders hâlâ diğer grup türüne ait “{category}” kategorisinde kayıtlı. Kaydetmek onu seçili kategoriye taşır.",
+    "courses": "Kurslar",
+    "no_courses": "Kurs yok"
+  },
+  "course": {
+    "new": "Yeni kurs",
+    "edit": "Kursu düzenle",
+    "name": "Kurs adı",
+    "type": "Kurs türü",
+    "none": "Yok",
+    "forced_zk": "Bir ek dersin her kursu ZK olur."
+  },
+  "setup": {
+    "title": "Kurslarını seç",
+    "description": "Yalnızca seni ilgilendirenleri görmek için aldığın kursları seç. Bunu daha sonra değiştirebilirsin.",
+    "description_levels": "Aldığın kursları seç, diğerlerini boş bırak. Bunu daha sonra değiştirebilirsin.",
+    "description_lessons": "Ders programından kendi ders saatlerini seç. Tek seçenek varsa senin için otomatik seçilir.",
+    "sections": {
+      "mandatory": "Zorunlu dersler",
+      "optional": "Seçmeli dersler",
+      "zk": "Ek kurslar"
+    },
+    "all_selected": "Tüm kurslar seçildi",
+    "open_subjects": "Hâlâ eksik: {subjects}",
+    "none_offered": "Seçilecek kurs yok"
+  },
+  "my_courses": {
+    "title": "Kurslarım",
+    "description": "Kursların hangi ders saatlerini, görevleri ve notları göreceğini belirler."
+  },
+  "confirm_redo_setup": {
+    "title": "Kurulum yeniden yapılsın mı?",
+    "description": "Kurs seçimin temizlenir ve kurslarını baştan seçersin."
+  },
+  "personalized_view": {
+    "notice": "Yalnızca senin kursların gösteriliyor",
+    "help": {
+      "title": "Kişiselleştirilmiş görünüm",
+      "description": "Bazı dersler düzeylere göre veya seçmeli olarak birden fazla kursa ayrılır. Kişiselleştirilmiş görünüm yalnızca kendi kurslarının ders saatlerini, görevlerini ve notlarını gösterir.",
+      "sections": [
+        {
+          "title": "Kursların",
+          "description": "Kurslarını bir gruba katılırken seçersin. Bunları istediğin zaman grup ayarlarında <strong>Kurslarım</strong> altından değiştirebilirsin."
+        },
+        {
+          "title": "Tüm kursları gösterme",
+          "description": "Hesap menünde <strong>Gösterilen kurslar</strong> ayarını <strong>Tümü</strong> yap. Bu bildirimi gizlesen de filtre açık kalır."
+        }
+      ]
+    }
+  },
+  "confirm_delete_subject": {
+    "title": "Ders silinsin mi?",
+    "description": "Mevcut görevler ve notlar dersin adını korur."
+  },
+  "confirm_delete_course": {
+    "title": "Kurs silinsin mi?",
+    "description": "Kursun ders saatleri ders programından kaldırılır; görevleri ve notları ardından tüm ders için geçerli olur."
+  },
+  "actions": {
+    "redo_setup": "Kurulumu yeniden yap"
+  },
+  "errors": {
+    "load_subjects": "Dersler yüklenemedi.",
+    "create_subject": "Ders oluşturulamadı.",
+    "save_subject": "Ders kaydedilemedi.",
+    "delete_subject": "Ders silinemedi.",
+    "create_course": "Kurs oluşturulamadı.",
+    "save_course": "Kurs kaydedilemedi.",
+    "delete_course": "Kurs silinemedi.",
+    "name_taken": "Bu ad zaten kullanılıyor.",
+    "subject_in_use": "Bu ders hâlâ ders programında veya kurslarda kullanılıyor. Önce ders saatlerini ve kurslarını kaldır.",
+    "save": "Kursların kaydedilemedi.",
+    "required_missing": "Tüm zorunlu kursları seç."
+  }
+}

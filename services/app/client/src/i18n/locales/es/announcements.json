@@ -1,0 +1,31 @@
+{
+  "title": "Anuncios",
+  "empty": "Sin anuncios",
+  "important": "Importante",
+  "from_olauda": "De Olauda",
+  "form": {
+    "title": "Nuevo anuncio",
+    "text": {
+      "label": "Anuncio",
+      "placeholder": "¿Qué quieres anunciar?"
+    }
+  },
+  "confirm_delete": {
+    "title": "¿Eliminar anuncio?",
+    "description": "El anuncio desaparece para todos en el grupo."
+  },
+  "actions": {
+    "create": "Nuevo anuncio",
+    "acknowledge": "Entendido",
+    "dismiss_all": "Ocultar todos"
+  },
+  "errors": {
+    "text_missing": "Ingresa el anuncio.",
+    "publish": "No se pudo publicar el anuncio.",
+    "delete": "No se pudo eliminar el anuncio.",
+    "load": "No se pudieron cargar los anuncios."
+  },
+  "success": {
+    "publish": "Anuncio publicado."
+  }
+}

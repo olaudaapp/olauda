@@ -1,0 +1,31 @@
+{
+  "title": "Annonces",
+  "empty": "Aucune annonce",
+  "important": "Important",
+  "from_olauda": "De la part d’Olauda",
+  "form": {
+    "title": "Nouvelle annonce",
+    "text": {
+      "label": "Annonce",
+      "placeholder": "Que veux-tu annoncer ?"
+    }
+  },
+  "confirm_delete": {
+    "title": "Supprimer l’annonce ?",
+    "description": "L’annonce disparaît pour tout le monde dans le groupe."
+  },
+  "actions": {
+    "create": "Nouvelle annonce",
+    "acknowledge": "Compris",
+    "dismiss_all": "Tout masquer"
+  },
+  "errors": {
+    "text_missing": "Entre l’annonce.",
+    "publish": "Impossible de publier l’annonce.",
+    "delete": "Impossible de supprimer l’annonce.",
+    "load": "Impossible de charger les annonces."
+  },
+  "success": {
+    "publish": "Annonce publiée."
+  }
+}

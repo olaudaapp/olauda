@@ -210,7 +210,7 @@ export function useTaskForm(
   const formattedDueDate = computed(() => {
     try {
       if (!dueDate.value) return '';
-      return parseIsoDate(dueDate.value).toLocaleDateString();
+      return parseIsoDate(dueDate.value).toLocaleDateString(i18n.locale.value);
     } catch {
       return dueDate.value;
     }

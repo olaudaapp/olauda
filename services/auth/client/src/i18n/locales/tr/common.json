@@ -1,0 +1,23 @@
+{
+  "actions": {
+    "back": "Geri",
+    "cancel": "İptal",
+    "confirm": "Onayla",
+    "next": "İleri",
+    "retry": "Tekrar dene",
+    "copy": "Kopyala",
+    "download": "İndir",
+    "done": "Bitti"
+  },
+  "states": {
+    "loading": "Yükleniyor…",
+    "copied": "Kopyalandı"
+  },
+  "select": {
+    "placeholder": "Seç"
+  },
+  "notifications": "Bildirimler",
+  "errors": {
+    "rate_limited": "Çok fazla deneme yapıldı. Biraz bekle ve tekrar dene."
+  }
+}

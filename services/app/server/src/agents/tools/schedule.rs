@@ -307,6 +307,9 @@ fn localized(name: &crate::holidays::dto::LocalizedNameDto, locale: Locale) -> S
     match locale {
         Locale::De => name.de.clone(),
         Locale::En => name.en.clone(),
+        Locale::Es => name.es.clone(),
+        Locale::Fr => name.fr.clone(),
+        Locale::Tr => name.tr.clone(),
     }
 }
 

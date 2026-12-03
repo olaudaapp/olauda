@@ -1,0 +1,37 @@
+{
+  "sidebar": {
+    "actions": {
+      "collapse": "Contraer barra lateral",
+      "expand": "Expandir barra lateral",
+      "toggle": "Mostrar u ocultar barra lateral"
+    }
+  },
+  "tab_bar": {
+    "label": "Navegación principal",
+    "actions": {
+      "expand": "Mostrar pestañas"
+    }
+  },
+  "not_found": {
+    "title": "Página no encontrada",
+    "description": "Esta página no existe o ya no está disponible."
+  },
+  "connection": {
+    "offline": "Sin conexión a internet",
+    "online": "De nuevo en línea",
+    "unreachable": {
+      "title": "Olauda no responde",
+      "description": "Puede que se esté actualizando ahora mismo. Sigues con la sesión iniciada."
+    }
+  },
+  "legal": {
+    "label": "Legal",
+    "imprint": "Aviso legal",
+    "privacy": "Política de privacidad",
+    "terms": "Términos de uso"
+  },
+  "update_required": {
+    "title": "Actualización necesaria",
+    "description": "Esta versión de Olauda ya no es compatible. Actualiza la app para continuar."
+  }
+}

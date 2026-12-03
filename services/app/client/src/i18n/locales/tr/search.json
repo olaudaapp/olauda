@@ -1,0 +1,33 @@
+{
+  "title": "Ara",
+  "palette": {
+    "title": "Hızlı arama",
+    "placeholder": "Görev, sayfa ve daha fazlasını ara",
+    "pages": "Sayfalar",
+    "actions": "İşlemler",
+    "results": "Sonuçlar"
+  },
+  "placeholders": {
+    "group": "Grup ara",
+    "theme": "Bir tema seç",
+    "language": "Bir dil seç",
+    "personalization": "Hangi kursların gösterileceğini seç"
+  },
+  "descriptions": {
+    "toggle_sidebar": "Kenar çubuğunu göster veya gizle",
+    "create_task": "Grubun listesine bir görev ekle",
+    "create_note": "Derste işlenenleri kaydet",
+    "create_announcement": "Grubunda bir duyuru yayınla",
+    "switch_group": "Başka bir grubunu aç",
+    "invite": "Bu grup için davet bağlantısı paylaş",
+    "create_group": "Yeni bir grup oluştur ve başkalarını davet et",
+    "edit_courses": "Hangi kursları aldığını seç",
+    "personalization": "Yalnızca kendi kurslarını veya tüm kursları göster",
+    "theme": "Açık, koyu veya sisteminle uyumlu",
+    "language": "Uygulamanın dilini değiştir",
+    "change_password": "Hesabının şifresini değiştir",
+    "set_password": "Hesabına bir şifre ekle",
+    "delete_account": "Hesabını kalıcı olarak sil",
+    "sign_out": "Bu cihazda oturumu kapat"
+  }
+}

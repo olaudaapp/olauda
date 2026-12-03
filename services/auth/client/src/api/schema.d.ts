@@ -1646,7 +1646,7 @@ export interface components {
             email: string;
         };
         /** @enum {string} */
-        Locale: "de" | "en";
+        Locale: "de" | "en" | "es" | "fr" | "tr";
         LoginDto: {
             email: string;
             password: string;

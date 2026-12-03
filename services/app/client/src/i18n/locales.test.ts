@@ -2,6 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import de from '@/i18n/locales/de';
 import en from '@/i18n/locales/en';
+import es from '@/i18n/locales/es';
+import fr from '@/i18n/locales/fr';
+import tr from '@/i18n/locales/tr';
 
 type Messages = { [key: string]: string | Messages | unknown[] };
 
@@ -30,6 +33,18 @@ function leaves(messages: Messages, prefix = ''): Map<string, unknown> {
 
 const enLeaves = leaves(en);
 const deLeaves = leaves(de);
+const esLeaves = leaves(es);
+const frLeaves = leaves(fr);
+const trLeaves = leaves(tr);
+const otherLocales = [
+  ['de', deLeaves],
+  ['es', esLeaves],
+  ['fr', frLeaves],
+  ['tr', trLeaves],
+] as const;
+const allLocales = [['en', enLeaves], ...otherLocales] as const;
+type Language = (typeof allLocales)[number][0];
+
 const namespaces = Object.keys(en).join('|');
 const keyPattern = new RegExp(
   `['"\`]((?:${namespaces})\\.[\\w.-]+?)(\\$\\{|['"\`])`,
@@ -66,15 +81,22 @@ const placeholders = (text: unknown) =>
 
 describe('locales', () => {
   it('have the same keys in every language', () => {
-    expect([...deLeaves.keys()].sort()).toEqual([...enLeaves.keys()].sort());
+    const enKeys = [...enLeaves.keys()].sort();
+    for (const [language, map] of otherLocales) {
+      expect([...map.keys()].sort(), language).toEqual(enKeys);
+    }
   });
 
   it('use the same placeholders in every language', () => {
-    const mismatches = [...enLeaves].filter(
-      ([key, text]) =>
-        placeholders(text).join() !== placeholders(deLeaves.get(key)).join(),
-    );
-    expect(mismatches.map(([key]) => key)).toEqual([]);
+    const mismatches: string[] = [];
+    for (const [language, map] of otherLocales) {
+      for (const [key, text] of enLeaves) {
+        if (placeholders(text).join() !== placeholders(map.get(key)).join()) {
+          mismatches.push(`${language}:${key}`);
+        }
+      }
+    }
+    expect(mismatches).toEqual([]);
   });
 
   it('define every key the code uses', () => {
@@ -106,42 +128,79 @@ describe('locales', () => {
       name: string;
       en?: RegExp;
       de?: RegExp;
-      breaks?: (text: string, key: string) => boolean;
+      es?: RegExp;
+      fr?: RegExp;
+      tr?: RegExp;
+      breaks?: (text: string, key: string, language: Language) => boolean;
       skip?: (key: string) => boolean;
     };
-    const both = (pattern: RegExp) => ({ en: pattern, de: pattern });
     const rules: Rule[] = [
-      { name: 'no "please"', ...both(/\bplease\b|\bbitte\b/i) },
-      { name: 'no exclamation marks', ...both(/!/) },
+      {
+        name: 'no "please"',
+        en: /\bplease\b/i,
+        de: /\bbitte\b/i,
+        es: /(?<!\p{L})por favor(?!\p{L})/iu,
+        fr: /(?<!\p{L})(?:s’il (?:te|vous) plaît|veuillez)(?!\p{L})/iu,
+        tr: /(?<!\p{L})lütfen(?!\p{L})/iu,
+      },
+      {
+        name: 'no exclamation marks',
+        breaks: (text) => /[!¡]/.test(text),
+      },
       {
         name: 'no "Are you sure"',
-        ...both(/are you sure|bist du (dir )?sicher/i),
+        en: /are you sure/i,
+        de: /bist du (dir )?sicher/i,
+        es: /(?<!\p{L})(?:estás segur[oa]|segur[oa] (?:de )?que quieres)(?!\p{L})/iu,
+        fr: /(?<!\p{L})(?:es-tu|tu es|êtes-vous|vous êtes) sûre?s?(?!\p{L})/iu,
+        tr: /(?<!\p{L})emin misin(?:iz)?(?!\p{L})/iu,
       },
       {
         name: 'no abbreviations in running text',
-        ...both(/\be\.g\.|\betc\.|z\. ?B\.|\busw\./i),
+        en: /\be\.g\.|\betc\./i,
+        de: /z\. ?B\.|\busw\./i,
+        es: /(?<!\p{L})(?:p\.\s?ej\.|etc\.)/iu,
+        fr: /(?<!\p{L})(?:p\.\s?ex\.|par ex\.|etc\.)/iu,
+        tr: /(?<!\p{L})(?:ör\.|vb\.|vs\.)/iu,
       },
       {
         name: 'never "we"',
         en: /\b(we|us|our|we’re|we’ll|we’ve)\b/i,
         de: /\b(wir|uns|unser\w*)\b/i,
+        es: /(?<!\p{L})(?:nosotros|nosotras|nos|nuestr[oa]s?)(?!\p{L})/iu,
+        fr: /(?<!\p{L})(?:nous|notre|nos)(?!\p{L})/iu,
+        tr: /(?<!\p{L})biz(?:i|e|de|den|im\p{L}*)?(?!\p{L})/iu,
+      },
+      {
+        name: 'informal address only',
+        es: /(?<!\p{L})usted(?!\p{L})/iu,
+        fr: /(?<!\p{L})(?:vous|votre|vos)(?!\p{L})/iu,
+        tr: /(?<!\p{L})siz(?:i|e|de|den|in\p{L}*)?(?!\p{L})/iu,
       },
       { name: 'present tense', en: /\bwill\b|\bwon’t\b|’ll\b/i },
       {
         name: 'turn on or off, never enable or disable',
         en: /\b(enable|disable)/i,
         de: /\b(de)?aktivier/i,
+        es: /(?<!\p{L})(?:des)?habilit\p{L}*/iu,
+        tr: /(?<!\p{L})(?:etkinleştir\p{L}*|devre dışı)/iu,
       },
       {
         name: 'no system words',
         en: /\b(errors?|failed|servers?|tokens?|items?|invalid)\b/i,
         de: /\b(Fehler|fehlgeschlagen|Anfragen?|Server|Token|ungültig\w*)\b/i,
+        es: /(?<!\p{L})(?:error(?:es)?|fallid[oa]s?|fall[oó]|fallos|solicitud(?:es)?|servidor(?:es)?|tokens?|elementos?|inválid[oa]s?)(?!\p{L})/iu,
+        fr: /(?<!\p{L})(?:erreurs?|échoué(?:e?s)?|échecs?|requêtes?|serveurs?|jetons?|tokens?|éléments?|invalides?)(?!\p{L})/iu,
+        tr: /(?<!\p{L})(?:hata(?:lar|lı|sı|sız|yı|ya|da|dan)?|başarısız\p{L}*|[iİ]stek(?:ler\p{L}*|i|e|te|ten)?|[iİ]steğ\p{L}*|sunucu\p{L}*|belirte[çc](?:ler|i|in|e|te|ten)?|token\p{L}*|ö[ğg]e(?:ler\p{L}*|yi|ye|si|de|den)?|geçersiz\p{L}*)(?!\p{L})/iu,
         skip: isAdmin,
       },
       {
         name: 'device-neutral verbs',
         en: /\b(click|tap)/i,
         de: /\b(klick|tipp)/i,
+        es: /(?<!\p{L})(?:clics?|clicar|clique\p{L}*|puls(?:a|ar|e|ando)\p{L}*|presion(?:a|ar|e|ando)\p{L}*|toc(?:a|ar|ando)\p{L}*)(?!\p{L})/iu,
+        fr: /(?<!\p{L})(?:cliqu\p{L}*|clics?|tapot\p{L}*|appuy\p{L}*|appuie\p{L}*)(?!\p{L})/iu,
+        tr: /(?<!\p{L})(?:tıkla\p{L}*|dokun\p{L}*)(?!\p{L})/iu,
         skip: isGestureVariant,
       },
       {
@@ -160,24 +219,50 @@ describe('locales', () => {
       },
       {
         name: 'no "successfully" in messages',
-        breaks: (text, key) =>
-          isMessage(key) &&
-          /successfully|erfolgreich|failed|fehlgeschlagen/i.test(text),
+        en: /successfully|failed/i,
+        de: /erfolgreich|fehlgeschlagen/i,
+        es: /(?<!\p{L})(?:con éxito|exitos[oa]s?|exitosamente|fallid[oa]s?|fall[oó])(?!\p{L})/iu,
+        fr: /(?<!\p{L})(?:avec succès|réussi(?:e?s)?|échoué(?:e?s)?|échecs?)(?!\p{L})/iu,
+        tr: /(?<!\p{L})(?:başarıyla|başarılı\p{L}*|başarısız\p{L}*)(?!\p{L})/iu,
+        skip: (key) => !isMessage(key),
+      },
+      {
+        name: 'Spanish questions open with ¿',
+        breaks: (text, _key, language) =>
+          language === 'es' && text.includes('?') && !text.includes('¿'),
+      },
+      {
+        name: 'French non-breaking spaces before punctuation and inside guillemets',
+        breaks: (text, _key, language) => {
+          if (language !== 'fr') return false;
+          const stripped = text.replace(
+            /\b(?:https?:\/\/\S+|mailto:\S+|\d{1,2}:\d{2})\b/g,
+            '',
+          );
+          return (
+            /(?:^|[^\u00A0])[?;:]/.test(stripped) ||
+            /«(?!\u00A0)/.test(stripped) ||
+            /(?<!\u00A0)»/.test(stripped)
+          );
+        },
       },
     ];
 
     const broken: string[] = [];
-    for (const [language, leaves] of [
-      ['en', enLeaves],
-      ['de', deLeaves],
-    ] as const) {
+    for (const [language, leaves] of allLocales) {
       for (const [key, text] of leaves) {
         if (typeof text !== 'string' || key.startsWith('overview.taglines'))
           continue;
+        // JS `/iu` does not fold Turkish `İ` (U+0130) to `i`, so fold Turkish
+        // text explicitly before testing per-language regexes.
+        const target = language === 'tr' ? text.toLocaleLowerCase('tr') : text;
         for (const rule of rules) {
           if (rule.skip?.(key)) continue;
           const pattern = rule[language];
-          if ((pattern && pattern.test(text)) || rule.breaks?.(text, key)) {
+          if (
+            (pattern && pattern.test(target)) ||
+            rule.breaks?.(text, key, language)
+          ) {
             broken.push(`${rule.name} (${language}) ${key}: ${text}`);
           }
         }

@@ -1,0 +1,233 @@
+{
+  "menu": {
+    "label": "Menu du compte"
+  },
+  "settings": {
+    "title": "Paramètres du compte",
+    "description": "Préférences, sécurité et ton compte",
+    "language": "Langue",
+    "theme": {
+      "label": "Thème",
+      "options": {
+        "system": "Système",
+        "light": "Clair",
+        "dark": "Sombre"
+      }
+    },
+    "personalization": {
+      "label": "Cours affichés",
+      "description": "Affiche les heures de cours, les tâches et les notes de tes cours uniquement ou de tous les cours.",
+      "options": {
+        "mine": "Uniquement les miens",
+        "all": "Tous"
+      }
+    },
+    "general": {
+      "title": "Général",
+      "content": "Contenu"
+    },
+    "appearance": {
+      "title": "Apparence"
+    },
+    "overview": {
+      "title": "Résumé",
+      "header": "En-tête",
+      "tagline": {
+        "label": "Citation",
+        "description": "Affiche une citation sous la date."
+      },
+      "suggestions": {
+        "title": "Suggestions",
+        "show": {
+          "label": "Afficher les suggestions",
+          "description": "Affiche des suggestions d’après ton emploi du temps, par exemple pour demander s’il y a eu des devoirs à la maison pendant une heure de cours."
+        },
+        "reset": {
+          "description": "Les suggestions s’adaptent à tes réponses et se mettent en pause si tu les masques plusieurs fois de suite. Les réinitialiser les fait repartir à zéro dans chaque groupe."
+        }
+      }
+    },
+    "tasks": {
+      "title": "Tâches",
+      "list": "Liste",
+      "group_by_due_date": {
+        "label": "Regrouper par date limite",
+        "description": "Affiche les tâches sous des titres comme Aujourd’hui, Demain et Cette semaine."
+      },
+      "archive": "Archives",
+      "archive_checked": {
+        "label": "Archiver les tâches terminées",
+        "description": "Détermine quand les tâches terminées quittent la liste.",
+        "options": {
+          "always": "Tout de suite",
+          "afterDueDate": "À la date limite",
+          "never": "Jamais"
+        }
+      },
+      "archive_other_courses": {
+        "label": "Archiver les tâches des autres cours",
+        "description": "Déplace les tâches à faire des cours que tu ne suis pas dans les archives le lendemain de leur date limite."
+      }
+    },
+    "schedule": {
+      "title": "Emploi du temps",
+      "today": "Aujourd’hui",
+      "highlight_next_lesson": {
+        "label": "Mettre en évidence la prochaine heure de cours",
+        "description": "Met en évidence l’heure de cours en cours ou celle qui commence ensuite."
+      },
+      "now_marker": {
+        "label": "Repère de l’heure actuelle",
+        "description": "Affiche une ligne à l’heure actuelle dans l’emploi du temps du jour."
+      },
+      "now_marker_time": {
+        "label": "Indications de temps",
+        "description": "Détermine ce que les heures de cours, les pauses et les heures libres affichent pendant qu’elles sont en cours.",
+        "options": {
+          "remaining": "Temps restant",
+          "duration": "Durée"
+        }
+      },
+      "free_time": "Heures libres",
+      "include_breaks": {
+        "label": "Inclure les pauses dans les heures libres",
+        "description": "Regroupe les heures libres avec les pauses qui les entourent au lieu d’afficher les pauses séparément."
+      }
+    },
+    "security": {
+      "title": "Sécurité",
+      "description": "Mot de passe, authentification à deux facteurs et appareils"
+    },
+    "account": {
+      "title": "Compte",
+      "description": "Adresse e-mail, tes données et suppression du compte",
+      "email": "Adresse e-mail"
+    }
+  },
+  "password": {
+    "title": "Mot de passe",
+    "set": "Défini",
+    "not_set": "Non défini",
+    "description": "Permet de te connecter avec ton adresse e-mail.",
+    "description_unset": "Ton compte n’a pas encore de mot de passe. Définis-en un pour te connecter sans compte associé.",
+    "remove": {
+      "description": "Tu te connectes aussi avec une clé d’accès ou Google ? Sans mot de passe, personne ne peut le deviner ni le voler par hameçonnage."
+    },
+    "confirm_remove": {
+      "title": "Retirer le mot de passe ?",
+      "description": "Ensuite, tu te connectes uniquement avec une clé d’accès ou Google, et tous les autres appareils sont déconnectés. Tu peux définir un nouveau mot de passe à tout moment."
+    }
+  },
+  "last_used": "Dernière utilisation {date}",
+  "passkeys": {
+    "title": "Clés d’accès",
+    "description": "Connecte-toi avec ton empreinte digitale, ton visage ou le code de ton appareil plutôt qu’avec un mot de passe. Les clés d’accès résistent à l’hameçonnage et ne nécessitent pas de code à deux facteurs supplémentaire.",
+    "empty": "Aucune clé d’accès pour le moment.",
+    "added": "Ajoutée {date}",
+    "never_used": "Jamais utilisée",
+    "name": "Nom de la clé d’accès",
+    "confirm_remove": {
+      "title": "Retirer la clé d’accès ?",
+      "description": "Tu ne peux plus te connecter avec « {name} ». Ensuite, tu peux aussi la supprimer de ton appareil ou de ton gestionnaire de mots de passe."
+    }
+  },
+  "two_factor": {
+    "title": "Authentification à deux facteurs",
+    "description": "Protège ton compte avec un code issu d’une application d’authentification, par exemple Google Authenticator, en plus de ton mot de passe.",
+    "on": "Activée",
+    "off": "Désactivée",
+    "confirm_turn_off": {
+      "title": "Désactiver l’authentification à deux facteurs ?",
+      "description": "Ton compte est alors moins sécurisé. Tes codes de récupération ne fonctionnent plus et tous les autres appareils sont déconnectés."
+    }
+  },
+  "recovery_codes": {
+    "remaining": "Il ne te reste plus aucun code de récupération. Crées-en de nouveaux pour pouvoir te connecter sans application d’authentification. | Il te reste un code de récupération. | Il te reste {count} codes de récupération."
+  },
+  "connected_accounts": {
+    "title": "Comptes associés",
+    "description": "Connecte-toi avec un compte associé plutôt qu’avec ton mot de passe."
+  },
+  "ai_assistants": {
+    "title": "Assistants IA",
+    "description": "Les assistants comme Claude peuvent lire tes groupes, tâches, notes, emplois du temps et annonces et, si tu l’autorises, ajouter et modifier des tâches et des notes et cocher des tâches. Pour en connecter un, ajoute Olauda dans l’assistant comme connecteur avec ce lien.",
+    "connector_link": "Lien du connecteur",
+    "access": {
+      "read": "Peut lire",
+      "write": "Peut lire et modifier"
+    },
+    "empty": "Aucun assistant connecté.",
+    "confirm_disconnect": {
+      "title": "Déconnecter {name} ?",
+      "description": "{name} perd immédiatement l’accès à tes groupes. Tu peux le reconnecter plus tard."
+    }
+  },
+  "sessions": {
+    "title": "Où tu es connecté",
+    "description": "Déconnecte tout appareil que tu ne reconnais pas.",
+    "device": "{browser} sur {os}",
+    "unknown_browser": "Navigateur inconnu",
+    "unknown_os": "Système inconnu",
+    "unknown_location": "Lieu inconnu",
+    "this_device": "Cet appareil",
+    "confirm_sign_out": {
+      "title": "Déconnecter l’appareil ?",
+      "description": "Cela déconnecte {browser} sur {os}."
+    },
+    "confirm_sign_out_others": {
+      "title": "Déconnecter tous les autres appareils ?",
+      "description": "Cet appareil reste connecté."
+    }
+  },
+  "data_export": {
+    "title": "Tes données",
+    "description": "Télécharge une copie de toutes les informations enregistrées pour ton compte, des groupes et contenus jusqu’à la sécurité et l’activité (art. 15 et 20 du RGPD). Le fichier ZIP est lisible par machine et contient des informations personnelles ; conserve-le en lieu sûr."
+  },
+  "danger_zone": "La suppression de ton compte est définitive et irréversible.",
+  "delete": {
+    "title": "Supprimer le compte ?",
+    "warning": "Supprimer définitivement ton compte ?",
+    "description": "Ton compte et tes paramètres sont définitivement supprimés. Les tâches, notes et annonces que tu as créées restent dans leurs groupes sans ton nom, et tu ne peux plus les modifier ni les supprimer. Supprime-les d’abord si tu veux qu’elles disparaissent.",
+    "confirm": "Je comprends que la suppression de mon compte est définitive."
+  },
+  "actions": {
+    "change_password": "Modifier le mot de passe",
+    "set_password": "Définir un mot de passe",
+    "remove_password": "Retirer le mot de passe",
+    "add_passkey": "Ajouter une clé d’accès",
+    "regenerate_recovery_codes": "Créer de nouveaux codes de récupération",
+    "link": "Associer",
+    "unlink": "Dissocier",
+    "sign_out_device": "Déconnecter l’appareil",
+    "sign_out_others": "Déconnecter les autres appareils",
+    "export_data": "Exporter les données",
+    "delete": "Supprimer le compte",
+    "disconnect_assistant": "Déconnecter",
+    "reset_suggestions": "Réinitialiser les suggestions"
+  },
+  "errors": {
+    "save_setting": "Impossible d’enregistrer le paramètre.",
+    "remove_password": "Impossible de retirer le mot de passe.",
+    "load_two_factor": "Impossible de charger l’état de l’authentification à deux facteurs.",
+    "turn_off_two_factor": "Impossible de désactiver l’authentification à deux facteurs.",
+    "load_passkeys": "Impossible de charger tes clés d’accès.",
+    "rename_passkey": "Impossible de renommer la clé d’accès.",
+    "remove_passkey": "Impossible de retirer la clé d’accès.",
+    "load_sessions": "Impossible de charger tes appareils connectés.",
+    "load_connected_accounts": "Impossible de charger tes comptes associés.",
+    "unlink_google": "Impossible de dissocier le compte Google.",
+    "sign_out_device": "Impossible de déconnecter l’appareil.",
+    "sign_out_others": "Impossible de déconnecter les autres appareils.",
+    "export_data": "Impossible d’exporter tes données.",
+    "delete": "Impossible de supprimer ton compte.",
+    "start_change": "Impossible de démarrer la modification.",
+    "load_assistants": "Impossible de charger tes assistants IA.",
+    "disconnect_assistant": "Impossible de déconnecter l’assistant.",
+    "reset_suggestions": "Impossible de réinitialiser les suggestions."
+  },
+  "success": {
+    "delete": "Compte supprimé.",
+    "save_password": "Mot de passe enregistré.",
+    "reset_suggestions": "Suggestions réinitialisées."
+  }
+}

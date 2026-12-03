@@ -1,0 +1,65 @@
+{
+  "actions": {
+    "add": "Ajouter",
+    "back": "Retour",
+    "cancel": "Annuler",
+    "clear": "Effacer",
+    "confirm": "Confirmer",
+    "continue": "Continuer",
+    "copy_link": "Copier le lien",
+    "create": "Créer",
+    "delete": "Supprimer",
+    "discard": "Ignorer",
+    "done": "Terminé",
+    "download": "Télécharger",
+    "edit": "Modifier",
+    "hide_notice": "Masquer l’avis",
+    "leave": "Quitter",
+    "learn_more": "En savoir plus",
+    "load_more": "Charger plus",
+    "more": "Plus",
+    "next_month": "Mois suivant",
+    "previous_month": "Mois précédent",
+    "refresh": "Actualiser",
+    "remove": "Retirer",
+    "rename": "Renommer",
+    "retry": "Réessayer",
+    "save": "Enregistrer",
+    "skip": "Passer",
+    "turn_off": "Désactiver",
+    "turn_on": "Activer"
+  },
+  "states": {
+    "loading": "Chargement…",
+    "saving": "Enregistrement…"
+  },
+  "select": {
+    "placeholder": "Sélectionner",
+    "other": "Autre"
+  },
+  "unknown": "Inconnu",
+  "just_now": "À l’instant",
+  "search": {
+    "empty": {
+      "title": "Aucun résultat pour « {query} »",
+      "description": "Vérifie l’orthographe ou lance une nouvelle recherche."
+    }
+  },
+  "confirm_discard": {
+    "title": "Ignorer les modifications ?",
+    "description": "Ce que tu as entré est perdu."
+  },
+  "danger_zone": "Zone de danger",
+  "notifications": "Notifications",
+  "preview": "Aperçu",
+  "profile_picture": "Photo de profil",
+  "errors": {
+    "rate_limited": "Trop de tentatives. Attends un instant et réessaie.",
+    "too_many_uploads": "Trop de fichiers importés. Réessaie plus tard.",
+    "copy_link": "Impossible de copier le lien.",
+    "check_connection": "Vérifie ta connexion et réessaie."
+  },
+  "success": {
+    "copy_link": "Lien copié."
+  }
+}

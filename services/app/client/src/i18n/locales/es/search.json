@@ -1,0 +1,33 @@
+{
+  "title": "Buscar",
+  "palette": {
+    "title": "Búsqueda rápida",
+    "placeholder": "Buscar tareas, páginas y más",
+    "pages": "Páginas",
+    "actions": "Acciones",
+    "results": "Resultados"
+  },
+  "placeholders": {
+    "group": "Buscar grupos",
+    "theme": "Elegir un tema",
+    "language": "Elegir un idioma",
+    "personalization": "Elegir qué cursos mostrar"
+  },
+  "descriptions": {
+    "toggle_sidebar": "Mostrar u ocultar la barra lateral",
+    "create_task": "Agregar una tarea a la lista del grupo",
+    "create_note": "Anotar lo que se vio en clase",
+    "create_announcement": "Publicar un anuncio en tu grupo",
+    "switch_group": "Abrir otro de tus grupos",
+    "invite": "Compartir un enlace de invitación para este grupo",
+    "create_group": "Crear un grupo nuevo e invitar a otros",
+    "edit_courses": "Elegir tus cursos",
+    "personalization": "Mostrar solo tus cursos o todos los cursos",
+    "theme": "Claro, oscuro o según tu sistema",
+    "language": "Cambiar el idioma de la app",
+    "change_password": "Cambiar la contraseña de tu cuenta",
+    "set_password": "Agregar una contraseña a tu cuenta",
+    "delete_account": "Eliminar tu cuenta de forma permanente",
+    "sign_out": "Cerrar sesión en este dispositivo"
+  }
+}

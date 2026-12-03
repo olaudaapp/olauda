@@ -15,6 +15,9 @@ use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
 
 const NOTICE_DE: &str = include_str!("notice_de.txt");
 const NOTICE_EN: &str = include_str!("notice_en.txt");
+const NOTICE_ES: &str = include_str!("notice_es.txt");
+const NOTICE_FR: &str = include_str!("notice_fr.txt");
+const NOTICE_TR: &str = include_str!("notice_tr.txt");
 const DATA_FILE: &str = "data.json";
 
 pub fn file_name(exported_at: DateTime<Utc>) -> String {
@@ -58,6 +61,9 @@ fn notice_for(locale: Locale) -> (&'static str, &'static str) {
     match locale {
         Locale::De => ("LIESMICH.txt", NOTICE_DE),
         Locale::En => ("README.txt", NOTICE_EN),
+        Locale::Es => ("LEEME.txt", NOTICE_ES),
+        Locale::Fr => ("LISEZMOI.txt", NOTICE_FR),
+        Locale::Tr => ("BENIOKU.txt", NOTICE_TR),
     }
 }
 
@@ -91,9 +97,10 @@ mod tests {
     }
 
     #[test]
-    fn both_notices_fill_every_placeholder() {
-        for locale in [Locale::De, Locale::En] {
-            let (_, notice) = notice_for(locale);
+    fn every_notice_fills_every_placeholder() {
+        for locale in [Locale::De, Locale::En, Locale::Es, Locale::Fr, Locale::Tr] {
+            let (name, notice) = notice_for(locale);
+            assert!(notice.contains(name), "{locale:?} notice omits {name}");
             assert!(notice.contains("{exported_at}") && notice.contains("{email}"));
 
             let filled = notice.replace("{exported_at}", "").replace("{email}", "");
@@ -194,11 +201,22 @@ mod tests {
     }
 
     #[test]
-    fn english_speakers_get_an_english_notice() {
-        let bytes = write_archive(&export_in("en")).unwrap();
-        let archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
+    fn each_language_gets_its_own_notice() {
+        for (language, expected_name) in [
+            ("de", "LIESMICH.txt"),
+            ("en", "README.txt"),
+            ("es", "LEEME.txt"),
+            ("fr", "LISEZMOI.txt"),
+            ("tr", "BENIOKU.txt"),
+        ] {
+            let bytes = write_archive(&export_in(language)).unwrap();
+            let archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
 
-        assert!(archive.file_names().any(|name| name == "README.txt"));
-        assert!(!archive.file_names().any(|name| name == "LIESMICH.txt"));
+            assert!(
+                archive.file_names().any(|name| name == expected_name),
+                "{language} missing {expected_name}"
+            );
+            assert_eq!(archive.len(), 2, "{language} archive entry count");
+        }
     }
 }

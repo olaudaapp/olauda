@@ -3132,11 +3132,14 @@ export interface components {
             email: string;
         };
         /** @enum {string} */
-        Locale: "de" | "en";
+        Locale: "de" | "en" | "es" | "fr" | "tr";
         /** @description A name in each language the app speaks; a place without one keeps its own. */
         LocalizedNameDto: {
             de: string;
             en: string;
+            es: string;
+            fr: string;
+            tr: string;
         };
         LogoutDto: {
             /**

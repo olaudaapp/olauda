@@ -1,0 +1,236 @@
+{
+  "list": {
+    "title": "Tareas",
+    "description": "Trabajos y exámenes"
+  },
+  "count": "{count} tarea | {count} tareas",
+  "open_count": "Sin trabajos pendientes | {count} trabajo pendiente | {count} trabajos pendientes",
+  "open_count_short": "{count} por hacer",
+  "exam_count": "Examen | {count} exámenes",
+  "categories": {
+    "assignment": "Trabajo",
+    "exam": "Examen"
+  },
+  "types": {
+    "homework": "Deberes",
+    "dalton": "Dalton",
+    "project": "Proyecto",
+    "submission": "Entrega",
+    "preparation": "Preparación",
+    "written_exam": "Examen escrito",
+    "test": "Prueba",
+    "oral_exam": "Examen oral",
+    "presentation": "Exposición",
+    "practical_exam": "Examen práctico"
+  },
+  "sections": {
+    "pinned": "Fijadas",
+    "unpinned": "Otras tareas",
+    "last_week": "Semana pasada",
+    "yesterday": "Ayer",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "this_week": "Esta semana",
+    "next_week": "Próxima semana",
+    "later_this_month": "Más adelante este mes"
+  },
+  "filters": {
+    "title": "Filtro",
+    "title_active": "Filtro (activo)",
+    "categories": {
+      "all": "Todas las categorías",
+      "assignment": "Trabajos",
+      "exam": "Exámenes"
+    },
+    "all_types": "Todos los tipos",
+    "all_subjects": "Todas las materias",
+    "archive": "Archivo",
+    "hide_completed": "Ocultar completadas"
+  },
+  "fields": {
+    "title": "Título",
+    "category": "Categoría",
+    "type": "Tipo",
+    "subject": "Materia",
+    "custom_subject": "Materia personalizada",
+    "course": "Curso",
+    "due_date": "Fecha de entrega",
+    "date": "Fecha",
+    "time": "Hora",
+    "earliest_date": "Fecha más temprana",
+    "latest_date": "Fecha más tardía",
+    "individual_dates": "Fechas individuales",
+    "in_class": "En clase",
+    "length": "Duración",
+    "description": "Descripción",
+    "files": "Archivos"
+  },
+  "form": {
+    "new": "Nueva tarea",
+    "edit": "Editar tarea"
+  },
+  "timing": {
+    "options": {
+      "lesson": "En clase",
+      "period": "Hora de clase",
+      "other_period": "Otra hora de clase",
+      "deadline": "Fecha límite",
+      "time": "Hora",
+      "other_time": "Otra hora",
+      "no_length": "Sin especificar"
+    }
+  },
+  "empty": {
+    "title": "Sin tareas",
+    "description": "Las tareas que agregues aparecen aquí.",
+    "description_read_only": "Las tareas agregadas al grupo aparecen aquí.",
+    "description_filtered": "No hay tareas en la vista actual. Cambia los filtros o agrega una tarea.",
+    "description_filtered_read_only": "No hay tareas en la vista actual. Cambia los filtros."
+  },
+  "not_found": {
+    "title": "Tarea no encontrada",
+    "description": "Esta tarea se eliminó o ya no está disponible."
+  },
+  "drop_files": "Suelta para adjuntar archivos",
+  "info": {
+    "title": "Información de la tarea",
+    "created": "Creada",
+    "edited": "Última edición",
+    "created_by": "Creada por",
+    "not_edited": "Sin editar"
+  },
+  "report": {
+    "title": "¿Reportar tarea?",
+    "reason": {
+      "label": "Motivo (opcional)",
+      "placeholder": "Describe el problema"
+    },
+    "help": {
+      "title": "Acerca de los reportes",
+      "description": "Cada reporte se revisa y se quita el contenido que incumple los términos de uso o la ley. El motivo es opcional, pero ayuda cuando el problema no es evidente."
+    }
+  },
+  "remark": {
+    "title": "Observación",
+    "placeholder": "Agregar una observación"
+  },
+  "files": {
+    "document": "Documento",
+    "uploading": "Subiendo archivos",
+    "preview_unavailable": "Vista previa no disponible",
+    "converting": "Preparando la vista previa",
+    "page": "Página {page}",
+    "pages_omitted": "Solo se muestra la primera página. Descarga el archivo para ver el resto. | Solo se muestran las primeras {count} páginas. Descarga el archivo para ver el resto."
+  },
+  "confirm_duplicate": {
+    "title": "¿La tarea ya existe?",
+    "description": "Ya hay un trabajo de {subject} para el {date}. ¿Podría ser la misma tarea?",
+    "description_with_type": "Ya hay un trabajo del tipo “{type}” de {subject} para el {date}. ¿Podría ser la misma tarea?",
+    "description_exam": "Ya hay un examen de {subject} para el {date}. ¿Podría ser la misma tarea?"
+  },
+  "confirm_delete": {
+    "title": "¿Eliminar tarea?",
+    "description": "La tarea y todos sus archivos se eliminan de forma permanente."
+  },
+  "confirm_delete_remark": {
+    "title": "¿Eliminar observación?",
+    "description": "La observación se elimina de forma permanente."
+  },
+  "confirm_delete_file": {
+    "title": "¿Eliminar archivo?",
+    "description": "El archivo se elimina de forma permanente."
+  },
+  "help": {
+    "title": "Acerca de las tareas",
+    "description": "Lleva al día todo lo del colegio, junto con tu grupo.",
+    "sections": [
+      {
+        "title": "Tareas",
+        "description": "Todos en tu grupo pueden agregar trabajos y exámenes, a menos que los permisos del grupo indiquen otra cosa. Todos los miembros ven cada tarea para organizarse juntos."
+      },
+      {
+        "title": "Agregar tareas",
+        "description": "Selecciona <strong>+</strong>, elige trabajo o examen e ingresa un título, materia y fecha. También puedes elegir un tipo, agregar una descripción o adjuntar archivos como fotos de la pizarra, soluciones o resúmenes. Se admiten imágenes, PDF y archivos de Office."
+      },
+      {
+        "title": "Agregar archivos",
+        "description": {
+          "mouse": "Puedes agregar archivos a cualquier tarea, incluso si no puedes editarla: ábrela y elige <strong>Agregar archivos</strong> en su menú. Para quitar un archivo que agregaste, haz clic derecho sobre él y elige <strong>Eliminar</strong>.",
+          "touch": "Puedes agregar archivos a cualquier tarea, incluso si no puedes editarla: ábrela y elige <strong>Agregar archivos</strong> en su menú. Para quitar un archivo que agregaste, mantén presionado sobre él y elige <strong>Eliminar</strong>."
+        }
+      },
+      {
+        "title": "Tareas completadas",
+        "description": "Marca como completado lo que ya hiciste. Tu progreso se guarda en tu cuenta. Activa <strong>Ocultar completadas</strong> para ver solo lo pendiente."
+      },
+      {
+        "title": "Cursos personalizados",
+        "description": "Si guardaste qué cursos llevas, las tareas de otros cursos se ocultan. Cambia tus cursos en la configuración del grupo, en <strong>Mis cursos</strong>, o muestra todas las tareas con <strong>Cursos mostrados</strong> en el menú de tu cuenta."
+      },
+      {
+        "title": "Archivo",
+        "description": "Las tareas completadas pasan al archivo según lo que elegiste en la configuración de tu cuenta; las tareas fijadas permanecen. Activa el filtro <strong>Archivo</strong> para encontrarlas, o elige <strong>Archivar</strong> y <strong>Desarchivar</strong> en el menú de una tarea. Esto solo afecta tu propia vista."
+      }
+    ]
+  },
+  "actions": {
+    "create": "Nueva tarea",
+    "add_remark": "Agregar observación",
+    "add_files": "Agregar archivos",
+    "pin": "Fijar",
+    "unpin": "Desfijar",
+    "archive": "Archivar",
+    "unarchive": "Desarchivar",
+    "share": "Compartir",
+    "info": "Información",
+    "report": "Reportar",
+    "report_task": "Reportar tarea",
+    "reset_filters": "Restablecer filtros",
+    "show_all": "Mostrar todas las tareas",
+    "show_dalton": "Mostrar tareas Dalton",
+    "view_existing": "Ver tarea existente",
+    "create_anyway": "Crear de todas formas"
+  },
+  "dalton_lesson": {
+    "title": "Encontrar trabajo Dalton",
+    "description_upcoming": "Dalton empieza en {count} minuto. | Dalton empieza en {count} minutos.",
+    "description_running": "{count} minuto para que termine la clase. | {count} minutos para que termine la clase."
+  },
+  "errors": {
+    "load": "No se pudieron cargar las tareas.",
+    "load_task": "No se pudo cargar la tarea.",
+    "save": "No se pudo guardar la tarea.",
+    "save_status": "No se pudo guardar el estado.",
+    "delete": "No se pudo eliminar la tarea.",
+    "report": "No se pudo reportar la tarea.",
+    "save_remark": "No se pudo guardar la observación.",
+    "delete_remark": "No se pudo eliminar la observación.",
+    "upload_files": "No se pudieron subir los archivos.",
+    "upload_files_partial": "Solo se pudo subir una parte de los archivos ({uploaded} de {total}).",
+    "upload_files_partial_quota": "Solo se pudo subir una parte de los archivos ({uploaded} de {total}). Sube el resto más tarde.",
+    "delete_file": "No se pudo eliminar el archivo.",
+    "title_missing": "Ingresa un título.",
+    "title_too_long": "El título puede tener como máximo {max} caracteres.",
+    "description_too_long": "La descripción puede tener como máximo {max} caracteres.",
+    "course_missing": "Selecciona un curso.",
+    "custom_subject_missing": "Ingresa una materia.",
+    "custom_subject_too_long": "La materia puede tener como máximo {max} caracteres.",
+    "due_date_too_early": "La fecha de entrega está demasiado lejos en el pasado.",
+    "due_date_too_late": "La fecha de entrega está demasiado lejos en el futuro.",
+    "date_too_early": "La fecha está demasiado lejos en el pasado.",
+    "date_too_late": "La fecha está demasiado lejos en el futuro.",
+    "latest_date_too_early": "La fecha más tardía no puede ser anterior a la más temprana.",
+    "file_too_large": "“{name}” es demasiado grande. Los archivos pueden pesar como máximo {max} MB. No se subió nada.",
+    "file_unsupported": "Este tipo de archivo no se puede subir. Usa imágenes, PDF o archivos de Word, PowerPoint o Excel.",
+    "upload_unavailable": "Un archivo ya no está disponible. Agrégalo de nuevo.",
+    "own_quota_reached": "Ya agregaste el máximo de {max} archivos a esta tarea.",
+    "own_quota_exceeded": "Demasiados archivos. Puedes agregar {remaining} más a esta tarea, hasta un máximo de {max}. No se subió nada.",
+    "task_quota_reached": "Esta tarea ya tiene el máximo de {max} archivos.",
+    "task_quota_exceeded": "Demasiados archivos. Esta tarea tiene espacio para {remaining} más, hasta un máximo de {max}. No se subió nada.",
+    "category_quota_exceeded": "Las tareas de esta categoría pueden tener como máximo {max} archivos. Quita los sobrantes."
+  },
+  "success": {
+    "create": "Tarea agregada.",
+    "report": "Tarea reportada."
+  }
+}

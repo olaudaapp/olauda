@@ -12,7 +12,7 @@ const place = (
   children: HolidaySubdivisionDto[] = [],
 ): HolidaySubdivisionDto => ({
   code,
-  name: { de: code, en: code },
+  name: { de: code, en: code, es: code, fr: code, tr: code },
   category: null,
   children,
 });
@@ -74,7 +74,13 @@ describe('same holiday region', () => {
 describe('holiday region name', () => {
   const switzerland = {
     code: 'CH',
-    name: { de: 'Schweiz', en: 'Switzerland' },
+    name: {
+      de: 'Schweiz',
+      en: 'Switzerland',
+      es: 'Suiza',
+      fr: 'Suisse',
+      tr: 'İsviçre',
+    },
   };
   it('names the deepest subdivision first', () => {
     expect(

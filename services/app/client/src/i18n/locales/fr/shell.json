@@ -1,0 +1,37 @@
+{
+  "sidebar": {
+    "actions": {
+      "collapse": "Réduire la barre latérale",
+      "expand": "Déplier la barre latérale",
+      "toggle": "Afficher ou masquer la barre latérale"
+    }
+  },
+  "tab_bar": {
+    "label": "Navigation principale",
+    "actions": {
+      "expand": "Afficher les onglets"
+    }
+  },
+  "not_found": {
+    "title": "Page introuvable",
+    "description": "Cette page n’existe pas ou n’est plus disponible."
+  },
+  "connection": {
+    "offline": "Aucune connexion Internet",
+    "online": "De nouveau en ligne",
+    "unreachable": {
+      "title": "Olauda ne répond pas",
+      "description": "Une mise à jour est peut-être en cours. Tu restes connecté."
+    }
+  },
+  "legal": {
+    "label": "Informations légales",
+    "imprint": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d’utilisation"
+  },
+  "update_required": {
+    "title": "Mise à jour requise",
+    "description": "Cette version d’Olauda n’est plus prise en charge. Mets à jour l’application pour continuer."
+  }
+}

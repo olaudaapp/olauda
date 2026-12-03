@@ -1,0 +1,236 @@
+{
+  "list": {
+    "title": "Görevler",
+    "description": "Ödevler ve sınavlar"
+  },
+  "count": "{count} görev | {count} görev",
+  "open_count": "Bekleyen ödev yok | {count} bekleyen ödev | {count} bekleyen ödev",
+  "open_count_short": "{count} bekleyen",
+  "exam_count": "Sınav | {count} sınav",
+  "categories": {
+    "assignment": "Ödev",
+    "exam": "Sınav"
+  },
+  "types": {
+    "homework": "Ev ödevi",
+    "dalton": "Dalton",
+    "project": "Proje",
+    "submission": "Teslim",
+    "preparation": "Hazırlık",
+    "written_exam": "Yazılı sınav",
+    "test": "Test",
+    "oral_exam": "Sözlü sınav",
+    "presentation": "Sunum",
+    "practical_exam": "Uygulamalı sınav"
+  },
+  "sections": {
+    "pinned": "Sabitlenenler",
+    "unpinned": "Diğer görevler",
+    "last_week": "Geçen hafta",
+    "yesterday": "Dün",
+    "today": "Bugün",
+    "tomorrow": "Yarın",
+    "this_week": "Bu hafta",
+    "next_week": "Gelecek hafta",
+    "later_this_month": "Bu ay içinde"
+  },
+  "filters": {
+    "title": "Filtrele",
+    "title_active": "Filtre (açık)",
+    "categories": {
+      "all": "Tüm kategoriler",
+      "assignment": "Ödevler",
+      "exam": "Sınavlar"
+    },
+    "all_types": "Tüm türler",
+    "all_subjects": "Tüm dersler",
+    "archive": "Arşiv",
+    "hide_completed": "Tamamlananları gizle"
+  },
+  "fields": {
+    "title": "Başlık",
+    "category": "Kategori",
+    "type": "Tür",
+    "subject": "Ders",
+    "custom_subject": "Özel ders",
+    "course": "Kurs",
+    "due_date": "Teslim tarihi",
+    "date": "Tarih",
+    "time": "Saat",
+    "earliest_date": "En erken tarih",
+    "latest_date": "En geç tarih",
+    "individual_dates": "Bireysel tarihler",
+    "in_class": "Derste",
+    "length": "Süre",
+    "description": "Açıklama",
+    "files": "Dosyalar"
+  },
+  "form": {
+    "new": "Yeni görev",
+    "edit": "Görevi düzenle"
+  },
+  "timing": {
+    "options": {
+      "lesson": "Derste",
+      "period": "Ders saati",
+      "other_period": "Başka ders saati",
+      "deadline": "Son tarih",
+      "time": "Saat",
+      "other_time": "Başka saat",
+      "no_length": "Belirtilmedi"
+    }
+  },
+  "empty": {
+    "title": "Görev yok",
+    "description": "Eklediğin görevler burada görünür.",
+    "description_read_only": "Gruba eklenen görevler burada görünür.",
+    "description_filtered": "Mevcut görünümle eşleşen görev yok. Filtreleri değiştir veya bir görev ekle.",
+    "description_filtered_read_only": "Mevcut görünümle eşleşen görev yok. Filtreleri değiştir."
+  },
+  "not_found": {
+    "title": "Görev bulunamadı",
+    "description": "Bu görev silinmiş veya artık kullanılamıyor."
+  },
+  "drop_files": "Dosya eklemek için bırak",
+  "info": {
+    "title": "Görev bilgisi",
+    "created": "Oluşturuldu",
+    "edited": "Son düzenleme",
+    "created_by": "Oluşturan",
+    "not_edited": "Düzenlenmedi"
+  },
+  "report": {
+    "title": "Görev bildirilsin mi?",
+    "reason": {
+      "label": "Neden (zorunlu değil)",
+      "placeholder": "Sorunu açıkla"
+    },
+    "help": {
+      "title": "Bildirme hakkında",
+      "description": "Her bildirim incelenir ve kullanım koşullarını veya yasaları ihlal eden içerikler kaldırılır. Neden belirtmek zorunlu değildir ancak sorun açık değilse yardımcı olur."
+    }
+  },
+  "remark": {
+    "title": "Ek açıklama",
+    "placeholder": "Ek açıklama ekle"
+  },
+  "files": {
+    "document": "Belge",
+    "uploading": "Dosyalar yükleniyor",
+    "preview_unavailable": "Önizleme kullanılamıyor",
+    "converting": "Önizleme hazırlanıyor",
+    "page": "Sayfa {page}",
+    "pages_omitted": "Yalnızca ilk sayfa gösteriliyor. Kalanını görmek için dosyayı indir. | Yalnızca ilk {count} sayfa gösteriliyor. Kalanını görmek için dosyayı indir."
+  },
+  "confirm_duplicate": {
+    "title": "Görev zaten var mı?",
+    "description": "{date} tarihinde {subject} için zaten bir ödev var. Bu aynı görev olabilir mi?",
+    "description_with_type": "{date} tarihinde {subject} için “{type}” türünde zaten bir ödev var. Bu aynı görev olabilir mi?",
+    "description_exam": "{date} tarihinde {subject} için zaten bir sınav var. Bu aynı görev olabilir mi?"
+  },
+  "confirm_delete": {
+    "title": "Görev silinsin mi?",
+    "description": "Görev ve tüm dosyaları kalıcı olarak silinir."
+  },
+  "confirm_delete_remark": {
+    "title": "Ek açıklama silinsin mi?",
+    "description": "Ek açıklama kalıcı olarak silinir."
+  },
+  "confirm_delete_file": {
+    "title": "Dosya silinsin mi?",
+    "description": "Dosya kalıcı olarak silinir."
+  },
+  "help": {
+    "title": "Görevler hakkında",
+    "description": "Okul için her şeyi grubunla birlikte takip et.",
+    "sections": [
+      {
+        "title": "Görevler",
+        "description": "Grubun izinleri aksini belirtmedikçe grubundaki herkes ödev ve sınav ekleyebilir. Tüm üyeler her görevi görür, böylece hiçbir şey gözden kaçmaz."
+      },
+      {
+        "title": "Görev ekleme",
+        "description": "<strong>+</strong> düğmesini seç, ödev veya sınavı seç ve bir başlık, ders ve tarih gir. Ayrıca bir tür seçebilir, açıklama ekleyebilir veya tahta fotoğrafı, çözüm ya da çalışma kağıdı gibi dosyalar ekleyebilirsin. Resimler, PDF’ler ve Office dosyaları desteklenir."
+      },
+      {
+        "title": "Dosya ekleme",
+        "description": {
+          "mouse": "Düzenleyemediğin bir göreve bile dosya ekleyebilirsin: görevi aç ve menüsünden <strong>Dosya ekle</strong> seçeneğini seç. Eklediğin bir dosyayı kaldırmak için üzerine sağ tıkla ve <strong>Sil</strong> seçeneğini seç.",
+          "touch": "Düzenleyemediğin bir göreve bile dosya ekleyebilirsin: görevi aç ve menüsünden <strong>Dosya ekle</strong> seçeneğini seç. Eklediğin bir dosyayı kaldırmak için üzerine dokunup basılı tut ve <strong>Sil</strong> seçeneğini seç."
+        }
+      },
+      {
+        "title": "Tamamlanan görevler",
+        "description": "Yaptıklarını işaretle. İlerlemen hesabına kaydedilir. Yalnızca kalanları görmek için <strong>Tamamlananları gizle</strong> ayarını aç."
+      },
+      {
+        "title": "Kişiselleştirilmiş kurslar",
+        "description": "Hangi kursları aldığını kaydettiysen diğer kursların görevleri gizlenir. Kurslarını grup ayarlarında <strong>Kurslarım</strong> altından değiştir veya hesap menünde <strong>Gösterilen kurslar</strong> ile tüm görevleri göster."
+      },
+      {
+        "title": "Arşiv",
+        "description": "Tamamlanan görevler hesap ayarlarında belirlediğin gibi arşive taşınır; sabitlenen görevler kalır. Onları bulmak için <strong>Arşiv</strong> filtresini aç veya bir görevin menüsünden <strong>Arşivle</strong> ve <strong>Arşivden çıkar</strong> seçeneklerini seç. Bu yalnızca senin görünümünü etkiler."
+      }
+    ]
+  },
+  "actions": {
+    "create": "Yeni görev",
+    "add_remark": "Ek açıklama ekle",
+    "add_files": "Dosya ekle",
+    "pin": "Sabitle",
+    "unpin": "Sabitlemeyi kaldır",
+    "archive": "Arşivle",
+    "unarchive": "Arşivden çıkar",
+    "share": "Paylaş",
+    "info": "Bilgi",
+    "report": "Bildir",
+    "report_task": "Görevi bildir",
+    "reset_filters": "Filtreleri sıfırla",
+    "show_all": "Tüm görevleri göster",
+    "show_dalton": "Dalton görevlerini göster",
+    "view_existing": "Mevcut görevi görüntüle",
+    "create_anyway": "Yine de oluştur"
+  },
+  "dalton_lesson": {
+    "title": "Dalton ödevi bul",
+    "description_upcoming": "Dalton {count} dakika içinde başlıyor. | Dalton {count} dakika içinde başlıyor.",
+    "description_running": "Ders saatinin bitmesine {count} dakika kaldı. | Ders saatinin bitmesine {count} dakika kaldı."
+  },
+  "errors": {
+    "load": "Görevler yüklenemedi.",
+    "load_task": "Görev yüklenemedi.",
+    "save": "Görev kaydedilemedi.",
+    "save_status": "Durum kaydedilemedi.",
+    "delete": "Görev silinemedi.",
+    "report": "Görev bildirilemedi.",
+    "save_remark": "Ek açıklama kaydedilemedi.",
+    "delete_remark": "Ek açıklama silinemedi.",
+    "upload_files": "Dosyalar yüklenemedi.",
+    "upload_files_partial": "{total} dosyadan yalnızca {uploaded} tanesi yüklendi.",
+    "upload_files_partial_quota": "{total} dosyadan yalnızca {uploaded} tanesi yüklendi. Kalanını daha sonra yükle.",
+    "delete_file": "Dosya silinemedi.",
+    "title_missing": "Bir başlık gir.",
+    "title_too_long": "Başlık en fazla {max} karakter olabilir.",
+    "description_too_long": "Açıklama en fazla {max} karakter olabilir.",
+    "course_missing": "Bir kurs seç.",
+    "custom_subject_missing": "Bir ders gir.",
+    "custom_subject_too_long": "Ders en fazla {max} karakter olabilir.",
+    "due_date_too_early": "Teslim tarihi çok geçmişte.",
+    "due_date_too_late": "Teslim tarihi çok ileride.",
+    "date_too_early": "Tarih çok geçmişte.",
+    "date_too_late": "Tarih çok ileride.",
+    "latest_date_too_early": "En geç tarih, en erken tarihten önce olamaz.",
+    "file_too_large": "“{name}” çok büyük. Dosyalar en fazla {max} MB olabilir. Hiçbir şey yüklenmedi.",
+    "file_unsupported": "Bu dosya türü yüklenemez. Resim, PDF veya Word, PowerPoint ya da Excel dosyaları kullan.",
+    "upload_unavailable": "Bir dosya artık kullanılamıyor. Tekrar ekle.",
+    "own_quota_reached": "Bu göreve en fazla {max} dosya ekleme sınırına zaten ulaştın.",
+    "own_quota_exceeded": "Çok fazla dosya. Bu göreve en fazla {max} olacak şekilde {remaining} dosya daha ekleyebilirsin. Hiçbir şey yüklenmedi.",
+    "task_quota_reached": "Bu görev zaten {max} dosya sınırına ulaştı.",
+    "task_quota_exceeded": "Çok fazla dosya. Bu görevde en fazla {max} olacak şekilde {remaining} dosya için daha yer var. Hiçbir şey yüklenmedi.",
+    "category_quota_exceeded": "Bu kategorideki görevlerde en fazla {max} dosya bulunabilir. Fazla olanları kaldır."
+  },
+  "success": {
+    "create": "Görev eklendi.",
+    "report": "Görev bildirildi."
+  }
+}

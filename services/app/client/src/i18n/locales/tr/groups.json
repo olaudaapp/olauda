@@ -1,0 +1,358 @@
+{
+  "group": "Grup",
+  "list": {
+    "title": "Gruplar",
+    "description": "Üyesi olduğun tüm gruplar",
+    "empty": {
+      "title": "Henüz grup yok",
+      "description": "Bir davet bağlantısıyla bir gruba katıl veya yeni bir grup oluştur."
+    }
+  },
+  "roles": {
+    "owner": "Sahip",
+    "admin": "Yönetici",
+    "moderator": "Moderatör",
+    "member": "Üye"
+  },
+  "fields": {
+    "name": {
+      "label": "Grup adı",
+      "placeholder": "9b sınıfı"
+    },
+    "picture": {
+      "label": "Grup resmi",
+      "description": "Zorunlu değil"
+    }
+  },
+  "create": {
+    "title": "Yeni grup",
+    "settings": "Ayarlar",
+    "dalton": "Dalton ders saatleri"
+  },
+  "picture": {
+    "crop": {
+      "title": "Resmi ayarla",
+      "hint": {
+        "mouse": "Resmi konumlandırmak için sürükle. Yakınlaştırmak için kaydır veya kaydırıcıyı kullan.",
+        "touch": "Resmi konumlandırmak için sürükle. Yakınlaştırmak için kaydırıcıyı kullan."
+      },
+      "image": "Kırpılacak resim"
+    },
+    "confirm_delete": {
+      "title": "Grup resmi silinsin mi?",
+      "description": "Grup bunun yerine baş harflerini gösterir."
+    }
+  },
+  "join": {
+    "title": "Gruba katıl",
+    "description": "Bu gruba katılmaya davet edildin.",
+    "invalid": {
+      "title": "Davet bağlantısı çalışmıyor",
+      "description": "Zaten kullanılmış veya artık geçerli değil. Yeni bir tane iste."
+    }
+  },
+  "settings": {
+    "title": "Grup ayarları",
+    "description": "Üyeler, dersler, ders programı ve izinler",
+    "no_permission": "Bu ayarları değiştirme iznin yok.",
+    "general": {
+      "title": "Genel"
+    },
+    "type": {
+      "title": "Grup türü",
+      "label": "Tür",
+      "description": "Derslerin ve ders programının nasıl çalışacağını belirler.",
+      "options": {
+        "regular": {
+          "label": "Standart grup",
+          "value": "Standart",
+          "description": "1–10. sınıflar, tek bir sınıf için sade dersler ve ders programı"
+        },
+        "abitur": {
+          "label": "Abitur grubu",
+          "value": "Abitur",
+          "description": "Lise son sınıflar, tüm bir dönem için kurslar ve ders programları"
+        }
+      },
+      "confirm_change": {
+        "title": "Grup türü değiştirilsin mi?",
+        "description_regular": "Ders saatleri kurslarını korur ancak yeni dersler yine zorunlu, seçmeli ve ek ders kategorilerini kullanır; kurslar GK, LK veya ZK türünü kaybeder. Mevcut dersler sen düzenleyene kadar kategorisini korur.",
+        "description_abitur": "Her ders kurs tabanlı olur ve her kurs GK veya LK, ek bir dersin altındaysa ZK türünü alır. Mevcut dersler ve ders saatleri sen düzenleyene kadar olduğu gibi kalır."
+      }
+    },
+    "region": {
+      "title": "Bölge",
+      "description": "Ders programı, grubun okulunun bulunduğu yerdeki resmi tatilleri ve okul tatillerini boş bırakır. Tek başına bir ülke yalnızca ülke genelindeki resmi tatilleri içerir.",
+      "fields": {
+        "country": "Ülke",
+        "group": "Tatil bölgesi",
+        "area": "Alan"
+      },
+      "options": {
+        "none": "Belirtilmedi"
+      }
+    },
+    "dalton": {
+      "label": "Dalton",
+      "description": "Ödev türlerine Dalton’u ekler ve Dalton’u ders programına bir ders gibi eklemeni sağlar. Dersler Dalton dersi olarak işaretlenebilir.",
+      "confirm_turn_off": {
+        "title": "Dalton kapatılsın mı?",
+        "description": "Tüm Dalton ders saatleri ders programından kaldırılır ve Dalton artık tür olarak seçilemez. Mevcut Dalton görevleri ve Dalton dersleri korunur."
+      }
+    },
+    "danger_zone": "Grubu silmek kalıcıdır ve geri alınamaz. Tüm görevler, ders programı ve duyurular her üye için silinir."
+  },
+  "members": {
+    "title": "Üyeler",
+    "count": "{count} üye | {count} üye",
+    "you": "Sen",
+    "muted": "Sessize alındı",
+    "search": "Üye ara",
+    "role": "Rol",
+    "member_since": "Katılım tarihi",
+    "manage": "Yönet",
+    "role_hint": "{name} üyesinin bu grupta neler yapabileceğini belirler.",
+    "mute": "Sessize al",
+    "mute_hint": "{name} hâlâ her şeyi okuyabilir ancak hiçbir şey oluşturamaz veya değiştiremez.",
+    "remove_hint": "{name}, ayrıca yasaklamadığın sürece bir davet bağlantısıyla yeniden katılabilir.",
+    "detail": {
+      "title": "Üye"
+    },
+    "not_found": {
+      "title": "Üye değil",
+      "description": "Bu kişi artık grubun üyesi değil."
+    },
+    "banned": {
+      "title": "Yasaklı üyeler",
+      "empty": "Yasaklı üye yok",
+      "since": "{date} tarihinde yasaklandı"
+    },
+    "help": {
+      "title": "Üyeler hakkında",
+      "sections": [
+        {
+          "title": "Üye listesi",
+          "description": "Üyeler verilerini korumak için oluşturulmuş bir takma adla görünür. Yönetmek için bir üye seç."
+        },
+        {
+          "title": "Roller",
+          "description": "Kendi rolünün altındaki üyeleri yönetebilir ve yalnızca kendi rolünün altındaki rolleri atayabilirsin. Kendi rolünü istediğin zaman düşürebilirsin. Sahip birini <strong>Sahip</strong> yaptığında sahiplik o kişiye geçer ve önceki sahip yönetici olur."
+        },
+        {
+          "title": "Sessize alma",
+          "description": "Sessize alınan üyeler her şeyi okuyabilir ancak hiçbir şey oluşturamaz, değiştiremez, yükleyemez veya davet gönderemez. Gruptan ayrılıp yeniden katılmak sessize almayı kaldırmaz; daha yüksek bir rol kaldırır."
+        },
+        {
+          "title": "Kaldırma",
+          "description": "Kaldırılan üyeler ayrıca yasaklamadığın sürece bir davet bağlantısıyla yeniden katılabilir. Sahip kaldırılamaz."
+        }
+      ]
+    },
+    "confirm_remove": {
+      "title": "Üye kaldırılsın mı?"
+    },
+    "confirm_transfer": {
+      "title": "Sahiplik devredilsin mi?",
+      "description_as_owner": "{name} sahip olur, sen yönetici olursun.",
+      "description_take_over": "Sen sahip olursun, {owner} yönetici olur.",
+      "description_on_behalf": "{name} sahip olur, {owner} yönetici olur.",
+      "lifts_mute": "Bu işlem sessize almayı da kaldırır."
+    },
+    "confirm_step_down": {
+      "title": "Rolün düşürülsün mü?",
+      "description": "Bu rolü kendine geri veremezsin. Daha yüksek role sahip birinin vermesi gerekir."
+    },
+    "confirm_promote_muted": {
+      "title": "Sessize alınan üye terfi ettirilsin mi?",
+      "description": "{name} sessize alınmış durumda. Yeni rol sessize almayı kaldırır."
+    }
+  },
+  "invites": {
+    "title": "Davet bağlantıları",
+    "empty": "Davet bağlantısı yok",
+    "system": "Sistem",
+    "used_by": "Kullanan",
+    "revoked_by": "İptal eden",
+    "status": {
+      "active": "Aktif",
+      "used": "Kullanıldı",
+      "revoked": "İptal edildi",
+      "expired": "Süresi doldu"
+    },
+    "columns": {
+      "link": "Bağlantı",
+      "status": "Durum",
+      "created_by": "Oluşturan",
+      "created": "Oluşturuldu",
+      "expires": "Bitiş"
+    },
+    "share": {
+      "title": "Üye davet et",
+      "description": "Birinin katılabilmesi için bu bağlantıyı paylaş. Her bağlantı bir kez çalışır ve 7 gün sonra süresi dolar.",
+      "qr_code": "Davet bağlantısının QR kodu"
+    }
+  },
+  "permissions": {
+    "title": "İzinler",
+    "owner_only": "İzinleri yalnızca sahip değiştirebilir.",
+    "help": {
+      "title": "İzinler hakkında",
+      "description": "Her işlem için bunu yapabilecek en düşük rolü seç. Daha yüksek roller her zaman aynı işlemleri yapabilir."
+    },
+    "categories": {
+      "general": "Grup ayarları",
+      "content": "Görevler ve notlar",
+      "info": "Bilgiler",
+      "moderation": "Moderasyon"
+    },
+    "options": {
+      "all": "Herkes",
+      "moderators": "Moderatörler",
+      "admins": "Yöneticiler"
+    },
+    "items": {
+      "edit_group_profile": {
+        "label": "Grup profilini düzenle",
+        "description": "Grup resmini ve adını değiştirme"
+      },
+      "invite_members": {
+        "label": "Üye davet et",
+        "description": "Davet bağlantıları oluşturma"
+      },
+      "edit_subjects_courses": {
+        "label": "Dersleri ve kursları düzenle",
+        "description": "Ders ve kurs oluşturma, düzenleme ve silme"
+      },
+      "edit_schedule": {
+        "label": "Ders programını düzenle",
+        "description": "Ders saatleri ve teneffüsler oluşturma, düzenleme, silme ve ders programı kurulumunu değiştirme"
+      },
+      "create_items": {
+        "label": "Görev oluştur",
+        "description": "Yeni görevler ekleme"
+      },
+      "create_notes": {
+        "label": "Not oluştur",
+        "description": "Yeni notlar ekleme"
+      },
+      "attach_files": {
+        "label": "Dosya ekle",
+        "description": "Dosya yükleme ve bunları görevlere ve notlara ekleme"
+      },
+      "manage_notes": {
+        "label": "Ek açıklamalar",
+        "description": "Her görevde ek açıklama ekleme, düzenleme ve silme"
+      },
+      "manage_schedule_changes": {
+        "label": "Program değişiklikleri",
+        "description": "Program değişiklikleri ekleme ve silme"
+      },
+      "manage_announcements": {
+        "label": "Duyurular",
+        "description": "Duyuru yayınlama ve silme"
+      },
+      "moderate_members": {
+        "label": "Üyeleri yönet",
+        "description": "Üyeleri kaldırma, yasaklama, yasaklarını kaldırma ve davet bağlantılarını görüntüleyip iptal etme"
+      },
+      "mute_members": {
+        "label": "Üyeleri sessize al",
+        "description": "Üyeleri sessize alma ve sessize almayı kaldırma"
+      },
+      "edit_other_content": {
+        "label": "Başkalarının içeriğini düzenle",
+        "description": "Diğer üyelerin oluşturduğu görevleri ve notları düzenleme"
+      },
+      "delete_other_content": {
+        "label": "Başkalarının içeriğini sil",
+        "description": "Diğer üyelerin eklediği görevleri, notları ve dosyaları silme"
+      }
+    }
+  },
+  "confirm_leave": {
+    "title": "“{group}” grubundan ayrılmak istiyor musun?",
+    "description": "Yalnızca yeni bir davet bağlantısıyla yeniden katılabilirsin."
+  },
+  "delete": {
+    "title": "Grubu sil",
+    "warning": "“{name}” kalıcı olarak silinsin mi?",
+    "affected": "Etkilenen: {members} · {tasks}",
+    "content": "Grubun tüm görevleri, sınavları, notları ve duyuruları silinir.",
+    "schedule": "Dersler, kurslar ve program değişiklikleri dahil ders programı kaldırılır.",
+    "members": "Tüm üyeler gruba erişimini hemen kaybeder.",
+    "invites": "Mevcut davet bağlantıları artık çalışmaz.",
+    "irreversible": "Bu işlem geri alınamaz.",
+    "confirm_name": "Onaylamak için {name} grup adını gir:"
+  },
+  "banned": {
+    "title": "Grup yasaklandı",
+    "description": "Bu grup şu an yasaklı. Daha sonra tekrar dene."
+  },
+  "actions": {
+    "create": "Yeni grup",
+    "switch": "Grup değiştir",
+    "leave": "Gruptan ayrıl",
+    "invite": "Üye davet et",
+    "join": "Gruba katıl",
+    "sign_up_to_join": "Katılmak için kaydol",
+    "later": "Daha sonra",
+    "go_to_groups": "Gruplara git",
+    "delete": "Grubu sil",
+    "delete_permanently": "Kalıcı olarak sil",
+    "change_picture": "Grup resmini değiştir",
+    "upload_picture": "Resim yükle",
+    "take_photo": "Fotoğraf çek",
+    "delete_picture": "Resmi sil",
+    "remove_and_ban": "Kaldır ve yasakla",
+    "unban": "Yasağı kaldır",
+    "show_all_members": "Tüm üyeleri göster",
+    "transfer": "Devret",
+    "lower_role": "Rolü düşür",
+    "change_role": "Rolü değiştir",
+    "new_invite_link": "Yeni davet bağlantısı",
+    "invite_another_member": "Başka bir üye davet et",
+    "share_link": "Bağlantıyı paylaş",
+    "revoke": "İptal et"
+  },
+  "errors": {
+    "load_members": "Üyeler yüklenemedi.",
+    "load_banned": "Yasaklı üyeler yüklenemedi.",
+    "load_invite": "Davet bağlantısı yüklenemedi.",
+    "load_invites": "Davet bağlantıları yüklenemedi.",
+    "load_permissions": "İzinler yüklenemedi.",
+    "create": "Grup oluşturulamadı.",
+    "join": "Gruba katılınamadı.",
+    "leave": "Gruptan ayrılınamadı.",
+    "delete": "Grup silinemedi.",
+    "save_name": "Grup adı kaydedilemedi.",
+    "save_type": "Grup türü değiştirilemedi.",
+    "save_dalton": "Dalton ayarı değiştirilemedi.",
+    "save_holiday_region": "Konum değiştirilemedi.",
+    "load_holiday_regions": "Konumlar yüklenemedi.",
+    "save_picture": "Grup resmi kaydedilemedi.",
+    "delete_picture": "Grup resmi kaldırılamadı.",
+    "upload_picture": "Resim yüklenemedi.",
+    "read_picture": "Dosya okunamadı.",
+    "picture_invalid": "Bir resim dosyası seç.",
+    "save_permission": "İzin kaydedilemedi.",
+    "change_role": "Rol değiştirilemedi.",
+    "remove_member": "Üye kaldırılamadı.",
+    "mute": "Üye sessize alınamadı.",
+    "unmute": "Sessize alma kaldırılamadı.",
+    "unban": "Yasak kaldırılamadı.",
+    "transfer": "Sahiplik devredilemedi.",
+    "new_invite_link": "Davet bağlantısı oluşturulamadı.",
+    "revoke": "Davet bağlantısı iptal edilemedi.",
+    "banned": "Bu gruptan yasaklandın.",
+    "muted": "Bu grupta sessize alındın.",
+    "owner_cannot_leave": "Sahip olarak gruptan ayrılamazsın. Sahipliği devret veya grubu sil."
+  },
+  "success": {
+    "delete": "Grup silindi.",
+    "invite_another_member": "Yeni davet bağlantısı oluşturuldu. Önceki bağlantı hâlâ çalışıyor."
+  },
+  "notices": {
+    "already_member": "Zaten bu grubun üyesisin.",
+    "muted": "Bu grupta sessize alındın. Her şeyi okuyabilirsin ancak hiçbir şey oluşturamaz veya değiştiremezsin."
+  }
+}
