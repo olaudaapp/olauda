@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -9,30 +8,37 @@ import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import Components from 'unplugin-vue-components/vite';
 
-// The theme must be known before first paint, so this stays a classic blocking
-// script; the CSP forbids inline scripts, and nginx serves .js as immutable,
-// hence the content hash in the URL.
+/**
+ * Normalizes `theme-init.js` to a single LF-independent snippet so its inline
+ * script text (and CSP sha256 hash) is identical across Windows and Linux.
+ */
+function inlineThemeInitSource(raw: string): string {
+  return raw
+    .replace(/\r\n/g, '\n')
+    .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// The theme must be known before first paint; inlining avoids a render-blocking
+// network round-trip while CSP allows only its exact sha256 hash.
 function themeInitScript(): Plugin {
   const fileName = 'theme-init.js';
-  let base = '/';
   let publicDir = '';
 
   return {
     name: 'theme-init-script',
     configResolved(config) {
-      base = config.base;
       publicDir = config.publicDir;
     },
     transformIndexHtml() {
-      const source = readFileSync(path.join(publicDir, fileName));
-      const hash = createHash('sha256')
-        .update(source)
-        .digest('hex')
-        .slice(0, 8);
+      const source = inlineThemeInitSource(
+        readFileSync(path.join(publicDir, fileName), 'utf8'),
+      );
       return [
         {
           tag: 'script',
-          attrs: { src: `${base}${fileName}?v=${hash}` },
+          children: source,
           injectTo: 'head-prepend',
         },
       ];
@@ -40,11 +46,71 @@ function themeInitScript(): Plugin {
   };
 }
 
+// Starts DNS + TCP + TLS to the cross-origin API in parallel with the entry
+// bundle so the first auth/profile requests do not pay connection setup later.
+function apiPreconnect(): Plugin {
+  return {
+    name: 'api-preconnect',
+    transformIndexHtml() {
+      const apiUrl = process.env.VITE_API_URL;
+      if (!apiUrl || !/^https?:\/\//i.test(apiUrl)) return [];
+      const origin = new URL(apiUrl).origin;
+      return [
+        {
+          tag: 'link',
+          attrs: { rel: 'preconnect', href: origin, crossorigin: '' },
+          injectTo: 'head-prepend',
+        },
+      ];
+    },
+  };
+}
+
+const BUILT_IN_SUBJECTS_ID = 'virtual:built-in-subjects';
+const RESOLVED_BUILT_IN_SUBJECTS_ID = `\0${BUILT_IN_SUBJECTS_ID}`;
+const SUPPORTED_LOCALES = ['de', 'en', 'es', 'fr', 'tr'] as const;
+
+// Builds the cross-locale subject lookup table at build time so group pages do
+// not import all five full courses.json locale files just for subject names.
+function builtInSubjects(): Plugin {
+  let root = '';
+
+  return {
+    name: 'built-in-subjects',
+    configResolved(config) {
+      root = config.root;
+    },
+    resolveId(id) {
+      if (id === BUILT_IN_SUBJECTS_ID) return RESOLVED_BUILT_IN_SUBJECTS_ID;
+    },
+    load(id) {
+      if (id !== RESOLVED_BUILT_IN_SUBJECTS_ID) return;
+      const byLabel = new Map<string, string>();
+      const normalize = (value: string) =>
+        value.trim().replace(/İ/g, 'i').toLowerCase();
+
+      for (const locale of SUPPORTED_LOCALES) {
+        const file = path.join(root, 'src/i18n/locales', locale, 'courses.json');
+        this.addWatchFile(file);
+        const { subjects } = JSON.parse(readFileSync(file, 'utf8')) as {
+          subjects: Record<string, string>;
+        };
+        for (const [key, label] of Object.entries(subjects)) {
+          byLabel.set(normalize(key), key);
+          byLabel.set(normalize(label), key);
+        }
+      }
+
+      return `export default ${JSON.stringify([...byLabel.entries()])};`;
+    },
+  };
+}
+
 // Fonts and images are compressed formats already.
 const COMPRESSIBLE_FILE = /\.(?:html|js|css|json|webmanifest|svg|txt|xml)$/;
-// Matches nginx's gzip_min_length: below this, compression saves too little
-// to be worth a second file.
-const MIN_COMPRESSIBLE_BYTES = 1000;
+// Below this, framing overhead outweighs any compression savings; writeIfSmaller
+// also skips files that do not shrink.
+const MIN_COMPRESSIBLE_BYTES = 256;
 
 const brotliCompressAsync = promisify(brotliCompress);
 const gzipAsync = promisify(gzip);
@@ -123,9 +189,11 @@ function apiProxy(): Record<string, ProxyOptions> {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
+    apiPreconnect(),
     themeInitScript(),
+    builtInSubjects(),
     // nginx serves the .br and .gz copies; the native apps load the files
     // from the device, and Android refuses x.js beside x.js.gz.
     ...(process.env.VITE_CLIENT === 'native' ? [] : [precompressedAssets()]),
@@ -137,11 +205,15 @@ export default defineConfig({
       dts: true,
     }),
   ],
-  // Lets vue-i18n tree-shake its legacy (Options) API, which the app never uses.
+  // Tree-shakes unused vue-i18n features (legacy API, global component
+  // registration, and the runtime message compiler replaced by compileMessage).
+  // The compiler stays enabled outside `build` so unit tests can compare
+  // against vue-i18n's built-in compiler.
   define: {
     __APP_VERSION__: JSON.stringify(version),
-    __VUE_I18N_FULL_INSTALL__: true,
+    __VUE_I18N_FULL_INSTALL__: false,
     __VUE_I18N_LEGACY_API__: false,
+    __INTLIFY_DROP_MESSAGE_COMPILER__: command === 'build',
     __INTLIFY_PROD_DEVTOOLS__: false,
   },
   resolve: {
@@ -154,10 +226,32 @@ export default defineConfig({
     // subsets stay files.
     assetsInlineLimit: (filePath: string) =>
       filePath.endsWith('.woff2') ? false : undefined,
+    rollupOptions: {
+      output: {
+        // Keeps the core runtime separate so Rollup does not hoist Vue into
+        // the icons chunk, and groups tiny (<500 B) icon files and floating-ui
+        // into single precompressible chunks.
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/');
+          if (
+            normalized.includes('/node_modules/@vue/') ||
+            normalized.includes('/node_modules/vue/') ||
+            normalized.includes('/node_modules/vue-router/') ||
+            normalized.includes('/node_modules/pinia/')
+          ) {
+            return 'vue-vendor';
+          }
+          if (normalized.includes('/node_modules/@lucide/vue/')) return 'icons';
+          if (normalized.includes('/node_modules/@floating-ui/')) {
+            return 'floating-ui';
+          }
+        },
+      },
+    },
   },
   server: {
     host: '0.0.0.0',
     port: 5173,
     proxy: apiProxy(),
   },
-});
+}));

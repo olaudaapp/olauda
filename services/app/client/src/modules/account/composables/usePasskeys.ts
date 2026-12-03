@@ -1,6 +1,5 @@
 import { computed, watch } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import { sendSignal } from '@simplewebauthn/browser';
 import api, { unwrap } from '@/api/client';
 import type { PasskeyList, PasskeySummary } from '@/api/schema';
 import {
@@ -18,19 +17,32 @@ export type PasskeyActionResult =
   | { ok: false; dismissed: true }
   | { ok: false; dismissed: false; error: string };
 
+interface SignalCapablePublicKeyCredential {
+  signalAllAcceptedCredentials?: (options: {
+    rpId: string;
+    userId: string;
+    allAcceptedCredentialIds: string[];
+  }) => Promise<void>;
+}
+
 /**
  * Tells the passkey manager which passkeys the account still accepts, so it
  * can hide those removed here, including ones removed on another device.
  */
 function signalAcceptedPasskeys(list: PasskeyList): void {
-  sendSignal({
-    signalName: 'allAcceptedCredentials',
-    rpID: list.rpId,
-    userID: list.userHandle,
-    allAcceptedCredentialIDs: list.passkeys.map((p) => p.credentialId),
-  }).catch(() => {
-    // Best effort: most browsers do not support the signal API yet.
-  });
+  const credential =
+    globalThis.PublicKeyCredential as unknown as SignalCapablePublicKeyCredential;
+  if (typeof credential?.signalAllAcceptedCredentials !== 'function') return;
+
+  credential
+    .signalAllAcceptedCredentials({
+      rpId: list.rpId,
+      userId: list.userHandle,
+      allAcceptedCredentialIds: list.passkeys.map((p) => p.credentialId),
+    })
+    .catch(() => {
+      // Best effort: most browsers do not support the signal API yet.
+    });
 }
 
 /**

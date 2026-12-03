@@ -1,5 +1,6 @@
 import { createI18n } from 'vue-i18n';
 import type en from '@/i18n/locales/en';
+import { compileMessage } from './messageCompiler';
 
 const LOCALE_KEY = 'user-locale';
 const SUPPORTED_LOCALES = ['de', 'en', 'es', 'fr', 'tr'] as const;
@@ -64,6 +65,7 @@ const i18n = createI18n({
   // locales.test.ts keeps every language's keys identical, so a fallback would
   // never be used and would only make another language load too.
   fallbackLocale: false,
+  messageCompiler: compileMessage,
   pluralRules: { fr: frenchPluralRule },
   // Filled by loadLocale; typed as complete so `tm` keeps each message's shape.
   messages: {} as Record<SupportedLocale, MessageSchema>,

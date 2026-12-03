@@ -172,6 +172,7 @@ useEventListener(
              transition may have nothing to do as it leaves. -->
         <TransitionGroup
           tag="div"
+          appear
           class="relative w-full"
           :duration="TOAST_TRANSITION_MS"
           enter-from-class="is-entering"

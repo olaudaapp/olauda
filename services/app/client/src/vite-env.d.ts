@@ -1,9 +1,7 @@
 /// <reference types="vite/client" />
 
-import type { DefineComponent } from 'vue';
-
 declare module '*.vue' {
-  const component: DefineComponent<
+  const component: import('vue').DefineComponent<
     Record<string, never>,
     Record<string, never>,
     any
@@ -11,7 +9,11 @@ declare module '*.vue' {
   export default component;
 }
 
-declare global {
-  /** The app's version from `package.json`, set at build time. */
-  const __APP_VERSION__: string;
+declare module 'virtual:built-in-subjects' {
+  /** Normalized subject labels across all supported locales, built from courses.json. */
+  const entries: ReadonlyArray<readonly [string, string]>;
+  export default entries;
 }
+
+/** The app's version from `package.json`, set at build time. */
+declare const __APP_VERSION__: string;
