@@ -1,0 +1,187 @@
+Olauda : copie de tes données enregistrées
+==========================================
+
+Créé le :  {exported_at} (UTC)
+Compte :   {email}
+
+Cette archive répond à ton droit d’accès (art. 15 du RGPD) et à ton droit à
+la portabilité des données (art. 20 du RGPD). Elle contient deux fichiers :
+
+  LISEZMOI.txt  cette explication
+  data.json     toutes les données enregistrées pour ton compte, dans un
+                format structuré et lisible par machine (JSON, UTF-8). Tu peux
+                l’ouvrir dans n’importe quel éditeur de texte ou l’importer
+                dans un autre service.
+
+Toutes les dates et heures dans data.json sont au format ISO 8601 en temps
+universel coordonné (UTC). L’export est gratuit et tu peux le télécharger à
+nouveau à tout moment dans les paramètres de ton compte.
+
+
+1. Contenu de data.json
+-----------------------
+
+account            Ton compte : adresse e-mail, si un mot de passe et
+                   l’authentification à deux facteurs sont configurés,
+                   paramètres (langue, thème, personnalisation), inscription
+                   et dernière connexion, ainsi que le nom généré
+                   aléatoirement sous lequel les autres membres te voient.
+linkedAccounts     Services de connexion associés à ton compte (par exemple
+                   Google), avec ton identifiant de compte et ton adresse
+                   e-mail chez ce service.
+groups             Tes adhésions à des groupes et tes rôles, ta sélection de
+                   cours, les blocages et mises en sourdine dans les groupes,
+                   ainsi que les liens d’invitation que tu as créés, utilisés
+                   ou révoqués.
+content            Ce que tu as créé toi-même : tâches et examens, notes,
+                   fichiers et photos de groupe importés, et annonces.
+interactions       Tâches que tu as cochées, épinglées, archivées ou
+                   conservées, annonces que tu as lues et tes réponses à la
+                   question de savoir s’il y avait des devoirs à la maison
+                   pendant une heure de cours.
+reports            Signalements que tu as envoyés et signalements concernant
+                   des contenus que tu as créés.
+security           Tes clés d’accès, quand tes codes de récupération ont été
+                   créés et utilisés, tes sessions (appareils connectés) avec
+                   adresses IP et identifiants de navigateur, les événements
+                   de sécurité avec adresse IP et identifiant de navigateur
+                   (par exemple connexions et tentatives de connexion
+                   infructueuses, modifications du mot de passe, des clés d’accès
+                   et de l’authentification à deux facteurs, création d’un
+                   groupe, acceptation d’une invitation), codes demandés pour
+                   réinitialiser le mot de passe et codes de confirmation.
+activityLog        Le journal d’activité de ton compte.
+
+Les fichiers importés figurent sous content.files avec un lien vers le fichier
+d’origine. Télécharge-les rapidement si tu en as besoin : les fichiers sont
+supprimés automatiquement dès que la tâche ou la note à laquelle ils sont
+joints est supprimée.
+
+
+2. Finalités et bases juridiques
+--------------------------------
+
+- Compte, paramètres, services de connexion associés, groupes, sélection de
+  cours et tous les contenus : fourniture du service conformément aux
+  conditions d’utilisation (art. 6, par. 1, point b du RGPD).
+- Sessions, événements de sécurité, tentatives de connexion infructueuses et
+  codes envoyés par e-mail : protection de ton compte et du service contre les
+  abus et les accès non autorisés (art. 6, par. 1, points b et f du RGPD).
+- Journal d’activité : analyse des erreurs et des abus et mesure du nombre de
+  personnes utilisant le service (art. 6, par. 1, point f du RGPD).
+- Signalements : examen des contenus signalés (art. 6, par. 1, point f du
+  RGPD).
+- Réponses à la question sur les devoirs à la maison : suggestions dans tes
+  groupes. Une réponse pèse légèrement plus lorsque tes réponses précédentes
+  se sont révélées exactes ; tu peux réinitialiser cela dans les paramètres
+  (art. 6, par. 1, point b du RGPD).
+
+
+3. Destinataires
+----------------
+
+- Les membres de tes groupes voient les contenus que tu y publies, ton rôle
+  et ton nom généré aléatoirement, mais pas ton adresse e-mail.
+- Hetzner Online GmbH (Allemagne) exploite les serveurs et la base de données
+  pour le compte d’Olauda.
+- Cloudinary Inc. (États-Unis) stocke les images et fichiers importés pour le
+  compte d’Olauda.
+- Resend, Inc. (États-Unis) envoie les e-mails concernant ton compte pour le
+  compte d’Olauda.
+- Google reçoit les données nécessaires à la connexion avec Google et les
+  traite en tant que responsable de traitement indépendant.
+- Microsoft reçoit ton adresse IP, l’identifiant de ton navigateur et
+  l’adresse du fichier lorsque tu ouvres l’aperçu d’un fichier Office, et les
+  traite en tant que responsable de traitement indépendant.
+
+Aucune donnée n’est vendue ni partagée à des fins publicitaires.
+
+
+4. Transferts vers des pays tiers
+---------------------------------
+
+Cloudinary et Resend sont basés aux États-Unis. Les transferts reposent sur la
+décision d’adéquation de la Commission européenne relative au cadre de
+protection des données UE–États-Unis, dans lequel les deux entreprises sont
+certifiées (art. 45 du RGPD). Il en va de même pour Google et Microsoft
+lorsqu’ils transfèrent des données vers les États-Unis.
+
+
+5. Durée de conservation
+------------------------
+
+- Données de compte, adhésions aux groupes et sélection de cours : jusqu’à la
+  suppression de ton compte.
+- Sessions : environ 7 jours après leur dernière utilisation.
+- Journal d’activité : 28 jours.
+- Événements de sécurité : 90 jours, même si tu supprimes ton compte avant.
+- Tâches et examens dans les groupes : 90 jours après leur date limite.
+- Codes de réinitialisation du mot de passe : 30 minutes ; inscriptions non
+  confirmées avec leurs codes de confirmation : 2 jours.
+- Signalements : jusqu’à ce qu’ils aient été examinés.
+- Réponses à la question sur les devoirs à la maison : un an après l’heure de
+  cours.
+- Tous les autres contenus de groupe : jusqu’à ce que toi, les admins du
+  groupe ou Olauda les supprimiez, ou que le groupe soit supprimé.
+
+Si tu supprimes ton compte, les tâches, notes et annonces que tu as créées
+dans des groupes restent disponibles pour le groupe, mais ne sont plus liées à
+ton compte.
+
+
+6. Origine des données
+----------------------
+
+Les données proviennent de toi et de ton utilisation du service. Si tu te
+connectes avec Google, ton identifiant de compte Google et ton adresse e-mail
+proviennent de Google. Les rôles, blocages et mises en sourdine dans les
+groupes ainsi que les remarques sur tes tâches peuvent provenir des admins ou
+modérateurs de tes groupes.
+
+
+7. Prise de décision automatisée
+--------------------------------
+
+Aucune prise de décision automatisée, y compris le profilage (art. 22 du
+RGPD), n’a lieu.
+
+
+8. Ce que cet export exclut volontairement
+------------------------------------------
+
+- Secrets d’accès : l’empreinte de ton mot de passe, ton secret
+  d’authentification à deux facteurs, tes codes de récupération, les jetons de
+  session, les jetons d’invitation et les codes de réinitialisation du mot de
+  passe. Ils mettraient ton compte en danger si le fichier tombait entre de
+  mauvaises mains. Leur existence est indiquée dans data.json (par exemple
+  hasPassword, mfaEnabled).
+- Informations sur d’autres personnes : qui a signalé ton contenu et pourquoi,
+  qui a utilisé tes invitations, t’a bloqué ou mis en sourdine, ou qui a changé
+  ton rôle, y compris l’adresse IP et l’identifiant de navigateur de cette
+  personne, ainsi que qui a créé d’autres contenus. Cela protège leurs droits
+  (art. 15, par. 4 du RGPD, art. 29, par. 1, phrase 2 BDSG).
+- Données non liées à ton compte : données techniques d’accès enregistrées lors
+  du chargement du site web et de l’application, ainsi que les statistiques
+  agrégées de mesure d’audience du site (Umami).
+- Données dans ton navigateur : langue, thème et paramètres similaires dans le
+  stockage local de ton appareil. Tu peux les consulter et les effacer dans
+  ton navigateur.
+
+
+9. Tes droits
+-------------
+
+Tu disposes d’un droit de rectification (art. 16 du RGPD), d’effacement
+(art. 17 du RGPD), de limitation du traitement (art. 18 du RGPD) et d’un droit
+d’opposition aux traitements fondés sur un intérêt légitime (art. 21 du RGPD).
+Tu peux supprimer ton compte toi-même à tout moment dans les paramètres de ton
+compte. Pour toute autre demande, écris à contact@olauda.com.
+
+Tu as aussi le droit d’introduire une réclamation auprès d’une autorité de
+contrôle de la protection des données (art. 77 du RGPD). L’autorité compétente
+pour Olauda est la Commissaire berlinoise à la protection des données et à la
+liberté d’information (Berliner Beauftragte für Datenschutz und
+Informationsfreiheit), Alt-Moabit 59–61, 10555 Berlin, Allemagne.
+
+Tous les détails figurent dans la politique de confidentialité :
+https://olauda.com/legal/privacy-policy

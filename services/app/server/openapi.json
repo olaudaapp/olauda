@@ -8829,7 +8829,10 @@
         "type": "string",
         "enum": [
           "de",
-          "en"
+          "en",
+          "es",
+          "fr",
+          "tr"
         ]
       },
       "LocalizedNameDto": {
@@ -8837,13 +8840,25 @@
         "description": "A name in each language the app speaks; a place without one keeps its own.",
         "required": [
           "de",
-          "en"
+          "en",
+          "es",
+          "fr",
+          "tr"
         ],
         "properties": {
           "de": {
             "type": "string"
           },
           "en": {
+            "type": "string"
+          },
+          "es": {
+            "type": "string"
+          },
+          "fr": {
+            "type": "string"
+          },
+          "tr": {
             "type": "string"
           }
         }

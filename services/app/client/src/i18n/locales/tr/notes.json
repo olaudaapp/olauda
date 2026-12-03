@@ -1,0 +1,101 @@
+{
+  "library": {
+    "title": "Notlar",
+    "description": "Derste işlenenler, kursa göre sıralı",
+    "recent": "Son eklenenler",
+    "own_courses": "Kursların",
+    "other_courses": "Diğer kurslar",
+    "all_courses": "Kurslar"
+  },
+  "study_for_exam": {
+    "title": "{subject} sınavına çalış"
+  },
+  "count": "Not yok | {count} not | {count} not",
+  "form": {
+    "new": "Yeni not",
+    "edit": "Notu düzenle"
+  },
+  "fields": {
+    "title": {
+      "label": "Başlık",
+      "placeholder": "Doğrusal fonksiyonlar"
+    },
+    "lesson": "Ders saati",
+    "topic": {
+      "label": "Konu",
+      "placeholder": "Analiz"
+    },
+    "content": {
+      "label": "Metin",
+      "placeholder": "Neler işlendi, formüller, örnekler"
+    }
+  },
+  "topics": {
+    "label": "Konular",
+    "all": "Tümü"
+  },
+  "lesson": {
+    "none": "Ders saati yok",
+    "from": "{day} tarihli ders saati"
+  },
+  "course_notes": {
+    "title": "{course} notları"
+  },
+  "files": {
+    "count": "Dosya yok | {count} dosya | {count} dosya"
+  },
+  "added_by": "Ekleyen: {name} · {date}",
+  "empty": {
+    "title": "Not yok",
+    "description": "Eklediğin notlar burada, kursa göre sıralı görünür. Gruptaki herkes onları görür.",
+    "description_read_only": "Gruba eklenen notlar burada, kursa göre sıralı görünür.",
+    "description_shelf": "Bu kursun notları burada görünür."
+  },
+  "shelf": {
+    "not_found": {
+      "title": "Kurs bulunamadı",
+      "description": "Bu kursta not yok veya artık kullanılamıyor."
+    }
+  },
+  "not_found": {
+    "title": "Not bulunamadı",
+    "description": "Bu not silinmiş veya artık kullanılamıyor."
+  },
+  "info": {
+    "title": "Not bilgisi"
+  },
+  "report": {
+    "title": "Not bildirilsin mi?"
+  },
+  "confirm_delete": {
+    "title": "Not silinsin mi?",
+    "description": "Not ve tüm dosyaları kalıcı olarak silinir."
+  },
+  "actions": {
+    "create": "Yeni not",
+    "show_all": "Tüm notları göster",
+    "show_all_count": "Tümünü göster ({count})",
+    "show_course_notes": "{course} için tüm notlar",
+    "report_note": "Notu bildir"
+  },
+  "errors": {
+    "load": "Notlar yüklenemedi.",
+    "load_note": "Not yüklenemedi.",
+    "save": "Not kaydedilemedi.",
+    "delete": "Not silinemedi.",
+    "report": "Not bildirilemedi.",
+    "title_missing": "Bir başlık gir.",
+    "title_too_long": "Başlık en fazla {max} karakter olabilir.",
+    "subject_missing": "Bir ders seç.",
+    "topic_too_long": "Konu en fazla {max} karakter olabilir.",
+    "content_too_long": "Metin en fazla {max} karakter olabilir.",
+    "own_quota_reached": "Bu nota en fazla {max} dosya ekleme sınırına zaten ulaştın.",
+    "own_quota_exceeded": "Çok fazla dosya. Bu nota en fazla {max} olacak şekilde {remaining} dosya daha ekleyebilirsin. Hiçbir şey yüklenmedi.",
+    "note_quota_reached": "Bu not zaten {max} dosya sınırına ulaştı.",
+    "note_quota_exceeded": "Çok fazla dosya. Bu notta en fazla {max} olacak şekilde {remaining} dosya için daha yer var. Hiçbir şey yüklenmedi."
+  },
+  "success": {
+    "create": "Not eklendi.",
+    "report": "Not bildirildi."
+  }
+}

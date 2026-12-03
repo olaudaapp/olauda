@@ -20,6 +20,9 @@ const API_BASE: &str = "https://openholidaysapi.org";
 pub struct LocalizedName {
     pub de: String,
     pub en: String,
+    pub es: String,
+    pub fr: String,
+    pub tr: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -177,9 +180,15 @@ fn localized(names: &[ApiText]) -> Option<LocalizedName> {
     let first = names.first()?;
     let en = in_language("EN").unwrap_or(first);
     let de = in_language("DE").unwrap_or(en);
+    let es = in_language("ES").unwrap_or(en);
+    let fr = in_language("FR").unwrap_or(en);
+    let tr = in_language("TR").unwrap_or(en);
     Some(LocalizedName {
         de: de.text.clone(),
         en: en.text.clone(),
+        es: es.text.clone(),
+        fr: fr.text.clone(),
+        tr: tr.text.clone(),
     })
 }
 
@@ -482,6 +491,9 @@ mod tests {
         LocalizedName {
             de: text.to_owned(),
             en: text.to_owned(),
+            es: text.to_owned(),
+            fr: text.to_owned(),
+            tr: text.to_owned(),
         }
     }
 
@@ -529,7 +541,38 @@ mod tests {
         assert_eq!(holidays.len(), 2);
         assert_eq!(holidays[0].subdivisions, ["DE-BY"]);
         assert_eq!(holidays[0].name.en, "Autumn Holidays");
+        assert_eq!(holidays[0].name.es, "Autumn Holidays");
+        assert_eq!(holidays[0].name.fr, "Autumn Holidays");
+        assert_eq!(holidays[0].name.tr, "Autumn Holidays");
         assert_eq!(holidays[1].name, name("Toussaint"));
+    }
+
+    #[test]
+    fn localized_names_pick_each_supported_language_or_fall_back_to_english() {
+        let holidays = parse(
+            r#"[
+                {"type":"Public","startDate":"2026-01-01","endDate":"2026-01-01",
+                 "name":[
+                    {"language":"DE","text":"Neujahr"},
+                    {"language":"EN","text":"New Year's Day"},
+                    {"language":"ES","text":"Año Nuevo"},
+                    {"language":"FR","text":"Jour de l'an"},
+                    {"language":"TR","text":"Yılbaşı"}
+                 ],
+                 "regionalScope":"National","temporalScope":"FullDay","nationwide":true}
+            ]"#,
+        );
+
+        assert_eq!(
+            holidays[0].name,
+            LocalizedName {
+                de: "Neujahr".to_owned(),
+                en: "New Year's Day".to_owned(),
+                es: "Año Nuevo".to_owned(),
+                fr: "Jour de l'an".to_owned(),
+                tr: "Yılbaşı".to_owned(),
+            }
+        );
     }
 
     #[test]

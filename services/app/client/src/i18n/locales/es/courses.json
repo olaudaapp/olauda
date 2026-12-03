@@ -1,0 +1,139 @@
+{
+  "subjects": {
+    "art": "Arte",
+    "biology": "Biología",
+    "chemistry": "Química",
+    "homeroom": "Tutoría",
+    "cs": "Informática",
+    "dalton": "Dalton",
+    "english": "Inglés",
+    "enrichment": "Profundización",
+    "ethics": "Ética",
+    "french": "Francés",
+    "geography": "Geografía",
+    "german": "Alemán",
+    "history": "Historia",
+    "latin": "Latín",
+    "math": "Matemática",
+    "music": "Música",
+    "pe": "Educación física",
+    "philosophy": "Filosofía",
+    "physics": "Física",
+    "politics": "Política",
+    "religion": "Religión",
+    "theater": "Teatro",
+    "elective": "Electivo"
+  },
+  "teacher_titles": {
+    "mr": "Sr.",
+    "ms": "Sra."
+  },
+  "categories": {
+    "core": "Materia obligatoria",
+    "elective": "Materia electiva",
+    "extra": "Materia adicional",
+    "mandatory": "Materia obligatoria",
+    "optional": "Materia electiva",
+    "zk": "Materia adicional"
+  },
+  "types": {
+    "gk": "Curso básico (GK)",
+    "lk": "Curso avanzado (LK)",
+    "zk": "Curso adicional (ZK)"
+  },
+  "type_abbreviations": {
+    "gk": "GK",
+    "lk": "LK",
+    "zk": "ZK"
+  },
+  "count": "Sin cursos | {count} curso | {count} cursos",
+  "subject_list": {
+    "title": "Materias",
+    "empty": "Sin materias",
+    "search": "Buscar materias",
+    "new": "Nueva materia"
+  },
+  "subject": {
+    "title": "Información de la materia",
+    "new": "Nueva materia",
+    "name": "Nombre",
+    "custom_name": "Nombre personalizado",
+    "category": "Categoría",
+    "appearance": "Apariencia",
+    "dalton": "Materia Dalton",
+    "category_mismatch": "Esta materia sigue guardada como “{category}”, una categoría del otro tipo de grupo. Al guardar se cambia a la categoría seleccionada.",
+    "courses": "Cursos",
+    "no_courses": "Sin cursos"
+  },
+  "course": {
+    "new": "Nuevo curso",
+    "edit": "Editar curso",
+    "name": "Nombre del curso",
+    "type": "Tipo de curso",
+    "none": "Ninguno",
+    "forced_zk": "Cada curso de una materia adicional es un ZK."
+  },
+  "setup": {
+    "title": "Elige tus cursos",
+    "description": "Selecciona los cursos que llevas para ver solo lo que te corresponde. Puedes cambiarlo más adelante.",
+    "description_levels": "Selecciona los cursos que llevas y deja los demás sin seleccionar. Puedes cambiarlo más adelante.",
+    "description_lessons": "Selecciona tus clases en el horario. Donde solo hay una opción, ya está seleccionada por ti.",
+    "sections": {
+      "mandatory": "Materias obligatorias",
+      "optional": "Materias electivas",
+      "zk": "Cursos adicionales"
+    },
+    "all_selected": "Todos los cursos seleccionados",
+    "open_subjects": "Aún pendiente: {subjects}",
+    "none_offered": "No hay cursos para elegir"
+  },
+  "my_courses": {
+    "title": "Mis cursos",
+    "description": "Tus cursos deciden qué clases, tareas y apuntes ves."
+  },
+  "confirm_redo_setup": {
+    "title": "¿Repetir configuración?",
+    "description": "Se borra tu selección de cursos y vuelves a elegirlos desde el principio."
+  },
+  "personalized_view": {
+    "notice": "Solo se muestran tus cursos",
+    "help": {
+      "title": "Vista personalizada",
+      "description": "Algunas materias se dividen en varios cursos, por ejemplo por nivel o como electivos. La vista personalizada muestra solo las clases, tareas y apuntes de tus cursos.",
+      "sections": [
+        {
+          "title": "Tus cursos",
+          "description": "Eliges tus cursos al unirte a un grupo. Cámbialos en cualquier momento en la configuración del grupo, en <strong>Mis cursos</strong>."
+        },
+        {
+          "title": "Mostrar todos los cursos",
+          "description": "Pon <strong>Cursos mostrados</strong> en <strong>Todos</strong> desde el menú de tu cuenta. Si ocultas este aviso, el filtro sigue activo."
+        }
+      ]
+    }
+  },
+  "confirm_delete_subject": {
+    "title": "¿Eliminar materia?",
+    "description": "Las tareas y apuntes existentes conservan el nombre de la materia."
+  },
+  "confirm_delete_course": {
+    "title": "¿Eliminar curso?",
+    "description": "Las clases del curso se quitan del horario y sus tareas y apuntes pasan a aplicarse a toda la materia."
+  },
+  "actions": {
+    "redo_setup": "Repetir configuración"
+  },
+  "errors": {
+    "load_subjects": "No se pudieron cargar las materias.",
+    "create_subject": "No se pudo crear la materia.",
+    "save_subject": "No se pudo guardar la materia.",
+    "delete_subject": "No se pudo eliminar la materia.",
+    "create_course": "No se pudo crear el curso.",
+    "save_course": "No se pudo guardar el curso.",
+    "delete_course": "No se pudo eliminar el curso.",
+    "name_taken": "Este nombre ya está en uso.",
+    "subject_in_use": "Esta materia todavía se usa en el horario o en cursos. Quita primero sus clases y cursos.",
+    "save": "No se pudieron guardar tus cursos.",
+    "required_missing": "Selecciona todos los cursos obligatorios."
+  }
+}

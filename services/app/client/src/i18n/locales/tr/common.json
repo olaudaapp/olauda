@@ -1,0 +1,65 @@
+{
+  "actions": {
+    "add": "Ekle",
+    "back": "Geri",
+    "cancel": "İptal",
+    "clear": "Temizle",
+    "confirm": "Onayla",
+    "continue": "Devam et",
+    "copy_link": "Bağlantıyı kopyala",
+    "create": "Oluştur",
+    "delete": "Sil",
+    "discard": "Vazgeç",
+    "done": "Bitti",
+    "download": "İndir",
+    "edit": "Düzenle",
+    "hide_notice": "Bildirimi gizle",
+    "leave": "Ayrıl",
+    "learn_more": "Daha fazla bilgi",
+    "load_more": "Daha fazla yükle",
+    "more": "Daha fazla",
+    "next_month": "Sonraki ay",
+    "previous_month": "Önceki ay",
+    "refresh": "Yenile",
+    "remove": "Kaldır",
+    "rename": "Yeniden adlandır",
+    "retry": "Tekrar dene",
+    "save": "Kaydet",
+    "skip": "Atla",
+    "turn_off": "Kapat",
+    "turn_on": "Aç"
+  },
+  "states": {
+    "loading": "Yükleniyor…",
+    "saving": "Kaydediliyor…"
+  },
+  "select": {
+    "placeholder": "Seç",
+    "other": "Diğer"
+  },
+  "unknown": "Bilinmiyor",
+  "just_now": "Az önce",
+  "search": {
+    "empty": {
+      "title": "“{query}” için sonuç yok",
+      "description": "Yazımı kontrol et veya yeni bir arama dene."
+    }
+  },
+  "confirm_discard": {
+    "title": "Değişikliklerden vazgeçilsin mi?",
+    "description": "Girdiklerin kaybolur."
+  },
+  "danger_zone": "Tehlikeli alan",
+  "notifications": "Bildirimler",
+  "preview": "Önizleme",
+  "profile_picture": "Profil resmi",
+  "errors": {
+    "rate_limited": "Çok fazla deneme yapıldı. Biraz bekle ve tekrar dene.",
+    "too_many_uploads": "Çok fazla dosya yüklendi. Daha sonra tekrar dene.",
+    "copy_link": "Bağlantı kopyalanamadı.",
+    "check_connection": "Bağlantını kontrol et ve tekrar dene."
+  },
+  "success": {
+    "copy_link": "Bağlantı kopyalandı."
+  }
+}

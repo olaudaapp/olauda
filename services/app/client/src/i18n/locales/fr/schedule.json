@@ -1,0 +1,161 @@
+{
+  "title": "Emploi du temps",
+  "short_title": "Horaire",
+  "description": "Tes heures de cours et changements d’horaire",
+  "period": "Heure {slot}",
+  "periods": "Heures {first}–{last}",
+  "minutes": "{minutes} min",
+  "break": "{minutes} min de pause",
+  "break_left": "Encore {minutes} min de pause",
+  "free": "Libre",
+  "free_left": "{minutes} min avant la prochaine heure de cours",
+  "free_time_left": "Encore {minutes} min de temps libre",
+  "free_with_breaks": "{minutes} min, pauses comprises",
+  "cancelled": "Annulé",
+  "room_change": "Salle {room} au lieu de {original}",
+  "day_end": "Fin de la journée",
+  "holiday_kinds": {
+    "public": "Jour férié",
+    "school": "Vacances scolaires"
+  },
+  "holiday_date": "{date}, {holiday}",
+  "holiday_starts_in": "Début demain | Début dans {count} jours",
+  "school_starts_in": "La rentrée est demain | Rentrée dans {count} jours",
+  "help": {
+    "title": "À propos de l’emploi du temps",
+    "description": "L’emploi du temps de ton groupe, toujours à jour.",
+    "sections": [
+      {
+        "title": "Cours personnalisés",
+        "description": "Si tu as enregistré les cours que tu suis, les heures des autres cours sont masquées. Modifie tes cours dans les paramètres du groupe sous <strong>Mes cours</strong>, ou affiche toutes les heures de cours avec <strong>Cours affichés</strong> dans le menu de ton compte."
+      },
+      {
+        "title": "Mises à jour en direct",
+        "description": "Les modérateurs et les admins saisissent les remplacements, les annulations et les changements de salle, sauf si les autorisations de ton groupe prévoient autre chose. Ils apparaissent tout de suite dans l’emploi du temps."
+      }
+    ],
+    "image": "Une heure de cours annulée dans l’emploi du temps"
+  },
+  "lesson": {
+    "tasks": "Tâches",
+    "dalton_tasks": "Tâches Dalton",
+    "no_tasks": "Aucune tâche pour cette heure de cours.",
+    "no_dalton_tasks": "Aucune tâche Dalton à faire.",
+    "notes": "Notes",
+    "no_notes": "Aucune note pour cette heure de cours.",
+    "has_notes": "Contient des notes",
+    "not_found": {
+      "title": "Heure de cours introuvable",
+      "description": "Cette heure de cours a peut-être été retirée de l’emploi du temps."
+    }
+  },
+  "changes": {
+    "title": "Changements d’horaire",
+    "empty": "Aucun changement d’horaire",
+    "form": {
+      "title": "Modifier l’heure de cours",
+      "summary": "Modifier {subject} en salle {room} le {day}",
+      "summary_no_room": "Modifier {subject} le {day}"
+    },
+    "fields": {
+      "cancelled": "Annulé",
+      "course": "Cours concerné",
+      "subject": "Nouvelle matière",
+      "room": "Nouvelle salle",
+      "slot": "Nouvelle heure",
+      "duration": "Nouvelle durée",
+      "day": "Nouveau jour"
+    },
+    "no_change": "Aucun changement",
+    "all_subject_courses": "Tous les cours de la matière",
+    "all_courses": "Tous les cours",
+    "specific_course": "Un seul cours",
+    "columns": {
+      "date": "Date",
+      "lesson": "Heure de cours",
+      "course": "Cours",
+      "change": "Changement"
+    },
+    "confirm_delete": {
+      "title": "Supprimer le changement d’horaire ?",
+      "description": "L’heure de cours s’affiche de nouveau comme prévu initialement."
+    }
+  },
+  "editor": {
+    "title": "Éditeur",
+    "lessons": "Heures de cours",
+    "selected": "Sélection : {count}",
+    "new_lesson": "Nouvelle heure de cours",
+    "edit_lesson": "Modifier l’heure de cours",
+    "fields": {
+      "subject": "Matière",
+      "course": {
+        "label": "Cours",
+        "hint": "Sans cours, l’heure de cours s’applique à tout le groupe.",
+        "none": "Aucun cours (tout le groupe)"
+      },
+      "room": {
+        "label": "Salle",
+        "placeholder": "A101"
+      },
+      "duration": "Durée en heures"
+    },
+    "no_subjects": {
+      "title": "Aucune matière pour le moment",
+      "description": "Configure les matières du groupe pour ajouter des heures de cours."
+    }
+  },
+  "config": {
+    "title": "Configuration",
+    "description": "Définis l’heure de début, la durée d’une heure de cours et les pauses.",
+    "start_time": "Heure de début",
+    "periods_per_day": "Heures par jour",
+    "lesson_length": "Durée d’une heure de cours",
+    "breaks": "Pauses",
+    "day_plan": "Programme de la journée",
+    "standard": "Standard",
+    "break": "Pause",
+    "break_length": "Durée de la pause après l’heure {slot}",
+    "every_day": "S’applique à tous les jours.",
+    "only_days": "S’applique à : {days}.",
+    "no_day": "Chaque jour a ses propres pauses, donc aucun jour n’utilise celles-ci.",
+    "day_follows_standard": "Le {day} utilise les pauses standard. Les modifications ici s’appliquent uniquement au {day}.",
+    "day_has_own_breaks": "Le {day} a ses propres pauses."
+  },
+  "actions": {
+    "previous_week": "Semaine précédente",
+    "next_week": "Semaine suivante",
+    "today": "Aujourd’hui",
+    "show_months": "Afficher les mois",
+    "change_lesson": "Modifier l’heure de cours",
+    "add_task": "Ajouter une tâche",
+    "add_note": "Ajouter une note",
+    "back_to_schedule": "Retour à l’emploi du temps",
+    "set_up": "Configurer l’emploi du temps",
+    "set_up_subjects": "Configurer les matières",
+    "add_lesson": "Ajouter une heure de cours",
+    "save_lesson": "Enregistrer l’heure de cours",
+    "delete_lesson": "Supprimer l’heure de cours",
+    "save_changes": "Enregistrer les modifications",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "add_break": "Ajouter une pause",
+    "remove_break": "Retirer la pause",
+    "move_break": "Déplacer la pause située après l’heure {slot}",
+    "use_standard_breaks": "Utiliser les pauses standard",
+    "shorter": "5 minutes de moins",
+    "longer": "5 minutes de plus",
+    "earlier": "5 minutes plus tôt",
+    "later": "5 minutes plus tard",
+    "fewer_periods": "Une heure en moins",
+    "more_periods": "Une heure en plus"
+  },
+  "errors": {
+    "load": "Impossible de charger l’emploi du temps.",
+    "load_changes": "Impossible de charger les changements d’horaire.",
+    "load_holidays": "Impossible de charger les vacances.",
+    "save": "Impossible d’enregistrer l’emploi du temps. Aucune modification n’a été appliquée.",
+    "save_change": "Impossible d’enregistrer le changement.",
+    "delete_change": "Impossible de supprimer le changement."
+  }
+}

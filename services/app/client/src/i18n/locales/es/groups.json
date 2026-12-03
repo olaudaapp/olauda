@@ -1,0 +1,358 @@
+{
+  "group": "Grupo",
+  "list": {
+    "title": "Grupos",
+    "description": "Todos los grupos de los que eres miembro",
+    "empty": {
+      "title": "Aún no hay grupos",
+      "description": "Únete a un grupo con un enlace de invitación o crea uno nuevo."
+    }
+  },
+  "roles": {
+    "owner": "Propietario",
+    "admin": "Admin",
+    "moderator": "Moderador",
+    "member": "Miembro"
+  },
+  "fields": {
+    "name": {
+      "label": "Nombre del grupo",
+      "placeholder": "3.º B"
+    },
+    "picture": {
+      "label": "Imagen del grupo",
+      "description": "Opcional"
+    }
+  },
+  "create": {
+    "title": "Nuevo grupo",
+    "settings": "Configuración",
+    "dalton": "Clases Dalton"
+  },
+  "picture": {
+    "crop": {
+      "title": "Ajustar imagen",
+      "hint": {
+        "mouse": "Arrastra la imagen para colocarla. Desplaza la rueda o usa el control deslizante para hacer zoom.",
+        "touch": "Arrastra la imagen para colocarla. Usa el control deslizante para hacer zoom."
+      },
+      "image": "Imagen para recortar"
+    },
+    "confirm_delete": {
+      "title": "¿Eliminar imagen del grupo?",
+      "description": "El grupo muestra sus iniciales en su lugar."
+    }
+  },
+  "join": {
+    "title": "Unirse al grupo",
+    "description": "Te invitaron a unirte a este grupo.",
+    "invalid": {
+      "title": "El enlace de invitación no funciona",
+      "description": "Ya se usó o ya no es válido. Pide uno nuevo."
+    }
+  },
+  "settings": {
+    "title": "Configuración del grupo",
+    "description": "Miembros, materias, horario y permisos",
+    "no_permission": "No tienes permiso para cambiar esta configuración.",
+    "general": {
+      "title": "General"
+    },
+    "type": {
+      "title": "Tipo de grupo",
+      "label": "Tipo",
+      "description": "Decide cómo funcionan las materias y el horario.",
+      "options": {
+        "regular": {
+          "label": "Grupo estándar",
+          "value": "Estándar",
+          "description": "Grados 1–10, materias y horario simples para una sola sección"
+        },
+        "abitur": {
+          "label": "Grupo de Abitur",
+          "value": "Abitur",
+          "description": "Bachillerato, cursos y horarios para toda una promoción"
+        }
+      },
+      "confirm_change": {
+        "title": "¿Cambiar tipo de grupo?",
+        "description_regular": "Las clases conservan su curso, pero las nuevas materias vuelven a usar las categorías obligatoria, electiva y adicional, y los cursos pierden su tipo GK, LK o ZK. Las materias existentes conservan su categoría hasta que las edites.",
+        "description_abitur": "Cada materia pasa a funcionar por cursos, y cada curso recibe el tipo GK o LK, o ZK en una materia adicional. Las materias y clases existentes se mantienen como están hasta que las edites."
+      }
+    },
+    "region": {
+      "title": "Región",
+      "description": "El horario deja libres los feriados y las vacaciones escolares del lugar donde está el colegio del grupo. Un país por sí solo incluye solo sus feriados nacionales.",
+      "fields": {
+        "country": "País",
+        "group": "Región de vacaciones",
+        "area": "Zona"
+      },
+      "options": {
+        "none": "Sin especificar"
+      }
+    },
+    "dalton": {
+      "label": "Dalton",
+      "description": "Agrega Dalton como tipo de trabajo y permite incluir Dalton en el horario como una materia. Las materias se pueden marcar como materias Dalton.",
+      "confirm_turn_off": {
+        "title": "¿Desactivar Dalton?",
+        "description": "Todas las clases Dalton se quitan del horario y ya no se puede elegir Dalton como tipo. Las tareas Dalton y materias Dalton existentes se conservan."
+      }
+    },
+    "danger_zone": "Eliminar el grupo es permanente y no se puede deshacer. Todas sus tareas, su horario y sus anuncios se eliminan para todos los miembros."
+  },
+  "members": {
+    "title": "Miembros",
+    "count": "{count} miembro | {count} miembros",
+    "you": "Tú",
+    "muted": "Silenciado",
+    "search": "Buscar miembros",
+    "role": "Rol",
+    "member_since": "Miembro desde",
+    "manage": "Gestionar",
+    "role_hint": "Decide qué puede hacer {name} en este grupo.",
+    "mute": "Silenciar",
+    "mute_hint": "{name} puede seguir leyendo todo, pero no puede crear ni cambiar nada.",
+    "remove_hint": "{name} puede volver a unirse con un enlace de invitación, a menos que también lo bloquees.",
+    "detail": {
+      "title": "Miembro"
+    },
+    "not_found": {
+      "title": "No es miembro",
+      "description": "Esta persona ya no es miembro del grupo."
+    },
+    "banned": {
+      "title": "Miembros bloqueados",
+      "empty": "No hay miembros bloqueados",
+      "since": "Bloqueado el {date}"
+    },
+    "help": {
+      "title": "Acerca de los miembros",
+      "sections": [
+        {
+          "title": "Lista de miembros",
+          "description": "Los miembros aparecen bajo un alias generado para proteger sus datos. Selecciona un miembro para gestionarlo."
+        },
+        {
+          "title": "Roles",
+          "description": "Puedes gestionar a los miembros con un rol inferior al tuyo y asignar solo roles inferiores al tuyo. Puedes bajar tu propio rol en cualquier momento. Cuando el propietario hace <strong>Propietario</strong> a otra persona, la propiedad pasa a ella y el propietario anterior pasa a ser admin."
+        },
+        {
+          "title": "Silenciar",
+          "description": "Los miembros silenciados pueden leer todo, pero no pueden crear, cambiar, subir archivos ni invitar. Salir y volver a unirse no quita el silenciamiento; un rol superior sí."
+        },
+        {
+          "title": "Quitar",
+          "description": "Los miembros quitados pueden volver a unirse con un enlace de invitación, a menos que también los bloquees. No se puede quitar al propietario."
+        }
+      ]
+    },
+    "confirm_remove": {
+      "title": "¿Quitar miembro?"
+    },
+    "confirm_transfer": {
+      "title": "¿Transferir propiedad?",
+      "description_as_owner": "{name} pasa a ser propietario y tú pasas a ser admin.",
+      "description_take_over": "Tú pasas a ser propietario y {owner} pasa a ser admin.",
+      "description_on_behalf": "{name} pasa a ser propietario y {owner} pasa a ser admin.",
+      "lifts_mute": "Con esto también deja de estar silenciado."
+    },
+    "confirm_step_down": {
+      "title": "¿Bajar tu rol?",
+      "description": "No puedes devolverte este rol. Alguien con un rol superior tendría que hacerlo."
+    },
+    "confirm_promote_muted": {
+      "title": "¿Ascender miembro silenciado?",
+      "description": "{name} está silenciado. Con el nuevo rol deja de estarlo."
+    }
+  },
+  "invites": {
+    "title": "Enlaces de invitación",
+    "empty": "Sin enlaces de invitación",
+    "system": "Sistema",
+    "used_by": "Usado por",
+    "revoked_by": "Revocado por",
+    "status": {
+      "active": "Activo",
+      "used": "Usado",
+      "revoked": "Revocado",
+      "expired": "Expirado"
+    },
+    "columns": {
+      "link": "Enlace",
+      "status": "Estado",
+      "created_by": "Creado por",
+      "created": "Creado",
+      "expires": "Expira"
+    },
+    "share": {
+      "title": "Invitar miembros",
+      "description": "Comparte este enlace para que alguien pueda unirse. Cada enlace funciona una sola vez y expira a los 7 días.",
+      "qr_code": "Código QR del enlace de invitación"
+    }
+  },
+  "permissions": {
+    "title": "Permisos",
+    "owner_only": "Solo el propietario puede cambiar los permisos.",
+    "help": {
+      "title": "Acerca de los permisos",
+      "description": "Elige el rol más bajo que puede hacer cada acción. Los roles superiores siempre pueden hacer lo mismo."
+    },
+    "categories": {
+      "general": "Configuración del grupo",
+      "content": "Tareas y apuntes",
+      "info": "Información",
+      "moderation": "Moderación"
+    },
+    "options": {
+      "all": "Todos",
+      "moderators": "Moderadores",
+      "admins": "Admins"
+    },
+    "items": {
+      "edit_group_profile": {
+        "label": "Editar perfil del grupo",
+        "description": "Cambiar la imagen y el nombre del grupo"
+      },
+      "invite_members": {
+        "label": "Invitar miembros",
+        "description": "Crear enlaces de invitación"
+      },
+      "edit_subjects_courses": {
+        "label": "Editar materias y cursos",
+        "description": "Crear, editar y eliminar materias y cursos"
+      },
+      "edit_schedule": {
+        "label": "Editar horario",
+        "description": "Crear, editar y eliminar clases y descansos, y cambiar la configuración del horario"
+      },
+      "create_items": {
+        "label": "Crear tareas",
+        "description": "Agregar nuevas tareas"
+      },
+      "create_notes": {
+        "label": "Crear apuntes",
+        "description": "Agregar nuevos apuntes"
+      },
+      "attach_files": {
+        "label": "Agregar archivos",
+        "description": "Subir archivos y adjuntarlos a tareas y apuntes"
+      },
+      "manage_notes": {
+        "label": "Observaciones",
+        "description": "Agregar, editar y eliminar observaciones en cualquier tarea"
+      },
+      "manage_schedule_changes": {
+        "label": "Cambios de horario",
+        "description": "Agregar y eliminar cambios de horario"
+      },
+      "manage_announcements": {
+        "label": "Anuncios",
+        "description": "Publicar y eliminar anuncios"
+      },
+      "moderate_members": {
+        "label": "Gestionar miembros",
+        "description": "Quitar, bloquear y desbloquear miembros, y ver y revocar enlaces de invitación"
+      },
+      "mute_members": {
+        "label": "Silenciar miembros",
+        "description": "Silenciar y dejar de silenciar miembros"
+      },
+      "edit_other_content": {
+        "label": "Editar contenido de otros",
+        "description": "Editar tareas y apuntes creados por otros miembros"
+      },
+      "delete_other_content": {
+        "label": "Eliminar contenido de otros",
+        "description": "Eliminar tareas, apuntes y archivos agregados por otros miembros"
+      }
+    }
+  },
+  "confirm_leave": {
+    "title": "¿Salir de “{group}”?",
+    "description": "Solo puedes volver a unirte con un nuevo enlace de invitación."
+  },
+  "delete": {
+    "title": "Eliminar grupo",
+    "warning": "¿Eliminar “{name}” de forma permanente?",
+    "affected": "Afecta a: {members} · {tasks}",
+    "content": "Se eliminan todas las tareas, exámenes, apuntes y anuncios del grupo.",
+    "schedule": "Se quitan las materias, los cursos y el horario, incluidos los cambios de horario.",
+    "members": "Todos los miembros pierden de inmediato el acceso al grupo.",
+    "invites": "Los enlaces de invitación existentes dejan de funcionar.",
+    "irreversible": "Esto no se puede deshacer.",
+    "confirm_name": "Para confirmar, ingresa el nombre del grupo {name}:"
+  },
+  "banned": {
+    "title": "Grupo bloqueado",
+    "description": "Este grupo está bloqueado en este momento. Inténtalo más tarde."
+  },
+  "actions": {
+    "create": "Nuevo grupo",
+    "switch": "Cambiar de grupo",
+    "leave": "Salir del grupo",
+    "invite": "Invitar miembros",
+    "join": "Unirse al grupo",
+    "sign_up_to_join": "Registrarse para unirse",
+    "later": "Más tarde",
+    "go_to_groups": "Ir a grupos",
+    "delete": "Eliminar grupo",
+    "delete_permanently": "Eliminar permanentemente",
+    "change_picture": "Cambiar imagen del grupo",
+    "upload_picture": "Subir imagen",
+    "take_photo": "Tomar foto",
+    "delete_picture": "Eliminar imagen",
+    "remove_and_ban": "Quitar y bloquear",
+    "unban": "Desbloquear",
+    "show_all_members": "Mostrar todos los miembros",
+    "transfer": "Transferir",
+    "lower_role": "Bajar rol",
+    "change_role": "Cambiar rol",
+    "new_invite_link": "Nuevo enlace de invitación",
+    "invite_another_member": "Invitar a otro miembro",
+    "share_link": "Compartir enlace",
+    "revoke": "Revocar"
+  },
+  "errors": {
+    "load_members": "No se pudieron cargar los miembros.",
+    "load_banned": "No se pudieron cargar los miembros bloqueados.",
+    "load_invite": "No se pudo cargar el enlace de invitación.",
+    "load_invites": "No se pudieron cargar los enlaces de invitación.",
+    "load_permissions": "No se pudieron cargar los permisos.",
+    "create": "No se pudo crear el grupo.",
+    "join": "No pudiste unirte al grupo.",
+    "leave": "No pudiste salir del grupo.",
+    "delete": "No se pudo eliminar el grupo.",
+    "save_name": "No se pudo guardar el nombre del grupo.",
+    "save_type": "No se pudo cambiar el tipo de grupo.",
+    "save_dalton": "No se pudo cambiar la configuración de Dalton.",
+    "save_holiday_region": "No se pudo cambiar la ubicación.",
+    "load_holiday_regions": "No se pudieron cargar las ubicaciones.",
+    "save_picture": "No se pudo guardar la imagen del grupo.",
+    "delete_picture": "No se pudo quitar la imagen del grupo.",
+    "upload_picture": "No se pudo subir la imagen.",
+    "read_picture": "No se pudo leer el archivo.",
+    "picture_invalid": "Elige un archivo de imagen.",
+    "save_permission": "No se pudo guardar el permiso.",
+    "change_role": "No se pudo cambiar el rol.",
+    "remove_member": "No se pudo quitar al miembro.",
+    "mute": "No se pudo silenciar al miembro.",
+    "unmute": "No se pudo dejar de silenciar al miembro.",
+    "unban": "No se pudo quitar el bloqueo.",
+    "transfer": "No se pudo transferir la propiedad.",
+    "new_invite_link": "No se pudo crear un enlace de invitación.",
+    "revoke": "No se pudo revocar el enlace de invitación.",
+    "banned": "Te bloquearon en este grupo.",
+    "muted": "Estás silenciado en este grupo.",
+    "owner_cannot_leave": "Como propietario, no puedes salir del grupo. Transfiere la propiedad o elimina el grupo."
+  },
+  "success": {
+    "delete": "Grupo eliminado.",
+    "invite_another_member": "Nuevo enlace de invitación creado. El anterior sigue funcionando."
+  },
+  "notices": {
+    "already_member": "Ya eres miembro de este grupo.",
+    "muted": "Estás silenciado en este grupo. Puedes leer todo, pero no puedes crear ni cambiar nada."
+  }
+}

@@ -110,6 +110,9 @@ export function usePickerSearchViews(): Record<
       choices: [
         { id: 'de', label: 'Deutsch', icon: Languages },
         { id: 'en', label: 'English', icon: Languages },
+        { id: 'es', label: 'Español', icon: Languages },
+        { id: 'fr', label: 'Français', icon: Languages },
+        { id: 'tr', label: 'Türkçe', icon: Languages },
       ],
       current: currentLanguage.value,
       choose: (id) => isSupportedLocale(id) && setLanguage(id),

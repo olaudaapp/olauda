@@ -1,0 +1,23 @@
+{
+  "actions": {
+    "back": "Retour",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "next": "Suivant",
+    "retry": "Réessayer",
+    "copy": "Copier",
+    "download": "Télécharger",
+    "done": "Terminé"
+  },
+  "states": {
+    "loading": "Chargement…",
+    "copied": "Copié"
+  },
+  "select": {
+    "placeholder": "Sélectionner"
+  },
+  "notifications": "Notifications",
+  "errors": {
+    "rate_limited": "Trop de tentatives. Attends un instant et réessaie."
+  }
+}

@@ -1,0 +1,770 @@
+{
+  "title": "Süper yönetici",
+  "description": "Tüm platformu yönet",
+  "overview": {
+    "title": "Özet",
+    "banner": {
+      "shutdown": {
+        "title": "Kapatma modu açık.",
+        "description": "Şu an Olauda’yı yalnızca süper yöneticiler kullanabilir."
+      },
+      "registration_paused": {
+        "title": "Kayıtlar duraklatıldı.",
+        "description": "Şu an kimse yeni hesap oluşturamaz."
+      }
+    },
+    "status": {
+      "resets_in": "Bugün sıfırlanır | Yarın sıfırlanır | {count} gün sonra sıfırlanır",
+      "no_limit": "Aylık sınır yok",
+      "server_average": "Son bir saatin ortalaması",
+      "reports_open": "Karar bekliyor"
+    },
+    "stats": {
+      "users": "Kullanıcılar",
+      "groups": "Gruplar",
+      "last_week": "7 gün"
+    }
+  },
+  "analytics": {
+    "title": "İstatistikler",
+    "accounts": {
+      "title": "Hesaplar",
+      "second_factor": {
+        "title": "İki faktörlü ve geçiş anahtarları",
+        "neither": "Hiçbiri",
+        "mfa_only": "Yalnızca iki faktörlü",
+        "passkey_only": "Yalnızca geçiş anahtarı",
+        "both": "İki faktörlü ve geçiş anahtarı"
+      },
+      "google": {
+        "title": "Google ile oturum açma",
+        "not_linked": "Google olmadan",
+        "linked": "Google’a bağlı",
+        "google_only": "Yalnızca Google, şifre yok"
+      },
+      "activity": {
+        "title": "Son etkinlik",
+        "last_day": "Son 24 saat içinde",
+        "last_week": "1–7 gün önce",
+        "last_four_weeks": "1–4 hafta önce",
+        "inactive": "4 haftadan uzun süredir yok"
+      }
+    },
+    "weekly_rhythm": {
+      "title": "Haftalık ritim",
+      "chart": "Saat başına aktif kullanıcı",
+      "slot": "{day}, {hours}: ort. {value}",
+      "time": "{day}, {hours}",
+      "average": "ort. {value}",
+      "busiest": "En yoğun: {day}, {hours}",
+      "empty": "Henüz uygulama açılışı yok.",
+      "less": "Daha az",
+      "more": "Daha fazla",
+      "hint": "Son {weeks} haftanın ortalaması, Almanya saati"
+    }
+  },
+  "directory": {
+    "title": "Dizin"
+  },
+  "moderation": {
+    "title": "Moderasyon"
+  },
+  "system": {
+    "title": "Sistem",
+    "monitoring": "İzleme",
+    "controls": "Denetimler"
+  },
+  "users": {
+    "title": "Kullanıcılar",
+    "empty": "Kullanıcı bulunamadı.",
+    "count": "{count} kullanıcı | {count} kullanıcı",
+    "search": "E-posta veya kimlik ile ara",
+    "filters": {
+      "all": "Tüm kullanıcılar",
+      "active": "Aktif",
+      "banned": "Yasaklı",
+      "superadmin": "Süper yöneticiler"
+    },
+    "columns": {
+      "email": "E-posta",
+      "username": "Kullanıcı adı",
+      "status": "Durum",
+      "registered": "Kayıt tarihi",
+      "last_login": "Son oturum açma"
+    },
+    "status": {
+      "admin": "Yönetici",
+      "banned": "Yasaklı",
+      "active": "Aktif"
+    },
+    "actions": {
+      "ban": "Yasakla",
+      "unban": "Yasağı kaldır",
+      "reset_mfa": "İki faktörlü kimlik doğrulamayı sıfırla",
+      "delete": "Kullanıcıyı sil"
+    },
+    "details": {
+      "not_found": "Bu kullanıcı artık yok.",
+      "facts": {
+        "registered": "Kayıt tarihi",
+        "last_login": "Son oturum açma",
+        "never": "Hiç",
+        "mfa": "İki faktörlü",
+        "mfa_on": "Açık",
+        "mfa_off": "Kurulmadı",
+        "groups": "Gruplar"
+      },
+      "superadmin_hint": "Süper yöneticiler yasaklanamaz, silinemez veya oturumları kapatılamaz.",
+      "owns_group": "Bir grubun sahibi olduğu sürece yapılamaz. Önce sahipliği devret.",
+      "groups": "Gruplar ve roller",
+      "no_groups": "Hiçbir grupta değil.",
+      "joined": "{date} tarihinde katıldı",
+      "muted": "Sessize alındı"
+    },
+    "confirm_ban": {
+      "title": "Kullanıcı yasaklansın mı?",
+      "description": "{email} hesabının tüm cihazlarda oturumu kapatılır ve artık oturum açamaz."
+    },
+    "confirm_unban": {
+      "title": "Kullanıcının yasağı kaldırılsın mı?",
+      "description": "{email} yeniden oturum açabilir."
+    },
+    "confirm_promote_muted": {
+      "description": "Bu kullanıcı {group} grubunda sessize alınmış durumda. Yeni rol sessize almayı kaldırır."
+    },
+    "confirm_delete": {
+      "title": "Kullanıcı silinsin mi?",
+      "description": "{email} ve ilgili tüm veriler kalıcı olarak silinir."
+    },
+    "errors": {
+      "ban": "Kullanıcı yasaklanamadı.",
+      "unban": "Yasak kaldırılamadı.",
+      "reset_mfa": "İki faktörlü kimlik doğrulama sıfırlanamadı.",
+      "change_role": "Rol değiştirilemedi.",
+      "load": "Kullanıcılar yüklenemedi.",
+      "load_user": "Kullanıcı yüklenemedi.",
+      "delete": "Kullanıcı silinemedi.",
+      "load_sessions": "Oturum açılan cihazlar yüklenemedi.",
+      "sign_out_device": "Cihazın oturumu kapatılamadı."
+    },
+    "confirm_reset_mfa": {
+      "title": "İki faktörlü kimlik doğrulama sıfırlansın mı?",
+      "description": "{email} hesabının iki faktörlü kimlik doğrulaması ve kurtarma kodları kaldırılır. Bunu yalnızca talebin bu kişiden geldiğinden emin olduktan sonra yap. Kişiye e-posta ile bildirim gönderilir."
+    },
+    "success": {
+      "delete": "Kullanıcı silindi."
+    },
+    "description": "Tüm kullanıcı hesaplarını yönet",
+    "sessions": {
+      "title": "Oturum açılan cihazlar",
+      "empty": "Hiçbir cihazda oturum açılmamış.",
+      "fields": {
+        "signed_in": "Oturum açma",
+        "last_active": "Son etkinlik",
+        "ip_address": "IP adresi",
+        "user_agent": "Kullanıcı aracısı"
+      }
+    },
+    "confirm_sign_out_device": {
+      "description": "{email} için {os} üzerinde {browser} oturumu kapatılır."
+    }
+  },
+  "groups": {
+    "title": "Gruplar",
+    "empty": "Grup bulunamadı.",
+    "count": "{count} grup | {count} grup",
+    "search": "Ad, sahip e-postası veya kimlik ile ara",
+    "filters": {
+      "all": "Tüm türler",
+      "regular": "Standart",
+      "abitur": "Abitur"
+    },
+    "status": {
+      "active": "Aktif",
+      "banned": "Yasaklı"
+    },
+    "columns": {
+      "name": "Ad",
+      "type": "Tür",
+      "owner": "Sahip",
+      "members": "Üyeler",
+      "tasks": "Görevler",
+      "created": "Oluşturuldu"
+    },
+    "actions": {
+      "ban": "Yasakla",
+      "unban": "Yasağı kaldır",
+      "open": "Grubu aç"
+    },
+    "details": {
+      "not_found": "Bu grup artık yok.",
+      "owner": "Sahip:",
+      "facts": {
+        "type": "Tür",
+        "created": "Oluşturuldu",
+        "members": "Üyeler",
+        "tasks": "Görevler",
+        "banned_since": "Yasaklanma tarihi"
+      }
+    },
+    "confirm_ban": {
+      "title": "Grup yasaklansın mı?",
+      "description": "Sen yasağı kaldırana kadar “{name}” grubunu yalnızca süper yöneticiler açabilir veya ona katılabilir. Hiçbir şey silinmez."
+    },
+    "confirm_unban": {
+      "title": "Grubun yasağı kaldırılsın mı?",
+      "description": "“{name}” üyeleri grubu yeniden açabilir."
+    },
+    "errors": {
+      "load": "Gruplar yüklenemedi.",
+      "load_group": "Grup yüklenemedi.",
+      "ban": "Grup yasaklanamadı.",
+      "unban": "Yasak kaldırılamadı."
+    },
+    "success": {
+      "delete": "Grup silindi."
+    },
+    "description": "Platformdaki tüm grupları yönet"
+  },
+  "reports": {
+    "title": "Bildirimler",
+    "empty": "Bildirim yok.",
+    "reason": "Neden",
+    "from": "Gönderen: {email} · {date}",
+    "actions": {
+      "delete": "Bildirimi sil"
+    },
+    "deleted": "İçerik silindi",
+    "note": "Not",
+    "confirm_delete": {
+      "title": "Bildirim silinsin mi?",
+      "description": "Bildirim kalıcı olarak silinir."
+    },
+    "errors": {
+      "load": "Bildirimler yüklenemedi.",
+      "delete": "Bildirim silinemedi."
+    },
+    "description": "Bildirilen içerikleri incele"
+  },
+  "log": {
+    "title": "Günlük",
+    "hint": "Güvenlik olayları 90 gün, etkinlikler 28 gün saklanır.",
+    "empty": "Henüz kayıt yok.",
+    "empty_filtered": "Bu filtrelere uyan kayıt yok.",
+    "sources": {
+      "all": "Tümü",
+      "security": "Güvenlik",
+      "activity": "Etkinlik"
+    },
+    "outcomes": {
+      "success": "Başarılı",
+      "failure": "Başarısız"
+    },
+    "filters": {
+      "search": "E-posta, IP adresi, grup veya ayrıntılar",
+      "category": "Kategori",
+      "all_categories": "Tüm kategoriler",
+      "outcome": "Sonuç",
+      "all_outcomes": "Tüm sonuçlar",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "from_day": "{date} tarihinden itibaren",
+      "to_day": "{date} tarihine kadar",
+      "newest_first": "En yeniler önce",
+      "oldest_first": "En eskiler önce",
+      "ip": "IP: {value}",
+      "user": "Kullanıcı: {value}",
+      "group": "Grup: {value}",
+      "remove": "“{filter}” filtresini kaldır"
+    },
+    "entry": {
+      "user": "Hesap",
+      "actor": "Gerçekleştiren",
+      "deleted_account": "Silinmiş hesap",
+      "group": "Grup",
+      "ip": "IP adresi",
+      "device": "Cihaz",
+      "filter_type": "Yalnızca bu türdeki kayıtlar",
+      "filter_group": "Yalnızca bu grubun kayıtları",
+      "filter_ip": "Yalnızca bu IP adresinden kayıtlar"
+    },
+    "categories": {
+      "auth": "Oturum açma",
+      "account": "Hesap",
+      "mfa": "İki faktörlü",
+      "passkey": "Geçiş anahtarları",
+      "group": "Gruplar",
+      "group_admin": "Grup ayarları",
+      "admin": "Platform yönetimi",
+      "item": "Görevler",
+      "note": "Notlar",
+      "schedule": "Ders programı",
+      "profile": "Profil",
+      "page": "Uygulama açılışları"
+    },
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "values": {
+      "yes": "Evet",
+      "no": "Hayır",
+      "reason": {
+        "wrong_password": "Yanlış şifre",
+        "unknown_account": "Bilinmeyen hesap",
+        "banned": "Yasaklı",
+        "no_password": "Şifre belirlenmemiş",
+        "unmuted": "Elle kaldırıldı",
+        "promoted": "Terfi ettirildi",
+        "google_account_mismatch": "Farklı Google hesabı",
+        "passkey_rejected": "Geçiş anahtarı reddedildi"
+      },
+      "method": {
+        "password": "Şifre",
+        "passkey": "Geçiş anahtarı",
+        "google": "Google"
+      },
+      "factor": {
+        "authenticator_app": "Kimlik doğrulama uygulaması",
+        "recovery_code": "Kurtarma kodu",
+        "passkey": "Geçiş anahtarı"
+      },
+      "secondFactor": {
+        "authenticator_app": "Kimlik doğrulama uygulaması",
+        "recovery_code": "Kurtarma kodu",
+        "passkey": "Geçiş anahtarı"
+      },
+      "via": {
+        "settings": "Hesap ayarları",
+        "sign_in": "Oturum açma"
+      },
+      "previousRole": {
+        "owner": "Sahip",
+        "admin": "Yönetici",
+        "moderator": "Moderatör",
+        "user": "Üye"
+      },
+      "newRole": {
+        "owner": "Sahip",
+        "admin": "Yönetici",
+        "moderator": "Moderatör",
+        "user": "Üye"
+      },
+      "status": {
+        "archived": "Arşivlendi",
+        "kept": "Korundu"
+      },
+      "notice": {
+        "personalizedTasks": "Kişiselleştirilmiş görevler",
+        "personalizedSchedule": "Kişiselleştirilmiş ders programı"
+      }
+    },
+    "entries": "{count} kayıt | {count} kayıt",
+    "fields": {
+      "itemId": "Görev",
+      "subjectId": "Ders",
+      "courseId": "Kurs",
+      "tenantId": "Grup",
+      "groupId": "Grup",
+      "groupName": "Grup",
+      "status": "Durum",
+      "completed": "Tamamlandı",
+      "personalized": "Kişiselleştirilmiş",
+      "notice": "Bildirim",
+      "courses": "Kurslar",
+      "userAgent": "Cihaz",
+      "reason": "Neden",
+      "method": "Yöntem",
+      "factor": "Faktör",
+      "secondFactor": "İkinci faktör",
+      "via": "Kaynak",
+      "googleEmail": "Google hesabı",
+      "email": "E-posta",
+      "passkeyId": "Geçiş anahtarı",
+      "name": "Ad",
+      "sessionId": "Oturum",
+      "inviteId": "Davet",
+      "expiresAt": "Bitiş",
+      "previousRole": "Önceki rol",
+      "newRole": "Yeni rol",
+      "previousOwnerId": "Önceki sahip",
+      "announcementId": "Duyuru",
+      "content": "İçerik",
+      "banned": "Yasaklı",
+      "changes": "Değişiklikler",
+      "permissions": "İzinler",
+      "codeSent": "Kod gönderildi",
+      "reportId": "İçerik bildirimi"
+    },
+    "activity": {
+      "page": {
+        "load": "Uygulama açıldı"
+      },
+      "profile": {
+        "personalization": {
+          "update": "Kişiselleştirme değiştirildi"
+        },
+        "preferences": {
+          "update": "Tercihler değiştirildi"
+        },
+        "notice": {
+          "dismiss": "Bildirim gizlendi"
+        },
+        "setup": {
+          "complete": "Kurs seçimi tamamlandı"
+        }
+      },
+      "item": {
+        "create": "Görev oluşturuldu",
+        "update": "Görev düzenlendi",
+        "delete": "Görev silindi",
+        "check": "Görev işaretlendi",
+        "uncheck": "Görev işareti kaldırıldı",
+        "pin": "Görev sabitlendi",
+        "unpin": "Görev sabitlemesi kaldırıldı",
+        "report": "Görev bildirildi",
+        "note": {
+          "update": "Ek açıklama düzenlendi"
+        },
+        "visibility": {
+          "set": "Görev arşivlendi veya korundu",
+          "remove": "Görev arşivden çıkarıldı"
+        },
+        "attachment": {
+          "add": "Dosya eklendi",
+          "remove": "Dosya kaldırıldı"
+        }
+      },
+      "note": {
+        "create": "Not oluşturuldu",
+        "update": "Not düzenlendi",
+        "delete": "Not silindi",
+        "report": "Not bildirildi",
+        "attachment": {
+          "add": "Nota dosya eklendi",
+          "remove": "Nottan dosya kaldırıldı"
+        }
+      },
+      "mfa": {
+        "setup": {
+          "started": "İki faktörlü kimlik doğrulama kurulumu başlatıldı"
+        }
+      },
+      "group": {
+        "leave": "Gruptan ayrıldı"
+      },
+      "group_admin": {
+        "rename": "Grup yeniden adlandırıldı",
+        "subject": {
+          "create": "Ders eklendi",
+          "update": "Ders düzenlendi",
+          "delete": "Ders silindi"
+        },
+        "schedule": {
+          "replace": "Ders programı değiştirildi"
+        },
+        "course": {
+          "create": "Kurs eklendi",
+          "update": "Kurs düzenlendi",
+          "delete": "Kurs silindi"
+        }
+      },
+      "schedule": {
+        "sub": {
+          "create": "Program değişikliği eklendi",
+          "update": "Program değişikliği düzenlendi"
+        }
+      }
+    },
+    "security": {
+      "auth": {
+        "sign_in": "Oturum açma",
+        "sign_in_locked": "Oturum açma kilitlendi",
+        "sign_out": "Oturum kapatma",
+        "second_factor": "İkinci faktör",
+        "second_factor_locked": "İkinci faktör kilitlendi",
+        "reauth": "Yeniden kimlik doğrulama",
+        "reauth_locked": "Yeniden kimlik doğrulama kilitlendi",
+        "refresh_token_reused": "Çalıntı oturum tespit edildi"
+      },
+      "account": {
+        "created": "Hesap oluşturuldu",
+        "deleted": "Hesap silindi",
+        "password_changed": "Şifre değiştirildi",
+        "password_set": "Şifre belirlendi",
+        "password_removed": "Şifre kaldırıldı",
+        "password_reset_requested": "Şifre sıfırlama istendi",
+        "password_reset": "Şifre sıfırlandı",
+        "google_linked": "Google bağlandı",
+        "google_unlinked": "Google bağlantısı kaldırıldı",
+        "data_exported": "Veriler dışa aktarıldı"
+      },
+      "mfa": {
+        "enabled": "İki faktörlü doğrulama açıldı",
+        "disabled": "İki faktörlü doğrulama kapatıldı",
+        "recovery_codes_regenerated": "Kurtarma kodları yenilendi"
+      },
+      "passkey": {
+        "added": "Geçiş anahtarı eklendi",
+        "removed": "Geçiş anahtarı kaldırıldı"
+      },
+      "agent": {
+        "connected": "Yapay zeka asistanı bağlandı",
+        "disconnected": "Yapay zeka asistanı bağlantısı kesildi"
+      },
+      "group": {
+        "created": "Grup oluşturuldu",
+        "deleted": "Grup silindi",
+        "invite_created": "Davet oluşturuldu",
+        "invite_revoked": "Davet iptal edildi",
+        "invite_accepted": "Davet kabul edildi",
+        "member_role_changed": "Rol değiştirildi",
+        "member_removed": "Üye kaldırıldı",
+        "member_unbanned": "Üyenin yasağı kaldırıldı",
+        "member_muted": "Üye sessize alındı",
+        "member_unmuted": "Üyenin sessize alınması kaldırıldı",
+        "ownership_transferred": "Sahiplik devredildi",
+        "permissions_changed": "İzinler değiştirildi"
+      },
+      "admin": {
+        "user_banned": "Yönetici: kullanıcı yasaklandı",
+        "user_unbanned": "Yönetici: kullanıcı yasağı kaldırıldı",
+        "user_deleted": "Yönetici: kullanıcı silindi",
+        "mfa_reset": "Yönetici: iki faktörlü doğrulama sıfırlandı",
+        "device_signed_out": "Yönetici: cihazın oturumu kapatıldı",
+        "group_banned": "Yönetici: grup yasaklandı",
+        "group_unbanned": "Yönetici: grup yasağı kaldırıldı",
+        "group_deleted": "Yönetici: grup silindi",
+        "access_controls_changed": "Yönetici: erişim denetimleri değiştirildi",
+        "announcement_created": "Yönetici: duyuru oluşturuldu",
+        "announcement_updated": "Yönetici: duyuru düzenlendi",
+        "announcement_deleted": "Yönetici: duyuru silindi",
+        "report_deleted": "Yönetici: bildirim silindi"
+      }
+    },
+    "errors": {
+      "load": "Günlük yüklenemedi."
+    },
+    "description": "Güvenlik olaylarını ve etkinlikleri ara"
+  },
+  "server": {
+    "title": "Sunucu",
+    "load": "Sunucu yükü",
+    "ranges": {
+      "1h": "1 sa.",
+      "24h": "24 sa.",
+      "7d": "7 gün",
+      "28d": "28 gün"
+    },
+    "cpu": "CPU kullanımı",
+    "memory": "Bellek kullanımı",
+    "usage": "Kullanım",
+    "network": "Ağ",
+    "received": "Alınan",
+    "sent": "Gönderilen",
+    "errors": {
+      "token_rejected": "Hetzner, API token’ını reddediyor. Arka uçtaki HETZNER_API_TOKEN değerini kontrol et.",
+      "server_not_found": "Hetzner’de bu kimliğe sahip bir sunucu yok. Arka uçtaki HETZNER_SERVER_ID değerini kontrol et.",
+      "unreachable": "Hetzner API’sine şu an ulaşılamıyor.",
+      "load": "Sunucu kullanımı yüklenemedi."
+    }
+  },
+  "email": {
+    "title": "E-postalar",
+    "per_day": "Günlük e-postalar",
+    "sent": "Gönderildi",
+    "undelivered": "Teslim edilemedi",
+    "quota": {
+      "title": "Bu ayki e-postalar",
+      "of_limit": "/ {limit}",
+      "unlimited": "sınır yok",
+      "resets": "{date} tarihinde sıfırlanır"
+    },
+    "errors": {
+      "not_configured": "Resend kurulu değil. Arka uçta RESEND_API_KEY değerini ayarla.",
+      "key_rejected": "Resend, istatistikler için API anahtarını reddediyor. RESEND_API_KEY yalnızca gönderim iznine değil tam erişime sahip olmalı.",
+      "unreachable": "Resend API’sine şu an ulaşılamıyor.",
+      "load": "E-posta istatistikleri yüklenemedi."
+    }
+  },
+  "jobs": {
+    "title": "Arka plan işleri",
+    "ok": "Tamam",
+    "all_ok": "Hepsi tamam",
+    "jobs_overdue": "{count} gecikmiş iş | {count} gecikmiş iş",
+    "overdue": "{count} gecikmiş",
+    "kinds": {
+      "cleanup-web-sessions": {
+        "label": "Oturumlar",
+        "rule": "Süresi dolduktan sonra web oturumları (7 gün)"
+      },
+      "cleanup-deleted-accounts": {
+        "label": "Silinmiş hesaplar",
+        "rule": "Silindikten 1 saat sonra"
+      },
+      "cleanup-group-invites": {
+        "label": "Davet bağlantıları",
+        "rule": "Süre dolumu, kullanım veya iptalden 28 gün sonra"
+      },
+      "cleanup-user-activity": {
+        "label": "Etkinlik günlüğü",
+        "rule": "28 günden eski"
+      },
+      "cleanup-security-events": {
+        "label": "Güvenlik olayları",
+        "rule": "90 günden eski"
+      },
+      "cleanup-old-items": {
+        "label": "Görevler",
+        "rule": "Teslim tarihinden 90 gün sonra"
+      },
+      "cleanup-old-schedule-subs": {
+        "label": "Program değişiklikleri",
+        "rule": "Geçerli oldukları günden 90 gün sonra"
+      },
+      "cleanup-old-homework-lessons": {
+        "label": "Ev ödevi yanıtları",
+        "rule": "Ders saatinden bir yıl sonra"
+      },
+      "cleanup-system-announcements": {
+        "label": "Duyurular",
+        "rule": "Süreleri bittikten sonra"
+      },
+      "asset-sweep": {
+        "label": "Cloudinary dosyaları",
+        "rule": "Kaldırılan dosyalar hemen, kullanılmayan yüklemeler 24 saat sonra"
+      },
+      "database-backup": {
+        "label": "Veritabanı yedeği",
+        "rule": "Günlük, şifreli, 30 gün saklanır"
+      },
+      "cleanup-auth-state": {
+        "label": "Oturum açma verileri",
+        "rule": "Süresi dolan oturum açmalar, kodlar ve doğrulamalar; iptal edilen oturumlar 7 gün sonra"
+      },
+      "cleanup-auth-security-events": {
+        "label": "Oturum açma güvenlik olayları",
+        "rule": "90 günden eski"
+      },
+      "auth-database-backup": {
+        "label": "Oturum açma veritabanı yedeği",
+        "rule": "Günlük, şifreli, 30 gün saklanır"
+      },
+      "auth-event-outbox": {
+        "label": "Oturum açma olay çıkışı",
+        "rule": "Saniyeler içinde Redis’e aktarılır"
+      },
+      "auth-event-consumer": {
+        "label": "Oturum açma olayları",
+        "rule": "Saniyeler içinde API tarafından uygulanır"
+      }
+    },
+    "errors": {
+      "load": "Durum yüklenemedi."
+    }
+  },
+  "access": {
+    "title": "Erişim",
+    "platform": "Platform erişimi",
+    "registration": {
+      "label": "Kayıtları duraklat",
+      "description": "Google dahil kimse yeni hesap oluşturamaz. Önceden gönderilen onay bağlantıları yalnızca duraklatma bittikten sonra yeniden çalışır."
+    },
+    "shutdown": {
+      "label": "Kapatma modu",
+      "description": "Olauda’yı yalnızca süper yöneticiler kullanabilir. Diğer herkes oturum açma sayfasına yönlendirilir ancak oturumları açık kalır ve hemen ardından devam edebilirler."
+    },
+    "confirm_shutdown": {
+      "title": "Kapatma modu açılsın mı?",
+      "description": "Süper yöneticiler dışındaki herkes Olauda’ya erişimini hemen kaybeder ve ne oturum açabilir ne de kaydolabilir."
+    },
+    "errors": {
+      "load": "Erişim ayarları yüklenemedi.",
+      "save": "Değişiklik kaydedilemedi."
+    }
+  },
+  "announcements": {
+    "title": "Duyurular",
+    "actions": {
+      "create": "Yeni duyuru",
+      "publish": "Yayınla",
+      "schedule": "Zamanla"
+    },
+    "empty": "Aktif veya zamanlanmış duyuru yok.",
+    "sections": {
+      "active": "Aktif",
+      "scheduled": "Zamanlanmış"
+    },
+    "timeframe": {
+      "active": "{start} tarihinden beri",
+      "active_until": "{start} – {end}",
+      "scheduled": "{start} tarihinden itibaren",
+      "scheduled_until": "{start} – {end}",
+      "no_end": "Bitiş tarihi yok"
+    },
+    "read_count": "{count} kullanıcı okudu | {count} kullanıcı okudu",
+    "form": {
+      "new": "Yeni duyuru",
+      "edit": "Duyuruyu düzenle",
+      "audience": "Gruplarından bağımsız olarak her kullanıcının uygulamasının üst kısmında gösterilir.",
+      "scheduled": "Daha sonra yayınla",
+      "start": "Başlangıç",
+      "start_time": "Başlangıç saati",
+      "expires": "Otomatik sonlandır",
+      "end": "Bitiş",
+      "end_time": "Bitiş saati"
+    },
+    "errors": {
+      "date_missing": "Bir tarih ve saat gir.",
+      "start_in_past": "Gelecekte bir başlangıç seç.",
+      "end_before_start": "Başlangıçtan sonra bir bitiş seç.",
+      "load": "Duyurular yüklenemedi.",
+      "delete": "Duyuru silinemedi.",
+      "save": "Duyuru kaydedilemedi."
+    },
+    "confirm_delete": {
+      "description_active": "Duyuru tüm kullanıcılar için hemen kalkar.",
+      "description_scheduled": "Duyuru yayınlanmaz."
+    },
+    "success": {
+      "save": "Duyuru kaydedildi."
+    }
+  },
+  "charts": {
+    "last_28_days": "Son 28 gün",
+    "app_opens": "Uygulama açılışları",
+    "active_users": "Aktif kullanıcılar",
+    "new_users": "Yeni kullanıcılar",
+    "new_groups": "Yeni gruplar",
+    "new_tasks": "Yeni görevler",
+    "sign_ins": "Oturum açmalar",
+    "sign_ins_failed": "Başarısız",
+    "sign_ins_succeeded": "Başarılı",
+    "devices": "Cihaza göre uygulama açılışları",
+    "devices_phone": "Telefon",
+    "devices_tablet": "Tablet",
+    "devices_desktop": "Bilgisayar",
+    "browsers": "Tarayıcıya göre uygulama açılışları",
+    "browsers_chrome": "Chrome",
+    "browsers_safari": "Safari",
+    "browsers_firefox": "Firefox",
+    "browsers_edge": "Edge",
+    "browsers_samsung_internet": "Samsung Internet",
+    "browsers_opera": "Opera",
+    "browsers_other": "Diğer",
+    "platforms": "Platforma göre uygulama açılışları",
+    "platforms_web": "Web",
+    "platforms_ios": "iOS",
+    "platforms_android": "Android",
+    "total": "{count}",
+    "average": "Ortalama: {value}",
+    "share": "{total} · {label}: {share}",
+    "series_summary": {
+      "average": "Ortalama",
+      "total": "Toplam"
+    },
+    "hint": "Değerler arasında gezinmek için ok tuşlarını kullan.",
+    "no_data": "Veri yok"
+  },
+  "errors": {
+    "load_stats": "İstatistikler yüklenemedi."
+  }
+}

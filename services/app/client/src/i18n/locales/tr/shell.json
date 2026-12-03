@@ -1,0 +1,37 @@
+{
+  "sidebar": {
+    "actions": {
+      "collapse": "Kenar çubuğunu daralt",
+      "expand": "Kenar çubuğunu genişlet",
+      "toggle": "Kenar çubuğunu göster veya gizle"
+    }
+  },
+  "tab_bar": {
+    "label": "Ana gezinme",
+    "actions": {
+      "expand": "Sekmeleri göster"
+    }
+  },
+  "not_found": {
+    "title": "Sayfa bulunamadı",
+    "description": "Bu sayfa yok veya artık kullanılamıyor."
+  },
+  "connection": {
+    "offline": "İnternet bağlantısı yok",
+    "online": "Tekrar çevrimiçi",
+    "unreachable": {
+      "title": "Olauda yanıt vermiyor",
+      "description": "Şu an güncelleniyor olabilir. Oturumun açık kalır."
+    }
+  },
+  "legal": {
+    "label": "Yasal",
+    "imprint": "Yasal bildirim",
+    "privacy": "Gizlilik politikası",
+    "terms": "Kullanım koşulları"
+  },
+  "update_required": {
+    "title": "Güncelleme gerekli",
+    "description": "Olauda’nın bu sürümü artık desteklenmiyor. Devam etmek için uygulamayı güncelle."
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "title": "Ders programı",
+  "short_title": "Program",
+  "description": "Ders saatlerin ve program değişiklikleri",
+  "period": "{slot}. ders saati",
+  "periods": "{first}.–{last}. ders saati",
+  "minutes": "{minutes} dk.",
+  "break": "{minutes} dk. teneffüs",
+  "break_left": "Teneffüsün bitmesine {minutes} dk.",
+  "free": "Boş",
+  "free_left": "Sonraki ders saatine {minutes} dk.",
+  "free_time_left": "{minutes} dk. boş süre kaldı",
+  "free_with_breaks": "Teneffüsler dahil {minutes} dk.",
+  "cancelled": "İptal edildi",
+  "room_change": "Derslik {room} ({original} yerine)",
+  "day_end": "Gün sonu",
+  "holiday_kinds": {
+    "public": "Resmi tatil",
+    "school": "Okul tatili"
+  },
+  "holiday_date": "{date}, {holiday}",
+  "holiday_starts_in": "Yarın başlıyor | {count} gün sonra başlıyor",
+  "school_starts_in": "Okul yarın başlıyor | Okulun başlamasına {count} gün kaldı",
+  "help": {
+    "title": "Ders programı hakkında",
+    "description": "Grubunun ders programı, her zaman güncel.",
+    "sections": [
+      {
+        "title": "Kişiselleştirilmiş kurslar",
+        "description": "Hangi kursları aldığını kaydettiysen diğer kursların ders saatleri gizlenir. Kurslarını grup ayarlarında <strong>Kurslarım</strong> altından değiştir veya hesap menünde <strong>Gösterilen kurslar</strong> ile tüm ders saatlerini göster."
+      },
+      {
+        "title": "Canlı güncellemeler",
+        "description": "Grubun izinleri aksini belirtmedikçe moderatörler ve yöneticiler değişen dersleri, iptalleri ve derslik değişikliklerini girer. Bunlar ders programında hemen görünür."
+      }
+    ],
+    "image": "Ders programında iptal edilen bir ders saati"
+  },
+  "lesson": {
+    "tasks": "Görevler",
+    "dalton_tasks": "Dalton görevleri",
+    "no_tasks": "Bu ders saatine ait görev yok.",
+    "no_dalton_tasks": "Bekleyen Dalton görevi yok.",
+    "notes": "Notlar",
+    "no_notes": "Bu ders saatinden not yok.",
+    "has_notes": "Not var",
+    "not_found": {
+      "title": "Ders saati bulunamadı",
+      "description": "Ders saati ders programından kaldırılmış olabilir."
+    }
+  },
+  "changes": {
+    "title": "Program değişiklikleri",
+    "empty": "Program değişikliği yok",
+    "form": {
+      "title": "Ders saatini değiştir",
+      "summary": "{day} günkü {room} dersliğindeki {subject} ders saati değiştiriliyor",
+      "summary_no_room": "{day} günkü {subject} ders saati değiştiriliyor"
+    },
+    "fields": {
+      "cancelled": "İptal edildi",
+      "course": "Etkilenen kurs",
+      "subject": "Yeni ders",
+      "room": "Yeni derslik",
+      "slot": "Yeni ders saati",
+      "duration": "Yeni süre",
+      "day": "Yeni gün"
+    },
+    "no_change": "Değişiklik yok",
+    "all_subject_courses": "Dersin tüm kursları",
+    "all_courses": "Tüm kurslar",
+    "specific_course": "Tek kurs",
+    "columns": {
+      "date": "Tarih",
+      "lesson": "Ders saati",
+      "course": "Kurs",
+      "change": "Değişiklik"
+    },
+    "confirm_delete": {
+      "title": "Program değişikliği silinsin mi?",
+      "description": "Ders saati yeniden başlangıçta planlandığı gibi görünür."
+    }
+  },
+  "editor": {
+    "title": "Düzenleyici",
+    "lessons": "Ders saatleri",
+    "selected": "{count} seçili",
+    "new_lesson": "Yeni ders saati",
+    "edit_lesson": "Ders saatini düzenle",
+    "fields": {
+      "subject": "Ders",
+      "course": {
+        "label": "Kurs",
+        "hint": "Kurs olmadan ders saati tüm grup için geçerli olur.",
+        "none": "Kurs yok (tüm grup)"
+      },
+      "room": {
+        "label": "Derslik",
+        "placeholder": "A101"
+      },
+      "duration": "Ders saati olarak süre"
+    },
+    "no_subjects": {
+      "title": "Henüz ders yok",
+      "description": "Ders saati eklemek için grubun derslerini kur."
+    }
+  },
+  "config": {
+    "title": "Kurulum",
+    "description": "Başlangıç saatini, ders saati süresini ve teneffüsleri belirle.",
+    "start_time": "Başlangıç saati",
+    "periods_per_day": "Günlük ders saati",
+    "lesson_length": "Ders saati süresi",
+    "breaks": "Teneffüsler",
+    "day_plan": "Günlük akış",
+    "standard": "Standart",
+    "break": "Teneffüs",
+    "break_length": "{slot}. ders saatinden sonraki teneffüsün süresi",
+    "every_day": "Her gün için geçerli.",
+    "only_days": "{days} için geçerli.",
+    "no_day": "Her günün kendi teneffüsleri olduğu için bunları hiçbir gün kullanmaz.",
+    "day_follows_standard": "{day} standart teneffüsleri kullanır. Buradaki değişiklikler yalnızca {day} için geçerli.",
+    "day_has_own_breaks": "{day} gününün kendi teneffüsleri var."
+  },
+  "actions": {
+    "previous_week": "Önceki hafta",
+    "next_week": "Sonraki hafta",
+    "today": "Bugün",
+    "show_months": "Ayları göster",
+    "change_lesson": "Ders saatini değiştir",
+    "add_task": "Görev ekle",
+    "add_note": "Not ekle",
+    "back_to_schedule": "Ders programına dön",
+    "set_up": "Ders programını kur",
+    "set_up_subjects": "Dersleri kur",
+    "add_lesson": "Ders saati ekle",
+    "save_lesson": "Ders saatini kaydet",
+    "delete_lesson": "Ders saatini sil",
+    "save_changes": "Değişiklikleri kaydet",
+    "undo": "Geri al",
+    "redo": "Yinele",
+    "add_break": "Teneffüs ekle",
+    "remove_break": "Teneffüsü kaldır",
+    "move_break": "{slot}. ders saatinden sonraki teneffüsü taşı",
+    "use_standard_breaks": "Standart teneffüsleri kullan",
+    "shorter": "5 dakika daha kısa",
+    "longer": "5 dakika daha uzun",
+    "earlier": "5 dakika daha erken",
+    "later": "5 dakika daha geç",
+    "fewer_periods": "Bir ders saati daha az",
+    "more_periods": "Bir ders saati daha fazla"
+  },
+  "errors": {
+    "load": "Ders programı yüklenemedi.",
+    "load_changes": "Program değişiklikleri yüklenemedi.",
+    "load_holidays": "Tatiller yüklenemedi.",
+    "save": "Ders programı kaydedilemedi. Hiçbir değişiklik uygulanmadı.",
+    "save_change": "Değişiklik kaydedilemedi.",
+    "delete_change": "Değişiklik silinemedi."
+  }
+}

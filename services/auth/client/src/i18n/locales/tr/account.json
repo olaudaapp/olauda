@@ -1,0 +1,101 @@
+{
+  "settings": {
+    "language": "Dil",
+    "theme": {
+      "label": "Tema",
+      "options": {
+        "system": "Sistem",
+        "light": "Açık",
+        "dark": "Koyu"
+      }
+    }
+  },
+  "security": {
+    "title": "Hesap güvenliği"
+  },
+  "titles": {
+    "confirm": "Sen olduğunu onayla",
+    "two-factor": "İki faktörlü kimlik doğrulamayı aç",
+    "recovery-codes": "Yeni kurtarma kodları oluştur",
+    "passkey": "Geçiş anahtarı ekle",
+    "google": "Google hesabını bağla"
+  },
+  "expired": {
+    "title": "Bağlantının süresi doldu",
+    "description": "Değişikliği Olauda’da yeniden başlat."
+  },
+  "confirm": {
+    "description": "Bu değişiklik hesabının güvenliğini etkiler.",
+    "second_factor": "Ayrıca kimlik doğrulama uygulamandaki kodu gir.",
+    "second_factor_after_google": "Google sen olduğunu onayladı. Şimdi kimlik doğrulama uygulamandaki kodu gir."
+  },
+  "fields": {
+    "current_password": "Mevcut şifre"
+  },
+  "password": {
+    "change": {
+      "title": "Şifreyi değiştir",
+      "description": "Mevcut şifreni gir ve yeni bir şifre belirle."
+    },
+    "set_up": {
+      "title": "Şifre belirle",
+      "description": "Hesabında henüz bir şifre yok. Şifre belirlemek için {email} adresine bir onay kodu gönderilir.",
+      "code_sent": "{email} adresine bir kod gönderildi. Gelmediyse spam klasörüne bak."
+    }
+  },
+  "two_factor": {
+    "scan_description": "QR kodunu Google Authenticator gibi bir kimlik doğrulama uygulamasıyla tara.",
+    "qr_code": "İki faktörlü kimlik doğrulamayı kurmak için QR kodu",
+    "manual": "Ya da bu kodu elle gir:",
+    "valid_for": "{time} boyunca geçerli",
+    "enter_code_description": "Kurulumu tamamlamak için kimlik doğrulama uygulamandaki 6 haneli kodu gir."
+  },
+  "recovery_codes": {
+    "title": "Kurtarma kodları",
+    "description": "Kimlik doğrulama uygulamanı kullanamazsan bu kodlarla oturum açarsın. Her kod yalnızca bir kez çalışır. Yalnızca şimdi gösterildikleri için bunları güvenli bir yerde sakla.",
+    "renew_description": "Mevcut kurtarma kodların artık çalışmaz.",
+    "file_header": "Olauda kurtarma kodları. Her kod yalnızca bir kez çalışır.",
+    "saved": "Kodları güvenli bir yerde sakladım."
+  },
+  "passkeys": {
+    "description": "Şifre yerine parmak izin, yüzün veya cihaz PIN’inle oturum aç. Geçiş anahtarı bu cihazda veya şifre yöneticinde saklanır.",
+    "unsupported": "Bu tarayıcı geçiş anahtarlarını desteklemiyor. Başka bir tarayıcıda ekle.",
+    "device": "{os} üzerinde {browser}",
+    "default_name": "Geçiş anahtarı"
+  },
+  "google": {
+    "description": "Şifren yerine Google hesabınla oturum aç. Google hesabı farklı bir e-posta adresi kullanabilir.",
+    "linked": "Hesabın zaten bir Google hesabına bağlı."
+  },
+  "actions": {
+    "confirm_with_google": "Google ile onayla",
+    "turn_on": "Aç",
+    "restart_setup": "Yeniden başlat",
+    "regenerate_recovery_codes": "Yeni kodlar oluştur",
+    "add_passkey": "Geçiş anahtarı ekle",
+    "link_google": "Google hesabını bağla"
+  },
+  "errors": {
+    "load": "Sayfa yüklenemedi.",
+    "return": "Olauda’ya dönülemedi.",
+    "confirm": "Sen olduğun onaylanamadı.",
+    "confirm_with_google": "Google ile onaylanamadı.",
+    "password_wrong": "Şifre yanlış.",
+    "second_factor_missing": "Kimlik doğrulama uygulamandaki kodu gir.",
+    "locked": "Çok fazla yanlış deneme. Bir dakika sonra tekrar dene. | Çok fazla yanlış deneme. {count} dakika sonra tekrar dene.",
+    "current_password_missing": "Mevcut şifreni gir.",
+    "new_password_missing": "Yeni bir şifre gir.",
+    "new_password_unchanged": "Mevcut şifrenden farklı bir şifre seç.",
+    "change_password": "Şifre değiştirilemedi.",
+    "set_password": "Şifre belirlenemedi.",
+    "start_two_factor_setup": "İki faktörlü kimlik doğrulama kurulumu başlatılamadı.",
+    "turn_on_two_factor": "İki faktörlü kimlik doğrulama açılamadı.",
+    "two_factor_setup_expired": "Kurulumun süresi doldu. Yeniden başlat.",
+    "copy_recovery_codes": "Kodlar kopyalanamadı. Bunun yerine indir.",
+    "regenerate_recovery_codes": "Yeni kurtarma kodları oluşturulamadı.",
+    "add_passkey": "Geçiş anahtarı eklenemedi.",
+    "link_google": "Google hesabı bağlanamadı.",
+    "google_already_linked": "Hesabın zaten bir Google hesabına bağlı.",
+    "google_account_mismatch": "Bu Google hesabı senin hesabına bağlı değil."
+  }
+}

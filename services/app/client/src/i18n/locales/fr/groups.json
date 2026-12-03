@@ -1,0 +1,358 @@
+{
+  "group": "Groupe",
+  "list": {
+    "title": "Groupes",
+    "description": "Tous les groupes dont tu es membre",
+    "empty": {
+      "title": "Aucun groupe pour le moment",
+      "description": "Rejoins un groupe avec un lien d’invitation ou crées-en un nouveau."
+    }
+  },
+  "roles": {
+    "owner": "Propriétaire",
+    "admin": "Admin",
+    "moderator": "Modérateur",
+    "member": "Membre"
+  },
+  "fields": {
+    "name": {
+      "label": "Nom du groupe",
+      "placeholder": "Classe 3e B"
+    },
+    "picture": {
+      "label": "Photo du groupe",
+      "description": "Facultatif"
+    }
+  },
+  "create": {
+    "title": "Nouveau groupe",
+    "settings": "Paramètres",
+    "dalton": "Heures Dalton"
+  },
+  "picture": {
+    "crop": {
+      "title": "Ajuster l’image",
+      "hint": {
+        "mouse": "Fais glisser l’image pour la positionner. Fais défiler ou utilise le curseur pour zoomer.",
+        "touch": "Fais glisser l’image pour la positionner. Utilise le curseur pour zoomer."
+      },
+      "image": "Image à recadrer"
+    },
+    "confirm_delete": {
+      "title": "Supprimer la photo du groupe ?",
+      "description": "Le groupe affiche ses initiales à la place."
+    }
+  },
+  "join": {
+    "title": "Rejoindre le groupe",
+    "description": "Tu es invité à rejoindre ce groupe.",
+    "invalid": {
+      "title": "Le lien d’invitation ne fonctionne pas",
+      "description": "Il a déjà été utilisé ou n’est plus valide. Demandes-en un nouveau."
+    }
+  },
+  "settings": {
+    "title": "Paramètres du groupe",
+    "description": "Membres, matières, emploi du temps et autorisations",
+    "no_permission": "Tu n’as pas l’autorisation de modifier ces paramètres.",
+    "general": {
+      "title": "Général"
+    },
+    "type": {
+      "title": "Type de groupe",
+      "label": "Type",
+      "description": "Détermine comment fonctionnent les matières et l’emploi du temps.",
+      "options": {
+        "regular": {
+          "label": "Groupe standard",
+          "value": "Standard",
+          "description": "Classes 1–10, matières simples et emploi du temps pour une seule classe"
+        },
+        "abitur": {
+          "label": "Groupe Abitur",
+          "value": "Abitur",
+          "description": "Lycée, cours et emplois du temps pour toute une promotion"
+        }
+      },
+      "confirm_change": {
+        "title": "Changer le type de groupe ?",
+        "description_regular": "Les heures de cours conservent leur cours, mais les nouvelles matières utilisent de nouveau les catégories obligatoire, à option et complémentaire, et les cours perdent leur type GK, LK ou ZK. Les matières existantes gardent leur catégorie jusqu’à ce que tu les modifies.",
+        "description_abitur": "Chaque matière fonctionne par cours, et chaque cours reçoit le type GK ou LK, ou ZK pour une matière complémentaire. Les matières et heures de cours existantes restent telles quelles jusqu’à ce que tu les modifies."
+      }
+    },
+    "region": {
+      "title": "Région",
+      "description": "L’emploi du temps exclut les jours fériés et les vacances scolaires du lieu de l’établissement du groupe. Un pays seul n’inclut que ses jours fériés nationaux.",
+      "fields": {
+        "country": "Pays",
+        "group": "Zone de vacances",
+        "area": "Territoire"
+      },
+      "options": {
+        "none": "Non précisée"
+      }
+    },
+    "dalton": {
+      "label": "Dalton",
+      "description": "Ajoute Dalton comme type de devoir et permet de planifier Dalton comme une matière dans l’emploi du temps. Les matières peuvent être marquées comme matières Dalton.",
+      "confirm_turn_off": {
+        "title": "Désactiver Dalton ?",
+        "description": "Toutes les heures Dalton sont retirées de l’emploi du temps et Dalton ne peut plus être choisi comme type. Les tâches Dalton et les matières Dalton existantes sont conservées."
+      }
+    },
+    "danger_zone": "La suppression du groupe est définitive et irréversible. Toutes ses tâches, son emploi du temps et ses annonces sont supprimés pour chaque membre."
+  },
+  "members": {
+    "title": "Membres",
+    "count": "{count} membre | {count} membres",
+    "you": "Toi",
+    "muted": "En sourdine",
+    "search": "Rechercher des membres",
+    "role": "Rôle",
+    "member_since": "Membre depuis",
+    "manage": "Gérer",
+    "role_hint": "Détermine ce que {name} peut faire dans ce groupe.",
+    "mute": "Mettre en sourdine",
+    "mute_hint": "{name} peut toujours tout lire, mais ne peut rien créer ni modifier.",
+    "remove_hint": "{name} peut rejoindre le groupe à nouveau avec un lien d’invitation, sauf si tu bloques aussi cette personne.",
+    "detail": {
+      "title": "Membre"
+    },
+    "not_found": {
+      "title": "N’est plus membre",
+      "description": "Cette personne n’est plus membre du groupe."
+    },
+    "banned": {
+      "title": "Membres bloqués",
+      "empty": "Aucun membre bloqué",
+      "since": "Bloqué le {date}"
+    },
+    "help": {
+      "title": "À propos des membres",
+      "sections": [
+        {
+          "title": "Liste des membres",
+          "description": "Les membres apparaissent sous un pseudonyme généré afin de protéger leurs données. Sélectionne un membre pour le gérer."
+        },
+        {
+          "title": "Rôles",
+          "description": "Tu peux gérer les membres ayant un rôle inférieur au tien et attribuer uniquement des rôles inférieurs au tien. Tu peux abaisser ton propre rôle à tout moment. Quand le propriétaire nomme quelqu’un <strong>Propriétaire</strong>, la propriété est transférée à cette personne et l’ancien propriétaire devient admin."
+        },
+        {
+          "title": "Mise en sourdine",
+          "description": "Les membres mis en sourdine peuvent tout lire, mais ne peuvent rien créer, modifier, importer ni inviter. Quitter et rejoindre le groupe ne lève pas la mise en sourdine ; un rôle supérieur le fait."
+        },
+        {
+          "title": "Retirer un membre",
+          "description": "Les membres retirés peuvent rejoindre le groupe à nouveau avec un lien d’invitation, sauf si tu les bloques aussi. Le propriétaire ne peut pas être retiré."
+        }
+      ]
+    },
+    "confirm_remove": {
+      "title": "Retirer le membre ?"
+    },
+    "confirm_transfer": {
+      "title": "Transférer la propriété ?",
+      "description_as_owner": "{name} devient propriétaire et tu deviens admin.",
+      "description_take_over": "Tu deviens propriétaire et {owner} devient admin.",
+      "description_on_behalf": "{name} devient propriétaire et {owner} devient admin.",
+      "lifts_mute": "Cela lève aussi sa mise en sourdine."
+    },
+    "confirm_step_down": {
+      "title": "Abaisser ton rôle ?",
+      "description": "Tu ne peux pas te réattribuer ce rôle toi-même. Quelqu’un ayant un rôle supérieur doit le faire."
+    },
+    "confirm_promote_muted": {
+      "title": "Promouvoir le membre en sourdine ?",
+      "description": "{name} est en sourdine. Le nouveau rôle lève la mise en sourdine."
+    }
+  },
+  "invites": {
+    "title": "Liens d’invitation",
+    "empty": "Aucun lien d’invitation",
+    "system": "Système",
+    "used_by": "Utilisé par",
+    "revoked_by": "Révoqué par",
+    "status": {
+      "active": "Actif",
+      "used": "Utilisé",
+      "revoked": "Révoqué",
+      "expired": "Expiré"
+    },
+    "columns": {
+      "link": "Lien",
+      "status": "Statut",
+      "created_by": "Créé par",
+      "created": "Créé",
+      "expires": "Expire"
+    },
+    "share": {
+      "title": "Inviter des membres",
+      "description": "Partage ce lien pour permettre à quelqu’un de rejoindre le groupe. Chaque lien fonctionne une seule fois et expire après 7 jours.",
+      "qr_code": "Code QR du lien d’invitation"
+    }
+  },
+  "permissions": {
+    "title": "Autorisations",
+    "owner_only": "Seul le propriétaire peut modifier les autorisations.",
+    "help": {
+      "title": "À propos des autorisations",
+      "description": "Choisis le rôle le plus bas autorisé pour chaque action. Les rôles supérieurs peuvent toujours faire la même chose."
+    },
+    "categories": {
+      "general": "Paramètres du groupe",
+      "content": "Tâches et notes",
+      "info": "Informations",
+      "moderation": "Modération"
+    },
+    "options": {
+      "all": "Tout le monde",
+      "moderators": "Modérateurs",
+      "admins": "Admins"
+    },
+    "items": {
+      "edit_group_profile": {
+        "label": "Modifier le profil du groupe",
+        "description": "Changer la photo et le nom du groupe"
+      },
+      "invite_members": {
+        "label": "Inviter des membres",
+        "description": "Créer des liens d’invitation"
+      },
+      "edit_subjects_courses": {
+        "label": "Modifier les matières et les cours",
+        "description": "Créer, modifier et supprimer des matières et des cours"
+      },
+      "edit_schedule": {
+        "label": "Modifier l’emploi du temps",
+        "description": "Créer, modifier et supprimer des heures de cours et des pauses, et configurer l’emploi du temps"
+      },
+      "create_items": {
+        "label": "Créer des tâches",
+        "description": "Ajouter de nouvelles tâches"
+      },
+      "create_notes": {
+        "label": "Créer des notes",
+        "description": "Ajouter de nouvelles notes"
+      },
+      "attach_files": {
+        "label": "Ajouter des fichiers",
+        "description": "Importer des fichiers et les joindre aux tâches et aux notes"
+      },
+      "manage_notes": {
+        "label": "Remarques",
+        "description": "Ajouter, modifier et supprimer des remarques sur toutes les tâches"
+      },
+      "manage_schedule_changes": {
+        "label": "Changements d’horaire",
+        "description": "Ajouter et supprimer des changements d’horaire"
+      },
+      "manage_announcements": {
+        "label": "Annonces",
+        "description": "Publier et supprimer des annonces"
+      },
+      "moderate_members": {
+        "label": "Gérer les membres",
+        "description": "Retirer, bloquer et débloquer des membres, et consulter et révoquer les liens d’invitation"
+      },
+      "mute_members": {
+        "label": "Mettre des membres en sourdine",
+        "description": "Mettre des membres en sourdine et lever la mise en sourdine"
+      },
+      "edit_other_content": {
+        "label": "Modifier le contenu des autres",
+        "description": "Modifier les tâches et les notes créées par d’autres membres"
+      },
+      "delete_other_content": {
+        "label": "Supprimer le contenu des autres",
+        "description": "Supprimer les tâches, notes et fichiers ajoutés par d’autres membres"
+      }
+    }
+  },
+  "confirm_leave": {
+    "title": "Quitter « {group} » ?",
+    "description": "Tu ne peux rejoindre le groupe à nouveau qu’avec un nouveau lien d’invitation."
+  },
+  "delete": {
+    "title": "Supprimer le groupe",
+    "warning": "Supprimer définitivement « {name} » ?",
+    "affected": "Concernés : {members} · {tasks}",
+    "content": "Toutes les tâches, notes et annonces ainsi que tous les examens du groupe sont supprimés.",
+    "schedule": "Les matières, les cours et l’emploi du temps, changements d’horaire compris, sont retirés.",
+    "members": "Tous les membres perdent immédiatement l’accès au groupe.",
+    "invites": "Les liens d’invitation existants ne fonctionnent plus.",
+    "irreversible": "Cette action est irréversible.",
+    "confirm_name": "Pour confirmer, entre le nom du groupe {name} :"
+  },
+  "banned": {
+    "title": "Groupe bloqué",
+    "description": "Ce groupe est bloqué pour le moment. Réessaie plus tard."
+  },
+  "actions": {
+    "create": "Nouveau groupe",
+    "switch": "Changer de groupe",
+    "leave": "Quitter le groupe",
+    "invite": "Inviter des membres",
+    "join": "Rejoindre le groupe",
+    "sign_up_to_join": "S’inscrire pour rejoindre",
+    "later": "Plus tard",
+    "go_to_groups": "Aller aux groupes",
+    "delete": "Supprimer le groupe",
+    "delete_permanently": "Supprimer définitivement",
+    "change_picture": "Changer la photo du groupe",
+    "upload_picture": "Importer une image",
+    "take_photo": "Prendre une photo",
+    "delete_picture": "Supprimer la photo",
+    "remove_and_ban": "Retirer et bloquer",
+    "unban": "Débloquer",
+    "show_all_members": "Afficher tous les membres",
+    "transfer": "Transférer",
+    "lower_role": "Abaisser le rôle",
+    "change_role": "Changer le rôle",
+    "new_invite_link": "Nouveau lien d’invitation",
+    "invite_another_member": "Inviter un autre membre",
+    "share_link": "Partager le lien",
+    "revoke": "Révoquer"
+  },
+  "errors": {
+    "load_members": "Impossible de charger les membres.",
+    "load_banned": "Impossible de charger les membres bloqués.",
+    "load_invite": "Impossible de charger le lien d’invitation.",
+    "load_invites": "Impossible de charger les liens d’invitation.",
+    "load_permissions": "Impossible de charger les autorisations.",
+    "create": "Impossible de créer le groupe.",
+    "join": "Impossible de rejoindre le groupe.",
+    "leave": "Impossible de quitter le groupe.",
+    "delete": "Impossible de supprimer le groupe.",
+    "save_name": "Impossible d’enregistrer le nom du groupe.",
+    "save_type": "Impossible de changer le type de groupe.",
+    "save_dalton": "Impossible de modifier le paramètre Dalton.",
+    "save_holiday_region": "Impossible de modifier le lieu.",
+    "load_holiday_regions": "Impossible de charger les lieux.",
+    "save_picture": "Impossible d’enregistrer la photo du groupe.",
+    "delete_picture": "Impossible de retirer la photo du groupe.",
+    "upload_picture": "Impossible d’importer l’image.",
+    "read_picture": "Impossible de lire le fichier.",
+    "picture_invalid": "Choisis un fichier image.",
+    "save_permission": "Impossible d’enregistrer l’autorisation.",
+    "change_role": "Impossible de changer le rôle.",
+    "remove_member": "Impossible de retirer le membre.",
+    "mute": "Impossible de mettre le membre en sourdine.",
+    "unmute": "Impossible de lever la mise en sourdine.",
+    "unban": "Impossible de lever le blocage.",
+    "transfer": "Impossible de transférer la propriété.",
+    "new_invite_link": "Impossible de créer un lien d’invitation.",
+    "revoke": "Impossible de révoquer le lien d’invitation.",
+    "banned": "Tu as été bloqué dans ce groupe.",
+    "muted": "Tu es en sourdine dans ce groupe.",
+    "owner_cannot_leave": "En tant que propriétaire, tu ne peux pas quitter le groupe. Transfère la propriété ou supprime le groupe."
+  },
+  "success": {
+    "delete": "Groupe supprimé.",
+    "invite_another_member": "Nouveau lien d’invitation créé. Le précédent fonctionne toujours."
+  },
+  "notices": {
+    "already_member": "Tu es déjà membre de ce groupe.",
+    "muted": "Tu es en sourdine dans ce groupe. Tu peux tout lire, mais tu ne peux rien créer ni modifier."
+  }
+}

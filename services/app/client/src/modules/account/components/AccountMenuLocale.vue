@@ -10,6 +10,9 @@ const { t } = useI18n();
 const localeOptions: MenuOption[] = [
   { value: 'de', label: 'Deutsch', icon: Languages },
   { value: 'en', label: 'English', icon: Languages },
+  { value: 'es', label: 'Español', icon: Languages },
+  { value: 'fr', label: 'Français', icon: Languages },
+  { value: 'tr', label: 'Türkçe', icon: Languages },
 ];
 
 const { currentLanguage, setLanguage } = usePreferences();

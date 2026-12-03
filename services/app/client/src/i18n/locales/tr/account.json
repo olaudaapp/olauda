@@ -1,0 +1,233 @@
+{
+  "menu": {
+    "label": "Hesap menüsü"
+  },
+  "settings": {
+    "title": "Hesap ayarları",
+    "description": "Tercihler, güvenlik ve hesabın",
+    "language": "Dil",
+    "theme": {
+      "label": "Tema",
+      "options": {
+        "system": "Sistem",
+        "light": "Açık",
+        "dark": "Koyu"
+      }
+    },
+    "personalization": {
+      "label": "Gösterilen kurslar",
+      "description": "Yalnızca kendi kurslarının veya tüm kursların ders saatlerini, görevlerini ve notlarını gösterir.",
+      "options": {
+        "mine": "Yalnızca benimkiler",
+        "all": "Tümü"
+      }
+    },
+    "general": {
+      "title": "Genel",
+      "content": "İçerik"
+    },
+    "appearance": {
+      "title": "Görünüm"
+    },
+    "overview": {
+      "title": "Özet",
+      "header": "Üst bilgi",
+      "tagline": {
+        "label": "Günün sözü",
+        "description": "Tarihin altında bir söz gösterir."
+      },
+      "suggestions": {
+        "title": "Öneriler",
+        "show": {
+          "label": "Önerileri göster",
+          "description": "Ders programına göre öneriler gösterir; örneğin bir ders saatinde ev ödevi verilip verilmediğini sorar."
+        },
+        "reset": {
+          "description": "Öneriler yanıtlarına uyum sağlar ve art arda birkaç kez gizlediğinde duraklar. Sıfırlamak her grupta baştan başlamalarını sağlar."
+        }
+      }
+    },
+    "tasks": {
+      "title": "Görevler",
+      "list": "Liste",
+      "group_by_due_date": {
+        "label": "Teslim tarihine göre grupla",
+        "description": "Görevleri Bugün, Yarın ve Bu hafta gibi başlıklar altında gösterir."
+      },
+      "archive": "Arşiv",
+      "archive_checked": {
+        "label": "Tamamlanan görevleri arşivle",
+        "description": "Tamamlanan görevlerin listeden ne zaman ayrılacağını belirler.",
+        "options": {
+          "always": "Hemen",
+          "afterDueDate": "Belirtilen günde",
+          "never": "Hiçbir zaman"
+        }
+      },
+      "archive_other_courses": {
+        "label": "Diğer kursların görevlerini arşivle",
+        "description": "Almadığın kursların bekleyen görevlerini teslim tarihinden bir gün sonra arşive taşır."
+      }
+    },
+    "schedule": {
+      "title": "Ders programı",
+      "today": "Bugün",
+      "highlight_next_lesson": {
+        "label": "Sonraki ders saatini vurgula",
+        "description": "Devam eden veya sıradaki ders saatini işaretler."
+      },
+      "now_marker": {
+        "label": "Şimdi çizgisi",
+        "description": "Bugünün ders programında şu anki saatte bir çizgi gösterir."
+      },
+      "now_marker_time": {
+        "label": "Zaman bilgisi",
+        "description": "Ders saatleri, teneffüsler ve boş ders saatleri devam ederken ne gösterileceğini belirler.",
+        "options": {
+          "remaining": "Kalan süre",
+          "duration": "Süre"
+        }
+      },
+      "free_time": "Boş ders saatleri",
+      "include_breaks": {
+        "label": "Teneffüsleri boş ders saatlerine dahil et",
+        "description": "Boş ders saatlerini çevrelerindeki teneffüslerle birleştirir, teneffüsleri ayrı göstermez."
+      }
+    },
+    "security": {
+      "title": "Güvenlik",
+      "description": "Şifre, iki faktörlü kimlik doğrulama ve cihazlar"
+    },
+    "account": {
+      "title": "Hesap",
+      "description": "E-posta adresi, verilerin ve hesap silme",
+      "email": "E-posta adresi"
+    }
+  },
+  "password": {
+    "title": "Şifre",
+    "set": "Belirlendi",
+    "not_set": "Belirlenmedi",
+    "description": "E-posta adresinle oturum açmanı sağlar.",
+    "description_unset": "Hesabında henüz bir şifre yok. Bağlı hesap olmadan oturum açmak için bir şifre belirle.",
+    "remove": {
+      "description": "Geçiş anahtarı veya Google ile de mi oturum açıyorsun? Şifre olmadan kimlik avı yapılabilecek veya tahmin edilebilecek bir şey kalmaz."
+    },
+    "confirm_remove": {
+      "title": "Şifre kaldırılsın mı?",
+      "description": "Sonrasında yalnızca geçiş anahtarı veya Google ile oturum açarsın ve diğer tüm cihazlarda oturum kapatılır. İstediğin zaman yeni bir şifre belirleyebilirsin."
+    }
+  },
+  "last_used": "Son kullanım: {date}",
+  "passkeys": {
+    "title": "Geçiş anahtarları",
+    "description": "Şifre yerine parmak izin, yüzün veya cihaz PIN’inle oturum aç. Geçiş anahtarları kimlik avıyla çalınamaz ve ek iki faktörlü kod gerektirmez.",
+    "empty": "Henüz geçiş anahtarı yok.",
+    "added": "Eklendi: {date}",
+    "never_used": "Hiç kullanılmadı",
+    "name": "Geçiş anahtarı adı",
+    "confirm_remove": {
+      "title": "Geçiş anahtarı kaldırılsın mı?",
+      "description": "Artık “{name}” ile oturum açamazsın. Sonrasında onu cihazından veya şifre yöneticinden de silebilirsin."
+    }
+  },
+  "two_factor": {
+    "title": "İki faktörlü kimlik doğrulama",
+    "description": "Hesabını şifrene ek olarak Google Authenticator gibi bir kimlik doğrulama uygulamasından gelen kodla korur.",
+    "on": "Açık",
+    "off": "Kapalı",
+    "confirm_turn_off": {
+      "title": "İki faktörlü kimlik doğrulama kapatılsın mı?",
+      "description": "Hesabın daha az güvenli hale gelir. Kurtarma kodların artık çalışmaz ve diğer tüm cihazlarda oturum kapatılır."
+    }
+  },
+  "recovery_codes": {
+    "remaining": "Hiç kurtarma kodun kalmadı. Kimlik doğrulama uygulaman olmadan oturum açabilmek için yenilerini oluştur. | Bir kurtarma kodun kaldı. | {count} kurtarma kodun kaldı."
+  },
+  "connected_accounts": {
+    "title": "Bağlı hesaplar",
+    "description": "Şifren yerine bağlı bir hesapla oturum aç."
+  },
+  "ai_assistants": {
+    "title": "Yapay zeka asistanları",
+    "description": "Claude gibi asistanlar gruplarını, görevlerini, notlarını, ders programlarını ve duyurularını okuyabilir; izin verirsen görev ve not ekleyip düzenleyebilir ve görevleri işaretleyebilir. Bir asistan bağlamak için Olauda’yı asistanda bu bağlantıyla bağlayıcı olarak ekle.",
+    "connector_link": "Bağlayıcı adresi",
+    "access": {
+      "read": "Okuyabilir",
+      "write": "Okuyabilir ve değiştirebilir"
+    },
+    "empty": "Bağlı asistan yok.",
+    "confirm_disconnect": {
+      "title": "{name} bağlantısı kesilsin mi?",
+      "description": "{name} gruplarına erişimini hemen kaybeder. Daha sonra yeniden bağlayabilirsin."
+    }
+  },
+  "sessions": {
+    "title": "Oturum açtığın cihazlar",
+    "description": "Tanımadığın cihazların oturumunu kapat.",
+    "device": "{os} üzerinde {browser}",
+    "unknown_browser": "Bilinmeyen tarayıcı",
+    "unknown_os": "Bilinmeyen sistem",
+    "unknown_location": "Bilinmeyen konum",
+    "this_device": "Bu cihaz",
+    "confirm_sign_out": {
+      "title": "Cihazın oturumu kapatılsın mı?",
+      "description": "{os} üzerinde {browser} oturumu kapatılır."
+    },
+    "confirm_sign_out_others": {
+      "title": "Diğer tüm cihazların oturumu kapatılsın mı?",
+      "description": "Bu cihazda oturumun açık kalır."
+    }
+  },
+  "data_export": {
+    "title": "Verilerin",
+    "description": "Gruplardan içeriklere, güvenlikten etkinliklere kadar hesabın için saklanan tüm bilgilerin bir kopyasını indir (GDPR Madde 15 ve 20). ZIP dosyası makine tarafından okunabilir ve kişisel bilgiler içerir; bu yüzden güvenli bir yerde sakla."
+  },
+  "danger_zone": "Hesabını silmek kalıcıdır ve geri alınamaz.",
+  "delete": {
+    "title": "Hesap silinsin mi?",
+    "warning": "Hesabın kalıcı olarak silinsin mi?",
+    "description": "Hesabın ve ayarların kalıcı olarak silinir. Oluşturduğun görevler, notlar ve duyurular adın olmadan gruplarında kalır; bunları artık düzenleyemez veya silemezsin. Kalmalarını istemiyorsan önce onları sil.",
+    "confirm": "Hesabımı silmenin kalıcı olduğunu anlıyorum."
+  },
+  "actions": {
+    "change_password": "Şifreyi değiştir",
+    "set_password": "Şifre belirle",
+    "remove_password": "Şifreyi kaldır",
+    "add_passkey": "Geçiş anahtarı ekle",
+    "regenerate_recovery_codes": "Yeni kurtarma kodları oluştur",
+    "link": "Bağla",
+    "unlink": "Bağlantıyı kaldır",
+    "sign_out_device": "Cihazın oturumunu kapat",
+    "sign_out_others": "Diğer cihazların oturumunu kapat",
+    "export_data": "Verileri dışa aktar",
+    "delete": "Hesabı sil",
+    "disconnect_assistant": "Bağlantıyı kes",
+    "reset_suggestions": "Önerileri sıfırla"
+  },
+  "errors": {
+    "save_setting": "Ayar kaydedilemedi.",
+    "remove_password": "Şifre kaldırılamadı.",
+    "load_two_factor": "İki faktörlü kimlik doğrulama durumu yüklenemedi.",
+    "turn_off_two_factor": "İki faktörlü kimlik doğrulama kapatılamadı.",
+    "load_passkeys": "Geçiş anahtarların yüklenemedi.",
+    "rename_passkey": "Geçiş anahtarı yeniden adlandırılamadı.",
+    "remove_passkey": "Geçiş anahtarı kaldırılamadı.",
+    "load_sessions": "Oturum açtığın cihazlar yüklenemedi.",
+    "load_connected_accounts": "Bağlı hesapların yüklenemedi.",
+    "unlink_google": "Google hesabının bağlantısı kaldırılamadı.",
+    "sign_out_device": "Cihazın oturumu kapatılamadı.",
+    "sign_out_others": "Diğer cihazların oturumu kapatılamadı.",
+    "export_data": "Verilerin dışa aktarılamadı.",
+    "delete": "Hesabın silinemedi.",
+    "start_change": "Değişiklik başlatılamadı.",
+    "load_assistants": "Yapay zeka asistanların yüklenemedi.",
+    "disconnect_assistant": "Asistanın bağlantısı kesilemedi.",
+    "reset_suggestions": "Öneriler sıfırlanamadı."
+  },
+  "success": {
+    "delete": "Hesap silindi.",
+    "save_password": "Şifre kaydedildi.",
+    "reset_suggestions": "Öneriler sıfırlandı."
+  }
+}

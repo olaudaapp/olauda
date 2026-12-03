@@ -19,27 +19,35 @@ These follow the [Apple Style Guide](https://help.apple.com/applestyleguide/). W
 
 ### Voice
 
-- Address the user as "you" / "du". German is informal throughout.
-- Never "we", "us", "our" / "wir", "uns", "unser". Write around it: "A code was sent to {email}." Name Olauda when it has to be the subject: "Olauda isn’t responding.", "Olauda support reset …".
-- Present tense. "The task is permanently deleted.", not "will be deleted".
+- Address the user informally throughout: "you" (English), "du" (German), "tú" (Peruvian Spanish), "sen" (Turkish), "tu" (French). Never formal "Sie", "usted", "siz", or "vous". Spanish uses Peruvian / Latin American phrasing and simple preterite ("agregaste", "expiró", "leí"), not Peninsular Spanish ("añadiste", "ha caducado", "he leído").
+- Never "we", "us", "our" / "wir", "uns", "unser" / "nosotros", "nos", "nuestro" / "biz", "bizim" / "nous", "notre", "nos". Write around it in the passive or impersonal ("A code was sent to {email}.", "Se envió un código a {email}.", "{email} adresine bir kod gönderildi.", "Un code a été envoyé à {email}."). Name Olauda when it has to be the subject: "Olauda isn’t responding.", "Olauda support reset …".
+- Present tense (Turkish aorist): "The task is permanently deleted." / "La tarea se elimina de forma permanente." / "Görev kalıcı olarak silinir." / "La tâche est définitivement supprimée.", not future tense ("will be deleted").
 - English uses contractions: can’t, don’t, you’re.
-- Plain verbs: "turn on" / "einschalten", never "enable" / "aktivieren". "Choose … in its menu", not "use". "Enter", not "type". "After", not "once", when it means time.
-- Device-neutral verbs ("select" / "auswählen"). When the gesture itself is the point, word the text per input mode as `{ mouse, touch }` ("right-click" / "touch and hold").
-- No idioms or slang ("for good", "carry on"), no abbreviations in running text ("e.g.", "etc." / "z. B.", "usw."): write "for example" / "etwa", or end the list.
-- Never the system’s words in user text: error, failed, request (as a noun), server, token, item, invalid / Fehler, fehlgeschlagen, Anfrage, Server, Token, ungültig. Superadmin pages may name technical things (server, API, a failed outcome), since their readers run the platform.
+- Plain verbs, following Apple’s UI conventions per language: "turn on / turn off" (never "enable / disable"), "einschalten / ausschalten" (never "aktivieren / deaktivieren"), "açmak / kapatmak" (never "etkinleştirmek / devre dışı bırakmak"); Spanish uses "activar / desactivar" (never "habilitar / deshabilitar") and French uses "activer / désactiver". "Choose … in its menu", not "use". "Enter" ("eingeben" / "ingresar" / "girmek" / "entrer"), not keyboard-specific "type" ("teclear", "taper"). "After", not "once", when it means time.
+- Device-neutral verbs: "select" / "auswählen" / "seleccionar" / "seçmek" / "sélectionner" (never click/tap verbs such as "click", "tap", "klicken", "tippen", "hacer clic", "pulsar", "presionar", "tocar", "tıklamak", "dokunmak", "cliquer", "appuyer", "toucher"). When the gesture itself is the point, word the text per input mode as `{ mouse, touch }` ("right-click" / "touch and hold").
+- No "please" ("bitte", "por favor", "lütfen", "s’il te plaît", "veuillez"), no "Are you sure" ("Bist du sicher", "¿Estás seguro?", "Emin misin?", "Es-tu sûr ?"), and no exclamation marks ("!", "¡").
+- No idioms or slang ("for good", "carry on"), no abbreviations in running text ("e.g.", "etc." / "z. B.", "usw." / "p. ej.", "etc." / "ör.", "vb.", "vs." / "p. ex.", "par ex.", "etc."): write "for example" / "etwa" / "por ejemplo" / "örneğin" / "par exemple", or end the list.
+- Never the system’s words in user text: error, failed, request (as a noun), server, token, item, invalid — German: Fehler, fehlgeschlagen, Anfrage, Server, Token, ungültig; Spanish: error, fallido/falló, solicitud, servidor, token, elemento, inválido; Turkish: hata, başarısız, istek, sunucu, belirteç/token, öğe/öge, geçersiz; French: erreur, échoué/échec, requête, serveur, jeton/token, élément, invalide. ("Valid" / "gültig" / "válido" / "geçerli" / "valide" is fine.) Superadmin pages may name technical things (server, API, a failed outcome), since their readers run the platform.
 
 ### Punctuation and typography
 
-- Sentences end with a period; names don't. Dialog titles end with "?".
-- Serial comma in English: "tasks, schedule, and announcements".
-- Typographic quotes and apostrophes: “ ” ’ in English, „ “ ’ in German. En dash in ranges (1–10). Ellipsis (…) only for progress ("Saving…").
-- No abbreviated units in English ("5 minutes ago", "1 h" only where space is tight). German "Min." and "Std." are fine.
+- Sentences end with a period; names don't. Dialog titles ask with "?" — Spanish opens every question with "¿" ("¿Eliminar tarea?").
+- Serial comma in English only ("tasks, schedule, and announcements"). German, Spanish, Turkish, and French omit it before the final conjunction.
+- Typographic apostrophe (’ U+2019) in every language, never ASCII `'` (including French elisions like "l’", "d’" and Turkish suffixes like "Olauda’nın", "Google’a").
+- Typographic quotes: “ ” in English, Spanish, and Turkish; „ “ in German; « … » in French (non-breaking space U+00A0 inside).
+- French puts a non-breaking space (U+00A0) before "?", ":", and ";" ("Supprimer la tâche ?", "Encore ouvert : {subjects}"), except in URLs and clock times.
+- En dash in ranges (1–10). Ellipsis (…) only for progress (`common.states.*`, e.g. "Saving…", "Guardando…", "Kaydediliyor…", "Enregistrement…"), never "...".
+- Abbreviated units only where space is tight (schedule durations, compact timers, admin ranges): English "min", "h", "s" ("5 minutes ago" in running text); German "Min.", "Std.", "s"; Spanish and French "min", "h", "s" (no period); Turkish "dk.", "sa.", "sn.". Spell out units in running text.
 
 ### Capitalization
 
 - **English names are in title case:** page, section, card, dialog and empty-state titles, nav items, tabs, field and setting labels, columns, buttons, menu items, accessibility labels. Lowercase articles, coordinating conjunctions and prepositions of up to four letters unless first or last ("Sign In with Google"); verb particles are capitalized ("Set Up", "Sign Out", "Move Break After Period 3").
 - **Everything that says something is in sentence case:** descriptions, hints, placeholders, messages, option values, statuses.
 - **German** keeps its normal capitalization. Buttons are infinitives: "Aufgabe löschen".
+- **Spanish, Turkish, and French** use sentence case for UI names, titles, labels, tabs, buttons, and menu items (capitalize only the first word and proper nouns like Olauda, Google, Dalton, Abitur):
+  - **Spanish** buttons are infinitives ("Eliminar tarea", "Guardar"), or short nouns where idiomatic ("Nueva tarea", "Listo"). Confirm dialogs use "¿…?": "¿Eliminar tarea?".
+  - **Turkish** buttons use the informal singular (`sen`) imperative ("Görevi sil", "Kaydet", "Tekrar dene"), or short nouns where idiomatic ("Yeni görev", "İptal", "Bitti"). Confirm dialogs ask passively: "Görev silinsin mi?".
+  - **French** buttons are infinitives ("Supprimer la tâche", "Enregistrer"), or short nouns where idiomatic ("Nouvelle tâche", "Terminé"). Confirm dialogs keep the non-breaking space before "?": "Supprimer la tâche ?".
 
 ### Patterns
 
@@ -59,52 +67,59 @@ These follow the [Apple Style Guide](https://help.apple.com/applestyleguide/). W
 
 Messages are the toasts and inline errors that react to something the user did. One or two short sentences; the second only says what to do next.
 
-- **Errors:** for every failed user action and every load that leaves a view empty; none after a cancel (closed dialog, declined confirm, went back on Google). A specific reason only when the user can act on it (wrong code, name taken, locked, too large); the API names it with a `code`. "Couldn’t save the note." / "Die Notiz konnte nicht gespeichert werden." Field errors say what to do: "Enter a title." / "Gib einen Titel ein."
-- **Success:** silent; the changed screen confirms it (deleting, saving, toggling, adding, a copy button turning into a check mark). Toast only when the result is out of sight: off screen (copied to the clipboard, reported, email sent, task added from a form opened outside its list) or the action took the user away (password changed, group or account deleted). A past-tense fact: "Link copied." / "Link kopiert." Never "successfully" / "erfolgreich".
+- **Errors:** for every failed user action and every load that leaves a view empty; none after a cancel (closed dialog, declined confirm, went back on Google). A specific reason only when the user can act on it (wrong code, name taken, locked, too large); the API names it with a `code`. "Couldn’t save the note." / "Die Notiz konnte nicht gespeichert werden." / "No se pudo guardar el apunte." / "Not kaydedilemedi." / "Impossible d’enregistrer la note." Field errors say what to do: "Enter a title." / "Gib einen Titel ein." / "Ingresa un título." / "Bir başlık gir." / "Entre un titre."
+- **Success:** silent; the changed screen confirms it (deleting, saving, toggling, adding, a copy button turning into a check mark). Toast only when the result is out of sight: off screen (copied to the clipboard, reported, email sent, task added from a form opened outside its list) or the action took the user away (password changed, group or account deleted). A past-tense fact: "Link copied." / "Link kopiert." / "Enlace copiado." / "Bağlantı kopyalandı." / "Lien copié." Never "successfully" / "erfolgreich" / "con éxito" / "başarıyla" / "avec succès".
 - **Notices** (info): only something unexpected to know or act on: why the user was redirected, an action to repeat, recovery codes running low.
 
 ### Emails
 
-Emails follow every rule above. Their text lives in `services/auth/server/src/common/email/messages.rs`, one constructor per email with both languages side by side.
+Emails follow every rule above. Their text lives in `services/auth/server/src/common/email/messages.rs`, one constructor per email covering every supported language.
 
-- The subject is a statement in sentence case without a period: "Your password was changed".
-- The heading is a name in title case: "Reset Password", "Security Notice".
-- Counts get their own sentence per number (none, one, several), because Rust has no plural forms.
-- Where a person has to act, name Olauda support or the address: "write to contact@olauda.com".
+- The subject is a statement in sentence case without a period: "Your password was changed" / "Dein Passwort wurde geändert" / "Se cambió tu contraseña" / "Şifren değiştirildi" / "Ton mot de passe a été modifié".
+- The heading is a name: title case in English ("Reset Password", "Security Notice"), normal capitalization in German ("Passwort zurücksetzen", "Sicherheitshinweis"), and sentence case in Spanish ("Restablecer contraseña", "Aviso de seguridad"), Turkish ("Şifreyi sıfırla", "Güvenlik bildirimi"), and French ("Réinitialiser le mot de passe", "Avis de sécurité").
+- Counts get their own sentence per number (none, one, several), because Rust has no plural forms — for example, remaining recovery codes:
+  - EN: "You have no recovery codes left." / "You have one recovery code left." / "You have {remaining} recovery codes left."
+  - DE: "Du hast keine Wiederherstellungscodes mehr." / "Dir bleibt noch ein Wiederherstellungscode." / "Dir bleiben noch {remaining} Wiederherstellungscodes."
+  - ES: "No te quedan códigos de recuperación." / "Te queda un código de recuperación." / "Te quedan {remaining} códigos de recuperación."
+  - TR: "Hiç kurtarma kodun kalmadı." / "Bir kurtarma kodun kaldı." / "{remaining} kurtarma kodun kaldı."
+  - FR: "Il ne te reste plus aucun code de récupération." / "Il te reste un code de récupération." / "Il te reste {remaining} codes de récupération."
+- Where a person has to act, name Olauda support ("Olauda support" / "Der Olauda-Support" / "El soporte de Olauda" / "Olauda desteği" / "L’assistance Olauda") or the address ("write to contact@olauda.com").
 
 ### Terms
 
-One term per concept, in both languages.
+One term per concept, in every language.
 
-| English | German | Notes |
-|---|---|---|
-| sign in, sign out, sign up; sign-in (noun) | anmelden, abmelden, registrieren; Anmeldung | |
-| account | Konto | |
-| group, member | Gruppe, Mitglied | |
-| overview | Übersicht | A group’s start page: the day at a glance. Never “dashboard”. |
-| task | Aufgabe | |
-| completed | erledigt | The state. The action is "check off" / "abhaken"; not done is "open" / "offen". |
-| assignment, exam | Auftrag, Prüfung | |
-| category, type (of a task) | Kategorie, Typ | The category is assignment or exam; the type narrows it down, such as homework or a test. Never “tag”. |
-| note | Notiz | What was covered in class, kept in the group’s notes by course. |
-| remark | Anmerkung | A moderator’s addition to a task; never “note”. |
-| topic | Thema | A unit of a course that notes are gathered under. |
-| subject, course | Fach, Kurs | |
-| lesson, period | Stunde | |
-| schedule, schedule change | Stundenplan, Planänderung | |
-| announcement | Ankündigung | Never "Info". |
-| invite link | Einladungslink | |
-| file | Datei | Not "image" when any file type works. |
-| due date (assignment), date (exam) | Abgabedatum, Datum | German never says “fällig”. |
-| two-factor authentication | Zwei-Faktor-Authentifizierung | |
-| recovery code | Wiederherstellungscode | |
-| turn on, turn off | einschalten, ausschalten | Never enable, disable. |
-| ban, unban | sperren, entsperren | Never "lift ban" / "bannen". |
-| mute | stummschalten | |
-| delete | löschen | Gone for good. |
-| remove | entfernen | Taken out; can come back. |
-| AI assistant | KI-Assistent | An app such as Claude that acts in Olauda for the user. |
-| connect, disconnect (an assistant) | verbinden, trennen | |
+| English | German | Spanish | Turkish | French | Notes |
+|---|---|---|---|---|---|
+| sign in, sign out, sign up; sign-in (noun) | anmelden, abmelden, registrieren; Anmeldung | iniciar sesión, cerrar sesión, registrarse; inicio de sesión | oturum açmak, oturumu kapatmak, kaydolmak; oturum açma | se connecter, se déconnecter, s’inscrire; connexion | |
+| account | Konto | cuenta | hesap | compte | |
+| group, member | Gruppe, Mitglied | grupo, miembro | grup, üye | groupe, membre | |
+| overview | Übersicht | resumen | özet | résumé | A group’s start page: the day at a glance. Never “dashboard” / “panel” / “pano” / “tableau de bord”. |
+| task | Aufgabe | tarea | görev | tâche | Umbrella for assignments and exams. |
+| completed | erledigt | completada | tamamlandı | terminée | The state. Action (“check off”): abhaken / marcar como completada / işaretlemek / cocher. Not done (“open”): offen / pendiente / bekleyen / à faire. |
+| assignment, exam | Auftrag, Prüfung | trabajo, examen | ödev, sınav | devoir, examen | Homework is a subtype of assignment: Hausaufgabe / deberes / ev ödevi / devoir à la maison. |
+| category, type (of a task) | Kategorie, Typ | categoría, tipo | kategori, tür | catégorie, type | The category is assignment or exam; the type narrows it down, such as homework or a test. Never “tag” / “etiqueta” / “etiket” / “étiquette”. |
+| note | Notiz | apunte | not | note | What was covered in class, kept in the group’s notes by course. |
+| remark | Anmerkung | observación | ek açıklama | remarque | A moderator’s addition to a task; never “note” / “Notiz” / “apunte” / “not” / “note”. |
+| topic | Thema | tema | konu | thème | A unit of a course that notes are gathered under. |
+| subject, course | Fach, Kurs | materia, curso | ders, kurs | matière, cours | |
+| lesson, period | Stunde | clase, hora | ders saati | heure de cours, heure | Keep distinct from subject (`ders`) and course (`cours`). |
+| schedule, schedule change | Stundenplan, Planänderung | horario, cambio de horario | ders programı, program değişikliği | emploi du temps, changement d’horaire | Short tab labels: Plan / Horario / Program / Horaire. |
+| announcement | Ankündigung | anuncio | duyuru | annonce | Never “Info” / “aviso” / “bilgi” / “info”. |
+| invite link | Einladungslink | enlace de invitación | davet bağlantısı | lien d’invitation | |
+| file | Datei | archivo | dosya | fichier | Not “image” when any file type works. |
+| due date (assignment), date (exam) | Abgabedatum, Datum | fecha de entrega, fecha | teslim tarihi, tarih | date limite, date | German never says “fällig”. |
+| two-factor authentication | Zwei-Faktor-Authentifizierung | autenticación de dos factores | iki faktörlü kimlik doğrulama | authentification à deux facteurs | |
+| recovery code | Wiederherstellungscode | código de recuperación | kurtarma kodu | code de récupération | |
+| passkey | Passkey | llave de acceso | geçiş anahtarı | clé d’accès | |
+| linked account; link, unlink | verknüpftes Konto; verknüpfen, trennen | cuenta vinculada; vincular, desvincular | bağlı hesap; bağlamak, bağlantıyı kaldırmak | compte associé; associer, dissocier | |
+| turn on, turn off | einschalten, ausschalten | activar, desactivar | açmak, kapatmak | activer, désactiver | Never enable/disable, aktivieren/deaktivieren, habilitar/deshabilitar, or etkinleştirmek/devre dışı bırakmak. |
+| ban, unban | sperren, entsperren | bloquear, desbloquear | yasaklamak, yasağı kaldırmak | bloquer, débloquer | Never “lift ban” as a button, or anglicisms (“bannen”, “banear”, “banlamak”). |
+| mute | stummschalten | silenciar | sessize almak | mettre en sourdine | |
+| delete | löschen | eliminar | silmek | supprimer | Gone for good. |
+| remove | entfernen | quitar | kaldırmak | retirer | Taken out; can come back. |
+| AI assistant | KI-Assistent | asistente de IA | yapay zeka asistanı | assistant IA | An app such as Claude that acts in Olauda for the user. |
+| connect, disconnect (an assistant) | verbinden, trennen | conectar, desconectar | bağlamak, bağlantıyı kesmek | connecter, déconnecter | |
 
 ### Before and after
 
@@ -124,7 +139,7 @@ One term per concept, in both languages.
 
 ### Files and tree
 
-- One file per owner and language, `src/i18n/locales/<de|en>/<owner>.json` in each client. The two clients keep separate files: a text both show exists in each, with the same key and wording. The owner is `common`, `shell` or a module, decided like file ownership: a text lives with the concept it names (`courses.subjects.*`, also on the group settings page) and is reused from there. `common` holds only domain-free text (`common.actions.save`, `common.states.loading`).
+- One file per owner and language, `src/i18n/locales/<de|en|es|fr|tr>/<owner>.json` in each client. The two clients keep separate files: a text both show exists in each, with the same key and wording. The owner is `common`, `shell` or a module, decided like file ownership: a text lives with the concept it names (`courses.subjects.*`, also on the group settings page) and is reused from there. `common` holds only domain-free text (`common.actions.save`, `common.states.loading`).
 - Inside a file, nest by concept, never by component or screen position: `groups.members`, `tasks.notes`, `schedule.changes`. A page's node holds its `title` and `description`, which the router, header, sidebar, tab bar, search and not-found page all read.
 
 ### Leaves are named by role
@@ -162,7 +177,7 @@ Reuse a key wherever the words mean the same (`tasks.count`, `groups.members.cou
 ### In code
 
 - Write keys out in full so a search finds them; no key prefixes in constants. Only an enum value from data may be interpolated, as whole segments (`` t(`tasks.sections.${kind}`) ``), and each value needs its key.
-- Plurals: `t(key, n)` with `{count}` in the text.
+- Plurals: `t(key, n)` with `{count}` in the text. Keep the same pipe count and `{count}` placeholders in every language (even in Turkish, where nouns stay singular after numbers). In French, 2-part plurals use branch 0 for both `0` and `1`, so keep branch 0 valid for `0` wherever `0` can appear.
 - Dates, times and relative times come from `Intl` (`formatDate`), never from a translation.
 - Markup goes through `<i18n-t>` slots. Help texts are the only place with `<strong>`.
 
@@ -170,6 +185,6 @@ Reuse a key wherever the words mean the same (`tasks.count`, `groups.members.cou
 
 1. Search the locales for a key that already means it. Reuse it if the meaning is the same.
 2. Pick the owner file and the concept node; name the leaf by its role.
-3. Write English and German together, following the wording rules and the terms table.
+3. Write all supported languages (English, German, Spanish, Turkish, and French) together, following the wording rules and the terms table.
 4. Run `pnpm vitest run src/i18n/locales.test.ts` in the client you changed (and `cargo test common::email` in `services/auth/server` for emails).
 5. If something here didn't fit, update this guide in the same change.

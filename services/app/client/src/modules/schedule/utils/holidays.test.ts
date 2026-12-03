@@ -14,19 +14,37 @@ const autumn: Holiday = {
   kind: 'school',
   startDate: '2026-11-02',
   endDate: '2026-11-06',
-  name: { de: 'Herbstferien', en: 'Autumn Holidays' },
+  name: {
+    de: 'Herbstferien',
+    en: 'Autumn Holidays',
+    es: 'Vacaciones de otoño',
+    fr: 'Vacances d’automne',
+    tr: 'Sonbahar Tatili',
+  },
 };
 const allSaints: Holiday = {
   kind: 'public',
   startDate: '2026-11-01',
   endDate: '2026-11-01',
-  name: { de: 'Allerheiligen', en: 'All Saints’ Day' },
+  name: {
+    de: 'Allerheiligen',
+    en: 'All Saints’ Day',
+    es: 'Día de Todos los Santos',
+    fr: 'Toussaint',
+    tr: 'Azizler Günü',
+  },
 };
 const unity: Holiday = {
   kind: 'public',
   startDate: '2026-10-03',
   endDate: '2026-10-03',
-  name: { de: 'Tag der Deutschen Einheit', en: 'Day of German Unity' },
+  name: {
+    de: 'Tag der Deutschen Einheit',
+    en: 'Day of German Unity',
+    es: 'Día de la Unidad Alemana',
+    fr: 'Jour de l’Unité allemande',
+    tr: 'Alman Birliği Günü',
+  },
 };
 
 describe('the holiday of a date', () => {

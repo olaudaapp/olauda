@@ -1,5 +1,8 @@
 import deCourses from '@/i18n/locales/de/courses.json';
 import enCourses from '@/i18n/locales/en/courses.json';
+import esCourses from '@/i18n/locales/es/courses.json';
+import frCourses from '@/i18n/locales/fr/courses.json';
+import trCourses from '@/i18n/locales/tr/courses.json';
 import { DALTON_SUBJECT_KEY, type CourseType } from '@/modules/courses/types';
 
 type Translate = (key: string) => string;
@@ -74,13 +77,24 @@ export function formatSubjectDisplay(
   return `${subjectLabel(subjectName, t, te)} ${courseLabel(courseName, t, te)}`;
 }
 
+// Strips the combining dot JS leaves after lowercasing Turkish `İ`, so
+// "İngilizce" and "ingilizce" fold to the same key.
+const normalizeSubjectName = (value: string) =>
+  value.trim().replace(/İ/g, 'i').toLowerCase();
+
 const BUILT_IN_SUBJECT_KEYS = (() => {
   const byLabel = new Map<string, string>();
-  for (const subjects of [deCourses.subjects, enCourses.subjects]) {
+  for (const subjects of [
+    deCourses.subjects,
+    enCourses.subjects,
+    esCourses.subjects,
+    frCourses.subjects,
+    trCourses.subjects,
+  ]) {
     for (const [key, label] of Object.entries(subjects)) {
       if (key === DALTON_SUBJECT_KEY) continue;
-      byLabel.set(key.toLowerCase(), key);
-      byLabel.set(label.toLowerCase(), key);
+      byLabel.set(normalizeSubjectName(key), key);
+      byLabel.set(normalizeSubjectName(label), key);
     }
   }
   return byLabel;
@@ -92,5 +106,8 @@ const BUILT_IN_SUBJECT_KEYS = (() => {
  * only ever reads "Mathe".
  */
 export function builtInSubjectKey(typedName: string): string | undefined {
-  return BUILT_IN_SUBJECT_KEYS.get(typedName.trim().toLowerCase());
+  return (
+    BUILT_IN_SUBJECT_KEYS.get(normalizeSubjectName(typedName)) ??
+    BUILT_IN_SUBJECT_KEYS.get(typedName.trim().toLocaleLowerCase('tr'))
+  );
 }

@@ -1,0 +1,180 @@
+Olauda: copia de tus datos almacenados
+======================================
+
+Creado:   {exported_at} (UTC)
+Cuenta:   {email}
+
+Este archivo responde a tu derecho de acceso (art. 15 del RGPD) y a tu derecho
+a la portabilidad de los datos (art. 20 del RGPD). Contiene dos archivos:
+
+  LEEME.txt   esta explicación
+  data.json   todos los datos almacenados de tu cuenta en un formato
+              estructurado y legible por máquina (JSON, UTF-8). Puedes abrirlo
+              en cualquier editor de texto o importarlo a otro servicio.
+
+Todas las marcas de tiempo en data.json siguen el formato ISO 8601 en Tiempo
+Universal Coordinado (UTC). La exportación es gratuita y puedes volver a
+descargarla en cualquier momento en la configuración de tu cuenta.
+
+
+1. Qué contiene data.json
+-------------------------
+
+account            Tu cuenta: dirección de correo electrónico, si tienes
+                   contraseña y autenticación de dos factores configuradas,
+                   configuración (idioma, tema, personalización), registro y
+                   último inicio de sesión, y el nombre generado aleatoriamente
+                   bajo el que te ven otros miembros.
+linkedAccounts     Servicios de inicio de sesión vinculados a tu cuenta (por
+                   ejemplo, Google), con tu ID de cuenta y tu dirección de
+                   correo electrónico en ese servicio.
+groups             Tus membresías y roles en grupos, tu selección de cursos,
+                   bloqueos y silenciamientos en grupos, y los enlaces de
+                   invitación que creaste, usaste o revocaste.
+content            Lo que creaste tú: tareas y exámenes, apuntes, archivos e
+                   imágenes de grupo subidos y anuncios.
+interactions       Tareas que marcaste como completadas, fijaste, archivaste o
+                   conservaste, anuncios que leíste y tus respuestas cuando se
+                   preguntó si hubo deberes en una clase.
+reports            Reportes que enviaste y reportes sobre contenido que
+                   creaste.
+security           Tus llaves de acceso, cuándo se crearon y usaron tus códigos
+                   de recuperación, tus sesiones (dispositivos con sesión
+                   iniciada) con direcciones IP e identificadores de navegador,
+                   eventos de seguridad con dirección IP e identificador de
+                   navegador (por ejemplo, inicios de sesión e intentos
+                   fallidos, cambios de contraseña, llaves de acceso y
+                   autenticación de dos factores, creación de grupos,
+                   aceptación de invitaciones), códigos pedidos para
+                   restablecer la contraseña y códigos de confirmación.
+activityLog        El registro de actividad de tu cuenta.
+
+Los archivos subidos aparecen en content.files con un enlace al archivo
+original. Descárgalos pronto si los necesitas: los archivos se eliminan
+automáticamente en cuanto se elimina la tarea o el apunte al que están
+adjuntos.
+
+
+2. Fines y bases jurídicas
+--------------------------
+
+- Cuenta, configuración, servicios de inicio de sesión vinculados, grupos,
+  selección de cursos y todo el contenido: prestación del servicio según
+  nuestros términos de uso (art. 6(1)(b) del RGPD).
+- Sesiones, eventos de seguridad, intentos fallidos de inicio de sesión y
+  códigos enviados por correo electrónico: protección de tu cuenta y del
+  servicio frente a abusos y accesos no autorizados (art. 6(1)(b) y (f) del
+  RGPD).
+- Registro de actividad: investigación de errores y abusos y medición de
+  cuántas personas usan el servicio (art. 6(1)(f) del RGPD).
+- Reportes: revisión de contenido reportado (art. 6(1)(f) del RGPD).
+- Respuestas sobre si hubo deberes en una clase: sugerencias en tus grupos.
+  Una respuesta pesa un poco más cuanto más acertadas fueron tus respuestas
+  anteriores; puedes restablecerlo en la configuración (art. 6(1)(b) del RGPD).
+
+
+3. Destinatarios
+----------------
+
+- Los miembros de tus grupos ven el contenido que publicas ahí, tu rol y tu
+  nombre generado aleatoriamente, pero no tu dirección de correo electrónico.
+- Hetzner Online GmbH (Alemania) opera nuestros servidores y la base de datos
+  por encargo nuestro.
+- Cloudinary Inc. (EE. UU.) almacena las imágenes y archivos subidos por
+  encargo nuestro.
+- Resend, Inc. (EE. UU.) envía correos electrónicos sobre tu cuenta por encargo
+  nuestro.
+- Google recibe los datos necesarios para iniciar sesión con Google y los trata
+  como responsable independiente.
+- Microsoft recibe tu dirección IP, tu identificador de navegador y la
+  dirección del archivo cuando abres una vista previa de un archivo de Office,
+  y los trata como responsable independiente.
+
+No vendemos datos ni los compartimos con fines publicitarios.
+
+
+4. Transferencias a terceros países
+-----------------------------------
+
+Cloudinary y Resend tienen su sede en Estados Unidos. Las transferencias se
+basan en la decisión de adecuación de la Comisión Europea para el Marco de
+Privacidad de Datos UE-EE. UU., en el que ambas empresas están certificadas
+(art. 45 del RGPD). Lo mismo se aplica a Google y Microsoft cuando transfieren
+datos a Estados Unidos.
+
+
+5. Plazos de conservación
+-------------------------
+
+- Datos de la cuenta, membresías a grupos y selección de cursos: hasta que
+  elimines tu cuenta.
+- Sesiones: unos 7 días después de su último uso.
+- Registro de actividad: 28 días.
+- Eventos de seguridad: 90 días, incluso si eliminas tu cuenta antes.
+- Tareas y exámenes en grupos: 90 días después de su fecha de entrega.
+- Códigos para restablecer la contraseña: 30 minutos; registros sin confirmar
+  con sus códigos de confirmación: 2 días.
+- Reportes: hasta que los revisemos.
+- Respuestas sobre si hubo deberes en una clase: un año después de la clase.
+- Todo el resto del contenido del grupo: hasta que tú, los admins del grupo o
+  nosotros lo eliminemos, o hasta que se elimine el grupo.
+
+Si eliminas tu cuenta, las tareas, apuntes y anuncios que creaste en grupos
+siguen disponibles para el grupo, pero dejan de estar vinculados a tu cuenta.
+
+
+6. Origen de los datos
+----------------------
+
+Los datos proceden de ti y de tu uso del servicio. Si inicias sesión con
+Google, recibimos tu ID de cuenta de Google y tu dirección de correo
+electrónico de Google. Los roles, bloqueos y silenciamientos en grupos y las
+observaciones en tus tareas pueden proceder de los admins o moderadores de tus
+grupos.
+
+
+7. Decisiones automatizadas
+---------------------------
+
+No se llevan a cabo decisiones automatizadas, incluida la elaboración de
+perfiles (art. 22 del RGPD).
+
+
+8. Qué omite deliberadamente esta exportación
+---------------------------------------------
+
+- Secretos de acceso: el hash de tu contraseña, el secreto de tu autenticación
+  de dos factores, tus códigos de recuperación, tokens de sesión, tokens de
+  invitación y códigos para restablecer la contraseña. Pondrían en riesgo tu
+  cuenta si el archivo cayera en manos equivocadas. En data.json se indica si
+  existen (por ejemplo, hasPassword, mfaEnabled).
+- Información sobre otras personas: quién reportó tu contenido y por qué, quién
+  usó tus invitaciones, te bloqueó, te silenció o cambió tu rol, incluidos la
+  dirección IP y el identificador de navegador de esa persona, y quién creó
+  otro contenido. Esto protege sus derechos (art. 15(4) del RGPD, § 29(1)
+  frase 2 de la BDSG).
+- Datos no vinculados a tu cuenta: datos técnicos de acceso registrados al
+  cargar el sitio web y la app, y las estadísticas agregadas de medición de
+  audiencia del sitio web (Umami).
+- Datos en tu navegador: idioma, tema y configuración similar en el
+  almacenamiento local de tu dispositivo. Puedes verlos y borrarlos en tu
+  navegador.
+
+
+9. Tus derechos
+---------------
+
+Tienes derecho de rectificación (art. 16 del RGPD), supresión (art. 17 del
+RGPD), limitación del tratamiento (art. 18 del RGPD) y oposición al tratamiento
+basado en nuestros intereses legítimos (art. 21 del RGPD). Puedes eliminar tu
+cuenta tú mismo en cualquier momento en la configuración de tu cuenta. Para
+cualquier otra consulta, escríbenos a contact@olauda.com.
+
+También tienes derecho a presentar una reclamación ante una autoridad de
+control de protección de datos (art. 77 del RGPD). La autoridad competente para
+nosotros es la Comisionada de Berlín para la Protección de Datos y la Libertad
+de Información (Berliner Beauftragte für Datenschutz und Informationsfreiheit),
+Alt-Moabit 59–61, 10555 Berlín, Alemania.
+
+Encontrarás toda la información detallada en nuestra política de privacidad:
+https://olauda.com/legal/privacy-policy

@@ -1,0 +1,33 @@
+{
+  "title": "Rechercher",
+  "palette": {
+    "title": "Recherche rapide",
+    "placeholder": "Rechercher des tâches, des pages et plus",
+    "pages": "Pages",
+    "actions": "Actions",
+    "results": "Résultats"
+  },
+  "placeholders": {
+    "group": "Rechercher des groupes",
+    "theme": "Choisir un thème",
+    "language": "Choisir une langue",
+    "personalization": "Choisir les cours à afficher"
+  },
+  "descriptions": {
+    "toggle_sidebar": "Afficher ou masquer la barre latérale",
+    "create_task": "Ajouter une tâche à la liste du groupe",
+    "create_note": "Noter ce qui a été vu en classe",
+    "create_announcement": "Publier une annonce dans ton groupe",
+    "switch_group": "Ouvrir un autre de tes groupes",
+    "invite": "Partager un lien d’invitation pour ce groupe",
+    "create_group": "Créer un nouveau groupe et inviter d’autres personnes",
+    "edit_courses": "Choisir les cours que tu suis",
+    "personalization": "Afficher uniquement tes cours ou tous les cours",
+    "theme": "Clair, sombre ou selon ton système",
+    "language": "Changer la langue de l’application",
+    "change_password": "Modifier le mot de passe de ton compte",
+    "set_password": "Ajouter un mot de passe à ton compte",
+    "delete_account": "Supprimer définitivement ton compte",
+    "sign_out": "Se déconnecter sur cet appareil"
+  }
+}

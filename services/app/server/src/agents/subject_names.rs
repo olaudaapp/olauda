@@ -1,38 +1,188 @@
 //! Subjects as the app shows them, for an assistant to read in the user's
 //! language. Subjects picked from the built-in list are stored by their
 //! translation key (`math`), everything else by the name the owner typed; a
-//! typed name that matches a built-in subject in either language counts as it,
-//! as in the app (`services/app/client/src/modules/courses/utils/subjectLabels.ts`).
+//! typed name that matches a built-in subject in any supported language counts
+//! as it, as in the app (`services/app/client/src/modules/courses/utils/subjectLabels.ts`).
 
 use crate::common::locale::Locale;
 
-/// The built-in subjects: key, German, English. A copy of the app's
-/// `courses.subjects`, held to it by the test below.
-const BUILT_IN_SUBJECTS: [(&str, &str, &str); 23] = [
-    ("art", "Kunst", "Art"),
-    ("biology", "Biologie", "Biology"),
-    ("chemistry", "Chemie", "Chemistry"),
-    ("homeroom", "Klassenstunde", "Homeroom"),
-    ("cs", "Informatik", "Computer Science"),
-    ("dalton", "Dalton", "Dalton"),
-    ("english", "Englisch", "English"),
-    ("enrichment", "Enrichment", "Enrichment"),
-    ("ethics", "Ethik", "Ethics"),
-    ("french", "Französisch", "French"),
-    ("geography", "Erdkunde", "Geography"),
-    ("german", "Deutsch", "German"),
-    ("history", "Geschichte", "History"),
-    ("latin", "Latein", "Latin"),
-    ("math", "Mathe", "Math"),
-    ("music", "Musik", "Music"),
-    ("pe", "Sport", "PE"),
-    ("philosophy", "Philosophie", "Philosophy"),
-    ("physics", "Physik", "Physics"),
-    ("politics", "Politik", "Politics"),
-    ("religion", "Religion", "Religion"),
-    ("theater", "Theater", "Theater"),
-    ("elective", "WPU", "Elective"),
+struct BuiltInSubject {
+    key: &'static str,
+    de: &'static str,
+    en: &'static str,
+    es: &'static str,
+    fr: &'static str,
+    tr: &'static str,
+}
+
+impl BuiltInSubject {
+    const fn new(
+        key: &'static str,
+        de: &'static str,
+        en: &'static str,
+        es: &'static str,
+        fr: &'static str,
+        tr: &'static str,
+    ) -> Self {
+        Self {
+            key,
+            de,
+            en,
+            es,
+            fr,
+            tr,
+        }
+    }
+
+    fn label(&self, locale: Locale) -> &'static str {
+        match locale {
+            Locale::De => self.de,
+            Locale::En => self.en,
+            Locale::Es => self.es,
+            Locale::Fr => self.fr,
+            Locale::Tr => self.tr,
+        }
+    }
+}
+
+/// The built-in subjects: key, German, English, Spanish, French, Turkish.
+/// A copy of the app's `courses.subjects`, held to it by the test below.
+const BUILT_IN_SUBJECTS: [BuiltInSubject; 23] = [
+    BuiltInSubject::new("art", "Kunst", "Art", "Arte", "Arts plastiques", "Sanat"),
+    BuiltInSubject::new(
+        "biology",
+        "Biologie",
+        "Biology",
+        "Biología",
+        "Biologie",
+        "Biyoloji",
+    ),
+    BuiltInSubject::new(
+        "chemistry",
+        "Chemie",
+        "Chemistry",
+        "Química",
+        "Chimie",
+        "Kimya",
+    ),
+    BuiltInSubject::new(
+        "homeroom",
+        "Klassenstunde",
+        "Homeroom",
+        "Tutoría",
+        "Vie de classe",
+        "Sınıf saati",
+    ),
+    BuiltInSubject::new(
+        "cs",
+        "Informatik",
+        "Computer Science",
+        "Informática",
+        "Informatique",
+        "Bilişim",
+    ),
+    BuiltInSubject::new("dalton", "Dalton", "Dalton", "Dalton", "Dalton", "Dalton"),
+    BuiltInSubject::new(
+        "english",
+        "Englisch",
+        "English",
+        "Inglés",
+        "Anglais",
+        "İngilizce",
+    ),
+    BuiltInSubject::new(
+        "enrichment",
+        "Enrichment",
+        "Enrichment",
+        "Profundización",
+        "Approfondissement",
+        "Zenginleştirme",
+    ),
+    BuiltInSubject::new("ethics", "Ethik", "Ethics", "Ética", "Éthique", "Etik"),
+    BuiltInSubject::new(
+        "french",
+        "Französisch",
+        "French",
+        "Francés",
+        "Français",
+        "Fransızca",
+    ),
+    BuiltInSubject::new(
+        "geography",
+        "Erdkunde",
+        "Geography",
+        "Geografía",
+        "Géographie",
+        "Coğrafya",
+    ),
+    BuiltInSubject::new(
+        "german", "Deutsch", "German", "Alemán", "Allemand", "Almanca",
+    ),
+    BuiltInSubject::new(
+        "history",
+        "Geschichte",
+        "History",
+        "Historia",
+        "Histoire",
+        "Tarih",
+    ),
+    BuiltInSubject::new("latin", "Latein", "Latin", "Latín", "Latin", "Latince"),
+    BuiltInSubject::new("math", "Mathe", "Math", "Matemática", "Maths", "Matematik"),
+    BuiltInSubject::new("music", "Musik", "Music", "Música", "Musique", "Müzik"),
+    BuiltInSubject::new(
+        "pe",
+        "Sport",
+        "PE",
+        "Educación física",
+        "Sport",
+        "Beden eğitimi",
+    ),
+    BuiltInSubject::new(
+        "philosophy",
+        "Philosophie",
+        "Philosophy",
+        "Filosofía",
+        "Philosophie",
+        "Felsefe",
+    ),
+    BuiltInSubject::new(
+        "physics", "Physik", "Physics", "Física", "Physique", "Fizik",
+    ),
+    BuiltInSubject::new(
+        "politics",
+        "Politik",
+        "Politics",
+        "Política",
+        "Politique",
+        "Siyaset",
+    ),
+    BuiltInSubject::new(
+        "religion",
+        "Religion",
+        "Religion",
+        "Religión",
+        "Religion",
+        "Din kültürü",
+    ),
+    BuiltInSubject::new(
+        "theater",
+        "Theater",
+        "Theater",
+        "Teatro",
+        "Théâtre",
+        "Tiyatro",
+    ),
+    BuiltInSubject::new(
+        "elective", "WPU", "Elective", "Electivo", "Option", "Seçmeli",
+    ),
 ];
+
+/// Turkish `İ` lowercases to `i\u{0307}` in locale-independent Unicode, and
+/// `I` to `i` instead of `ı`. Fold both explicitly so `"İngilizce"` and
+/// `"ingilizce"` match either way.
+fn lowercase_tr(text: &str) -> String {
+    text.replace('İ', "i").replace('I', "ı").to_lowercase()
+}
 
 /// Turns stored subject and course names into what the user reads.
 #[derive(Debug, Clone, Copy)]
@@ -56,28 +206,39 @@ impl SubjectNames {
         if let Some(label) = self.built_in(stored) {
             return label;
         }
-        if self.locale == Locale::En {
+        let titles = match self.locale {
+            Locale::De => None,
+            Locale::En => Some(("Mr", "Ms")),
+            Locale::Es => Some(("Sr.", "Sra.")),
+            Locale::Fr => Some(("M.", "Mme")),
+            Locale::Tr => Some(("Bay", "Bayan")),
+        };
+        if let Some((mr, ms)) = titles {
             if let Some(rest) = stored.strip_prefix("Herr ") {
-                return format!("Mr {rest}");
+                return format!("{mr} {rest}");
             }
             if let Some(rest) = stored.strip_prefix("Frau ") {
-                return format!("Ms {rest}");
+                return format!("{ms} {rest}");
             }
         }
         stored.to_owned()
     }
 
     fn built_in(self, stored: &str) -> Option<String> {
-        let wanted = stored.trim().to_lowercase();
+        let trimmed = stored.trim();
+        let wanted = trimmed.to_lowercase();
+        let wanted_tr = lowercase_tr(trimmed);
         BUILT_IN_SUBJECTS
             .iter()
-            .find(|(key, de, en)| {
-                *key == wanted || de.to_lowercase() == wanted || en.to_lowercase() == wanted
+            .find(|subject| {
+                subject.key == wanted
+                    || subject.de.to_lowercase() == wanted
+                    || subject.en.to_lowercase() == wanted
+                    || subject.es.to_lowercase() == wanted
+                    || subject.fr.to_lowercase() == wanted
+                    || lowercase_tr(subject.tr) == wanted_tr
             })
-            .map(|(_, de, en)| match self.locale {
-                Locale::De => (*de).to_owned(),
-                Locale::En => (*en).to_owned(),
-            })
+            .map(|subject| subject.label(self.locale).to_owned())
     }
 }
 
@@ -88,12 +249,23 @@ mod tests {
 
     const DE: SubjectNames = SubjectNames { locale: Locale::De };
     const EN: SubjectNames = SubjectNames { locale: Locale::En };
+    const ES: SubjectNames = SubjectNames { locale: Locale::Es };
+    const FR: SubjectNames = SubjectNames { locale: Locale::Fr };
+    const TR: SubjectNames = SubjectNames { locale: Locale::Tr };
 
     #[test]
     fn built_in_subjects_read_in_the_users_language() {
         assert_eq!(EN.subject("pe"), "PE");
         assert_eq!(DE.subject("pe"), "Sport");
+        assert_eq!(ES.subject("pe"), "Educación física");
+        assert_eq!(FR.subject("pe"), "Sport");
+        assert_eq!(TR.subject("pe"), "Beden eğitimi");
         assert_eq!(EN.subject("Mathe"), "Math");
+        assert_eq!(EN.subject("Matemática"), "Math");
+        assert_eq!(EN.subject("Arts plastiques"), "Art");
+        assert_eq!(EN.subject("İngilizce"), "English");
+        assert_eq!(EN.subject("ingilizce"), "English");
+        assert_eq!(TR.subject("english"), "İngilizce");
         assert_eq!(DE.subject("Robotik-AG"), "Robotik-AG");
         assert_eq!(EN.subject("wpu1"), "wpu1");
     }
@@ -101,8 +273,16 @@ mod tests {
     #[test]
     fn courses_translate_only_a_subject_name_or_a_title() {
         assert_eq!(EN.course("Herr Müller"), "Mr Müller");
+        assert_eq!(EN.course("Frau Müller"), "Ms Müller");
         assert_eq!(DE.course("Herr Müller"), "Herr Müller");
+        assert_eq!(ES.course("Herr Müller"), "Sr. Müller");
+        assert_eq!(ES.course("Frau Müller"), "Sra. Müller");
+        assert_eq!(FR.course("Herr Müller"), "M. Müller");
+        assert_eq!(FR.course("Frau Müller"), "Mme Müller");
+        assert_eq!(TR.course("Herr Müller"), "Bay Müller");
+        assert_eq!(TR.course("Frau Müller"), "Bayan Müller");
         assert_eq!(EN.course("Informatik"), "Computer Science");
+        assert_eq!(FR.course("Informatik"), "Informatique");
         assert_eq!(EN.course("Bio 1"), "Bio 1");
     }
 
@@ -114,22 +294,45 @@ mod tests {
             let courses: serde_json::Value = serde_json::from_str(json).unwrap();
             serde_json::from_value(courses["subjects"].clone()).unwrap()
         }
-        let de = subjects(include_str!(
-            "../../../client/src/i18n/locales/de/courses.json"
-        ));
-        let en = subjects(include_str!(
-            "../../../client/src/i18n/locales/en/courses.json"
-        ));
+        let app_locales = [
+            (
+                Locale::De,
+                subjects(include_str!(
+                    "../../../client/src/i18n/locales/de/courses.json"
+                )),
+            ),
+            (
+                Locale::En,
+                subjects(include_str!(
+                    "../../../client/src/i18n/locales/en/courses.json"
+                )),
+            ),
+            (
+                Locale::Es,
+                subjects(include_str!(
+                    "../../../client/src/i18n/locales/es/courses.json"
+                )),
+            ),
+            (
+                Locale::Fr,
+                subjects(include_str!(
+                    "../../../client/src/i18n/locales/fr/courses.json"
+                )),
+            ),
+            (
+                Locale::Tr,
+                subjects(include_str!(
+                    "../../../client/src/i18n/locales/tr/courses.json"
+                )),
+            ),
+        ];
 
-        let copy_de: BTreeMap<String, String> = BUILT_IN_SUBJECTS
-            .iter()
-            .map(|(key, de, _)| ((*key).to_owned(), (*de).to_owned()))
-            .collect();
-        let copy_en: BTreeMap<String, String> = BUILT_IN_SUBJECTS
-            .iter()
-            .map(|(key, _, en)| ((*key).to_owned(), (*en).to_owned()))
-            .collect();
-        assert_eq!(copy_de, de);
-        assert_eq!(copy_en, en);
+        for (locale, expected) in app_locales {
+            let copy: BTreeMap<String, String> = BUILT_IN_SUBJECTS
+                .iter()
+                .map(|subject| (subject.key.to_owned(), subject.label(locale).to_owned()))
+                .collect();
+            assert_eq!(copy, expected, "subjects mismatch for {locale:?}");
+        }
     }
 }

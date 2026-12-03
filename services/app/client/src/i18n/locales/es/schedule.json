@@ -1,0 +1,161 @@
+{
+  "title": "Horario",
+  "short_title": "Horario",
+  "description": "Tus clases y cambios de horario",
+  "period": "Hora {slot}",
+  "periods": "Horas {first}–{last}",
+  "minutes": "{minutes} min",
+  "break": "{minutes} min de descanso",
+  "break_left": "Aún {minutes} min de descanso",
+  "free": "Libre",
+  "free_left": "{minutes} min hasta la siguiente clase",
+  "free_time_left": "Aún {minutes} min de tiempo libre",
+  "free_with_breaks": "{minutes} min con descansos incluidos",
+  "cancelled": "Cancelada",
+  "room_change": "Salón {room} en lugar de {original}",
+  "day_end": "Fin del día",
+  "holiday_kinds": {
+    "public": "Feriado",
+    "school": "Vacaciones escolares"
+  },
+  "holiday_date": "{date}, {holiday}",
+  "holiday_starts_in": "Empiezan mañana | Empiezan en {count} días",
+  "school_starts_in": "Mañana empiezan las clases | Faltan {count} días para que empiecen las clases",
+  "help": {
+    "title": "Acerca del horario",
+    "description": "El horario de tu grupo, siempre al día.",
+    "sections": [
+      {
+        "title": "Cursos personalizados",
+        "description": "Si guardaste qué cursos llevas, las clases de otros cursos se ocultan. Cambia tus cursos en la configuración del grupo, en <strong>Mis cursos</strong>, o muestra todas las clases con <strong>Cursos mostrados</strong> en el menú de tu cuenta."
+      },
+      {
+        "title": "Actualizaciones en vivo",
+        "description": "Los moderadores y admins ingresan reemplazos, cancelaciones y cambios de salón, a menos que los permisos de tu grupo indiquen otra cosa. Aparecen en el horario al instante."
+      }
+    ],
+    "image": "Una clase cancelada en el horario"
+  },
+  "lesson": {
+    "tasks": "Tareas",
+    "dalton_tasks": "Tareas Dalton",
+    "no_tasks": "No hay tareas para esta clase.",
+    "no_dalton_tasks": "No hay tareas Dalton pendientes.",
+    "notes": "Apuntes",
+    "no_notes": "No hay apuntes de esta clase.",
+    "has_notes": "Tiene apuntes",
+    "not_found": {
+      "title": "Clase no encontrada",
+      "description": "Puede que la clase se haya quitado del horario."
+    }
+  },
+  "changes": {
+    "title": "Cambios de horario",
+    "empty": "Sin cambios de horario",
+    "form": {
+      "title": "Cambiar clase",
+      "summary": "Cambiando {subject} en el salón {room} el {day}",
+      "summary_no_room": "Cambiando {subject} el {day}"
+    },
+    "fields": {
+      "cancelled": "Cancelada",
+      "course": "Curso afectado",
+      "subject": "Nueva materia",
+      "room": "Nuevo salón",
+      "slot": "Nueva hora",
+      "duration": "Nueva duración",
+      "day": "Nuevo día"
+    },
+    "no_change": "Sin cambios",
+    "all_subject_courses": "Todos los cursos de la materia",
+    "all_courses": "Todos los cursos",
+    "specific_course": "Un curso",
+    "columns": {
+      "date": "Fecha",
+      "lesson": "Clase",
+      "course": "Curso",
+      "change": "Cambio"
+    },
+    "confirm_delete": {
+      "title": "¿Eliminar cambio de horario?",
+      "description": "La clase vuelve a mostrarse según lo previsto originalmente."
+    }
+  },
+  "editor": {
+    "title": "Editor",
+    "lessons": "Clases",
+    "selected": "Selección: {count}",
+    "new_lesson": "Nueva clase",
+    "edit_lesson": "Editar clase",
+    "fields": {
+      "subject": "Materia",
+      "course": {
+        "label": "Curso",
+        "hint": "Sin curso, la clase se aplica a todo el grupo.",
+        "none": "Sin curso (todo el grupo)"
+      },
+      "room": {
+        "label": "Salón",
+        "placeholder": "A101"
+      },
+      "duration": "Duración en horas"
+    },
+    "no_subjects": {
+      "title": "Aún no hay materias",
+      "description": "Configura las materias del grupo para agregar clases."
+    }
+  },
+  "config": {
+    "title": "Configuración",
+    "description": "Establece la hora de inicio, la duración de las clases y los descansos.",
+    "start_time": "Hora de inicio",
+    "periods_per_day": "Horas por día",
+    "lesson_length": "Duración de la clase",
+    "breaks": "Descansos",
+    "day_plan": "Horario diario",
+    "standard": "Estándar",
+    "break": "Descanso",
+    "break_length": "Duración del descanso después de la hora {slot}",
+    "every_day": "Se aplica a todos los días.",
+    "only_days": "Se aplica a: {days}.",
+    "no_day": "Cada día tiene sus propios descansos, así que ningún día usa estos.",
+    "day_follows_standard": "El {day} usa los descansos estándar. Los cambios aquí se aplican solo al {day}.",
+    "day_has_own_breaks": "El {day} tiene sus propios descansos."
+  },
+  "actions": {
+    "previous_week": "Semana anterior",
+    "next_week": "Semana siguiente",
+    "today": "Hoy",
+    "show_months": "Mostrar meses",
+    "change_lesson": "Cambiar clase",
+    "add_task": "Agregar tarea",
+    "add_note": "Agregar apunte",
+    "back_to_schedule": "Volver al horario",
+    "set_up": "Configurar horario",
+    "set_up_subjects": "Configurar materias",
+    "add_lesson": "Agregar clase",
+    "save_lesson": "Guardar clase",
+    "delete_lesson": "Eliminar clase",
+    "save_changes": "Guardar cambios",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "add_break": "Agregar descanso",
+    "remove_break": "Quitar descanso",
+    "move_break": "Mover el descanso tras la hora {slot}",
+    "use_standard_breaks": "Usar descansos estándar",
+    "shorter": "5 minutos menos",
+    "longer": "5 minutos más",
+    "earlier": "5 minutos antes",
+    "later": "5 minutos después",
+    "fewer_periods": "Una hora menos",
+    "more_periods": "Una hora más"
+  },
+  "errors": {
+    "load": "No se pudo cargar el horario.",
+    "load_changes": "No se pudieron cargar los cambios de horario.",
+    "load_holidays": "No se pudieron cargar las vacaciones.",
+    "save": "No se pudo guardar el horario. No se aplicó ningún cambio.",
+    "save_change": "No se pudo guardar el cambio.",
+    "delete_change": "No se pudo eliminar el cambio."
+  }
+}

@@ -1,0 +1,171 @@
+Olauda: saklanan verilerinin kopyası
+====================================
+
+Oluşturma: {exported_at} (UTC)
+Hesap:     {email}
+
+Bu arşiv, erişim hakkın (GDPR Madde 15) ve veri taşınabilirliği hakkın
+(GDPR Madde 20) kapsamında sunulmaktadır. İki dosya içerir:
+
+  BENIOKU.txt  bu açıklama
+  data.json    hesabın için saklanan tüm veriler, yapılandırılmış ve makine
+               tarafından okunabilir bir biçimde (JSON, UTF-8). Dosyayı
+               herhangi bir metin düzenleyicide açabilir veya başka bir
+               hizmete aktarabilirsin.
+
+data.json dosyasındaki tüm zaman damgaları Eşgüdümlü Evrensel Zaman (UTC)
+biçiminde ISO 8601 standardına uygundur. Dışa aktarma ücretsizdir ve bunu
+istediğin zaman hesap ayarlarından yeniden indirebilirsin.
+
+
+1. data.json dosyasının içeriği
+-------------------------------
+
+account            Hesabın: e-posta adresi, bir şifrenin ve iki faktörlü
+                   kimlik doğrulamanın kurulu olup olmadığı, ayarlar (dil,
+                   tema, kişiselleştirme), kayıt ve son oturum açma tarihleri
+                   ile diğer üyelerin seni gördüğü rastgele oluşturulan ad.
+linkedAccounts     Hesabına bağlı oturum açma hizmetleri (örneğin Google),
+                   bu hizmetteki hesap kimliğin ve e-posta adresinle birlikte.
+groups             Grup üyeliklerin ve rollerin, kurs seçimin, gruplardaki
+                   yasaklar ve sessize almalar ile oluşturduğun, kullandığın
+                   veya iptal ettiğin davet bağlantıları.
+content            Kendi oluşturdukların: ödevler ve sınavlar, notlar,
+                   yüklenen dosyalar, grup resimleri ve duyurular.
+interactions       İşaretlediğin, sabitlediğin, arşivlediğin veya koruduğun
+                   görevler, okuduğun duyurular ve bir ders saatinde ev ödevi
+                   verilip verilmediği sorusuna verdiğin yanıtlar.
+reports            Gönderdiğin bildirimler ve oluşturduğun içerikler
+                   hakkındaki bildirimler.
+security           Geçiş anahtarların, kurtarma kodlarının ne zaman
+                   oluşturulduğu ve kullanıldığı, IP adresleri ve tarayıcı
+                   tanımlayıcılarıyla oturumların (oturum açılmış cihazlar),
+                   IP adresi ve tarayıcı tanımlayıcısıyla güvenlik olayları
+                   (örneğin oturum açmalar ve başarısız oturum açma
+                   denemeleri, şifre, geçiş anahtarları ve iki faktörlü
+                   kimlik doğrulama değişiklikleri, grup oluşturma, davet
+                   kabul etme), istenen şifre sıfırlama kodları ve onay
+                   kodları.
+activityLog        Hesabının etkinlik günlüğü.
+
+Yüklenen dosyalar, orijinal dosyaya giden bir bağlantıyla birlikte
+content.files altında listelenir. İhtiyacın varsa bunları en kısa sürede indir:
+dosyalar, bağlı oldukları görev veya not silindiğinde otomatik olarak silinir.
+
+
+2. Amaçlar ve hukuki dayanaklar
+-------------------------------
+
+- Hesap, ayarlar, bağlı oturum açma hizmetleri, gruplar, kurs seçimi ve tüm
+  içerikler: kullanım koşulları kapsamında hizmetin sunulması
+  (GDPR Madde 6(1)(b)).
+- Oturumlar, güvenlik olayları, başarısız oturum açma denemeleri ve e-postayla
+  gönderilen kodlar: hesabının ve hizmetin kötüye kullanıma ve yetkisiz
+  erişime karşı korunması (GDPR Madde 6(1)(b) ve (f)).
+- Etkinlik günlüğü: hataların ve kötüye kullanımın incelenmesi ile hizmeti kaç
+  kişinin kullandığının ölçülmesi (GDPR Madde 6(1)(f)).
+- Bildirimler: bildirilen içeriklerin incelenmesi (GDPR Madde 6(1)(f)).
+- Bir ders saatinde ev ödevi verilip verilmediğine ilişkin yanıtlar:
+  gruplarındaki öneriler. Önceki yanıtların ne kadar sık doğru çıktıysa bir
+  yanıt biraz daha fazla ağırlık taşır; bunu ayarlarda sıfırlayabilirsin
+  (GDPR Madde 6(1)(b)).
+
+
+3. Alıcılar
+-----------
+
+- Gruplarının üyeleri orada yayınladığın içerikleri, rolünü ve rastgele
+  oluşturulan adını görür, ancak e-posta adresini görmez.
+- Hetzner Online GmbH (Almanya) sunucuları ve veritabanını Olauda adına
+  işletir.
+- Cloudinary Inc. (ABD) yüklenen resimleri ve dosyaları Olauda adına saklar.
+- Resend, Inc. (ABD) hesabınla ilgili e-postaları Olauda adına gönderir.
+- Google, Google ile oturum açmak için gerekli verileri alır ve bunları
+  bağımsız veri sorumlusu olarak işler.
+- Microsoft, bir Office dosyası önizlemesi açtığında IP adresini, tarayıcı
+  tanımlayıcını ve dosyanın adresini alır ve bunları bağımsız veri sorumlusu
+  olarak işler.
+
+Veriler satılmaz ve reklam amacıyla paylaşılmaz.
+
+
+4. Üçüncü ülkelere aktarımlar
+-----------------------------
+
+Cloudinary ve Resend ABD merkezlidir. Aktarımlar, her iki şirketin de
+sertifikalı olduğu AB-ABD Veri Gizliliği Çerçevesi için Avrupa Komisyonu’nun
+yeterlilik kararına dayanır (GDPR Madde 45). Aynı durum, ABD’ye veri
+aktardıkları ölçüde Google ve Microsoft için de geçerlidir.
+
+
+5. Saklama süresi
+-----------------
+
+- Hesap verileri, grup üyelikleri ve kurs seçimi: hesabını silene kadar.
+- Oturumlar: son kullanımlarından yaklaşık 7 gün sonra.
+- Etkinlik günlüğü: 28 gün.
+- Güvenlik olayları: hesabını daha önce silsen bile 90 gün.
+- Gruplardaki ödevler ve sınavlar: teslim tarihlerinden 90 gün sonra.
+- Şifre sıfırlama kodları: 30 dakika; onay kodlarıyla birlikte onaylanmamış
+  kayıtlar: 2 gün.
+- Bildirimler: incelenene kadar.
+- Bir ders saatinde ev ödevi verilip verilmediğine ilişkin yanıtlar: ders
+  saatinden bir yıl sonra.
+- Diğer tüm grup içerikleri: sen, grup yöneticileri veya Olauda silene ya da
+  grup silinene kadar.
+
+Hesabını silersen gruplarda oluşturduğun görevler, notlar ve duyurular grup
+için erişilebilir kalır ancak artık hesabınla ilişkilendirilmez.
+
+
+6. Verilerin kaynağı
+--------------------
+
+Veriler senden ve hizmeti kullanımından gelir. Google ile oturum açarsan
+Google hesap kimliğin ve e-posta adresin Google’dan alınır. Gruplardaki
+roller, yasaklar ve sessize almalar ile görevlerindeki ek açıklamalar
+gruplarının yöneticilerinden veya moderatörlerinden gelebilir.
+
+
+7. Otomatik karar verme
+-----------------------
+
+Profil oluşturma dahil otomatik karar verme (GDPR Madde 22) yapılmaz.
+
+
+8. Bu dışa aktarmanın bilinçli olarak içermediği veriler
+--------------------------------------------------------
+
+- Erişim sırları: şifre özetin, iki faktörlü kimlik doğrulama sırrın, kurtarma
+  kodların, oturum belirteçleri, davet belirteçleri ve şifre sıfırlama
+  kodları. Dosya yanlış ellere geçerse bunlar hesabını riske atar. Mevcut
+  olup olmadıkları data.json dosyasında belirtilir (örneğin hasPassword,
+  mfaEnabled).
+- Başka kişiler hakkındaki bilgiler: içeriğini kimin ve hangi nedenle
+  bildirdiği, davetlerini kimin kullandığı, seni kimin yasakladığı, sessize
+  aldığı veya rolünü değiştirdiği (bu kişinin IP adresi ve tarayıcı
+  tanımlayıcısı dahil) ve diğer içerikleri kimin oluşturduğu. Bu, diğer
+  kişilerin haklarını korur (GDPR Madde 15(4), BDSG § 29(1) cümle 2).
+- Hesabınla ilişkilendirilmeyen veriler: web sitesi ve uygulama yüklendiğinde
+  kaydedilen teknik erişim verileri ile web sitesinin ziyaret ölçümüne
+  (Umami) ait toplulaştırılmış istatistikler.
+- Tarayıcındaki veriler: cihazının yerel depolama alanındaki dil, tema ve
+  benzeri ayarlar. Bunları tarayıcında görüntüleyebilir ve temizleyebilirsin.
+
+
+9. Hakların
+-----------
+
+Düzeltme (GDPR Madde 16), silme (GDPR Madde 17), işlemenin kısıtlanması
+(GDPR Madde 18) ve meşru menfaatlere dayalı işlemeye itiraz etme
+(GDPR Madde 21) haklarına sahipsin. Hesabını istediğin zaman hesap
+ayarlarından kendin silebilirsin. Diğer tüm konular için contact@olauda.com
+adresine e-posta gönderebilirsin.
+
+Ayrıca bir veri koruma denetim makamına şikayette bulunma hakkına sahipsin
+(GDPR Madde 77). Yetkili makam Berlin Veri Koruma ve Bilgi Özgürlüğü
+Komiseridir (Berliner Beauftragte für Datenschutz und Informationsfreiheit),
+Alt-Moabit 59–61, 10555 Berlin, Almanya.
+
+Tüm ayrıntılar gizlilik politikasında yer alır:
+https://olauda.com/legal/privacy-policy

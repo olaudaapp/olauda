@@ -1,0 +1,770 @@
+{
+  "title": "Superadmin",
+  "description": "Gérer toute la plateforme",
+  "overview": {
+    "title": "Résumé",
+    "banner": {
+      "shutdown": {
+        "title": "La mise hors ligne est active.",
+        "description": "Seuls les superadmins peuvent utiliser Olauda pour le moment."
+      },
+      "registration_paused": {
+        "title": "Les inscriptions sont en pause.",
+        "description": "Personne ne peut créer de nouveau compte pour le moment."
+      }
+    },
+    "status": {
+      "resets_in": "Réinitialisé aujourd’hui | Réinitialisé demain | Réinitialisé dans {count} jours",
+      "no_limit": "Aucune limite mensuelle",
+      "server_average": "Moyenne de la dernière heure",
+      "reports_open": "En attente de décision"
+    },
+    "stats": {
+      "users": "Utilisateurs",
+      "groups": "Groupes",
+      "last_week": "7 jours"
+    }
+  },
+  "analytics": {
+    "title": "Statistiques",
+    "accounts": {
+      "title": "Comptes",
+      "second_factor": {
+        "title": "Deux facteurs et clés d’accès",
+        "neither": "Aucun des deux",
+        "mfa_only": "Deux facteurs uniquement",
+        "passkey_only": "Clé d’accès uniquement",
+        "both": "Deux facteurs et clé d’accès"
+      },
+      "google": {
+        "title": "Connexion avec Google",
+        "not_linked": "Sans Google",
+        "linked": "Associé à Google",
+        "google_only": "Google uniquement, sans mot de passe"
+      },
+      "activity": {
+        "title": "Dernière activité",
+        "last_day": "Au cours des dernières 24 heures",
+        "last_week": "Il y a 1 à 7 jours",
+        "last_four_weeks": "Il y a 1 à 4 semaines",
+        "inactive": "Sans activité depuis plus de 4 semaines"
+      }
+    },
+    "weekly_rhythm": {
+      "title": "Rythme hebdomadaire",
+      "chart": "Utilisateurs actifs par heure",
+      "slot": "{day}, {hours} : moy. {value}",
+      "time": "{day}, {hours}",
+      "average": "moy. {value}",
+      "busiest": "Pic d’activité : {day}, {hours}",
+      "empty": "Aucune ouverture de l’application pour le moment.",
+      "less": "Moins",
+      "more": "Plus",
+      "hint": "Moyenne des {weeks} dernières semaines, heure d’Allemagne"
+    }
+  },
+  "directory": {
+    "title": "Annuaire"
+  },
+  "moderation": {
+    "title": "Modération"
+  },
+  "system": {
+    "title": "Système",
+    "monitoring": "Surveillance",
+    "controls": "Contrôles"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "empty": "Aucun utilisateur trouvé.",
+    "count": "{count} utilisateur | {count} utilisateurs",
+    "search": "Rechercher par e-mail ou identifiant",
+    "filters": {
+      "all": "Tous les utilisateurs",
+      "active": "Actifs",
+      "banned": "Bloqués",
+      "superadmin": "Superadmins"
+    },
+    "columns": {
+      "email": "E-mail",
+      "username": "Nom d’utilisateur",
+      "status": "Statut",
+      "registered": "Inscrit",
+      "last_login": "Dernière connexion"
+    },
+    "status": {
+      "admin": "Admin",
+      "banned": "Bloqué",
+      "active": "Actif"
+    },
+    "actions": {
+      "ban": "Bloquer",
+      "unban": "Débloquer",
+      "reset_mfa": "Réinitialiser l’authentification à deux facteurs",
+      "delete": "Supprimer l’utilisateur"
+    },
+    "details": {
+      "not_found": "Cet utilisateur n’existe plus.",
+      "facts": {
+        "registered": "Inscrit",
+        "last_login": "Dernière connexion",
+        "never": "Jamais",
+        "mfa": "Deux facteurs",
+        "mfa_on": "Activés",
+        "mfa_off": "Non configurés",
+        "groups": "Groupes"
+      },
+      "superadmin_hint": "Les superadmins ne peuvent être ni bloqués, ni supprimés, ni déconnectés.",
+      "owns_group": "Impossible tant que cette personne est propriétaire d’un groupe. Transfère d’abord la propriété.",
+      "groups": "Groupes et rôles",
+      "no_groups": "Dans aucun groupe.",
+      "joined": "A rejoint le {date}",
+      "muted": "En sourdine"
+    },
+    "confirm_ban": {
+      "title": "Bloquer l’utilisateur ?",
+      "description": "{email} est déconnecté de tous les appareils et ne peut plus se connecter."
+    },
+    "confirm_unban": {
+      "title": "Débloquer l’utilisateur ?",
+      "description": "{email} peut de nouveau se connecter."
+    },
+    "confirm_promote_muted": {
+      "description": "Cet utilisateur est en sourdine dans {group}. Le nouveau rôle lève la mise en sourdine."
+    },
+    "confirm_delete": {
+      "title": "Supprimer l’utilisateur ?",
+      "description": "{email} et toutes les données associées sont définitivement supprimés."
+    },
+    "errors": {
+      "ban": "Impossible de bloquer l’utilisateur.",
+      "unban": "Impossible de lever le blocage.",
+      "reset_mfa": "Impossible de réinitialiser l’authentification à deux facteurs.",
+      "change_role": "Impossible de changer le rôle.",
+      "load": "Impossible de charger les utilisateurs.",
+      "load_user": "Impossible de charger l’utilisateur.",
+      "delete": "Impossible de supprimer l’utilisateur.",
+      "load_sessions": "Impossible de charger les appareils connectés.",
+      "sign_out_device": "Impossible de déconnecter l’appareil."
+    },
+    "confirm_reset_mfa": {
+      "title": "Réinitialiser l’authentification à deux facteurs ?",
+      "description": "L’authentification à deux facteurs et les codes de récupération de {email} sont retirés. Ne fais cela qu’après t’être assuré que la demande provient bien de cette personne. Elle est avertie par e-mail."
+    },
+    "success": {
+      "delete": "Utilisateur supprimé."
+    },
+    "description": "Gérer tous les comptes utilisateurs",
+    "sessions": {
+      "title": "Appareils connectés",
+      "empty": "Aucun appareil connecté.",
+      "fields": {
+        "signed_in": "Connecté",
+        "last_active": "Dernière activité",
+        "ip_address": "Adresse IP",
+        "user_agent": "Agent utilisateur"
+      }
+    },
+    "confirm_sign_out_device": {
+      "description": "{browser} sur {os} est déconnecté pour {email}."
+    }
+  },
+  "groups": {
+    "title": "Groupes",
+    "empty": "Aucun groupe trouvé.",
+    "count": "{count} groupe | {count} groupes",
+    "search": "Rechercher par nom, e-mail du propriétaire ou identifiant",
+    "filters": {
+      "all": "Tous les types",
+      "regular": "Standard",
+      "abitur": "Abitur"
+    },
+    "status": {
+      "active": "Actif",
+      "banned": "Bloqué"
+    },
+    "columns": {
+      "name": "Nom",
+      "type": "Type",
+      "owner": "Propriétaire",
+      "members": "Membres",
+      "tasks": "Tâches",
+      "created": "Créé"
+    },
+    "actions": {
+      "ban": "Bloquer",
+      "unban": "Débloquer",
+      "open": "Ouvrir le groupe"
+    },
+    "details": {
+      "not_found": "Ce groupe n’existe plus.",
+      "owner": "Propriétaire :",
+      "facts": {
+        "type": "Type",
+        "created": "Créé",
+        "members": "Membres",
+        "tasks": "Tâches",
+        "banned_since": "Bloqué depuis"
+      }
+    },
+    "confirm_ban": {
+      "title": "Bloquer le groupe ?",
+      "description": "Seuls les superadmins peuvent ouvrir ou rejoindre « {name} » jusqu’à ce que tu lèves le blocage. Rien n’est supprimé."
+    },
+    "confirm_unban": {
+      "title": "Débloquer le groupe ?",
+      "description": "Les membres de « {name} » peuvent de nouveau ouvrir le groupe."
+    },
+    "errors": {
+      "load": "Impossible de charger les groupes.",
+      "load_group": "Impossible de charger le groupe.",
+      "ban": "Impossible de bloquer le groupe.",
+      "unban": "Impossible de lever le blocage."
+    },
+    "success": {
+      "delete": "Groupe supprimé."
+    },
+    "description": "Gérer tous les groupes de la plateforme"
+  },
+  "reports": {
+    "title": "Signalements",
+    "empty": "Aucun signalement.",
+    "reason": "Motif",
+    "from": "De {email} · {date}",
+    "actions": {
+      "delete": "Supprimer le signalement"
+    },
+    "deleted": "Contenu supprimé",
+    "note": "Note",
+    "confirm_delete": {
+      "title": "Supprimer le signalement ?",
+      "description": "Le signalement est définitivement supprimé."
+    },
+    "errors": {
+      "load": "Impossible de charger les signalements.",
+      "delete": "Impossible de supprimer le signalement."
+    },
+    "description": "Examiner le contenu signalé"
+  },
+  "log": {
+    "title": "Journal",
+    "hint": "Les événements de sécurité sont conservés 90 jours, l’activité 28 jours.",
+    "empty": "Aucune entrée pour le moment.",
+    "empty_filtered": "Aucune entrée ne correspond à ces filtres.",
+    "sources": {
+      "all": "Tout",
+      "security": "Sécurité",
+      "activity": "Activité"
+    },
+    "outcomes": {
+      "success": "Réussi",
+      "failure": "Échec"
+    },
+    "filters": {
+      "search": "E-mail, adresse IP, groupe ou détails",
+      "category": "Catégorie",
+      "all_categories": "Toutes les catégories",
+      "outcome": "Résultat",
+      "all_outcomes": "Tous les résultats",
+      "from": "Du",
+      "to": "Au",
+      "from_day": "À partir du {date}",
+      "to_day": "Jusqu’au {date}",
+      "newest_first": "Plus récentes d’abord",
+      "oldest_first": "Plus anciennes d’abord",
+      "ip": "IP : {value}",
+      "user": "Utilisateur : {value}",
+      "group": "Groupe : {value}",
+      "remove": "Retirer le filtre « {filter} »"
+    },
+    "entry": {
+      "user": "Compte",
+      "actor": "Effectué par",
+      "deleted_account": "Compte supprimé",
+      "group": "Groupe",
+      "ip": "Adresse IP",
+      "device": "Appareil",
+      "filter_type": "Uniquement les entrées de ce type",
+      "filter_group": "Uniquement les entrées de ce groupe",
+      "filter_ip": "Uniquement les entrées de cette adresse IP"
+    },
+    "categories": {
+      "auth": "Connexion",
+      "account": "Compte",
+      "mfa": "Deux facteurs",
+      "passkey": "Clés d’accès",
+      "group": "Groupes",
+      "group_admin": "Paramètres du groupe",
+      "admin": "Administration",
+      "item": "Tâches",
+      "note": "Notes",
+      "schedule": "Emploi du temps",
+      "profile": "Profil",
+      "page": "Ouvertures de l’app"
+    },
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "values": {
+      "yes": "Oui",
+      "no": "Non",
+      "reason": {
+        "wrong_password": "Mot de passe incorrect",
+        "unknown_account": "Compte inconnu",
+        "banned": "Bloqué",
+        "no_password": "Aucun mot de passe défini",
+        "unmuted": "Levée manuellement",
+        "promoted": "Promu",
+        "google_account_mismatch": "Autre compte Google",
+        "passkey_rejected": "Clé d’accès refusée"
+      },
+      "method": {
+        "password": "Mot de passe",
+        "passkey": "Clé d’accès",
+        "google": "Google"
+      },
+      "factor": {
+        "authenticator_app": "Application d’authentification",
+        "recovery_code": "Code de récupération",
+        "passkey": "Clé d’accès"
+      },
+      "secondFactor": {
+        "authenticator_app": "Application d’authentification",
+        "recovery_code": "Code de récupération",
+        "passkey": "Clé d’accès"
+      },
+      "via": {
+        "settings": "Paramètres du compte",
+        "sign_in": "Connexion"
+      },
+      "previousRole": {
+        "owner": "Propriétaire",
+        "admin": "Admin",
+        "moderator": "Modérateur",
+        "user": "Membre"
+      },
+      "newRole": {
+        "owner": "Propriétaire",
+        "admin": "Admin",
+        "moderator": "Modérateur",
+        "user": "Membre"
+      },
+      "status": {
+        "archived": "Archivée",
+        "kept": "Conservée"
+      },
+      "notice": {
+        "personalizedTasks": "Tâches personnalisées",
+        "personalizedSchedule": "Emploi du temps personnalisé"
+      }
+    },
+    "entries": "{count} entrée | {count} entrées",
+    "fields": {
+      "itemId": "Tâche",
+      "subjectId": "Matière",
+      "courseId": "Cours",
+      "tenantId": "Groupe",
+      "groupId": "Groupe",
+      "groupName": "Groupe",
+      "status": "Statut",
+      "completed": "Terminée",
+      "personalized": "Personnalisé",
+      "notice": "Avis",
+      "courses": "Cours",
+      "userAgent": "Appareil",
+      "reason": "Motif",
+      "method": "Méthode",
+      "factor": "Facteur",
+      "secondFactor": "Deuxième facteur",
+      "via": "Via",
+      "googleEmail": "Compte Google",
+      "email": "E-mail",
+      "passkeyId": "Clé d’accès",
+      "name": "Nom",
+      "sessionId": "Session",
+      "inviteId": "Invitation",
+      "expiresAt": "Expire",
+      "previousRole": "Rôle précédent",
+      "newRole": "Nouveau rôle",
+      "previousOwnerId": "Ancien propriétaire",
+      "announcementId": "Annonce",
+      "content": "Contenu",
+      "banned": "Bloqué",
+      "changes": "Modifications",
+      "permissions": "Autorisations",
+      "codeSent": "Code envoyé",
+      "reportId": "Signalement"
+    },
+    "activity": {
+      "page": {
+        "load": "A ouvert l’application"
+      },
+      "profile": {
+        "personalization": {
+          "update": "A modifié la personnalisation"
+        },
+        "preferences": {
+          "update": "A modifié les préférences"
+        },
+        "notice": {
+          "dismiss": "A masqué un avis"
+        },
+        "setup": {
+          "complete": "A terminé la sélection des cours"
+        }
+      },
+      "item": {
+        "create": "A créé une tâche",
+        "update": "A modifié une tâche",
+        "delete": "A supprimé une tâche",
+        "check": "A coché une tâche",
+        "uncheck": "A décoché une tâche",
+        "pin": "A épinglé une tâche",
+        "unpin": "A désépinglé une tâche",
+        "report": "A signalé une tâche",
+        "note": {
+          "update": "A modifié une remarque"
+        },
+        "visibility": {
+          "set": "A archivé ou conservé une tâche",
+          "remove": "A désarchivé une tâche"
+        },
+        "attachment": {
+          "add": "A ajouté un fichier",
+          "remove": "A retiré un fichier"
+        }
+      },
+      "note": {
+        "create": "A créé une note",
+        "update": "A modifié une note",
+        "delete": "A supprimé une note",
+        "report": "A signalé une note",
+        "attachment": {
+          "add": "A ajouté un fichier à une note",
+          "remove": "A retiré un fichier d’une note"
+        }
+      },
+      "mfa": {
+        "setup": {
+          "started": "A démarré la configuration à deux facteurs"
+        }
+      },
+      "group": {
+        "leave": "A quitté un groupe"
+      },
+      "group_admin": {
+        "rename": "A renommé un groupe",
+        "subject": {
+          "create": "A ajouté une matière",
+          "update": "A modifié une matière",
+          "delete": "A supprimé une matière"
+        },
+        "schedule": {
+          "replace": "A remplacé l’emploi du temps"
+        },
+        "course": {
+          "create": "A ajouté un cours",
+          "update": "A modifié un cours",
+          "delete": "A supprimé un cours"
+        }
+      },
+      "schedule": {
+        "sub": {
+          "create": "A ajouté un changement d’horaire",
+          "update": "A modifié un changement d’horaire"
+        }
+      }
+    },
+    "security": {
+      "auth": {
+        "sign_in": "Connexion",
+        "sign_in_locked": "Connexion verrouillée",
+        "sign_out": "Déconnexion",
+        "second_factor": "Deuxième facteur",
+        "second_factor_locked": "Deuxième facteur verrouillé",
+        "reauth": "Confirmation d’identité",
+        "reauth_locked": "Confirmation d’identité verrouillée",
+        "refresh_token_reused": "Session volée détectée"
+      },
+      "account": {
+        "created": "Compte créé",
+        "deleted": "Compte supprimé",
+        "password_changed": "Mot de passe modifié",
+        "password_set": "Mot de passe défini",
+        "password_removed": "Mot de passe retiré",
+        "password_reset_requested": "Réinitialisation du mot de passe demandée",
+        "password_reset": "Mot de passe réinitialisé",
+        "google_linked": "Google associé",
+        "google_unlinked": "Google dissocié",
+        "data_exported": "Données exportées"
+      },
+      "mfa": {
+        "enabled": "Deux facteurs activés",
+        "disabled": "Deux facteurs désactivés",
+        "recovery_codes_regenerated": "Codes de récupération renouvelés"
+      },
+      "passkey": {
+        "added": "Clé d’accès ajoutée",
+        "removed": "Clé d’accès retirée"
+      },
+      "agent": {
+        "connected": "Assistant IA connecté",
+        "disconnected": "Assistant IA déconnecté"
+      },
+      "group": {
+        "created": "Groupe créé",
+        "deleted": "Groupe supprimé",
+        "invite_created": "Invitation créée",
+        "invite_revoked": "Invitation révoquée",
+        "invite_accepted": "Invitation acceptée",
+        "member_role_changed": "Rôle modifié",
+        "member_removed": "Membre retiré",
+        "member_unbanned": "Membre débloqué",
+        "member_muted": "Membre mis en sourdine",
+        "member_unmuted": "Mise en sourdine levée",
+        "ownership_transferred": "Propriété transférée",
+        "permissions_changed": "Autorisations modifiées"
+      },
+      "admin": {
+        "user_banned": "Admin : utilisateur bloqué",
+        "user_unbanned": "Admin : utilisateur débloqué",
+        "user_deleted": "Admin : utilisateur supprimé",
+        "mfa_reset": "Admin : deux facteurs réinitialisés",
+        "device_signed_out": "Admin : appareil déconnecté",
+        "group_banned": "Admin : groupe bloqué",
+        "group_unbanned": "Admin : groupe débloqué",
+        "group_deleted": "Admin : groupe supprimé",
+        "access_controls_changed": "Admin : contrôles d’accès modifiés",
+        "announcement_created": "Admin : annonce créée",
+        "announcement_updated": "Admin : annonce modifiée",
+        "announcement_deleted": "Admin : annonce supprimée",
+        "report_deleted": "Admin : signalement supprimé"
+      }
+    },
+    "errors": {
+      "load": "Impossible de charger le journal."
+    },
+    "description": "Rechercher les événements de sécurité et l’activité"
+  },
+  "server": {
+    "title": "Serveur",
+    "load": "Charge du serveur",
+    "ranges": {
+      "1h": "1 h",
+      "24h": "24 h",
+      "7d": "7 jours",
+      "28d": "28 jours"
+    },
+    "cpu": "Utilisation CPU",
+    "memory": "Utilisation mémoire",
+    "usage": "Utilisation",
+    "network": "Réseau",
+    "received": "Reçu",
+    "sent": "Envoyé",
+    "errors": {
+      "token_rejected": "Hetzner refuse le jeton API. Vérifie HETZNER_API_TOKEN sur le backend.",
+      "server_not_found": "Hetzner ne connaît aucun serveur avec cet identifiant. Vérifie HETZNER_SERVER_ID sur le backend.",
+      "unreachable": "L’API Hetzner est injoignable pour le moment.",
+      "load": "Impossible de charger l’utilisation du serveur."
+    }
+  },
+  "email": {
+    "title": "E-mails",
+    "per_day": "E-mails par jour",
+    "sent": "Envoyés",
+    "undelivered": "Non distribués",
+    "quota": {
+      "title": "E-mails ce mois-ci",
+      "of_limit": "sur {limit}",
+      "unlimited": "sans limite",
+      "resets": "Réinitialisé le {date}"
+    },
+    "errors": {
+      "not_configured": "Resend n’est pas configuré. Définis RESEND_API_KEY sur le backend.",
+      "key_rejected": "Resend refuse la clé API pour les statistiques. RESEND_API_KEY nécessite un accès complet, pas seulement l’envoi.",
+      "unreachable": "L’API Resend est injoignable pour le moment.",
+      "load": "Impossible de charger les statistiques d’e-mails."
+    }
+  },
+  "jobs": {
+    "title": "Tâches d’arrière-plan",
+    "ok": "OK",
+    "all_ok": "Tout est OK",
+    "jobs_overdue": "{count} tâche en retard | {count} tâches en retard",
+    "overdue": "{count} en retard",
+    "kinds": {
+      "cleanup-web-sessions": {
+        "label": "Sessions",
+        "rule": "Connexions web après leur expiration (7 jours)"
+      },
+      "cleanup-deleted-accounts": {
+        "label": "Comptes supprimés",
+        "rule": "1 heure après la suppression"
+      },
+      "cleanup-group-invites": {
+        "label": "Liens d’invitation",
+        "rule": "28 jours après expiration, utilisation ou révocation"
+      },
+      "cleanup-user-activity": {
+        "label": "Journal d’activité",
+        "rule": "Plus de 28 jours"
+      },
+      "cleanup-security-events": {
+        "label": "Événements de sécurité",
+        "rule": "Plus de 90 jours"
+      },
+      "cleanup-old-items": {
+        "label": "Tâches",
+        "rule": "90 jours après leur date limite"
+      },
+      "cleanup-old-schedule-subs": {
+        "label": "Changements d’horaire",
+        "rule": "90 jours après le jour concerné"
+      },
+      "cleanup-old-homework-lessons": {
+        "label": "Réponses aux devoirs",
+        "rule": "Un an après l’heure de cours"
+      },
+      "cleanup-system-announcements": {
+        "label": "Annonces",
+        "rule": "Une fois terminées"
+      },
+      "asset-sweep": {
+        "label": "Fichiers sur Cloudinary",
+        "rule": "Fichiers retirés tout de suite, fichiers non utilisés après 24 heures"
+      },
+      "database-backup": {
+        "label": "Sauvegarde de la base de données",
+        "rule": "Quotidienne, chiffrée, conservée 30 jours"
+      },
+      "cleanup-auth-state": {
+        "label": "Données de connexion",
+        "rule": "Connexions, codes et vérifications expirés ; sessions révoquées après 7 jours"
+      },
+      "cleanup-auth-security-events": {
+        "label": "Événements de sécurité de connexion",
+        "rule": "Plus de 90 jours"
+      },
+      "auth-database-backup": {
+        "label": "Sauvegarde de la base de connexion",
+        "rule": "Quotidienne, chiffrée, conservée 30 jours"
+      },
+      "auth-event-outbox": {
+        "label": "Boîte d’envoi des événements de connexion",
+        "rule": "Transmis à Redis en quelques secondes"
+      },
+      "auth-event-consumer": {
+        "label": "Événements de connexion",
+        "rule": "Appliqués par l’API en quelques secondes"
+      }
+    },
+    "errors": {
+      "load": "Impossible de charger le statut."
+    }
+  },
+  "access": {
+    "title": "Accès",
+    "platform": "Accès à la plateforme",
+    "registration": {
+      "label": "Mettre les inscriptions en pause",
+      "description": "Personne ne peut créer de nouveau compte, y compris avec Google. Les liens de confirmation déjà envoyés ne fonctionnent de nouveau qu’après la fin de la pause."
+    },
+    "shutdown": {
+      "label": "Mise hors ligne",
+      "description": "Seuls les superadmins peuvent utiliser Olauda. Tous les autres sont renvoyés vers la page de connexion, mais restent connectés et peuvent reprendre juste après."
+    },
+    "confirm_shutdown": {
+      "title": "Activer la mise hors ligne ?",
+      "description": "Tous les utilisateurs sauf les superadmins perdent immédiatement l’accès à Olauda et ne peuvent ni se connecter ni s’inscrire."
+    },
+    "errors": {
+      "load": "Impossible de charger les paramètres d’accès.",
+      "save": "Impossible d’enregistrer la modification."
+    }
+  },
+  "announcements": {
+    "title": "Annonces",
+    "actions": {
+      "create": "Nouvelle annonce",
+      "publish": "Publier",
+      "schedule": "Planifier"
+    },
+    "empty": "Aucune annonce active ou planifiée.",
+    "sections": {
+      "active": "Actives",
+      "scheduled": "Planifiées"
+    },
+    "timeframe": {
+      "active": "Depuis le {start}",
+      "active_until": "Depuis le {start}, jusqu’au {end}",
+      "scheduled": "À partir du {start}",
+      "scheduled_until": "Du {start} au {end}",
+      "no_end": "Sans date de fin"
+    },
+    "read_count": "Lue par {count} utilisateur | Lue par {count} utilisateurs",
+    "form": {
+      "new": "Nouvelle annonce",
+      "edit": "Modifier l’annonce",
+      "audience": "Affichée en haut de l’application à chaque utilisateur, quels que soient ses groupes.",
+      "scheduled": "Publier plus tard",
+      "start": "Début",
+      "start_time": "Heure de début",
+      "expires": "Terminer automatiquement",
+      "end": "Fin",
+      "end_time": "Heure de fin"
+    },
+    "errors": {
+      "date_missing": "Entre une date et une heure.",
+      "start_in_past": "Choisis un début dans le futur.",
+      "end_before_start": "Choisis une fin après le début.",
+      "load": "Impossible de charger les annonces.",
+      "delete": "Impossible de supprimer l’annonce.",
+      "save": "Impossible d’enregistrer l’annonce."
+    },
+    "confirm_delete": {
+      "description_active": "L’annonce disparaît immédiatement pour chaque utilisateur.",
+      "description_scheduled": "L’annonce n’est pas publiée."
+    },
+    "success": {
+      "save": "Annonce enregistrée."
+    }
+  },
+  "charts": {
+    "last_28_days": "28 derniers jours",
+    "app_opens": "Ouvertures de l’app",
+    "active_users": "Utilisateurs actifs",
+    "new_users": "Nouveaux utilisateurs",
+    "new_groups": "Nouveaux groupes",
+    "new_tasks": "Nouvelles tâches",
+    "sign_ins": "Connexions",
+    "sign_ins_failed": "En échec",
+    "sign_ins_succeeded": "Réussies",
+    "devices": "Ouvertures par appareil",
+    "devices_phone": "Téléphone",
+    "devices_tablet": "Tablette",
+    "devices_desktop": "Ordinateur",
+    "browsers": "Ouvertures par navigateur",
+    "browsers_chrome": "Chrome",
+    "browsers_safari": "Safari",
+    "browsers_firefox": "Firefox",
+    "browsers_edge": "Edge",
+    "browsers_samsung_internet": "Samsung Internet",
+    "browsers_opera": "Opera",
+    "browsers_other": "Autre",
+    "platforms": "Ouvertures par plateforme",
+    "platforms_web": "Web",
+    "platforms_ios": "iOS",
+    "platforms_android": "Android",
+    "total": "{count}",
+    "average": "Moyenne : {value}",
+    "share": "{total} · {label} : {share}",
+    "series_summary": {
+      "average": "Moyenne",
+      "total": "Total"
+    },
+    "hint": "Utilise les touches fléchées pour parcourir les valeurs.",
+    "no_data": "Aucune donnée"
+  },
+  "errors": {
+    "load_stats": "Impossible de charger les statistiques."
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "list": {
+    "title": "Tâches",
+    "description": "Devoirs et examens"
+  },
+  "count": "{count} tâche | {count} tâches",
+  "open_count": "Aucun devoir à faire | {count} devoir à faire | {count} devoirs à faire",
+  "open_count_short": "{count} à faire",
+  "exam_count": "Examen | {count} examens",
+  "categories": {
+    "assignment": "Devoir",
+    "exam": "Examen"
+  },
+  "types": {
+    "homework": "Devoir à la maison",
+    "dalton": "Dalton",
+    "project": "Projet",
+    "submission": "Travail à rendre",
+    "preparation": "Préparation",
+    "written_exam": "Examen écrit",
+    "test": "Contrôle",
+    "oral_exam": "Examen oral",
+    "presentation": "Exposé",
+    "practical_exam": "Examen pratique"
+  },
+  "sections": {
+    "pinned": "Épinglées",
+    "unpinned": "Autres tâches",
+    "last_week": "Semaine dernière",
+    "yesterday": "Hier",
+    "today": "Aujourd’hui",
+    "tomorrow": "Demain",
+    "this_week": "Cette semaine",
+    "next_week": "Semaine prochaine",
+    "later_this_month": "Plus tard ce mois-ci"
+  },
+  "filters": {
+    "title": "Filtre",
+    "title_active": "Filtre (actif)",
+    "categories": {
+      "all": "Toutes les catégories",
+      "assignment": "Devoirs",
+      "exam": "Examens"
+    },
+    "all_types": "Tous les types",
+    "all_subjects": "Toutes les matières",
+    "archive": "Archives",
+    "hide_completed": "Masquer les tâches terminées"
+  },
+  "fields": {
+    "title": "Titre",
+    "category": "Catégorie",
+    "type": "Type",
+    "subject": "Matière",
+    "custom_subject": "Matière personnalisée",
+    "course": "Cours",
+    "due_date": "Date limite",
+    "date": "Date",
+    "time": "Heure",
+    "earliest_date": "Date au plus tôt",
+    "latest_date": "Date au plus tard",
+    "individual_dates": "Dates individuelles",
+    "in_class": "En classe",
+    "length": "Durée",
+    "description": "Description",
+    "files": "Fichiers"
+  },
+  "form": {
+    "new": "Nouvelle tâche",
+    "edit": "Modifier la tâche"
+  },
+  "timing": {
+    "options": {
+      "lesson": "En classe",
+      "period": "Heure de cours",
+      "other_period": "Autre heure de cours",
+      "deadline": "Échéance",
+      "time": "Heure",
+      "other_time": "Autre heure",
+      "no_length": "Non précisée"
+    }
+  },
+  "empty": {
+    "title": "Aucune tâche",
+    "description": "Les tâches que tu ajoutes apparaissent ici.",
+    "description_read_only": "Les tâches ajoutées au groupe apparaissent ici.",
+    "description_filtered": "Aucune tâche ne correspond à cet affichage. Modifie les filtres ou ajoute une tâche.",
+    "description_filtered_read_only": "Aucune tâche ne correspond à cet affichage. Modifie les filtres."
+  },
+  "not_found": {
+    "title": "Tâche introuvable",
+    "description": "Cette tâche a été supprimée ou n’est plus disponible."
+  },
+  "drop_files": "Dépose ici pour joindre des fichiers",
+  "info": {
+    "title": "Infos sur la tâche",
+    "created": "Créée",
+    "edited": "Dernière modification",
+    "created_by": "Créée par",
+    "not_edited": "Non modifiée"
+  },
+  "report": {
+    "title": "Signaler la tâche ?",
+    "reason": {
+      "label": "Motif (facultatif)",
+      "placeholder": "Décris le problème"
+    },
+    "help": {
+      "title": "À propos des signalements",
+      "description": "Chaque signalement est examiné, et tout contenu contraire aux conditions d’utilisation ou à la loi est retiré. Un motif est facultatif, mais utile si le problème n’est pas évident."
+    }
+  },
+  "remark": {
+    "title": "Remarque",
+    "placeholder": "Ajouter une remarque"
+  },
+  "files": {
+    "document": "Document",
+    "uploading": "Importation des fichiers",
+    "preview_unavailable": "Aucun aperçu disponible",
+    "converting": "L’aperçu est en cours de préparation",
+    "page": "Page {page}",
+    "pages_omitted": "Seule la première page est affichée. Télécharge le fichier pour voir la suite. | Seules les {count} premières pages sont affichées. Télécharge le fichier pour voir la suite."
+  },
+  "confirm_duplicate": {
+    "title": "Tâche déjà existante ?",
+    "description": "Il existe déjà un devoir en {subject} le {date}. S’agit-il de la même tâche ?",
+    "description_with_type": "Il existe déjà un devoir de type « {type} » en {subject} le {date}. S’agit-il de la même tâche ?",
+    "description_exam": "Il existe déjà un examen en {subject} le {date}. S’agit-il de la même tâche ?"
+  },
+  "confirm_delete": {
+    "title": "Supprimer la tâche ?",
+    "description": "La tâche et tous ses fichiers sont définitivement supprimés."
+  },
+  "confirm_delete_remark": {
+    "title": "Supprimer la remarque ?",
+    "description": "La remarque est définitivement supprimée."
+  },
+  "confirm_delete_file": {
+    "title": "Supprimer le fichier ?",
+    "description": "Le fichier est définitivement supprimé."
+  },
+  "help": {
+    "title": "À propos des tâches",
+    "description": "Garde une vue claire sur tout ce qui concerne l’école, avec ton groupe.",
+    "sections": [
+      {
+        "title": "Tâches",
+        "description": "Tout le monde dans ton groupe peut ajouter des devoirs et des examens, sauf si les autorisations du groupe prévoient autre chose. Tous les membres voient chaque tâche pour rester organisés ensemble."
+      },
+      {
+        "title": "Ajouter des tâches",
+        "description": "Sélectionne <strong>+</strong>, choisis devoir ou examen et entre un titre, une matière et une date. Tu peux aussi choisir un type, ajouter une description ou joindre des fichiers comme des photos du tableau, des corrigés ou des fiches de révision. Les images, les PDF et les fichiers Office sont pris en charge."
+      },
+      {
+        "title": "Ajouter des fichiers",
+        "description": {
+          "mouse": "Tu peux ajouter des fichiers à n’importe quelle tâche, même sans pouvoir la modifier : ouvre-la et choisis <strong>Ajouter des fichiers</strong> dans son menu. Pour retirer un fichier que tu as ajouté, fais un clic droit dessus et choisis <strong>Supprimer</strong>.",
+          "touch": "Tu peux ajouter des fichiers à n’importe quelle tâche, même sans pouvoir la modifier : ouvre-la et choisis <strong>Ajouter des fichiers</strong> dans son menu. Pour retirer un fichier que tu as ajouté, maintiens le doigt dessus et choisis <strong>Supprimer</strong>."
+        }
+      },
+      {
+        "title": "Tâches terminées",
+        "description": "Coche ce que tu as fini. Ta progression est enregistrée dans ton compte. Active <strong>Masquer les tâches terminées</strong> pour ne voir que ce qu’il reste à faire."
+      },
+      {
+        "title": "Cours personnalisés",
+        "description": "Si tu as enregistré les cours que tu suis, les tâches des autres cours sont masquées. Modifie tes cours dans les paramètres du groupe sous <strong>Mes cours</strong>, ou affiche toutes les tâches avec <strong>Cours affichés</strong> dans le menu de ton compte."
+      },
+      {
+        "title": "Archives",
+        "description": "Les tâches terminées sont déplacées dans les archives selon les paramètres de ton compte ; les tâches épinglées restent. Active le filtre <strong>Archives</strong> pour les retrouver, ou choisis <strong>Archiver</strong> et <strong>Désarchiver</strong> dans le menu d’une tâche. Cela ne concerne que ton affichage."
+      }
+    ]
+  },
+  "actions": {
+    "create": "Nouvelle tâche",
+    "add_remark": "Ajouter une remarque",
+    "add_files": "Ajouter des fichiers",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "archive": "Archiver",
+    "unarchive": "Désarchiver",
+    "share": "Partager",
+    "info": "Infos",
+    "report": "Signaler",
+    "report_task": "Signaler la tâche",
+    "reset_filters": "Réinitialiser les filtres",
+    "show_all": "Afficher toutes les tâches",
+    "show_dalton": "Afficher les tâches Dalton",
+    "view_existing": "Voir la tâche existante",
+    "create_anyway": "Créer quand même"
+  },
+  "dalton_lesson": {
+    "title": "Trouver un devoir Dalton",
+    "description_upcoming": "Dalton commence dans {count} minute. | Dalton commence dans {count} minutes.",
+    "description_running": "{count} minute avant la fin de l’heure de cours. | {count} minutes avant la fin de l’heure de cours."
+  },
+  "errors": {
+    "load": "Impossible de charger les tâches.",
+    "load_task": "Impossible de charger la tâche.",
+    "save": "Impossible d’enregistrer la tâche.",
+    "save_status": "Impossible d’enregistrer le statut.",
+    "delete": "Impossible de supprimer la tâche.",
+    "report": "Impossible de signaler la tâche.",
+    "save_remark": "Impossible d’enregistrer la remarque.",
+    "delete_remark": "Impossible de supprimer la remarque.",
+    "upload_files": "Impossible d’importer les fichiers.",
+    "upload_files_partial": "Seule une partie des fichiers a été importée ({uploaded} sur {total}).",
+    "upload_files_partial_quota": "Seule une partie des fichiers a été importée ({uploaded} sur {total}). Importe le reste plus tard.",
+    "delete_file": "Impossible de supprimer le fichier.",
+    "title_missing": "Entre un titre.",
+    "title_too_long": "Le titre peut contenir au maximum {max} caractères.",
+    "description_too_long": "La description peut contenir au maximum {max} caractères.",
+    "course_missing": "Sélectionne un cours.",
+    "custom_subject_missing": "Entre une matière.",
+    "custom_subject_too_long": "La matière peut contenir au maximum {max} caractères.",
+    "due_date_too_early": "La date limite est trop loin dans le passé.",
+    "due_date_too_late": "La date limite est trop loin dans le futur.",
+    "date_too_early": "La date est trop loin dans le passé.",
+    "date_too_late": "La date est trop loin dans le futur.",
+    "latest_date_too_early": "La date au plus tard ne peut pas être antérieure à la date au plus tôt.",
+    "file_too_large": "« {name} » est trop volumineux. Les fichiers peuvent faire au maximum {max} Mo. Rien n’a été importé.",
+    "file_unsupported": "Ce type de fichier ne peut pas être importé. Utilise des images, des PDF ou des fichiers Word, PowerPoint ou Excel.",
+    "upload_unavailable": "Un fichier n’est plus disponible. Ajoute-le de nouveau.",
+    "own_quota_reached": "Tu as déjà ajouté le maximum de {max} fichiers à cette tâche.",
+    "own_quota_exceeded": "Trop de fichiers. Tu peux encore en ajouter {remaining} à cette tâche, jusqu’à {max}. Rien n’a été importé.",
+    "task_quota_reached": "Cette tâche contient déjà le maximum de {max} fichiers.",
+    "task_quota_exceeded": "Trop de fichiers. Cette tâche peut encore en recevoir {remaining}, jusqu’à {max}. Rien n’a été importé.",
+    "category_quota_exceeded": "Les tâches de cette catégorie peuvent contenir au maximum {max} fichiers. Retire ceux en trop."
+  },
+  "success": {
+    "create": "Tâche ajoutée.",
+    "report": "Tâche signalée."
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "settings": {
+    "language": "Langue",
+    "theme": {
+      "label": "Thème",
+      "options": {
+        "system": "Système",
+        "light": "Clair",
+        "dark": "Sombre"
+      }
+    }
+  },
+  "security": {
+    "title": "Sécurité du compte"
+  },
+  "titles": {
+    "confirm": "Confirmer ton identité",
+    "two-factor": "Activer l’authentification à deux facteurs",
+    "recovery-codes": "Créer de nouveaux codes de récupération",
+    "passkey": "Ajouter une clé d’accès",
+    "google": "Associer un compte Google"
+  },
+  "expired": {
+    "title": "Lien expiré",
+    "description": "Recommence la modification dans Olauda."
+  },
+  "confirm": {
+    "description": "Cette modification concerne la sécurité de ton compte.",
+    "second_factor": "Entre aussi le code de ton application d’authentification.",
+    "second_factor_after_google": "Google a confirmé ton identité. Entre maintenant le code de ton application d’authentification."
+  },
+  "fields": {
+    "current_password": "Mot de passe actuel"
+  },
+  "password": {
+    "change": {
+      "title": "Modifier le mot de passe",
+      "description": "Entre ton mot de passe actuel et choisis-en un nouveau."
+    },
+    "set_up": {
+      "title": "Définir un mot de passe",
+      "description": "Ton compte n’a pas encore de mot de passe. Pour en définir un, un code de confirmation est envoyé à {email}.",
+      "code_sent": "Un code a été envoyé à {email}. S’il n’arrive pas, vérifie tes spams."
+    }
+  },
+  "two_factor": {
+    "scan_description": "Scanne le code QR avec ton application d’authentification, par exemple Google Authenticator.",
+    "qr_code": "Code QR pour configurer l’authentification à deux facteurs",
+    "manual": "Ou entre ce code manuellement :",
+    "valid_for": "Valide pendant {time}",
+    "enter_code_description": "Entre le code à 6 chiffres de ton application d’authentification pour terminer la configuration."
+  },
+  "recovery_codes": {
+    "title": "Codes de récupération",
+    "description": "Utilise ces codes pour te connecter si tu ne peux pas utiliser ton application d’authentification. Chaque code ne fonctionne qu’une seule fois. Conserve-les en lieu sûr, car ils ne s’affichent que maintenant.",
+    "renew_description": "Tes codes de récupération actuels ne fonctionnent plus.",
+    "file_header": "Codes de récupération Olauda. Chaque code ne fonctionne qu’une seule fois.",
+    "saved": "J’ai conservé les codes en lieu sûr."
+  },
+  "passkeys": {
+    "description": "Connecte-toi avec ton empreinte digitale, ton visage ou le code de ton appareil plutôt qu’avec un mot de passe. La clé d’accès est enregistrée sur cet appareil ou dans ton gestionnaire de mots de passe.",
+    "unsupported": "Ce navigateur ne prend pas en charge les clés d’accès. Ajoutes-en une dans un autre navigateur.",
+    "device": "{browser} sur {os}",
+    "default_name": "Clé d’accès"
+  },
+  "google": {
+    "description": "Connecte-toi avec ton compte Google plutôt qu’avec ton mot de passe. Le compte Google peut utiliser une autre adresse e-mail.",
+    "linked": "Ton compte est déjà associé à un compte Google."
+  },
+  "actions": {
+    "confirm_with_google": "Confirmer avec Google",
+    "turn_on": "Activer",
+    "restart_setup": "Recommencer",
+    "regenerate_recovery_codes": "Créer de nouveaux codes",
+    "add_passkey": "Ajouter une clé d’accès",
+    "link_google": "Associer un compte Google"
+  },
+  "errors": {
+    "load": "Impossible de charger la page.",
+    "return": "Impossible de revenir dans Olauda.",
+    "confirm": "Impossible de confirmer ton identité.",
+    "confirm_with_google": "Impossible de confirmer avec Google.",
+    "password_wrong": "Le mot de passe est incorrect.",
+    "second_factor_missing": "Entre le code de ton application d’authentification.",
+    "locked": "Trop de tentatives incorrectes. Réessaie dans une minute. | Trop de tentatives incorrectes. Réessaie dans {count} minutes.",
+    "current_password_missing": "Entre ton mot de passe actuel.",
+    "new_password_missing": "Entre un nouveau mot de passe.",
+    "new_password_unchanged": "Choisis un mot de passe différent de ton mot de passe actuel.",
+    "change_password": "Impossible de modifier le mot de passe.",
+    "set_password": "Impossible de définir le mot de passe.",
+    "start_two_factor_setup": "Impossible de démarrer la configuration de l’authentification à deux facteurs.",
+    "turn_on_two_factor": "Impossible d’activer l’authentification à deux facteurs.",
+    "two_factor_setup_expired": "La configuration a expiré. Recommence.",
+    "copy_recovery_codes": "Impossible de copier les codes. Télécharge-les plutôt.",
+    "regenerate_recovery_codes": "Impossible de créer de nouveaux codes de récupération.",
+    "add_passkey": "Impossible d’ajouter la clé d’accès.",
+    "link_google": "Impossible d’associer le compte Google.",
+    "google_already_linked": "Ton compte est déjà associé à un compte Google.",
+    "google_account_mismatch": "Ce compte Google n’est pas associé à ton compte."
+  }
+}

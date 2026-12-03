@@ -29,6 +29,9 @@ const personalizationValue = computed(() =>
 const localeOptions: UnitOption[] = [
   { value: 'de', label: 'Deutsch' },
   { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
+  { value: 'fr', label: 'Français' },
+  { value: 'tr', label: 'Türkçe' },
 ];
 
 function updatePersonalization(value: string) {

@@ -437,7 +437,13 @@ describe('the lesson calendar of a new task', () => {
     kind: 'school',
     startDate,
     endDate,
-    name: { de: 'Ferien', en: 'Holidays' },
+    name: {
+      de: 'Ferien',
+      en: 'Holidays',
+      es: 'Vacaciones',
+      fr: 'Vacances',
+      tr: 'Tatil',
+    },
   });
 
   it('finds the period of the subject’s first lesson that day to take place', () => {
