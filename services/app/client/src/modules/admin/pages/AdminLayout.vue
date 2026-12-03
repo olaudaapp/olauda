@@ -27,7 +27,7 @@ const { navItems, activeTab, selectTab } = useAdminNav();
       :label="t('admin.title')"
       :items="navItems"
       :active-id="activeTab ?? ''"
-      @change="selectTab"
+      @select="selectTab"
     />
   </div>
 </template>
