@@ -1362,6 +1362,7 @@ useTabBarHeight(navRef);
             :items="tabs"
             :active-id="activeTab ?? ''"
             @change="selectTab"
+            @reselect="selectTab"
             @overdrag="onOverdrag"
           />
 

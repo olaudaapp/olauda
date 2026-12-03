@@ -11,7 +11,8 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'change', id: string): void;
+  /** A tab was picked, or the selected one tapped again. */
+  (e: 'select', id: string): void;
 }>();
 
 const isKeyboardOpen = useIsOnScreenKeyboardOpen();
@@ -40,7 +41,8 @@ useTabBarHeight(barEl);
         variant="tab-bar"
         :items="items"
         :active-id="activeId"
-        @change="emit('change', $event)"
+        @change="emit('select', $event)"
+        @reselect="emit('select', $event)"
       />
     </nav>
   </Transition>

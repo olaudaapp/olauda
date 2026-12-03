@@ -271,6 +271,11 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'change', id: string): void;
   /**
+   * The selected tab was tapped again. A pill slid away and brought back to
+   * it is no tap, so this never follows a drag.
+   */
+  (e: 'reselect', id: string): void;
+  /**
    * How far a held pill is pushed past the first or last tab, in px, negative
    * at the start; 0 again once it is let go. The placement may give way too.
    */
@@ -974,7 +979,8 @@ function release(g: Gesture, cancelled: boolean) {
   if (input) input.checked = true;
 
   reveal(index, true);
-  commit(index);
+  if (!g.moved && index === activeIndex.value) emit('reselect', props.activeId);
+  else commit(index);
 }
 
 /** Scrolls an overflowing row while the dragging finger pushes into one of its ends. */
