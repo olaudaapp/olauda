@@ -9,12 +9,12 @@ useSeoMetaWithI18n({
 
 <template>
   <HomeHero />
-  <HomeThesis />
-  <HomePillarSchedule />
-  <HomePillarTasks />
-  <HomePillarNotes />
-  <HomeClassReality />
-  <HomeTrust />
-  <HomeFaq />
-  <HomeClosing />
+  <LazyHomeThesis :hydrate-on-visible="{ rootMargin: '200px' }" />
+  <LazyHomePillarSchedule :hydrate-on-visible="{ rootMargin: '200px' }" />
+  <LazyHomePillarTasks :hydrate-on-visible="{ rootMargin: '200px' }" />
+  <LazyHomePillarNotes :hydrate-on-visible="{ rootMargin: '200px' }" />
+  <LazyHomeClassReality :hydrate-on-visible="{ rootMargin: '200px' }" />
+  <LazyHomeTrust :hydrate-on-visible="{ rootMargin: '200px' }" />
+  <LazyHomeFaq :hydrate-on-visible="{ rootMargin: '200px' }" />
+  <LazyHomeClosing :hydrate-on-visible="{ rootMargin: '200px' }" />
 </template>

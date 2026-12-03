@@ -4,6 +4,31 @@ import type { ChaosStagePhase } from './ChaosOrderPhone.vue';
 import type { MorphActorId, MorphActorSnapshot, Point2D } from '~/utils/chaosMorph';
 import { MORPH_TOTAL_MS, measureMorphSnapshots } from '~/utils/chaosMorph';
 
+// Act 2 and the morph overlay stay off the initial bundle and prefetch once
+// the browser is idle so clicking the CTA stays instant.
+const loadOlauda = () => import('./ChaosOrderOlauda.vue');
+const loadMorphLayer = () => import('./ChaosOrderMorphLayer.vue');
+const HomeChaosOrderOlauda = defineAsyncComponent(loadOlauda);
+const HomeChaosOrderMorphLayer = defineAsyncComponent(loadMorphLayer);
+
+let act2Prefetch: Promise<unknown> | null = null;
+function prefetchAct2() {
+  act2Prefetch ??= Promise.all([loadOlauda(), loadMorphLayer()]).catch(() => {
+    act2Prefetch = null;
+  });
+  return act2Prefetch;
+}
+
+onMounted(() => {
+  if (typeof window.requestIdleCallback === 'function') {
+    const handle = window.requestIdleCallback(() => void prefetchAct2(), { timeout: 2500 });
+    onBeforeUnmount(() => window.cancelIdleCallback(handle));
+  } else {
+    const handle = window.setTimeout(() => void prefetchAct2(), 1200);
+    onBeforeUnmount(() => window.clearTimeout(handle));
+  }
+});
+
 const { t, locale } = useI18n();
 
 const stageRef = ref<HTMLElement | null>(null);
@@ -89,6 +114,8 @@ async function handleSwitchToOlauda(event: MouseEvent) {
   showReplay.value = false;
 
   // Beat 1: Extraction spotlight (~210ms) while Olauda mounts invisibly for exact measurement.
+  await prefetchAct2();
+  if (phase.value !== 'chat') return;
   phase.value = 'extracting';
   isMeasuring.value = true;
 

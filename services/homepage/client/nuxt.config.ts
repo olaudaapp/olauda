@@ -36,6 +36,10 @@ export default defineNuxtConfig({
 
   i18n: {
     lazy: true,
+    bundle: {
+      runtimeOnly: true,
+      dropMessageCompiler: true,
+    },
     langDir: '../locales',
     defaultLocale: 'en',
     baseUrl: 'https://olauda.com',
@@ -146,7 +150,14 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         {
           rel: 'preload',
-          href: '/fonts/Satoshi-Variable.woff2',
+          href: '/fonts/Satoshi-Latin.woff2',
+          as: 'font',
+          type: 'font/woff2',
+          crossorigin: '',
+        },
+        {
+          rel: 'preload',
+          href: '/fonts/Inter-Latin.woff2',
           as: 'font',
           type: 'font/woff2',
           crossorigin: '',
@@ -203,9 +214,19 @@ export default defineNuxtConfig({
     exclude: ['/legal/**', '/de/legal/**'],
   },
 
+  nitro: {
+    compressPublicAssets: { gzip: true, brotli: true },
+  },
+
   routeRules: {
     '/product': { redirect: { to: '/features', statusCode: 301 } },
     '/de/produkt': { redirect: { to: '/de/funktionen', statusCode: 301 } },
+    '/fonts/**': {
+      headers: { 'cache-control': 'public, max-age=31536000, immutable' },
+    },
+    '/images/**': {
+      headers: { 'cache-control': 'public, max-age=2592000' },
+    },
   },
 
   runtimeConfig: {
