@@ -41,43 +41,47 @@ const subject = computed(() => {
     <div v-if="question" class="banner-reveal">
       <div class="min-h-0">
         <section
-          class="rounded-2xl bg-surface border border-ghost-border p-2"
+          class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 rounded-3xl border border-ghost-border bg-surface p-2 md:grid-cols-[minmax(0,max-content)_minmax(auto,1fr)_auto] md:rounded-2xl"
           :aria-labelledby="titleId"
         >
-          <div class="flex justify-between items-start">
-            <div class="flex flex-col min-w-0 grow m-2 mt-1">
-              <h4 :id="titleId">
-                {{ t('overview.suggestions.homework.title', { subject }) }}
-              </h4>
-              <span class="text-base">
-                {{ t('overview.suggestions.homework.description') }}
-              </span>
-            </div>
-
-            <BaseButton
-              size="sm"
-              :icon="X"
-              :aria-label="t('overview.suggestions.homework.actions.not_sure')"
-              :title="t('overview.suggestions.homework.actions.not_sure')"
-              @click="answer('dismissed')"
-            />
+          <div
+            class="col-start-1 row-start-1 ml-4 mb-4 mt-2 flex min-w-0 flex-col md:my-1 md:ml-3 md:mr-4"
+          >
+            <h4 :id="titleId">
+              {{ t('overview.suggestions.homework.title', { subject }) }}
+            </h4>
+            <span class="text-base">
+              {{ t('overview.suggestions.homework.description') }}
+            </span>
           </div>
 
-          <BaseRow class="m-2 mt-1">
-            <BaseButton surface @click="answer('no')">
-              {{ t('overview.suggestions.homework.actions.no') }}
-            </BaseButton>
-            <BaseButton surface @click="answer('yes')">
-              {{ t('overview.suggestions.homework.actions.yes') }}
-            </BaseButton>
+          <div
+            class="flex flex-col gap-2 max-md:col-span-2 max-md:mx-2 max-md:mb-2 max-md:mt-1 md:col-start-2 md:row-start-1 md:w-full md:min-w-48 md:max-w-sm md:justify-self-end"
+          >
             <BaseButton
               v-if="canAddHomework"
               variant="action"
+              full
               @click="addHomework"
             >
               {{ t('overview.suggestions.homework.actions.new_homework') }}
             </BaseButton>
-          </BaseRow>
+            <BaseButton surface full @click="answer('yes')">
+              {{ t('overview.suggestions.homework.actions.yes') }}
+            </BaseButton>
+            <BaseButton surface full @click="answer('no')">
+              {{ t('overview.suggestions.homework.actions.no') }}
+            </BaseButton>
+          </div>
+
+          <BaseButton
+            size="sm"
+            :icon="X"
+            class="col-start-2 row-start-1 md:col-start-3"
+            :aria-label="t('overview.suggestions.homework.actions.not_sure')"
+            :title="t('overview.suggestions.homework.actions.not_sure')"
+            @click="answer('dismissed')"
+          />
         </section>
       </div>
     </div>

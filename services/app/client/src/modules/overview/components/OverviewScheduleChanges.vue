@@ -53,7 +53,10 @@ const scheduleRoute = computed(() => {
 
 <template>
   <div v-if="changes.length > 0" class="flex flex-col">
-    <BasePageHeader class="cursor-pointer" @click="$router.push(scheduleRoute)">
+    <BasePageHeader
+      class="mb-2! cursor-pointer"
+      @click="$router.push(scheduleRoute)"
+    >
       {{ t('schedule.changes.title') }}
       <template #action>
         <div class="size-10 flex items-center justify-center">
@@ -63,38 +66,41 @@ const scheduleRoute = computed(() => {
     </BasePageHeader>
 
     <div class="flex flex-col w-full max-w-192 mx-auto">
-      <RouterLink
-        v-for="(change, index) in changes"
-        :key="change.id"
-        :to="scheduleLessonRoute(groupId, dateOf(change), change.id)"
-        class="flex max-sm:flex-col sm:items-center sm:justify-between sm:gap-3 py-3 px-2 -mx-2 rounded-lg transition-colors duration-150 hover:bg-ghost-hover"
-        :class="{ 'border-b border-ghost-border': index < changes.length - 1 }"
-      >
-        <span class="min-w-0 text-base text-on-ghost font-medium">
-          {{ t('schedule.period', { slot: change.slot }) }}
-          {{ getDisplayName(change) }},
-          {{ formatDayName(change.day) }}
-        </span>
+      <div class="flex flex-col max-md:-mx-4">
+        <template v-for="(change, index) in changes" :key="change.id">
+          <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
+          <RouterLink
+            v-wave
+            :to="scheduleLessonRoute(groupId, dateOf(change), change.id)"
+            class="flex max-sm:flex-col sm:items-center sm:justify-between sm:gap-3 rounded-none md:rounded-xl px-4 py-3 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring"
+          >
+            <span class="min-w-0 text-base text-on-ghost font-medium">
+              {{ t('schedule.period', { slot: change.slot }) }}
+              {{ getDisplayName(change) }},
+              {{ formatDayName(change.day) }}
+            </span>
 
-        <I18nT
-          v-if="change.room !== change._original?.room"
-          keypath="schedule.room_change"
-          tag="span"
-          class="text-on-ghost-muted block"
-        >
-          <template #room>
-            <strong>{{ change.room }}</strong>
-          </template>
+            <I18nT
+              v-if="change.room !== change._original?.room"
+              keypath="schedule.room_change"
+              tag="span"
+              class="text-on-ghost-muted block"
+            >
+              <template #room>
+                <strong>{{ change.room }}</strong>
+              </template>
 
-          <template #original>
-            {{ change._original?.room || '?' }}
-          </template>
-        </I18nT>
+              <template #original>
+                {{ change._original?.room || '?' }}
+              </template>
+            </I18nT>
 
-        <span v-if="change.cancelled" class="font-bold text-danger">
-          {{ t('schedule.cancelled') }}
-        </span>
-      </RouterLink>
+            <span v-if="change.cancelled" class="font-bold text-danger">
+              {{ t('schedule.cancelled') }}
+            </span>
+          </RouterLink>
+        </template>
+      </div>
     </div>
   </div>
 </template>
