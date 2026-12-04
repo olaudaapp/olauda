@@ -21,7 +21,7 @@ const TASK_COUNT = 3;
 
     <OverviewHomeworkQuestion
       v-if="overviewSettings.suggestions"
-      class="mb-8"
+      class="mb-4"
     />
 
     <div class="flex flex-col gap-8">
