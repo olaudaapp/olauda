@@ -190,7 +190,13 @@
     "show_dalton": "Dalton görevlerini göster",
     "view_existing": "Mevcut görevi görüntüle",
     "create_anyway": "Yine de oluştur",
-    "revert_rotation": "Geri al"
+    "revert_rotation": "Geri al",
+    "generate_solution": "Çözüm oluştur"
+  },
+  "solution": {
+    "title": "Çözüm",
+    "generating": "Çözüm oluşturuluyor",
+    "notice": "Otomatik olarak oluşturuldu. Kullanmadan önce sonucu kontrol et."
   },
   "dalton_lesson": {
     "title": "Dalton ödevi bul",
@@ -229,7 +235,8 @@
     "task_quota_reached": "Bu görev zaten {max} dosya sınırına ulaştı.",
     "task_quota_exceeded": "Çok fazla dosya. Bu görevde en fazla {max} olacak şekilde {remaining} dosya için daha yer var. Hiçbir şey yüklenmedi.",
     "category_quota_exceeded": "Bu kategorideki görevlerde en fazla {max} dosya bulunabilir. Fazla olanları kaldır.",
-    "revert_rotation": "Döndürme geri alınamadı."
+    "revert_rotation": "Döndürme geri alınamadı.",
+    "generate_solution": "Çözüm oluşturulamadı."
   },
   "success": {
     "create": "Görev eklendi.",

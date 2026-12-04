@@ -21,6 +21,7 @@ function task(
     attachments: [],
     dueDate: dueDate.toISOString(),
     editorNote: '',
+    canGenerateSolution: false,
     createdAt: NOW.toISOString(),
     updatedAt: NOW.toISOString(),
     ...change,

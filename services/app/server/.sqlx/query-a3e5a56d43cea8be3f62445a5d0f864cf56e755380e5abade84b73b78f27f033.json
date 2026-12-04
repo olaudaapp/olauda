@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.category AS \"category: ItemCategory\",\n                  i.type AS \"item_type: ItemType\",\n                  i.title,\n                  COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                  c.name AS \"course_name?\",\n                  COALESCE(i.description, '') AS \"description!\",\n                  COALESCE(i.editor_note, '') AS \"editor_note!\"\n           FROM items i\n           LEFT JOIN subjects s ON s.id = i.subject_id\n           LEFT JOIN courses c ON c.id = i.course_id\n           WHERE i.id = $1 AND i.tenant_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "category: ItemCategory",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item_type: ItemType",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "subject_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "course_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "courses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "description!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "editor_note!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      null,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "a3e5a56d43cea8be3f62445a5d0f864cf56e755380e5abade84b73b78f27f033"
+}

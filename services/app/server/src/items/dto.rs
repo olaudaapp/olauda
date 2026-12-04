@@ -124,8 +124,20 @@ pub struct ItemDto {
     /// Only for superadmins, who need it to follow up on reports.
     pub created_by_email: Option<String>,
     pub editor_note: String,
+    /// True when this assignment has enough information for an automated
+    /// solution to be generated and none has been saved yet. Always false for
+    /// exams.
+    pub can_generate_solution: bool,
+    /// Shared AI-generated solution for this assignment, once generated.
+    pub solution: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemSolutionDto {
+    pub solution: String,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

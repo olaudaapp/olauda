@@ -190,7 +190,13 @@
     "show_dalton": "Show Dalton Tasks",
     "view_existing": "View Existing",
     "create_anyway": "Create Anyway",
-    "revert_rotation": "Revert"
+    "revert_rotation": "Revert",
+    "generate_solution": "Get Solution"
+  },
+  "solution": {
+    "title": "Solution",
+    "generating": "Creating solution",
+    "notice": "Generated automatically. Review the result before using it."
   },
   "dalton_lesson": {
     "title": "Find Dalton Assignment",
@@ -229,7 +235,8 @@
     "task_quota_reached": "This task already has the maximum of {max} files.",
     "task_quota_exceeded": "Too many files. This task has room for {remaining} more, up to {max}. Nothing was uploaded.",
     "category_quota_exceeded": "Tasks of this category can have at most {max} files. Remove the extra ones.",
-    "revert_rotation": "Couldn’t revert the rotation."
+    "revert_rotation": "Couldn’t revert the rotation.",
+    "generate_solution": "Couldn’t create the solution."
   },
   "success": {
     "create": "Task added.",

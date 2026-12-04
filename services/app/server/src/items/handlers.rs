@@ -235,3 +235,26 @@ pub async fn report_item(
 
     Ok(StatusCode::NO_CONTENT)
 }
+
+/// Generates and stores a shared AI solution for a solvable assignment, or
+/// returns the existing solution if one was already generated.
+#[utoipa::path(
+    post,
+    path = "/items/{id}/solution",
+    tag = "items",
+    params(IdPath),
+    responses((status = 200, body = ItemSolutionDto)),
+)]
+pub async fn generate_item_solution(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Path(IdPath { id }): Path<IdPath>,
+) -> AppResult<Json<ItemSolutionDto>> {
+    tc.ensure_not_muted()?;
+
+    let solution = ItemsService::from_state(&s)
+        .generate_solution(tc.tenant_id, id, tc.user.user_id)
+        .await?;
+
+    Ok(Json(solution))
+}

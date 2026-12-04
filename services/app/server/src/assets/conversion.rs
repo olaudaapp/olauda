@@ -13,9 +13,11 @@ use super::{
 use crate::{
     common::{
         cloudinary::{Cloudinary, CloudinaryError, ResourceType},
+        gemini::Gemini,
         gotenberg::{ConversionError, Gotenberg},
     },
     error::AppError,
+    items,
     realtime::event::{GroupTopic, Notice, publish},
     state::AppState,
 };
@@ -38,6 +40,7 @@ pub fn spawn(state: &AppState) {
     let worker = Worker {
         db: state.db.clone(),
         cloudinary: state.cloudinary.clone(),
+        gemini: state.gemini.clone(),
         gotenberg: state.gotenberg.clone(),
         assets: AssetService::from_state(state),
     };
@@ -84,6 +87,7 @@ struct PendingDocument {
 struct Worker {
     db: PgPool,
     cloudinary: Cloudinary,
+    gemini: Gemini,
     gotenberg: Gotenberg,
     assets: AssetService,
 }
@@ -179,7 +183,16 @@ impl Worker {
         }
 
         let rendition = self.assets.store_rendition(pdf).await?;
-        self.link(document.id, rendition).await?;
+        let attached_assignment = self.link(document.id, rendition).await?;
+        if let Some((tenant_id, item_id)) = attached_assignment {
+            items::solvable::spawn_check(
+                self.db.clone(),
+                self.cloudinary.clone(),
+                self.gemini.clone(),
+                tenant_id,
+                item_id,
+            );
+        }
 
         Ok(())
     }
@@ -187,7 +200,7 @@ impl Worker {
     /// Links the PDF to its document and tells the document's group, whose
     /// clients then reload the task to show it. A document removed from its
     /// task in the meantime takes the PDF along when the sweep deletes it.
-    async fn link(&self, document: Uuid, rendition: Uuid) -> sqlx::Result<()> {
+    async fn link(&self, document: Uuid, rendition: Uuid) -> sqlx::Result<Option<(Uuid, Uuid)>> {
         let mut tx = self.db.begin().await?;
 
         sqlx::query!(
@@ -202,7 +215,20 @@ impl Worker {
         .await?;
 
         announce(&mut tx, document).await?;
-        tx.commit().await
+
+        let assignment = sqlx::query!(
+            r#"SELECT i.tenant_id, i.id AS item_id
+               FROM item_attachments at
+               JOIN items i ON i.id = at.item_id
+               WHERE at.asset_id = $1 AND i.category = 'assignment'
+               LIMIT 1"#,
+            document
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+
+        tx.commit().await?;
+        Ok(assignment.map(|row| (row.tenant_id, row.item_id)))
     }
 
     /// Marks the document as one that can only be downloaded, which its

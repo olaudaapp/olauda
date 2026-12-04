@@ -7,8 +7,9 @@ use crate::{
     items::{
         attachments::{self, AttachmentDto},
         category::{ItemCategory, ItemType},
-        dto::{CreateItemDto, ItemDto, ItemListDto, UpdateItemDto},
+        dto::{CreateItemDto, ItemDto, ItemListDto, ItemSolutionDto, UpdateItemDto},
         duplicates::{self, CandidateTask, DraftTask},
+        solution, solvable,
         subject::resolve_subject,
     },
     realtime::event::{AdminTopic, GroupTopic, Notice, publish},
@@ -55,6 +56,8 @@ struct ItemRow {
     due_date: DateTime<Utc>,
     created_by: Option<Uuid>,
     editor_note: String,
+    solvable: bool,
+    solution: Option<String>,
     created_at: DateTime<Utc>,
     updated_at: DateTime<Utc>,
     creator_email: Option<String>,
@@ -62,7 +65,16 @@ struct ItemRow {
 }
 
 impl ItemRow {
-    fn into_dto(self, attachments: Vec<AttachmentDto>, include_creator_email: bool) -> ItemDto {
+    fn into_dto(
+        self,
+        attachments: Vec<AttachmentDto>,
+        include_creator_email: bool,
+        gemini_configured: bool,
+    ) -> ItemDto {
+        let is_assignment = self.category == ItemCategory::Assignment;
+        let solution = is_assignment.then_some(self.solution).flatten();
+        let can_generate_solution =
+            is_assignment && self.solvable && solution.is_none() && gemini_configured;
         ItemDto {
             id: self.id,
             category: self.category,
@@ -82,6 +94,8 @@ impl ItemRow {
                 .map(|uid| crate::common::name_generator::generate_user_name(&uid.to_string())),
             created_by_email: self.creator_email.filter(|_| include_creator_email),
             editor_note: self.editor_note,
+            can_generate_solution,
+            solution,
             created_at: self.created_at,
             updated_at: self.updated_at,
         }
@@ -126,6 +140,7 @@ impl ItemsService {
                       COALESCE(s.name, i.custom_subject) as "subject_name!", c.name as "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date,
                       i.created_by as "created_by?: Uuid", COALESCE(i.editor_note, '') AS "editor_note!",
+                      i.solvable, i.solution,
                       i.created_at, i.updated_at,
                       u.email as "creator_email?: String",
                       m.takes_course as "takes_course!",
@@ -219,6 +234,7 @@ impl ItemsService {
             attachments::of_items(&mut *self.db.acquire().await?, &self.cloudinary, &item_ids)
                 .await?;
 
+        let gemini_configured = self.gemini.is_configured();
         let items = rows
             .into_iter()
             .map(|r| {
@@ -236,12 +252,18 @@ impl ItemsService {
                     due_date: r.due_date,
                     created_by: r.created_by,
                     editor_note: r.editor_note,
+                    solvable: r.solvable,
+                    solution: r.solution,
                     created_at: r.created_at,
                     updated_at: r.updated_at,
                     creator_email: r.creator_email,
                     takes_course: r.takes_course,
                 }
-                .into_dto(item_attachments, include_creator_email)
+                .into_dto(
+                    item_attachments,
+                    include_creator_email,
+                    gemini_configured,
+                )
             })
             .collect();
 
@@ -265,6 +287,7 @@ impl ItemsService {
                       COALESCE(s.name, i.custom_subject) as "subject_name!", c.name as "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date AS "due_date!",
                       i.created_by AS "created_by?: Uuid", COALESCE(i.editor_note, '') AS "editor_note!",
+                      i.solvable, i.solution,
                       i.created_at, i.updated_at,
                       u.email as "creator_email?: String",
                       (
@@ -293,7 +316,11 @@ impl ItemsService {
 
         let item_attachments =
             attachments::of_item(&mut *self.db.acquire().await?, &self.cloudinary, row.id).await?;
-        Ok(row.into_dto(item_attachments, include_creator_email))
+        Ok(row.into_dto(
+            item_attachments,
+            include_creator_email,
+            self.gemini.is_configured(),
+        ))
     }
 
     async fn ensure_dalton_enabled(&self, tenant_id: Uuid) -> AppResult<()> {
@@ -497,6 +524,15 @@ impl ItemsService {
         if !attachment_ids.is_empty() {
             self.conversions.wake();
         }
+        if dto.category == ItemCategory::Assignment {
+            solvable::spawn_check(
+                self.db.clone(),
+                self.cloudinary.clone(),
+                self.gemini.clone(),
+                tenant_id,
+                row.id,
+            );
+        }
 
         Ok(row.id)
     }
@@ -588,6 +624,16 @@ impl ItemsService {
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
         tx.commit().await?;
 
+        if item.category == ItemCategory::Assignment {
+            solvable::spawn_check(
+                self.db.clone(),
+                self.cloudinary.clone(),
+                self.gemini.clone(),
+                tenant_id,
+                id,
+            );
+        }
+
         Ok(())
     }
 
@@ -649,6 +695,16 @@ impl ItemsService {
         tx.commit().await?;
         self.conversions.wake();
 
+        if category == ItemCategory::Assignment {
+            solvable::spawn_check(
+                self.db.clone(),
+                self.cloudinary.clone(),
+                self.gemini.clone(),
+                tenant_id,
+                item_id,
+            );
+        }
+
         Ok(attachment)
     }
 
@@ -661,8 +717,9 @@ impl ItemsService {
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
-        let item_creator = sqlx::query_scalar!(
-            r#"SELECT created_by AS "created_by?: Uuid" FROM items
+        let item = sqlx::query!(
+            r#"SELECT created_by AS "created_by?: Uuid", category AS "category: ItemCategory"
+               FROM items
                WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
             item_id,
             tenant_id
@@ -672,7 +729,7 @@ impl ItemsService {
         .ok_or_else(|| AppError::not_found("Item not found."))?;
 
         let attachment_creator = attachments::creator_of(&mut *tx, item_id, attachment_id).await?;
-        if !actor.may_remove_attachment(item_creator, attachment_creator) {
+        if !actor.may_remove_attachment(item.created_by, attachment_creator) {
             return Err(AppError::forbidden(
                 "Not allowed to delete this attachment.",
             ));
@@ -698,6 +755,16 @@ impl ItemsService {
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
         tx.commit().await?;
         self.asset_sweep.wake();
+
+        if item.category == ItemCategory::Assignment {
+            solvable::spawn_check(
+                self.db.clone(),
+                self.cloudinary.clone(),
+                self.gemini.clone(),
+                tenant_id,
+                item_id,
+            );
+        }
 
         Ok(())
     }
@@ -765,10 +832,10 @@ impl ItemsService {
 
         let mut tx = self.db.begin().await?;
 
-        sqlx::query!(
+        let category = sqlx::query_scalar!(
             r#"UPDATE items SET editor_note = $1, updated_at = now()
                WHERE id = $2 AND tenant_id = $3
-               RETURNING id"#,
+               RETURNING category AS "category: ItemCategory""#,
             note,
             id,
             tenant_id
@@ -788,6 +855,86 @@ impl ItemsService {
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
         tx.commit().await?;
 
+        if category == ItemCategory::Assignment {
+            solvable::spawn_check(
+                self.db.clone(),
+                self.cloudinary.clone(),
+                self.gemini.clone(),
+                tenant_id,
+                id,
+            );
+        }
+
         Ok(note.to_owned())
+    }
+
+    /// Generates and persists a shared solution for a solvable assignment, or
+    /// returns the already-saved solution if one exists.
+    pub async fn generate_solution(
+        &self,
+        tenant_id: Uuid,
+        item_id: Uuid,
+        user_id: Uuid,
+    ) -> AppResult<ItemSolutionDto> {
+        let state = sqlx::query!(
+            r#"SELECT category AS "category: ItemCategory", solvable, solution
+               FROM items
+               WHERE id = $1 AND tenant_id = $2"#,
+            item_id,
+            tenant_id
+        )
+        .fetch_optional(&self.db)
+        .await?
+        .ok_or_else(|| AppError::not_found("Item not found."))?;
+
+        if state.category != ItemCategory::Assignment {
+            return Err(AppError::bad_request(
+                "Exams cannot be solved automatically.",
+            ));
+        }
+
+        if let Some(existing) = state.solution {
+            return Ok(ItemSolutionDto { solution: existing });
+        }
+
+        if !state.solvable {
+            return Err(AppError::bad_request(
+                "This assignment does not contain enough information to solve automatically.",
+            ));
+        }
+
+        let ctx = solvable::load_task_context(&self.db, tenant_id, item_id)
+            .await?
+            .ok_or_else(|| AppError::not_found("Item not found."))?;
+        let media = solvable::load_media_blocks(&self.cloudinary, &ctx.attachments).await;
+        let generated = solution::generate(&self.gemini, &ctx, media).await?;
+
+        let mut tx = self.db.begin().await?;
+        let stored = sqlx::query_scalar!(
+            r#"UPDATE items
+               SET solution = COALESCE(solution, $3),
+                   solution_generated_at = COALESCE(solution_generated_at, now())
+               WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'
+               RETURNING solution AS "solution!""#,
+            item_id,
+            tenant_id,
+            generated
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| AppError::not_found("Item not found."))?;
+
+        sqlx::query!(
+            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:solution:generate', $2)"#,
+            user_id,
+            json!({ "itemId": item_id })
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
+        tx.commit().await?;
+
+        Ok(ItemSolutionDto { solution: stored })
     }
 }

@@ -190,7 +190,13 @@
     "show_dalton": "Afficher les tâches Dalton",
     "view_existing": "Voir la tâche existante",
     "create_anyway": "Créer quand même",
-    "revert_rotation": "Annuler la rotation"
+    "revert_rotation": "Annuler la rotation",
+    "generate_solution": "Obtenir une solution"
+  },
+  "solution": {
+    "title": "Solution",
+    "generating": "Création de la solution",
+    "notice": "Générée automatiquement. Vérifie le résultat avant de l’utiliser."
   },
   "dalton_lesson": {
     "title": "Trouver un devoir Dalton",
@@ -229,7 +235,8 @@
     "task_quota_reached": "Cette tâche contient déjà le maximum de {max} fichiers.",
     "task_quota_exceeded": "Trop de fichiers. Cette tâche peut encore en recevoir {remaining}, jusqu’à {max}. Rien n’a été importé.",
     "category_quota_exceeded": "Les tâches de cette catégorie peuvent contenir au maximum {max} fichiers. Retire ceux en trop.",
-    "revert_rotation": "Impossible d’annuler la rotation."
+    "revert_rotation": "Impossible d’annuler la rotation.",
+    "generate_solution": "Impossible de créer la solution."
   },
   "success": {
     "create": "Tâche ajoutée.",

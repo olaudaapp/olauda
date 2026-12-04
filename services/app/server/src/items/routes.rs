@@ -16,3 +16,10 @@ pub fn group_router() -> OpenApiRouter<AppState> {
         .routes(routes!(add_attachment))
         .routes(routes!(remove_attachment))
 }
+
+/// Longer-timeout item routes mounted under `/groups/{group_id}` alongside
+/// uploads so solution generation has room for multimodal model inference.
+pub fn upload_router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new()
+        .routes(routes!(generate_item_solution).layer(rate_limit::content_creation()))
+}
