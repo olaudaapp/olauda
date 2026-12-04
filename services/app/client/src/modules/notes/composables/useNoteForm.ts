@@ -278,6 +278,11 @@ export function useNoteForm(
     const added = await uploadFiles(files, {
       held: formFiles.value,
       noteId: initial?.id,
+      onFileUpdated: (reverted) => {
+        formFiles.value = formFiles.value.map((file) =>
+          file.id === reverted.id ? reverted : file,
+        );
+      },
     });
     formFiles.value = [...formFiles.value, ...added];
   }

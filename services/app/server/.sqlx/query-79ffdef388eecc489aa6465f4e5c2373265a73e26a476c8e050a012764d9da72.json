@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT group_type AS \"group_type: GroupType\", dalton_enabled, schedule_config\n           FROM groups WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "group_type: GroupType",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "group_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "dalton_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "dalton_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "schedule_config",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "schedule_config"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "79ffdef388eecc489aa6465f4e5c2373265a73e26a476c8e050a012764d9da72"
+}

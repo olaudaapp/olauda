@@ -3669,6 +3669,7 @@
           "MUTED_IN_GROUP",
           "FILE_TOO_LARGE",
           "UNSUPPORTED_FILE",
+          "MEDIA_BLOCKED",
           "UPLOAD_UNAVAILABLE",
           "UPLOAD_QUOTA_EXCEEDED",
           "DUPLICATE_ITEM",
@@ -3681,6 +3682,8 @@
           "HETZNER_SERVER_NOT_FOUND",
           "HETZNER_UNREACHABLE",
           "HOLIDAYS_UNREACHABLE",
+          "GEMINI_NOT_CONFIGURED",
+          "GEMINI_UNREACHABLE",
           "CLIENT_OUTDATED"
         ]
       },

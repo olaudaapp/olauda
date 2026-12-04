@@ -17,7 +17,9 @@
   "actions": {
     "create": "Neue Ankündigung",
     "acknowledge": "Verstanden",
-    "dismiss_all": "Alle ausblenden"
+    "dismiss_all": "Alle ausblenden",
+    "mark_important": "Als wichtig markieren",
+    "open_schedule": "Zum Stundenplan"
   },
   "errors": {
     "text_missing": "Gib die Ankündigung ein.",
@@ -27,5 +29,9 @@
   },
   "success": {
     "publish": "Ankündigung veröffentlicht."
+  },
+  "suggestions": {
+    "important": "Das klingt dringend. Markiere die Ankündigung als wichtig, damit sie niemand übersieht.",
+    "schedule_change": "Das klingt nach Ausfall oder Raumänderung. Trag es besser als Planänderung ein."
   }
 }

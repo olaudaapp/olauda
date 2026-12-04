@@ -60,6 +60,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/admin/announcements/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["suggest_announcement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/admin/announcements/{id}": {
         parameters: {
             query?: never;
@@ -2071,6 +2089,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/items/uploads/{id}/revert-rotation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restores an auto-rotated attachment image to the orientation it was
+         *     uploaded in.
+         */
+        post: operations["revert_attachment_rotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/admin/schedule/import-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reads a photo or screenshot of a timetable with `gemini-4-hydrogen` and
+         *     returns matched lessons ready for review in the schedule editor.
+         */
+        post: operations["import_schedule_image"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/uploads/group-avatar": {
         parameters: {
             query?: never;
@@ -2362,6 +2424,19 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             read: boolean;
+        };
+        AnnouncementSuggestionDto: {
+            /** @description Whether the announcement sounds urgent enough to mark as important. */
+            suggestImportant: boolean;
+            /**
+             * @description Whether the announcement describes a weekday lesson cancellation or room
+             *     change that can be recorded in the schedule instead.
+             */
+            suggestScheduleChange: boolean;
+        };
+        AnnouncementSuggestionRequestDto: {
+            content: string;
+            important?: boolean;
         };
         AnswerHomeworkQuestionDto: {
             /** Format: uuid */
@@ -2673,7 +2748,7 @@ export interface components {
          * @description Every reason a client may tell apart and act on.
          * @enum {string}
          */
-        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "CLIENT_OUTDATED";
+        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "MEDIA_BLOCKED" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "GEMINI_NOT_CONFIGURED" | "GEMINI_UNREACHABLE" | "CLIENT_OUTDATED";
         /**
          * @description What changed. Events carry no content: a client reloads what shows the
          *     change through the regular endpoints, which authorize every read, so an
@@ -2996,6 +3071,45 @@ export interface components {
             width?: number | null;
             /** Format: int32 */
             height?: number | null;
+        };
+        /**
+         * @description One lesson extracted from an uploaded timetable image, ready to load into
+         *     the schedule editor draft for review.
+         */
+        ImportedLessonDto: {
+            /** Format: int32 */
+            day: number;
+            /** Format: int32 */
+            slot: number;
+            /** Format: int32 */
+            duration: number;
+            room?: string | null;
+            /** Format: uuid */
+            subjectId?: string | null;
+            subjectName?: string | null;
+            /** Format: uuid */
+            courseId?: string | null;
+            courseName?: string | null;
+            isDalton: boolean;
+        };
+        ImportedScheduleDto: {
+            lessons: components["schemas"]["ImportedLessonDto"][];
+            /**
+             * @description Subject labels spotted in the image that did not match any subject in
+             *     the group yet.
+             */
+            unmatchedSubjects: string[];
+            /**
+             * @description Number of lessons omitted because their subject did not match any
+             *     subject in the group.
+             */
+            skippedLessons: number;
+            /**
+             * Format: int32
+             * @description Set when the imported timetable uses more periods per day than the
+             *     group's current configuration.
+             */
+            suggestedTotalSlots?: number | null;
         };
         InitializeResult: {
             protocolVersion: string;
@@ -3375,6 +3489,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             reportType: string;
+            /** @description Filed by automated media screening rather than a member. */
+            automatic: boolean;
             reason?: string | null;
             /** Format: uuid */
             reportedBy?: string | null;
@@ -3823,6 +3939,7 @@ export interface components {
         UploadDto: components["schemas"]["FileDto"] & {
             /** Format: uuid */
             id: string;
+            scan: components["schemas"]["UploadScanDto"];
         };
         /** @description The multipart form every upload sends: the file in a field named `file`. */
         UploadForm: {
@@ -3843,6 +3960,20 @@ export interface components {
             maxImageDimension: number;
             attachmentsPerTask: components["schemas"]["TaskAttachmentQuotaDto"][];
             attachmentsPerNote: components["schemas"]["AttachmentQuota"];
+        };
+        /** @description Feedback from automated upload screening, shown to the uploader as toasts. */
+        UploadScanDto: {
+            /**
+             * Format: int16
+             * @description Clockwise degrees (`90`, `180`, or `270`) automatically applied to
+             *     straighten a sideways photo; the uploader can revert it via the revert
+             *     endpoint.
+             */
+            rotatedBy?: number | null;
+            /** @description The file scored poorly on readability or sharpness. */
+            lowLegibility: boolean;
+            /** @description The file looks unrelated to any school task. */
+            offTopic: boolean;
         };
         UserMembershipDto: {
             /** Format: uuid */
@@ -3962,6 +4093,8 @@ export type AdminTopic = components['schemas']['AdminTopic'];
 export type AdminUserDto = components['schemas']['AdminUserDto'];
 export type AdminUserTopic = components['schemas']['AdminUserTopic'];
 export type AnnouncementDto = components['schemas']['AnnouncementDto'];
+export type AnnouncementSuggestionDto = components['schemas']['AnnouncementSuggestionDto'];
+export type AnnouncementSuggestionRequestDto = components['schemas']['AnnouncementSuggestionRequestDto'];
 export type AnswerHomeworkQuestionDto = components['schemas']['AnswerHomeworkQuestionDto'];
 export type AppConfigDto = components['schemas']['AppConfigDto'];
 export type ArchiveCheckedTasks = components['schemas']['ArchiveCheckedTasks'];
@@ -4030,6 +4163,8 @@ export type HomePreferencesDto = components['schemas']['HomePreferencesDto'];
 export type HomeworkAnswer = components['schemas']['HomeworkAnswer'];
 export type HomeworkQuestionDto = components['schemas']['HomeworkQuestionDto'];
 export type ImageDto = components['schemas']['ImageDto'];
+export type ImportedLessonDto = components['schemas']['ImportedLessonDto'];
+export type ImportedScheduleDto = components['schemas']['ImportedScheduleDto'];
 export type InitializeResult = components['schemas']['InitializeResult'];
 export type InviteAcceptedDto = components['schemas']['InviteAcceptedDto'];
 export type InviteCreatedDto = components['schemas']['InviteCreatedDto'];
@@ -4124,6 +4259,7 @@ export type UpdateSubjectDto = components['schemas']['UpdateSubjectDto'];
 export type UploadDto = components['schemas']['UploadDto'];
 export type UploadForm = components['schemas']['UploadForm'];
 export type UploadLimitsDto = components['schemas']['UploadLimitsDto'];
+export type UploadScanDto = components['schemas']['UploadScanDto'];
 export type UserMembershipDto = components['schemas']['UserMembershipDto'];
 export type VisibilityDto = components['schemas']['VisibilityDto'];
 export type VisibilityStatus = components['schemas']['VisibilityStatus'];
@@ -4220,6 +4356,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnnouncementDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    suggest_announcement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementSuggestionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnouncementSuggestionDto"];
                 };
             };
             /** @description The request failed */
@@ -8606,6 +8777,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UploadDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    revert_attachment_rotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    import_schedule_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedScheduleDto"];
                 };
             };
             /** @description The request failed */

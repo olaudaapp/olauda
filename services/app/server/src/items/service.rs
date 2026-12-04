@@ -1,13 +1,14 @@
 use crate::{
     common::{
-        cloudinary::Cloudinary, content_actor::ContentActor, names::DisplayName, text::DisplayText,
-        wakeup::Wakeup,
+        cloudinary::Cloudinary, content_actor::ContentActor, gemini::Gemini, names::DisplayName,
+        text::DisplayText, wakeup::Wakeup,
     },
     error::{AppError, AppResult},
     items::{
         attachments::{self, AttachmentDto},
         category::{ItemCategory, ItemType},
         dto::{CreateItemDto, ItemDto, ItemListDto, UpdateItemDto},
+        duplicates::{self, CandidateTask, DraftTask},
         subject::resolve_subject,
     },
     realtime::event::{AdminTopic, GroupTopic, Notice, publish},
@@ -90,6 +91,7 @@ impl ItemRow {
 pub struct ItemsService {
     db: PgPool,
     cloudinary: Cloudinary,
+    gemini: Gemini,
     conversions: Wakeup,
     asset_sweep: Wakeup,
 }
@@ -99,6 +101,7 @@ impl ItemsService {
         Self {
             db: s.db.clone(),
             cloudinary: s.cloudinary.clone(),
+            gemini: s.gemini.clone(),
             conversions: s.conversions.clone(),
             asset_sweep: s.asset_sweep.clone(),
         }
@@ -342,8 +345,11 @@ impl ItemsService {
 
         // Assignments with different types (e.g. homework vs Dalton) are distinct,
         // whereas two exams for the same subject on the same day always warn.
+        // When Gemini is configured, semantic duplicate screening refines this:
+        // high-confidence non-duplicates override SQL false positives, while
+        // high-confidence matches across nearby dates or wording catch misses.
         if !dto.confirm_duplicate {
-            let duplicate = sqlx::query_scalar!(
+            let sql_duplicate = sqlx::query_scalar!(
                 r#"SELECT i.id FROM items i
                    JOIN groups g ON g.id = i.tenant_id
                    WHERE i.tenant_id = $1
@@ -365,7 +371,84 @@ impl ItemsService {
             .fetch_optional(&self.db)
             .await?;
 
-            if let Some(duplicate_id) = duplicate {
+            let duplicate_id = if self.gemini.is_configured() {
+                let candidate_rows = sqlx::query!(
+                    r#"SELECT i.id, i.category AS "category: ItemCategory",
+                              i.type AS "type: ItemType", i.title,
+                              COALESCE(s.name, i.custom_subject) AS "subject_name!",
+                              c.name AS "course_name?",
+                              COALESCE(i.description, '') AS "description!",
+                              i.due_date AS "due_date!"
+                       FROM items i
+                       LEFT JOIN subjects s ON s.id = i.subject_id
+                       LEFT JOIN courses c ON c.id = i.course_id
+                       WHERE i.tenant_id = $1
+                         AND i.category = $2
+                         AND (
+                             ($4::uuid IS NOT NULL AND i.id = $4)
+                             OR (i.due_date >= $3::timestamptz - interval '14 days'
+                                 AND i.due_date <= $3::timestamptz + interval '14 days')
+                         )
+                       ORDER BY COALESCE(i.id = $4, false) DESC,
+                                abs(extract(epoch FROM (i.due_date - $3::timestamptz))) ASC
+                       LIMIT 30"#,
+                    tenant_id,
+                    dto.category.as_str(),
+                    due_date,
+                    sql_duplicate
+                )
+                .fetch_all(&self.db)
+                .await?;
+
+                let candidates: Vec<CandidateTask> = candidate_rows
+                    .into_iter()
+                    .map(|r| CandidateTask {
+                        id: r.id,
+                        category: r.category,
+                        item_type: r.r#type,
+                        title: r.title,
+                        subject_name: r.subject_name,
+                        course_name: r.course_name,
+                        description: r.description,
+                        due_date: r.due_date,
+                    })
+                    .collect();
+
+                let draft_subject_name = match subject.subject_id() {
+                    Some(subject_id) => sqlx::query_scalar!(
+                        r#"SELECT name FROM subjects WHERE id = $1"#,
+                        subject_id
+                    )
+                    .fetch_optional(&self.db)
+                    .await?
+                    .unwrap_or_default(),
+                    None => subject.custom_name().unwrap_or_default().to_owned(),
+                };
+                let draft_course_name = match subject.course_id() {
+                    Some(course_id) => {
+                        sqlx::query_scalar!(r#"SELECT name FROM courses WHERE id = $1"#, course_id)
+                            .fetch_optional(&self.db)
+                            .await?
+                    }
+                    None => None,
+                };
+
+                let draft = DraftTask {
+                    category: dto.category,
+                    item_type: dto.r#type,
+                    title: title.as_str(),
+                    subject_name: &draft_subject_name,
+                    course_name: draft_course_name.as_deref(),
+                    description: &description,
+                    due_date,
+                };
+
+                duplicates::find_duplicate(&self.gemini, &draft, &candidates, sql_duplicate).await
+            } else {
+                sql_duplicate
+            };
+
+            if let Some(duplicate_id) = duplicate_id {
                 let duplicate = self
                     .get_item_by_id(tenant_id, actor.user_id, duplicate_id, false)
                     .await?;

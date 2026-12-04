@@ -189,7 +189,8 @@
     "show_all": "Alle Aufgaben anzeigen",
     "show_dalton": "Daltonaufgaben anzeigen",
     "view_existing": "Vorhandene anzeigen",
-    "create_anyway": "Trotzdem erstellen"
+    "create_anyway": "Trotzdem erstellen",
+    "revert_rotation": "Zurückdrehen"
   },
   "dalton_lesson": {
     "title": "Daltonauftrag finden",
@@ -227,10 +228,16 @@
     "own_quota_exceeded": "Zu viele Dateien. Du kannst dieser Aufgabe noch {remaining} hinzufügen, höchstens {max}. Es wurde nichts hochgeladen.",
     "task_quota_reached": "Diese Aufgabe hat schon die maximale Anzahl von {max} Dateien.",
     "task_quota_exceeded": "Zu viele Dateien. Diese Aufgabe hat noch Platz für {remaining}, höchstens {max}. Es wurde nichts hochgeladen.",
-    "category_quota_exceeded": "Aufgaben dieser Kategorie können höchstens {max} Dateien haben. Entferne die überzähligen."
+    "category_quota_exceeded": "Aufgaben dieser Kategorie können höchstens {max} Dateien haben. Entferne die überzähligen.",
+    "revert_rotation": "Die Drehung konnte nicht rückgängig gemacht werden."
   },
   "success": {
     "create": "Aufgabe hinzugefügt.",
     "report": "Aufgabe gemeldet."
+  },
+  "notices": {
+    "image_rotated": "Das Bild wurde automatisch gedreht.",
+    "low_legibility": "Dieses Bild ist schwer lesbar. Lade möglichst klare Fotos hoch.",
+    "off_topic": "Diese Datei wirkt nicht wie Material zur Aufgabe. Lade nur Dateien hoch, die zur Aufgabe gehören."
   }
 }

@@ -57,7 +57,8 @@
     "rate_limited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
     "too_many_uploads": "Se subieron demasiados archivos. Inténtalo más tarde.",
     "copy_link": "No se pudo copiar el enlace.",
-    "check_connection": "Revisa tu conexión e inténtalo de nuevo."
+    "check_connection": "Revisa tu conexión e inténtalo de nuevo.",
+    "media_blocked": "Este archivo no se puede subir porque incumple las normas de contenido."
   },
   "success": {
     "copy_link": "Enlace copiado."

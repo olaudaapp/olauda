@@ -189,7 +189,8 @@
     "show_all": "Tüm görevleri göster",
     "show_dalton": "Dalton görevlerini göster",
     "view_existing": "Mevcut görevi görüntüle",
-    "create_anyway": "Yine de oluştur"
+    "create_anyway": "Yine de oluştur",
+    "revert_rotation": "Geri al"
   },
   "dalton_lesson": {
     "title": "Dalton ödevi bul",
@@ -227,10 +228,16 @@
     "own_quota_exceeded": "Çok fazla dosya. Bu göreve en fazla {max} olacak şekilde {remaining} dosya daha ekleyebilirsin. Hiçbir şey yüklenmedi.",
     "task_quota_reached": "Bu görev zaten {max} dosya sınırına ulaştı.",
     "task_quota_exceeded": "Çok fazla dosya. Bu görevde en fazla {max} olacak şekilde {remaining} dosya için daha yer var. Hiçbir şey yüklenmedi.",
-    "category_quota_exceeded": "Bu kategorideki görevlerde en fazla {max} dosya bulunabilir. Fazla olanları kaldır."
+    "category_quota_exceeded": "Bu kategorideki görevlerde en fazla {max} dosya bulunabilir. Fazla olanları kaldır.",
+    "revert_rotation": "Döndürme geri alınamadı."
   },
   "success": {
     "create": "Görev eklendi.",
     "report": "Görev bildirildi."
+  },
+  "notices": {
+    "image_rotated": "Görsel dik durması için döndürüldü.",
+    "low_legibility": "Bu görsel zor okunuyor. Herkesin okuyabilmesi için net fotoğraflar yükle.",
+    "off_topic": "Bu dosya görevle ilgili görünmüyor. Yalnızca görevle ilgili dosyalar yükle."
   }
 }

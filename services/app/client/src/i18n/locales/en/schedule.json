@@ -148,7 +148,8 @@
     "earlier": "5 Minutes Earlier",
     "later": "5 Minutes Later",
     "fewer_periods": "One Period Fewer",
-    "more_periods": "One Period More"
+    "more_periods": "One Period More",
+    "import_image": "Import from Image"
   },
   "errors": {
     "load": "Couldn’t load the schedule.",
@@ -156,6 +157,20 @@
     "load_holidays": "Couldn’t load the holidays.",
     "save": "Couldn’t save the schedule. No changes were applied.",
     "save_change": "Couldn’t save the change.",
-    "delete_change": "Couldn’t delete the change."
+    "delete_change": "Couldn’t delete the change.",
+    "import_image": "Couldn’t read the schedule from the image.",
+    "import_unsupported": "Select an image of the schedule.",
+    "import_unavailable": "Importing a schedule from an image isn’t available right now."
+  },
+  "import": {
+    "reading": "Reading schedule from image",
+    "empty": "No lessons could be matched from the image.",
+    "unmatched_only": "No subjects in the image matched the group’s subjects: {subjects}.",
+    "loaded": "{count} lesson loaded into the editor. | {count} lessons loaded into the editor.",
+    "loaded_with_unmatched": "{count} lesson loaded. Unmatched subjects: {subjects}. | {count} lessons loaded. Unmatched subjects: {subjects}.",
+    "confirm_replace": {
+      "title": "Replace Current Schedule?",
+      "description": "The lessons currently in the editor are replaced with the ones from the image. Nothing is saved until you save your changes."
+    }
   }
 }

@@ -148,7 +148,8 @@
     "earlier": "5 minutos antes",
     "later": "5 minutos después",
     "fewer_periods": "Una hora menos",
-    "more_periods": "Una hora más"
+    "more_periods": "Una hora más",
+    "import_image": "Importar desde imagen"
   },
   "errors": {
     "load": "No se pudo cargar el horario.",
@@ -156,6 +157,20 @@
     "load_holidays": "No se pudieron cargar las vacaciones.",
     "save": "No se pudo guardar el horario. No se aplicó ningún cambio.",
     "save_change": "No se pudo guardar el cambio.",
-    "delete_change": "No se pudo eliminar el cambio."
+    "delete_change": "No se pudo eliminar el cambio.",
+    "import_image": "No se pudo leer el horario de la imagen.",
+    "import_unsupported": "Selecciona una imagen del horario.",
+    "import_unavailable": "La importación desde una imagen no está disponible en este momento."
+  },
+  "import": {
+    "reading": "Leyendo horario de la imagen",
+    "empty": "No se pudo reconocer ninguna clase en la imagen.",
+    "unmatched_only": "Ninguna materia de la imagen coincide con las materias del grupo: {subjects}.",
+    "loaded": "Se cargó {count} clase en el editor. | Se cargaron {count} clases en el editor.",
+    "loaded_with_unmatched": "Se cargó {count} clase. Materias sin coincidencia: {subjects}. | Se cargaron {count} clases. Materias sin coincidencia: {subjects}.",
+    "confirm_replace": {
+      "title": "¿Reemplazar horario actual?",
+      "description": "Las clases del editor se reemplazan por las de la imagen. Nada se guarda hasta que guardes los cambios."
+    }
   }
 }

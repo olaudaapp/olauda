@@ -57,7 +57,8 @@
     "rate_limited": "Zu viele Versuche. Warte kurz und versuche es dann erneut.",
     "too_many_uploads": "Zu viele Dateien hochgeladen. Versuche es später erneut.",
     "copy_link": "Der Link konnte nicht kopiert werden.",
-    "check_connection": "Prüfe deine Verbindung und versuche es erneut."
+    "check_connection": "Prüfe deine Verbindung und versuche es erneut.",
+    "media_blocked": "Diese Datei kann nicht hochgeladen werden, weil sie gegen die Richtlinien verstößt."
   },
   "success": {
     "copy_link": "Link kopiert."

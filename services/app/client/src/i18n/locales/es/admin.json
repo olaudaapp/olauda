@@ -244,7 +244,10 @@
       "load": "No se pudieron cargar los reportes.",
       "delete": "No se pudo eliminar el reporte."
     },
-    "description": "Revisar contenido reportado"
+    "description": "Revisar contenido reportado",
+    "automatic": "Automático",
+    "automatic_from": "Reporte automático · {date}",
+    "media": "Archivo subido"
   },
   "log": {
     "title": "Registro",

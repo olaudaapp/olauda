@@ -189,7 +189,8 @@
     "show_all": "Show All Tasks",
     "show_dalton": "Show Dalton Tasks",
     "view_existing": "View Existing",
-    "create_anyway": "Create Anyway"
+    "create_anyway": "Create Anyway",
+    "revert_rotation": "Revert"
   },
   "dalton_lesson": {
     "title": "Find Dalton Assignment",
@@ -227,10 +228,16 @@
     "own_quota_exceeded": "Too many files. You can add {remaining} more to this task, up to {max}. Nothing was uploaded.",
     "task_quota_reached": "This task already has the maximum of {max} files.",
     "task_quota_exceeded": "Too many files. This task has room for {remaining} more, up to {max}. Nothing was uploaded.",
-    "category_quota_exceeded": "Tasks of this category can have at most {max} files. Remove the extra ones."
+    "category_quota_exceeded": "Tasks of this category can have at most {max} files. Remove the extra ones.",
+    "revert_rotation": "Couldn’t revert the rotation."
   },
   "success": {
     "create": "Task added.",
     "report": "Task reported."
+  },
+  "notices": {
+    "image_rotated": "The image was rotated to make it upright.",
+    "low_legibility": "This image is hard to read. Upload clear pictures so everyone can read them.",
+    "off_topic": "This file doesn’t look related to the task. Only upload files that belong to the task."
   }
 }

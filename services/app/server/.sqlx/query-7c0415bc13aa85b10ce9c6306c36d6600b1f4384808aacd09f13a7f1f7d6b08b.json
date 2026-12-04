@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO assets\n                   (public_id, resource_type, purpose, format, original_name, byte_size,\n                    width, height, uploaded_by)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)\n               RETURNING id",
+  "query": "INSERT INTO assets\n                   (public_id, resource_type, purpose, format, original_name, byte_size,\n                    width, height, uploaded_by, auto_rotation)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)\n               RETURNING id",
   "describe": {
     "columns": [
       {
@@ -25,12 +25,13 @@
         "Int8",
         "Int4",
         "Int4",
-        "Uuid"
+        "Uuid",
+        "Int2"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "6ac079dd8caa81c4e0ba71b87502df416da23837e59f34459c1dc4fcb21f6720"
+  "hash": "7c0415bc13aa85b10ce9c6306c36d6600b1f4384808aacd09f13a7f1f7d6b08b"
 }

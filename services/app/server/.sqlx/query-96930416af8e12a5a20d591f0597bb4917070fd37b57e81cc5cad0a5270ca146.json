@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS(\n                   SELECT 1 FROM item_attachments ia\n                   JOIN items i ON i.id = ia.item_id\n                   WHERE ia.asset_id = $1 AND i.tenant_id = $2\n               ) AS \"attached!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "attached!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "96930416af8e12a5a20d591f0597bb4917070fd37b57e81cc5cad0a5270ca146"
+}

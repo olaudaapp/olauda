@@ -3,6 +3,7 @@ import type {
   AttachmentDto,
   FileDto,
   GroupAvatarUploadDto,
+  ImportedScheduleDto,
   PdfDto,
   UploadDto,
   UploadLimitsDto,
@@ -48,6 +49,33 @@ export function uploadGroupAvatar(image: Blob): Promise<GroupAvatarUpload> {
     api.POST('/uploads/group-avatar', {
       body: { file: image },
       bodySerializer: (body) => fileForm(body, 'avatar'),
+    }),
+  );
+}
+
+/** Reverts automatic rotation applied to an uploaded image. */
+export function revertUploadRotation(
+  groupId: string,
+  uploadId: string,
+): Promise<Upload> {
+  return unwrap(
+    api.POST('/groups/{group_id}/items/uploads/{id}/revert-rotation', {
+      params: { path: { group_id: groupId, id: uploadId } },
+    }),
+  );
+}
+
+/** Extracts weekly timetable lessons from a photo or screenshot of a schedule. */
+export function importScheduleFromImage(
+  groupId: string,
+  image: Blob,
+  name = 'timetable',
+): Promise<ImportedScheduleDto> {
+  return unwrap(
+    api.POST('/groups/{group_id}/admin/schedule/import-image', {
+      params: { path: { group_id: groupId } },
+      body: { file: image },
+      bodySerializer: (body) => fileForm(body, name),
     }),
   );
 }

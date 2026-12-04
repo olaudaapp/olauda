@@ -17,7 +17,9 @@
   "actions": {
     "create": "Nuevo anuncio",
     "acknowledge": "Entendido",
-    "dismiss_all": "Ocultar todos"
+    "dismiss_all": "Ocultar todos",
+    "mark_important": "Marcar importante",
+    "open_schedule": "Ir al horario"
   },
   "errors": {
     "text_missing": "Ingresa el anuncio.",
@@ -27,5 +29,9 @@
   },
   "success": {
     "publish": "Anuncio publicado."
+  },
+  "suggestions": {
+    "important": "Esto parece urgente. Márcalo como importante para que nadie se lo pierda.",
+    "schedule_change": "Esto parece una cancelación o cambio de aula. Agrégalo mejor como cambio de horario."
   }
 }

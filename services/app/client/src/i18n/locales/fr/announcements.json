@@ -17,7 +17,9 @@
   "actions": {
     "create": "Nouvelle annonce",
     "acknowledge": "Compris",
-    "dismiss_all": "Tout masquer"
+    "dismiss_all": "Tout masquer",
+    "mark_important": "Marquer importante",
+    "open_schedule": "Ouvrir l’horaire"
   },
   "errors": {
     "text_missing": "Entre l’annonce.",
@@ -27,5 +29,9 @@
   },
   "success": {
     "publish": "Annonce publiée."
+  },
+  "suggestions": {
+    "important": "Cela semble urgent. Marque l’annonce comme importante pour que personne ne la manque.",
+    "schedule_change": "Cela ressemble à une annulation ou à un changement de salle. Enregistre-le plutôt comme changement d’horaire."
   }
 }

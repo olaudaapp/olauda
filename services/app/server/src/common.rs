@@ -7,6 +7,7 @@ pub mod email;
 pub mod error_code;
 pub mod event_consumer;
 pub mod extractors;
+pub mod gemini;
 pub mod gotenberg;
 pub mod group_type;
 pub mod hetzner;

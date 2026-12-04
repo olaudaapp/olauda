@@ -17,7 +17,9 @@
   "actions": {
     "create": "New Announcement",
     "acknowledge": "Got It",
-    "dismiss_all": "Dismiss All"
+    "dismiss_all": "Dismiss All",
+    "mark_important": "Mark Important",
+    "open_schedule": "Open Schedule"
   },
   "errors": {
     "text_missing": "Enter the announcement.",
@@ -27,5 +29,9 @@
   },
   "success": {
     "publish": "Announcement published."
+  },
+  "suggestions": {
+    "important": "This sounds urgent. Mark it as important so nobody misses it.",
+    "schedule_change": "This looks like a lesson cancellation or room change. Enter it as a schedule change instead."
   }
 }

@@ -146,6 +146,57 @@
         }
       }
     },
+    "/groups/{group_id}/admin/announcements/suggestions": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "announcements"
+        ],
+        "operationId": "suggest_announcement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementSuggestionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnnouncementSuggestionDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/admin/announcements/{id}": {
       "parameters": [
         {
@@ -5898,6 +5949,111 @@
         }
       }
     },
+    "/groups/{group_id}/items/uploads/{id}/revert-rotation": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Restores an auto-rotated attachment image to the orientation it was\nuploaded in.",
+        "operationId": "revert_attachment_rotation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/admin/schedule/import-image": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "Reads a photo or screenshot of a timetable with `gemini-4-hydrogen` and\nreturns matched lessons ready for review in the schedule editor.",
+        "operationId": "import_schedule_image",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedScheduleDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/uploads/group-avatar": {
       "post": {
         "tags": [
@@ -6500,6 +6656,37 @@
             "format": "date-time"
           },
           "read": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AnnouncementSuggestionDto": {
+        "type": "object",
+        "required": [
+          "suggestImportant",
+          "suggestScheduleChange"
+        ],
+        "properties": {
+          "suggestImportant": {
+            "type": "boolean",
+            "description": "Whether the announcement sounds urgent enough to mark as important."
+          },
+          "suggestScheduleChange": {
+            "type": "boolean",
+            "description": "Whether the announcement describes a weekday lesson cancellation or room\nchange that can be recorded in the schedule instead."
+          }
+        }
+      },
+      "AnnouncementSuggestionRequestDto": {
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "important": {
             "type": "boolean"
           }
         }
@@ -7437,6 +7624,7 @@
           "MUTED_IN_GROUP",
           "FILE_TOO_LARGE",
           "UNSUPPORTED_FILE",
+          "MEDIA_BLOCKED",
           "UPLOAD_UNAVAILABLE",
           "UPLOAD_QUOTA_EXCEEDED",
           "DUPLICATE_ITEM",
@@ -7449,6 +7637,8 @@
           "HETZNER_SERVER_NOT_FOUND",
           "HETZNER_UNREACHABLE",
           "HOLIDAYS_UNREACHABLE",
+          "GEMINI_NOT_CONFIGURED",
+          "GEMINI_UNREACHABLE",
           "CLIENT_OUTDATED"
         ]
       },
@@ -8446,6 +8636,101 @@
               "null"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "ImportedLessonDto": {
+        "type": "object",
+        "description": "One lesson extracted from an uploaded timetable image, ready to load into\nthe schedule editor draft for review.",
+        "required": [
+          "day",
+          "slot",
+          "duration",
+          "isDalton"
+        ],
+        "properties": {
+          "day": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "slot": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "duration": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "subjectName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "courseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "courseName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isDalton": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ImportedScheduleDto": {
+        "type": "object",
+        "required": [
+          "lessons",
+          "unmatchedSubjects",
+          "skippedLessons"
+        ],
+        "properties": {
+          "lessons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportedLessonDto"
+            }
+          },
+          "unmatchedSubjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Subject labels spotted in the image that did not match any subject in\nthe group yet."
+          },
+          "skippedLessons": {
+            "type": "integer",
+            "description": "Number of lessons omitted because their subject did not match any\nsubject in the group.",
+            "minimum": 0
+          },
+          "suggestedTotalSlots": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Set when the imported timetable uses more periods per day than the\ngroup's current configuration."
           }
         }
       },
@@ -9556,6 +9841,7 @@
             "required": [
               "id",
               "reportType",
+              "automatic",
               "reportedAt",
               "itemAttachments",
               "contentDeleted"
@@ -9567,6 +9853,10 @@
               },
               "reportType": {
                 "type": "string"
+              },
+              "automatic": {
+                "type": "boolean",
+                "description": "Filed by automated media screening rather than a member."
               },
               "reason": {
                 "type": [
@@ -11053,12 +11343,16 @@
           {
             "type": "object",
             "required": [
-              "id"
+              "id",
+              "scan"
             ],
             "properties": {
               "id": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "scan": {
+                "$ref": "#/components/schemas/UploadScanDto"
               }
             }
           }
@@ -11107,6 +11401,32 @@
           },
           "attachmentsPerNote": {
             "$ref": "#/components/schemas/AttachmentQuota"
+          }
+        }
+      },
+      "UploadScanDto": {
+        "type": "object",
+        "description": "Feedback from automated upload screening, shown to the uploader as toasts.",
+        "required": [
+          "lowLegibility",
+          "offTopic"
+        ],
+        "properties": {
+          "rotatedBy": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int16",
+            "description": "Clockwise degrees (`90`, `180`, or `270`) automatically applied to\nstraighten a sideways photo; the uploader can revert it via the revert\nendpoint."
+          },
+          "lowLegibility": {
+            "type": "boolean",
+            "description": "The file scored poorly on readability or sharpness."
+          },
+          "offTopic": {
+            "type": "boolean",
+            "description": "The file looks unrelated to any school task."
           }
         }
       },

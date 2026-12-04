@@ -9,6 +9,7 @@ import {
   Library,
   Undo2,
   Redo2,
+  ImageUp,
 } from '@lucide/vue';
 import GroupSettingsScheduleEditor from './GroupSettingsScheduleEditor.vue';
 import GroupSettingsScheduleConfig from './GroupSettingsScheduleConfig.vue';
@@ -17,7 +18,9 @@ import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
 import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
+import { useScheduleImageImport } from '@/modules/groups/composables/useScheduleImageImport';
 import { useLessonSelection } from '@/modules/groups/composables/useLessonSelection';
+import { useToast } from '@/common/composables/useToast';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
@@ -55,6 +58,10 @@ const groupId = useGroupPageId();
 
 const { lessons, loadingLessons, savingScheduleConfig, saveScheduleBatch } =
   useGroupScheduleAdmin();
+const { importing: importingScheduleImage, importFromImage } =
+  useScheduleImageImport(groupId);
+const toast = useToast();
+const importedTotalSlots = ref<number | null>(null);
 
 const { activeGroupDaltonEnabled, checkPermission } = useGroups();
 const { subjects } = useSubjectAdmin();
@@ -127,6 +134,7 @@ function enterEditMode() {
 /** Lets the toolbar fold away before the editor gives way to the substitutions. */
 function leaveEditMode() {
   draftHistory.clear();
+  importedTotalSlots.value = null;
   showToolbar.value = false;
   leavingEditMode = setTimeout(() => {
     isEditMode.value = false;
@@ -157,8 +165,80 @@ async function cancelEditMode() {
 }
 
 async function handleSaveAll() {
-  if (await saveScheduleBatch(draftLessons.value, scheduleConfig.value)) {
+  const config: ScheduleConfig = importedTotalSlots.value
+    ? {
+        ...scheduleConfig.value,
+        totalSlots: Math.max(
+          scheduleConfig.value.totalSlots,
+          importedTotalSlots.value,
+        ),
+      }
+    : scheduleConfig.value;
+  if (await saveScheduleBatch(draftLessons.value, config)) {
     leaveEditMode();
+  }
+}
+
+async function handleImportFromImage() {
+  const result = await importFromImage();
+  if (!result) return;
+
+  if (result.lessons.length === 0) {
+    toast(
+      result.unmatchedSubjects.length > 0
+        ? t('schedule.import.unmatched_only', {
+            subjects: result.unmatchedSubjects.join(', '),
+          })
+        : t('schedule.import.empty'),
+    );
+    return;
+  }
+
+  const currentCount = isEditMode.value
+    ? draftLessons.value.length
+    : lessons.value.length;
+  if (currentCount > 0) {
+    const confirmed = await confirmModal.ask({
+      title: t('schedule.import.confirm_replace.title'),
+      content: t('schedule.import.confirm_replace.description'),
+      submitText: t('schedule.actions.import_image'),
+    });
+    if (!confirmed) return;
+  }
+
+  if (!isEditMode.value) {
+    enterEditMode();
+  }
+
+  draftLessons.value = result.lessons.map((lesson) => ({
+    id: draftId('les_import'),
+    day: lesson.day,
+    slot: lesson.slot,
+    duration: lesson.duration,
+    room: lesson.room ?? null,
+    subjectId: lesson.subjectId ?? null,
+    subjectName: lesson.subjectName ?? null,
+    courseId: lesson.courseId ?? null,
+    courseName: lesson.courseName ?? null,
+    isDalton: lesson.isDalton,
+  }));
+  importedTotalSlots.value = result.suggestedTotalSlots ?? null;
+  clearSelection();
+  draftHistory.commit();
+
+  if (result.unmatchedSubjects.length > 0) {
+    toast(
+      t(
+        'schedule.import.loaded_with_unmatched',
+        {
+          count: result.lessons.length,
+          subjects: result.unmatchedSubjects.join(', '),
+        },
+        result.lessons.length,
+      ),
+    );
+  } else {
+    toast(t('schedule.import.loaded', result.lessons.length));
   }
 }
 
@@ -520,7 +600,15 @@ function draftSubjectLesson(id: string): Lesson | null {
                 <BaseButton
                   v-if="canEditScheduleConfig"
                   variant="ghost"
-                  :disabled="isEditingConfig"
+                  :icon="ImageUp"
+                  :disabled="isEditingConfig || importingScheduleImage"
+                  @click="handleImportFromImage"
+                  >{{ t('schedule.actions.import_image') }}</BaseButton
+                >
+                <BaseButton
+                  v-if="canEditScheduleConfig"
+                  variant="ghost"
+                  :disabled="isEditingConfig || importingScheduleImage"
                   @click="enterEditMode"
                   >{{ t('common.actions.edit') }}</BaseButton
                 >
@@ -608,6 +696,18 @@ function draftSubjectLesson(id: string): Lesson | null {
                         :icon="Redo2"
                         :disabled="!canRedo"
                         @click="redo"
+                      />
+                    </BaseTooltip>
+
+                    <BaseTooltip
+                      :content="t('schedule.actions.import_image')"
+                      placement="bottom"
+                    >
+                      <BaseButton
+                        variant="ghost"
+                        :icon="ImageUp"
+                        :disabled="importingScheduleImage"
+                        @click="handleImportFromImage"
                       />
                     </BaseTooltip>
 

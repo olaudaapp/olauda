@@ -244,7 +244,10 @@
       "load": "Couldn’t load the reports.",
       "delete": "Couldn’t delete the report."
     },
-    "description": "Review reported content"
+    "description": "Review reported content",
+    "automatic": "Automatic",
+    "automatic_from": "Automatic report · {date}",
+    "media": "Uploaded media"
   },
   "log": {
     "title": "Log",

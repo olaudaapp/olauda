@@ -30,6 +30,9 @@ services:
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:?}
       # Only for the superadmins' email statistics.
       RESEND_API_KEY: ${RESEND_API_KEY:-}
+      # Optional: Gemini API for media checks, duplicate checks, announcement
+      # suggestions, and importing schedules from images.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       HETZNER_API_TOKEN: ${HETZNER_API_TOKEN:?}
       HETZNER_SERVER_ID: ${HETZNER_SERVER_ID:?}
       GOTENBERG_URL: http://olauda-gotenberg:3000

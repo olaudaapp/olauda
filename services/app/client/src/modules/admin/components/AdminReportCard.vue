@@ -29,11 +29,23 @@ const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
       <div
         class="text-on-ghost-muted text-base flex flex-wrap gap-x-1 items-center"
       >
+        <span v-if="report.automatic" class="text-accent font-semibold">{{
+          t('admin.reports.automatic')
+        }}</span>
+        <span v-if="report.automatic && report.contentDeleted">·</span>
         <span v-if="report.contentDeleted" class="text-danger font-bold">{{
           t('admin.reports.deleted')
         }}</span>
-        <template v-if="report.reportType === 'note'">
-          <span v-if="report.contentDeleted">·</span>
+        <template v-if="report.reportType === 'media'">
+          <span v-if="report.automatic || report.contentDeleted">·</span>
+          <span>{{ t('admin.reports.media') }}</span>
+          <template v-if="report.creatorEmail">
+            <span>·</span>
+            <span>{{ report.creatorEmail }}</span>
+          </template>
+        </template>
+        <template v-else-if="report.reportType === 'note'">
+          <span v-if="report.automatic || report.contentDeleted">·</span>
           <span>{{ t('admin.reports.note') }}</span>
           <span>·</span>
           <span>{{
@@ -45,7 +57,7 @@ const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
           </template>
         </template>
         <template v-else-if="report.itemCategory">
-          <span v-if="report.contentDeleted">·</span>
+          <span v-if="report.automatic || report.contentDeleted">·</span>
           <span>{{ getCategoryLabel(report.itemCategory) }}</span>
           <template v-if="report.itemType">
             <span>·</span>
@@ -77,10 +89,14 @@ const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
 
       <div class="text-sm text-on-ghost-muted">
         {{
-          t('admin.reports.from', {
-            email: report.reporterEmail,
-            date: fmtDate(report.reportedAt),
-          })
+          report.automatic
+            ? t('admin.reports.automatic_from', {
+                date: fmtDate(report.reportedAt),
+              })
+            : t('admin.reports.from', {
+                email: report.reporterEmail,
+                date: fmtDate(report.reportedAt),
+              })
         }}
       </div>
 

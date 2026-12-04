@@ -1,0 +1,105 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.category AS \"category: ItemCategory\",\n                              i.type AS \"type: ItemType\", i.title,\n                              COALESCE(s.name, i.custom_subject) AS \"subject_name!\",\n                              c.name AS \"course_name?\",\n                              COALESCE(i.description, '') AS \"description!\",\n                              i.due_date AS \"due_date!\"\n                       FROM items i\n                       LEFT JOIN subjects s ON s.id = i.subject_id\n                       LEFT JOIN courses c ON c.id = i.course_id\n                       WHERE i.tenant_id = $1\n                         AND i.category = $2\n                         AND (\n                             ($4::uuid IS NOT NULL AND i.id = $4)\n                             OR (i.due_date >= $3::timestamptz - interval '14 days'\n                                 AND i.due_date <= $3::timestamptz + interval '14 days')\n                         )\n                       ORDER BY COALESCE(i.id = $4, false) DESC,\n                                abs(extract(epoch FROM (i.due_date - $3::timestamptz))) ASC\n                       LIMIT 30",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "category: ItemCategory",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "type: ItemType",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "subject_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "course_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "courses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "description!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "due_date!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "due_date"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "f7dab0397457c650a05171a892828b84d93f2f7d07244e104bc51b1a9f7560ad"
+}
