@@ -41,9 +41,6 @@
   "course_notes": {
     "title": "Notes for {course}"
   },
-  "files": {
-    "count": "No files | {count} file | {count} files"
-  },
   "added_by": "Added by {name} · {date}",
   "empty": {
     "title": "No Notes",

@@ -4,11 +4,13 @@
   "schedule": {
     "next_lesson": "Prochaine heure de cours",
     "no_more_lessons": "Plus aucune heure de cours cette semaine.",
-    "no_changes": "Aucun changement d’horaire cette semaine.",
     "empty": "Ce groupe n’a pas encore d’emploi du temps."
   },
   "tasks": {
-    "empty": "Aucune tâche à venir."
+    "empty": {
+      "title": "Aucune tâche à venir",
+      "description": "Ajoute de nouvelles tâches ou repose-toi."
+    }
   },
   "suggestions": {
     "homework": {

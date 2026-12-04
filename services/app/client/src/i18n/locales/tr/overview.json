@@ -4,11 +4,13 @@
   "schedule": {
     "next_lesson": "Sonraki ders saati",
     "no_more_lessons": "Bu hafta başka ders saati yok.",
-    "no_changes": "Bu hafta program değişikliği yok.",
     "empty": "Bu grubun henüz bir ders programı yok."
   },
   "tasks": {
-    "empty": "Yaklaşan görev yok."
+    "empty": {
+      "title": "Yaklaşan görev yok",
+      "description": "Yeni görevler ekle ya da dinlen."
+    }
   },
   "suggestions": {
     "homework": {
