@@ -2,7 +2,7 @@ import { queryOptions, type InvalidateQueryFilters } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
-/** What the overview suggests in a group sits below its `suggestions` topic. */
+/** What home suggests in a group sits below its `suggestions` topic. */
 export const suggestionKeys = {
   all: (groupId: string) => groupKeys.topic(groupId, 'suggestions'),
   current: (groupId: string) =>

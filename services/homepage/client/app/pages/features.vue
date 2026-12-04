@@ -3,7 +3,7 @@ import {
   ArrowRight,
   Bot,
   CalendarDays,
-  Compass,
+  House,
   KeyRound,
   ListTodo,
   NotebookText,
@@ -27,7 +27,7 @@ useSeoMetaWithI18n({
 });
 
 const CHAPTERS = [
-  { id: 'overview', num: '01', icon: Compass },
+  { id: 'home', num: '01', icon: House },
   { id: 'tasks', num: '02', icon: ListTodo },
   { id: 'schedule', num: '03', icon: CalendarDays },
   { id: 'notes', num: '04', icon: NotebookText },

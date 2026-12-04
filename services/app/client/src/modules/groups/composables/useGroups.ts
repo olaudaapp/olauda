@@ -110,7 +110,7 @@ const contextGroupId = computed<string | null>(() => {
 /** Where to go when nothing more specific applies, e.g. after sign-in. */
 const homeRoute = computed<RouteLocationNamedRaw>(() =>
   contextGroupId.value
-    ? { name: 'group-overview', params: { groupId: contextGroupId.value } }
+    ? { name: 'group-home', params: { groupId: contextGroupId.value } }
     : { name: 'groups' },
 );
 

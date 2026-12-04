@@ -15,7 +15,7 @@ import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import {
   suggestionKeys,
   suggestionsQuery,
-} from '@/modules/overview/utils/suggestionQueries';
+} from '@/modules/home/utils/suggestionQueries';
 
 /** Asked a little late, so the server's clock has passed the moment too. */
 const RECHECK_DELAY_MS = 5_000;
@@ -89,7 +89,7 @@ export function useHomeworkQuestion() {
         queryClient.setQueryData(queryKey, context.previous);
       }
       toast.error(
-        apiErrorMessage(error, t('overview.errors.answer_homework_question')),
+        apiErrorMessage(error, t('home.errors.answer_homework_question')),
       );
     },
     // The member may have had another lesson to ask about.

@@ -137,7 +137,7 @@
         "tasks": {
           "kicker": "Aufgaben",
           "title": "Biologie-Prüfung — Genetik",
-          "meta": "Am Donnerstag · In der Übersicht angeheftet · Übungsblatt & Folien dabei.",
+          "meta": "Am Donnerstag · Auf Start angeheftet · Übungsblatt & Folien dabei.",
           "link": "Zeigt aktuelle Biologie-Notizen direkt unter der Prüfung",
           "detail": "Weil Aufgaben deinen Kurs kennen, blendet Olauda die neuesten Kursnotizen automatisch direkt in der Prüfungsansicht ein."
         },
@@ -420,10 +420,10 @@
     "lede": "Acht klar getrennte Bereiche für echte Klassen, Kurse und Schulwochen – ohne generisches Beiwerk.",
     "index_label": "Bereiche",
     "chapters": {
-      "overview": {
-        "label": "Übersicht",
+      "home": {
+        "label": "Start",
         "title": "Heute auf einen Blick, ohne fünf Tabs zu öffnen.",
-        "body": "Die Übersicht holt nach vorn, was gerade zählt: was als Nächstes ansteht, welche Stunde gleich beginnt und ob sich heute Räume geändert haben.",
+        "body": "Start holt nach vorn, was gerade zählt: was als Nächstes ansteht, welche Stunde gleich beginnt und ob sich heute Räume geändert haben.",
         "items": [
           {
             "title": "Nächste-Stunde-Karte",

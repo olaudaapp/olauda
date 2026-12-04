@@ -29,8 +29,8 @@
     "appearance": {
       "title": "Görünüm"
     },
-    "overview": {
-      "title": "Özet",
+    "home": {
+      "title": "Ana sayfa",
       "header": "Üst bilgi",
       "tagline": {
         "label": "Günün sözü",

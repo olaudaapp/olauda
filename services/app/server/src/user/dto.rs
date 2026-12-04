@@ -105,10 +105,14 @@ pub struct UpdatePreferencesDto {
     pub tasks: Option<TaskPreferencesDto>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule: Option<SchedulePreferencesDto>,
-    // Native apps built before the overview was renamed still send its old
-    // name; drop the alias once no served version predates the rename.
-    #[serde(skip_serializing_if = "Option::is_none", alias = "dashboard")]
-    pub overview: Option<OverviewPreferencesDto>,
+    // Native apps built before home was renamed still send its old names;
+    // drop each alias once no served version predates the rename.
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        alias = "overview",
+        alias = "dashboard"
+    )]
+    pub home: Option<HomePreferencesDto>,
 }
 
 /// When checked tasks leave the list for the archive. The task list query
@@ -154,7 +158,7 @@ pub struct SchedulePreferencesDto {
 
 #[derive(Debug, Default, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct OverviewPreferencesDto {
+pub struct HomePreferencesDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tagline: Option<bool>,
     /// Questions such as whether a lesson gave homework.
@@ -173,7 +177,7 @@ pub struct PreferencesDto {
     pub language: Option<Locale>,
     pub tasks: TaskPreferencesDto,
     pub schedule: SchedulePreferencesDto,
-    pub overview: OverviewPreferencesDto,
+    pub home: HomePreferencesDto,
     pub dismissed_notices: Vec<DismissibleNotice>,
 }
 
@@ -218,20 +222,22 @@ mod tests {
     }
 
     #[test]
-    fn overview_setting_is_kept_for_storage() {
-        let changed = serde_json::json!({ "overview": { "tagline": false } });
+    fn home_setting_is_kept_for_storage() {
+        let changed = serde_json::json!({ "home": { "tagline": false } });
         let dto: UpdatePreferencesDto = serde_json::from_value(changed).unwrap();
         let stored = serde_json::to_value(dto).unwrap();
-        assert_eq!(stored["overview"], serde_json::json!({ "tagline": false }));
+        assert_eq!(stored["home"], serde_json::json!({ "tagline": false }));
     }
 
     #[test]
-    fn overview_setting_under_its_old_name_is_stored_under_the_new_one() {
-        let changed = serde_json::json!({ "dashboard": { "tagline": false } });
-        let dto: UpdatePreferencesDto = serde_json::from_value(changed).unwrap();
-        let stored = serde_json::to_value(dto).unwrap();
-        assert_eq!(stored["overview"], serde_json::json!({ "tagline": false }));
-        assert!(stored.get("dashboard").is_none());
+    fn home_setting_under_its_old_names_is_stored_under_the_new_one() {
+        for old_name in ["overview", "dashboard"] {
+            let changed = serde_json::json!({ old_name: { "tagline": false } });
+            let dto: UpdatePreferencesDto = serde_json::from_value(changed).unwrap();
+            let stored = serde_json::to_value(dto).unwrap();
+            assert_eq!(stored["home"], serde_json::json!({ "tagline": false }));
+            assert!(stored.get(old_name).is_none());
+        }
     }
 
     #[test]

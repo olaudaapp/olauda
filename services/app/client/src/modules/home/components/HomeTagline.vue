@@ -19,12 +19,12 @@ const { daysToHolidays, isSettled } = useSchoolHolidayCountdown();
 const HOLIDAY_MARKER = '\u0000';
 const countsDownToHolidays = (index: number) =>
   i18n
-    .t(`overview.taglines.${index}`, { count: HOLIDAY_MARKER }, 2)
+    .t(`home.taglines.${index}`, { count: HOLIDAY_MARKER }, 2)
     .includes(HOLIDAY_MARKER);
 
 const displayQuote = computed(() => {
   if (!props.showQuote || randomIndex.value === null) return '';
-  const key = `overview.taglines.${randomIndex.value}`;
+  const key = `home.taglines.${randomIndex.value}`;
   const days = daysToHolidays.value;
   return days === null ? i18n.t(key) : i18n.t(key, days);
 });
@@ -43,7 +43,7 @@ const quoteGraphemes = computed(() =>
 // Picked once the holidays are known, so a countdown is only ever a choice
 // when it has a number to show.
 function pickTagline() {
-  const quotes = i18n.tm('overview.taglines');
+  const quotes = i18n.tm('home.taglines');
 
   const shownIndexes = Array.from(
     { length: quotes?.length ?? 0 },

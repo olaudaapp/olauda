@@ -2569,7 +2569,7 @@
         "tags": [
           "suggestions"
         ],
-        "summary": "What the overview suggests to the member just now.",
+        "summary": "What home suggests to the member just now.",
         "operationId": "get_suggestions",
         "responses": {
           "200": {
@@ -8343,6 +8343,24 @@
           }
         }
       },
+      "HomePreferencesDto": {
+        "type": "object",
+        "properties": {
+          "tagline": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "suggestions": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Questions such as whether a lesson gave homework."
+          }
+        }
+      },
       "HomeworkAnswer": {
         "type": "string",
         "description": "`dismissed` hides the question without counting as an answer. The names\nare stored.",
@@ -9261,24 +9279,6 @@
           "failure"
         ]
       },
-      "OverviewPreferencesDto": {
-        "type": "object",
-        "properties": {
-          "tagline": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "suggestions": {
-            "type": [
-              "boolean",
-              "null"
-            ],
-            "description": "Questions such as whether a lesson gave homework."
-          }
-        }
-      },
       "PageLoadDto": {
         "type": "object",
         "description": "What the user agent leaves out about the device the app was opened on.",
@@ -9467,8 +9467,8 @@
             "$ref": "#/components/schemas/SchedulePreferencesDto",
             "default": {}
           },
-          "overview": {
-            "$ref": "#/components/schemas/OverviewPreferencesDto",
+          "home": {
+            "$ref": "#/components/schemas/HomePreferencesDto",
             "default": {}
           },
           "dismissedNotices": {
@@ -10471,7 +10471,7 @@
       },
       "SuggestionsDto": {
         "type": "object",
-        "description": "What the overview suggests to the member just now.",
+        "description": "What home suggests to the member just now.",
         "required": [
           "recheckAt"
         ],
@@ -10992,10 +10992,10 @@
               }
             ]
           },
-          "overview": {
+          "home": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/OverviewPreferencesDto"
+                "$ref": "#/components/schemas/HomePreferencesDto"
               },
               {
                 "type": "null"
