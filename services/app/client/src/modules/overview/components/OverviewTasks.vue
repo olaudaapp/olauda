@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type Component, computed } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { CheckCircle2, ChevronRight } from '@lucide/vue';
@@ -40,6 +40,8 @@ const {
   toggleCheck,
   isPinned,
   triggerFileDrop,
+  canCreate,
+  openCreateForm,
 } = provideTasks({
   tab: 'all',
   showOldEntries: false,
@@ -146,18 +148,20 @@ const {
         >
           <CheckCircle2 :size="40" class="text-on-ghost-muted mb-4" />
           <h3>
-            {{ t('overview.tasks.empty') }}
+            {{ t('overview.tasks.empty.title') }}
           </h3>
-          <p class="mt-1! mb-0! max-w-96">Add new tasks or get some rest.</p>
-          <!-- flex-1 buttons share a line until their labels no longer fit; wrap-reverse
-               then stacks the primary action on top, matching the full page layout. -->
-          <BaseButton
-            form
-            variant="action"
-            class="mt-6"
-            @click="openCreateForm()"
-            >{{ t('tasks.actions.create') }}
-          </BaseButton>
+          <template v-if="canCreate">
+            <p class="mt-1! mb-0! max-w-96">
+              {{ t('overview.tasks.empty.description') }}
+            </p>
+            <BaseButton
+              form
+              variant="action"
+              class="mt-6"
+              @click="openCreateForm()"
+              >{{ t('tasks.actions.create') }}
+            </BaseButton>
+          </template>
         </div>
       </template>
     </div>

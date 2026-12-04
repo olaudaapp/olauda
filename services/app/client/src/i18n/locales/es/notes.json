@@ -41,9 +41,6 @@
   "course_notes": {
     "title": "Apuntes de {course}"
   },
-  "files": {
-    "count": "Sin archivos | {count} archivo | {count} archivos"
-  },
   "added_by": "Agregado por {name} · {date}",
   "empty": {
     "title": "Sin apuntes",

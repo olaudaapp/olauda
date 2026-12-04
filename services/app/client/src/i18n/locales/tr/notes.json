@@ -41,9 +41,6 @@
   "course_notes": {
     "title": "{course} notları"
   },
-  "files": {
-    "count": "Dosya yok | {count} dosya | {count} dosya"
-  },
   "added_by": "Ekleyen: {name} · {date}",
   "empty": {
     "title": "Not yok",

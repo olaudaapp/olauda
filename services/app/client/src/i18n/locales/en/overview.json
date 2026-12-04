@@ -4,11 +4,13 @@
   "schedule": {
     "next_lesson": "Next Lesson",
     "no_more_lessons": "No more lessons this week.",
-    "no_changes": "No schedule changes this week.",
     "empty": "This group has no schedule yet."
   },
   "tasks": {
-    "empty": "No upcoming tasks."
+    "empty": {
+      "title": "No Upcoming Tasks",
+      "description": "Add new tasks or get some rest."
+    }
   },
   "suggestions": {
     "homework": {
