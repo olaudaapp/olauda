@@ -36,10 +36,6 @@ export default defineNuxtConfig({
 
   i18n: {
     lazy: true,
-    bundle: {
-      runtimeOnly: true,
-      dropMessageCompiler: true,
-    },
     langDir: '../locales',
     defaultLocale: 'en',
     baseUrl: 'https://olauda.com',
