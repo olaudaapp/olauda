@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Paperclip } from '@lucide/vue';
-import { BULLET_MARKER } from '@/common/utils/bullets';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import TaskFileThumbnail from '@/modules/tasks/components/TaskFileThumbnail.vue';
@@ -45,68 +43,59 @@ const courseTag = computed(() =>
     : null,
 );
 
-const meta = computed(() =>
-  [
-    props.showShelf ? shelfTitle(props.note) : null,
-    props.note.topic,
-    props.showDay ? formatNoteDay(props.note) : null,
-  ]
-    .filter(Boolean)
-    .join(' • '),
+const subject = computed(() =>
+  props.showShelf ? shelfTitle(props.note) : null,
 );
 
-const excerpt = computed(() =>
-  props.note.excerpt.replace(BULLET_MARKER, '•').replace(/\s+/g, ' ').trim(),
-);
+/* Beside the subject the topic would crowd the line, so it yields. */
+const topic = computed(() => (props.showShelf ? null : props.note.topic));
+
+const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
 </script>
 
 <template>
   <RouterLink
     v-wave
     :to="noteRoute(groupId, note.id)"
-    class="flex items-start gap-3 rounded-none md:rounded-xl px-4 md:px-3 py-3 md:pt-2 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring"
+    class="grid grid-flow-col grid-cols-[minmax(0,1fr)] auto-cols-auto items-start gap-3 rounded-none md:rounded-xl px-4 md:px-3 py-3 md:pt-2 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring"
   >
-    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+    <div class="flex min-w-0 flex-col">
       <h3 class="truncate text-lg/6!" :title="note.title">{{ note.title }}</h3>
-      <p
-        v-if="excerpt"
-        class="m-0! line-clamp-2 break-words [overflow-wrap:anywhere] text-on-ghost-muted"
-      >
-        {{ excerpt }}
-      </p>
       <div
-        v-if="courseTag || meta || note.attachmentCount"
+        v-if="day || subject || courseTag || topic"
         class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-ghost-muted"
       >
-        <span
-          v-if="courseTag"
-          class="rounded-md px-1.5 py-px text-xs font-semibold"
-          :class="
-            isOwnCourse
-              ? 'bg-accent/15 text-accent'
-              : 'bg-ghost-hover text-on-ghost-muted'
-          "
-        >
+        <template v-if="day && !subject">
+          <span>{{ day }}</span>
+          <span v-if="courseTag || topic" aria-hidden="true">•</span>
+        </template>
+        <span v-if="subject">{{ subject }}</span>
+        <span v-if="courseTag" :class="isOwnCourse ? 'text-accent' : ''">
           {{ courseTag }}
         </span>
-        <span v-if="meta" class="min-w-0 truncate">{{ meta }}</span>
-        <span
-          v-if="note.attachmentCount"
-          class="flex items-center gap-0.5 tabular-nums"
-          :aria-label="t('notes.files.count', note.attachmentCount)"
-        >
-          <Paperclip :size="14" aria-hidden="true" />
-          {{ note.attachmentCount }}
-        </span>
+        <span v-if="topic" class="min-w-0 truncate">{{ topic }}</span>
+        <template v-if="day && subject">
+          <span aria-hidden="true">•</span>
+          <span>{{ day }}</span>
+        </template>
       </div>
     </div>
 
+    <!--
+      Grid, not flex: only grid sizes the column again once the row's height
+      is known, so the square cover can take the height of the text beside it.
+      The cover is absolute so the image's own size never widens the column.
+    -->
     <div
       v-if="note.cover"
-      class="relative size-16 shrink-0 overflow-hidden rounded-md mt-1 bg-ghost-hover"
+      class="relative aspect-square min-h-8 self-stretch overflow-hidden rounded-md mt-1 bg-ghost-hover"
       aria-hidden="true"
     >
-      <TaskFileThumbnail :file="note.cover" :show-badge="false" />
+      <TaskFileThumbnail
+        :file="note.cover"
+        :show-badge="false"
+        class="absolute! inset-0"
+      />
     </div>
   </RouterLink>
 </template>

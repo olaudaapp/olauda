@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { type Component, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { CheckCircle2, ChevronRight } from '@lucide/vue';
@@ -142,16 +142,22 @@ const {
 
         <div
           v-else-if="!loadingTasks && visibleTasks.length === 0"
-          class="text-center py-8 space-y-3"
+          class="py-4 text-center flex flex-col items-center justify-center"
         >
-          <div class="inline-flex p-3 rounded-full bg-success/10 text-success">
-            <CheckCircle2 class="size-10" />
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-on-ghost text-center">
-              {{ t('overview.tasks.empty') }}
-            </h3>
-          </div>
+          <CheckCircle2 :size="40" class="text-on-ghost-muted mb-4" />
+          <h3>
+            {{ t('overview.tasks.empty') }}
+          </h3>
+          <p class="mt-1! mb-0! max-w-96">Add new tasks or get some rest.</p>
+          <!-- flex-1 buttons share a line until their labels no longer fit; wrap-reverse
+               then stacks the primary action on top, matching the full page layout. -->
+          <BaseButton
+            form
+            variant="action"
+            class="mt-6"
+            @click="openCreateForm()"
+            >{{ t('tasks.actions.create') }}
+          </BaseButton>
         </div>
       </template>
     </div>

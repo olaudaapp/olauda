@@ -274,7 +274,7 @@ onMounted(() => {
         />
 
         <NoteShelfPreview
-          class="mt-4"
+          class="mt-16"
           :group-id="groupId"
           :subject-id="item.subjectId ?? null"
           :subject-name="item.subjectName"
