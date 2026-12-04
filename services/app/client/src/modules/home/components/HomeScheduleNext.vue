@@ -179,7 +179,7 @@ const isVisible = computed(
         })
       "
     >
-      {{ t('overview.schedule.next_lesson') }}
+      {{ t('home.schedule.next_lesson') }}
       <template v-if="hasLessons" #action>
         <div class="size-10 flex items-center justify-center">
           <ChevronRight :size="20" class="text-on-ghost-muted" />
@@ -230,7 +230,7 @@ const isVisible = computed(
       </div>
 
       <div v-else class="p-4 text-center text-xs text-on-ghost-muted">
-        {{ t('overview.schedule.no_more_lessons') }}
+        {{ t('home.schedule.no_more_lessons') }}
       </div>
     </div>
 
@@ -256,7 +256,7 @@ const isVisible = computed(
         "
         :icon="CalendarDays"
       >
-        <template #message>{{ t('overview.schedule.empty') }}</template>
+        <template #message>{{ t('home.schedule.empty') }}</template>
         <template #primary-action-label>{{
           t('schedule.actions.set_up')
         }}</template>

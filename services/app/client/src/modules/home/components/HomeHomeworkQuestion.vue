@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { X } from '@lucide/vue';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
 import { formatSubjectDisplay } from '@/modules/courses/utils/subjectLabels';
-import { useHomeworkQuestion } from '@/modules/overview/composables/useHomeworkQuestion';
+import { useHomeworkQuestion } from '@/modules/home/composables/useHomeworkQuestion';
 
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
@@ -48,10 +48,10 @@ const subject = computed(() => {
             class="col-start-1 row-start-1 ml-4 mb-4 mt-2 flex min-w-0 flex-col md:my-1 md:ml-3 md:mr-4"
           >
             <h4 :id="titleId">
-              {{ t('overview.suggestions.homework.title', { subject }) }}
+              {{ t('home.suggestions.homework.title', { subject }) }}
             </h4>
             <span class="text-base">
-              {{ t('overview.suggestions.homework.description') }}
+              {{ t('home.suggestions.homework.description') }}
             </span>
           </div>
 
@@ -64,13 +64,13 @@ const subject = computed(() => {
               full
               @click="addHomework"
             >
-              {{ t('overview.suggestions.homework.actions.new_homework') }}
+              {{ t('home.suggestions.homework.actions.new_homework') }}
             </BaseButton>
             <BaseButton surface full @click="answer('yes')">
-              {{ t('overview.suggestions.homework.actions.yes') }}
+              {{ t('home.suggestions.homework.actions.yes') }}
             </BaseButton>
             <BaseButton surface full @click="answer('no')">
-              {{ t('overview.suggestions.homework.actions.no') }}
+              {{ t('home.suggestions.homework.actions.no') }}
             </BaseButton>
           </div>
 
@@ -78,8 +78,8 @@ const subject = computed(() => {
             size="sm"
             :icon="X"
             class="col-start-2 row-start-1 md:col-start-3"
-            :aria-label="t('overview.suggestions.homework.actions.not_sure')"
-            :title="t('overview.suggestions.homework.actions.not_sure')"
+            :aria-label="t('home.suggestions.homework.actions.not_sure')"
+            :title="t('home.suggestions.homework.actions.not_sure')"
             @click="answer('dismissed')"
           />
         </section>

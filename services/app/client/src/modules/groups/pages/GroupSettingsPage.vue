@@ -40,7 +40,7 @@ const groupId = useGroupPageId();
 // Returning to a settings page would bounce between the two pages' back buttons.
 const { leave: leaveSettings, canReturn } = useReturnRoute(
   () => ({
-    name: 'group-overview',
+    name: 'group-home',
     params: { groupId },
   }),
   ['group-admin', 'account-settings'],

@@ -34,7 +34,7 @@ async function navigateToGroup(groupId: string) {
   navigatingGroupId.value = groupId;
 
   try {
-    await router.push({ name: 'group-overview', params: { groupId } });
+    await router.push({ name: 'group-home', params: { groupId } });
   } catch (err) {
     console.error('Navigation error:', err);
   } finally {

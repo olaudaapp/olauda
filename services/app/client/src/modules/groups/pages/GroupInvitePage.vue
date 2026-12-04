@@ -79,7 +79,7 @@ async function handleJoin() {
       clearPendingInvite();
       // The router sends a member who still has courses to pick to the setup.
       await router.push({
-        name: 'group-overview',
+        name: 'group-home',
         params: { groupId: res.groupId },
       });
     }
@@ -90,7 +90,7 @@ async function handleJoin() {
 
 async function openExistingGroup(groupId: string) {
   toast(t('groups.notices.already_member'));
-  await router.replace({ name: 'group-overview', params: { groupId } });
+  await router.replace({ name: 'group-home', params: { groupId } });
 }
 
 // The token is only persisted once the visitor chooses to sign in or sign up,

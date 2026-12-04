@@ -126,7 +126,7 @@ watchEffect(() => {
       <section class="flex flex-col max-md:-mx-6">
         <BaseList
           :to="{
-            name: 'group-overview',
+            name: 'group-home',
             params: { groupId: props.groupId },
           }"
         >

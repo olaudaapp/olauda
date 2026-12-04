@@ -9,7 +9,7 @@ use crate::{
 };
 use axum::{Json, extract::State, http::StatusCode};
 
-/// What the overview suggests to the member just now.
+/// What home suggests to the member just now.
 #[utoipa::path(
     get,
     path = "/suggestions",

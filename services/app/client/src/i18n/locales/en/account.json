@@ -29,8 +29,8 @@
     "appearance": {
       "title": "Appearance"
     },
-    "overview": {
-      "title": "Overview",
+    "home": {
+      "title": "Home",
       "header": "Header",
       "tagline": {
         "label": "Tagline",

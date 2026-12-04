@@ -29,8 +29,8 @@
     "appearance": {
       "title": "Apariencia"
     },
-    "overview": {
-      "title": "Resumen",
+    "home": {
+      "title": "Inicio",
       "header": "Encabezado",
       "tagline": {
         "label": "Frase",

@@ -148,11 +148,11 @@ const {
         >
           <CheckCircle2 :size="40" class="text-on-ghost-muted mb-4" />
           <h3>
-            {{ t('overview.tasks.empty.title') }}
+            {{ t('home.tasks.empty.title') }}
           </h3>
           <template v-if="canCreate">
             <p class="mt-1! mb-0! max-w-96">
-              {{ t('overview.tasks.empty.description') }}
+              {{ t('home.tasks.empty.description') }}
             </p>
             <BaseButton
               form

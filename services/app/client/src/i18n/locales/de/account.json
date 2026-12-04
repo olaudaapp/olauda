@@ -29,8 +29,8 @@
     "appearance": {
       "title": "Erscheinungsbild"
     },
-    "overview": {
-      "title": "Übersicht",
+    "home": {
+      "title": "Start",
       "header": "Kopfzeile",
       "tagline": {
         "label": "Spruch",

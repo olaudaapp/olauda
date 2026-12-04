@@ -4,7 +4,7 @@ import announcements from './announcements.json';
 import auth from './auth.json';
 import common from './common.json';
 import courses from './courses.json';
-import overview from './overview.json';
+import home from './home.json';
 import groups from './groups.json';
 import notes from './notes.json';
 import schedule from './schedule.json';
@@ -19,7 +19,7 @@ export default {
   auth,
   common,
   courses,
-  overview,
+  home,
   groups,
   notes,
   schedule,

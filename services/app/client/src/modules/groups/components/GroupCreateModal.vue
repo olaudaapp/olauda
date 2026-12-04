@@ -84,7 +84,7 @@ async function submit() {
     if (res.ok) {
       emit('cancel');
       await router.push({
-        name: 'group-overview',
+        name: 'group-home',
         params: { groupId: res.groupId },
       });
     } else {

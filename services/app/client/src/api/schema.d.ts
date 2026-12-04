@@ -783,7 +783,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** What the overview suggests to the member just now. */
+        /** What home suggests to the member just now. */
         get: operations["get_suggestions"];
         put?: never;
         post?: never;
@@ -2955,6 +2955,11 @@ export interface components {
             category?: components["schemas"]["LocalizedNameDto"] | null;
             children: components["schemas"]["HolidaySubdivisionDto"][];
         };
+        HomePreferencesDto: {
+            tagline?: boolean | null;
+            /** @description Questions such as whether a lesson gave homework. */
+            suggestions?: boolean | null;
+        };
         /**
          * @description `dismissed` hides the question without counting as an answer. The names
          *     are stored.
@@ -3274,11 +3279,6 @@ export interface components {
         OfficeFormat: "docx" | "pptx" | "xlsx";
         /** @enum {string} */
         Outcome: "success" | "failure";
-        OverviewPreferencesDto: {
-            tagline?: boolean | null;
-            /** @description Questions such as whether a lesson gave homework. */
-            suggestions?: boolean | null;
-        };
         /** @description What the user agent leaves out about the device the app was opened on. */
         PageLoadDto: {
             /** @description iPadOS Safari presents itself as a Mac; a touch screen tells them apart. */
@@ -3349,7 +3349,7 @@ export interface components {
             /** @default {} */
             schedule: components["schemas"]["SchedulePreferencesDto"];
             /** @default {} */
-            overview: components["schemas"]["OverviewPreferencesDto"];
+            home: components["schemas"]["HomePreferencesDto"];
             /** @default [] */
             dismissedNotices: components["schemas"]["DismissibleNotice"][];
         };
@@ -3659,7 +3659,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        /** @description What the overview suggests to the member just now. */
+        /** @description What home suggests to the member just now. */
         SuggestionsDto: {
             homeworkQuestion?: components["schemas"]["HomeworkQuestionDto"] | null;
             /**
@@ -3806,7 +3806,7 @@ export interface components {
             language?: components["schemas"]["Locale"] | null;
             tasks?: components["schemas"]["TaskPreferencesDto"] | null;
             schedule?: components["schemas"]["SchedulePreferencesDto"] | null;
-            overview?: components["schemas"]["OverviewPreferencesDto"] | null;
+            home?: components["schemas"]["HomePreferencesDto"] | null;
         };
         UpdateSetupDto: {
             courses: components["schemas"]["CourseSelectionDto"][];
@@ -4026,6 +4026,7 @@ export type HolidayGroupDto = components['schemas']['HolidayGroupDto'];
 export type HolidayKind = components['schemas']['HolidayKind'];
 export type HolidayRegionDto = components['schemas']['HolidayRegionDto'];
 export type HolidaySubdivisionDto = components['schemas']['HolidaySubdivisionDto'];
+export type HomePreferencesDto = components['schemas']['HomePreferencesDto'];
 export type HomeworkAnswer = components['schemas']['HomeworkAnswer'];
 export type HomeworkQuestionDto = components['schemas']['HomeworkQuestionDto'];
 export type ImageDto = components['schemas']['ImageDto'];
@@ -4057,7 +4058,6 @@ export type NoteSummaryDto = components['schemas']['NoteSummaryDto'];
 export type NowMarkerTime = components['schemas']['NowMarkerTime'];
 export type OfficeFormat = components['schemas']['OfficeFormat'];
 export type Outcome = components['schemas']['Outcome'];
-export type OverviewPreferencesDto = components['schemas']['OverviewPreferencesDto'];
 export type PageLoadDto = components['schemas']['PageLoadDto'];
 export type PasskeyList = components['schemas']['PasskeyList'];
 export type PasskeySummary = components['schemas']['PasskeySummary'];

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
 import { useToast } from '@/common/composables/useToast';
-import { everyGroupsSuggestions } from '@/modules/overview/utils/suggestionQueries';
+import { everyGroupsSuggestions } from '@/modules/home/utils/suggestionQueries';
 
 /**
  * Forgets what suggestions learned about the member, such as that they keep

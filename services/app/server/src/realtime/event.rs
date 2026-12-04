@@ -71,7 +71,7 @@ pub enum GroupTopic {
     TaskMarks,
     /// The recipient's own course selection in the group.
     Courses,
-    /// Answers to what the overview suggests, such as whether a lesson gave
+    /// Answers to what home suggests, such as whether a lesson gave
     /// homework.
     Suggestions,
 }

@@ -114,21 +114,24 @@ const routes: RouteRecordRaw[] = [
         children: [
           {
             path: '',
-            redirect: { name: 'group-overview' },
+            redirect: { name: 'group-home' },
           },
+          {
+            path: 'home',
+            name: 'group-home',
+            component: () => import('@/modules/home/pages/HomePage.vue'),
+            props: true,
+            meta: { title: 'home.title' },
+          },
+          // Home was called overview, and dashboard before that; bookmarks and
+          // shared links still carry those addresses.
           {
             path: 'overview',
-            name: 'group-overview',
-            component: () =>
-              import('@/modules/overview/pages/OverviewPage.vue'),
-            props: true,
-            meta: { title: 'overview.title' },
+            redirect: { name: 'group-home' },
           },
-          // The overview was called the dashboard; bookmarks and shared links
-          // still carry its old address.
           {
             path: 'dashboard',
-            redirect: { name: 'group-overview' },
+            redirect: { name: 'group-home' },
           },
           {
             path: 'tasks',
@@ -515,7 +518,7 @@ async function joinPendingInvite(token: string): Promise<RouteLocationRaw> {
   }
   // The guard sends a member who still has courses to pick to the setup.
   return {
-    name: 'group-overview',
+    name: 'group-home',
     params: { groupId: result.groupId },
     replace: true,
   };
@@ -609,7 +612,7 @@ router.beforeEach(async (to, from) => {
       if (to.name !== 'group-course-setup') return;
       finish();
       return {
-        name: 'group-overview',
+        name: 'group-home',
         params: { groupId: routeGroupId },
         replace: true,
       };

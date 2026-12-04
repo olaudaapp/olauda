@@ -251,7 +251,7 @@ describe('locales', () => {
     const broken: string[] = [];
     for (const [language, leaves] of allLocales) {
       for (const [key, text] of leaves) {
-        if (typeof text !== 'string' || key.startsWith('overview.taglines'))
+        if (typeof text !== 'string' || key.startsWith('home.taglines'))
           continue;
         // JS `/iu` does not fold Turkish `İ` (U+0130) to `i`, so fold Turkish
         // text explicitly before testing per-language regexes.

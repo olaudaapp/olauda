@@ -38,7 +38,7 @@ describe('groupSwitchRoute', () => {
           meta: { navItem: 'group-tasks' },
         },
         'b',
-        'group-overview',
+        'group-home',
       ),
     ).toEqual({ name: 'group-tasks', params: { groupId: 'b' } });
 
@@ -50,7 +50,7 @@ describe('groupSwitchRoute', () => {
           meta: { navItem: 'group-schedule' },
         },
         'b',
-        'group-overview',
+        'group-home',
       ),
     ).toEqual({ name: 'group-schedule', params: { groupId: 'b' } });
   });

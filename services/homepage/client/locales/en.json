@@ -137,7 +137,7 @@
         "tasks": {
           "kicker": "Tasks",
           "title": "Biology Exam — Genetics",
-          "meta": "Due Thu · Pinned on Overview · Review sheet & slides attached.",
+          "meta": "Due Thu · Pinned on Home · Review sheet & slides attached.",
           "link": "Embeds recent Biology notes right inside the exam card",
           "detail": "Because Tasks know which course an exam belongs to, recent class notes for that course surface right underneath the task."
         },
@@ -420,10 +420,10 @@
     "lede": "Eight focused modules built around classes, courses, and real school weeks—nothing generic bolted on.",
     "index_label": "Feature chapters",
     "chapters": {
-      "overview": {
-        "label": "Overview",
+      "home": {
+        "label": "Home",
         "title": "Today at a glance, without opening five tabs.",
-        "body": "Overview brings the current moment forward: what is due next, what lesson starts soon, and whether anything changed in your rooms today.",
+        "body": "Home brings the current moment forward: what is due next, what lesson starts soon, and whether anything changed in your rooms today.",
         "items": [
           {
             "title": "Next lesson card",
