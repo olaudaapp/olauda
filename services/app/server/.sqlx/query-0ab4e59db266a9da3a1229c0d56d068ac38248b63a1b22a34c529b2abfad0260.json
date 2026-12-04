@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO report_attachments (report_id, asset_id, position)\n               VALUES ($1, $2, 0)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0ab4e59db266a9da3a1229c0d56d068ac38248b63a1b22a34c529b2abfad0260"
+}

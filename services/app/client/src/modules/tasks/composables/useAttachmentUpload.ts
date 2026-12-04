@@ -3,8 +3,10 @@ import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery } from '@tanstack/vue-query';
 import { apiErrorCode, apiErrorMessage } from '@/api/errors';
 import {
+  revertUploadRotation,
   uploadTaskFile,
   type Attachment,
+  type Upload,
   type UploadLimits,
 } from '@/api/files';
 import type { AttachmentQuota } from '@/api/schema';
@@ -24,6 +26,8 @@ import { shrinkImage } from '@/modules/tasks/utils/imageConversion';
 import { uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 
 const BYTES_PER_MB = 1024 * 1024;
+/** Longer window so the user has time to select Revert on the rotation toast. */
+const REVERT_TOAST_DURATION_MS = 8000;
 
 /** The messages for a full quota, by whose share is full. */
 interface QuotaMessageKeys {
@@ -55,6 +59,8 @@ export interface AttachmentUploadTarget {
   held: readonly TaskFile[];
   /** Missing for an owner not created yet, whose form keeps the uploads. */
   ownerId?: string;
+  /** Called when an unattached draft upload is updated (for example, rotation reverted). */
+  onFileUpdated?: (updated: Upload) => void;
 }
 
 /**
@@ -85,12 +91,56 @@ export function useAttachmentUpload(
     }: {
       file: File;
       ownerId?: string;
-    }): Promise<TaskFile> => {
+    }): Promise<{ file: TaskFile; upload: Upload }> => {
       const upload = await uploadTaskFile(toValue(groupId), file);
-      if (!ownerId) return upload;
-      return owner.attach(toValue(groupId), ownerId, upload.id);
+      if (!ownerId) return { file: upload, upload };
+      const attached = await owner.attach(toValue(groupId), ownerId, upload.id);
+      return { file: attached, upload };
     },
   });
+
+  async function revertRotation(
+    targetGroupId: string,
+    uploadId: string,
+    target: AttachmentUploadTarget,
+  ) {
+    try {
+      const reverted = await revertUploadRotation(targetGroupId, uploadId);
+      if (target.ownerId) {
+        await owner.invalidate(targetGroupId);
+      } else {
+        target.onFileUpdated?.(reverted);
+      }
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('tasks.errors.revert_rotation')));
+    }
+  }
+
+  function notifyScanFeedback(
+    targetGroupId: string,
+    uploads: Upload[],
+    target: AttachmentUploadTarget,
+  ) {
+    for (const upload of uploads) {
+      if (upload.scan?.rotatedBy) {
+        toast(t('tasks.notices.image_rotated'), {
+          duration: REVERT_TOAST_DURATION_MS,
+          action: {
+            labelKey: 'tasks.actions.revert_rotation',
+            run: () => void revertRotation(targetGroupId, upload.id, target),
+          },
+        });
+      }
+    }
+
+    if (uploads.some((upload) => upload.scan?.lowLegibility)) {
+      toast(t('tasks.notices.low_legibility'));
+    }
+
+    if (uploads.some((upload) => upload.scan?.offTopic)) {
+      toast(t('tasks.notices.off_topic'));
+    }
+  }
 
   const attachmentRemoval = useMutation({
     mutationFn: ({
@@ -224,9 +274,11 @@ export function useAttachmentUpload(
         ),
       );
 
-      const uploaded = results.flatMap((result) =>
+      const targetGroupId = toValue(groupId);
+      const uploadedEntries = results.flatMap((result) =>
         result.status === 'fulfilled' ? [result.value] : [],
       );
+      const uploaded = uploadedEntries.map((entry) => entry.file);
       const failures = results.flatMap((result) =>
         result.status === 'rejected' ? [result.reason as unknown] : [],
       );
@@ -245,6 +297,15 @@ export function useAttachmentUpload(
           type: 'error',
         });
       }
+
+      if (uploadedEntries.length > 0) {
+        notifyScanFeedback(
+          targetGroupId,
+          uploadedEntries.map((entry) => entry.upload),
+          target,
+        );
+      }
+
       return uploaded;
     } finally {
       uploading.value = false;

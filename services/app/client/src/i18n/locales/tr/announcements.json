@@ -17,7 +17,9 @@
   "actions": {
     "create": "Yeni duyuru",
     "acknowledge": "Anladım",
-    "dismiss_all": "Tümünü gizle"
+    "dismiss_all": "Tümünü gizle",
+    "mark_important": "Önemli işaretle",
+    "open_schedule": "Programı aç"
   },
   "errors": {
     "text_missing": "Duyuruyu gir.",
@@ -27,5 +29,9 @@
   },
   "success": {
     "publish": "Duyuru yayınlandı."
+  },
+  "suggestions": {
+    "important": "Bu acil görünüyor. Kimsenin kaçırmaması için önemli olarak işaretle.",
+    "schedule_change": "Bu bir ders iptali veya sınıf değişikliği gibi görünüyor. Bunun yerine program değişikliği olarak ekle."
   }
 }

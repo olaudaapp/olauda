@@ -57,7 +57,8 @@
     "rate_limited": "Trop de tentatives. Attends un instant et réessaie.",
     "too_many_uploads": "Trop de fichiers importés. Réessaie plus tard.",
     "copy_link": "Impossible de copier le lien.",
-    "check_connection": "Vérifie ta connexion et réessaie."
+    "check_connection": "Vérifie ta connexion et réessaie.",
+    "media_blocked": "Ce fichier ne peut pas être importé car il ne respecte pas les règles de contenu."
   },
   "success": {
     "copy_link": "Lien copié."

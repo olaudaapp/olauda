@@ -244,7 +244,10 @@
       "load": "Bildirimler yüklenemedi.",
       "delete": "Bildirim silinemedi."
     },
-    "description": "Bildirilen içerikleri incele"
+    "description": "Bildirilen içerikleri incele",
+    "automatic": "Otomatik",
+    "automatic_from": "Otomatik bildirim · {date}",
+    "media": "Yüklenen dosya"
   },
   "log": {
     "title": "Günlük",

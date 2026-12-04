@@ -1,5 +1,6 @@
 import type { MaybeRefOrGetter } from 'vue';
 import api, { unwrap } from '@/api/client';
+import type { Upload } from '@/api/files';
 import { queryClient } from '@/api/queryClient';
 import type { TaskFile } from '@/modules/tasks/types';
 import {
@@ -46,12 +47,21 @@ export function useNoteFileUpload(groupId: MaybeRefOrGetter<string>) {
   /** Missing `noteId` keeps the uploads for a note not created yet. */
   function uploadFiles(
     files: File[],
-    { held, noteId }: { held: readonly TaskFile[]; noteId?: string },
+    {
+      held,
+      noteId,
+      onFileUpdated,
+    }: {
+      held: readonly TaskFile[];
+      noteId?: string;
+      onFileUpdated?: (updated: Upload) => void;
+    },
   ): Promise<TaskFile[]> {
     return upload.uploadFiles(files, {
       quota: (limits) => limits.attachmentsPerNote,
       held,
       ownerId: noteId,
+      onFileUpdated,
     });
   }
 

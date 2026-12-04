@@ -1,6 +1,10 @@
 use super::{
-    dto::{AnnouncementDto, CONTENT_MAX_CHARS, CreateAnnouncementDto, MarkAnnouncementsReadDto},
+    dto::{
+        AnnouncementDto, AnnouncementSuggestionDto, AnnouncementSuggestionRequestDto,
+        CONTENT_MAX_CHARS, CreateAnnouncementDto, MarkAnnouncementsReadDto,
+    },
     service::AnnouncementService,
+    suggestions,
 };
 use crate::{
     common::{
@@ -77,6 +81,36 @@ pub async fn create_announcement(
         .await?;
 
     Ok((StatusCode::CREATED, Json(announcement)))
+}
+
+#[utoipa::path(
+    post,
+    path = "/admin/announcements/suggestions",
+    tag = "announcements",
+    request_body = AnnouncementSuggestionRequestDto,
+    responses((status = 200, body = AnnouncementSuggestionDto)),
+)]
+pub async fn suggest_announcement(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Json(dto): Json<AnnouncementSuggestionRequestDto>,
+) -> AppResult<Json<AnnouncementSuggestionDto>> {
+    require_permission!(tc, Permission::ManageAnnouncements);
+
+    let trimmed = dto.content.trim();
+    if trimmed.chars().count() > CONTENT_MAX_CHARS {
+        return Ok(Json(AnnouncementSuggestionDto::default()));
+    }
+
+    let suggestion = suggestions::evaluate(
+        &s.gemini,
+        trimmed,
+        dto.important,
+        tc.can(Permission::ManageScheduleChanges),
+    )
+    .await;
+
+    Ok(Json(suggestion))
 }
 
 #[utoipa::path(

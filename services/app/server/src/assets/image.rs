@@ -38,6 +38,45 @@ impl ImageEncoding {
             Self::Png => "png",
         }
     }
+
+    pub const fn mime_type(self) -> &'static str {
+        match self {
+            Self::Jpeg => "image/jpeg",
+            Self::Png => "image/png",
+        }
+    }
+}
+
+/// Clockwise quarter-turn rotation applied to straighten a sideways photo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rotation {
+    Deg90 = 90,
+    Deg180 = 180,
+    Deg270 = 270,
+}
+
+impl Rotation {
+    pub const fn degrees(self) -> i16 {
+        self as i16
+    }
+
+    pub fn from_degrees(degrees: i16) -> Option<Self> {
+        match degrees {
+            90 => Some(Self::Deg90),
+            180 => Some(Self::Deg180),
+            270 => Some(Self::Deg270),
+            _ => None,
+        }
+    }
+
+    /// The clockwise rotation that returns an image to its original orientation.
+    pub const fn inverse(self) -> Self {
+        match self {
+            Self::Deg90 => Self::Deg270,
+            Self::Deg180 => Self::Deg180,
+            Self::Deg270 => Self::Deg90,
+        }
+    }
 }
 
 /// An image the server encoded itself, ready to be stored.
@@ -69,6 +108,22 @@ pub fn normalize(bytes: &[u8]) -> Option<NormalizedImage> {
     }
 
     encode(&image)
+}
+
+/// Rotates an already-normalized image clockwise by `rotation` and re-encodes it.
+/// CPU-bound, so callers run this off the async executor.
+pub fn rotate(bytes: &[u8], rotation: Rotation) -> Option<NormalizedImage> {
+    let mut reader = ImageReader::new(Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?;
+    reader.limits(decode_limits());
+    let image = reader.decode().ok()?;
+    let rotated = match rotation {
+        Rotation::Deg90 => image.rotate90(),
+        Rotation::Deg180 => image.rotate180(),
+        Rotation::Deg270 => image.rotate270(),
+    };
+    encode(&rotated)
 }
 
 fn decode_limits() -> Limits {
@@ -181,5 +236,15 @@ mod tests {
         assert!(normalize(&png[..png.len() / 2]).is_none());
         assert!(normalize(b"%PDF-1.7\n").is_none());
         assert!(normalize(b"<svg xmlns=\"http://www.w3.org/2000/svg\"/>").is_none());
+    }
+
+    #[test]
+    fn rotating_and_inverting_restores_dimensions() {
+        let original = normalize(&encoded(opaque(40, 20), ImageFormat::Png)).unwrap();
+        let turned = rotate(&original.bytes, Rotation::Deg90).unwrap();
+        assert_eq!((turned.width, turned.height), (20, 40));
+
+        let reverted = rotate(&turned.bytes, Rotation::Deg90.inverse()).unwrap();
+        assert_eq!((reverted.width, reverted.height), (40, 20));
     }
 }

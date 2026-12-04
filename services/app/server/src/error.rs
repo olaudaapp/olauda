@@ -85,6 +85,10 @@ pub enum AppError {
     #[error("Only images, PDFs and Word, PowerPoint or Excel documents can be uploaded.")]
     UnsupportedFile,
 
+    /// Automated content screening refused the file at high confidence.
+    #[error("This file violates content guidelines and cannot be uploaded.")]
+    MediaBlocked,
+
     /// The upload to attach or set as a picture is not the caller's, has
     /// expired or is already in use; the client uploads the file again.
     #[error("The upload is invalid, expired or already in use.")]
@@ -247,6 +251,9 @@ impl IntoResponse for AppError {
                 StatusCode::UNSUPPORTED_MEDIA_TYPE,
                 ErrorCode::UnsupportedFile,
             ),
+            AppError::MediaBlocked => {
+                coded(StatusCode::UNPROCESSABLE_ENTITY, ErrorCode::MediaBlocked)
+            }
             AppError::UploadUnavailable => {
                 coded(StatusCode::CONFLICT, ErrorCode::UploadUnavailable)
             }

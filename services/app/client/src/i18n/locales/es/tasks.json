@@ -189,7 +189,8 @@
     "show_all": "Mostrar todas las tareas",
     "show_dalton": "Mostrar tareas Dalton",
     "view_existing": "Ver tarea existente",
-    "create_anyway": "Crear de todas formas"
+    "create_anyway": "Crear de todas formas",
+    "revert_rotation": "Revertir"
   },
   "dalton_lesson": {
     "title": "Encontrar trabajo Dalton",
@@ -227,10 +228,16 @@
     "own_quota_exceeded": "Demasiados archivos. Puedes agregar {remaining} más a esta tarea, hasta un máximo de {max}. No se subió nada.",
     "task_quota_reached": "Esta tarea ya tiene el máximo de {max} archivos.",
     "task_quota_exceeded": "Demasiados archivos. Esta tarea tiene espacio para {remaining} más, hasta un máximo de {max}. No se subió nada.",
-    "category_quota_exceeded": "Las tareas de esta categoría pueden tener como máximo {max} archivos. Quita los sobrantes."
+    "category_quota_exceeded": "Las tareas de esta categoría pueden tener como máximo {max} archivos. Quita los sobrantes.",
+    "revert_rotation": "No se pudo revertir el giro."
   },
   "success": {
     "create": "Tarea agregada.",
     "report": "Tarea reportada."
+  },
+  "notices": {
+    "image_rotated": "Se giró la imagen para ponerla derecha.",
+    "low_legibility": "Esta imagen es difícil de leer. Sube fotos claras para que todos puedan leerlas.",
+    "off_topic": "Este archivo no parece estar relacionado con la tarea. Sube solo archivos que pertenezcan a la tarea."
   }
 }

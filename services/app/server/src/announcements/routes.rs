@@ -11,5 +11,6 @@ pub fn group_router() -> OpenApiRouter<AppState> {
         .routes(routes!(list_announcements))
         .routes(routes!(mark_announcements_read))
         .routes(routes!(create_announcement).layer(rate_limit::content_creation()))
+        .routes(routes!(suggest_announcement).layer(rate_limit::content_creation()))
         .routes(routes!(delete_announcement))
 }

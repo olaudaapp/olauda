@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO reports (report_type, reason, reporter_id, reporter_email, details)\n               VALUES ($1, $2, $3, $4, $5)\n               RETURNING id",
+  "query": "INSERT INTO reports (report_type, automatic, reason, reporter_id, reporter_email, details)\n               VALUES ($1, $2, $3, $4, $5, $6)\n               RETURNING id",
   "describe": {
     "columns": [
       {
@@ -18,6 +18,7 @@
     "parameters": {
       "Left": [
         "Text",
+        "Bool",
         "Text",
         "Uuid",
         "Text",
@@ -28,5 +29,5 @@
       false
     ]
   },
-  "hash": "f30793de820b734d6a7c981c3f1d1c7fd045371f21dfa9180bc5e1a7a4553186"
+  "hash": "78a2f89f31e3549efb6a72b872d6a5c72457c9f46a5af2c690a397c4418760b7"
 }

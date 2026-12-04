@@ -37,6 +37,8 @@ pub struct ReportedTaskDto {
 pub struct ReportDto {
     pub id: Uuid,
     pub report_type: String,
+    /// Filed by automated media screening rather than a member.
+    pub automatic: bool,
     pub reason: Option<String>,
     pub reported_by: Option<Uuid>,
     pub reporter_email: Option<String>,

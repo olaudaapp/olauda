@@ -57,7 +57,8 @@
     "rate_limited": "Çok fazla deneme yapıldı. Biraz bekle ve tekrar dene.",
     "too_many_uploads": "Çok fazla dosya yüklendi. Daha sonra tekrar dene.",
     "copy_link": "Bağlantı kopyalanamadı.",
-    "check_connection": "Bağlantını kontrol et ve tekrar dene."
+    "check_connection": "Bağlantını kontrol et ve tekrar dene.",
+    "media_blocked": "Bu dosya içerik kurallarına uymadığı için yüklenemez."
   },
   "success": {
     "copy_link": "Bağlantı kopyalandı."

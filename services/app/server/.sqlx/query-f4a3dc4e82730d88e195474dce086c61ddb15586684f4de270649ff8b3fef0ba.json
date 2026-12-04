@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT r.id, r.report_type, r.reason, r.reporter_id AS \"reported_by\", r.reporter_email,\n                      r.reported_at, r.details AS \"task: Json<ReportedTaskDto>\",\n                      CASE r.report_type\n                          WHEN 'note' THEN NOT EXISTS (\n                              SELECT 1 FROM notes WHERE id = (r.details->>'itemId')::uuid\n                          )\n                          ELSE NOT EXISTS (\n                              SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid\n                          )\n                      END AS \"content_deleted!\"\n               FROM reports r\n               ORDER BY r.reported_at DESC",
+  "query": "SELECT r.id, r.report_type, r.automatic, r.reason, r.reporter_id AS \"reported_by\", r.reporter_email,\n                      r.reported_at, r.details AS \"task: Json<ReportedTaskDto>\",\n                      CASE r.report_type\n                          WHEN 'note' THEN NOT EXISTS (\n                              SELECT 1 FROM notes WHERE id = (r.details->>'itemId')::uuid\n                          )\n                          WHEN 'media' THEN NOT EXISTS (\n                              SELECT 1 FROM assets WHERE id = (r.details->>'itemId')::uuid\n                          )\n                          ELSE NOT EXISTS (\n                              SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid\n                          )\n                      END AS \"content_deleted!\"\n               FROM reports r\n               ORDER BY r.reported_at DESC",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,17 @@
       },
       {
         "ordinal": 2,
+        "name": "automatic",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "automatic"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "reason",
         "type_info": "Text",
         "origin": {
@@ -37,7 +48,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "reported_by",
         "type_info": "Uuid",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "reporter_email",
         "type_info": "Text",
         "origin": {
@@ -59,7 +70,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "reported_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -70,7 +81,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "task: Json<ReportedTaskDto>",
         "type_info": "Jsonb",
         "origin": {
@@ -81,7 +92,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "content_deleted!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -93,6 +104,7 @@
     "nullable": [
       false,
       false,
+      false,
       true,
       true,
       true,
@@ -101,5 +113,5 @@
       null
     ]
   },
-  "hash": "254c69ddde445deeb9d585db22631c864d9fa44459a64215b80494c7d154a60d"
+  "hash": "f4a3dc4e82730d88e195474dce086c61ddb15586684f4de270649ff8b3fef0ba"
 }

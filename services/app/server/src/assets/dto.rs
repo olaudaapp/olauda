@@ -75,6 +75,21 @@ pub enum ConversionDto {
     Failed,
 }
 
+/// Feedback from automated upload screening, shown to the uploader as toasts.
+#[derive(Debug, Default, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct UploadScanDto {
+    /// Clockwise degrees (`90`, `180`, or `270`) automatically applied to
+    /// straighten a sideways photo; the uploader can revert it via the revert
+    /// endpoint.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rotated_by: Option<i16>,
+    /// The file scored poorly on readability or sharpness.
+    pub low_legibility: bool,
+    /// The file looks unrelated to any school task.
+    pub off_topic: bool,
+}
+
 /// A file uploaded for a task that is not attached yet. Its `id` is what the
 /// uploader sends to attach it.
 #[derive(Debug, Serialize, ToSchema)]
@@ -83,6 +98,7 @@ pub struct UploadDto {
     pub id: Uuid,
     #[serde(flatten)]
     pub file: FileDto,
+    pub scan: UploadScanDto,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

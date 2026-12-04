@@ -149,6 +149,11 @@ export function useTaskForm(
       category: activeCategory.value,
       held: formFiles.value,
       taskId: initial?.id,
+      onFileUpdated: (reverted) => {
+        formFiles.value = formFiles.value.map((file) =>
+          file.id === reverted.id ? reverted : file,
+        );
+      },
     });
     formFiles.value = [...formFiles.value, ...added];
   }
@@ -207,12 +212,13 @@ export function useTaskForm(
   const getSubjectName = (item: Pick<Task, 'subjectName' | 'courseName'>) =>
     formatSubjectDisplay(item.subjectName, item.courseName, t, te);
 
-  const formattedDueDate = computed(() => {
+  const doubleTaskDueDate = computed(() => {
+    const raw = doubleTaskOriginalItem.value?.dueDate ?? dueDate.value;
     try {
-      if (!dueDate.value) return '';
-      return parseIsoDate(dueDate.value).toLocaleDateString(i18n.locale.value);
+      if (!raw) return '';
+      return parseIsoDate(raw).toLocaleDateString(i18n.locale.value);
     } catch {
-      return dueDate.value;
+      return raw;
     }
   });
 
@@ -222,22 +228,23 @@ export function useTaskForm(
   });
 
   const doubleTaskConfirmMessage = computed(() => {
-    if (!doubleTaskOriginalItem.value) return '';
-    if (activeCategory.value === 'exam') {
+    const existing = doubleTaskOriginalItem.value;
+    if (!existing) return '';
+    if (existing.category === 'exam') {
       return t('tasks.confirm_duplicate.description_exam', {
-        date: formattedDueDate.value,
+        date: doubleTaskDueDate.value,
         subject: doubleTaskSubjectName.value,
       });
     }
-    if (selectedType.value) {
+    if (existing.type) {
       return t('tasks.confirm_duplicate.description_with_type', {
-        date: formattedDueDate.value,
-        type: t(`tasks.types.${selectedType.value}`),
+        date: doubleTaskDueDate.value,
+        type: t(`tasks.types.${existing.type}`),
         subject: doubleTaskSubjectName.value,
       });
     }
     return t('tasks.confirm_duplicate.description', {
-      date: formattedDueDate.value,
+      date: doubleTaskDueDate.value,
       subject: doubleTaskSubjectName.value,
     });
   });

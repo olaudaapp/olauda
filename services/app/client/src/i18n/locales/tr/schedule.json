@@ -148,7 +148,8 @@
     "earlier": "5 dakika daha erken",
     "later": "5 dakika daha geç",
     "fewer_periods": "Bir ders saati daha az",
-    "more_periods": "Bir ders saati daha fazla"
+    "more_periods": "Bir ders saati daha fazla",
+    "import_image": "Görselden içe aktar"
   },
   "errors": {
     "load": "Ders programı yüklenemedi.",
@@ -156,6 +157,20 @@
     "load_holidays": "Tatiller yüklenemedi.",
     "save": "Ders programı kaydedilemedi. Hiçbir değişiklik uygulanmadı.",
     "save_change": "Değişiklik kaydedilemedi.",
-    "delete_change": "Değişiklik silinemedi."
+    "delete_change": "Değişiklik silinemedi.",
+    "import_image": "Görseldeki ders programı okunamadı.",
+    "import_unsupported": "Ders programının bir görselini seç.",
+    "import_unavailable": "Görselden içe aktarma şu anda kullanılamıyor."
+  },
+  "import": {
+    "reading": "Görseldeki ders programı okunuyor",
+    "empty": "Görselden hiçbir ders saati eşleştirilemedi.",
+    "unmatched_only": "Görseldeki hiçbir ders grubun dersleriyle eşleşmedi: {subjects}.",
+    "loaded": "Düzenleyiciye {count} ders saati yüklendi. | Düzenleyiciye {count} ders saati yüklendi.",
+    "loaded_with_unmatched": "{count} ders saati yüklendi. Eşleşmeyen dersler: {subjects}. | {count} ders saati yüklendi. Eşleşmeyen dersler: {subjects}.",
+    "confirm_replace": {
+      "title": "Mevcut ders programı değiştirilsin mi?",
+      "description": "Düzenleyicideki ders saatleri görseldekilerle değiştirilir. Değişiklikleri kaydedene kadar hiçbir şey kaydedilmez."
+    }
   }
 }

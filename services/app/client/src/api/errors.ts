@@ -176,6 +176,9 @@ export function apiErrorMessage(err: unknown, fallback: string): string {
   if (apiErrorCode(err) === 'UPLOAD_QUOTA_EXCEEDED') {
     return i18n.global.t('common.errors.too_many_uploads');
   }
+  if (apiErrorCode(err) === 'MEDIA_BLOCKED') {
+    return i18n.global.t('common.errors.media_blocked');
+  }
   if (isRateLimited(err)) return i18n.global.t('common.errors.rate_limited');
   if (mutedGroupId(err)) return i18n.global.t('groups.errors.muted');
   return fallback;

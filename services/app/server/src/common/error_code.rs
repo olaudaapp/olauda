@@ -42,6 +42,7 @@ pub enum ErrorCode {
     MutedInGroup,
     FileTooLarge,
     UnsupportedFile,
+    MediaBlocked,
     UploadUnavailable,
     UploadQuotaExceeded,
     DuplicateItem,
@@ -54,6 +55,8 @@ pub enum ErrorCode {
     HetznerServerNotFound,
     HetznerUnreachable,
     HolidaysUnreachable,
+    GeminiNotConfigured,
+    GeminiUnreachable,
     /// The native app is older than the oldest version the API supports;
     /// it has to be updated from the store.
     ClientOutdated,

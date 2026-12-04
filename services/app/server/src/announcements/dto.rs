@@ -27,6 +27,24 @@ pub struct CreateAnnouncementDto {
     pub important: bool,
 }
 
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AnnouncementSuggestionRequestDto {
+    pub content: String,
+    #[serde(default)]
+    pub important: bool,
+}
+
+#[derive(Debug, Default, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AnnouncementSuggestionDto {
+    /// Whether the announcement sounds urgent enough to mark as important.
+    pub suggest_important: bool,
+    /// Whether the announcement describes a weekday lesson cancellation or room
+    /// change that can be recorded in the schedule instead.
+    pub suggest_schedule_change: bool,
+}
+
 #[derive(Debug, Deserialize, Validate, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct MarkAnnouncementsReadDto {

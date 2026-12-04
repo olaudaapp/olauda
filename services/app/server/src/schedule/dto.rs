@@ -79,3 +79,34 @@ pub struct SubjectDto {
     pub is_dalton: bool,
     pub courses: Vec<CourseDto>,
 }
+
+/// One lesson extracted from an uploaded timetable image, ready to load into
+/// the schedule editor draft for review.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportedLessonDto {
+    pub day: i32,
+    pub slot: i32,
+    pub duration: i32,
+    pub room: Option<String>,
+    pub subject_id: Option<Uuid>,
+    pub subject_name: Option<String>,
+    pub course_id: Option<Uuid>,
+    pub course_name: Option<String>,
+    pub is_dalton: bool,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportedScheduleDto {
+    pub lessons: Vec<ImportedLessonDto>,
+    /// Subject labels spotted in the image that did not match any subject in
+    /// the group yet.
+    pub unmatched_subjects: Vec<String>,
+    /// Number of lessons omitted because their subject did not match any
+    /// subject in the group.
+    pub skipped_lessons: usize,
+    /// Set when the imported timetable uses more periods per day than the
+    /// group's current configuration.
+    pub suggested_total_slots: Option<i32>,
+}

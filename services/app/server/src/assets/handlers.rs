@@ -7,6 +7,7 @@ use super::{
 use crate::{
     common::{
         extractors::{AuthUser, TenantContext},
+        path_params::IdPath,
         permission::Permission,
     },
     error::AppResult,
@@ -17,7 +18,7 @@ use crate::{
 };
 use axum::{
     Json,
-    extract::{Multipart, State},
+    extract::{Multipart, Path, State},
     http::StatusCode,
 };
 
@@ -39,10 +40,33 @@ pub async fn upload_attachment(
     let file = ReceivedFile::read(multipart).await?;
 
     let upload = AssetService::from_state(&s)
-        .upload_attachment(tc.user.user_id, file)
+        .upload_attachment(tc.tenant_id, tc.user.user_id, file)
         .await?;
 
     Ok((StatusCode::CREATED, Json(upload)))
+}
+
+/// Restores an auto-rotated attachment image to the orientation it was
+/// uploaded in.
+#[utoipa::path(
+    post,
+    path = "/items/uploads/{id}/revert-rotation",
+    tag = "uploads",
+    params(IdPath),
+    responses((status = 200, body = UploadDto)),
+)]
+pub async fn revert_attachment_rotation(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Path(IdPath { id }): Path<IdPath>,
+) -> AppResult<Json<UploadDto>> {
+    require_permission!(tc, Permission::AttachFiles);
+
+    let upload = AssetService::from_state(&s)
+        .revert_rotation(tc.tenant_id, tc.user.user_id, id)
+        .await?;
+
+    Ok(Json(upload))
 }
 
 /// A new group's picture is uploaded before the group exists, so this is the

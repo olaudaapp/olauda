@@ -68,10 +68,12 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
             resolve_tenant,
         ));
 
-    let group_uploads = assets::routes::group_router().route_layer(middleware::from_fn_with_state(
-        state.clone(),
-        resolve_tenant,
-    ));
+    let group_uploads = assets::routes::group_router()
+        .merge(schedule::routes::upload_router())
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            resolve_tenant,
+        ));
 
     let uploads = OpenApiRouter::new()
         .nest(GROUP_PREFIX, group_uploads)

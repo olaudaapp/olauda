@@ -24,11 +24,13 @@ pub fn router() -> OpenApiRouter<AppState> {
 
 /// Mounted under `/groups/{group_id}` behind the tenant middleware.
 pub fn group_router() -> OpenApiRouter<AppState> {
-    OpenApiRouter::new().routes(
-        routes!(upload_attachment).layer(
-            ServiceBuilder::new()
-                .layer(rate_limit::uploads())
-                .layer(DefaultBodyLimit::max(UPLOAD_BODY_LIMIT)),
-        ),
-    )
+    OpenApiRouter::new()
+        .routes(
+            routes!(upload_attachment).layer(
+                ServiceBuilder::new()
+                    .layer(rate_limit::uploads())
+                    .layer(DefaultBodyLimit::max(UPLOAD_BODY_LIMIT)),
+            ),
+        )
+        .routes(routes!(revert_attachment_rotation).layer(rate_limit::uploads()))
 }

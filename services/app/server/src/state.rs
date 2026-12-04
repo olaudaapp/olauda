@@ -1,8 +1,8 @@
 use crate::{
     agents::limits::AgentLimits,
     common::{
-        cloudinary::Cloudinary, email::EmailService, gotenberg::Gotenberg, hetzner::HetznerCloud,
-        open_holidays::OpenHolidays, sealed::SealingKey, wakeup::Wakeup,
+        cloudinary::Cloudinary, email::EmailService, gemini::Gemini, gotenberg::Gotenberg,
+        hetzner::HetznerCloud, open_holidays::OpenHolidays, sealed::SealingKey, wakeup::Wakeup,
     },
     config::Config,
     identity::{client::AuthServerClient, keys::AuthServerKeys},
@@ -22,6 +22,7 @@ pub struct AppState {
     pub db: PgPool,
     pub config: Arc<Config>,
     pub cloudinary: Cloudinary,
+    pub gemini: Gemini,
     pub gotenberg: Gotenberg,
     /// Wakes the worker that converts attached office documents.
     pub conversions: Wakeup,
@@ -51,6 +52,7 @@ impl AppState {
             .build()?;
 
         let cloudinary = Cloudinary::new(http.clone(), &config);
+        let gemini = Gemini::new(http.clone(), &config.gemini_api_key);
         let gotenberg = Gotenberg::new(http.clone(), &config.gotenberg_url);
         let hetzner = HetznerCloud::new(http.clone(), &config.hetzner);
         let holidays = OpenHolidays::new(http.clone(), db.clone());
@@ -71,6 +73,7 @@ impl AppState {
             db,
             config: Arc::new(config),
             cloudinary,
+            gemini,
             gotenberg,
             conversions: Wakeup::default(),
             asset_sweep: Wakeup::default(),

@@ -19,6 +19,7 @@ pub const REASON_MAX_CHARS: usize = 5000;
 enum ReportType {
     Task,
     Note,
+    Media,
 }
 
 impl ReportType {
@@ -26,6 +27,7 @@ impl ReportType {
         match self {
             ReportType::Task => "task",
             ReportType::Note => "note",
+            ReportType::Media => "media",
         }
     }
 }
@@ -92,9 +94,10 @@ impl ReportsService {
         let report_id = Self::insert(
             &mut tx,
             ReportType::Task,
-            reason,
-            reporter_id,
-            reporter_email,
+            false,
+            reason.map(DisplayText::as_str),
+            Some(reporter_id),
+            Some(reporter_email),
             details,
         )
         .await?;
@@ -171,9 +174,10 @@ impl ReportsService {
         let report_id = Self::insert(
             &mut tx,
             ReportType::Note,
-            reason,
-            reporter_id,
-            reporter_email,
+            false,
+            reason.map(DisplayText::as_str),
+            Some(reporter_id),
+            Some(reporter_email),
             details,
         )
         .await?;
@@ -205,14 +209,80 @@ impl ReportsService {
         Ok(())
     }
 
+    /// Files an automatic moderation report for an uploaded asset that scored
+    /// in the borderline policy range. Pins the asset so superadmins can
+    /// review it even if it is never attached or is deleted first.
+    pub async fn report_automatic_media(
+        &self,
+        asset_id: Uuid,
+        tenant_id: Option<Uuid>,
+        uploader_id: Uuid,
+        file_name: Option<&str>,
+        policy_probability: f64,
+    ) -> AppResult<()> {
+        let creator_email =
+            sqlx::query_scalar!(r#"SELECT email FROM users WHERE id = $1"#, uploader_id)
+                .fetch_optional(&self.db)
+                .await?;
+
+        let details = ReportedTaskDto {
+            item_id: asset_id,
+            item_title: file_name.unwrap_or_default().to_owned(),
+            item_category: None,
+            item_type: None,
+            item_subject: String::new(),
+            item_course: None,
+            item_description: String::new(),
+            item_due_date: None,
+            item_editor_note: String::new(),
+            item_tenant_id: tenant_id,
+            creator_email,
+        };
+
+        let reason = format!(
+            "Automatic media review flagged this upload ({:.0}% policy risk).",
+            (policy_probability.clamp(0.0, 1.0)) * 100.0
+        );
+
+        let mut tx = self.db.begin().await?;
+
+        let report_id = Self::insert(
+            &mut tx,
+            ReportType::Media,
+            true,
+            Some(&reason),
+            None,
+            None,
+            details,
+        )
+        .await?;
+
+        sqlx::query!(
+            r#"INSERT INTO report_attachments (report_id, asset_id, position)
+               VALUES ($1, $2, 0)"#,
+            report_id,
+            asset_id
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
+        tx.commit().await?;
+
+        Ok(())
+    }
+
     pub async fn list(&self) -> AppResult<Vec<ReportDto>> {
         let mut conn = self.db.acquire().await?;
         let rows = sqlx::query!(
-            r#"SELECT r.id, r.report_type, r.reason, r.reporter_id AS "reported_by", r.reporter_email,
+            r#"SELECT r.id, r.report_type, r.automatic, r.reason, r.reporter_id AS "reported_by", r.reporter_email,
                       r.reported_at, r.details AS "task: Json<ReportedTaskDto>",
                       CASE r.report_type
                           WHEN 'note' THEN NOT EXISTS (
                               SELECT 1 FROM notes WHERE id = (r.details->>'itemId')::uuid
+                          )
+                          WHEN 'media' THEN NOT EXISTS (
+                              SELECT 1 FROM assets WHERE id = (r.details->>'itemId')::uuid
                           )
                           ELSE NOT EXISTS (
                               SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid
@@ -252,6 +322,7 @@ impl ReportsService {
                 item_attachments: attachments.remove(&r.id).unwrap_or_default(),
                 id: r.id,
                 report_type: r.report_type,
+                automatic: r.automatic,
                 reason: r.reason,
                 reported_by: r.reported_by,
                 reporter_email: r.reporter_email,
@@ -295,17 +366,19 @@ impl ReportsService {
     async fn insert(
         conn: &mut PgConnection,
         report_type: ReportType,
-        reason: Option<&DisplayText>,
-        reporter_id: Uuid,
-        reporter_email: &str,
+        automatic: bool,
+        reason: Option<&str>,
+        reporter_id: Option<Uuid>,
+        reporter_email: Option<&str>,
         details: ReportedTaskDto,
     ) -> AppResult<Uuid> {
         let id = sqlx::query_scalar!(
-            r#"INSERT INTO reports (report_type, reason, reporter_id, reporter_email, details)
-               VALUES ($1, $2, $3, $4, $5)
+            r#"INSERT INTO reports (report_type, automatic, reason, reporter_id, reporter_email, details)
+               VALUES ($1, $2, $3, $4, $5, $6)
                RETURNING id"#,
             report_type.as_str(),
-            reason.map(DisplayText::as_str),
+            automatic,
+            reason,
             reporter_id,
             reporter_email,
             Json(details) as _
