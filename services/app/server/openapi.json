@@ -6002,6 +6002,59 @@
         }
       }
     },
+    "/groups/{group_id}/items/{id}/solution": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "items"
+        ],
+        "summary": "Generates and stores a shared AI solution for a solvable assignment, or\nreturns the existing solution if one was already generated.",
+        "operationId": "generate_item_solution",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemSolutionDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/admin/schedule/import-image": {
       "parameters": [
         {
@@ -8858,6 +8911,7 @@
           "attachments",
           "dueDate",
           "editorNote",
+          "canGenerateSolution",
           "createdAt",
           "updatedAt"
         ],
@@ -8949,6 +9003,17 @@
           "editorNote": {
             "type": "string"
           },
+          "canGenerateSolution": {
+            "type": "boolean",
+            "description": "True when this assignment has enough information for an automated\nsolution to be generated and none has been saved yet. Always false for\nexams."
+          },
+          "solution": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Shared AI-generated solution for this assignment, once generated."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -8991,6 +9056,17 @@
             "type": "integer",
             "description": "How many tasks a personalized list left out because they belong to\ncourses the member does not take.",
             "minimum": 0
+          }
+        }
+      },
+      "ItemSolutionDto": {
+        "type": "object",
+        "required": [
+          "solution"
+        ],
+        "properties": {
+          "solution": {
+            "type": "string"
           }
         }
       },

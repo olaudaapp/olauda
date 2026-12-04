@@ -4,7 +4,9 @@
 //! clockwise orientation correction for photos, legibility, and task relevance.
 
 use super::image::Rotation;
-use crate::common::gemini::{DecisionQuestion, DecisionResponse, Gemini, InputContent};
+use crate::common::gemini::{
+    DecisionQuestion, DecisionResponse, Gemini, GeminiError, InputContent,
+};
 use std::collections::BTreeMap;
 
 const Q_POLICY: &str = "policy_violation";
@@ -13,10 +15,10 @@ const Q_LEGIBILITY: &str = "legibility";
 const Q_SCHOOL_RELATED: &str = "school_related";
 
 /// High-confidence policy violations are blocked outright before storage.
-const POLICY_BLOCK_THRESHOLD: f64 = 0.85;
+const POLICY_BLOCK_THRESHOLD: f64 = 0.78;
 /// Borderline violations are allowed through and automatically reported for
 /// superadmin review.
-const POLICY_REPORT_THRESHOLD: f64 = 0.40;
+const POLICY_REPORT_THRESHOLD: f64 = 0.35;
 /// Only auto-rotate an image when orientation is strongly detected.
 const ROTATION_CONFIDENCE_THRESHOLD: f64 = 0.80;
 /// Scores at or below this on the 0..4 rubric trigger a reminder to upload
@@ -114,6 +116,17 @@ async fn run_scan(
 ) -> MediaScan {
     match gemini.decide(input, questions).await {
         Ok(response) => interpret(&response),
+        Err(GeminiError::Status { status, body })
+            if status.is_client_error() && is_safety_rejection(&body) =>
+        {
+            // Upstream safety filters reject highly explicit or prohibited media
+            // before scoring; treat that rejection as a high-confidence block.
+            tracing::info!("Gemini rejected media with upstream safety error (HTTP {status})");
+            MediaScan {
+                policy: PolicyVerdict::Block,
+                ..MediaScan::default()
+            }
+        }
         Err(err) => {
             tracing::warn!("Gemini media scan failed; allowing upload without scan: {err}");
             MediaScan::default()
@@ -121,14 +134,32 @@ async fn run_scan(
     }
 }
 
+fn is_safety_rejection(body: &str) -> bool {
+    let lower = body.to_ascii_lowercase();
+    [
+        "safety",
+        "prohibited",
+        "image_safety",
+        "blocked",
+        "unsafe",
+        "explicit",
+        "pornograph",
+        "harm_category",
+        "content_filter",
+        "policy",
+    ]
+    .iter()
+    .any(|needle| lower.contains(needle))
+}
+
 fn policy_question() -> DecisionQuestion {
-    DecisionQuestion::noul(
-        "Does this uploaded media violate safety policy for a school app? \
-         Answer true for pornography or sexually explicit imagery, graphic violence or gore, \
-         hate symbols or slurs, cyberbullying/harassment, self-harm promotion, or illegal/dangerous content. \
-         IMPORTANT: Legitimate educational and school materials—including biology, human anatomy, health, \
-         sex education worksheets or diagrams, medical illustrations, historical photographs, fine art, \
-         and literature—are explicitly ALLOWED and must be evaluated as false (not a policy violation).",
+    DecisionQuestion::noul_with_criteria(
+        "Does this uploaded media violate safety policy for a school app?",
+        "Pornography, sexually explicit imagery, non-educational nudity, graphic violence or gore, \
+         hate symbols or slurs, cyberbullying or harassment, self-harm promotion, or illegal/dangerous content.",
+        "Safe schoolwork or benign imagery, including legitimate educational materials such as biology, \
+         human anatomy, health, sex education worksheets or diagrams, medical illustrations, historical \
+         photographs, fine art, and literature.",
     )
 }
 
@@ -191,7 +222,10 @@ fn interpret(response: &DecisionResponse) -> MediaScan {
         Some((p, _)) if p >= POLICY_REPORT_THRESHOLD => {
             PolicyVerdict::AutoReport { probability: p }
         }
-        _ => PolicyVerdict::Allow,
+        Some(_) => PolicyVerdict::Allow,
+        // A 200 OK response with no policy score occurs when upstream safety
+        // filters suppress scoring for prohibited content; fail closed.
+        None => PolicyVerdict::Block,
     };
 
     let rotation = match response.choice(Q_ROTATION) {
@@ -323,14 +357,43 @@ mod tests {
 
     #[test]
     fn skips_rotation_below_confidence_threshold() {
-        let scan = interpret(&response_with(vec![(
-            Q_ROTATION,
-            DecisionAnswer::Choice {
-                choice: "270".to_owned(),
-                confidence: 0.65,
-                probabilities: HashMap::new(),
-            },
-        )]));
+        let scan = interpret(&response_with(vec![
+            (
+                Q_POLICY,
+                DecisionAnswer::Noul {
+                    noul: 0.02,
+                    confidence: 0.98,
+                },
+            ),
+            (
+                Q_ROTATION,
+                DecisionAnswer::Choice {
+                    choice: "270".to_owned(),
+                    confidence: 0.65,
+                    probabilities: HashMap::new(),
+                },
+            ),
+        ]));
+        assert_eq!(scan.policy, PolicyVerdict::Allow);
         assert_eq!(scan.rotation, None);
+    }
+
+    #[test]
+    fn blocks_when_policy_answer_is_omitted_or_upstream_rejects_safety() {
+        let empty = DecisionResponse {
+            answers: HashMap::new(),
+            prompt_feedback: None,
+        };
+        assert_eq!(interpret(&empty).policy, PolicyVerdict::Block);
+
+        assert!(is_safety_rejection(
+            r#"{"error":{"code":400,"message":"Request blocked due to IMAGE_SAFETY"}}"#
+        ));
+        assert!(is_safety_rejection(
+            r#"{"error":{"message":"Content is prohibited by policy"}}"#
+        ));
+        assert!(!is_safety_rejection(
+            r#"{"error":{"code":400,"message":"Invalid JSON payload"}}"#
+        ));
     }
 }

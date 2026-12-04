@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE items SET editor_note = $1, updated_at = now()\n               WHERE id = $2 AND tenant_id = $3\n               RETURNING id",
+  "query": "UPDATE items\n           SET solvable = $2\n           WHERE id = $1\n             AND tenant_id = $3\n             AND category = 'assignment'\n             AND solvable IS DISTINCT FROM $2\n           RETURNING id",
   "describe": {
     "columns": [
       {
@@ -17,8 +17,8 @@
     ],
     "parameters": {
       "Left": [
-        "Text",
         "Uuid",
+        "Bool",
         "Uuid"
       ]
     },
@@ -26,5 +26,5 @@
       false
     ]
   },
-  "hash": "b3f452cbb9d9a02e07143479e994a624a727cb7c81e697be6f9158df740c79e6"
+  "hash": "1b15b92ea65630c8d4439b1e6dfda6e4170007a4b315063e8e9fb2881367c361"
 }

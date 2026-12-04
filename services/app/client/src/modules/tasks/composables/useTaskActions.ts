@@ -8,7 +8,11 @@ import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { Task } from '@/modules/tasks/types';
 import { taskRoute } from '@/modules/tasks/utils/routes';
-import { removeCachedTask, taskKeys } from '@/modules/tasks/utils/taskQueries';
+import {
+  removeCachedTask,
+  taskKeys,
+  updateCachedTask,
+} from '@/modules/tasks/utils/taskQueries';
 
 /** Deleting, reporting and sharing a task. */
 export function useTaskActions(groupId: string) {
@@ -21,6 +25,7 @@ export function useTaskActions(groupId: string) {
   const showReportConfirm = ref(false);
   const reportReason = ref('');
   const reportTarget = ref<Task | null>(null);
+  const generatingSolutionId = ref<string | null>(null);
 
   const deletion = useMutation({
     mutationFn: (taskId: string) =>
@@ -45,6 +50,24 @@ export function useTaskActions(groupId: string) {
           body: { itemId, reason },
         }),
       ),
+  });
+
+  const solutionGeneration = useMutation({
+    mutationFn: (taskId: string) =>
+      unwrap(
+        api.POST('/groups/{group_id}/items/{id}/solution', {
+          params: { path: { group_id: groupId, id: taskId } },
+        }),
+      ),
+    onSuccess: (data, taskId) => {
+      updateCachedTask(queryClient, groupId, taskId, {
+        solution: data.solution,
+        canGenerateSolution: false,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: taskKeys.all(groupId),
+      });
+    },
   });
 
   /** Resolves to whether the task is gone, so a view of it knows to close. */
@@ -112,6 +135,18 @@ export function useTaskActions(groupId: string) {
     }
   }
 
+  async function generateSolution(taskId: string) {
+    if (generatingSolutionId.value) return;
+    generatingSolutionId.value = taskId;
+    try {
+      await solutionGeneration.mutateAsync(taskId);
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('tasks.errors.generate_solution')));
+    } finally {
+      generatingSolutionId.value = null;
+    }
+  }
+
   return {
     showReportConfirm,
     reportReason,
@@ -120,5 +155,7 @@ export function useTaskActions(groupId: string) {
     cancelReport,
     deleteItem,
     shareItem,
+    generatingSolutionId,
+    generateSolution,
   };
 }

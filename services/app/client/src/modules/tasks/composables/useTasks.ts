@@ -271,6 +271,8 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     toggleArchive,
     deleteItem: actions.deleteItem,
     shareItem: actions.shareItem,
+    generatingSolutionId: actions.generatingSolutionId,
+    generateSolution: actions.generateSolution,
     showReportConfirm: actions.showReportConfirm,
     reportReason: actions.reportReason,
     doReport: actions.doReport,

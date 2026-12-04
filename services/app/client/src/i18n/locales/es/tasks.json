@@ -190,7 +190,13 @@
     "show_dalton": "Mostrar tareas Dalton",
     "view_existing": "Ver tarea existente",
     "create_anyway": "Crear de todas formas",
-    "revert_rotation": "Revertir"
+    "revert_rotation": "Revertir",
+    "generate_solution": "Obtener solución"
+  },
+  "solution": {
+    "title": "Solución",
+    "generating": "Creando solución",
+    "notice": "Generada automáticamente. Revisa el resultado antes de usarla."
   },
   "dalton_lesson": {
     "title": "Encontrar trabajo Dalton",
@@ -229,7 +235,8 @@
     "task_quota_reached": "Esta tarea ya tiene el máximo de {max} archivos.",
     "task_quota_exceeded": "Demasiados archivos. Esta tarea tiene espacio para {remaining} más, hasta un máximo de {max}. No se subió nada.",
     "category_quota_exceeded": "Las tareas de esta categoría pueden tener como máximo {max} archivos. Quita los sobrantes.",
-    "revert_rotation": "No se pudo revertir el giro."
+    "revert_rotation": "No se pudo revertir el giro.",
+    "generate_solution": "No se pudo crear la solución."
   },
   "success": {
     "create": "Tarea agregada.",

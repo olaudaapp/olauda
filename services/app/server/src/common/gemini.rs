@@ -15,11 +15,13 @@ use std::{
 
 pub const DECISION_MODEL: &str = "gemini-decision-1";
 pub const HYDROGEN_MODEL: &str = "gemini-4-hydrogen";
+/// Used only when `gemini-4-hydrogen` returns persistent 503 high-demand errors.
+const HYDROGEN_FALLBACK_MODEL: &str = "gemini-3.8-flash";
 
 const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com";
 const INTERACTIONS_API_REVISION: &str = "2026-05-20";
-const DECISION_TIMEOUT: Duration = Duration::from_secs(15);
-const INTERACTION_TIMEOUT: Duration = Duration::from_secs(60);
+const DECISION_TIMEOUT: Duration = Duration::from_secs(20);
+const INTERACTION_TIMEOUT: Duration = Duration::from_secs(90);
 const INTERACTION_MAX_ATTEMPTS: usize = 3;
 const INTERACTION_RETRY_DELAY: Duration = Duration::from_millis(1200);
 
@@ -118,56 +120,109 @@ impl Gemini {
         &self,
         input: Vec<InputContent>,
         system_instruction: Option<&str>,
+        thinking_level: Option<&str>,
         schema: serde_json::Value,
     ) -> Result<T, GeminiError> {
+        let text = self
+            .run_interaction(
+                input,
+                system_instruction,
+                thinking_level,
+                Some(TextResponseFormat {
+                    kind: "text",
+                    mime_type: "application/json",
+                    schema,
+                }),
+            )
+            .await?;
+        Ok(serde_json::from_str(&text)?)
+    }
+
+    /// Runs a stateless `gemini-4-hydrogen` interaction returning plain text /
+    /// Markdown output.
+    pub async fn interact_text(
+        &self,
+        input: Vec<InputContent>,
+        system_instruction: Option<&str>,
+        thinking_level: Option<&str>,
+    ) -> Result<String, GeminiError> {
+        self.run_interaction(input, system_instruction, thinking_level, None)
+            .await
+    }
+
+    async fn run_interaction(
+        &self,
+        input: Vec<InputContent>,
+        system_instruction: Option<&str>,
+        thinking_level: Option<&str>,
+        response_format: Option<TextResponseFormat>,
+    ) -> Result<String, GeminiError> {
         if !self.is_configured() {
             return Err(GeminiError::NotConfigured);
         }
 
-        let payload = CreateInteractionRequest {
-            model: HYDROGEN_MODEL,
-            input,
-            system_instruction,
-            store: false,
-            response_format: TextResponseFormat {
-                kind: "text",
-                mime_type: "application/json",
-                schema,
-            },
-        };
-
         let url = format!("{}/v1beta/interactions", self.0.base_url);
+        let generation_config = thinking_level.map(|level| GenerationConfig {
+            thinking_level: level,
+        });
+
         let mut last_status = StatusCode::SERVICE_UNAVAILABLE;
         let mut last_body = String::new();
 
-        for attempt in 1..=INTERACTION_MAX_ATTEMPTS {
-            let response = self
-                .0
-                .http
-                .post(&url)
-                .timeout(INTERACTION_TIMEOUT)
-                .header("x-goog-api-key", &self.0.api_key)
-                .header("Api-Revision", INTERACTIONS_API_REVISION)
-                .json(&payload)
-                .send()
-                .await?;
+        for model in [HYDROGEN_MODEL, HYDROGEN_FALLBACK_MODEL] {
+            let payload = CreateInteractionRequest {
+                model,
+                input: &input,
+                system_instruction,
+                store: false,
+                generation_config: generation_config.as_ref(),
+                response_format: response_format.as_ref(),
+            };
 
-            let status = response.status();
-            if status.is_success() {
-                let interaction: InteractionResponse = response.json().await?;
-                let text = interaction.output_text().ok_or(GeminiError::EmptyOutput)?;
-                return Ok(serde_json::from_str(&text)?);
+            let max_attempts = if model == HYDROGEN_MODEL {
+                INTERACTION_MAX_ATTEMPTS
+            } else {
+                2
+            };
+
+            for attempt in 1..=max_attempts {
+                let response = self
+                    .0
+                    .http
+                    .post(&url)
+                    .timeout(INTERACTION_TIMEOUT)
+                    .header("x-goog-api-key", &self.0.api_key)
+                    .header("Api-Revision", INTERACTIONS_API_REVISION)
+                    .json(&payload)
+                    .send()
+                    .await?;
+
+                let status = response.status();
+                if status.is_success() {
+                    let interaction: InteractionResponse = response.json().await?;
+                    return interaction.output_text().ok_or(GeminiError::EmptyOutput);
+                }
+
+                let body = response.text().await.unwrap_or_default();
+                if status == StatusCode::SERVICE_UNAVAILABLE
+                    || status == StatusCode::TOO_MANY_REQUESTS
+                {
+                    last_status = status;
+                    last_body = body;
+                    if status == StatusCode::SERVICE_UNAVAILABLE && attempt < max_attempts {
+                        tokio::time::sleep(INTERACTION_RETRY_DELAY * attempt as u32).await;
+                        continue;
+                    }
+                    if model == HYDROGEN_MODEL {
+                        tracing::warn!(
+                            "gemini-4-hydrogen returned {status}; falling back to {HYDROGEN_FALLBACK_MODEL}"
+                        );
+                    }
+                    break;
+                }
+
+                return Err(GeminiError::Status { status, body });
             }
-
-            let body = response.text().await.unwrap_or_default();
-            if status == StatusCode::SERVICE_UNAVAILABLE && attempt < INTERACTION_MAX_ATTEMPTS {
-                last_status = status;
-                last_body = body;
-                tokio::time::sleep(INTERACTION_RETRY_DELAY * attempt as u32).await;
-                continue;
-            }
-
-            return Err(GeminiError::Status { status, body });
         }
 
         Err(GeminiError::Status {
@@ -208,10 +263,20 @@ impl InputContent {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct NoulCriteria {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub true_description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub false_description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum DecisionQuestion {
     Noul {
         instructions: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        criteria: Option<NoulCriteria>,
     },
     Choice {
         instructions: String,
@@ -227,6 +292,21 @@ impl DecisionQuestion {
     pub fn noul(instructions: impl Into<String>) -> Self {
         Self::Noul {
             instructions: instructions.into(),
+            criteria: None,
+        }
+    }
+
+    pub fn noul_with_criteria(
+        instructions: impl Into<String>,
+        true_description: impl Into<String>,
+        false_description: impl Into<String>,
+    ) -> Self {
+        Self::Noul {
+            instructions: instructions.into(),
+            criteria: Some(NoulCriteria {
+                true_description: Some(true_description.into()),
+                false_description: Some(false_description.into()),
+            }),
         }
     }
 
@@ -265,7 +345,7 @@ struct CreateDecisionRequest {
 pub struct DecisionResponse {
     #[serde(default)]
     pub answers: HashMap<String, DecisionAnswer>,
-    #[serde(default)]
+    #[serde(default, alias = "promptFeedback")]
     pub prompt_feedback: Option<PromptFeedback>,
 }
 
@@ -305,7 +385,7 @@ impl DecisionResponse {
 
 #[derive(Debug, Deserialize)]
 pub struct PromptFeedback {
-    #[serde(default)]
+    #[serde(default, alias = "blockReason")]
     pub block_reason: Option<String>,
 }
 
@@ -333,13 +413,21 @@ pub enum DecisionAnswer {
 }
 
 #[derive(Serialize)]
+struct GenerationConfig<'a> {
+    thinking_level: &'a str,
+}
+
+#[derive(Serialize)]
 struct CreateInteractionRequest<'a> {
     model: &'static str,
-    input: Vec<InputContent>,
+    input: &'a [InputContent],
     #[serde(skip_serializing_if = "Option::is_none")]
     system_instruction: Option<&'a str>,
     store: bool,
-    response_format: TextResponseFormat,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    generation_config: Option<&'a GenerationConfig<'a>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    response_format: Option<&'a TextResponseFormat>,
 }
 
 #[derive(Serialize)]

@@ -69,6 +69,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         ));
 
     let group_uploads = assets::routes::group_router()
+        .merge(items::routes::upload_router())
         .merge(schedule::routes::upload_router())
         .route_layer(middleware::from_fn_with_state(
             state.clone(),

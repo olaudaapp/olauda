@@ -2111,6 +2111,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/items/{id}/solution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generates and stores a shared AI solution for a solvable assignment, or
+         *     returns the existing solution if one was already generated.
+         */
+        post: operations["generate_item_solution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/admin/schedule/import-image": {
         parameters: {
             query?: never;
@@ -3182,6 +3204,14 @@ export interface components {
             /** @description Only for superadmins, who need it to follow up on reports. */
             createdByEmail?: string | null;
             editorNote: string;
+            /**
+             * @description True when this assignment has enough information for an automated
+             *     solution to be generated and none has been saved yet. Always false for
+             *     exams.
+             */
+            canGenerateSolution: boolean;
+            /** @description Shared AI-generated solution for this assignment, once generated. */
+            solution?: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -3197,6 +3227,9 @@ export interface components {
              *     courses the member does not take.
              */
             hiddenByCourses: number;
+        };
+        ItemSolutionDto: {
+            solution: string;
         };
         /**
          * @description What a task or note is about: a subject of the group, optionally narrowed
@@ -4174,6 +4207,7 @@ export type ItemCategory = components['schemas']['ItemCategory'];
 export type ItemDto = components['schemas']['ItemDto'];
 export type ItemIdsDto = components['schemas']['ItemIdsDto'];
 export type ItemListDto = components['schemas']['ItemListDto'];
+export type ItemSolutionDto = components['schemas']['ItemSolutionDto'];
 export type ItemSubjectDto = components['schemas']['ItemSubjectDto'];
 export type ItemType = components['schemas']['ItemType'];
 export type LessonDto = components['schemas']['LessonDto'];
@@ -8809,6 +8843,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UploadDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    generate_item_solution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemSolutionDto"];
                 };
             };
             /** @description The request failed */

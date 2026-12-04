@@ -19,6 +19,7 @@ import TaskFileGrid from '@/modules/tasks/components/TaskFileGrid.vue';
 import TaskMenu from '@/modules/tasks/components/TaskMenu.vue';
 import TaskMeta from '@/modules/tasks/components/TaskMeta.vue';
 import TaskNote from '@/modules/tasks/components/TaskNote.vue';
+import TaskSolution from '@/modules/tasks/components/TaskSolution.vue';
 import NoteShelfPreview from '@/modules/notes/components/NoteShelfPreview.vue';
 
 /*
@@ -41,6 +42,8 @@ const {
   toggleArchive,
   deleteItem,
   shareItem,
+  generatingSolutionId,
+  generateSolution,
   canEdit,
   canDelete,
   canDeleteFile,
@@ -271,6 +274,17 @@ onMounted(() => {
           :item-id="item.id"
           @open-viewer="openFile"
           @context-menu="openFileMenu"
+        />
+
+        <TaskSolution
+          v-if="
+            item.category === 'assignment' &&
+            (item.solution || item.canGenerateSolution)
+          "
+          :solution="item.solution"
+          :can-generate="item.canGenerateSolution"
+          :generating="generatingSolutionId === item.id"
+          @generate="generateSolution(item.id)"
         />
 
         <NoteShelfPreview
