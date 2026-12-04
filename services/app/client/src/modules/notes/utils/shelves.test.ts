@@ -10,6 +10,7 @@ import {
   ownShelfAddresses,
   shelfKeyOf,
   shelfPrefill,
+  sortShelvesByRecency,
   topicsOf,
   type ShelfContext,
 } from './shelves';
@@ -194,6 +195,23 @@ describe('buildShelves', () => {
       ({ key }) => key === 'math',
     );
     expect(shelf?.notes.map(({ title }) => title)).toEqual(['Newer', 'Older']);
+  });
+});
+
+describe('sortShelvesByRecency', () => {
+  it('puts the shelf a note was last added to first', () => {
+    const shelves = buildShelves(
+      [
+        note({ subjectName: 'art', createdAt: '2026-11-01T10:00:00Z' }),
+        note({ subjectName: 'biology', createdAt: '2026-11-03T10:00:00Z' }),
+        note({ subjectName: 'art', createdAt: '2026-11-02T10:00:00Z' }),
+        note({ subjectName: 'chemistry', createdAt: '2026-11-02T10:00:00Z' }),
+      ],
+      regular(),
+    );
+    expect(
+      sortShelvesByRecency(shelves).map(({ subjectName }) => subjectName),
+    ).toEqual(['biology', 'art', 'chemistry', 'math']);
   });
 });
 

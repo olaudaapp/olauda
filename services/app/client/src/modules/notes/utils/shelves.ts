@@ -160,6 +160,26 @@ export function buildShelves(
   return [...shelves.values()];
 }
 
+/** When a note was last added to the shelf, as an ISO timestamp. */
+function latestNoteAt(shelf: NoteShelf): string {
+  return shelf.notes.reduce(
+    (latest, { createdAt }) => (createdAt > latest ? createdAt : latest),
+    '',
+  );
+}
+
+/**
+ * The shelves a note was last added to first. Ties keep their order, so
+ * empty shelves stay as they were sorted before.
+ */
+export function sortShelvesByRecency(
+  shelves: readonly NoteShelf[],
+): NoteShelf[] {
+  return shelves.toSorted((a, b) =>
+    latestNoteAt(b).localeCompare(latestNoteAt(a)),
+  );
+}
+
 /** The courses of a shelf's notes, for an Abitur shelf that gathers several. */
 export function coursesOnShelf(
   shelf: NoteShelf,

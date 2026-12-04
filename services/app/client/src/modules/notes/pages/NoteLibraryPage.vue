@@ -12,6 +12,7 @@ import NoteShelfCard from '@/modules/notes/components/NoteShelfCard.vue';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
+import { sortShelvesByRecency } from '@/modules/notes/utils/shelves';
 
 /** Enough to see what classmates just added, without pushing the shelves down. */
 const RECENT_COUNT = 3;
@@ -26,9 +27,12 @@ const noteFormModal = useNoteFormModal();
 const { shelves, notes, loading, loadError, personalized, hiddenByCourses } =
   library;
 
-const ownShelves = computed(() => shelves.value.filter(({ isOwn }) => isOwn));
+const shelvesByRecency = computed(() => sortShelvesByRecency(shelves.value));
+const ownShelves = computed(() =>
+  shelvesByRecency.value.filter(({ isOwn }) => isOwn),
+);
 const otherShelves = computed(() =>
-  shelves.value.filter(({ isOwn }) => !isOwn),
+  shelvesByRecency.value.filter(({ isOwn }) => !isOwn),
 );
 
 const recentlyAdded = computed(() =>
@@ -122,7 +126,7 @@ onActivated(() => {
         <NoteExamRecommendation :group-id="groupId" />
 
         <section v-if="recentlyAdded.length" class="flex flex-col">
-          <h3 class="px-1 pb-2">{{ t('notes.library.recent') }}</h3>
+          <h3 class="pb-2">{{ t('notes.library.recent') }}</h3>
           <div class="flex flex-col max-md:-mx-4">
             <template v-for="(note, index) in recentlyAdded" :key="note.id">
               <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
@@ -132,7 +136,7 @@ onActivated(() => {
         </section>
 
         <section v-if="ownShelves.length" class="flex flex-col">
-          <h3 class="px-1 pb-3">{{ t('notes.library.own_courses') }}</h3>
+          <h3 class="pb-3">{{ t('notes.library.own_courses') }}</h3>
           <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
             <NoteShelfCard
               v-for="shelf in ownShelves"
@@ -144,7 +148,7 @@ onActivated(() => {
         </section>
 
         <section v-if="otherShelves.length" class="flex flex-col">
-          <h3 class="px-1 pb-3">
+          <h3 class="pb-3">
             {{
               ownShelves.length
                 ? t('notes.library.other_courses')
