@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { parseSolutionMarkdown } from './solutionMarkdown';
+import {
+  parseSolutionMarkdown,
+  tokenizeRevealText,
+  trimIncompleteMarkdownTail,
+} from './solutionMarkdown';
 
 describe('parseSolutionMarkdown', () => {
   it('parses plain paragraphs and preserves line breaks inside one paragraph', () => {
@@ -65,6 +69,46 @@ describe('parseSolutionMarkdown', () => {
     const blocks = parseSolutionMarkdown('**Result:** 2 * 3 * x = 6x');
     expect(blocks).toEqual([
       { type: 'paragraph', text: 'Result: 2 * 3 * x = 6x' },
+    ]);
+  });
+});
+
+describe('trimIncompleteMarkdownTail', () => {
+  it('hides incomplete heading, list, and table separator markers at the tail', () => {
+    expect(trimIncompleteMarkdownTail('### ')).toBe('');
+    expect(trimIncompleteMarkdownTail('First line\n- ')).toBe('First line');
+    expect(trimIncompleteMarkdownTail('First line\n1. ')).toBe('First line');
+    expect(trimIncompleteMarkdownTail('| A | B |\n| --- |')).toBe('| A | B |');
+  });
+
+  it('preserves real text and standalone numeric answers', () => {
+    expect(trimIncompleteMarkdownTail('### Aufgabe 1')).toBe('### Aufgabe 1');
+    expect(trimIncompleteMarkdownTail('Ergebnis:\n42')).toBe('Ergebnis:\n42');
+    expect(trimIncompleteMarkdownTail('- First item')).toBe('- First item');
+  });
+});
+
+describe('tokenizeRevealText', () => {
+  it('splits words and preserves whitespace and newlines verbatim', () => {
+    expect(tokenizeRevealText('2x + 5\nx = 6')).toEqual([
+      { text: '2x', whitespace: false, inline: false },
+      { text: ' ', whitespace: true, inline: true },
+      { text: '+', whitespace: false, inline: false },
+      { text: ' ', whitespace: true, inline: true },
+      { text: '5', whitespace: false, inline: false },
+      { text: '\n', whitespace: true, inline: true },
+      { text: 'x', whitespace: false, inline: false },
+      { text: ' ', whitespace: true, inline: true },
+      { text: '=', whitespace: false, inline: false },
+      { text: ' ', whitespace: true, inline: true },
+      { text: '6', whitespace: false, inline: false },
+    ]);
+  });
+
+  it('marks very long tokens as inline so wrapping is never broken', () => {
+    const longToken = 'https://example.com/very/long/path/to/resource';
+    expect(tokenizeRevealText(longToken)).toEqual([
+      { text: longToken, whitespace: false, inline: true },
     ]);
   });
 });

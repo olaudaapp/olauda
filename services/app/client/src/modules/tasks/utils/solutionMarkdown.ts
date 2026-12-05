@@ -12,10 +12,50 @@ export type SolutionBlock =
   | { type: 'list'; ordered: boolean; items: string[] }
   | { type: 'table'; headers: string[]; rows: string[][] };
 
+export interface RevealToken {
+  text: string;
+  whitespace: boolean;
+  /** Very long words stay inline so `overflow-wrap: anywhere` can still break them. */
+  inline: boolean;
+}
+
 const HEADING_RE = /^#{1,6}\s+(.+?)\s*#*$/;
 const UNORDERED_ITEM_RE = /^\s*[-*•]\s+(.+)$/;
 const ORDERED_ITEM_RE = /^\s*\d+[.)]\s+(.+)$/;
 const TABLE_SEPARATOR_CELL_RE = /^:?-{2,}:?$/;
+const INCOMPLETE_MARKER_LINE_RE =
+  /^\s*(?:#{1,6}|[-*•]|\d+[.)]|\|(?:\s*:?-{1,}:?\s*\|?)*)\s*$/;
+const MAX_INLINE_BLOCK_WORD_LENGTH = 28;
+
+/**
+ * Hides a trailing line that only holds an unfinished Markdown marker while
+ * text is still streaming, so raw `###` or `-` prefixes never flash as plain
+ * paragraphs before the next word turns them into headings or lists.
+ */
+export function trimIncompleteMarkdownTail(input: string): string {
+  const lastNewline = input.lastIndexOf('\n');
+  const tail = lastNewline === -1 ? input : input.slice(lastNewline + 1);
+  if (!tail.trim() || !INCOMPLETE_MARKER_LINE_RE.test(tail)) return input;
+  return lastNewline === -1 ? '' : input.slice(0, lastNewline);
+}
+
+/**
+ * Splits text into word tokens and verbatim whitespace runs so each arriving
+ * word can animate in while spaces and newlines keep native wrapping and
+ * copy-paste fidelity.
+ */
+export function tokenizeRevealText(text: string): RevealToken[] {
+  const parts = text.match(/\S+|\s+/g);
+  if (!parts) return [];
+  return parts.map((part) => {
+    const whitespace = /^\s+$/.test(part);
+    return {
+      text: part,
+      whitespace,
+      inline: whitespace || part.length > MAX_INLINE_BLOCK_WORD_LENGTH,
+    };
+  });
+}
 
 /** Strips accidental bold markers without touching single-asterisk math. */
 function cleanInline(text: string): string {

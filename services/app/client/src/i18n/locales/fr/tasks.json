@@ -191,7 +191,7 @@
     "view_existing": "Voir la tâche existante",
     "create_anyway": "Créer quand même",
     "revert_rotation": "Annuler la rotation",
-    "generate_solution": "Obtenir une solution"
+    "show_solution": "Afficher la solution"
   },
   "solution": {
     "title": "Solution",

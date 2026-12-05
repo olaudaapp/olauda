@@ -191,7 +191,7 @@
     "view_existing": "Mevcut görevi görüntüle",
     "create_anyway": "Yine de oluştur",
     "revert_rotation": "Geri al",
-    "generate_solution": "Çözüm oluştur"
+    "show_solution": "Çözümü göster"
   },
   "solution": {
     "title": "Çözüm",

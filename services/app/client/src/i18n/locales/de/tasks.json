@@ -191,7 +191,7 @@
     "view_existing": "Vorhandene anzeigen",
     "create_anyway": "Trotzdem erstellen",
     "revert_rotation": "Zurückdrehen",
-    "generate_solution": "Lösung erstellen"
+    "show_solution": "Lösung anzeigen"
   },
   "solution": {
     "title": "Lösung",

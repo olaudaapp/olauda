@@ -191,7 +191,7 @@
     "view_existing": "View Existing",
     "create_anyway": "Create Anyway",
     "revert_rotation": "Revert",
-    "generate_solution": "Get Solution"
+    "show_solution": "Show Solution"
   },
   "solution": {
     "title": "Solution",
