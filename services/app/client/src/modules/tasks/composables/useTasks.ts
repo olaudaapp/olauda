@@ -293,7 +293,9 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
 
 export type Tasks = ReturnType<typeof createTasks>;
 
-const TASKS_KEY: InjectionKey<Tasks> = Symbol('tasks');
+// Shared via the global symbol registry so Vite HMR reloading this module
+// does not mismatch the key already provided by a kept-alive TaskLayout.
+const TASKS_KEY: InjectionKey<Tasks> = Symbol.for('olauda:tasks');
 
 /**
  * Owned by the tasks page, so the list and a task opened from it share one
