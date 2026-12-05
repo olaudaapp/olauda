@@ -3,21 +3,32 @@ use crate::{
         cloudinary::Cloudinary, content_actor::ContentActor, gemini::Gemini, names::DisplayName,
         text::DisplayText, wakeup::Wakeup,
     },
-    error::{AppError, AppResult},
+    error::{AppError, AppResult, ErrorCode},
     items::{
         attachments::{self, AttachmentDto},
         category::{ItemCategory, ItemType},
-        dto::{CreateItemDto, ItemDto, ItemListDto, ItemSolutionDto, UpdateItemDto},
+        dto::{CreateItemDto, ItemDto, ItemListDto, SolutionStreamEvent, UpdateItemDto},
         duplicates::{self, CandidateTask, DraftTask},
         solution, solvable,
         subject::resolve_subject,
     },
-    realtime::event::{AdminTopic, GroupTopic, Notice, publish},
+    realtime::{
+        STREAM_CONTENT_TYPE,
+        event::{AdminTopic, GroupTopic, Notice, publish},
+    },
     state::AppState,
 };
+use axum::{
+    body::Body,
+    http::header,
+    response::{IntoResponse, Response},
+};
 use chrono::{DateTime, Utc};
+use futures_util::{StreamExt, stream};
 use serde_json::json;
 use sqlx::PgPool;
+use std::{convert::Infallible, time::Duration};
+use tokio::sync::mpsc;
 use uuid::Uuid;
 
 const TITLE_MAX_CHARS: usize = 60;
@@ -868,14 +879,15 @@ impl ItemsService {
         Ok(note.to_owned())
     }
 
-    /// Generates and persists a shared solution for a solvable assignment, or
-    /// returns the already-saved solution if one exists.
-    pub async fn generate_solution(
+    /// Streams and persists a shared solution for a solvable assignment as
+    /// NDJSON (`application/x-ndjson`), or immediately emits the saved solution
+    /// when one already exists.
+    pub async fn stream_solution(
         &self,
         tenant_id: Uuid,
         item_id: Uuid,
         user_id: Uuid,
-    ) -> AppResult<ItemSolutionDto> {
+    ) -> AppResult<Response> {
         let state = sqlx::query!(
             r#"SELECT category AS "category: ItemCategory", solvable, solution
                FROM items
@@ -894,7 +906,11 @@ impl ItemsService {
         }
 
         if let Some(existing) = state.solution {
-            return Ok(ItemSolutionDto { solution: existing });
+            let (tx, rx) = mpsc::channel(1);
+            let _ = tx
+                .send(SolutionStreamEvent::Done { solution: existing })
+                .await;
+            return Ok(ndjson_stream(rx));
         }
 
         if !state.solvable {
@@ -903,38 +919,170 @@ impl ItemsService {
             ));
         }
 
-        let ctx = solvable::load_task_context(&self.db, tenant_id, item_id)
-            .await?
-            .ok_or_else(|| AppError::not_found("Item not found."))?;
-        let media = solvable::load_media_blocks(&self.cloudinary, &ctx.attachments).await;
-        let generated = solution::generate(&self.gemini, &ctx, media).await?;
+        if !self.gemini.is_configured() {
+            return Err(AppError::Upstream {
+                code: ErrorCode::GeminiNotConfigured,
+                message: "Gemini API key is not configured.",
+            });
+        }
 
-        let mut tx = self.db.begin().await?;
-        let stored = sqlx::query_scalar!(
-            r#"UPDATE items
-               SET solution = COALESCE(solution, $3),
-                   solution_generated_at = COALESCE(solution_generated_at, now())
-               WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'
-               RETURNING solution AS "solution!""#,
-            item_id,
-            tenant_id,
-            generated
-        )
-        .fetch_optional(&mut *tx)
-        .await?
-        .ok_or_else(|| AppError::not_found("Item not found."))?;
+        let (tx, rx) = mpsc::channel(32);
+        let db = self.db.clone();
+        let cloudinary = self.cloudinary.clone();
+        let gemini = self.gemini.clone();
 
-        sqlx::query!(
-            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:solution:generate', $2)"#,
-            user_id,
-            json!({ "itemId": item_id })
-        )
-        .execute(&mut *tx)
-        .await?;
+        tokio::spawn(async move {
+            let result = produce_solution_stream(
+                &db,
+                &cloudinary,
+                &gemini,
+                tenant_id,
+                item_id,
+                user_id,
+                &tx,
+            )
+            .await;
 
-        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
-        tx.commit().await?;
+            if let Err((code, message)) = result {
+                let _ = tx.send(SolutionStreamEvent::Error { code, message }).await;
+            }
+        });
 
-        Ok(ItemSolutionDto { solution: stored })
+        Ok(ndjson_stream(rx))
     }
+}
+
+async fn produce_solution_stream(
+    db: &PgPool,
+    cloudinary: &Cloudinary,
+    gemini: &Gemini,
+    tenant_id: Uuid,
+    item_id: Uuid,
+    user_id: Uuid,
+    tx: &mpsc::Sender<SolutionStreamEvent>,
+) -> Result<(), (Option<ErrorCode>, String)> {
+    let ctx = solvable::load_task_context(db, tenant_id, item_id)
+        .await
+        .map_err(|_| (None, "Database error.".to_owned()))?
+        .ok_or_else(|| (None, "Item not found.".to_owned()))?;
+
+    let media = solvable::load_media_blocks(cloudinary, &ctx.attachments).await;
+    let mut deltas = solution::open_stream(gemini, &ctx, media)
+        .await
+        .map_err(|err| match err {
+            AppError::Upstream { code, message } => (Some(code), message.to_owned()),
+            _ => (
+                Some(ErrorCode::GeminiUnreachable),
+                "Couldn't generate a solution right now.".to_owned(),
+            ),
+        })?;
+
+    let mut accumulated = String::new();
+    let mut char_count = 0usize;
+
+    while let Some(chunk) = deltas.recv().await {
+        match chunk {
+            Ok(text) => {
+                let remaining = solution::MAX_SOLUTION_CHARS.saturating_sub(char_count);
+                if remaining == 0 {
+                    continue;
+                }
+                let piece: String = text.chars().take(remaining).collect();
+                char_count += piece.chars().count();
+                accumulated.push_str(&piece);
+                // Ignore send errors if the requester disconnected; still finish
+                // saving the solution for the group.
+                let _ = tx.send(SolutionStreamEvent::Delta { text: piece }).await;
+            }
+            Err(err) => {
+                tracing::warn!(%item_id, "Gemini solution stream interrupted: {err}");
+                return Err((
+                    Some(ErrorCode::GeminiUnreachable),
+                    "Couldn't generate a solution right now.".to_owned(),
+                ));
+            }
+        }
+    }
+
+    let cleaned = accumulated.trim().to_owned();
+    if cleaned.is_empty() {
+        return Err((
+            Some(ErrorCode::GeminiUnreachable),
+            "Gemini returned an empty solution.".to_owned(),
+        ));
+    }
+
+    let mut db_tx = db
+        .begin()
+        .await
+        .map_err(|_| (None, "Database error.".to_owned()))?;
+
+    let stored = sqlx::query_scalar!(
+        r#"UPDATE items
+           SET solution = COALESCE(solution, $3),
+               solution_generated_at = COALESCE(solution_generated_at, now())
+           WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'
+           RETURNING solution AS "solution!""#,
+        item_id,
+        tenant_id,
+        cleaned
+    )
+    .fetch_optional(&mut *db_tx)
+    .await
+    .map_err(|_| (None, "Database error.".to_owned()))?
+    .ok_or_else(|| (None, "Item not found.".to_owned()))?;
+
+    let _ = sqlx::query!(
+        r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:solution:generate', $2)"#,
+        user_id,
+        json!({ "itemId": item_id })
+    )
+    .execute(&mut *db_tx)
+    .await;
+
+    let _ = publish(&mut *db_tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await;
+    db_tx
+        .commit()
+        .await
+        .map_err(|_| (None, "Database error.".to_owned()))?;
+
+    let _ = tx
+        .send(SolutionStreamEvent::Done { solution: stored })
+        .await;
+    Ok(())
+}
+
+fn ndjson_stream(rx: mpsc::Receiver<SolutionStreamEvent>) -> Response {
+    const KEEP_ALIVE: Duration = Duration::from_secs(15);
+
+    let events = stream::unfold(rx, |mut rx| async move {
+        let event = rx.recv().await?;
+        let mut line = serde_json::to_string(&event).unwrap_or_default();
+        line.push('\n');
+        Some((Some(line), rx))
+    })
+    .chain(stream::iter([None]));
+
+    let start = tokio::time::Instant::now() + KEEP_ALIVE;
+    let keep_alive = stream::unfold(
+        tokio::time::interval_at(start, KEEP_ALIVE),
+        |mut ticks| async move {
+            ticks.tick().await;
+            Some((Some(String::from("\n")), ticks))
+        },
+    );
+
+    let lines = stream::select(events, keep_alive)
+        .take_while(|line| std::future::ready(line.is_some()))
+        .filter_map(|line| std::future::ready(line.map(Ok::<_, Infallible>)));
+
+    (
+        [
+            (header::CONTENT_TYPE, STREAM_CONTENT_TYPE),
+            (header::CACHE_CONTROL, "no-store"),
+            (header::HeaderName::from_static("x-accel-buffering"), "no"),
+        ],
+        Body::from_stream(lines),
+    )
+        .into_response()
 }

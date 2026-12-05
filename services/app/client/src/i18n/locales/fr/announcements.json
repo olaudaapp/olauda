@@ -19,7 +19,8 @@
     "acknowledge": "Compris",
     "dismiss_all": "Tout masquer",
     "mark_important": "Marquer importante",
-    "open_schedule": "Ouvrir l’horaire"
+    "open_schedule": "Ouvrir l’horaire",
+    "publish_anyway": "Publier quand même"
   },
   "errors": {
     "text_missing": "Entre l’annonce.",
@@ -31,7 +32,9 @@
     "publish": "Annonce publiée."
   },
   "suggestions": {
+    "important_title": "Marquer comme importante ?",
     "important": "Cela semble urgent. Marque l’annonce comme importante pour que personne ne la manque.",
+    "schedule_change_title": "Enregistrer comme changement d’horaire ?",
     "schedule_change": "Cela ressemble à une annulation ou à un changement de salle. Enregistre-le plutôt comme changement d’horaire."
   }
 }

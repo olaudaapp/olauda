@@ -42,8 +42,6 @@ const {
   toggleArchive,
   deleteItem,
   shareItem,
-  generatingSolutionId,
-  generateSolution,
   canEdit,
   canDelete,
   canDeleteFile,
@@ -281,10 +279,10 @@ onMounted(() => {
             item.category === 'assignment' &&
             (item.solution || item.canGenerateSolution)
           "
+          :group-id="groupId"
+          :task-id="item.id"
           :solution="item.solution"
           :can-generate="item.canGenerateSolution"
-          :generating="generatingSolutionId === item.id"
-          @generate="generateSolution(item.id)"
         />
 
         <NoteShelfPreview

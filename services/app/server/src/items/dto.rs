@@ -2,7 +2,7 @@ use super::{
     attachments::AttachmentDto,
     category::{ItemCategory, ItemType},
 };
-use crate::common::patch;
+use crate::{common::patch, error::ErrorCode};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -134,10 +134,22 @@ pub struct ItemDto {
     pub updated_at: DateTime<Utc>,
 }
 
+/// One NDJSON line emitted while streaming or returning an assignment's shared
+/// solution.
 #[derive(Debug, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct ItemSolutionDto {
-    pub solution: String,
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum SolutionStreamEvent {
+    Delta {
+        text: String,
+    },
+    Done {
+        solution: String,
+    },
+    Error {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        code: Option<ErrorCode>,
+        message: String,
+    },
 }
 
 #[derive(Debug, Serialize, ToSchema)]

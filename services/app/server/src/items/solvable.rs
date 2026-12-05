@@ -296,19 +296,19 @@ async fn check_and_store(
 
 fn solvable_question() -> DecisionQuestion {
     DecisionQuestion::noul_with_criteria(
-        "Does this school assignment contain all the necessary information, text, questions, or \
-         attached worksheets/book pages for an AI or student to produce a complete and accurate \
-         solution directly?",
-        "Self-contained assignment where all required data is present: either the prompt itself \
-         specifies the complete task (e.g. 'Write a 200-word essay discussing whether police \
-         should be able to do random searches', a math problem written out, or a self-contained \
-         topic prompt), OR it references textbook/worksheet pages or exercises and the \
-         corresponding pages, worksheets, or images are attached and readable.",
-        "Missing required source material or context: references textbook pages, worksheets, \
-         exercises, audio/video, or external materials (e.g. 'page 37 task 8-10', 'finish the \
-         worksheet') WITHOUT attaching the actual pages/content, OR refers to unspecified \
-         in-class context (e.g. 'write an essay about last lesson's question', 'continue from \
-         today's board notes') that is not included.",
+        "Can an accurate written answer be produced directly from this assignment text and its \
+         attached files alone—either for the full assignment or for a concrete attached portion \
+         of it?",
+        "All information needed to accurately answer the task, or at least one concrete sub-task \
+         of it, is present in the text or attached files: e.g. a complete math/science problem, \
+         essay topic, grammar/translation task, or textbook/worksheet reference where all or some \
+         of the referenced exercises are attached and readable (partial coverage such as only 2 \
+         of 3 exercises attached still counts as true).",
+        "No concrete part can be answered accurately from what is provided: references book \
+         pages, worksheets, audio, or slides with none of that material attached; refers to \
+         unstated class context (e.g. a question from last lesson or unfinished board notes); or \
+         asks for a non-written action with nothing to answer (e.g. reading a chapter, studying \
+         vocabulary, or bringing supplies).",
     )
 }
 

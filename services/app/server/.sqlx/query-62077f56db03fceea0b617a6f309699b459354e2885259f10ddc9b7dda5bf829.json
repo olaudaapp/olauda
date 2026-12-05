@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE items\n               SET solution = COALESCE(solution, $3),\n                   solution_generated_at = COALESCE(solution_generated_at, now())\n               WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'\n               RETURNING solution AS \"solution!\"",
+  "query": "UPDATE items\n           SET solution = COALESCE(solution, $3),\n               solution_generated_at = COALESCE(solution_generated_at, now())\n           WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'\n           RETURNING solution AS \"solution!\"",
   "describe": {
     "columns": [
       {
@@ -26,5 +26,5 @@
       true
     ]
   },
-  "hash": "e17a86c9c24fc7face467006c58a16e57c12ef1f4499e64a53bec39097371de3"
+  "hash": "62077f56db03fceea0b617a6f309699b459354e2885259f10ddc9b7dda5bf829"
 }

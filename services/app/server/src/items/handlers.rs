@@ -21,6 +21,7 @@ use axum::{
     Json,
     extract::{Path, Query, State},
     http::StatusCode,
+    response::Response,
 };
 
 /// The group's tasks for the given filters, ordered by due date.
@@ -236,25 +237,28 @@ pub async fn report_item(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Generates and stores a shared AI solution for a solvable assignment, or
-/// returns the existing solution if one was already generated.
+/// Streams and stores a shared AI solution for a solvable assignment as NDJSON,
+/// or immediately returns the existing solution if one was already generated.
 #[utoipa::path(
     post,
     path = "/items/{id}/solution",
     tag = "items",
     params(IdPath),
-    responses((status = 200, body = ItemSolutionDto)),
+    responses((
+        status = 200,
+        description = "One `SolutionStreamEvent` per line (NDJSON); empty lines keep the connection alive",
+        content_type = "application/x-ndjson",
+        body = SolutionStreamEvent,
+    )),
 )]
 pub async fn generate_item_solution(
     State(s): State<AppState>,
     tc: TenantContext,
     Path(IdPath { id }): Path<IdPath>,
-) -> AppResult<Json<ItemSolutionDto>> {
+) -> AppResult<Response> {
     tc.ensure_not_muted()?;
 
-    let solution = ItemsService::from_state(&s)
-        .generate_solution(tc.tenant_id, id, tc.user.user_id)
-        .await?;
-
-    Ok(Json(solution))
+    ItemsService::from_state(&s)
+        .stream_solution(tc.tenant_id, id, tc.user.user_id)
+        .await
 }

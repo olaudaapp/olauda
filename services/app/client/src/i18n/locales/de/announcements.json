@@ -19,7 +19,8 @@
     "acknowledge": "Verstanden",
     "dismiss_all": "Alle ausblenden",
     "mark_important": "Als wichtig markieren",
-    "open_schedule": "Zum Stundenplan"
+    "open_schedule": "Zum Stundenplan",
+    "publish_anyway": "Trotzdem veröffentlichen"
   },
   "errors": {
     "text_missing": "Gib die Ankündigung ein.",
@@ -31,7 +32,9 @@
     "publish": "Ankündigung veröffentlicht."
   },
   "suggestions": {
+    "important_title": "Als wichtig markieren?",
     "important": "Das klingt dringend. Markiere die Ankündigung als wichtig, damit sie niemand übersieht.",
+    "schedule_change_title": "Als Planänderung eintragen?",
     "schedule_change": "Das klingt nach Ausfall oder Raumänderung. Trag es besser als Planänderung ein."
   }
 }

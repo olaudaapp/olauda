@@ -19,7 +19,8 @@
     "acknowledge": "Got It",
     "dismiss_all": "Dismiss All",
     "mark_important": "Mark Important",
-    "open_schedule": "Open Schedule"
+    "open_schedule": "Open Schedule",
+    "publish_anyway": "Publish Anyway"
   },
   "errors": {
     "text_missing": "Enter the announcement.",
@@ -31,7 +32,9 @@
     "publish": "Announcement published."
   },
   "suggestions": {
+    "important_title": "Mark as Important?",
     "important": "This sounds urgent. Mark it as important so nobody misses it.",
+    "schedule_change_title": "Add as Schedule Change?",
     "schedule_change": "This looks like a lesson cancellation or room change. Enter it as a schedule change instead."
   }
 }
