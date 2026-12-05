@@ -1,5 +1,10 @@
 import type { Attachment, StoredFile, Upload } from '@/api/files';
-import type { ArchiveCheckedTasks, ItemDto, ItemType } from '@/api/schema';
+import type {
+  ArchiveCheckedTasks,
+  ItemDto,
+  ItemType,
+  SolutionLength,
+} from '@/api/schema';
 
 /** A task of a group, as the API describes it. */
 export type Task = ItemDto;
@@ -22,12 +27,13 @@ export interface TaskPrefill {
   dueDate?: string;
 }
 
-export type { ArchiveCheckedTasks };
+export type { ArchiveCheckedTasks, SolutionLength };
 
 export interface TaskPreferences {
   archiveChecked: ArchiveCheckedTasks;
   groupByDueDate: boolean;
   archiveOtherCoursesPastDue: boolean;
+  solutionLength: SolutionLength;
 }
 
 export function isValidCategoryTab(value: unknown): value is TaskCategoryTab {

@@ -4,7 +4,10 @@ import { useI18n } from 'vue-i18n';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import type { HelpSection } from '@/common/types';
 import type { UnitOption } from '@/common/components/BaseSelect.vue';
-import type { ArchiveCheckedTasks } from '@/modules/tasks/types';
+import type {
+  ArchiveCheckedTasks,
+  SolutionLength,
+} from '@/modules/tasks/types';
 
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
@@ -21,6 +24,19 @@ const archiveCheckedOptions = computed<UnitOption[]>(() =>
   ARCHIVE_CHECKED_OPTIONS.map((value) => ({
     value,
     label: t(`account.settings.tasks.archive_checked.options.${value}`),
+  })),
+);
+
+const SOLUTION_LENGTH_OPTIONS: SolutionLength[] = [
+  'brief',
+  'standard',
+  'thorough',
+];
+
+const solutionLengthOptions = computed<UnitOption[]>(() =>
+  SOLUTION_LENGTH_OPTIONS.map((value) => ({
+    value,
+    label: t(`account.settings.tasks.solution_length.options.${value}`),
   })),
 );
 </script>
@@ -85,6 +101,34 @@ const archiveCheckedOptions = computed<UnitOption[]>(() =>
           </template>
           <template #desc>
             {{ t('account.settings.tasks.archive_other_courses.description') }}
+          </template>
+        </BaseList>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-2">
+      <h3>{{ t('account.settings.tasks.solutions') }}</h3>
+
+      <div class="flex flex-col max-md:-mx-6">
+        <BaseList
+          select
+          :separator="false"
+          :model-value="settings.solutionLength"
+          :options="solutionLengthOptions"
+          :title="t('account.settings.tasks.solution_length.label')"
+          @update:model-value="
+            updateSetting('solutionLength', $event as SolutionLength)
+          "
+        >
+          <template #label>
+            {{ t('account.settings.tasks.solution_length.label') }}
+          </template>
+          <template #desc>
+            {{
+              t(
+                `account.settings.tasks.solution_length.descriptions.${settings.solutionLength}`,
+              )
+            }}
           </template>
         </BaseList>
       </div>

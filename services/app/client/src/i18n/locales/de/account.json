@@ -67,6 +67,20 @@
       "archive_other_courses": {
         "label": "Aufgaben anderer Kurse archivieren",
         "description": "Verschiebt offene Aufgaben von Kursen, die du nicht belegst, am Tag nach ihrem Datum ins Archiv."
+      },
+      "solutions": "Lösungen",
+      "solution_length": {
+        "label": "Länge der Lösungen",
+        "descriptions": {
+          "brief": "Erstellte Lösungen enthalten nur, was die Aufgabe verlangt, so knapp wie möglich.",
+          "standard": "Erstellte Lösungen klingen wie die Antwort guter Schüler: vollständig, aber auf den Punkt.",
+          "thorough": "Erstellte Lösungen sind ausführliche Musterlösungen, die jeden Schritt erklären."
+        },
+        "options": {
+          "brief": "Kurz",
+          "standard": "Standard",
+          "thorough": "Ausführlich"
+        }
       }
     },
     "schedule": {

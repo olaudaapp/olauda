@@ -9005,14 +9005,14 @@
           },
           "canGenerateSolution": {
             "type": "boolean",
-            "description": "True when this assignment has enough information for an automated\nsolution to be generated and none has been saved yet. Always false for\nexams."
+            "description": "True when this assignment has enough information for an automated\nsolution to be generated and none has been saved yet at the member's\nchosen length. Always false for exams."
           },
           "solution": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Shared AI-generated solution for this assignment, once generated."
+            "description": "Shared AI-generated solution for this assignment at the member's chosen\nlength, once generated."
           },
           "createdAt": {
             "type": "string",
@@ -10654,6 +10654,15 @@
           }
         }
       },
+      "SolutionLength": {
+        "type": "string",
+        "description": "How long a member wants generated solutions to be. An assignment keeps one\nshared solution per length; the names are stored in the member's\npreferences and in `item_solutions.length`, so they must not change.",
+        "enum": [
+          "brief",
+          "standard",
+          "thorough"
+        ]
+      },
       "SolutionStreamEvent": {
         "oneOf": [
           {
@@ -10991,6 +11000,17 @@
             "type": [
               "boolean",
               "null"
+            ]
+          },
+          "solutionLength": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SolutionLength",
+                "description": "How long generated solutions are; the task queries read the stored\nname."
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }

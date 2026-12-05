@@ -5,6 +5,6 @@ mod duplicates;
 pub mod handlers;
 pub mod routes;
 pub mod service;
-mod solution;
+pub mod solution;
 pub(crate) mod solvable;
 pub mod subject;

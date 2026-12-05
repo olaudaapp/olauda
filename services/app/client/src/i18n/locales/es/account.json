@@ -67,6 +67,20 @@
       "archive_other_courses": {
         "label": "Archivar tareas de otros cursos",
         "description": "Al día siguiente de su fecha de entrega, mueve al archivo las tareas pendientes de cursos que no llevas."
+      },
+      "solutions": "Soluciones",
+      "solution_length": {
+        "label": "Extensión de las soluciones",
+        "descriptions": {
+          "brief": "Las soluciones creadas cubren solo lo que pide la tarea, lo más breve posible.",
+          "standard": "Las soluciones creadas se leen como la respuesta de un buen estudiante: completas, pero al grano.",
+          "thorough": "Las soluciones creadas son respuestas modelo detalladas que explican cada paso."
+        },
+        "options": {
+          "brief": "Breve",
+          "standard": "Estándar",
+          "thorough": "Detallada"
+        }
       }
     },
     "schedule": {
