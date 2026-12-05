@@ -67,6 +67,20 @@
       "archive_other_courses": {
         "label": "Archiver les tâches des autres cours",
         "description": "Déplace les tâches à faire des cours que tu ne suis pas dans les archives le lendemain de leur date limite."
+      },
+      "solutions": "Solutions",
+      "solution_length": {
+        "label": "Longueur des solutions",
+        "descriptions": {
+          "brief": "Les solutions créées ne contiennent que ce que demande la tâche, le plus brièvement possible.",
+          "standard": "Les solutions créées se lisent comme la réponse d’un bon élève : complètes, mais concises.",
+          "thorough": "Les solutions créées sont des corrigés détaillés qui expliquent chaque étape."
+        },
+        "options": {
+          "brief": "Courte",
+          "standard": "Standard",
+          "thorough": "Détaillée"
+        }
       }
     },
     "schedule": {

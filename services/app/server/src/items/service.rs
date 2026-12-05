@@ -9,7 +9,8 @@ use crate::{
         category::{ItemCategory, ItemType},
         dto::{CreateItemDto, ItemDto, ItemListDto, SolutionStreamEvent, UpdateItemDto},
         duplicates::{self, CandidateTask, DraftTask},
-        solution, solvable,
+        solution::{self, SolutionLength},
+        solvable,
         subject::resolve_subject,
     },
     realtime::{
@@ -151,7 +152,12 @@ impl ItemsService {
                       COALESCE(s.name, i.custom_subject) as "subject_name!", c.name as "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date,
                       i.created_by as "created_by?: Uuid", COALESCE(i.editor_note, '') AS "editor_note!",
-                      i.solvable, i.solution,
+                      i.solvable,
+                      (
+                          SELECT sol.solution FROM item_solutions sol
+                          WHERE sol.item_id = i.id
+                            AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')
+                      ) AS "solution?",
                       i.created_at, i.updated_at,
                       u.email as "creator_email?: String",
                       m.takes_course as "takes_course!",
@@ -298,7 +304,12 @@ impl ItemsService {
                       COALESCE(s.name, i.custom_subject) as "subject_name!", c.name as "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date AS "due_date!",
                       i.created_by AS "created_by?: Uuid", COALESCE(i.editor_note, '') AS "editor_note!",
-                      i.solvable, i.solution,
+                      i.solvable,
+                      (
+                          SELECT sol.solution FROM item_solutions sol
+                          WHERE sol.item_id = i.id
+                            AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')
+                      ) AS "solution?",
                       i.created_at, i.updated_at,
                       u.email as "creator_email?: String",
                       (
@@ -316,6 +327,7 @@ impl ItemsService {
                LEFT JOIN subjects s ON s.id = i.subject_id
                LEFT JOIN courses c ON c.id = i.course_id
                LEFT JOIN users u ON u.id = i.created_by
+               LEFT JOIN users me ON me.id = $3
                WHERE i.id = $1 AND i.tenant_id = $2"#,
             id,
             tenant_id,
@@ -879,9 +891,9 @@ impl ItemsService {
         Ok(note.to_owned())
     }
 
-    /// Streams and persists a shared solution for a solvable assignment as
-    /// NDJSON (`application/x-ndjson`), or immediately emits the saved solution
-    /// when one already exists.
+    /// Streams and persists a shared solution for a solvable assignment at the
+    /// member's chosen length as NDJSON (`application/x-ndjson`), or
+    /// immediately emits the saved solution when one of that length exists.
     pub async fn stream_solution(
         &self,
         tenant_id: Uuid,
@@ -889,11 +901,21 @@ impl ItemsService {
         user_id: Uuid,
     ) -> AppResult<Response> {
         let state = sqlx::query!(
-            r#"SELECT category AS "category: ItemCategory", solvable, solution
-               FROM items
-               WHERE id = $1 AND tenant_id = $2"#,
+            r#"SELECT i.category AS "category: ItemCategory", i.solvable,
+                      pref.length AS "length!: SolutionLength",
+                      sol.solution AS "solution?"
+               FROM items i
+               CROSS JOIN LATERAL (
+                   SELECT COALESCE(
+                       (SELECT preferences->'tasks'->>'solutionLength' FROM users WHERE id = $3),
+                       'standard'
+                   ) AS length
+               ) pref
+               LEFT JOIN item_solutions sol ON sol.item_id = i.id AND sol.length = pref.length
+               WHERE i.id = $1 AND i.tenant_id = $2"#,
             item_id,
-            tenant_id
+            tenant_id,
+            user_id
         )
         .fetch_optional(&self.db)
         .await?
@@ -930,15 +952,19 @@ impl ItemsService {
         let db = self.db.clone();
         let cloudinary = self.cloudinary.clone();
         let gemini = self.gemini.clone();
+        let length = state.length;
 
         tokio::spawn(async move {
             let result = produce_solution_stream(
                 &db,
                 &cloudinary,
                 &gemini,
-                tenant_id,
-                item_id,
-                user_id,
+                SolutionTarget {
+                    tenant_id,
+                    item_id,
+                    user_id,
+                    length,
+                },
                 &tx,
             )
             .await;
@@ -952,22 +978,34 @@ impl ItemsService {
     }
 }
 
+/// The solution one member asked for: an assignment at their chosen length.
+struct SolutionTarget {
+    tenant_id: Uuid,
+    item_id: Uuid,
+    user_id: Uuid,
+    length: SolutionLength,
+}
+
 async fn produce_solution_stream(
     db: &PgPool,
     cloudinary: &Cloudinary,
     gemini: &Gemini,
-    tenant_id: Uuid,
-    item_id: Uuid,
-    user_id: Uuid,
+    target: SolutionTarget,
     tx: &mpsc::Sender<SolutionStreamEvent>,
 ) -> Result<(), (Option<ErrorCode>, String)> {
+    let SolutionTarget {
+        tenant_id,
+        item_id,
+        user_id,
+        length,
+    } = target;
     let ctx = solvable::load_task_context(db, tenant_id, item_id)
         .await
         .map_err(|_| (None, "Database error.".to_owned()))?
         .ok_or_else(|| (None, "Item not found.".to_owned()))?;
 
     let media = solvable::load_media_blocks(cloudinary, &ctx.attachments).await;
-    let mut deltas = solution::open_stream(gemini, &ctx, media)
+    let mut deltas = solution::open_stream(gemini, &ctx, media, length)
         .await
         .map_err(|err| match err {
             AppError::Upstream { code, message } => (Some(code), message.to_owned()),
@@ -1017,14 +1055,25 @@ async fn produce_solution_stream(
         .await
         .map_err(|_| (None, "Database error.".to_owned()))?;
 
+    // Another member may have finished the same length first; everybody
+    // then keeps the solution that was saved first.
     let stored = sqlx::query_scalar!(
-        r#"UPDATE items
-           SET solution = COALESCE(solution, $3),
-               solution_generated_at = COALESCE(solution_generated_at, now())
-           WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'
-           RETURNING solution AS "solution!""#,
+        r#"WITH inserted AS (
+               INSERT INTO item_solutions (item_id, length, solution)
+               SELECT id, $3, $4 FROM items
+               WHERE id = $1 AND tenant_id = $2 AND category = 'assignment'
+               ON CONFLICT (item_id, length) DO NOTHING
+               RETURNING solution
+           )
+           SELECT solution AS "solution!" FROM inserted
+           UNION ALL
+           SELECT sol.solution FROM item_solutions sol
+           JOIN items i ON i.id = sol.item_id
+           WHERE sol.item_id = $1 AND i.tenant_id = $2 AND sol.length = $3
+           LIMIT 1"#,
         item_id,
         tenant_id,
+        length as SolutionLength,
         cleaned
     )
     .fetch_optional(&mut *db_tx)
@@ -1035,7 +1084,7 @@ async fn produce_solution_stream(
     let _ = sqlx::query!(
         r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:solution:generate', $2)"#,
         user_id,
-        json!({ "itemId": item_id })
+        json!({ "itemId": item_id, "length": length })
     )
     .execute(&mut *db_tx)
     .await;

@@ -3206,11 +3206,14 @@ export interface components {
             editorNote: string;
             /**
              * @description True when this assignment has enough information for an automated
-             *     solution to be generated and none has been saved yet. Always false for
-             *     exams.
+             *     solution to be generated and none has been saved yet at the member's
+             *     chosen length. Always false for exams.
              */
             canGenerateSolution: boolean;
-            /** @description Shared AI-generated solution for this assignment, once generated. */
+            /**
+             * @description Shared AI-generated solution for this assignment at the member's chosen
+             *     length, once generated.
+             */
             solution?: string | null;
             /** Format: date-time */
             createdAt: string;
@@ -3747,6 +3750,13 @@ export interface components {
             twoFactor: boolean;
         };
         /**
+         * @description How long a member wants generated solutions to be. An assignment keeps one
+         *     shared solution per length; the names are stored in the member's
+         *     preferences and in `item_solutions.length`, so they must not change.
+         * @enum {string}
+         */
+        SolutionLength: "brief" | "standard" | "thorough";
+        /**
          * @description One NDJSON line emitted while streaming or returning an assignment's shared
          *     solution.
          */
@@ -3851,6 +3861,7 @@ export interface components {
             archiveChecked?: components["schemas"]["ArchiveCheckedTasks"] | null;
             groupByDueDate?: boolean | null;
             archiveOtherCoursesPastDue?: boolean | null;
+            solutionLength?: components["schemas"]["SolutionLength"] | null;
         };
         TextContent: {
             /** @description Always `text`. */
@@ -4275,6 +4286,7 @@ export type ServerMetricsDto = components['schemas']['ServerMetricsDto'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
 export type SignInMethods = components['schemas']['SignInMethods'];
+export type SolutionLength = components['schemas']['SolutionLength'];
 export type SolutionStreamEvent = components['schemas']['SolutionStreamEvent'];
 export type StartAccountActionDto = components['schemas']['StartAccountActionDto'];
 export type StatsDto = components['schemas']['StatsDto'];

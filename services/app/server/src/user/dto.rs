@@ -1,4 +1,7 @@
-use crate::common::{locale::Locale, theme::Theme};
+use crate::{
+    common::{locale::Locale, theme::Theme},
+    items::solution::SolutionLength,
+};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -134,6 +137,10 @@ pub struct TaskPreferencesDto {
     pub group_by_due_date: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub archive_other_courses_past_due: Option<bool>,
+    /// How long generated solutions are; the task queries read the stored
+    /// name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub solution_length: Option<SolutionLength>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, ToSchema)]
@@ -253,6 +260,17 @@ mod tests {
         assert_eq!(
             preferences.dismissed_notices,
             [DismissibleNotice::PersonalizedSchedule]
+        );
+    }
+
+    #[test]
+    fn solution_length_is_stored_under_the_name_the_task_queries_read() {
+        let changed = serde_json::json!({ "tasks": { "solutionLength": "brief" } });
+        let dto: UpdatePreferencesDto = serde_json::from_value(changed).unwrap();
+        let stored = serde_json::to_value(dto).unwrap();
+        assert_eq!(
+            stored["tasks"],
+            serde_json::json!({ "solutionLength": "brief" })
         );
     }
 

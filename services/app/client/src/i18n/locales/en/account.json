@@ -67,6 +67,20 @@
       "archive_other_courses": {
         "label": "Archive Tasks of Other Courses",
         "description": "Moves open tasks of courses you don’t take to the archive the day after their due date."
+      },
+      "solutions": "Solutions",
+      "solution_length": {
+        "label": "Solution Length",
+        "descriptions": {
+          "brief": "Created solutions cover only what the task asks for, as briefly as possible.",
+          "standard": "Created solutions read like a good student’s answer: complete, but to the point.",
+          "thorough": "Created solutions are detailed model answers that explain every step."
+        },
+        "options": {
+          "brief": "Short",
+          "standard": "Standard",
+          "thorough": "Detailed"
+        }
       }
     },
     "schedule": {

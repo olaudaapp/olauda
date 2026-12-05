@@ -20,6 +20,7 @@ const DEFAULT_PAGE_SETTINGS: PageSettings = {
     archiveChecked: 'afterDueDate',
     groupByDueDate: true,
     archiveOtherCoursesPastDue: true,
+    solutionLength: 'standard',
   },
   schedule: {
     highlightNextLesson: true,

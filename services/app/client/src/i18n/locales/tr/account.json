@@ -67,6 +67,20 @@
       "archive_other_courses": {
         "label": "Diğer kursların görevlerini arşivle",
         "description": "Almadığın kursların bekleyen görevlerini teslim tarihinden bir gün sonra arşive taşır."
+      },
+      "solutions": "Çözümler",
+      "solution_length": {
+        "label": "Çözüm uzunluğu",
+        "descriptions": {
+          "brief": "Oluşturulan çözümler yalnızca görevin istediğini, olabildiğince kısa şekilde içerir.",
+          "standard": "Oluşturulan çözümler iyi bir öğrencinin cevabı gibi okunur: eksiksiz ama öz.",
+          "thorough": "Oluşturulan çözümler her adımı açıklayan ayrıntılı örnek cevaplardır."
+        },
+        "options": {
+          "brief": "Kısa",
+          "standard": "Standart",
+          "thorough": "Ayrıntılı"
+        }
       }
     },
     "schedule": {

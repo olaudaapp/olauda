@@ -13,6 +13,7 @@ const defaults: TaskPreferences = {
   archiveChecked: 'afterDueDate',
   groupByDueDate: true,
   archiveOtherCoursesPastDue: true,
+  solutionLength: 'standard',
 };
 
 const unmarked = { checked: false, pinned: false };
