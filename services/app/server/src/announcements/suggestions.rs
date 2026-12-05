@@ -74,15 +74,18 @@ fn interpret(
     already_important: bool,
     can_manage_schedule_changes: bool,
 ) -> AnnouncementSuggestionDto {
-    let suggest_important = !already_important
-        && response
-            .noul(Q_IMPORTANT)
-            .is_some_and(|(p, _)| p >= IMPORTANT_THRESHOLD);
-
     let suggest_schedule_change = can_manage_schedule_changes
         && response
             .noul(Q_SCHEDULE_CHANGE)
             .is_some_and(|(p, _)| p >= SCHEDULE_CHANGE_THRESHOLD);
+
+    // Offering "mark as important" alongside "enter as schedule change" is
+    // contradictory; the schedule change suggestion takes precedence.
+    let suggest_important = !suggest_schedule_change
+        && !already_important
+        && response
+            .noul(Q_IMPORTANT)
+            .is_some_and(|(p, _)| p >= IMPORTANT_THRESHOLD);
 
     AnnouncementSuggestionDto {
         suggest_important,
@@ -114,14 +117,22 @@ mod tests {
     }
 
     #[test]
-    fn suggests_both_when_above_thresholds_and_permitted() {
+    fn prefers_schedule_change_over_important() {
         let res = interpret(
             &response_with(vec![(Q_IMPORTANT, 0.88), (Q_SCHEDULE_CHANGE, 0.91)]),
             false,
             true,
         );
-        assert!(res.suggest_important);
+        assert!(!res.suggest_important);
         assert!(res.suggest_schedule_change);
+
+        let only_important = interpret(
+            &response_with(vec![(Q_IMPORTANT, 0.88), (Q_SCHEDULE_CHANGE, 0.20)]),
+            false,
+            true,
+        );
+        assert!(only_important.suggest_important);
+        assert!(!only_important.suggest_schedule_change);
     }
 
     #[test]

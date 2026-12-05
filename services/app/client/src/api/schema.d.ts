@@ -2123,8 +2123,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Generates and stores a shared AI solution for a solvable assignment, or
-         *     returns the existing solution if one was already generated.
+         * Streams and stores a shared AI solution for a solvable assignment as NDJSON,
+         *     or immediately returns the existing solution if one was already generated.
          */
         post: operations["generate_item_solution"];
         delete?: never;
@@ -3228,9 +3228,6 @@ export interface components {
              */
             hiddenByCourses: number;
         };
-        ItemSolutionDto: {
-            solution: string;
-        };
         /**
          * @description What a task or note is about: a subject of the group, optionally narrowed
          *     to one of its courses, or a subject typed in by hand that the group does
@@ -3749,6 +3746,24 @@ export interface components {
             /** @description Not a way to sign in, but what each of them asks for in addition. */
             twoFactor: boolean;
         };
+        /**
+         * @description One NDJSON line emitted while streaming or returning an assignment's shared
+         *     solution.
+         */
+        SolutionStreamEvent: {
+            text: string;
+            /** @enum {string} */
+            type: "delta";
+        } | {
+            solution: string;
+            /** @enum {string} */
+            type: "done";
+        } | {
+            code?: components["schemas"]["ErrorCode"] | null;
+            message: string;
+            /** @enum {string} */
+            type: "error";
+        };
         /** @description The API asks for an account action on the user's behalf. */
         StartAccountActionDto: {
             action: components["schemas"]["AccountAction"];
@@ -4207,7 +4222,6 @@ export type ItemCategory = components['schemas']['ItemCategory'];
 export type ItemDto = components['schemas']['ItemDto'];
 export type ItemIdsDto = components['schemas']['ItemIdsDto'];
 export type ItemListDto = components['schemas']['ItemListDto'];
-export type ItemSolutionDto = components['schemas']['ItemSolutionDto'];
 export type ItemSubjectDto = components['schemas']['ItemSubjectDto'];
 export type ItemType = components['schemas']['ItemType'];
 export type LessonDto = components['schemas']['LessonDto'];
@@ -4261,6 +4275,7 @@ export type ServerMetricsDto = components['schemas']['ServerMetricsDto'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
 export type SignInMethods = components['schemas']['SignInMethods'];
+export type SolutionStreamEvent = components['schemas']['SolutionStreamEvent'];
 export type StartAccountActionDto = components['schemas']['StartAccountActionDto'];
 export type StatsDto = components['schemas']['StatsDto'];
 export type SubjectCategory = components['schemas']['SubjectCategory'];
@@ -8868,13 +8883,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
+            /** @description One `SolutionStreamEvent` per line (NDJSON); empty lines keep the connection alive */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ItemSolutionDto"];
+                    "application/x-ndjson": components["schemas"]["SolutionStreamEvent"];
                 };
             };
             /** @description The request failed */

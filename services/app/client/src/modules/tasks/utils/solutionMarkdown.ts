@@ -1,0 +1,158 @@
+/**
+ * Parses the limited Markdown subset generated for assignment solutions into
+ * typed blocks rendered safely via Vue templates (no raw HTML):
+ * - level-3 headings (`### Heading`)
+ * - unordered (`- `, `* `) and ordered (`1. `, `1) `) lists
+ * - pipe tables (rendered inside `BaseTableWrapper`)
+ * - plain paragraphs
+ */
+export type SolutionBlock =
+  | { type: 'heading'; text: string }
+  | { type: 'paragraph'; text: string }
+  | { type: 'list'; ordered: boolean; items: string[] }
+  | { type: 'table'; headers: string[]; rows: string[][] };
+
+const HEADING_RE = /^#{1,6}\s+(.+?)\s*#*$/;
+const UNORDERED_ITEM_RE = /^\s*[-*•]\s+(.+)$/;
+const ORDERED_ITEM_RE = /^\s*\d+[.)]\s+(.+)$/;
+const TABLE_SEPARATOR_CELL_RE = /^:?-{2,}:?$/;
+
+/** Strips accidental bold markers without touching single-asterisk math. */
+function cleanInline(text: string): string {
+  return text
+    .replace(/\*\*([^*\n]+?)\*\*/g, '$1')
+    .replace(/__([^_\n]+?)__/g, '$1')
+    .trim();
+}
+
+function splitTableRow(line: string, minCols = 2): string[] | null {
+  const trimmed = line.trim();
+  if (!trimmed.includes('|')) return null;
+
+  let inner = trimmed;
+  if (inner.startsWith('|')) inner = inner.slice(1);
+  if (inner.endsWith('|')) inner = inner.slice(0, -1);
+
+  const cells = inner.split('|').map((cell) => cleanInline(cell));
+  return cells.length >= minCols ? cells : null;
+}
+
+function isTableSeparator(line: string, expectedCols: number): boolean {
+  const cells = splitTableRow(line);
+  if (!cells || cells.length !== expectedCols) return false;
+  return cells.every((cell) => TABLE_SEPARATOR_CELL_RE.test(cell));
+}
+
+function normalizeRow(cells: string[], colCount: number): string[] {
+  if (cells.length === colCount) return cells;
+  if (cells.length > colCount) return cells.slice(0, colCount);
+  return [...cells, ...Array<string>(colCount - cells.length).fill('')];
+}
+
+export function parseSolutionMarkdown(input: string): SolutionBlock[] {
+  const lines = input.replace(/\r\n?/g, '\n').split('\n');
+  const blocks: SolutionBlock[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i] ?? '';
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // Heading (### ...)
+    const headingMatch = HEADING_RE.exec(trimmed);
+    if (headingMatch?.[1]) {
+      blocks.push({ type: 'heading', text: cleanInline(headingMatch[1]) });
+      i++;
+      continue;
+    }
+
+    // Pipe table (header + separator + optional body rows)
+    const headerCells = splitTableRow(line);
+    const nextLine = lines[i + 1];
+    if (
+      headerCells &&
+      nextLine !== undefined &&
+      isTableSeparator(nextLine, headerCells.length)
+    ) {
+      const colCount = headerCells.length;
+      const rows: string[][] = [];
+      i += 2;
+
+      while (i < lines.length) {
+        const rowLine = lines[i] ?? '';
+        if (!rowLine.trim()) break;
+        const rowCells = splitTableRow(rowLine, 1);
+        if (!rowCells) break;
+        rows.push(normalizeRow(rowCells, colCount));
+        i++;
+      }
+
+      blocks.push({ type: 'table', headers: headerCells, rows });
+      continue;
+    }
+
+    // Unordered list
+    const unorderedMatch = UNORDERED_ITEM_RE.exec(line);
+    if (unorderedMatch?.[1]) {
+      const items: string[] = [];
+      while (i < lines.length) {
+        const itemMatch = UNORDERED_ITEM_RE.exec(lines[i] ?? '');
+        if (!itemMatch?.[1]) break;
+        items.push(cleanInline(itemMatch[1]));
+        i++;
+      }
+      blocks.push({ type: 'list', ordered: false, items });
+      continue;
+    }
+
+    // Ordered list
+    const orderedMatch = ORDERED_ITEM_RE.exec(line);
+    if (orderedMatch?.[1]) {
+      const items: string[] = [];
+      while (i < lines.length) {
+        const itemMatch = ORDERED_ITEM_RE.exec(lines[i] ?? '');
+        if (!itemMatch?.[1]) break;
+        items.push(cleanInline(itemMatch[1]));
+        i++;
+      }
+      blocks.push({ type: 'list', ordered: true, items });
+      continue;
+    }
+
+    // Plain paragraph (collect consecutive non-block lines)
+    const paraLines: string[] = [];
+    while (i < lines.length) {
+      const cur = lines[i] ?? '';
+      const curTrimmed = cur.trim();
+      if (!curTrimmed) break;
+      if (
+        HEADING_RE.test(curTrimmed) ||
+        UNORDERED_ITEM_RE.test(cur) ||
+        ORDERED_ITEM_RE.test(cur)
+      ) {
+        break;
+      }
+      const maybeHeader = splitTableRow(cur);
+      const lookahead = lines[i + 1];
+      if (
+        maybeHeader &&
+        lookahead !== undefined &&
+        isTableSeparator(lookahead, maybeHeader.length)
+      ) {
+        break;
+      }
+      paraLines.push(cleanInline(cur));
+      i++;
+    }
+    if (paraLines.length > 0) {
+      blocks.push({ type: 'paragraph', text: paraLines.join('\n') });
+    }
+  }
+
+  return blocks;
+}

@@ -19,7 +19,8 @@
     "acknowledge": "Entendido",
     "dismiss_all": "Ocultar todos",
     "mark_important": "Marcar importante",
-    "open_schedule": "Ir al horario"
+    "open_schedule": "Ir al horario",
+    "publish_anyway": "Publicar de todas formas"
   },
   "errors": {
     "text_missing": "Ingresa el anuncio.",
@@ -31,7 +32,9 @@
     "publish": "Anuncio publicado."
   },
   "suggestions": {
+    "important_title": "¿Marcar como importante?",
     "important": "Esto parece urgente. Márcalo como importante para que nadie se lo pierda.",
+    "schedule_change_title": "¿Agregar como cambio de horario?",
     "schedule_change": "Esto parece una cancelación o cambio de aula. Agrégalo mejor como cambio de horario."
   }
 }

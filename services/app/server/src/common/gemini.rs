@@ -138,16 +138,90 @@ impl Gemini {
         Ok(serde_json::from_str(&text)?)
     }
 
-    /// Runs a stateless `gemini-4-hydrogen` interaction returning plain text /
-    /// Markdown output.
-    pub async fn interact_text(
+    /// Runs a stateless `gemini-4-hydrogen` interaction returning a channel of
+    /// incremental text deltas (`POST /v1beta/interactions?alt=sse`, `stream: true`).
+    /// Falls back to `gemini-3.8-flash` on persistent `503` or `429` responses.
+    pub async fn interact_text_stream(
         &self,
         input: Vec<InputContent>,
         system_instruction: Option<&str>,
         thinking_level: Option<&str>,
-    ) -> Result<String, GeminiError> {
-        self.run_interaction(input, system_instruction, thinking_level, None)
-            .await
+    ) -> Result<tokio::sync::mpsc::Receiver<Result<String, GeminiError>>, GeminiError> {
+        if !self.is_configured() {
+            return Err(GeminiError::NotConfigured);
+        }
+
+        let url = format!("{}/v1beta/interactions?alt=sse", self.0.base_url);
+        let generation_config = thinking_level.map(|level| GenerationConfig {
+            thinking_level: level,
+        });
+
+        let mut last_status = StatusCode::SERVICE_UNAVAILABLE;
+        let mut last_body = String::new();
+
+        for model in [HYDROGEN_MODEL, HYDROGEN_FALLBACK_MODEL] {
+            let payload = CreateInteractionRequest {
+                model,
+                input: &input,
+                system_instruction,
+                store: false,
+                stream: Some(true),
+                generation_config: generation_config.as_ref(),
+                response_format: None,
+            };
+
+            let max_attempts = if model == HYDROGEN_MODEL {
+                INTERACTION_MAX_ATTEMPTS
+            } else {
+                2
+            };
+
+            for attempt in 1..=max_attempts {
+                let response = self
+                    .0
+                    .http
+                    .post(&url)
+                    .timeout(INTERACTION_TIMEOUT)
+                    .header("x-goog-api-key", &self.0.api_key)
+                    .header("Accept", "text/event-stream")
+                    .header("Api-Revision", INTERACTIONS_API_REVISION)
+                    .json(&payload)
+                    .send()
+                    .await?;
+
+                let status = response.status();
+                if status.is_success() {
+                    let (tx, rx) = tokio::sync::mpsc::channel(32);
+                    tokio::spawn(forward_interaction_sse(response, tx));
+                    return Ok(rx);
+                }
+
+                let body = response.text().await.unwrap_or_default();
+                if status == StatusCode::SERVICE_UNAVAILABLE
+                    || status == StatusCode::TOO_MANY_REQUESTS
+                {
+                    last_status = status;
+                    last_body = body;
+                    if status == StatusCode::SERVICE_UNAVAILABLE && attempt < max_attempts {
+                        tokio::time::sleep(INTERACTION_RETRY_DELAY * attempt as u32).await;
+                        continue;
+                    }
+                    if model == HYDROGEN_MODEL {
+                        tracing::warn!(
+                            "gemini-4-hydrogen stream returned {status}; falling back to {HYDROGEN_FALLBACK_MODEL}"
+                        );
+                    }
+                    break;
+                }
+
+                return Err(GeminiError::Status { status, body });
+            }
+        }
+
+        Err(GeminiError::Status {
+            status: last_status,
+            body: last_body,
+        })
     }
 
     async fn run_interaction(
@@ -175,6 +249,7 @@ impl Gemini {
                 input: &input,
                 system_instruction,
                 store: false,
+                stream: None,
                 generation_config: generation_config.as_ref(),
                 response_format: response_format.as_ref(),
             };
@@ -425,9 +500,107 @@ struct CreateInteractionRequest<'a> {
     system_instruction: Option<&'a str>,
     store: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
+    stream: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     generation_config: Option<&'a GenerationConfig<'a>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     response_format: Option<&'a TextResponseFormat>,
+}
+
+#[derive(Debug, Deserialize)]
+struct InteractionStreamEvent {
+    #[serde(default)]
+    event_type: String,
+    #[serde(default)]
+    step: Option<InteractionStep>,
+    #[serde(default)]
+    delta: Option<InteractionContent>,
+}
+
+fn extract_sse_text(data: &str) -> Option<String> {
+    let trimmed = data.trim();
+    if trimmed.is_empty() || trimmed == "[DONE]" {
+        return None;
+    }
+    let event: InteractionStreamEvent = serde_json::from_str(trimmed).ok()?;
+    match event.event_type.as_str() {
+        "step.start" => {
+            let step = event.step?;
+            if step.kind != "model_output" {
+                return None;
+            }
+            let text: String = step
+                .content
+                .into_iter()
+                .filter(|c| c.kind == "text")
+                .filter_map(|c| c.text)
+                .collect();
+            (!text.is_empty()).then_some(text)
+        }
+        "step.delta" => {
+            let delta = event.delta?;
+            (delta.kind == "text")
+                .then_some(delta.text)
+                .flatten()
+                .filter(|t| !t.is_empty())
+        }
+        _ => None,
+    }
+}
+
+async fn forward_interaction_sse(
+    mut response: reqwest::Response,
+    tx: tokio::sync::mpsc::Sender<Result<String, GeminiError>>,
+) {
+    let mut buffer = String::new();
+    let mut raw_pending = Vec::new();
+
+    loop {
+        match response.chunk().await {
+            Ok(Some(bytes)) => {
+                raw_pending.extend_from_slice(&bytes);
+                let valid_len = match std::str::from_utf8(&raw_pending) {
+                    Ok(s) => {
+                        buffer.push_str(s);
+                        raw_pending.len()
+                    }
+                    Err(e) => {
+                        let up_to = e.valid_up_to();
+                        if up_to > 0
+                            && let Ok(s) = std::str::from_utf8(&raw_pending[..up_to])
+                        {
+                            buffer.push_str(s);
+                        }
+                        up_to
+                    }
+                };
+                raw_pending.drain(..valid_len);
+
+                while let Some(newline) = buffer.find('\n') {
+                    let line = buffer[..newline].trim_end_matches('\r').to_owned();
+                    buffer.drain(..=newline);
+                    if let Some(data) = line.strip_prefix("data:")
+                        && let Some(text) = extract_sse_text(data)
+                        && tx.send(Ok(text)).await.is_err()
+                    {
+                        return;
+                    }
+                }
+            }
+            Ok(None) => {
+                if let Some(data) = buffer.trim_end_matches('\r').strip_prefix("data:")
+                    && let Some(text) = extract_sse_text(data)
+                {
+                    let _ = tx.send(Ok(text)).await;
+                }
+                return;
+            }
+            Err(err) => {
+                let _ = tx.send(Err(GeminiError::Http(err))).await;
+                return;
+            }
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -543,5 +716,19 @@ mod tests {
         }"#;
         let parsed: InteractionResponse = serde_json::from_str(raw).unwrap();
         assert_eq!(parsed.output_text().as_deref(), Some("{\"lessons\":[]}"));
+    }
+
+    #[test]
+    fn extracts_text_from_interaction_sse_events() {
+        let start = r#"{"index":1,"step":{"type":"model_output","content":[{"type":"text","text":"Once "}]},"event_type":"step.start"}"#;
+        let delta =
+            r#"{"index":1,"delta":{"type":"text","text":"upon a time"},"event_type":"step.delta"}"#;
+        let thought = r#"{"index":0,"delta":{"type":"thought_signature","signature":"abc"},"event_type":"step.delta"}"#;
+        let done = r#"{"interaction":{"status":"completed"},"event_type":"interaction.completed"}"#;
+
+        assert_eq!(extract_sse_text(start).as_deref(), Some("Once "));
+        assert_eq!(extract_sse_text(delta).as_deref(), Some("upon a time"));
+        assert_eq!(extract_sse_text(thought), None);
+        assert_eq!(extract_sse_text(done), None);
     }
 }

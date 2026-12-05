@@ -19,7 +19,8 @@
     "acknowledge": "Anladım",
     "dismiss_all": "Tümünü gizle",
     "mark_important": "Önemli işaretle",
-    "open_schedule": "Programı aç"
+    "open_schedule": "Programı aç",
+    "publish_anyway": "Yine de yayınla"
   },
   "errors": {
     "text_missing": "Duyuruyu gir.",
@@ -31,7 +32,9 @@
     "publish": "Duyuru yayınlandı."
   },
   "suggestions": {
+    "important_title": "Önemli olarak işaretlensin mi?",
     "important": "Bu acil görünüyor. Kimsenin kaçırmaması için önemli olarak işaretle.",
+    "schedule_change_title": "Program değişikliği olarak eklensin mi?",
     "schedule_change": "Bu bir ders iptali veya sınıf değişikliği gibi görünüyor. Bunun yerine program değişikliği olarak ekle."
   }
 }
