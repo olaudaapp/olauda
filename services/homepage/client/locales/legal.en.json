@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com and the app at app.olauda.com. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: November 24, 2026"
+            "Last updated: December 5, 2026"
           ]
         },
         {
@@ -66,8 +66,28 @@
         {
           "title": "Images and files",
           "paragraphs": [
-            "Images and files you attach to tasks and notes, and group pictures, are stored with Cloudinary Inc. (USA). When you upload a file, our server first checks its type and size and only then passes it on to Cloudinary. Each file can be opened via a randomly generated address; anyone who knows that address can open the file. Files that are no longer used, for example because the task or note was deleted or the group picture replaced, are deleted automatically, within about a day. So that Word, PowerPoint and Excel files can be displayed in the app, our server converts them to PDF; the conversion runs on our own servers at Hetzner, and the PDF is stored with Cloudinary alongside the original.",
+            "Images and files you attach to tasks and notes, and group pictures, are stored with Cloudinary Inc. (USA). When you upload a file, our server first checks its type and size, then its content is checked automatically (see \"AI features\"); only then is it passed on to Cloudinary. Each file can be opened via a randomly generated address; anyone who knows that address can open the file. Files that are no longer used, for example because the task or note was deleted or the group picture replaced, are deleted automatically, within about a day. So that Word, PowerPoint and Excel files can be displayed in the app, our server converts them to PDF; the conversion runs on our own servers at Hetzner, and the PDF is stored with Cloudinary alongside the original.",
             "Cloudinary processes the data on our behalf. The transfer to the USA is based on the European Commission's adequacy decision for the EU-U.S. Data Privacy Framework, under which Cloudinary is certified (Art. 45 GDPR)."
+          ]
+        },
+        {
+          "title": "AI features (Google Gemini)",
+          "paragraphs": [
+            "Some features of Olauda use Gemini, an AI model by Google. For them, we send the content each one needs to Google's Gemini API:"
+          ],
+          "items": [
+            "Uploaded images and PDFs, the preview of uploaded Word, PowerPoint and Excel files, and group pictures are checked automatically before they are stored: whether they violate the terms of use, whether a photo needs to be rotated, whether it is legible and whether it relates to school.",
+            "When a task is created, its subject, course, title and description are sent to Gemini together with the same details of the group's tasks that could match, to detect tasks entered twice.",
+            "When a task is created or changed, its subject, course, type, title, description, note, the names of its attachments and the attached images and files are sent to Gemini to determine whether the task can be solved automatically.",
+            "At a group member's request, Gemini writes a solution to the task from these details. The solution is stored with the task and is visible to all members of the group.",
+            "While an announcement is being written, the draft is sent to Gemini to suggest marking it as important or entering it as a schedule change.",
+            "Whoever manages a group's schedule can upload a photo of the timetable; Gemini reads the lessons from it."
+          ],
+          "outro": [
+            "We do not send your name, your email address or your IP address. If a text, image or document itself contains personal data, for example a name on a worksheet, that data is sent along with it.",
+            "Google processes the data on our behalf. Data may be transferred to Google LLC in the USA, which is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR).",
+            "If the automatic check finds an uploaded item very likely to be inadmissible, it is not stored and you are notified. In borderline cases it is stored and reported to us for review (see \"Reports\"). If you think an upload was rejected wrongly, email us at contact{'@'}olauda.com.",
+            "The legal basis for checking uploaded content for violations is our legitimate interest in a safe service (Art. 6(1)(f) GDPR); for the other features it is the performance of the user agreement (Art. 6(1)(b) GDPR)."
           ]
         },
         {
@@ -115,7 +135,7 @@
         {
           "title": "Reports",
           "paragraphs": [
-            "When you report a task or note, we store the reported content, your reason, your email address and the email address of the person who created the content. This lets us review the report and follow up if needed. The legal basis is our legitimate interest in a safe service (Art. 6(1)(f) GDPR)."
+            "When you report a task or note, we store the reported content, your reason, your email address and the email address of the person who created the content. This lets us review the report and follow up if needed. When the automatic check reports an uploaded item (see \"AI features\"), we store the item and the email address of the person who uploaded it. The legal basis is our legitimate interest in a safe service (Art. 6(1)(f) GDPR)."
           ]
         },
         {
@@ -176,7 +196,7 @@
             "You can download a copy of all data for your account yourself at any time in your account settings under \"Account\" as a ZIP file. It contains your data in a machine-readable format (JSON) and the information required by Art. 15 GDPR.",
             "For anything else, email us at contact{'@'}olauda.com.",
             "You also have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The authority responsible for us is the Berlin Commissioner for Data Protection and Freedom of Information (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59–61, 10555 Berlin, Germany.",
-            "We do not use automated decision-making or profiling."
+            "Apart from the automatic check of uploaded content (see \"AI features\"), we do not use automated decision-making, and we do not use profiling."
           ]
         },
         {
