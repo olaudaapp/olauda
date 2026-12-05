@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com und die App unter app.olauda.com. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 24. November 2026"
+            "Stand: 5. Dezember 2026"
           ]
         },
         {
@@ -66,8 +66,28 @@
         {
           "title": "Bilder und Dateien",
           "paragraphs": [
-            "Bilder und Dateien, die du an Aufgaben und Notizen anhängst, und Gruppenbilder speichern wir bei der Cloudinary Inc. (USA). Beim Hochladen prüft zuerst unser Server Art und Größe der Datei und gibt sie erst dann an Cloudinary weiter. Jede Datei ist über eine zufällig erzeugte Adresse abrufbar; wer diese Adresse kennt, kann die Datei öffnen. Dateien, die nicht mehr verwendet werden, etwa weil die Aufgabe oder Notiz gelöscht oder das Gruppenbild ersetzt wurde, löschen wir automatisch, spätestens nach etwa einem Tag. Damit Word-, PowerPoint- und Excel-Dateien in der App angezeigt werden können, wandelt unser Server sie in PDF um; die Umwandlung läuft auf unseren eigenen Servern bei Hetzner, und das PDF speichern wir zusammen mit dem Original bei Cloudinary.",
+            "Bilder und Dateien, die du an Aufgaben und Notizen anhängst, und Gruppenbilder speichern wir bei der Cloudinary Inc. (USA). Beim Hochladen prüft zuerst unser Server Art und Größe der Datei, dann wird ihr Inhalt automatisch geprüft (siehe „KI-Funktionen“); erst danach geht sie an Cloudinary. Jede Datei ist über eine zufällig erzeugte Adresse abrufbar; wer diese Adresse kennt, kann die Datei öffnen. Dateien, die nicht mehr verwendet werden, etwa weil die Aufgabe oder Notiz gelöscht oder das Gruppenbild ersetzt wurde, löschen wir automatisch, spätestens nach etwa einem Tag. Damit Word-, PowerPoint- und Excel-Dateien in der App angezeigt werden können, wandelt unser Server sie in PDF um; die Umwandlung läuft auf unseren eigenen Servern bei Hetzner, und das PDF speichern wir zusammen mit dem Original bei Cloudinary.",
             "Cloudinary verarbeitet die Daten in unserem Auftrag. Die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework, unter dem Cloudinary zertifiziert ist (Art. 45 DSGVO)."
+          ]
+        },
+        {
+          "title": "KI-Funktionen (Google Gemini)",
+          "paragraphs": [
+            "Einige Funktionen von Olauda nutzen Gemini, ein KI-Modell von Google. Dafür übermitteln wir die jeweils nötigen Inhalte an die Gemini API von Google:"
+          ],
+          "items": [
+            "Hochgeladene Bilder und PDFs, die Vorschau hochgeladener Word-, PowerPoint- und Excel-Dateien sowie Gruppenbilder werden vor dem Speichern automatisch geprüft: ob sie gegen die Nutzungsbedingungen verstoßen, ob ein Foto gedreht werden muss, ob es lesbar ist und ob es mit Schule zu tun hat.",
+            "Wird eine Aufgabe angelegt, gehen Fach, Kurs, Titel und Beschreibung zusammen mit denselben Angaben der in Frage kommenden Aufgaben der Gruppe an Gemini, um doppelt eingetragene Aufgaben zu erkennen.",
+            "Wird eine Aufgabe angelegt oder geändert, gehen Fach, Kurs, Art, Titel, Beschreibung, Notiz, die Namen der Anhänge und die angehängten Bilder und Dateien an Gemini, um festzustellen, ob sich die Aufgabe automatisch lösen lässt.",
+            "Auf Wunsch eines Gruppenmitglieds erstellt Gemini aus diesen Angaben eine Lösung für die Aufgabe. Die Lösung wird mit der Aufgabe gespeichert und ist für alle Mitglieder der Gruppe sichtbar.",
+            "Beim Schreiben einer Ankündigung geht der Entwurf an Gemini, um vorzuschlagen, sie als wichtig zu markieren oder als Stundenplanänderung einzutragen.",
+            "Wer den Stundenplan einer Gruppe verwaltet, kann ein Foto des Stundenplans hochladen; Gemini liest daraus die Stunden aus."
+          ],
+          "outro": [
+            "Deinen Namen, deine E-Mail-Adresse und deine IP-Adresse übermitteln wir dabei nicht. Enthält ein Text, Bild oder Dokument selbst personenbezogene Daten, etwa einen Namen auf einem Arbeitsblatt, werden diese mit übermittelt.",
+            "Google verarbeitet die Daten in unserem Auftrag. Dabei können Daten an die Google LLC in den USA übermittelt werden, die unter dem EU-US Data Privacy Framework zertifiziert ist (Art. 45 DSGVO).",
+            "Stuft die automatische Prüfung einen hochgeladenen Inhalt mit hoher Wahrscheinlichkeit als unzulässig ein, wird er nicht gespeichert und du bekommst einen Hinweis. In Grenzfällen wird er gespeichert und uns zur Prüfung gemeldet (siehe „Meldungen“). Wenn du meinst, dass ein Upload zu Unrecht abgelehnt wurde, schreib uns an contact{'@'}olauda.com.",
+            "Rechtsgrundlage für die Prüfung hochgeladener Inhalte auf Verstöße ist unser berechtigtes Interesse an einem sicheren Dienst (Art. 6 Abs. 1 lit. f DSGVO), für die übrigen Funktionen die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
           ]
         },
         {
@@ -115,7 +135,7 @@
         {
           "title": "Meldungen",
           "paragraphs": [
-            "Wenn du eine Aufgabe oder Notiz meldest, speichern wir den gemeldeten Inhalt, deine Begründung, deine E-Mail-Adresse und die E-Mail-Adresse der Person, die den Inhalt erstellt hat. So können wir die Meldung prüfen und bei Bedarf nachfragen. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Dienst (Art. 6 Abs. 1 lit. f DSGVO)."
+            "Wenn du eine Aufgabe oder Notiz meldest, speichern wir den gemeldeten Inhalt, deine Begründung, deine E-Mail-Adresse und die E-Mail-Adresse der Person, die den Inhalt erstellt hat. So können wir die Meldung prüfen und bei Bedarf nachfragen. Meldet die automatische Prüfung einen hochgeladenen Inhalt (siehe „KI-Funktionen“), speichern wir den Inhalt und die E-Mail-Adresse der Person, die ihn hochgeladen hat. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Dienst (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
         },
         {
@@ -176,7 +196,7 @@
             "Eine Kopie aller Daten zu deinem Konto kannst du jederzeit selbst in den Kontoeinstellungen unter „Konto“ als ZIP-Datei herunterladen. Sie enthält deine Daten in einem maschinenlesbaren Format (JSON) und die Angaben nach Art. 15 DSGVO.",
             "Für alle anderen Anliegen schreib uns an contact{'@'}olauda.com.",
             "Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für uns zuständig ist die Berliner Beauftragte für Datenschutz und Informationsfreiheit, Alt-Moabit 59–61, 10555 Berlin.",
-            "Eine automatisierte Entscheidungsfindung oder ein Profiling findet nicht statt."
+            "Außer der automatischen Prüfung hochgeladener Inhalte (siehe „KI-Funktionen“) findet keine automatisierte Entscheidungsfindung statt, und es findet kein Profiling statt."
           ]
         },
         {
