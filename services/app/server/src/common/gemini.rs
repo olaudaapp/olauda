@@ -22,6 +22,13 @@ const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com";
 const INTERACTIONS_API_REVISION: &str = "2026-05-20";
 const DECISION_TIMEOUT: Duration = Duration::from_secs(20);
 const INTERACTION_TIMEOUT: Duration = Duration::from_secs(90);
+/// A streamed interaction sends nothing while the model thinks (a thought step
+/// only ends with its signature), so a stream is bounded by how long it may go
+/// quiet, not by how long the whole answer takes to write.
+const STREAM_IDLE_TIMEOUT: Duration = Duration::from_secs(180);
+/// Overrides the shared client's short timeout for the stream's whole body;
+/// only a stream that keeps sending data runs this long.
+const STREAM_MAX_DURATION: Duration = Duration::from_secs(10 * 60);
 const INTERACTION_MAX_ATTEMPTS: usize = 3;
 const INTERACTION_RETRY_DELAY: Duration = Duration::from_millis(1200);
 
@@ -37,6 +44,10 @@ pub enum GeminiError {
     EmptyOutput,
     #[error("Gemini returned unreadable structured output: {0}")]
     InvalidOutput(#[from] serde_json::Error),
+    #[error("Gemini sent nothing for {0:?}")]
+    StreamStalled(Duration),
+    #[error("Gemini stream failed: {0}")]
+    StreamFailed(String),
 }
 
 #[derive(Clone)]
@@ -177,17 +188,19 @@ impl Gemini {
             };
 
             for attempt in 1..=max_attempts {
-                let response = self
+                let request = self
                     .0
                     .http
                     .post(&url)
-                    .timeout(INTERACTION_TIMEOUT)
+                    .timeout(STREAM_MAX_DURATION)
                     .header("x-goog-api-key", &self.0.api_key)
                     .header("Accept", "text/event-stream")
                     .header("Api-Revision", INTERACTIONS_API_REVISION)
                     .json(&payload)
-                    .send()
-                    .await?;
+                    .send();
+                let response = tokio::time::timeout(INTERACTION_TIMEOUT, request)
+                    .await
+                    .map_err(|_| GeminiError::StreamStalled(INTERACTION_TIMEOUT))??;
 
                 let status = response.status();
                 if status.is_success() {
@@ -515,36 +528,75 @@ struct InteractionStreamEvent {
     step: Option<InteractionStep>,
     #[serde(default)]
     delta: Option<InteractionContent>,
+    #[serde(default)]
+    error: Option<InteractionStreamError>,
 }
 
-fn extract_sse_text(data: &str) -> Option<String> {
+#[derive(Debug, Deserialize)]
+struct InteractionStreamError {
+    #[serde(default)]
+    message: String,
+}
+
+/// What one SSE `data:` line of a streamed interaction means for its reader.
+#[derive(Debug, PartialEq)]
+enum StreamLine {
+    Text(String),
+    /// The interaction ended with an error instead of completing.
+    Failed(String),
+    Ignored,
+}
+
+fn parse_sse_data(data: &str) -> StreamLine {
     let trimmed = data.trim();
     if trimmed.is_empty() || trimmed == "[DONE]" {
-        return None;
+        return StreamLine::Ignored;
     }
-    let event: InteractionStreamEvent = serde_json::from_str(trimmed).ok()?;
-    match event.event_type.as_str() {
-        "step.start" => {
-            let step = event.step?;
-            if step.kind != "model_output" {
-                return None;
-            }
-            let text: String = step
-                .content
-                .into_iter()
-                .filter(|c| c.kind == "text")
-                .filter_map(|c| c.text)
-                .collect();
-            (!text.is_empty()).then_some(text)
-        }
-        "step.delta" => {
-            let delta = event.delta?;
-            (delta.kind == "text")
-                .then_some(delta.text)
-                .flatten()
-                .filter(|t| !t.is_empty())
+    let Ok(event) = serde_json::from_str::<InteractionStreamEvent>(trimmed) else {
+        return StreamLine::Ignored;
+    };
+    let text = match event.event_type.as_str() {
+        "step.start" => event
+            .step
+            .filter(|step| step.kind == "model_output")
+            .map(|step| {
+                step.content
+                    .into_iter()
+                    .filter(|c| c.kind == "text")
+                    .filter_map(|c| c.text)
+                    .collect::<String>()
+            }),
+        "step.delta" => event
+            .delta
+            .filter(|delta| delta.kind == "text")
+            .and_then(|delta| delta.text),
+        "error" => {
+            let message = event.error.map(|e| e.message).unwrap_or_default();
+            return StreamLine::Failed(message);
         }
         _ => None,
+    };
+    match text {
+        Some(text) if !text.is_empty() => StreamLine::Text(text),
+        _ => StreamLine::Ignored,
+    }
+}
+
+/// Forwards one `data:` line; false once the reader should stop.
+async fn forward_sse_line(
+    line: &str,
+    tx: &tokio::sync::mpsc::Sender<Result<String, GeminiError>>,
+) -> bool {
+    let Some(data) = line.trim_end_matches('\r').strip_prefix("data:") else {
+        return true;
+    };
+    match parse_sse_data(data) {
+        StreamLine::Text(text) => tx.send(Ok(text)).await.is_ok(),
+        StreamLine::Failed(message) => {
+            let _ = tx.send(Err(GeminiError::StreamFailed(message))).await;
+            false
+        }
+        StreamLine::Ignored => true,
     }
 }
 
@@ -556,7 +608,16 @@ async fn forward_interaction_sse(
     let mut raw_pending = Vec::new();
 
     loop {
-        match response.chunk().await {
+        let chunk = match tokio::time::timeout(STREAM_IDLE_TIMEOUT, response.chunk()).await {
+            Ok(chunk) => chunk,
+            Err(_) => {
+                let _ = tx
+                    .send(Err(GeminiError::StreamStalled(STREAM_IDLE_TIMEOUT)))
+                    .await;
+                return;
+            }
+        };
+        match chunk {
             Ok(Some(bytes)) => {
                 raw_pending.extend_from_slice(&bytes);
                 let valid_len = match std::str::from_utf8(&raw_pending) {
@@ -577,22 +638,15 @@ async fn forward_interaction_sse(
                 raw_pending.drain(..valid_len);
 
                 while let Some(newline) = buffer.find('\n') {
-                    let line = buffer[..newline].trim_end_matches('\r').to_owned();
+                    let line = buffer[..newline].to_owned();
                     buffer.drain(..=newline);
-                    if let Some(data) = line.strip_prefix("data:")
-                        && let Some(text) = extract_sse_text(data)
-                        && tx.send(Ok(text)).await.is_err()
-                    {
+                    if !forward_sse_line(&line, &tx).await {
                         return;
                     }
                 }
             }
             Ok(None) => {
-                if let Some(data) = buffer.trim_end_matches('\r').strip_prefix("data:")
-                    && let Some(text) = extract_sse_text(data)
-                {
-                    let _ = tx.send(Ok(text)).await;
-                }
+                forward_sse_line(&buffer, &tx).await;
                 return;
             }
             Err(err) => {
@@ -723,12 +777,27 @@ mod tests {
         let start = r#"{"index":1,"step":{"type":"model_output","content":[{"type":"text","text":"Once "}]},"event_type":"step.start"}"#;
         let delta =
             r#"{"index":1,"delta":{"type":"text","text":"upon a time"},"event_type":"step.delta"}"#;
+        let thought_start = r#"{"index":0,"step":{"type":"thought"},"event_type":"step.start"}"#;
         let thought = r#"{"index":0,"delta":{"type":"thought_signature","signature":"abc"},"event_type":"step.delta"}"#;
         let done = r#"{"interaction":{"status":"completed"},"event_type":"interaction.completed"}"#;
 
-        assert_eq!(extract_sse_text(start).as_deref(), Some("Once "));
-        assert_eq!(extract_sse_text(delta).as_deref(), Some("upon a time"));
-        assert_eq!(extract_sse_text(thought), None);
-        assert_eq!(extract_sse_text(done), None);
+        assert_eq!(parse_sse_data(start), StreamLine::Text("Once ".to_owned()));
+        assert_eq!(
+            parse_sse_data(delta),
+            StreamLine::Text("upon a time".to_owned())
+        );
+        assert_eq!(parse_sse_data(thought_start), StreamLine::Ignored);
+        assert_eq!(parse_sse_data(thought), StreamLine::Ignored);
+        assert_eq!(parse_sse_data(done), StreamLine::Ignored);
+        assert_eq!(parse_sse_data(" [DONE]"), StreamLine::Ignored);
+    }
+
+    #[test]
+    fn reports_an_error_event_instead_of_ending_quietly() {
+        let error = r#"{"error":{"message":"The model is overloaded.","code":"unavailable"},"event_type":"error"}"#;
+        assert_eq!(
+            parse_sse_data(error),
+            StreamLine::Failed("The model is overloaded.".to_owned())
+        );
     }
 }
