@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com and the app at app.olauda.com. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: December 5, 2026"
+            "Last updated: December 7, 2026"
           ]
         },
         {
@@ -91,6 +91,16 @@
           ]
         },
         {
+          "title": "AI assistants",
+          "paragraphs": [
+            "You can connect an AI assistant such as Claude to your Olauda account. The assistant registers with Olauda itself; we store the name it gives and the addresses it returns to after signing in. It is connected only once you agree on Olauda's sign-in page.",
+            "After that, the assistant can read in your groups on your behalf and with your permissions: groups, members under their randomly generated names, subjects and your courses, tasks and notes with their attachments, schedules, holidays and announcements. If you allow it to make changes, it can also create and edit tasks and notes, check off, pin and archive tasks, mark announcements as read and choose your courses. It cannot delete anything, upload files or change your account or how you sign in.",
+            "What the assistant retrieves goes to its provider, for Claude for example Anthropic PBC (USA), which processes it under its own terms and privacy policy. This includes content other members created in your groups, as you see it in the app. You choose the provider yourself; it is responsible for its own processing, not us. Depending on the provider, data may be transferred to countries outside the EU.",
+            "We store the connection like a sign-in (see \"Sign-ins and security\"), with the IP address and program identifier the assistant uses. Connecting and disconnecting it appears in the security log. In your account settings you can see your connected assistants and disconnect them at any time.",
+            "The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR), since you set up the connection yourself."
+          ]
+        },
+        {
           "title": "Database backups",
           "paragraphs": [
             "Every day we make a backup of the database. It contains account data and group content, but not the images and files stored with Cloudinary. We encrypt the backup before it leaves our server.",
@@ -118,7 +128,7 @@
           "paragraphs": ["To protect your account and the service, we store:"],
           "items": [
             "for each sign-in (session) the IP address, browser identifier and timestamps. In your account settings we use this to show your signed-in devices with an approximate location. We determine the location with a database on our own server and do not pass your IP address on for this;",
-            "a security log with IP address and browser identifier: sign-ins, failed sign-in attempts and sign-outs, changes to your password, passkeys, two-factor authentication and Google link, the export and deletion of your account, the creation and deletion of groups, invites, changes to memberships, roles and group permissions, and every action by admins."
+            "a security log with IP address and browser identifier: sign-ins, failed sign-in attempts and sign-outs, changes to your password, passkeys, two-factor authentication and Google link, the export and deletion of your account, the creation and deletion of groups, invites, changes to memberships, roles and group permissions, connecting and disconnecting AI assistants, and every action by admins."
           ],
           "outro": [
             "This lets us detect and prevent abuse and unauthorised access. The legal basis is our legitimate interest in the security of the service (Art. 6(1)(f) GDPR).",
@@ -165,6 +175,7 @@
             "We delete unconfirmed sign-ups once their confirmation code has expired after 2 days.",
             "Codes to reset or set your password are valid for 30 minutes. We delete them after 24 hours; until then, we use them to limit how many codes an email address receives.",
             "We delete session data with IP address and browser identifier about 7 days after it was last used.",
+            "An AI assistant stays connected until you disconnect it or it does not use Olauda for 7 days. We delete the registration of an assistant nobody connects after one day.",
             "We delete the activity log after 28 days and the security log after 90 days. Attacks on an account are often noticed only weeks later, so we keep it longer.",
             "We keep database backups for eight weeks in total: 28 days as the current backup and another 28 days as a prior version.",
             "We delete tasks and exams in groups automatically 90 days after their due date.",
