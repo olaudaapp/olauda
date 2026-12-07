@@ -6,6 +6,7 @@ use crate::{
     },
     config::Config,
     identity::{client::AuthServerClient, keys::AuthServerKeys},
+    items::solvable::SolvabilityChecks,
     realtime::hub::Hub,
 };
 use anyhow::Context;
@@ -23,6 +24,8 @@ pub struct AppState {
     pub config: Arc<Config>,
     pub cloudinary: Cloudinary,
     pub gemini: Gemini,
+    /// Assignment solvability checks running in the background.
+    pub solvability: SolvabilityChecks,
     pub gotenberg: Gotenberg,
     /// Wakes the worker that converts attached office documents.
     pub conversions: Wakeup,
@@ -69,11 +72,14 @@ impl AppState {
         let event_broker = redis::Client::open(config.event_broker_url.as_str())
             .context("EVENT_BROKER_URL must be a redis:// URL")?;
 
+        let solvability = SolvabilityChecks::new(db.clone(), cloudinary.clone(), gemini.clone());
+
         Ok(Self {
             db,
             config: Arc::new(config),
             cloudinary,
             gemini,
+            solvability,
             gotenberg,
             conversions: Wakeup::default(),
             asset_sweep: Wakeup::default(),

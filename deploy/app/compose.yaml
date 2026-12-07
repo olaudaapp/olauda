@@ -48,6 +48,10 @@ services:
     # Runs as an unprivileged user and needs no capability.
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    # Decoding images and loading task media for Gemini take the most, and
+    # both run only a few at a time, so this bounds a flood of uploads or
+    # edits to this container instead of letting it take the databases' memory.
+    mem_limit: 1536m
     # The server listens only once it has migrated the database, so an answer
     # means it is ready. It starts without the authorization server and
     # fetches its keys once it answers, and without the broker, whose events

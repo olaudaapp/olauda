@@ -123,10 +123,10 @@ enum PreparedFile {
     },
 }
 
-/// Decoding images and reading archives is CPU-bound, so it runs off the
-/// async executor.
+/// Decoding images and reading archives is CPU-bound and may take a lot of
+/// memory, so it runs off the async executor, a few at a time.
 async fn prepare(bytes: Vec<u8>) -> AppResult<PreparedFile> {
-    tokio::task::spawn_blocking(move || prepare_blocking(bytes))
+    image::run_image_work(move || prepare_blocking(bytes))
         .await
         .map_err(|e| AppError::internal(format!("Preparing an upload failed: {e}")))?
         .ok_or(AppError::UnsupportedFile)
@@ -219,7 +219,7 @@ impl AssetService {
                 let (final_image, applied_rotation) = match scan.rotation {
                     Some(rot) => {
                         let raw = image.bytes;
-                        match tokio::task::spawn_blocking(move || image::rotate(&raw, rot))
+                        match image::run_image_work(move || image::rotate(&raw, rot))
                             .await
                             .ok()
                             .flatten()
@@ -356,7 +356,7 @@ impl AssetService {
             .map_err(|e| AppError::internal(format!("Failed to download asset to revert: {e}")))?;
 
         let reverted =
-            tokio::task::spawn_blocking(move || image::rotate(&original_bytes, applied.inverse()))
+            image::run_image_work(move || image::rotate(&original_bytes, applied.inverse()))
                 .await
                 .map_err(|e| AppError::internal(format!("Rotating image failed: {e}")))?
                 .ok_or(AppError::UnsupportedFile)?;

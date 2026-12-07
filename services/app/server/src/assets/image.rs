@@ -13,6 +13,7 @@ use image::{
     imageops::FilterType as ResizeFilter,
 };
 use std::io::Cursor;
+use tokio::{sync::Semaphore, task::JoinError};
 
 /// The longest side a stored image may have; larger images are scaled down.
 /// It matches what the browser prepares, so its images pass unscaled.
@@ -22,6 +23,22 @@ pub const MAX_DIMENSION: u32 = 2048;
 const MAX_DECODED_DIMENSION: u32 = 12_000;
 const MAX_DECODE_ALLOC_BYTES: u64 = 256 * 1024 * 1024;
 const JPEG_QUALITY: u8 = 85;
+/// Each decode may take up to `MAX_DECODE_ALLOC_BYTES` and the pool of
+/// blocking threads is far larger than that budget allows, so image work
+/// waits for one of a few slots instead of adding up until memory runs out.
+const MAX_CONCURRENT_IMAGE_WORK: usize = 2;
+static IMAGE_WORK_SLOTS: Semaphore = Semaphore::const_new(MAX_CONCURRENT_IMAGE_WORK);
+
+/// Runs CPU- and memory-heavy image work off the async executor, a few
+/// at a time across the whole server.
+pub async fn run_image_work<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, JoinError> {
+    // The semaphore is never closed, so the permit is always granted; it is
+    // held until the work has finished.
+    let _slot = IMAGE_WORK_SLOTS.acquire().await;
+    tokio::task::spawn_blocking(work).await
+}
 
 /// How a stored image is encoded: photos as JPEG, images with transparency
 /// as PNG, which keeps it.

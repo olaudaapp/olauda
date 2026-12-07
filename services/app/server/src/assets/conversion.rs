@@ -13,11 +13,10 @@ use super::{
 use crate::{
     common::{
         cloudinary::{Cloudinary, CloudinaryError, ResourceType},
-        gemini::Gemini,
         gotenberg::{ConversionError, Gotenberg},
     },
     error::AppError,
-    items,
+    items::solvable::SolvabilityChecks,
     realtime::event::{GroupTopic, Notice, publish},
     state::AppState,
 };
@@ -40,7 +39,7 @@ pub fn spawn(state: &AppState) {
     let worker = Worker {
         db: state.db.clone(),
         cloudinary: state.cloudinary.clone(),
-        gemini: state.gemini.clone(),
+        solvability: state.solvability.clone(),
         gotenberg: state.gotenberg.clone(),
         assets: AssetService::from_state(state),
     };
@@ -87,7 +86,7 @@ struct PendingDocument {
 struct Worker {
     db: PgPool,
     cloudinary: Cloudinary,
-    gemini: Gemini,
+    solvability: SolvabilityChecks,
     gotenberg: Gotenberg,
     assets: AssetService,
 }
@@ -185,13 +184,7 @@ impl Worker {
         let rendition = self.assets.store_rendition(pdf).await?;
         let attached_assignment = self.link(document.id, rendition).await?;
         if let Some((tenant_id, item_id)) = attached_assignment {
-            items::solvable::spawn_check(
-                self.db.clone(),
-                self.cloudinary.clone(),
-                self.gemini.clone(),
-                tenant_id,
-                item_id,
-            );
+            self.solvability.request(tenant_id, item_id);
         }
 
         Ok(())
