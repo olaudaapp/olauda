@@ -57,7 +57,7 @@ impl Default for MediaScan {
 /// Evaluates an uploaded attachment image for policy compliance, rotation,
 /// legibility, and school-task relevance in one Decisions API call.
 pub async fn scan_attachment_image(gemini: &Gemini, bytes: &[u8], mime_type: &str) -> MediaScan {
-    if !gemini.decisions_configured() {
+    if !gemini.classifier_configured() {
         return MediaScan::default();
     }
 
@@ -78,7 +78,7 @@ pub async fn scan_attachment_image(gemini: &Gemini, bytes: &[u8], mime_type: &st
 /// Evaluates an uploaded attachment PDF for policy compliance, legibility,
 /// and school-task relevance in one Decisions API call.
 pub async fn scan_attachment_pdf(gemini: &Gemini, bytes: &[u8]) -> MediaScan {
-    if !gemini.decisions_configured() {
+    if !gemini.classifier_configured() {
         return MediaScan::default();
     }
 
@@ -93,7 +93,7 @@ pub async fn scan_attachment_pdf(gemini: &Gemini, bytes: &[u8]) -> MediaScan {
 /// Evaluates an image (such as a group avatar or office thumbnail) for policy
 /// compliance only.
 pub async fn scan_policy_only(gemini: &Gemini, bytes: &[u8], mime_type: &str) -> PolicyVerdict {
-    if !gemini.decisions_configured() {
+    if !gemini.classifier_configured() {
         return PolicyVerdict::Allow;
     }
 

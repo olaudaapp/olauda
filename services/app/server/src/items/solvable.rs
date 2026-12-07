@@ -265,7 +265,7 @@ impl SolvabilityChecks {
     /// Asks for the item to be checked again. No-ops when Gemini is not
     /// configured.
     pub fn request(&self, tenant_id: Uuid, item_id: Uuid) {
-        if !self.0.gemini.decisions_configured() || !self.0.pending().ask(item_id) {
+        if !self.0.gemini.classifier_configured() || !self.0.pending().ask(item_id) {
             return;
         }
 

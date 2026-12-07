@@ -21,7 +21,7 @@ pub async fn evaluate(
     can_manage_schedule_changes: bool,
 ) -> AnnouncementSuggestionDto {
     let trimmed = content.trim();
-    if !gemini.decisions_configured() || trimmed.chars().count() < MIN_CONTENT_CHARS {
+    if !gemini.classifier_configured() || trimmed.chars().count() < MIN_CONTENT_CHARS {
         return AnnouncementSuggestionDto::default();
     }
 

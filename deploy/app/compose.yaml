@@ -30,12 +30,12 @@ services:
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:?}
       # Only for the superadmins' email statistics.
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      # Optional: Gemini API, free tier, for the decision model (media checks,
+      # Optional: Gemini API, free tier, for the classifier (media checks,
       # duplicate checks, announcement suggestions, solvability).
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      # Optional: Gemini API, paid, for hydrogen (solving tasks, importing
-      # schedules from images); unset, it uses GEMINI_API_KEY.
-      GEMINI_HYDROGEN_API_KEY: ${GEMINI_HYDROGEN_API_KEY:-}
+      # Optional: Gemini API, paid, for text generation (solving tasks,
+      # importing schedules from images); unset, it uses GEMINI_API_KEY.
+      GEMINI_GENERATION_API_KEY: ${GEMINI_GENERATION_API_KEY:-}
       HETZNER_API_TOKEN: ${HETZNER_API_TOKEN:?}
       HETZNER_SERVER_ID: ${HETZNER_SERVER_ID:?}
       GOTENBERG_URL: http://olauda-gotenberg:3000
