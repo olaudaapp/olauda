@@ -8,10 +8,27 @@ use crate::{
     error::{AppError, AppResult, ErrorCode},
 };
 use serde::{Deserialize, Serialize};
-use tokio::sync::mpsc;
+use tokio::sync::{Semaphore, SemaphorePermit, mpsc};
 use utoipa::ToSchema;
 
 pub const MAX_SOLUTION_CHARS: usize = 24_000;
+
+/// A solution holds its task's media (up to the media byte limit, and its
+/// encoded copy) until Gemini has received it, so only a few may at once.
+/// Background checks have a slot of their own, so a member never waits
+/// behind them.
+static MEDIA_SLOTS: Semaphore = Semaphore::const_new(2);
+
+/// One of the solutions' slots for loading `ctx`'s media and handing it to
+/// Gemini, held until the stream has opened; none when the task has no
+/// readable attachment, since then nothing large is held.
+pub async fn media_slot(ctx: &TaskContext) -> Option<SemaphorePermit<'static>> {
+    if !ctx.has_readable_media() {
+        return None;
+    }
+    // The semaphore is never closed, so the slot is always granted.
+    MEDIA_SLOTS.acquire().await.ok()
+}
 
 /// How long a member wants generated solutions to be. An assignment keeps one
 /// shared solution per length; the names are stored in the member's
@@ -114,7 +131,7 @@ pub async fn open_stream(
     input.extend(media);
 
     gemini
-        .interact_text_stream(input, Some(&length.system_instruction()), Some("medium"))
+        .interact_text_stream(input, Some(&length.system_instruction()), Some("low"))
         .await
         .map_err(|err| {
             tracing::warn!("Gemini assignment solution stream failed to open: {err}");
