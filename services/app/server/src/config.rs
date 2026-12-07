@@ -23,9 +23,12 @@ pub struct Config {
     pub cloudinary_api_secret: String,
     /// Without it the superadmin's email overview stays empty.
     pub resend_api_key: String,
-    /// Optional: enables Gemini media checks, duplicate detection,
-    /// announcement suggestions, and timetable import from an image.
+    /// Optional, free tier: the decision model, for media checks, duplicate
+    /// detection, announcement suggestions and whether a task can be solved.
     pub gemini_api_key: String,
+    /// Optional, paid: hydrogen, for solving tasks and importing timetables
+    /// from an image. Falls back to `gemini_api_key` when unset.
+    pub gemini_hydrogen_api_key: String,
     pub gotenberg_url: String,
     pub hetzner: HetznerConfig,
 }
@@ -95,6 +98,9 @@ impl Config {
             cloudinary_api_secret: require("CLOUDINARY_API_SECRET")?,
             resend_api_key: optional("RESEND_API_KEY").unwrap_or_default(),
             gemini_api_key: optional("GEMINI_API_KEY").unwrap_or_default(),
+            gemini_hydrogen_api_key: optional("GEMINI_HYDROGEN_API_KEY")
+                .or_else(|| optional("GEMINI_API_KEY"))
+                .unwrap_or_default(),
             gotenberg_url: std::env::var("GOTENBERG_URL")
                 .unwrap_or_else(|_| "http://gotenberg:3000".into()),
             hetzner: hetzner_from_env()?,
@@ -160,6 +166,7 @@ MC4CAQAwBQYDK2VwBCIEIH7WPnZaHtVI9T9NzJ4n7FZ4JaIJd0hsuZkZfc5hafM/
             cloudinary_api_secret: String::new(),
             resend_api_key: String::new(),
             gemini_api_key: String::new(),
+            gemini_hydrogen_api_key: String::new(),
             gotenberg_url: "http://localhost:0".to_owned(),
             hetzner: HetznerConfig {
                 api_token: String::new(),

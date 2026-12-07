@@ -56,7 +56,7 @@ pub async fn find_duplicate(
     candidates: &[CandidateTask],
     sql_duplicate_id: Option<Uuid>,
 ) -> Option<Uuid> {
-    if !gemini.is_configured() || candidates.is_empty() {
+    if !gemini.decisions_configured() || candidates.is_empty() {
         return sql_duplicate_id;
     }
 
