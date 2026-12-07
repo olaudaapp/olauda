@@ -8,8 +8,7 @@
 //! action's page, and its outcome goes back to the app.
 
 use super::dto::{
-    AccountAction, AccountActionExitDto, AccountActionOutcome, AccountActionReturn,
-    AccountActionStateDto,
+    AccountAction, AccountActionExitDto, AccountActionOutcome, AccountActionStateDto,
 };
 use crate::{
     auth::sign_in_methods,
@@ -31,6 +30,9 @@ use sha2::{Digest, Sha256};
 use url::Url;
 use uuid::Uuid;
 
+/// Far longer than any address of the app, and a bound on what is parsed.
+const MAX_RETURN_URL_LEN: usize = 2048;
+
 /// The page of an account action that is taking place, with the user and the
 /// session it was asked for. The session is read anew each time, so an action
 /// ends with its session.
@@ -39,7 +41,7 @@ pub struct ActiveAccountAction {
     pub id: Uuid,
     pub action: AccountAction,
     pub user: AuthUser,
-    pub return_to: AccountActionReturn,
+    pub return_url: String,
     second_factor_due_until: Option<DateTime<Utc>>,
 }
 
@@ -87,9 +89,9 @@ impl AccountActionService {
         &self,
         user: &AuthUser,
         action: AccountAction,
-        return_to: &AccountActionReturn,
+        return_url: &str,
     ) -> AppResult<String> {
-        self.ensure_returns_to_app(return_to)?;
+        self.ensure_returns_to_app(return_url)?;
 
         let ticket = random_token();
         let now = Utc::now();
@@ -103,7 +105,7 @@ impl AccountActionService {
             user.user_id,
             user.session_id,
             action.as_str(),
-            serde_json::to_value(return_to).map_err(|e| AppError::internal(e.to_string()))?,
+            serde_json::Value::from(return_url),
             now + chrono_ttl(ACCOUNT_ACTION_TTL),
         )
         .execute(&self.state.db)
@@ -116,10 +118,15 @@ impl AccountActionService {
     }
 
     /// The outcome only ever goes to the app, whatever the API was asked.
-    fn ensure_returns_to_app(&self, return_to: &AccountActionReturn) -> AppResult<()> {
-        let AccountActionReturn::Link { url } = return_to;
-        let on_app_origin = Url::parse(url)
-            .is_ok_and(|url| url.origin().ascii_serialization() == self.state.config.app_origin);
+    fn ensure_returns_to_app(&self, return_url: &str) -> AppResult<()> {
+        // Only a web address is its own origin: the origin of a `blob:`
+        // address is resolved from the address it wraps, nested as deep as
+        // the caller likes, so it is never asked for.
+        let on_app_origin = return_url.len() <= MAX_RETURN_URL_LEN
+            && Url::parse(return_url).is_ok_and(|url| {
+                matches!(url.scheme(), "https" | "http")
+                    && url.origin().ascii_serialization() == self.state.config.app_origin
+            });
         if on_app_origin {
             Ok(())
         } else {
@@ -185,8 +192,11 @@ impl AccountActionService {
 
         let action = AccountAction::parse(&row.action)
             .ok_or_else(|| AppError::internal(format!("Unknown account action {}", row.action)))?;
-        let return_to = serde_json::from_value(row.return_to)
-            .map_err(|e| AppError::internal(format!("Unreadable account action return: {e}")))?;
+        let return_url = row
+            .return_to
+            .as_str()
+            .ok_or_else(|| AppError::internal("Unreadable account action return"))?
+            .to_owned();
         let user = load_session(&self.state.db, row.user_id, row.family_id)
             .await?
             .ok_or(AppError::AccountActionExpired)?;
@@ -195,7 +205,7 @@ impl AccountActionService {
             id,
             action,
             user,
-            return_to,
+            return_url,
             second_factor_due_until: row.second_factor_due_until,
         })
     }
@@ -252,32 +262,29 @@ impl AccountActionService {
             .execute(&self.state.db)
             .await?;
 
-        let return_to = with_outcome(&active.return_to, active.action, outcome)?;
+        let return_url = with_outcome(&active.return_url, active.action, outcome)?;
         Ok((
             jar.add(removal()),
             AccountActionExitDto {
                 action: active.action,
                 outcome,
-                return_to,
+                return_url,
             },
         ))
     }
 }
 
-/// The return with the outcome in a link's query, where the app reads it.
+/// The return address with the outcome in its query, where the app reads it.
 fn with_outcome(
-    return_to: &AccountActionReturn,
+    return_url: &str,
     action: AccountAction,
     outcome: AccountActionOutcome,
-) -> AppResult<AccountActionReturn> {
-    let AccountActionReturn::Link { url } = return_to;
-    let mut url = Url::parse(url).map_err(|e| AppError::internal(e.to_string()))?;
+) -> AppResult<String> {
+    let mut url = Url::parse(return_url).map_err(|e| AppError::internal(e.to_string()))?;
     url.query_pairs_mut()
         .append_pair("accountAction", action.as_str())
         .append_pair("outcome", outcome.as_str());
-    Ok(AccountActionReturn::Link {
-        url: url.to_string(),
-    })
+    Ok(url.into())
 }
 
 fn cookie(value: String) -> Cookie<'static> {
@@ -313,12 +320,8 @@ mod tests {
 
     #[test]
     fn a_link_carries_the_outcome_and_keeps_its_query() {
-        let return_to = AccountActionReturn::Link {
-            url: "https://app.example.com/settings/security?tab=a".to_owned(),
-        };
-
         let back = with_outcome(
-            &return_to,
+            "https://app.example.com/settings/security?tab=a",
             AccountAction::Passkey,
             AccountActionOutcome::Done,
         )
@@ -326,10 +329,7 @@ mod tests {
 
         assert_eq!(
             back,
-            AccountActionReturn::Link {
-                url: "https://app.example.com/settings/security?tab=a&accountAction=passkey&outcome=done"
-                    .to_owned()
-            }
+            "https://app.example.com/settings/security?tab=a&accountAction=passkey&outcome=done"
         );
     }
 
@@ -338,24 +338,34 @@ mod tests {
         let service = AccountActionService::from_state(&AppState::for_tests());
         let app = &service.state.config.app_origin;
 
-        let link = |url: String| AccountActionReturn::Link { url };
         assert!(
             service
-                .ensure_returns_to_app(&link(format!("{app}/app/callback")))
+                .ensure_returns_to_app(&format!("{app}/app/callback"))
                 .is_ok()
         );
         for elsewhere in [
             "https://evil.example/app/callback".to_owned(),
             format!("{app}.evil.example/"),
+            format!("blob:{app}/app/callback"),
+            format!("{app}/{}", "a".repeat(MAX_RETURN_URL_LEN)),
             "javascript:alert(1)".to_owned(),
             "/relative".to_owned(),
         ] {
             assert!(
-                service
-                    .ensure_returns_to_app(&link(elsewhere.clone()))
-                    .is_err(),
+                service.ensure_returns_to_app(&elsewhere).is_err(),
                 "{elsewhere} was accepted"
             );
         }
+    }
+
+    /// Resolving the origin of nested `blob:` addresses recursed until the
+    /// stack overflowed and took the whole server down.
+    #[tokio::test]
+    async fn nested_blob_addresses_are_refused_without_resolving_them() {
+        let service = AccountActionService::from_state(&AppState::for_tests());
+        let app = &service.state.config.app_origin;
+        let nested = format!("{}{app}/", "blob:".repeat(12_000));
+
+        assert!(service.ensure_returns_to_app(&nested).is_err());
     }
 }

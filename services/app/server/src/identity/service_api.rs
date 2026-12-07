@@ -310,7 +310,6 @@ mod contract {
             schema_of::<PasskeyList>(),
             schema_of::<LinkedProviderDto>(),
             schema_of::<AccountAction>(),
-            schema_of::<AccountActionReturn>(),
             schema_of::<StartAccountActionDto>(),
             schema_of::<AccountActionLinkDto>(),
             schema_of::<ConnectedAgentDto>(),

@@ -37,7 +37,7 @@ async function requestLink(
 ): Promise<string> {
   const { url } = await unwrap(
     api.POST('/auth/account-actions', {
-      body: { action, returnTo: { to: 'link', url: returnUrl } },
+      body: { action, returnUrl },
     }),
   );
   return url;

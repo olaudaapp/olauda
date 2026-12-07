@@ -109,23 +109,15 @@ pub enum AccountAction {
     Google,
 }
 
-/// Where the outcome of an account action goes. Tagged although a link is
-/// the only target, since native apps already released send it that way.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase", tag = "to")]
-pub enum AccountActionReturn {
-    /// An address on the app's origin, which gets the outcome in its query:
-    /// the page of the web app the user left from, or the link a native app
-    /// is opened with.
-    Link { url: String },
-}
-
 /// The API asks for an account action on the user's behalf.
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct StartAccountActionDto {
     pub action: AccountAction,
-    pub return_to: AccountActionReturn,
+    /// Where the outcome goes: an address on the app's origin, which gets it
+    /// in its query. The page of the web app the user left from, or the link
+    /// a native app is opened with.
+    pub return_url: String,
 }
 
 /// The page that takes the action; it works once, for a few minutes.
