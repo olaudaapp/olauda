@@ -87,7 +87,7 @@ pub async fn import_schedule_image(
     require_permission!(tc, Permission::EditSchedule);
     let bytes = ReceivedFile::read(multipart).await?.into_bytes();
 
-    let normalized = tokio::task::spawn_blocking(move || image::normalize(&bytes))
+    let normalized = image::run_image_work(move || image::normalize(&bytes))
         .await
         .map_err(|e| AppError::internal(format!("Preparing schedule image failed: {e}")))?
         .ok_or(AppError::UnsupportedFile)?;

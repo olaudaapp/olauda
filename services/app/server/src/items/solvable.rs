@@ -11,7 +11,11 @@ use crate::{
     realtime::event::{GroupTopic, Notice, publish},
 };
 use sqlx::PgPool;
-use std::collections::BTreeMap;
+use std::{
+    collections::{BTreeMap, HashMap, hash_map::Entry},
+    sync::{Arc, Mutex, MutexGuard, PoisonError},
+};
+use tokio::sync::{AcquireError, Semaphore, SemaphorePermit};
 use uuid::Uuid;
 
 const Q_SOLVABLE: &str = "solvable";
@@ -21,6 +25,12 @@ const SOLVABLE_THRESHOLD: f64 = 0.75;
 /// Bounds how much attachment data is downloaded and sent per scan/generation.
 const MAX_MEDIA_FILES: usize = 8;
 const MAX_TOTAL_MEDIA_BYTES: usize = 12 * 1024 * 1024;
+/// Whoever loaded a task's media holds up to `MAX_TOTAL_MEDIA_BYTES`, and its
+/// encoded copy, until Gemini has received it, so only a few may at once;
+/// checks and solutions wait for a slot instead of adding up until memory
+/// runs out.
+const MAX_CONCURRENT_MEDIA_LOADS: usize = 3;
+static MEDIA_SLOTS: Semaphore = Semaphore::const_new(MAX_CONCURRENT_MEDIA_LOADS);
 
 #[derive(Debug, Clone)]
 pub struct TaskAttachment {
@@ -111,8 +121,14 @@ pub async fn load_task_context(
     }))
 }
 
+/// One of the few slots for loading a task's media and handing it to Gemini;
+/// hold it from before `load_media_blocks` until the request has been sent.
+pub async fn media_slot() -> Result<SemaphorePermit<'static>, AcquireError> {
+    MEDIA_SLOTS.acquire().await
+}
+
 /// Downloads readable attachments (images, PDFs, and converted office PDF
-/// renditions) up to the file and byte limits.
+/// renditions) up to the file and byte limits. Callers hold a `media_slot`.
 pub async fn load_media_blocks(
     cloudinary: &Cloudinary,
     attachments: &[TaskAttachment],
@@ -222,24 +238,107 @@ pub fn format_task_text(ctx: &TaskContext, attached_media_count: usize) -> Strin
     out
 }
 
-/// Runs the solvability check in the background after an assignment is created
-/// or updated. No-ops immediately when Gemini is not configured.
-pub fn spawn_check(
+/// Runs the solvability check in the background after an assignment is
+/// created or updated, or its attachments change: one at a time per item, and
+/// only while holding a `media_slot`. Changes while an item's check waits or runs ask
+/// for one more check afterwards instead of another one alongside it.
+#[derive(Clone)]
+pub struct SolvabilityChecks(Arc<Checks>);
+
+struct Checks {
     db: PgPool,
     cloudinary: Cloudinary,
     gemini: Gemini,
-    tenant_id: Uuid,
-    item_id: Uuid,
-) {
-    if !gemini.is_configured() {
-        return;
+    pending: Mutex<PendingChecks>,
+}
+
+impl SolvabilityChecks {
+    pub fn new(db: PgPool, cloudinary: Cloudinary, gemini: Gemini) -> Self {
+        Self(Arc::new(Checks {
+            db,
+            cloudinary,
+            gemini,
+            pending: Mutex::default(),
+        }))
     }
 
-    tokio::spawn(async move {
-        if let Err(err) = check_and_store(&db, &cloudinary, &gemini, tenant_id, item_id).await {
-            tracing::warn!(%item_id, "Assignment solvability check failed: {err}");
+    /// Asks for the item to be checked again. No-ops when Gemini is not
+    /// configured.
+    pub fn request(&self, tenant_id: Uuid, item_id: Uuid) {
+        if !self.0.gemini.is_configured() || !self.0.pending().ask(item_id) {
+            return;
         }
-    });
+
+        let checks = Arc::clone(&self.0);
+        tokio::spawn(async move { checks.run(tenant_id, item_id).await });
+    }
+}
+
+impl Checks {
+    async fn run(&self, tenant_id: Uuid, item_id: Uuid) {
+        loop {
+            {
+                // The semaphore is never closed, so the slot is always
+                // granted; it is held until the check has finished.
+                let _slot = media_slot().await;
+                self.pending().begin(item_id);
+                if let Err(err) =
+                    check_and_store(&self.db, &self.cloudinary, &self.gemini, tenant_id, item_id)
+                        .await
+                {
+                    tracing::warn!(%item_id, "Assignment solvability check failed: {err}");
+                }
+            }
+            if !self.pending().finish(item_id) {
+                return;
+            }
+        }
+    }
+
+    fn pending(&self) -> MutexGuard<'_, PendingChecks> {
+        // Every update is a single step, so the map stays consistent even if
+        // a holder panicked.
+        self.pending.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// The items with a check waiting or running, each with whether it changed
+/// since its check read it.
+#[derive(Default)]
+struct PendingChecks(HashMap<Uuid, bool>);
+
+impl PendingChecks {
+    /// Records a change to the item; true when no check is waiting or running
+    /// for it yet, so one has to be started.
+    fn ask(&mut self, item_id: Uuid) -> bool {
+        match self.0.entry(item_id) {
+            Entry::Occupied(mut changed) => {
+                *changed.get_mut() = true;
+                false
+            }
+            Entry::Vacant(entry) => {
+                entry.insert(false);
+                true
+            }
+        }
+    }
+
+    /// The check is about to read the item, so it sees every change so far.
+    fn begin(&mut self, item_id: Uuid) {
+        if let Some(changed) = self.0.get_mut(&item_id) {
+            *changed = false;
+        }
+    }
+
+    /// The check is done; true when the item changed after it was read and
+    /// has to be checked once more.
+    fn finish(&mut self, item_id: Uuid) -> bool {
+        if self.0.get(&item_id) == Some(&true) {
+            return true;
+        }
+        self.0.remove(&item_id);
+        false
+    }
 }
 
 async fn check_and_store(
@@ -366,5 +465,34 @@ mod tests {
             }),
         };
         assert!(!interpret(&blocked));
+    }
+
+    #[test]
+    fn changes_while_a_check_waits_join_it() {
+        let item = Uuid::new_v4();
+        let mut pending = PendingChecks::default();
+
+        assert!(pending.ask(item));
+        assert!(!pending.ask(item));
+        assert!(!pending.ask(item));
+
+        pending.begin(item);
+        assert!(!pending.finish(item));
+        assert!(pending.ask(item), "a finished check is started anew");
+    }
+
+    #[test]
+    fn a_change_while_a_check_runs_asks_for_one_more() {
+        let item = Uuid::new_v4();
+        let mut pending = PendingChecks::default();
+
+        assert!(pending.ask(item));
+        pending.begin(item);
+        assert!(!pending.ask(item));
+        assert!(!pending.ask(item));
+        assert!(pending.finish(item));
+
+        pending.begin(item);
+        assert!(!pending.finish(item));
     }
 }

@@ -11,7 +11,7 @@ use crate::{
         duplicates::{self, CandidateTask, DraftTask},
         exam_conflicts::{ExamAudience, GroupTimetable, WeeklyLesson},
         solution::{self, SolutionLength},
-        solvable,
+        solvable::{self, SolvabilityChecks},
         subject::resolve_subject,
     },
     realtime::{
@@ -119,6 +119,7 @@ pub struct ItemsService {
     db: PgPool,
     cloudinary: Cloudinary,
     gemini: Gemini,
+    solvability: SolvabilityChecks,
     conversions: Wakeup,
     asset_sweep: Wakeup,
 }
@@ -129,6 +130,7 @@ impl ItemsService {
             db: s.db.clone(),
             cloudinary: s.cloudinary.clone(),
             gemini: s.gemini.clone(),
+            solvability: s.solvability.clone(),
             conversions: s.conversions.clone(),
             asset_sweep: s.asset_sweep.clone(),
         }
@@ -632,13 +634,7 @@ impl ItemsService {
             self.conversions.wake();
         }
         if dto.category == ItemCategory::Assignment {
-            solvable::spawn_check(
-                self.db.clone(),
-                self.cloudinary.clone(),
-                self.gemini.clone(),
-                tenant_id,
-                row.id,
-            );
+            self.solvability.request(tenant_id, row.id);
         }
 
         Ok(row.id)
@@ -732,13 +728,7 @@ impl ItemsService {
         tx.commit().await?;
 
         if item.category == ItemCategory::Assignment {
-            solvable::spawn_check(
-                self.db.clone(),
-                self.cloudinary.clone(),
-                self.gemini.clone(),
-                tenant_id,
-                id,
-            );
+            self.solvability.request(tenant_id, id);
         }
 
         Ok(())
@@ -803,13 +793,7 @@ impl ItemsService {
         self.conversions.wake();
 
         if category == ItemCategory::Assignment {
-            solvable::spawn_check(
-                self.db.clone(),
-                self.cloudinary.clone(),
-                self.gemini.clone(),
-                tenant_id,
-                item_id,
-            );
+            self.solvability.request(tenant_id, item_id);
         }
 
         Ok(attachment)
@@ -864,13 +848,7 @@ impl ItemsService {
         self.asset_sweep.wake();
 
         if item.category == ItemCategory::Assignment {
-            solvable::spawn_check(
-                self.db.clone(),
-                self.cloudinary.clone(),
-                self.gemini.clone(),
-                tenant_id,
-                item_id,
-            );
+            self.solvability.request(tenant_id, item_id);
         }
 
         Ok(())
@@ -963,13 +941,7 @@ impl ItemsService {
         tx.commit().await?;
 
         if category == ItemCategory::Assignment {
-            solvable::spawn_check(
-                self.db.clone(),
-                self.cloudinary.clone(),
-                self.gemini.clone(),
-                tenant_id,
-                id,
-            );
+            self.solvability.request(tenant_id, id);
         }
 
         Ok(note.to_owned())
@@ -1088,16 +1060,20 @@ async fn produce_solution_stream(
         .map_err(|_| (None, "Database error.".to_owned()))?
         .ok_or_else(|| (None, "Item not found.".to_owned()))?;
 
-    let media = solvable::load_media_blocks(cloudinary, &ctx.attachments).await;
-    let mut deltas = solution::open_stream(gemini, &ctx, media, length)
-        .await
-        .map_err(|err| match err {
-            AppError::Upstream { code, message } => (Some(code), message.to_owned()),
-            _ => (
-                Some(ErrorCode::GeminiUnreachable),
-                "Couldn't generate a solution right now.".to_owned(),
-            ),
-        })?;
+    let opened = {
+        // The semaphore is never closed, so the slot is always granted; the
+        // attachments are no longer held once the stream has opened.
+        let _slot = solvable::media_slot().await;
+        let media = solvable::load_media_blocks(cloudinary, &ctx.attachments).await;
+        solution::open_stream(gemini, &ctx, media, length).await
+    };
+    let mut deltas = opened.map_err(|err| match err {
+        AppError::Upstream { code, message } => (Some(code), message.to_owned()),
+        _ => (
+            Some(ErrorCode::GeminiUnreachable),
+            "Couldn't generate a solution right now.".to_owned(),
+        ),
+    })?;
 
     let mut accumulated = String::new();
     let mut char_count = 0usize;

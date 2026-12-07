@@ -48,6 +48,8 @@ services:
     # Runs as an unprivileged user and needs no capability.
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    # Hashing passwords takes the most memory and runs one per core at a time.
+    mem_limit: 1g
     # Like the API: answering means migrated.
     healthcheck:
       # The image has bash but no HTTP client, so the request is written by
