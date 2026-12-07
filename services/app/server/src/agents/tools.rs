@@ -180,7 +180,7 @@ impl Tool {
                 "The group's announcements, newest first, with whether the user has read each."
             }
             Self::CreateTask => {
-                "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a type that belongs to the category. Refused when a duplicate exists for the subject on that day (same type for assignments, any exam for exams), unless allowDuplicate is set."
+                "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a type that belongs to the category. Refused when a duplicate exists for the subject on that day (same type for assignments, any exam for exams), unless allowDuplicate is set. A written exam is also refused when another one on that day could fall on the same students, since a student writes at most one a day, unless allowExamConflict is set."
             }
             Self::UpdateTask => {
                 "Changes the title, type, description or date of a task. Only the fields given change."

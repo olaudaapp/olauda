@@ -2,6 +2,7 @@ pub mod attachments;
 pub mod category;
 pub mod dto;
 mod duplicates;
+mod exam_conflicts;
 pub mod handlers;
 pub mod routes;
 pub mod service;

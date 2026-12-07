@@ -77,7 +77,9 @@ pub async fn get_item_by_id(
 
 /// Refused with `DUPLICATE_ITEM` while a matching task exists for the same
 /// subject and day (same type for assignments; any exam for exams), unless
-/// `confirmDuplicate` is set.
+/// `confirmDuplicate` is set. A written exam is refused with `EXAM_CONFLICT`
+/// while another one on that day could fall on the same students, unless
+/// `confirmExamConflict` is set.
 #[utoipa::path(
     post,
     path = "/items",
