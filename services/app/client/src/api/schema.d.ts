@@ -2321,15 +2321,6 @@ export interface components {
             url: string;
         };
         /**
-         * @description Where the outcome of an account action goes. Tagged although a link is
-         *     the only target, since native apps already released send it that way.
-         */
-        AccountActionReturn: {
-            url: string;
-            /** @enum {string} */
-            to: "link";
-        };
-        /**
          * @description Every account, superadmins included, by when it last opened the app. The
          *     parts are disjoint: an account counts only in the most recent window it
          *     was active in, so they add up to the total.
@@ -3785,7 +3776,12 @@ export interface components {
         /** @description The API asks for an account action on the user's behalf. */
         StartAccountActionDto: {
             action: components["schemas"]["AccountAction"];
-            returnTo: components["schemas"]["AccountActionReturn"];
+            /**
+             * @description Where the outcome goes: an address on the app's origin, which gets it
+             *     in its query. The page of the web app the user left from, or the link
+             *     a native app is opened with.
+             */
+            returnUrl: string;
         };
         StatsDto: {
             /** Format: int64 */
@@ -4148,7 +4144,6 @@ export type AccessControls = components['schemas']['AccessControls'];
 export type AccessStatusDto = components['schemas']['AccessStatusDto'];
 export type AccountAction = components['schemas']['AccountAction'];
 export type AccountActionLinkDto = components['schemas']['AccountActionLinkDto'];
-export type AccountActionReturn = components['schemas']['AccountActionReturn'];
 export type AccountActivityDto = components['schemas']['AccountActivityDto'];
 export type AccountSecurityDto = components['schemas']['AccountSecurityDto'];
 export type AccountTopic = components['schemas']['AccountTopic'];

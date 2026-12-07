@@ -2904,11 +2904,11 @@
       },
       "AccountActionExitDto": {
         "type": "object",
-        "description": "Where the page sends the outcome; a link already carries it.",
+        "description": "Where the page sends the outcome; the address already carries it.",
         "required": [
           "action",
           "outcome",
-          "returnTo"
+          "returnUrl"
         ],
         "properties": {
           "action": {
@@ -2917,8 +2917,8 @@
           "outcome": {
             "$ref": "#/components/schemas/AccountActionOutcome"
           },
-          "returnTo": {
-            "$ref": "#/components/schemas/AccountActionReturn"
+          "returnUrl": {
+            "type": "string"
           }
         }
       },
@@ -2941,30 +2941,6 @@
           "done",
           "cancelled"
         ]
-      },
-      "AccountActionReturn": {
-        "oneOf": [
-          {
-            "type": "object",
-            "description": "An address on the app's origin, which gets the outcome in its query:\nthe page of the web app the user left from, or the link a native app\nis opened with.",
-            "required": [
-              "url",
-              "to"
-            ],
-            "properties": {
-              "url": {
-                "type": "string"
-              },
-              "to": {
-                "type": "string",
-                "enum": [
-                  "link"
-                ]
-              }
-            }
-          }
-        ],
-        "description": "Where the outcome of an account action goes. Tagged although a link is\nthe only target, since native apps already released send it that way."
       },
       "AccountActionStateDto": {
         "type": "object",
@@ -4828,14 +4804,15 @@
         "description": "The API asks for an account action on the user's behalf.",
         "required": [
           "action",
-          "returnTo"
+          "returnUrl"
         ],
         "properties": {
           "action": {
             "$ref": "#/components/schemas/AccountAction"
           },
-          "returnTo": {
-            "$ref": "#/components/schemas/AccountActionReturn"
+          "returnUrl": {
+            "type": "string",
+            "description": "Where the outcome goes: an address on the app's origin, which gets it\nin its query. The page of the web app the user left from, or the link\na native app is opened with."
           }
         }
       },

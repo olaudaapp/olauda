@@ -30,11 +30,11 @@ export function useAccountAction() {
     if (leaving.value) return;
     leaving.value = true;
     try {
-      const { returnTo } = await unwrap(
+      const { returnUrl } = await unwrap(
         api.POST('/auth/account-action/exit', { body: { outcome } }),
       );
       // The link back to the app already carries the outcome.
-      window.location.assign(returnTo.url);
+      window.location.assign(returnUrl);
     } catch (err: unknown) {
       leaving.value = false;
       if (isExpired(err)) {

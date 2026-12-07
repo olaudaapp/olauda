@@ -54,23 +54,15 @@ impl AccountAction {
     }
 }
 
-/// Where the outcome of an account action goes. Tagged although a link is
-/// the only target, since native apps already released send it that way.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase", tag = "to")]
-pub enum AccountActionReturn {
-    /// An address on the app's origin, which gets the outcome in its query:
-    /// the page of the web app the user left from, or the link a native app
-    /// is opened with.
-    Link { url: String },
-}
-
 /// The API asks for an account action on the user's behalf.
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct StartAccountActionDto {
     pub action: AccountAction,
-    pub return_to: AccountActionReturn,
+    /// Where the outcome goes: an address on the app's origin, which gets it
+    /// in its query. The page of the web app the user left from, or the link
+    /// a native app is opened with.
+    pub return_url: String,
 }
 
 /// The page that takes the action; it works once, for a few minutes.
@@ -122,13 +114,13 @@ pub struct ExitAccountActionDto {
     pub outcome: AccountActionOutcome,
 }
 
-/// Where the page sends the outcome; a link already carries it.
+/// Where the page sends the outcome; the address already carries it.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountActionExitDto {
     pub action: AccountAction,
     pub outcome: AccountActionOutcome,
-    pub return_to: AccountActionReturn,
+    pub return_url: String,
 }
 
 #[cfg(test)]
@@ -152,16 +144,5 @@ mod tests {
             );
         }
         assert_eq!(AccountAction::parse("two_factor"), None);
-    }
-
-    #[test]
-    fn returns_name_their_target() {
-        let link = AccountActionReturn::Link {
-            url: "https://app.example.com/settings".to_owned(),
-        };
-        assert_eq!(
-            serde_json::to_value(&link).unwrap(),
-            serde_json::json!({ "to": "link", "url": "https://app.example.com/settings" })
-        );
     }
 }

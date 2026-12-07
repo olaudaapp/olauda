@@ -1349,11 +1349,11 @@ export interface components {
          * @enum {string}
          */
         AccountAction: "confirm" | "password" | "two-factor" | "recovery-codes" | "passkey" | "google";
-        /** @description Where the page sends the outcome; a link already carries it. */
+        /** @description Where the page sends the outcome; the address already carries it. */
         AccountActionExitDto: {
             action: components["schemas"]["AccountAction"];
             outcome: components["schemas"]["AccountActionOutcome"];
-            returnTo: components["schemas"]["AccountActionReturn"];
+            returnUrl: string;
         };
         /** @description The page that takes the action; it works once, for a few minutes. */
         AccountActionLinkDto: {
@@ -1364,15 +1364,6 @@ export interface components {
          * @enum {string}
          */
         AccountActionOutcome: "done" | "cancelled";
-        /**
-         * @description Where the outcome of an account action goes. Tagged although a link is
-         *     the only target, since native apps already released send it that way.
-         */
-        AccountActionReturn: {
-            url: string;
-            /** @enum {string} */
-            to: "link";
-        };
         /** @description What the page of an account action shows. */
         AccountActionStateDto: {
             action: components["schemas"]["AccountAction"];
@@ -1945,7 +1936,12 @@ export interface components {
         /** @description The API asks for an account action on the user's behalf. */
         StartAccountActionDto: {
             action: components["schemas"]["AccountAction"];
-            returnTo: components["schemas"]["AccountActionReturn"];
+            /**
+             * @description Where the outcome goes: an address on the app's origin, which gets it
+             *     in its query. The page of the web app the user left from, or the link
+             *     a native app is opened with.
+             */
+            returnUrl: string;
         };
         /**
          * @description The colour scheme a user picked; `System` follows the device.
@@ -2002,7 +1998,6 @@ export type AccountAction = components['schemas']['AccountAction'];
 export type AccountActionExitDto = components['schemas']['AccountActionExitDto'];
 export type AccountActionLinkDto = components['schemas']['AccountActionLinkDto'];
 export type AccountActionOutcome = components['schemas']['AccountActionOutcome'];
-export type AccountActionReturn = components['schemas']['AccountActionReturn'];
 export type AccountActionStateDto = components['schemas']['AccountActionStateDto'];
 export type AccountIdsDto = components['schemas']['AccountIdsDto'];
 export type AccountLanguageDto = components['schemas']['AccountLanguageDto'];

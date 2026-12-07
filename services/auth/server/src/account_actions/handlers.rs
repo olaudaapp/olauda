@@ -47,7 +47,7 @@ pub async fn start_account_action(
     Json(dto): Json<StartAccountActionDto>,
 ) -> AppResult<Json<AccountActionLinkDto>> {
     let url = AccountActionService::from_state(&state)
-        .start(&user, dto.action, &dto.return_to)
+        .start(&user, dto.action, &dto.return_url)
         .await?;
 
     Ok(Json(AccountActionLinkDto { url }))
