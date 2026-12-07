@@ -15,7 +15,7 @@ use std::{
     collections::{BTreeMap, HashMap, hash_map::Entry},
     sync::{Arc, Mutex, MutexGuard, PoisonError},
 };
-use tokio::sync::{AcquireError, Semaphore, SemaphorePermit};
+use tokio::sync::Semaphore;
 use uuid::Uuid;
 
 const Q_SOLVABLE: &str = "solvable";
@@ -25,12 +25,11 @@ const SOLVABLE_THRESHOLD: f64 = 0.75;
 /// Bounds how much attachment data is downloaded and sent per scan/generation.
 const MAX_MEDIA_FILES: usize = 8;
 const MAX_TOTAL_MEDIA_BYTES: usize = 12 * 1024 * 1024;
-/// Whoever loaded a task's media holds up to `MAX_TOTAL_MEDIA_BYTES`, and its
-/// encoded copy, until Gemini has received it, so only a few may at once;
-/// checks and solutions wait for a slot instead of adding up until memory
-/// runs out.
-const MAX_CONCURRENT_MEDIA_LOADS: usize = 3;
-static MEDIA_SLOTS: Semaphore = Semaphore::const_new(MAX_CONCURRENT_MEDIA_LOADS);
+/// A check holds its task's media (up to `MAX_TOTAL_MEDIA_BYTES`, and its
+/// encoded copy) until Gemini has answered, so only one runs at a time; this
+/// also paces the classifier's free-tier key. Solutions have slots of their
+/// own (`solution::media_slot`), so a member never waits behind checks.
+static CHECK_SLOTS: Semaphore = Semaphore::const_new(1);
 
 #[derive(Debug, Clone)]
 pub struct TaskAttachment {
@@ -39,6 +38,35 @@ pub struct TaskAttachment {
     pub format: String,
     pub public_id: String,
     pub rendition_public_id: Option<String>,
+}
+
+/// The file Gemini can read for an attachment, always delivered as an image
+/// resource: images as they are, PDFs, and office files' PDF renditions.
+struct ReadableMedia<'a> {
+    public_id: &'a str,
+    format: &'a str,
+    is_pdf: bool,
+}
+
+impl TaskAttachment {
+    fn readable_media(&self) -> Option<ReadableMedia<'_>> {
+        match self.resource_type {
+            ResourceType::Image => Some(ReadableMedia {
+                public_id: &self.public_id,
+                format: &self.format,
+                is_pdf: self.format == "pdf",
+            }),
+            ResourceType::Raw => {
+                self.rendition_public_id
+                    .as_deref()
+                    .map(|public_id| ReadableMedia {
+                        public_id,
+                        format: "pdf",
+                        is_pdf: true,
+                    })
+            }
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -51,6 +79,16 @@ pub struct TaskContext {
     pub description: String,
     pub editor_note: String,
     pub attachments: Vec<TaskAttachment>,
+}
+
+impl TaskContext {
+    /// Whether any attachment can be sent to Gemini, i.e. whether loading the
+    /// task's media holds anything large.
+    pub fn has_readable_media(&self) -> bool {
+        self.attachments
+            .iter()
+            .any(|attachment| attachment.readable_media().is_some())
+    }
 }
 
 /// Loads the task's text fields and attachment asset metadata for solvability
@@ -121,14 +159,8 @@ pub async fn load_task_context(
     }))
 }
 
-/// One of the few slots for loading a task's media and handing it to Gemini;
-/// hold it from before `load_media_blocks` until the request has been sent.
-pub async fn media_slot() -> Result<SemaphorePermit<'static>, AcquireError> {
-    MEDIA_SLOTS.acquire().await
-}
-
 /// Downloads readable attachments (images, PDFs, and converted office PDF
-/// renditions) up to the file and byte limits. Callers hold a `media_slot`.
+/// renditions) up to the file and byte limits. Callers hold a media slot.
 pub async fn load_media_blocks(
     cloudinary: &Cloudinary,
     attachments: &[TaskAttachment],
@@ -141,44 +173,31 @@ pub async fn load_media_blocks(
             break;
         }
 
-        let target = match attachment.resource_type {
-            ResourceType::Image if attachment.format == "pdf" => Some((
-                attachment.public_id.as_str(),
-                ResourceType::Image,
-                "pdf",
-                true,
-            )),
-            ResourceType::Image => Some((
-                attachment.public_id.as_str(),
-                ResourceType::Image,
-                attachment.format.as_str(),
-                false,
-            )),
-            ResourceType::Raw => attachment
-                .rendition_public_id
-                .as_deref()
-                .map(|pdf_id| (pdf_id, ResourceType::Image, "pdf", true)),
-        };
-
-        let Some((public_id, resource_type, format, is_pdf)) = target else {
+        let Some(media) = attachment.readable_media() else {
             continue;
         };
 
-        match cloudinary.download(public_id, resource_type, format).await {
+        match cloudinary
+            .download(media.public_id, ResourceType::Image, media.format)
+            .await
+        {
             Ok(bytes) => {
                 if bytes.is_empty() || total_bytes + bytes.len() > MAX_TOTAL_MEDIA_BYTES {
                     continue;
                 }
                 total_bytes += bytes.len();
-                if is_pdf {
+                if media.is_pdf {
                     blocks.push(InputContent::pdf(&bytes));
                 } else {
-                    blocks.push(InputContent::image(&bytes, mime_for_image_format(format)));
+                    blocks.push(InputContent::image(
+                        &bytes,
+                        mime_for_image_format(media.format),
+                    ));
                 }
             }
             Err(err) => {
                 tracing::warn!(
-                    public_id,
+                    public_id = media.public_id,
                     "Failed to download attachment for Gemini task analysis: {err}"
                 );
             }
@@ -240,7 +259,7 @@ pub fn format_task_text(ctx: &TaskContext, attached_media_count: usize) -> Strin
 
 /// Runs the solvability check in the background after an assignment is
 /// created or updated, or its attachments change: one at a time per item, and
-/// only while holding a `media_slot`. Changes while an item's check waits or runs ask
+/// only while holding a check slot. Changes while an item's check waits or runs ask
 /// for one more check afterwards instead of another one alongside it.
 #[derive(Clone)]
 pub struct SolvabilityChecks(Arc<Checks>);
@@ -280,7 +299,7 @@ impl Checks {
             {
                 // The semaphore is never closed, so the slot is always
                 // granted; it is held until the check has finished.
-                let _slot = media_slot().await;
+                let _slot = CHECK_SLOTS.acquire().await;
                 self.pending().begin(item_id);
                 if let Err(err) =
                     check_and_store(&self.db, &self.cloudinary, &self.gemini, tenant_id, item_id)
@@ -425,6 +444,60 @@ mod tests {
     use super::*;
     use crate::common::gemini::{DecisionAnswer, PromptFeedback};
     use std::collections::HashMap;
+
+    fn attachment(
+        resource_type: ResourceType,
+        format: &str,
+        rendition: Option<&str>,
+    ) -> TaskAttachment {
+        TaskAttachment {
+            original_name: None,
+            resource_type,
+            format: format.to_owned(),
+            public_id: "asset".to_owned(),
+            rendition_public_id: rendition.map(str::to_owned),
+        }
+    }
+
+    fn task_with(attachments: Vec<TaskAttachment>) -> TaskContext {
+        TaskContext {
+            category: ItemCategory::Assignment,
+            item_type: None,
+            title: "Task".to_owned(),
+            subject_name: "Maths".to_owned(),
+            course_name: None,
+            description: String::new(),
+            editor_note: String::new(),
+            attachments,
+        }
+    }
+
+    #[test]
+    fn only_images_pdfs_and_converted_office_files_count_as_readable_media() {
+        assert!(!task_with(vec![]).has_readable_media());
+        assert!(!task_with(vec![attachment(ResourceType::Raw, "docx", None)]).has_readable_media());
+        assert!(
+            task_with(vec![attachment(
+                ResourceType::Raw,
+                "docx",
+                Some("pdf-rendition")
+            )])
+            .has_readable_media()
+        );
+        assert!(task_with(vec![attachment(ResourceType::Image, "png", None)]).has_readable_media());
+
+        let pdf = attachment(ResourceType::Image, "pdf", None);
+        let media = pdf.readable_media().expect("a PDF is readable");
+        assert!(media.is_pdf);
+        let office = attachment(ResourceType::Raw, "docx", Some("pdf-rendition"));
+        let media = office
+            .readable_media()
+            .expect("a converted office file is readable");
+        assert_eq!(
+            (media.public_id, media.format, media.is_pdf),
+            ("pdf-rendition", "pdf", true)
+        );
+    }
 
     #[test]
     fn marks_solvable_only_above_threshold_and_never_when_filtered() {

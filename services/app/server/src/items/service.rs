@@ -30,7 +30,7 @@ use futures_util::{StreamExt, stream};
 use serde_json::json;
 use sqlx::PgPool;
 use std::{convert::Infallible, time::Duration};
-use tokio::sync::mpsc;
+use tokio::{sync::mpsc, time::Instant};
 use uuid::Uuid;
 
 const TITLE_MAX_CHARS: usize = 60;
@@ -1042,6 +1042,30 @@ struct SolutionTarget {
     length: SolutionLength,
 }
 
+/// When each step before a solution's first word finished, counted from the
+/// start of its generation, to see what the member waits for.
+#[derive(Default)]
+struct SolutionTiming {
+    slot_granted: Duration,
+    media_loaded: Duration,
+    stream_opened: Duration,
+    media_files: usize,
+}
+
+impl SolutionTiming {
+    fn log_first_delta(&self, item_id: Uuid, first_delta: Duration) {
+        tracing::info!(
+            %item_id,
+            media_files = self.media_files,
+            slot_granted_ms = self.slot_granted.as_millis(),
+            media_loaded_ms = self.media_loaded.as_millis(),
+            stream_opened_ms = self.stream_opened.as_millis(),
+            first_delta_ms = first_delta.as_millis(),
+            "Solution reached its first word"
+        );
+    }
+}
+
 async fn produce_solution_stream(
     db: &PgPool,
     cloudinary: &Cloudinary,
@@ -1055,17 +1079,23 @@ async fn produce_solution_stream(
         user_id,
         length,
     } = target;
+    let started = Instant::now();
     let ctx = solvable::load_task_context(db, tenant_id, item_id)
         .await
         .map_err(|_| (None, "Database error.".to_owned()))?
         .ok_or_else(|| (None, "Item not found.".to_owned()))?;
 
+    let mut timing = SolutionTiming::default();
     let opened = {
-        // The semaphore is never closed, so the slot is always granted; the
-        // attachments are no longer held once the stream has opened.
-        let _slot = solvable::media_slot().await;
+        // The attachments are no longer held once the stream has opened.
+        let _slot = solution::media_slot(&ctx).await;
+        timing.slot_granted = started.elapsed();
         let media = solvable::load_media_blocks(cloudinary, &ctx.attachments).await;
-        solution::open_stream(gemini, &ctx, media, length).await
+        timing.media_loaded = started.elapsed();
+        timing.media_files = media.len();
+        let opened = solution::open_stream(gemini, &ctx, media, length).await;
+        timing.stream_opened = started.elapsed();
+        opened
     };
     let mut deltas = opened.map_err(|err| match err {
         AppError::Upstream { code, message } => (Some(code), message.to_owned()),
@@ -1086,6 +1116,9 @@ async fn produce_solution_stream(
                     continue;
                 }
                 let piece: String = text.chars().take(remaining).collect();
+                if char_count == 0 {
+                    timing.log_first_delta(item_id, started.elapsed());
+                }
                 char_count += piece.chars().count();
                 accumulated.push_str(&piece);
                 // Ignore send errors if the requester disconnected; still finish
@@ -1172,7 +1205,7 @@ fn ndjson_stream(rx: mpsc::Receiver<SolutionStreamEvent>) -> Response {
     })
     .chain(stream::iter([None]));
 
-    let start = tokio::time::Instant::now() + KEEP_ALIVE;
+    let start = Instant::now() + KEEP_ALIVE;
     let keep_alive = stream::unfold(
         tokio::time::interval_at(start, KEEP_ALIVE),
         |mut ticks| async move {
