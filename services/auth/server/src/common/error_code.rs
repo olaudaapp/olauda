@@ -45,6 +45,7 @@ pub enum ErrorCode {
     UploadUnavailable,
     UploadQuotaExceeded,
     DuplicateItem,
+    ExamConflict,
     NameTaken,
     RateLimited,
     ResendNotConfigured,

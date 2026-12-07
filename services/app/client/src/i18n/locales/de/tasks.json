@@ -128,6 +128,10 @@
     "description_with_type": "Für {subject} gibt es am {date} schon einen Auftrag vom Typ „{type}“. Ist das dieselbe Aufgabe?",
     "description_exam": "Für {subject} gibt es am {date} schon eine Prüfung. Ist das dieselbe Aufgabe?"
   },
+  "confirm_exam_conflict": {
+    "title": "Zwei Klausuren an einem Tag?",
+    "description": "Für {subject} gibt es am {date} schon eine Klausur. Da pro Tag nur eine Klausur geschrieben wird, stimmt vielleicht eines der Daten nicht."
+  },
   "confirm_delete": {
     "title": "Aufgabe löschen?",
     "description": "Die Aufgabe und alle ihre Dateien werden endgültig gelöscht."

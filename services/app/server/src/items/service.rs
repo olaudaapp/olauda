@@ -9,6 +9,7 @@ use crate::{
         category::{ItemCategory, ItemType},
         dto::{CreateItemDto, ItemDto, ItemListDto, SolutionStreamEvent, UpdateItemDto},
         duplicates::{self, CandidateTask, DraftTask},
+        exam_conflicts::{ExamAudience, GroupTimetable, WeeklyLesson},
         solution::{self, SolutionLength},
         solvable,
         subject::resolve_subject,
@@ -363,6 +364,71 @@ impl ItemsService {
         Ok(())
     }
 
+    /// Another written exam on the day that some student could have to write
+    /// as well. Exams of the very same subject are the duplicate check's.
+    async fn find_written_exam_conflict(
+        &self,
+        tenant_id: Uuid,
+        subject_id: Option<Uuid>,
+        course_id: Option<Uuid>,
+        custom_subject: Option<&str>,
+        due_date: DateTime<Utc>,
+    ) -> AppResult<Option<Uuid>> {
+        let same_day = sqlx::query!(
+            r#"SELECT i.id, i.subject_id, i.course_id FROM items i
+               JOIN groups g ON g.id = i.tenant_id
+               WHERE i.tenant_id = $1
+                 AND i.type = 'written_exam'
+                 AND (i.due_date AT TIME ZONE g.time_zone)::date = ($2 AT TIME ZONE g.time_zone)::date
+                 AND NOT (i.subject_id IS NOT DISTINCT FROM $3
+                          AND i.course_id IS NOT DISTINCT FROM $4
+                          AND lower(i.custom_subject) IS NOT DISTINCT FROM lower($5))
+               ORDER BY i.created_at"#,
+            tenant_id,
+            due_date,
+            subject_id,
+            course_id,
+            custom_subject
+        )
+        .fetch_all(&self.db)
+        .await?;
+        if same_day.is_empty() {
+            return Ok(None);
+        }
+
+        let lessons = sqlx::query_as!(
+            WeeklyLesson,
+            r#"SELECT day, slot, duration, subject_id, course_id
+               FROM schedules WHERE tenant_id = $1 AND subject_id IS NOT NULL"#,
+            tenant_id
+        )
+        .fetch_all(&self.db)
+        .await?;
+        let courses = sqlx::query!(
+            r#"SELECT id, subject_id FROM courses WHERE tenant_id = $1"#,
+            tenant_id
+        )
+        .fetch_all(&self.db)
+        .await?;
+        let timetable = GroupTimetable::new(
+            lessons,
+            courses
+                .into_iter()
+                .map(|course| (course.id, course.subject_id)),
+        );
+
+        let new_exam = ExamAudience::new(subject_id, course_id);
+        Ok(same_day
+            .into_iter()
+            .find(|other| {
+                timetable.can_share_a_student(
+                    new_exam,
+                    ExamAudience::new(other.subject_id, other.course_id),
+                )
+            })
+            .map(|other| other.id))
+    }
+
     pub async fn create_item(
         &self,
         tenant_id: Uuid,
@@ -504,6 +570,24 @@ impl ItemsService {
                     .await?;
                 return Err(AppError::DuplicateItem(Box::new(duplicate)));
             }
+        }
+
+        if dto.r#type == Some(ItemType::WrittenExam)
+            && !dto.confirm_exam_conflict
+            && let Some(conflict_id) = self
+                .find_written_exam_conflict(
+                    tenant_id,
+                    subject.subject_id(),
+                    subject.course_id(),
+                    subject.custom_name(),
+                    due_date,
+                )
+                .await?
+        {
+            let conflict = self
+                .get_item_by_id(tenant_id, actor.user_id, conflict_id, false)
+                .await?;
+            return Err(AppError::ExamConflict(Box::new(conflict)));
         }
 
         let mut tx = self.db.begin().await?;

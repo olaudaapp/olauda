@@ -128,6 +128,10 @@
     "description_with_type": "There’s already an assignment of the type “{type}” for {subject} on {date}. Could this be the same task?",
     "description_exam": "There’s already an exam for {subject} on {date}. Could this be the same task?"
   },
+  "confirm_exam_conflict": {
+    "title": "Two Written Exams on One Day?",
+    "description": "There’s already a written exam for {subject} on {date}. Students write only one written exam a day, so one of the dates may be wrong."
+  },
   "confirm_delete": {
     "title": "Delete Task?",
     "description": "The task and all its files are permanently deleted."

@@ -1694,7 +1694,7 @@
         "tags": [
           "items"
         ],
-        "summary": "Refused with `DUPLICATE_ITEM` while a matching task exists for the same\nsubject and day (same type for assignments; any exam for exams), unless\n`confirmDuplicate` is set.",
+        "summary": "Refused with `DUPLICATE_ITEM` while a matching task exists for the same\nsubject and day (same type for assignments; any exam for exams), unless\n`confirmDuplicate` is set. A written exam is refused with `EXAM_CONFLICT`\nwhile another one on that day could fall on the same students, unless\n`confirmExamConflict` is set.",
         "operationId": "create_item",
         "requestBody": {
           "content": {
@@ -7246,6 +7246,10 @@
           "confirmDuplicate": {
             "type": "boolean",
             "description": "Creates the task even though one for the same subject and day exists."
+          },
+          "confirmExamConflict": {
+            "type": "boolean",
+            "description": "Creates the written exam even though another one on the same day could\nfall on the same students."
           }
         }
       },
@@ -7640,6 +7644,17 @@
                 "type": "null"
               }
             ]
+          },
+          "conflict": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemDto",
+                "description": "The written exam a new one would share a day with."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -7681,6 +7696,7 @@
           "UPLOAD_UNAVAILABLE",
           "UPLOAD_QUOTA_EXCEEDED",
           "DUPLICATE_ITEM",
+          "EXAM_CONFLICT",
           "NAME_TAKEN",
           "RATE_LIMITED",
           "RESEND_NOT_CONFIGURED",

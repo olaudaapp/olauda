@@ -41,6 +41,10 @@ pub struct CreateItemDto {
     /// Creates the task even though one for the same subject and day exists.
     #[serde(default)]
     pub confirm_duplicate: bool,
+    /// Creates the written exam even though another one on the same day could
+    /// fall on the same students.
+    #[serde(default)]
+    pub confirm_exam_conflict: bool,
 }
 
 #[derive(Debug, Deserialize, Validate, ToSchema)]

@@ -128,6 +128,10 @@
     "description_with_type": "Il existe déjà un devoir de type « {type} » en {subject} le {date}. S’agit-il de la même tâche ?",
     "description_exam": "Il existe déjà un examen en {subject} le {date}. S’agit-il de la même tâche ?"
   },
+  "confirm_exam_conflict": {
+    "title": "Deux examens écrits le même jour ?",
+    "description": "Il existe déjà un examen écrit en {subject} le {date}. On ne passe qu’un examen écrit par jour, donc l’une des dates est peut-être fausse."
+  },
   "confirm_delete": {
     "title": "Supprimer la tâche ?",
     "description": "La tâche et tous ses fichiers sont définitivement supprimés."

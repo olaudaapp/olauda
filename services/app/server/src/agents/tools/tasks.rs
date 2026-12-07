@@ -61,6 +61,8 @@ pub struct CreateTaskArgs {
     pub due_date: NaiveDate,
     #[serde(default)]
     pub allow_duplicate: bool,
+    #[serde(default)]
+    pub allow_exam_conflict: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -270,6 +272,7 @@ impl Tools<'_> {
             attachment_ids: Vec::new(),
             due_date: self.end_of_day(group.tenant_id, args.due_date).await?,
             confirm_duplicate: args.allow_duplicate,
+            confirm_exam_conflict: args.allow_exam_conflict,
         };
         validated(&dto)?;
 

@@ -208,6 +208,9 @@ export function useTaskForm(
   const showDoubleTaskConfirm = ref(false);
   const doubleTaskOriginalItem = ref<Task | null>(null);
   const doubleCheckPassed = ref(false);
+  /** The existing task is another written exam on the day, not a duplicate. */
+  const examConflictShown = ref(false);
+  const examConflictPassed = ref(false);
 
   const getSubjectName = (item: Pick<Task, 'subjectName' | 'courseName'>) =>
     formatSubjectDisplay(item.subjectName, item.courseName, t, te);
@@ -230,6 +233,12 @@ export function useTaskForm(
   const doubleTaskConfirmMessage = computed(() => {
     const existing = doubleTaskOriginalItem.value;
     if (!existing) return '';
+    if (examConflictShown.value) {
+      return t('tasks.confirm_exam_conflict.description', {
+        date: doubleTaskDueDate.value,
+        subject: doubleTaskSubjectName.value,
+      });
+    }
     if (existing.category === 'exam') {
       return t('tasks.confirm_duplicate.description_exam', {
         date: doubleTaskDueDate.value,
@@ -571,17 +580,15 @@ export function useTaskForm(
           // An existing task's files are changed through their own endpoints.
           attachmentIds: formFiles.value.map((file) => file.id),
           confirmDuplicate: doubleCheckPassed.value,
+          confirmExamConflict: examConflictPassed.value,
         });
       }
 
       emit('success');
     } catch (e: unknown) {
-      const duplicate =
-        e instanceof ApiError && e.code === 'DUPLICATE_ITEM'
-          ? e.body?.duplicate
-          : undefined;
-      if (duplicate) {
-        doubleTaskOriginalItem.value = duplicate;
+      const existing = existingTaskToConfirm(e);
+      if (existing) {
+        doubleTaskOriginalItem.value = existing;
         showDoubleTaskConfirm.value = true;
         return;
       }
@@ -596,8 +603,23 @@ export function useTaskForm(
     }
   }
 
+  /** The task a refused create asks the user to look at before going on. */
+  function existingTaskToConfirm(e: unknown): Task | undefined {
+    if (!(e instanceof ApiError)) return undefined;
+    if (e.code === 'DUPLICATE_ITEM' && e.body?.duplicate) {
+      examConflictShown.value = false;
+      return e.body.duplicate;
+    }
+    if (e.code === 'EXAM_CONFLICT' && e.body?.conflict) {
+      examConflictShown.value = true;
+      return e.body.conflict;
+    }
+    return undefined;
+  }
+
   async function confirmDoubleTaskSubmit() {
-    doubleCheckPassed.value = true;
+    if (examConflictShown.value) examConflictPassed.value = true;
+    else doubleCheckPassed.value = true;
     showDoubleTaskConfirm.value = false;
     await submit();
   }
@@ -694,6 +716,7 @@ export function useTaskForm(
     titleInputRef,
     showDoubleTaskConfirm,
     doubleTaskOriginalItem,
+    examConflictShown,
     confirmDoubleTaskSubmit,
     viewExisting,
     getSubjectName,

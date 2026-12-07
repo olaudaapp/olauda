@@ -101,6 +101,10 @@ pub enum AppError {
     #[error("A task like this one already exists.")]
     DuplicateItem(Box<ItemDto>),
 
+    /// Another written exam on that day could fall on the same students.
+    #[error("A written exam for the same students already exists on this day.")]
+    ExamConflict(Box<ItemDto>),
+
     #[error("{0}")]
     NameTaken(String),
 
@@ -169,6 +173,9 @@ pub struct ErrorBody {
     /// The task a new one would duplicate.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub duplicate: Option<Box<ItemDto>>,
+    /// The written exam a new one would share a day with.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conflict: Option<Box<ItemDto>>,
 }
 
 impl ErrorBody {
@@ -181,6 +188,7 @@ impl ErrorBody {
             max_bytes: None,
             fields: None,
             duplicate: None,
+            conflict: None,
         }
     }
 
@@ -269,6 +277,13 @@ impl IntoResponse for AppError {
                 ErrorBody {
                     duplicate: Some(item),
                     ..ErrorBody::with_code(message, ErrorCode::DuplicateItem)
+                },
+            ),
+            AppError::ExamConflict(item) => (
+                StatusCode::CONFLICT,
+                ErrorBody {
+                    conflict: Some(item),
+                    ..ErrorBody::with_code(message, ErrorCode::ExamConflict)
                 },
             ),
             AppError::NameTaken(_) => coded(StatusCode::CONFLICT, ErrorCode::NameTaken),

@@ -1,0 +1,274 @@
+//! Whether two written exams (Klausuren) on the same day could fall on the
+//! same student. A student writes at most one per day, so two that could are
+//! most likely a mistake in one of them.
+//!
+//! A student takes one course per subject and attends every lesson of what
+//! they take, so two exams cannot meet in one student when every way of
+//! taking the one clashes in the weekly schedule with every way of taking the
+//! other, as courses of the same block do.
+
+use std::collections::HashMap;
+use uuid::Uuid;
+
+/// Who writes an exam: a group subject's members, or those of one of its
+/// courses. A subject typed in by hand has no known members.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExamAudience {
+    Subject { subject_id: Uuid },
+    Course { subject_id: Uuid, course_id: Uuid },
+    Unknown,
+}
+
+impl ExamAudience {
+    pub fn new(subject_id: Option<Uuid>, course_id: Option<Uuid>) -> Self {
+        match (subject_id, course_id) {
+            (Some(subject_id), Some(course_id)) => Self::Course {
+                subject_id,
+                course_id,
+            },
+            (Some(subject_id), None) => Self::Subject { subject_id },
+            (None, _) => Self::Unknown,
+        }
+    }
+}
+
+/// A lesson of the regular weekly schedule.
+#[derive(Debug, Clone, Copy)]
+pub struct WeeklyLesson {
+    pub day: i32,
+    pub slot: i32,
+    pub duration: i32,
+    pub subject_id: Option<Uuid>,
+    pub course_id: Option<Uuid>,
+}
+
+impl WeeklyLesson {
+    fn overlaps(&self, other: &Self) -> bool {
+        self.day == other.day
+            && self.slot < other.slot + other.duration
+            && other.slot < self.slot + self.duration
+    }
+}
+
+/// The group's weekly schedule and courses, as far as they tell who can take
+/// what together.
+pub struct GroupTimetable {
+    lessons: Vec<WeeklyLesson>,
+    courses_by_subject: HashMap<Uuid, Vec<Uuid>>,
+}
+
+impl GroupTimetable {
+    pub fn new(
+        lessons: Vec<WeeklyLesson>,
+        courses: impl IntoIterator<Item = (Uuid, Uuid)>,
+    ) -> Self {
+        let mut courses_by_subject: HashMap<Uuid, Vec<Uuid>> = HashMap::new();
+        for (course_id, subject_id) in courses {
+            courses_by_subject
+                .entry(subject_id)
+                .or_default()
+                .push(course_id);
+        }
+        Self {
+            lessons,
+            courses_by_subject,
+        }
+    }
+
+    /// Whether some student could have to write both exams.
+    pub fn can_share_a_student(&self, a: ExamAudience, b: ExamAudience) -> bool {
+        let (Some(a_ways), Some(b_ways)) = (self.ways_of_taking(a), self.ways_of_taking(b)) else {
+            return true;
+        };
+        a_ways.iter().any(|a_way| {
+            b_ways
+                .iter()
+                .any(|b_way| self.can_take_both(*a_way, *b_way))
+        })
+    }
+
+    /// Each way a student can belong to the audience; `None` when unknown.
+    fn ways_of_taking(&self, audience: ExamAudience) -> Option<Vec<Enrollment>> {
+        match audience {
+            ExamAudience::Course {
+                subject_id,
+                course_id,
+            } => Some(vec![Enrollment {
+                subject_id,
+                course_id: Some(course_id),
+            }]),
+            ExamAudience::Subject { subject_id } => {
+                let courses = self.courses_by_subject.get(&subject_id);
+                Some(match courses {
+                    Some(courses) if !courses.is_empty() => courses
+                        .iter()
+                        .map(|&course_id| Enrollment {
+                            subject_id,
+                            course_id: Some(course_id),
+                        })
+                        .collect(),
+                    _ => vec![Enrollment {
+                        subject_id,
+                        course_id: None,
+                    }],
+                })
+            }
+            ExamAudience::Unknown => None,
+        }
+    }
+
+    fn can_take_both(&self, a: Enrollment, b: Enrollment) -> bool {
+        if a.subject_id == b.subject_id {
+            // One course per subject: two different ones never meet.
+            return a.course_id.is_none() || b.course_id.is_none() || a.course_id == b.course_id;
+        }
+        !self.lessons_of(a).any(|a_lesson| {
+            self.lessons_of(b)
+                .any(|b_lesson| a_lesson.overlaps(b_lesson))
+        })
+    }
+
+    /// The lessons everyone enrolled this way attends: the course's own and
+    /// those of the whole subject.
+    fn lessons_of(&self, enrollment: Enrollment) -> impl Iterator<Item = &WeeklyLesson> {
+        self.lessons.iter().filter(move |lesson| {
+            lesson.subject_id == Some(enrollment.subject_id)
+                && (lesson.course_id.is_none() || lesson.course_id == enrollment.course_id)
+        })
+    }
+}
+
+/// One way of taking a subject: one of its courses, or the subject itself
+/// where it has none.
+#[derive(Debug, Clone, Copy)]
+struct Enrollment {
+    subject_id: Uuid,
+    course_id: Option<Uuid>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const MATH: Uuid = Uuid::from_u128(1);
+    const PHYSICS: Uuid = Uuid::from_u128(2);
+    const BIOLOGY: Uuid = Uuid::from_u128(3);
+    const MATH_LK: Uuid = Uuid::from_u128(11);
+    const MATH_GK: Uuid = Uuid::from_u128(12);
+    const PHYSICS_GK: Uuid = Uuid::from_u128(21);
+    const BIOLOGY_GK: Uuid = Uuid::from_u128(31);
+
+    fn lesson(day: i32, slot: i32, subject_id: Uuid, course_id: Option<Uuid>) -> WeeklyLesson {
+        WeeklyLesson {
+            day,
+            slot,
+            duration: 2,
+            subject_id: Some(subject_id),
+            course_id,
+        }
+    }
+
+    /// Math LK and Physics GK share a block; Math GK and Biology GK do not.
+    fn abitur_year() -> GroupTimetable {
+        GroupTimetable::new(
+            vec![
+                lesson(1, 1, MATH, Some(MATH_LK)),
+                lesson(1, 1, PHYSICS, Some(PHYSICS_GK)),
+                lesson(3, 3, MATH, Some(MATH_LK)),
+                lesson(3, 3, PHYSICS, Some(PHYSICS_GK)),
+                lesson(2, 1, MATH, Some(MATH_GK)),
+                lesson(4, 5, BIOLOGY, Some(BIOLOGY_GK)),
+            ],
+            [
+                (MATH_LK, MATH),
+                (MATH_GK, MATH),
+                (PHYSICS_GK, PHYSICS),
+                (BIOLOGY_GK, BIOLOGY),
+            ],
+        )
+    }
+
+    fn course(subject_id: Uuid, course_id: Uuid) -> ExamAudience {
+        ExamAudience::Course {
+            subject_id,
+            course_id,
+        }
+    }
+
+    #[test]
+    fn courses_of_one_block_never_share_a_student() {
+        let year = abitur_year();
+        assert!(!year.can_share_a_student(course(MATH, MATH_LK), course(PHYSICS, PHYSICS_GK)));
+    }
+
+    #[test]
+    fn courses_at_different_times_can_share_a_student() {
+        let year = abitur_year();
+        assert!(year.can_share_a_student(course(MATH, MATH_GK), course(BIOLOGY, BIOLOGY_GK)));
+    }
+
+    #[test]
+    fn two_courses_of_one_subject_never_share_a_student() {
+        let year = abitur_year();
+        assert!(!year.can_share_a_student(course(MATH, MATH_LK), course(MATH, MATH_GK)));
+    }
+
+    #[test]
+    fn a_whole_subject_shares_a_student_through_any_of_its_courses() {
+        let year = abitur_year();
+        let math = ExamAudience::Subject { subject_id: MATH };
+        // Math GK does not clash with Physics GK.
+        assert!(year.can_share_a_student(math, course(PHYSICS, PHYSICS_GK)));
+        assert!(year.can_share_a_student(math, course(MATH, MATH_LK)));
+    }
+
+    #[test]
+    fn a_whole_subject_shares_no_student_when_every_course_clashes() {
+        let year = GroupTimetable::new(
+            vec![
+                lesson(1, 1, MATH, Some(MATH_LK)),
+                lesson(1, 1, MATH, Some(MATH_GK)),
+                lesson(1, 2, PHYSICS, None),
+            ],
+            [(MATH_LK, MATH), (MATH_GK, MATH)],
+        );
+        let math = ExamAudience::Subject { subject_id: MATH };
+        let physics = ExamAudience::Subject {
+            subject_id: PHYSICS,
+        };
+        assert!(!year.can_share_a_student(math, physics));
+    }
+
+    #[test]
+    fn subjects_held_at_the_same_time_never_share_a_student() {
+        let class = GroupTimetable::new(
+            vec![lesson(2, 5, PHYSICS, None), lesson(2, 5, BIOLOGY, None)],
+            [],
+        );
+        let physics = ExamAudience::Subject {
+            subject_id: PHYSICS,
+        };
+        let biology = ExamAudience::Subject {
+            subject_id: BIOLOGY,
+        };
+        assert!(!class.can_share_a_student(physics, biology));
+    }
+
+    #[test]
+    fn subjects_without_lessons_can_share_a_student() {
+        let class = GroupTimetable::new(Vec::new(), []);
+        let physics = ExamAudience::Subject {
+            subject_id: PHYSICS,
+        };
+        let biology = ExamAudience::Subject {
+            subject_id: BIOLOGY,
+        };
+        assert!(class.can_share_a_student(physics, biology));
+    }
+
+    #[test]
+    fn a_typed_in_subject_can_share_a_student() {
+        let year = abitur_year();
+        assert!(year.can_share_a_student(ExamAudience::Unknown, course(MATH, MATH_LK)));
+    }
+}

@@ -128,6 +128,10 @@
     "description_with_type": "{date} tarihinde {subject} için “{type}” türünde zaten bir ödev var. Bu aynı görev olabilir mi?",
     "description_exam": "{date} tarihinde {subject} için zaten bir sınav var. Bu aynı görev olabilir mi?"
   },
+  "confirm_exam_conflict": {
+    "title": "Aynı gün iki yazılı sınav mı?",
+    "description": "{date} tarihinde {subject} için zaten bir yazılı sınav var. Günde yalnızca bir yazılı sınava girilir, bu yüzden tarihlerden biri yanlış olabilir."
+  },
   "confirm_delete": {
     "title": "Görev silinsin mi?",
     "description": "Görev ve tüm dosyaları kalıcı olarak silinir."

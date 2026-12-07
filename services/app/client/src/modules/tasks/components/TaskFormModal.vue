@@ -72,6 +72,7 @@ const {
   titleInputRef,
   showDoubleTaskConfirm,
   doubleTaskOriginalItem,
+  examConflictShown,
   confirmDoubleTaskSubmit,
   viewExisting,
   doubleTaskConfirmMessage,
@@ -420,7 +421,11 @@ function openFile(index: number) {
     @cancel="showDoubleTaskConfirm = false"
   >
     <template #title>
-      {{ t('tasks.confirm_duplicate.title') }}
+      {{
+        examConflictShown
+          ? t('tasks.confirm_exam_conflict.title')
+          : t('tasks.confirm_duplicate.title')
+      }}
     </template>
 
     <template #content>
