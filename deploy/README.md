@@ -99,20 +99,6 @@ olauda compose app logs -f server                               # the API's, thr
 
 The container names follow `olauda-<stack>-<service>-1`.
 
-**Moving an existing server.** A container keeps the log driver it was
-created with, so a server whose containers started before this change keeps
-their `json-file` logs until each is recreated. Run `bootstrap.sh` as above,
-then recreate each stack once. The database stacks restart Postgres, so they
-can wait until their next deployment:
-
-```bash
-olauda compose proxy up --detach --force-recreate
-olauda compose app up --detach --force-recreate
-```
-
-Until then `docker logs` still reads the old files, and they go with the
-containers.
-
 ## Networks
 
 All created by `olauda` on the server; every stack names them as external.
@@ -379,68 +365,6 @@ nothing of it lives in the repository and no Mac is needed.
 
 To inspect the debug build's web view: Settings → Apps → Safari → Advanced
 → Web Inspector on the device, then Safari on a Mac → Develop.
-
-## Moving to the stacks by domain
-
-A one-time move for the server that ran the `database` and `platform`
-stacks. It needs no hand-written configuration: each new stack's first
-deployment takes the variables and image tags its `compose.yaml` names from
-the stack it succeeds, and retires that one.
-
-1. Copy `deploy/host` to the server and run `bootstrap.sh` again (see
-   [Setting up a new server](#setting-up-a-new-server), step 3). It installs
-   the new `olauda` and creates the new stacks' directories.
-2. In GitHub Actions, run **Deploy App Database Stack** and **Deploy Auth
-   Database Stack**, each approved. Each stops its Postgres and backup in the
-   `database` stack, copies the data volume to the new one
-   (`olauda-app-db-data`, `olauda-auth-db-data`) and starts on it. The API
-   and the authorization server lose their database for the minute this
-   takes. The old volumes stay as they were.
-3. Run **Deploy App Stack**, **Deploy Auth Stack**, **Deploy GeoIP Stack**
-   and **Deploy Homepage Stack** (Run workflow, without building). The
-   `platform` stack keeps running beside them until the last of them is
-   healthy, so nothing is down; then it is removed.
-4. Run **Deploy Proxy Stack** and **Deploy Converter Stack**, which now use
-   the shared networks as external ones.
-5. Check sign-in and the superadmin overview, then remove what is left:
-
-   ```bash
-   rm -r /srv/olauda/platform /srv/olauda/database
-   docker volume rm olauda-database_postgres-data olauda-database_auth-postgres-data olauda-platform_geoip-data
-   ```
-
-   In each new `.env`, delete what the stack does not read, if anything.
-
-## Adding the event broker
-
-A one-time step for a server that ran before the broker stack existed. Until
-it is done, the deployments of the auth and app stacks fail before they
-touch a container (their `EVENT_BROKER_URL` is missing), so the running
-versions stay up.
-
-1. Copy `deploy/host` to the server and run `bootstrap.sh` again (see
-   [Setting up a new server](#setting-up-a-new-server), step 3). It installs
-   the new `olauda` and creates `/srv/olauda/broker/`.
-2. Make a password for each service and note its hash:
-
-   ```bash
-   for service in auth app; do
-     password=$(openssl rand -hex 32)
-     echo "$service: $password $(printf %s "$password" | sha256sum | cut -d' ' -f1)"
-   done
-   ```
-
-   Write the hashes into `/srv/olauda/broker/.env`
-   (`AUTH_BROKER_PASSWORD_SHA256`, `APP_BROKER_PASSWORD_SHA256`), and
-   `EVENT_BROKER_URL=redis://auth:<password>@olauda-broker:6379` into
-   `/srv/olauda/auth/.env`, `EVENT_BROKER_URL=redis://app:<password>@olauda-broker:6379`
-   into `/srv/olauda/app/.env`.
-3. Run **Deploy Broker Stack**, then **Deploy Auth Stack** and **Deploy App
-   Stack** (Run workflow, with building if their last push failed). In
-   either order: events the authorization server records before the API
-   reads them wait in the stream.
-4. In the superadmin overview, the background jobs `auth-event-outbox` and
-   `auth-event-consumer` show OK once both run.
 
 ## Setting up a new server
 
