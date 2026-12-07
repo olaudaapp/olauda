@@ -11,10 +11,6 @@ set -euo pipefail
 
 readonly ROOT=/srv/olauda
 readonly STACKS=(proxy converter broker app-db auth-db analytics-db app auth geoip homepage analytics)
-# The stacks from before the split by domain. Their successors take over
-# their secrets, tags and data on their first deployment and retire them.
-readonly LEGACY_STACKS=(database platform)
-readonly PLATFORM_SUCCESSORS=(app auth geoip homepage)
 # Unused images stay this long, so a rollback to a recent build needs no pull.
 readonly KEEP_UNUSED_IMAGES=168h
 
@@ -47,7 +43,7 @@ is_one_of() {
 
 stack_dir() {
   local stack=$1
-  is_one_of "$stack" "${STACKS[@]}" "${LEGACY_STACKS[@]}" || fail "unknown stack '$stack'"
+  is_one_of "$stack" "${STACKS[@]}" || fail "unknown stack '$stack'"
   echo "$ROOT/$stack"
 }
 
@@ -112,143 +108,27 @@ replace_files() {
   done < <(find "$dir" -mindepth 1 -maxdepth 1 ! -name .env ! -name images.env -print0)
 }
 
-# --- Moving from the stacks before the split by domain ----------------------
-
-legacy_stack_of() {
-  case $1 in
-    app-db | auth-db) echo database ;;
-    app | auth | geoip | homepage) echo platform ;;
-  esac
-}
-
-# The containers of a legacy stack, all of them or those of some services.
-legacy_containers() {
-  local legacy=$1 service
-  shift
-  if [ $# -eq 0 ]; then
-    docker ps --all --quiet --filter "label=com.docker.compose.project=olauda-$legacy"
-    return
-  fi
-  for service; do
-    docker ps --all --quiet \
-      --filter "label=com.docker.compose.project=olauda-$legacy" \
-      --filter "label=com.docker.compose.service=$service"
-  done
-}
-
-stack_is_running() {
-  [ -n "$(docker ps --quiet --filter "label=com.docker.compose.project=olauda-$1")" ]
-}
-
-# A new stack starts with the secrets and tags of the stack it succeeds: the
-# lines its compose.yaml names, so each stack holds only its own.
-seed_from_legacy() {
-  local dir=$1 legacy_dir=$2 file names
-  for file in .env images.env; do
-    [ -s "$dir/$file" ] || [ ! -s "$legacy_dir/$file" ] || {
-      # shellcheck disable=SC2016 # a literal ${, as compose.yaml writes it
-      names=$(grep -o '\${[A-Z][A-Z0-9_]*' "$dir/compose.yaml" | cut -c3- | sort -u | paste -sd '|' -)
-      echo "Taking the variables of $file from $legacy_dir"
-      variables_named "$names" < "$legacy_dir/$file" > "$dir/$file"
-    }
-  done
-}
-
-# The assignments of an env file whose names match the pattern, each with all
-# its lines: a quoted value, such as a PEM key, may span several.
-variables_named() {
-  awk -v names="^(${1})=" '
-    open { if (keep) print; if (index($0, quote)) open = 0; next }
-    /^[A-Za-z_][A-Za-z0-9_]*=/ {
-      keep = $0 ~ names
-      value = substr($0, index($0, "=") + 1)
-      quote = substr(value, 1, 1)
-      open = (quote == "\"" || quote == "\047") && !index(substr(value, 2), quote)
-      if (keep) print
-    }
-  '
-}
-
-# Postgres must never run twice on the same data, so the old container stops
-# before its data is copied and the new one starts. The old volume stays
-# untouched, as a fallback until it is deleted by hand.
-move_legacy_database() {
-  local stack=$1 service=$2 old_volume=$3 new_volume=$4 ids image
-  ids=$(legacy_containers database "$service" "${service/postgres/backup}")
-  if [ -n "$ids" ]; then
-    echo "Stopping the database stack's $service"
-    # shellcheck disable=SC2086
-    docker stop --time 60 $ids > /dev/null
-    # shellcheck disable=SC2086
-    docker rm $ids > /dev/null
-  fi
-  [ -n "$(legacy_containers database)" ] || docker network rm olauda-database_default > /dev/null 2>&1 || true
-
-  docker volume inspect "$new_volume" > /dev/null 2>&1 && return
-  docker volume create "$new_volume" > /dev/null
-  docker volume inspect "$old_volume" > /dev/null 2>&1 || return 0
-  # The stack's own Postgres image, just pulled, has what the copy needs.
-  image=$(stack_compose "$stack" config --images | grep -m 1 -- '-db:')
-  echo "Copying $old_volume to $new_volume"
-  if ! docker run --rm --entrypoint cp \
-    --volume "$old_volume:/from:ro" --volume "$new_volume:/to" \
-    "$image" -a /from/. /to/; then
-    docker volume rm "$new_volume" > /dev/null
-    fail "copying $old_volume failed; it is unchanged"
-  fi
-}
-
 ensure_volume() {
   docker volume inspect "$1" > /dev/null 2>&1 && return
   echo "Creating the volume $1"
   docker volume create "$1" > /dev/null
 }
 
-# A fresh server gets empty volumes; one that ran the database stack gets
-# copies of its data.
 prepare_volume() {
   case $1 in
-    app-db) move_legacy_database app-db postgres olauda-database_postgres-data olauda-app-db-data ;;
-    auth-db) move_legacy_database auth-db auth-postgres olauda-database_auth-postgres-data olauda-auth-db-data ;;
+    app-db) ensure_volume olauda-app-db-data ;;
+    auth-db) ensure_volume olauda-auth-db-data ;;
     broker) ensure_volume olauda-broker-data ;;
     analytics-db) ensure_volume olauda-analytics-db-data ;;
   esac
 }
-
-# Until every successor of the platform stack runs, its containers stay up
-# beside them, so nothing is down while the stacks move one by one: on the
-# proxy network both answer, and on `olauda-services` the old ones stand in
-# for successors not deployed yet. Once all run, the platform stack goes.
-retire_legacy_platform() {
-  local successor service id ids
-  [ -n "$(legacy_containers platform)" ] || return 0
-  for successor in "${PLATFORM_SUCCESSORS[@]}"; do
-    if ! stack_is_running "$successor"; then
-      for service in app-server auth-server geoip; do
-        for id in $(legacy_containers platform "$service"); do
-          docker network connect --alias "olauda-$service" olauda-services "$id" 2> /dev/null || true
-        done
-      done
-      return 0
-    fi
-  done
-  echo "Every successor runs; retiring the platform stack"
-  ids=$(legacy_containers platform)
-  # shellcheck disable=SC2086
-  docker stop --time 30 $ids > /dev/null
-  # shellcheck disable=SC2086
-  docker rm $ids > /dev/null
-  docker network rm olauda-platform_default > /dev/null 2>&1 || true
-}
-
-# ---------------------------------------------------------------------------
 
 # Standard input: one line `<registry user> <registry token>` (both may be
 # empty), then the stack's directory as a gzipped tar. The token is the
 # workflow's own, valid for its run only, so the server keeps no registry
 # credentials.
 deploy() {
-  local stack=$1 dir tag registry_user registry_token legacy
+  local stack=$1 dir tag registry_user registry_token
   shift
   is_one_of "$stack" "${STACKS[@]}" || fail "unknown stack '$stack'"
   dir=$(stack_dir "$stack")
@@ -272,8 +152,6 @@ deploy() {
   [ -f "$incoming/compose.yaml" ] || fail "the bundle has no compose.yaml"
 
   replace_files "$incoming" "$dir"
-  legacy=$(legacy_stack_of "$stack")
-  [ -z "$legacy" ] || seed_from_legacy "$dir" "$ROOT/$legacy"
   for tag in "$@"; do
     echo "Setting $tag"
     set_variable "$dir/images.env" "${tag%%=*}" "${tag#*=}"
@@ -286,7 +164,6 @@ deploy() {
   DOCKER_CONFIG=$registry_config stack_compose "$stack" pull --quiet
   prepare_volume "$stack"
   stack_up "$stack"
-  [ "$legacy" != platform ] || retire_legacy_platform
   # A changed Caddyfile restarts nothing, so Caddy is told to read it again.
   # An invalid one is refused and fails the deployment, while Caddy keeps
   # serving with the previous one.

@@ -18,8 +18,8 @@
 	}
 }
 
-# The API's /internal routes take notices from the authorization server,
-# which reaches it on the services network.
+# Services reach each other on the services network, never through here, so
+# no /internal path is served from the internet, should the API ever get one.
 {$API_DOMAIN} {
 	@internal path /internal /internal/*
 	respond @internal 404
