@@ -55,7 +55,11 @@ impl AppState {
             .build()?;
 
         let cloudinary = Cloudinary::new(http.clone(), &config);
-        let gemini = Gemini::new(http.clone(), &config.gemini_api_key);
+        let gemini = Gemini::new(
+            http.clone(),
+            &config.gemini_api_key,
+            &config.gemini_hydrogen_api_key,
+        );
         let gotenberg = Gotenberg::new(http.clone(), &config.gotenberg_url);
         let hetzner = HetznerCloud::new(http.clone(), &config.hetzner);
         let holidays = OpenHolidays::new(http.clone(), db.clone());

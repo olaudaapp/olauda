@@ -1,8 +1,11 @@
 //! Client for Google's Gemini API (`gemini-decision-1` via the Decisions API
 //! and `gemini-4-hydrogen` via the Interactions API).
 //!
-//! When `GEMINI_API_KEY` is unset, callers check [`Gemini::is_configured`] and
-//! fall back to local behavior rather than failing core operations.
+//! Each model family has a key of its own: `GEMINI_API_KEY` (free tier) for the
+//! decision model, `GEMINI_HYDROGEN_API_KEY` (paid) for hydrogen. Without a
+//! key, callers check [`Gemini::decisions_configured`] or
+//! [`Gemini::hydrogen_configured`] and fall back to local behavior rather than
+//! failing core operations.
 
 use base64::{Engine, engine::general_purpose::STANDARD as BASE64};
 use reqwest::{Client, StatusCode};
@@ -55,38 +58,53 @@ pub struct Gemini(Arc<Inner>);
 
 struct Inner {
     http: Client,
-    api_key: String,
+    decision_key: String,
+    hydrogen_key: String,
     base_url: String,
 }
 
 impl std::fmt::Debug for Gemini {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Gemini")
-            .field("configured", &!self.0.api_key.is_empty())
+            .field("decisions_configured", &self.decisions_configured())
+            .field("hydrogen_configured", &self.hydrogen_configured())
             .field("base_url", &self.0.base_url)
             .finish()
     }
 }
 
 impl Gemini {
-    pub fn new(http: Client, api_key: impl Into<String>) -> Self {
-        Self::with_base_url(http, api_key, DEFAULT_BASE_URL)
+    pub fn new(
+        http: Client,
+        decision_key: impl Into<String>,
+        hydrogen_key: impl Into<String>,
+    ) -> Self {
+        Self::with_base_url(http, decision_key, hydrogen_key, DEFAULT_BASE_URL)
     }
 
     pub fn with_base_url(
         http: Client,
-        api_key: impl Into<String>,
+        decision_key: impl Into<String>,
+        hydrogen_key: impl Into<String>,
         base_url: impl Into<String>,
     ) -> Self {
         Self(Arc::new(Inner {
             http,
-            api_key: api_key.into(),
+            decision_key: decision_key.into(),
+            hydrogen_key: hydrogen_key.into(),
             base_url: base_url.into().trim_end_matches('/').to_owned(),
         }))
     }
 
-    pub fn is_configured(&self) -> bool {
-        !self.0.api_key.is_empty()
+    /// Whether [`Gemini::decide`] can run.
+    pub fn decisions_configured(&self) -> bool {
+        !self.0.decision_key.is_empty()
+    }
+
+    /// Whether the hydrogen interactions ([`Gemini::interact_json`],
+    /// [`Gemini::interact_text_stream`]) can run.
+    pub fn hydrogen_configured(&self) -> bool {
+        !self.0.hydrogen_key.is_empty()
     }
 
     /// Evaluates one or more closed-set decision questions against a shared
@@ -96,7 +114,7 @@ impl Gemini {
         input: Vec<InputContent>,
         questions: BTreeMap<String, DecisionQuestion>,
     ) -> Result<DecisionResponse, GeminiError> {
-        if !self.is_configured() {
+        if !self.decisions_configured() {
             return Err(GeminiError::NotConfigured);
         }
 
@@ -111,7 +129,7 @@ impl Gemini {
             .http
             .post(format!("{}/v1beta/decisions", self.0.base_url))
             .timeout(DECISION_TIMEOUT)
-            .header("x-goog-api-key", &self.0.api_key)
+            .header("x-goog-api-key", &self.0.decision_key)
             .json(&payload)
             .send()
             .await?;
@@ -158,7 +176,7 @@ impl Gemini {
         system_instruction: Option<&str>,
         thinking_level: Option<&str>,
     ) -> Result<tokio::sync::mpsc::Receiver<Result<String, GeminiError>>, GeminiError> {
-        if !self.is_configured() {
+        if !self.hydrogen_configured() {
             return Err(GeminiError::NotConfigured);
         }
 
@@ -193,7 +211,7 @@ impl Gemini {
                     .http
                     .post(&url)
                     .timeout(STREAM_MAX_DURATION)
-                    .header("x-goog-api-key", &self.0.api_key)
+                    .header("x-goog-api-key", &self.0.hydrogen_key)
                     .header("Accept", "text/event-stream")
                     .header("Api-Revision", INTERACTIONS_API_REVISION)
                     .json(&payload)
@@ -244,7 +262,7 @@ impl Gemini {
         thinking_level: Option<&str>,
         response_format: Option<TextResponseFormat>,
     ) -> Result<String, GeminiError> {
-        if !self.is_configured() {
+        if !self.hydrogen_configured() {
             return Err(GeminiError::NotConfigured);
         }
 
@@ -279,7 +297,7 @@ impl Gemini {
                     .http
                     .post(&url)
                     .timeout(INTERACTION_TIMEOUT)
-                    .header("x-goog-api-key", &self.0.api_key)
+                    .header("x-goog-api-key", &self.0.hydrogen_key)
                     .header("Api-Revision", INTERACTIONS_API_REVISION)
                     .json(&payload)
                     .send()

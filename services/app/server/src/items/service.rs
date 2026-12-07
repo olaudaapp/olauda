@@ -82,12 +82,12 @@ impl ItemRow {
         self,
         attachments: Vec<AttachmentDto>,
         include_creator_email: bool,
-        gemini_configured: bool,
+        hydrogen_configured: bool,
     ) -> ItemDto {
         let is_assignment = self.category == ItemCategory::Assignment;
         let solution = is_assignment.then_some(self.solution).flatten();
         let can_generate_solution =
-            is_assignment && self.solvable && solution.is_none() && gemini_configured;
+            is_assignment && self.solvable && solution.is_none() && hydrogen_configured;
         ItemDto {
             id: self.id,
             category: self.category,
@@ -254,7 +254,7 @@ impl ItemsService {
             attachments::of_items(&mut *self.db.acquire().await?, &self.cloudinary, &item_ids)
                 .await?;
 
-        let gemini_configured = self.gemini.is_configured();
+        let hydrogen_configured = self.gemini.hydrogen_configured();
         let items = rows
             .into_iter()
             .map(|r| {
@@ -282,7 +282,7 @@ impl ItemsService {
                 .into_dto(
                     item_attachments,
                     include_creator_email,
-                    gemini_configured,
+                    hydrogen_configured,
                 )
             })
             .collect();
@@ -345,7 +345,7 @@ impl ItemsService {
         Ok(row.into_dto(
             item_attachments,
             include_creator_email,
-            self.gemini.is_configured(),
+            self.gemini.hydrogen_configured(),
         ))
     }
 
@@ -489,7 +489,7 @@ impl ItemsService {
             .fetch_optional(&self.db)
             .await?;
 
-            let duplicate_id = if self.gemini.is_configured() {
+            let duplicate_id = if self.gemini.decisions_configured() {
                 let candidate_rows = sqlx::query!(
                     r#"SELECT i.id, i.category AS "category: ItemCategory",
                               i.type AS "type: ItemType", i.title,
@@ -997,7 +997,7 @@ impl ItemsService {
             ));
         }
 
-        if !self.gemini.is_configured() {
+        if !self.gemini.hydrogen_configured() {
             return Err(AppError::Upstream {
                 code: ErrorCode::GeminiNotConfigured,
                 message: "Gemini API key is not configured.",
