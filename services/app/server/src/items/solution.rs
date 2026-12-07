@@ -102,7 +102,7 @@ pub async fn open_stream(
     media: Vec<InputContent>,
     length: SolutionLength,
 ) -> AppResult<mpsc::Receiver<Result<String, GeminiError>>> {
-    if !gemini.hydrogen_configured() {
+    if !gemini.generation_configured() {
         return Err(AppError::Upstream {
             code: ErrorCode::GeminiNotConfigured,
             message: "Gemini API key is not configured.",

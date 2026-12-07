@@ -89,7 +89,7 @@ pub async fn extract_from_image(
     current_total_slots: i32,
     subjects: &[SubjectDto],
 ) -> AppResult<ImportedScheduleDto> {
-    if !gemini.hydrogen_configured() {
+    if !gemini.generation_configured() {
         return Err(AppError::Upstream {
             code: ErrorCode::GeminiNotConfigured,
             message: "Gemini API key is not configured.",
