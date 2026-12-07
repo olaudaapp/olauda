@@ -1,11 +1,12 @@
 use super::{
     event::{CHANNEL, Notice},
-    permits::{VisitorPermit, VisitorPermits},
+    permits::{UserPermit, UserPermits, VisitorPermit, VisitorPermits},
 };
 use sqlx::postgres::PgListener;
 use std::{net::IpAddr, time::Duration};
 use tokio::sync::broadcast;
 use tokio_util::sync::{CancellationToken, WaitForCancellationFuture};
+use uuid::Uuid;
 
 /// How far a slow stream may fall behind before it has to resync instead.
 const BACKLOG: usize = 1024;
@@ -18,6 +19,7 @@ pub struct Hub {
     notices: broadcast::Sender<Notice>,
     closing: CancellationToken,
     visitors: VisitorPermits,
+    users: UserPermits,
 }
 
 impl Default for Hub {
@@ -26,6 +28,7 @@ impl Default for Hub {
             notices: broadcast::Sender::new(BACKLOG),
             closing: CancellationToken::new(),
             visitors: VisitorPermits::default(),
+            users: UserPermits::default(),
         }
     }
 }
@@ -39,6 +42,11 @@ impl Hub {
     /// network has any left.
     pub fn visitor_permit(&self, ip: Option<IpAddr>) -> Option<VisitorPermit> {
         self.visitors.acquire(ip)
+    }
+
+    /// Room for one more of the user's own streams, if they have any left.
+    pub fn user_permit(&self, user_id: Uuid) -> Option<UserPermit> {
+        self.users.acquire(user_id)
     }
 
     /// Resolves once the server shuts down.

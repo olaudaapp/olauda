@@ -1,10 +1,11 @@
 use super::{
     event::{AccountTopic, Audience, Event, Notice, PlatformTopic},
     feed::Feed,
+    permits::UserPermit,
 };
 use crate::{
     common::extractors::AuthUser,
-    error::AppResult,
+    error::{AppError, AppResult},
     state::AppState,
     user::standing::{SessionStatus, is_superadmin, session_status},
 };
@@ -30,6 +31,7 @@ pub struct UserFeed {
     /// stream ends with the access token and reconnects.
     superadmin: bool,
     deadline: Instant,
+    _permit: UserPermit,
 }
 
 impl Feed for UserFeed {
@@ -62,6 +64,10 @@ impl Feed for UserFeed {
 
 impl UserFeed {
     pub async fn open(state: AppState, user: AuthUser) -> AppResult<Self> {
+        let permit = state
+            .realtime
+            .user_permit(user.user_id)
+            .ok_or(AppError::TooManyStreams)?;
         // Subscribed first, so no change slips in while the groups are loaded.
         let notices = state.realtime.subscribe();
         let groups = memberships(&state.db, user.user_id).await?;
@@ -75,6 +81,7 @@ impl UserFeed {
             groups,
             superadmin,
             deadline: Instant::now() + lifetime,
+            _permit: permit,
         })
     }
 
