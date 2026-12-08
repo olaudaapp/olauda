@@ -1,0 +1,220 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.category AS \"category: ItemCategory\", i.type AS \"type: ItemType\", i.title,\n                      i.subject_id, i.course_id,\n                      COALESCE(s.name, i.custom_subject) as \"subject_name!\", c.name as \"course_name?\",\n                      COALESCE(i.description, '') AS \"description!\", i.due_date,\n                      i.created_by as \"created_by?: Uuid\", COALESCE(i.editor_note, '') AS \"editor_note!\",\n                      i.solvable,\n                      (\n                          SELECT sol.solution FROM item_solutions sol\n                          WHERE sol.item_id = i.id\n                            AND sol.length = COALESCE(me.preferences->'tasks'->>'solutionLength', 'standard')\n                      ) AS \"solution?\",\n                      i.created_at, i.updated_at,\n                      u.email as \"creator_email?: String\",\n                      m.takes_course as \"takes_course!\",\n                      (\n                          m.takes_course\n                          OR i.id IN (SELECT item_id FROM pinned_items WHERE user_id = $2)\n                      ) as \"matches_courses!\"\n               FROM items i\n               LEFT JOIN subjects s ON s.id = i.subject_id\n               LEFT JOIN courses c ON c.id = i.course_id\n               LEFT JOIN users u ON u.id = i.created_by\n               LEFT JOIN user_item_visibility v ON v.item_id = i.id AND v.user_id = $2\n               LEFT JOIN users me ON me.id = $2\n               JOIN groups g ON g.id = i.tenant_id\n               CROSS JOIN LATERAL (\n                   SELECT (\n                       i.subject_id IS NULL\n                       OR s.category = 'core'\n                       OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = i.subject_id)\n                       OR EXISTS (\n                           SELECT 1 FROM user_courses uc\n                           WHERE uc.user_id = $2\n                             AND uc.subject_id = i.subject_id\n                             AND (i.course_id IS NULL OR uc.course_id = i.course_id)\n                       )\n                   ) AS takes_course\n               ) m\n               CROSS JOIN LATERAL (\n                   SELECT (\n                       i.id NOT IN (SELECT item_id FROM pinned_items WHERE user_id = $2)\n                       AND (\n                           (\n                               NOT m.takes_course\n                               AND COALESCE((me.preferences->'tasks'->>'archiveOtherCoursesPastDue')::boolean, true)\n                               AND i.due_date < now()\n                           )\n                           OR (\n                               i.id IN (SELECT item_id FROM keep_checked WHERE user_id = $2)\n                               AND CASE COALESCE(me.preferences->'tasks'->>'archiveChecked', 'afterDueDate')\n                                   WHEN 'always' THEN true\n                                   WHEN 'never' THEN false\n                                   ELSE (i.due_date AT TIME ZONE g.time_zone)::date <= (now() AT TIME ZONE g.time_zone)::date\n                               END\n                           )\n                       )\n                   ) AS naturally_old\n               ) o\n               WHERE i.tenant_id = $1\n                 AND ($3::text IS NULL OR i.category = $3)\n                 AND ($7::text IS NULL OR i.type = $7)\n                 AND (\n                     ($4::boolean AND (v.status = 'archived' OR o.naturally_old) AND v.status IS DISTINCT FROM 'kept')\n                     OR\n                     (NOT $4::boolean AND (v.status = 'kept' OR NOT o.naturally_old) AND v.status IS DISTINCT FROM 'archived')\n                 )\n                 AND (\n                     $5::boolean IS FALSE\n                     OR i.id NOT IN (SELECT item_id FROM keep_checked WHERE user_id = $2)\n                 )\n                 AND (\n                     $6::uuid IS NULL\n                     OR i.subject_id = $6\n                     OR i.id IN (SELECT item_id FROM pinned_items WHERE user_id = $2)\n                 )\n               -- Tasks due at the same time keep one order across loads, or\n               -- every refetch could swap them on screen.\n               ORDER BY i.due_date ASC, i.created_at ASC, i.id ASC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "category: ItemCategory",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "type: ItemType",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "type"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "subject_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "subject_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "course_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "course_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "subject_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "course_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "courses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "description!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "due_date",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "due_date"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "created_by?: Uuid",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "editor_note!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "solvable",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "solvable"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "solution?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "items",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "creator_email?: String",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "takes_course!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "matches_courses!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bool",
+        "Bool",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      null,
+      false,
+      null,
+      false,
+      true,
+      null,
+      false,
+      null,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "de35a43281d4153c4f7bdfc05c2dcebd45afa4fc1c86751cdeaf3d28ab23e3b1"
+}
