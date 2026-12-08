@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowRight, CheckCheck, Plus, SendHorizontal, Wifi } from '@lucide/vue';
+import { ArrowDown, CheckCheck, Plus, SendHorizontal, Wifi } from '@lucide/vue';
 
 export type ChaosStagePhase = 'chat' | 'extracting' | 'morphing' | 'olauda';
 
@@ -760,45 +760,16 @@ const noiseFadeClass = computed(() =>
       </div>
     </div>
 
-    <!-- Eye-catching, studio-grade CTA pill overlapping the phone's lower chin -->
     <div class="relative z-20 -mt-6 flex min-h-14 items-center justify-center">
-      <Transition name="cta-spring">
-        <button
-          v-if="showCta && phase === 'chat'"
-          type="button"
-          class="group relative inline-flex cursor-pointer items-center justify-center rounded-full p-[2px] shadow-[0_18px_46px_-8px_color-mix(in_oklab,var(--color-accent)_50%,transparent),0_8px_20px_-6px_rgba(0,0,0,0.3)] transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.03] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-          @click="emit('switch', $event)"
-        >
-          <!-- Animated rotating luminous cobalt border -->
-          <span
-            class="chaos-cta-orbit pointer-events-none absolute inset-0 rounded-full"
-            aria-hidden="true"
-          />
-          <!-- Soft ambient halo behind CTA -->
-          <span
-            class="pointer-events-none absolute -inset-2 -z-10 rounded-full bg-accent/25 opacity-75 blur-xl transition-opacity duration-300 group-hover:opacity-100"
-            aria-hidden="true"
-          />
-
-          <!-- Inner obsidian pill -->
-          <span
-            class="relative flex h-12 items-center gap-2.5 overflow-hidden rounded-full bg-action px-6 text-[15px] font-semibold tracking-[-0.01em] text-on-action ring-1 ring-white/15"
-          >
-            <!-- Periodic metallic sheen sweep -->
-            <span
-              class="chaos-cta-sheen pointer-events-none absolute inset-y-0 left-0 w-16 bg-linear-to-r from-transparent via-white/25 to-transparent dark:via-black/15"
-              aria-hidden="true"
-            />
-            <BrandLogo class="size-4.5 shrink-0 text-on-action" />
-            <span>{{ t('home.chaos.cta') }}</span>
-            <ArrowRight
-              :size="16"
-              class="shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </span>
-        </button>
-      </Transition>
+      <BaseButton
+        v-if="showCta && phase === 'chat'"
+        variant="primary"
+        size="lg"
+        @click="emit('switch', $event)"
+      >
+        <BrandLogo class="size-4.5 shrink-0" />
+        {{ t('home.chaos.cta') }}
+      </BaseButton>
     </div>
   </div>
 </template>
@@ -874,26 +845,5 @@ const noiseFadeClass = computed(() =>
 .badge-bump-enter-from {
   opacity: 0.6;
   transform: scale(1.22);
-}
-
-.cta-spring-enter-active {
-  transition:
-    opacity 380ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 620ms var(--ease-spring),
-    filter 380ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.cta-spring-leave-active {
-  transition:
-    opacity 180ms ease-out,
-    transform 200ms ease-out;
-}
-.cta-spring-enter-from {
-  opacity: 0;
-  transform: translateY(18px) scale(0.86);
-  filter: blur(6px);
-}
-.cta-spring-leave-to {
-  opacity: 0;
-  transform: scale(0.9);
 }
 </style>

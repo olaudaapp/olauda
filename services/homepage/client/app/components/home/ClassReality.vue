@@ -1,24 +1,8 @@
 <script setup lang="ts">
-import {
-  ArrowRight,
-  Bot,
-  CalendarDays,
-  KeyRound,
-  Link2,
-  ListTodo,
-  NotebookText,
-  Radio,
-  Search,
-  ShieldCheck,
-} from '@lucide/vue';
+import { ArrowRight, Bot, KeyRound, Link2, ListTodo, Search, ShieldCheck } from '@lucide/vue';
 import { MCP_URL } from '~/utils/site';
 
 const { t } = useI18n();
-const rootRef = ref<HTMLElement | null>(null);
-const { revealed } = useReveal(rootRef);
-
-const roomMoved = ref(true);
-const searchQuery = ref<'biology' | 'b204' | 'optics'>('biology');
 
 const pseudonyms = ['quiet-falcon', 'amber-otter', 'cedar-lynx', 'moss-heron', 'slate-robin'];
 const roles = computed(() => [
@@ -27,23 +11,11 @@ const roles = computed(() => [
   t('home.reality.sync.role_mod'),
   t('home.reality.sync.role_member'),
 ]);
-
-const searchPresets = computed(() => [
-  { id: 'biology' as const, label: t('home.reality.search.q_bio') },
-  { id: 'b204' as const, label: t('home.reality.search.q_room') },
-  { id: 'optics' as const, label: t('home.reality.search.q_optics') },
-]);
-
-const searchResultIcon = computed(() => {
-  if (searchQuery.value === 'biology') return ListTodo;
-  if (searchQuery.value === 'b204') return CalendarDays;
-  return NotebookText;
-});
 </script>
 
 <template>
-  <section ref="rootRef" class="border-t border-ghost-border py-(--spacing-section)">
-    <div class="page reveal-block" :class="{ 'reveal-hidden': !revealed }">
+  <section class="border-t border-ghost-border py-(--spacing-section)">
+    <div class="page">
       <div class="max-w-3xl">
         <p class="text-xs font-semibold tracking-[0.08em] text-accent uppercase">
           {{ t('home.reality.eyebrow') }}
@@ -63,25 +35,9 @@ const searchResultIcon = computed(() => {
           class="flex flex-col justify-between rounded-3xl border border-ghost-border bg-surface-subtle p-6 sm:p-8 lg:col-span-7"
         >
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="font-display text-xl font-bold text-on-ghost">
-                {{ t('home.reality.sync.title') }}
-              </h3>
-              <button
-                type="button"
-                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-action px-3.5 text-xs font-medium text-on-action transition-colors hover:bg-action-hover"
-                @click="roomMoved = !roomMoved"
-              >
-                <Radio :size="13" aria-hidden="true" />
-                <span>
-                  {{
-                    roomMoved
-                      ? t('home.reality.sync.reset_btn')
-                      : t('home.reality.sync.trigger_btn')
-                  }}
-                </span>
-              </button>
-            </div>
+            <h3 class="font-display text-xl font-bold text-on-ghost">
+              {{ t('home.reality.sync.title') }}
+            </h3>
             <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-on-ghost-muted">
               {{ t('home.reality.sync.body') }}
             </p>
@@ -99,12 +55,9 @@ const searchResultIcon = computed(() => {
                   {{ t('home.reality.sync.lesson') }}
                 </p>
                 <div class="mt-1.5 flex items-center gap-1.5 text-xs tabular">
-                  <template v-if="roomMoved">
-                    <span class="text-danger line-through">A104</span>
-                    <ArrowRight :size="11" class="text-on-ghost-subtle" aria-hidden="true" />
-                    <span class="font-bold text-accent">B204</span>
-                  </template>
-                  <span v-else class="font-semibold text-on-ghost-muted">A104</span>
+                  <span class="text-danger line-through">A104</span>
+                  <ArrowRight :size="11" class="text-on-ghost-subtle" aria-hidden="true" />
+                  <span class="font-bold text-accent">B204</span>
                 </div>
               </div>
             </div>
@@ -182,7 +135,7 @@ const searchResultIcon = computed(() => {
             >
               <span class="inline-flex items-center gap-2 text-xs font-medium text-on-ghost">
                 <Search :size="14" class="text-on-ghost-subtle" aria-hidden="true" />
-                {{ t(`home.reality.search.results.${searchQuery}.query`) }}
+                {{ t('home.reality.search.result.query') }}
               </span>
               <kbd
                 class="rounded-md border border-ghost-border bg-surface-subtle px-1.5 py-0.5 text-[0.6875rem] font-medium text-on-ghost-muted"
@@ -191,33 +144,16 @@ const searchResultIcon = computed(() => {
               </kbd>
             </div>
 
-            <div class="mt-2.5 flex flex-wrap gap-1.5">
-              <button
-                v-for="preset in searchPresets"
-                :key="preset.id"
-                type="button"
-                class="cursor-pointer rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium transition-colors"
-                :class="
-                  searchQuery === preset.id
-                    ? 'border-accent bg-accent-soft text-accent'
-                    : 'border-ghost-border text-on-ghost-muted hover:text-on-ghost'
-                "
-                @click="searchQuery = preset.id"
-              >
-                {{ preset.label }}
-              </button>
-            </div>
-
             <div class="mt-3 rounded-xl bg-surface-subtle p-3">
               <div class="flex items-center gap-2 text-[0.6875rem] font-semibold text-accent">
-                <component :is="searchResultIcon" :size="12" aria-hidden="true" />
-                <span>{{ t(`home.reality.search.results.${searchQuery}.category`) }}</span>
+                <ListTodo :size="12" aria-hidden="true" />
+                <span>{{ t('home.reality.search.result.category') }}</span>
               </div>
               <p class="mt-1 text-xs font-bold text-on-ghost">
-                {{ t(`home.reality.search.results.${searchQuery}.title`) }}
+                {{ t('home.reality.search.result.title') }}
               </p>
               <p class="mt-0.5 text-xs text-on-ghost-muted">
-                {{ t(`home.reality.search.results.${searchQuery}.meta`) }}
+                {{ t('home.reality.search.result.meta') }}
               </p>
             </div>
           </div>

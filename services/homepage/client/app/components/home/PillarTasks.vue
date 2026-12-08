@@ -2,177 +2,83 @@
 import { Check, FileText, NotebookText, Paperclip, Pin } from '@lucide/vue';
 
 const { t } = useI18n();
-const rootRef = ref<HTMLElement | null>(null);
-const { revealed } = useReveal(rootRef);
 
-const scope = ref<'mine' | 'all'>('mine');
-// On from the start, so checking a task off shows it leaving the list, as it does in the app.
-const hideCompleted = ref(true);
-
-const scopeOptions = computed(() => [
-  { value: 'mine' as const, label: t('home.tasks.scope_mine') },
-  { value: 'all' as const, label: t('home.tasks.scope_all') },
+const tasks = computed(() => [
+  {
+    id: 'bio',
+    done: false,
+    pinned: true,
+    subject: t('home.tasks.items.bio.subject'),
+    type: t('home.tasks.types.exam'),
+    isExam: true,
+    title: t('home.tasks.items.bio.title'),
+    due: t('home.tasks.items.bio.due'),
+    isMine: true,
+    remark: t('home.tasks.items.bio.remark'),
+    files: ['review-sheet.pdf', 'genetics-slides.pptx'],
+    noteHint: t('home.tasks.items.bio.note_hint'),
+  },
+  {
+    id: 'math',
+    done: false,
+    pinned: false,
+    subject: t('home.tasks.items.math.subject'),
+    type: t('home.tasks.types.homework'),
+    isExam: false,
+    title: t('home.tasks.items.math.title'),
+    due: t('home.tasks.items.math.due'),
+    isMine: true,
+  },
+  {
+    id: 'german',
+    done: true,
+    pinned: false,
+    subject: t('home.tasks.items.german.subject'),
+    type: t('home.tasks.types.homework'),
+    isExam: false,
+    title: t('home.tasks.items.german.title'),
+    due: t('home.tasks.items.german.due'),
+    isMine: true,
+  },
+  {
+    id: 'chem',
+    done: false,
+    pinned: false,
+    subject: t('home.tasks.items.chem.subject'),
+    type: t('home.tasks.types.homework'),
+    isExam: false,
+    title: t('home.tasks.items.chem.title'),
+    due: t('home.tasks.items.chem.due'),
+    isMine: false,
+  },
 ]);
-
-type TaskId = 'bio' | 'math' | 'german' | 'chem';
-
-const taskState = reactive<Record<TaskId, { done: boolean; pinned: boolean }>>({
-  bio: { done: false, pinned: true },
-  math: { done: false, pinned: false },
-  german: { done: true, pinned: false },
-  chem: { done: false, pinned: false },
-});
-
-/** Checked while completed tasks are hidden, but still showing their tick before they leave. */
-const leavingSoon = reactive(new Set<TaskId>());
-/** Leave the list by folding away; anything else (a filter change) leaves at once. */
-const collapsing = new Set<string>();
-const dismissTimers = new Map<TaskId, ReturnType<typeof setTimeout>>();
-
-function cancelDismissal(id: TaskId) {
-  clearTimeout(dismissTimers.get(id));
-  dismissTimers.delete(id);
-  leavingSoon.delete(id);
-}
-
-function toggleDone(id: TaskId) {
-  const state = taskState[id];
-  state.done = !state.done;
-  cancelDismissal(id);
-  if (!state.done || !hideCompleted.value) return;
-
-  leavingSoon.add(id);
-  dismissTimers.set(
-    id,
-    setTimeout(() => {
-      dismissTimers.delete(id);
-      collapsing.add(id);
-      leavingSoon.delete(id);
-    }, CHECK_DISMISS_DELAY_MS),
-  );
-}
-
-function leaveTask(el: Element, done: () => void) {
-  const id = el instanceof HTMLElement ? el.dataset.taskId : undefined;
-  if (id && collapsing.delete(id)) collapseHeight(el, done);
-  else done();
-}
-
-watch(hideCompleted, () => {
-  for (const id of [...dismissTimers.keys()]) cancelDismissal(id);
-  collapsing.clear();
-});
-onBeforeUnmount(() => {
-  for (const id of [...dismissTimers.keys()]) cancelDismissal(id);
-});
-
-/** The card below the first steps into its place; its gap closes on the collapse's curve. */
-const rowSpacingTransition = collapseTransition('margin-top');
-
-const tasks = computed(() => {
-  const list = [
-    {
-      id: 'bio' as const,
-      subject: t('home.tasks.items.bio.subject'),
-      type: t('home.tasks.types.exam'),
-      isExam: true,
-      title: t('home.tasks.items.bio.title'),
-      due: t('home.tasks.items.bio.due'),
-      isMine: true,
-      remark: t('home.tasks.items.bio.remark'),
-      files: ['review-sheet.pdf', 'genetics-slides.pptx'],
-      noteHint: t('home.tasks.items.bio.note_hint'),
-    },
-    {
-      id: 'math' as const,
-      subject: t('home.tasks.items.math.subject'),
-      type: t('home.tasks.types.homework'),
-      isExam: false,
-      title: t('home.tasks.items.math.title'),
-      due: t('home.tasks.items.math.due'),
-      isMine: true,
-    },
-    {
-      id: 'german' as const,
-      subject: t('home.tasks.items.german.subject'),
-      type: t('home.tasks.types.homework'),
-      isExam: false,
-      title: t('home.tasks.items.german.title'),
-      due: t('home.tasks.items.german.due'),
-      isMine: true,
-    },
-    {
-      id: 'chem' as const,
-      subject: t('home.tasks.items.chem.subject'),
-      type: t('home.tasks.types.homework'),
-      isExam: false,
-      title: t('home.tasks.items.chem.title'),
-      due: t('home.tasks.items.chem.due'),
-      isMine: false,
-    },
-  ];
-
-  return list
-    .filter((item) => (scope.value === 'all' ? true : item.isMine))
-    .filter((item) => !hideCompleted.value || !taskState[item.id].done || leavingSoon.has(item.id))
-    .sort((a, b) => Number(taskState[b.id].pinned) - Number(taskState[a.id].pinned));
-});
 </script>
 
 <template>
-  <section
-    ref="rootRef"
-    class="border-y border-ghost-border bg-surface-subtle py-(--spacing-section)"
-  >
-    <div
-      class="page grid gap-12 reveal-block lg:grid-cols-12 lg:items-start"
-      :class="{ 'reveal-hidden': !revealed }"
-    >
+  <section class="border-y border-ghost-border bg-surface-subtle py-(--spacing-section)">
+    <div class="page grid gap-12 lg:grid-cols-12 lg:items-start">
       <!-- Specimen -->
       <div
         class="order-2 rounded-3xl border border-ghost-border bg-surface p-3 shadow-stage sm:p-5 lg:order-1 lg:col-span-7"
       >
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4">
-          <SegmentedControl
-            v-model="scope"
-            :options="scopeOptions"
-            :label="t('home.tasks.scope_label')"
-            size="sm"
-          />
-
-          <button
-            type="button"
-            class="inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors"
-            :class="
-              hideCompleted
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-ghost-border bg-surface-subtle text-on-ghost-muted hover:text-on-ghost'
-            "
-            :aria-pressed="hideCompleted"
-            @click="hideCompleted = !hideCompleted"
-          >
-            <Check :size="13" aria-hidden="true" />
-            <span>{{ t('home.tasks.hide_completed') }}</span>
-          </button>
-        </div>
-
-        <TransitionGroup tag="div" class="flex flex-col" :css="false" @leave="leaveTask">
-          <!-- Spaced by margin, not gap, so a leaving card takes its gap along as it folds away -->
+        <div class="flex flex-col gap-2.5">
           <div
             v-for="task in tasks"
             :key="task.id"
-            :data-task-id="task.id"
-            class="mt-2.5 rounded-2xl border border-ghost-border p-4 first:mt-0"
+            class="rounded-2xl border border-ghost-border p-4"
             :class="task.isExam ? 'bg-surface-subtle' : 'bg-surface'"
-            :style="{ transition: rowSpacingTransition }"
           >
             <div class="flex items-start gap-3">
-              <BaseCheckbox
-                class="mt-0.5"
-                :checked="taskState[task.id].done"
-                :aria-label="task.title"
-                @change="toggleDone(task.id)"
-              />
+              <!-- A picture of the app's checkbox, not a control -->
+              <span
+                class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border-2"
+                :class="
+                  task.done ? 'border-action bg-action text-on-action' : 'border-on-ghost-muted'
+                "
+                aria-hidden="true"
+              >
+                <Check v-if="task.done" class="size-3.5" :stroke-width="3" />
+              </span>
 
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -200,20 +106,7 @@ const tasks = computed(() => {
 
                   <div class="flex items-center gap-2">
                     <span class="text-xs text-on-ghost-muted tabular">{{ task.due }}</span>
-                    <button
-                      type="button"
-                      class="inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors"
-                      :class="
-                        taskState[task.id].pinned
-                          ? 'bg-accent-soft text-accent'
-                          : 'text-on-ghost-subtle hover:bg-ghost-hover hover:text-on-ghost'
-                      "
-                      :aria-label="t('home.tasks.pin_action')"
-                      :aria-pressed="taskState[task.id].pinned"
-                      @click="taskState[task.id].pinned = !taskState[task.id].pinned"
-                    >
-                      <Pin :size="13" aria-hidden="true" />
-                    </button>
+                    <Pin v-if="task.pinned" :size="13" class="text-accent" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -251,7 +144,7 @@ const tasks = computed(() => {
               </div>
             </div>
           </div>
-        </TransitionGroup>
+        </div>
       </div>
 
       <!-- Narrative -->

@@ -125,7 +125,7 @@
     "thesis": {
       "eyebrow": "Built for school data",
       "title": "Chats sort by timestamp. School runs on courses.",
-      "lede": "Select any layer to see how Schedule, Tasks, and Notes feed directly into each other.",
+      "lede": "Schedule, Tasks, and Notes feed directly into each other.",
       "nodes": {
         "schedule": {
           "kicker": "Schedule",
@@ -156,15 +156,10 @@
       "lede": "Enter the class or year-group timetable once. Everyone picks their own courses—by clicking directly on their lessons—and unpicked blocks turn into real Free Periods.",
       "point_1": "Live room changes, substitutions, moved periods, and canceled lessons show up inline against the original slot.",
       "point_2": "Regional public holidays and school breaks load automatically for your state—including a break countdown.",
-      "point_3": "Select any lesson below to inspect the tasks due and class notes attached to it.",
+      "point_3": "Every lesson shows the tasks due in it and the class notes attached to it.",
       "day_label": "Tuesday · Week 47",
       "holiday_countdown": "Autumn break in 12 days",
-      "scope_label": "Timetable filter",
-      "scope_mine": "My courses",
-      "scope_all": "All courses",
       "now_label": "Now · 28 min",
-      "inspect_hint": "Inspect",
-      "canceled_badge": "Canceled",
       "free_period_label": "Free Period",
       "free_period_reason": "History GK not in your courses",
       "detail_tasks_label": "Tasks due in this lesson",
@@ -173,29 +168,14 @@
         "p1": "P 1–2",
         "p3": "P 3–4",
         "p5": "P 5",
-        "p6": "P 6",
         "bio_title": "Biology",
-        "chem_title": "Chemistry",
         "math_title": "Mathematics",
-        "phys_title": "Physics",
-        "hist_title": "History"
+        "phys_title": "Physics"
       },
       "detail": {
-        "biology": {
-          "heading": "Biology LK1 · Room N102",
-          "tasks": "Exam: Genetics & Meiosis (due Thursday in Period 1–2).",
-          "notes": "2 shared notes: Meiosis diagrams (3 board photos) and DNA replication summary."
-        },
-        "math": {
-          "heading": "Mathematics GK2 · Moved A104 → B204",
-          "tasks": "Homework: Worksheet p. 42, nos. 1–4 (due tomorrow).",
-          "notes": "1 shared note: Integral calculus examples with PDF solution sheet."
-        },
-        "physics": {
-          "heading": "Physics GK1 · Room P103",
-          "tasks": "No open tasks due in this period.",
-          "notes": "2 shared notes: Optics — Refraction schematic and lecture slides (.pdf)."
-        }
+        "heading": "Mathematics GK2 · Moved A104 → B204",
+        "tasks": "Homework: Worksheet p. 42, nos. 1–4 (due tomorrow).",
+        "notes": "1 shared note: Integral calculus examples with PDF solution sheet."
       }
     },
     "tasks": {
@@ -208,12 +188,7 @@
       "feature_2_body": "Any classmate with permission can drop extra photos or sheets onto an existing task. Word, PowerPoint, and Excel files convert to PDF for instant viewing.",
       "feature_3_title": "Auto-archive & moderator remarks",
       "feature_3_body": "Checked tasks can archive themselves on the due date, while moderators add highlighted remarks without overwriting the original post.",
-      "scope_label": "Task course filter",
-      "scope_mine": "My courses",
-      "scope_all": "All",
-      "hide_completed": "Hide completed",
       "other_course": "Other course",
-      "pin_action": "Pin task",
       "remark_label": "Remark",
       "types": {
         "exam": "Exam",
@@ -250,13 +225,9 @@
       "lede": "Notes turns class photos, summaries, and handouts into a shared library organized by course and topic. Parallel Abitur courses at the same level can even share one shelf.",
       "study_banner": {
         "kicker": "Exam Study Shortcut",
-        "title": "Biology Exam is on Thursday — jump straight to your Genetics & Cell Biology notes",
-        "action": "Focus Biology notes",
-        "action_reset": "Show all subjects"
+        "title": "Biology Exam is on Thursday — jump straight to your Genetics & Cell Biology notes"
       },
-      "filter_label": "Filter notes by topic",
       "topics": {
-        "all": "All topics",
         "genetics": "Genetics",
         "cell_biology": "Cell Biology",
         "optics": "Optics",
@@ -306,8 +277,6 @@
       "sync": {
         "title": "Entered once, live everywhere",
         "body": "When a moderator posts a room change or new exam, every open device in the group updates live. Four roles and fourteen permissions let your class decide who can edit what.",
-        "trigger_btn": "Post room change",
-        "reset_btn": "Undo change",
         "lesson": "Tue · Math GK",
         "roles_label": "Roles:",
         "role_owner": "Owner",
@@ -323,28 +292,11 @@
       "search": {
         "title": "Command search & quiet announcements",
         "body": "Press ⌘K to jump across tasks, archived homework, note text, lessons, and actions. Important notices sit as a single dismissible bar—never a spammy chat.",
-        "q_bio": "Biology",
-        "q_room": "B204",
-        "q_optics": "Optics",
-        "results": {
-          "biology": {
-            "query": "biology",
-            "category": "Exam · Thu, Period 1–2",
-            "title": "Genetics & Meiosis (Biology LK1)",
-            "meta": "2 attached files · 2 related course notes"
-          },
-          "b204": {
-            "query": "b204",
-            "category": "Schedule Change · Today",
-            "title": "Mathematics GK2 moved A104 → B204",
-            "meta": "Period 3–4 · 09:50–11:20"
-          },
-          "optics": {
-            "query": "optics",
-            "category": "Note · Physics GK1",
-            "title": "Optics — Refraction & Snell’s Law",
-            "meta": "Linked to Tue Period 5 · slides.pdf"
-          }
+        "result": {
+          "query": "biology",
+          "category": "Exam · Thu, Period 1–2",
+          "title": "Genetics & Meiosis (Biology LK1)",
+          "meta": "2 attached files · 2 related course notes"
         }
       },
       "assistant": {
