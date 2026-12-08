@@ -1,4 +1,4 @@
-import type { InvalidateQueryFilters, QueryClient } from '@tanstack/vue-query';
+import type { QueryClient } from '@tanstack/vue-query';
 import type { GroupTopic } from '@/api/schema';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
@@ -10,16 +10,16 @@ const PERSONALIZED_TOPICS: readonly GroupTopic[] = [
   'suggestions',
 ];
 
-/** Every group's views that depend on the member's courses. */
-export const personalizedViews: InvalidateQueryFilters = {
-  predicate: ({ queryKey: [root, , topic] }) =>
-    root === groupKeys.all[0] &&
-    PERSONALIZED_TOPICS.some((personalized) => personalized === topic),
-};
-
-/** Reloads them after the courses or the choice to personalize changed. */
-export function invalidatePersonalizedViews(
+/** Reloads a group's views after its courses or course filter changed. */
+export async function invalidatePersonalizedViews(
   queryClient: QueryClient,
+  groupId: string,
 ): Promise<void> {
-  return queryClient.invalidateQueries(personalizedViews);
+  await Promise.all(
+    PERSONALIZED_TOPICS.map((topic) =>
+      queryClient.invalidateQueries({
+        queryKey: groupKeys.topic(groupId, topic),
+      }),
+    ),
+  );
 }

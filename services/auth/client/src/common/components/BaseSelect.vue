@@ -60,7 +60,6 @@ const { width } = useElementBounding(triggerEl);
 const selectStyles = computed(() => ({
   ...floatingStyles.value,
   width: `${width.value}px`,
-  zIndex: 100002,
   opacity: isPositioned.value ? undefined : 0,
 }));
 
@@ -167,7 +166,7 @@ onClickOutside(
         :open="isOpen"
         :title="sheetTitle"
         :style="selectStyles"
-        class="max-h-80 z-[9999]"
+        class="max-h-80"
         @close="isOpen = false"
       >
         <BaseMenuButton

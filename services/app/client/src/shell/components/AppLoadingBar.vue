@@ -7,7 +7,7 @@ const { bar } = useLoadingBar();
 <template>
   <div
     ref="bar"
-    class="pointer-events-none fixed inset-x-0 top-0 z-9999 h-[3px] origin-left bg-accent opacity-0"
+    class="pointer-events-none fixed inset-x-0 top-0 z-(--z-loading) h-[3px] origin-left bg-accent opacity-0"
     aria-hidden="true"
   />
 </template>

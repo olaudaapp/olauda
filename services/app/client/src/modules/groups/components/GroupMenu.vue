@@ -81,7 +81,7 @@ function leave(group: UserGroup) {
       ref="menu"
       :open="open && !!group"
       :title="group?.name"
-      :class="!isMobile ? 'fixed! z-[10000]! min-w-45' : ''"
+      :class="!isMobile ? 'fixed! min-w-45' : ''"
       :style="!isMobile ? menuStyles : undefined"
       @close="emit('close')"
     >

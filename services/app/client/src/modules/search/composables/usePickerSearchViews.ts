@@ -2,12 +2,11 @@ import { computed, type Component, type ComputedRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Filter, Languages, LayoutGrid, Moon, Sun, SunMoon } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { usePersonalization } from '@/modules/account/composables/usePersonalization';
+import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
 import { useOpenGroup } from '@/modules/groups/composables/useOpenGroup';
 import { usePreferences } from '@/modules/account/composables/usePreferences';
 import { isThemeMode } from '@/common/composables/useTheme';
 import { isSupportedLocale } from '@/i18n';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
 import type { SearchMode, SearchView } from '@/modules/search/types';
 
 interface Choice {
@@ -53,12 +52,11 @@ export function usePickerSearchViews(): Record<
   ComputedRef<SearchView>
 > {
   const { t } = useI18n();
-  const { activeGroupId, userGroups } = useGroups();
+  const { activeGroupId, contextGroupId, userGroups, findGroup } = useGroups();
   const { openGroup } = useOpenGroup();
   const { currentTheme, currentLanguage, setTheme, setLanguage } =
     usePreferences();
   const { setPersonalization } = usePersonalization();
-  const userStore = useUserStore();
 
   const group = computed<SearchView>(() => ({
     title: t('groups.actions.switch'),
@@ -119,8 +117,10 @@ export function usePickerSearchViews(): Record<
     }),
   );
 
-  const personalization = computed(() =>
-    choiceView({
+  const personalization = computed(() => {
+    const targetGroupId = contextGroupId.value;
+    const isPersonalized = findGroup(targetGroupId)?.personalized ?? true;
+    return choiceView({
       title: t('account.settings.personalization.label'),
       placeholder: t('search.placeholders.personalization'),
       choices: [
@@ -135,10 +135,11 @@ export function usePickerSearchViews(): Record<
           icon: LayoutGrid,
         },
       ],
-      current: (userStore.user?.personalized ?? true) ? 'mine' : 'all',
-      choose: (id) => setPersonalization(id === 'mine'),
-    }),
-  );
+      current: isPersonalized ? 'mine' : 'all',
+      choose: (id) =>
+        targetGroupId && setPersonalization(targetGroupId, id === 'mine'),
+    });
+  });
 
   return { group, theme, language, personalization };
 }

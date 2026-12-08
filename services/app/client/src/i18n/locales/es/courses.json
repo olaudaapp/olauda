@@ -107,7 +107,7 @@
         },
         {
           "title": "Mostrar todos los cursos",
-          "description": "Pon <strong>Cursos mostrados</strong> en <strong>Todos</strong> desde el menú de tu cuenta. Si ocultas este aviso, el filtro sigue activo."
+          "description": "Pon <strong>Cursos mostrados</strong> en <strong>Todos</strong> desde el menú del grupo. Si ocultas este aviso, el filtro sigue activo."
         }
       ]
     }
@@ -121,6 +121,7 @@
     "description": "Las clases del curso se quitan del horario y sus tareas y apuntes pasan a aplicarse a toda la materia."
   },
   "actions": {
+    "edit_courses": "Cambiar cursos",
     "redo_setup": "Repetir configuración"
   },
   "errors": {

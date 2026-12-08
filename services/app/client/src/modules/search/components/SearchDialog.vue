@@ -28,12 +28,12 @@ defineExpose({ focus });
 </script>
 
 <template>
-  <BaseBackdrop class="z-(--z-modal-overlay)" @cancel="$emit('cancel')">
+  <BaseBackdrop @cancel="$emit('cancel')">
     <div
       role="dialog"
       aria-modal="true"
       :aria-label="label"
-      class="bg-surface border border-ghost-border rounded-2xl w-[calc(100%-32px)] max-w-140 overflow-hidden fixed text-left z-100001"
+      class="bg-surface border border-ghost-border rounded-2xl w-[calc(100%-32px)] max-w-140 overflow-hidden fixed text-left z-(--z-modal)"
     >
       <div class="flex items-center gap-3 p-4 border-b border-ghost-border">
         <Search :size="20" class="text-on-ghost-subtle shrink-0" />

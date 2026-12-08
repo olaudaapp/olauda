@@ -2758,6 +2758,51 @@
         }
       }
     },
+    "/groups/{group_id}/me/personalization": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "patch": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Chooses whether this group's views show only the member's own courses.",
+        "operationId": "update_personalization",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePersonalizationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/items/{id}/visibility": {
       "parameters": [
         {
@@ -3911,39 +3956,6 @@
                 }
               }
             }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/user/personalization": {
-      "patch": {
-        "tags": [
-          "user"
-        ],
-        "operationId": "update_personalization",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdatePersonalizationDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
           },
           "default": {
             "description": "The request failed",
@@ -7320,7 +7332,6 @@
           "email",
           "role",
           "courses",
-          "personalized",
           "mfaEnabled",
           "hasPassword",
           "preferences",
@@ -7344,9 +7355,6 @@
               "$ref": "#/components/schemas/CourseSelectionDto"
             },
             "description": "The courses the user takes, in every group."
-          },
-          "personalized": {
-            "type": "boolean"
           },
           "mfaEnabled": {
             "type": "boolean"
@@ -8322,6 +8330,7 @@
           "timeZone",
           "effectivePermissions",
           "courseSetup",
+          "personalized",
           "banned",
           "muted"
         ],
@@ -8382,6 +8391,10 @@
           },
           "courseSetup": {
             "$ref": "#/components/schemas/CourseSetup"
+          },
+          "personalized": {
+            "type": "boolean",
+            "description": "Whether this group's views show only the member's own courses."
           },
           "banned": {
             "type": "boolean",

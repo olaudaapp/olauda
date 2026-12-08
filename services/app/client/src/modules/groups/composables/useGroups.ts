@@ -162,6 +162,11 @@ export function useGroups() {
     updateGroup(groupId, { courseSetup });
   }
 
+  /** Mirrors whether this group's views show only the member's own courses. */
+  function setPersonalized(groupId: string, personalized: boolean): void {
+    updateGroup(groupId, { personalized });
+  }
+
   /** Called once a navigation is confirmed, with the group its URL names. */
   function showGroup(groupId: string | null): void {
     if (groupId === activeGroupId.value) return;
@@ -221,6 +226,7 @@ export function useGroups() {
 
   return {
     groupName,
+    activeGroup,
     activeGroupId,
     contextGroupId,
     homeRoute,
@@ -238,6 +244,7 @@ export function useGroups() {
     canShowGroup,
     showGroup,
     setCourseSetup,
+    setPersonalized,
     createGroup,
     checkPermission,
   };

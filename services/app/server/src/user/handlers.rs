@@ -16,20 +16,21 @@ use axum::{
 };
 use reqwest::Method;
 
+/// Chooses whether this group's views show only the member's own courses.
 #[utoipa::path(
     patch,
-    path = "/user/personalization",
+    path = "/me/personalization",
     tag = "user",
     request_body = UpdatePersonalizationDto,
     responses((status = 204)),
 )]
 pub async fn update_personalization(
     State(s): State<AppState>,
-    user: AuthUser,
+    tc: TenantContext,
     Json(dto): Json<UpdatePersonalizationDto>,
 ) -> AppResult<StatusCode> {
     UserService::from_state(&s)
-        .update_personalization(user.user_id, dto.personalized)
+        .update_personalization(tc.user.user_id, tc.tenant_id, dto.personalized)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

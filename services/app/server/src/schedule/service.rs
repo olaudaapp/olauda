@@ -72,10 +72,9 @@ impl ScheduleService {
         };
 
         let personalized = sqlx::query!(
-            r#"SELECT u.personalized, ur.done_course_setup
-               FROM users u
-               JOIN user_roles ur ON ur.user_id = u.id AND ur.tenant_id = $2
-               WHERE u.id = $1"#,
+            r#"SELECT personalized, done_course_setup
+               FROM user_roles
+               WHERE user_id = $1 AND tenant_id = $2"#,
             user_id,
             tenant_id
         )

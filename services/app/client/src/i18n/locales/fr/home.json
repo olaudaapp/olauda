@@ -16,11 +16,16 @@
     "homework": {
       "title": "Devoirs à la maison en {subject} ?",
       "description": "Ta réponse aide tous ceux qui avaient cette heure de cours.",
+      "add_prompt": {
+        "title": "Ajouter maintenant ?",
+        "description": "Ta réponse a été enregistrée."
+      },
       "actions": {
         "no": "Non",
         "yes": "Oui",
         "new_homework": "Nouveau devoir à la maison",
-        "not_sure": "Pas sûr"
+        "not_now": "Pas maintenant",
+        "not_sure": "Je ne sais pas"
       }
     }
   },

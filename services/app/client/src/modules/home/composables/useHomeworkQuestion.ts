@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, watch } from 'vue';
+import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
@@ -21,9 +21,9 @@ import {
 const RECHECK_DELAY_MS = 5_000;
 
 /**
- * Asks, after a lesson the member just had, whether it gave homework. Any
- * answer hides the question at once. Adding the homework answers yes and
- * opens a new homework task for the lesson's course, due when it meets next.
+ * Asks, after a lesson the member just had, whether it gave homework. Answering
+ * yes saves right away and offers a quiet in-place follow-up to add the task
+ * without interrupting members who just wanted to answer.
  */
 export function useHomeworkQuestion() {
   const groupId = useGroupPageId();
@@ -38,6 +38,7 @@ export function useHomeworkQuestion() {
   const question = computed(
     () => suggestions.data.value?.homeworkQuestion ?? null,
   );
+  const pendingAdd = ref<HomeworkQuestionDto | null>(null);
 
   // A lesson ending changes the question, and nothing announces it.
   let recheckTimer: ReturnType<typeof setTimeout> | undefined;
@@ -84,7 +85,10 @@ export function useHomeworkQuestion() {
       );
       return { previous };
     },
-    onError: (error, _, context) => {
+    onError: (error, { asked }, context) => {
+      if (pendingAdd.value?.lessonId === asked.lessonId) {
+        pendingAdd.value = null;
+      }
       if (context?.previous) {
         queryClient.setQueryData(queryKey, context.previous);
       }
@@ -98,13 +102,17 @@ export function useHomeworkQuestion() {
 
   function answer(value: HomeworkAnswer) {
     const asked = question.value;
-    if (asked) answerWrite.mutate({ asked, answer: value });
+    if (!asked) return;
+    if (value === 'yes' && canCreate.value) {
+      pendingAdd.value = asked;
+    }
+    answerWrite.mutate({ asked, answer: value });
   }
 
   function addHomework() {
-    const asked = question.value;
+    const asked = pendingAdd.value;
     if (!asked) return;
-    answerWrite.mutate({ asked, answer: 'yes' });
+    pendingAdd.value = null;
     taskFormModal.openNew(groupId, {
       category: 'assignment',
       local: true,
@@ -117,5 +125,15 @@ export function useHomeworkQuestion() {
     });
   }
 
-  return { question, canAddHomework: canCreate, answer, addHomework };
+  function dismissAddPrompt() {
+    pendingAdd.value = null;
+  }
+
+  return {
+    question,
+    pendingAdd,
+    answer,
+    addHomework,
+    dismissAddPrompt,
+  };
 }

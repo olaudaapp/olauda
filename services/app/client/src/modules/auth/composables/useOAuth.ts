@@ -1,14 +1,24 @@
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import { useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
+import { apiErrorMessage } from '@/api/errors';
 import { useToast } from '@/common/composables/useToast';
 import { accountActionFinished } from '@/modules/account/composables/useAccountAction';
+import { downloadDataExportArchive } from '@/modules/account/composables/useDataExport';
+import { accountKeys } from '@/modules/account/utils/accountQueries';
+import { useLogout } from '@/modules/auth/composables/useLogout';
 import { authErrorMessage } from '@/modules/auth/utils/authErrors';
 import {
   ACCOUNT_ACTION_PARAMS,
   linkOutcome,
   type ReturnedAccountAction,
 } from '@/modules/auth/utils/accountActions';
+import {
+  clearPendingReauth,
+  consumePendingReauth,
+  type PendingReauthAction,
+} from '@/modules/auth/utils/pendingReauth';
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -33,6 +43,8 @@ export function useOAuth() {
   const { t } = useI18n();
   const router = useRouter();
   const toast = useToast();
+  const queryClient = useQueryClient();
+  const performLogout = useLogout();
 
   function showRedirectError(reason: string | null, fallbackKey: string): void {
     if (reason === CANCELLED) return;
@@ -48,18 +60,77 @@ export function useOAuth() {
     await router.replace({ query });
   }
 
+  async function resumePendingAction(
+    pending: PendingReauthAction,
+  ): Promise<void> {
+    const refreshAccount = () =>
+      queryClient.invalidateQueries({ queryKey: accountKeys.all });
+
+    try {
+      switch (pending.kind) {
+        case 'delete-account':
+          await unwrap(api.DELETE('/auth/me'));
+          toast(t('account.success.delete'));
+          await performLogout();
+          break;
+        case 'remove-password':
+          await unwrap(api.DELETE('/auth/password'));
+          await refreshAccount();
+          break;
+        case 'data-export':
+          await downloadDataExportArchive();
+          break;
+        case 'deactivate-mfa':
+          await unwrap(api.POST('/mfa/deactivate'));
+          await refreshAccount();
+          break;
+        case 'unlink-google':
+          await unwrap(api.DELETE('/auth/google/unlink'));
+          await refreshAccount();
+          break;
+        case 'remove-passkey':
+          await unwrap(
+            api.DELETE('/passkeys/{id}', {
+              params: { path: { id: pending.id } },
+            }),
+          );
+          await refreshAccount();
+          break;
+      }
+    } catch (err: unknown) {
+      const fallbacks: Record<PendingReauthAction['kind'], string> = {
+        'delete-account': 'account.errors.delete',
+        'remove-password': 'account.errors.remove_password',
+        'data-export': 'account.errors.export_data',
+        'deactivate-mfa': 'account.errors.turn_off_two_factor',
+        'unlink-google': 'account.errors.unlink_google',
+        'remove-passkey': 'account.errors.remove_passkey',
+      };
+      toast.error(apiErrorMessage(err, t(fallbacks[pending.kind])));
+    }
+  }
+
   /**
-   * Back from an account action the web app left for. A confirmation lost
-   * the action that asked for it with the page, so the user repeats it.
+   * Back from an account action the web app left for. A confirmation finishes
+   * the interrupted action automatically, or tells the user to retry if the
+   * pending action is no longer in session storage.
    */
   async function returnFromAccountAction({
     action,
     outcome,
   }: ReturnedAccountAction): Promise<void> {
     await stripParams(ACCOUNT_ACTION_PARAMS);
-    if (outcome !== 'done') return;
+    if (outcome !== 'done') {
+      if (action === 'confirm') clearPendingReauth();
+      return;
+    }
     if (action === 'confirm') {
-      toast(t('auth.notices.reauth_confirmed'));
+      const pending = consumePendingReauth();
+      if (pending) {
+        await resumePendingAction(pending);
+      } else {
+        toast(t('auth.notices.reauth_confirmed'));
+      }
     } else {
       await accountActionFinished(action);
     }

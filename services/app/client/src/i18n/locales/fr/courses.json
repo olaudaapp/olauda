@@ -107,7 +107,7 @@
         },
         {
           "title": "Afficher tous les cours",
-          "description": "Règle <strong>Cours affichés</strong> sur <strong>Tous</strong> dans le menu de ton compte. Masquer cet avis laisse le filtre actif."
+          "description": "Règle <strong>Cours affichés</strong> sur <strong>Tous</strong> dans le menu du groupe. Masquer cet avis laisse le filtre actif."
         }
       ]
     }
@@ -121,6 +121,7 @@
     "description": "Les heures de ce cours sont retirées de l’emploi du temps, et ses tâches et notes s’appliquent ensuite à toute la matière."
   },
   "actions": {
+    "edit_courses": "Modifier les cours",
     "redo_setup": "Refaire la configuration"
   },
   "errors": {

@@ -61,7 +61,6 @@ pub struct Account {
     pub password_locked_until: Option<DateTime<Utc>>,
     pub reauth_failed_attempts: i32,
     pub reauth_locked_until: Option<DateTime<Utc>>,
-    pub personalized: bool,
     pub preferences: Value,
     pub platform_role: Option<String>,
     pub last_active_group_id: Option<Uuid>,
@@ -91,6 +90,7 @@ pub struct Membership {
     pub role: String,
     pub is_owner: bool,
     pub done_course_setup: bool,
+    pub personalized: bool,
     pub joined_at: DateTime<Utc>,
 }
 

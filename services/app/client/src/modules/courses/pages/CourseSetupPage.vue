@@ -9,8 +9,9 @@ import {
   type Enrollment,
 } from '@/modules/courses/composables/useCourseSelection';
 import { useCourseSetup } from '@/modules/courses/composables/useCourseSetup';
-import { usePersonalization } from '@/modules/account/composables/usePersonalization';
+import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { apiErrorMessage } from '@/api/errors';
 import CourseLevelPicker from '@/modules/courses/components/CourseLevelPicker.vue';
 import CourseSetupSchedule from '@/modules/courses/components/CourseSetupSchedule.vue';
@@ -21,6 +22,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
+const { findGroup } = useGroups();
 const subjectStore = useSubjectStore();
 const userStore = useUserStore();
 const { setPersonalization } = usePersonalization();
@@ -62,11 +64,14 @@ const step = ref<Step>('levels');
 const saving = ref(false);
 const error = ref('');
 
-// Members redoing their setup from the settings go back there once done.
+// Members editing their setup from settings go back there once done.
 const finishedRoute = computed<RouteLocationRaw>(() =>
   route.query.returnTo === 'settings'
     ? { name: 'group-admin', params: { groupId, tab: 'courses' } }
     : { name: 'group-home', params: { groupId } },
+);
+const isEditingExisting = computed(
+  () => findGroup(groupId)?.courseSetup === 'done',
 );
 
 const isAbitur = computed(() => subjectStore.groupType === 'abitur');
@@ -140,8 +145,8 @@ async function saveAndFinish(courses: Enrollment[], personalized: boolean) {
   error.value = '';
   try {
     await saveCourses(courses);
-    if (userStore.user?.personalized !== personalized) {
-      await setPersonalization(personalized);
+    if (findGroup(groupId)?.personalized !== personalized) {
+      await setPersonalization(groupId, personalized);
     }
     // Replaced, so going back never lands in a setup that is already done.
     await router.replace(finishedRoute.value);
@@ -177,6 +182,7 @@ async function submit() {
 }
 
 const skip = () => saveAndFinish([], false);
+const cancelEdit = () => void router.replace(finishedRoute.value);
 
 function goBack() {
   error.value = '';
@@ -299,6 +305,19 @@ function goBack() {
         </BaseButton>
 
         <BaseButton
+          v-if="isEditingExisting"
+          type="button"
+          surface
+          variant="ghost"
+          class="w-full"
+          :disabled="saving"
+          @click="cancelEdit"
+        >
+          {{ t('common.actions.cancel') }}
+        </BaseButton>
+
+        <BaseButton
+          v-else
           type="button"
           surface
           variant="ghost"

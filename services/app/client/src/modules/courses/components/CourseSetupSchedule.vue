@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, nextTick, onBeforeUnmount, watch } from 'vue';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import type { CourseState } from '@/modules/courses/utils/courseResolution';
+import { nextOpenDayIndex } from '@/modules/courses/utils/setupDays';
+import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
 import { buildScheduleLayout } from '@/modules/schedule/utils/layout';
@@ -12,6 +14,8 @@ import {
 
 import ScheduleGrid from '@/modules/schedule/components/ScheduleGrid.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
+
+const AUTO_ADVANCE_DELAY_MS = 280;
 
 const props = defineProps<{
   lessons: Lesson[];
@@ -30,6 +34,7 @@ const SETTLED: ReadonlySet<CourseState> = new Set([
   'implied',
 ]);
 
+const isPhone = useIsPhoneViewport();
 const { days, getDisplayName } = useScheduleDisplay();
 
 const layout = computed(() => buildScheduleLayout(props.config, days));
@@ -61,12 +66,49 @@ const settledLessonIds = computed(
 const isToggleable = (lesson: Lesson) =>
   !!lesson.courseId && props.canToggle(lesson.courseId);
 
-function toggle(lesson: Lesson) {
-  if (lesson.courseId && isToggleable(lesson)) emit('toggle', lesson.courseId);
-}
+// Lessons that can never be picked (Dalton, course-less lessons, ruled-out
+// options) recede visually so selectable courses stand out right away.
+const isUnselectable = (lesson: Lesson) =>
+  !isToggleable(lesson) && !isSettled(lesson);
 
 // The choice reads as a week, so a phone starts on Monday whatever today is.
 const dayPager = useSchedulePager(days.length);
+
+let autoAdvanceTimer: ReturnType<typeof setTimeout> | null = null;
+const cancelAutoAdvance = () => {
+  if (autoAdvanceTimer) {
+    clearTimeout(autoAdvanceTimer);
+    autoAdvanceTimer = null;
+  }
+};
+
+watch(dayPager.selectedPage, cancelAutoAdvance);
+onBeforeUnmount(cancelAutoAdvance);
+
+async function toggle(lesson: Lesson) {
+  if (!lesson.courseId || !isToggleable(lesson)) return;
+  cancelAutoAdvance();
+  emit('toggle', lesson.courseId);
+
+  if (!isPhone.value) return;
+  await nextTick();
+  const currentPage = dayPager.selectedPage.value;
+  const nextPage = nextOpenDayIndex(
+    days,
+    currentPage,
+    props.lessons,
+    props.states,
+  );
+  if (nextPage === null) return;
+
+  // A short beat lets the checkmark register before the next day slides in.
+  autoAdvanceTimer = setTimeout(() => {
+    autoAdvanceTimer = null;
+    if (dayPager.selectedPage.value === currentPage) {
+      void dayPager.goToPage(nextPage);
+    }
+  }, AUTO_ADVANCE_DELAY_MS);
+}
 </script>
 
 <template>
@@ -77,6 +119,7 @@ const dayPager = useSchedulePager(days.length);
         :key="key"
         :group="group"
         :is-clickable="isToggleable"
+        :is-muted="isUnselectable"
         :selected-lesson-ids="settledLessonIds"
         single-select
         :time="dayLayout.differingTimeOf(group)"

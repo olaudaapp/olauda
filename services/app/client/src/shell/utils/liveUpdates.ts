@@ -14,7 +14,6 @@ import {
   accessStatusKey,
   sessionKey,
 } from '@/modules/auth/utils/sessionQueries';
-import { personalizedViews } from '@/modules/courses/utils/personalization';
 import { groupKeys, inviteKeys } from '@/modules/groups/utils/groupQueries';
 import { taskKeys } from '@/modules/tasks/utils/taskQueries';
 
@@ -63,7 +62,7 @@ function groupInvalidations(
 
 const ACCOUNT_INVALIDATIONS: Record<AccountTopic, InvalidateQueryFilters[]> = {
   groups: [{ queryKey: sessionKey }],
-  profile: [{ queryKey: accountKeys.me() }, personalizedViews],
+  profile: [{ queryKey: accountKeys.me() }],
   security: [{ queryKey: accountKeys.all }],
 };
 

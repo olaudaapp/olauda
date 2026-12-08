@@ -43,11 +43,18 @@ async function requestLink(
   return url;
 }
 
+/** Current address without stale outcome params from an earlier round trip. */
+function cleanReturnUrl(): string {
+  const url = new URL(window.location.href);
+  for (const param of ACCOUNT_ACTION_PARAMS) url.searchParams.delete(param);
+  return url.toString();
+}
+
 /** Leaves for the page. The promise never settles, since the app unloads. */
 async function openInPlace(
   action: AccountAction,
 ): Promise<AccountActionOutcome> {
-  window.location.assign(await requestLink(action, window.location.href));
+  window.location.assign(await requestLink(action, cleanReturnUrl()));
   return new Promise(() => {});
 }
 

@@ -64,7 +64,7 @@ const contextMenuStyles = computed(() => ({
       :ref="bindMenu"
       :open="visible"
       elevated
-      class="fixed! z-[var(--z-over-viewer-backdrop)]! min-w-45"
+      class="fixed! z-(--z-over-viewer)! min-w-45"
       :style="contextMenuStyles"
       @close="emit('cancel')"
     >

@@ -15,7 +15,6 @@ pub struct CurrentUserDto {
     pub role: Role,
     /// The courses the user takes, in every group.
     pub courses: Vec<CourseSelectionDto>,
-    pub personalized: bool,
     pub mfa_enabled: bool,
     /// Google-only accounts have no password until they set one.
     pub has_password: bool,

@@ -107,7 +107,7 @@
         },
         {
           "title": "Tüm kursları gösterme",
-          "description": "Hesap menünde <strong>Gösterilen kurslar</strong> ayarını <strong>Tümü</strong> yap. Bu bildirimi gizlesen de filtre açık kalır."
+          "description": "Grup menüsünde <strong>Gösterilen kurslar</strong> ayarını <strong>Tümü</strong> yap. Bu bildirimi gizlesen de filtre açık kalır."
         }
       ]
     }
@@ -121,6 +121,7 @@
     "description": "Kursun ders saatleri ders programından kaldırılır; görevleri ve notları ardından tüm ders için geçerli olur."
   },
   "actions": {
+    "edit_courses": "Kursları değiştir",
     "redo_setup": "Kurulumu yeniden yap"
   },
   "errors": {

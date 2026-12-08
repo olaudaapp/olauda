@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useEventListener } from '@vueuse/core';
 import { Check, Copy, Download } from '@lucide/vue';
@@ -21,6 +21,11 @@ const COPIED_FEEDBACK_MS = 2000;
 
 const copied = ref(false);
 const saved = ref(false);
+let copiedTimer: ReturnType<typeof setTimeout> | null = null;
+
+onBeforeUnmount(() => {
+  if (copiedTimer) clearTimeout(copiedTimer);
+});
 
 const fileContent = computed(() =>
   [t('account.recovery_codes.file_header'), '', ...props.codes, ''].join('\n'),
@@ -36,8 +41,11 @@ async function copyCodes() {
   try {
     await navigator.clipboard.writeText(props.codes.join('\n'));
     copied.value = true;
-    setTimeout(() => {
+    saved.value = true;
+    if (copiedTimer) clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
       copied.value = false;
+      copiedTimer = null;
     }, COPIED_FEEDBACK_MS);
   } catch {
     toast.error(t('account.errors.copy_recovery_codes'));
@@ -52,6 +60,7 @@ function downloadCodes() {
   link.href = url;
   link.download = FILE_NAME;
   link.click();
+  saved.value = true;
   // Firefox starts the download after the click handler; revoking right away
   // would cancel it.
   setTimeout(() => URL.revokeObjectURL(url));

@@ -25,7 +25,9 @@ export function useNoteLibrary(groupId: MaybeRefOrGetter<string>) {
   const { findGroup } = useGroups();
   const { sortShelves } = useShelfLabels();
 
-  const personalized = computed(() => userStore.user?.personalized ?? false);
+  const personalized = computed(
+    () => findGroup(toValue(groupId))?.personalized ?? false,
+  );
 
   const query = useQuery(
     computed(() => ({

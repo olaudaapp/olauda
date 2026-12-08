@@ -71,6 +71,7 @@ watch(
   (confirmed) => {
     if (confirmed) done();
   },
+  { immediate: true },
 );
 
 async function confirmed(): Promise<void> {

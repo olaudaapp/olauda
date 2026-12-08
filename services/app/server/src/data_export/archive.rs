@@ -126,7 +126,6 @@ mod tests {
                     password_locked_until: None,
                     reauth_failed_attempts: 0,
                     reauth_locked_until: None,
-                    personalized: true,
                     preferences: serde_json::json!({ "language": language }),
                     platform_role: None,
                     last_active_group_id: None,

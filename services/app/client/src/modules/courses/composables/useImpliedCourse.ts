@@ -1,6 +1,7 @@
 import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 
 export interface CourseOfSubject {
   subjectId?: string | null;
@@ -14,13 +15,15 @@ export interface CourseOfSubject {
 export function useImpliedCourse(item: MaybeRefOrGetter<CourseOfSubject>) {
   const subjectStore = useSubjectStore();
   const userStore = useUserStore();
+  const { findGroup } = useGroups();
 
   return computed(() => {
     const { subjectId, courseId } = toValue(item);
     if (!subjectId || !courseId) return false;
 
     const user = userStore.user;
-    if (user?.personalized && user.courses.some((c) => c.courseId === courseId))
+    const personalized = findGroup(subjectStore.groupId)?.personalized ?? false;
+    if (personalized && user?.courses.some((c) => c.courseId === courseId))
       return true;
 
     return (

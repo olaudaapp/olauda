@@ -2,14 +2,17 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { GraduationCap, RotateCcw } from '@lucide/vue';
+import { GraduationCap, Pencil, RotateCcw } from '@lucide/vue';
 import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useCourseSelection } from '@/modules/courses/composables/useCourseSelection';
+import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useToast } from '@/common/composables/useToast';
 import { apiErrorMessage } from '@/api/errors';
+import type { UnitOption } from '@/common/components/BaseSelect.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -18,6 +21,8 @@ const toast = useToast();
 const subjectStore = useSubjectStore();
 const userStore = useUserStore();
 const confirmModal = useConfirmModal();
+const { findGroup } = useGroups();
+const { setPersonalization } = usePersonalization();
 const {
   selections,
   resetSelections,
@@ -29,6 +34,22 @@ const {
 } = useCourseSelection(groupId);
 
 const saving = ref(false);
+const group = computed(() => findGroup(groupId));
+
+const personalizationOptions = computed<UnitOption[]>(() => [
+  { value: 'yes', label: t('account.settings.personalization.options.mine') },
+  { value: 'no', label: t('account.settings.personalization.options.all') },
+]);
+
+const personalizationValue = computed(() =>
+  (group.value?.personalized ?? true) ? 'yes' : 'no',
+);
+
+function updatePersonalization(value: string) {
+  const personalized = value === 'yes';
+  if (personalized === group.value?.personalized) return;
+  void setPersonalization(groupId, personalized);
+}
 
 const courseSubjects = computed(() => [
   ...subjectStore.requiredCourseSubjects.map((subject) => ({
@@ -71,6 +92,14 @@ async function selectCourse(subjectId: string, courseId: string) {
   }
 }
 
+function editInSetup() {
+  void router.push({
+    name: 'group-course-setup',
+    params: { groupId },
+    query: { returnTo: 'settings' },
+  });
+}
+
 const redoing = ref(false);
 
 async function redoSetup() {
@@ -106,16 +135,28 @@ async function redoSetup() {
       <p class="text-base/relaxed text-on-ghost-muted m-0!">
         {{ t('courses.my_courses.description') }}
       </p>
-      <BaseButton
+      <div
         v-if="courseSubjects.length > 0"
-        form
-        :icon="RotateCcw"
-        :loading="redoing"
-        :disabled="redoing || saving"
-        @click="redoSetup"
+        class="flex items-center gap-2 shrink-0"
       >
-        {{ t('courses.actions.redo_setup') }}
-      </BaseButton>
+        <BaseButton
+          form
+          :icon="Pencil"
+          :disabled="redoing || saving"
+          @click="editInSetup"
+        >
+          {{ t('courses.actions.edit_courses') }}
+        </BaseButton>
+        <BaseButton
+          form
+          :icon="RotateCcw"
+          :loading="redoing"
+          :disabled="redoing || saving"
+          @click="redoSetup"
+        >
+          {{ t('courses.actions.redo_setup') }}
+        </BaseButton>
+      </div>
     </div>
 
     <div v-if="subjectStore.loading" class="flex justify-center">
@@ -131,6 +172,22 @@ async function redoSetup() {
     </BaseEmptyState>
 
     <div v-else class="flex max-w-150 flex-col mx-auto max-md:-mx-6 md:w-full">
+      <BaseList
+        v-if="group?.courseSetup === 'done'"
+        select
+        :model-value="personalizationValue"
+        :options="personalizationOptions"
+        :title="t('account.settings.personalization.label')"
+        @update:model-value="updatePersonalization"
+      >
+        <template #label>
+          {{ t('account.settings.personalization.label') }}
+        </template>
+        <template #desc>
+          {{ t('account.settings.personalization.description') }}
+        </template>
+      </BaseList>
+
       <BaseList
         v-for="({ subject, optional }, index) in courseSubjects"
         :key="subject.id"

@@ -17,6 +17,7 @@ import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCourses';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useToast } from '@/common/composables/useToast';
 import { apiErrorMessage } from '@/api/errors';
 import { useTaskFileUpload } from './useTaskFileUpload';
@@ -49,6 +50,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   const taskFormModal = useTaskFormModal();
   const { user, isLoggedIn } = storeToRefs(useUserStore());
   const groupId = useGroupPageId();
+  const { findGroup } = useGroups();
   const fileUpload = useTaskFileUpload(groupId);
   const permissions = useTaskPermissions(groupId);
   const toast = useToast();
@@ -62,7 +64,9 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
       ? route.params.taskId
       : null,
   );
-  const showPersonalized = computed(() => user.value?.personalized ?? false);
+  const showPersonalized = computed(
+    () => findGroup(groupId)?.personalized ?? false,
+  );
 
   const filters = useTaskFilters(fixedFilters);
   const { tab, typeFilter, showOldEntries, subjectFilter, hideChecked } =
