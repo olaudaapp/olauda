@@ -125,7 +125,7 @@
     "thesis": {
       "eyebrow": "Für Schuldaten gemacht",
       "title": "Chats sortieren nach Uhrzeit. Schule läuft in Kursen.",
-      "lede": "Wähl einen Bereich aus und schau, wie Stundenplan, Aufgaben und Notizen ineinandergreifen.",
+      "lede": "Stundenplan, Aufgaben und Notizen greifen ineinander.",
       "nodes": {
         "schedule": {
           "kicker": "Stundenplan",
@@ -156,15 +156,10 @@
       "lede": "Der Stundenplan der Klasse oder des Jahrgangs wird einmal angelegt. Alle wählen ihre Kurse direkt im Plan aus – nicht belegte Stunden werden automatisch zu echten Freistunden.",
       "point_1": "Raumänderungen, Vertretungen, verschobene Stunden und Ausfälle stehen direkt an der betroffenen Stunde.",
       "point_2": "Gesetzliche Feiertage und Schulferien laden automatisch passend zu deinem Bundesland – inklusive Ferien-Countdown.",
-      "point_3": "Wähl unten eine Stunde aus, um verknüpfte Aufgaben und Notizen anzusehen.",
+      "point_3": "Jede Stunde zeigt die Aufgaben und Notizen, die zu ihr gehören.",
       "day_label": "Dienstag · KW 47",
       "holiday_countdown": "Herbstferien in 12 Tagen",
-      "scope_label": "Stundenplan-Filter",
-      "scope_mine": "Meine Kurse",
-      "scope_all": "Alle Kurse",
       "now_label": "Jetzt · 28 Min.",
-      "inspect_hint": "Öffnen",
-      "canceled_badge": "Fällt aus",
       "free_period_label": "Freistunde",
       "free_period_reason": "Geschichte GK nicht gewählt",
       "detail_tasks_label": "Aufgaben zu dieser Stunde",
@@ -173,29 +168,14 @@
         "p1": "1.–2. Std.",
         "p3": "3.–4. Std.",
         "p5": "5. Std.",
-        "p6": "6. Std.",
         "bio_title": "Biologie",
-        "chem_title": "Chemie",
         "math_title": "Mathematik",
-        "phys_title": "Physik",
-        "hist_title": "Geschichte"
+        "phys_title": "Physik"
       },
       "detail": {
-        "biology": {
-          "heading": "Biologie LK1 · Raum N102",
-          "tasks": "Prüfung: Genetik & Meiose (am Donnerstag in der 1.–2. Stunde).",
-          "notes": "2 Notizen: Meiose-Diagramme (3 Tafelbilder) und Zusammenfassung zur DNA-Replikation."
-        },
-        "math": {
-          "heading": "Mathematik GK2 · Verlegt A104 → B204",
-          "tasks": "Hausaufgabe: Arbeitsblatt S. 42, Nr. 1–4 (bis morgen).",
-          "notes": "1 Notiz: Beispiele zur Integralrechnung mit Lösungs-PDF."
-        },
-        "physics": {
-          "heading": "Physik GK1 · Raum P103",
-          "tasks": "Keine offenen Aufgaben in dieser Stunde.",
-          "notes": "2 Notizen: Optik — Brechung mit Skizze und Vortragsfolien (.pdf)."
-        }
+        "heading": "Mathematik GK2 · Verlegt A104 → B204",
+        "tasks": "Hausaufgabe: Arbeitsblatt S. 42, Nr. 1–4 (bis morgen).",
+        "notes": "1 Notiz: Beispiele zur Integralrechnung mit Lösungs-PDF."
       }
     },
     "tasks": {
@@ -208,12 +188,7 @@
       "feature_2_body": "Alle mit Dateirechten können Fotos oder Blätter nachreichen. Word-, PowerPoint- und Excel-Dateien werden automatisch als PDF zur Vorschau bereitgestellt.",
       "feature_3_title": "Auto-Archiv & Moderations-Anmerkungen",
       "feature_3_body": "Erledigte Aufgaben archivieren sich auf Wunsch am jeweiligen Tag, während Moderatorinnen und Moderatoren klare Anmerkungen ergänzen können.",
-      "scope_label": "Aufgaben-Filter",
-      "scope_mine": "Meine Kurse",
-      "scope_all": "Alle",
-      "hide_completed": "Erledigte ausblenden",
       "other_course": "Anderer Kurs",
-      "pin_action": "Aufgabe anheften",
       "remark_label": "Anmerkung",
       "types": {
         "exam": "Prüfung",
@@ -250,13 +225,9 @@
       "lede": "Notizen sammelt Tafelbilder, Mitschriften und Arbeitsblätter sortiert nach Kurs und Thema. Parallele Abiturkurse desselben Fachs und Niveaus teilen sich auf Wunsch einen gemeinsamen Bereich.",
       "study_banner": {
         "kicker": "Prüfungs-Einstieg",
-        "title": "Am Donnerstag steht Biologie an — spring direkt zu Genetik & Zellbiologie",
-        "action": "Biologie-Notizen zeigen",
-        "action_reset": "Alle Fächer zeigen"
+        "title": "Am Donnerstag steht Biologie an — spring direkt zu Genetik & Zellbiologie"
       },
-      "filter_label": "Notizen nach Thema filtern",
       "topics": {
-        "all": "Alle Themen",
         "genetics": "Genetik",
         "cell_biology": "Zellbiologie",
         "optics": "Optik",
@@ -306,8 +277,6 @@
       "sync": {
         "title": "Einmal ändern, überall aktuell",
         "body": "Sobald eine Planänderung oder Prüfung eingetragen wird, aktualisiert sich jedes offene Gerät live. Vier Rollen und vierzehn Berechtigungen regeln genau, wer was bearbeiten darf.",
-        "trigger_btn": "Raumänderung senden",
-        "reset_btn": "Zurücksetzen",
         "lesson": "Di · Mathe GK",
         "roles_label": "Rollen:",
         "role_owner": "Eigentümer",
@@ -323,28 +292,11 @@
       "search": {
         "title": "Schnellsuche & ruhige Ankündigungen",
         "body": "Mit ⌘K durchsuchst du aktive und archivierte Aufgaben, Notiztexte, Stunden und Aktionen. Wichtige Infos erscheinen als dezentes Banner statt im Chat unterzugehen.",
-        "q_bio": "Biologie",
-        "q_room": "B204",
-        "q_optics": "Optik",
-        "results": {
-          "biology": {
-            "query": "biologie",
-            "category": "Prüfung · Do, 1.–2. Stunde",
-            "title": "Genetik & Meiose (Biologie LK1)",
-            "meta": "2 angehängte Dateien · 2 verknüpfte Notizen"
-          },
-          "b204": {
-            "query": "b204",
-            "category": "Planänderung · Heute",
-            "title": "Mathematik GK2 verlegt A104 → B204",
-            "meta": "3.–4. Stunde · 09:50–11:20"
-          },
-          "optics": {
-            "query": "optik",
-            "category": "Notiz · Physik GK1",
-            "title": "Optik — Brechung & Brechungsgesetz",
-            "meta": "Verknüpft mit Di 5. Stunde · folien.pdf"
-          }
+        "result": {
+          "query": "biologie",
+          "category": "Prüfung · Do, 1.–2. Stunde",
+          "title": "Genetik & Meiose (Biologie LK1)",
+          "meta": "2 angehängte Dateien · 2 verknüpfte Notizen"
         }
       },
       "assistant": {

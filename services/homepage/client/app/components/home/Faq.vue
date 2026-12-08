@@ -10,8 +10,6 @@ interface RawFaqItem {
 }
 
 const { t, tm, rt } = useI18n();
-const rootRef = ref<HTMLElement | null>(null);
-const { revealed } = useReveal(rootRef);
 const { isOpen, toggle, sync } = useAnimatedDetails();
 /** The icon turns on the same curve as the answer's height. */
 const iconTransition = ['rotate', 'color'].map(collapseTransition).join(', ');
@@ -25,8 +23,8 @@ const items = computed(() =>
 </script>
 
 <template>
-  <section ref="rootRef" class="page py-(--spacing-section)">
-    <div class="grid gap-10 reveal-block lg:grid-cols-12" :class="{ 'reveal-hidden': !revealed }">
+  <section class="page py-(--spacing-section)">
+    <div class="grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-4">
         <p class="text-xs font-semibold tracking-[0.08em] text-accent uppercase">
           {{ t('home.faq.eyebrow') }}

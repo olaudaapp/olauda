@@ -327,48 +327,6 @@
   }
 }
 
-@keyframes enter-focus {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-  }
-}
-
-@keyframes enter-rise {
-  from {
-    transform: translateY(16px) scale(0.975);
-  }
-}
-
-@utility animate-enter {
-  animation:
-    enter-focus 550ms var(--ease-settle) both,
-    enter-rise 900ms var(--ease-spring) both;
-  animation-delay: var(--enter-delay, 0ms);
-}
-
-@property --cta-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes cta-orbit {
-  to {
-    --cta-angle: 360deg;
-  }
-}
-
-@keyframes cta-sheen {
-  0% {
-    transform: translateX(-140%) skewX(-20deg);
-  }
-  45%,
-  100% {
-    transform: translateX(240%) skewX(-20deg);
-  }
-}
-
 @keyframes phone-buzz {
   0%,
   100% {
@@ -456,23 +414,6 @@
   }
 }
 
-.chaos-cta-orbit {
-  background: conic-gradient(
-    from var(--cta-angle),
-    transparent 0deg,
-    color-mix(in oklab, var(--color-accent) 45%, transparent) 60deg,
-    var(--color-accent) 115deg,
-    color-mix(in oklab, var(--color-accent) 90%, white) 135deg,
-    transparent 190deg,
-    transparent 360deg
-  );
-  animation: cta-orbit 3.6s linear infinite;
-}
-
-.chaos-cta-sheen {
-  animation: cta-sheen 4.2s var(--ease-settle) 0.5s infinite;
-}
-
 .chaos-phone-buzz {
   animation: phone-buzz 220ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
@@ -504,19 +445,6 @@
 .chaos-strike-line {
   transform-origin: left center;
   animation: strikethrough-draw 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.reveal-block {
-  transition:
-    opacity 650ms var(--ease-settle),
-    transform 800ms var(--ease-spring),
-    filter 650ms var(--ease-settle);
-}
-
-.reveal-hidden {
-  opacity: 0;
-  transform: translateY(20px);
-  filter: blur(6px);
 }
 
 @layer utilities {
@@ -574,11 +502,5 @@
     animation-delay: 0ms !important;
     transition-duration: 0s !important;
     transition-delay: 0s !important;
-  }
-
-  .reveal-hidden {
-    opacity: 1;
-    transform: none;
-    filter: none;
   }
 }
