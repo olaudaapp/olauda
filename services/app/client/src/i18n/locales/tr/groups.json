@@ -26,8 +26,43 @@
   },
   "create": {
     "title": "Yeni grup",
-    "settings": "Ayarlar",
-    "dalton": "Dalton ders saatleri"
+    "dalton": "Dalton ders saatleri",
+    "progress": "Adım {current} / {total}",
+    "region_step": {
+      "title": "Bölge ve seçenekler",
+      "description": "Ders programı bu konumun resmi tatillerini ve okul tatillerini hariç tutar.",
+      "detected": "Konumuna göre otomatik olarak seçildi."
+    },
+    "schedule_step": {
+      "title": "Ders programını ayarla",
+      "description": "Grup hazır. Dersleri ve ders programını şimdi ayarla veya bu adımı atla.",
+      "recommended": "Önerilen",
+      "photo": {
+        "title": "Fotoğraftan içe aktar",
+        "description": "Ders programının bir fotoğrafını veya ekran görüntüsünü yükle. Dersler, saatler, teneffüsler ve ders saatleri otomatik olarak oluşturulur."
+      },
+      "manual": {
+        "title": "Elle ayarla",
+        "description": "Grup ayarlarında dersleri ekle ve ders programını kendin oluştur."
+      },
+      "analyzing": {
+        "title": "Ders programı okunuyor",
+        "description": "Görselden dersler, saatler ve ders saatleri oluşturuluyor."
+      },
+      "summary": {
+        "title": "Ders programı hazır",
+        "description": "Grup ayarlarından istediğin zaman daha fazla ders ekleyebilir veya ders programını düzenleyebilirsin.",
+        "lessons_count": "{count} ders saati | {count} ders saati",
+        "subjects_count": "{count} ders | {count} ders",
+        "periods_count": "{count} ders saati | {count} ders saati",
+        "breaks_count": "{count} teneffüs | {count} teneffüs"
+      },
+      "actions": {
+        "edit_subjects": "Dersleri düzenle",
+        "edit_schedule": "Ders programını düzenle",
+        "open_group": "Grubu aç"
+      }
+    }
   },
   "picture": {
     "crop": {

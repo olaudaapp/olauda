@@ -5,9 +5,12 @@ use super::{
 };
 use crate::{
     assets::{dto::UploadForm, image, service::ReceivedFile},
-    common::{extractors::TenantContext, group_type::GroupType, permission::Permission},
-    error::{AppError, AppResult},
-    group::dto::ScheduleConfigDto,
+    common::{
+        client::ClientInfo, extractors::TenantContext, group_type::GroupType,
+        permission::Permission,
+    },
+    error::{AppError, AppResult, ErrorCode},
+    group::{admin::service::GroupAdminService, dto::ScheduleConfigDto},
     require_permission,
     state::AppState,
 };
@@ -70,8 +73,10 @@ pub async fn get_subjects(
     ))
 }
 
-/// Reads a photo or screenshot of a timetable with `gemini-4-hydrogen` and
-/// returns matched lessons ready for review in the schedule editor.
+/// Reads a photo or screenshot of a timetable with `gemini-4-neon` at medium
+/// thinking, automatically sets up missing subjects and courses (when the
+/// caller has permission), infers times/breaks/slots when decipherable, and
+/// returns the full schedule ready for review or saving.
 #[utoipa::path(
     post,
     path = "/admin/schedule/import-image",
@@ -82,6 +87,7 @@ pub async fn get_subjects(
 pub async fn import_schedule_image(
     State(s): State<AppState>,
     tc: TenantContext,
+    client: ClientInfo,
     multipart: Multipart,
 ) -> AppResult<Json<ImportedScheduleDto>> {
     require_permission!(tc, Permission::EditSchedule);
@@ -91,6 +97,20 @@ pub async fn import_schedule_image(
         .await
         .map_err(|e| AppError::internal(format!("Preparing schedule image failed: {e}")))?
         .ok_or(AppError::UnsupportedFile)?;
+
+    if !s.gemini.generation_configured() {
+        return Err(AppError::Upstream {
+            code: ErrorCode::GeminiNotConfigured,
+            message: "Gemini API key is not configured.",
+        });
+    }
+
+    // Heavily rate-limit non-superadmins before calling the paid `gemini-4-neon` model.
+    if !tc.is_superadmin
+        && let Err(retry_after) = s.schedule_import_limits.check(tc.user.user_id, client.ip)
+    {
+        return Err(AppError::RateLimited { retry_after });
+    }
 
     let group = sqlx::query!(
         r#"SELECT group_type AS "group_type: GroupType", dalton_enabled, schedule_config
@@ -102,19 +122,110 @@ pub async fn import_schedule_image(
     .ok_or_else(|| AppError::not_found("Group not found."))?;
 
     let config = ScheduleConfigDto::from_stored(group.schedule_config);
-    let subjects = ScheduleService::from_state(&s)
-        .get_subjects(tc.tenant_id)
-        .await?;
+    let schedule_service = ScheduleService::from_state(&s);
+    let existing_subjects = schedule_service.get_subjects(tc.tenant_id).await?;
 
-    let imported = import::extract_from_image(
+    let raw = import::extract_raw_from_image(
         &s.gemini,
         &normalized,
         group.group_type,
         group.dalton_enabled,
-        config.total_slots,
-        &subjects,
+        &config,
+        &existing_subjects,
     )
     .await?;
+
+    let plan = import::plan_provisioning(
+        &raw,
+        group.group_type,
+        group.dalton_enabled,
+        &existing_subjects,
+    );
+
+    let mut created_subjects = Vec::new();
+    let mut created_courses = 0usize;
+
+    let all_subjects = if tc.can(Permission::EditSubjectsCourses)
+        && (!plan.new_subjects.is_empty() || !plan.courses_for_existing.is_empty())
+    {
+        let admin_service = GroupAdminService::from_state(&s);
+
+        for planned_subject in &plan.new_subjects {
+            match admin_service
+                .create_subject(
+                    tc.tenant_id,
+                    tc.user.user_id,
+                    &planned_subject.name,
+                    Some(planned_subject.category),
+                    planned_subject.is_dalton,
+                )
+                .await
+            {
+                Ok(subject) => {
+                    created_subjects.push(subject.name.clone());
+                    for course in &planned_subject.courses {
+                        match admin_service
+                            .create_course(
+                                tc.tenant_id,
+                                tc.user.user_id,
+                                subject.id,
+                                &course.name,
+                                course.course_type,
+                            )
+                            .await
+                        {
+                            Ok(_) => created_courses += 1,
+                            Err(AppError::NameTaken(_)) => {}
+                            Err(err) => {
+                                tracing::warn!("Skipping imported course: {err}");
+                            }
+                        }
+                    }
+                }
+                Err(AppError::NameTaken(_)) => {}
+                Err(err) => {
+                    tracing::warn!("Skipping imported subject: {err}");
+                }
+            }
+        }
+
+        for planned_course in &plan.courses_for_existing {
+            match admin_service
+                .create_course(
+                    tc.tenant_id,
+                    tc.user.user_id,
+                    planned_course.subject_id,
+                    &planned_course.name,
+                    planned_course.course_type,
+                )
+                .await
+            {
+                Ok(_) => created_courses += 1,
+                Err(AppError::NameTaken(_)) => {}
+                Err(err) => {
+                    tracing::warn!("Skipping imported course for existing subject: {err}");
+                }
+            }
+        }
+
+        Some(schedule_service.get_subjects(tc.tenant_id).await?)
+    } else {
+        None
+    };
+    let all_subjects = all_subjects.as_deref().unwrap_or(&existing_subjects);
+
+    let imported = import::finalize(
+        raw,
+        group.dalton_enabled,
+        &config,
+        &existing_subjects,
+        all_subjects,
+        &plan,
+        import::ProvisionedOutcome {
+            created_subjects,
+            created_courses,
+        },
+    );
 
     Ok(Json(imported))
 }

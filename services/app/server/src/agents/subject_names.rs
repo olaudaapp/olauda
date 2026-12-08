@@ -184,6 +184,29 @@ fn lowercase_tr(text: &str) -> String {
     text.replace('İ', "i").replace('I', "ı").to_lowercase()
 }
 
+/// The built-in translation key a subject name stands for in any supported
+/// language (excluding the `dalton` pseudo-subject, which has no subject row).
+pub fn built_in_subject_key(text: &str) -> Option<&'static str> {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let wanted = trimmed.to_lowercase();
+    let wanted_tr = lowercase_tr(trimmed);
+    BUILT_IN_SUBJECTS
+        .iter()
+        .filter(|subject| subject.key != "dalton")
+        .find(|subject| {
+            subject.key == wanted
+                || subject.de.to_lowercase() == wanted
+                || subject.en.to_lowercase() == wanted
+                || subject.es.to_lowercase() == wanted
+                || subject.fr.to_lowercase() == wanted
+                || lowercase_tr(subject.tr) == wanted_tr
+        })
+        .map(|subject| subject.key)
+}
+
 /// Turns stored subject and course names into what the user reads.
 #[derive(Debug, Clone, Copy)]
 pub struct SubjectNames {

@@ -1,9 +1,14 @@
 use super::{
-    dto::{HolidayAreasDto, HolidayCountryDto, HolidayDto, HolidaysQuery},
+    dto::{
+        DetectedHolidayRegionDto, HolidayAreasDto, HolidayCountryDto, HolidayDto, HolidaysQuery,
+    },
     service::HolidayService,
 };
 use crate::{
-    common::extractors::{AuthUser, TenantContext},
+    common::{
+        client::ClientInfo,
+        extractors::{AuthUser, TenantContext},
+    },
     error::{AppError, AppResult},
     state::AppState,
 };
@@ -45,6 +50,25 @@ pub async fn get_areas(
     Path(country): Path<String>,
 ) -> AppResult<Json<HolidayAreasDto>> {
     Ok(Json(HolidayService::from_state(&s).areas(&country).await?))
+}
+
+/// Best-effort holiday region inferred from the caller's IP address.
+#[utoipa::path(
+    get,
+    path = "/holidays/detected-region",
+    tag = "holidays",
+    responses((status = 200, body = DetectedHolidayRegionDto)),
+)]
+pub async fn detect_region(
+    State(s): State<AppState>,
+    _user: AuthUser,
+    client: ClientInfo,
+) -> AppResult<Json<DetectedHolidayRegionDto>> {
+    Ok(Json(
+        HolidayService::from_state(&s)
+            .detect_region(client.ip)
+            .await,
+    ))
 }
 
 /// The public and school holidays where the group's school is.

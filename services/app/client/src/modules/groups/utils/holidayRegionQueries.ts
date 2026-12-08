@@ -9,6 +9,7 @@ export const holidayRegionKeys = {
   countries: () => [...holidayRegionKeys.all, 'countries'] as const,
   areas: (country: string) =>
     [...holidayRegionKeys.all, 'areas', country] as const,
+  detected: () => [...holidayRegionKeys.all, 'detected'] as const,
 };
 
 export const holidayCountriesQuery = () =>
@@ -30,4 +31,14 @@ export const holidayAreasQuery = (country: string) =>
         }),
       ),
     staleTime: PLACES_STALE_MS,
+  });
+
+/** Best-effort holiday region inferred from the user's location. */
+export const detectedHolidayRegionQuery = () =>
+  queryOptions({
+    queryKey: holidayRegionKeys.detected(),
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/holidays/detected-region', { signal })),
+    staleTime: PLACES_STALE_MS,
+    retry: false,
   });

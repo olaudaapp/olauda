@@ -26,8 +26,43 @@
   },
   "create": {
     "title": "Neue Gruppe",
-    "settings": "Einstellungen",
-    "dalton": "Daltonunterricht"
+    "dalton": "Daltonunterricht",
+    "progress": "Schritt {current} von {total}",
+    "region_step": {
+      "title": "Region und Optionen",
+      "description": "Der Stundenplan blendet Feiertage und Schulferien für diesen Ort aus.",
+      "detected": "Automatisch anhand deines Standorts ausgewählt."
+    },
+    "schedule_step": {
+      "title": "Stundenplan einrichten",
+      "description": "Die Gruppe ist bereit. Richte Fächer und Stundenplan direkt ein oder überspringe diesen Schritt.",
+      "recommended": "Empfohlen",
+      "photo": {
+        "title": "Aus Foto importieren",
+        "description": "Lade ein Foto oder einen Screenshot des Stundenplans hoch. Fächer, Zeiten, Pausen und Stunden werden automatisch angelegt."
+      },
+      "manual": {
+        "title": "Manuell einrichten",
+        "description": "Lege Fächer an und erstelle den Stundenplan selbst in den Gruppeneinstellungen."
+      },
+      "analyzing": {
+        "title": "Stundenplan wird gelesen",
+        "description": "Fächer, Zeiten und Stunden werden aus dem Bild übernommen."
+      },
+      "summary": {
+        "title": "Stundenplan bereit",
+        "description": "Du kannst jederzeit weitere Fächer hinzufügen oder den Stundenplan in den Gruppeneinstellungen anpassen.",
+        "lessons_count": "{count} Stunde | {count} Stunden",
+        "subjects_count": "{count} Fach | {count} Fächer",
+        "periods_count": "{count} Stunde | {count} Stunden",
+        "breaks_count": "{count} Pause | {count} Pausen"
+      },
+      "actions": {
+        "edit_subjects": "Fächer bearbeiten",
+        "edit_schedule": "Stundenplan bearbeiten",
+        "open_group": "Gruppe öffnen"
+      }
+    }
   },
   "picture": {
     "crop": {

@@ -4459,6 +4459,37 @@
         }
       }
     },
+    "/holidays/detected-region": {
+      "get": {
+        "tags": [
+          "holidays"
+        ],
+        "summary": "Best-effort holiday region inferred from the caller's IP address.",
+        "operationId": "detect_region",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectedHolidayRegionDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/stats": {
       "get": {
         "tags": [
@@ -6083,7 +6114,7 @@
         "tags": [
           "schedule"
         ],
-        "summary": "Reads a photo or screenshot of a timetable with `gemini-4-hydrogen` and\nreturns matched lessons ready for review in the schedule editor.",
+        "summary": "Reads a photo or screenshot of a timetable with `gemini-4-neon` at medium\nthinking, automatically sets up missing subjects and courses (when the\ncaller has permission), infers times/breaks/slots when decipherable, and\nreturns the full schedule ready for review or saving.",
         "operationId": "import_schedule_image",
         "requestBody": {
           "content": {
@@ -7449,6 +7480,46 @@
         "format": "binary",
         "description": "The ZIP the export downloads as."
       },
+      "DetectedHolidayRegionDto": {
+        "type": "object",
+        "description": "The holiday region inferred from the caller's location; `None` when\nGeoIP is unavailable or the country is not in OpenHolidays.",
+        "properties": {
+          "region": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HolidayRegionDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "DetectedScheduleConfigDto": {
+        "type": "object",
+        "description": "Which parts of the daily schedule layout were deciphered from the uploaded\nimage rather than falling back to defaults or existing settings.",
+        "required": [
+          "startTime",
+          "lessonDurationMins",
+          "totalSlots",
+          "breaks"
+        ],
+        "properties": {
+          "startTime": {
+            "type": "boolean"
+          },
+          "lessonDurationMins": {
+            "type": "boolean"
+          },
+          "totalSlots": {
+            "type": "boolean"
+          },
+          "breaks": {
+            "type": "boolean"
+          }
+        }
+      },
       "DeviceKind": {
         "type": "string",
         "enum": [
@@ -8760,6 +8831,10 @@
         "type": "object",
         "required": [
           "lessons",
+          "scheduleConfig",
+          "detectedConfig",
+          "createdSubjects",
+          "createdCourses",
           "unmatchedSubjects",
           "skippedLessons"
         ],
@@ -8770,12 +8845,31 @@
               "$ref": "#/components/schemas/ImportedLessonDto"
             }
           },
+          "scheduleConfig": {
+            "$ref": "#/components/schemas/ScheduleConfigDto",
+            "description": "Resolved schedule configuration combining deciphered times, breaks, and\nperiod count with defaults (or the group's current settings) for\nanything not shown in the image."
+          },
+          "detectedConfig": {
+            "$ref": "#/components/schemas/DetectedScheduleConfigDto"
+          },
+          "createdSubjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names (built-in keys or custom names) of subjects automatically created\nfrom the image so lessons can reference them immediately."
+          },
+          "createdCourses": {
+            "type": "integer",
+            "description": "Number of courses automatically created from the image.",
+            "minimum": 0
+          },
           "unmatchedSubjects": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Subject labels spotted in the image that did not match any subject in\nthe group yet."
+            "description": "Subject labels spotted in the image that did not match any subject in\nthe group yet (populated only when the caller cannot create subjects)."
           },
           "skippedLessons": {
             "type": "integer",

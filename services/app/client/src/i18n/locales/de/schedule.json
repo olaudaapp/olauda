@@ -160,13 +160,15 @@
     "delete_change": "Die Änderung konnte nicht gelöscht werden.",
     "import_image": "Der Stundenplan konnte nicht aus dem Bild gelesen werden.",
     "import_unsupported": "Wähle ein Bild des Stundenplans aus.",
-    "import_unavailable": "Das Importieren aus einem Bild ist gerade nicht verfügbar."
+    "import_unavailable": "Das Importieren aus einem Bild ist gerade nicht verfügbar.",
+    "import_rate_limited": "Das Limit für den Stundenplan-Import ist erreicht. Versuch es später noch einmal."
   },
   "import": {
     "reading": "Stundenplan wird aus dem Bild gelesen",
     "empty": "Aus dem Bild konnten keine Stunden zugeordnet werden.",
     "unmatched_only": "Keine Fächer aus dem Bild passen zu den Fächern der Gruppe: {subjects}.",
     "loaded": "{count} Stunde in den Editor geladen. | {count} Stunden in den Editor geladen.",
+    "loaded_with_subjects": "{count} Stunde und neue Fächer in den Editor geladen. | {count} Stunden und neue Fächer in den Editor geladen.",
     "loaded_with_unmatched": "{count} Stunde geladen. Nicht zugeordnete Fächer: {subjects}. | {count} Stunden geladen. Nicht zugeordnete Fächer: {subjects}.",
     "confirm_replace": {
       "title": "Aktuellen Stundenplan ersetzen?",

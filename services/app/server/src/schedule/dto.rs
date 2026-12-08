@@ -1,6 +1,9 @@
-use crate::common::{
-    group_type::{CourseType, SubjectCategory},
-    school_week::WeekStart,
+use crate::{
+    common::{
+        group_type::{CourseType, SubjectCategory},
+        school_week::WeekStart,
+    },
+    group::dto::ScheduleConfigDto,
 };
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
@@ -96,12 +99,33 @@ pub struct ImportedLessonDto {
     pub is_dalton: bool,
 }
 
+/// Which parts of the daily schedule layout were deciphered from the uploaded
+/// image rather than falling back to defaults or existing settings.
+#[derive(Debug, Clone, Default, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DetectedScheduleConfigDto {
+    pub start_time: bool,
+    pub lesson_duration_mins: bool,
+    pub total_slots: bool,
+    pub breaks: bool,
+}
+
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ImportedScheduleDto {
     pub lessons: Vec<ImportedLessonDto>,
+    /// Resolved schedule configuration combining deciphered times, breaks, and
+    /// period count with defaults (or the group's current settings) for
+    /// anything not shown in the image.
+    pub schedule_config: ScheduleConfigDto,
+    pub detected_config: DetectedScheduleConfigDto,
+    /// Names (built-in keys or custom names) of subjects automatically created
+    /// from the image so lessons can reference them immediately.
+    pub created_subjects: Vec<String>,
+    /// Number of courses automatically created from the image.
+    pub created_courses: usize,
     /// Subject labels spotted in the image that did not match any subject in
-    /// the group yet.
+    /// the group yet (populated only when the caller cannot create subjects).
     pub unmatched_subjects: Vec<String>,
     /// Number of lessons omitted because their subject did not match any
     /// subject in the group.

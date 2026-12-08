@@ -10,6 +10,7 @@ use crate::{
         dto::{CreateItemDto, ItemDto, ItemListDto, SolutionStreamEvent, UpdateItemDto},
         duplicates::{self, CandidateTask, DraftTask},
         exam_conflicts::{ExamAudience, GroupTimetable, WeeklyLesson},
+        limits::SolutionLimits,
         solution::{self, SolutionLength},
         solvable::{self, SolvabilityChecks},
         subject::resolve_subject,
@@ -29,7 +30,7 @@ use chrono::{DateTime, Utc};
 use futures_util::{StreamExt, stream};
 use serde_json::json;
 use sqlx::PgPool;
-use std::{convert::Infallible, time::Duration};
+use std::{convert::Infallible, net::IpAddr, time::Duration};
 use tokio::{sync::mpsc, time::Instant};
 use uuid::Uuid;
 
@@ -120,6 +121,7 @@ pub struct ItemsService {
     cloudinary: Cloudinary,
     gemini: Gemini,
     solvability: SolvabilityChecks,
+    solution_limits: SolutionLimits,
     conversions: Wakeup,
     asset_sweep: Wakeup,
 }
@@ -131,6 +133,7 @@ impl ItemsService {
             cloudinary: s.cloudinary.clone(),
             gemini: s.gemini.clone(),
             solvability: s.solvability.clone(),
+            solution_limits: s.solution_limits.clone(),
             conversions: s.conversions.clone(),
             asset_sweep: s.asset_sweep.clone(),
         }
@@ -451,10 +454,13 @@ impl ItemsService {
         if !attachment_ids.is_empty() && !actor.can_attach_files {
             return Err(AppError::forbidden("Insufficient permissions."));
         }
-        // Every attachment of a new task is the creator's own.
-        dto.category
-            .attachment_quota()
-            .ensure_room_for(attachment_ids.len(), 0, 0)?;
+        // Every attachment of a new task is the creator's own. Superadmins are
+        // exempt from per-task attachment caps.
+        if !actor.is_superadmin {
+            dto.category
+                .attachment_quota()
+                .ensure_room_for(attachment_ids.len(), 0, 0)?;
+        }
 
         // Only groups that enabled Dalton may mark an assignment as Dalton.
         if dto.r#type == Some(ItemType::Dalton) {
@@ -741,6 +747,7 @@ impl ItemsService {
         tenant_id: Uuid,
         item_id: Uuid,
         user_id: Uuid,
+        is_superadmin: bool,
         asset_id: Uuid,
     ) -> AppResult<AttachmentDto> {
         let mut tx = self.db.begin().await?;
@@ -756,10 +763,12 @@ impl ItemsService {
         .await?
         .ok_or_else(|| AppError::not_found("Item not found."))?;
 
-        let held = attachments::count(&mut *tx, item_id, user_id).await?;
-        category
-            .attachment_quota()
-            .ensure_room_for(1, held.own, held.total)?;
+        if !is_superadmin {
+            let held = attachments::count(&mut *tx, item_id, user_id).await?;
+            category
+                .attachment_quota()
+                .ensure_room_for(1, held.own, held.total)?;
+        }
 
         let [attachment_id] =
             attachments::attach(&mut tx, item_id, user_id, &[asset_id]).await?[..]
@@ -957,6 +966,8 @@ impl ItemsService {
         tenant_id: Uuid,
         item_id: Uuid,
         user_id: Uuid,
+        is_superadmin: bool,
+        client_ip: Option<IpAddr>,
     ) -> AppResult<Response> {
         let state = sqlx::query!(
             r#"SELECT i.category AS "category: ItemCategory", i.solvable,
@@ -1004,6 +1015,11 @@ impl ItemsService {
                 code: ErrorCode::GeminiNotConfigured,
                 message: "Gemini API key is not configured.",
             });
+        }
+
+        // Only cache misses call `gemini-4-hydrogen`; superadmins are exempt.
+        if !is_superadmin && let Err(retry_after) = self.solution_limits.check(user_id, client_ip) {
+            return Err(AppError::RateLimited { retry_after });
         }
 
         let (tx, rx) = mpsc::channel(32);

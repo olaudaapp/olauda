@@ -160,13 +160,15 @@
     "delete_change": "Couldn’t delete the change.",
     "import_image": "Couldn’t read the schedule from the image.",
     "import_unsupported": "Select an image of the schedule.",
-    "import_unavailable": "Importing a schedule from an image isn’t available right now."
+    "import_unavailable": "Importing a schedule from an image isn’t available right now.",
+    "import_rate_limited": "You’ve reached the schedule import limit. Try again later."
   },
   "import": {
     "reading": "Reading schedule from image",
     "empty": "No lessons could be matched from the image.",
     "unmatched_only": "No subjects in the image matched the group’s subjects: {subjects}.",
     "loaded": "{count} lesson loaded into the editor. | {count} lessons loaded into the editor.",
+    "loaded_with_subjects": "{count} lesson and new subjects loaded into the editor. | {count} lessons and new subjects loaded into the editor.",
     "loaded_with_unmatched": "{count} lesson loaded. Unmatched subjects: {subjects}. | {count} lessons loaded. Unmatched subjects: {subjects}.",
     "confirm_replace": {
       "title": "Replace Current Schedule?",

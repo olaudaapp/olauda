@@ -29,6 +29,9 @@ pub struct Config {
     /// Optional, paid: text generation, for solving tasks and importing
     /// timetables from an image. Falls back to `gemini_api_key` when unset.
     pub gemini_generation_api_key: String,
+    /// Optional: internal GeoIP service (`services/geoip`), used to preselect
+    /// a new group's holiday region from the creator's location.
+    pub geoip_url: Option<String>,
     pub gotenberg_url: String,
     pub hetzner: HetznerConfig,
 }
@@ -101,6 +104,7 @@ impl Config {
             gemini_generation_api_key: optional("GEMINI_GENERATION_API_KEY")
                 .or_else(|| optional("GEMINI_API_KEY"))
                 .unwrap_or_default(),
+            geoip_url: optional("GEOIP_SERVICE_URL"),
             gotenberg_url: std::env::var("GOTENBERG_URL")
                 .unwrap_or_else(|_| "http://gotenberg:3000".into()),
             hetzner: hetzner_from_env()?,
@@ -167,6 +171,7 @@ MC4CAQAwBQYDK2VwBCIEIH7WPnZaHtVI9T9NzJ4n7FZ4JaIJd0hsuZkZfc5hafM/
             resend_api_key: String::new(),
             gemini_api_key: String::new(),
             gemini_generation_api_key: String::new(),
+            geoip_url: None,
             gotenberg_url: "http://localhost:0".to_owned(),
             hetzner: HetznerConfig {
                 api_token: String::new(),

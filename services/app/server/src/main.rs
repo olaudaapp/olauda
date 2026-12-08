@@ -87,6 +87,8 @@ async fn main() -> anyhow::Result<()> {
     assets::conversion::spawn(&state);
     super_admin::memory_sampler::spawn(state.db.clone());
     state.agent_limits.spawn_pruning();
+    state.schedule_import_limits.spawn_pruning();
+    state.solution_limits.spawn_pruning();
 
     let (api, _) = api::router(&state);
 

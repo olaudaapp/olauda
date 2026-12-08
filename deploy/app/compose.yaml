@@ -38,6 +38,7 @@ services:
       GEMINI_GENERATION_API_KEY: ${GEMINI_GENERATION_API_KEY:-}
       HETZNER_API_TOKEN: ${HETZNER_API_TOKEN:?}
       HETZNER_SERVER_ID: ${HETZNER_SERVER_ID:?}
+      GEOIP_SERVICE_URL: http://olauda-geoip:8080
       GOTENBERG_URL: http://olauda-gotenberg:3000
     networks:
       default:

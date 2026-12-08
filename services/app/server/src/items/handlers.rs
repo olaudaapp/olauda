@@ -5,6 +5,7 @@ use super::{
 };
 use crate::{
     common::{
+        client::ClientInfo,
         content_actor::ContentActor,
         created::CreatedDto,
         extractors::{TenantContext, ValidatedJson},
@@ -182,7 +183,13 @@ pub async fn add_attachment(
     require_permission!(tc, Permission::AttachFiles);
 
     let attachment = ItemsService::from_state(&s)
-        .add_attachment(tc.tenant_id, id, tc.user.user_id, dto.asset_id)
+        .add_attachment(
+            tc.tenant_id,
+            id,
+            tc.user.user_id,
+            tc.is_superadmin,
+            dto.asset_id,
+        )
         .await?;
 
     Ok((StatusCode::CREATED, Json(attachment)))
@@ -256,11 +263,18 @@ pub async fn report_item(
 pub async fn generate_item_solution(
     State(s): State<AppState>,
     tc: TenantContext,
+    client: ClientInfo,
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<Response> {
     tc.ensure_not_muted()?;
 
     ItemsService::from_state(&s)
-        .stream_solution(tc.tenant_id, id, tc.user.user_id)
+        .stream_solution(
+            tc.tenant_id,
+            id,
+            tc.user.user_id,
+            tc.is_superadmin,
+            client.ip,
+        )
         .await
 }

@@ -182,12 +182,15 @@ export function useAttachmentUpload(
 
   /** The files a selection may upload, or a reason it may not. */
   async function prepare(files: File[], target: AttachmentUploadTarget) {
-    const quota = limits.value && target.quota(limits.value);
-    // A selection that does not fit is refused as a whole rather than cut
-    // down, so the member decides which files to leave out.
-    const violation =
-      quota && attachmentQuotaViolation(quota, heldFiles(target), files.length);
-    if (violation) return { refusal: quotaMessage(violation) };
+    if (!userStore.isSuperadmin) {
+      const quota = limits.value && target.quota(limits.value);
+      // A selection that does not fit is refused as a whole rather than cut
+      // down, so the member decides which files to leave out.
+      const violation =
+        quota &&
+        attachmentQuotaViolation(quota, heldFiles(target), files.length);
+      if (violation) return { refusal: quotaMessage(violation) };
+    }
 
     // Every file is prepared and measured before the first upload starts, so
     // one oversized file stops the whole selection like the quota does.

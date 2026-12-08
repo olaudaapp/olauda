@@ -201,6 +201,7 @@ impl AssetService {
         &self,
         tenant_id: Uuid,
         uploader: Uuid,
+        exempt_from_quota: bool,
         file: ReceivedFile,
     ) -> AppResult<UploadDto> {
         let name = file.name;
@@ -237,7 +238,10 @@ impl AssetService {
                     name.clone(),
                     applied_rotation.map(Rotation::degrees),
                 );
-                let id = self.store(Some(uploader), asset).await?.id;
+                let id = self
+                    .store(Some(uploader), exempt_from_quota, asset)
+                    .await?
+                    .id;
                 (
                     id,
                     MediaScan {
@@ -253,7 +257,7 @@ impl AssetService {
                 }
                 let pdf =
                     NewAsset::file(AssetPurpose::Attachment, FileKind::Pdf, bytes, name.clone());
-                let id = self.store(Some(uploader), pdf).await?.id;
+                let id = self.store(Some(uploader), exempt_from_quota, pdf).await?.id;
                 (id, scan)
             }
             PreparedFile::Office {
@@ -278,7 +282,9 @@ impl AssetService {
 
                 let kind = FileKind::Office(format);
                 let document = NewAsset::file(AssetPurpose::Attachment, kind, bytes, name.clone());
-                let id = self.store_document(uploader, document, preview).await?;
+                let id = self
+                    .store_document(uploader, exempt_from_quota, document, preview)
+                    .await?;
                 (
                     id,
                     MediaScan {
@@ -472,13 +478,16 @@ impl AssetService {
     async fn store_document(
         &self,
         uploader: Uuid,
+        exempt_from_quota: bool,
         document: NewAsset,
         preview: Option<NormalizedImage>,
     ) -> AppResult<Uuid> {
-        let recorded = self.record(Some(uploader), &document).await?;
+        let recorded = self
+            .record(Some(uploader), exempt_from_quota, &document)
+            .await?;
         let store_preview = async {
             let preview = NewAsset::image(AssetPurpose::Thumbnail, preview?, None, None);
-            self.store(Some(uploader), preview)
+            self.store(Some(uploader), true, preview)
                 .await
                 .inspect_err(|e| tracing::warn!("Storing an office preview failed: {e:?}"))
                 .ok()
@@ -509,6 +518,7 @@ impl AssetService {
     pub async fn upload_group_avatar(
         &self,
         uploader: Uuid,
+        exempt_from_quota: bool,
         file: ReceivedFile,
     ) -> AppResult<GroupAvatarUploadDto> {
         let PreparedFile::Image(image) = prepare(file.bytes).await? else {
@@ -522,7 +532,9 @@ impl AssetService {
         }
 
         let picture = NewAsset::image(AssetPurpose::GroupAvatar, image, None, None);
-        let stored = self.store(Some(uploader), picture).await?;
+        let stored = self
+            .store(Some(uploader), exempt_from_quota, picture)
+            .await?;
 
         if let PolicyVerdict::AutoReport { probability } = policy
             && let Err(err) = self
@@ -547,11 +559,16 @@ impl AssetService {
     pub async fn store_rendition(&self, pdf: Vec<u8>) -> AppResult<Uuid> {
         let rendition = NewAsset::file(AssetPurpose::Rendition, FileKind::Pdf, pdf, None);
 
-        Ok(self.store(None, rendition).await?.id)
+        Ok(self.store(None, true, rendition).await?.id)
     }
 
-    async fn store(&self, uploader: Option<Uuid>, asset: NewAsset) -> AppResult<StoredAsset> {
-        let recorded = self.record(uploader, &asset).await?;
+    async fn store(
+        &self,
+        uploader: Option<Uuid>,
+        exempt_from_quota: bool,
+        asset: NewAsset,
+    ) -> AppResult<StoredAsset> {
+        let recorded = self.record(uploader, exempt_from_quota, &asset).await?;
         self.transfer(recorded, asset.bytes).await
     }
 
@@ -559,7 +576,12 @@ impl AssetService {
     /// Cloudinary without the sweep knowing about it, not even if the server
     /// stops midway. Checking the quota in the same transaction makes the
     /// record itself count against it from the start.
-    async fn record(&self, uploader: Option<Uuid>, asset: &NewAsset) -> AppResult<RecordedAsset> {
+    async fn record(
+        &self,
+        uploader: Option<Uuid>,
+        exempt_from_quota: bool,
+        asset: &NewAsset,
+    ) -> AppResult<RecordedAsset> {
         let resource_type = asset.kind.resource_type();
         let raw_extension = match asset.kind {
             FileKind::Office(office) => Some(office.extension()),
@@ -572,7 +594,7 @@ impl AssetService {
 
         let mut tx = self.db.begin().await?;
 
-        if quota::applies_to(asset.purpose) {
+        if !exempt_from_quota && quota::applies_to(asset.purpose) {
             let uploader = uploader
                 .ok_or_else(|| AppError::internal("A file under the quota has no uploader"))?;
             quota::reserve(&mut tx, uploader, asset.bytes.len()).await?;

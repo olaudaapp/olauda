@@ -257,9 +257,15 @@ impl NotesService {
     }
 
     /// Checks that the lesson is one of the group's own, with a subject, and
-    /// that it can have taken place on the date.
-    async fn ensure_lesson(&self, tenant_id: Uuid, lesson: NoteLessonDto) -> AppResult<()> {
-        if !is_plausible_lesson_date(lesson.date, Utc::now().date_naive()) {
+    /// that it can have taken place on the date. Superadmins may link lessons
+    /// outside the regular date window.
+    async fn ensure_lesson(
+        &self,
+        tenant_id: Uuid,
+        lesson: NoteLessonDto,
+        is_superadmin: bool,
+    ) -> AppResult<()> {
+        if !is_superadmin && !is_plausible_lesson_date(lesson.date, Utc::now().date_naive()) {
             return Err(AppError::bad_request(
                 "The lesson cannot take place on this date.",
             ));
@@ -298,12 +304,16 @@ impl NotesService {
         if !attachment_ids.is_empty() && !actor.can_attach_files {
             return Err(AppError::forbidden("Insufficient permissions."));
         }
-        // Every attachment of a new note is the creator's own.
-        NOTE_ATTACHMENT_QUOTA.ensure_room_for(attachment_ids.len(), 0, 0)?;
+        // Every attachment of a new note is the creator's own. Superadmins are
+        // exempt from per-note attachment caps.
+        if !actor.is_superadmin {
+            NOTE_ATTACHMENT_QUOTA.ensure_room_for(attachment_ids.len(), 0, 0)?;
+        }
 
         let subject = resolve_subject(&self.db, tenant_id, &dto.subject).await?;
         if let Some(lesson) = dto.lesson {
-            self.ensure_lesson(tenant_id, lesson).await?;
+            self.ensure_lesson(tenant_id, lesson, actor.is_superadmin)
+                .await?;
         }
 
         let mut tx = self.db.begin().await?;
@@ -361,7 +371,8 @@ impl NotesService {
             None => None,
         };
         if let Some(Some(lesson)) = dto.lesson {
-            self.ensure_lesson(tenant_id, lesson).await?;
+            self.ensure_lesson(tenant_id, lesson, actor.is_superadmin)
+                .await?;
         }
 
         let mut tx = self.db.begin().await?;
@@ -473,6 +484,7 @@ impl NotesService {
         tenant_id: Uuid,
         note_id: Uuid,
         user_id: Uuid,
+        is_superadmin: bool,
         asset_id: Uuid,
     ) -> AppResult<AttachmentDto> {
         let mut tx = self.db.begin().await?;
@@ -488,8 +500,10 @@ impl NotesService {
         .await?
         .ok_or_else(|| AppError::not_found("Note not found."))?;
 
-        let held = attachments::count(&mut *tx, note_id, user_id).await?;
-        NOTE_ATTACHMENT_QUOTA.ensure_room_for(1, held.own, held.total)?;
+        if !is_superadmin {
+            let held = attachments::count(&mut *tx, note_id, user_id).await?;
+            NOTE_ATTACHMENT_QUOTA.ensure_room_for(1, held.own, held.total)?;
+        }
 
         let [attachment_id] =
             attachments::attach(&mut tx, note_id, user_id, &[asset_id]).await?[..]

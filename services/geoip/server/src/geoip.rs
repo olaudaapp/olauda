@@ -12,6 +12,8 @@ pub struct LookupResponse {
     pub ip: String,
     pub country: Option<String>,
     pub country_code: Option<String>,
+    pub subdivision: Option<String>,
+    pub subdivisions: Vec<String>,
     pub city: Option<String>,
     pub latitude: Option<f64>,
     pub longitude: Option<f64>,
@@ -92,6 +94,8 @@ impl GeoIpState {
                 ip: ip.to_string(),
                 country: Some("Localhost".to_string()),
                 country_code: Some("LO".to_string()),
+                subdivision: None,
+                subdivisions: Vec::new(),
                 city: Some("Localhost".to_string()),
                 latitude: Some(0.0),
                 longitude: Some(0.0),
@@ -112,10 +116,23 @@ impl GeoIpState {
             .map_err(|e| LookupError::Database(e.to_string()))?
             .ok_or(LookupError::NotFound)?;
 
+        let subdivision = city_data
+            .subdivisions
+            .first()
+            .and_then(|s| s.names.english)
+            .map(str::to_string);
+        let subdivisions = city_data
+            .subdivisions
+            .iter()
+            .filter_map(|s| s.iso_code.map(str::to_string))
+            .collect();
+
         Ok(LookupResponse {
             ip: ip.to_string(),
             country: city_data.country.names.english.map(str::to_string),
             country_code: city_data.country.iso_code.map(str::to_string),
+            subdivision,
+            subdivisions,
             city: city_data.city.names.english.map(str::to_string),
             latitude: city_data.location.latitude,
             longitude: city_data.location.longitude,

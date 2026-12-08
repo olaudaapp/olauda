@@ -139,7 +139,13 @@ pub async fn add_note_attachment(
     require_permission!(tc, Permission::AttachFiles);
 
     let attachment = NotesService::from_state(&s)
-        .add_attachment(tc.tenant_id, id, tc.user.user_id, dto.asset_id)
+        .add_attachment(
+            tc.tenant_id,
+            id,
+            tc.user.user_id,
+            tc.is_superadmin,
+            dto.asset_id,
+        )
         .await?;
 
     Ok((StatusCode::CREATED, Json(attachment)))

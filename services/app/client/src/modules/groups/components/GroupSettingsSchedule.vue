@@ -14,7 +14,12 @@ import {
 import GroupSettingsScheduleEditor from './GroupSettingsScheduleEditor.vue';
 import GroupSettingsScheduleConfig from './GroupSettingsScheduleConfig.vue';
 import GroupSettingsScheduleChanges from './GroupSettingsScheduleChanges.vue';
-import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
+import type {
+  Lesson,
+  ScheduleBreaks,
+  ScheduleConfig,
+} from '@/modules/schedule/types';
+import type { ScheduleConfigDto } from '@/api/schema';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
 import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
@@ -61,7 +66,29 @@ const { lessons, loadingLessons, savingScheduleConfig, saveScheduleBatch } =
 const { importing: importingScheduleImage, importFromImage } =
   useScheduleImageImport(groupId);
 const toast = useToast();
-const importedTotalSlots = ref<number | null>(null);
+const importedScheduleConfig = ref<ScheduleConfig | null>(null);
+
+function toScheduleConfig(dto: ScheduleConfigDto): ScheduleConfig {
+  const breaks: ScheduleBreaks = {};
+  for (const [slot, mins] of Object.entries(dto.breaks ?? {})) {
+    breaks[Number(slot)] = mins;
+  }
+  const dayBreaks: Partial<Record<number, ScheduleBreaks>> = {};
+  for (const [day, map] of Object.entries(dto.dayBreaks ?? {})) {
+    const parsed: ScheduleBreaks = {};
+    for (const [slot, mins] of Object.entries(map ?? {})) {
+      parsed[Number(slot)] = mins;
+    }
+    dayBreaks[Number(day)] = parsed;
+  }
+  return {
+    startTime: dto.startTime,
+    totalSlots: dto.totalSlots,
+    lessonDurationMins: dto.lessonDurationMins,
+    breaks,
+    dayBreaks,
+  };
+}
 
 const { activeGroupDaltonEnabled, checkPermission } = useGroups();
 const { subjects } = useSubjectAdmin();
@@ -134,7 +161,7 @@ function enterEditMode() {
 /** Lets the toolbar fold away before the editor gives way to the substitutions. */
 function leaveEditMode() {
   draftHistory.clear();
-  importedTotalSlots.value = null;
+  importedScheduleConfig.value = null;
   showToolbar.value = false;
   leavingEditMode = setTimeout(() => {
     isEditMode.value = false;
@@ -165,21 +192,26 @@ async function cancelEditMode() {
 }
 
 async function handleSaveAll() {
-  const config: ScheduleConfig = importedTotalSlots.value
-    ? {
-        ...scheduleConfig.value,
-        totalSlots: Math.max(
-          scheduleConfig.value.totalSlots,
-          importedTotalSlots.value,
-        ),
-      }
-    : scheduleConfig.value;
+  const config: ScheduleConfig =
+    importedScheduleConfig.value ?? scheduleConfig.value;
   if (await saveScheduleBatch(draftLessons.value, config)) {
     leaveEditMode();
   }
 }
 
 async function handleImportFromImage() {
+  const currentCount = isEditMode.value
+    ? draftLessons.value.length
+    : lessons.value.length;
+  if (currentCount > 0) {
+    const confirmed = await confirmModal.ask({
+      title: t('schedule.import.confirm_replace.title'),
+      content: t('schedule.import.confirm_replace.description'),
+      submitText: t('schedule.actions.import_image'),
+    });
+    if (!confirmed) return;
+  }
+
   const result = await importFromImage();
   if (!result) return;
 
@@ -192,18 +224,6 @@ async function handleImportFromImage() {
         : t('schedule.import.empty'),
     );
     return;
-  }
-
-  const currentCount = isEditMode.value
-    ? draftLessons.value.length
-    : lessons.value.length;
-  if (currentCount > 0) {
-    const confirmed = await confirmModal.ask({
-      title: t('schedule.import.confirm_replace.title'),
-      content: t('schedule.import.confirm_replace.description'),
-      submitText: t('schedule.actions.import_image'),
-    });
-    if (!confirmed) return;
   }
 
   if (!isEditMode.value) {
@@ -222,7 +242,7 @@ async function handleImportFromImage() {
     courseName: lesson.courseName ?? null,
     isDalton: lesson.isDalton,
   }));
-  importedTotalSlots.value = result.suggestedTotalSlots ?? null;
+  importedScheduleConfig.value = toScheduleConfig(result.scheduleConfig);
   clearSelection();
   draftHistory.commit();
 
@@ -237,6 +257,8 @@ async function handleImportFromImage() {
         result.lessons.length,
       ),
     );
+  } else if (result.createdSubjects.length > 0 || result.createdCourses > 0) {
+    toast(t('schedule.import.loaded_with_subjects', result.lessons.length));
   } else {
     toast(t('schedule.import.loaded', result.lessons.length));
   }
@@ -439,7 +461,12 @@ const selectedSlotSummary = computed(() => {
       ? t('schedule.period', { slot })
       : t('schedule.periods', { first: slot, last: lastSlot });
   const time = formatMinuteRange(
-    slotRangeMinutes(scheduleConfig.value, day, slot, lastSlot),
+    slotRangeMinutes(
+      importedScheduleConfig.value ?? scheduleConfig.value,
+      day,
+      slot,
+      lastSlot,
+    ),
   );
   return `${formatDayName(day)}, ${periods} (${time})`;
 });
@@ -759,6 +786,7 @@ function draftSubjectLesson(id: string): Lesson | null {
           <GroupSettingsScheduleEditor
             :lessons="draftLessons"
             :subjects="subjects"
+            :schedule-config="importedScheduleConfig ?? undefined"
             is-editable
             :individual-courses="schedulesCoursesIndividually"
             :selected-lesson-ids="selectedDraftLessonIds"

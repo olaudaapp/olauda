@@ -1,17 +1,23 @@
-import { ref } from 'vue';
+import { ref, toValue, type MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useQuery } from '@tanstack/vue-query';
-import { apiErrorCode, apiErrorMessage } from '@/api/errors';
+import { useQuery, useQueryClient } from '@tanstack/vue-query';
+import { apiErrorCode, apiErrorMessage, isRateLimited } from '@/api/errors';
 import { importScheduleFromImage } from '@/api/files';
 import type { ImportedScheduleDto } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
+import { groupKeys } from '@/modules/groups/utils/groupQueries';
 import { shrinkImage } from '@/modules/tasks/utils/imageConversion';
 import { uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 
 const BYTES_PER_MB = 1024 * 1024;
 
+export interface ScheduleImportOptions {
+  /** Skip progress and error toasts when the caller renders its own state. */
+  silent?: boolean;
+}
+
 /** Opens the OS image picker for a single timetable photo or screenshot. */
-function pickScheduleImage(): Promise<File | null> {
+export function pickScheduleImage(): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -23,63 +29,82 @@ function pickScheduleImage(): Promise<File | null> {
 }
 
 /**
- * Picks a timetable image, shrinks it to the server's image limit, and extracts
- * lessons matched against the group's existing subjects.
+ * Picks or accepts a timetable image, shrinks it to the server's image limit,
+ * and runs AI conversion to create missing subjects/courses and extract the
+ * weekly schedule and daily times.
  */
-export function useScheduleImageImport(groupId: string) {
+export function useScheduleImageImport(groupId: MaybeRefOrGetter<string>) {
   const { t } = useI18n();
   const toast = useToast();
+  const queryClient = useQueryClient();
   const { data: limits } = useQuery(uploadLimitsQuery());
   const importing = ref(false);
+  const lastError = ref('');
 
-  async function importFromImage(): Promise<ImportedScheduleDto | null> {
-    if (importing.value) return null;
-    const picked = await pickScheduleImage();
-    if (!picked) return null;
+  async function importFile(
+    file: File,
+    options: ScheduleImportOptions = {},
+  ): Promise<ImportedScheduleDto | null> {
+    const id = toValue(groupId);
+    if (!id || importing.value) return null;
 
     importing.value = true;
-    const progressToast = toast.progress(t('schedule.import.reading'), 1);
+    lastError.value = '';
+    const progressToast = options.silent
+      ? null
+      : toast.progress(t('schedule.import.reading'), 1);
+
     try {
-      const prepared = await shrinkImage(
-        picked,
-        limits.value?.maxImageDimension,
-      );
+      const prepared = await shrinkImage(file, limits.value?.maxImageDimension);
       const maxBytes = limits.value?.maxFileBytes;
       if (maxBytes && prepared.size > maxBytes) {
-        progressToast.settle(
-          t('tasks.errors.file_too_large', {
-            name: picked.name,
-            max: maxBytes / BYTES_PER_MB,
-          }),
-          { type: 'error' },
-        );
+        const message = t('tasks.errors.file_too_large', {
+          name: file.name,
+          max: maxBytes / BYTES_PER_MB,
+        });
+        lastError.value = message;
+        progressToast?.settle(message, { type: 'error' });
         return null;
       }
 
-      const result = await importScheduleFromImage(
-        groupId,
-        prepared,
-        picked.name,
-      );
-      progressToast.dismiss();
+      const result = await importScheduleFromImage(id, prepared, file.name);
+      if (result.createdSubjects.length > 0 || result.createdCourses > 0) {
+        await queryClient.invalidateQueries({
+          queryKey: groupKeys.topic(id, 'subjects'),
+        });
+      }
+      progressToast?.dismiss();
       return result;
     } catch (error) {
       const code = apiErrorCode(error);
-      const message =
-        code === 'UNSUPPORTED_FILE'
+      const message = isRateLimited(error)
+        ? t('schedule.errors.import_rate_limited')
+        : code === 'UNSUPPORTED_FILE'
           ? t('schedule.errors.import_unsupported')
           : code === 'GEMINI_NOT_CONFIGURED'
             ? t('schedule.errors.import_unavailable')
             : apiErrorMessage(error, t('schedule.errors.import_image'));
-      progressToast.settle(message, { type: 'error' });
+      lastError.value = message;
+      progressToast?.settle(message, { type: 'error' });
       return null;
     } finally {
       importing.value = false;
     }
   }
 
+  async function importFromImage(
+    options: ScheduleImportOptions = {},
+  ): Promise<ImportedScheduleDto | null> {
+    if (importing.value) return null;
+    const picked = await pickScheduleImage();
+    if (!picked) return null;
+    return importFile(picked, options);
+  }
+
   return {
     importing,
+    lastError,
+    importFile,
     importFromImage,
   };
 }
