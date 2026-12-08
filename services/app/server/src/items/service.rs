@@ -225,7 +225,9 @@ impl ItemsService {
                      OR i.subject_id = $6
                      OR i.id IN (SELECT item_id FROM pinned_items WHERE user_id = $2)
                  )
-               ORDER BY i.due_date ASC"#,
+               -- Tasks due at the same time keep one order across loads, or
+               -- every refetch could swap them on screen.
+               ORDER BY i.due_date ASC, i.created_at ASC, i.id ASC"#,
             tenant_id,
             user_id,
             f.category.map(ItemCategory::as_str),
