@@ -167,7 +167,7 @@ defineExpose({ groupButton: groupButtonRef });
         :class="searchHandoverClasses"
       >
         <BaseButton
-          variant="ghost"
+          variant="glass"
           :aria-label="t('common.actions.back')"
           :icon="ChevronLeft"
           @click="overlay.back"

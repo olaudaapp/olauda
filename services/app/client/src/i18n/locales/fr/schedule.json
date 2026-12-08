@@ -3,6 +3,7 @@
   "short_title": "Horaire",
   "description": "Tes heures de cours et changements d’horaire",
   "period": "Heure {slot}",
+  "double_period": "Heures {first}/{last}",
   "periods": "Heures {first}–{last}",
   "minutes": "{minutes} min",
   "break": "{minutes} min de pause",

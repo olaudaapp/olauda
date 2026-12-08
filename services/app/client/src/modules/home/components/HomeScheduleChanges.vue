@@ -4,6 +4,7 @@ import { I18nT, useI18n } from 'vue-i18n';
 import { ChevronRight } from '@lucide/vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
+import { lessonLastSlot, lessonSpan } from '@/modules/schedule/utils/lesson';
 import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
@@ -41,6 +42,16 @@ const changes = computed(() =>
 const dateOf = (lesson: Lesson) =>
   isoDate(dateOfPage(pageOf(schoolWeek.value, days.indexOf(lesson.day))));
 
+const periodLabel = (lesson: Lesson) => {
+  const span = lessonSpan(lesson);
+  if (span === 1) return t('schedule.period', { slot: lesson.slot });
+  const last = lessonLastSlot(lesson);
+  if (span === 2) {
+    return t('schedule.double_period', { first: lesson.slot, last });
+  }
+  return t('schedule.periods', { first: lesson.slot, last });
+};
+
 const scheduleRoute = computed(() => {
   const [earliest] = changes.value;
   return {
@@ -75,7 +86,7 @@ const scheduleRoute = computed(() => {
             class="flex max-sm:flex-col sm:items-center sm:justify-between sm:gap-3 rounded-none md:rounded-xl px-4 py-3 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring"
           >
             <span class="min-w-0 text-base text-on-ghost font-medium">
-              {{ t('schedule.period', { slot: change.slot }) }}
+              {{ periodLabel(change) }}
               {{ getDisplayName(change) }},
               {{ formatDayName(change.day) }}
             </span>

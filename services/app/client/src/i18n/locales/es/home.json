@@ -18,7 +18,7 @@
       "description": "Tu respuesta ayuda a todos los que tuvieron esta clase.",
       "add_prompt": {
         "title": "¿Agregar ahora?",
-        "description": "Se guardó tu respuesta."
+        "description": "También puedes agregarlos más tarde."
       },
       "actions": {
         "no": "No",
