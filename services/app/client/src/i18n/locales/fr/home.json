@@ -18,7 +18,7 @@
       "description": "Ta réponse aide tous ceux qui avaient cette heure de cours.",
       "add_prompt": {
         "title": "Ajouter maintenant ?",
-        "description": "Ta réponse a été enregistrée."
+        "description": "Tu peux aussi l’ajouter plus tard."
       },
       "actions": {
         "no": "Non",

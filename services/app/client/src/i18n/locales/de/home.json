@@ -18,7 +18,7 @@
       "description": "Deine Antwort hilft allen, die diese Stunde hatten.",
       "add_prompt": {
         "title": "Jetzt hinzufügen?",
-        "description": "Deine Antwort wurde gespeichert."
+        "description": "Du kannst sie auch später hinzufügen."
       },
       "actions": {
         "no": "Nein",

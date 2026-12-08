@@ -3,6 +3,7 @@
   "short_title": "Program",
   "description": "Ders saatlerin ve program değişiklikleri",
   "period": "{slot}. ders saati",
+  "double_period": "{first}./{last}. ders saati",
   "periods": "{first}.–{last}. ders saati",
   "minutes": "{minutes} dk.",
   "break": "{minutes} dk. teneffüs",

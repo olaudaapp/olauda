@@ -270,7 +270,13 @@ pub fn plan_provisioning(
                 if course_set.len() >= MAX_NEW_COURSES_PER_SUBJECT {
                     break;
                 }
-                let Some(course_name) = clean_display_name(&raw_course.name, COURSE_NAME_MAX_CHARS)
+                let course_type = resolve_planned_course_type(
+                    group_type,
+                    existing.category,
+                    &raw_course.course_type,
+                );
+                let Some(course_name) =
+                    normalize_planned_course_name(&raw_course.name, course_type, course_set)
                 else {
                     continue;
                 };
@@ -281,11 +287,6 @@ pub fn plan_provisioning(
                         .insert(c_key, (dedup_key.clone(), c_norm.clone()));
                 }
                 if course_set.insert(c_norm) {
-                    let course_type = resolve_planned_course_type(
-                        group_type,
-                        existing.category,
-                        &raw_course.course_type,
-                    );
                     plan.courses_for_existing.push(PlannedExistingCourse {
                         subject_id: existing.id,
                         name: course_name,
@@ -325,7 +326,10 @@ pub fn plan_provisioning(
             if plan.new_subjects[idx].courses.len() >= MAX_NEW_COURSES_PER_SUBJECT {
                 break;
             }
-            let Some(course_name) = clean_display_name(&raw_course.name, COURSE_NAME_MAX_CHARS)
+            let course_type =
+                resolve_planned_course_type(group_type, category, &raw_course.course_type);
+            let Some(course_name) =
+                normalize_planned_course_name(&raw_course.name, course_type, course_set)
             else {
                 continue;
             };
@@ -336,8 +340,6 @@ pub fn plan_provisioning(
                     .insert(c_key, (dedup_key.clone(), c_norm.clone()));
             }
             if course_set.insert(c_norm) {
-                let course_type =
-                    resolve_planned_course_type(group_type, category, &raw_course.course_type);
                 plan.new_subjects[idx].courses.push(PlannedCourse {
                     name: course_name,
                     course_type,
@@ -348,50 +350,55 @@ pub fn plan_provisioning(
 
     // Courses attached explicitly to existing subjects (or newly planned ones).
     for attached in &raw.new_courses {
-        let Some(course_name) = clean_display_name(&attached.name, COURSE_NAME_MAX_CHARS) else {
-            continue;
-        };
-        let c_norm = course_name.as_str().to_lowercase();
         let c_key = attached.key.trim().to_ascii_lowercase();
         let target_key = attached.subject_key.trim().to_ascii_lowercase();
 
         if let Some(existing) = existing_by_key.get(&target_key) {
             let dedup_key = subject_dedup_key(&existing.name);
+            let course_type =
+                resolve_planned_course_type(group_type, existing.category, &attached.course_type);
+            let course_set = seen_courses.entry(dedup_key.clone()).or_default();
+            let Some(course_name) =
+                normalize_planned_course_name(&attached.name, course_type, course_set)
+            else {
+                continue;
+            };
+            let c_norm = course_name.as_str().to_lowercase();
             if !c_key.is_empty() {
                 plan.course_key_names
-                    .insert(c_key, (dedup_key.clone(), c_norm.clone()));
+                    .insert(c_key, (dedup_key, c_norm.clone()));
             }
-            let course_set = seen_courses.entry(dedup_key).or_default();
             if course_set.len() < MAX_NEW_COURSES_PER_SUBJECT && course_set.insert(c_norm) {
-                let course_type = resolve_planned_course_type(
-                    group_type,
-                    existing.category,
-                    &attached.course_type,
-                );
                 plan.courses_for_existing.push(PlannedExistingCourse {
                     subject_id: existing.id,
                     name: course_name,
                     course_type,
                 });
             }
-        } else if let Some(dedup_key) = plan.subject_key_names.get(&target_key).cloned() {
+        } else if let Some(dedup_key) = plan.subject_key_names.get(&target_key).cloned()
+            && let Some(&idx) = planned_index.get(&dedup_key)
+        {
+            let category = plan.new_subjects[idx].category;
+            let course_type =
+                resolve_planned_course_type(group_type, category, &attached.course_type);
+            let course_set = seen_courses.entry(dedup_key.clone()).or_default();
+            let Some(course_name) =
+                normalize_planned_course_name(&attached.name, course_type, course_set)
+            else {
+                continue;
+            };
+            let c_norm = course_name.as_str().to_lowercase();
             if !c_key.is_empty() {
                 plan.course_key_names
-                    .insert(c_key, (dedup_key.clone(), c_norm.clone()));
+                    .insert(c_key, (dedup_key, c_norm.clone()));
             }
-            if let Some(&idx) = planned_index.get(&dedup_key) {
-                let category = plan.new_subjects[idx].category;
-                let course_set = seen_courses.entry(dedup_key).or_default();
-                if plan.new_subjects[idx].courses.len() < MAX_NEW_COURSES_PER_SUBJECT
-                    && course_set.insert(c_norm)
-                {
-                    let course_type =
-                        resolve_planned_course_type(group_type, category, &attached.course_type);
-                    plan.new_subjects[idx].courses.push(PlannedCourse {
-                        name: course_name,
-                        course_type,
-                    });
-                }
+            if plan.new_subjects[idx].courses.len() < MAX_NEW_COURSES_PER_SUBJECT
+                && course_set.insert(c_norm)
+            {
+                plan.new_subjects[idx].courses.push(PlannedCourse {
+                    name: course_name,
+                    course_type,
+                });
             }
         }
     }
@@ -864,7 +871,11 @@ fn build_prompt(
             );
             let _ = writeln!(
                 out,
-                "- For Abitur groups, whenever the timetable identifies distinct courses for a subject (such as GK1, LK2, teacher initials/names, or course codes), define each distinct course under that subject's `courses` (or in `new_courses` for existing subjects) with keys `new_c0`, `new_c1`, ... and `course_type`: `lk` (Leistungskurs), `gk` (Grundkurs), or `zk` (Zusatzkurs). Put a clean course name (e.g. 'LK1', 'GK2', 'Herr Müller') without duplicating the subject name if unnecessary."
+                "- For Abitur groups, whenever the timetable identifies distinct courses for a subject (such as GK1, LK2, teacher initials/names, or course codes), define each distinct course under that subject's `courses` (or in `new_courses` for existing subjects) with keys `new_c0`, `new_c1`, ... and `course_type`: `lk` (Leistungskurs), `gk` (Grundkurs), or `zk` (Zusatzkurs)."
+            );
+            let _ = writeln!(
+                out,
+                "- COURSE NAMES WITHOUT DUPLICATING TYPE OR SUBJECT: The app automatically displays `course_type` alongside each course name. NEVER include the course type (`GK`, `LK`, `ZK`, `Grundkurs`, `Leistungskurs`, `Zusatzkurs`) or the subject name inside `name` when `course_type` is already set. Examples: 'Herr Müller GK' -> `name: \"Herr Müller\"`, `course_type: \"gk\"` (NOT \"Herr Müller GK\"); 'Schmidt (LK)' -> `name: \"Schmidt\"`, `course_type: \"lk\"`; 'M-GK2' or 'GK2' -> `name: \"2\"`, `course_type: \"gk\"` (NOT \"GK2\"). If the timetable only shows the type with no teacher or number (e.g. just 'LK'), use `name: \"1\"` with `course_type: \"lk\"`."
             );
         }
     }
@@ -1085,6 +1096,115 @@ fn clean_display_name(raw: &str, max_chars: usize) -> Option<DisplayName> {
         .take(max_chars)
         .collect();
     DisplayName::parse(&cleaned, max_chars, "name").ok()
+}
+
+/// Cleans a planned course name and strips a redundant course-type label when
+/// `course_type` already records it, unless the unstripped name matches an
+/// existing course on the subject.
+fn normalize_planned_course_name(
+    raw_name: &str,
+    course_type: Option<CourseType>,
+    existing_courses: &HashSet<String>,
+) -> Option<DisplayName> {
+    let raw_display = clean_display_name(raw_name, COURSE_NAME_MAX_CHARS)?;
+    if existing_courses.contains(&raw_display.as_str().to_lowercase()) {
+        return Some(raw_display);
+    }
+    let stripped = strip_redundant_course_type(raw_display.as_str(), course_type);
+    clean_display_name(&stripped, COURSE_NAME_MAX_CHARS).or(Some(raw_display))
+}
+
+/// Strips the course type label (e.g. `GK`, `Grundkurs`, `(GK)`) from a course
+/// name when the course already carries that `course_type`, so the UI does not
+/// render duplicates like `Müller GK (GK)`. Returns the original trimmed name
+/// if stripping would leave nothing.
+fn strip_redundant_course_type(name: &str, course_type: Option<CourseType>) -> String {
+    let trimmed = name.trim();
+    let Some(ct) = course_type else {
+        return trimmed.to_owned();
+    };
+
+    let (abbr, full) = match ct {
+        CourseType::Gk => ("gk", "grundkurs"),
+        CourseType::Lk => ("lk", "leistungskurs"),
+        CourseType::Zk => ("zk", "zusatzkurs"),
+    };
+
+    let is_type_word = |token: &str| {
+        let lower = token
+            .trim_matches(|c: char| {
+                matches!(c, '(' | ')' | '[' | ']' | ',' | ';' | ':' | '-' | '–' | '/')
+            })
+            .to_ascii_lowercase();
+        lower == abbr || lower == full
+    };
+
+    let mut parts: Vec<String> = Vec::new();
+    for raw_token in trimmed.split_whitespace() {
+        if is_type_word(raw_token) {
+            continue;
+        }
+        let unbracketed = raw_token.trim_matches(|c: char| matches!(c, '(' | ')' | '[' | ']'));
+        let lower = unbracketed.to_ascii_lowercase();
+        if let Some(rest) = lower.strip_prefix(abbr)
+            && !rest.is_empty()
+            && rest.chars().all(|c| c.is_ascii_digit())
+        {
+            parts.push(rest.to_owned());
+            continue;
+        }
+
+        let mut stripped_affix: Option<&str> = None;
+        for sep in ['-', '–', '/'] {
+            if let Some((head, tail)) = raw_token.rsplit_once(sep)
+                && !head.is_empty()
+                && is_type_word(tail)
+            {
+                stripped_affix = Some(head);
+                break;
+            }
+            if let Some((head, tail)) = raw_token.split_once(sep)
+                && !tail.is_empty()
+                && is_type_word(head)
+            {
+                stripped_affix = Some(tail);
+                break;
+            }
+        }
+        if let Some(kept) = stripped_affix {
+            parts.push(kept.to_owned());
+        } else {
+            parts.push(raw_token.to_owned());
+        }
+    }
+
+    let is_sep = |p: &String| {
+        p.chars()
+            .all(|c| matches!(c, '-' | '–' | '/' | ':' | ',' | '|'))
+    };
+    while parts.first().is_some_and(is_sep) {
+        parts.remove(0);
+    }
+    while parts.last().is_some_and(is_sep) {
+        parts.pop();
+    }
+
+    let joined = parts.join(" ");
+    let mut cleaned = joined
+        .trim_matches(|c: char| c.is_whitespace() || matches!(c, '-' | '–' | '/' | ':' | ','))
+        .trim();
+    if cleaned.starts_with('(') && !cleaned.contains(')') {
+        cleaned = cleaned.trim_start_matches('(').trim();
+    }
+    if cleaned.ends_with(')') && !cleaned.contains('(') {
+        cleaned = cleaned.trim_end_matches(')').trim();
+    }
+
+    if cleaned.is_empty() {
+        trimmed.to_owned()
+    } else {
+        cleaned.to_owned()
+    }
 }
 
 fn subject_dedup_key(name: &str) -> String {
@@ -1407,8 +1527,59 @@ mod tests {
 
         assert_eq!(plan.courses_for_existing.len(), 1);
         assert_eq!(plan.courses_for_existing[0].subject_id, math_id);
-        assert_eq!(plan.courses_for_existing[0].name.as_str(), "GK2");
+        assert_eq!(plan.courses_for_existing[0].name.as_str(), "2");
         assert!(plan.dalton_subject_keys.contains("new_s3"));
+    }
+
+    #[test]
+    fn strips_redundant_course_type_from_course_names() {
+        assert_eq!(
+            strip_redundant_course_type("Müller GK", Some(CourseType::Gk)),
+            "Müller"
+        );
+        assert_eq!(
+            strip_redundant_course_type("Herr Müller (GK)", Some(CourseType::Gk)),
+            "Herr Müller"
+        );
+        assert_eq!(
+            strip_redundant_course_type("GK Müller", Some(CourseType::Gk)),
+            "Müller"
+        );
+        assert_eq!(
+            strip_redundant_course_type("Müller - Grundkurs", Some(CourseType::Gk)),
+            "Müller"
+        );
+        assert_eq!(
+            strip_redundant_course_type("Schmidt-LK", Some(CourseType::Lk)),
+            "Schmidt"
+        );
+        assert_eq!(
+            strip_redundant_course_type("GK2", Some(CourseType::Gk)),
+            "2"
+        );
+        assert_eq!(
+            strip_redundant_course_type("LK 1", Some(CourseType::Lk)),
+            "1"
+        );
+        assert_eq!(
+            strip_redundant_course_type("(GK 1)", Some(CourseType::Gk)),
+            "1"
+        );
+        // Never corrupt words that happen to contain the letters `lk`/`gk`/`zk`.
+        assert_eq!(
+            strip_redundant_course_type("Schalk", Some(CourseType::Lk)),
+            "Schalk"
+        );
+        // Never strip a different course type or return an empty string.
+        assert_eq!(
+            strip_redundant_course_type("Müller LK", Some(CourseType::Gk)),
+            "Müller LK"
+        );
+        assert_eq!(
+            strip_redundant_course_type("GK", Some(CourseType::Gk)),
+            "GK"
+        );
+        assert_eq!(strip_redundant_course_type("Müller GK", None), "Müller GK");
     }
 
     #[test]
@@ -1521,7 +1692,7 @@ mod tests {
             is_dalton: false,
             courses: vec![CourseDto {
                 id: course_id,
-                name: "LK1".to_owned(),
+                name: "1".to_owned(),
                 course_type: Some(CourseType::Lk),
             }],
         }];

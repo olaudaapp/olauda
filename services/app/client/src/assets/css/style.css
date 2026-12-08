@@ -264,7 +264,7 @@
     --color-surface: var(--color-charcoal);
     --color-surface-highlight: var(--color-charcoal-highlight);
 
-    --color-glass: oklch(0.6 0 0 / 25%);
+    --color-glass: oklch(0.4 0 0 / 50%);
     --color-frost: oklch(0.35 0 0 / 60%);
 
     --color-ghost-border: var(--color-mist);

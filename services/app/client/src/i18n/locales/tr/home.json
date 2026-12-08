@@ -18,7 +18,7 @@
       "description": "Yanıtın bu ders saatinde olan herkese yardımcı olur.",
       "add_prompt": {
         "title": "Şimdi eklensin mi?",
-        "description": "Yanıtın kaydedildi."
+        "description": "Daha sonra da ekleyebilirsin."
       },
       "actions": {
         "no": "Hayır",

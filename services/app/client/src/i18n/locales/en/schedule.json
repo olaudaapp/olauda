@@ -3,6 +3,7 @@
   "short_title": "Schedule",
   "description": "Your lessons and schedule changes",
   "period": "Period {slot}",
+  "double_period": "Periods {first}/{last}",
   "periods": "Periods {first}–{last}",
   "minutes": "{minutes} min",
   "break": "{minutes} min break",

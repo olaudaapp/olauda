@@ -96,7 +96,9 @@ const roomChanged = computed(
 );
 
 const showsRoom = computed(
-  () => Boolean(props.lesson.room) || roomChanged.value,
+  () =>
+    !props.lesson.cancelled &&
+    (Boolean(props.lesson.room) || roomChanged.value),
 );
 </script>
 
@@ -178,18 +180,22 @@ const showsRoom = computed(
       </div>
 
       <div
-        v-if="lesson.cancelled"
-        class="text-danger font-bold text-base group-[.highlight-active]:text-danger!"
-      >
-        {{ t('schedule.cancelled') }}
-      </div>
-
-      <div
-        v-if="showsRoom || periodLabel || (isSelected && singleSelect)"
+        v-if="
+          lesson.cancelled ||
+          showsRoom ||
+          periodLabel ||
+          (isSelected && singleSelect)
+        "
         class="flex justify-between text-sm"
         :class="mutedText"
       >
-        <span v-if="showsRoom" class="inline-flex gap-1 items-center">
+        <span
+          v-if="lesson.cancelled"
+          class="text-danger font-semibold group-[.highlight-active]:text-danger!"
+        >
+          {{ t('schedule.cancelled') }}
+        </span>
+        <span v-else-if="showsRoom" class="inline-flex gap-1 items-center">
           <template v-if="roomChanged">
             <span class="line-through font-normal mr-1" :class="mutedText">
               {{ shownOriginal?.room }}

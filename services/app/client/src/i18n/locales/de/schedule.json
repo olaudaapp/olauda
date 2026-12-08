@@ -3,6 +3,7 @@
   "short_title": "Plan",
   "description": "Deine Stunden und Planänderungen",
   "period": "{slot}. Stunde",
+  "double_period": "{first}./{last}. Stunde",
   "periods": "{first}.–{last}. Stunde",
   "minutes": "{minutes} Min.",
   "break": "{minutes} Min. Pause",
