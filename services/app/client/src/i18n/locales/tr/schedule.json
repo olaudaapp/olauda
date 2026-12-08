@@ -160,13 +160,15 @@
     "delete_change": "Değişiklik silinemedi.",
     "import_image": "Görseldeki ders programı okunamadı.",
     "import_unsupported": "Ders programının bir görselini seç.",
-    "import_unavailable": "Görselden içe aktarma şu anda kullanılamıyor."
+    "import_unavailable": "Görselden içe aktarma şu anda kullanılamıyor.",
+    "import_rate_limited": "Ders programı içe aktarma sınırına ulaştın. Daha sonra tekrar dene."
   },
   "import": {
     "reading": "Görseldeki ders programı okunuyor",
     "empty": "Görselden hiçbir ders saati eşleştirilemedi.",
     "unmatched_only": "Görseldeki hiçbir ders grubun dersleriyle eşleşmedi: {subjects}.",
     "loaded": "Düzenleyiciye {count} ders saati yüklendi. | Düzenleyiciye {count} ders saati yüklendi.",
+    "loaded_with_subjects": "Düzenleyiciye {count} ders saati ve yeni dersler yüklendi. | Düzenleyiciye {count} ders saati ve yeni dersler yüklendi.",
     "loaded_with_unmatched": "{count} ders saati yüklendi. Eşleşmeyen dersler: {subjects}. | {count} ders saati yüklendi. Eşleşmeyen dersler: {subjects}.",
     "confirm_replace": {
       "title": "Mevcut ders programı değiştirilsin mi?",

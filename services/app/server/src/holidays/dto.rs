@@ -98,6 +98,14 @@ pub struct HolidayRegionDto {
     pub group: Option<String>,
 }
 
+/// The holiday region inferred from the caller's location; `None` when
+/// GeoIP is unavailable or the country is not in OpenHolidays.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DetectedHolidayRegionDto {
+    pub region: Option<HolidayRegionDto>,
+}
+
 impl From<&HolidayRegion> for HolidayRegionDto {
     fn from(region: &HolidayRegion) -> Self {
         Self {

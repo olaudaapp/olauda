@@ -1,15 +1,22 @@
-use super::dto::{HolidayAreasDto, HolidayCountryDto, HolidayDto, HolidayRegionDto};
+use super::dto::{
+    DetectedHolidayRegionDto, HolidayAreasDto, HolidayCountryDto, HolidayDto, HolidayRegionDto,
+};
 use crate::{
-    common::open_holidays::{HolidayRegion, OpenHolidays, OpenHolidaysError},
+    common::{
+        geoip::{GeoIpClient, GeoIpLocation},
+        open_holidays::{Areas, HolidayRegion, OpenHolidays, OpenHolidaysError, Subdivision},
+    },
     error::{AppError, AppResult, ErrorCode},
     state::AppState,
 };
 use sqlx::PgPool;
+use std::net::IpAddr;
 use uuid::Uuid;
 
 pub struct HolidayService {
     db: PgPool,
     open_holidays: OpenHolidays,
+    geoip: GeoIpClient,
 }
 
 impl From<OpenHolidaysError> for AppError {
@@ -32,6 +39,7 @@ impl HolidayService {
         Self {
             db: s.db.clone(),
             open_holidays: s.holidays.clone(),
+            geoip: s.geoip.clone(),
         }
     }
 
@@ -47,6 +55,48 @@ impl HolidayService {
             subdivisions: areas.subdivisions.iter().map(Into::into).collect(),
             groups: areas.groups.iter().map(Into::into).collect(),
         })
+    }
+
+    /// Best-effort holiday region for `ip`, checked against OpenHolidays so
+    /// clients only receive valid choices. Returns `None` on any lookup error.
+    pub async fn detect_region(&self, ip: Option<IpAddr>) -> DetectedHolidayRegionDto {
+        let Some(ip) = ip else {
+            return DetectedHolidayRegionDto { region: None };
+        };
+        let Some(location) = self.geoip.lookup(ip).await else {
+            return DetectedHolidayRegionDto { region: None };
+        };
+        let Some(country_code) = location
+            .country_code
+            .as_deref()
+            .map(str::trim)
+            .filter(|c| !c.is_empty())
+        else {
+            return DetectedHolidayRegionDto { region: None };
+        };
+
+        let Ok(countries) = self.open_holidays.countries().await else {
+            return DetectedHolidayRegionDto { region: None };
+        };
+        let Some(country) = countries
+            .iter()
+            .find(|c| c.code.eq_ignore_ascii_case(country_code))
+        else {
+            return DetectedHolidayRegionDto { region: None };
+        };
+
+        let subdivision = match self.open_holidays.areas(&country.code).await {
+            Ok(areas) => match_geoip_subdivision(&country.code, &areas, &location),
+            Err(_) => None,
+        };
+
+        DetectedHolidayRegionDto {
+            region: Some(HolidayRegionDto {
+                country: country.code.clone(),
+                subdivision,
+                group: None,
+            }),
+        }
     }
 
     /// The region, once OpenHolidays confirms it knows each of its places.
@@ -108,5 +158,172 @@ impl HolidayService {
                 name: (&holiday.name).into(),
             })
             .collect())
+    }
+}
+
+/// Finds the deepest OpenHolidays subdivision matching a GeoIP response.
+fn match_geoip_subdivision(
+    country: &str,
+    areas: &Areas,
+    location: &GeoIpLocation,
+) -> Option<String> {
+    if areas.subdivisions.is_empty() {
+        return None;
+    }
+
+    // Try deepest ISO 3166-2 prefix first (e.g. `DE-BY-AU`, then `DE-BY`).
+    let mut matched: Option<&Subdivision> = None;
+    for depth in (1..=location.subdivisions.len()).rev() {
+        let candidate = format!("{country}-{}", location.subdivisions[..depth].join("-"));
+        if let Some(sub) = find_subdivision_by_code(&areas.subdivisions, &candidate) {
+            matched = Some(sub);
+            break;
+        }
+    }
+
+    // Fall back to matching the primary subdivision name when MaxMind's ISO
+    // code differs from OpenHolidays' coding.
+    if matched.is_none()
+        && let Some(name) = location
+            .subdivision
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+    {
+        matched = find_subdivision_by_name(&areas.subdivisions, name);
+    }
+
+    let sub = matched?;
+
+    // Narrow down to a matching child town/district if the city names one.
+    if !sub.children.is_empty()
+        && let Some(city) = location
+            .city
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        && let Some(child) = find_subdivision_by_name(&sub.children, city)
+    {
+        return Some(child.code.clone());
+    }
+
+    Some(sub.code.clone())
+}
+
+fn find_subdivision_by_code<'a>(
+    subdivisions: &'a [Subdivision],
+    code: &str,
+) -> Option<&'a Subdivision> {
+    for sub in subdivisions {
+        if sub.code.eq_ignore_ascii_case(code) {
+            return Some(sub);
+        }
+        if let Some(found) = find_subdivision_by_code(&sub.children, code) {
+            return Some(found);
+        }
+    }
+    None
+}
+
+fn find_subdivision_by_name<'a>(
+    subdivisions: &'a [Subdivision],
+    name: &str,
+) -> Option<&'a Subdivision> {
+    let target = name.to_lowercase();
+    for sub in subdivisions {
+        if sub.name.en.to_lowercase() == target || sub.name.de.to_lowercase() == target {
+            return Some(sub);
+        }
+        if let Some(found) = find_subdivision_by_name(&sub.children, name) {
+            return Some(found);
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::common::open_holidays::LocalizedName;
+
+    fn loc_name(de: &str, en: &str) -> LocalizedName {
+        LocalizedName {
+            de: de.to_owned(),
+            en: en.to_owned(),
+            es: en.to_owned(),
+            fr: en.to_owned(),
+            tr: en.to_owned(),
+        }
+    }
+
+    fn german_areas() -> Areas {
+        Areas {
+            subdivisions: vec![
+                Subdivision {
+                    code: "DE-NW".to_owned(),
+                    name: loc_name("Nordrhein-Westfalen", "North Rhine-Westphalia"),
+                    category: None,
+                    children: Vec::new(),
+                },
+                Subdivision {
+                    code: "DE-BY".to_owned(),
+                    name: loc_name("Bayern", "Bavaria"),
+                    category: None,
+                    children: vec![Subdivision {
+                        code: "DE-BY-AU".to_owned(),
+                        name: loc_name("Augsburg", "Augsburg"),
+                        category: None,
+                        children: Vec::new(),
+                    }],
+                },
+            ],
+            groups: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn matches_subdivision_by_iso_code_and_narrows_by_city() {
+        let areas = german_areas();
+
+        let nrw = GeoIpLocation {
+            country_code: Some("DE".to_owned()),
+            subdivision: Some("North Rhine-Westphalia".to_owned()),
+            subdivisions: vec!["NW".to_owned()],
+            city: Some("Cologne".to_owned()),
+            is_local: false,
+        };
+        assert_eq!(
+            match_geoip_subdivision("DE", &areas, &nrw).as_deref(),
+            Some("DE-NW")
+        );
+
+        let augsburg = GeoIpLocation {
+            country_code: Some("DE".to_owned()),
+            subdivision: Some("Bavaria".to_owned()),
+            subdivisions: vec!["BY".to_owned()],
+            city: Some("Augsburg".to_owned()),
+            is_local: false,
+        };
+        assert_eq!(
+            match_geoip_subdivision("DE", &areas, &augsburg).as_deref(),
+            Some("DE-BY-AU")
+        );
+    }
+
+    #[test]
+    fn falls_back_to_subdivision_name_when_iso_code_is_missing() {
+        let areas = german_areas();
+
+        let bavaria = GeoIpLocation {
+            country_code: Some("DE".to_owned()),
+            subdivision: Some("Bavaria".to_owned()),
+            subdivisions: Vec::new(),
+            city: Some("Munich".to_owned()),
+            is_local: false,
+        };
+        assert_eq!(
+            match_geoip_subdivision("DE", &areas, &bavaria).as_deref(),
+            Some("DE-BY")
+        );
     }
 }

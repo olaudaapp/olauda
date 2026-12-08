@@ -15,6 +15,7 @@ use crate::{
     notes::attachments::NOTE_ATTACHMENT_QUOTA,
     require_permission,
     state::AppState,
+    user::standing::is_superadmin,
 };
 use axum::{
     Json,
@@ -40,7 +41,7 @@ pub async fn upload_attachment(
     let file = ReceivedFile::read(multipart).await?;
 
     let upload = AssetService::from_state(&s)
-        .upload_attachment(tc.tenant_id, tc.user.user_id, file)
+        .upload_attachment(tc.tenant_id, tc.user.user_id, tc.is_superadmin, file)
         .await?;
 
     Ok((StatusCode::CREATED, Json(upload)))
@@ -85,8 +86,9 @@ pub async fn upload_group_avatar(
 ) -> AppResult<(StatusCode, Json<GroupAvatarUploadDto>)> {
     let file = ReceivedFile::read(multipart).await?;
 
+    let exempt_from_quota = is_superadmin(&s.db, user.user_id).await?;
     let upload = AssetService::from_state(&s)
-        .upload_group_avatar(user.user_id, file)
+        .upload_group_avatar(user.user_id, exempt_from_quota, file)
         .await?;
 
     Ok((StatusCode::CREATED, Json(upload)))

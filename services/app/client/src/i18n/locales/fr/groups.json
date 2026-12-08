@@ -26,8 +26,43 @@
   },
   "create": {
     "title": "Nouveau groupe",
-    "settings": "Paramètres",
-    "dalton": "Heures Dalton"
+    "dalton": "Heures Dalton",
+    "progress": "Étape {current} sur {total}",
+    "region_step": {
+      "title": "Région et options",
+      "description": "L’emploi du temps ignore les jours fériés et vacances scolaires de ce lieu.",
+      "detected": "Sélectionnée automatiquement selon ta position."
+    },
+    "schedule_step": {
+      "title": "Configurer l’emploi du temps",
+      "description": "Le groupe est prêt. Configure ses matières et son emploi du temps maintenant, ou passe cette étape.",
+      "recommended": "Recommandé",
+      "photo": {
+        "title": "Importer depuis une photo",
+        "description": "Importe une photo ou une capture de l’emploi du temps. Les matières, horaires, pauses et heures de cours sont créés automatiquement."
+      },
+      "manual": {
+        "title": "Configurer manuellement",
+        "description": "Ajoute des matières et construis l’emploi du temps toi-même dans les paramètres du groupe."
+      },
+      "analyzing": {
+        "title": "Lecture de l’emploi du temps",
+        "description": "Création des matières, horaires et heures de cours depuis l’image."
+      },
+      "summary": {
+        "title": "Emploi du temps prêt",
+        "description": "Tu peux ajouter d’autres matières ou modifier l’emploi du temps à tout moment dans les paramètres du groupe.",
+        "lessons_count": "{count} heure | {count} heures",
+        "subjects_count": "{count} matière | {count} matières",
+        "periods_count": "{count} heure | {count} heures",
+        "breaks_count": "{count} pause | {count} pauses"
+      },
+      "actions": {
+        "edit_subjects": "Modifier les matières",
+        "edit_schedule": "Modifier l’emploi du temps",
+        "open_group": "Ouvrir le groupe"
+      }
+    }
   },
   "picture": {
     "crop": {

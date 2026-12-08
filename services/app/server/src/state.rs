@@ -1,13 +1,15 @@
 use crate::{
     agents::limits::AgentLimits,
     common::{
-        cloudinary::Cloudinary, email::EmailService, gemini::Gemini, gotenberg::Gotenberg,
-        hetzner::HetznerCloud, open_holidays::OpenHolidays, sealed::SealingKey, wakeup::Wakeup,
+        cloudinary::Cloudinary, email::EmailService, gemini::Gemini, geoip::GeoIpClient,
+        gotenberg::Gotenberg, hetzner::HetznerCloud, open_holidays::OpenHolidays,
+        sealed::SealingKey, wakeup::Wakeup,
     },
     config::Config,
     identity::{client::AuthServerClient, keys::AuthServerKeys},
-    items::solvable::SolvabilityChecks,
+    items::{limits::SolutionLimits, solvable::SolvabilityChecks},
     realtime::hub::Hub,
+    schedule::limits::ScheduleImportLimits,
 };
 use anyhow::Context;
 use reqwest::Client;
@@ -24,6 +26,8 @@ pub struct AppState {
     pub config: Arc<Config>,
     pub cloudinary: Cloudinary,
     pub gemini: Gemini,
+    /// Looks up a visitor's location to preselect a new group's holiday region.
+    pub geoip: GeoIpClient,
     /// Assignment solvability checks running in the background.
     pub solvability: SolvabilityChecks,
     pub gotenberg: Gotenberg,
@@ -45,6 +49,10 @@ pub struct AppState {
     pub event_broker: redis::Client,
     /// How fast AI assistants may act for their users.
     pub agent_limits: AgentLimits,
+    /// Heavy rate limits for non-superadmin AI timetable image imports.
+    pub schedule_import_limits: ScheduleImportLimits,
+    /// Lenient rate limits for non-superadmin AI assignment solution generation.
+    pub solution_limits: SolutionLimits,
 }
 
 impl AppState {
@@ -60,6 +68,7 @@ impl AppState {
             &config.gemini_api_key,
             &config.gemini_generation_api_key,
         );
+        let geoip = GeoIpClient::new(http.clone(), config.geoip_url.clone());
         let gotenberg = Gotenberg::new(http.clone(), &config.gotenberg_url);
         let hetzner = HetznerCloud::new(http.clone(), &config.hetzner);
         let holidays = OpenHolidays::new(http.clone(), db.clone());
@@ -83,6 +92,7 @@ impl AppState {
             config: Arc::new(config),
             cloudinary,
             gemini,
+            geoip,
             solvability,
             gotenberg,
             conversions: Wakeup::default(),
@@ -96,6 +106,8 @@ impl AppState {
             realtime: Hub::default(),
             event_broker,
             agent_limits: AgentLimits::default(),
+            schedule_import_limits: ScheduleImportLimits::default(),
+            solution_limits: SolutionLimits::default(),
         })
     }
 }

@@ -160,13 +160,15 @@
     "delete_change": "Impossible de supprimer le changement.",
     "import_image": "Impossible de lire l’emploi du temps depuis l’image.",
     "import_unsupported": "Sélectionne une image de l’emploi du temps.",
-    "import_unavailable": "L’import depuis une image n’est pas disponible pour le moment."
+    "import_unavailable": "L’import depuis une image n’est pas disponible pour le moment.",
+    "import_rate_limited": "Tu as atteint la limite d’imports d’emploi du temps. Réessaie plus tard."
   },
   "import": {
     "reading": "Lecture de l’emploi du temps",
     "empty": "Aucune heure de cours n’a pu être associée à partir de l’image.",
     "unmatched_only": "Aucune matière de l’image ne correspond aux matières du groupe : {subjects}.",
     "loaded": "{count} heure de cours chargée dans l’éditeur. | {count} heures de cours chargées dans l’éditeur.",
+    "loaded_with_subjects": "{count} heure de cours et de nouvelles matières chargées dans l’éditeur. | {count} heures de cours et de nouvelles matières chargées dans l’éditeur.",
     "loaded_with_unmatched": "{count} heure chargée. Matières non associées : {subjects}. | {count} heures chargées. Matières non associées : {subjects}.",
     "confirm_replace": {
       "title": "Remplacer l’emploi du temps actuel ?",

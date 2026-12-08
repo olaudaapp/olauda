@@ -94,6 +94,10 @@ pub enum AppError {
     #[error("The upload is invalid, expired or already in use.")]
     UploadUnavailable,
 
+    /// The caller hit a per-action rate limit (such as paid AI generation).
+    #[error("Too many requests. Please try again later.")]
+    RateLimited { retry_after: chrono::TimeDelta },
+
     /// The caller has uploaded as much as their quota allows for now.
     #[error("Too many files uploaded. Please try again later.")]
     UploadQuotaExceeded { retry_after: chrono::TimeDelta },
@@ -264,6 +268,13 @@ impl IntoResponse for AppError {
             }
             AppError::UploadUnavailable => {
                 coded(StatusCode::CONFLICT, ErrorCode::UploadUnavailable)
+            }
+            AppError::RateLimited { retry_after } => {
+                return too_many_requests(
+                    message,
+                    ErrorCode::RateLimited,
+                    whole_seconds(retry_after),
+                );
             }
             AppError::UploadQuotaExceeded { retry_after } => {
                 return too_many_requests(

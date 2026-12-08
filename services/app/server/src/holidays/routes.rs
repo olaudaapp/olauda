@@ -6,6 +6,7 @@ pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(get_countries))
         .routes(routes!(get_areas))
+        .routes(routes!(detect_region))
 }
 
 /// Mounted under `/groups/{group_id}` behind the tenant middleware.

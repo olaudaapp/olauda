@@ -4,6 +4,7 @@ pub mod dto;
 mod duplicates;
 mod exam_conflicts;
 pub mod handlers;
+pub mod limits;
 pub mod routes;
 pub mod service;
 pub mod solution;

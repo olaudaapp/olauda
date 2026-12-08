@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { Plus } from '@lucide/vue';
 import type {
   Lesson,
+  ScheduleConfig,
   ScheduleLayout,
   ScheduleSubject,
 } from '@/modules/schedule/types';
@@ -24,22 +25,32 @@ import {
 import ScheduleGrid from '@/modules/schedule/components/ScheduleGrid.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
 
-const { days, scheduleConfig, getDisplayName } = useScheduleDisplay();
+const {
+  days,
+  scheduleConfig: displayScheduleConfig,
+  getDisplayName,
+} = useScheduleDisplay();
 
 const props = withDefaults(
   defineProps<{
     lessons: Lesson[];
     subjects?: ScheduleSubject[];
+    scheduleConfig?: ScheduleConfig;
     selectedLessonIds?: ReadonlySet<string>;
     isEditable?: boolean;
     individualCourses?: boolean;
   }>(),
   {
     subjects: undefined,
+    scheduleConfig: undefined,
     selectedLessonIds: undefined,
     isEditable: false,
     individualCourses: false,
   },
+);
+
+const activeScheduleConfig = computed(
+  () => props.scheduleConfig ?? displayScheduleConfig.value,
 );
 
 const emit = defineEmits<{
@@ -49,14 +60,16 @@ const emit = defineEmits<{
   (e: 'contextmenu-lesson', lesson: Lesson, event: UIEvent): void;
 }>();
 
-const layout = computed(() => buildScheduleLayout(scheduleConfig.value, days));
+const layout = computed(() =>
+  buildScheduleLayout(activeScheduleConfig.value, days),
+);
 
 const dayLayouts = computed(
   () =>
     new Map(
       days.map((day) => [
         day,
-        buildScheduleLayout(scheduleConfig.value, [day]),
+        buildScheduleLayout(activeScheduleConfig.value, [day]),
       ]),
     ),
 );

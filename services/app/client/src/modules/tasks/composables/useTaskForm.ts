@@ -42,6 +42,7 @@ import {
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
 import { ApiError, apiErrorCode, apiErrorMessage } from '@/api/errors';
+import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 
@@ -66,6 +67,7 @@ export function useTaskForm(
   const te = (key: string) => i18n.te(key);
 
   const { findGroup, userGroups } = useGroups();
+  const userStore = useUserStore();
   const groupId = ref(initialGroupId);
   const subjectSource = useGroupSubjects(groupId);
   const { enrolledCourseForSubjectId, userSubjectsFirst } = useEnrolledCourses(
@@ -172,6 +174,7 @@ export function useTaskForm(
 
   /** Switching a new task to a category with a smaller quota can leave too many files. */
   const fileQuotaError = computed(() => {
+    if (userStore.isSuperadmin) return '';
     const max = uploadLimits.value?.attachmentsPerTask.find(
       (quota) => quota.category === activeCategory.value,
     )?.perUploader;
@@ -379,8 +382,14 @@ export function useTaskForm(
   }
 
   const initialDueKey = initial ? isoDateOnlyFromIso(initial.dueDate) : null;
-  const minDateKey = isoDateOnlyFromIso(minDate.toISOString());
-  const maxDateKey = isoDateOnlyFromIso(maxDate.toISOString());
+  const minDateLimitKey = isoDateOnlyFromIso(minDate.toISOString());
+  const maxDateLimitKey = isoDateOnlyFromIso(maxDate.toISOString());
+  const minDateKey = computed(() =>
+    userStore.isSuperadmin ? undefined : minDateLimitKey,
+  );
+  const maxDateKey = computed(() =>
+    userStore.isSuperadmin ? undefined : maxDateLimitKey,
+  );
 
   /** The subject's lessons tell when the task is likely due; a typed name has none. */
   const timingSubject = computed(() =>
@@ -526,7 +535,8 @@ export function useTaskForm(
     selectedDate.setHours(23, 59, 0, 0);
 
     // Old tasks stay editable: the allowed range only applies to a new date.
-    if (!dueDateUnchanged.value) {
+    // Superadmins can backdate or schedule tasks freely.
+    if (!dueDateUnchanged.value && !userStore.isSuperadmin) {
       if (selectedDate < minDate) {
         dueDateError.value =
           activeCategory.value === 'exam'
@@ -547,7 +557,7 @@ export function useTaskForm(
       if (due.latest < due.earliest) {
         latestDateError.value = t('tasks.errors.latest_date_too_early');
         hasValidationErrors = true;
-      } else if (due.latest > maxDateKey) {
+      } else if (!userStore.isSuperadmin && due.latest > maxDateLimitKey) {
         latestDateError.value = t('tasks.errors.date_too_late');
         hasValidationErrors = true;
       }

@@ -1,5 +1,5 @@
 //! Client for Google's Gemini API (`gemini-decision-1` via the Decisions API
-//! and `gemini-4-hydrogen` via the Interactions API).
+//! and `gemini-4-hydrogen` / `gemini-4-neon` via the Interactions API).
 //!
 //! The classifier and text generation each have a key of their own:
 //! `GEMINI_API_KEY` (free tier) for the classifier, `GEMINI_GENERATION_API_KEY`
@@ -18,13 +18,14 @@ use std::{
 
 pub const DECISION_MODEL: &str = "gemini-decision-1";
 pub const HYDROGEN_MODEL: &str = "gemini-4-hydrogen";
+pub const NEON_MODEL: &str = "gemini-4-neon";
 /// Used only when `gemini-4-hydrogen` returns persistent 503 high-demand errors.
 const HYDROGEN_FALLBACK_MODEL: &str = "gemini-3.8-flash";
 
 const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com";
 const INTERACTIONS_API_REVISION: &str = "2026-05-20";
 const DECISION_TIMEOUT: Duration = Duration::from_secs(20);
-const INTERACTION_TIMEOUT: Duration = Duration::from_secs(90);
+const INTERACTION_TIMEOUT: Duration = Duration::from_secs(120);
 /// A streamed interaction sends nothing while the model thinks (a thought step
 /// only ends with its signature), so a stream is bounded by how long it may go
 /// quiet, not by how long the whole answer takes to write.
@@ -143,17 +144,24 @@ impl Gemini {
         Ok(response.json().await?)
     }
 
-    /// Runs a stateless `gemini-4-hydrogen` interaction (`POST /v1beta/interactions`)
+    /// Runs a stateless interaction (`POST /v1beta/interactions`) with `model`
     /// constrained to a JSON Schema and parses the resulting model output.
     pub async fn interact_json<T: DeserializeOwned>(
         &self,
+        model: &'static str,
         input: Vec<InputContent>,
         system_instruction: Option<&str>,
         thinking_level: Option<&str>,
         schema: serde_json::Value,
     ) -> Result<T, GeminiError> {
+        let models: &[&'static str] = if model == NEON_MODEL {
+            &[NEON_MODEL, HYDROGEN_MODEL]
+        } else {
+            &[model, HYDROGEN_FALLBACK_MODEL]
+        };
         let text = self
             .run_interaction(
+                models,
                 input,
                 system_instruction,
                 thinking_level,
@@ -257,6 +265,7 @@ impl Gemini {
 
     async fn run_interaction(
         &self,
+        models: &[&'static str],
         input: Vec<InputContent>,
         system_instruction: Option<&str>,
         thinking_level: Option<&str>,
@@ -274,7 +283,7 @@ impl Gemini {
         let mut last_status = StatusCode::SERVICE_UNAVAILABLE;
         let mut last_body = String::new();
 
-        for model in [HYDROGEN_MODEL, HYDROGEN_FALLBACK_MODEL] {
+        for (index, &model) in models.iter().enumerate() {
             let payload = CreateInteractionRequest {
                 model,
                 input: &input,
@@ -285,7 +294,7 @@ impl Gemini {
                 response_format: response_format.as_ref(),
             };
 
-            let max_attempts = if model == HYDROGEN_MODEL {
+            let max_attempts = if index == 0 {
                 INTERACTION_MAX_ATTEMPTS
             } else {
                 2
@@ -319,10 +328,8 @@ impl Gemini {
                         tokio::time::sleep(INTERACTION_RETRY_DELAY * attempt as u32).await;
                         continue;
                     }
-                    if model == HYDROGEN_MODEL {
-                        tracing::warn!(
-                            "gemini-4-hydrogen returned {status}; falling back to {HYDROGEN_FALLBACK_MODEL}"
-                        );
+                    if let Some(&fallback) = models.get(index + 1) {
+                        tracing::warn!("{model} returned {status}; falling back to {fallback}");
                     }
                     break;
                 }

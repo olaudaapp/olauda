@@ -11,6 +11,7 @@ use uuid::Uuid;
 #[derive(Debug, Clone, Copy)]
 pub struct ContentActor {
     pub user_id: Uuid,
+    pub is_superadmin: bool,
     pub can_edit_others: bool,
     pub can_delete_others: bool,
     pub can_attach_files: bool,
@@ -21,6 +22,7 @@ impl ContentActor {
         tc.ensure_not_muted()?;
         Ok(Self {
             user_id: tc.user.user_id,
+            is_superadmin: tc.is_superadmin,
             can_edit_others: tc.can(Permission::EditOtherContent),
             can_delete_others: tc.can(Permission::DeleteOtherContent),
             can_attach_files: tc.can(Permission::AttachFiles),
@@ -51,6 +53,7 @@ mod tests {
     fn member(user_id: Uuid) -> ContentActor {
         ContentActor {
             user_id,
+            is_superadmin: false,
             can_edit_others: false,
             can_delete_others: false,
             can_attach_files: false,

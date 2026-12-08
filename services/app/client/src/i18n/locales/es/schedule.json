@@ -160,13 +160,15 @@
     "delete_change": "No se pudo eliminar el cambio.",
     "import_image": "No se pudo leer el horario de la imagen.",
     "import_unsupported": "Selecciona una imagen del horario.",
-    "import_unavailable": "La importación desde una imagen no está disponible en este momento."
+    "import_unavailable": "La importación desde una imagen no está disponible en este momento.",
+    "import_rate_limited": "Alcanzaste el límite de importaciones de horario. Inténtalo más tarde."
   },
   "import": {
     "reading": "Leyendo horario de la imagen",
     "empty": "No se pudo reconocer ninguna clase en la imagen.",
     "unmatched_only": "Ninguna materia de la imagen coincide con las materias del grupo: {subjects}.",
     "loaded": "Se cargó {count} clase en el editor. | Se cargaron {count} clases en el editor.",
+    "loaded_with_subjects": "Se cargó {count} clase y materias nuevas en el editor. | Se cargaron {count} clases y materias nuevas en el editor.",
     "loaded_with_unmatched": "Se cargó {count} clase. Materias sin coincidencia: {subjects}. | Se cargaron {count} clases. Materias sin coincidencia: {subjects}.",
     "confirm_replace": {
       "title": "¿Reemplazar horario actual?",

@@ -26,8 +26,43 @@
   },
   "create": {
     "title": "Nuevo grupo",
-    "settings": "Configuración",
-    "dalton": "Clases Dalton"
+    "dalton": "Clases Dalton",
+    "progress": "Paso {current} de {total}",
+    "region_step": {
+      "title": "Región y opciones",
+      "description": "El horario omite los feriados y vacaciones escolares de esta ubicación.",
+      "detected": "Seleccionada automáticamente según tu ubicación."
+    },
+    "schedule_step": {
+      "title": "Configurar horario",
+      "description": "El grupo está listo. Configura sus materias y horario ahora u omite este paso.",
+      "recommended": "Recomendado",
+      "photo": {
+        "title": "Importar desde foto",
+        "description": "Sube una foto o captura del horario. Las materias, horas, descansos y clases se crean automáticamente."
+      },
+      "manual": {
+        "title": "Configurar manualmente",
+        "description": "Agrega materias y arma el horario tú mismo en la configuración del grupo."
+      },
+      "analyzing": {
+        "title": "Leyendo horario",
+        "description": "Configurando materias, horas y clases a partir de la imagen."
+      },
+      "summary": {
+        "title": "Horario listo",
+        "description": "Puedes agregar más materias o editar el horario en cualquier momento en la configuración del grupo.",
+        "lessons_count": "{count} clase | {count} clases",
+        "subjects_count": "{count} materia | {count} materias",
+        "periods_count": "{count} hora | {count} horas",
+        "breaks_count": "{count} descanso | {count} descansos"
+      },
+      "actions": {
+        "edit_subjects": "Editar materias",
+        "edit_schedule": "Editar horario",
+        "open_group": "Abrir grupo"
+      }
+    }
   },
   "picture": {
     "crop": {

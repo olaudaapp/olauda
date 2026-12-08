@@ -1632,6 +1632,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/holidays/detected-region": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Best-effort holiday region inferred from the caller's IP address. */
+        get: operations["detect_region"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/stats": {
         parameters: {
             query?: never;
@@ -2150,8 +2167,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Reads a photo or screenshot of a timetable with `gemini-4-hydrogen` and
-         *     returns matched lessons ready for review in the schedule editor.
+         * Reads a photo or screenshot of a timetable with `gemini-4-neon` at medium
+         *     thinking, automatically sets up missing subjects and courses (when the
+         *     caller has permission), infers times/breaks/slots when decipherable, and
+         *     returns the full schedule ready for review or saving.
          */
         post: operations["import_schedule_image"];
         delete?: never;
@@ -2697,6 +2716,23 @@ export interface components {
          * @description The ZIP the export downloads as.
          */
         DataArchive: Blob;
+        /**
+         * @description The holiday region inferred from the caller's location; `None` when
+         *     GeoIP is unavailable or the country is not in OpenHolidays.
+         */
+        DetectedHolidayRegionDto: {
+            region?: components["schemas"]["HolidayRegionDto"] | null;
+        };
+        /**
+         * @description Which parts of the daily schedule layout were deciphered from the uploaded
+         *     image rather than falling back to defaults or existing settings.
+         */
+        DetectedScheduleConfigDto: {
+            startTime: boolean;
+            lessonDurationMins: boolean;
+            totalSlots: boolean;
+            breaks: boolean;
+        };
         /** @enum {string} */
         DeviceKind: "phone" | "tablet" | "desktop";
         DeviceOpens: {
@@ -3120,8 +3156,22 @@ export interface components {
         ImportedScheduleDto: {
             lessons: components["schemas"]["ImportedLessonDto"][];
             /**
+             * @description Resolved schedule configuration combining deciphered times, breaks, and
+             *     period count with defaults (or the group's current settings) for
+             *     anything not shown in the image.
+             */
+            scheduleConfig: components["schemas"]["ScheduleConfigDto"];
+            detectedConfig: components["schemas"]["DetectedScheduleConfigDto"];
+            /**
+             * @description Names (built-in keys or custom names) of subjects automatically created
+             *     from the image so lessons can reference them immediately.
+             */
+            createdSubjects: string[];
+            /** @description Number of courses automatically created from the image. */
+            createdCourses: number;
+            /**
              * @description Subject labels spotted in the image that did not match any subject in
-             *     the group yet.
+             *     the group yet (populated only when the caller cannot create subjects).
              */
             unmatchedSubjects: string[];
             /**
@@ -4192,6 +4242,8 @@ export type CurrentUserDto = components['schemas']['CurrentUserDto'];
 export type DailyActivityDto = components['schemas']['DailyActivityDto'];
 export type DailyEmailsDto = components['schemas']['DailyEmailsDto'];
 export type DataArchive = components['schemas']['DataArchive'];
+export type DetectedHolidayRegionDto = components['schemas']['DetectedHolidayRegionDto'];
+export type DetectedScheduleConfigDto = components['schemas']['DetectedScheduleConfigDto'];
 export type DeviceKind = components['schemas']['DeviceKind'];
 export type DeviceOpens = components['schemas']['DeviceOpens'];
 export type DismissibleNotice = components['schemas']['DismissibleNotice'];
@@ -7764,6 +7816,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HolidayAreasDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    detect_region: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DetectedHolidayRegionDto"];
                 };
             };
             /** @description The request failed */

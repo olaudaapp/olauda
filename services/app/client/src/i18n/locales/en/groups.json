@@ -26,8 +26,43 @@
   },
   "create": {
     "title": "New Group",
-    "settings": "Settings",
-    "dalton": "Dalton Lessons"
+    "dalton": "Dalton Lessons",
+    "progress": "Step {current} of {total}",
+    "region_step": {
+      "title": "Region and Options",
+      "description": "The schedule leaves out public and school holidays for this location.",
+      "detected": "Selected automatically from your location."
+    },
+    "schedule_step": {
+      "title": "Set Up Schedule",
+      "description": "The group is ready. Set up its subjects and schedule now, or skip and do it later.",
+      "recommended": "Recommended",
+      "photo": {
+        "title": "Import from Photo",
+        "description": "Upload a photo or screenshot of the timetable. Subjects, times, breaks, and lessons are created automatically."
+      },
+      "manual": {
+        "title": "Set Up Manually",
+        "description": "Add subjects and build the schedule yourself in the group settings."
+      },
+      "analyzing": {
+        "title": "Reading Timetable",
+        "description": "Setting up subjects, times, and lessons from the image."
+      },
+      "summary": {
+        "title": "Schedule Ready",
+        "description": "You can add more subjects or edit the schedule anytime in the group settings.",
+        "lessons_count": "{count} lesson | {count} lessons",
+        "subjects_count": "{count} subject | {count} subjects",
+        "periods_count": "{count} period | {count} periods",
+        "breaks_count": "{count} break | {count} breaks"
+      },
+      "actions": {
+        "edit_subjects": "Edit Subjects",
+        "edit_schedule": "Edit Schedule",
+        "open_group": "Open Group"
+      }
+    }
   },
   "picture": {
     "crop": {
