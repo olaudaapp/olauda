@@ -133,16 +133,9 @@ describe('invalidationsFor', () => {
     ]);
   });
 
-  it('reloads every personalized view when the profile changed', () => {
+  it('reloads the profile when account settings changed', () => {
     expect(invalidatedBy({ scope: 'account', topic: 'profile' })).toEqual([
       ['account', 'me'],
-      ['groups', GROUP, 'tasks', 'list', { archived: false }],
-      ['groups', GROUP, 'schedule', 'lessons'],
-      ['groups', GROUP, 'notes', 'list', { personalized: true }],
-      ['groups', OTHER_GROUP, 'tasks', 'list', { archived: false }],
-      ['groups', OTHER_GROUP, 'schedule', 'lessons'],
-      ['groups', GROUP, 'suggestions', 'current'],
-      ['groups', OTHER_GROUP, 'suggestions', 'current'],
     ]);
   });
 

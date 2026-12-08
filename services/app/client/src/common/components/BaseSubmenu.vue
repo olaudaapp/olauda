@@ -144,7 +144,6 @@ const submenuStyles = computed(() => ({
         :takes-focus="false"
         desktop-transition="fade-dropdown-side"
         :style="submenuStyles"
-        class="z-[1100]"
         @close="closeSubmenu"
       >
         <slot></slot>

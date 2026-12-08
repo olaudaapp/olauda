@@ -57,7 +57,7 @@ impl DataExportService {
             .await?;
 
         let profile = sqlx::query!(
-            r#"SELECT u.id, u.email, u.personalized, u.preferences,
+            r#"SELECT u.id, u.email, u.preferences,
                       (SELECT r.name FROM user_roles ur
                        JOIN roles r ON r.id = ur.role_id
                        WHERE ur.user_id = u.id AND ur.tenant_id IS NULL
@@ -84,7 +84,6 @@ impl DataExportService {
             password_locked_until: credentials.password_locked_until,
             reauth_failed_attempts: credentials.reauth_failed_attempts,
             reauth_locked_until: credentials.reauth_locked_until,
-            personalized: profile.personalized,
             preferences: profile.preferences,
             platform_role: profile.platform_role,
             last_active_group_id: profile.last_active_group_id,
@@ -99,7 +98,7 @@ impl DataExportService {
             Membership,
             r#"SELECT g.id AS group_id, g.name AS group_name, r.name AS role,
                       g.owner_id = ur.user_id AS "is_owner!",
-                      ur.done_course_setup, ur.assigned_at AS joined_at
+                      ur.done_course_setup, ur.personalized, ur.assigned_at AS joined_at
                FROM user_roles ur
                JOIN groups g ON g.id = ur.tenant_id
                JOIN roles r ON r.id = ur.role_id

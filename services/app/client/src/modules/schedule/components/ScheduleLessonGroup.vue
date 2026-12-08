@@ -17,6 +17,8 @@ const props = withDefaults(
     lessonHasNotes?: (lesson: Lesson) => boolean;
     /** Every lesson of the cell, or only those the predicate accepts. */
     isClickable?: boolean | ((lesson: Lesson) => boolean);
+    /** Non-selectable context lessons rendered quietly behind selectable ones. */
+    isMuted?: boolean | ((lesson: Lesson) => boolean);
     hasContextMenu?: boolean;
     /** Matches a lesson by its own id or the id it was expanded from. */
     selectedLessonIds?: ReadonlySet<string>;
@@ -32,6 +34,7 @@ const props = withDefaults(
     lessonRoute: undefined,
     lessonHasNotes: undefined,
     isClickable: false,
+    isMuted: false,
     hasContextMenu: false,
     selectedLessonIds: undefined,
     singleSelect: false,
@@ -53,6 +56,13 @@ const isLessonClickable = (lesson: Lesson) =>
   typeof props.isClickable === 'function'
     ? props.isClickable(lesson)
     : props.isClickable;
+
+const isLessonMuted = (lesson: Lesson) =>
+  typeof props.isMuted === 'function' ? props.isMuted(lesson) : props.isMuted;
+
+const allMuted = computed(
+  () => props.group.length > 0 && props.group.every(isLessonMuted),
+);
 
 const isLessonSelected = (lesson: Lesson) =>
   !!props.selectedLessonIds &&
@@ -79,8 +89,13 @@ const periodLabel = (lesson: Lesson) => {
 
 <template>
   <div
-    class="group bg-surface rounded-md max-xs:rounded-lg border border-ghost-border flex flex-col overflow-hidden z-[2] shadow-input"
-    :class="{ 'highlight-active bg-action! border-action!': isActive }"
+    class="group rounded-md max-xs:rounded-lg border flex flex-col overflow-hidden z-[2]"
+    :class="[
+      allMuted
+        ? 'bg-surface/40 border-dashed border-ghost-border/70 shadow-none'
+        : 'bg-surface border-ghost-border shadow-input',
+      { 'highlight-active bg-action! border-action!': isActive },
+    ]"
   >
     <span
       v-if="time"
@@ -99,6 +114,7 @@ const periodLabel = (lesson: Lesson) => {
       :to="lessonRoute?.(lesson)"
       :has-notes="lessonHasNotes?.(lesson) ?? false"
       :is-clickable="isLessonClickable(lesson)"
+      :is-muted="isLessonMuted(lesson)"
       :has-context-menu="hasContextMenu"
       :is-selected="isLessonSelected(lesson)"
       :single-select="singleSelect"

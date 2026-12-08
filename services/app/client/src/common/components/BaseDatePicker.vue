@@ -266,7 +266,6 @@ const onGridKeydown = (e: KeyboardEvent) => {
         :title="sheetTitle"
         :style="{
           ...floatingStyles,
-          zIndex: 100002,
           opacity: isPositioned ? undefined : 0,
         }"
         @close="isOpen = false"

@@ -195,3 +195,40 @@ export function createCourseResolver(
 
   return { subjectOf: graph.subjectOf, resolve, isPickable, togglePick };
 }
+
+/**
+ * Seeds schedule picks from previously saved courses wherever a chosen level
+ * still leaves more than one candidate and the saved course fits.
+ */
+export function initialCoursePicks(
+  resolver: CourseResolver,
+  candidates: CourseCandidates,
+  enrolled: readonly { subjectId: string; courseId: string }[],
+): CoursePicks {
+  const picks = new Map<string, string>();
+  for (const { subjectId, courseId } of enrolled) {
+    const offered = candidates.get(subjectId);
+    if (!offered || offered.length <= 1 || !offered.includes(courseId))
+      continue;
+    const current = resolver.resolve(picks);
+    if (current.states.get(courseId) === 'open') {
+      picks.set(subjectId, courseId);
+    }
+  }
+  return picks;
+}
+
+/** Drops picks whose course is no longer among the subject's candidates. */
+export function pruneCoursePicks(
+  picks: CoursePicks,
+  candidates: CourseCandidates,
+): CoursePicks {
+  const next = new Map<string, string>();
+  for (const [subjectId, courseId] of picks) {
+    const offered = candidates.get(subjectId);
+    if (offered && offered.length > 1 && offered.includes(courseId)) {
+      next.set(subjectId, courseId);
+    }
+  }
+  return next;
+}

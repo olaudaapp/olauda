@@ -11,7 +11,6 @@ import {
   NotebookText,
 } from '@lucide/vue';
 import { formatDate } from '@/common/utils/formatDate';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
 import { groupAnnouncementsQuery } from '@/modules/announcements/utils/announcementQueries';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
@@ -50,13 +49,16 @@ export function useContentSearchItems(
   const t = i18n.t.bind(i18n);
   const te = i18n.te.bind(i18n);
   const router = useRouter();
-  const { activeGroupId, contextGroupId, userGroups, timeZoneOf } = useGroups();
+  const { activeGroupId, contextGroupId, userGroups, findGroup, timeZoneOf } =
+    useGroups();
   const { openGroup } = useOpenGroup();
   const { roleLabels } = useGroupMemberRoles();
-  const userStore = useUserStore();
   const announcementListModal = useAnnouncementListModal();
 
   const groupId = computed(() => contextGroupId.value ?? '');
+  const groupPersonalized = computed(
+    () => findGroup(contextGroupId.value)?.personalized ?? false,
+  );
   const loadsGroup = computed(() => searching.value && !!contextGroupId.value);
 
   // The task list's unfiltered views, so the two share their cache entries.
@@ -66,7 +68,7 @@ export function useContentSearchItems(
         ...taskListQuery(groupId.value, {
           archived,
           hideChecked: false,
-          personalized: userStore.user?.personalized ?? false,
+          personalized: groupPersonalized.value,
         }),
         enabled: loadsGroup.value,
       })),
@@ -76,7 +78,7 @@ export function useContentSearchItems(
   // The library's view, so the two share their cache entry.
   const notes = useQuery(
     computed(() => ({
-      ...noteListQuery(groupId.value, userStore.user?.personalized ?? false),
+      ...noteListQuery(groupId.value, groupPersonalized.value),
       enabled: loadsGroup.value,
     })),
   );

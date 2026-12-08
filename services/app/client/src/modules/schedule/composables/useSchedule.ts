@@ -82,7 +82,7 @@ export function useSchedule(shownWeek?: Ref<number>) {
     () => findGroup(groupId)?.courseSetup === 'done',
   );
   const isPersonalized = computed(
-    () => !!userStore.user?.personalized && hasCourseSelection.value,
+    () => !!findGroup(groupId)?.personalized && hasCourseSelection.value,
   );
 
   /*

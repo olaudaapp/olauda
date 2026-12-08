@@ -107,7 +107,7 @@
         },
         {
           "title": "Alle Kurse anzeigen",
-          "description": "Stelle <strong>Angezeigte Kurse</strong> in deinem Kontomenü auf <strong>Alle</strong>. Wenn du diesen Hinweis ausblendest, bleibt der Filter aktiv."
+          "description": "Stelle <strong>Angezeigte Kurse</strong> im Gruppenmenü auf <strong>Alle</strong>. Wenn du diesen Hinweis ausblendest, bleibt der Filter aktiv."
         }
       ]
     }
@@ -121,6 +121,7 @@
     "description": "Die Stunden des Kurses werden aus dem Stundenplan entfernt, und die Aufgaben und Notizen des Kurses gelten danach für das ganze Fach."
   },
   "actions": {
+    "edit_courses": "Kurse ändern",
     "redo_setup": "Einrichtung wiederholen"
   },
   "errors": {

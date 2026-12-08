@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, computed, type CSSProperties } from 'vue';
 import { useEventListener } from '@vueuse/core';
+import {
+  claimActiveTooltip,
+  coolDownTooltips,
+  releaseActiveTooltip,
+  tooltipOpenDelay,
+} from '@/common/utils/tooltipGroup';
 
 type Placement = 'top' | 'bottom' | 'left' | 'right';
 
@@ -17,15 +23,17 @@ const props = withDefaults(
 );
 
 const isVisible = ref(false);
+const openedWarm = ref(false);
 const triggerRef = ref<HTMLElement | null>(null);
 const tooltipStyle = ref<CSSProperties>({});
 
 let showTimeout: ReturnType<typeof setTimeout> | null = null;
-let hideTimeout: ReturnType<typeof setTimeout> | null = null;
 
 const clearTimers = () => {
-  if (showTimeout) clearTimeout(showTimeout);
-  if (hideTimeout) clearTimeout(hideTimeout);
+  if (showTimeout) {
+    clearTimeout(showTimeout);
+    showTimeout = null;
+  }
 };
 
 const updatePosition = () => {
@@ -68,33 +76,66 @@ const transitionClasses = computed(() => {
   };
 
   return {
-    enter: 'transition duration-150 ease-out',
+    enter: openedWarm.value
+      ? 'transition-opacity duration-75 ease-out'
+      : 'transition duration-150 ease-out',
     leave: 'transition duration-100 ease-in',
-    from: `opacity-0 ${directions[props.placement]}`,
+    from: openedWarm.value
+      ? 'opacity-0'
+      : `opacity-0 ${directions[props.placement]}`,
     to: 'opacity-100 translate-0',
   };
 });
 
-const show = () => {
+const forceHide = () => {
+  clearTimers();
+  isVisible.value = false;
+};
+
+const openNow = (warm: boolean) => {
+  if (props.disabled || !props.content) return;
+  openedWarm.value = warm;
+  claimActiveTooltip(forceHide);
+  updatePosition();
+  isVisible.value = true;
+};
+
+const showOnHover = () => {
   if (props.disabled || !props.content) return;
   clearTimers();
 
+  const delay = tooltipOpenDelay();
+  if (delay === 0) {
+    openNow(true);
+    return;
+  }
+
   showTimeout = setTimeout(() => {
-    updatePosition();
-    isVisible.value = true;
-  }, 50);
+    showTimeout = null;
+    openNow(false);
+  }, delay);
+};
+
+const showOnFocus = () => {
+  clearTimers();
+  openNow(true);
 };
 
 const hide = () => {
   clearTimers();
-  hideTimeout = setTimeout(() => {
+  if (isVisible.value) {
     isVisible.value = false;
-  }, 50);
+    releaseActiveTooltip(forceHide);
+  }
 };
 
 const immediateHide = () => {
   clearTimers();
-  isVisible.value = false;
+  if (isVisible.value) {
+    isVisible.value = false;
+    releaseActiveTooltip(forceHide);
+  }
+  coolDownTooltips();
 };
 
 const handleKeydown = (e: KeyboardEvent) => {
@@ -109,16 +150,16 @@ useEventListener(visibleDocument, 'keydown', handleKeydown);
 useEventListener(visibleWindow, 'scroll', updatePosition, { passive: true });
 useEventListener(visibleWindow, 'resize', updatePosition);
 
-onBeforeUnmount(immediateHide);
+onBeforeUnmount(forceHide);
 </script>
 
 <template>
   <div
     ref="triggerRef"
     class="inline-block"
-    @mouseenter="show"
+    @mouseenter="showOnHover"
     @mouseleave="hide"
-    @focusin="show"
+    @focusin="showOnFocus"
     @focusout="hide"
     @click="immediateHide"
   >

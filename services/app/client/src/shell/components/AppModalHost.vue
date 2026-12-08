@@ -17,7 +17,7 @@ import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal
 import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
-import { useReauthModal } from '@/modules/auth/stores/useReauthModal';
+import { useReauth } from '@/modules/auth/composables/useReauth';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
@@ -55,9 +55,6 @@ const AnnouncementListModal = defineAsyncComponent(
 );
 const TaskFileViewer = defineAsyncComponent(
   () => import('@/modules/tasks/components/TaskFileViewer.vue'),
-);
-const AuthReauthModal = defineAsyncComponent(
-  () => import('@/modules/auth/components/AuthReauthModal.vue'),
 );
 const BaseConfirmModal = defineAsyncComponent(
   () => import('@/common/components/BaseConfirmModal.vue'),
@@ -124,18 +121,17 @@ const deleteAccount = useDeleteAccountModal();
 const createGroup = useCreateGroupModal();
 const invite = useInviteModal();
 const confirmModal = useConfirmModal();
-const reauthModal = useReauthModal();
+const { confirmReauth } = useReauth();
 
 const announcementsMounted = useMountedOnceOpened(() => announcements.isOpen);
 const fileViewerMounted = useMountedOnceOpened(() => fileViewer.isOpen);
 const deleteAccountMounted = useMountedOnceOpened(() => deleteAccount.isOpen);
 const createGroupMounted = useMountedOnceOpened(() => createGroup.isOpen);
-const reauthMounted = useMountedOnceOpened(() => reauthModal.isOpen);
 const confirmMounted = useMountedOnceOpened(() => confirmModal.isOpen);
 
-// Requests that need a recent sign-in ask the user here and are repeated
-// once they confirmed.
-setReauthHandler(() => reauthModal.request());
+// Requests that need a recent sign-in send the user straight to the
+// authorization server and resume once confirmed.
+setReauthHandler(confirmReauth);
 onUnmounted(() => setReauthHandler(null));
 
 // A new entry is confirmed only when the form was opened away from the list
@@ -264,10 +260,6 @@ function onAccountDeleteError(msg: string) {
     :group-id="invite.payload.groupId"
     @cancel="invite.close()"
   />
-
-  <!-- Rendered after every other dialog, so it opens above the one whose
-       action asked for it. -->
-  <AuthReauthModal v-if="reauthMounted" />
 
   <!-- Always lifted: the forms above mount only when opened, so they teleport
        after this dialog and would cover it at the same layer. Lifting it also

@@ -30,12 +30,15 @@ const props = withDefaults(
      * taps that dismiss it.
      */
     elevated?: boolean;
+    /** Menu sheets stack above modal sheets so selects inside modals work. */
+    layer?: 'modal' | 'menu';
     /** Grows the sheet out of this on open, instead of sliding it up. */
     origin?: MorphOrigin | null;
   }>(),
   {
     open: true,
     elevated: false,
+    layer: 'modal',
     origin: null,
   },
 );
@@ -259,7 +262,13 @@ defineExpose({ sheetEl, scrollEl });
         ref="backdropComponent"
         blur-size="sm"
         opacity="light"
-        :class="elevated ? 'z-[100003]!' : ''"
+        :class="
+          elevated
+            ? 'z-(--z-over-viewer-backdrop)!'
+            : layer === 'menu'
+              ? 'z-(--z-menu-overlay)!'
+              : ''
+        "
         @cancel="onBackdropClick"
       />
     </Transition>
@@ -286,7 +295,13 @@ defineExpose({ sheetEl, scrollEl });
         tabindex="-1"
         v-bind="$attrs"
         class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh] outline-none"
-        :class="elevated ? 'z-[100004]' : 'z-[var(--z-tooltip)]'"
+        :class="
+          elevated
+            ? 'z-(--z-over-viewer)'
+            : layer === 'menu'
+              ? 'z-(--z-menu)'
+              : 'z-(--z-modal)'
+        "
         @click.stop
         @touchstart="onTouchStart"
         @touchmove="onTouchMove"

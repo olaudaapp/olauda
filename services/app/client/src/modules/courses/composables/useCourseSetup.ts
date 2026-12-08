@@ -1,5 +1,6 @@
 import { computed, ref, shallowRef, watch } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
+import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Enrollment } from './useCourseSelection';
@@ -9,21 +10,25 @@ import { timetableQuery } from '@/modules/schedule/utils/scheduleQueries';
 import {
   courseLevelsOf,
   coursesAtLevel,
-  defaultCourseLevel,
+  initialCourseLevels,
   type CourseLevel,
 } from '@/modules/courses/utils/courseLevels';
 import {
   createCourseResolver,
+  initialCoursePicks,
+  pruneCoursePicks,
   type CourseCandidates,
   type CoursePicks,
 } from '@/modules/courses/utils/courseResolution';
 import { inScheduleOrder } from '@/modules/courses/utils/scheduleOrder';
 
 /**
- * An Abitur member's first course choice: a level per subject first, then the
- * exact course wherever a level leaves more than one, picked in the timetable.
+ * An Abitur member's course choice: a level per subject first, then the exact
+ * course wherever a level leaves more than one, picked in the timetable.
+ * Pre-fills from saved enrollments when editing existing choices.
  */
 export function useCourseSetup(groupId: string) {
+  const userStore = useUserStore();
   const subjectStore = useSubjectStore();
   const { findGroup } = useGroups();
 
@@ -42,11 +47,11 @@ export function useCourseSetup(groupId: string) {
   const levels = ref<Record<string, CourseLevel | null>>({});
 
   function resetLevels() {
-    levels.value = Object.fromEntries(
-      [...levelOptions.value].map(([subjectId, offered]) => [
-        subjectId,
-        defaultCourseLevel(offered),
-      ]),
+    levels.value = initialCourseLevels(
+      subjects.value,
+      levelOptions.value,
+      userStore.user?.courses ?? [],
+      findGroup(groupId)?.courseSetup === 'done',
     );
   }
 
@@ -112,6 +117,26 @@ export function useCourseSetup(groupId: string) {
     createCourseResolver(candidates.value, lessons.value),
   );
   const picks = shallowRef<CoursePicks>(new Map());
+  let picksInitialized = false;
+
+  watch(
+    [() => timetable.isSuccess.value, resolver],
+    ([loaded, currentResolver]) => {
+      if (!loaded) return;
+      if (!picksInitialized) {
+        picks.value = initialCoursePicks(
+          currentResolver,
+          candidates.value,
+          userStore.user?.courses ?? [],
+        );
+        picksInitialized = true;
+      } else {
+        picks.value = pruneCoursePicks(picks.value, candidates.value);
+      }
+    },
+    { immediate: true },
+  );
+
   const resolution = computed(() => resolver.value.resolve(picks.value));
 
   function toggleCourse(courseId: string) {

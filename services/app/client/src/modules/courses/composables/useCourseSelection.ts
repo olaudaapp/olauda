@@ -101,7 +101,7 @@ export function useCourseSelection(groupId: string) {
     );
     userStore.updateUser({ courses: [...otherGroupsCourses, ...courses] });
     setCourseSetup(groupId, setup);
-    void invalidatePersonalizedViews(queryClient);
+    void invalidatePersonalizedViews(queryClient, groupId);
   }
 
   const save = useMutation({

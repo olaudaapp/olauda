@@ -23,6 +23,7 @@ import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { useAnnouncementFeed } from '@/modules/announcements/composables/useAnnouncementFeed';
 import AccountMenu from '@/modules/account/components/AccountMenu.vue';
+import GroupMenuPersonalization from '@/modules/groups/components/GroupMenuPersonalization.vue';
 import { useLogout } from '@/modules/auth/composables/useLogout';
 import type { HeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import {
@@ -64,6 +65,7 @@ const showsFade = computed(
 
 const {
   groupName,
+  activeGroup,
   activeGroupId,
   activeGroupAvatarUrl,
   activeGroupOwnerId,
@@ -108,7 +110,7 @@ function openGroupsPage() {
 }
 
 onClickOutside(groupMenuRef, () => {
-  groupMenuOpen.value = false;
+  if (!isMobile.value) groupMenuOpen.value = false;
 });
 
 const { pending, inviteMember, openGroupSettings, leaveGroup } =
@@ -247,6 +249,11 @@ defineExpose({ groupButton: groupButtonRef });
           <BaseMenuButton :icon="Settings" @click="openActiveGroupSettings">
             {{ t('groups.settings.title') }}
           </BaseMenuButton>
+
+          <GroupMenuPersonalization
+            v-if="activeGroup?.courseSetup === 'done'"
+            :group-id="activeGroupId"
+          />
 
           <BaseMenuDivider />
 

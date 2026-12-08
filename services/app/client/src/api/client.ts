@@ -102,7 +102,7 @@ async function sendWithSession(request: Request): Promise<Response> {
     // Only once, so a confirmation that does not take cannot loop.
     if (!reauthed && isReauthRequired(error)) {
       reauthed = true;
-      if (await requestReauth()) continue;
+      if (await requestReauth({ method: request.method, path })) continue;
       return response;
     }
 

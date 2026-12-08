@@ -7,7 +7,6 @@ use utoipa_axum::{
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
-        .routes(routes!(update_personalization))
         .routes(routes!(update_preferences))
         .routes(routes!(dismiss_notice))
         .routes(routes!(get_checks))
@@ -21,6 +20,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 pub fn group_router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(update_setup, reset_setup))
+        .routes(routes!(update_personalization))
         .routes(routes!(set_visibility, remove_visibility))
         .routes(routes!(check_item, uncheck_item))
         .routes(routes!(pin_item, unpin_item))

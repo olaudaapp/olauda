@@ -299,7 +299,7 @@ onBeforeUnmount(() => {
     <BaseBackdrop
       v-if="visible"
       ref="overlayRef"
-      class="z-[var(--z-viewer)] p-4 outline-none"
+      class="z-(--z-viewer)! p-4 outline-none"
       tabindex="0"
       @pointermove="onPointerMove"
       @cancel="cancel"

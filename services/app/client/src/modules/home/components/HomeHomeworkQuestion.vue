@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { X } from '@lucide/vue';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
 import { formatSubjectDisplay } from '@/modules/courses/utils/subjectLabels';
 import { useHomeworkQuestion } from '@/modules/home/composables/useHomeworkQuestion';
@@ -11,21 +10,34 @@ const t = i18n.t.bind(i18n);
 const te = i18n.te.bind(i18n);
 const titleId = useId();
 
-const { question, canAddHomework, answer, addHomework } = useHomeworkQuestion();
+const { question, pendingAdd, answer, addHomework, dismissAddPrompt } =
+  useHomeworkQuestion();
 
-// Outlives the question once it is answered, which the leave animation needs.
-const shownQuestion = ref(question.value);
-watch(question, (asked) => {
-  if (asked) shownQuestion.value = asked;
-});
+const visible = computed(() => !!pendingAdd.value || !!question.value);
+
+// Outlives the prompt once it is answered or dismissed, which the leave animation needs.
+const activePrompt = computed(() => pendingAdd.value ?? question.value);
+const shownPrompt = ref(activePrompt.value);
+const shownStep = ref<'ask' | 'add'>(pendingAdd.value ? 'add' : 'ask');
+
+watch(
+  [activePrompt, pendingAdd],
+  ([prompt, adding]) => {
+    if (prompt) {
+      shownPrompt.value = prompt;
+      shownStep.value = adding ? 'add' : 'ask';
+    }
+  },
+  { immediate: true },
+);
 
 const courseIsImplied = useImpliedCourse(() => ({
-  subjectId: shownQuestion.value?.subjectId,
-  courseId: shownQuestion.value?.courseId,
+  subjectId: shownPrompt.value?.subjectId,
+  courseId: shownPrompt.value?.courseId,
 }));
 
 const subject = computed(() => {
-  const asked = shownQuestion.value;
+  const asked = shownPrompt.value;
   if (!asked) return '';
   return formatSubjectDisplay(
     asked.subjectName,
@@ -38,50 +50,52 @@ const subject = computed(() => {
 
 <template>
   <Transition name="banner-reveal">
-    <div v-if="question" class="banner-reveal">
+    <div v-if="visible" class="banner-reveal">
       <div class="min-h-0">
         <section
-          class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 rounded-3xl border border-ghost-border bg-surface p-2 md:grid-cols-[minmax(0,max-content)_minmax(auto,1fr)_auto] md:rounded-2xl"
+          class="flex flex-col gap-3 rounded-3xl border border-ghost-border bg-surface p-4 md:flex-row md:items-center md:justify-between md:gap-4 md:rounded-2xl md:px-5 md:py-3.5"
           :aria-labelledby="titleId"
         >
-          <div
-            class="col-start-1 row-start-1 ml-4 mb-4 mt-2 flex min-w-0 flex-col md:my-1 md:ml-3 md:mr-4"
-          >
+          <div class="flex min-w-0 flex-col">
             <h4 :id="titleId">
-              {{ t('home.suggestions.homework.title', { subject }) }}
+              {{
+                shownStep === 'add'
+                  ? t('home.suggestions.homework.add_prompt.title')
+                  : t('home.suggestions.homework.title', { subject })
+              }}
             </h4>
-            <span class="text-base">
-              {{ t('home.suggestions.homework.description') }}
+            <span class="text-sm text-on-ghost-muted">
+              {{
+                shownStep === 'add'
+                  ? t('home.suggestions.homework.add_prompt.description')
+                  : t('home.suggestions.homework.description')
+              }}
             </span>
           </div>
 
           <div
-            class="flex flex-col gap-2 max-md:col-span-2 max-md:mx-2 max-md:mb-2 max-md:mt-1 md:col-start-2 md:row-start-1 md:w-full md:min-w-48 md:max-w-sm md:justify-self-end"
+            v-if="shownStep === 'add'"
+            class="flex flex-wrap items-center gap-2 shrink-0"
           >
-            <BaseButton
-              v-if="canAddHomework"
-              variant="action"
-              full
-              @click="addHomework"
-            >
+            <BaseButton variant="action" @click="addHomework">
               {{ t('home.suggestions.homework.actions.new_homework') }}
             </BaseButton>
-            <BaseButton surface full @click="answer('yes')">
-              {{ t('home.suggestions.homework.actions.yes') }}
-            </BaseButton>
-            <BaseButton surface full @click="answer('no')">
-              {{ t('home.suggestions.homework.actions.no') }}
+            <BaseButton variant="ghost" @click="dismissAddPrompt">
+              {{ t('home.suggestions.homework.actions.not_now') }}
             </BaseButton>
           </div>
 
-          <BaseButton
-            size="sm"
-            :icon="X"
-            class="col-start-2 row-start-1 md:col-start-3"
-            :aria-label="t('home.suggestions.homework.actions.not_sure')"
-            :title="t('home.suggestions.homework.actions.not_sure')"
-            @click="answer('dismissed')"
-          />
+          <div v-else class="flex flex-wrap items-center gap-2 shrink-0">
+            <BaseButton surface @click="answer('yes')">
+              {{ t('home.suggestions.homework.actions.yes') }}
+            </BaseButton>
+            <BaseButton surface @click="answer('no')">
+              {{ t('home.suggestions.homework.actions.no') }}
+            </BaseButton>
+            <BaseButton variant="ghost" @click="answer('dismissed')">
+              {{ t('home.suggestions.homework.actions.not_sure') }}
+            </BaseButton>
+          </div>
         </section>
       </div>
     </div>
@@ -103,7 +117,8 @@ const subject = computed(() => {
     opacity 150ms linear;
 }
 
-.banner-reveal-enter-active > div {
+.banner-reveal-enter-active > div,
+.banner-reveal-leave-active > div {
   overflow: hidden;
 }
 

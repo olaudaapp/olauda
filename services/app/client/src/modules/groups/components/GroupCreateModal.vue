@@ -120,7 +120,7 @@ async function submit() {
           ></BaseAvatar
           ><span
             v-if="avatarUrl"
-            class="absolute inset-0 hover:bg-[#8886] rounded-full z-10000 cursor-pointer touch-target transition-hover"
+            class="absolute inset-0 hover:bg-[#8886] rounded-full z-10 cursor-pointer touch-target transition-hover"
             v-on="menuTrigger"
           ></span>
 

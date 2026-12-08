@@ -305,6 +305,7 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
     ref="sheetComponentRef"
     :open="open"
     :elevated="elevated"
+    layer="menu"
     role="menu"
     :aria-label="title"
     aria-orientation="vertical"

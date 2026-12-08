@@ -55,7 +55,7 @@ const menuStyles = computed(() => ({
     <BaseMenu
       ref="menu"
       :open="open"
-      :class="!isMobile ? 'fixed! z-[10000]! min-w-45' : ''"
+      :class="!isMobile ? 'fixed! min-w-45' : ''"
       :style="!isMobile ? menuStyles : undefined"
       @close="emit('close')"
       @click.stop

@@ -2,19 +2,25 @@
 import { computed } from 'vue';
 import { Filter, LayoutGrid } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
-import { usePersonalization } from '@/modules/account/composables/usePersonalization';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
+import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
+import { useGroups } from '@/modules/groups/composables/useGroups';
+
+const props = defineProps<{
+  groupId: string;
+}>();
 
 const { t } = useI18n();
-const userStore = useUserStore();
+const { findGroup } = useGroups();
 const { setPersonalization } = usePersonalization();
 
+const current = computed(() => findGroup(props.groupId)?.personalized ?? true);
+
 const dropdownValue = computed({
-  get: () => ((userStore.user?.personalized ?? true) ? 'yes' : 'no'),
+  get: () => (current.value ? 'yes' : 'no'),
   set: (value: string) => {
     const personalized = value === 'yes';
-    if (personalized !== userStore.user?.personalized) {
-      void setPersonalization(personalized);
+    if (personalized !== current.value) {
+      void setPersonalization(props.groupId, personalized);
     }
   },
 });

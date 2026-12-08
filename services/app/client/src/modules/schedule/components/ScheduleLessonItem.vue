@@ -19,6 +19,7 @@ const props = withDefaults(
     /** Makes the card a link to this route, in place of emitting `select`. */
     to?: RouteLocationRaw;
     isClickable?: boolean;
+    isMuted?: boolean;
     isSelected?: boolean;
     singleSelect?: boolean;
     hasContextMenu?: boolean;
@@ -30,6 +31,7 @@ const props = withDefaults(
   {
     to: undefined,
     isClickable: false,
+    isMuted: false,
     isSelected: false,
     singleSelect: false,
     hasContextMenu: false,
@@ -110,6 +112,7 @@ const showsRoom = computed(
       isClickable || to
         ? 'cursor-pointer transition-colors duration-150 hover:bg-ghost-hover'
         : '',
+      props.isMuted ? 'opacity-60' : '',
       props.isSelected
         ? props.singleSelect
           ? 'bg-surface-highlight'
@@ -126,8 +129,11 @@ const showsRoom = computed(
   >
     <div>
       <div
-        class="font-bold text-base whitespace-nowrap overflow-hidden text-ellipsis flex items-center"
-        :class="lesson.cancelled ? mutedText : strongText"
+        class="text-base whitespace-nowrap overflow-hidden text-ellipsis flex items-center"
+        :class="[
+          props.isMuted ? 'font-medium' : 'font-bold',
+          lesson.cancelled || props.isMuted ? mutedText : strongText,
+        ]"
       >
         <span class="flex-1 min-w-0 truncate">
           <template v-if="originalName">
@@ -179,7 +185,7 @@ const showsRoom = computed(
       </div>
 
       <div
-        v-if="showsRoom || periodLabel"
+        v-if="showsRoom || periodLabel || (isSelected && singleSelect)"
         class="flex justify-between text-sm"
         :class="mutedText"
       >
@@ -203,7 +209,8 @@ const showsRoom = computed(
           v-if="isSelected && singleSelect"
           :size="20"
           :stroke-width="3"
-          class="text-accent"
+          class="text-accent shrink-0"
+          :class="{ 'ml-auto': !periodLabel }"
         />
       </div>
     </div>

@@ -51,10 +51,8 @@ const {
   close,
 } = useFloatingMenu({ placement: 'bottom-end', offset: 4 });
 
-// Same layer as BaseSelect's menu, so it also opens above modals.
 const selectMenuStyles = computed<CSSProperties>(() => ({
   ...menuStyles.value,
-  zIndex: 100002,
 }));
 
 const selectedOption = computed(() =>

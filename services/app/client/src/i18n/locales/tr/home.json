@@ -16,11 +16,16 @@
     "homework": {
       "title": "{subject} dersinde ev ödevi var mı?",
       "description": "Yanıtın bu ders saatinde olan herkese yardımcı olur.",
+      "add_prompt": {
+        "title": "Şimdi eklensin mi?",
+        "description": "Yanıtın kaydedildi."
+      },
       "actions": {
         "no": "Hayır",
         "yes": "Evet",
         "new_homework": "Yeni ev ödevi",
-        "not_sure": "Emin değilim"
+        "not_now": "Şimdi değil",
+        "not_sure": "Bilmiyorum"
       }
     }
   },

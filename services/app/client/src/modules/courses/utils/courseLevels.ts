@@ -60,3 +60,57 @@ export function defaultCourseLevel(
   if (levels.includes('gk')) return 'gk';
   return levels[0] ?? null;
 }
+
+/** The level an enrolled course belongs to, when the subject still offers it. */
+export function levelOfEnrolledCourse(
+  subject: Subject,
+  courseId: string,
+  offered: readonly CourseLevel[],
+): CourseLevel | null {
+  const course = (subject.courses ?? []).find((c) => c.id === courseId);
+  if (!course) return null;
+
+  const category = normalizeSubjectCategory(subject.category, ABITUR);
+  if (category === 'zk') return offered.includes('yes') ? 'yes' : null;
+
+  const type = courseTypeOf(subject, course);
+  if (type === 'gk' || type === 'lk') {
+    return offered.includes(type) ? type : null;
+  }
+  return null;
+}
+
+/**
+ * Initial levels per subject. Re-opening setup with saved courses pre-fills
+ * them and marks unchosen optional subjects as not taken; a fresh setup uses
+ * the defaults.
+ */
+export function initialCourseLevels(
+  subjects: readonly Subject[],
+  levelOptions: ReadonlyMap<string, readonly CourseLevel[]>,
+  enrolled: readonly { subjectId: string; courseId: string }[],
+  hasSavedSetup: boolean,
+): Record<string, CourseLevel | null> {
+  const enrolledBySubject = new Map(
+    enrolled.map(({ subjectId, courseId }) => [subjectId, courseId]),
+  );
+  const prefill =
+    hasSavedSetup || subjects.some((s) => enrolledBySubject.has(s.id));
+
+  return Object.fromEntries(
+    subjects.map((subject) => {
+      const offered = levelOptions.get(subject.id) ?? [];
+      if (!prefill) return [subject.id, defaultCourseLevel(offered)];
+
+      const courseId = enrolledBySubject.get(subject.id);
+      if (courseId) {
+        const level = levelOfEnrolledCourse(subject, courseId, offered);
+        if (level) return [subject.id, level];
+      }
+      return [
+        subject.id,
+        offered.includes('no') ? 'no' : defaultCourseLevel(offered),
+      ];
+    }),
+  );
+}

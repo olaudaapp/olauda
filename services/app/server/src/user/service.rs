@@ -24,24 +24,36 @@ impl UserService {
         }
     }
 
-    pub async fn update_personalization(&self, user_id: Uuid, personalized: bool) -> AppResult<()> {
+    pub async fn update_personalization(
+        &self,
+        user_id: Uuid,
+        tenant_id: Uuid,
+        personalized: bool,
+    ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
         sqlx::query!(
-            r#"UPDATE users SET personalized = $1 WHERE id = $2 RETURNING personalized"#,
+            r#"UPDATE user_roles SET personalized = $1
+               WHERE user_id = $2 AND tenant_id = $3
+               RETURNING personalized"#,
             personalized,
-            user_id
+            user_id,
+            tenant_id
         )
         .fetch_optional(&mut *tx)
         .await?
-        .ok_or_else(|| AppError::not_found("User not found"))?;
+        .ok_or_else(|| AppError::not_found("Membership not found"))?;
 
         sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'profile:personalization:update', $2)"#,
-            user_id, json!({ "personalized": personalized })
+            user_id, json!({ "personalized": personalized, "groupId": tenant_id })
         ).execute(&mut *tx).await?;
 
-        publish(&mut *tx, [Notice::account(user_id, AccountTopic::Profile)]).await?;
+        publish(
+            &mut *tx,
+            [Notice::member(user_id, tenant_id, GroupTopic::Courses)],
+        )
+        .await?;
         tx.commit().await?;
 
         Ok(())

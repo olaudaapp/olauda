@@ -177,7 +177,7 @@ onUnmounted(() => {
     <template v-if="!isAuthReady">
       <div
         key="loading"
-        class="fixed inset-0 flex items-center justify-center bg-canvas z-[var(--z-auth-loading)]"
+        class="fixed inset-0 flex items-center justify-center bg-canvas z-(--z-loading)"
       >
         <BaseSpinner on="ghost" size="40px" />
       </div>

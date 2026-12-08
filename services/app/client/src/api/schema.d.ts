@@ -855,6 +855,25 @@ export interface paths {
         patch: operations["update_setup"];
         trace?: never;
     };
+    "/groups/{group_id}/me/personalization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Chooses whether this group's views show only the member's own courses. */
+        patch: operations["update_personalization"];
+        trace?: never;
+    };
     "/groups/{group_id}/items/{id}/visibility": {
         parameters: {
             query?: never;
@@ -1367,22 +1386,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/user/personalization": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["update_personalization"];
         trace?: never;
     };
     "/user/preferences": {
@@ -2653,7 +2656,6 @@ export interface components {
             role: components["schemas"]["Role"];
             /** @description The courses the user takes, in every group. */
             courses: components["schemas"]["CourseSelectionDto"][];
-            personalized: boolean;
             mfaEnabled: boolean;
             /** @description Google-only accounts have no password until they set one. */
             hasPassword: boolean;
@@ -2982,6 +2984,8 @@ export interface components {
             timeZone: string;
             effectivePermissions: components["schemas"]["Permission"][];
             courseSetup: components["schemas"]["CourseSetup"];
+            /** @description Whether this group's views show only the member's own courses. */
+            personalized: boolean;
             /** @description A superadmin banned the group: only superadmins can still open it. */
             banned: boolean;
             /** @description The caller may read the group but not change anything in it. */
@@ -6283,6 +6287,39 @@ export interface operations {
             };
         };
     };
+    update_personalization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePersonalizationDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     set_visibility: {
         parameters: {
             query?: never;
@@ -7307,37 +7344,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProtectedResourceDto"];
                 };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    update_personalization: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePersonalizationDto"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description The request failed */
             default: {

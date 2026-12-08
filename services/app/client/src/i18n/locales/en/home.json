@@ -16,11 +16,16 @@
     "homework": {
       "title": "Homework in {subject}?",
       "description": "Your answer helps everyone who had this lesson.",
+      "add_prompt": {
+        "title": "Add Homework Now?",
+        "description": "Your answer was saved."
+      },
       "actions": {
         "no": "No",
         "yes": "Yes",
         "new_homework": "New Homework",
-        "not_sure": "Not Sure"
+        "not_now": "Not Now",
+        "not_sure": "I Don’t Know"
       }
     }
   },

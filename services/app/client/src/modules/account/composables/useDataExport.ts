@@ -20,6 +20,14 @@ function saveFile(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url));
 }
 
+/** Requests and triggers a browser download of the user's export archive. */
+export async function downloadDataExportArchive(): Promise<void> {
+  const archive = await unwrap(
+    api.GET('/user/data-export', { parseAs: 'blob' }),
+  );
+  saveFile(archive, exportFileName());
+}
+
 /** Downloads everything stored about the user (Art. 15 and 20 GDPR). */
 export function useDataExport() {
   const { t } = useI18n();
@@ -30,10 +38,7 @@ export function useDataExport() {
     if (exporting.value) return;
     exporting.value = true;
     try {
-      const archive = await unwrap(
-        api.GET('/user/data-export', { parseAs: 'blob' }),
-      );
-      saveFile(archive, exportFileName());
+      await downloadDataExportArchive();
     } catch (e: unknown) {
       if (isReauthDeclined(e)) return;
       toast.error(apiErrorMessage(e, t('account.errors.export_data')));

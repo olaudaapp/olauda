@@ -1,6 +1,5 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import { useQuery } from '@tanstack/vue-query';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import {
   taskChecksQuery,
@@ -16,7 +15,6 @@ import { examToStudyFor } from '@/modules/notes/utils/examToStudyFor';
  * tasks; the checks also catch one checked off since it loaded.
  */
 export function useExamToStudyFor(groupId: MaybeRefOrGetter<string>) {
-  const userStore = useUserStore();
   const library = useNoteLibrary(groupId);
   const { findGroup } = useGroups();
 
@@ -31,7 +29,7 @@ export function useExamToStudyFor(groupId: MaybeRefOrGetter<string>) {
         category: 'exam',
         archived: false,
         hideChecked: true,
-        personalized: userStore.user?.personalized ?? false,
+        personalized: findGroup(toValue(groupId))?.personalized ?? false,
       }),
       enabled: coursesKnown.value,
     })),

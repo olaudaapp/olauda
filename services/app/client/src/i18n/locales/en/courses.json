@@ -107,7 +107,7 @@
         },
         {
           "title": "Showing All Courses",
-          "description": "Set <strong>Displayed Courses</strong> to <strong>All</strong> in your account menu. Hiding this notice keeps the filter on."
+          "description": "Set <strong>Displayed Courses</strong> to <strong>All</strong> in the group menu. Hiding this notice keeps the filter on."
         }
       ]
     }
@@ -121,6 +121,7 @@
     "description": "The course’s lessons are removed from the schedule, and its tasks and notes then apply to the whole subject."
   },
   "actions": {
+    "edit_courses": "Edit Courses",
     "redo_setup": "Redo Setup"
   },
   "errors": {

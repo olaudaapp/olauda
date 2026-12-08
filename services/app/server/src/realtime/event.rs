@@ -69,7 +69,7 @@ pub enum GroupTopic {
     Settings,
     /// The recipient's own checks, pins and archive of the group's tasks.
     TaskMarks,
-    /// The recipient's own course selection in the group.
+    /// The recipient's own course selection and course filter in the group.
     Courses,
     /// Answers to what home suggests, such as whether a lesson gave
     /// homework.
@@ -82,8 +82,8 @@ pub enum GroupTopic {
 pub enum AccountTopic {
     /// The groups the user belongs to, or their standing in one of them.
     Groups,
-    /// Preferences, personalization, dismissed notices and what suggestions
-    /// learned about the user.
+    /// Preferences, dismissed notices and what suggestions learned about
+    /// the user.
     Profile,
     /// Sign-in methods, passkeys, two-factor authentication and sessions.
     Security,

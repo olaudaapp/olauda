@@ -2,7 +2,6 @@
 import { ref } from 'vue';
 import type { MenuRef } from '@/common/types';
 import { LogOut, Settings } from '@lucide/vue';
-import AccountMenuPersonalization from './AccountMenuPersonalization.vue';
 import AccountMenuTheme from './AccountMenuTheme.vue';
 import AccountMenuLocale from './AccountMenuLocale.vue';
 import { useI18n } from 'vue-i18n';
@@ -96,7 +95,7 @@ const { handlers: menuTrigger } = useMenuTrigger(
       :ref="bindMenu"
       :open="open"
       :title="email"
-      class="fixed pointer-events-auto z-[var(--z-modal)] origin-top-left min-w-80"
+      class="fixed pointer-events-auto origin-top-left min-w-80"
       :style="popupStyle"
       role="menu"
       :aria-label="t('account.menu.label')"
@@ -120,8 +119,6 @@ const { handlers: menuTrigger } = useMenuTrigger(
       >
         {{ t('account.settings.title') }}
       </BaseMenuButton>
-
-      <AccountMenuPersonalization />
 
       <BaseMenuDivider />
 

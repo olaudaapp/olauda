@@ -51,6 +51,8 @@ pub struct GroupSummaryDto {
     pub time_zone: String,
     pub effective_permissions: Vec<Permission>,
     pub course_setup: CourseSetup,
+    /// Whether this group's views show only the member's own courses.
+    pub personalized: bool,
     /// A superadmin banned the group: only superadmins can still open it.
     pub banned: bool,
     /// The caller may read the group but not change anything in it.

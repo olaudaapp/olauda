@@ -330,7 +330,7 @@ pub async fn get_me(
     };
 
     let row = sqlx::query!(
-        r#"SELECT id, email, personalized, preferences FROM users WHERE id = $1"#,
+        r#"SELECT id, email, preferences FROM users WHERE id = $1"#,
         user.user_id
     )
     .fetch_optional(&state.db)
@@ -369,7 +369,6 @@ pub async fn get_me(
             Role::User
         },
         courses,
-        personalized: row.personalized,
         mfa_enabled: methods.two_factor,
         has_password: methods.password,
         preferences: PreferencesDto::from_stored(row.preferences),

@@ -1,8 +1,8 @@
 import { computed, type Ref } from 'vue';
 import { useLocalStorage } from '@vueuse/core';
 import { useQuery } from '@tanstack/vue-query';
-import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useDaltonTime } from '@/modules/schedule/composables/useDaltonTime';
 import type { TaskCategoryTab, TaskType } from '@/modules/tasks/types';
 import { taskListQuery } from '@/modules/tasks/utils/taskQueries';
@@ -21,7 +21,7 @@ export function useDaltonBanner(
   goType: (type: TaskType | '') => void,
 ) {
   const groupId = useGroupPageId();
-  const userStore = useUserStore();
+  const { findGroup } = useGroups();
   const { daltonTime } = useDaltonTime();
   const dismissed = useLocalStorage<string[]>(DISMISSED_STORAGE_KEY, []);
 
@@ -44,7 +44,7 @@ export function useDaltonBanner(
         type: 'dalton',
         archived: false,
         hideChecked: true,
-        personalized: userStore.user?.personalized ?? false,
+        personalized: findGroup(groupId)?.personalized ?? false,
       }),
       enabled: !!daltonTimeKey.value && !isDismissed.value,
     })),
