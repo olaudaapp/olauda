@@ -89,11 +89,15 @@
   },
   "my_courses": {
     "title": "Kurslarım",
-    "description": "Kursların hangi ders saatlerini, görevleri ve notları göreceğini belirler."
+    "description": "Kursların hangi ders saatlerini, görevleri ve notları göreceğini belirler.",
+    "empty": {
+      "title": "Seçilen kurs yok",
+      "description": "Yalnızca kendi ders saatlerini, görevlerini ve notlarını görmek için kurslarını seç."
+    }
   },
-  "confirm_redo_setup": {
-    "title": "Kurulum yeniden yapılsın mı?",
-    "description": "Kurs seçimin temizlenir ve kurslarını baştan seçersin."
+  "confirm_reset": {
+    "title": "Kurslar sıfırlansın mı?",
+    "description": "Bu grup için yaptığın kurs seçimi temizlenir."
   },
   "personalized_view": {
     "notice": "Yalnızca senin kursların gösteriliyor",
@@ -122,7 +126,8 @@
   },
   "actions": {
     "edit_courses": "Kursları değiştir",
-    "redo_setup": "Kurulumu yeniden yap"
+    "reset_courses": "Kursları sıfırla",
+    "set_up_courses": "Kursları ayarla"
   },
   "errors": {
     "load_subjects": "Dersler yüklenemedi.",

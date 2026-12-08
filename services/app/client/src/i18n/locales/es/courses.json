@@ -89,11 +89,15 @@
   },
   "my_courses": {
     "title": "Mis cursos",
-    "description": "Tus cursos deciden qué clases, tareas y apuntes ves."
+    "description": "Tus cursos deciden qué clases, tareas y apuntes ves.",
+    "empty": {
+      "title": "Sin cursos seleccionados",
+      "description": "Elige tus cursos para ver solo tus clases, tareas y apuntes."
+    }
   },
-  "confirm_redo_setup": {
-    "title": "¿Repetir configuración?",
-    "description": "Se borra tu selección de cursos y vuelves a elegirlos desde el principio."
+  "confirm_reset": {
+    "title": "¿Restablecer cursos?",
+    "description": "Se borra tu selección de cursos para este grupo."
   },
   "personalized_view": {
     "notice": "Solo se muestran tus cursos",
@@ -122,7 +126,8 @@
   },
   "actions": {
     "edit_courses": "Cambiar cursos",
-    "redo_setup": "Repetir configuración"
+    "reset_courses": "Restablecer cursos",
+    "set_up_courses": "Configurar cursos"
   },
   "errors": {
     "load_subjects": "No se pudieron cargar las materias.",

@@ -89,11 +89,15 @@
   },
   "my_courses": {
     "title": "My Courses",
-    "description": "Your courses decide which lessons, tasks, and notes you see."
+    "description": "Your courses decide which lessons, tasks, and notes you see.",
+    "empty": {
+      "title": "No Courses Selected",
+      "description": "Choose your courses to see only your lessons, tasks, and notes."
+    }
   },
-  "confirm_redo_setup": {
-    "title": "Redo Setup?",
-    "description": "Your course selection is cleared, and you choose your courses again from the start."
+  "confirm_reset": {
+    "title": "Reset Courses?",
+    "description": "Your course selection for this group is cleared."
   },
   "personalized_view": {
     "notice": "Only your courses are shown",
@@ -121,8 +125,9 @@
     "description": "The course’s lessons are removed from the schedule, and its tasks and notes then apply to the whole subject."
   },
   "actions": {
-    "edit_courses": "Edit Courses",
-    "redo_setup": "Redo Setup"
+    "edit_courses": "Change Courses",
+    "reset_courses": "Reset Courses",
+    "set_up_courses": "Set Up Courses"
   },
   "errors": {
     "load_subjects": "Couldn’t load the subjects.",

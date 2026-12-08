@@ -89,11 +89,15 @@
   },
   "my_courses": {
     "title": "Mes cours",
-    "description": "Tes cours déterminent les heures de cours, les tâches et les notes que tu vois."
+    "description": "Tes cours déterminent les heures de cours, les tâches et les notes que tu vois.",
+    "empty": {
+      "title": "Aucun cours sélectionné",
+      "description": "Choisis tes cours pour ne voir que tes heures de cours, tâches et notes."
+    }
   },
-  "confirm_redo_setup": {
-    "title": "Refaire la configuration ?",
-    "description": "Ta sélection de cours est effacée et tu choisis de nouveau tes cours depuis le début."
+  "confirm_reset": {
+    "title": "Réinitialiser les cours ?",
+    "description": "Ta sélection de cours pour ce groupe est effacée."
   },
   "personalized_view": {
     "notice": "Seuls tes cours sont affichés",
@@ -122,7 +126,8 @@
   },
   "actions": {
     "edit_courses": "Modifier les cours",
-    "redo_setup": "Refaire la configuration"
+    "reset_courses": "Réinitialiser les cours",
+    "set_up_courses": "Configurer les cours"
   },
   "errors": {
     "load_subjects": "Impossible de charger les matières.",
