@@ -89,11 +89,15 @@
   },
   "my_courses": {
     "title": "Meine Kurse",
-    "description": "Deine Kurse bestimmen, welche Stunden, Aufgaben und Notizen du siehst."
+    "description": "Deine Kurse bestimmen, welche Stunden, Aufgaben und Notizen du siehst.",
+    "empty": {
+      "title": "Keine Kurse ausgewählt",
+      "description": "Wähle deine Kurse, um nur deine Stunden, Aufgaben und Notizen zu sehen."
+    }
   },
-  "confirm_redo_setup": {
-    "title": "Einrichtung wiederholen?",
-    "description": "Deine Kursauswahl wird gelöscht, und du wählst deine Kurse noch einmal von vorn."
+  "confirm_reset": {
+    "title": "Kurse zurücksetzen?",
+    "description": "Deine Kursauswahl für diese Gruppe wird zurückgesetzt."
   },
   "personalized_view": {
     "notice": "Nur deine Kurse werden angezeigt",
@@ -122,7 +126,8 @@
   },
   "actions": {
     "edit_courses": "Kurse ändern",
-    "redo_setup": "Einrichtung wiederholen"
+    "reset_courses": "Kurse zurücksetzen",
+    "set_up_courses": "Kurse einrichten"
   },
   "errors": {
     "load_subjects": "Die Fächer konnten nicht geladen werden.",

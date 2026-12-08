@@ -62,6 +62,10 @@ const courseSubjects = computed(() => [
   })),
 ]);
 
+const hasSelectedCourses = computed(
+  () => group.value?.courseSetup === 'done' && selectedCourses.value.length > 0,
+);
+
 function showSavedCourses() {
   resetSelections(userStore.user?.courses ?? []);
 }
@@ -92,7 +96,7 @@ async function selectCourse(subjectId: string, courseId: string) {
   }
 }
 
-function editInSetup() {
+function openSetup() {
   void router.push({
     name: 'group-course-setup',
     params: { groupId },
@@ -100,65 +104,30 @@ function editInSetup() {
   });
 }
 
-const redoing = ref(false);
+const resetting = ref(false);
 
-async function redoSetup() {
+async function confirmResetCourses() {
   const confirmed = await confirmModal.ask({
-    title: t('courses.confirm_redo_setup.title'),
-    content: t('courses.confirm_redo_setup.description'),
-    submitText: t('courses.actions.redo_setup'),
+    title: t('courses.confirm_reset.title'),
+    content: t('courses.confirm_reset.description'),
+    submitText: t('courses.actions.reset_courses'),
     danger: true,
   });
   if (!confirmed) return;
 
-  redoing.value = true;
+  resetting.value = true;
   try {
     await resetCourses();
-    await router.push({
-      name: 'group-course-setup',
-      params: { groupId },
-      query: { returnTo: 'settings' },
-    });
   } catch (e: unknown) {
     toast.error(apiErrorMessage(e, t('courses.errors.save')));
   } finally {
-    redoing.value = false;
+    resetting.value = false;
   }
 }
 </script>
 
 <template>
   <div class="flex flex-1 flex-col">
-    <div
-      class="flex w-full max-w-160 flex-col items-start gap-3 mb-4 md:flex-row md:items-center md:justify-between mx-auto"
-    >
-      <p class="text-base/relaxed text-on-ghost-muted m-0!">
-        {{ t('courses.my_courses.description') }}
-      </p>
-      <div
-        v-if="courseSubjects.length > 0"
-        class="flex items-center gap-2 shrink-0"
-      >
-        <BaseButton
-          form
-          :icon="Pencil"
-          :disabled="redoing || saving"
-          @click="editInSetup"
-        >
-          {{ t('courses.actions.edit_courses') }}
-        </BaseButton>
-        <BaseButton
-          form
-          :icon="RotateCcw"
-          :loading="redoing"
-          :disabled="redoing || saving"
-          @click="redoSetup"
-        >
-          {{ t('courses.actions.redo_setup') }}
-        </BaseButton>
-      </div>
-    </div>
-
     <div v-if="subjectStore.loading" class="flex justify-center">
       <BaseSpinner />
     </div>
@@ -171,38 +140,91 @@ async function redoSetup() {
       {{ t('courses.setup.none_offered') }}
     </BaseEmptyState>
 
-    <div v-else class="flex max-w-150 flex-col mx-auto max-md:-mx-6 md:w-full">
-      <BaseList
-        v-if="group?.courseSetup === 'done'"
-        select
-        :model-value="personalizationValue"
-        :options="personalizationOptions"
-        :title="t('account.settings.personalization.label')"
-        @update:model-value="updatePersonalization"
-      >
-        <template #label>
-          {{ t('account.settings.personalization.label') }}
-        </template>
-        <template #desc>
-          {{ t('account.settings.personalization.description') }}
-        </template>
-      </BaseList>
+    <BaseEmptyState
+      v-else-if="!hasSelectedCourses"
+      class="flex-1"
+      :icon="GraduationCap"
+      :primary-action="openSetup"
+    >
+      {{ t('courses.my_courses.empty.title') }}
+      <template #message>
+        {{ t('courses.my_courses.empty.description') }}
+      </template>
+      <template #primary-action-label>
+        {{ t('courses.actions.set_up_courses') }}
+      </template>
+    </BaseEmptyState>
 
-      <BaseList
-        v-for="({ subject, optional }, index) in courseSubjects"
-        :key="subject.id"
-        select
-        :separator="index !== courseSubjects.length - 1"
-        :model-value="selections[subject.id] ?? ''"
-        :options="optionsForSubject(subject, optional)"
-        :title="translatedName(subject.name)"
-        :disabled="saving || redoing"
-        @update:model-value="selectCourse(subject.id, $event)"
+    <div v-else class="flex w-full max-w-150 flex-col gap-8 mx-auto">
+      <div
+        class="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between"
       >
-        <template #label>
-          {{ translatedName(subject.name) }}
-        </template>
-      </BaseList>
+        <p class="text-base/relaxed text-on-ghost-muted m-0!">
+          {{ t('courses.my_courses.description') }}
+        </p>
+        <BaseButton
+          form
+          surface
+          :icon="Pencil"
+          :disabled="resetting || saving"
+          @click="openSetup"
+        >
+          {{ t('courses.actions.edit_courses') }}
+        </BaseButton>
+      </div>
+
+      <div class="flex flex-col max-md:-mx-6">
+        <BaseList
+          select
+          :separator="false"
+          :model-value="personalizationValue"
+          :options="personalizationOptions"
+          :title="t('account.settings.personalization.label')"
+          @update:model-value="updatePersonalization"
+        >
+          <template #label>
+            {{ t('account.settings.personalization.label') }}
+          </template>
+          <template #desc>
+            {{ t('account.settings.personalization.description') }}
+          </template>
+        </BaseList>
+      </div>
+
+      <section class="flex flex-col gap-2">
+        <h3>{{ t('courses.subject.courses') }}</h3>
+
+        <div class="flex flex-col max-md:-mx-6">
+          <BaseList
+            v-for="({ subject, optional }, index) in courseSubjects"
+            :key="subject.id"
+            select
+            :separator="index !== courseSubjects.length - 1"
+            :model-value="selections[subject.id] ?? ''"
+            :options="optionsForSubject(subject, optional)"
+            :title="translatedName(subject.name)"
+            :disabled="saving || resetting"
+            @update:model-value="selectCourse(subject.id, $event)"
+          >
+            <template #label>
+              {{ translatedName(subject.name) }}
+            </template>
+          </BaseList>
+        </div>
+      </section>
+
+      <div>
+        <BaseButton
+          form
+          surface
+          :icon="RotateCcw"
+          :loading="resetting"
+          :disabled="resetting || saving"
+          @click="confirmResetCourses"
+        >
+          {{ t('courses.actions.reset_courses') }}
+        </BaseButton>
+      </div>
     </div>
   </div>
 </template>
