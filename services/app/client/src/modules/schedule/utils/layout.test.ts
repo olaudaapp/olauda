@@ -99,4 +99,44 @@ describe('week layout', () => {
     expect(layout.differingTimeOf(lesson(3, 2))).toBe('09:05 - 09:50');
     expect(layout.differingTimeOf(lesson(3, 3))).toBeNull();
   });
+
+  it('spaces deadline rows further apart from day end and from each other', () => {
+    const dayLayout = buildScheduleLayout(config, [1], {
+      breaksBeforeSlot: () => 2,
+      dayEndSlots: new Set([2]),
+      maxSlot: 2,
+      deadlinesByDay: new Map([[1, [16 * 60, 18 * 60]]]),
+    });
+
+    expect(
+      dayLayout.rows.map((row) => [row.kind, row.gridRow, row.startTime]),
+    ).toEqual([
+      ['lesson', 2, '08:00'],
+      ['lesson', 3, '08:45'],
+      ['dayEnd', 4, '09:30'],
+      // Track 5 is the spacer row between dayEnd and the first deadline.
+      ['deadline', 6, '16:00'],
+      // Track 7 is the spacer row between the two deadlines.
+      ['deadline', 8, '18:00'],
+    ]);
+    expect(dayLayout.gridStyle.gridTemplateRows).toBe(
+      'auto auto auto auto 0.75rem auto 0.75rem auto',
+    );
+  });
+
+  it('shares deadline rows by time across days and stacks same-time deadlines', () => {
+    const weekLayout = buildScheduleLayout(config, [1, 2], {
+      deadlinesByDay: new Map([
+        [1, [18 * 60, 18 * 60]],
+        [2, [18 * 60, 20 * 60]],
+      ]),
+    });
+
+    const deadlines = weekLayout.rows.filter((row) => row.kind === 'deadline');
+    expect(deadlines.map((row) => [row.startTime, row.occurrence])).toEqual([
+      ['18:00', 0],
+      ['18:00', 1],
+      ['20:00', 0],
+    ]);
+  });
 });

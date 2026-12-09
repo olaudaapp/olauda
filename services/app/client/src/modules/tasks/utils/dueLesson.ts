@@ -8,9 +8,13 @@ import type { Task } from '@/modules/tasks/types';
 import { holidayOn } from '@/modules/schedule/utils/holidays';
 import {
   lessonCourseId,
+  lessonLastSlot,
   lessonSubjectId,
 } from '@/modules/schedule/utils/lesson';
-import { slotStartMinutes } from '@/modules/schedule/utils/slotTimes';
+import {
+  dayEndMinutesOf,
+  slotStartMinutes,
+} from '@/modules/schedule/utils/slotTimes';
 import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
 import {
   addDays,
@@ -20,6 +24,7 @@ import {
   parseIsoDate,
 } from '@/modules/schedule/utils/weekday';
 import { schoolDayOf } from './dueDate';
+import { assignmentDeadlineMinutes } from './taskTiming';
 
 /**
  * When on its due day a task is likely due, as told by its subject's lessons
@@ -45,7 +50,9 @@ export interface DueLessonSchedule {
 }
 
 type DueSubject = Pick<Task, 'subjectId' | 'courseId'>;
-type DueTask = DueSubject & Pick<Task, 'dueDate'>;
+type DueTask = DueSubject &
+  Pick<Task, 'dueDate'> &
+  Partial<Pick<Task, 'category' | 'dueTime'>>;
 
 interface SchoolDay {
   /** YYYY-MM-DD, the same for every task due that day. */
@@ -117,9 +124,12 @@ const ownCourseIdsOf = (
 
 function dueLessonAmong(
   dayLessons: readonly Lesson[],
-  task: DueSubject,
+  task: DueSubject & Partial<Pick<Task, 'dueTime'>>,
   courses: DueLessonSchedule['courses'],
 ): DueLesson {
+  if (task.dueTime?.kind === 'period') {
+    return { kind: 'lesson', slot: task.dueTime.slot };
+  }
   if (!task.subjectId) return { kind: 'none' };
   const ownCourseIds = ownCourseIdsOf(task, courses);
   const matching = dayLessons.filter((lesson) =>
@@ -199,16 +209,20 @@ export interface LessonOnDate {
   date: string;
   /** Every lesson of that day, with the week's changes applied. */
   dayLessons: readonly Lesson[];
+  /** Schedule times, used to keep deadlines after end of day off lesson pages. */
+  config?: ScheduleConfig;
 }
 
 /**
  * Whether a task is due in the lesson: it is due that day, and the lesson is
- * the first of its subject's lessons that day to take place, or one of them
- * if they are all cancelled.
+ * the first of its subject's lessons that day to take place (or one of them if
+ * they are all cancelled), or the specific period chosen for it. An assignment
+ * whose deadline falls after the member's end of day belongs below the day's
+ * end in the schedule instead of in the lesson.
  */
 export function isDueInLesson(
   task: DueTask,
-  { lesson, date, dayLessons }: LessonOnDate,
+  { lesson, date, dayLessons, config }: LessonOnDate,
   courses: DueLessonSchedule['courses'],
   timeZone: string,
 ): boolean {
@@ -218,6 +232,20 @@ export function isDueInLesson(
     !isLessonOf(lesson, task, ownCourseIdsOf(task, courses))
   ) {
     return false;
+  }
+  const deadline = task.category
+    ? assignmentDeadlineMinutes({
+        category: task.category,
+        dueTime: task.dueTime,
+      })
+    : null;
+  if (deadline !== null && config) {
+    const dayEnd = dayEndMinutesOf(dayLessons, config, lesson.day);
+    if (dayEnd !== null && deadline > dayEnd) return false;
+  }
+  if (task.dueTime?.kind === 'period') {
+    const { slot } = task.dueTime;
+    return lesson.slot <= slot && slot <= lessonLastSlot(lesson);
   }
   const dueLesson = dueLessonAmong(dayLessons, task, courses);
   if (dueLesson.kind === 'cancelled') return true;

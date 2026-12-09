@@ -271,6 +271,9 @@ impl Tools<'_> {
             description: args.description,
             attachment_ids: Vec::new(),
             due_date: self.end_of_day(group.tenant_id, args.due_date).await?,
+            due_time: None,
+            individual_dates: None,
+            length_mins: None,
             confirm_duplicate: args.allow_duplicate,
             confirm_exam_conflict: args.allow_exam_conflict,
         };
@@ -294,6 +297,9 @@ impl Tools<'_> {
             subject: None,
             description: args.description,
             due_date,
+            due_time: None,
+            individual_dates: None,
+            length_mins: None,
         };
         validated(&dto)?;
 

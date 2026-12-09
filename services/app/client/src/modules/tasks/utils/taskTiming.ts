@@ -1,4 +1,5 @@
-import type { TaskType } from '@/modules/tasks/types';
+import type { DueTimeDto, IndividualDatesDto } from '@/api/schema';
+import type { Task, TaskType } from '@/modules/tasks/types';
 import {
   addDays,
   isoDate,
@@ -86,4 +87,50 @@ export const EXAM_LENGTHS_MINS: readonly number[] = Array.from(
  */
 export function listedDueDate(due: TaskDue): string {
   return due.kind === 'day' ? due.date : due.earliest;
+}
+
+/** Timing fields as the API accepts them on create and update. */
+export interface TaskTimingPayload {
+  dueTime: DueTimeDto | null;
+  individualDates: IndividualDatesDto | null;
+  lengthMins: number | null;
+}
+
+/** Converts the form's timing state into the API payload fields. */
+export function timingPayload({
+  due,
+  lengthMins,
+}: TaskTiming): TaskTimingPayload {
+  if (due.kind === 'individual') {
+    return {
+      dueTime: null,
+      individualDates: {
+        latestDate: due.latest,
+        inLessons: due.inLessons,
+      },
+      lengthMins,
+    };
+  }
+  const dueTime: DueTimeDto | null =
+    due.time === null
+      ? null
+      : due.time.kind === 'lesson'
+        ? { kind: 'lesson' }
+        : due.time.kind === 'period'
+          ? { kind: 'period', slot: due.time.slot }
+          : { kind: 'time', minutes: due.time.minutes };
+  return {
+    dueTime,
+    individualDates: null,
+    lengthMins,
+  };
+}
+
+/** Minutes since midnight of an assignment's deadline, or null when it has none. */
+export function assignmentDeadlineMinutes(
+  task: Pick<Task, 'category'> & Partial<Pick<Task, 'dueTime'>>,
+): number | null {
+  return task.category === 'assignment' && task.dueTime?.kind === 'time'
+    ? task.dueTime.minutes
+    : null;
 }

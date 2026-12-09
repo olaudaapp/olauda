@@ -2639,6 +2639,10 @@ export interface components {
             attachmentIds?: string[];
             /** Format: date-time */
             dueDate: string;
+            dueTime?: components["schemas"]["DueTimeDto"] | null;
+            individualDates?: components["schemas"]["IndividualDatesDto"] | null;
+            /** Format: int16 */
+            lengthMins?: number | null;
             /** @description Creates the task even though one for the same subject and day exists. */
             confirmDuplicate?: boolean;
             /**
@@ -2755,6 +2759,21 @@ export interface components {
              */
             previewUrl?: string | null;
             conversion: components["schemas"]["ConversionDto"];
+        };
+        /** @description When on its day a task is due. */
+        DueTimeDto: {
+            /** @enum {string} */
+            kind: "lesson";
+        } | {
+            /** Format: int16 */
+            slot: number;
+            /** @enum {string} */
+            kind: "period";
+        } | {
+            /** Format: int16 */
+            minutes: number;
+            /** @enum {string} */
+            kind: "time";
         };
         EditorNoteDto: {
             editorNote: string;
@@ -3186,6 +3205,16 @@ export interface components {
              */
             suggestedTotalSlots?: number | null;
         };
+        /** @description Date range for exams where students are examined in turns. */
+        IndividualDatesDto: {
+            /**
+             * Format: date
+             * @description Last day a student can be due on, `YYYY-MM-DD` (on or after `dueDate`).
+             */
+            latestDate: string;
+            /** @description Whether every student's date falls in one of the subject's lessons. */
+            inLessons: boolean;
+        };
         InitializeResult: {
             protocolVersion: string;
             capabilities: components["schemas"]["ServerCapabilities"];
@@ -3247,6 +3276,10 @@ export interface components {
             attachments: components["schemas"]["AttachmentDto"][];
             /** Format: date-time */
             dueDate: string;
+            dueTime?: components["schemas"]["DueTimeDto"] | null;
+            individualDates?: components["schemas"]["IndividualDatesDto"] | null;
+            /** Format: int16 */
+            lengthMins?: number | null;
             /**
              * Format: uuid
              * @description `None` once the creator deleted their account.
@@ -4016,6 +4049,13 @@ export interface components {
             description?: string | null;
             /** Format: date-time */
             dueDate?: string | null;
+            dueTime?: components["schemas"]["DueTimeDto"] | null;
+            individualDates?: components["schemas"]["IndividualDatesDto"] | null;
+            /**
+             * Format: int16
+             * @description `null` clears the exam duration.
+             */
+            lengthMins?: number | null;
         };
         /** @description Fields left out keep their value. */
         UpdateNoteDto: {
@@ -4248,6 +4288,7 @@ export type DeviceKind = components['schemas']['DeviceKind'];
 export type DeviceOpens = components['schemas']['DeviceOpens'];
 export type DismissibleNotice = components['schemas']['DismissibleNotice'];
 export type DocumentDto = components['schemas']['DocumentDto'];
+export type DueTimeDto = components['schemas']['DueTimeDto'];
 export type EditorNoteDto = components['schemas']['EditorNoteDto'];
 export type EmailActivityDto = components['schemas']['EmailActivityDto'];
 export type EmailQuotaDto = components['schemas']['EmailQuotaDto'];
@@ -4283,6 +4324,7 @@ export type HomeworkQuestionDto = components['schemas']['HomeworkQuestionDto'];
 export type ImageDto = components['schemas']['ImageDto'];
 export type ImportedLessonDto = components['schemas']['ImportedLessonDto'];
 export type ImportedScheduleDto = components['schemas']['ImportedScheduleDto'];
+export type IndividualDatesDto = components['schemas']['IndividualDatesDto'];
 export type InitializeResult = components['schemas']['InitializeResult'];
 export type InviteAcceptedDto = components['schemas']['InviteAcceptedDto'];
 export type InviteCreatedDto = components['schemas']['InviteCreatedDto'];

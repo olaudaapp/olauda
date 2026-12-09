@@ -6,6 +6,7 @@
   "double_period": "Horas {first}/{last}",
   "periods": "Horas {first}–{last}",
   "minutes": "{minutes} min",
+  "hours": "{hours} h",
   "break": "{minutes} min de descanso",
   "break_left": "Aún {minutes} min de descanso",
   "free": "Libre",
@@ -15,6 +16,16 @@
   "cancelled": "Cancelada",
   "room_change": "Salón {room} en lugar de {original}",
   "day_end": "Fin del día",
+  "deadline_left_minutes": "{minutes} min hasta la fecha límite",
+  "deadline_left_hours": "{hours} h hasta la fecha límite",
+  "deadline": {
+    "default": "Fecha límite de {subject}",
+    "homework": "Fecha límite de deberes de {subject}",
+    "dalton": "Fecha límite de Dalton de {subject}",
+    "project": "Fecha límite de proyecto de {subject}",
+    "submission": "Fecha límite de entrega de {subject}",
+    "preparation": "Fecha límite de preparación de {subject}"
+  },
   "holiday_kinds": {
     "public": "Feriado",
     "school": "Vacaciones escolares"

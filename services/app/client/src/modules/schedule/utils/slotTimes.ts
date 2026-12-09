@@ -4,7 +4,7 @@ import type {
   ScheduleConfig,
 } from '@/modules/schedule/types';
 import { breaksOn } from './breaks';
-import { lessonSpan } from './lesson';
+import { lessonLastSlot, lessonSpan } from './lesson';
 import {
   DEFAULT_START_TIME,
   formatTimeOfDay,
@@ -107,4 +107,21 @@ export function lessonMinutes(
 
 export function formatMinuteRange({ start, end }: MinuteRange): string {
   return `${formatTimeOfDay(start)} - ${formatTimeOfDay(end)}`;
+}
+
+/**
+ * When the member's school day ends on `day`, in minutes since midnight, at
+ * the end of the last lesson they attend. Null when they attend none.
+ */
+export function dayEndMinutesOf(
+  dayLessons: readonly Lesson[],
+  config: ScheduleConfig,
+  day: number,
+): number | null {
+  const attended = dayLessons.filter(
+    (lesson) => !lesson.cancelled && !lesson.outsideCourseSelection,
+  );
+  if (attended.length === 0) return null;
+  const lastSlot = Math.max(...attended.map(lessonLastSlot));
+  return slotRangeMinutes(config, day, lastSlot).end;
 }

@@ -2,7 +2,12 @@
 import { computed, ref, watch, onActivated, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { CalendarRange } from '@lucide/vue';
-import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
+import {
+  onBeforeRouteLeave,
+  useRoute,
+  useRouter,
+  type RouteLocationRaw,
+} from 'vue-router';
 import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
@@ -25,6 +30,15 @@ import type {
   ScheduleRow,
 } from '@/modules/schedule/types';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
+import {
+  deadlineLabelKey,
+  deadlineTone,
+  formatDeadlineCountdown,
+  minutesUntilNextOpenDeadline,
+  type ScheduleDeadline,
+} from '@/modules/schedule/utils/deadlines';
+import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
+import { taskRoute } from '@/modules/tasks/utils/routes';
 import { lessonRowsOf } from '@/modules/schedule/utils/layout';
 import {
   lessonGroupsByDay,
@@ -72,7 +86,7 @@ const { hasPaged, selectedPage, goToPage, showPage, skipToPage } = dayPager;
 
 const shownWeek = computed(() => weekOfPage(selectedPage.value));
 
-const schedule = useSchedule(shownWeek);
+const schedule = useSchedule(shownWeek, { includeDeadlines: true });
 const {
   isPersonalized,
   hiddenLessonCount,
@@ -102,7 +116,9 @@ const {
   substitutionsLoadedFor,
 } = schedule;
 
-const { t } = useI18n();
+const i18n = useI18n();
+const t = i18n.t.bind(i18n);
+const te = i18n.te.bind(i18n);
 
 const { settings } = usePageSettings('schedule');
 
@@ -227,12 +243,16 @@ const shiftWeek = (weeks: -1 | 1) =>
   skipToPage(selectedPage.value + weeks * days.length);
 
 type BreakRow = Extract<ScheduleRow, { kind: 'break' }>;
+type DeadlineRow = Extract<ScheduleRow, { kind: 'deadline' }>;
 
 interface Divider {
   key: string;
+  kind: 'break' | 'dayEnd' | 'deadline';
   gridColumn: number;
   gridRow: number;
   label: string;
+  to?: RouteLocationRaw;
+  deadline?: ScheduleDeadline;
 }
 
 /** Free slots next to each other, sharing one cell that shows only its label. */
@@ -276,6 +296,7 @@ const rowsOfDay = (
 ): DayRows => {
   const breakDivider = (row: BreakRow): Divider => ({
     key: `break-${column}-${row.gridRow}`,
+    kind: 'break',
     gridColumn: column,
     gridRow: row.gridRow,
     label: t('schedule.break', {
@@ -294,15 +315,21 @@ const rowsOfDay = (
     };
   }
 
-  const { lastAttendedSlotByDay, lastShownSlotByDay, freeRunsOfDay } =
-    scheduleOfWeek(week);
+  const {
+    lastAttendedSlotByDay,
+    lastShownSlotByDay,
+    freeRunsOfDay,
+    deadlinesByDay,
+  } = scheduleOfWeek(week);
   const lastAttendedSlot = lastAttendedSlotByDay.get(day);
   const lastShownSlot = lastShownSlotByDay.get(day) ?? 0;
   const breaks = breakRows.filter(
     (row) => lastAttendedSlot !== undefined && row.afterSlot < lastAttendedSlot,
   );
   const dayEndRow = layout.rows.find(
-    (row) => row.kind !== 'lesson' && row.afterSlot === lastAttendedSlot,
+    (row) =>
+      (row.kind === 'break' || row.kind === 'dayEnd') &&
+      row.afterSlot === lastAttendedSlot,
   )?.gridRow;
 
   const labelledRows = new Set(breaks.map((row) => row.gridRow));
@@ -324,9 +351,38 @@ const rowsOfDay = (
     labelledRows.add(dayEndRow);
     dividers.push({
       key: `day-end-${column}`,
+      kind: 'dayEnd',
       gridColumn: column,
       gridRow: dayEndRow,
       label: t('schedule.day_end'),
+    });
+  }
+
+  const deadlineRows = layout.rows.filter(
+    (row): row is DeadlineRow => row.kind === 'deadline',
+  );
+  const occurrenceByMinute = new Map<number, number>();
+  for (const deadline of deadlinesByDay.get(day) ?? []) {
+    const occurrence = occurrenceByMinute.get(deadline.minutes) ?? 0;
+    occurrenceByMinute.set(deadline.minutes, occurrence + 1);
+    const row = deadlineRows.find(
+      (candidate) =>
+        candidate.minutes === deadline.minutes &&
+        candidate.occurrence === occurrence,
+    );
+    if (!row) continue;
+    labelledRows.add(row.gridRow);
+    const subject = subjectLabel(deadline.task.subjectName, t, te);
+    dividers.push({
+      key: `deadline-${column}-${deadline.task.id}`,
+      kind: 'deadline',
+      gridColumn: column,
+      gridRow: row.gridRow,
+      label: t(`schedule.deadline.${deadlineLabelKey(deadline.task.type)}`, {
+        subject,
+      }),
+      to: taskRoute(groupId, deadline.task.id),
+      deadline,
     });
   }
 
@@ -334,7 +390,9 @@ const rowsOfDay = (
     dayEndRow === undefined
       ? []
       : layout.rows.filter(
-          (row) => row.gridRow <= dayEndRow && labelledRows.has(row.gridRow),
+          (row) =>
+            (row.gridRow <= dayEndRow || row.kind === 'deadline') &&
+            labelledRows.has(row.gridRow),
         );
 
   const freeTimeRange = countsBreaks ? freeTimeMinutes : slotRangeMinutes;
@@ -489,12 +547,48 @@ const markerOf = (day: number, week: number) =>
 const isNowIn = (span: RowSpan, marker: NowMarker | null) =>
   marker?.firstRow === span.firstRow && marker.lastRow === span.lastRow;
 
+const deadlineCountdownText = (minutesLeft: number) => {
+  const countdown = formatDeadlineCountdown(minutesLeft);
+  return countdown.unit === 'hours'
+    ? t('schedule.deadline_left_hours', { hours: countdown.value })
+    : t('schedule.deadline_left_minutes', { minutes: countdown.value });
+};
+
+const compactCountdownText = (minutesLeft: number) => {
+  const countdown = formatDeadlineCountdown(minutesLeft);
+  return countdown.unit === 'hours'
+    ? t('schedule.hours', { hours: countdown.value })
+    : t('schedule.minutes', { minutes: countdown.value });
+};
+
 /** Like a break's divider, free time holding now counts down on its own. */
 const nowLabelOf = (day: number, week: number): ScheduleNowLabel | null => {
   const marker = markerOf(day, week);
+  if (!marker) return null;
+  // When now rests on a passed deadline while another open deadline lies ahead,
+  // the passed deadline keeps its name and its time pill counts down.
+  if (marker.labelRow === null && marker.firstRow === marker.lastRow) {
+    const activeRow = dayLayoutOf(day, week).rows.find(
+      (row) => row.gridRow === marker.firstRow,
+    );
+    if (activeRow?.kind === 'deadline') {
+      const weekSchedule = scheduleOfWeek(week);
+      const openMinutes = minutesUntilNextOpenDeadline(
+        weekSchedule.deadlinesByDay.get(day) ?? [],
+        weekSchedule.dayEndMinutesByDay.get(day) ?? null,
+        minutesToday.value,
+      );
+      if (openMinutes !== null) {
+        return {
+          gridRow: marker.firstRow,
+          text: compactCountdownText(openMinutes),
+        };
+      }
+    }
+    return null;
+  }
   if (
     settings.value.nowMarkerTime === 'duration' ||
-    !marker ||
     marker.labelRow === null ||
     marker.minutesLeft === null ||
     freeBlocksOf(day, week).some((block) => isNowIn(block, marker))
@@ -509,18 +603,46 @@ const nowLabelOf = (day: number, week: number): ScheduleNowLabel | null => {
 
 /**
  * A divider now rests on stands out; a break's tells how long it has left,
- * unless set to keep its duration.
+ * unless set to keep its duration. Once end of day is reached, it counts down
+ * to the next open deadline below it.
  */
 const shownDivider = (
-  divider: Omit<Divider, 'key'>,
+  { kind, deadline, ...divider }: Omit<Divider, 'key'>,
   marker: NowMarker | null,
+  day: number,
+  week: number,
 ) => {
-  if (
-    marker?.firstRow !== divider.gridRow ||
-    marker.lastRow !== divider.gridRow
-  ) {
-    return divider;
+  const isNow =
+    marker?.firstRow === divider.gridRow && marker.lastRow === divider.gridRow;
+  const date = isoDate(dateOfPage(pageOf(week, days.indexOf(day))));
+
+  if (kind === 'deadline' && deadline) {
+    return {
+      ...divider,
+      isNow,
+      tone: deadlineTone(deadline, date, todayDate.value, minutesToday.value),
+    };
   }
+
+  if (kind === 'dayEnd') {
+    const weekSchedule = scheduleOfWeek(week);
+    const openMinutes =
+      date === todayDate.value
+        ? minutesUntilNextOpenDeadline(
+            weekSchedule.deadlinesByDay.get(day) ?? [],
+            weekSchedule.dayEndMinutesByDay.get(day) ?? null,
+            minutesToday.value,
+          )
+        : null;
+    const showCountdown = openMinutes !== null && (!marker || isNow);
+    return {
+      ...divider,
+      label: showCountdown ? deadlineCountdownText(openMinutes) : divider.label,
+      isNow,
+    };
+  }
+
+  if (!isNow) return divider;
   const minutes = marker.minutesLeft;
   const showsDuration =
     minutes === null || settings.value.nowMarkerTime === 'duration';
@@ -750,7 +872,7 @@ const skeletonRows = computed(() =>
           <ScheduleBreakDivider
             v-for="{ key, ...divider } in dividersOf(day, week)"
             :key="key"
-            v-bind="shownDivider(divider, markerOf(day, week))"
+            v-bind="shownDivider(divider, markerOf(day, week), day, week)"
           />
 
           <ScheduleFreeBlock

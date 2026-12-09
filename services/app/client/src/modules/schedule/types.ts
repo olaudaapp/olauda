@@ -80,7 +80,16 @@ export type ScheduleRow =
       /** How long the break lasts on each day that shows it here. */
       durationMinsByDay: ReadonlyMap<number, number>;
     }
-  | { kind: 'dayEnd'; gridRow: number; afterSlot: number; startTime: string };
+  | { kind: 'dayEnd'; gridRow: number; afterSlot: number; startTime: string }
+  | {
+      kind: 'deadline';
+      gridRow: number;
+      /** Minutes since midnight of the deadline(s) placed on this row. */
+      minutes: number;
+      /** Zero-based index when a day has multiple deadlines at the same minute. */
+      occurrence: number;
+      startTime: string;
+    };
 
 export interface ScheduleLayout {
   rows: ScheduleRow[];
