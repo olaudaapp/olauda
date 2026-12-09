@@ -6,6 +6,7 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { lessonLastSlot, lessonSpan } from '@/modules/schedule/utils/lesson';
 import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
+import { upcomingChanges } from '@/modules/schedule/utils/scheduleChanges';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import type { Lesson } from '@/modules/schedule/types';
@@ -20,6 +21,8 @@ const groupId = useGroupPageId();
 const {
   effectiveLessons,
   days,
+  now,
+  scheduleConfig,
   defaultPage,
   dateOfPage,
   getDisplayName,
@@ -31,12 +34,12 @@ const schoolWeek = computed(() => weekOfPage(defaultPage.value));
 
 /** Earliest first, so the first one is where the schedule opens. */
 const changes = computed(() =>
-  effectiveLessons.value
-    .filter(({ _original, cancelled, isSubstitutedSubject, room }) => {
-      if (!_original) return false;
-      return cancelled || isSubstitutedSubject || room !== _original.room;
-    })
-    .sort((a, b) => a.day - b.day || a.slot - b.slot),
+  upcomingChanges(
+    effectiveLessons.value,
+    scheduleConfig.value,
+    dateOfPage(pageOf(schoolWeek.value, 0)),
+    now.value,
+  ),
 );
 
 const dateOf = (lesson: Lesson) =>
