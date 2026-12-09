@@ -14,6 +14,7 @@ use crate::{
         solution::{self, SolutionLength},
         solvable::{self, SolvabilityChecks},
         subject::resolve_subject,
+        timing::{DueTimeDto, IndividualDatesDto, allows_individual_dates, validate_timing},
     },
     realtime::{
         STREAM_CONTENT_TYPE,
@@ -26,7 +27,7 @@ use axum::{
     http::header,
     response::{IntoResponse, Response},
 };
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use futures_util::{StreamExt, stream};
 use serde_json::json;
 use sqlx::PgPool;
@@ -68,6 +69,12 @@ struct ItemRow {
     course_name: Option<String>,
     description: String,
     due_date: DateTime<Utc>,
+    due_time_kind: Option<String>,
+    due_slot: Option<i16>,
+    due_time_mins: Option<i16>,
+    due_latest_date: Option<NaiveDate>,
+    individual_in_lessons: Option<bool>,
+    length_mins: Option<i16>,
     created_by: Option<Uuid>,
     editor_note: String,
     solvable: bool,
@@ -89,6 +96,13 @@ impl ItemRow {
         let solution = is_assignment.then_some(self.solution).flatten();
         let can_generate_solution =
             is_assignment && self.solvable && solution.is_none() && generation_configured;
+        let due_time = DueTimeDto::from_columns(
+            self.due_time_kind.as_deref(),
+            self.due_slot,
+            self.due_time_mins,
+        );
+        let individual_dates =
+            IndividualDatesDto::from_columns(self.due_latest_date, self.individual_in_lessons);
         ItemDto {
             id: self.id,
             category: self.category,
@@ -102,6 +116,9 @@ impl ItemRow {
             description: self.description,
             attachments,
             due_date: self.due_date,
+            due_time,
+            individual_dates,
+            length_mins: self.length_mins,
             created_by: self.created_by,
             created_by_name: self
                 .created_by
@@ -157,6 +174,8 @@ impl ItemsService {
                       i.subject_id, i.course_id,
                       COALESCE(s.name, i.custom_subject) as "subject_name!", c.name as "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date,
+                      i.due_time_kind, i.due_slot, i.due_time_mins,
+                      i.due_latest_date, i.individual_in_lessons, i.length_mins,
                       i.created_by as "created_by?: Uuid", COALESCE(i.editor_note, '') AS "editor_note!",
                       i.solvable,
                       (
@@ -275,6 +294,12 @@ impl ItemsService {
                     course_name: r.course_name,
                     description: r.description,
                     due_date: r.due_date,
+                    due_time_kind: r.due_time_kind,
+                    due_slot: r.due_slot,
+                    due_time_mins: r.due_time_mins,
+                    due_latest_date: r.due_latest_date,
+                    individual_in_lessons: r.individual_in_lessons,
+                    length_mins: r.length_mins,
                     created_by: r.created_by,
                     editor_note: r.editor_note,
                     solvable: r.solvable,
@@ -311,6 +336,8 @@ impl ItemsService {
                       i.subject_id, i.course_id,
                       COALESCE(s.name, i.custom_subject) as "subject_name!", c.name as "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date AS "due_date!",
+                      i.due_time_kind, i.due_slot, i.due_time_mins,
+                      i.due_latest_date, i.individual_in_lessons, i.length_mins,
                       i.created_by AS "created_by?: Uuid", COALESCE(i.editor_note, '') AS "editor_note!",
                       i.solvable,
                       (
@@ -449,6 +476,28 @@ impl ItemsService {
         if let Some(item_type) = dto.r#type {
             item_type.ensure_valid_for(dto.category)?;
         }
+
+        let earliest_date = if dto.individual_dates.is_some() {
+            sqlx::query_scalar!(
+                r#"SELECT ($2::timestamptz AT TIME ZONE g.time_zone)::date AS "day!"
+                   FROM groups g
+                   WHERE g.id = $1"#,
+                tenant_id,
+                due_date
+            )
+            .fetch_optional(&self.db)
+            .await?
+        } else {
+            None
+        };
+        validate_timing(
+            dto.category,
+            dto.r#type,
+            earliest_date,
+            dto.due_time,
+            dto.individual_dates,
+            dto.length_mins,
+        )?;
 
         let attachment_ids = dto.attachment_ids.as_slice();
         if !attachment_ids.is_empty() && !actor.can_attach_files {
@@ -602,9 +651,27 @@ impl ItemsService {
 
         let mut tx = self.db.begin().await?;
 
+        let (due_time_kind, due_slot, due_time_mins) = match dto.due_time {
+            Some(time) => {
+                let (kind, slot, mins) = time.to_columns();
+                (Some(kind), slot, mins)
+            }
+            None => (None, None, None),
+        };
+        let (due_latest_date, individual_in_lessons) = match dto.individual_dates {
+            Some(individual) => (Some(individual.latest_date), Some(individual.in_lessons)),
+            None => (None, None),
+        };
+
         let row = sqlx::query!(
-            r#"INSERT INTO items (category, type, title, subject_id, course_id, custom_subject, description, due_date, created_by, tenant_id)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id"#,
+            r#"INSERT INTO items (
+                   category, type, title, subject_id, course_id, custom_subject,
+                   description, due_date, due_time_kind, due_slot, due_time_mins,
+                   due_latest_date, individual_in_lessons, length_mins,
+                   created_by, tenant_id
+               )
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+               RETURNING id"#,
             dto.category.as_str(),
             dto.r#type.map(ItemType::as_str),
             title.as_str(),
@@ -613,11 +680,17 @@ impl ItemsService {
             subject.custom_name(),
             description,
             due_date,
+            due_time_kind,
+            due_slot,
+            due_time_mins,
+            due_latest_date,
+            individual_in_lessons,
+            dto.length_mins,
             actor.user_id,
             tenant_id
         )
-            .fetch_one(&mut *tx)
-            .await?;
+        .fetch_one(&mut *tx)
+        .await?;
 
         attachments::attach(&mut tx, row.id, actor.user_id, attachment_ids).await?;
 
@@ -673,12 +746,17 @@ impl ItemsService {
         let mut tx = self.db.begin().await?;
 
         let item = sqlx::query!(
-            r#"SELECT id, category AS "category: ItemCategory", type AS "type: ItemType",
-                      created_by as "created_by?: Uuid"
-               FROM items
-               WHERE id = $1 AND tenant_id = $2 FOR UPDATE"#,
+            r#"SELECT i.id, i.category AS "category: ItemCategory", i.type AS "type: ItemType",
+                      i.created_by AS "created_by?: Uuid",
+                      i.due_time_kind, i.due_slot, i.due_time_mins,
+                      i.due_latest_date, i.individual_in_lessons, i.length_mins,
+                      (COALESCE($3, i.due_date) AT TIME ZONE g.time_zone)::date AS "earliest_date!"
+               FROM items i
+               JOIN groups g ON g.id = i.tenant_id
+               WHERE i.id = $1 AND i.tenant_id = $2 FOR UPDATE OF i"#,
             id,
-            tenant_id
+            tenant_id,
+            dto.due_date
         )
         .fetch_optional(&mut *tx)
         .await?
@@ -697,6 +775,44 @@ impl ItemsService {
             }
         }
 
+        let next_type = dto.r#type.unwrap_or(item.r#type);
+        let next_due_time = dto.due_time.unwrap_or_else(|| {
+            DueTimeDto::from_columns(
+                item.due_time_kind.as_deref(),
+                item.due_slot,
+                item.due_time_mins,
+            )
+        });
+        let next_individual_dates = match dto.individual_dates {
+            Some(value) => value,
+            None => {
+                IndividualDatesDto::from_columns(item.due_latest_date, item.individual_in_lessons)
+                    .filter(|_| allows_individual_dates(next_type))
+            }
+        };
+        let next_length_mins = dto.length_mins.unwrap_or(item.length_mins);
+
+        validate_timing(
+            item.category,
+            next_type,
+            Some(item.earliest_date),
+            next_due_time,
+            next_individual_dates,
+            next_length_mins,
+        )?;
+
+        let (due_time_kind, due_slot, due_time_mins) = match next_due_time {
+            Some(time) => {
+                let (kind, slot, mins) = time.to_columns();
+                (Some(kind), slot, mins)
+            }
+            None => (None, None, None),
+        };
+        let (due_latest_date, individual_in_lessons) = match next_individual_dates {
+            Some(individual) => (Some(individual.latest_date), Some(individual.in_lessons)),
+            None => (None, None),
+        };
+
         // Fields left out keep their value; a subject replaces all three of
         // its columns, since a custom subject clears the group's and back.
         sqlx::query!(
@@ -708,6 +824,12 @@ impl ItemsService {
                    description = COALESCE($7, description),
                    due_date = COALESCE($8, due_date),
                    type = CASE WHEN $9 THEN $10 ELSE type END,
+                   due_time_kind = $11,
+                   due_slot = $12,
+                   due_time_mins = $13,
+                   due_latest_date = $14,
+                   individual_in_lessons = $15,
+                   length_mins = $16,
                    updated_at = now()
                WHERE id = $1"#,
             id,
@@ -720,6 +842,12 @@ impl ItemsService {
             dto.due_date,
             dto.r#type.is_some(),
             dto.r#type.flatten().map(ItemType::as_str),
+            due_time_kind,
+            due_slot,
+            due_time_mins,
+            due_latest_date,
+            individual_in_lessons,
+            next_length_mins,
         )
         .execute(&mut *tx)
         .await?;

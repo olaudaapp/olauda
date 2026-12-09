@@ -9,6 +9,7 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import { provideTasks } from '@/modules/tasks/composables/useTasks';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { isDueInLesson } from '@/modules/tasks/utils/dueLesson';
+import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import {
   lessonCourseId,
   lessonSubjectId,
@@ -32,6 +33,7 @@ const { t } = useI18n();
 const { user } = storeToRefs(useUserStore());
 const groupId = useGroupPageId();
 const { timeZoneOf } = useGroups();
+const { scheduleConfig } = useScheduleDisplay();
 const taskFormModal = useTaskFormModal();
 
 // The open tasks, in the task list's order: pinned ones first, then by due date.
@@ -71,6 +73,7 @@ const lessonTasks = computed(() => {
     lesson: props.lesson,
     date: props.date,
     dayLessons: props.dayLessons,
+    config: scheduleConfig.value,
   };
   const courses = user.value?.courses ?? [];
   const timeZone = timeZoneOf(groupId);

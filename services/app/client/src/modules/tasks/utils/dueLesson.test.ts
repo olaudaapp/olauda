@@ -25,6 +25,12 @@ interface TestTask {
   subjectId: string | null;
   courseId: string | null;
   takesCourse: boolean;
+  category?: 'assignment' | 'exam';
+  dueTime?:
+    | { kind: 'lesson' }
+    | { kind: 'period'; slot: number }
+    | { kind: 'time'; minutes: number }
+    | null;
 }
 
 const task = (
@@ -34,8 +40,23 @@ const task = (
     dueDate = TUESDAY,
     courseId = null,
     takesCourse = true,
-  }: Partial<Pick<TestTask, 'dueDate' | 'courseId' | 'takesCourse'>> = {},
-): TestTask => ({ id, dueDate, subjectId, courseId, takesCourse });
+    category,
+    dueTime,
+  }: Partial<
+    Pick<
+      TestTask,
+      'dueDate' | 'courseId' | 'takesCourse' | 'category' | 'dueTime'
+    >
+  > = {},
+): TestTask => ({
+  id,
+  dueDate,
+  subjectId,
+  courseId,
+  takesCourse,
+  category,
+  dueTime,
+});
 
 const lesson = (
   id: string,
@@ -408,6 +429,80 @@ describe('isDueInLesson', () => {
     const dalton = { ...lesson('dalton', 'math', 2, 1), isDalton: true };
 
     expect(dueIn(task('t', 'math'), dalton, [dalton])).toBe(false);
+  });
+
+  it('keeps an assignment deadline after the member’s end of day off its lesson page', () => {
+    // Slot 1 ends at 08:45, slot 2 at 09:30; slot 3 is cancelled so day ends at 09:30.
+    const math = lesson('math-1', 'math', 2, 1);
+    const art = lesson('art-2', 'art', 2, 2);
+    const cancelled = { ...lesson('bio-3', 'bio', 2, 3), cancelled: true };
+    const dayLessons = [math, art, cancelled];
+
+    const afterDayEnd = task('after', 'math', {
+      category: 'assignment',
+      dueTime: { kind: 'time', minutes: 9 * 60 + 31 },
+    });
+    const atDayEnd = task('at-end', 'math', {
+      category: 'assignment',
+      dueTime: { kind: 'time', minutes: 9 * 60 + 30 },
+    });
+    const lateExam = task('exam', 'math', {
+      category: 'exam',
+      dueTime: { kind: 'time', minutes: 18 * 60 },
+    });
+
+    expect(
+      isDueInLesson(
+        afterDayEnd,
+        {
+          lesson: math,
+          date: TUESDAY_DATE,
+          dayLessons,
+          config: DEFAULT_SCHEDULE_CONFIG,
+        },
+        [],
+        TIME_ZONE,
+      ),
+    ).toBe(false);
+    expect(
+      isDueInLesson(
+        atDayEnd,
+        {
+          lesson: math,
+          date: TUESDAY_DATE,
+          dayLessons,
+          config: DEFAULT_SCHEDULE_CONFIG,
+        },
+        [],
+        TIME_ZONE,
+      ),
+    ).toBe(true);
+    expect(
+      isDueInLesson(
+        lateExam,
+        {
+          lesson: math,
+          date: TUESDAY_DATE,
+          dayLessons,
+          config: DEFAULT_SCHEDULE_CONFIG,
+        },
+        [],
+        TIME_ZONE,
+      ),
+    ).toBe(true);
+  });
+
+  it('matches a task given an explicit period only to that period’s lesson', () => {
+    const first = lesson('math-1', 'math', 2, 1);
+    const second = lesson('math-5', 'math', 2, 5);
+    const dayLessons = [first, second];
+    const inPeriod5 = task('t', 'math', {
+      category: 'assignment',
+      dueTime: { kind: 'period', slot: 5 },
+    });
+
+    expect(dueIn(inPeriod5, first, dayLessons)).toBe(false);
+    expect(dueIn(inPeriod5, second, dayLessons)).toBe(true);
   });
 });
 

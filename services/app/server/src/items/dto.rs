@@ -1,6 +1,7 @@
 use super::{
     attachments::AttachmentDto,
     category::{ItemCategory, ItemType},
+    timing::{DueTimeDto, IndividualDatesDto},
 };
 use crate::{common::patch, error::ErrorCode};
 use chrono::{DateTime, Utc};
@@ -38,6 +39,12 @@ pub struct CreateItemDto {
     #[serde(default)]
     pub attachment_ids: Vec<Uuid>,
     pub due_date: DateTime<Utc>,
+    #[serde(default)]
+    pub due_time: Option<DueTimeDto>,
+    #[serde(default)]
+    pub individual_dates: Option<IndividualDatesDto>,
+    #[serde(default)]
+    pub length_mins: Option<i16>,
     /// Creates the task even though one for the same subject and day exists.
     #[serde(default)]
     pub confirm_duplicate: bool,
@@ -60,6 +67,18 @@ pub struct UpdateItemDto {
     #[validate(length(max = 1000))]
     pub description: Option<String>,
     pub due_date: Option<DateTime<Utc>>,
+    /// `null` clears the due time.
+    #[serde(default, deserialize_with = "patch::nullable")]
+    #[schema(value_type = Option<DueTimeDto>)]
+    pub due_time: Option<Option<DueTimeDto>>,
+    /// `null` clears individual dates.
+    #[serde(default, deserialize_with = "patch::nullable")]
+    #[schema(value_type = Option<IndividualDatesDto>)]
+    pub individual_dates: Option<Option<IndividualDatesDto>>,
+    /// `null` clears the exam duration.
+    #[serde(default, deserialize_with = "patch::nullable")]
+    #[schema(value_type = Option<i16>)]
+    pub length_mins: Option<Option<i16>>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -121,6 +140,9 @@ pub struct ItemDto {
     pub description: String,
     pub attachments: Vec<AttachmentDto>,
     pub due_date: DateTime<Utc>,
+    pub due_time: Option<DueTimeDto>,
+    pub individual_dates: Option<IndividualDatesDto>,
+    pub length_mins: Option<i16>,
     /// `None` once the creator deleted their account.
     pub created_by: Option<Uuid>,
     /// The creator's pseudonym, the same in every group.

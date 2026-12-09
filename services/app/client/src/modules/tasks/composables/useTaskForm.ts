@@ -25,6 +25,7 @@ import { useFileDrop } from './useFileDrop';
 import { chooseFiles } from '@/modules/tasks/utils/acceptedFiles';
 import { useTaskPermissions } from './useTaskPermissions';
 import { useTaskFormTiming } from './useTaskFormTiming';
+import { timingPayload } from '@/modules/tasks/utils/taskTiming';
 import { parseIsoDate } from '@/modules/schedule/utils/weekday';
 import { useI18n } from 'vue-i18n';
 import {
@@ -411,6 +412,7 @@ export function useTaskForm(
     initialDate:
       initialDueKey ?? prefill.dueDate ?? isoDateOnlyFromIso(now.toISOString()),
     dateGiven: !!initial || !!prefill.dueDate,
+    initial,
     now,
   });
   const { dueDate } = timing;
@@ -568,7 +570,12 @@ export function useTaskForm(
       return;
     }
 
-    const payload = { title: cleanTitle, subject, description: cleanDesc };
+    const payload = {
+      title: cleanTitle,
+      subject,
+      description: cleanDesc,
+      ...timingPayload(timing.timing.value),
+    };
     const dueAt = selectedDate.toISOString();
 
     try {

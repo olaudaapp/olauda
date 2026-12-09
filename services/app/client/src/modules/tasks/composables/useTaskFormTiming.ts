@@ -31,6 +31,8 @@ export interface TaskFormTimingOptions {
   initialDate: string;
   /** The form opened on a day of its own, which a subject leaves alone. */
   dateGiven: boolean;
+  /** Existing task timing when editing, so the form starts with saved values. */
+  initial?: Pick<Task, 'dueTime' | 'individualDates' | 'lengthMins'> | null;
   now: Date;
 }
 
@@ -47,6 +49,7 @@ export function useTaskFormTiming({
   subject,
   initialDate,
   dateGiven,
+  initial,
   now,
 }: TaskFormTimingOptions) {
   const shownDate = ref(initialDate);
@@ -90,7 +93,7 @@ export function useTaskFormTiming({
       : null,
   );
 
-  const timeChoice = ref<DueTimeChoice>({ kind: 'lesson' });
+  const timeChoice = ref<DueTimeChoice>(initial?.dueTime ?? { kind: 'lesson' });
   const dueTime = computed(() =>
     resolveDueTime(timeChoice.value, lessonSlot.value),
   );
@@ -108,13 +111,17 @@ export function useTaskFormTiming({
   const canHaveIndividualDates = computed(() =>
     allowsIndividualDates(type.value),
   );
-  const individualDatesOn = ref(false);
+  const individualDatesOn = ref(!!initial?.individualDates);
   const hasIndividualDates = computed(
     () => canHaveIndividualDates.value && individualDatesOn.value,
   );
-  const individualDatesInLessons = ref(true);
+  const individualDatesInLessons = ref(
+    initial?.individualDates?.inLessons ?? true,
+  );
 
-  const pickedLatestDate = ref<string | null>(null);
+  const pickedLatestDate = ref<string | null>(
+    initial?.individualDates?.latestDate ?? null,
+  );
   /** Follows the earliest day until it is picked. */
   const latestDate = computed<string | null>({
     get: () => pickedLatestDate.value ?? defaultLatestDate(shownDate.value),
@@ -124,7 +131,7 @@ export function useTaskFormTiming({
   });
 
   /** In minutes; null while not given. */
-  const lengthMins = ref<number | null>(null);
+  const lengthMins = ref<number | null>(initial?.lengthMins ?? null);
 
   /** Everything the form asks about when the task is due. */
   const timing = computed<TaskTiming>(() => ({

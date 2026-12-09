@@ -7262,6 +7262,33 @@
             "type": "string",
             "format": "date-time"
           },
+          "dueTime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DueTimeDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "individualDates": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IndividualDatesDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lengthMins": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int16"
+          },
           "confirmDuplicate": {
             "type": "boolean",
             "description": "Creates the task even though one for the same subject and day exists."
@@ -7578,6 +7605,66 @@
             "$ref": "#/components/schemas/ConversionDto"
           }
         }
+      },
+      "DueTimeDto": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "In the subject's lesson that day, whichever period it falls in.",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "lesson"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "In a specific period of the day (`1..=15`).",
+            "required": [
+              "slot",
+              "kind"
+            ],
+            "properties": {
+              "slot": {
+                "type": "integer",
+                "format": "int16"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "period"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "At a time of day, in minutes since midnight (`0..=1439`).",
+            "required": [
+              "minutes",
+              "kind"
+            ],
+            "properties": {
+              "minutes": {
+                "type": "integer",
+                "format": "int16"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "time"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "When on its day a task is due."
       },
       "EditorNoteDto": {
         "type": "object",
@@ -8886,6 +8973,25 @@
           }
         }
       },
+      "IndividualDatesDto": {
+        "type": "object",
+        "description": "Date range for exams where students are examined in turns.",
+        "required": [
+          "latestDate",
+          "inLessons"
+        ],
+        "properties": {
+          "latestDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Last day a student can be due on, `YYYY-MM-DD` (on or after `dueDate`)."
+          },
+          "inLessons": {
+            "type": "boolean",
+            "description": "Whether every student's date falls in one of the subject's lessons."
+          }
+        }
+      },
       "InitializeResult": {
         "type": "object",
         "required": [
@@ -9076,6 +9182,33 @@
           "dueDate": {
             "type": "string",
             "format": "date-time"
+          },
+          "dueTime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DueTimeDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "individualDates": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IndividualDatesDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lengthMins": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int16"
           },
           "createdBy": {
             "type": [
@@ -11432,6 +11565,36 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "dueTime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DueTimeDto",
+                "description": "`null` clears the due time."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "individualDates": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IndividualDatesDto",
+                "description": "`null` clears individual dates."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lengthMins": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int16",
+            "description": "`null` clears the exam duration."
           }
         }
       },

@@ -10,3 +10,4 @@ pub mod service;
 pub mod solution;
 pub(crate) mod solvable;
 pub mod subject;
+pub mod timing;

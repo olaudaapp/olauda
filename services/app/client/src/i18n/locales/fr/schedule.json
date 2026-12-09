@@ -6,6 +6,7 @@
   "double_period": "Heures {first}/{last}",
   "periods": "Heures {first}–{last}",
   "minutes": "{minutes} min",
+  "hours": "{hours} h",
   "break": "{minutes} min de pause",
   "break_left": "Encore {minutes} min de pause",
   "free": "Libre",
@@ -15,6 +16,16 @@
   "cancelled": "Annulé",
   "room_change": "Salle {room} au lieu de {original}",
   "day_end": "Fin de la journée",
+  "deadline_left_minutes": "{minutes} min avant l’échéance",
+  "deadline_left_hours": "{hours} h avant l’échéance",
+  "deadline": {
+    "default": "Échéance {subject}",
+    "homework": "Échéance devoir à la maison · {subject}",
+    "dalton": "Échéance Dalton · {subject}",
+    "project": "Échéance projet · {subject}",
+    "submission": "Échéance travail à rendre · {subject}",
+    "preparation": "Échéance préparation · {subject}"
+  },
   "holiday_kinds": {
     "public": "Jour férié",
     "school": "Vacances scolaires"

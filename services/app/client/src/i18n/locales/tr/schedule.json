@@ -6,6 +6,7 @@
   "double_period": "{first}./{last}. ders saati",
   "periods": "{first}.–{last}. ders saati",
   "minutes": "{minutes} dk.",
+  "hours": "{hours} sa.",
   "break": "{minutes} dk. teneffüs",
   "break_left": "Teneffüsün bitmesine {minutes} dk.",
   "free": "Boş",
@@ -15,6 +16,16 @@
   "cancelled": "İptal edildi",
   "room_change": "Derslik {room} ({original} yerine)",
   "day_end": "Gün sonu",
+  "deadline_left_minutes": "Son tarihe {minutes} dk.",
+  "deadline_left_hours": "Son tarihe {hours} sa.",
+  "deadline": {
+    "default": "{subject} son tarihi",
+    "homework": "{subject} ev ödevi son tarihi",
+    "dalton": "{subject} Dalton son tarihi",
+    "project": "{subject} proje son tarihi",
+    "submission": "{subject} teslim son tarihi",
+    "preparation": "{subject} hazırlık son tarihi"
+  },
   "holiday_kinds": {
     "public": "Resmi tatil",
     "school": "Okul tatili"

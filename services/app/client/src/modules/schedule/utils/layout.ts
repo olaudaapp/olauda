@@ -16,6 +16,8 @@ const FIRST_SLOT_ROW = 2;
 const MIN_CELL_HEIGHT_PX = 58;
 /** Each lesson a cell stacks needs this much, so parallel courses stay legible. */
 const STACKED_LESSON_HEIGHT_PX = 54;
+/** Extra vertical track between adjacent separators (day end and deadlines). */
+const SEPARATOR_GAP_ROW = '0.75rem';
 
 export type LessonRow = Extract<ScheduleRow, { kind: 'lesson' }>;
 
@@ -34,6 +36,18 @@ export interface ScheduleLayoutOptions {
   dayEndSlots?: ReadonlySet<number>;
   /** Slots that run into the next one without a gap, as a cell spanning both does. */
   joinedSlots?: ReadonlySet<number>;
+  /**
+   * Last slot to lay out rows for; defaults to `config.totalSlots`. A phone
+   * day stops at its last shown lesson so deadlines below day end follow
+   * directly without empty slot rows in between.
+   */
+  maxSlot?: number;
+  /**
+   * Minutes since midnight of after-end-of-day deadlines per day. Each
+   * distinct `(minutes, occurrence)` gets a row below the lessons, spaced
+   * further apart from any separator directly above it.
+   */
+  deadlinesByDay?: ReadonlyMap<number, readonly number[]>;
 }
 
 /** Slots whose boundary to the next slot lies inside a cell and on no cell's edge. */
@@ -101,14 +115,18 @@ export function buildScheduleLayout(
     breaksInFreeTime = () => new Set(),
     dayEndSlots = new Set(),
     joinedSlots = new Set(),
+    maxSlot = config.totalSlots,
+    deadlinesByDay,
   }: ScheduleLayoutOptions = {},
 ): ScheduleLayout {
   const rows: ScheduleRow[] = [];
+  const rowSizes: string[] = [];
   const lessonGridRows = new Map<number, number>();
   /** The time most days start each slot at, which its row names. */
   const sharedStarts = new Map<number, number>();
+  const lastSlot = Math.min(Math.max(maxSlot, 0), config.totalSlots);
   let gridRow = FIRST_SLOT_ROW;
-  for (let slot = 1; slot <= config.totalSlots; slot++) {
+  for (let slot = 1; slot <= lastSlot; slot++) {
     const ranges = days.map((day) => ({
       day,
       ...slotRangeMinutes(config, day, slot),
@@ -124,6 +142,7 @@ export function buildScheduleLayout(
       joinsPrevious:
         joinedSlots.has(slot - 1) && rows.at(-1)?.kind === 'lesson',
     });
+    rowSizes.push('auto');
 
     const durationMinsByDay = new Map(
       days.flatMap((day) => {
@@ -146,6 +165,7 @@ export function buildScheduleLayout(
         startTime: formatTimeOfDay(mostCommon(breakStarts)),
         durationMinsByDay,
       });
+      rowSizes.push('auto');
     } else if (dayEndSlots.has(slot)) {
       rows.push({
         kind: 'dayEnd',
@@ -153,6 +173,41 @@ export function buildScheduleLayout(
         afterSlot: slot,
         startTime: formatTimeOfDay(mostCommon(ranges.map(({ end }) => end))),
       });
+      rowSizes.push('auto');
+    }
+  }
+
+  if (deadlinesByDay && deadlinesByDay.size > 0) {
+    const maxCountByMinute = new Map<number, number>();
+    for (const day of days) {
+      const counts = new Map<number, number>();
+      for (const minutes of deadlinesByDay.get(day) ?? []) {
+        const next = (counts.get(minutes) ?? 0) + 1;
+        counts.set(minutes, next);
+        maxCountByMinute.set(
+          minutes,
+          Math.max(maxCountByMinute.get(minutes) ?? 0, next),
+        );
+      }
+    }
+    const sortedMinutes = [...maxCountByMinute.keys()].sort((a, b) => a - b);
+    for (const minutes of sortedMinutes) {
+      const count = maxCountByMinute.get(minutes) ?? 0;
+      for (let occurrence = 0; occurrence < count; occurrence++) {
+        const previous = rows.at(-1);
+        if (previous && previous.kind !== 'lesson') {
+          rowSizes.push(SEPARATOR_GAP_ROW);
+          gridRow++;
+        }
+        rows.push({
+          kind: 'deadline',
+          gridRow: gridRow++,
+          minutes,
+          occurrence,
+          startTime: formatTimeOfDay(minutes),
+        });
+        rowSizes.push('auto');
+      }
     }
   }
 
@@ -167,7 +222,7 @@ export function buildScheduleLayout(
    * until removed.
    */
   const gridStyle = {
-    gridTemplateRows: `auto repeat(${rows.length}, auto)`,
+    gridTemplateRows: ['auto', ...rowSizes].join(' '),
     ...Object.fromEntries(
       [...lessonGridRows].map(([slot, row]) => [
         `--slot-${slot}-row`,

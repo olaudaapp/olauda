@@ -22,7 +22,10 @@ import {
   lessonLastSlot,
   lessonsSlotRange,
 } from '@/modules/schedule/utils/lesson';
-import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
+import {
+  lessonMinutes,
+  slotRangeMinutes,
+} from '@/modules/schedule/utils/slotTimes';
 import {
   buildScheduleLayout,
   freeSlotRuns,
@@ -53,6 +56,8 @@ import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { withSubstitutions } from '@/modules/schedule/utils/substitutions';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
 import { activeOrNextGroupKeyAt } from '@/modules/schedule/utils/activeLesson';
+import type { ScheduleDeadline } from '@/modules/schedule/utils/deadlines';
+import { useScheduleDeadlines } from './useScheduleDeadlines';
 import { useScheduleDisplay } from './useScheduleDisplay';
 import { useWeekCache } from './useWeekCache';
 
@@ -64,7 +69,10 @@ const NO_SUBSTITUTIONS: readonly Substitution[] = [];
  * today and the next school day are always loaded; `shownWeek` adds the week
  * on screen and its neighbours, so a swipe finds them ready.
  */
-export function useSchedule(shownWeek?: Ref<number>) {
+export function useSchedule(
+  shownWeek?: Ref<number>,
+  { includeDeadlines = false }: { includeDeadlines?: boolean } = {},
+) {
   const { locale, t } = useI18n();
   const userStore = useUserStore();
   const { settings: scheduleSettings } = usePageSettings('schedule');
@@ -83,6 +91,11 @@ export function useSchedule(shownWeek?: Ref<number>) {
   );
   const isPersonalized = computed(
     () => !!findGroup(groupId)?.personalized && hasCourseSelection.value,
+  );
+  const { deadlinesAfter } = useScheduleDeadlines(
+    groupId,
+    isPersonalized,
+    includeDeadlines,
   );
 
   /*
@@ -417,12 +430,42 @@ export function useSchedule(shownWeek?: Ref<number>) {
       ]),
     );
 
+    const dayEndMinutesByDay = new Map<number, number | null>(
+      days.map((day) => {
+        const lastSlot = lastAttendedSlotByDay.get(day);
+        return [
+          day,
+          lastSlot !== undefined
+            ? slotRangeMinutes(scheduleConfig.value, day, lastSlot).end
+            : null,
+        ];
+      }),
+    );
+
+    const deadlinesByDay = new Map<number, readonly ScheduleDeadline[]>(
+      days.map((day) => [
+        day,
+        holidays.has(day)
+          ? []
+          : deadlinesAfter(
+              isoDate(dateOf(day, week)),
+              dayEndMinutesByDay.get(day) ?? null,
+            ),
+      ]),
+    );
+    const deadlineMinutesByDay = new Map<number, readonly number[]>(
+      days.map((day) => [
+        day,
+        (deadlinesByDay.get(day) ?? []).map(({ minutes }) => minutes),
+      ]),
+    );
+
     /*
      * A day shows no breaks past the last lesson the member attends, so rows
      * no day of the layout shows a break in are left out instead of staying
      * empty. While loading, every break holds its place for the skeletons.
      */
-    const buildLayout = (dayList: readonly number[]) =>
+    const buildLayout = (dayList: readonly number[], maxSlot?: number) =>
       loadingLessons.value
         ? buildScheduleLayout(scheduleConfig.value, dayList, {
             breaksBeforeSlot: () => Infinity,
@@ -437,6 +480,8 @@ export function useSchedule(shownWeek?: Ref<number>) {
               dayList.flatMap((day) => lastAttendedSlotByDay.get(day) ?? []),
             ),
             joinedSlots: slotsJoinedToNext(dayList.flatMap(cellsOfDay)),
+            maxSlot,
+            deadlinesByDay: deadlineMinutesByDay,
           });
 
     return {
@@ -444,12 +489,22 @@ export function useSchedule(shownWeek?: Ref<number>) {
       groupedLessons,
       lastShownSlotByDay,
       lastAttendedSlotByDay,
+      dayEndMinutesByDay,
+      deadlinesByDay,
       /** Filtered, the slots without a lesson before the day's last one. */
       freeRunsOfDay,
       /** The whole week side by side, sharing its rows. */
       weekLayout: buildLayout(days),
       /** Each day on its own, as a phone shows it. */
-      dayLayouts: new Map(days.map((day) => [day, buildLayout([day])])),
+      dayLayouts: new Map(
+        days.map((day) => [
+          day,
+          buildLayout(
+            [day],
+            lastShownSlotByDay.get(day) || scheduleConfig.value.totalSlots,
+          ),
+        ]),
+      ),
     };
   });
 
@@ -484,15 +539,21 @@ export function useSchedule(shownWeek?: Ref<number>) {
 
   const isSchoolDayOver = computed(() => {
     const dayIndex = daysSinceMonday(now.value);
-    const lessonsToday = scheduleOfWeek(
-      todayWeek.value,
-    ).effectiveLessons.filter((l) => l.day === days[dayIndex]);
+    const day = days[dayIndex];
+    if (day === undefined) return false;
+    const todaySchedule = scheduleOfWeek(todayWeek.value);
+    const lessonsToday = todaySchedule.effectiveLessons.filter(
+      (l) => l.day === day,
+    );
     if (lessonsToday.length === 0) return false;
 
     const maxEndMins = Math.max(
       ...lessonsToday.map(
         (lesson) => lessonMinutes(scheduleConfig.value, lesson).end,
       ),
+      ...(todaySchedule.deadlinesByDay.get(day) ?? [])
+        .filter((deadline) => !deadline.completed)
+        .map(({ minutes }) => minutes),
     );
     return minutesToday.value > maxEndMins + 10;
   });
