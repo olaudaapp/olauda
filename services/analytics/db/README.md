@@ -10,8 +10,8 @@ itself on every start, so there are no migrations here. How its stack
 
 | Image | Source | Contents |
 |---|---|---|
-| `ghcr.io/jacullmann/olauda-analytics-db` | `Dockerfile` | `postgres:18` |
-| `ghcr.io/jacullmann/olauda-analytics-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
+| `ghcr.io/olaudaapp/olauda-analytics-db` | `Dockerfile` | `postgres:18` |
+| `ghcr.io/olaudaapp/olauda-analytics-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
 
 Both are built by `.github/workflows/deploy-analytics-db.yaml` and tagged with
 the commit they were built from (`sha-<commit>`).

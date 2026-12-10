@@ -15,8 +15,8 @@ with multi-hour intervals would almost never fire there.
 
 | Image | Source | Contents |
 |---|---|---|
-| `ghcr.io/jacullmann/olauda-app-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron (for the `postgres` database) and pg_stat_statements loaded |
-| `ghcr.io/jacullmann/olauda-app-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
+| `ghcr.io/olaudaapp/olauda-app-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron (for the `postgres` database) and pg_stat_statements loaded |
+| `ghcr.io/olaudaapp/olauda-app-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
 
 Both are built by `.github/workflows/deploy-app-db.yaml` and tagged with
 the commit they were built from (`sha-<commit>`).

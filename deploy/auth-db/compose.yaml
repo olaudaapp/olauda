@@ -10,7 +10,7 @@
 
 services:
   postgres:
-    image: ghcr.io/jacullmann/olauda-auth-db:${AUTH_DB_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-auth-db:${AUTH_DB_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${AUTH_POSTGRES_PASSWORD:?}
@@ -30,7 +30,7 @@ services:
       start_period: 30s
 
   backup:
-    image: ghcr.io/jacullmann/olauda-auth-db-backup:${AUTH_DB_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-auth-db-backup:${AUTH_DB_IMAGE_TAG:?}
     restart: unless-stopped
     depends_on:
       postgres:
