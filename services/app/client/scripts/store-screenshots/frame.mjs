@@ -1,6 +1,5 @@
 /*
- * The store graphic: a headline over the app's screen, which floats in a thin
- * bezel on a dark stage, with one part of it lifted out towards the viewer.
+ * The store graphic: a headline over the app's screen in a thin bezel.
  * Headlines follow docs/style-guide.md like any text in the app, and each fits
  * on two lines.
  */
@@ -13,12 +12,11 @@ const NBSP = '\u00a0';
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
-const SCREEN_WIDTH = 700;
-const SCREEN_BOTTOM = 92;
-const BEZEL = 16;
-// How much larger the lifted band is than the screen it comes out of.
-const LIFT_SCALE = 1.1;
-const LIFT_RADIUS = 18;
+const SCREEN_WIDTH = 694;
+const BEZEL = 15;
+// Room above the app, in its CSS pixels, where a phone has its status bar, so
+// the screen's corners leave the header whole.
+const STATUS_BAR_HEIGHT = 28;
 
 export const CAPTIONS = {
   home: {
@@ -66,65 +64,46 @@ const FONT_FACES = readFileSync(
  * @param {{ image: Buffer, width: number, height: number, cornerRadius: number }} screen
  *   The screenshot, its size in CSS pixels, and the radius of the screen's
  *   corners, which share their centre with the tab bar's.
- * @param {{ image: Buffer, x: number, y: number, width: number, height: number }} [lifted]
- *   A band of the screen, and where it sits in CSS pixels.
  */
-export function frameHtml(headline, screen, lifted) {
+export function frameHtml(headline, screen) {
   const scale = SCREEN_WIDTH / screen.width;
-  const screenHeight = screen.height * scale;
   const radius = screen.cornerRadius * scale;
-  const top = HEIGHT - SCREEN_BOTTOM - screenHeight - BEZEL;
-  const left = (WIDTH - SCREEN_WIDTH) / 2 - BEZEL;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   ${FONT_FACES}
   * { box-sizing: border-box; margin: 0; }
   body {
     width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relative;
     background:
-      radial-gradient(1100px 760px at 50% 18%, oklch(0.42 0.16 262 / 75%), transparent 70%),
-      radial-gradient(900px 700px at 85% 100%, oklch(0.45 0.17 300 / 40%), transparent 70%),
-      oklch(0.15 0.025 262);
-    font-family: 'Inter', sans-serif;
+      radial-gradient(900px 620px at 50% 108%, oklch(0.57 0.235 262.881 / 22%), transparent 70%),
+      linear-gradient(180deg, oklch(0.974 0 0), oklch(0.94 0.008 262));
+    font-family: 'Inter', sans-serif; color: #000;
   }
   h1 {
-    position: absolute; left: 80px; right: 80px; top: 0; height: ${top}px;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    padding-bottom: 8px; color: #fff; text-wrap: balance;
-    font: 700 80px/1.06 'Satoshi'; letter-spacing: -0.025em;
+    padding: 140px 80px 0; text-align: center; text-wrap: balance;
+    font: 700 76px/1.06 'Satoshi'; letter-spacing: -0.025em;
+    /* Two lines, so the screen sits at the same place in every graphic. */
+    min-height: ${140 + 162}px; display: flex; align-items: center; justify-content: center;
   }
   .bezel {
-    position: absolute; left: ${left}px; top: ${top}px; padding: ${BEZEL}px;
+    margin: 64px auto 0; width: ${SCREEN_WIDTH + 2 * BEZEL}px; padding: ${BEZEL}px;
     /* One centre for the bezel's, the screen's and the tab bar's corners. */
     border-radius: ${radius + BEZEL}px;
-    background: linear-gradient(160deg, oklch(1 0 0 / 22%), oklch(1 0 0 / 8%));
+    background: linear-gradient(160deg, oklch(1 0 0 / 70%), oklch(0.9 0.01 262 / 60%));
     box-shadow:
-      inset 0 0 0 1.5px oklch(1 0 0 / 18%),
-      0 60px 120px -30px oklch(0 0 0 / 70%);
+      inset 0 0 0 1.5px oklch(0 0 0 / 8%),
+      0 50px 90px -20px oklch(0.25 0.08 262 / 45%),
+      0 18px 40px -10px oklch(0 0 0 / 25%);
   }
   .screen {
-    display: block; width: ${SCREEN_WIDTH}px; height: ${screenHeight}px;
-    border-radius: ${radius}px; box-shadow: 0 0 0 1px oklch(0 0 0 / 60%);
+    overflow: hidden; border-radius: ${radius}px; background: #fff;
+    box-shadow: 0 0 0 1px oklch(0 0 0 / 10%);
+    padding-top: ${STATUS_BAR_HEIGHT * scale}px;
   }
-  .lifted {
-    position: absolute; display: block;
-    border-radius: ${LIFT_RADIUS * scale * LIFT_SCALE}px;
-    box-shadow:
-      0 40px 80px -16px oklch(0 0 0 / 55%),
-      0 10px 24px -6px oklch(0 0 0 / 30%);
-  }
+  .screen img { display: block; width: 100%; }
   </style></head><body>
   <h1>${headline}</h1>
-  <div class="bezel"><img class="screen" src="${dataUrl(screen.image)}"></div>
-  ${lifted ? liftedHtml(lifted, scale, left + BEZEL, top + BEZEL) : ''}
+  <div class="bezel"><div class="screen"><img src="${dataUrl(screen.image)}"></div></div>
   </body></html>`;
-}
-
-function liftedHtml(band, scale, screenLeft, screenTop) {
-  const width = band.width * scale * LIFT_SCALE;
-  const height = band.height * scale * LIFT_SCALE;
-  const centerX = screenLeft + (band.x + band.width / 2) * scale;
-  const centerY = screenTop + (band.y + band.height / 2) * scale;
-  return `<img class="lifted" src="${dataUrl(band.image)}" style="left: ${centerX - width / 2}px; top: ${centerY - height / 2}px; width: ${width}px; height: ${height}px">`;
 }
 
 const dataUrl = (png) => `data:image/png;base64,${png.toString('base64')}`;

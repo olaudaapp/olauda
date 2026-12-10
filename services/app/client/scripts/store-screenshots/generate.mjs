@@ -15,7 +15,6 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import {
   BREAK_NOW,
-  CHECKED_TASK,
   GROUP,
   GROUP_PICTURE_URL,
   LOCALES,
@@ -23,8 +22,6 @@ import {
   id,
   readLocale,
   respond,
-  subjectName,
-  taskTitle,
 } from './demoClass.mjs';
 import { CAPTIONS, HEIGHT, WIDTH, frameHtml } from './frame.mjs';
 
@@ -47,41 +44,16 @@ const BROWSER_LOCALE = {
 // A common Android phone's width in CSS pixels, at 3x for a sharp frame.
 const PHONE_VIEWPORT = { width: 412, height: 800 };
 
-/*
- * Each screen, when it is shown, and the part of it lifted out of the frame:
- * the band of the screen around the first element matching `selector` that
- * holds `text`, or around its parent with `parent`.
- */
+/** Each screen, and when it is shown. */
 const SCREENS = [
-  {
-    name: 'home',
-    path: `/groups/${GROUP}/home`,
-    lift: () => ({ selector: '.js-lesson-card', text: 'B204', parent: true }),
-  },
-  {
-    name: 'tasks',
-    path: `/groups/${GROUP}/tasks`,
-    lift: (locale) => ({
-      selector: '.long-press-target',
-      text: taskTitle(CHECKED_TASK, locale),
-    }),
-  },
-  {
-    name: 'schedule',
-    path: `/groups/${GROUP}/schedule`,
-    // In a break, so the marker of the present time sits between two lessons.
-    time: BREAK_NOW,
-    lift: (locale) => ({
-      selector: '.js-lesson-card',
-      text: subjectName('history', locale),
-      parent: true,
-    }),
-  },
+  { name: 'home', path: `/groups/${GROUP}/home` },
+  { name: 'tasks', path: `/groups/${GROUP}/tasks` },
+  // In a break, so the marker of the present time sits between two lessons.
+  { name: 'schedule', path: `/groups/${GROUP}/schedule`, time: BREAK_NOW },
   {
     name: 'solution',
     path: `/groups/${GROUP}/tasks/${id(1001)}`,
     opensSolution: true,
-    lift: () => ({ selector: '.solution-shell ol' }),
   },
 ];
 
@@ -94,9 +66,6 @@ const DEVICE_SAFE_AREA_CSS =
 // The home tagline is picked with Math.random; this one counts down to the
 // holidays, at the same place in every language.
 const HOLIDAY_COUNTDOWN_TAGLINE = 1;
-
-// Room above and below the lifted part, in CSS pixels.
-const BAND_PADDING = 8;
 
 // Lets every request settle and every entrance animation finish.
 const SETTLE_MS = 1200;
@@ -149,36 +118,6 @@ async function concentricCornerRadius(page) {
     );
   }
   return bar.side + bar.radius;
-}
-
-/**
- * The full-width band of the screen around a part, without what floats above
- * it (the tab bar, page actions), and where it sits in CSS pixels.
- */
-async function liftedBand(page, { selector, text, parent }) {
-  let part = page.locator(selector);
-  if (text) part = part.filter({ hasText: text });
-  part = part.first();
-  if (parent) part = part.locator('xpath=..');
-  const box = await part.boundingBox();
-  const band = {
-    x: 0,
-    y: box.y - BAND_PADDING,
-    width: PHONE_VIEWPORT.width,
-    height: box.height + 2 * BAND_PADDING,
-  };
-  const hidden = await page.evaluateHandle(() => {
-    const floating = [...document.body.querySelectorAll('*')].filter(
-      (element) => getComputedStyle(element).position === 'fixed',
-    );
-    for (const element of floating) element.style.visibility = 'hidden';
-    return floating;
-  });
-  const image = await page.screenshot({ clip: band });
-  await hidden.evaluate((floating) => {
-    for (const element of floating) element.style.visibility = '';
-  });
-  return { image, ...band };
 }
 
 async function captureApp(browser, baseUrl, locale) {
@@ -240,15 +179,14 @@ async function captureApp(browser, baseUrl, locale) {
         ...PHONE_VIEWPORT,
         cornerRadius: await concentricCornerRadius(page),
       },
-      lifted: await liftedBand(page, screen.lift(locale)),
     });
   }
   await context.close();
   return captures;
 }
 
-async function frame(page, headline, { screen, lifted }) {
-  await page.setContent(frameHtml(headline, screen, lifted));
+async function frame(page, headline, { screen }) {
+  await page.setContent(frameHtml(headline, screen));
   await page.evaluate(() => document.fonts.ready);
   return page.screenshot();
 }

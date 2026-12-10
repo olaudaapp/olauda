@@ -64,7 +64,7 @@ const SUBJECT_IDS = {
   music: id(10),
 };
 
-export function subjectName(subject, locale) {
+function subjectName(subject, locale) {
   if (subject === 'language') return LANGUAGE[locale];
   if (subject === 'foreign') return courses[locale][FOREIGN[locale]];
   return courses[locale][subject];
@@ -241,22 +241,22 @@ const TASKS = [
     type: 'homework',
     day: 11,
     de: [
-      'Quellenanalyse: Menschenrechte 1789',
+      'Quellenanalyse: Menschenrechtserklärung 1789',
       'Nach dem Schema aus dem Heft.',
     ],
     en: [
-      'Source analysis: Rights of Man, 1789',
+      'Source analysis: Declaration of the Rights of Man',
       'Use the scheme from the workbook.',
     ],
     es: [
-      'Análisis de fuente: Derechos del Hombre',
+      'Análisis de fuente: Declaración de los Derechos del Hombre',
       'Según el esquema del cuaderno.',
     ],
     fr: [
-      `Analyse de document${N}: droits de l’homme`,
+      `Analyse de document${N}: Déclaration des droits de l’homme`,
       'Selon la méthode du cahier.',
     ],
-    tr: ['Kaynak analizi: İnsan Hakları, 1789', 'Defterdeki şemaya göre.'],
+    tr: ['Kaynak analizi: İnsan Hakları Bildirgesi', 'Defterdeki şemaya göre.'],
   },
   {
     n: 3,
@@ -331,13 +331,7 @@ const TASKS = [
   },
 ];
 
-/** The title of a task, by its number. */
-export function taskTitle(n, locale) {
-  return TASKS.find((task) => task.n === n)[locale][0];
-}
-
-export const CHECKED_TASK = 2;
-const CHECKED = [id(1000 + CHECKED_TASK)];
+const CHECKED = [id(1002)];
 const PINNED = [id(1005)];
 
 function task(t, locale) {
