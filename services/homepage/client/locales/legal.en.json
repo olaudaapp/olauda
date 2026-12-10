@@ -18,8 +18,8 @@
         {
           "title": "Overview",
           "paragraphs": [
-            "This privacy policy covers the website olauda.com and the app at app.olauda.com. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: December 7, 2026"
+            "This privacy policy covers the website olauda.com, the app at app.olauda.com and the apps for iOS and Android. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
+            "Last updated: December 10, 2026"
           ]
         },
         {
@@ -39,6 +39,16 @@
           ]
         },
         {
+          "title": "Apps for iOS and Android",
+          "paragraphs": [
+            "The apps for iOS and Android show the same Olauda as app.olauda.com and connect to the same servers. Everything in this policy applies to them as well.",
+            "You get the apps from the App Store of Apple Distribution International Ltd. (Hollyhill Industrial Estate, Hollyhill, Cork, Ireland) or from Google Play of Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland). What they process when you download and update an app is governed by their own privacy policies; they are responsible for it, not us. From them we receive only aggregated statistics, such as the number of downloads, and, depending on the settings of your device, crash reports without your name or email address.",
+            "You sign in to the apps in your device’s sign-in window on Olauda’s sign-in pages. The app then keeps your sign-in in the Keychain (iOS) or the Keystore (Android) of your device until you sign out; it holds the short-lived access to Olauda in memory only. Language and colour scheme are stored on the device as in the web app.",
+            "With every connection the apps send which platform they run on (iOS or Android) and their version, so that Olauda can tell when an app is too old and needs an update.",
+            "The apps contain no advertising, no tracking and no analytics from third parties. The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR)."
+          ]
+        },
+        {
           "title": "Your account",
           "paragraphs": [
             "Olauda is for people aged 16 and over. When you sign up, you confirm that you are at least 16 years old. To create an account we need your email address and a password. We only store a hash of your password (Argon2), never the password itself. We also store for your account:"
@@ -48,10 +58,10 @@
             "when you registered and when you last signed in,",
             "whether two-factor authentication is enabled, the secret it needs (encrypted) and your recovery codes (as a hash only), each with when they were created and used,",
             "your passkeys: their public key, identifier and name, and when they were added and last used. The private key never leaves your device,",
-            "if you sign in with Google, your Google account ID and that Google account's email address."
+            "if you sign in with Google or Apple, the ID of your Google account or Apple Account and the email address Google or Apple sends us for it."
           ],
           "outro": [
-            "We only send you emails your account needs: the confirmation code after registration, codes to reset or set your password, and security notices whenever the protection of your account changes, for example when your password is changed, two-factor authentication is turned on or off, or a passkey or Google account is added or removed. We do not send newsletters or ads.",
+            "We only send you emails your account needs: the confirmation code after registration, codes to reset or set your password, and security notices whenever the protection of your account changes, for example when your password is changed, two-factor authentication is turned on or off, or a passkey, Google account or Apple Account is added or removed. We do not send newsletters or ads.",
             "We cannot create an account without an email address. The legal basis is the performance of our terms of use (Art. 6(1)(b) GDPR)."
           ]
         },
@@ -124,11 +134,19 @@
           ]
         },
         {
+          "title": "Sign in with Apple",
+          "paragraphs": [
+            "You can register and sign in with your Apple Account. We then redirect you to Apple (Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Ireland). Apple sends us an ID for your Apple Account, your email address and whether it is verified. If you choose “Hide My Email” at Apple, we only receive an address from Apple that forwards our emails to you. We do not request your name or any other data.",
+            "What Apple processes during sign-in is governed by Apple’s own privacy policy. Data may be transferred to Apple Inc. in the USA.",
+            "Signing in with Apple is optional; you can just as well register with an email address and password. The legal basis is Art. 6(1)(b) GDPR."
+          ]
+        },
+        {
           "title": "Sign-ins and security",
           "paragraphs": ["To protect your account and the service, we store:"],
           "items": [
             "for each sign-in (session) the IP address, browser identifier and timestamps. In your account settings we use this to show your signed-in devices with an approximate location. We determine the location with a database on our own server and do not pass your IP address on for this;",
-            "a security log with IP address and browser identifier: sign-ins, failed sign-in attempts and sign-outs, changes to your password, passkeys, two-factor authentication and Google link, the export and deletion of your account, the creation and deletion of groups, invites, changes to memberships, roles and group permissions, connecting and disconnecting AI assistants, and every action by admins."
+            "a security log with IP address and browser identifier: sign-ins, failed sign-in attempts and sign-outs, changes to your password, passkeys, two-factor authentication and the links to Google and Apple, the export and deletion of your account, the creation and deletion of groups, invites, changes to memberships, roles and group permissions, connecting and disconnecting AI assistants, and every action by admins."
           ],
           "outro": [
             "This lets us detect and prevent abuse and unauthorised access. The legal basis is our legitimate interest in the security of the service (Art. 6(1)(f) GDPR).",
@@ -163,8 +181,9 @@
             "We only use cookies and local storage that are technically necessary or that store a setting you chose (Section 25(2) no. 2 TDDDG). We do not use tracking or advertising cookies."
           ],
           "items": [
-            "App and sign-in: __Host-session (your session in the web app, 7 days, renewed while you use it), __Host-login (a sign-in in progress, 30 minutes), __Host-auth_session (your sign-in on Olauda’s sign-in pages, 12 hours), __Host-mfa_pending (5 minutes, during the two-factor prompt), __Host-oauth_state and __Host-oauth_pending (10 and 15 minutes, during sign-in with Google), __Host-account_action (30 minutes, while you change a security setting).",
+            "App and sign-in: __Host-session (your session in the web app, 7 days, renewed while you use it), __Host-login (a sign-in in progress, 30 minutes), __Host-auth_session (your sign-in on Olauda’s sign-in pages, 12 hours), __Host-mfa_pending (5 minutes, during the two-factor prompt), __Host-oauth_state and __Host-oauth_pending (10 and 15 minutes, during sign-in with Google or Apple), __Host-account_action (30 minutes, while you change a security setting).",
             "App, local browser storage: language, colour scheme, time of the last session renewal and, until you are signed in, an opened invite link (at most 24 hours).",
+            "Apps for iOS and Android: your sign-in in the Keychain (iOS) or Keystore (Android) until you sign out; language and colour scheme as in the web app.",
             "Website: i18n_locale (language, 1 year), nuxt-homepage-color-mode (colour scheme, 1 year), cookie_notice_dismissed (notice closed, 180 days)."
           ]
         },
@@ -188,7 +207,7 @@
           "title": "Deleting your account",
           "paragraphs": [
             "You can delete your account at any time in your account settings. If you own a group, you need to transfer or delete it first.",
-            "On deletion we immediately remove your account data, sessions, group memberships, your Google link and your activity log. Copies in the database backups are deleted when those backups expire after eight weeks.",
+            "On deletion we immediately remove your account data, sessions, group memberships, your links to Google and Apple and your activity log. Copies in the database backups are deleted when those backups expire after eight weeks.",
             "Tasks, notes and announcements you created in groups remain available to the group but are no longer linked to your account. Security log entries are deleted once their 90-day period ends, reports once they have been handled."
           ]
         },
