@@ -11,7 +11,6 @@
   "break_left": "Aún {minutes} min de descanso",
   "free": "Libre",
   "free_left": "{minutes} min hasta la siguiente clase",
-  "free_time_left": "Aún {minutes} min de tiempo libre",
   "free_with_breaks": "{minutes} min con descansos incluidos",
   "cancelled": "Cancelada",
   "room_change": "Salón {room} en lugar de {original}",
@@ -33,21 +32,6 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Empiezan mañana | Empiezan en {count} días",
   "school_starts_in": "Mañana empiezan las clases | Faltan {count} días para que empiecen las clases",
-  "help": {
-    "title": "Acerca del horario",
-    "description": "El horario de tu grupo, siempre al día.",
-    "sections": [
-      {
-        "title": "Cursos personalizados",
-        "description": "Si guardaste qué cursos llevas, las clases de otros cursos se ocultan. Cambia tus cursos en la configuración del grupo, en <strong>Mis cursos</strong>, o muestra todas las clases con <strong>Cursos mostrados</strong> en el menú del grupo."
-      },
-      {
-        "title": "Actualizaciones en vivo",
-        "description": "Los moderadores y admins ingresan reemplazos, cancelaciones y cambios de salón, a menos que los permisos de tu grupo indiquen otra cosa. Aparecen en el horario al instante."
-      }
-    ],
-    "image": "Una clase cancelada en el horario"
-  },
   "lesson": {
     "tasks": "Tareas",
     "dalton_tasks": "Tareas Dalton",
@@ -161,7 +145,8 @@
     "later": "5 minutos después",
     "fewer_periods": "Una hora menos",
     "more_periods": "Una hora más",
-    "import_image": "Importar desde imagen"
+    "import_image": "Importar desde imagen",
+    "toggle_time_display": "Cambiar visualización de tiempo"
   },
   "errors": {
     "load": "No se pudo cargar el horario.",

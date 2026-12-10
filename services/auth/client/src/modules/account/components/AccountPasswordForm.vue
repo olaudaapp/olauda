@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, reactive, useTemplateRef, watchPostEffect } from 'vue';
+import {
+  computed,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  watchPostEffect,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { AccountActionStateDto } from '@/api/schema';
 import { useChangePassword } from '@/modules/account/composables/useChangePassword';
@@ -29,28 +35,48 @@ const setForm = reactive(
 );
 const form = isChange ? changeForm : setForm;
 
-const isRequestStep = computed(() => !isChange && setForm.step === 'request');
+const waitingForCode = computed(() => !isChange && !setForm.codeSent);
+
+onMounted(() => {
+  if (!isChange) {
+    void setForm.sendCode(false);
+  }
+});
 
 const description = computed(() => {
   if (isChange) return t('account.password.change.description');
-  return isRequestStep.value
-    ? t('account.password.set_up.description', { email: props.state.email })
-    : t('account.password.set_up.code_sent', { email: props.state.email });
+  return t('account.password.set_up.code_sent', { email: props.state.email });
 });
 
-const submitLabel = computed(() => {
-  if (isRequestStep.value) return t('auth.actions.send_code');
-  return isChange
+const submitLabel = computed(() =>
+  isChange
     ? t('account.password.change.title')
-    : t('account.password.set_up.title');
-});
+    : t('account.password.set_up.title'),
+);
 
 const firstInput = useTemplateRef<{ focus: () => void }>('firstInput');
 watchPostEffect(() => firstInput.value?.focus());
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div v-if="waitingForCode" class="flex flex-col gap-4">
+    <div v-if="setForm.sendingCode" class="flex justify-center py-6">
+      <BaseSpinner />
+    </div>
+    <template v-else>
+      <BaseFormContent :error="setForm.error" />
+      <BaseRow justify="end">
+        <BaseButton surface variant="ghost" @click="emit('cancel')">
+          {{ t('common.actions.cancel') }}
+        </BaseButton>
+        <BaseButton variant="action" @click="setForm.sendCode(false)">
+          {{ t('auth.actions.send_code') }}
+        </BaseButton>
+      </BaseRow>
+    </template>
+  </div>
+
+  <div v-else class="flex flex-col gap-4">
     <!-- Keyed, so the next step's description enters like the page did. -->
     <p :key="description" class="m-0! text-sm/relaxed text-on-ghost-muted">
       {{ description }}
@@ -84,29 +110,42 @@ watchPostEffect(() => firstInput.value?.focus());
           />
         </BaseFormGroup>
 
-        <BaseFormGroup
-          v-else-if="!isRequestStep"
-          id="set-password-code"
-          :error="setForm.errors.code"
-        >
-          <BaseCodeInput
-            id="set-password-code"
-            ref="firstInput"
-            v-model="setForm.code"
-            :aria-label="t('auth.fields.code')"
-            :invalid="!!setForm.errors.code"
-            :aria-describedby="
-              setForm.errors.code ? 'set-password-code-error' : undefined
-            "
-            @input="setForm.clearFieldError('code')"
-          />
-        </BaseFormGroup>
+        <template v-else>
+          <BaseFormGroup id="set-password-code" :error="setForm.errors.code">
+            <BaseCodeInput
+              id="set-password-code"
+              ref="firstInput"
+              v-model="setForm.code"
+              :aria-label="t('auth.fields.code')"
+              :invalid="!!setForm.errors.code"
+              :aria-describedby="
+                setForm.errors.code ? 'set-password-code-error' : undefined
+              "
+              @input="setForm.clearFieldError('code')"
+            />
+          </BaseFormGroup>
 
-        <BaseFormGroup
-          v-if="!isRequestStep"
-          id="new-password"
-          :error="form.errors.new"
-        >
+          <div class="flex justify-center">
+            <BaseButton
+              type="button"
+              variant="ghost"
+              size="sm"
+              :loading="setForm.sendingCode"
+              :disabled="setForm.sendingCode || setForm.resendCooldown > 0"
+              @click="setForm.sendCode(true)"
+            >
+              {{
+                setForm.resendCooldown > 0
+                  ? t('auth.actions.resend_code_in', {
+                      seconds: setForm.resendCooldown,
+                    })
+                  : t('auth.actions.resend_code')
+              }}
+            </BaseButton>
+          </div>
+        </template>
+
+        <BaseFormGroup id="new-password" :error="form.errors.new">
           <BaseLabel for="new-password">
             {{ t('auth.fields.new_password.label') }}
           </BaseLabel>

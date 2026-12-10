@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RefreshCw, UserRoundPlus, Ban, Search, MicOff } from '@lucide/vue';
+import { UserRoundPlus, Ban, Search, MicOff } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import type { HelpSection } from '@/common/types';
 import { computed, ref } from 'vue';
@@ -98,17 +98,6 @@ const groupId = useGroupPageId();
           :title="t('groups.members.help.title')"
           :sections="tm('groups.members.help.sections') as HelpSection[]"
         />
-      </template>
-
-      <template #action>
-        <BaseTooltip :content="t('common.actions.refresh')">
-          <BaseButton
-            :disabled="loading"
-            variant="ghost"
-            :icon="RefreshCw"
-            @click="loadMembers"
-          />
-        </BaseTooltip>
       </template>
     </BasePageHeader>
 

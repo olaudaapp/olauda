@@ -26,13 +26,16 @@ export function useReauth() {
     if (inFlight) return inFlight;
 
     inFlight = (async () => {
-      if (!isNativeApp) {
-        const pending = pendingActionFromRequest(request);
-        if (pending) rememberPendingReauth(pending);
+      const pending = pendingActionFromRequest(request);
+      if (!isNativeApp && pending) {
+        rememberPendingReauth(pending);
       }
 
       try {
-        return (await openAccountAction('confirm')) === 'done';
+        return (
+          (await openAccountAction('confirm', { intent: pending?.kind })) ===
+          'done'
+        );
       } catch (err: unknown) {
         if (!isNativeApp) clearPendingReauth();
         toast.error(apiErrorMessage(err, t('auth.errors.reauth')));

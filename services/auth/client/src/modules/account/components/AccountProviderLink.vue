@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { AccountActionStateDto, Provider } from '@/api/schema';
 import { PROVIDER_ICONS } from '@/modules/auth/utils/providers';
 
-const props = defineProps<{
-  state: AccountActionStateDto;
-  provider: Provider;
-}>();
+const props = withDefaults(
+  defineProps<{
+    state: AccountActionStateDto;
+    provider: Provider;
+    autoLink?: boolean;
+  }>(),
+  {
+    autoLink: false,
+  },
+);
 
 const emit = defineEmits<{
   cancel: [];
@@ -41,10 +47,20 @@ function link(): void {
   leaving.value = true;
   window.location.assign(`/auth/account-action/${props.provider}/link`);
 }
+
+onMounted(() => {
+  if (props.autoLink && !linked.value) {
+    link();
+  }
+});
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div v-if="leaving" class="flex justify-center py-8">
+    <BaseSpinner />
+  </div>
+
+  <div v-else class="flex flex-col gap-4">
     <p class="m-0! text-sm/relaxed text-on-ghost-muted">
       {{ linked ? t(text.linked) : t(text.description) }}
     </p>

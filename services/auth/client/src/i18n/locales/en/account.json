@@ -29,7 +29,16 @@
     "description": "This change affects the security of your account.",
     "second_factor": "Also enter the code from your authenticator app.",
     "second_factor_after_google": "Google confirmed it’s you. Now enter the code from your authenticator app.",
-    "second_factor_after_apple": "Apple confirmed it’s you. Now enter the code from your authenticator app."
+    "second_factor_after_apple": "Apple confirmed it’s you. Now enter the code from your authenticator app.",
+    "intents": {
+      "delete-account": "Confirm it’s you to permanently delete your account.",
+      "remove-password": "Confirm it’s you to remove your password.",
+      "data-export": "Confirm it’s you to export your data.",
+      "deactivate-mfa": "Confirm it’s you to turn off two-factor authentication.",
+      "unlink-google": "Confirm it’s you to unlink your Google account.",
+      "unlink-apple": "Confirm it’s you to unlink your Apple Account.",
+      "remove-passkey": "Confirm it’s you to remove this passkey."
+    }
   },
   "fields": {
     "current_password": "Current Password"
@@ -41,21 +50,19 @@
     },
     "set_up": {
       "title": "Set Password",
-      "description": "Your account has no password yet. To set one, a confirmation code is sent to {email}.",
-      "code_sent": "A code was sent to {email}. If it doesn’t arrive, check your spam folder."
+      "code_sent": "A code was sent to {email}. If it doesn’t arrive, check your spam folder.",
+      "code_resent": "A new code was sent."
     }
   },
   "two_factor": {
     "scan_description": "Scan the QR code with your authenticator app, such as Google Authenticator.",
     "qr_code": "QR code for setting up two-factor authentication",
     "manual": "Or enter this code manually:",
-    "valid_for": "Valid for {time}",
     "enter_code_description": "Enter the 6-digit code from your authenticator app to finish the setup."
   },
   "recovery_codes": {
     "title": "Recovery Codes",
     "description": "Use these codes to sign in if you can’t use your authenticator app. Each code works only once. Keep them somewhere safe, since they’re shown only now.",
-    "renew_description": "Your current recovery codes stop working.",
     "file_header": "Olauda recovery codes. Each code works only once.",
     "saved": "I stored the codes somewhere safe."
   },
@@ -78,10 +85,10 @@
     "confirm_with_apple": "Confirm with Apple",
     "turn_on": "Turn On",
     "restart_setup": "Start Again",
-    "regenerate_recovery_codes": "Create New Codes",
     "add_passkey": "Add Passkey",
     "link_google": "Link Google Account",
-    "link_apple": "Link Apple Account"
+    "link_apple": "Link Apple Account",
+    "open_authenticator": "Open in Authenticator App"
   },
   "errors": {
     "load": "Couldn’t load the page.",

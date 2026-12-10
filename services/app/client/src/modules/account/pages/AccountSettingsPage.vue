@@ -3,15 +3,7 @@ import { markRaw, computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import {
-  CalendarDays,
-  Home,
-  Contrast,
-  Cog,
-  ListTodo,
-  Shield,
-  UserRound,
-} from '@lucide/vue';
+import { Home, Contrast, Cog, ListTodo, Shield, UserRound } from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -24,7 +16,6 @@ import AccountSettingsHome from '@/modules/account/components/AccountSettingsHom
 import AccountSettingsGeneral from '@/modules/account/components/AccountSettingsGeneral.vue';
 import AccountSettingsAppearance from '@/modules/account/components/AccountSettingsAppearance.vue';
 import AccountSettingsTasks from '@/modules/account/components/AccountSettingsTasks.vue';
-import AccountSettingsSchedule from '@/modules/account/components/AccountSettingsSchedule.vue';
 import AccountSettingsProfile from '@/modules/account/components/AccountSettingsProfile.vue';
 import AppLegalLinks from '@/shell/components/AppLegalLinks.vue';
 
@@ -60,11 +51,6 @@ const navItems = computed<NavListItem[]>(() => [
     id: 'tasks',
     label: t('account.settings.tasks.title'),
     icon: markRaw(ListTodo),
-  },
-  {
-    id: 'schedule',
-    label: t('account.settings.schedule.title'),
-    icon: markRaw(CalendarDays),
   },
   {
     id: 'security',
@@ -196,8 +182,6 @@ useHeaderOverlay(() =>
           <AccountSettingsHome v-else-if="activeTab === 'home'" />
 
           <AccountSettingsTasks v-else-if="activeTab === 'tasks'" />
-
-          <AccountSettingsSchedule v-else-if="activeTab === 'schedule'" />
         </div>
       </div>
     </template>

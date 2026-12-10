@@ -9,16 +9,26 @@ import { openAccountAction } from '@/modules/auth/utils/accountActions';
 
 const toast = useToast();
 
+const ACTION_SUCCESS_KEYS: Partial<Record<string, string>> = {
+  password: 'account.success.save_password',
+  passkey: 'account.success.add_passkey',
+  'two-factor': 'account.success.turn_on_two_factor',
+  'recovery-codes': 'account.success.regenerate_recovery_codes',
+  google: 'account.success.link_google',
+  apple: 'account.success.link_apple',
+};
+
 /**
  * Shows what a finished account action changed. The authorization server
  * tells every open screen as well; this one updates without waiting for it.
- * A password is not on screen, so it gets a message; anything else shows in
- * the settings.
+ * Every action took the user away to the authorization server, so each gets a
+ * brief confirmation on return.
  */
 export async function accountActionFinished(action: string): Promise<void> {
   await queryClient.invalidateQueries({ queryKey: accountKeys.all });
-  if (action === 'password') {
-    toast(i18n.global.t('account.success.save_password'));
+  const key = ACTION_SUCCESS_KEYS[action];
+  if (key) {
+    toast(i18n.global.t(key));
   }
 }
 

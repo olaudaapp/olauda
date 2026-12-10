@@ -3,8 +3,6 @@ import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSchoolHolidayCountdown } from '@/modules/schedule/composables/useSchoolHolidayCountdown';
 
-const props = defineProps<{ showQuote: boolean }>();
-
 const i18n = useI18n();
 const locale = i18n.locale;
 
@@ -27,7 +25,7 @@ const isWeekdayMorning = (now: Date) => {
 };
 
 const displayQuote = computed(() => {
-  if (!props.showQuote || selectedKey.value === null) return '';
+  if (selectedKey.value === null) return '';
   const days = daysToHolidays.value;
   return days === null
     ? i18n.t(selectedKey.value)

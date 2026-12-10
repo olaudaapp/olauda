@@ -11,7 +11,6 @@
   "break_left": "Teneffüsün bitmesine {minutes} dk.",
   "free": "Boş",
   "free_left": "Sonraki ders saatine {minutes} dk.",
-  "free_time_left": "{minutes} dk. boş süre kaldı",
   "free_with_breaks": "Teneffüsler dahil {minutes} dk.",
   "cancelled": "İptal edildi",
   "room_change": "Derslik {room} ({original} yerine)",
@@ -33,21 +32,6 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Yarın başlıyor | {count} gün sonra başlıyor",
   "school_starts_in": "Okul yarın başlıyor | Okulun başlamasına {count} gün kaldı",
-  "help": {
-    "title": "Ders programı hakkında",
-    "description": "Grubunun ders programı, her zaman güncel.",
-    "sections": [
-      {
-        "title": "Kişiselleştirilmiş kurslar",
-        "description": "Hangi kursları aldığını kaydettiysen diğer kursların ders saatleri gizlenir. Kurslarını grup ayarlarında <strong>Kurslarım</strong> altından değiştir veya grup menüsünde <strong>Gösterilen kurslar</strong> ile tüm ders saatlerini göster."
-      },
-      {
-        "title": "Canlı güncellemeler",
-        "description": "Grubun izinleri aksini belirtmedikçe moderatörler ve yöneticiler değişen dersleri, iptalleri ve derslik değişikliklerini girer. Bunlar ders programında hemen görünür."
-      }
-    ],
-    "image": "Ders programında iptal edilen bir ders saati"
-  },
   "lesson": {
     "tasks": "Görevler",
     "dalton_tasks": "Dalton görevleri",
@@ -161,7 +145,8 @@
     "later": "5 dakika daha geç",
     "fewer_periods": "Bir ders saati daha az",
     "more_periods": "Bir ders saati daha fazla",
-    "import_image": "Görselden içe aktar"
+    "import_image": "Görselden içe aktar",
+    "toggle_time_display": "Zaman görünümünü değiştir"
   },
   "errors": {
     "load": "Ders programı yüklenemedi.",

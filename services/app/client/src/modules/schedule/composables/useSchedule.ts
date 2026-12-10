@@ -15,7 +15,6 @@ import { apiErrorMessage } from '@/api/errors';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import type { Holiday, Lesson, Substitution } from '@/modules/schedule/types';
 import {
   groupOverlappingLessons,
@@ -31,7 +30,6 @@ import {
   freeSlotRuns,
   slotsJoinedToNext,
 } from '@/modules/schedule/utils/layout';
-import { breaksOn } from '@/modules/schedule/utils/breaks';
 import {
   addDays,
   daysSinceMonday,
@@ -75,7 +73,6 @@ export function useSchedule(
 ) {
   const { locale, t } = useI18n();
   const userStore = useUserStore();
-  const { settings: scheduleSettings } = usePageSettings('schedule');
   const {
     days,
     scheduleConfig,
@@ -391,9 +388,7 @@ export function useSchedule(
             ? freeSlotRuns(
                 groupedLessons.filter((group) => group.day === day),
                 lastAttendedSlot,
-                scheduleSettings.value.includeBreaksInFreeTime
-                  ? {}
-                  : breaksOn(scheduleConfig.value, day),
+                {},
               )
             : [];
         return [day, runs];
@@ -410,22 +405,20 @@ export function useSchedule(
     ];
 
     /*
-     * Free time that counts its breaks also takes in the one right after it,
-     * so it ends where the next lesson starts. The one right before keeps its
-     * row, whose time is where the free time starts.
+     * Free time takes in the breaks around it, so it runs to the start of the
+     * next lesson. The break right before keeps its row, whose time is where
+     * the free time starts.
      */
-    const takesNextBreak = scheduleSettings.value.includeBreaksInFreeTime;
     const breaksInFreeTimeByDay = new Map(
       days.map((day) => [
         day,
         new Set(
-          freeRunsOfDay(day).flatMap(({ firstSlot, lastSlot }) => {
-            const lastBreakSlot = takesNextBreak ? lastSlot : lastSlot - 1;
-            return Array.from(
-              { length: lastBreakSlot - firstSlot + 1 },
+          freeRunsOfDay(day).flatMap(({ firstSlot, lastSlot }) =>
+            Array.from(
+              { length: lastSlot - firstSlot + 1 },
               (_, index) => firstSlot + index,
-            );
-          }),
+            ),
+          ),
         ),
       ]),
     );

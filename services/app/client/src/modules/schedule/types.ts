@@ -42,10 +42,7 @@ export interface ScheduleSubject {
 export type NowMarkerTime = 'remaining' | 'duration';
 
 export interface SchedulePreferences {
-  highlightNextLesson: boolean;
-  nowMarker: boolean;
   nowMarkerTime: NowMarkerTime;
-  includeBreaksInFreeTime: boolean;
 }
 
 /** Minutes of break after a slot, by that slot. */
@@ -108,7 +105,10 @@ export interface ScheduleLayout {
 /** A time label showing how long until the next time instead, as now passes it. */
 export interface ScheduleNowLabel {
   gridRow: number;
-  text: string;
+  /** Shown in place of the row's start time; `null` keeps the start time while still marking it. */
+  text: string | null;
+  /** Selecting the label switches between time left and duration. */
+  toggleable?: boolean;
 }
 
 /** What a phone shows for one day, laid out on a grid of its own. */

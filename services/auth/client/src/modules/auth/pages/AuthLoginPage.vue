@@ -65,12 +65,50 @@ async function handleSubmit() {
         </p>
       </div>
 
-      <BaseForm
-        :submit="handleSubmit"
-        :loading="submitting"
-        :error="formError"
-        class="mb-4"
-      >
+      <div class="flex flex-col gap-2 mb-4">
+        <BaseButton
+          v-if="passkeysSupported"
+          type="button"
+          variant="action"
+          class="w-full justify-center pl-5"
+          :icon="passkeyIcon"
+          :loading="passkeySigningIn"
+          :disabled="passkeySigningIn"
+          @click="signInWithPasskey"
+        >
+          {{ t('auth.actions.sign_in_with_passkey') }}
+        </BaseButton>
+        <BaseButton
+          type="button"
+          surface
+          variant="ghost"
+          class="w-full justify-center pl-5"
+          :icon="AuthGoogleIcon"
+          @click="initiateSignIn('google')"
+        >
+          {{ t('auth.actions.sign_in_with_google') }}
+        </BaseButton>
+        <BaseButton
+          type="button"
+          surface
+          variant="ghost"
+          class="w-full justify-center pl-5"
+          :icon="AuthAppleIcon"
+          @click="initiateSignIn('apple')"
+        >
+          {{ t('auth.actions.sign_in_with_apple') }}
+        </BaseButton>
+      </div>
+
+      <div class="flex items-center gap-2 mb-4">
+        <div class="flex-1 h-px bg-ghost-border" />
+        <span class="text-xs text-on-ghost-muted">
+          {{ t('auth.or') }}
+        </span>
+        <div class="flex-1 h-px bg-ghost-border" />
+      </div>
+
+      <BaseForm :submit="handleSubmit" :loading="submitting" :error="formError">
         <template #content>
           <BaseFormGroup id="login-email" :error="errors.email">
             <BaseLabel for="login-email">
@@ -117,48 +155,6 @@ async function handleSubmit() {
           {{ t('auth.actions.sign_in') }}
         </template>
       </BaseForm>
-
-      <div class="flex items-center gap-2 mb-4">
-        <div class="flex-1 h-px bg-ghost-border" />
-        <span class="text-xs text-on-ghost-muted">
-          {{ t('auth.or') }}
-        </span>
-        <div class="flex-1 h-px bg-ghost-border" />
-      </div>
-      <BaseButton
-        type="button"
-        surface
-        variant="ghost"
-        class="w-full justify-center pl-5"
-        :icon="AuthGoogleIcon"
-        @click="initiateSignIn('google')"
-      >
-        {{ t('auth.actions.sign_in_with_google') }}
-      </BaseButton>
-      <BaseButton
-        type="button"
-        surface
-        variant="ghost"
-        class="w-full justify-center pl-5 mt-2"
-        :icon="AuthAppleIcon"
-        @click="initiateSignIn('apple')"
-      >
-        {{ t('auth.actions.sign_in_with_apple') }}
-      </BaseButton>
-      <template v-if="passkeysSupported">
-        <BaseButton
-          type="button"
-          surface
-          variant="ghost"
-          class="w-full justify-center pl-5 mt-2"
-          :icon="passkeyIcon"
-          :loading="passkeySigningIn"
-          :disabled="passkeySigningIn"
-          @click="signInWithPasskey"
-        >
-          {{ t('auth.actions.sign_in_with_passkey') }}
-        </BaseButton>
-      </template>
       <div class="text-center mt-8">
         <p class="text-sm text-on-ghost-muted">
           {{ t('auth.sign_in.no_account') }}

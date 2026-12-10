@@ -231,7 +231,7 @@ const { fadeMask, onScroll: handleScroll } = useScrollFade(sidebarScrollEl, {
         >
           <RouterLink
             v-wave
-            :to="openGroupRoute(group.id, 'group-tasks')"
+            :to="openGroupRoute(group.id)"
             :aria-current="activeGroupId === group.id ? 'true' : undefined"
             :class="activeGroupId === group.id ? 'active' : ''"
             class="group relative gap-0 items-center flex p-1 text-on-ghost-muted hover:text-on-ghost rounded-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover transition-hover cursor-pointer outline-none w-full touch-target after:min-w-[calc(100%+24px)] after:min-h-12"

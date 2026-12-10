@@ -11,6 +11,18 @@ export const isSupportedLocale = (value: string): value is SupportedLocale =>
   (SUPPORTED_LOCALES as readonly string[]).includes(value);
 
 function getInitialLocale(): SupportedLocale {
+  if (typeof window !== 'undefined') {
+    const hint = new URLSearchParams(window.location.search).get('lang');
+    if (hint && isSupportedLocale(hint)) {
+      try {
+        localStorage.setItem(LOCALE_KEY, hint);
+      } catch {
+        // Private mode or blocked storage.
+      }
+      return hint;
+    }
+  }
+
   try {
     const saved = localStorage.getItem(LOCALE_KEY) as SupportedLocale | null;
     if (saved && SUPPORTED_LOCALES.includes(saved)) {
