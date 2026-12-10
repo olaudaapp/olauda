@@ -2,7 +2,7 @@
  * The authorization request a sign-in at the auth client is for. The server
  * parks it and sends the browser here with its id; the id is kept for the
  * tab, so it survives the steps of a sign-in (the second factor, a sign-up,
- * a round trip to Google).
+ * a round trip to Google or Apple).
  */
 const REQUEST_KEY = 'olauda:authorization-request';
 

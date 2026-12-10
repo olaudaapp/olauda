@@ -341,12 +341,14 @@
         "unmuted": "Elle kaldırıldı",
         "promoted": "Terfi ettirildi",
         "google_account_mismatch": "Farklı Google hesabı",
+        "apple_account_mismatch": "Farklı Apple hesabı",
         "passkey_rejected": "Geçiş anahtarı reddedildi"
       },
       "method": {
         "password": "Şifre",
         "passkey": "Geçiş anahtarı",
-        "google": "Google"
+        "google": "Google",
+        "apple": "Apple"
       },
       "factor": {
         "authenticator_app": "Kimlik doğrulama uygulaması",
@@ -403,6 +405,7 @@
       "secondFactor": "İkinci faktör",
       "via": "Kaynak",
       "googleEmail": "Google hesabı",
+      "appleEmail": "Apple hesabı",
       "email": "E-posta",
       "passkeyId": "Geçiş anahtarı",
       "name": "Ad",
@@ -521,6 +524,8 @@
         "password_reset": "Şifre sıfırlandı",
         "google_linked": "Google bağlandı",
         "google_unlinked": "Google bağlantısı kaldırıldı",
+        "apple_linked": "Apple bağlandı",
+        "apple_unlinked": "Apple bağlantısı kaldırıldı",
         "data_exported": "Veriler dışa aktarıldı"
       },
       "mfa": {
@@ -701,7 +706,7 @@
     "platform": "Platform erişimi",
     "registration": {
       "label": "Kayıtları duraklat",
-      "description": "Google dahil kimse yeni hesap oluşturamaz. Önceden gönderilen onay bağlantıları yalnızca duraklatma bittikten sonra yeniden çalışır."
+      "description": "Google veya Apple dahil kimse yeni hesap oluşturamaz. Önceden gönderilen onay bağlantıları yalnızca duraklatma bittikten sonra yeniden çalışır."
     },
     "shutdown": {
       "label": "Kapatma modu",

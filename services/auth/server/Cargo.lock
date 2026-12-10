@@ -191,6 +191,7 @@ dependencies = [
  "hmac 0.13.0",
  "ipnetwork",
  "jsonwebtoken",
+ "p256",
  "rand 0.10.3",
  "redis",
  "reqwest",

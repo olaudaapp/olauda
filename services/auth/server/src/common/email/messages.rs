@@ -331,6 +331,8 @@ pub enum SecurityNotice {
     PasskeyRemoved,
     GoogleLinked,
     GoogleUnlinked,
+    AppleLinked,
+    AppleUnlinked,
 }
 
 struct NoticeText {
@@ -443,7 +445,7 @@ impl SecurityNotice {
                 "Das Passwort deines Kontos wurde entfernt",
                 "Dein Olauda-Konto hat kein Passwort mehr.",
                 &[
-                    "Soeben wurde das Passwort deines Kontos entfernt. Du meldest dich jetzt mit einem Passkey oder mit Google an. Alle anderen Geräte wurden abgemeldet.",
+                    "Soeben wurde das Passwort deines Kontos entfernt. Du meldest dich jetzt mit einem Passkey, mit Google oder mit Apple an. Alle anderen Geräte wurden abgemeldet.",
                     ADVICE_DE,
                 ],
             ),
@@ -451,7 +453,7 @@ impl SecurityNotice {
                 "The password of your account was removed",
                 "Your Olauda account no longer has a password.",
                 &[
-                    "The password of your account was just removed. You now sign in with a passkey or with Google. All other devices were signed out.",
+                    "The password of your account was just removed. You now sign in with a passkey, with Google, or with Apple. All other devices were signed out.",
                     ADVICE_EN,
                 ],
             ),
@@ -459,7 +461,7 @@ impl SecurityNotice {
                 "Se quitó la contraseña de tu cuenta",
                 "Tu cuenta de Olauda ya no tiene contraseña.",
                 &[
-                    "Se acaba de quitar la contraseña de tu cuenta. Ahora inicias sesión con una llave de acceso o con Google. Se cerró la sesión en todos los demás dispositivos.",
+                    "Se acaba de quitar la contraseña de tu cuenta. Ahora inicias sesión con una llave de acceso, con Google o con Apple. Se cerró la sesión en todos los demás dispositivos.",
                     ADVICE_ES,
                 ],
             ),
@@ -467,7 +469,7 @@ impl SecurityNotice {
                 "Le mot de passe de ton compte a été retiré",
                 "Ton compte Olauda n’a plus de mot de passe.",
                 &[
-                    "Le mot de passe de ton compte vient d’être retiré. Tu te connectes maintenant avec une clé d’accès ou avec Google. Tous les autres appareils ont été déconnectés.",
+                    "Le mot de passe de ton compte vient d’être retiré. Tu te connectes maintenant avec une clé d’accès, avec Google ou avec Apple. Tous les autres appareils ont été déconnectés.",
                     ADVICE_FR,
                 ],
             ),
@@ -475,7 +477,7 @@ impl SecurityNotice {
                 "Hesabının şifresi kaldırıldı",
                 "Olauda hesabında artık şifre yok.",
                 &[
-                    "Hesabının şifresi az önce kaldırıldı. Artık bir geçiş anahtarıyla veya Google ile oturum açarsın. Diğer tüm cihazların oturumu kapatıldı.",
+                    "Hesabının şifresi az önce kaldırıldı. Artık bir geçiş anahtarıyla, Google ile veya Apple ile oturum açarsın. Diğer tüm cihazların oturumu kapatıldı.",
                     ADVICE_TR,
                 ],
             ),
@@ -876,6 +878,86 @@ impl SecurityNotice {
                 "Olauda hesabının Google bağlantısı kaldırıldı.",
                 &[
                     "Hesabının Google bağlantısı az önce kaldırıldı. Artık Google ile oturum açılamaz.",
+                    ADVICE_TR,
+                ],
+            ),
+            (Self::AppleLinked, Locale::De) => (
+                "Apple Account verknüpft",
+                "Dein Olauda-Konto wurde mit einem Apple Account verknüpft.",
+                &[
+                    "Soeben wurde dein Konto mit einem Apple Account verknüpft. Damit kann man sich mit Apple anmelden.",
+                    ADVICE_DE,
+                ],
+            ),
+            (Self::AppleLinked, Locale::En) => (
+                "Apple Account linked",
+                "Your Olauda account was linked to an Apple Account.",
+                &[
+                    "Your account was just linked to an Apple Account, which can now be used to sign in.",
+                    ADVICE_EN,
+                ],
+            ),
+            (Self::AppleLinked, Locale::Es) => (
+                "Cuenta de Apple vinculada",
+                "Tu cuenta de Olauda se vinculó a una cuenta de Apple.",
+                &[
+                    "Tu cuenta se acaba de vincular a una cuenta de Apple, que ahora se puede usar para iniciar sesión.",
+                    ADVICE_ES,
+                ],
+            ),
+            (Self::AppleLinked, Locale::Fr) => (
+                "Compte Apple associé",
+                "Ton compte Olauda a été associé à un compte Apple.",
+                &[
+                    "Ton compte vient d’être associé à un compte Apple, qui peut maintenant être utilisé pour se connecter.",
+                    ADVICE_FR,
+                ],
+            ),
+            (Self::AppleLinked, Locale::Tr) => (
+                "Apple hesabı bağlandı",
+                "Olauda hesabın bir Apple hesabına bağlandı.",
+                &[
+                    "Hesabın az önce bir Apple hesabına bağlandı; artık Apple ile oturum açılabilir.",
+                    ADVICE_TR,
+                ],
+            ),
+            (Self::AppleUnlinked, Locale::De) => (
+                "Apple Account getrennt",
+                "Die Verknüpfung deines Olauda-Kontos mit Apple wurde aufgehoben.",
+                &[
+                    "Soeben wurde die Verknüpfung deines Kontos mit Apple aufgehoben. Eine Anmeldung mit Apple ist nicht mehr möglich.",
+                    ADVICE_DE,
+                ],
+            ),
+            (Self::AppleUnlinked, Locale::En) => (
+                "Apple Account unlinked",
+                "Your Olauda account was unlinked from Apple.",
+                &[
+                    "Your account was just unlinked from Apple. Signing in with Apple is no longer possible.",
+                    ADVICE_EN,
+                ],
+            ),
+            (Self::AppleUnlinked, Locale::Es) => (
+                "Cuenta de Apple desvinculada",
+                "Tu cuenta de Olauda se desvinculó de Apple.",
+                &[
+                    "Tu cuenta se acaba de desvincular de Apple. Ya no es posible iniciar sesión con Apple.",
+                    ADVICE_ES,
+                ],
+            ),
+            (Self::AppleUnlinked, Locale::Fr) => (
+                "Compte Apple dissocié",
+                "Ton compte Olauda a été dissocié d’Apple.",
+                &[
+                    "Ton compte vient d’être dissocié d’Apple. La connexion avec Apple n’est plus possible.",
+                    ADVICE_FR,
+                ],
+            ),
+            (Self::AppleUnlinked, Locale::Tr) => (
+                "Apple hesabının bağlantısı kaldırıldı",
+                "Olauda hesabının Apple bağlantısı kaldırıldı.",
+                &[
+                    "Hesabının Apple bağlantısı az önce kaldırıldı. Artık Apple ile oturum açılamaz.",
                     ADVICE_TR,
                 ],
             ),

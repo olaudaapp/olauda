@@ -18,11 +18,13 @@ export function useSignInMethods() {
   // Without the methods the removal is simply not offered.
   const { data: methods } = useQuery(signInMethodsQuery());
 
-  /** The password can go once a passkey or Google signs the user in. */
+  /** The password can go once a passkey, Google or Apple signs the user in. */
   const canRemovePassword = computed(
     () =>
       !!methods.value?.password &&
-      (methods.value.passkeys > 0 || methods.value.google),
+      (methods.value.passkeys > 0 ||
+        methods.value.google ||
+        methods.value.apple),
   );
 
   const remove = useMutation({

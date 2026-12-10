@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { AccountActionStateDto } from '@/api/schema';
-import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
+import type { AccountActionStateDto, Provider } from '@/api/schema';
 import AuthSecondFactorInput from '@/modules/auth/components/AuthSecondFactorInput.vue';
 import { useAccountConfirm } from '@/modules/account/composables/useAccountConfirm';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
+import { PROVIDERS, PROVIDER_ICONS } from '@/modules/auth/utils/providers';
 
 const props = defineProps<{
   state: AccountActionStateDto;
@@ -18,10 +18,21 @@ const emit = defineEmits<{
   cancel: [];
 }>();
 
+const CONFIRM_KEYS: Record<Provider, string> = {
+  google: 'account.actions.confirm_with_google',
+  apple: 'account.actions.confirm_with_apple',
+};
+
+const AFTER_PROVIDER_KEYS: Record<Provider, string> = {
+  google: 'account.confirm.second_factor_after_google',
+  apple: 'account.confirm.second_factor_after_apple',
+};
+
 const { t } = useI18n();
 
 const {
   methods,
+  secondFactorDueAfter,
   secondFactorOnly,
   submitting,
   error,
@@ -32,7 +43,7 @@ const {
   passwordReady,
   confirmWithPassword,
   confirmWithPasskey,
-  confirmWithGoogle,
+  confirmWithProvider,
   confirmSecondFactor,
 } = useAccountConfirm(
   () => props.state,
@@ -43,9 +54,13 @@ const {
 const offersPassword = computed(
   () => !secondFactorOnly.value && methods.value.password,
 );
+const linkedProviders = computed(() =>
+  PROVIDERS.filter((provider) => methods.value[provider]),
+);
 const offersOthers = computed(
   () =>
-    !secondFactorOnly.value && (passkeysUsable.value || methods.value.google),
+    !secondFactorOnly.value &&
+    (passkeysUsable.value || linkedProviders.value.length > 0),
 );
 
 const submit = computed(() => {
@@ -61,8 +76,8 @@ const requirement = computed(() =>
   <div class="flex flex-col gap-4">
     <p class="m-0! text-sm/relaxed text-on-ghost-muted">
       {{
-        secondFactorOnly
-          ? t('account.confirm.second_factor_after_google')
+        secondFactorDueAfter
+          ? t(AFTER_PROVIDER_KEYS[secondFactorDueAfter])
           : t('account.confirm.description')
       }}
     </p>
@@ -80,16 +95,17 @@ const requirement = computed(() =>
         {{ t('auth.actions.confirm_with_passkey') }}
       </BaseButton>
       <BaseButton
-        v-if="methods.google"
+        v-for="provider in linkedProviders"
+        :key="provider"
         type="button"
         surface
         variant="ghost"
         full
-        :icon="AuthGoogleIcon"
+        :icon="PROVIDER_ICONS[provider]"
         :disabled="submitting"
-        @click="confirmWithGoogle"
+        @click="confirmWithProvider(provider)"
       >
-        {{ t('account.actions.confirm_with_google') }}
+        {{ t(CONFIRM_KEYS[provider]) }}
       </BaseButton>
     </div>
 

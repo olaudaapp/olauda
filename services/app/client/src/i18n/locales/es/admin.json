@@ -341,12 +341,14 @@
         "unmuted": "Quitado manualmente",
         "promoted": "Ascendido",
         "google_account_mismatch": "Otra cuenta de Google",
+        "apple_account_mismatch": "Otra cuenta de Apple",
         "passkey_rejected": "Llave de acceso rechazada"
       },
       "method": {
         "password": "Contraseña",
         "passkey": "Llave de acceso",
-        "google": "Google"
+        "google": "Google",
+        "apple": "Apple"
       },
       "factor": {
         "authenticator_app": "App de autenticación",
@@ -403,6 +405,7 @@
       "secondFactor": "Segundo factor",
       "via": "Mediante",
       "googleEmail": "Cuenta de Google",
+      "appleEmail": "Cuenta de Apple",
       "email": "Correo electrónico",
       "passkeyId": "Llave de acceso",
       "name": "Nombre",
@@ -521,6 +524,8 @@
         "password_reset": "Contraseña restablecida",
         "google_linked": "Google vinculado",
         "google_unlinked": "Google desvinculado",
+        "apple_linked": "Apple vinculado",
+        "apple_unlinked": "Apple desvinculado",
         "data_exported": "Datos exportados"
       },
       "mfa": {
@@ -701,7 +706,7 @@
     "platform": "Acceso a la plataforma",
     "registration": {
       "label": "Pausar registros",
-      "description": "Nadie puede crear una cuenta nueva, tampoco con Google. Los enlaces de confirmación ya enviados vuelven a funcionar solo cuando termina la pausa."
+      "description": "Nadie puede crear una cuenta nueva, tampoco con Google o Apple. Los enlaces de confirmación ya enviados vuelven a funcionar solo cuando termina la pausa."
     },
     "shutdown": {
       "label": "Cierre temporal",

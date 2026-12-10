@@ -111,11 +111,11 @@
     "description": "Permet de te connecter avec ton adresse e-mail.",
     "description_unset": "Ton compte n’a pas encore de mot de passe. Définis-en un pour te connecter sans compte associé.",
     "remove": {
-      "description": "Tu te connectes aussi avec une clé d’accès ou Google ? Sans mot de passe, personne ne peut le deviner ni le voler par hameçonnage."
+      "description": "Tu te connectes aussi avec une clé d’accès, Google ou Apple ? Sans mot de passe, personne ne peut le deviner ni le voler par hameçonnage."
     },
     "confirm_remove": {
       "title": "Retirer le mot de passe ?",
-      "description": "Ensuite, tu te connectes uniquement avec une clé d’accès ou Google, et tous les autres appareils sont déconnectés. Tu peux définir un nouveau mot de passe à tout moment."
+      "description": "Ensuite, tu te connectes uniquement avec une clé d’accès, Google ou Apple, et tous les autres appareils sont déconnectés. Tu peux définir un nouveau mot de passe à tout moment."
     }
   },
   "last_used": "Dernière utilisation {date}",
@@ -216,6 +216,7 @@
     "load_sessions": "Impossible de charger tes appareils connectés.",
     "load_connected_accounts": "Impossible de charger tes comptes associés.",
     "unlink_google": "Impossible de dissocier le compte Google.",
+    "unlink_apple": "Impossible de dissocier le compte Apple.",
     "sign_out_device": "Impossible de déconnecter l’appareil.",
     "sign_out_others": "Impossible de déconnecter les autres appareils.",
     "export_data": "Impossible d’exporter tes données.",

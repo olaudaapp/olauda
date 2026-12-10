@@ -1,4 +1,7 @@
-use crate::common::keys::{SigningKeys, VerificationKeys};
+use crate::{
+    common::keys::{SigningKeys, VerificationKeys},
+    oauth::provider::Provider,
+};
 use anyhow::{Context, Result};
 use std::time::Duration;
 use url::Url;
@@ -27,12 +30,75 @@ pub struct Config {
     pub oauth_pending_jwt_secret: String,
     pub google_client_id: Option<String>,
     pub google_client_secret: Option<String>,
+    /// Sign in with Apple, which a deployment without it lacks.
+    pub apple: Option<AppleSignInConfig>,
     pub encryption_key: String,
     pub key_pepper: String,
     pub resend_api_key: String,
     pub email_from: String,
     pub geoip_service_url: String,
     pub webauthn: WebauthnConfig,
+}
+
+/// Sign in with Apple: the Services ID the web sign-in runs under, and the
+/// key from the Apple Developer account that signs its client secret.
+#[derive(Clone)]
+pub struct AppleSignInConfig {
+    /// The Services ID, the `client_id` and the `aud` of Apple's ID tokens.
+    pub client_id: String,
+    pub team_id: String,
+    pub key_id: String,
+    pub private_key: jsonwebtoken::EncodingKey,
+}
+
+impl std::fmt::Debug for AppleSignInConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AppleSignInConfig")
+            .field("client_id", &self.client_id)
+            .field("team_id", &self.team_id)
+            .field("key_id", &self.key_id)
+            .finish_non_exhaustive()
+    }
+}
+
+impl AppleSignInConfig {
+    /// All four variables or none: a partial configuration fails at start
+    /// instead of at the first sign-in.
+    fn from_env() -> Result<Option<Self>> {
+        let vars = [
+            optional("APPLE_CLIENT_ID"),
+            optional("APPLE_TEAM_ID"),
+            optional("APPLE_KEY_ID"),
+            optional("APPLE_PRIVATE_KEY"),
+        ];
+        match vars {
+            [None, None, None, None] => Ok(None),
+            [Some(client_id), Some(team_id), Some(key_id), Some(pem)] => {
+                let private_key = apple_private_key(&pem)
+                    .context("APPLE_PRIVATE_KEY must be the .p8 key from Apple in PEM form")?;
+                Ok(Some(Self {
+                    client_id,
+                    team_id,
+                    key_id,
+                    private_key,
+                }))
+            }
+            _ => anyhow::bail!(
+                "Sign in with Apple needs APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY together"
+            ),
+        }
+    }
+}
+
+/// The key Apple hands out as a `.p8` file: a P-256 key in PKCS #8 PEM form.
+/// `jsonwebtoken` takes it unchecked, so it is parsed here once.
+pub fn apple_private_key(pem: &str) -> Result<jsonwebtoken::EncodingKey> {
+    use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey};
+
+    let key = p256::ecdsa::SigningKey::from_pkcs8_pem(pem.trim())?;
+    Ok(jsonwebtoken::EncodingKey::from_ec_der(
+        key.to_pkcs8_der()?.as_bytes(),
+    ))
 }
 
 /// Who passkeys are bound to. The browser checks both against the page the
@@ -91,6 +157,7 @@ impl Config {
             oauth_pending_jwt_secret: require_min("OAUTH_PENDING_JWT_SECRET", 32)?,
             google_client_id: optional("GOOGLE_OAUTH_CLIENT_ID"),
             google_client_secret: optional("GOOGLE_OAUTH_CLIENT_SECRET"),
+            apple: AppleSignInConfig::from_env()?,
             encryption_key: require("AUTH_ENCRYPTION_KEY")?,
             key_pepper,
             // Development logs the emails it cannot send; production must send them.
@@ -128,9 +195,9 @@ impl Config {
         format!("{}/mcp", self.api_origin)
     }
 
-    /// Where Google sends the browser back to.
-    pub fn google_redirect_uri(&self) -> String {
-        format!("{}/auth/google/callback", self.issuer)
+    /// Where Google, or Apple, sends the browser back to.
+    pub fn oauth_redirect_uri(&self, provider: Provider) -> String {
+        format!("{}/auth/{}/callback", self.issuer, provider.as_str())
     }
 }
 
@@ -204,6 +271,7 @@ MC4CAQAwBQYDK2VwBCIEIH7WPnZaHtVI9T9NzJ4n7FZ4JaIJd0hsuZkZfc5hafM/
             oauth_pending_jwt_secret: secret,
             google_client_id: None,
             google_client_secret: None,
+            apple: None,
             encryption_key: "0".repeat(64),
             key_pepper: "pepper".to_owned(),
             resend_api_key: String::new(),
@@ -241,7 +309,7 @@ pub const PASSKEY_CEREMONY_TTL: Duration = Duration::from_secs(5 * 60);
 /// How recently the user must have proven who they are to perform a sensitive
 /// action, such as adding a passkey or turning off two-factor authentication.
 pub const REAUTH_WINDOW: Duration = Duration::from_secs(10 * 60);
-/// How long the second factor may take after a Google confirmation.
+/// How long the second factor may take after a Google or Apple confirmation.
 pub const REAUTH_PENDING_TTL: Duration = Duration::from_secs(5 * 60);
 /// How long the link to an account action stays valid. The app opens it as
 /// soon as it got it.

@@ -18,7 +18,8 @@
     "two-factor": "Turn On Two-Factor Authentication",
     "recovery-codes": "Create New Recovery Codes",
     "passkey": "Add Passkey",
-    "google": "Link Google Account"
+    "google": "Link Google Account",
+    "apple": "Link Apple Account"
   },
   "expired": {
     "title": "Link Expired",
@@ -27,7 +28,8 @@
   "confirm": {
     "description": "This change affects the security of your account.",
     "second_factor": "Also enter the code from your authenticator app.",
-    "second_factor_after_google": "Google confirmed it’s you. Now enter the code from your authenticator app."
+    "second_factor_after_google": "Google confirmed it’s you. Now enter the code from your authenticator app.",
+    "second_factor_after_apple": "Apple confirmed it’s you. Now enter the code from your authenticator app."
   },
   "fields": {
     "current_password": "Current Password"
@@ -67,19 +69,26 @@
     "description": "Sign in with your Google account instead of your password. The Google account may use another email address.",
     "linked": "Your account is already linked to a Google account."
   },
+  "apple": {
+    "description": "Sign in with your Apple Account instead of your password. The Apple Account may use another email address.",
+    "linked": "Your account is already linked to an Apple Account."
+  },
   "actions": {
     "confirm_with_google": "Confirm with Google",
+    "confirm_with_apple": "Confirm with Apple",
     "turn_on": "Turn On",
     "restart_setup": "Start Again",
     "regenerate_recovery_codes": "Create New Codes",
     "add_passkey": "Add Passkey",
-    "link_google": "Link Google Account"
+    "link_google": "Link Google Account",
+    "link_apple": "Link Apple Account"
   },
   "errors": {
     "load": "Couldn’t load the page.",
     "return": "Couldn’t return to Olauda.",
     "confirm": "Couldn’t confirm it’s you.",
     "confirm_with_google": "Couldn’t confirm with Google.",
+    "confirm_with_apple": "Couldn’t confirm with Apple.",
     "password_wrong": "The password is wrong.",
     "second_factor_missing": "Enter the code from your authenticator app.",
     "locked": "Too many wrong attempts. Try again in a minute. | Too many wrong attempts. Try again in {count} minutes.",
@@ -95,7 +104,10 @@
     "regenerate_recovery_codes": "Couldn’t create new recovery codes.",
     "add_passkey": "Couldn’t add the passkey.",
     "link_google": "Couldn’t link the Google account.",
+    "link_apple": "Couldn’t link the Apple Account.",
     "google_already_linked": "Your account is already linked to a Google account.",
-    "google_account_mismatch": "This Google account isn’t linked to your account."
+    "apple_already_linked": "Your account is already linked to an Apple Account.",
+    "google_account_mismatch": "This Google account isn’t linked to your account.",
+    "apple_account_mismatch": "This Apple Account isn’t linked to your account."
   }
 }

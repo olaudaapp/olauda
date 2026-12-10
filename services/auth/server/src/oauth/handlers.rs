@@ -1,5 +1,6 @@
 use super::{
     dto::*,
+    provider::Provider,
     service::{OAuthIntent, OAuthService},
 };
 use crate::{
@@ -14,7 +15,7 @@ use crate::{
     state::AppState,
 };
 use axum::{
-    Json,
+    Form, Json,
     extract::{Query, State},
     http::StatusCode,
     response::Redirect,
@@ -26,16 +27,41 @@ use axum_extra::extract::CookieJar;
     get,
     path = "/auth/google",
     tag = "oauth",
-    params(GoogleSignInQuery),
+    params(ProviderSignInQuery),
     responses((status = 307, description = "Redirect to Google")),
 )]
 pub async fn initiate_google_oauth(
     State(s): State<AppState>,
     jar: CookieJar,
-    Query(q): Query<GoogleSignInQuery>,
+    Query(q): Query<ProviderSignInQuery>,
 ) -> AppResult<(CookieJar, Redirect)> {
-    let (url, state_cookie) = OAuthService::from_state(&s)
-        .build_google_auth_url(OAuthIntent::Login { request: q.request })?;
+    to_provider(&s, jar, Provider::Google, q)
+}
+
+/// Sends the browser to Apple to sign in at the auth client.
+#[utoipa::path(
+    get,
+    path = "/auth/apple",
+    tag = "oauth",
+    params(ProviderSignInQuery),
+    responses((status = 307, description = "Redirect to Apple")),
+)]
+pub async fn initiate_apple_oauth(
+    State(s): State<AppState>,
+    jar: CookieJar,
+    Query(q): Query<ProviderSignInQuery>,
+) -> AppResult<(CookieJar, Redirect)> {
+    to_provider(&s, jar, Provider::Apple, q)
+}
+
+fn to_provider(
+    s: &AppState,
+    jar: CookieJar,
+    provider: Provider,
+    q: ProviderSignInQuery,
+) -> AppResult<(CookieJar, Redirect)> {
+    let (url, state_cookie) = OAuthService::from_state(s)
+        .build_auth_url(provider, OAuthIntent::Login { request: q.request })?;
     Ok((jar.add(state_cookie), Redirect::temporary(&url)))
 }
 
@@ -54,17 +80,62 @@ pub async fn handle_google_callback(
     jar: CookieJar,
     Query(q): Query<OAuthCallbackQuery>,
 ) -> (CookieJar, Redirect) {
-    let (new_jar, url) = OAuthService::from_state(&s)
-        .handle_callback(
-            jar,
-            q.code.as_deref(),
-            q.state.as_deref(),
-            q.error.as_deref(),
-            &client,
-        )
+    let (jar, url) = OAuthService::from_state(&s)
+        .handle_callback(Provider::Google, jar, &q, &client)
         .await;
+    (jar, Redirect::temporary(&url))
+}
 
-    (new_jar, Redirect::temporary(&url))
+/// Apple posts its answer from its own site, and a cross-site post brings
+/// none of the `SameSite=Lax` cookies the round trip needs. Sent on as a
+/// navigation to the same address, the answer arrives with them.
+#[utoipa::path(
+    post,
+    path = "/auth/apple/callback",
+    tag = "oauth",
+    request_body(content = OAuthCallbackQuery, content_type = "application/x-www-form-urlencoded"),
+    responses((status = 303, description = "Redirect to the callback as a navigation")),
+)]
+pub async fn receive_apple_answer(
+    State(s): State<AppState>,
+    Form(answer): Form<OAuthCallbackQuery>,
+) -> Redirect {
+    let mut query = url::form_urlencoded::Serializer::new(String::new());
+    for (key, value) in [
+        ("code", &answer.code),
+        ("state", &answer.state),
+        ("error", &answer.error),
+    ] {
+        if let Some(value) = value {
+            query.append_pair(key, value);
+        }
+    }
+    Redirect::to(&format!(
+        "{}?{}",
+        s.config.oauth_redirect_uri(Provider::Apple),
+        query.finish()
+    ))
+}
+
+/// Where Apple's answer arrives as a navigation; it always redirects onwards,
+/// with the outcome in the query.
+#[utoipa::path(
+    get,
+    path = "/auth/apple/callback",
+    tag = "oauth",
+    params(OAuthCallbackQuery),
+    responses((status = 307, description = "Redirect onwards")),
+)]
+pub async fn handle_apple_callback(
+    State(s): State<AppState>,
+    client: ClientInfo,
+    jar: CookieJar,
+    Query(q): Query<OAuthCallbackQuery>,
+) -> (CookieJar, Redirect) {
+    let (jar, url) = OAuthService::from_state(&s)
+        .handle_callback(Provider::Apple, jar, &q, &client)
+        .await;
+    (jar, Redirect::temporary(&url))
 }
 
 /// Finishes a Google sign-up the callback could not complete on its own: the
@@ -73,20 +144,48 @@ pub async fn handle_google_callback(
     post,
     path = "/auth/google/signup",
     tag = "oauth",
-    request_body = GoogleSignUpDto,
+    request_body = ProviderSignUpDto,
     responses((status = 200, body = SignInResultDto)),
 )]
 pub async fn sign_up_with_google(
     State(s): State<AppState>,
     client: ClientInfo,
     jar: CookieJar,
-    ValidatedJson(dto): ValidatedJson<GoogleSignUpDto>,
+    ValidatedJson(dto): ValidatedJson<ProviderSignUpDto>,
 ) -> AppResult<(CookieJar, Json<SignInResultDto>)> {
-    let svc = OAuthService::from_state(&s);
-    let pending = svc.verify_pending_cookie(jar.get(OAUTH_PENDING_COOKIE).map(|c| c.value()))?;
+    sign_up(&s, Provider::Google, &client, jar, dto).await
+}
+
+/// Finishes an Apple sign-up, as for Google.
+#[utoipa::path(
+    post,
+    path = "/auth/apple/signup",
+    tag = "oauth",
+    request_body = ProviderSignUpDto,
+    responses((status = 200, body = SignInResultDto)),
+)]
+pub async fn sign_up_with_apple(
+    State(s): State<AppState>,
+    client: ClientInfo,
+    jar: CookieJar,
+    ValidatedJson(dto): ValidatedJson<ProviderSignUpDto>,
+) -> AppResult<(CookieJar, Json<SignInResultDto>)> {
+    sign_up(&s, Provider::Apple, &client, jar, dto).await
+}
+
+async fn sign_up(
+    s: &AppState,
+    provider: Provider,
+    client: &ClientInfo,
+    jar: CookieJar,
+    dto: ProviderSignUpDto,
+) -> AppResult<(CookieJar, Json<SignInResultDto>)> {
+    let svc = OAuthService::from_state(s);
+    let pending =
+        svc.verify_pending_cookie(jar.get(OAUTH_PENDING_COOKIE).map(|c| c.value()), provider)?;
 
     let (jar, result) = svc
-        .sign_up_with_google(jar, &pending, dto.language, &client)
+        .sign_up(jar, &pending, dto.language, client)
         .await?
         .into_parts();
 
@@ -105,7 +204,25 @@ pub async fn unlink_google_account(
     client: ClientInfo,
 ) -> AppResult<StatusCode> {
     OAuthService::from_state(&s)
-        .unlink_google_account(user.user_id, &client)
+        .unlink(Provider::Google, user.user_id, &client)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/auth/apple/unlink",
+    tag = "internal",
+    responses((status = 204)),
+)]
+pub async fn unlink_apple_account(
+    State(s): State<AppState>,
+    RecentAuth(user): RecentAuth,
+    client: ClientInfo,
+) -> AppResult<StatusCode> {
+    OAuthService::from_state(&s)
+        .unlink(Provider::Apple, user.user_id, &client)
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -126,4 +243,33 @@ pub async fn get_linked_providers(
             .get_linked_providers(user.user_id)
             .await?,
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::{http::header, response::IntoResponse};
+
+    #[tokio::test]
+    async fn apples_answer_goes_on_as_a_navigation_to_the_same_callback() {
+        let state = AppState::for_tests();
+        let answer = OAuthCallbackQuery {
+            code: Some("c0de".into()),
+            state: Some("st&te".into()),
+            error: None,
+        };
+
+        let response = receive_apple_answer(State(state.clone()), Form(answer))
+            .await
+            .into_response();
+
+        assert_eq!(response.status(), StatusCode::SEE_OTHER);
+        assert_eq!(
+            response.headers()[header::LOCATION],
+            format!(
+                "{}/auth/apple/callback?code=c0de&state=st%26te",
+                state.config.issuer
+            )
+        );
+    }
 }

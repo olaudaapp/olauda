@@ -18,7 +18,8 @@
     "two-factor": "Activer l’authentification à deux facteurs",
     "recovery-codes": "Créer de nouveaux codes de récupération",
     "passkey": "Ajouter une clé d’accès",
-    "google": "Associer un compte Google"
+    "google": "Associer un compte Google",
+    "apple": "Associer un compte Apple"
   },
   "expired": {
     "title": "Lien expiré",
@@ -27,7 +28,8 @@
   "confirm": {
     "description": "Cette modification concerne la sécurité de ton compte.",
     "second_factor": "Entre aussi le code de ton application d’authentification.",
-    "second_factor_after_google": "Google a confirmé ton identité. Entre maintenant le code de ton application d’authentification."
+    "second_factor_after_google": "Google a confirmé ton identité. Entre maintenant le code de ton application d’authentification.",
+    "second_factor_after_apple": "Apple a confirmé ton identité. Entre maintenant le code de ton application d’authentification."
   },
   "fields": {
     "current_password": "Mot de passe actuel"
@@ -67,19 +69,26 @@
     "description": "Connecte-toi avec ton compte Google plutôt qu’avec ton mot de passe. Le compte Google peut utiliser une autre adresse e-mail.",
     "linked": "Ton compte est déjà associé à un compte Google."
   },
+  "apple": {
+    "description": "Connecte-toi avec ton compte Apple plutôt qu’avec ton mot de passe. Le compte Apple peut utiliser une autre adresse e-mail.",
+    "linked": "Ton compte est déjà associé à un compte Apple."
+  },
   "actions": {
     "confirm_with_google": "Confirmer avec Google",
+    "confirm_with_apple": "Confirmer avec Apple",
     "turn_on": "Activer",
     "restart_setup": "Recommencer",
     "regenerate_recovery_codes": "Créer de nouveaux codes",
     "add_passkey": "Ajouter une clé d’accès",
-    "link_google": "Associer un compte Google"
+    "link_google": "Associer un compte Google",
+    "link_apple": "Associer un compte Apple"
   },
   "errors": {
     "load": "Impossible de charger la page.",
     "return": "Impossible de revenir dans Olauda.",
     "confirm": "Impossible de confirmer ton identité.",
     "confirm_with_google": "Impossible de confirmer avec Google.",
+    "confirm_with_apple": "Impossible de confirmer avec Apple.",
     "password_wrong": "Le mot de passe est incorrect.",
     "second_factor_missing": "Entre le code de ton application d’authentification.",
     "locked": "Trop de tentatives incorrectes. Réessaie dans une minute. | Trop de tentatives incorrectes. Réessaie dans {count} minutes.",
@@ -95,7 +104,10 @@
     "regenerate_recovery_codes": "Impossible de créer de nouveaux codes de récupération.",
     "add_passkey": "Impossible d’ajouter la clé d’accès.",
     "link_google": "Impossible d’associer le compte Google.",
+    "link_apple": "Impossible d’associer le compte Apple.",
     "google_already_linked": "Ton compte est déjà associé à un compte Google.",
-    "google_account_mismatch": "Ce compte Google n’est pas associé à ton compte."
+    "apple_already_linked": "Ton compte est déjà associé à un compte Apple.",
+    "google_account_mismatch": "Ce compte Google n’est pas associé à ton compte.",
+    "apple_account_mismatch": "Ce compte Apple n’est pas associé à ton compte."
   }
 }

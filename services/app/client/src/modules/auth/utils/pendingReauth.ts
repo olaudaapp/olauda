@@ -16,6 +16,7 @@ export type PendingReauthAction =
   | { kind: 'data-export' }
   | { kind: 'deactivate-mfa' }
   | { kind: 'unlink-google' }
+  | { kind: 'unlink-apple' }
   | { kind: 'remove-passkey'; id: string };
 
 interface StoredPendingReauth {
@@ -45,6 +46,9 @@ export function pendingActionFromRequest(
   if (method === 'DELETE' && path === '/auth/google/unlink') {
     return { kind: 'unlink-google' };
   }
+  if (method === 'DELETE' && path === '/auth/apple/unlink') {
+    return { kind: 'unlink-apple' };
+  }
   if (method === 'DELETE') {
     const match = PASSKEY_PATH.exec(path);
     if (match?.[1]) {
@@ -63,6 +67,7 @@ function isPendingReauthAction(value: unknown): value is PendingReauthAction {
     case 'data-export':
     case 'deactivate-mfa':
     case 'unlink-google':
+    case 'unlink-apple':
       return true;
     case 'remove-passkey':
       return typeof candidate.id === 'string' && candidate.id.length > 0;

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT user_id, family_id, action, return_to, second_factor_due_until\n               FROM account_actions WHERE id = $1 AND expires_at > now()",
+  "query": "SELECT user_id, family_id, action, return_to, second_factor_due_until,\n                      second_factor_due_after\n               FROM account_actions WHERE id = $1 AND expires_at > now()",
   "describe": {
     "columns": [
       {
@@ -57,6 +57,17 @@
             "name": "second_factor_due_until"
           }
         }
+      },
+      {
+        "ordinal": 5,
+        "name": "second_factor_due_after",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "account_actions",
+            "name": "second_factor_due_after"
+          }
+        }
       }
     ],
     "parameters": {
@@ -69,8 +80,9 @@
       false,
       false,
       false,
+      true,
       true
     ]
   },
-  "hash": "59ab5931ec4d89414c83099f4def835661b58001931d960e155c18e93837b092"
+  "hash": "68eded4a8cc1148e7c514712a3d1e86371d9d560e7703f42d61768eddb4e4020"
 }

@@ -111,11 +111,11 @@
     "description": "E-posta adresinle oturum açmanı sağlar.",
     "description_unset": "Hesabında henüz bir şifre yok. Bağlı hesap olmadan oturum açmak için bir şifre belirle.",
     "remove": {
-      "description": "Geçiş anahtarı veya Google ile de mi oturum açıyorsun? Şifre olmadan kimlik avı yapılabilecek veya tahmin edilebilecek bir şey kalmaz."
+      "description": "Geçiş anahtarı, Google veya Apple ile de mi oturum açıyorsun? Şifre olmadan kimlik avı yapılabilecek veya tahmin edilebilecek bir şey kalmaz."
     },
     "confirm_remove": {
       "title": "Şifre kaldırılsın mı?",
-      "description": "Sonrasında yalnızca geçiş anahtarı veya Google ile oturum açarsın ve diğer tüm cihazlarda oturum kapatılır. İstediğin zaman yeni bir şifre belirleyebilirsin."
+      "description": "Sonrasında yalnızca geçiş anahtarı, Google veya Apple ile oturum açarsın ve diğer tüm cihazlarda oturum kapatılır. İstediğin zaman yeni bir şifre belirleyebilirsin."
     }
   },
   "last_used": "Son kullanım: {date}",
@@ -216,6 +216,7 @@
     "load_sessions": "Oturum açtığın cihazlar yüklenemedi.",
     "load_connected_accounts": "Bağlı hesapların yüklenemedi.",
     "unlink_google": "Google hesabının bağlantısı kaldırılamadı.",
+    "unlink_apple": "Apple hesabının bağlantısı kaldırılamadı.",
     "sign_out_device": "Cihazın oturumu kapatılamadı.",
     "sign_out_others": "Diğer cihazların oturumu kapatılamadı.",
     "export_data": "Verilerin dışa aktarılamadı.",

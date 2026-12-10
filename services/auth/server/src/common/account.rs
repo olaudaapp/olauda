@@ -1,6 +1,6 @@
 //! The account settings: what the app shows and the API passes on to this
 //! server (sign-in methods, two-factor authentication, passkeys, Google,
-//! sessions), and what the user enters for them on the pages of account
+//! Apple, sessions), and what the user enters for them on the pages of account
 //! actions here (passwords, codes, passkeys). The API keeps copies of the
 //! types it passes on and checks them against `openapi.json`, so a change to
 //! those is a change of the service API.
@@ -27,6 +27,7 @@ pub struct SignInMethods {
     pub password: bool,
     pub passkeys: usize,
     pub google: bool,
+    pub apple: bool,
     /// Not a way to sign in, but what each of them asks for in addition.
     pub two_factor: bool,
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, ref, watch } from 'vue';
-import { useGoogleSignIn } from '@/modules/auth/composables/useGoogleSignIn';
+import { useProviderSignIn } from '@/modules/auth/composables/useProviderSignIn';
 import { useToast } from '@/common/composables/useToast';
 import {
   continueAuthorization,
@@ -8,23 +8,23 @@ import {
 } from '@/modules/auth/utils/authorization';
 
 // Overlays stay out of the entry chunk until first shown.
-const AuthGoogleSignUpModal = defineAsyncComponent(
-  () => import('@/modules/auth/components/AuthGoogleSignUpModal.vue'),
+const AuthProviderSignUpModal = defineAsyncComponent(
+  () => import('@/modules/auth/components/AuthProviderSignUpModal.vue'),
 );
 const BaseToast = defineAsyncComponent(
   () => import('@/common/components/BaseToast.vue'),
 );
 
-const { showSignUpModal, handleGoogleReturn, closeSignUpModal } =
-  useGoogleSignIn();
+const { signUpProvider, handleProviderReturn, closeSignUpModal } =
+  useProviderSignIn();
 const toast = useToast();
 
-const signUpModalMounted = ref(showSignUpModal.value);
+const signUpModalMounted = ref(!!signUpProvider.value);
 const toastMounted = ref(toast.toasts.length > 0);
 
 if (!signUpModalMounted.value) {
-  const stop = watch(showSignUpModal, (open) => {
-    if (!open) return;
+  const stop = watch(signUpProvider, (provider) => {
+    if (!provider) return;
     signUpModalMounted.value = true;
     stop();
   });
@@ -50,7 +50,7 @@ function removeInitialLoadingScreen() {
 }
 
 onMounted(() => {
-  handleGoogleReturn();
+  handleProviderReturn();
   requestAnimationFrame(removeInitialLoadingScreen);
 });
 </script>
@@ -59,9 +59,9 @@ onMounted(() => {
   <div class="flex flex-col min-h-dvh">
     <router-view />
 
-    <AuthGoogleSignUpModal
+    <AuthProviderSignUpModal
       v-if="signUpModalMounted"
-      :open="showSignUpModal"
+      :provider="signUpProvider"
       @signed-up="continueAuthorization"
       @cancel="closeSignUpModal"
     />

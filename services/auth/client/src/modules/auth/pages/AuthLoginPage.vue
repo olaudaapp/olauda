@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue';
 import { useRouter } from 'vue-router';
+import AuthAppleIcon from '@/modules/auth/components/AuthAppleIcon.vue';
 import AuthGoogleIcon from '@/modules/auth/components/AuthGoogleIcon.vue';
 import { useLogin } from '@/modules/auth/composables/useLogin';
-import { useGoogleSignIn } from '@/modules/auth/composables/useGoogleSignIn';
+import { useProviderSignIn } from '@/modules/auth/composables/useProviderSignIn';
 import { usePasskeySignIn } from '@/modules/auth/composables/usePasskeySignIn';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 import { continueAuthorization } from '@/modules/auth/utils/authorization';
@@ -15,7 +16,7 @@ const AuthConfirmSignUpForm = defineAsyncComponent(
 
 const router = useRouter();
 const { t } = useI18n();
-const { initiateGoogleSignIn } = useGoogleSignIn();
+const { initiateSignIn } = useProviderSignIn();
 
 const {
   email,
@@ -130,9 +131,19 @@ async function handleSubmit() {
         variant="ghost"
         class="w-full justify-center pl-5"
         :icon="AuthGoogleIcon"
-        @click="initiateGoogleSignIn"
+        @click="initiateSignIn('google')"
       >
         {{ t('auth.actions.sign_in_with_google') }}
+      </BaseButton>
+      <BaseButton
+        type="button"
+        surface
+        variant="ghost"
+        class="w-full justify-center pl-5 mt-2"
+        :icon="AuthAppleIcon"
+        @click="initiateSignIn('apple')"
+      >
+        {{ t('auth.actions.sign_in_with_apple') }}
       </BaseButton>
       <template v-if="passkeysSupported">
         <BaseButton
