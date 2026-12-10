@@ -2,11 +2,16 @@
  * A made-up class the store screenshots show, answered in place of the API:
  * a week of lessons with three schedule changes, seven tasks (one with a saved
  * solution), and the Christmas break ahead. Everything is set on Thursday,
- * 10 December 2026, 10:12 in Berlin (`NOW`).
+ * 10 December 2026, at 10:12 in Berlin (`NOW`), or in the break before the
+ * third lesson (`BREAK_NOW`).
  */
 import { readFileSync } from 'node:fs';
 
 export const NOW = '2026-12-10T10:12:00+01:00';
+export const BREAK_NOW = '2026-12-10T09:41:00+01:00';
+
+/** Where the group's picture is asked for; the screenshots answer with `groupPicture.svg`. */
+export const GROUP_PICTURE_URL = '/demo/group-picture.svg';
 
 const LOCALE_DIR = new URL('../../src/i18n/locales/', import.meta.url);
 
@@ -59,7 +64,7 @@ const SUBJECT_IDS = {
   music: id(10),
 };
 
-function subjectName(subject, locale) {
+export function subjectName(subject, locale) {
   if (subject === 'language') return LANGUAGE[locale];
   if (subject === 'foreign') return courses[locale][FOREIGN[locale]];
   return courses[locale][subject];
@@ -236,22 +241,22 @@ const TASKS = [
     type: 'homework',
     day: 11,
     de: [
-      'Quellenanalyse: Menschenrechtserklärung 1789',
+      'Quellenanalyse: Menschenrechte 1789',
       'Nach dem Schema aus dem Heft.',
     ],
     en: [
-      'Source analysis: Declaration of the Rights of Man',
+      'Source analysis: Rights of Man, 1789',
       'Use the scheme from the workbook.',
     ],
     es: [
-      'Análisis de fuente: Declaración de los Derechos del Hombre',
+      'Análisis de fuente: Derechos del Hombre',
       'Según el esquema del cuaderno.',
     ],
     fr: [
-      `Analyse de document${N}: Déclaration des droits de l’homme`,
+      `Analyse de document${N}: droits de l’homme`,
       'Selon la méthode du cahier.',
     ],
-    tr: ['Kaynak analizi: İnsan Hakları Bildirgesi', 'Defterdeki şemaya göre.'],
+    tr: ['Kaynak analizi: İnsan Hakları, 1789', 'Defterdeki şemaya göre.'],
   },
   {
     n: 3,
@@ -326,7 +331,13 @@ const TASKS = [
   },
 ];
 
-const CHECKED = [id(1002)];
+/** The title of a task, by its number. */
+export function taskTitle(n, locale) {
+  return TASKS.find((task) => task.n === n)[locale][0];
+}
+
+export const CHECKED_TASK = 2;
+const CHECKED = [id(1000 + CHECKED_TASK)];
 const PINNED = [id(1005)];
 
 function task(t, locale) {
@@ -404,18 +415,14 @@ function group(locale) {
       breaks: { 2: 20, 4: 15, 6: 10 },
       dayBreaks: {},
     },
-    avatarUrl: null,
+    avatarUrl: GROUP_PICTURE_URL,
     permissions: ALL_ROLES_USER,
     groupType: 'regular',
     daltonEnabled: false,
     holidayRegion: { country: 'DE', subdivision: 'DE-BE', group: null },
     timeZone: 'Europe/Berlin',
-    effectivePermissions: [
-      'create_items',
-      'create_notes',
-      'attach_files',
-      'invite_members',
-    ],
+    // Without notes to create, home leaves out its upload button.
+    effectivePermissions: ['create_items', 'attach_files', 'invite_members'],
     courseSetup: 'not_needed',
     personalized: false,
     banned: false,
