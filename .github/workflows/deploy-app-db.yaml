@@ -1,19 +1,11 @@
 name: Deploy App Database Stack
 
-# Builds the API's database image (`services/app/db/`) and its backup image when a push
-# changed them, then deploys the app-db stack (deploy/app-db/). Deploying
-# restarts Postgres, so it waits for an approval in the `database`
-# environment.
+# Builds the API's database image (`services/app/db/`) and its backup image,
+# then deploys the app-db stack (deploy/app-db/). Deploying restarts Postgres,
+# so it runs only when started by hand (Actions → this workflow → Run
+# workflow), never on a push: the plan gives private repositories no required
+# reviewers in the `database` environment to stop one.
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - "services/app/db/Dockerfile"
-      - "services/app/db/backup/**"
-      - "deploy/app-db/**"
-      - ".github/workflows/deploy-app-db.yaml"
-      - ".github/workflows/build-image.yaml"
-      - ".github/workflows/deploy-stack.yaml"
   workflow_dispatch:
     inputs:
       build:
@@ -22,33 +14,15 @@ on:
         default: true
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      db: ${{ inputs.build || steps.filter.outputs.db == 'true' }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: filter
-        if: github.event_name == 'push'
-        uses: dorny/paths-filter@v3
-        with:
-          filters: |
-            db: ["services/app/db/Dockerfile", "services/app/db/backup/**"]
-
   backup-script:
-    needs: changes
-    if: needs.changes.outputs.db == 'true'
+    if: inputs.build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck services/app/db/backup/backup.sh
 
   build-db:
-    needs: changes
-    if: needs.changes.outputs.db == 'true'
+    if: inputs.build
     uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read
@@ -58,8 +32,8 @@ jobs:
       context: ./services/app/db
 
   build-backup:
-    needs: [changes, backup-script]
-    if: needs.changes.outputs.db == 'true'
+    needs: backup-script
+    if: inputs.build
     uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read

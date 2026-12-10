@@ -12,18 +12,18 @@ environment-specific values live on the server: secrets and domains.
 | `converter/` | Gotenberg (LibreOffice) | | `deploy-converter.yaml` |
 | `broker/` | Redis, the event broker between the services | | `deploy-broker.yaml` |
 | `app/` | The API and the web app | `services/app/server`, `services/app/client` | `deploy-app.yaml` |
-| `app-db/` | The API's Postgres with pg_cron, its daily encrypted backup | `services/app/db` | `deploy-app-db.yaml`, after approval |
+| `app-db/` | The API's Postgres with pg_cron, its daily encrypted backup | `services/app/db` | `deploy-app-db.yaml`, started by hand |
 | `auth/` | The authorization server and the auth client | `services/auth/server`, `services/auth/client` | `deploy-auth.yaml` |
-| `auth-db/` | The authorization server's Postgres with pg_cron, its daily encrypted backup | `services/auth/db` | `deploy-auth-db.yaml`, after approval |
+| `auth-db/` | The authorization server's Postgres with pg_cron, its daily encrypted backup | `services/auth/db` | `deploy-auth-db.yaml`, started by hand |
 | `geoip/` | The GeoIP lookup | `services/geoip/server` | `deploy-geoip.yaml` |
 | `homepage/` | The homepage | `services/homepage/client` | `deploy-homepage.yaml` |
 | `analytics/` | Umami, which counts visits to the homepage | | `deploy-analytics.yaml` |
-| `analytics-db/` | Umami's Postgres, its daily encrypted backup | `services/analytics/db` | `deploy-analytics-db.yaml`, after approval |
+| `analytics-db/` | Umami's Postgres, its daily encrypted backup | `services/analytics/db` | `deploy-analytics-db.yaml`, started by hand |
 
 A stack is what is released and restarted together: one per domain of the
 repository, and the databases apart from the services that use them. A
 domain's release never touches another's, a database restarts only when its
-own image changes and only after an approval, the proxy is the only thing
+own image changes and only when started by hand, the proxy is the only thing
 the internet reaches, and the converter opens untrusted documents on its own.
 Within a stack, a deployment replaces only the services whose image or
 configuration changed. Each stack keeps its own secrets; none sees another's.
@@ -50,8 +50,8 @@ along.
    healthy fails the workflow.
 
 A stack deploys once per push, with every image of it the push changed. The
-database stacks restart Postgres, so their deployments wait for an approval
-in the GitHub environment `database`.
+database stacks restart Postgres, so they deploy only when started by hand
+(Actions → Deploy … Database Stack → Run workflow), never on a push.
 
 While a service restarts, Caddy holds its requests for up to 30 seconds
 instead of failing them, so a deployment shows as a short delay at most.
@@ -160,8 +160,9 @@ request appears to come from that proxy.
 
 Repository → Settings → Environments: create `production` and `database`.
 In both, limit deployments to the branch `main` and add the secret
-`DEPLOY_SSH_KEY`, the private half of the deploy key. In `database`, also add
-yourself as required reviewer, so no push restarts the database unseen.
+`DEPLOY_SSH_KEY`, the private half of the deploy key. The free plan offers no
+required reviewers for private repositories, so the database stacks are
+started by hand instead (see above).
 
 Repository → Settings → Secrets and variables → Actions → Variables:
 
@@ -240,7 +241,7 @@ Setting it up, once:
    `ANALYTICS_DOMAIN` in the proxy's `.env`.
 2. The `.env` of `analytics-db` and `analytics`, after their `.env.example`.
    Both name the same `ANALYTICS_POSTGRES_PASSWORD`.
-3. Run **Deploy Analytics Database Stack** (approve it), then **Deploy
+3. Run **Deploy Analytics Database Stack**, then **Deploy
    Analytics Stack** and **Deploy Proxy Stack**.
 4. Open Umami's domain at once and sign in as `admin` with the password
    `umami`, which every new Umami starts with; change it right away (Settings
@@ -391,7 +392,7 @@ To inspect the debug build's web view: Settings → Apps → Safari → Advanced
 4. Fill in each stack's `.env` (`nano /srv/olauda/<stack>/.env`).
 5. Run every stack's workflow in GitHub Actions (Run workflow): **Deploy
    Proxy Stack**, **Deploy Converter Stack**, **Deploy Broker Stack**, the
-   two database stacks (approve them), then the app, auth, GeoIP and
+   two database stacks, then the app, auth, GeoIP and
    homepage stacks, and the analytics stacks (see [Analytics](#analytics)).
    Each first
    deployment builds every image of its stack. On their first start, the API
