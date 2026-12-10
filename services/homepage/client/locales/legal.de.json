@@ -260,6 +260,57 @@
         "title": "Anwendbares Recht",
         "text": "Diese Bedingungen unterliegen dem deutschen Recht. Etwaige Streitigkeiten werden vor den zuständigen deutschen Gerichten gelöst."
       }
+    },
+    "delete_account": {
+      "title": "Konto löschen",
+      "description": "Wie du dein Olauda-Konto oder einzelne Daten löschst und was wie lange erhalten bleibt.",
+      "in_app": {
+        "title": "In der App",
+        "intro": "Du kannst dein Olauda-Konto jederzeit löschen, in den Apps für iOS und Android oder im Web unter app.olauda.com:",
+        "steps": [
+          "Melde dich bei Olauda an.",
+          "Wähle deinen Avatar, um das Kontomenü zu öffnen, und dann „Kontoeinstellungen“.",
+          "Wähle „Konto“ und dann „Konto löschen“.",
+          "Bestätige, dass du verstehst, dass das Löschen endgültig ist, und wähle „Löschen“. Olauda fragt dich vorher eventuell, ob du es wirklich bist."
+        ],
+        "owner": "Wenn dir eine Gruppe gehört, übertrage den Besitz vorher an ein anderes Mitglied oder lösche die Gruppe."
+      },
+      "by_email": {
+        "title": "Ohne die App",
+        "text": "Wenn du dich nicht mehr anmelden kannst, schreib von der E-Mail-Adresse deines Kontos an {email} und bitte um die Löschung deines Kontos. Wir löschen es innerhalb eines Monats und bestätigen es dir per E-Mail. Zum Schutz deines Kontos bitten wir dich eventuell vorher, die Anfrage zu bestätigen."
+      },
+      "deleted": {
+        "title": "Was gelöscht wird",
+        "intro": "Beim Löschen deines Kontos entfernen wir sofort:",
+        "items": [
+          "deine Kontodaten: E-Mail-Adresse, Passwort, Einstellungen und Kurswahl,",
+          "die Zwei-Faktor-Authentifizierung, Wiederherstellungscodes, Passkeys und die Verknüpfung mit deinem Google-Konto,",
+          "deine Anmeldungen auf allen Geräten und deine verbundenen KI-Assistenten,",
+          "deine Gruppenmitgliedschaften,",
+          "dein Aktivitätsprotokoll."
+        ]
+      },
+      "kept": {
+        "title": "Was erhalten bleibt und wie lange",
+        "items": [
+          "Aufgaben, Notizen und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Aufgaben und Klausuren löschen wir automatisch 90 Tage nach ihrem Datum; alles andere bleibt, bis die Gruppenadmins es löschen oder die Gruppe gelöscht wird.",
+          "Einträge im Sicherheitsprotokoll, etwa Anmeldungen und die Löschung selbst, löschen wir nach 90 Tagen.",
+          "Meldungen von Inhalten speichern wir, bis wir sie bearbeitet haben.",
+          "Kopien in den verschlüsselten Datenbank-Sicherungen löschen wir mit deren Ablauf, nach höchstens acht Wochen."
+        ]
+      },
+      "delete_data": {
+        "title": "Einzelne Daten löschen",
+        "intro": "Du kannst auch Daten löschen, ohne dein Konto zu löschen:",
+        "items": [
+          "Aufgaben, Notizen und Dateien, die du erstellt hast: Wähle in ihrem Menü „Löschen“. Dateien entfernen wir innerhalb von etwa einem Tag aus dem Speicher.",
+          "Gruppen: Verlasse eine Gruppe mit „Gruppe verlassen“. Was du dort erstellt hast, bleibt in der Gruppe.",
+          "Anmeldungen, Passkeys, verknüpfte Konten und KI-Assistenten: Entferne sie in den „Kontoeinstellungen“ unter „Sicherheit“."
+        ],
+        "export": "Bevor du etwas löschst, kannst du in den „Kontoeinstellungen“ unter „Konto“ mit „Daten exportieren“ eine Kopie deiner Daten herunterladen.",
+        "backups": "Gelöschte Daten bleiben höchstens acht Wochen in den verschlüsselten Datenbank-Sicherungen.",
+        "other": "Um andere Daten löschen zu lassen, schreib an {email}."
+      }
     }
   }
 }

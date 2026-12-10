@@ -260,6 +260,57 @@
         "title": "Governing Law",
         "text": "These terms are governed by the laws of Germany. Any disputes shall be resolved in the competent courts of Germany."
       }
+    },
+    "delete_account": {
+      "title": "Delete Your Account",
+      "description": "How to delete your Olauda account or some of your data, and what is kept for how long.",
+      "in_app": {
+        "title": "In the app",
+        "intro": "You can delete your Olauda account at any time, in the apps for iOS and Android or on the web at app.olauda.com:",
+        "steps": [
+          "Sign in to Olauda.",
+          "Select your avatar to open the account menu, then choose “Account Settings”.",
+          "Choose “Account”, then “Delete Account”.",
+          "Confirm that you understand the deletion is permanent, and choose “Delete”. Olauda may first ask you to confirm it’s you."
+        ],
+        "owner": "If you own a group, transfer ownership to another member or delete the group first."
+      },
+      "by_email": {
+        "title": "Without the app",
+        "text": "If you can’t sign in anymore, email {email} from the address of your account and ask for your account to be deleted. We delete it within one month and confirm it by email. To protect your account, we may ask you to confirm the request first."
+      },
+      "deleted": {
+        "title": "What is deleted",
+        "intro": "Deleting your account immediately removes:",
+        "items": [
+          "your account data: email address, password, settings and course choice,",
+          "two-factor authentication, recovery codes, passkeys and the link to your Google account,",
+          "your sign-ins on all devices and your connected AI assistants,",
+          "your group memberships,",
+          "your activity log."
+        ]
+      },
+      "kept": {
+        "title": "What is kept, and for how long",
+        "items": [
+          "Tasks, notes and announcements you created in groups remain available to the group but are no longer linked to your account. Tasks and exams are deleted automatically 90 days after their date; everything else stays until the group’s admins delete it or the group is deleted.",
+          "Entries in the security log, such as sign-ins and the deletion itself, are deleted after 90 days.",
+          "Reports of content are kept until they have been handled.",
+          "Copies in the encrypted database backups are deleted when those backups expire, after at most eight weeks."
+        ]
+      },
+      "delete_data": {
+        "title": "Deleting some of your data",
+        "intro": "You can also delete data without deleting your account:",
+        "items": [
+          "Tasks, notes and files you created: choose “Delete” in their menu. Files are removed from storage within about a day.",
+          "Groups: leave a group with “Leave Group”. What you created there stays with the group.",
+          "Sign-ins, passkeys, linked accounts and AI assistants: remove them in “Account Settings” under “Security”."
+        ],
+        "export": "Before you delete anything, you can download a copy of your data in “Account Settings” under “Account” with “Export Data”.",
+        "backups": "Deleted data stays in the encrypted database backups for at most eight weeks.",
+        "other": "To delete any other data, email {email}."
+      }
     }
   }
 }

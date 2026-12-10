@@ -662,6 +662,7 @@
     "imprint": "Impressum",
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
-    "colophon": "Entwickelt in Berlin · Privates, nicht-kommerzielles Projekt"
+    "colophon": "Entwickelt in Berlin · Privates, nicht-kommerzielles Projekt",
+    "delete_account": "Konto löschen"
   }
 }
