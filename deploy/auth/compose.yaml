@@ -13,7 +13,7 @@
 
 services:
   server:
-    image: ghcr.io/jacullmann/olauda-auth-server:${AUTH_SERVER_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-auth-server:${AUTH_SERVER_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -73,7 +73,7 @@ services:
 
   # The static half of the auth domain.
   client:
-    image: ghcr.io/jacullmann/olauda-auth-client:${AUTH_CLIENT_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-auth-client:${AUTH_CLIENT_IMAGE_TAG:?}
     restart: unless-stopped
     networks:
       proxy:
