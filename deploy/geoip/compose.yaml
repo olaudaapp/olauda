@@ -5,7 +5,7 @@
 
 services:
   server:
-    image: ghcr.io/jacullmann/olauda-geoip-server:${GEOIP_SERVER_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-geoip-server:${GEOIP_SERVER_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       MAXMIND_LICENSE_KEY: ${MAXMIND_LICENSE_KEY:?}

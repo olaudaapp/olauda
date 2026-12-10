@@ -1,6 +1,6 @@
 # The app-db stack (services/app/db/): the API's Postgres with pg_cron and its daily
 # encrypted backup. A stack of its own, so deploying the app never restarts
-# the database, and a deployment of it waits for an approval. See
+# the database, and it deploys only when started by hand. See
 # deploy/README.md and services/app/db/README.md.
 #
 # The data volume and the database network belong to the server (`olauda`
@@ -8,7 +8,7 @@
 
 services:
   postgres:
-    image: ghcr.io/jacullmann/olauda-app-db:${APP_DB_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-app-db:${APP_DB_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -30,7 +30,7 @@ services:
       start_period: 30s
 
   backup:
-    image: ghcr.io/jacullmann/olauda-app-db-backup:${APP_DB_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-app-db-backup:${APP_DB_IMAGE_TAG:?}
     restart: unless-stopped
     depends_on:
       postgres:

@@ -3,7 +3,7 @@
 
 services:
   client:
-    image: ghcr.io/jacullmann/olauda-homepage-client:${HOMEPAGE_CLIENT_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-homepage-client:${HOMEPAGE_CLIENT_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       NUXT_PUBLIC_APP_URL: ${NUXT_PUBLIC_APP_URL:-https://app.olauda.com}

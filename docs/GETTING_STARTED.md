@@ -14,7 +14,7 @@ Web platform for schools and student groups.
 ## Setup
 
 ```bash
-git clone https://github.com/jacullmann/olauda.git
+git clone https://github.com/olaudaapp/olauda.git
 cd olauda
 ```
 

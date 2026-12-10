@@ -1,19 +1,12 @@
 name: Deploy Analytics Database Stack
 
-# Builds Umami's database image (`services/analytics/db/`) and its backup image when a push
-# changed them, then deploys the analytics-db stack (deploy/analytics-db/). Deploying
-# restarts Postgres, so it waits for an approval in the `database`
-# environment.
+# Builds Umami's database image (`services/analytics/db/`) and its backup
+# image, then deploys the analytics-db stack (deploy/analytics-db/). Deploying
+# restarts Postgres, so it runs only when started by hand (Actions → this
+# workflow → Run workflow), never on a push: the plan gives private
+# repositories no required reviewers in the `database` environment to stop
+# one.
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - "services/analytics/db/Dockerfile"
-      - "services/analytics/db/backup/**"
-      - "deploy/analytics-db/**"
-      - ".github/workflows/deploy-analytics-db.yaml"
-      - ".github/workflows/build-image.yaml"
-      - ".github/workflows/deploy-stack.yaml"
   workflow_dispatch:
     inputs:
       build:
@@ -22,33 +15,15 @@ on:
         default: true
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      db: ${{ inputs.build || steps.filter.outputs.db == 'true' }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: filter
-        if: github.event_name == 'push'
-        uses: dorny/paths-filter@v3
-        with:
-          filters: |
-            db: ["services/analytics/db/Dockerfile", "services/analytics/db/backup/**"]
-
   backup-script:
-    needs: changes
-    if: needs.changes.outputs.db == 'true'
+    if: inputs.build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck services/analytics/db/backup/backup.sh
 
   build-db:
-    needs: changes
-    if: needs.changes.outputs.db == 'true'
+    if: inputs.build
     uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read
@@ -58,8 +33,8 @@ jobs:
       context: ./services/analytics/db
 
   build-backup:
-    needs: [changes, backup-script]
-    if: needs.changes.outputs.db == 'true'
+    needs: backup-script
+    if: inputs.build
     uses: ./.github/workflows/build-image.yaml
     permissions:
       contents: read

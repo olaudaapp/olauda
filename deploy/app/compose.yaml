@@ -11,7 +11,7 @@
 
 services:
   server:
-    image: ghcr.io/jacullmann/olauda-app-server:${APP_SERVER_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-app-server:${APP_SERVER_IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       NODE_ENV: production
@@ -77,7 +77,7 @@ services:
       start_period: 60s
 
   client:
-    image: ghcr.io/jacullmann/olauda-app-client:${APP_CLIENT_IMAGE_TAG:?}
+    image: ghcr.io/olaudaapp/olauda-app-client:${APP_CLIENT_IMAGE_TAG:?}
     restart: unless-stopped
     # Static files only, so no route to anything but the proxy.
     networks:

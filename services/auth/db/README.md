@@ -8,8 +8,8 @@ is in [`deploy/README.md`](../../../deploy/README.md).
 
 | Image | Source | Contents |
 |---|---|---|
-| `ghcr.io/jacullmann/olauda-auth-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron (for the `postgres` database) and pg_stat_statements loaded |
-| `ghcr.io/jacullmann/olauda-auth-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
+| `ghcr.io/olaudaapp/olauda-auth-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron (for the `postgres` database) and pg_stat_statements loaded |
+| `ghcr.io/olaudaapp/olauda-auth-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
 
 Both are built by `.github/workflows/deploy-auth-db.yaml`. The image and the
 backup are copies of the API's (`services/app/db/`), kept apart so either domain can
