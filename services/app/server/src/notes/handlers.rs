@@ -1,6 +1,7 @@
-use super::{dto::*, service::NotesService};
+use super::{draft::NoteDrafts, dto::*, service::NotesService};
 use crate::{
     common::{
+        client::ClientInfo,
         content_actor::ContentActor,
         created::CreatedDto,
         extractors::{TenantContext, ValidatedJson},
@@ -8,7 +9,7 @@ use crate::{
         permission::Permission,
         text::DisplayText,
     },
-    error::AppResult,
+    error::{AppError, AppResult},
     items::attachments::AttachmentDto,
     reports::service::{REASON_MAX_CHARS, ReportsService},
     require_permission,
@@ -78,6 +79,40 @@ pub async fn create_note(
         .await?;
 
     Ok((StatusCode::CREATED, Json(CreatedDto { id })))
+}
+
+/// Reads uploads of the member that are not attached yet and drafts a new
+/// note from them, for the member to check before creating it.
+#[utoipa::path(
+    post,
+    path = "/notes/draft",
+    tag = "notes",
+    request_body = DraftNoteDto,
+    responses((status = 200, body = NoteDraftDto)),
+)]
+pub async fn draft_note(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    client: ClientInfo,
+    ValidatedJson(dto): ValidatedJson<DraftNoteDto>,
+) -> AppResult<Json<NoteDraftDto>> {
+    require_permission!(tc, Permission::CreateNotes);
+    tc.ensure_not_muted()?;
+
+    let drafts = NoteDrafts::from_state(&s);
+    drafts.ensure_available()?;
+    // Every draft is a paid generation, so non-superadmins are capped first.
+    if !tc.is_superadmin
+        && let Err(retry_after) = s.note_draft_limits.check(tc.user.user_id, client.ip)
+    {
+        return Err(AppError::RateLimited { retry_after });
+    }
+
+    Ok(Json(
+        drafts
+            .draft(tc.tenant_id, tc.user.user_id, &dto.attachment_ids)
+            .await?,
+    ))
 }
 
 #[utoipa::path(

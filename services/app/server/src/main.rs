@@ -89,6 +89,7 @@ async fn main() -> anyhow::Result<()> {
     state.agent_limits.spawn_pruning();
     state.schedule_import_limits.spawn_pruning();
     state.solution_limits.spawn_pruning();
+    state.note_draft_limits.spawn_pruning();
 
     let (api, _) = api::router(&state);
 

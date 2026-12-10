@@ -15,6 +15,9 @@
     "new": "Nuevo apunte",
     "edit": "Editar apunte"
   },
+  "draft": {
+    "reading": "Leyendo apuntes de los archivos"
+  },
   "fields": {
     "title": {
       "label": "Título",
@@ -73,7 +76,8 @@
     "show_all": "Mostrar todos los apuntes",
     "show_all_count": "Mostrar todos ({count})",
     "show_course_notes": "Todos los apuntes de {course}",
-    "report_note": "Reportar apunte"
+    "report_note": "Reportar apunte",
+    "upload_notes": "Subir apuntes"
   },
   "errors": {
     "load": "No se pudieron cargar los apuntes.",
@@ -89,7 +93,8 @@
     "own_quota_reached": "Ya agregaste el máximo de {max} archivos a este apunte.",
     "own_quota_exceeded": "Demasiados archivos. Puedes agregar {remaining} más a este apunte, hasta un máximo de {max}. No se subió nada.",
     "note_quota_reached": "Este apunte ya tiene el máximo de {max} archivos.",
-    "note_quota_exceeded": "Demasiados archivos. Este apunte tiene espacio para {remaining} más, hasta un máximo de {max}. No se subió nada."
+    "note_quota_exceeded": "Demasiados archivos. Este apunte tiene espacio para {remaining} más, hasta un máximo de {max}. No se subió nada.",
+    "read_files": "No se pudieron leer los archivos. Puedes completar el apunte a mano."
   },
   "success": {
     "create": "Apunte agregado.",
