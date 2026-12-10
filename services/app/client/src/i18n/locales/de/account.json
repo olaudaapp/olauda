@@ -111,11 +111,11 @@
     "description": "Damit meldest du dich mit deiner E-Mail-Adresse an.",
     "description_unset": "Dein Konto hat noch kein Passwort. Lege eins fest, um dich auch ohne verknüpftes Konto anzumelden.",
     "remove": {
-      "description": "Du meldest dich auch mit Passkey oder Google an? Ohne Passwort kann nichts durch Phishing gestohlen oder erraten werden."
+      "description": "Du meldest dich auch mit Passkey, Google oder Apple an? Ohne Passwort kann nichts durch Phishing gestohlen oder erraten werden."
     },
     "confirm_remove": {
       "title": "Passwort entfernen?",
-      "description": "Danach meldest du dich nur noch mit Passkey oder Google an, und alle anderen Geräte werden abgemeldet. Ein neues Passwort kannst du jederzeit festlegen."
+      "description": "Danach meldest du dich nur noch mit Passkey, Google oder Apple an, und alle anderen Geräte werden abgemeldet. Ein neues Passwort kannst du jederzeit festlegen."
     }
   },
   "last_used": "Zuletzt verwendet {date}",
@@ -216,6 +216,7 @@
     "load_sessions": "Deine angemeldeten Geräte konnten nicht geladen werden.",
     "load_connected_accounts": "Deine verknüpften Konten konnten nicht geladen werden.",
     "unlink_google": "Die Verknüpfung mit dem Google-Konto konnte nicht aufgehoben werden.",
+    "unlink_apple": "Die Verknüpfung mit dem Apple Account konnte nicht aufgehoben werden.",
     "sign_out_device": "Das Gerät konnte nicht abgemeldet werden.",
     "sign_out_others": "Die anderen Geräte konnten nicht abgemeldet werden.",
     "export_data": "Deine Daten konnten nicht exportiert werden.",

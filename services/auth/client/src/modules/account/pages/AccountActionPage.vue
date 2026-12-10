@@ -5,29 +5,49 @@ import { useRoute, useRouter } from 'vue-router';
 import { until } from '@vueuse/core';
 import { useToast } from '@/common/composables/useToast';
 import AccountConfirm from '@/modules/account/components/AccountConfirm.vue';
-import AccountGoogleLink from '@/modules/account/components/AccountGoogleLink.vue';
 import AccountPasskeyForm from '@/modules/account/components/AccountPasskeyForm.vue';
 import AccountPasswordForm from '@/modules/account/components/AccountPasswordForm.vue';
+import AccountProviderLink from '@/modules/account/components/AccountProviderLink.vue';
 import AccountRecoveryCodesRenewal from '@/modules/account/components/AccountRecoveryCodesRenewal.vue';
 import AccountTwoFactorSetup from '@/modules/account/components/AccountTwoFactorSetup.vue';
 import { useAccountAction } from '@/modules/account/composables/useAccountAction';
-import { googleResult } from '@/modules/account/utils/googleResult';
+import type { Provider } from '@/api/schema';
+import { providerResult } from '@/modules/account/utils/providerResult';
 
 /**
- * The reasons a round trip to Google comes back with that the user can act
- * on. Any other reason is a failure on the way and gets the step's own
+ * The reasons a round trip to a provider comes back with that the user can
+ * act on. Any other reason is a failure on the way and gets the step's own
  * message.
  */
-const REASON_KEYS: Partial<Record<string, string>> = {
-  google_account_taken: 'auth.errors.google_account_taken',
-  provider_already_linked: 'account.errors.google_already_linked',
-  google_account_mismatch: 'account.errors.google_account_mismatch',
+const REASON_KEYS: Record<Provider, Partial<Record<string, string>>> = {
+  google: {
+    account_taken: 'auth.errors.google_account_taken',
+    provider_already_linked: 'account.errors.google_already_linked',
+    account_mismatch: 'account.errors.google_account_mismatch',
+  },
+  apple: {
+    account_taken: 'auth.errors.apple_account_taken',
+    provider_already_linked: 'account.errors.apple_already_linked',
+    account_mismatch: 'account.errors.apple_account_mismatch',
+  },
 };
 
-// The user cancelled on Google's side, which is their choice and no error.
+/** What failed when the provider gave no reason the user can act on. */
+const FAILURE_KEYS: Record<Provider, { link: string; confirm: string }> = {
+  google: {
+    link: 'account.errors.link_google',
+    confirm: 'account.errors.confirm_with_google',
+  },
+  apple: {
+    link: 'account.errors.link_apple',
+    confirm: 'account.errors.confirm_with_apple',
+  },
+};
+
+// The user went back at the provider, which is their choice and no error.
 const CANCELLED = 'access_denied';
-// The action ended or its confirmation lapsed while the user was at Google;
-// the reloaded page shows which, with the step that follows.
+// The action ended or its confirmation lapsed while the user was at the
+// provider; the reloaded page shows which, with the step that follows.
 const SESSION_EXPIRED = 'session_expired';
 
 const { t } = useI18n();
@@ -54,7 +74,7 @@ const title = computed(() => {
 });
 
 const confirming = computed(
-  () => !!state.value?.confirmationDue || !!state.value?.secondFactorDue,
+  () => !!state.value?.confirmationDue || !!state.value?.secondFactorDueAfter,
 );
 
 const done = () => void exit('done');
@@ -79,10 +99,10 @@ async function confirmed(): Promise<void> {
   else await reload();
 }
 
-// Google brings its result back in the query, which is read once and then
-// dropped from the address.
+// The provider's result comes back in the query, which is read once and
+// then dropped from the address.
 onMounted(async () => {
-  const result = googleResult(route.query);
+  const result = providerResult(route.query);
   if (!result) return;
   await router.replace({ query: {} });
 
@@ -95,12 +115,16 @@ onMounted(async () => {
   ) {
     // Which step failed is known only once the action has loaded.
     await until(loading).toBe(false);
+    const failures = FAILURE_KEYS[result.provider];
     const fallback =
-      state.value?.action === 'google' && !confirming.value
-        ? 'account.errors.link_google'
-        : 'account.errors.confirm_with_google';
+      state.value?.action === result.provider && !confirming.value
+        ? failures.link
+        : failures.confirm;
     useToast().error(
-      t((result.reason && REASON_KEYS[result.reason]) || fallback),
+      t(
+        (result.reason && REASON_KEYS[result.provider][result.reason]) ||
+          fallback,
+      ),
     );
   }
 });
@@ -155,9 +179,10 @@ onMounted(async () => {
         @done="done"
         @cancel="cancel"
       />
-      <AccountGoogleLink
-        v-else-if="state.action === 'google'"
+      <AccountProviderLink
+        v-else-if="state.action === 'google' || state.action === 'apple'"
         :state="state"
+        :provider="state.action"
         @cancel="cancel"
       />
     </template>

@@ -4,9 +4,10 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 use validator::Validate;
 
+/// Finishes a sign-up with Google or Apple.
 #[derive(Debug, Deserialize, Validate, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct GoogleSignUpDto {
+pub struct ProviderSignUpDto {
     #[validate(custom(function = "must_be_accepted"))]
     pub accepted_terms: bool,
     /// The language the auth client shows, for the account's emails.
@@ -16,12 +17,14 @@ pub struct GoogleSignUpDto {
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
-pub struct GoogleSignInQuery {
+pub struct ProviderSignInQuery {
     /// The authorization request the sign-in is for.
     pub request: Option<Uuid>,
 }
 
-#[derive(Debug, Deserialize, IntoParams)]
+/// The provider's answer: Google's in the query, Apple's as a form post
+/// (which this server turns into a query).
+#[derive(Debug, Deserialize, IntoParams, ToSchema)]
 #[into_params(parameter_in = Query)]
 pub struct OAuthCallbackQuery {
     pub code: Option<String>,

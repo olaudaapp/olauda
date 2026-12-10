@@ -341,12 +341,14 @@
         "unmuted": "Levée manuellement",
         "promoted": "Promu",
         "google_account_mismatch": "Autre compte Google",
+        "apple_account_mismatch": "Autre compte Apple",
         "passkey_rejected": "Clé d’accès refusée"
       },
       "method": {
         "password": "Mot de passe",
         "passkey": "Clé d’accès",
-        "google": "Google"
+        "google": "Google",
+        "apple": "Apple"
       },
       "factor": {
         "authenticator_app": "Application d’authentification",
@@ -403,6 +405,7 @@
       "secondFactor": "Deuxième facteur",
       "via": "Via",
       "googleEmail": "Compte Google",
+      "appleEmail": "Compte Apple",
       "email": "E-mail",
       "passkeyId": "Clé d’accès",
       "name": "Nom",
@@ -521,6 +524,8 @@
         "password_reset": "Mot de passe réinitialisé",
         "google_linked": "Google associé",
         "google_unlinked": "Google dissocié",
+        "apple_linked": "Apple associé",
+        "apple_unlinked": "Apple dissocié",
         "data_exported": "Données exportées"
       },
       "mfa": {
@@ -701,7 +706,7 @@
     "platform": "Accès à la plateforme",
     "registration": {
       "label": "Mettre les inscriptions en pause",
-      "description": "Personne ne peut créer de nouveau compte, y compris avec Google. Les liens de confirmation déjà envoyés ne fonctionnent de nouveau qu’après la fin de la pause."
+      "description": "Personne ne peut créer de nouveau compte, y compris avec Google ou Apple. Les liens de confirmation déjà envoyés ne fonctionnent de nouveau qu’après la fin de la pause."
     },
     "shutdown": {
       "label": "Mise hors ligne",

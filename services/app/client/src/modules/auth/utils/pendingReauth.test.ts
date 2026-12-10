@@ -53,6 +53,12 @@ describe('pendingReauth', () => {
       }),
     ).toEqual({ kind: 'unlink-google' });
     expect(
+      pendingActionFromRequest({
+        method: 'DELETE',
+        path: '/auth/apple/unlink',
+      }),
+    ).toEqual({ kind: 'unlink-apple' });
+    expect(
       pendingActionFromRequest({ method: 'DELETE', path: '/passkeys/pk-123' }),
     ).toEqual({ kind: 'remove-passkey', id: 'pk-123' });
     expect(

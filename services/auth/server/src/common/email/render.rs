@@ -122,7 +122,7 @@ mod tests {
 
     const ALL_LOCALES: [Locale; 5] = [Locale::De, Locale::En, Locale::Es, Locale::Fr, Locale::Tr];
 
-    const SECURITY_NOTICES: [SecurityNotice; 13] = [
+    const SECURITY_NOTICES: [SecurityNotice; 15] = [
         SecurityNotice::PasswordChanged,
         SecurityNotice::PasswordSet,
         SecurityNotice::PasswordRemoved,
@@ -136,6 +136,8 @@ mod tests {
         SecurityNotice::PasskeyRemoved,
         SecurityNotice::GoogleLinked,
         SecurityNotice::GoogleUnlinked,
+        SecurityNotice::AppleLinked,
+        SecurityNotice::AppleUnlinked,
     ];
 
     fn every_message(locale: Locale) -> impl Iterator<Item = Message> {

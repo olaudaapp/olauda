@@ -341,12 +341,14 @@
         "unmuted": "Manuell aufgehoben",
         "promoted": "Befördert",
         "google_account_mismatch": "Anderes Google-Konto",
+        "apple_account_mismatch": "Anderer Apple Account",
         "passkey_rejected": "Passkey abgelehnt"
       },
       "method": {
         "password": "Passwort",
         "passkey": "Passkey",
-        "google": "Google"
+        "google": "Google",
+        "apple": "Apple"
       },
       "factor": {
         "authenticator_app": "Authenticator-App",
@@ -403,6 +405,7 @@
       "secondFactor": "Zweiter Faktor",
       "via": "Über",
       "googleEmail": "Google-Konto",
+      "appleEmail": "Apple Account",
       "email": "E-Mail",
       "passkeyId": "Passkey",
       "name": "Name",
@@ -521,6 +524,8 @@
         "password_reset": "Passwort zurückgesetzt",
         "google_linked": "Google verknüpft",
         "google_unlinked": "Google-Verknüpfung entfernt",
+        "apple_linked": "Apple verknüpft",
+        "apple_unlinked": "Apple-Verknüpfung entfernt",
         "data_exported": "Daten exportiert"
       },
       "mfa": {
@@ -701,7 +706,7 @@
     "platform": "Zugang zur Plattform",
     "registration": {
       "label": "Registrierungen pausieren",
-      "description": "Niemand kann ein neues Konto erstellen, auch nicht mit Google. Bereits verschickte Bestätigungslinks funktionieren erst wieder, wenn die Pause endet."
+      "description": "Niemand kann ein neues Konto erstellen, auch nicht mit Google oder Apple. Bereits verschickte Bestätigungslinks funktionieren erst wieder, wenn die Pause endet."
     },
     "shutdown": {
       "label": "Shutdown",

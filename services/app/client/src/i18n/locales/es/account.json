@@ -111,11 +111,11 @@
     "description": "Te permite iniciar sesión con tu dirección de correo electrónico.",
     "description_unset": "Tu cuenta aún no tiene contraseña. Establece una para iniciar sesión sin una cuenta vinculada.",
     "remove": {
-      "description": "¿También inicias sesión con una llave de acceso o con Google? Sin contraseña, no hay nada que puedan suplantar ni adivinar."
+      "description": "¿También inicias sesión con una llave de acceso, con Google o con Apple? Sin contraseña, no hay nada que puedan suplantar ni adivinar."
     },
     "confirm_remove": {
       "title": "¿Quitar contraseña?",
-      "description": "Después, solo inicias sesión con una llave de acceso o con Google, y se cierra la sesión en todos los demás dispositivos. Puedes establecer una nueva contraseña en cualquier momento."
+      "description": "Después, solo inicias sesión con una llave de acceso, con Google o con Apple, y se cierra la sesión en todos los demás dispositivos. Puedes establecer una nueva contraseña en cualquier momento."
     }
   },
   "last_used": "Último uso: {date}",
@@ -216,6 +216,7 @@
     "load_sessions": "No se pudieron cargar tus dispositivos con sesión iniciada.",
     "load_connected_accounts": "No se pudieron cargar tus cuentas vinculadas.",
     "unlink_google": "No se pudo desvincular la cuenta de Google.",
+    "unlink_apple": "No se pudo desvincular la cuenta de Apple.",
     "sign_out_device": "No se pudo cerrar sesión en el dispositivo.",
     "sign_out_others": "No se pudo cerrar sesión en los otros dispositivos.",
     "export_data": "No se pudieron exportar tus datos.",

@@ -3704,6 +3704,29 @@
         }
       }
     },
+    "/auth/apple/unlink": {
+      "delete": {
+        "tags": [
+          "oauth"
+        ],
+        "operationId": "unlink_apple_account",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/providers": {
       "get": {
         "tags": [
@@ -3742,7 +3765,7 @@
         "tags": [
           "auth"
         ],
-        "summary": "The page of the authorization server that takes what the user enters\nfor a security change (a password, a code, a passkey, Google), for this\nuser and session. Confirming who the user is renews the session there;\nevery other change reaches the app through the authorization server's\nnotices.",
+        "summary": "The page of the authorization server that takes what the user enters\nfor a security change (a password, a code, a passkey, Google, Apple), for\nthis user and session. Confirming who the user is renews the session\nthere; every other change reaches the app through the authorization server's\nnotices.",
         "operationId": "start_account_action",
         "requestBody": {
           "content": {
@@ -6651,7 +6674,8 @@
           "two-factor",
           "recovery-codes",
           "passkey",
-          "google"
+          "google",
+          "apple"
         ]
       },
       "AccountActionLinkDto": {
@@ -11448,6 +11472,7 @@
           "password",
           "passkeys",
           "google",
+          "apple",
           "twoFactor"
         ],
         "properties": {
@@ -11459,6 +11484,9 @@
             "minimum": 0
           },
           "google": {
+            "type": "boolean"
+          },
+          "apple": {
             "type": "boolean"
           },
           "twoFactor": {

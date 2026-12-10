@@ -23,7 +23,7 @@ Caddy only terminates TLS and routes hosts. It makes no auth decisions.
 
 | Fact | Owner | Notes |
 |---|---|---|
-| Email, password hash, MFA secret and recovery codes, passkeys, Google link | AS `accounts` and its tables | Changed only by the AS. |
+| Email, password hash, MFA secret and recovery codes, passkeys, Google and Apple links | AS `accounts` and its tables | Changed only by the AS. |
 | Sessions (refresh token families), sign-in history, auth security events | AS | |
 | Profile, preferences, roles, bans, groups and all domain data | API `users` and its tables | `users.id` is the token's `sub`. |
 | `users.email` | Replica in the API | Copied from the access token's `email` claim; the AS stays the source. |
@@ -91,7 +91,7 @@ by the API itself on every request.
 | `POST /revoke` | RFC 7009, refresh tokens |
 | `GET /userinfo` | OIDC userinfo for an access token |
 | `GET /logout` | OIDC RP-initiated logout (`end_session_endpoint`) |
-| `/auth/*` | JSON API of the auth client (same origin only), and Google's start and callback |
+| `/auth/*` | JSON API of the auth client (same origin only), and the start and callback of Google and Apple. Apple posts its answer cross-site (`form_post`), which brings none of the `SameSite=Lax` cookies; `POST /auth/apple/callback` sends it on as a navigation to `GET /auth/apple/callback`, which checks it like Google's |
 | `/auth/account-action*` | The pages of account actions: opening one with its ticket, and the steps it takes (same origin only) |
 | `/auth/consent/{request}` | What an assistant asks for, and the user's answer (same origin only) |
 | `/internal/*` | Service API for `olauda-api`, bearer service token |
@@ -153,10 +153,12 @@ new code at `/authorize` at once and be signed in again without anyone
 signing in.
 
 **Account settings.** The settings stay in the app, but whatever the user
-enters for them (a password, a code, a passkey, Google) reaches only the AS.
+enters for them (a password, a code, a passkey, Google, Apple) reaches only
+the AS.
 The app shows the state and takes the changes that need no such entry
 (signing out devices, removing a passkey or the password, turning off
-two-factor authentication, unlinking Google, deleting the account); the API
+two-factor authentication, unlinking Google or Apple, deleting the account);
+the API
 forwards them to the AS's internal API with a service token, naming the user
 and session. The AS enforces recent authentication itself, from the session's
 `authenticated_at`, and answers `403 REAUTH_REQUIRED` when it lapsed.
@@ -164,7 +166,7 @@ and session. The AS enforces recent authentication itself, from the session's
 **Account actions.** Everything that takes a credential is an account action
 on the AS's own pages: confirming who the user is, changing or setting the
 password, turning on two-factor authentication, new recovery codes, adding a
-passkey, linking Google. The app asks the API for one
+passkey, linking Google or Apple. The app asks the API for one
 (`POST /auth/account-actions`), which forwards it for the user and session
 (`POST /internal/account-actions`) and gets a link back
 (`/auth/account-action?ticket=…`). The ticket is random, stored hashed, valid
@@ -173,8 +175,8 @@ for five minutes and redeemable once: the browser that opens the link gets the
 and session) and lands on the auth client's page `/account/<action>`. A step
 of another action is refused, and so is any step once the session ended. The
 page asks the user to confirm who they are first wherever the change adds a
-way into the account (password with second factor, passkey, or Google with
-second factor); a confirmation renews the session's `authenticated_at`, which
+way into the account (password with second factor, passkey, or Google or
+Apple with second factor); a confirmation renews the session's `authenticated_at`, which
 also lets the app repeat the action that asked for it. The password is the
 exception: changing it asks for the current one, and setting a first one for
 an emailed code.
@@ -187,7 +189,7 @@ with `accountAction` and `outcome` in the query. A confirmation loses the
 action that asked for it with the page, so the app asks the user to repeat
 it. The native apps open it like a sign-in and get the outcome back in their
 callback link. Every change of how an account signs in
-(a password, a passkey, a Google link, two-factor authentication, recovery
+(a password, a passkey, a Google or Apple link, two-factor authentication, recovery
 codes) is announced by triggers like a session change
 (`services/auth/db/migrations/0006_account_actions.sql`), so every open screen
 of the account updates. Passkeys are only ever entered at the AS, so it

@@ -16,6 +16,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(list_passkeys))
         .routes(routes!(rename_passkey, remove_passkey))
         .routes(routes!(unlink_google_account))
+        .routes(routes!(unlink_apple_account))
         .routes(routes!(get_linked_providers))
         .routes(routes!(start_account_action))
         .routes(routes!(list_connected_agents))

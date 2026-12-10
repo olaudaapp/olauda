@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router';
 import { useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
+import type { AccountAction } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import { accountActionFinished } from '@/modules/account/composables/useAccountAction';
 import { downloadDataExportArchive } from '@/modules/account/composables/useDataExport';
@@ -22,6 +23,21 @@ import {
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
+/** The providers an account links in the settings, as their account actions. */
+export type LinkableProvider = Extract<AccountAction, 'google' | 'apple'>;
+
+const UNLINK_FAILURE_KEYS: Record<LinkableProvider, string> = {
+  google: 'account.errors.unlink_google',
+  apple: 'account.errors.unlink_apple',
+};
+
+/** Unlinking takes nothing the user enters, so the app asks for it itself. */
+function unlinkRequest(provider: LinkableProvider) {
+  return provider === 'apple'
+    ? api.DELETE('/auth/apple/unlink')
+    : api.DELETE('/auth/google/unlink');
+}
+
 /**
  * The reasons a sign-in comes back with that the user can act on. Any other
  * reason is a failure on the way and gets the generic message.
@@ -31,13 +47,13 @@ const REASON_KEYS: Partial<Record<string, string>> = {
   expired: 'auth.errors.session_expired',
 };
 
-// The user cancelled on Google's side, which is their choice and no error.
+// The user went back at the provider, which is their choice and no error.
 const CANCELLED = 'access_denied';
 
 /**
  * What comes back to the app from the authorization server in the address:
  * a sign-in that failed, or an account action the app left for in place.
- * Also unlinking Google, which takes nothing the user enters.
+ * Also unlinking Google or Apple, which takes nothing the user enters.
  */
 export function useOAuth() {
   const { t } = useI18n();
@@ -85,7 +101,11 @@ export function useOAuth() {
           await refreshAccount();
           break;
         case 'unlink-google':
-          await unwrap(api.DELETE('/auth/google/unlink'));
+          await unwrap(unlinkRequest('google'));
+          await refreshAccount();
+          break;
+        case 'unlink-apple':
+          await unwrap(unlinkRequest('apple'));
           await refreshAccount();
           break;
         case 'remove-passkey':
@@ -103,7 +123,8 @@ export function useOAuth() {
         'remove-password': 'account.errors.remove_password',
         'data-export': 'account.errors.export_data',
         'deactivate-mfa': 'account.errors.turn_off_two_factor',
-        'unlink-google': 'account.errors.unlink_google',
+        'unlink-google': UNLINK_FAILURE_KEYS.google,
+        'unlink-apple': UNLINK_FAILURE_KEYS.apple,
         'remove-passkey': 'account.errors.remove_passkey',
       };
       toast.error(apiErrorMessage(err, t(fallbacks[pending.kind])));
@@ -163,14 +184,16 @@ export function useOAuth() {
     }
   }
 
-  async function unlinkGoogleAccount(): Promise<ActionResult> {
+  async function unlinkProvider(
+    provider: LinkableProvider,
+  ): Promise<ActionResult> {
     try {
-      await unwrap(api.DELETE('/auth/google/unlink'));
+      await unwrap(unlinkRequest(provider));
       return { ok: true };
     } catch (err: unknown) {
       return {
         ok: false,
-        error: authErrorMessage(err, t('account.errors.unlink_google')),
+        error: authErrorMessage(err, t(UNLINK_FAILURE_KEYS[provider])),
       };
     }
   }
@@ -178,6 +201,6 @@ export function useOAuth() {
   return {
     handleOAuthReturn,
     reportSignInFailure,
-    unlinkGoogleAccount,
+    unlinkProvider,
   };
 }

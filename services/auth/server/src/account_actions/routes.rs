@@ -12,6 +12,7 @@ pub fn auth_client_router() -> OpenApiRouter<AppState> {
         .routes(routes!(start_passkey_confirmation))
         .routes(routes!(confirm_with_passkey))
         .routes(routes!(confirm_with_google))
+        .routes(routes!(confirm_with_apple))
         .routes(routes!(confirm_second_factor))
         .routes(routes!(change_password))
         .routes(routes!(request_password_setup_code))
@@ -25,6 +26,7 @@ pub fn auth_client_router() -> OpenApiRouter<AppState> {
         .routes(routes!(start_passkey_registration))
         .routes(routes!(finish_passkey_registration))
         .routes(routes!(link_google))
+        .routes(routes!(link_apple))
         .layer(rate_limit::per_client(10, Duration::from_secs(2)));
 
     let normal = OpenApiRouter::new()

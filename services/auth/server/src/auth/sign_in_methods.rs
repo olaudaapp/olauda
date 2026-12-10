@@ -15,6 +15,7 @@ pub enum SignInMethod {
     Password,
     Passkey,
     Google,
+    Apple,
 }
 
 impl SignInMethod {
@@ -23,6 +24,7 @@ impl SignInMethod {
             Self::Password => "password",
             Self::Passkey => "passkey",
             Self::Google => "google",
+            Self::Apple => "apple",
         }
     }
 
@@ -30,7 +32,7 @@ impl SignInMethod {
         match self {
             Self::Password => AuthMethod::Password,
             Self::Passkey => AuthMethod::Passkey,
-            Self::Google => AuthMethod::Federated,
+            Self::Google | Self::Apple => AuthMethod::Federated,
         }
     }
 }
@@ -43,7 +45,11 @@ pub async fn load(db: &PgPool, user_id: Uuid) -> AppResult<SignInMethods> {
                       EXISTS (
                           SELECT 1 FROM oauth_accounts
                           WHERE user_id = u.id AND provider = 'google'
-                      ) AS "google!"
+                      ) AS "google!",
+                      EXISTS (
+                          SELECT 1 FROM oauth_accounts
+                          WHERE user_id = u.id AND provider = 'apple'
+                      ) AS "apple!"
                FROM accounts u
                WHERE id = $1"#,
         user_id
@@ -56,6 +62,7 @@ pub async fn load(db: &PgPool, user_id: Uuid) -> AppResult<SignInMethods> {
         password: row.password,
         passkeys: usize::try_from(row.passkeys).unwrap_or(usize::MAX),
         google: row.google,
+        apple: row.apple,
         two_factor: row.two_factor,
     })
 }
@@ -80,7 +87,11 @@ pub async fn lock(conn: &mut PgConnection, user_id: Uuid) -> AppResult<SignInMet
                       EXISTS (
                           SELECT 1 FROM oauth_accounts
                           WHERE user_id = $1 AND provider = 'google'
-                      ) AS "google!""#,
+                      ) AS "google!",
+                      EXISTS (
+                          SELECT 1 FROM oauth_accounts
+                          WHERE user_id = $1 AND provider = 'apple'
+                      ) AS "apple!""#,
         user_id
     )
     .fetch_one(&mut *conn)
@@ -90,6 +101,7 @@ pub async fn lock(conn: &mut PgConnection, user_id: Uuid) -> AppResult<SignInMet
         password: row.password,
         passkeys: usize::try_from(linked.passkeys).unwrap_or(usize::MAX),
         google: linked.google,
+        apple: linked.apple,
         two_factor: row.two_factor,
     })
 }
@@ -97,11 +109,15 @@ pub async fn lock(conn: &mut PgConnection, user_id: Uuid) -> AppResult<SignInMet
 /// Fails unless the account keeps a way to sign in once one `method` is
 /// gone.
 pub fn ensure_one_left_without(methods: &SignInMethods, method: SignInMethod) -> AppResult<()> {
-    let count = usize::from(methods.password) + methods.passkeys + usize::from(methods.google);
+    let count = usize::from(methods.password)
+        + methods.passkeys
+        + usize::from(methods.google)
+        + usize::from(methods.apple);
     let removed = usize::from(match method {
         SignInMethod::Password => methods.password,
         SignInMethod::Passkey => methods.passkeys > 0,
         SignInMethod::Google => methods.google,
+        SignInMethod::Apple => methods.apple,
     });
 
     if count > removed {
@@ -120,6 +136,7 @@ mod tests {
             password,
             passkeys,
             google,
+            apple: false,
             two_factor: false,
         }
     }
@@ -136,5 +153,21 @@ mod tests {
         assert!(ensure_one_left_without(&methods(true, 1, false), SignInMethod::Password).is_ok());
         assert!(ensure_one_left_without(&methods(false, 2, false), SignInMethod::Passkey).is_ok());
         assert!(ensure_one_left_without(&methods(true, 0, true), SignInMethod::Google).is_ok());
+    }
+
+    #[test]
+    fn apple_counts_as_a_way_in() {
+        let apple_only = SignInMethods {
+            apple: true,
+            ..methods(false, 0, false)
+        };
+        let apple_and_google = SignInMethods {
+            apple: true,
+            ..methods(false, 0, true)
+        };
+
+        assert!(ensure_one_left_without(&apple_only, SignInMethod::Apple).is_err());
+        assert!(ensure_one_left_without(&apple_and_google, SignInMethod::Apple).is_ok());
+        assert!(ensure_one_left_without(&apple_and_google, SignInMethod::Google).is_ok());
     }
 }

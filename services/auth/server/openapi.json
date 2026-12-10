@@ -1034,7 +1034,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GoogleSignUpDto"
+                "$ref": "#/components/schemas/ProviderSignUpDto"
               }
             }
           },
@@ -1100,6 +1100,165 @@
         "responses": {
           "307": {
             "description": "Redirect onwards"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/apple": {
+      "get": {
+        "tags": [
+          "oauth"
+        ],
+        "summary": "Sends the browser to Apple to sign in at the auth client.",
+        "operationId": "initiate_apple_oauth",
+        "parameters": [
+          {
+            "name": "request",
+            "in": "query",
+            "description": "The authorization request the sign-in is for.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "Redirect to Apple"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/apple/signup": {
+      "post": {
+        "tags": [
+          "oauth"
+        ],
+        "summary": "Finishes an Apple sign-up, as for Google.",
+        "operationId": "sign_up_with_apple",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderSignUpDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResultDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/apple/callback": {
+      "get": {
+        "tags": [
+          "oauth"
+        ],
+        "summary": "Where Apple's answer arrives as a navigation; it always redirects onwards,\nwith the outcome in the query.",
+        "operationId": "handle_apple_callback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "Redirect onwards"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "oauth"
+        ],
+        "summary": "Apple posts its answer from its own site, and a cross-site post brings\nnone of the `SameSite=Lax` cookies the round trip needs. Sent on as a\nnavigation to the same address, the answer arrives with them.",
+        "operationId": "receive_apple_answer",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthCallbackQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "303": {
+            "description": "Redirect to the callback as a navigation"
           },
           "default": {
             "description": "The request failed",
@@ -1234,12 +1393,36 @@
         }
       }
     },
+    "/auth/account-action/confirm/apple": {
+      "get": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "Sends the browser to Apple to confirm who the user is; it returns to the\naction's page.",
+        "operationId": "confirm_with_apple",
+        "responses": {
+          "307": {
+            "description": "Redirect to Apple"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/account-action/confirm/second-factor": {
       "post": {
         "tags": [
           "account-action"
         ],
-        "summary": "The second factor of an account that Google just confirmed.",
+        "summary": "The second factor of an account that Google or Apple just confirmed.",
         "operationId": "confirm_second_factor",
         "requestBody": {
           "content": {
@@ -1543,6 +1726,30 @@
         "responses": {
           "307": {
             "description": "Redirect to Google"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/account-action/apple/link": {
+      "get": {
+        "tags": [
+          "account-action"
+        ],
+        "summary": "Links an Apple Account, as for Google.",
+        "operationId": "link_apple",
+        "responses": {
+          "307": {
+            "description": "Redirect to Apple"
           },
           "default": {
             "description": "The request failed",
@@ -2139,6 +2346,29 @@
           "internal"
         ],
         "operationId": "unlink_google_account",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/auth/apple/unlink": {
+      "delete": {
+        "tags": [
+          "internal"
+        ],
+        "operationId": "unlink_apple_account",
         "responses": {
           "204": {
             "description": "No Content"
@@ -3080,7 +3310,8 @@
           "two-factor",
           "recovery-codes",
           "passkey",
-          "google"
+          "google",
+          "apple"
         ]
       },
       "AccountActionExitDto": {
@@ -3130,8 +3361,7 @@
           "action",
           "email",
           "methods",
-          "confirmationDue",
-          "secondFactorDue"
+          "confirmationDue"
         ],
         "properties": {
           "action": {
@@ -3147,9 +3377,16 @@
             "type": "boolean",
             "description": "The user confirms who they are before the action, or as the action."
           },
-          "secondFactorDue": {
-            "type": "boolean",
-            "description": "Google confirmed the user, and the account's second factor is due."
+          "secondFactorDueAfter": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Provider",
+                "description": "The provider that confirmed the user, while the account's second\nfactor is due after it."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -4019,21 +4256,6 @@
           }
         }
       },
-      "GoogleSignUpDto": {
-        "type": "object",
-        "required": [
-          "acceptedTerms"
-        ],
-        "properties": {
-          "acceptedTerms": {
-            "type": "boolean"
-          },
-          "language": {
-            "$ref": "#/components/schemas/Locale",
-            "description": "The language the auth client shows, for the account's emails."
-          }
-        }
-      },
       "HealthDto": {
         "type": "object",
         "required": [
@@ -4307,6 +4529,30 @@
           }
         }
       },
+      "OAuthCallbackQuery": {
+        "type": "object",
+        "description": "The provider's answer: Google's in the query, Apple's as a form post\n(which this server turns into a query).",
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "OAuthErrorCode": {
         "type": "string",
         "enum": [
@@ -4502,6 +4748,30 @@
           "attempts": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "Provider": {
+        "type": "string",
+        "description": "Google or Apple.",
+        "enum": [
+          "google",
+          "apple"
+        ]
+      },
+      "ProviderSignUpDto": {
+        "type": "object",
+        "description": "Finishes a sign-up with Google or Apple.",
+        "required": [
+          "acceptedTerms"
+        ],
+        "properties": {
+          "acceptedTerms": {
+            "type": "boolean"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Locale",
+            "description": "The language the auth client shows, for the account's emails."
           }
         }
       },
@@ -5162,6 +5432,7 @@
           "password",
           "passkeys",
           "google",
+          "apple",
           "twoFactor"
         ],
         "properties": {
@@ -5173,6 +5444,9 @@
             "minimum": 0
           },
           "google": {
+            "type": "boolean"
+          },
+          "apple": {
             "type": "boolean"
           },
           "twoFactor": {

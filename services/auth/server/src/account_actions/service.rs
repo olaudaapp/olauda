@@ -1,6 +1,6 @@
 //! Account actions: security changes the app hands over to this server, so
 //! that whatever the user enters for them (a password, a code, a passkey,
-//! Google) reaches only this server, never the API or the app.
+//! Google, Apple) reaches only this server, never the API or the app.
 //!
 //! The API asks for an action for the user and the session it acts in and
 //! gets a link with a ticket. The browser that opens it redeems the ticket
@@ -18,6 +18,7 @@ use crate::{
         chrono_ttl,
     },
     error::{AppError, AppResult},
+    oauth::provider::Provider,
     state::AppState,
 };
 use axum_extra::extract::{
@@ -43,6 +44,7 @@ pub struct ActiveAccountAction {
     pub user: AuthUser,
     pub return_url: String,
     second_factor_due_until: Option<DateTime<Utc>>,
+    second_factor_due_after: Option<Provider>,
 }
 
 impl ActiveAccountAction {
@@ -66,9 +68,12 @@ impl ActiveAccountAction {
         }
     }
 
-    pub fn second_factor_due(&self) -> bool {
+    /// The provider that confirmed the user, while the account's second
+    /// factor is due after it.
+    pub fn second_factor_due_after(&self) -> Option<Provider> {
         self.second_factor_due_until
-            .is_some_and(|until| until > Utc::now())
+            .filter(|until| *until > Utc::now())
+            .and(self.second_factor_due_after)
     }
 }
 
@@ -178,11 +183,12 @@ impl AccountActionService {
         self.by_id(row.id).await
     }
 
-    /// The action a Google round trip started from, which the browser's
+    /// The action a round trip to Google or Apple started from, which the browser's
     /// state cookie vouches for.
     pub async fn by_id(&self, id: Uuid) -> AppResult<ActiveAccountAction> {
         let row = sqlx::query!(
-            r#"SELECT user_id, family_id, action, return_to, second_factor_due_until
+            r#"SELECT user_id, family_id, action, return_to, second_factor_due_until,
+                      second_factor_due_after
                FROM account_actions WHERE id = $1 AND expires_at > now()"#,
             id
         )
@@ -207,6 +213,10 @@ impl AccountActionService {
             user,
             return_url,
             second_factor_due_until: row.second_factor_due_until,
+            second_factor_due_after: row
+                .second_factor_due_after
+                .as_deref()
+                .and_then(Provider::parse),
         })
     }
 
@@ -224,17 +234,24 @@ impl AccountActionService {
             methods: sign_in_methods::load(&self.state.db, active.user.user_id).await?,
             confirmation_due: active.action.needs_confirmation()
                 && recent_until(&active.user).is_none(),
-            second_factor_due: active.second_factor_due(),
+            second_factor_due_after: active.second_factor_due_after(),
         })
     }
 
-    /// Google confirmed the user; the account's second factor follows on the
-    /// page.
-    pub async fn await_second_factor(&self, active: &ActiveAccountAction) -> AppResult<()> {
+    /// Google or Apple confirmed the user; the account's second factor
+    /// follows on the page.
+    pub async fn await_second_factor(
+        &self,
+        active: &ActiveAccountAction,
+        confirmed_by: Provider,
+    ) -> AppResult<()> {
         sqlx::query!(
-            r#"UPDATE account_actions SET second_factor_due_until = $2 WHERE id = $1"#,
+            r#"UPDATE account_actions
+               SET second_factor_due_until = $2, second_factor_due_after = $3
+               WHERE id = $1"#,
             active.id,
             Utc::now() + chrono_ttl(REAUTH_PENDING_TTL),
+            confirmed_by.as_str(),
         )
         .execute(&self.state.db)
         .await?;
@@ -243,7 +260,9 @@ impl AccountActionService {
 
     pub async fn second_factor_given(&self, active: &ActiveAccountAction) -> AppResult<()> {
         sqlx::query!(
-            r#"UPDATE account_actions SET second_factor_due_until = NULL WHERE id = $1"#,
+            r#"UPDATE account_actions
+               SET second_factor_due_until = NULL, second_factor_due_after = NULL
+               WHERE id = $1"#,
             active.id,
         )
         .execute(&self.state.db)
@@ -292,7 +311,8 @@ fn cookie(value: String) -> Cookie<'static> {
     c.set_http_only(true);
     c.set_secure(true);
     c.set_path("/");
-    // Lax: the cookie has to come along when Google sends the browser back.
+    // Lax: the cookie has to come along when Google or Apple sends the
+    // browser back.
     c.set_same_site(SameSite::Lax);
     c.set_max_age(cookie::time::Duration::seconds(
         chrono_ttl(ACCOUNT_ACTION_TTL).num_seconds(),

@@ -18,7 +18,8 @@
     "two-factor": "Activar autenticación de dos factores",
     "recovery-codes": "Crear nuevos códigos de recuperación",
     "passkey": "Agregar llave de acceso",
-    "google": "Vincular cuenta de Google"
+    "google": "Vincular cuenta de Google",
+    "apple": "Vincular cuenta de Apple"
   },
   "expired": {
     "title": "Enlace expirado",
@@ -27,7 +28,8 @@
   "confirm": {
     "description": "Este cambio afecta la seguridad de tu cuenta.",
     "second_factor": "Ingresa también el código de tu app de autenticación.",
-    "second_factor_after_google": "Google confirmó que eres tú. Ahora ingresa el código de tu app de autenticación."
+    "second_factor_after_google": "Google confirmó que eres tú. Ahora ingresa el código de tu app de autenticación.",
+    "second_factor_after_apple": "Apple confirmó que eres tú. Ahora ingresa el código de tu app de autenticación."
   },
   "fields": {
     "current_password": "Contraseña actual"
@@ -67,19 +69,26 @@
     "description": "Inicia sesión con tu cuenta de Google en lugar de tu contraseña. La cuenta de Google puede usar otra dirección de correo electrónico.",
     "linked": "Tu cuenta ya está vinculada a una cuenta de Google."
   },
+  "apple": {
+    "description": "Inicia sesión con tu cuenta de Apple en lugar de tu contraseña. La cuenta de Apple puede usar otra dirección de correo electrónico.",
+    "linked": "Tu cuenta ya está vinculada a una cuenta de Apple."
+  },
   "actions": {
     "confirm_with_google": "Confirmar con Google",
+    "confirm_with_apple": "Confirmar con Apple",
     "turn_on": "Activar",
     "restart_setup": "Empezar de nuevo",
     "regenerate_recovery_codes": "Crear nuevos códigos",
     "add_passkey": "Agregar llave de acceso",
-    "link_google": "Vincular cuenta de Google"
+    "link_google": "Vincular cuenta de Google",
+    "link_apple": "Vincular cuenta de Apple"
   },
   "errors": {
     "load": "No se pudo cargar la página.",
     "return": "No se pudo volver a Olauda.",
     "confirm": "No se pudo confirmar que eres tú.",
     "confirm_with_google": "No se pudo confirmar con Google.",
+    "confirm_with_apple": "No se pudo confirmar con Apple.",
     "password_wrong": "La contraseña es incorrecta.",
     "second_factor_missing": "Ingresa el código de tu app de autenticación.",
     "locked": "Demasiados intentos incorrectos. Inténtalo de nuevo en un minuto. | Demasiados intentos incorrectos. Inténtalo de nuevo en {count} minutos.",
@@ -95,7 +104,10 @@
     "regenerate_recovery_codes": "No se pudieron crear nuevos códigos de recuperación.",
     "add_passkey": "No se pudo agregar la llave de acceso.",
     "link_google": "No se pudo vincular la cuenta de Google.",
+    "link_apple": "No se pudo vincular la cuenta de Apple.",
     "google_already_linked": "Tu cuenta ya está vinculada a una cuenta de Google.",
-    "google_account_mismatch": "Esta cuenta de Google no está vinculada a tu cuenta."
+    "apple_already_linked": "Tu cuenta ya está vinculada a una cuenta de Apple.",
+    "google_account_mismatch": "Esta cuenta de Google no está vinculada a tu cuenta.",
+    "apple_account_mismatch": "Esta cuenta de Apple no está vinculada a tu cuenta."
   }
 }

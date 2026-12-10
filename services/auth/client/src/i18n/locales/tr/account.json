@@ -18,7 +18,8 @@
     "two-factor": "İki faktörlü kimlik doğrulamayı aç",
     "recovery-codes": "Yeni kurtarma kodları oluştur",
     "passkey": "Geçiş anahtarı ekle",
-    "google": "Google hesabını bağla"
+    "google": "Google hesabını bağla",
+    "apple": "Apple hesabını bağla"
   },
   "expired": {
     "title": "Bağlantının süresi doldu",
@@ -27,7 +28,8 @@
   "confirm": {
     "description": "Bu değişiklik hesabının güvenliğini etkiler.",
     "second_factor": "Ayrıca kimlik doğrulama uygulamandaki kodu gir.",
-    "second_factor_after_google": "Google sen olduğunu onayladı. Şimdi kimlik doğrulama uygulamandaki kodu gir."
+    "second_factor_after_google": "Google sen olduğunu onayladı. Şimdi kimlik doğrulama uygulamandaki kodu gir.",
+    "second_factor_after_apple": "Apple sen olduğunu onayladı. Şimdi kimlik doğrulama uygulamandaki kodu gir."
   },
   "fields": {
     "current_password": "Mevcut şifre"
@@ -67,19 +69,26 @@
     "description": "Şifren yerine Google hesabınla oturum aç. Google hesabı farklı bir e-posta adresi kullanabilir.",
     "linked": "Hesabın zaten bir Google hesabına bağlı."
   },
+  "apple": {
+    "description": "Şifren yerine Apple hesabınla oturum aç. Apple hesabı farklı bir e-posta adresi kullanabilir.",
+    "linked": "Hesabın zaten bir Apple hesabına bağlı."
+  },
   "actions": {
     "confirm_with_google": "Google ile onayla",
+    "confirm_with_apple": "Apple ile onayla",
     "turn_on": "Aç",
     "restart_setup": "Yeniden başlat",
     "regenerate_recovery_codes": "Yeni kodlar oluştur",
     "add_passkey": "Geçiş anahtarı ekle",
-    "link_google": "Google hesabını bağla"
+    "link_google": "Google hesabını bağla",
+    "link_apple": "Apple hesabını bağla"
   },
   "errors": {
     "load": "Sayfa yüklenemedi.",
     "return": "Olauda’ya dönülemedi.",
     "confirm": "Sen olduğun onaylanamadı.",
     "confirm_with_google": "Google ile onaylanamadı.",
+    "confirm_with_apple": "Apple ile onaylanamadı.",
     "password_wrong": "Şifre yanlış.",
     "second_factor_missing": "Kimlik doğrulama uygulamandaki kodu gir.",
     "locked": "Çok fazla yanlış deneme. Bir dakika sonra tekrar dene. | Çok fazla yanlış deneme. {count} dakika sonra tekrar dene.",
@@ -95,7 +104,10 @@
     "regenerate_recovery_codes": "Yeni kurtarma kodları oluşturulamadı.",
     "add_passkey": "Geçiş anahtarı eklenemedi.",
     "link_google": "Google hesabı bağlanamadı.",
+    "link_apple": "Apple hesabı bağlanamadı.",
     "google_already_linked": "Hesabın zaten bir Google hesabına bağlı.",
-    "google_account_mismatch": "Bu Google hesabı senin hesabına bağlı değil."
+    "apple_already_linked": "Hesabın zaten bir Apple hesabına bağlı.",
+    "google_account_mismatch": "Bu Google hesabı senin hesabına bağlı değil.",
+    "apple_account_mismatch": "Bu Apple hesabı senin hesabına bağlı değil."
   }
 }
