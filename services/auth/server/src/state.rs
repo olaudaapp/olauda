@@ -4,6 +4,7 @@ use crate::{
     },
     config::Config,
     mfa::{recovery_codes::RecoveryCodeHasher, second_factor::SecondFactorKeys},
+    network_blocks::blocklist::NetworkBlocklist,
     passkeys::relying_party,
 };
 use anyhow::Context;
@@ -25,6 +26,8 @@ pub struct AppState {
     pub encryption: EncryptionService,
     pub recovery_codes: RecoveryCodeHasher,
     pub webauthn: Arc<Webauthn>,
+    /// Networks nobody signs in or up from; loaded at start.
+    pub network_blocks: NetworkBlocklist,
 }
 
 impl AppState {
@@ -60,6 +63,7 @@ impl AppState {
             encryption,
             recovery_codes,
             webauthn: Arc::new(webauthn),
+            network_blocks: NetworkBlocklist::default(),
         })
     }
 

@@ -15,7 +15,7 @@ with multi-hour intervals would almost never fire there.
 
 | Image | Source | Contents |
 |---|---|---|
-| `ghcr.io/jacullmann/olauda-app-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron loaded for the `postgres` database |
+| `ghcr.io/jacullmann/olauda-app-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron (for the `postgres` database) and pg_stat_statements loaded |
 | `ghcr.io/jacullmann/olauda-app-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
 
 Both are built by `.github/workflows/deploy-app-db.yaml` and tagged with
@@ -40,6 +40,8 @@ one for local development, gets no jobs.
 | `cleanup-old-items`            | `cleanup_old_items()`                    | tasks 90 days after their due date              |
 | `cleanup-old-schedule-subs`    | `cleanup_old_schedule_subs()`            | schedule changes 90 days after their day        |
 | `cleanup-system-announcements` | `cleanup_expired_system_announcements()` | platform announcements once they end            |
+| `cleanup-decided-reports`      | `cleanup_decided_reports()`              | reports 90 days after they were decided         |
+| `record-table-sizes`           | `record_table_sizes()`                   | nothing: records each table's size of the day, keeps 28 days |
 
 - **Change an interval:** a new migration that calls `cron.schedule` with the
   job's name again; it replaces the job's schedule.
@@ -65,7 +67,9 @@ Postgres' custom format, encrypts it with rclone's `crypt` before it leaves
 the server, and stores it in an S3-compatible bucket. Backups older than
 `BACKUP_RETENTION_DAYS` (28) are deleted; the bucket keeps a deleted backup
 for another 28 days (see `deploy/README.md`). Each successful backup records a
-heartbeat, so the overview shows when backups stop.
+heartbeat, so the overview shows when backups stop, and lists itself with its
+size in `database_backups`, which the superadmins' database page shows next
+to the table sizes and the slowest queries (`pg_stat_statements`).
 
 The passphrase (`BACKUP_ENCRYPTION_PASSPHRASE`) is the only way to read a
 backup. Keep a copy outside the server, for example in a password manager:

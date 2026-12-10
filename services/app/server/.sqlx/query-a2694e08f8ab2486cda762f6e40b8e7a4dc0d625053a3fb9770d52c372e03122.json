@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                pg_database_size(current_database()) AS \"size_bytes!\",\n                (SELECT count(*) FROM pg_stat_activity\n                 WHERE backend_type = 'client backend') AS \"connections!\",\n                current_setting('max_connections')::bigint AS \"max_connections!\",\n                (SELECT blks_hit::float8 / nullif(blks_hit + blks_read, 0)\n                 FROM pg_stat_database WHERE datname = current_database()) AS cache_hit_ratio,\n                -- The extension's views fail unless the library was loaded at start.\n                current_setting('shared_preload_libraries') LIKE '%pg_stat_statements%'\n                    AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_stat_statements')\n                    AS \"statements_loaded!\",\n                (SELECT sum(pg_total_relation_size(c.oid) - w.total_bytes)::bigint\n                 FROM week_old_table_sizes() w\n                 JOIN pg_class c ON c.relname = w.table_name\n                  AND c.relnamespace = 'public'::regnamespace\n                  AND c.relkind IN ('r', 'p')) AS growth_bytes\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "size_bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "connections!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "max_connections!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "cache_hit_ratio",
+        "type_info": "Float8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "statements_loaded!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "growth_bytes",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "a2694e08f8ab2486cda762f6e40b8e7a4dc0d625053a3fb9770d52c372e03122"
+}

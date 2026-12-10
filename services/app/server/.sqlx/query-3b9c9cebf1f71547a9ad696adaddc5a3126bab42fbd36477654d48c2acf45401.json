@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH item_uses AS (\n               DELETE FROM item_attachments WHERE asset_id = $1 RETURNING item_id\n           ),\n           note_uses AS (\n               DELETE FROM note_attachments WHERE asset_id = $1 RETURNING note_id\n           ),\n           picture_uses AS (\n               UPDATE groups SET avatar_id = NULL WHERE avatar_id = $1 RETURNING id\n           ),\n           claimed AS (\n               UPDATE assets SET claimed_at = COALESCE(claimed_at, now()) WHERE id = $1\n               RETURNING id\n           )\n           SELECT\n               ARRAY(SELECT DISTINCT i.tenant_id FROM item_uses u JOIN items i ON i.id = u.item_id)\n                   AS \"task_groups!\",\n               ARRAY(SELECT DISTINCT n.tenant_id FROM note_uses u JOIN notes n ON n.id = u.note_id)\n                   AS \"note_groups!\",\n               ARRAY(SELECT id FROM picture_uses) AS \"picture_groups!\",\n               EXISTS (SELECT 1 FROM claimed) AS \"existed!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "task_groups!",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "note_groups!",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "picture_groups!",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "existed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "3b9c9cebf1f71547a9ad696adaddc5a3126bab42fbd36477654d48c2acf45401"
+}

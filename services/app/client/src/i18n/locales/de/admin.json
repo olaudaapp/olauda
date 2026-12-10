@@ -228,26 +228,49 @@
   },
   "reports": {
     "title": "Meldungen",
-    "empty": "Keine Meldungen.",
+    "empty": {
+      "open": "Keine offenen Meldungen.",
+      "upheld": "Keine bestätigten Meldungen.",
+      "dismissed": "Keine abgelehnten Meldungen."
+    },
     "reason": "Grund",
     "from": "Von {email} · {date}",
     "actions": {
-      "delete": "Meldung löschen"
+      "dismiss": "Ablehnen",
+      "delete_content": "Inhalt löschen",
+      "ban_author": "Autor sperren"
     },
     "deleted": "Inhalt gelöscht",
     "note": "Notiz",
-    "confirm_delete": {
-      "title": "Meldung löschen?",
-      "description": "Die Meldung wird endgültig gelöscht."
-    },
     "errors": {
       "load": "Die Meldungen konnten nicht geladen werden.",
-      "delete": "Die Meldung konnte nicht gelöscht werden."
+      "dismiss": "Die Meldung konnte nicht abgelehnt werden.",
+      "delete_content": "Der Inhalt konnte nicht gelöscht werden.",
+      "ban_author": "Der Autor konnte nicht gesperrt werden."
     },
     "description": "Gemeldete Inhalte prüfen",
     "automatic": "Automatisch",
     "automatic_from": "Automatische Meldung · {date}",
-    "media": "Hochgeladene Datei"
+    "media": "Hochgeladene Datei",
+    "statuses": {
+      "open": "Offen",
+      "upheld": "Bestätigt",
+      "dismissed": "Abgelehnt"
+    },
+    "score": "{score} Risiko",
+    "author_banned": "Gesperrt",
+    "upheld_by": "Bestätigt von {email} · {date}",
+    "upheld_on": "Bestätigt · {date}",
+    "dismissed_by": "Abgelehnt von {email} · {date}",
+    "dismissed_on": "Abgelehnt · {date}",
+    "confirm_delete_content": {
+      "title": "Inhalt löschen?",
+      "description": "Die Aufgabe, Notiz oder Datei wird endgültig aus ihrer Gruppe gelöscht."
+    },
+    "confirm_ban_author": {
+      "title": "Autor sperren?",
+      "description": "{email} wird auf allen Geräten abgemeldet und kann sich nicht mehr anmelden."
+    }
   },
   "log": {
     "title": "Protokoll",
@@ -540,7 +563,12 @@
         "announcement_created": "Admin: Ankündigung erstellt",
         "announcement_updated": "Admin: Ankündigung bearbeitet",
         "announcement_deleted": "Admin: Ankündigung gelöscht",
-        "report_deleted": "Admin: Meldung gelöscht"
+        "report_deleted": "Admin: Meldung gelöscht",
+        "report_dismissed": "Admin: Meldung abgelehnt",
+        "report_upheld": "Admin: Meldung bestätigt",
+        "content_deleted": "Admin: gemeldeten Inhalt gelöscht",
+        "network_blocked": "Admin: Netz gesperrt",
+        "network_unblocked": "Admin: Netz entsperrt"
       }
     },
     "errors": {
@@ -658,6 +686,10 @@
       "auth-event-consumer": {
         "label": "Anmeldeereignisse",
         "rule": "Innerhalb von Sekunden von der API übernommen"
+      },
+      "cleanup-decided-reports": {
+        "label": "Meldungen",
+        "rule": "90 Tage nach der Entscheidung"
       }
     },
     "errors": {
@@ -769,5 +801,151 @@
   },
   "errors": {
     "load_stats": "Die Statistiken konnten nicht geladen werden."
+  },
+  "media_review": {
+    "title": "Dateiprüfung",
+    "description": "Von der automatischen Prüfung markierte Dateien",
+    "empty": "Keine Dateien zu prüfen.",
+    "remaining": "Noch {count} Datei | Noch {count} Dateien",
+    "uploaded_by": "Hochgeladen von {email} · {date}",
+    "uploaded_on": "Hochgeladen · {date}",
+    "file_gone": "Die Datei ist nicht mehr da.",
+    "actions": {
+      "keep": "Behalten",
+      "delete": "Löschen",
+      "show_file": "Datei anzeigen"
+    }
+  },
+  "security": {
+    "title": "Anmeldesicherheit",
+    "description": "Fehlgeschlagene Anmeldungen, ihre Netze und die Konten, auf die sie zielen",
+    "totals": {
+      "failed_sign_ins": "Fehlgeschlagene Anmeldungen",
+      "failed_second_factors": "Falsche zweite Faktoren",
+      "lockouts": "Sperren",
+      "stolen_sessions": "Gestohlene Sitzungen"
+    },
+    "columns": {
+      "failures": "Fehlversuche",
+      "last_seen": "Letzter Versuch"
+    },
+    "networks": {
+      "title": "Netze",
+      "description": "Viele unbekannte Adressen aus einem Netz deuten auf Credential Stuffing hin. Erfolgreiche Anmeldungen daraus sprechen für einen geteilten Anschluss, etwa den einer Schule.",
+      "empty": "Keine fehlgeschlagenen Anmeldungen in diesem Zeitraum.",
+      "blocked": "Gesperrt",
+      "columns": {
+        "unknown_accounts": "Unbekannte Adressen",
+        "accounts": "Konten",
+        "successes": "Erfolgreich"
+      }
+    },
+    "accounts": {
+      "title": "Angegriffene Konten",
+      "empty": "Kein Konto hatte in diesem Zeitraum fehlgeschlagene Anmeldungen.",
+      "deleted": "Gelöschtes Konto",
+      "columns": {
+        "account": "Konto",
+        "addresses": "Adressen",
+        "lockouts": "Sperren"
+      }
+    },
+    "errors": {
+      "load": "Die Anmeldesicherheit konnte nicht geladen werden."
+    }
+  },
+  "network_blocks": {
+    "title": "Netzsperren",
+    "description": "Aus gesperrten Netzen kann sich niemand anmelden oder registrieren. Wer schon angemeldet ist, bleibt es.",
+    "empty": "Keine Netzsperren",
+    "until_lifted": "Bis zur Entsperrung",
+    "columns": {
+      "network": "Netz",
+      "created": "Gesperrt am",
+      "expires": "Gesperrt bis",
+      "created_by": "Gesperrt von"
+    },
+    "fields": {
+      "network": {
+        "label": "Adresse oder Netz",
+        "placeholder": "203.0.113.0/24"
+      },
+      "duration": "Dauer"
+    },
+    "options": {
+      "hour": "1 Stunde",
+      "day": "1 Tag",
+      "week": "1 Woche",
+      "month": "30 Tage",
+      "permanent": "Bis zur Entsperrung"
+    },
+    "actions": {
+      "block": "Netz sperren",
+      "unblock": "Entsperren"
+    },
+    "confirm_unblock": {
+      "title": "Netz entsperren?",
+      "description": "Aus {network} kann man sich wieder anmelden und registrieren."
+    },
+    "errors": {
+      "load": "Die Netzsperren konnten nicht geladen werden.",
+      "block": "Das Netz konnte nicht gesperrt werden.",
+      "unblock": "Das Netz konnte nicht entsperrt werden.",
+      "own_network": "Du bist aus diesem Netz angemeldet. Mit der Sperre würdest du dich selbst aussperren.",
+      "network_invalid": "Gib eine IP-Adresse oder ein Netz wie 203.0.113.0/24 ein.",
+      "network_too_wide": "Gib ein kleineres Netz ein: mindestens /16 bei IPv4 und /32 bei IPv6."
+    }
+  },
+  "databases": {
+    "title": "Datenbanken",
+    "description": "Größe, Wachstum, Verbindungen, langsamste Abfragen und Backups der Datenbanken",
+    "names": {
+      "app": "API",
+      "auth": "Autorisierungsserver"
+    },
+    "figures": {
+      "size": "Größe",
+      "growth": "{change} in 7 Tagen",
+      "connections": "Verbindungen",
+      "pool": "Pool belegt",
+      "cache_hits": "Cache-Treffer",
+      "of": "{value} von {limit}",
+      "idle": "{count} frei | {count} frei"
+    },
+    "columns": {
+      "growth": "7 Tage"
+    },
+    "tables": {
+      "title": "Größte Tabellen",
+      "columns": {
+        "name": "Tabelle",
+        "total": "Gesamt",
+        "data": "Daten",
+        "indexes": "Indizes",
+        "rows": "Zeilen",
+        "dead_rows": "Tote Zeilen",
+        "vacuumed": "Letztes Vacuum"
+      }
+    },
+    "queries": {
+      "title": "Langsamste Abfragen",
+      "empty": "Noch keine Abfrage lief oft genug.",
+      "unavailable": "pg_stat_statements ist nicht geladen. Stelle die Datenbank neu bereit, damit Abfragen erfasst werden.",
+      "columns": {
+        "query": "Abfrage",
+        "mean": "Durchschnitt",
+        "total": "Gesamtzeit",
+        "calls": "Aufrufe",
+        "rows": "Zeilen"
+      }
+    },
+    "backups": {
+      "title": "Backups",
+      "missing": "Noch kein Backup erfasst.",
+      "overdue": "Das letzte Backup ist älter als ein Tag."
+    },
+    "errors": {
+      "load": "Die Datenbanken konnten nicht geladen werden."
+    }
   }
 }

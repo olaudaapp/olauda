@@ -7,12 +7,15 @@ import type {
   AdminUserDto,
   BackgroundJobDto,
   DailyActivityDto,
+  DatabasesDto,
   EmailActivityDto,
   EmailQuotaDto,
   EventLogEntryDto,
+  NetworkBlockDto,
   Outcome,
   ReportDto,
   SaveSystemAnnouncementDto,
+  SecurityAnomaliesDto,
   ServerMetricsDto,
   StatsDto,
   UserMembershipDto,
@@ -96,6 +99,14 @@ export type AdminMembership = UserMembershipDto;
 
 export type AdminReport = ReportDto;
 
+/** Which reports a list shows: their status, and whether members filed them
+ * or automatic screening did. */
+export type ReportListQuery = Required<
+  NonNullable<operations['get_reports']['parameters']['query']>
+>;
+
+export type { ReportAction, ReportStatus } from '@/api/schema';
+
 export type AdminGroupListQuery = NonNullable<
   operations['list_admin_groups']['parameters']['query']
 >;
@@ -136,6 +147,23 @@ export interface AdminNavItem {
   name: string;
   label: string;
 }
+
+/** Failed sign-ins of a recent window, the networks they came from and the
+ * accounts they were aimed at. */
+export type SecurityAnomalies = SecurityAnomaliesDto;
+
+export type AnomalyRange =
+  operations['get_security_anomalies']['parameters']['query']['range'];
+
+/** A network that may not sign in or up; without `expiresAt` until lifted. */
+export type NetworkBlock = NetworkBlockDto;
+
+export type { BlockDuration } from '@/api/schema';
+
+/** The API's database and the authorization server's. */
+export type Databases = DatabasesDto;
+
+export type DatabaseStats = DatabasesDto['app'];
 
 /** The platform-wide switches, as superadmins manage them. */
 export type AccessControls = AccessControlsDto;

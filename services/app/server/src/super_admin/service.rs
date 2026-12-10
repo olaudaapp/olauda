@@ -209,7 +209,10 @@ impl SuperAdminService {
                       g.total AS "group_count!", g.new_recently AS "new_groups!",
                       (SELECT COUNT(*) FROM user_roles
                        WHERE tenant_id IS NULL AND role_id = $1) AS "admin_count!",
-                      (SELECT COUNT(*) FROM reports) AS "report_count!"
+                      (SELECT COUNT(*) FROM reports
+                       WHERE status = 'open' AND NOT automatic) AS "report_count!",
+                      (SELECT COUNT(*) FROM reports
+                       WHERE status = 'open' AND automatic) AS "media_review_count!"
                FROM (SELECT COUNT(*) AS total,
                             COUNT(*) FILTER (WHERE created_at >= now() - make_interval(days => $2)) AS new_recently
                      FROM users) u,
@@ -229,6 +232,7 @@ impl SuperAdminService {
             group_count: row.group_count,
             new_groups_this_week: row.new_groups,
             report_count: row.report_count,
+            media_review_count: row.media_review_count,
         })
     }
 

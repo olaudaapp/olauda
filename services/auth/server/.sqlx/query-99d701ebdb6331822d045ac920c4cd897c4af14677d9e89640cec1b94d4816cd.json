@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "DELETE FROM reports WHERE id = $1",
+  "query": "DELETE FROM network_blocks WHERE id = $1",
   "describe": {
     "columns": [],
     "parameters": {
@@ -10,5 +10,5 @@
     },
     "nullable": []
   },
-  "hash": "81d81bb83838ea176ab82fe89ebc299b8d579961bfb2691343a3d9cff1f9490f"
+  "hash": "99d701ebdb6331822d045ac920c4cd897c4af14677d9e89640cec1b94d4816cd"
 }

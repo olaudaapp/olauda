@@ -228,26 +228,49 @@
   },
   "reports": {
     "title": "Reportes",
-    "empty": "Sin reportes.",
+    "empty": {
+      "open": "No hay reportes abiertos.",
+      "upheld": "No hay reportes confirmados.",
+      "dismissed": "No hay reportes descartados."
+    },
     "reason": "Motivo",
     "from": "De {email} · {date}",
     "actions": {
-      "delete": "Eliminar reporte"
+      "dismiss": "Descartar",
+      "delete_content": "Eliminar contenido",
+      "ban_author": "Bloquear autor"
     },
     "deleted": "Contenido eliminado",
     "note": "Apunte",
-    "confirm_delete": {
-      "title": "¿Eliminar reporte?",
-      "description": "El reporte se elimina de forma permanente."
-    },
     "errors": {
       "load": "No se pudieron cargar los reportes.",
-      "delete": "No se pudo eliminar el reporte."
+      "dismiss": "No se pudo descartar el reporte.",
+      "delete_content": "No se pudo eliminar el contenido.",
+      "ban_author": "No se pudo bloquear al autor."
     },
     "description": "Revisar contenido reportado",
     "automatic": "Automático",
     "automatic_from": "Reporte automático · {date}",
-    "media": "Archivo subido"
+    "media": "Archivo subido",
+    "statuses": {
+      "open": "Abiertos",
+      "upheld": "Confirmados",
+      "dismissed": "Descartados"
+    },
+    "score": "{score} de riesgo",
+    "author_banned": "Bloqueado",
+    "upheld_by": "Confirmado por {email} · {date}",
+    "upheld_on": "Confirmado · {date}",
+    "dismissed_by": "Descartado por {email} · {date}",
+    "dismissed_on": "Descartado · {date}",
+    "confirm_delete_content": {
+      "title": "¿Eliminar contenido?",
+      "description": "La tarea, el apunte o el archivo se elimina de forma permanente de su grupo."
+    },
+    "confirm_ban_author": {
+      "title": "¿Bloquear autor?",
+      "description": "Se cierra la sesión de {email} en todos los dispositivos y ya no puede iniciar sesión."
+    }
   },
   "log": {
     "title": "Registro",
@@ -540,7 +563,12 @@
         "announcement_created": "Admin: anuncio creado",
         "announcement_updated": "Admin: anuncio editado",
         "announcement_deleted": "Admin: anuncio eliminado",
-        "report_deleted": "Admin: reporte eliminado"
+        "report_deleted": "Admin: reporte eliminado",
+        "report_dismissed": "Admin: reporte descartado",
+        "report_upheld": "Admin: reporte confirmado",
+        "content_deleted": "Admin: contenido reportado eliminado",
+        "network_blocked": "Admin: red bloqueada",
+        "network_unblocked": "Admin: red desbloqueada"
       }
     },
     "errors": {
@@ -658,6 +686,10 @@
       "auth-event-consumer": {
         "label": "Eventos de inicio de sesión",
         "rule": "Aplicados por la API en segundos"
+      },
+      "cleanup-decided-reports": {
+        "label": "Reportes",
+        "rule": "90 días después de la decisión"
       }
     },
     "errors": {
@@ -769,5 +801,151 @@
   },
   "errors": {
     "load_stats": "No se pudieron cargar las estadísticas."
+  },
+  "media_review": {
+    "title": "Revisión de archivos",
+    "description": "Archivos marcados por la revisión automática",
+    "empty": "No hay archivos por revisar.",
+    "remaining": "Queda {count} archivo | Quedan {count} archivos",
+    "uploaded_by": "Subido por {email} · {date}",
+    "uploaded_on": "Subido · {date}",
+    "file_gone": "El archivo ya no existe.",
+    "actions": {
+      "keep": "Conservar",
+      "delete": "Eliminar",
+      "show_file": "Mostrar archivo"
+    }
+  },
+  "security": {
+    "title": "Seguridad del inicio de sesión",
+    "description": "Inicios de sesión fallidos, las redes de las que vienen y las cuentas a las que apuntan",
+    "totals": {
+      "failed_sign_ins": "Inicios de sesión fallidos",
+      "failed_second_factors": "Segundos factores incorrectos",
+      "lockouts": "Bloqueos",
+      "stolen_sessions": "Sesiones robadas"
+    },
+    "columns": {
+      "failures": "Intentos fallidos",
+      "last_seen": "Último intento"
+    },
+    "networks": {
+      "title": "Redes",
+      "description": "Muchas direcciones desconocidas desde una red apuntan a credential stuffing. Los inicios de sesión correctos desde ella sugieren una conexión compartida, por ejemplo la de un colegio.",
+      "empty": "No hubo inicios de sesión fallidos en este periodo.",
+      "blocked": "Bloqueada",
+      "columns": {
+        "unknown_accounts": "Direcciones desconocidas",
+        "accounts": "Cuentas",
+        "successes": "Correctos"
+      }
+    },
+    "accounts": {
+      "title": "Cuentas atacadas",
+      "empty": "Ninguna cuenta tuvo inicios de sesión fallidos en este periodo.",
+      "deleted": "Cuenta eliminada",
+      "columns": {
+        "account": "Cuenta",
+        "addresses": "Direcciones",
+        "lockouts": "Bloqueos"
+      }
+    },
+    "errors": {
+      "load": "No se pudo cargar la seguridad del inicio de sesión."
+    }
+  },
+  "network_blocks": {
+    "title": "Bloqueos de red",
+    "description": "Desde una red bloqueada nadie puede iniciar sesión ni registrarse. Quien ya inició sesión la mantiene.",
+    "empty": "No hay bloqueos de red",
+    "until_lifted": "Hasta desbloquearla",
+    "columns": {
+      "network": "Red",
+      "created": "Bloqueada el",
+      "expires": "Bloqueada hasta",
+      "created_by": "Bloqueada por"
+    },
+    "fields": {
+      "network": {
+        "label": "Dirección o red",
+        "placeholder": "203.0.113.0/24"
+      },
+      "duration": "Duración"
+    },
+    "options": {
+      "hour": "1 hora",
+      "day": "1 día",
+      "week": "1 semana",
+      "month": "30 días",
+      "permanent": "Hasta desbloquearla"
+    },
+    "actions": {
+      "block": "Bloquear red",
+      "unblock": "Desbloquear"
+    },
+    "confirm_unblock": {
+      "title": "¿Desbloquear red?",
+      "description": "Desde {network} se puede volver a iniciar sesión y registrarse."
+    },
+    "errors": {
+      "load": "No se pudieron cargar los bloqueos de red.",
+      "block": "No se pudo bloquear la red.",
+      "unblock": "No se pudo desbloquear la red.",
+      "own_network": "Iniciaste sesión desde esta red. Al bloquearla te quedarías sin acceso.",
+      "network_invalid": "Ingresa una dirección IP o una red como 203.0.113.0/24.",
+      "network_too_wide": "Ingresa una red más pequeña: al menos /16 en IPv4 y /32 en IPv6."
+    }
+  },
+  "databases": {
+    "title": "Bases de datos",
+    "description": "Tamaño, crecimiento, conexiones, consultas más lentas y copias de seguridad de las bases de datos",
+    "names": {
+      "app": "API",
+      "auth": "Servidor de autorización"
+    },
+    "figures": {
+      "size": "Tamaño",
+      "growth": "{change} en 7 días",
+      "connections": "Conexiones",
+      "pool": "Pool en uso",
+      "cache_hits": "Aciertos de caché",
+      "of": "{value} de {limit}",
+      "idle": "{count} libre | {count} libres"
+    },
+    "columns": {
+      "growth": "7 días"
+    },
+    "tables": {
+      "title": "Tablas más grandes",
+      "columns": {
+        "name": "Tabla",
+        "total": "Total",
+        "data": "Datos",
+        "indexes": "Índices",
+        "rows": "Filas",
+        "dead_rows": "Filas muertas",
+        "vacuumed": "Último vacuum"
+      }
+    },
+    "queries": {
+      "title": "Consultas más lentas",
+      "empty": "Todavía ninguna consulta se ejecutó suficientes veces.",
+      "unavailable": "pg_stat_statements no está cargado. Vuelve a desplegar la base de datos para registrar las consultas.",
+      "columns": {
+        "query": "Consulta",
+        "mean": "Promedio",
+        "total": "Tiempo total",
+        "calls": "Ejecuciones",
+        "rows": "Filas"
+      }
+    },
+    "backups": {
+      "title": "Copias de seguridad",
+      "missing": "Todavía no hay ninguna copia de seguridad registrada.",
+      "overdue": "La última copia de seguridad tiene más de un día."
+    },
+    "errors": {
+      "load": "No se pudieron cargar las bases de datos."
+    }
   }
 }

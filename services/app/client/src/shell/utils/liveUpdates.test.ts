@@ -24,6 +24,8 @@ const CACHED: QueryKey[] = [
   ['admin', 'users', 'detail', USER, 'sessions'],
   ['admin', 'users', 'detail', OTHER_USER, 'sessions'],
   ['admin', 'groups', 'list', { page: 1 }],
+  ['admin', 'security', 'anomalies', '24h'],
+  ['admin', 'security', 'network-blocks'],
   ['groups', GROUP, 'tasks', 'list', { archived: false }],
   ['groups', GROUP, 'schedule', 'lessons'],
   ['groups', GROUP, 'notes', 'list', { personalized: true }],
@@ -159,6 +161,13 @@ describe('invalidationsFor', () => {
       ['admin', 'users', 'list', { page: 1 }],
       ['admin', 'users', 'detail', USER, 'sessions'],
       ['admin', 'users', 'detail', OTHER_USER, 'sessions'],
+    ]);
+  });
+
+  it('reloads the blocks and the anomalies they mark for superadmins', () => {
+    expect(invalidatedBy({ scope: 'admin', topic: 'networkBlocks' })).toEqual([
+      ['admin', 'security', 'anomalies', '24h'],
+      ['admin', 'security', 'network-blocks'],
     ]);
   });
 

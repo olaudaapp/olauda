@@ -90,6 +90,7 @@ const ADMIN_INVALIDATIONS: Record<AdminTopic, InvalidateQueryFilters[]> = {
   ],
   users: [{ queryKey: adminKeys.users() }, { queryKey: adminKeys.stats() }],
   groups: [{ queryKey: adminKeys.groups() }, { queryKey: adminKeys.stats() }],
+  networkBlocks: [{ queryKey: adminKeys.security() }],
 };
 
 function adminUserInvalidations(

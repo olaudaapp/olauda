@@ -61,6 +61,12 @@ pub enum ErrorCode {
     /// The native app is older than the oldest version the API supports;
     /// it has to be updated from the store.
     ClientOutdated,
+    /// A superadmin blocked the network the request comes from, so nobody
+    /// can sign in or up from there.
+    NetworkBlocked,
+    /// A superadmin tried to block the network their own request comes
+    /// from, which would lock them out.
+    OwnNetwork,
 }
 
 /// An error response as both services send it, read back by the API when it

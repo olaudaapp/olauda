@@ -9,6 +9,7 @@ mod events;
 mod health;
 mod internal;
 mod mfa;
+mod network_blocks;
 mod oauth;
 mod oidc;
 mod passkeys;
@@ -73,6 +74,12 @@ async fn main() -> anyhow::Result<()> {
     events::relay::spawn(db.clone(), broker);
 
     let state = AppState::new(db, config)?;
+    state
+        .network_blocks
+        .reload(&state.db)
+        .await
+        .context("Failed to load the network blocks")?;
+    state.network_blocks.spawn_refresh(state.db.clone());
 
     let (api, _) = api::router(&state);
 

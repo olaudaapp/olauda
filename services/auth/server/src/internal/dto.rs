@@ -251,3 +251,155 @@ pub struct JobBacklogDto {
     pub job: String,
     pub overdue_count: i64,
 }
+
+/// A network superadmins blocked from signing in and up.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NetworkBlockDto {
+    pub id: Uuid,
+    /// In CIDR notation, such as `203.0.113.0/24`.
+    pub network: String,
+    pub created_at: DateTime<Utc>,
+    /// Unset for a block that holds until it is lifted.
+    pub expires_at: Option<DateTime<Utc>>,
+    /// The superadmin who blocked it, while the account exists.
+    pub created_by_email: Option<String>,
+}
+
+/// Blocks a network, or renews the block that holds for it.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NewNetworkBlockDto {
+    /// An address or a network in CIDR notation.
+    pub network: String,
+    /// Unset to block until the block is lifted.
+    pub expires_at: Option<DateTime<Utc>>,
+    /// The superadmin who blocks it.
+    pub created_by: Uuid,
+}
+
+/// Failed sign-ins over a recent window: how many there were, the networks
+/// they came from and the accounts they were aimed at.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SecurityAnomaliesDto {
+    pub since: DateTime<Utc>,
+    /// Wrong passwords and attempts for addresses no account has.
+    pub failed_sign_ins: i64,
+    pub failed_second_factors: i64,
+    /// Locks of password sign-in, second factors and reauthentication.
+    pub lockouts: i64,
+    /// Sessions ended because a spent refresh token came back.
+    pub stolen_sessions: i64,
+    /// The networks with the most failures, most first.
+    pub networks: Vec<SuspiciousNetworkDto>,
+    /// The accounts with the most failures, most first.
+    pub accounts: Vec<TargetedAccountDto>,
+}
+
+/// A network failed sign-ins came from: an IPv4 address or an IPv6 /64, as
+/// rate limits count clients.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SuspiciousNetworkDto {
+    /// In CIDR notation, such as `203.0.113.7/32`.
+    pub network: String,
+    pub failures: i64,
+    /// Failures for addresses no account has: one network trying many of
+    /// them is the mark of credential stuffing.
+    pub unknown_accounts: i64,
+    /// The distinct known accounts it failed at.
+    pub accounts: i64,
+    /// Sign-ins that succeeded from it, such as from a school's shared
+    /// address.
+    pub successes: i64,
+    pub last_seen_at: DateTime<Utc>,
+    /// Where the GeoIP service places it, when it knows.
+    pub country: Option<String>,
+    /// A block holds for it now.
+    pub blocked: bool,
+}
+
+/// An account failed sign-ins were aimed at.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct TargetedAccountDto {
+    pub user_id: Uuid,
+    /// While the account exists.
+    pub email: Option<String>,
+    pub failures: i64,
+    /// The distinct addresses the failures came from.
+    pub addresses: i64,
+    pub lockouts: i64,
+    pub last_seen_at: DateTime<Utc>,
+}
+
+/// A database's size, load and backups, for the superadmins' database page.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DatabaseStatsDto {
+    pub size_bytes: i64,
+    /// How much the tables grew over the last seven days, by their daily
+    /// record; unset until a week is recorded.
+    pub growth_bytes: Option<i64>,
+    /// Client connections to the database server, of every database on it.
+    pub connections: i64,
+    pub max_connections: i64,
+    /// The service's own connections to the database.
+    pub pool: ConnectionPoolDto,
+    /// The share of reads served from memory since the statistics were reset.
+    pub cache_hit_ratio: Option<f64>,
+    /// The largest tables, largest first.
+    pub tables: Vec<TableStatsDto>,
+    /// The slowest queries on average, slowest first; unset while
+    /// `pg_stat_statements` is not loaded.
+    pub slow_queries: Option<Vec<SlowQueryDto>>,
+    /// The latest backups, newest first.
+    pub backups: Vec<DatabaseBackupDto>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ConnectionPoolDto {
+    /// Open connections, idle ones included.
+    pub size: u32,
+    pub idle: u32,
+    pub max: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct TableStatsDto {
+    pub name: String,
+    /// The table with its indexes and TOAST data.
+    pub total_bytes: i64,
+    pub table_bytes: i64,
+    pub index_bytes: i64,
+    /// Estimates, as of the last vacuum or analyze.
+    pub live_rows: i64,
+    pub dead_rows: i64,
+    /// Over the last seven days; unset until a week is recorded.
+    pub growth_bytes: Option<i64>,
+    pub last_vacuum_at: Option<DateTime<Utc>>,
+}
+
+/// A query as `pg_stat_statements` records it: its values replaced by
+/// placeholders, so it holds no user data.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SlowQueryDto {
+    pub query: String,
+    pub calls: i64,
+    pub mean_ms: f64,
+    pub total_ms: f64,
+    pub rows: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DatabaseBackupDto {
+    pub name: String,
+    /// The encrypted dump's size.
+    pub size_bytes: i64,
+    pub completed_at: DateTime<Utc>,
+}

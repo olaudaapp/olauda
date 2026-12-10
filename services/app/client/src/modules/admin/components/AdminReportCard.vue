@@ -1,21 +1,50 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Trash2 } from '@lucide/vue';
+import { Ban, Check, Trash2 } from '@lucide/vue';
 import TaskPreview from '@/modules/tasks/components/TaskPreview.vue';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
+import { formatPercent } from '@/modules/admin/utils/metricFormat';
 import type { AdminReport } from '@/modules/admin/types';
 
-defineProps<{
+const props = defineProps<{
   report: AdminReport;
+  /** A decision on it is on its way. */
+  deciding?: boolean;
 }>();
 
 const emit = defineEmits<{
-  (e: 'delete', id: string): void;
+  (e: 'dismiss' | 'delete-content' | 'ban-author', report: AdminReport): void;
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
   useAdminFormat();
+
+// A dismissed report is settled: its content stays. An upheld one can still
+// be followed by the other action.
+const canDeleteContent = computed(
+  () => props.report.status !== 'dismissed' && !props.report.contentDeleted,
+);
+const canBanAuthor = computed(
+  () =>
+    props.report.status !== 'dismissed' &&
+    props.report.authorStanding === 'member',
+);
+
+const decidedLine = computed(() => {
+  const { status, decidedAt, decidedByEmail } = props.report;
+  if (status === 'open' || !decidedAt) return null;
+  const date = fmtDate(decidedAt);
+  if (status === 'upheld') {
+    return decidedByEmail
+      ? t('admin.reports.upheld_by', { email: decidedByEmail, date })
+      : t('admin.reports.upheld_on', { date });
+  }
+  return decidedByEmail
+    ? t('admin.reports.dismissed_by', { email: decidedByEmail, date })
+    : t('admin.reports.dismissed_on', { date });
+});
 </script>
 
 <template>
@@ -29,35 +58,37 @@ const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
       <div
         class="text-on-ghost-muted text-base flex flex-wrap gap-x-1 items-center"
       >
-        <span v-if="report.automatic" class="text-accent font-semibold">{{
-          t('admin.reports.automatic')
-        }}</span>
-        <span v-if="report.automatic && report.contentDeleted">·</span>
-        <span v-if="report.contentDeleted" class="text-danger font-bold">{{
-          t('admin.reports.deleted')
-        }}</span>
-        <template v-if="report.reportType === 'media'">
-          <span v-if="report.automatic || report.contentDeleted">·</span>
-          <span>{{ t('admin.reports.media') }}</span>
-          <template v-if="report.creatorEmail">
+        <template v-if="report.automatic">
+          <span class="text-accent font-semibold">{{
+            t('admin.reports.automatic')
+          }}</span>
+          <template v-if="report.screeningScore != null">
             <span>·</span>
-            <span>{{ report.creatorEmail }}</span>
+            <span>{{
+              t('admin.reports.score', {
+                score: formatPercent(report.screeningScore * 100, locale),
+              })
+            }}</span>
           </template>
+          <span>·</span>
+        </template>
+        <template v-if="report.contentDeleted">
+          <span class="text-danger font-bold">{{
+            t('admin.reports.deleted')
+          }}</span>
+          <span>·</span>
+        </template>
+        <template v-if="report.reportType === 'media'">
+          <span>{{ t('admin.reports.media') }}</span>
         </template>
         <template v-else-if="report.reportType === 'note'">
-          <span v-if="report.automatic || report.contentDeleted">·</span>
           <span>{{ t('admin.reports.note') }}</span>
           <span>·</span>
           <span>{{
             getSubjectName(report.itemSubject, report.itemCourse)
           }}</span>
-          <template v-if="report.creatorEmail">
-            <span>·</span>
-            <span>{{ report.creatorEmail }}</span>
-          </template>
         </template>
-        <template v-else-if="report.itemCategory">
-          <span v-if="report.automatic || report.contentDeleted">·</span>
+        <template v-else>
           <span>{{ getCategoryLabel(report.itemCategory) }}</span>
           <template v-if="report.itemType">
             <span>·</span>
@@ -69,10 +100,19 @@ const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
           }}</span>
           <span>·</span>
           <span>{{ fmtDate(report.itemDueDate) }}</span>
-          <template v-if="report.creatorEmail">
-            <span>·</span>
-            <span>{{ report.creatorEmail }}</span>
-          </template>
+        </template>
+        <template v-if="report.groupName">
+          <span>·</span>
+          <span>{{ report.groupName }}</span>
+        </template>
+        <template v-if="report.creatorEmail">
+          <span>·</span>
+          <span>{{ report.creatorEmail }}</span>
+          <span
+            v-if="report.authorStanding === 'banned'"
+            class="text-danger font-semibold"
+            >{{ t('admin.reports.author_banned') }}</span
+          >
         </template>
       </div>
     </template>
@@ -99,14 +139,40 @@ const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
               })
         }}
       </div>
+      <div v-if="decidedLine" class="text-sm text-on-ghost-muted">
+        {{ decidedLine }}
+      </div>
 
-      <BaseRow>
+      <BaseRow
+        v-if="report.status === 'open' || canDeleteContent || canBanAuthor"
+        class="flex-wrap"
+      >
         <BaseButton
+          v-if="canDeleteContent"
           variant="ghost"
           :icon="Trash2"
-          @click="emit('delete', report.id)"
+          :disabled="deciding"
+          @click="emit('delete-content', report)"
         >
-          {{ t('admin.reports.actions.delete') }}
+          {{ t('admin.reports.actions.delete_content') }}
+        </BaseButton>
+        <BaseButton
+          v-if="canBanAuthor"
+          variant="ghost"
+          :icon="Ban"
+          :disabled="deciding"
+          @click="emit('ban-author', report)"
+        >
+          {{ t('admin.reports.actions.ban_author') }}
+        </BaseButton>
+        <BaseButton
+          v-if="report.status === 'open'"
+          variant="ghost"
+          :icon="Check"
+          :disabled="deciding"
+          @click="emit('dismiss', report)"
+        >
+          {{ t('admin.reports.actions.dismiss') }}
         </BaseButton>
       </BaseRow>
     </footer>

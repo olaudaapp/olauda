@@ -2,7 +2,16 @@
 import { computed, markRaw } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
-import { Cpu, DoorOpen, Eraser, Mail, Megaphone } from '@lucide/vue';
+import {
+  Cpu,
+  Database,
+  DoorOpen,
+  Eraser,
+  Mail,
+  Megaphone,
+  ShieldAlert,
+  ShieldBan,
+} from '@lucide/vue';
 import AdminSectionFrame from '@/modules/admin/components/AdminSectionFrame.vue';
 import { backgroundJobsQuery } from '@/modules/admin/utils/adminQueries';
 import { countOverdueJobs } from '@/modules/admin/utils/backgroundJobs';
@@ -34,6 +43,16 @@ const groups = computed<AdminSectionGroup[]>(() => [
         count: countOverdueJobs(backgroundJobs.data.value ?? []),
         urgent: true,
       },
+      {
+        name: 'admin-databases',
+        label: t('admin.databases.title'),
+        icon: markRaw(Database),
+      },
+      {
+        name: 'admin-security',
+        label: t('admin.security.title'),
+        icon: markRaw(ShieldAlert),
+      },
     ],
   },
   {
@@ -44,6 +63,11 @@ const groups = computed<AdminSectionGroup[]>(() => [
         name: 'admin-access',
         label: t('admin.access.title'),
         icon: markRaw(DoorOpen),
+      },
+      {
+        name: 'admin-network-blocks',
+        label: t('admin.network_blocks.title'),
+        icon: markRaw(ShieldBan),
       },
       {
         name: 'admin-announcements',

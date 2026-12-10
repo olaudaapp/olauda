@@ -4813,6 +4813,37 @@
         }
       }
     },
+    "/admin/database": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "The size, load and backups of the API's database and the authorization\nserver's.",
+        "operationId": "get_databases",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabasesDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/events": {
       "get": {
         "tags": [
@@ -5660,18 +5691,44 @@
         "tags": [
           "admin"
         ],
-        "summary": "Reports, newest first, each with a snapshot of the reported task.",
+        "summary": "The reports of one status from members or automatic screening: open\nones oldest first, decided ones latest decision first.",
         "operationId": "get_reports",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Open until a superadmin decides: upheld when the content was deleted or\nits author banned, dismissed when it may stay.",
+              "enum": [
+                "open",
+                "upheld",
+                "dismissed"
+              ]
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Who filed a report: a member of the group, or automatic media screening.",
+              "enum": [
+                "member",
+                "automatic"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReportDto"
-                  }
+                  "$ref": "#/components/schemas/ReportPageDto"
                 }
               }
             }
@@ -5689,12 +5746,176 @@
         }
       }
     },
-    "/admin/reports/{id}": {
+    "/admin/reports/{id}/decision": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Decides a report, together with every other open report about the same\ncontent.",
+        "operationId": "decide_report",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDecisionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/security/anomalies": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Failed sign-ins of the range: totals, the networks they came from and the\naccounts they were aimed at.",
+        "operationId": "get_security_anomalies",
+        "parameters": [
+          {
+            "name": "range",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "How far back the security page looks for failed sign-ins.",
+              "enum": [
+                "24h",
+                "7d"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityAnomaliesDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/network-blocks": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "The networks blocked from signing in and up now, newest first.",
+        "operationId": "list_network_blocks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NetworkBlockDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Blocks a network from signing in and up, or renews its block.",
+        "operationId": "block_network",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockNetworkDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkBlockDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/network-blocks/{id}": {
       "delete": {
         "tags": [
           "admin"
         ],
-        "operationId": "delete_report",
+        "operationId": "unblock_network",
         "parameters": [
           {
             "name": "id",
@@ -6641,7 +6862,8 @@
         "enum": [
           "reports",
           "users",
-          "groups"
+          "groups",
+          "networkBlocks"
         ]
       },
       "AdminUserDto": {
@@ -6851,6 +7073,16 @@
           }
         }
       },
+      "AuthorStanding": {
+        "type": "string",
+        "description": "Where the author of reported content stands, so only an author who can\nstill be banned is offered for it.",
+        "enum": [
+          "unknown",
+          "member",
+          "banned",
+          "superadmin"
+        ]
+      },
       "BackgroundJobDto": {
         "type": "object",
         "description": "A scheduled background job (a pg_cron cleanup, the asset sweep or the backup), named as\nscheduled, with the rows it should already have removed. Anything above zero means it is\nnot running.",
@@ -6886,6 +7118,33 @@
           "bannedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "BlockDuration": {
+        "type": "string",
+        "description": "How long a network stays blocked.",
+        "enum": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "permanent"
+        ]
+      },
+      "BlockNetworkDto": {
+        "type": "object",
+        "required": [
+          "network",
+          "duration"
+        ],
+        "properties": {
+          "network": {
+            "type": "string",
+            "description": "An address or a network in CIDR notation, such as `203.0.113.0/24`."
+          },
+          "duration": {
+            "$ref": "#/components/schemas/BlockDuration"
           }
         }
       },
@@ -7029,6 +7288,32 @@
             "items": {
               "$ref": "#/components/schemas/ConnectedAgentDto"
             }
+          }
+        }
+      },
+      "ConnectionPoolDto": {
+        "type": "object",
+        "required": [
+          "size",
+          "idle",
+          "max"
+        ],
+        "properties": {
+          "size": {
+            "type": "integer",
+            "format": "u-int32",
+            "description": "Open connections, idle ones included.",
+            "minimum": 0
+          },
+          "idle": {
+            "type": "integer",
+            "format": "u-int32",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "format": "u-int32",
+            "minimum": 0
           }
         }
       },
@@ -7507,6 +7792,115 @@
         "format": "binary",
         "description": "The ZIP the export downloads as."
       },
+      "DatabaseBackupDto": {
+        "type": "object",
+        "required": [
+          "name",
+          "sizeBytes",
+          "completedAt"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The encrypted dump's size."
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DatabaseStatsDto": {
+        "type": "object",
+        "description": "A database's size, load and backups, for the superadmins' database page.",
+        "required": [
+          "sizeBytes",
+          "connections",
+          "maxConnections",
+          "pool",
+          "tables",
+          "backups"
+        ],
+        "properties": {
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "growthBytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "How much the tables grew over the last seven days, by their daily\nrecord; unset until a week is recorded."
+          },
+          "connections": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Client connections to the database server, of every database on it."
+          },
+          "maxConnections": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pool": {
+            "$ref": "#/components/schemas/ConnectionPoolDto",
+            "description": "The service's own connections to the database."
+          },
+          "cacheHitRatio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "The share of reads served from memory since the statistics were reset."
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableStatsDto"
+            },
+            "description": "The largest tables, largest first."
+          },
+          "slowQueries": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SlowQueryDto"
+            },
+            "description": "The slowest queries on average, slowest first; unset while\n`pg_stat_statements` is not loaded."
+          },
+          "backups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DatabaseBackupDto"
+            },
+            "description": "The latest backups, newest first."
+          }
+        }
+      },
+      "DatabasesDto": {
+        "type": "object",
+        "description": "The API's database and the authorization server's.",
+        "required": [
+          "app",
+          "auth"
+        ],
+        "properties": {
+          "app": {
+            "$ref": "#/components/schemas/DatabaseStatsDto"
+          },
+          "auth": {
+            "$ref": "#/components/schemas/DatabaseStatsDto"
+          }
+        }
+      },
       "DetectedHolidayRegionDto": {
         "type": "object",
         "description": "The holiday region inferred from the caller's location; `None` when\nGeoIP is unavailable or the country is not in OpenHolidays.",
@@ -7850,7 +8244,9 @@
           "HOLIDAYS_UNREACHABLE",
           "GEMINI_NOT_CONFIGURED",
           "GEMINI_UNREACHABLE",
-          "CLIENT_OUTDATED"
+          "CLIENT_OUTDATED",
+          "NETWORK_BLOCKED",
+          "OWN_NETWORK"
         ]
       },
       "Event": {
@@ -9551,6 +9947,44 @@
           }
         }
       },
+      "NetworkBlockDto": {
+        "type": "object",
+        "description": "A network superadmins blocked from signing in and up.",
+        "required": [
+          "id",
+          "network",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "network": {
+            "type": "string",
+            "description": "In CIDR notation, such as `203.0.113.0/24`."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Unset for a block that holds until it is lifted."
+          },
+          "createdByEmail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The superadmin who blocked it, while the account exists."
+          }
+        }
+      },
       "NoteDto": {
         "type": "object",
         "required": [
@@ -10121,6 +10555,26 @@
           }
         }
       },
+      "ReportAction": {
+        "type": "string",
+        "description": "What a superadmin does about a report. Deleting the content and banning\nits author both uphold it, and either can follow the other.",
+        "enum": [
+          "dismiss",
+          "deleteContent",
+          "banAuthor"
+        ]
+      },
+      "ReportDecisionDto": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ReportAction"
+          }
+        }
+      },
       "ReportDto": {
         "allOf": [
           {
@@ -10133,6 +10587,8 @@
               "reportType",
               "automatic",
               "reportedAt",
+              "status",
+              "authorStanding",
               "itemAttachments",
               "contentDeleted"
             ],
@@ -10142,11 +10598,19 @@
                 "format": "uuid"
               },
               "reportType": {
-                "type": "string"
+                "$ref": "#/components/schemas/ReportType"
               },
               "automatic": {
                 "type": "boolean",
                 "description": "Filed by automated media screening rather than a member."
+              },
+              "screeningScore": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "format": "float",
+                "description": "How likely automatic screening found the file to break the content\npolicy, from 0 to 1. Automatic reports only."
               },
               "reason": {
                 "type": [
@@ -10171,16 +10635,50 @@
                 "type": "string",
                 "format": "date-time"
               },
+              "status": {
+                "$ref": "#/components/schemas/ReportStatus"
+              },
+              "decidedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "decidedByEmail": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The superadmin who decided, while their account exists."
+              },
+              "authorId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "authorStanding": {
+                "$ref": "#/components/schemas/AuthorStanding"
+              },
+              "groupName": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The group the content belongs to, while it exists."
+              },
               "itemAttachments": {
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/FileDto"
                 },
-                "description": "The task's files when it was reported, in their order."
+                "description": "The content's files when it was reported, in their order. They are\nkept only while the report is open."
               },
               "contentDeleted": {
                 "type": "boolean",
-                "description": "The reported task no longer exists; only its snapshot is left."
+                "description": "The reported content no longer exists; only its snapshot is left."
               }
             }
           }
@@ -10222,9 +10720,47 @@
           }
         }
       },
+      "ReportPageDto": {
+        "type": "object",
+        "description": "The reports of one status and source, at most a page of them, with how\nmany there are in all.",
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportDto"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ReportStatus": {
+        "type": "string",
+        "description": "Open until a superadmin decides: upheld when the content was deleted or\nits author banned, dismissed when it may stay.",
+        "enum": [
+          "open",
+          "upheld",
+          "dismissed"
+        ]
+      },
+      "ReportType": {
+        "type": "string",
+        "description": "What was reported: a task, a note, or a file automatic screening flagged.",
+        "enum": [
+          "task",
+          "note",
+          "media"
+        ]
+      },
       "ReportedTaskDto": {
         "type": "object",
-        "description": "The reported task or note as it was when reported, so the report still\nshows it after it is gone. A note's text is in `item_description`. Snapshots taken by earlier versions lack some\nfields, which is why most of them may be missing. Its files are kept\napart, in `report_attachments`, until the report is dealt with.",
+        "description": "The reported task or note as it was when reported, so the report still\nshows it after it is gone. A note's text is in `item_description`. Snapshots taken by earlier versions lack some\nfields, which is why most of them may be missing. Its files are kept\napart, in `report_attachments`, until the report is decided.",
         "required": [
           "itemId"
         ],
@@ -10699,6 +11235,58 @@
           }
         }
       },
+      "SecurityAnomaliesDto": {
+        "type": "object",
+        "description": "Failed sign-ins over a recent window: how many there were, the networks\nthey came from and the accounts they were aimed at.",
+        "required": [
+          "since",
+          "failedSignIns",
+          "failedSecondFactors",
+          "lockouts",
+          "stolenSessions",
+          "networks",
+          "accounts"
+        ],
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failedSignIns": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Wrong passwords and attempts for addresses no account has."
+          },
+          "failedSecondFactors": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lockouts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Locks of password sign-in, second factors and reauthentication."
+          },
+          "stolenSessions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sessions ended because a spent refresh token came back."
+          },
+          "networks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuspiciousNetworkDto"
+            },
+            "description": "The networks with the most failures, most first."
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetedAccountDto"
+            },
+            "description": "The accounts with the most failures, most first."
+          }
+        }
+      },
       "ServerCapabilities": {
         "type": "object",
         "required": [
@@ -10879,6 +11467,38 @@
           }
         }
       },
+      "SlowQueryDto": {
+        "type": "object",
+        "description": "A query as `pg_stat_statements` records it: its values replaced by\nplaceholders, so it holds no user data.",
+        "required": [
+          "query",
+          "calls",
+          "meanMs",
+          "totalMs",
+          "rows"
+        ],
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "calls": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "meanMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "SolutionLength": {
         "type": "string",
         "description": "How long a member wants generated solutions to be. An assignment keeps one\nshared solution per length; the names are stored in the member's\npreferences and in `item_solutions.length`, so they must not change.",
@@ -10982,7 +11602,8 @@
           "newUsersThisWeek",
           "groupCount",
           "newGroupsThisWeek",
-          "reportCount"
+          "reportCount",
+          "mediaReviewCount"
         ],
         "properties": {
           "userCount": {
@@ -11007,7 +11628,13 @@
           },
           "reportCount": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "description": "Open reports filed by members."
+          },
+          "mediaReviewCount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Files automatic screening flagged that wait for a decision."
           }
         }
       },
@@ -11152,6 +11779,59 @@
           }
         }
       },
+      "SuspiciousNetworkDto": {
+        "type": "object",
+        "description": "A network failed sign-ins came from: an IPv4 address or an IPv6 /64, as\nrate limits count clients.",
+        "required": [
+          "network",
+          "failures",
+          "unknownAccounts",
+          "accounts",
+          "successes",
+          "lastSeenAt",
+          "blocked"
+        ],
+        "properties": {
+          "network": {
+            "type": "string",
+            "description": "In CIDR notation, such as `203.0.113.7/32`."
+          },
+          "failures": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unknownAccounts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Failures for addresses no account has: one network trying many of\nthem is the mark of credential stuffing."
+          },
+          "accounts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The distinct known accounts it failed at."
+          },
+          "successes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sign-ins that succeeded from it, such as from a school's shared\naddress."
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where the GeoIP service places it, when it knows."
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "A block holds for it now."
+          }
+        }
+      },
       "SystemAnnouncementDto": {
         "type": "object",
         "description": "A running announcement a user has yet to read.",
@@ -11184,6 +11864,100 @@
           "scheduled",
           "active"
         ]
+      },
+      "TableStatsDto": {
+        "type": "object",
+        "required": [
+          "name",
+          "totalBytes",
+          "tableBytes",
+          "indexBytes",
+          "liveRows",
+          "deadRows"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "totalBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The table with its indexes and TOAST data."
+          },
+          "tableBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "indexBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "liveRows": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimates, as of the last vacuum or analyze."
+          },
+          "deadRows": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "growthBytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Over the last seven days; unset until a week is recorded."
+          },
+          "lastVacuumAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "TargetedAccountDto": {
+        "type": "object",
+        "description": "An account failed sign-ins were aimed at.",
+        "required": [
+          "userId",
+          "failures",
+          "addresses",
+          "lockouts",
+          "lastSeenAt"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "While the account exists."
+          },
+          "failures": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "addresses": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The distinct addresses the failures came from."
+          },
+          "lockouts": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "TaskAttachmentQuotaDto": {
         "allOf": [

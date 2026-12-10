@@ -8,7 +8,7 @@ is in [`deploy/README.md`](../../../deploy/README.md).
 
 | Image | Source | Contents |
 |---|---|---|
-| `ghcr.io/jacullmann/olauda-auth-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron loaded for the `postgres` database |
+| `ghcr.io/jacullmann/olauda-auth-db` | `Dockerfile` | `postgres:18` with `postgresql-18-cron`, started with pg_cron (for the `postgres` database) and pg_stat_statements loaded |
 | `ghcr.io/jacullmann/olauda-auth-db-backup` | `backup/` | `pg_dump` and `pg_restore` of the same major version, rclone and `backup.sh` |
 
 Both are built by `.github/workflows/deploy-auth-db.yaml`. The image and the
@@ -27,6 +27,7 @@ pg_cron, such as one for local development, gets none.
 |---|---|---|
 | `cleanup-auth-state` | `cleanup_expired_auth_state()` | expired sessions, sign-ins, codes, challenges and pending steps |
 | `cleanup-security-events` | `cleanup_old_security_events()` | security events older than their retention |
+| `record-table-sizes` | `record_table_sizes()` | nothing: records each table's size of the day, keeps 28 days (`migrations/0012_database_stats.sql`) |
 
 `job_backlog()` (`migrations/0002_job_backlog.sql`) counts what each job
 should already have removed; the API shows it in the superadmin overview

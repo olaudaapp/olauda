@@ -228,26 +228,49 @@
   },
   "reports": {
     "title": "Bildirimler",
-    "empty": "Bildirim yok.",
+    "empty": {
+      "open": "Açık bildirim yok.",
+      "upheld": "Onaylanan bildirim yok.",
+      "dismissed": "Reddedilen bildirim yok."
+    },
     "reason": "Neden",
     "from": "Gönderen: {email} · {date}",
     "actions": {
-      "delete": "Bildirimi sil"
+      "dismiss": "Reddet",
+      "delete_content": "İçeriği sil",
+      "ban_author": "Yazarı yasakla"
     },
     "deleted": "İçerik silindi",
     "note": "Not",
-    "confirm_delete": {
-      "title": "Bildirim silinsin mi?",
-      "description": "Bildirim kalıcı olarak silinir."
-    },
     "errors": {
       "load": "Bildirimler yüklenemedi.",
-      "delete": "Bildirim silinemedi."
+      "dismiss": "Bildirim reddedilemedi.",
+      "delete_content": "İçerik silinemedi.",
+      "ban_author": "Yazar yasaklanamadı."
     },
     "description": "Bildirilen içerikleri incele",
     "automatic": "Otomatik",
     "automatic_from": "Otomatik bildirim · {date}",
-    "media": "Yüklenen dosya"
+    "media": "Yüklenen dosya",
+    "statuses": {
+      "open": "Açık",
+      "upheld": "Onaylandı",
+      "dismissed": "Reddedildi"
+    },
+    "score": "{score} risk",
+    "author_banned": "Yasaklı",
+    "upheld_by": "{email} onayladı · {date}",
+    "upheld_on": "Onaylandı · {date}",
+    "dismissed_by": "{email} reddetti · {date}",
+    "dismissed_on": "Reddedildi · {date}",
+    "confirm_delete_content": {
+      "title": "İçerik silinsin mi?",
+      "description": "Görev, not veya dosya grubundan kalıcı olarak silinir."
+    },
+    "confirm_ban_author": {
+      "title": "Yazar yasaklansın mı?",
+      "description": "{email} hesabının tüm cihazlarda oturumu kapatılır ve artık oturum açamaz."
+    }
   },
   "log": {
     "title": "Günlük",
@@ -540,7 +563,12 @@
         "announcement_created": "Yönetici: duyuru oluşturuldu",
         "announcement_updated": "Yönetici: duyuru düzenlendi",
         "announcement_deleted": "Yönetici: duyuru silindi",
-        "report_deleted": "Yönetici: bildirim silindi"
+        "report_deleted": "Yönetici: bildirim silindi",
+        "report_dismissed": "Yönetici: bildirim reddedildi",
+        "report_upheld": "Yönetici: bildirim onaylandı",
+        "content_deleted": "Yönetici: bildirilen içerik silindi",
+        "network_blocked": "Yönetici: ağ engellendi",
+        "network_unblocked": "Yönetici: ağ engeli kaldırıldı"
       }
     },
     "errors": {
@@ -658,6 +686,10 @@
       "auth-event-consumer": {
         "label": "Oturum açma olayları",
         "rule": "Saniyeler içinde API tarafından uygulanır"
+      },
+      "cleanup-decided-reports": {
+        "label": "Bildirimler",
+        "rule": "Karardan 90 gün sonra"
       }
     },
     "errors": {
@@ -769,5 +801,151 @@
   },
   "errors": {
     "load_stats": "İstatistikler yüklenemedi."
+  },
+  "media_review": {
+    "title": "Dosya incelemesi",
+    "description": "Otomatik incelemenin işaretlediği dosyalar",
+    "empty": "İncelenecek dosya yok.",
+    "remaining": "{count} dosya kaldı | {count} dosya kaldı",
+    "uploaded_by": "{email} yükledi · {date}",
+    "uploaded_on": "Yüklendi · {date}",
+    "file_gone": "Dosya artık yok.",
+    "actions": {
+      "keep": "Tut",
+      "delete": "Sil",
+      "show_file": "Dosyayı göster"
+    }
+  },
+  "security": {
+    "title": "Oturum açma güvenliği",
+    "description": "Başarısız oturum açmalar, geldikleri ağlar ve hedef aldıkları hesaplar",
+    "totals": {
+      "failed_sign_ins": "Başarısız oturum açmalar",
+      "failed_second_factors": "Yanlış ikinci faktörler",
+      "lockouts": "Kilitlenmeler",
+      "stolen_sessions": "Çalınan oturumlar"
+    },
+    "columns": {
+      "failures": "Başarısız denemeler",
+      "last_seen": "Son deneme"
+    },
+    "networks": {
+      "title": "Ağlar",
+      "description": "Bir ağdan gelen çok sayıda bilinmeyen adres credential stuffing’e işaret eder. Aynı ağdan başarılı oturum açmalar, örneğin bir okulunki gibi ortak bir bağlantıyı gösterir.",
+      "empty": "Bu dönemde başarısız oturum açma yok.",
+      "blocked": "Engellendi",
+      "columns": {
+        "unknown_accounts": "Bilinmeyen adresler",
+        "accounts": "Hesaplar",
+        "successes": "Başarılı"
+      }
+    },
+    "accounts": {
+      "title": "Hedef alınan hesaplar",
+      "empty": "Bu dönemde hiçbir hesapta başarısız oturum açma olmadı.",
+      "deleted": "Silinmiş hesap",
+      "columns": {
+        "account": "Hesap",
+        "addresses": "Adresler",
+        "lockouts": "Kilitlenmeler"
+      }
+    },
+    "errors": {
+      "load": "Oturum açma güvenliği yüklenemedi."
+    }
+  },
+  "network_blocks": {
+    "title": "Ağ engelleri",
+    "description": "Engellenen ağlardan kimse oturum açamaz veya kaydolamaz. Oturumu açık olanlar açık kalır.",
+    "empty": "Ağ engeli yok",
+    "until_lifted": "Engel kaldırılana kadar",
+    "columns": {
+      "network": "Ağ",
+      "created": "Engellenme tarihi",
+      "expires": "Bitiş",
+      "created_by": "Engelleyen"
+    },
+    "fields": {
+      "network": {
+        "label": "Adres veya ağ",
+        "placeholder": "203.0.113.0/24"
+      },
+      "duration": "Süre"
+    },
+    "options": {
+      "hour": "1 saat",
+      "day": "1 gün",
+      "week": "1 hafta",
+      "month": "30 gün",
+      "permanent": "Engel kaldırılana kadar"
+    },
+    "actions": {
+      "block": "Ağı engelle",
+      "unblock": "Engeli kaldır"
+    },
+    "confirm_unblock": {
+      "title": "Ağın engeli kaldırılsın mı?",
+      "description": "{network} üzerinden yeniden oturum açılabilir ve kaydolunabilir."
+    },
+    "errors": {
+      "load": "Ağ engelleri yüklenemedi.",
+      "block": "Ağ engellenemedi.",
+      "unblock": "Ağın engeli kaldırılamadı.",
+      "own_network": "Bu ağdan oturum açmışsın. Engellersen kendini dışarıda bırakırsın.",
+      "network_invalid": "Bir IP adresi veya 203.0.113.0/24 gibi bir ağ gir.",
+      "network_too_wide": "Daha dar bir ağ gir: IPv4’te en az /16, IPv6’da en az /32."
+    }
+  },
+  "databases": {
+    "title": "Veritabanları",
+    "description": "Veritabanlarının boyutu, büyümesi, bağlantıları, en yavaş sorguları ve yedekleri",
+    "names": {
+      "app": "API",
+      "auth": "Yetkilendirme sunucusu"
+    },
+    "figures": {
+      "size": "Boyut",
+      "growth": "7 günde {change}",
+      "connections": "Bağlantılar",
+      "pool": "Kullanılan havuz",
+      "cache_hits": "Önbellek isabetleri",
+      "of": "{value} / {limit}",
+      "idle": "{count} boşta | {count} boşta"
+    },
+    "columns": {
+      "growth": "7 gün"
+    },
+    "tables": {
+      "title": "En büyük tablolar",
+      "columns": {
+        "name": "Tablo",
+        "total": "Toplam",
+        "data": "Veri",
+        "indexes": "Dizinler",
+        "rows": "Satırlar",
+        "dead_rows": "Ölü satırlar",
+        "vacuumed": "Son vacuum"
+      }
+    },
+    "queries": {
+      "title": "En yavaş sorgular",
+      "empty": "Henüz hiçbir sorgu yeterince sık çalışmadı.",
+      "unavailable": "pg_stat_statements yüklü değil. Sorguların kaydedilmesi için veritabanını yeniden dağıt.",
+      "columns": {
+        "query": "Sorgu",
+        "mean": "Ortalama",
+        "total": "Toplam süre",
+        "calls": "Çalışma sayısı",
+        "rows": "Satırlar"
+      }
+    },
+    "backups": {
+      "title": "Yedekler",
+      "missing": "Henüz kaydedilmiş yedek yok.",
+      "overdue": "Son yedek bir günden eski."
+    },
+    "errors": {
+      "load": "Veritabanları yüklenemedi."
+    }
   }
 }

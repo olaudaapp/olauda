@@ -13,6 +13,7 @@ use crate::common::{
     pagination::{Limit, Offset, SortOrder},
     role::MemberRole,
 };
+use crate::identity::service_api::DatabaseStatsDto;
 use crate::user::user_agent::{BrowserKind, ClientPlatform, DeviceKind};
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -153,7 +154,10 @@ pub struct StatsDto {
     pub new_users_this_week: i64,
     pub group_count: i64,
     pub new_groups_this_week: i64,
+    /// Open reports filed by members.
     pub report_count: i64,
+    /// Files automatic screening flagged that wait for a decision.
+    pub media_review_count: i64,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -518,4 +522,69 @@ mod tests {
         assert_eq!(parse("30d"), None);
         assert_eq!(parse("90d"), None);
     }
+}
+
+/// How far back the security page looks for failed sign-ins.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ToSchema)]
+pub enum AnomalyRange {
+    #[serde(rename = "24h")]
+    Day,
+    #[serde(rename = "7d")]
+    Week,
+}
+
+impl AnomalyRange {
+    pub const fn hours(self) -> i32 {
+        match self {
+            Self::Day => 24,
+            Self::Week => 7 * 24,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct AnomaliesQuery {
+    #[param(inline)]
+    pub range: AnomalyRange,
+}
+
+/// How long a network stays blocked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum BlockDuration {
+    Hour,
+    Day,
+    Week,
+    Month,
+    /// Until a superadmin lifts it.
+    Permanent,
+}
+
+impl BlockDuration {
+    pub fn length(self) -> Option<chrono::TimeDelta> {
+        match self {
+            Self::Hour => Some(chrono::TimeDelta::hours(1)),
+            Self::Day => Some(chrono::TimeDelta::days(1)),
+            Self::Week => Some(chrono::TimeDelta::weeks(1)),
+            Self::Month => Some(chrono::TimeDelta::days(30)),
+            Self::Permanent => None,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct BlockNetworkDto {
+    /// An address or a network in CIDR notation, such as `203.0.113.0/24`.
+    pub network: String,
+    pub duration: BlockDuration,
+}
+
+/// The API's database and the authorization server's.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DatabasesDto {
+    pub app: DatabaseStatsDto,
+    pub auth: DatabaseStatsDto,
 }

@@ -1,12 +1,20 @@
-use super::dto::{ReportDto, ReportedTaskDto};
+use super::{
+    content,
+    dto::{
+        AuthorStanding, ReportAction, ReportDto, ReportPageDto, ReportSource, ReportStatus,
+        ReportType, ReportedTaskDto,
+    },
+};
 use crate::{
     assets::{dto::FileDto, stored_file},
+    common::role::Role,
     common::{client::ClientInfo, cloudinary::Cloudinary, text::DisplayText, wakeup::Wakeup},
     error::{AppError, AppResult},
     items::category::{ItemCategory, ItemType},
     realtime::event::{AdminTopic, Notice, publish},
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
+    super_admin::service::SuperAdminService,
 };
 use serde_json::json;
 use sqlx::{PgConnection, PgPool, types::Json};
@@ -15,21 +23,29 @@ use uuid::Uuid;
 
 pub const REASON_MAX_CHARS: usize = 5000;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ReportType {
-    Task,
-    Note,
-    Media,
+/// The most reports one list shows; superadmins decide the oldest first, so
+/// the rest come into view as those are decided.
+const PAGE_SIZE: i64 = 100;
+
+/// A new report and the content it is about.
+struct NewReport<'a> {
+    report_type: ReportType,
+    automatic: bool,
+    reason: Option<&'a str>,
+    reporter_id: Option<Uuid>,
+    reporter_email: Option<&'a str>,
+    author_id: Option<Uuid>,
+    screening_score: Option<f32>,
+    details: ReportedTaskDto,
 }
 
-impl ReportType {
-    fn as_str(self) -> &'static str {
-        match self {
-            ReportType::Task => "task",
-            ReportType::Note => "note",
-            ReportType::Media => "media",
-        }
-    }
+/// The open reports about one piece of content, which a decision settles
+/// together.
+struct ReportedContent {
+    report_type: ReportType,
+    content_id: Uuid,
+    author_id: Option<Uuid>,
+    status: ReportStatus,
 }
 
 pub struct ReportsService {
@@ -60,7 +76,7 @@ impl ReportsService {
                       COALESCE(s.name, i.custom_subject) AS "subject_name!", c.name AS "course_name?",
                       COALESCE(i.description, '') AS "description!", i.due_date,
                       COALESCE(i.editor_note, '') AS "editor_note!", i.tenant_id,
-                      u.email AS "creator_email?: String"
+                      i.created_by AS "creator_id?", u.email AS "creator_email?: String"
                FROM items i
                LEFT JOIN subjects s ON s.id = i.subject_id
                LEFT JOIN courses c ON c.id = i.course_id
@@ -73,37 +89,43 @@ impl ReportsService {
         .await?
         .ok_or_else(|| AppError::not_found("Item not found."))?;
 
-        // A snapshot, so the report still shows what was reported after the
-        // task is gone.
-        let details = ReportedTaskDto {
-            item_id: item.id,
-            item_title: item.title,
-            item_category: Some(item.category),
-            item_type: item.r#type,
-            item_subject: item.subject_name,
-            item_course: item.course_name,
-            item_description: item.description,
-            item_due_date: Some(item.due_date),
-            item_editor_note: item.editor_note,
-            item_tenant_id: Some(item.tenant_id),
-            creator_email: item.creator_email,
-        };
-
         let mut tx = self.db.begin().await?;
 
+        if Self::already_reported(&mut tx, ReportType::Task, item.id, reporter_id).await? {
+            return Ok(());
+        }
+
+        // A snapshot, so the report still shows what was reported after the
+        // task is gone.
         let report_id = Self::insert(
             &mut tx,
-            ReportType::Task,
-            false,
-            reason.map(DisplayText::as_str),
-            Some(reporter_id),
-            Some(reporter_email),
-            details,
+            NewReport {
+                report_type: ReportType::Task,
+                automatic: false,
+                reason: reason.map(DisplayText::as_str),
+                reporter_id: Some(reporter_id),
+                reporter_email: Some(reporter_email),
+                author_id: item.creator_id,
+                screening_score: None,
+                details: ReportedTaskDto {
+                    item_id: item.id,
+                    item_title: item.title,
+                    item_category: Some(item.category),
+                    item_type: item.r#type,
+                    item_subject: item.subject_name,
+                    item_course: item.course_name,
+                    item_description: item.description,
+                    item_due_date: Some(item.due_date),
+                    item_editor_note: item.editor_note,
+                    item_tenant_id: Some(item.tenant_id),
+                    creator_email: item.creator_email,
+                },
+            },
         )
         .await?;
 
-        // The files stay until the report is dealt with, even if the task
-        // goes first.
+        // The files stay until the report is decided, even if the task goes
+        // first.
         sqlx::query!(
             r#"INSERT INTO report_attachments (report_id, asset_id, position)
                SELECT $1, asset_id,
@@ -142,7 +164,7 @@ impl ReportsService {
         let note = sqlx::query!(
             r#"SELECT n.id, n.title, COALESCE(s.name, n.custom_subject) AS "subject_name!",
                       c.name AS "course_name?", n.content, n.tenant_id,
-                      u.email AS "creator_email?: String"
+                      n.created_by AS "creator_id?", u.email AS "creator_email?: String"
                FROM notes n
                LEFT JOIN subjects s ON s.id = n.subject_id
                LEFT JOIN courses c ON c.id = n.course_id
@@ -155,35 +177,41 @@ impl ReportsService {
         .await?
         .ok_or_else(|| AppError::not_found("Note not found."))?;
 
-        let details = ReportedTaskDto {
-            item_id: note.id,
-            item_title: note.title,
-            item_category: None,
-            item_type: None,
-            item_subject: note.subject_name,
-            item_course: note.course_name,
-            item_description: note.content,
-            item_due_date: None,
-            item_editor_note: String::new(),
-            item_tenant_id: Some(note.tenant_id),
-            creator_email: note.creator_email,
-        };
-
         let mut tx = self.db.begin().await?;
+
+        if Self::already_reported(&mut tx, ReportType::Note, note.id, reporter_id).await? {
+            return Ok(());
+        }
 
         let report_id = Self::insert(
             &mut tx,
-            ReportType::Note,
-            false,
-            reason.map(DisplayText::as_str),
-            Some(reporter_id),
-            Some(reporter_email),
-            details,
+            NewReport {
+                report_type: ReportType::Note,
+                automatic: false,
+                reason: reason.map(DisplayText::as_str),
+                reporter_id: Some(reporter_id),
+                reporter_email: Some(reporter_email),
+                author_id: note.creator_id,
+                screening_score: None,
+                details: ReportedTaskDto {
+                    item_id: note.id,
+                    item_title: note.title,
+                    item_category: None,
+                    item_type: None,
+                    item_subject: note.subject_name,
+                    item_course: note.course_name,
+                    item_description: note.content,
+                    item_due_date: None,
+                    item_editor_note: String::new(),
+                    item_tenant_id: Some(note.tenant_id),
+                    creator_email: note.creator_email,
+                },
+            },
         )
         .await?;
 
-        // The files stay until the report is dealt with, even if the note
-        // goes first.
+        // The files stay until the report is decided, even if the note goes
+        // first.
         sqlx::query!(
             r#"INSERT INTO report_attachments (report_id, asset_id, position)
                SELECT $1, asset_id,
@@ -209,8 +237,8 @@ impl ReportsService {
         Ok(())
     }
 
-    /// Files an automatic moderation report for an uploaded asset that scored
-    /// in the borderline policy range. Pins the asset so superadmins can
+    /// Files an automatic moderation report for an uploaded file that scored
+    /// in the borderline policy range. Pins the file so superadmins can
     /// review it even if it is never attached or is deleted first.
     pub async fn report_automatic_media(
         &self,
@@ -225,35 +253,36 @@ impl ReportsService {
                 .fetch_optional(&self.db)
                 .await?;
 
-        let details = ReportedTaskDto {
-            item_id: asset_id,
-            item_title: file_name.unwrap_or_default().to_owned(),
-            item_category: None,
-            item_type: None,
-            item_subject: String::new(),
-            item_course: None,
-            item_description: String::new(),
-            item_due_date: None,
-            item_editor_note: String::new(),
-            item_tenant_id: tenant_id,
-            creator_email,
-        };
-
-        let reason = format!(
-            "Automatic media review flagged this upload ({:.0}% policy risk).",
-            (policy_probability.clamp(0.0, 1.0)) * 100.0
-        );
-
         let mut tx = self.db.begin().await?;
 
         let report_id = Self::insert(
             &mut tx,
-            ReportType::Media,
-            true,
-            Some(&reason),
-            None,
-            None,
-            details,
+            NewReport {
+                report_type: ReportType::Media,
+                automatic: true,
+                reason: None,
+                reporter_id: None,
+                reporter_email: None,
+                author_id: Some(uploader_id),
+                #[expect(
+                    clippy::cast_possible_truncation,
+                    reason = "a probability needs no more than single precision"
+                )]
+                screening_score: Some(policy_probability.clamp(0.0, 1.0) as f32),
+                details: ReportedTaskDto {
+                    item_id: asset_id,
+                    item_title: file_name.unwrap_or_default().to_owned(),
+                    item_category: None,
+                    item_type: None,
+                    item_subject: String::new(),
+                    item_course: None,
+                    item_description: String::new(),
+                    item_due_date: None,
+                    item_editor_note: String::new(),
+                    item_tenant_id: tenant_id,
+                    creator_email,
+                },
+            },
         )
         .await?;
 
@@ -272,24 +301,58 @@ impl ReportsService {
         Ok(())
     }
 
-    pub async fn list(&self) -> AppResult<Vec<ReportDto>> {
+    /// Open reports oldest first, so the longest waiting is decided first;
+    /// decided ones latest decision first.
+    pub async fn list(
+        &self,
+        status: ReportStatus,
+        source: ReportSource,
+    ) -> AppResult<ReportPageDto> {
         let mut conn = self.db.acquire().await?;
         let rows = sqlx::query!(
-            r#"SELECT r.id, r.report_type, r.automatic, r.reason, r.reporter_id AS "reported_by", r.reporter_email,
-                      r.reported_at, r.details AS "task: Json<ReportedTaskDto>",
+            r#"SELECT r.id, r.report_type AS "report_type: ReportType", r.automatic,
+                      r.screening_score, r.reason, r.reporter_id AS "reported_by",
+                      r.reporter_email, r.reported_at, r.status AS "status: ReportStatus",
+                      r.decided_at, d.email AS "decided_by_email?", r.author_id,
+                      a.id IS NOT NULL AS "author_known!",
+                      EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = r.author_id)
+                          AS "author_banned!",
+                      EXISTS (SELECT 1 FROM user_roles ur
+                              WHERE ur.user_id = r.author_id AND ur.tenant_id IS NULL
+                                AND ur.role_id = $3) AS "author_superadmin!",
+                      g.name AS "group_name?",
+                      r.details AS "task: Json<ReportedTaskDto>",
                       CASE r.report_type
                           WHEN 'note' THEN NOT EXISTS (
                               SELECT 1 FROM notes WHERE id = (r.details->>'itemId')::uuid
                           )
+                          -- A removed file waits for the sweep, unused and
+                          -- claimed so nothing can attach it again.
                           WHEN 'media' THEN NOT EXISTS (
-                              SELECT 1 FROM assets WHERE id = (r.details->>'itemId')::uuid
+                              SELECT 1 FROM assets f
+                              WHERE f.id = (r.details->>'itemId')::uuid
+                                AND (f.claimed_at IS NULL
+                                     OR EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = f.id)
+                                     OR EXISTS (SELECT 1 FROM note_attachments WHERE asset_id = f.id)
+                                     OR EXISTS (SELECT 1 FROM groups WHERE avatar_id = f.id))
                           )
                           ELSE NOT EXISTS (
                               SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid
                           )
-                      END AS "content_deleted!"
+                      END AS "content_deleted!",
+                      count(*) OVER () AS "total!"
                FROM reports r
-               ORDER BY r.reported_at DESC"#
+               LEFT JOIN users d ON d.id = r.decided_by
+               LEFT JOIN users a ON a.id = r.author_id
+               LEFT JOIN groups g ON g.id = (r.details->>'itemTenantId')::uuid
+               WHERE r.status = $1 AND r.automatic = $2
+               ORDER BY (CASE WHEN r.status = 'open' THEN r.reported_at END) ASC,
+                        r.decided_at DESC, r.id
+               LIMIT $4"#,
+            status as ReportStatus,
+            source == ReportSource::Automatic,
+            Role::Superadmin.db_id_i32(),
+            PAGE_SIZE
         )
         .fetch_all(&mut *conn)
         .await?;
@@ -316,43 +379,88 @@ impl ReportsService {
             }
         }
 
-        Ok(rows
+        let total = rows.first().map_or(0, |r| r.total);
+        let items = rows
             .into_iter()
             .map(|r| ReportDto {
                 item_attachments: attachments.remove(&r.id).unwrap_or_default(),
                 id: r.id,
                 report_type: r.report_type,
                 automatic: r.automatic,
+                screening_score: r.screening_score,
                 reason: r.reason,
                 reported_by: r.reported_by,
                 reporter_email: r.reporter_email,
                 reported_at: r.reported_at,
+                status: r.status,
+                decided_at: r.decided_at,
+                decided_by_email: r.decided_by_email,
+                author_id: r.author_id,
+                author_standing: AuthorStanding::of(
+                    r.author_known,
+                    r.author_banned,
+                    r.author_superadmin,
+                ),
+                group_name: r.group_name,
                 task: r.task.0,
                 content_deleted: r.content_deleted,
             })
-            .collect())
+            .collect();
+
+        Ok(ReportPageDto { items, total })
     }
 
-    pub async fn delete(
+    /// Carries out a superadmin's decision on a report. It settles every open
+    /// report about the same content, since they all ask the same question.
+    pub async fn decide(
         &self,
+        state: &AppState,
         report_id: Uuid,
+        action: ReportAction,
         admin_id: Uuid,
         client: &ClientInfo,
     ) -> AppResult<()> {
+        match action {
+            ReportAction::Dismiss => self.dismiss(report_id, admin_id, client).await,
+            ReportAction::DeleteContent => self.delete_content(report_id, admin_id, client).await,
+            ReportAction::BanAuthor => {
+                let reported = Self::load(&mut *self.db.acquire().await?, report_id).await?;
+                Self::ensure_not_dismissed(&reported)?;
+                let author = reported
+                    .author_id
+                    .ok_or_else(|| AppError::bad_request("The author is unknown."))?;
+                // The ban ends the author's sessions at the authorization
+                // server, so it is committed on its own; a report left open
+                // by a failure after it is upheld on the next attempt.
+                SuperAdminService::from_state(state)
+                    .ban_user(author, admin_id, client)
+                    .await?;
+                self.uphold(report_id, admin_id, client, action).await
+            }
+        }
+    }
+
+    async fn dismiss(&self, report_id: Uuid, admin_id: Uuid, client: &ClientInfo) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
-
-        let res = sqlx::query!(r#"DELETE FROM reports WHERE id = $1"#, report_id)
-            .execute(&mut *tx)
-            .await?;
-
-        if res.rows_affected() == 0 {
-            return Err(AppError::not_found("Report not found."));
+        let reported = Self::load(&mut tx, report_id).await?;
+        match reported.status {
+            ReportStatus::Dismissed => return Ok(()),
+            ReportStatus::Upheld => {
+                return Err(AppError::bad_request("The report is already upheld."));
+            }
+            ReportStatus::Open => {}
         }
 
-        SecurityEvent::new(SecurityEventKind::AdminReportDeleted)
+        let decided = Self::settle(&mut tx, &reported, ReportStatus::Dismissed, admin_id).await?;
+
+        SecurityEvent::new(SecurityEventKind::AdminReportDismissed)
             .actor(admin_id)
             .client(client)
-            .metadata(json!({ "reportId": report_id }))
+            .metadata(json!({
+                "reportIds": decided,
+                "type": reported.report_type,
+                "contentId": reported.content_id,
+            }))
             .record(&mut *tx)
             .await?;
 
@@ -363,25 +471,182 @@ impl ReportsService {
         Ok(())
     }
 
-    async fn insert(
+    async fn delete_content(
+        &self,
+        report_id: Uuid,
+        admin_id: Uuid,
+        client: &ClientInfo,
+    ) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
+        let reported = Self::load(&mut tx, report_id).await?;
+        Self::ensure_not_dismissed(&reported)?;
+
+        let deleted = content::delete(&mut tx, reported.report_type, reported.content_id).await?;
+        let decided = Self::settle(&mut tx, &reported, ReportStatus::Upheld, admin_id).await?;
+
+        // Content that was already gone only has its reports upheld.
+        let mut notices = match deleted {
+            Some(notices) => {
+                SecurityEvent::new(SecurityEventKind::AdminContentDeleted)
+                    .user_if_known(reported.author_id)
+                    .actor(admin_id)
+                    .client(client)
+                    .metadata(json!({
+                        "reportIds": decided,
+                        "type": reported.report_type,
+                        "contentId": reported.content_id,
+                    }))
+                    .record(&mut *tx)
+                    .await?;
+                notices
+            }
+            None => Vec::new(),
+        };
+        notices.push(Notice::admin(AdminTopic::Reports));
+        publish(&mut *tx, notices).await?;
+        tx.commit().await?;
+        self.asset_sweep.wake();
+
+        Ok(())
+    }
+
+    async fn uphold(
+        &self,
+        report_id: Uuid,
+        admin_id: Uuid,
+        client: &ClientInfo,
+        action: ReportAction,
+    ) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
+        let reported = Self::load(&mut tx, report_id).await?;
+        let decided = Self::settle(&mut tx, &reported, ReportStatus::Upheld, admin_id).await?;
+
+        if !decided.is_empty() {
+            SecurityEvent::new(SecurityEventKind::AdminReportUpheld)
+                .user_if_known(reported.author_id)
+                .actor(admin_id)
+                .client(client)
+                .metadata(json!({
+                    "reportIds": decided,
+                    "type": reported.report_type,
+                    "contentId": reported.content_id,
+                    "action": action,
+                }))
+                .record(&mut *tx)
+                .await?;
+        }
+
+        publish(&mut *tx, [Notice::admin(AdminTopic::Reports)]).await?;
+        tx.commit().await?;
+        self.asset_sweep.wake();
+
+        Ok(())
+    }
+
+    /// Locks the report, so two superadmins deciding at once take turns.
+    async fn load(conn: &mut PgConnection, report_id: Uuid) -> AppResult<ReportedContent> {
+        let row = sqlx::query!(
+            r#"SELECT report_type AS "report_type: ReportType",
+                      (details->>'itemId')::uuid AS "content_id!",
+                      author_id, status AS "status: ReportStatus"
+               FROM reports WHERE id = $1
+               FOR UPDATE"#,
+            report_id
+        )
+        .fetch_optional(conn)
+        .await?
+        .ok_or_else(|| AppError::not_found("Report not found."))?;
+
+        Ok(ReportedContent {
+            report_type: row.report_type,
+            content_id: row.content_id,
+            author_id: row.author_id,
+            status: row.status,
+        })
+    }
+
+    fn ensure_not_dismissed(reported: &ReportedContent) -> AppResult<()> {
+        if reported.status == ReportStatus::Dismissed {
+            return Err(AppError::bad_request("The report is already dismissed."));
+        }
+        Ok(())
+    }
+
+    /// Decides every open report about the content and lets go of the files
+    /// they kept: a deleted file goes with the sweep, a kept one stays where
+    /// it is used. Returns the reports it decided.
+    async fn settle(
+        conn: &mut PgConnection,
+        reported: &ReportedContent,
+        status: ReportStatus,
+        admin_id: Uuid,
+    ) -> AppResult<Vec<Uuid>> {
+        let decided = sqlx::query_scalar!(
+            r#"WITH decided AS (
+                   UPDATE reports
+                   SET status = $3, decided_at = now(), decided_by = $4
+                   WHERE report_type = $1 AND details->>'itemId' = $2::uuid::text
+                     AND status = 'open'
+                   RETURNING id
+               ),
+               released AS (
+                   DELETE FROM report_attachments
+                   WHERE report_id IN (
+                       SELECT id FROM reports
+                       WHERE report_type = $1 AND details->>'itemId' = $2::uuid::text
+                   )
+               )
+               SELECT id AS "id!" FROM decided"#,
+            reported.report_type as ReportType,
+            reported.content_id,
+            status as ReportStatus,
+            admin_id
+        )
+        .fetch_all(conn)
+        .await?;
+
+        Ok(decided)
+    }
+
+    /// Whether the member already has an open report about the content, so
+    /// reporting it twice files nothing new.
+    async fn already_reported(
         conn: &mut PgConnection,
         report_type: ReportType,
-        automatic: bool,
-        reason: Option<&str>,
-        reporter_id: Option<Uuid>,
-        reporter_email: Option<&str>,
-        details: ReportedTaskDto,
-    ) -> AppResult<Uuid> {
+        content_id: Uuid,
+        reporter_id: Uuid,
+    ) -> AppResult<bool> {
+        let exists = sqlx::query_scalar!(
+            r#"SELECT EXISTS (
+                   SELECT 1 FROM reports
+                   WHERE report_type = $1 AND details->>'itemId' = $2::uuid::text
+                     AND reporter_id = $3 AND status = 'open'
+               ) AS "exists!""#,
+            report_type as ReportType,
+            content_id,
+            reporter_id
+        )
+        .fetch_one(conn)
+        .await?;
+
+        Ok(exists)
+    }
+
+    async fn insert(conn: &mut PgConnection, report: NewReport<'_>) -> AppResult<Uuid> {
         let id = sqlx::query_scalar!(
-            r#"INSERT INTO reports (report_type, automatic, reason, reporter_id, reporter_email, details)
-               VALUES ($1, $2, $3, $4, $5, $6)
+            r#"INSERT INTO reports
+                   (report_type, automatic, reason, reporter_id, reporter_email, author_id,
+                    screening_score, details)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                RETURNING id"#,
-            report_type.as_str(),
-            automatic,
-            reason,
-            reporter_id,
-            reporter_email,
-            Json(details) as _
+            report.report_type as ReportType,
+            report.automatic,
+            report.reason,
+            report.reporter_id,
+            report.reporter_email,
+            report.author_id,
+            report.screening_score,
+            Json(report.details) as _
         )
         .fetch_one(conn)
         .await?;

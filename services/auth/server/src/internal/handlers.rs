@@ -1,4 +1,7 @@
-use super::{event_log::EventLogReader, service::InternalService};
+use super::{
+    anomalies::AnomalyReader, database::DatabaseReader, event_log::EventLogReader,
+    service::InternalService,
+};
 use crate::{
     common::{
         account::SessionInfo,
@@ -7,8 +10,9 @@ use crate::{
     error::AppResult,
     internal::dto::{
         AccessControlsDto, AccountIdsDto, AccountLanguageDto, AccountProfileDto,
-        AccountSecurityStatsDto, AccountSummaryDto, CredentialsExport, JobBacklogDto,
-        SecurityEventPageDto, SecurityEventSearchDto, SignInDayDto,
+        AccountSecurityStatsDto, AccountSummaryDto, CredentialsExport, DatabaseStatsDto,
+        JobBacklogDto, SecurityAnomaliesDto, SecurityEventPageDto, SecurityEventSearchDto,
+        SignInDayDto,
     },
     state::AppState,
 };
@@ -38,6 +42,13 @@ pub struct AccountSessionPath {
 #[into_params(parameter_in = Query)]
 pub struct SignInDaysQuery {
     pub days: i32,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct AnomaliesQuery {
+    /// How far back to look, up to four weeks.
+    pub hours: i32,
 }
 
 /// What the API copies when it first sees the account.
@@ -319,4 +330,36 @@ pub async fn get_job_backlog(
     Ok(Json(
         EventLogReader::from_state(&state).job_backlog().await?,
     ))
+}
+
+/// Failed sign-ins of the last `hours`, for the superadmins' security page.
+#[utoipa::path(
+    get,
+    path = "/security/anomalies",
+    tag = "internal",
+    params(AnomaliesQuery),
+    responses((status = 200, body = SecurityAnomaliesDto)),
+)]
+pub async fn get_security_anomalies(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+    Query(query): Query<AnomaliesQuery>,
+) -> AppResult<Json<SecurityAnomaliesDto>> {
+    Ok(Json(
+        AnomalyReader::from_state(&state).read(query.hours).await?,
+    ))
+}
+
+/// The database's size, load and backups, for the superadmins' database page.
+#[utoipa::path(
+    get,
+    path = "/database",
+    tag = "internal",
+    responses((status = 200, body = DatabaseStatsDto)),
+)]
+pub async fn get_database_stats(
+    State(state): State<AppState>,
+    _: ServiceCaller,
+) -> AppResult<Json<DatabaseStatsDto>> {
+    Ok(Json(DatabaseReader::new(&state.db).read().await?))
 }

@@ -4,13 +4,99 @@ use crate::{
 };
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use utoipa::ToSchema;
+use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
+
+/// What was reported: a task, a note, or a file automatic screening flagged.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[serde(rename_all = "lowercase")]
+#[sqlx(type_name = "text", rename_all = "lowercase")]
+pub enum ReportType {
+    Task,
+    Note,
+    Media,
+}
+
+/// Open until a superadmin decides: upheld when the content was deleted or
+/// its author banned, dismissed when it may stay.
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema, sqlx::Type,
+)]
+#[serde(rename_all = "lowercase")]
+#[sqlx(type_name = "text", rename_all = "lowercase")]
+pub enum ReportStatus {
+    #[default]
+    Open,
+    Upheld,
+    Dismissed,
+}
+
+/// Who filed a report: a member of the group, or automatic media screening.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum ReportSource {
+    #[default]
+    Member,
+    Automatic,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+#[serde(rename_all = "camelCase")]
+pub struct ReportsQuery {
+    #[serde(default)]
+    #[param(inline)]
+    pub status: ReportStatus,
+    #[serde(default)]
+    #[param(inline)]
+    pub source: ReportSource,
+}
+
+/// What a superadmin does about a report. Deleting the content and banning
+/// its author both uphold it, and either can follow the other.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum ReportAction {
+    /// The content may stay.
+    Dismiss,
+    DeleteContent,
+    BanAuthor,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ReportDecisionDto {
+    pub action: ReportAction,
+}
+
+/// Where the author of reported content stands, so only an author who can
+/// still be banned is offered for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum AuthorStanding {
+    /// No account is known for the content, or it was deleted.
+    Unknown,
+    Member,
+    Banned,
+    /// Superadmins cannot be banned.
+    Superadmin,
+}
+
+impl AuthorStanding {
+    pub const fn of(known: bool, banned: bool, superadmin: bool) -> Self {
+        match (known, banned, superadmin) {
+            (false, _, _) => Self::Unknown,
+            (true, _, true) => Self::Superadmin,
+            (true, true, false) => Self::Banned,
+            (true, false, false) => Self::Member,
+        }
+    }
+}
 
 /// The reported task or note as it was when reported, so the report still
 /// shows it after it is gone. A note's text is in `item_description`. Snapshots taken by earlier versions lack some
 /// fields, which is why most of them may be missing. Its files are kept
-/// apart, in `report_attachments`, until the report is dealt with.
+/// apart, in `report_attachments`, until the report is decided.
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ReportedTaskDto {
@@ -36,17 +122,75 @@ pub struct ReportedTaskDto {
 #[serde(rename_all = "camelCase")]
 pub struct ReportDto {
     pub id: Uuid,
-    pub report_type: String,
+    pub report_type: ReportType,
     /// Filed by automated media screening rather than a member.
     pub automatic: bool,
+    /// How likely automatic screening found the file to break the content
+    /// policy, from 0 to 1. Automatic reports only.
+    pub screening_score: Option<f32>,
     pub reason: Option<String>,
     pub reported_by: Option<Uuid>,
     pub reporter_email: Option<String>,
     pub reported_at: DateTime<Utc>,
+    pub status: ReportStatus,
+    pub decided_at: Option<DateTime<Utc>>,
+    /// The superadmin who decided, while their account exists.
+    pub decided_by_email: Option<String>,
+    pub author_id: Option<Uuid>,
+    pub author_standing: AuthorStanding,
+    /// The group the content belongs to, while it exists.
+    pub group_name: Option<String>,
     #[serde(flatten)]
     pub task: ReportedTaskDto,
-    /// The task's files when it was reported, in their order.
+    /// The content's files when it was reported, in their order. They are
+    /// kept only while the report is open.
     pub item_attachments: Vec<FileDto>,
-    /// The reported task no longer exists; only its snapshot is left.
+    /// The reported content no longer exists; only its snapshot is left.
     pub content_deleted: bool,
+}
+
+/// The reports of one status and source, at most a page of them, with how
+/// many there are in all.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ReportPageDto {
+    pub items: Vec<ReportDto>,
+    pub total: i64,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_unknown_author_outranks_every_other_standing() {
+        assert_eq!(
+            AuthorStanding::of(false, true, true),
+            AuthorStanding::Unknown
+        );
+    }
+
+    #[test]
+    fn a_superadmin_is_never_offered_for_a_ban() {
+        assert_eq!(
+            AuthorStanding::of(true, true, true),
+            AuthorStanding::Superadmin
+        );
+        assert_eq!(
+            AuthorStanding::of(true, false, true),
+            AuthorStanding::Superadmin
+        );
+    }
+
+    #[test]
+    fn a_member_is_banned_or_not() {
+        assert_eq!(
+            AuthorStanding::of(true, true, false),
+            AuthorStanding::Banned
+        );
+        assert_eq!(
+            AuthorStanding::of(true, false, false),
+            AuthorStanding::Member
+        );
+    }
 }

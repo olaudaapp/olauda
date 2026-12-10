@@ -16,6 +16,7 @@ const MESSAGE_KEYS: Partial<Record<ErrorCode, string>> = {
   LAST_SIGN_IN_METHOD: 'auth.errors.last_sign_in_method',
   REGISTRATION_PAUSED: 'auth.errors.sign_ups_paused',
   SHUTDOWN: 'auth.errors.shutdown',
+  NETWORK_BLOCKED: 'auth.errors.network_blocked',
   RATE_LIMITED: 'common.errors.rate_limited',
 };
 

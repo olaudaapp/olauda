@@ -1110,6 +1110,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/network-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The blocks that hold now, newest first. */
+        get: operations["list_network_blocks"];
+        put?: never;
+        /** Blocks a network from signing in and up, or renews its block. */
+        post: operations["block_network"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/network-blocks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["unblock_network"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/accounts/{user_id}": {
         parameters: {
             query?: never;
@@ -1326,6 +1360,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/security/anomalies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Failed sign-ins of the last `hours`, for the superadmins' security page. */
+        get: operations["get_security_anomalies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/database": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The database's size, load and backups, for the superadmins' database page. */
+        get: operations["get_database_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1468,6 +1536,17 @@ export interface components {
         ConnectedAgentListDto: {
             agents: components["schemas"]["ConnectedAgentDto"][];
         };
+        ConnectionPoolDto: {
+            /**
+             * Format: u-int32
+             * @description Open connections, idle ones included.
+             */
+            size: number;
+            /** Format: u-int32 */
+            idle: number;
+            /** Format: u-int32 */
+            max: number;
+        };
         ConsentDecisionDto: {
             allow: boolean;
             /** @description Lets the assistant change things; only honored when it asked to. */
@@ -1519,6 +1598,50 @@ export interface components {
             events: components["schemas"]["SecurityEventEntry"][];
             passwordResets: components["schemas"]["PasswordReset"][];
             emailVerifications: components["schemas"]["EmailVerification"][];
+        };
+        DatabaseBackupDto: {
+            name: string;
+            /**
+             * Format: int64
+             * @description The encrypted dump's size.
+             */
+            sizeBytes: number;
+            /** Format: date-time */
+            completedAt: string;
+        };
+        /** @description A database's size, load and backups, for the superadmins' database page. */
+        DatabaseStatsDto: {
+            /** Format: int64 */
+            sizeBytes: number;
+            /**
+             * Format: int64
+             * @description How much the tables grew over the last seven days, by their daily
+             *     record; unset until a week is recorded.
+             */
+            growthBytes?: number | null;
+            /**
+             * Format: int64
+             * @description Client connections to the database server, of every database on it.
+             */
+            connections: number;
+            /** Format: int64 */
+            maxConnections: number;
+            /** @description The service's own connections to the database. */
+            pool: components["schemas"]["ConnectionPoolDto"];
+            /**
+             * Format: double
+             * @description The share of reads served from memory since the statistics were reset.
+             */
+            cacheHitRatio?: number | null;
+            /** @description The largest tables, largest first. */
+            tables: components["schemas"]["TableStatsDto"][];
+            /**
+             * @description The slowest queries on average, slowest first; unset while
+             *     `pg_stat_statements` is not loaded.
+             */
+            slowQueries?: components["schemas"]["SlowQueryDto"][] | null;
+            /** @description The latest backups, newest first. */
+            backups: components["schemas"]["DatabaseBackupDto"][];
         };
         /**
          * @description OpenID Provider Metadata (OIDC Discovery section 3), also served as
@@ -1578,7 +1701,7 @@ export interface components {
          * @description Every reason a client may tell apart and act on.
          * @enum {string}
          */
-        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "MEDIA_BLOCKED" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "EXAM_CONFLICT" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "GEMINI_NOT_CONFIGURED" | "GEMINI_UNREACHABLE" | "CLIENT_OUTDATED";
+        ErrorCode: "AUTH_REQUIRED" | "MFA_CHALLENGE_EXPIRED" | "LOGIN_LOCKED" | "MFA_LOCKED" | "EMAIL_CODE_THROTTLED" | "PASSKEY_CHALLENGE_EXPIRED" | "PASSKEY_UNKNOWN" | "PASSKEY_REJECTED" | "PASSKEY_REGISTRATION_REJECTED" | "PASSKEY_ALREADY_REGISTERED" | "PASSKEY_LIMIT_REACHED" | "INVALID_CREDENTIALS" | "INCORRECT_PASSWORD" | "EMAIL_ALREADY_REGISTERED" | "EMAIL_NOT_VERIFIED" | "SECOND_FACTOR_REQUIRED" | "INVALID_SECOND_FACTOR" | "EMAIL_CODE_EXHAUSTED" | "LAST_SIGN_IN_METHOD" | "REAUTH_REQUIRED" | "REAUTH_LOCKED" | "ACCOUNT_ACTION_EXPIRED" | "REGISTRATION_PAUSED" | "SHUTDOWN" | "INVALID_INVITE" | "BANNED_FROM_GROUP" | "GROUP_BANNED" | "MUTED_IN_GROUP" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE" | "MEDIA_BLOCKED" | "UPLOAD_UNAVAILABLE" | "UPLOAD_QUOTA_EXCEEDED" | "DUPLICATE_ITEM" | "EXAM_CONFLICT" | "NAME_TAKEN" | "RATE_LIMITED" | "RESEND_NOT_CONFIGURED" | "RESEND_KEY_REJECTED" | "RESEND_UNREACHABLE" | "HETZNER_TOKEN_REJECTED" | "HETZNER_SERVER_NOT_FOUND" | "HETZNER_UNREACHABLE" | "HOLIDAYS_UNREACHABLE" | "GEMINI_NOT_CONFIGURED" | "GEMINI_UNREACHABLE" | "CLIENT_OUTDATED" | "NETWORK_BLOCKED" | "OWN_NETWORK";
         /**
          * @description Where a page of the security log starts: after the entry at this position
          *     in the order asked for.
@@ -1670,6 +1793,37 @@ export interface components {
             mfaEnabled: boolean;
             /** @description Only while two-factor authentication is on. */
             recoveryCodesLeft?: number | null;
+        };
+        /** @description A network superadmins blocked from signing in and up. */
+        NetworkBlockDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description In CIDR notation, such as `203.0.113.0/24`. */
+            network: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Unset for a block that holds until it is lifted.
+             */
+            expiresAt?: string | null;
+            /** @description The superadmin who blocked it, while the account exists. */
+            createdByEmail?: string | null;
+        };
+        /** @description Blocks a network, or renews the block that holds for it. */
+        NewNetworkBlockDto: {
+            /** @description An address or a network in CIDR notation. */
+            network: string;
+            /**
+             * Format: date-time
+             * @description Unset to block until the block is lifted.
+             */
+            expiresAt?: string | null;
+            /**
+             * Format: uuid
+             * @description The superadmin who blocks it.
+             */
+            createdBy: string;
         };
         /** @enum {string} */
         OAuthErrorCode: "invalid_request" | "invalid_client" | "invalid_grant" | "unauthorized_client" | "unsupported_grant_type" | "invalid_scope" | "invalid_target" | "server_error";
@@ -1803,6 +1957,35 @@ export interface components {
         } | {
             recoveryCode: string;
         };
+        /**
+         * @description Failed sign-ins over a recent window: how many there were, the networks
+         *     they came from and the accounts they were aimed at.
+         */
+        SecurityAnomaliesDto: {
+            /** Format: date-time */
+            since: string;
+            /**
+             * Format: int64
+             * @description Wrong passwords and attempts for addresses no account has.
+             */
+            failedSignIns: number;
+            /** Format: int64 */
+            failedSecondFactors: number;
+            /**
+             * Format: int64
+             * @description Locks of password sign-in, second factors and reauthentication.
+             */
+            lockouts: number;
+            /**
+             * Format: int64
+             * @description Sessions ended because a spent refresh token came back.
+             */
+            stolenSessions: number;
+            /** @description The networks with the most failures, most first. */
+            networks: components["schemas"]["SuspiciousNetworkDto"][];
+            /** @description The accounts with the most failures, most first. */
+            accounts: components["schemas"]["TargetedAccountDto"][];
+        };
         SecurityEventEntry: {
             eventType: string;
             outcome: string;
@@ -1933,6 +2116,21 @@ export interface components {
             theme?: components["schemas"]["Theme"] | null;
             language?: components["schemas"]["Locale"] | null;
         };
+        /**
+         * @description A query as `pg_stat_statements` records it: its values replaced by
+         *     placeholders, so it holds no user data.
+         */
+        SlowQueryDto: {
+            query: string;
+            /** Format: int64 */
+            calls: number;
+            /** Format: double */
+            meanMs: number;
+            /** Format: double */
+            totalMs: number;
+            /** Format: int64 */
+            rows: number;
+        };
         /** @description The API asks for an account action on the user's behalf. */
         StartAccountActionDto: {
             action: components["schemas"]["AccountAction"];
@@ -1942,6 +2140,83 @@ export interface components {
              *     a native app is opened with.
              */
             returnUrl: string;
+        };
+        /**
+         * @description A network failed sign-ins came from: an IPv4 address or an IPv6 /64, as
+         *     rate limits count clients.
+         */
+        SuspiciousNetworkDto: {
+            /** @description In CIDR notation, such as `203.0.113.7/32`. */
+            network: string;
+            /** Format: int64 */
+            failures: number;
+            /**
+             * Format: int64
+             * @description Failures for addresses no account has: one network trying many of
+             *     them is the mark of credential stuffing.
+             */
+            unknownAccounts: number;
+            /**
+             * Format: int64
+             * @description The distinct known accounts it failed at.
+             */
+            accounts: number;
+            /**
+             * Format: int64
+             * @description Sign-ins that succeeded from it, such as from a school's shared
+             *     address.
+             */
+            successes: number;
+            /** Format: date-time */
+            lastSeenAt: string;
+            /** @description Where the GeoIP service places it, when it knows. */
+            country?: string | null;
+            /** @description A block holds for it now. */
+            blocked: boolean;
+        };
+        TableStatsDto: {
+            name: string;
+            /**
+             * Format: int64
+             * @description The table with its indexes and TOAST data.
+             */
+            totalBytes: number;
+            /** Format: int64 */
+            tableBytes: number;
+            /** Format: int64 */
+            indexBytes: number;
+            /**
+             * Format: int64
+             * @description Estimates, as of the last vacuum or analyze.
+             */
+            liveRows: number;
+            /** Format: int64 */
+            deadRows: number;
+            /**
+             * Format: int64
+             * @description Over the last seven days; unset until a week is recorded.
+             */
+            growthBytes?: number | null;
+            /** Format: date-time */
+            lastVacuumAt?: string | null;
+        };
+        /** @description An account failed sign-ins were aimed at. */
+        TargetedAccountDto: {
+            /** Format: uuid */
+            userId: string;
+            /** @description While the account exists. */
+            email?: string | null;
+            /** Format: int64 */
+            failures: number;
+            /**
+             * Format: int64
+             * @description The distinct addresses the failures came from.
+             */
+            addresses: number;
+            /** Format: int64 */
+            lockouts: number;
+            /** Format: date-time */
+            lastSeenAt: string;
         };
         /**
          * @description The colour scheme a user picked; `System` follows the device.
@@ -2010,10 +2285,13 @@ export type ClientRegistrationResponse = components['schemas']['ClientRegistrati
 export type ConfirmSignUpDto = components['schemas']['ConfirmSignUpDto'];
 export type ConnectedAgentDto = components['schemas']['ConnectedAgentDto'];
 export type ConnectedAgentListDto = components['schemas']['ConnectedAgentListDto'];
+export type ConnectionPoolDto = components['schemas']['ConnectionPoolDto'];
 export type ConsentDecisionDto = components['schemas']['ConsentDecisionDto'];
 export type ConsentOutcomeDto = components['schemas']['ConsentOutcomeDto'];
 export type ConsentRequestDto = components['schemas']['ConsentRequestDto'];
 export type CredentialsExport = components['schemas']['CredentialsExport'];
+export type DatabaseBackupDto = components['schemas']['DatabaseBackupDto'];
+export type DatabaseStatsDto = components['schemas']['DatabaseStatsDto'];
 export type DiscoveryDto = components['schemas']['DiscoveryDto'];
 export type EmailCode = components['schemas']['EmailCode'];
 export type EmailVerification = components['schemas']['EmailVerification'];
@@ -2037,6 +2315,8 @@ export type MfaCodeDto = components['schemas']['MfaCodeDto'];
 export type MfaSetupDto = components['schemas']['MfaSetupDto'];
 export type MfaSignInDto = components['schemas']['MfaSignInDto'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
+export type NetworkBlockDto = components['schemas']['NetworkBlockDto'];
+export type NewNetworkBlockDto = components['schemas']['NewNetworkBlockDto'];
 export type OAuthErrorCode = components['schemas']['OAuthErrorCode'];
 export type OAuthErrorDto = components['schemas']['OAuthErrorDto'];
 export type PasskeyChallengeDto = components['schemas']['PasskeyChallengeDto'];
@@ -2060,6 +2340,7 @@ export type ResetPasswordVerifyDto = components['schemas']['ResetPasswordVerifyD
 export type ResetTokenDto = components['schemas']['ResetTokenDto'];
 export type RevokeForm = components['schemas']['RevokeForm'];
 export type SecondFactorProof = components['schemas']['SecondFactorProof'];
+export type SecurityAnomaliesDto = components['schemas']['SecurityAnomaliesDto'];
 export type SecurityEventEntry = components['schemas']['SecurityEventEntry'];
 export type SecurityEventPageDto = components['schemas']['SecurityEventPageDto'];
 export type SecurityEventRecord = components['schemas']['SecurityEventRecord'];
@@ -2073,7 +2354,11 @@ export type SignInDto = components['schemas']['SignInDto'];
 export type SignInMethods = components['schemas']['SignInMethods'];
 export type SignInResultDto = components['schemas']['SignInResultDto'];
 export type SignUpPreferences = components['schemas']['SignUpPreferences'];
+export type SlowQueryDto = components['schemas']['SlowQueryDto'];
 export type StartAccountActionDto = components['schemas']['StartAccountActionDto'];
+export type SuspiciousNetworkDto = components['schemas']['SuspiciousNetworkDto'];
+export type TableStatsDto = components['schemas']['TableStatsDto'];
+export type TargetedAccountDto = components['schemas']['TargetedAccountDto'];
 export type Theme = components['schemas']['Theme'];
 export type TokenRequestForm = components['schemas']['TokenRequestForm'];
 export type TokenResponseDto = components['schemas']['TokenResponseDto'];
@@ -4071,6 +4356,97 @@ export interface operations {
             };
         };
     };
+    list_network_blocks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkBlockDto"][];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    block_network: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewNetworkBlockDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkBlockDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    unblock_network: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_profile: {
         parameters: {
             query?: never;
@@ -4514,6 +4890,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobBacklogDto"][];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_security_anomalies: {
+        parameters: {
+            query: {
+                /** @description How far back to look, up to four weeks. */
+                hours: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecurityAnomaliesDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_database_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatabaseStatsDto"];
                 };
             };
             /** @description The request failed */

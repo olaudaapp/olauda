@@ -7,7 +7,7 @@ use crate::{
     account_actions, agents, auth,
     common::{origin_check::require_own_origin, rate_limit},
     error::ErrorBody,
-    health, internal, mfa, oauth, oidc, passkeys,
+    health, internal, mfa, network_blocks, oauth, oidc, passkeys,
     state::AppState,
 };
 use axum::{
@@ -68,6 +68,10 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             require_own_origin,
+        ))
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            network_blocks::blocklist::reject_blocked_networks,
         ));
 
     // Reached by the API only: every route takes a service token.
@@ -78,6 +82,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(oauth::routes::internal_router())
         .merge(account_actions::routes::internal_router())
         .merge(agents::routes::internal_router())
+        .merge(network_blocks::routes::internal_router())
         .merge(internal::routes::router());
 
     let (router, mut doc) = OpenApiRouter::with_openapi(ApiDoc::openapi())
