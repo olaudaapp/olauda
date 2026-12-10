@@ -21,9 +21,9 @@ use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-const TITLE_MAX_CHARS: usize = 80;
-const TOPIC_MAX_CHARS: usize = 40;
-const CONTENT_MAX_CHARS: usize = 10_000;
+pub(super) const TITLE_MAX_CHARS: usize = 80;
+pub(super) const TOPIC_MAX_CHARS: usize = 40;
+pub(super) const CONTENT_MAX_CHARS: usize = 10_000;
 /// Enough for two lines of a list, which cuts it off before.
 const EXCERPT_CHARS: i32 = 200;
 

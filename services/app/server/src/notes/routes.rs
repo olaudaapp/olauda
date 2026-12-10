@@ -15,3 +15,9 @@ pub fn group_router() -> OpenApiRouter<AppState> {
         .routes(routes!(add_note_attachment))
         .routes(routes!(remove_note_attachment))
 }
+
+/// Mounted under `/groups/{group_id}` alongside uploads, whose longer timeout
+/// leaves the model room to read the files.
+pub fn upload_router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new().routes(routes!(draft_note))
+}

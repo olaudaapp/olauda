@@ -15,6 +15,9 @@
     "new": "Yeni not",
     "edit": "Notu düzenle"
   },
+  "draft": {
+    "reading": "Dosyalardaki notlar okunuyor"
+  },
   "fields": {
     "title": {
       "label": "Başlık",
@@ -73,7 +76,8 @@
     "show_all": "Tüm notları göster",
     "show_all_count": "Tümünü göster ({count})",
     "show_course_notes": "{course} için tüm notlar",
-    "report_note": "Notu bildir"
+    "report_note": "Notu bildir",
+    "upload_notes": "Notları yükle"
   },
   "errors": {
     "load": "Notlar yüklenemedi.",
@@ -89,7 +93,8 @@
     "own_quota_reached": "Bu nota en fazla {max} dosya ekleme sınırına zaten ulaştın.",
     "own_quota_exceeded": "Çok fazla dosya. Bu nota en fazla {max} olacak şekilde {remaining} dosya daha ekleyebilirsin. Hiçbir şey yüklenmedi.",
     "note_quota_reached": "Bu not zaten {max} dosya sınırına ulaştı.",
-    "note_quota_exceeded": "Çok fazla dosya. Bu notta en fazla {max} olacak şekilde {remaining} dosya için daha yer var. Hiçbir şey yüklenmedi."
+    "note_quota_exceeded": "Çok fazla dosya. Bu notta en fazla {max} olacak şekilde {remaining} dosya için daha yer var. Hiçbir şey yüklenmedi.",
+    "read_files": "Dosyalar okunamadı. Notu kendin doldurabilirsin."
   },
   "success": {
     "create": "Not eklendi.",
