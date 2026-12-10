@@ -136,6 +136,7 @@ defineExpose({ focus });
               v-if="query"
               class="shrink-0 mr-2"
               size="xs"
+              surface
               :icon="X"
               :aria-label="t('common.actions.clear')"
               @mousedown.prevent
