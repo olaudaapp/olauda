@@ -8,7 +8,7 @@ const props = defineProps<{ showQuote: boolean }>();
 const i18n = useI18n();
 const locale = i18n.locale;
 
-const randomIndex = ref<number | null>(null);
+const selectedKey = ref<string | null>(null);
 const isVisible = ref(false);
 
 const { daysToHolidays, isSettled } = useSchoolHolidayCountdown();
@@ -17,16 +17,21 @@ const { daysToHolidays, isSettled } = useSchoolHolidayCountdown();
 // tagline counts down to the holidays, whatever form vue-i18n stores the
 // message in.
 const HOLIDAY_MARKER = '\u0000';
-const countsDownToHolidays = (index: number) =>
-  i18n
-    .t(`home.taglines.${index}`, { count: HOLIDAY_MARKER }, 2)
-    .includes(HOLIDAY_MARKER);
+const countsDownToHolidays = (key: string) =>
+  i18n.t(key, { count: HOLIDAY_MARKER }, 2).includes(HOLIDAY_MARKER);
+
+const isWeekdayMorning = (now: Date) => {
+  const day = now.getDay();
+  const hour = now.getHours();
+  return day >= 1 && day <= 5 && hour >= 5 && hour < 8;
+};
 
 const displayQuote = computed(() => {
-  if (!props.showQuote || randomIndex.value === null) return '';
-  const key = `home.taglines.${randomIndex.value}`;
+  if (!props.showQuote || selectedKey.value === null) return '';
   const days = daysToHolidays.value;
-  return days === null ? i18n.t(key) : i18n.t(key, days);
+  return days === null
+    ? i18n.t(selectedKey.value)
+    : i18n.t(selectedKey.value, days);
 });
 
 // v-for over a string iterates UTF-16 code units, which splits emoji into
@@ -45,16 +50,22 @@ const quoteGraphemes = computed(() =>
 function pickTagline() {
   const quotes = i18n.tm('home.taglines');
 
-  const shownIndexes = Array.from(
+  const keys = Array.from(
     { length: quotes?.length ?? 0 },
-    (_, index) => index,
+    (_, index) => `home.taglines.${index}`,
   ).filter(
-    (index) => daysToHolidays.value !== null || !countsDownToHolidays(index),
+    (key) => daysToHolidays.value !== null || !countsDownToHolidays(key),
   );
 
-  if (shownIndexes.length > 0) {
-    randomIndex.value =
-      shownIndexes[Math.floor(Math.random() * shownIndexes.length)]!;
+  if (isWeekdayMorning(new Date())) {
+    const morningQuotes = i18n.tm('home.taglines_weekday_morning');
+    for (let index = 0; index < (morningQuotes?.length ?? 0); index++) {
+      keys.push(`home.taglines_weekday_morning.${index}`);
+    }
+  }
+
+  if (keys.length > 0) {
+    selectedKey.value = keys[Math.floor(Math.random() * keys.length)]!;
 
     setTimeout(() => {
       isVisible.value = true;
@@ -65,7 +76,7 @@ function pickTagline() {
 watch(
   isSettled,
   (settled) => {
-    if (settled && randomIndex.value === null) pickTagline();
+    if (settled && selectedKey.value === null) pickTagline();
   },
   { immediate: true },
 );
