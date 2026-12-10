@@ -2,13 +2,13 @@
   "library": {
     "title": "Apuntes",
     "description": "Lo que se vio en clase, ordenado por curso",
-    "recent": "Agregados recientemente",
     "own_courses": "Tus cursos",
     "other_courses": "Otros cursos",
     "all_courses": "Cursos"
   },
-  "study_for_exam": {
-    "title": "Estudiar para el examen de {subject}"
+  "study_for": {
+    "written_exam": "Estudiar para el examen",
+    "test": "Estudiar para la prueba"
   },
   "count": "Sin apuntes | {count} apunte | {count} apuntes",
   "form": {

@@ -14,12 +14,9 @@ import {
 const DEFAULT_PAGE_SETTINGS: PageSettings = {
   home: {
     tagline: true,
-    suggestions: true,
   },
   tasks: {
     archiveChecked: 'afterDueDate',
-    groupByDueDate: true,
-    archiveOtherCoursesPastDue: true,
     solutionLength: 'standard',
   },
   schedule: {

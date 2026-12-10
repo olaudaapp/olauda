@@ -180,6 +180,19 @@ export function sortShelvesByRecency(
   );
 }
 
+/** Moves the shelf with `key` to the front, keeping the rest in order. */
+export function promoteShelf(
+  shelves: readonly NoteShelf[],
+  key: string | undefined,
+): NoteShelf[] {
+  if (!key) return [...shelves];
+  const index = shelves.findIndex((shelf) => shelf.key === key);
+  if (index <= 0) return [...shelves];
+  const featured = shelves[index];
+  if (!featured) return [...shelves];
+  return [featured, ...shelves.slice(0, index), ...shelves.slice(index + 1)];
+}
+
 /** The courses of a shelf's notes, for an Abitur shelf that gathers several. */
 export function coursesOnShelf(
   shelf: NoteShelf,

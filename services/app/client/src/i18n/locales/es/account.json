@@ -37,10 +37,6 @@
       },
       "suggestions": {
         "title": "Sugerencias",
-        "show": {
-          "label": "Mostrar sugerencias",
-          "description": "Muestra sugerencias según tu horario, por ejemplo si hubo deberes en una clase."
-        },
         "reset": {
           "description": "Las sugerencias se adaptan a tus respuestas y se pausan si las ocultas varias veces seguidas. Al restablecerlas, vuelven a empezar desde cero en todos los grupos."
         }
@@ -48,11 +44,6 @@
     },
     "tasks": {
       "title": "Tareas",
-      "list": "Lista",
-      "group_by_due_date": {
-        "label": "Agrupar por fecha de entrega",
-        "description": "Muestra las tareas bajo encabezados como Hoy, Mañana y Esta semana."
-      },
       "archive": "Archivo",
       "archive_checked": {
         "label": "Archivar tareas completadas",
@@ -62,10 +53,6 @@
           "afterDueDate": "En la fecha de entrega",
           "never": "Nunca"
         }
-      },
-      "archive_other_courses": {
-        "label": "Archivar tareas de otros cursos",
-        "description": "Al día siguiente de su fecha de entrega, mueve al archivo las tareas pendientes de cursos que no llevas."
       },
       "solutions": "Soluciones",
       "solution_length": {

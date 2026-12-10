@@ -166,9 +166,9 @@ impl ItemsService {
         // A task for a single course reaches that course's members; one for the
         // whole subject reaches everybody taking any of its courses.
         // Unpinned tasks drop into the archive once checked, by default on or
-        // after their due day, and by default once past due when they belong
-        // to a course the member does not take, since nobody expects them to
-        // tick those off. The member's task settings can change both.
+        // after their due day (which the member's task settings can change),
+        // and once past due when they belong to a course the member does not
+        // take, since nobody expects them to tick those off.
         let mut rows = sqlx::query!(
             r#"SELECT i.id, i.category AS "category: ItemCategory", i.type AS "type: ItemType", i.title,
                       i.subject_id, i.course_id,
@@ -216,7 +216,6 @@ impl ItemsService {
                        AND (
                            (
                                NOT m.takes_course
-                               AND COALESCE((me.preferences->'tasks'->>'archiveOtherCoursesPastDue')::boolean, true)
                                AND i.due_date < now()
                            )
                            OR (

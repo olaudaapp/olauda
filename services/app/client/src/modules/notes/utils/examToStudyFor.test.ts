@@ -13,6 +13,7 @@ function task(
   return {
     id,
     category,
+    type: category === 'exam' ? 'written_exam' : undefined,
     title: id,
     subjectId: 'math-id',
     subjectName: 'math',
@@ -85,5 +86,28 @@ describe('examToStudyFor', () => {
       NOW,
     );
     expect(found?.id).toBe('own');
+  });
+
+  it('includes only written exams and tests', () => {
+    const found = examToStudyFor(
+      [
+        task('untyped', new Date(2026, 10, 25), 'exam', { type: null }),
+        task('oral', new Date(2026, 10, 25), 'exam', { type: 'oral_exam' }),
+        task('presentation', new Date(2026, 10, 25), 'exam', {
+          type: 'presentation',
+        }),
+        task('practical', new Date(2026, 10, 25), 'exam', {
+          type: 'practical_exam',
+        }),
+        task('test', new Date(2026, 10, 27), 'exam', { type: 'test' }),
+        task('written', new Date(2026, 10, 28), 'exam', {
+          type: 'written_exam',
+        }),
+      ],
+      notChecked,
+      NOW,
+    );
+    expect(found?.id).toBe('test');
+    expect(found?.type).toBe('test');
   });
 });

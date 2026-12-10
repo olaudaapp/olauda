@@ -33,22 +33,6 @@ const { resetSuggestions, resetting } = useSuggestionsReset();
     <section class="flex flex-col gap-2">
       <h3>{{ t('account.settings.home.suggestions.title') }}</h3>
 
-      <div class="flex flex-col max-md:-mx-6">
-        <BaseList
-          toggle
-          :separator="false"
-          :checked="settings.suggestions"
-          @update:checked="updateSetting('suggestions', $event)"
-        >
-          <template #label>
-            {{ t('account.settings.home.suggestions.show.label') }}
-          </template>
-          <template #desc>
-            {{ t('account.settings.home.suggestions.show.description') }}
-          </template>
-        </BaseList>
-      </div>
-
       <div class="flex flex-col gap-3 max-w-160">
         <p class="text-sm/relaxed text-on-ghost-muted m-0!">
           {{ t('account.settings.home.suggestions.reset.description') }}

@@ -8757,13 +8757,6 @@
               "boolean",
               "null"
             ]
-          },
-          "suggestions": {
-            "type": [
-              "boolean",
-              "null"
-            ],
-            "description": "Questions such as whether a lesson gave homework."
           }
         }
       },
@@ -11221,18 +11214,6 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "groupByDueDate": {
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "archiveOtherCoursesPastDue": {
-            "type": [
-              "boolean",
-              "null"
             ]
           },
           "solutionLength": {

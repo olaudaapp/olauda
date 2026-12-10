@@ -37,10 +37,6 @@
       },
       "suggestions": {
         "title": "Öneriler",
-        "show": {
-          "label": "Önerileri göster",
-          "description": "Ders programına göre öneriler gösterir; örneğin bir ders saatinde ev ödevi verilip verilmediğini sorar."
-        },
         "reset": {
           "description": "Öneriler yanıtlarına uyum sağlar ve art arda birkaç kez gizlediğinde duraklar. Sıfırlamak her grupta baştan başlamalarını sağlar."
         }
@@ -48,11 +44,6 @@
     },
     "tasks": {
       "title": "Görevler",
-      "list": "Liste",
-      "group_by_due_date": {
-        "label": "Teslim tarihine göre grupla",
-        "description": "Görevleri Bugün, Yarın ve Bu hafta gibi başlıklar altında gösterir."
-      },
       "archive": "Arşiv",
       "archive_checked": {
         "label": "Tamamlanan görevleri arşivle",
@@ -62,10 +53,6 @@
           "afterDueDate": "Belirtilen günde",
           "never": "Hiçbir zaman"
         }
-      },
-      "archive_other_courses": {
-        "label": "Diğer kursların görevlerini arşivle",
-        "description": "Almadığın kursların bekleyen görevlerini teslim tarihinden bir gün sonra arşive taşır."
       },
       "solutions": "Çözümler",
       "solution_length": {

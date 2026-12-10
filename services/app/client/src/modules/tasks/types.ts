@@ -31,8 +31,6 @@ export type { ArchiveCheckedTasks, SolutionLength };
 
 export interface TaskPreferences {
   archiveChecked: ArchiveCheckedTasks;
-  groupByDueDate: boolean;
-  archiveOtherCoursesPastDue: boolean;
   solutionLength: SolutionLength;
 }
 

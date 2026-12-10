@@ -1,33 +1,41 @@
 <script setup lang="ts">
-import { computed, onActivated } from 'vue';
+import { computed, onActivated, ref, useTemplateRef, watch } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useIntersectionObserver } from '@vueuse/core';
 import { NotebookText } from '@lucide/vue';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import NoteExamRecommendation from '@/modules/notes/components/NoteExamRecommendation.vue';
 import NoteRow from '@/modules/notes/components/NoteRow.vue';
 import NoteShelfCard from '@/modules/notes/components/NoteShelfCard.vue';
+import { useExamToStudyFor } from '@/modules/notes/composables/useExamToStudyFor';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
+import { useNoteSections } from '@/modules/notes/composables/useNoteSections';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
-import { sortShelvesByRecency } from '@/modules/notes/utils/shelves';
+import {
+  promoteShelf,
+  sortShelvesByRecency,
+} from '@/modules/notes/utils/shelves';
 
-/** Enough to see what classmates just added, without pushing the shelves down. */
-const RECENT_COUNT = 3;
+/** Notes shown at first, and added each time the list is scrolled to its end. */
+const NOTE_PAGE_SIZE = 10;
 const SKELETON_SHELVES = 6;
 
 const { t } = useI18n();
 const groupId = useGroupPageId();
 const library = useNoteLibrary(groupId);
+const { exam: studyExam, shelf: studyShelf } = useExamToStudyFor(groupId);
 const { canCreate } = useNotePermissions(groupId);
 const noteFormModal = useNoteFormModal();
 
 const { shelves, notes, loading, loadError, personalized, hiddenByCourses } =
   library;
 
-const shelvesByRecency = computed(() => sortShelvesByRecency(shelves.value));
+const shelvesByRecency = computed(() =>
+  promoteShelf(sortShelvesByRecency(shelves.value), studyShelf.value?.key),
+);
 const ownShelves = computed(() =>
   shelvesByRecency.value.filter(({ isOwn }) => isOwn),
 );
@@ -35,10 +43,32 @@ const otherShelves = computed(() =>
   shelvesByRecency.value.filter(({ isOwn }) => !isOwn),
 );
 
-const recentlyAdded = computed(() =>
-  notes.value
-    .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, RECENT_COUNT),
+const visibleCount = ref(NOTE_PAGE_SIZE);
+watch(personalized, () => {
+  visibleCount.value = NOTE_PAGE_SIZE;
+});
+
+const visibleNotes = computed(() => notes.value.slice(0, visibleCount.value));
+const hasMoreNotes = computed(() => visibleCount.value < notes.value.length);
+const { sections: noteSections } = useNoteSections(groupId, visibleNotes);
+
+function showMoreNotes() {
+  visibleCount.value = Math.min(
+    visibleCount.value + NOTE_PAGE_SIZE,
+    notes.value.length,
+  );
+}
+
+// Every note is loaded already, so the next page is only rendered once the
+// user scrolls near the bottom of what is currently shown.
+const pageEnd = useTemplateRef<HTMLElement>('pageEnd');
+useIntersectionObserver(
+  pageEnd,
+  ([entry]) => {
+    if (!entry?.isIntersecting) return;
+    showMoreNotes();
+  },
+  { rootMargin: '0px 0px 200px 0px' },
 );
 
 const personalizedNotice = useDismissibleNotice('personalizedNotes');
@@ -123,18 +153,6 @@ onActivated(() => {
       </BaseEmptyState>
 
       <div v-else class="flex flex-col gap-8">
-        <NoteExamRecommendation :group-id="groupId" />
-
-        <section v-if="recentlyAdded.length" class="flex flex-col">
-          <h3 class="pb-2">{{ t('notes.library.recent') }}</h3>
-          <div class="flex flex-col max-md:-mx-4">
-            <template v-for="(note, index) in recentlyAdded" :key="note.id">
-              <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
-              <NoteRow :note="note" :group-id="groupId" show-shelf show-day />
-            </template>
-          </div>
-        </section>
-
         <section v-if="ownShelves.length" class="flex flex-col">
           <h3 class="pb-3">{{ t('notes.library.own_courses') }}</h3>
           <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -143,6 +161,9 @@ onActivated(() => {
               :key="shelf.key"
               :shelf="shelf"
               :group-id="groupId"
+              :study-exam="
+                shelf.key === studyShelf?.key ? studyExam : undefined
+              "
             />
           </div>
         </section>
@@ -161,9 +182,40 @@ onActivated(() => {
               :key="shelf.key"
               :shelf="shelf"
               :group-id="groupId"
+              :study-exam="
+                shelf.key === studyShelf?.key ? studyExam : undefined
+              "
             />
           </div>
         </section>
+
+        <div v-if="noteSections.length" class="relative flex flex-col">
+          <section
+            v-for="(section, sectionIndex) in noteSections"
+            :key="section.key"
+            class="flex flex-col"
+          >
+            <h3 class="pb-2" :class="{ 'pt-6': sectionIndex > 0 }">
+              {{ section.label }}
+            </h3>
+            <div class="flex flex-col max-md:-mx-4">
+              <template v-for="(note, index) in section.notes" :key="note.id">
+                <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
+                <NoteRow :note="note" :group-id="groupId" show-shelf show-day />
+              </template>
+            </div>
+          </section>
+
+          <!-- Replaced with every page: an observer only reports changes, and the
+               end may still be in range after a page too short to reach past it. -->
+          <div
+            v-if="hasMoreNotes"
+            ref="pageEnd"
+            :key="visibleCount"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 bottom-0 h-px"
+          ></div>
+        </div>
       </div>
     </div>
   </div>

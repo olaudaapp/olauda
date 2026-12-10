@@ -37,10 +37,6 @@
       },
       "suggestions": {
         "title": "Suggestions",
-        "show": {
-          "label": "Afficher les suggestions",
-          "description": "Affiche des suggestions d’après ton emploi du temps, par exemple pour demander s’il y a eu des devoirs à la maison pendant une heure de cours."
-        },
         "reset": {
           "description": "Les suggestions s’adaptent à tes réponses et se mettent en pause si tu les masques plusieurs fois de suite. Les réinitialiser les fait repartir à zéro dans chaque groupe."
         }
@@ -48,11 +44,6 @@
     },
     "tasks": {
       "title": "Tâches",
-      "list": "Liste",
-      "group_by_due_date": {
-        "label": "Regrouper par date limite",
-        "description": "Affiche les tâches sous des titres comme Aujourd’hui, Demain et Cette semaine."
-      },
       "archive": "Archives",
       "archive_checked": {
         "label": "Archiver les tâches terminées",
@@ -62,10 +53,6 @@
           "afterDueDate": "À la date limite",
           "never": "Jamais"
         }
-      },
-      "archive_other_courses": {
-        "label": "Archiver les tâches des autres cours",
-        "description": "Déplace les tâches à faire des cours que tu ne suis pas dans les archives le lendemain de leur date limite."
       },
       "solutions": "Solutions",
       "solution_length": {
