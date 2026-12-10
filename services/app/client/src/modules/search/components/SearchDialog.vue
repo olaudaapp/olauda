@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef, type InputHTMLAttributes } from 'vue';
-import { Search } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
+import { Search, X } from '@lucide/vue';
 import { useBottomFadeMask } from '@/modules/search/composables/useBottomFadeMask';
 
 /** The search on wider screens: a dialog centred over the shaded page. */
@@ -13,6 +14,7 @@ defineProps<{
 
 defineEmits<{ cancel: [] }>();
 
+const { t } = useI18n();
 const query = defineModel<string>({ required: true });
 
 const input = useTemplateRef('input');
@@ -20,6 +22,11 @@ const { fadeMask } = useBottomFadeMask(useTemplateRef('scroller'));
 
 function focus() {
   input.value?.focus({ preventScroll: true });
+}
+
+function clearQuery() {
+  query.value = '';
+  focus();
 }
 
 onMounted(focus);
@@ -47,6 +54,15 @@ defineExpose({ focus });
           autocomplete="off"
           spellcheck="false"
           class="flex-1 w-full p-0 rounded-none bg-transparent border-none outline-none shadow-none text-on-ghost text-base/4 placeholder:text-on-ghost-subtle"
+        />
+        <BaseButton
+          v-if="query"
+          class="shrink-0 -my-1"
+          size="xs"
+          :icon="X"
+          :aria-label="t('common.actions.clear')"
+          @mousedown.prevent
+          @click="clearQuery"
         />
       </div>
 

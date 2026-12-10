@@ -1,6 +1,9 @@
 import api, { unwrap } from '@/api/client';
 import { isNativeApp } from '@/api/platform';
 import type { AccountAction } from '@/api/schema';
+import { useTheme } from '@/common/composables/useTheme';
+import i18n from '@/i18n';
+import type { PendingReauthAction } from './pendingReauth';
 
 /**
  * How an account action ended. The authorization server's pages name it,
@@ -11,6 +14,11 @@ export type AccountActionOutcome = 'done' | 'cancelled';
 /** Query parameters under which the outcome comes back in a link. */
 export const ACCOUNT_ACTION_PARAMS = ['accountAction', 'outcome'] as const;
 const [ACTION_PARAM, OUTCOME_PARAM] = ACCOUNT_ACTION_PARAMS;
+
+export interface OpenAccountActionOptions {
+  /** Names the interrupted action when confirming identity, so the auth page can explain why. */
+  intent?: PendingReauthAction['kind'];
+}
 
 /**
  * Hands a security change to the authorization server, whose page takes
@@ -27,20 +35,38 @@ const [ACTION_PARAM, OUTCOME_PARAM] = ACCOUNT_ACTION_PARAMS;
  */
 export function openAccountAction(
   action: AccountAction,
+  options: OpenAccountActionOptions = {},
 ): Promise<AccountActionOutcome> {
-  return isNativeApp ? openNatively(action) : openInPlace(action);
+  return isNativeApp
+    ? openNatively(action, options)
+    : openInPlace(action, options);
 }
 
 async function requestLink(
   action: AccountAction,
   returnUrl: string,
+  options: OpenAccountActionOptions,
 ): Promise<string> {
   const { url } = await unwrap(
     api.POST('/auth/account-actions', {
       body: { action, returnUrl },
     }),
   );
-  return url;
+  return withDisplayHints(url, options);
+}
+
+/** Appends theme, language, and optional confirmation intent so the auth origin matches the app. */
+function withDisplayHints(
+  rawUrl: string,
+  options: OpenAccountActionOptions,
+): string {
+  const target = new URL(rawUrl, window.location.origin);
+  target.searchParams.set('theme', useTheme().selectedThemeMode.value);
+  target.searchParams.set('lang', i18n.global.locale.value);
+  if (options.intent) {
+    target.searchParams.set('intent', options.intent);
+  }
+  return target.toString();
 }
 
 /** Current address without stale outcome params from an earlier round trip. */
@@ -53,17 +79,19 @@ function cleanReturnUrl(): string {
 /** Leaves for the page. The promise never settles, since the app unloads. */
 async function openInPlace(
   action: AccountAction,
+  options: OpenAccountActionOptions,
 ): Promise<AccountActionOutcome> {
-  window.location.assign(await requestLink(action, cleanReturnUrl()));
+  window.location.assign(await requestLink(action, cleanReturnUrl(), options));
   return new Promise(() => {});
 }
 
 async function openNatively(
   action: AccountAction,
+  options: OpenAccountActionOptions,
 ): Promise<AccountActionOutcome> {
   const { callbackUrl, openAuthSession } = await import('@/api/nativeSession');
   const returned = await openAuthSession(
-    await requestLink(action, await callbackUrl()),
+    await requestLink(action, await callbackUrl(), options),
   );
   return (returned && linkOutcome(returned)?.outcome) ?? 'cancelled';
 }

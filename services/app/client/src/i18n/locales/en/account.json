@@ -30,11 +30,6 @@
     },
     "home": {
       "title": "Home",
-      "header": "Header",
-      "tagline": {
-        "label": "Tagline",
-        "description": "Shows a quote below the date."
-      },
       "suggestions": {
         "title": "Suggestions",
         "reset": {
@@ -67,31 +62,6 @@
           "standard": "Standard",
           "thorough": "Detailed"
         }
-      }
-    },
-    "schedule": {
-      "title": "Schedule",
-      "today": "Today",
-      "highlight_next_lesson": {
-        "label": "Highlight Next Lesson",
-        "description": "Marks the lesson that’s running or starts next."
-      },
-      "now_marker": {
-        "label": "Now Marker",
-        "description": "Shows a line at the current time in today’s schedule."
-      },
-      "now_marker_time": {
-        "label": "Times",
-        "description": "Decides what lessons, breaks, and free periods show while they’re running.",
-        "options": {
-          "remaining": "Time left",
-          "duration": "Duration"
-        }
-      },
-      "free_time": "Free Periods",
-      "include_breaks": {
-        "label": "Include Breaks in Free Periods",
-        "description": "Joins free periods with the breaks around them instead of showing the breaks separately."
       }
     },
     "security": {
@@ -129,7 +99,8 @@
     "confirm_remove": {
       "title": "Remove Passkey?",
       "description": "You can no longer sign in with “{name}”. Afterward, you can also delete it from your device or password manager."
-    }
+    },
+    "count": "None | 1 passkey | {count} passkeys"
   },
   "two_factor": {
     "title": "Two-Factor Authentication",
@@ -142,11 +113,16 @@
     }
   },
   "recovery_codes": {
-    "remaining": "You have no recovery codes left. Create new ones to sign in without your authenticator app. | You have one recovery code left. | You have {count} recovery codes left."
+    "remaining": "You have no recovery codes left. Create new ones to sign in without your authenticator app. | You have one recovery code left. | You have {count} recovery codes left.",
+    "confirm_regenerate": {
+      "title": "Create New Recovery Codes?",
+      "description": "Your current recovery codes stop working."
+    }
   },
   "connected_accounts": {
     "title": "Linked Accounts",
-    "description": "Sign in with a linked account instead of your password."
+    "description": "Sign in with a linked account instead of your password.",
+    "none": "None"
   },
   "ai_assistants": {
     "title": "AI Assistants",
@@ -160,7 +136,8 @@
     "confirm_disconnect": {
       "title": "Disconnect {name}?",
       "description": "{name} loses access to your groups right away. You can connect it again later."
-    }
+    },
+    "count": "None | 1 connected | {count} connected"
   },
   "sessions": {
     "title": "Where You’re Signed In",
@@ -177,7 +154,9 @@
     "confirm_sign_out_others": {
       "title": "Sign Out All Other Devices?",
       "description": "This device stays signed in."
-    }
+    },
+    "count": "None | 1 device | {count} devices",
+    "other_devices": "Other Devices"
   },
   "data_export": {
     "title": "Your Data",
@@ -203,7 +182,8 @@
     "export_data": "Export Data",
     "delete": "Delete Account",
     "disconnect_assistant": "Disconnect",
-    "reset_suggestions": "Reset Suggestions"
+    "reset_suggestions": "Reset Suggestions",
+    "connect_assistant": "Connect an Assistant"
   },
   "errors": {
     "save_setting": "Couldn’t save the setting.",
@@ -229,6 +209,16 @@
   "success": {
     "delete": "Account deleted.",
     "save_password": "Password saved.",
-    "reset_suggestions": "Suggestions reset."
+    "reset_suggestions": "Suggestions reset.",
+    "add_passkey": "Passkey added.",
+    "turn_on_two_factor": "Two-factor authentication turned on.",
+    "turn_off_two_factor": "Two-factor authentication turned off.",
+    "regenerate_recovery_codes": "New recovery codes created.",
+    "link_google": "Google account linked.",
+    "link_apple": "Apple Account linked.",
+    "unlink_google": "Google account unlinked.",
+    "unlink_apple": "Apple Account unlinked.",
+    "remove_password": "Password removed.",
+    "remove_passkey": "Passkey removed."
   }
 }

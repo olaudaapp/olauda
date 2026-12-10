@@ -80,6 +80,9 @@ pub struct AccountActionLinkDto {
 #[into_params(parameter_in = Query)]
 pub struct OpenAccountActionQuery {
     pub ticket: String,
+    pub theme: Option<String>,
+    pub lang: Option<String>,
+    pub intent: Option<String>,
 }
 
 /// What the page of an account action shows.

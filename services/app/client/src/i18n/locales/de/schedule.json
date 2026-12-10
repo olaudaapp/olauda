@@ -11,7 +11,6 @@
   "break_left": "Noch {minutes} Min. Pause",
   "free": "Frei",
   "free_left": "Noch {minutes} Min. bis zur nächsten Stunde",
-  "free_time_left": "Noch {minutes} Min. frei",
   "free_with_breaks": "{minutes} Min. inklusive Pausen",
   "cancelled": "Fällt aus",
   "room_change": "Raum {room} statt {original}",
@@ -33,21 +32,6 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Beginnt morgen | Beginnt in {count} Tagen",
   "school_starts_in": "Morgen beginnt die Schule | Noch {count} Tage bis Schulbeginn",
-  "help": {
-    "title": "Über den Stundenplan",
-    "description": "Der Stundenplan deiner Gruppe, immer aktuell.",
-    "sections": [
-      {
-        "title": "Personalisierte Kurse",
-        "description": "Wenn du gespeichert hast, welche Kurse du belegst, werden Stunden anderer Kurse ausgeblendet. Ändere deine Kurse in den Gruppeneinstellungen unter <strong>Meine Kurse</strong> oder zeige alle Stunden mit <strong>Angezeigte Kurse</strong> im Gruppenmenü."
-      },
-      {
-        "title": "Live-Änderungen",
-        "description": "Moderatoren und Admins tragen Vertretungen, Ausfälle und Raumänderungen ein, sofern die Berechtigungen deiner Gruppe nichts anderes festlegen. Sie erscheinen sofort im Stundenplan."
-      }
-    ],
-    "image": "Eine ausfallende Stunde im Stundenplan"
-  },
   "lesson": {
     "tasks": "Aufgaben",
     "dalton_tasks": "Daltonaufgaben",
@@ -161,7 +145,8 @@
     "later": "5 Minuten später",
     "fewer_periods": "Eine Stunde weniger",
     "more_periods": "Eine Stunde mehr",
-    "import_image": "Aus Bild importieren"
+    "import_image": "Aus Bild importieren",
+    "toggle_time_display": "Zeitanzeige wechseln"
   },
   "errors": {
     "load": "Der Stundenplan konnte nicht geladen werden.",

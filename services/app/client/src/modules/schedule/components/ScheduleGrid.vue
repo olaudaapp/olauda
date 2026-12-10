@@ -80,6 +80,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'select-day', day: number, event: MouseEvent): void;
+  (e: 'toggle-now-time'): void;
 }>();
 
 defineSlots<{
@@ -186,6 +187,7 @@ function onDayClick(day: number, event: MouseEvent) {
         :rows="panel.layout.rows"
         :labelled-rows="labelledRows?.(day, week)"
         :now-label="nowLabel?.(day, week)"
+        @toggle-now-time="emit('toggle-now-time')"
       />
 
       <ScheduleDayHeader

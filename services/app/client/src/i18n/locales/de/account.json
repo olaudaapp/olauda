@@ -30,11 +30,6 @@
     },
     "home": {
       "title": "Start",
-      "header": "Kopfzeile",
-      "tagline": {
-        "label": "Spruch",
-        "description": "Zeigt unter dem Datum einen Spruch."
-      },
       "suggestions": {
         "title": "Vorschläge",
         "reset": {
@@ -67,31 +62,6 @@
           "standard": "Standard",
           "thorough": "Ausführlich"
         }
-      }
-    },
-    "schedule": {
-      "title": "Stundenplan",
-      "today": "Heute",
-      "highlight_next_lesson": {
-        "label": "Nächste Stunde hervorheben",
-        "description": "Markiert die laufende oder als Nächstes beginnende Stunde."
-      },
-      "now_marker": {
-        "label": "Jetzt-Linie",
-        "description": "Zeigt eine Linie bei der aktuellen Uhrzeit im heutigen Stundenplan."
-      },
-      "now_marker_time": {
-        "label": "Zeitangaben",
-        "description": "Legt fest, was Stunden, Pausen und Freistunden anzeigen, während sie laufen.",
-        "options": {
-          "remaining": "Verbleibende Zeit",
-          "duration": "Dauer"
-        }
-      },
-      "free_time": "Freistunden",
-      "include_breaks": {
-        "label": "Pausen in Freistunden einbeziehen",
-        "description": "Fasst Freistunden mit den Pausen um sie herum zusammen, statt die Pausen einzeln zu zeigen."
       }
     },
     "security": {
@@ -129,7 +99,8 @@
     "confirm_remove": {
       "title": "Passkey entfernen?",
       "description": "Du kannst dich dann nicht mehr mit „{name}“ anmelden. Danach kannst du ihn auch von deinem Gerät oder aus deinem Passwortmanager löschen."
-    }
+    },
+    "count": "Keine | 1 Passkey | {count} Passkeys"
   },
   "two_factor": {
     "title": "Zwei-Faktor-Authentifizierung",
@@ -142,11 +113,16 @@
     }
   },
   "recovery_codes": {
-    "remaining": "Du hast keine Wiederherstellungscodes mehr. Erstelle neue, um dich ohne Authenticator-App anmelden zu können. | Dir bleibt noch ein Wiederherstellungscode. | Dir bleiben noch {count} Wiederherstellungscodes."
+    "remaining": "Du hast keine Wiederherstellungscodes mehr. Erstelle neue, um dich ohne Authenticator-App anmelden zu können. | Dir bleibt noch ein Wiederherstellungscode. | Dir bleiben noch {count} Wiederherstellungscodes.",
+    "confirm_regenerate": {
+      "title": "Neue Wiederherstellungscodes erstellen?",
+      "description": "Deine bisherigen Wiederherstellungscodes funktionieren dann nicht mehr."
+    }
   },
   "connected_accounts": {
     "title": "Verknüpfte Konten",
-    "description": "Melde dich mit einem verknüpften Konto statt mit deinem Passwort an."
+    "description": "Melde dich mit einem verknüpften Konto statt mit deinem Passwort an.",
+    "none": "Keine"
   },
   "ai_assistants": {
     "title": "KI-Assistenten",
@@ -160,7 +136,8 @@
     "confirm_disconnect": {
       "title": "{name} trennen?",
       "description": "{name} verliert sofort den Zugriff auf deine Gruppen. Du kannst ihn später wieder verbinden."
-    }
+    },
+    "count": "Keine | 1 verbunden | {count} verbunden"
   },
   "sessions": {
     "title": "Wo du angemeldet bist",
@@ -177,7 +154,9 @@
     "confirm_sign_out_others": {
       "title": "Alle anderen Geräte abmelden?",
       "description": "Dieses Gerät bleibt angemeldet."
-    }
+    },
+    "count": "Keine | 1 Gerät | {count} Geräte",
+    "other_devices": "Andere Geräte"
   },
   "data_export": {
     "title": "Deine Daten",
@@ -203,7 +182,8 @@
     "export_data": "Daten exportieren",
     "delete": "Konto löschen",
     "disconnect_assistant": "Trennen",
-    "reset_suggestions": "Vorschläge zurücksetzen"
+    "reset_suggestions": "Vorschläge zurücksetzen",
+    "connect_assistant": "Assistent verbinden"
   },
   "errors": {
     "save_setting": "Die Einstellung konnte nicht gespeichert werden.",
@@ -229,6 +209,16 @@
   "success": {
     "delete": "Konto gelöscht.",
     "save_password": "Passwort gespeichert.",
-    "reset_suggestions": "Vorschläge zurückgesetzt."
+    "reset_suggestions": "Vorschläge zurückgesetzt.",
+    "add_passkey": "Passkey hinzugefügt.",
+    "turn_on_two_factor": "Zwei-Faktor-Authentifizierung eingeschaltet.",
+    "turn_off_two_factor": "Zwei-Faktor-Authentifizierung ausgeschaltet.",
+    "regenerate_recovery_codes": "Neue Wiederherstellungscodes erstellt.",
+    "link_google": "Google-Konto verknüpft.",
+    "link_apple": "Apple Account verknüpft.",
+    "unlink_google": "Verknüpfung mit Google-Konto aufgehoben.",
+    "unlink_apple": "Verknüpfung mit Apple Account aufgehoben.",
+    "remove_password": "Passwort entfernt.",
+    "remove_passkey": "Passkey entfernt."
   }
 }

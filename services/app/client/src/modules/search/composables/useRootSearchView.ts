@@ -128,11 +128,6 @@ const ACCOUNT_SETTINGS_PAGES: SettingsPage[] = [
   { tab: 'home', label: 'account.settings.home.title', icon: House },
   { tab: 'tasks', label: 'account.settings.tasks.title', icon: ListTodo },
   {
-    tab: 'schedule',
-    label: 'account.settings.schedule.title',
-    icon: CalendarDays,
-  },
-  {
     tab: 'security',
     subTab: 'password',
     label: 'account.password.title',
@@ -259,6 +254,7 @@ export function useRootSearchView(
         icon: Settings,
         run: () => navigateInGroup('group-admin'),
         available: inGroup,
+        searchOnly: true,
       },
       ...GROUP_SETTINGS_PAGES.map((page): Command => ({
         id: settingsPageId('group-settings', page),
@@ -279,6 +275,7 @@ export function useRootSearchView(
         icon: Star,
         run: () => navigate({ name: 'super-admin' }),
         available: userStore.isSuperadmin,
+        searchOnly: true,
       },
       {
         id: 'superadmin-users',
@@ -375,6 +372,7 @@ export function useRootSearchView(
         kind: 'link',
         icon: UsersRound,
         run: () => navigate({ name: 'groups' }),
+        searchOnly: true,
       },
       {
         id: 'account-settings',
@@ -383,6 +381,7 @@ export function useRootSearchView(
         kind: 'link',
         icon: UserRoundCog,
         run: () => navigate({ name: 'account-settings' }),
+        searchOnly: true,
       },
       {
         id: 'security',
@@ -393,6 +392,7 @@ export function useRootSearchView(
         icon: Shield,
         run: () =>
           navigate({ name: 'account-settings', params: { tab: 'security' } }),
+        searchOnly: true,
       },
       {
         id: 'account',
@@ -434,6 +434,7 @@ export function useRootSearchView(
         shortcut: ['ctrl', 'shift', 'd'],
         run: sidebarStore.toggle,
         available: hasSidebar.value,
+        searchOnly: true,
       },
       {
         id: 'create-entry',
@@ -451,6 +452,7 @@ export function useRootSearchView(
         description: t('search.descriptions.create_note'),
         kind: 'action',
         icon: NotebookPen,
+        shortcut: ['alt', 'm'],
         run: () => withGroup((id) => noteFormModal.openNew(id), 'create_notes'),
         available: canStartAction('create_notes'),
       },
@@ -467,6 +469,7 @@ export function useRootSearchView(
             'manage_announcements',
           ),
         available: canInAnyGroup('manage_announcements'),
+        searchOnly: true,
       },
       {
         id: 'switch-group',
@@ -474,7 +477,6 @@ export function useRootSearchView(
         description: t('search.descriptions.switch_group'),
         kind: 'action',
         icon: UsersRound,
-        shortcut: ['ctrl', 'g'],
         opens: 'group',
       },
       {
@@ -485,6 +487,7 @@ export function useRootSearchView(
         icon: UserRoundPlus,
         run: () => groupId && inviteMember(groupId),
         available: !!groupId && checkPermission('invite_members'),
+        searchOnly: true,
       },
       {
         id: 'create-group',
@@ -493,6 +496,7 @@ export function useRootSearchView(
         kind: 'action',
         icon: Plus,
         run: () => createGroupModal.open(),
+        searchOnly: true,
       },
       {
         id: 'edit-courses',
@@ -502,6 +506,7 @@ export function useRootSearchView(
         icon: GraduationCap,
         run: () => navigateInGroup('group-admin', { tab: 'courses' }),
         available: !!groupId,
+        searchOnly: true,
       },
       {
         id: 'change-personalization',
@@ -511,6 +516,7 @@ export function useRootSearchView(
         icon: Filter,
         opens: 'personalization',
         available: !!groupId && findGroup(groupId)?.courseSetup === 'done',
+        searchOnly: true,
       },
       {
         id: 'change-theme',
@@ -519,6 +525,7 @@ export function useRootSearchView(
         kind: 'action',
         icon: SunMoon,
         opens: 'theme',
+        searchOnly: true,
       },
       {
         id: 'change-language',
@@ -527,6 +534,7 @@ export function useRootSearchView(
         kind: 'action',
         icon: Languages,
         opens: 'language',
+        searchOnly: true,
       },
       {
         id: 'change-password',
@@ -539,6 +547,7 @@ export function useRootSearchView(
         kind: 'action',
         icon: LucideKeyRound,
         run: () => void accountAction.run('password'),
+        searchOnly: true,
       },
       {
         id: 'delete-account',
@@ -556,6 +565,7 @@ export function useRootSearchView(
         kind: 'action',
         icon: LogOut,
         run: performLogout,
+        searchOnly: true,
       },
     ];
   });

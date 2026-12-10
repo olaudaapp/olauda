@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import { Trash2, LogOut } from '@lucide/vue';
+import { LogOut } from '@lucide/vue';
 import api, { unwrap } from '@/api/client';
 import type { SessionInfo } from '@/api/schema';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
@@ -39,6 +39,13 @@ const sessions = computed(() => data.value?.sessions ?? []);
 function isCurrentSession(session: SessionInfo): boolean {
   return session.familyId === data.value?.currentFamilyId;
 }
+
+const currentSession = computed(
+  () => sessions.value.find(isCurrentSession) ?? null,
+);
+const otherSessions = computed(() =>
+  sessions.value.filter((session) => !isCurrentSession(session)),
+);
 
 const sessionsChanged = () =>
   queryClient.invalidateQueries({ queryKey: accountKeys.sessions() });
@@ -116,46 +123,58 @@ async function logoutAllOtherSessions() {
     </div>
 
     <template v-else>
-      <div v-if="sessions.length > 1" class="flex justify-end">
-        <BaseButton
-          :disabled="revokingAll"
-          :loading="revokingAll"
-          variant="ghost"
-          :icon="LogOut"
-          @click="logoutAllOtherSessions"
-        >
-          {{ t('account.actions.sign_out_others') }}
-        </BaseButton>
-      </div>
+      <section v-if="currentSession" class="flex flex-col gap-1">
+        <h3 class="text-sm! font-semibold text-on-ghost-muted m-0!">
+          {{ t('account.sessions.this_device') }}
+        </h3>
+        <AccountSessionRow :session="currentSession" />
+      </section>
 
-      <div class="flex flex-col">
-        <template v-for="(session, index) in sessions" :key="session.familyId">
-          <div v-if="index > 0" class="separator ml-13"></div>
-          <AccountSessionRow :session="session">
-            <template #meta>
-              {{
-                isCurrentSession(session)
-                  ? t('account.sessions.this_device')
-                  : formatDate(session.issuedAt)
-              }}
-            </template>
-            <template v-if="!isCurrentSession(session)" #action>
-              <BaseTooltip
-                :content="t('account.actions.sign_out_device')"
-                placement="bottom"
-              >
-                <BaseButton
-                  variant="ghost"
-                  :icon="Trash2"
-                  :loading="revokingId === session.familyId"
-                  :aria-label="t('account.actions.sign_out_device')"
-                  @click="revokeSession(session)"
-                />
-              </BaseTooltip>
-            </template>
-          </AccountSessionRow>
-        </template>
-      </div>
+      <section v-if="otherSessions.length > 0" class="flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm! font-semibold text-on-ghost-muted m-0!">
+            {{ t('account.sessions.other_devices') }}
+          </h3>
+          <BaseButton
+            :disabled="revokingAll"
+            :loading="revokingAll"
+            variant="ghost"
+            size="sm"
+            :icon="LogOut"
+            @click="logoutAllOtherSessions"
+          >
+            {{ t('account.actions.sign_out_others') }}
+          </BaseButton>
+        </div>
+
+        <div class="flex flex-col">
+          <template
+            v-for="(session, index) in otherSessions"
+            :key="session.familyId"
+          >
+            <div v-if="index > 0" class="separator ml-13"></div>
+            <AccountSessionRow :session="session">
+              <template #meta>
+                {{ formatDate(session.issuedAt) }}
+              </template>
+              <template #action>
+                <BaseTooltip
+                  :content="t('account.actions.sign_out_device')"
+                  placement="bottom"
+                >
+                  <BaseButton
+                    variant="ghost"
+                    :icon="LogOut"
+                    :loading="revokingId === session.familyId"
+                    :aria-label="t('account.actions.sign_out_device')"
+                    @click="revokeSession(session)"
+                  />
+                </BaseTooltip>
+              </template>
+            </AccountSessionRow>
+          </template>
+        </div>
+      </section>
     </template>
   </div>
 </template>

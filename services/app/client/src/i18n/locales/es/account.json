@@ -30,11 +30,6 @@
     },
     "home": {
       "title": "Inicio",
-      "header": "Encabezado",
-      "tagline": {
-        "label": "Frase",
-        "description": "Muestra una cita debajo de la fecha."
-      },
       "suggestions": {
         "title": "Sugerencias",
         "reset": {
@@ -67,31 +62,6 @@
           "standard": "Estándar",
           "thorough": "Detallada"
         }
-      }
-    },
-    "schedule": {
-      "title": "Horario",
-      "today": "Hoy",
-      "highlight_next_lesson": {
-        "label": "Destacar siguiente clase",
-        "description": "Marca la clase que está en curso o empieza a continuación."
-      },
-      "now_marker": {
-        "label": "Línea de hora actual",
-        "description": "Muestra una línea en la hora actual del horario de hoy."
-      },
-      "now_marker_time": {
-        "label": "Tiempos",
-        "description": "Decide qué muestran las clases, los descansos y las horas libres mientras transcurren.",
-        "options": {
-          "remaining": "Tiempo restante",
-          "duration": "Duración"
-        }
-      },
-      "free_time": "Horas libres",
-      "include_breaks": {
-        "label": "Incluir descansos en las horas libres",
-        "description": "Une las horas libres con los descansos contiguos en lugar de mostrar los descansos por separado."
       }
     },
     "security": {
@@ -129,7 +99,8 @@
     "confirm_remove": {
       "title": "¿Quitar llave de acceso?",
       "description": "Ya no puedes iniciar sesión con “{name}”. Después también puedes eliminarla de tu dispositivo o gestor de contraseñas."
-    }
+    },
+    "count": "Ninguna | 1 llave de acceso | {count} llaves de acceso"
   },
   "two_factor": {
     "title": "Autenticación de dos factores",
@@ -142,11 +113,16 @@
     }
   },
   "recovery_codes": {
-    "remaining": "No te quedan códigos de recuperación. Crea nuevos para poder iniciar sesión sin tu app de autenticación. | Te queda un código de recuperación. | Te quedan {count} códigos de recuperación."
+    "remaining": "No te quedan códigos de recuperación. Crea nuevos para poder iniciar sesión sin tu app de autenticación. | Te queda un código de recuperación. | Te quedan {count} códigos de recuperación.",
+    "confirm_regenerate": {
+      "title": "¿Crear nuevos códigos de recuperación?",
+      "description": "Tus códigos de recuperación actuales dejan de funcionar."
+    }
   },
   "connected_accounts": {
     "title": "Cuentas vinculadas",
-    "description": "Inicia sesión con una cuenta vinculada en lugar de tu contraseña."
+    "description": "Inicia sesión con una cuenta vinculada en lugar de tu contraseña.",
+    "none": "Ninguna"
   },
   "ai_assistants": {
     "title": "Asistentes de IA",
@@ -160,7 +136,8 @@
     "confirm_disconnect": {
       "title": "¿Desconectar {name}?",
       "description": "{name} pierde de inmediato el acceso a tus grupos. Puedes volver a conectarlo más adelante."
-    }
+    },
+    "count": "Ninguno | 1 conectado | {count} conectados"
   },
   "sessions": {
     "title": "Dónde tienes sesión iniciada",
@@ -177,7 +154,9 @@
     "confirm_sign_out_others": {
       "title": "¿Cerrar sesión en los demás dispositivos?",
       "description": "Este dispositivo mantiene la sesión iniciada."
-    }
+    },
+    "count": "Ninguno | 1 dispositivo | {count} dispositivos",
+    "other_devices": "Otros dispositivos"
   },
   "data_export": {
     "title": "Tus datos",
@@ -203,7 +182,8 @@
     "export_data": "Exportar datos",
     "delete": "Eliminar cuenta",
     "disconnect_assistant": "Desconectar",
-    "reset_suggestions": "Restablecer sugerencias"
+    "reset_suggestions": "Restablecer sugerencias",
+    "connect_assistant": "Conectar asistente"
   },
   "errors": {
     "save_setting": "No se pudo guardar la configuración.",
@@ -229,6 +209,16 @@
   "success": {
     "delete": "Cuenta eliminada.",
     "save_password": "Contraseña guardada.",
-    "reset_suggestions": "Sugerencias restablecidas."
+    "reset_suggestions": "Sugerencias restablecidas.",
+    "add_passkey": "Llave de acceso agregada.",
+    "turn_on_two_factor": "Autenticación de dos factores activada.",
+    "turn_off_two_factor": "Autenticación de dos factores desactivada.",
+    "regenerate_recovery_codes": "Nuevos códigos de recuperación creados.",
+    "link_google": "Cuenta de Google vinculada.",
+    "link_apple": "Cuenta de Apple vinculada.",
+    "unlink_google": "Cuenta de Google desvinculada.",
+    "unlink_apple": "Cuenta de Apple desvinculada.",
+    "remove_password": "Contraseña quitada.",
+    "remove_passkey": "Llave de acceso quitada."
   }
 }

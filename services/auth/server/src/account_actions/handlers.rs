@@ -56,6 +56,51 @@ pub async fn start_account_action(
     Ok(Json(AccountActionLinkDto { url }))
 }
 
+const ALLOWED_THEMES: &[&str] = &["system", "light", "dark"];
+const ALLOWED_LANGS: &[&str] = &["de", "en", "es", "fr", "tr"];
+const ALLOWED_INTENTS: &[&str] = &[
+    "delete-account",
+    "remove-password",
+    "data-export",
+    "deactivate-mfa",
+    "unlink-google",
+    "unlink-apple",
+    "remove-passkey",
+];
+
+/// Appends allowlisted UI display hints (`theme`, `lang`, and `intent` on
+/// confirm actions) so the auth client matches the app without flashing.
+fn with_display_hints(path: &str, query: &OpenAccountActionQuery, include_intent: bool) -> String {
+    let mut params: Vec<(&str, &str)> = Vec::new();
+    if let Some(theme) = query
+        .theme
+        .as_deref()
+        .filter(|v| ALLOWED_THEMES.contains(v))
+    {
+        params.push(("theme", theme));
+    }
+    if let Some(lang) = query.lang.as_deref().filter(|v| ALLOWED_LANGS.contains(v)) {
+        params.push(("lang", lang));
+    }
+    if include_intent
+        && let Some(intent) = query
+            .intent
+            .as_deref()
+            .filter(|v| ALLOWED_INTENTS.contains(v))
+    {
+        params.push(("intent", intent));
+    }
+    if params.is_empty() {
+        return path.to_owned();
+    }
+    let search = params
+        .into_iter()
+        .map(|(k, v)| format!("{k}={v}"))
+        .collect::<Vec<_>>()
+        .join("&");
+    format!("{path}?{search}")
+}
+
 /// Redeems the ticket of the link once, for this browser, and opens the
 /// action's page without the ticket in its address.
 #[utoipa::path(
@@ -75,8 +120,18 @@ pub async fn open_account_action(
         .await?;
 
     Ok(match opened {
-        Some((jar, action)) => (jar, Redirect::to(&format!("/account/{}", action.as_str()))),
-        None => (CookieJar::new(), Redirect::to(EXPIRED_PAGE)),
+        Some((jar, action)) => {
+            let target = with_display_hints(
+                &format!("/account/{}", action.as_str()),
+                &query,
+                action == AccountAction::Confirm,
+            );
+            (jar, Redirect::to(&target))
+        }
+        None => {
+            let target = with_display_hints(EXPIRED_PAGE, &query, false);
+            (CookieJar::new(), Redirect::to(&target))
+        }
     })
 }
 
@@ -499,4 +554,38 @@ fn to_provider(
     )?;
 
     Ok((jar.add(state_cookie), Redirect::temporary(&url)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn forwards_only_allowlisted_display_hints() {
+        let valid = OpenAccountActionQuery {
+            ticket: "t".into(),
+            theme: Some("dark".into()),
+            lang: Some("de".into()),
+            intent: Some("delete-account".into()),
+        };
+        assert_eq!(
+            with_display_hints("/account/confirm", &valid, true),
+            "/account/confirm?theme=dark&lang=de&intent=delete-account"
+        );
+        assert_eq!(
+            with_display_hints("/account/password", &valid, false),
+            "/account/password?theme=dark&lang=de"
+        );
+
+        let invalid = OpenAccountActionQuery {
+            ticket: "t".into(),
+            theme: Some("evil".into()),
+            lang: Some("xx".into()),
+            intent: Some("drop-tables".into()),
+        };
+        assert_eq!(
+            with_display_hints("/account/confirm", &invalid, true),
+            "/account/confirm"
+        );
+    }
 }
