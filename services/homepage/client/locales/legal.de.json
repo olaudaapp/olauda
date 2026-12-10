@@ -284,7 +284,7 @@
         "intro": "Beim Löschen deines Kontos entfernen wir sofort:",
         "items": [
           "deine Kontodaten: E-Mail-Adresse, Passwort, Einstellungen und Kurswahl,",
-          "die Zwei-Faktor-Authentifizierung, Wiederherstellungscodes, Passkeys und die Verknüpfung mit deinem Google-Konto,",
+          "die Zwei-Faktor-Authentifizierung, Wiederherstellungscodes, Passkeys und die Verknüpfungen mit deinem Google- und Apple-Konto,",
           "deine Anmeldungen auf allen Geräten und deine verbundenen KI-Assistenten,",
           "deine Gruppenmitgliedschaften,",
           "dein Aktivitätsprotokoll."

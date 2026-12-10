@@ -284,7 +284,7 @@
         "intro": "Deleting your account immediately removes:",
         "items": [
           "your account data: email address, password, settings and course choice,",
-          "two-factor authentication, recovery codes, passkeys and the link to your Google account,",
+          "two-factor authentication, recovery codes, passkeys and the links to your Google and Apple accounts,",
           "your sign-ins on all devices and your connected AI assistants,",
           "your group memberships,",
           "your activity log."
