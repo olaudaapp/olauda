@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useNow } from '@vueuse/core';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useScheduleLesson } from '@/modules/schedule/composables/useScheduleLesson';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 
@@ -85,9 +86,11 @@ const NOW_INTERVAL_MS = 60_000;
 
 /*
  * What comes next leads: the tasks due in a lesson still ahead, what was
- * written down in one that has begun.
+ * written down in one that has begun — once notes actually exist, so an empty
+ * placeholder never pushes due tasks down.
  */
 const { scheduleConfig } = useScheduleDisplay();
+const noteLibrary = useNoteLibrary(groupId);
 const now = useNow({ interval: NOW_INTERVAL_MS });
 const hasBegun = computed(() => {
   if (!lesson.value || !lessonDate.value) return false;
@@ -96,6 +99,14 @@ const hasBegun = computed(() => {
   if (lessonDate.value !== today) return lessonDate.value < today;
   const start = lessonMinutes(scheduleConfig.value, lesson.value).start;
   return start <= current.getHours() * 60 + current.getMinutes();
+});
+const promoteNotes = computed(() => {
+  if (!hasBegun.value || !lesson.value || !lessonDate.value) return false;
+  const scheduledId = lesson.value._originalId ?? lesson.value.id;
+  return noteLibrary.notes.value.some(
+    (note) =>
+      note.lessonId === scheduledId && note.lessonDate === lessonDate.value,
+  );
 });
 
 // Every navigation resets the title, also one that only moves the lesson.
@@ -150,7 +161,7 @@ onMounted(() => {
           v-if="!lesson.isDalton"
           :lesson="lesson"
           :date="lessonDate"
-          :class="hasBegun ? 'order-1' : 'order-3'"
+          :class="promoteNotes ? 'order-1' : 'order-3'"
         />
 
         <ScheduleLessonTasks

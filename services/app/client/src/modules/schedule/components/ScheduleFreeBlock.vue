@@ -15,6 +15,10 @@ withDefaults(
   },
 );
 
+const emit = defineEmits<{
+  (e: 'toggle-time'): void;
+}>();
+
 const { t } = useI18n();
 </script>
 
@@ -27,9 +31,18 @@ const { t } = useI18n();
     }"
   >
     <span class="text-base font-bold">{{ t('schedule.free') }}</span>
+    <button
+      v-if="isNow"
+      type="button"
+      :aria-label="t('schedule.actions.toggle_time_display')"
+      class="rounded-md px-1.5 py-0.5 text-xs tabular-nums text-accent font-medium transition-colors duration-300 cursor-pointer outline-none focus-visible:shadow-focus-ring touch-target after:min-w-11 after:min-h-11"
+      @click="emit('toggle-time')"
+    >
+      {{ detail }}
+    </button>
     <span
-      class="text-xs tabular-nums transition-colors duration-300"
-      :class="isNow ? 'text-accent font-medium' : 'text-on-ghost-muted'"
+      v-else
+      class="text-xs tabular-nums text-on-ghost-muted transition-colors duration-300"
     >
       {{ detail }}
     </span>

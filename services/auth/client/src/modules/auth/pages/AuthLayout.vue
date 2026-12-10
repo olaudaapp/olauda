@@ -1,7 +1,20 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import AppLogo from '@/shell/components/AppLogo.vue';
 import AppLegalLinks from '@/shell/components/AppLegalLinks.vue';
 import AuthPreferenceSwitches from '@/modules/auth/components/AuthPreferenceSwitches.vue';
+
+const SIGNED_IN_ROUTES = new Set([
+  'account-action',
+  'account-action-expired',
+  'consent',
+]);
+
+const route = useRoute();
+const showPreferenceSwitches = computed(
+  () => !SIGNED_IN_ROUTES.has(String(route.name ?? '')),
+);
 </script>
 
 <template>
@@ -16,7 +29,7 @@ import AuthPreferenceSwitches from '@/modules/auth/components/AuthPreferenceSwit
       <router-view />
     </main>
     <footer class="flex flex-col items-center gap-2 px-6 pt-2 pb-6">
-      <AuthPreferenceSwitches />
+      <AuthPreferenceSwitches v-if="showPreferenceSwitches" />
       <AppLegalLinks />
     </footer>
   </div>

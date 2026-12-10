@@ -29,7 +29,16 @@
     "description": "Este cambio afecta la seguridad de tu cuenta.",
     "second_factor": "Ingresa también el código de tu app de autenticación.",
     "second_factor_after_google": "Google confirmó que eres tú. Ahora ingresa el código de tu app de autenticación.",
-    "second_factor_after_apple": "Apple confirmó que eres tú. Ahora ingresa el código de tu app de autenticación."
+    "second_factor_after_apple": "Apple confirmó que eres tú. Ahora ingresa el código de tu app de autenticación.",
+    "intents": {
+      "delete-account": "Confirma que eres tú para eliminar tu cuenta de forma permanente.",
+      "remove-password": "Confirma que eres tú para quitar tu contraseña.",
+      "data-export": "Confirma que eres tú para exportar tus datos.",
+      "deactivate-mfa": "Confirma que eres tú para desactivar la autenticación de dos factores.",
+      "unlink-google": "Confirma que eres tú para desvincular tu cuenta de Google.",
+      "unlink-apple": "Confirma que eres tú para desvincular tu cuenta de Apple.",
+      "remove-passkey": "Confirma que eres tú para quitar esta llave de acceso."
+    }
   },
   "fields": {
     "current_password": "Contraseña actual"
@@ -41,21 +50,19 @@
     },
     "set_up": {
       "title": "Establecer contraseña",
-      "description": "Tu cuenta aún no tiene contraseña. Para establecer una, se envía un código de confirmación a {email}.",
-      "code_sent": "Se envió un código a {email}. Si no llega, revisa tu carpeta de spam."
+      "code_sent": "Se envió un código a {email}. Si no llega, revisa tu carpeta de spam.",
+      "code_resent": "Se envió un nuevo código."
     }
   },
   "two_factor": {
     "scan_description": "Escanea el código QR con tu app de autenticación, por ejemplo Google Authenticator.",
     "qr_code": "Código QR para configurar la autenticación de dos factores",
     "manual": "O ingresa este código manualmente:",
-    "valid_for": "Válido durante {time}",
     "enter_code_description": "Ingresa el código de 6 dígitos de tu app de autenticación para terminar la configuración."
   },
   "recovery_codes": {
     "title": "Códigos de recuperación",
     "description": "Usa estos códigos para iniciar sesión si no puedes usar tu app de autenticación. Cada código funciona una sola vez. Guárdalos en un lugar seguro, ya que solo se muestran ahora.",
-    "renew_description": "Tus códigos de recuperación actuales dejan de funcionar.",
     "file_header": "Códigos de recuperación de Olauda. Cada código funciona una sola vez.",
     "saved": "Guardé los códigos en un lugar seguro."
   },
@@ -78,10 +85,10 @@
     "confirm_with_apple": "Confirmar con Apple",
     "turn_on": "Activar",
     "restart_setup": "Empezar de nuevo",
-    "regenerate_recovery_codes": "Crear nuevos códigos",
     "add_passkey": "Agregar llave de acceso",
     "link_google": "Vincular cuenta de Google",
-    "link_apple": "Vincular cuenta de Apple"
+    "link_apple": "Vincular cuenta de Apple",
+    "open_authenticator": "Abrir en la app de autenticación"
   },
   "errors": {
     "load": "No se pudo cargar la página.",

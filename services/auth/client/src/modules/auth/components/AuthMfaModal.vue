@@ -71,6 +71,27 @@ async function cancel() {
     :close-on-backdrop="false"
     @close="cancel"
   >
+    <template v-if="offersPasskey">
+      <BaseButton
+        type="button"
+        variant="action"
+        full
+        :icon="passkeyIcon"
+        :loading="passkeyVerifying"
+        :disabled="busy"
+        @click="confirmWithPasskey"
+      >
+        {{ t('auth.actions.confirm_with_passkey') }}
+      </BaseButton>
+      <div class="flex items-center gap-2 my-4">
+        <div class="flex-1 h-px bg-ghost-border" />
+        <span class="text-xs text-on-ghost-muted">
+          {{ t('auth.or') }}
+        </span>
+        <div class="flex-1 h-px bg-ghost-border" />
+      </div>
+    </template>
+
     <BaseForm
       :submit="submitCode"
       :cancel="cancel"
@@ -92,7 +113,7 @@ async function cancel() {
           id="mfa-code"
           v-model="secondFactor"
           :invalid="!!error"
-          autofocus
+          :autofocus="!offersPasskey"
           @input="clearErrors"
           @complete="submitCode"
         />
@@ -107,26 +128,5 @@ async function cancel() {
         </p>
       </template>
     </BaseForm>
-    <template v-if="offersPasskey">
-      <div class="flex items-center gap-2 my-4">
-        <div class="flex-1 h-px bg-ghost-border" />
-        <span class="text-xs text-on-ghost-muted">
-          {{ t('auth.or') }}
-        </span>
-        <div class="flex-1 h-px bg-ghost-border" />
-      </div>
-      <BaseButton
-        type="button"
-        surface
-        variant="ghost"
-        class="w-full justify-center"
-        :icon="passkeyIcon"
-        :loading="passkeyVerifying"
-        :disabled="busy"
-        @click="confirmWithPasskey"
-      >
-        {{ t('auth.actions.confirm_with_passkey') }}
-      </BaseButton>
-    </template>
   </AuthCenteredModal>
 </template>

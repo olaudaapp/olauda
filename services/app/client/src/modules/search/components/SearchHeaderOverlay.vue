@@ -70,6 +70,11 @@ function focus() {
   input.value?.focus({ preventScroll: true });
 }
 
+function clearQuery() {
+  query.value = '';
+  focus();
+}
+
 // Focused synchronously: iOS only raises the keyboard for a focus it can tie
 // to the tap that opened the search.
 onMounted(focus);
@@ -124,7 +129,17 @@ defineExpose({ focus });
               :placeholder="placeholder"
               autocomplete="off"
               spellcheck="false"
-              class="search-input flex-1 min-w-0 h-full p-0 pr-4 rounded-none bg-transparent border-none outline-none shadow-none text-on-ghost text-base/4 placeholder:text-on-ghost-subtle"
+              class="search-input flex-1 min-w-0 h-full p-0 rounded-none bg-transparent border-none outline-none shadow-none text-on-ghost text-base/4 placeholder:text-on-ghost-subtle"
+              :class="query ? 'pr-1' : 'pr-4'"
+            />
+            <BaseButton
+              v-if="query"
+              class="shrink-0 mr-2"
+              size="xs"
+              :icon="X"
+              :aria-label="t('common.actions.clear')"
+              @mousedown.prevent
+              @click="clearQuery"
             />
           </label>
         </div>

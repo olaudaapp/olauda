@@ -51,7 +51,6 @@ import {
 } from '@/modules/schedule/utils/nowMarker';
 import {
   freeTimeMinutes,
-  slotRangeMinutes,
   type MinuteRange,
 } from '@/modules/schedule/utils/slotTimes';
 import {
@@ -120,7 +119,14 @@ const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const te = i18n.te.bind(i18n);
 
-const { settings } = usePageSettings('schedule');
+const { settings, updateSetting } = usePageSettings('schedule');
+
+function toggleNowMarkerTime() {
+  void updateSetting(
+    'nowMarkerTime',
+    settings.value.nowMarkerTime === 'remaining' ? 'duration' : 'remaining',
+  );
+}
 
 const isPhone = useIsPhoneViewport();
 
@@ -339,10 +345,9 @@ const rowsOfDay = (
     }
   });
 
-  const countsBreaks = settings.value.includeBreaksInFreeTime;
   const freeRuns = freeRunsOfDay(day);
   const breaksStartingFreeTime = new Set(
-    countsBreaks ? freeRuns.map(({ firstSlot }) => firstSlot - 1) : [],
+    freeRuns.map(({ firstSlot }) => firstSlot - 1),
   );
   const dividers = breaks
     .filter((row) => !breaksStartingFreeTime.has(row.afterSlot))
@@ -395,16 +400,18 @@ const rowsOfDay = (
             labelledRows.has(row.gridRow),
         );
 
-  const freeTimeRange = countsBreaks ? freeTimeMinutes : slotRangeMinutes;
   /** The row of a break free time takes in, which it then reaches over. */
   const swallowedBreakRow = (afterSlot: number) =>
-    countsBreaks
-      ? layout.rows.find(
-          (row) => row.kind === 'break' && row.afterSlot === afterSlot,
-        )?.gridRow
-      : undefined;
+    layout.rows.find(
+      (row) => row.kind === 'break' && row.afterSlot === afterSlot,
+    )?.gridRow;
   const freeBlocks = freeRuns.map(({ firstSlot, lastSlot }): FreeBlock => {
-    const time = freeTimeRange(scheduleConfig.value, day, firstSlot, lastSlot);
+    const time = freeTimeMinutes(
+      scheduleConfig.value,
+      day,
+      firstSlot,
+      lastSlot,
+    );
     const lessonsMinutes =
       (lastSlot - firstSlot + 1) * scheduleConfig.value.lessonDurationMins;
     return {
@@ -515,7 +522,7 @@ const lessonGroupsOf = (day: number, week: number) =>
 /** Where now falls on today's page, which only a phone marks. */
 const todayMarker = computed(() => {
   const page = todayPage.value;
-  if (!settings.value.nowMarker || !isPhone.value || page === null) {
+  if (!isPhone.value || page === null) {
     return null;
   }
   const week = todayWeek.value;
@@ -588,7 +595,6 @@ const nowLabelOf = (day: number, week: number): ScheduleNowLabel | null => {
     return null;
   }
   if (
-    settings.value.nowMarkerTime === 'duration' ||
     marker.labelRow === null ||
     marker.minutesLeft === null ||
     freeBlocksOf(day, week).some((block) => isNowIn(block, marker))
@@ -597,7 +603,11 @@ const nowLabelOf = (day: number, week: number): ScheduleNowLabel | null => {
   }
   return {
     gridRow: marker.labelRow,
-    text: t('schedule.minutes', { minutes: marker.minutesLeft }),
+    text:
+      settings.value.nowMarkerTime === 'remaining'
+        ? t('schedule.minutes', { minutes: marker.minutesLeft })
+        : null,
+    toggleable: true,
   };
 };
 
@@ -652,6 +662,7 @@ const shownDivider = (
       ? divider.label
       : t('schedule.break_left', { minutes }),
     isNow: true,
+    toggleable: minutes !== null,
   };
 };
 
@@ -667,13 +678,9 @@ const shownFreeBlock = (
   if (isNow && settings.value.nowMarkerTime === 'remaining') {
     return {
       ...block,
-      // Without its breaks, free time ends before the next lesson starts.
-      detail: t(
-        settings.value.includeBreaksInFreeTime
-          ? 'schedule.free_left'
-          : 'schedule.free_time_left',
-        { minutes: time.end - minutesToday.value },
-      ),
+      detail: t('schedule.free_left', {
+        minutes: time.end - minutesToday.value,
+      }),
       isNow,
     };
   }
@@ -688,9 +695,7 @@ const shownFreeBlock = (
 };
 
 const isActiveGroup = (key: string, week: number) =>
-  settings.value.highlightNextLesson &&
-  week === todayWeek.value &&
-  key === activeOrNextGroupKey.value;
+  week === todayWeek.value && key === activeOrNextGroupKey.value;
 
 /** A lesson opens on the date it takes place in the week it is shown in. */
 const lessonRouteIn = (week: number) => (lesson: Lesson) => {
@@ -867,18 +872,21 @@ const skeletonRows = computed(() =>
         :day-subheading="openTasksOf"
         :column-date="formatDayDate"
         :current-page="todayPage"
+        @toggle-now-time="toggleNowMarkerTime"
       >
         <template #default="{ day, week, column, layout }">
           <ScheduleBreakDivider
             v-for="{ key, ...divider } in dividersOf(day, week)"
             :key="key"
             v-bind="shownDivider(divider, markerOf(day, week), day, week)"
+            @toggle="toggleNowMarkerTime"
           />
 
           <ScheduleFreeBlock
             v-for="{ key, ...block } in freeBlocksOf(day, week)"
             :key="key"
             v-bind="shownFreeBlock(block, markerOf(day, week))"
+            @toggle-time="toggleNowMarkerTime"
           />
 
           <ScheduleHolidayBlock

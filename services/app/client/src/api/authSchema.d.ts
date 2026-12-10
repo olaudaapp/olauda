@@ -3991,6 +3991,9 @@ export interface operations {
         parameters: {
             query: {
                 ticket: string;
+                theme?: string;
+                lang?: string;
+                intent?: string;
             };
             header?: never;
             path?: never;

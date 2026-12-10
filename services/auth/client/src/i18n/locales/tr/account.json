@@ -29,7 +29,16 @@
     "description": "Bu değişiklik hesabının güvenliğini etkiler.",
     "second_factor": "Ayrıca kimlik doğrulama uygulamandaki kodu gir.",
     "second_factor_after_google": "Google sen olduğunu onayladı. Şimdi kimlik doğrulama uygulamandaki kodu gir.",
-    "second_factor_after_apple": "Apple sen olduğunu onayladı. Şimdi kimlik doğrulama uygulamandaki kodu gir."
+    "second_factor_after_apple": "Apple sen olduğunu onayladı. Şimdi kimlik doğrulama uygulamandaki kodu gir.",
+    "intents": {
+      "delete-account": "Hesabını kalıcı olarak silmek için kimliğini doğrula.",
+      "remove-password": "Şifreni kaldırmak için kimliğini doğrula.",
+      "data-export": "Verilerini dışa aktarmak için kimliğini doğrula.",
+      "deactivate-mfa": "İki faktörlü kimlik doğrulamayı kapatmak için kimliğini doğrula.",
+      "unlink-google": "Google hesabının bağlantısını kaldırmak için kimliğini doğrula.",
+      "unlink-apple": "Apple hesabının bağlantısını kaldırmak için kimliğini doğrula.",
+      "remove-passkey": "Bu geçiş anahtarını kaldırmak için kimliğini doğrula."
+    }
   },
   "fields": {
     "current_password": "Mevcut şifre"
@@ -41,21 +50,19 @@
     },
     "set_up": {
       "title": "Şifre belirle",
-      "description": "Hesabında henüz bir şifre yok. Şifre belirlemek için {email} adresine bir onay kodu gönderilir.",
-      "code_sent": "{email} adresine bir kod gönderildi. Gelmediyse spam klasörüne bak."
+      "code_sent": "{email} adresine bir kod gönderildi. Gelmediyse spam klasörüne bak.",
+      "code_resent": "Yeni bir kod gönderildi."
     }
   },
   "two_factor": {
     "scan_description": "QR kodunu Google Authenticator gibi bir kimlik doğrulama uygulamasıyla tara.",
     "qr_code": "İki faktörlü kimlik doğrulamayı kurmak için QR kodu",
     "manual": "Ya da bu kodu elle gir:",
-    "valid_for": "{time} boyunca geçerli",
     "enter_code_description": "Kurulumu tamamlamak için kimlik doğrulama uygulamandaki 6 haneli kodu gir."
   },
   "recovery_codes": {
     "title": "Kurtarma kodları",
     "description": "Kimlik doğrulama uygulamanı kullanamazsan bu kodlarla oturum açarsın. Her kod yalnızca bir kez çalışır. Yalnızca şimdi gösterildikleri için bunları güvenli bir yerde sakla.",
-    "renew_description": "Mevcut kurtarma kodların artık çalışmaz.",
     "file_header": "Olauda kurtarma kodları. Her kod yalnızca bir kez çalışır.",
     "saved": "Kodları güvenli bir yerde sakladım."
   },
@@ -78,10 +85,10 @@
     "confirm_with_apple": "Apple ile onayla",
     "turn_on": "Aç",
     "restart_setup": "Yeniden başlat",
-    "regenerate_recovery_codes": "Yeni kodlar oluştur",
     "add_passkey": "Geçiş anahtarı ekle",
     "link_google": "Google hesabını bağla",
-    "link_apple": "Apple hesabını bağla"
+    "link_apple": "Apple hesabını bağla",
+    "open_authenticator": "Kimlik doğrulama uygulamasında aç"
   },
   "errors": {
     "load": "Sayfa yüklenemedi.",

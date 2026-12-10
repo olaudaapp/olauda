@@ -67,9 +67,10 @@ public class AuthSessionPlugin: CAPPlugin, CAPBridgedPlugin {
             DispatchQueue.main.async { self?.finish(with: callbackURL) }
         }
         session.presentationContextProvider = self
-        // The app keeps its own session, so it needs none of Safari's
-        // cookies; without them, iOS opens the page without asking first.
-        session.prefersEphemeralWebBrowserSession = true
+        // Share Safari's session so Google/Apple sign-in and account actions
+        // work without re-entering credentials; nativeSession.ts passes
+        // prompt=login after sign-out so a previous session isn't reused.
+        session.prefersEphemeralWebBrowserSession = false
         self.session = session
         if !session.start() {
             finish(with: nil)

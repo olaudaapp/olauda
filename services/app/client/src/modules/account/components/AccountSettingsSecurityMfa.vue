@@ -33,6 +33,17 @@ const recoveryCodesLow = computed(
     recoveryCodesLeft.value <= LOW_RECOVERY_CODES,
 );
 
+async function regenerateRecoveryCodes() {
+  const confirmed = await confirmModal.ask({
+    title: t('account.recovery_codes.confirm_regenerate.title'),
+    content: t('account.recovery_codes.confirm_regenerate.description'),
+    submitText: t('account.actions.regenerate_recovery_codes'),
+    danger: true,
+  });
+  if (!confirmed) return;
+  await run('recovery-codes');
+}
+
 async function deactivate() {
   const confirmed = await confirmModal.ask({
     title: t('account.two_factor.confirm_turn_off.title'),
@@ -134,7 +145,7 @@ async function deactivate() {
           :loading="running === 'recovery-codes'"
           :disabled="busy"
           full
-          @click="run('recovery-codes')"
+          @click="regenerateRecoveryCodes"
         >
           {{ t('account.actions.regenerate_recovery_codes') }}
         </BaseButton>

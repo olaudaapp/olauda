@@ -53,8 +53,14 @@ function storeMode(mode: ThemeMode) {
   }
 }
 
+function readQueryMode(): ThemeMode | null {
+  if (typeof window === 'undefined') return null;
+  const hint = new URLSearchParams(window.location.search).get('theme');
+  return hint && isThemeMode(hint) ? hint : null;
+}
+
 function initializeTheme() {
-  applyTheme(readStoredMode() ?? 'system');
+  applyTheme(readQueryMode() ?? readStoredMode() ?? 'system');
 }
 
 function applyTheme(newMode: ThemeMode) {

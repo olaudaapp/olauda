@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
@@ -39,25 +39,26 @@ async function create() {
     creating.value = false;
   }
 }
+
+onMounted(create);
 </script>
 
 <template>
   <AccountRecoveryCodes v-if="codes" :codes="codes" @done="emit('done')" />
 
-  <BaseForm
-    v-else
-    :submit="create"
-    :cancel="() => emit('cancel')"
-    :loading="creating"
-    :error="error"
-  >
-    <template #content>
-      <p class="m-0! text-sm/relaxed text-on-ghost-muted">
-        {{ t('account.recovery_codes.renew_description') }}
-      </p>
-    </template>
-    <template #action-text>
-      {{ t('account.actions.regenerate_recovery_codes') }}
-    </template>
-  </BaseForm>
+  <div v-else-if="creating" class="flex justify-center py-8">
+    <BaseSpinner />
+  </div>
+
+  <div v-else class="flex flex-col gap-4">
+    <BaseFormContent :error="error" />
+    <BaseRow justify="end">
+      <BaseButton surface variant="ghost" @click="emit('cancel')">
+        {{ t('common.actions.cancel') }}
+      </BaseButton>
+      <BaseButton variant="action" @click="create">
+        {{ t('common.actions.retry') }}
+      </BaseButton>
+    </BaseRow>
+  </div>
 </template>

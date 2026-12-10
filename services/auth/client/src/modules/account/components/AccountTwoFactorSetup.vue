@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Check, Clock, Copy } from '@lucide/vue';
+import { Check, Copy, ExternalLink } from '@lucide/vue';
 import AccountRecoveryCodes from './AccountRecoveryCodes.vue';
 import { useTwoFactorSetup } from '@/modules/account/composables/useTwoFactorSetup';
 
@@ -22,7 +22,6 @@ const {
   setup,
   qrCodeUrl,
   formattedSecret,
-  remainingTime,
   expired,
   code,
   loading,
@@ -32,9 +31,7 @@ const {
   activate,
 } = useTwoFactorSetup(props.handleFailure);
 
-const step = ref<'scan' | 'code'>('scan');
 const copied = ref(false);
-const codeInput = useTemplateRef<{ focus: () => void }>('codeInput');
 
 onMounted(start);
 
@@ -49,17 +46,6 @@ async function copySecret() {
   } catch {
     // The secret stays on screen to type off.
   }
-}
-
-async function goToCode() {
-  step.value = 'code';
-  await nextTick();
-  codeInput.value?.focus();
-}
-
-async function restart() {
-  step.value = 'scan';
-  await start();
 }
 </script>
 
@@ -95,63 +81,8 @@ async function restart() {
       <BaseButton surface variant="ghost" @click="emit('cancel')">
         {{ t('common.actions.cancel') }}
       </BaseButton>
-      <BaseButton variant="action" :loading="loading" @click="restart">
+      <BaseButton variant="action" :loading="loading" @click="start">
         {{ t('account.actions.restart_setup') }}
-      </BaseButton>
-    </BaseRow>
-  </div>
-
-  <div v-else-if="step === 'scan'" class="flex flex-col gap-4">
-    <p class="m-0! text-sm/relaxed text-on-ghost-muted">
-      {{ t('account.two_factor.scan_description') }}
-    </p>
-
-    <div v-if="qrCodeUrl" class="flex justify-center mx-auto">
-      <img
-        :src="qrCodeUrl"
-        :alt="t('account.two_factor.qr_code')"
-        class="w-50 h-50 rounded-md"
-      />
-    </div>
-
-    <div class="flex flex-col gap-2 items-center">
-      <p class="text-sm text-on-ghost-muted m-0!">
-        {{ t('account.two_factor.manual') }}
-      </p>
-      <div
-        class="flex items-center gap-2 p-1 bg-surface border border-ghost-border shadow-input rounded-lg"
-      >
-        <code
-          class="font-mono text-sm text-on-ghost tracking-[4px] pl-2 py-1.5"
-          >{{ formattedSecret }}</code
-        >
-        <BaseButton
-          variant="ghost"
-          size="sm"
-          :icon="copied ? Check : Copy"
-          :aria-label="
-            copied ? t('common.states.copied') : t('common.actions.copy')
-          "
-          @click="copySecret"
-        />
-      </div>
-    </div>
-
-    <div
-      class="flex items-center justify-center gap-1.5 text-sm text-on-ghost-muted"
-    >
-      <Clock :size="16" />
-      <span>{{
-        t('account.two_factor.valid_for', { time: remainingTime })
-      }}</span>
-    </div>
-
-    <BaseRow justify="end">
-      <BaseButton surface variant="ghost" @click="emit('cancel')">
-        {{ t('common.actions.cancel') }}
-      </BaseButton>
-      <BaseButton variant="action" @click="goToCode">
-        {{ t('common.actions.next') }}
       </BaseButton>
     </BaseRow>
   </div>
@@ -159,27 +90,71 @@ async function restart() {
   <BaseForm
     v-else
     :submit="activate"
-    :cancel="() => (step = 'scan')"
+    :cancel="() => emit('cancel')"
     :loading="loading"
     :requirement="code.length === 6"
     :error="error"
   >
     <template #content>
       <p class="m-0! text-sm/relaxed text-on-ghost-muted">
-        {{ t('account.two_factor.enter_code_description') }}
+        {{ t('account.two_factor.scan_description') }}
       </p>
-      <BaseCodeInput
-        id="two-factor-setup-code"
-        ref="codeInput"
-        v-model="code"
-        :aria-label="t('auth.fields.code')"
-        :invalid="!!error"
-        @input="error = ''"
-        @complete="activate"
-      />
-    </template>
 
-    <template #cancel-text>{{ t('common.actions.back') }}</template>
+      <div v-if="qrCodeUrl" class="flex justify-center mx-auto">
+        <img
+          :src="qrCodeUrl"
+          :alt="t('account.two_factor.qr_code')"
+          class="w-44 h-44 rounded-md"
+        />
+      </div>
+
+      <a
+        v-if="setup.otpauthUrl"
+        :href="setup.otpauthUrl"
+        class="inline-flex items-center justify-center gap-2 w-full rounded-full px-4 py-2.5 text-sm font-medium bg-surface border border-ghost-border shadow-input text-on-ghost no-underline hover:bg-surface-highlight transition-colors"
+      >
+        <ExternalLink :size="16" aria-hidden="true" />
+        {{ t('account.actions.open_authenticator') }}
+      </a>
+
+      <div class="flex flex-col gap-2 items-center">
+        <p class="text-sm text-on-ghost-muted m-0!">
+          {{ t('account.two_factor.manual') }}
+        </p>
+        <div
+          class="flex items-center gap-2 p-1 bg-surface border border-ghost-border shadow-input rounded-lg"
+        >
+          <code
+            class="font-mono text-sm text-on-ghost tracking-[4px] pl-2 py-1.5"
+            >{{ formattedSecret }}</code
+          >
+          <BaseButton
+            type="button"
+            variant="ghost"
+            size="sm"
+            :icon="copied ? Check : Copy"
+            :aria-label="
+              copied ? t('common.states.copied') : t('common.actions.copy')
+            "
+            @click="copySecret"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-2">
+        <p class="m-0! text-sm/relaxed text-on-ghost-muted">
+          {{ t('account.two_factor.enter_code_description') }}
+        </p>
+        <BaseCodeInput
+          id="two-factor-setup-code"
+          v-model="code"
+          :aria-label="t('auth.fields.code')"
+          :invalid="!!error"
+          @input="error = ''"
+          @complete="activate"
+        />
+      </div>
+    </template>
 
     <template #action-text>{{ t('account.actions.turn_on') }}</template>
   </BaseForm>

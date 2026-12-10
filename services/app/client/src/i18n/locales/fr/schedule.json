@@ -11,7 +11,6 @@
   "break_left": "Encore {minutes} min de pause",
   "free": "Libre",
   "free_left": "{minutes} min avant la prochaine heure de cours",
-  "free_time_left": "Encore {minutes} min de temps libre",
   "free_with_breaks": "{minutes} min, pauses comprises",
   "cancelled": "Annulé",
   "room_change": "Salle {room} au lieu de {original}",
@@ -33,21 +32,6 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Début demain | Début dans {count} jours",
   "school_starts_in": "La rentrée est demain | Rentrée dans {count} jours",
-  "help": {
-    "title": "À propos de l’emploi du temps",
-    "description": "L’emploi du temps de ton groupe, toujours à jour.",
-    "sections": [
-      {
-        "title": "Cours personnalisés",
-        "description": "Si tu as enregistré les cours que tu suis, les heures des autres cours sont masquées. Modifie tes cours dans les paramètres du groupe sous <strong>Mes cours</strong>, ou affiche toutes les heures de cours avec <strong>Cours affichés</strong> dans le menu du groupe."
-      },
-      {
-        "title": "Mises à jour en direct",
-        "description": "Les modérateurs et les admins saisissent les remplacements, les annulations et les changements de salle, sauf si les autorisations de ton groupe prévoient autre chose. Ils apparaissent tout de suite dans l’emploi du temps."
-      }
-    ],
-    "image": "Une heure de cours annulée dans l’emploi du temps"
-  },
   "lesson": {
     "tasks": "Tâches",
     "dalton_tasks": "Tâches Dalton",
@@ -161,7 +145,8 @@
     "later": "5 minutes plus tard",
     "fewer_periods": "Une heure en moins",
     "more_periods": "Une heure en plus",
-    "import_image": "Importer depuis une image"
+    "import_image": "Importer depuis une image",
+    "toggle_time_display": "Changer l’affichage du temps"
   },
   "errors": {
     "load": "Impossible de charger l’emploi du temps.",
