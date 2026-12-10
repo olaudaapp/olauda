@@ -662,6 +662,7 @@
     "imprint": "Imprint",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
-    "colophon": "Built in Berlin · Private, non-commercial project"
+    "colophon": "Built in Berlin · Private, non-commercial project",
+    "delete_account": "Delete Account"
   }
 }

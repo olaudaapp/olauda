@@ -122,6 +122,14 @@ const nav = useSiteNav();
                   {{ t('footer.terms') }}
                 </NuxtLink>
               </li>
+              <li>
+                <NuxtLink
+                  :to="localePath('legal-delete-account')"
+                  class="text-on-ghost-muted transition-colors hover:text-on-ghost"
+                >
+                  {{ t('footer.delete_account') }}
+                </NuxtLink>
+              </li>
             </ul>
           </div>
         </div>

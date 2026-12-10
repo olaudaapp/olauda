@@ -89,6 +89,11 @@ export default defineNuxtConfig({
         en: '/legal/terms',
         de: '/legal/nutzungsbedingungen',
       },
+      // Linked from the Play Store listing; keep the English path stable.
+      'legal-delete-account': {
+        en: '/legal/delete-account',
+        de: '/legal/konto-loeschen',
+      },
     },
     detectBrowserLanguage: {
       useCookie: true,
