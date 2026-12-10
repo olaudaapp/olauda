@@ -7,13 +7,10 @@ import TaskFileThumbnail from '@/modules/tasks/components/TaskFileThumbnail.vue'
 import type { NoteSummary } from '@/modules/notes/types';
 import { noteRoute } from '@/modules/notes/utils/routes';
 import { useNoteDay } from '@/modules/notes/composables/useNoteDay';
-import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 
 const props = defineProps<{
   note: NoteSummary;
   groupId: string;
-  /** Names the note's subject and course, for lists that mix shelves. */
-  showShelf?: boolean;
   /** Names the day, for lists that are not of one lesson. */
   showDay?: boolean;
 }>();
@@ -22,7 +19,6 @@ const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const te = i18n.te.bind(i18n);
 const userStore = useUserStore();
-const { shelfTitle } = useShelfLabels();
 const { formatNoteDay } = useNoteDay();
 
 const isOwnCourse = computed(
@@ -38,17 +34,10 @@ const isOwnCourse = computed(
  * of them it came from; one from the member's own course stands out.
  */
 const courseTag = computed(() =>
-  props.note.courseName && (props.note.courseType || props.showShelf)
+  props.note.courseName && props.note.courseType
     ? courseLabel(props.note.courseName, t, te)
     : null,
 );
-
-const subject = computed(() =>
-  props.showShelf ? shelfTitle(props.note) : null,
-);
-
-/* Beside the subject the topic would crowd the line, so it yields. */
-const topic = computed(() => (props.showShelf ? null : props.note.topic));
 
 const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
 </script>
@@ -62,22 +51,17 @@ const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
     <div class="flex min-w-0 flex-col">
       <h3 class="truncate text-lg/6!" :title="note.title">{{ note.title }}</h3>
       <div
-        v-if="day || subject || courseTag || topic"
+        v-if="day || courseTag || note.topic"
         class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-ghost-muted"
       >
-        <template v-if="day && !subject">
+        <template v-if="day">
           <span>{{ day }}</span>
-          <span v-if="courseTag || topic" aria-hidden="true">•</span>
+          <span v-if="courseTag || note.topic" aria-hidden="true">•</span>
         </template>
-        <span v-if="subject">{{ subject }}</span>
         <span v-if="courseTag" :class="isOwnCourse ? 'text-accent' : ''">
           {{ courseTag }}
         </span>
-        <span v-if="topic" class="min-w-0 truncate">{{ topic }}</span>
-        <template v-if="day && subject">
-          <span aria-hidden="true">•</span>
-          <span>{{ day }}</span>
-        </template>
+        <span v-if="note.topic" class="min-w-0 truncate">{{ note.topic }}</span>
       </div>
     </div>
 
