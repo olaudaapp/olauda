@@ -99,25 +99,42 @@ function countdownTaglineStart(locale) {
   return plural.slice(0, plural.indexOf('{count}')).trim();
 }
 
-/** The radius of screen corners that share their centre with the tab bar's. */
-async function concentricCornerRadius(page) {
-  const bar = await page.evaluate(() => {
+/**
+ * How the screen is cut around the app: corners that share their centre with
+ * the tab bar's, and room above the header, in place of a status bar, that
+ * leaves the header's pictures as far from the top as the tab bar is from the
+ * bottom.
+ */
+async function screenGeometry(page) {
+  const measured = await page.evaluate(() => {
     const wrapper = document.querySelector('[class*="z-(--z-tab-bar)"]');
     const capsule = [...wrapper.querySelectorAll('.rounded-full')]
       .map((element) => element.getBoundingClientRect())
       .reduce((widest, rect) => (rect.width > widest.width ? rect : widest));
+    const pictures = [...document.querySelectorAll('header .rounded-full')]
+      .map((element) => element.getBoundingClientRect())
+      .filter(
+        (rect) => rect.width > 0 && Math.abs(rect.width - rect.height) < 1,
+      );
     return {
       side: capsule.left,
       bottom: window.innerHeight - capsule.bottom,
       radius: capsule.height / 2,
+      picturesTop: Math.min(...pictures.map((rect) => rect.top)),
     };
   });
-  if (Math.abs(bar.side - bar.bottom) > 0.5) {
+  if (Math.abs(measured.side - measured.bottom) > 0.5) {
     throw new Error(
-      `The tab bar is ${bar.side}px from the sides but ${bar.bottom}px from the bottom`,
+      `The tab bar is ${measured.side}px from the sides but ${measured.bottom}px from the bottom`,
     );
   }
-  return bar.side + bar.radius;
+  if (!Number.isFinite(measured.picturesTop)) {
+    throw new Error('The header shows no pictures to align');
+  }
+  return {
+    cornerRadius: measured.side + measured.radius,
+    topInset: Math.max(0, measured.bottom - measured.picturesTop),
+  };
 }
 
 async function captureApp(browser, baseUrl, locale) {
@@ -177,7 +194,7 @@ async function captureApp(browser, baseUrl, locale) {
       screen: {
         image: await page.screenshot(),
         ...PHONE_VIEWPORT,
-        cornerRadius: await concentricCornerRadius(page),
+        ...(await screenGeometry(page)),
       },
     });
   }

@@ -154,51 +154,31 @@ function substitutions(locale) {
 }
 
 const SOLUTION = {
-  de: `### Teil a) Scheitelpunktform
-Quadratische Ergänzung: f(x) = x² − 6x + 5 = (x − 3)² − 9 + 5 = (x − 3)² − 4
-Der Scheitelpunkt liegt bei S(3 | −4), die Parabel ist nach oben geöffnet.
-### Teil b) Nullstellen
-1. Setze f(x) = 0: (x − 3)² = 4
-2. Ziehe die Wurzel: x − 3 = ±2
-3. Also x₁ = 1 und x₂ = 5
-### Probe
-f(1) = 1 − 6 + 5 = 0 und f(5) = 25 − 30 + 5 = 0`,
-  en: `### Part a) Vertex form
-Complete the square: f(x) = x² − 6x + 5 = (x − 3)² − 9 + 5 = (x − 3)² − 4
-The vertex is at V(3, −4) and the parabola opens upward.
-### Part b) Zeros
-1. Set f(x) = 0: (x − 3)² = 4
-2. Take the square root: x − 3 = ±2
-3. So x₁ = 1 and x₂ = 5
-### Check
-f(1) = 1 − 6 + 5 = 0 and f(5) = 25 − 30 + 5 = 0`,
-  es: `### Parte a) Forma de vértice
-Completa el cuadrado: f(x) = x² − 6x + 5 = (x − 3)² − 9 + 5 = (x − 3)² − 4
-El vértice está en V(3; −4) y la parábola abre hacia arriba.
-### Parte b) Raíces
-1. Iguala f(x) = 0: (x − 3)² = 4
-2. Saca la raíz cuadrada: x − 3 = ±2
-3. Entonces x₁ = 1 y x₂ = 5
-### Comprobación
-f(1) = 1 − 6 + 5 = 0 y f(5) = 25 − 30 + 5 = 0`,
-  fr: `### Partie a) Forme canonique
-On complète le carré${N}: f(x) = x² − 6x + 5 = (x − 3)² − 9 + 5 = (x − 3)² − 4
-Le sommet est S(3${N}; −4), la parabole est tournée vers le haut.
-### Partie b) Racines
-1. On pose f(x) = 0${N}: (x − 3)² = 4
-2. On prend la racine carrée${N}: x − 3 = ±2
-3. Donc x₁ = 1 et x₂ = 5
-### Vérification
-f(1) = 1 − 6 + 5 = 0 et f(5) = 25 − 30 + 5 = 0`,
+  de: `### a) Scheitelpunktform
+f(x) = (x − 3)² − 4
+Scheitelpunkt S(3 | −4)
+### b) Nullstellen
+x₁ = 1 und x₂ = 5`,
+  en: `### a) Vertex form
+f(x) = (x − 3)² − 4
+Vertex V(3, −4)
+### b) Zeros
+x₁ = 1 and x₂ = 5`,
+  es: `### a) Forma de vértice
+f(x) = (x − 3)² − 4
+Vértice V(3; −4)
+### b) Raíces
+x₁ = 1 y x₂ = 5`,
+  fr: `### a) Forme canonique
+f(x) = (x − 3)² − 4
+Sommet S(3${N}; −4)
+### b) Racines
+x₁ = 1 et x₂ = 5`,
   tr: `### a) Tepe noktası biçimi
-Tam kareye tamamla: f(x) = x² − 6x + 5 = (x − 3)² − 9 + 5 = (x − 3)² − 4
-Tepe noktası T(3, −4), parabolün kolları yukarı doğru.
+f(x) = (x − 3)² − 4
+Tepe noktası T(3, −4)
 ### b) Kökler
-1. f(x) = 0 al: (x − 3)² = 4
-2. Karekök al: x − 3 = ±2
-3. Yani x₁ = 1 ve x₂ = 5
-### Sağlama
-f(1) = 1 − 6 + 5 = 0 ve f(5) = 25 − 30 + 5 = 0`,
+x₁ = 1 ve x₂ = 5`,
 };
 
 // Midnight in Berlin (UTC+1 in December) of the given day.
