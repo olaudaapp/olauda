@@ -14,9 +14,6 @@ export const HEIGHT = 1920;
 
 const SCREEN_WIDTH = 694;
 const BEZEL = 15;
-// Room above the app, in its CSS pixels, where a phone has its status bar, so
-// the screen's corners leave the header whole.
-const STATUS_BAR_HEIGHT = 28;
 
 export const CAPTIONS = {
   home: {
@@ -61,9 +58,9 @@ const FONT_FACES = readFileSync(
 
 /**
  * @param {string} headline
- * @param {{ image: Buffer, width: number, height: number, cornerRadius: number }} screen
- *   The screenshot, its size in CSS pixels, and the radius of the screen's
- *   corners, which share their centre with the tab bar's.
+ * @param {{ image: Buffer, width: number, height: number, cornerRadius: number, topInset: number }} screen
+ *   The screenshot, its size in CSS pixels, the radius of the screen's
+ *   corners, and the room above the app where a phone has its status bar.
  */
 export function frameHtml(headline, screen) {
   const scale = SCREEN_WIDTH / screen.width;
@@ -88,16 +85,16 @@ export function frameHtml(headline, screen) {
     margin: 64px auto 0; width: ${SCREEN_WIDTH + 2 * BEZEL}px; padding: ${BEZEL}px;
     /* One centre for the bezel's, the screen's and the tab bar's corners. */
     border-radius: ${radius + BEZEL}px;
-    background: linear-gradient(160deg, oklch(1 0 0 / 70%), oklch(0.9 0.01 262 / 60%));
+    background: linear-gradient(160deg, oklch(1 0 0 / 40%), oklch(0.9 0.01 262 / 25%));
     box-shadow:
-      inset 0 0 0 1.5px oklch(0 0 0 / 8%),
-      0 50px 90px -20px oklch(0.25 0.08 262 / 45%),
-      0 18px 40px -10px oklch(0 0 0 / 25%);
+      inset 0 0 0 1.5px oklch(0 0 0 / 5%),
+      0 60px 140px -40px oklch(0.25 0.08 262 / 22%),
+      0 20px 60px -20px oklch(0 0 0 / 8%);
   }
   .screen {
     overflow: hidden; border-radius: ${radius}px; background: #fff;
     box-shadow: 0 0 0 1px oklch(0 0 0 / 10%);
-    padding-top: ${STATUS_BAR_HEIGHT * scale}px;
+    padding-top: ${screen.topInset * scale}px;
   }
   .screen img { display: block; width: 100%; }
   </style></head><body>
