@@ -52,6 +52,7 @@ function openCreateForm() {
   <AppPageActions v-if="canCreate" v-slot="{ docked, size }" trailing>
     <BaseTooltip
       :content="t('notes.actions.create')"
+      :shortcut="['alt', 'm']"
       :placement="docked ? 'top' : 'bottom'"
     >
       <BaseButton

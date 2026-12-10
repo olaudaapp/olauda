@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { RefreshCw, Trash2 } from '@lucide/vue';
+import { Trash2 } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupScheduleChanges } from '@/modules/groups/composables/useGroupScheduleChanges';
 import { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
@@ -27,8 +27,7 @@ const i18n = useI18n();
 const { t, locale } = i18n;
 const te = i18n.te.bind(i18n);
 
-const { changes, loadingChanges, loadChanges, deleteChange } =
-  useGroupScheduleChanges();
+const { changes, loadingChanges, deleteChange } = useGroupScheduleChanges();
 const { checkPermission } = useGroups();
 const { subjects } = useSubjectAdmin();
 const { formatDayName } = useScheduleDisplay();
@@ -120,17 +119,6 @@ const rows = computed(() =>
   <div>
     <BasePageHeader>
       {{ t('schedule.changes.title') }}
-
-      <template #action>
-        <BaseTooltip :content="t('common.actions.refresh')">
-          <BaseButton
-            :disabled="loadingChanges"
-            variant="ghost"
-            :icon="RefreshCw"
-            @click="loadChanges"
-          />
-        </BaseTooltip>
-      </template>
     </BasePageHeader>
 
     <div

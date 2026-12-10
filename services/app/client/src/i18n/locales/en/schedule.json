@@ -11,7 +11,6 @@
   "break_left": "{minutes} min break left",
   "free": "Free",
   "free_left": "{minutes} min until the next lesson",
-  "free_time_left": "{minutes} min free left",
   "free_with_breaks": "{minutes} min including breaks",
   "cancelled": "Canceled",
   "room_change": "Room {room} instead of {original}",
@@ -33,21 +32,6 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Starts tomorrow | Starts in {count} days",
   "school_starts_in": "School starts tomorrow | {count} days until school starts",
-  "help": {
-    "title": "About the Schedule",
-    "description": "Your group’s schedule, always up to date.",
-    "sections": [
-      {
-        "title": "Personalized Courses",
-        "description": "If you saved which courses you take, lessons of other courses are hidden. Change your courses in the group settings under <strong>My Courses</strong>, or show all lessons with <strong>Displayed Courses</strong> in the group menu."
-      },
-      {
-        "title": "Live Updates",
-        "description": "Moderators and admins enter substitutions, cancellations, and room changes, unless your group’s permissions say otherwise. They show up in the schedule right away."
-      }
-    ],
-    "image": "A canceled lesson in the schedule"
-  },
   "lesson": {
     "tasks": "Tasks",
     "dalton_tasks": "Dalton Tasks",
@@ -161,7 +145,8 @@
     "later": "5 Minutes Later",
     "fewer_periods": "One Period Fewer",
     "more_periods": "One Period More",
-    "import_image": "Import from Image"
+    "import_image": "Import from Image",
+    "toggle_time_display": "Switch Time Display"
   },
   "errors": {
     "load": "Couldn’t load the schedule.",

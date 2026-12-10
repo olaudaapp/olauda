@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
-import { Copy, Unplug } from '@lucide/vue';
+import { ChevronDown, Copy, Plus, Unplug } from '@lucide/vue';
 import AccountAssistantIcon from './AccountAssistantIcon.vue';
 import api, { API_BASE_URL, unwrap } from '@/api/client';
 import type { ConnectedAgentDto } from '@/api/schema';
@@ -25,6 +25,7 @@ const queryClient = useQueryClient();
 // everything else from there.
 const connectorUrl = new URL(`${API_BASE_URL}/mcp`, window.location.origin)
   .href;
+const showConnector = ref(false);
 
 const query = useQuery(connectedAgentsQuery());
 const {
@@ -98,7 +99,24 @@ async function copyConnectorUrl() {
       {{ t('account.ai_assistants.description') }}
     </p>
 
-    <div class="flex items-center gap-2">
+    <div>
+      <BaseButton
+        surface
+        variant="ghost"
+        :icon="Plus"
+        :aria-expanded="showConnector"
+        @click="showConnector = !showConnector"
+      >
+        {{ t('account.actions.connect_assistant') }}
+        <ChevronDown
+          :size="16"
+          class="ml-1 transition-transform duration-200"
+          :class="{ 'rotate-180': showConnector }"
+        />
+      </BaseButton>
+    </div>
+
+    <div v-if="showConnector" class="flex items-center gap-2">
       <code
         class="flex-1 min-w-0 truncate rounded-md bg-ghost px-3 py-2 text-sm text-on-ghost"
         :aria-label="t('account.ai_assistants.connector_link')"

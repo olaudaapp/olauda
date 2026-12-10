@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { Unplug } from '@lucide/vue';
+import { Check, Shield, Unplug } from '@lucide/vue';
 import { apiErrorMessage } from '@/api/errors';
 import { useConsent } from '@/modules/auth/composables/useConsent';
 
@@ -56,8 +56,14 @@ const error = computed(() =>
             t('auth.connect_assistant.title_named', { name: request.agentName })
           }}
         </h1>
-        <p class="text-sm text-on-ghost-muted mt-1!">
-          {{ t('auth.connect_assistant.host', { host: request.redirectHost }) }}
+        <p class="text-sm text-on-ghost-muted mt-1! mb-0!">
+          {{ request.email }}
+        </p>
+        <p
+          class="inline-flex items-center gap-1.5 text-xs text-on-ghost-muted mt-2! mb-0! px-2.5 py-0.5 rounded-full bg-surface border border-ghost-border"
+        >
+          <Shield :size="12" aria-hidden="true" />
+          <span>{{ request.redirectHost }}</span>
         </p>
       </div>
 
@@ -68,27 +74,66 @@ const error = computed(() =>
         :error="error"
       >
         <template #content>
-          <p class="m-0! text-sm/relaxed">
-            {{
-              t('auth.connect_assistant.description', {
-                name: request.agentName,
-                email: request.email,
-              })
-            }}
-          </p>
-          <BaseCheckbox v-if="request.writeRequested" v-model="allowChanges">
-            <span class="flex flex-col">
-              <span>{{ t('auth.connect_assistant.allow_changes.label') }}</span>
-              <span class="text-sm text-on-ghost-muted">
-                {{
-                  t('auth.connect_assistant.allow_changes.description', {
-                    name: request.agentName,
-                  })
-                }}
+          <div
+            class="flex flex-col gap-2 p-3.5 rounded-xl bg-surface border border-ghost-border"
+          >
+            <p class="m-0! text-xs font-semibold text-on-ghost-muted">
+              {{ t('auth.connect_assistant.read_access.title') }}
+            </p>
+            <ul class="m-0 p-0 list-none flex flex-col gap-1.5 text-sm">
+              <li class="flex items-start gap-2">
+                <Check
+                  :size="16"
+                  class="text-on-ghost-muted shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span>{{
+                  t('auth.connect_assistant.read_access.groups')
+                }}</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <Check
+                  :size="16"
+                  class="text-on-ghost-muted shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span>{{
+                  t('auth.connect_assistant.read_access.content')
+                }}</span>
+              </li>
+            </ul>
+          </div>
+
+          <div
+            v-if="request.writeRequested"
+            class="p-3.5 rounded-xl bg-surface border border-ghost-border"
+          >
+            <BaseCheckbox v-model="allowChanges">
+              <span class="flex flex-col gap-1">
+                <span class="font-medium">{{
+                  t('auth.connect_assistant.allow_changes.label')
+                }}</span>
+                <ul
+                  class="m-0 pl-4 text-sm text-on-ghost-muted flex flex-col gap-0.5 list-disc"
+                >
+                  <li>
+                    {{ t('auth.connect_assistant.allow_changes.tasks_notes') }}
+                  </li>
+                  <li>
+                    {{ t('auth.connect_assistant.allow_changes.task_state') }}
+                  </li>
+                  <li>
+                    {{ t('auth.connect_assistant.allow_changes.courses') }}
+                  </li>
+                  <li>
+                    {{ t('auth.connect_assistant.allow_changes.no_delete') }}
+                  </li>
+                </ul>
               </span>
-            </span>
-          </BaseCheckbox>
-          <p class="m-0! text-sm/relaxed text-on-ghost-muted">
+            </BaseCheckbox>
+          </div>
+
+          <p class="m-0! text-xs/relaxed text-on-ghost-muted">
             {{ t('auth.connect_assistant.limits') }}
           </p>
         </template>

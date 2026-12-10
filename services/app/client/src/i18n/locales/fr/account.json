@@ -30,11 +30,6 @@
     },
     "home": {
       "title": "Accueil",
-      "header": "En-tête",
-      "tagline": {
-        "label": "Citation",
-        "description": "Affiche une citation sous la date."
-      },
       "suggestions": {
         "title": "Suggestions",
         "reset": {
@@ -67,31 +62,6 @@
           "standard": "Standard",
           "thorough": "Détaillée"
         }
-      }
-    },
-    "schedule": {
-      "title": "Emploi du temps",
-      "today": "Aujourd’hui",
-      "highlight_next_lesson": {
-        "label": "Mettre en évidence la prochaine heure de cours",
-        "description": "Met en évidence l’heure de cours en cours ou celle qui commence ensuite."
-      },
-      "now_marker": {
-        "label": "Repère de l’heure actuelle",
-        "description": "Affiche une ligne à l’heure actuelle dans l’emploi du temps du jour."
-      },
-      "now_marker_time": {
-        "label": "Indications de temps",
-        "description": "Détermine ce que les heures de cours, les pauses et les heures libres affichent pendant qu’elles sont en cours.",
-        "options": {
-          "remaining": "Temps restant",
-          "duration": "Durée"
-        }
-      },
-      "free_time": "Heures libres",
-      "include_breaks": {
-        "label": "Inclure les pauses dans les heures libres",
-        "description": "Regroupe les heures libres avec les pauses qui les entourent au lieu d’afficher les pauses séparément."
       }
     },
     "security": {
@@ -129,7 +99,8 @@
     "confirm_remove": {
       "title": "Retirer la clé d’accès ?",
       "description": "Tu ne peux plus te connecter avec « {name} ». Ensuite, tu peux aussi la supprimer de ton appareil ou de ton gestionnaire de mots de passe."
-    }
+    },
+    "count": "Aucune | 1 clé d’accès | {count} clés d’accès"
   },
   "two_factor": {
     "title": "Authentification à deux facteurs",
@@ -142,11 +113,16 @@
     }
   },
   "recovery_codes": {
-    "remaining": "Il ne te reste plus aucun code de récupération. Crées-en de nouveaux pour pouvoir te connecter sans application d’authentification. | Il te reste un code de récupération. | Il te reste {count} codes de récupération."
+    "remaining": "Il ne te reste plus aucun code de récupération. Crées-en de nouveaux pour pouvoir te connecter sans application d’authentification. | Il te reste un code de récupération. | Il te reste {count} codes de récupération.",
+    "confirm_regenerate": {
+      "title": "Créer de nouveaux codes de récupération ?",
+      "description": "Tes codes de récupération actuels ne fonctionnent plus."
+    }
   },
   "connected_accounts": {
     "title": "Comptes associés",
-    "description": "Connecte-toi avec un compte associé plutôt qu’avec ton mot de passe."
+    "description": "Connecte-toi avec un compte associé plutôt qu’avec ton mot de passe.",
+    "none": "Aucun"
   },
   "ai_assistants": {
     "title": "Assistants IA",
@@ -160,7 +136,8 @@
     "confirm_disconnect": {
       "title": "Déconnecter {name} ?",
       "description": "{name} perd immédiatement l’accès à tes groupes. Tu peux le reconnecter plus tard."
-    }
+    },
+    "count": "Aucun | 1 connecté | {count} connectés"
   },
   "sessions": {
     "title": "Où tu es connecté",
@@ -177,7 +154,9 @@
     "confirm_sign_out_others": {
       "title": "Déconnecter tous les autres appareils ?",
       "description": "Cet appareil reste connecté."
-    }
+    },
+    "count": "Aucun | 1 appareil | {count} appareils",
+    "other_devices": "Autres appareils"
   },
   "data_export": {
     "title": "Tes données",
@@ -203,7 +182,8 @@
     "export_data": "Exporter les données",
     "delete": "Supprimer le compte",
     "disconnect_assistant": "Déconnecter",
-    "reset_suggestions": "Réinitialiser les suggestions"
+    "reset_suggestions": "Réinitialiser les suggestions",
+    "connect_assistant": "Connecter un assistant"
   },
   "errors": {
     "save_setting": "Impossible d’enregistrer le paramètre.",
@@ -229,6 +209,16 @@
   "success": {
     "delete": "Compte supprimé.",
     "save_password": "Mot de passe enregistré.",
-    "reset_suggestions": "Suggestions réinitialisées."
+    "reset_suggestions": "Suggestions réinitialisées.",
+    "add_passkey": "Clé d’accès ajoutée.",
+    "turn_on_two_factor": "Authentification à deux facteurs activée.",
+    "turn_off_two_factor": "Authentification à deux facteurs désactivée.",
+    "regenerate_recovery_codes": "Nouveaux codes de récupération créés.",
+    "link_google": "Compte Google associé.",
+    "link_apple": "Compte Apple associé.",
+    "unlink_google": "Compte Google dissocié.",
+    "unlink_apple": "Compte Apple dissocié.",
+    "remove_password": "Mot de passe retiré.",
+    "remove_passkey": "Clé d’accès retirée."
   }
 }

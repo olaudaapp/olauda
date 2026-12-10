@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { AccountActionStateDto, Provider } from '@/api/schema';
+import type { ConfirmIntent } from '@/modules/account/types';
 import AuthSecondFactorInput from '@/modules/auth/components/AuthSecondFactorInput.vue';
 import { useAccountConfirm } from '@/modules/account/composables/useAccountConfirm';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
@@ -9,6 +10,7 @@ import { PROVIDERS, PROVIDER_ICONS } from '@/modules/auth/utils/providers';
 
 const props = defineProps<{
   state: AccountActionStateDto;
+  intent?: ConfirmIntent | null;
   /** Answers a failure the whole page handles, such as an expired action. */
   handleFailure: (err: unknown) => Promise<boolean>;
 }>();
@@ -78,7 +80,9 @@ const requirement = computed(() =>
       {{
         secondFactorDueAfter
           ? t(AFTER_PROVIDER_KEYS[secondFactorDueAfter])
-          : t('account.confirm.description')
+          : intent
+            ? t(`account.confirm.intents.${intent}`)
+            : t('account.confirm.description')
       }}
     </p>
 

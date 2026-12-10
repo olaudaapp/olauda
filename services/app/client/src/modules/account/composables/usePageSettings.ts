@@ -12,18 +12,12 @@ import {
 // How the pages behaved before they had settings, so members who never change
 // them see no difference.
 const DEFAULT_PAGE_SETTINGS: PageSettings = {
-  home: {
-    tagline: true,
-  },
   tasks: {
     archiveChecked: 'afterDueDate',
     solutionLength: 'standard',
   },
   schedule: {
-    highlightNextLesson: true,
-    nowMarker: true,
     nowMarkerTime: 'remaining',
-    includeBreaksInFreeTime: true,
   },
 };
 

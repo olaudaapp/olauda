@@ -56,7 +56,7 @@ const goBack = () => {
   } else {
     void router.push(
       contextGroupId.value
-        ? { name: 'group-tasks', params: { groupId: contextGroupId.value } }
+        ? { name: 'group-home', params: { groupId: contextGroupId.value } }
         : { name: 'groups' },
     );
   }

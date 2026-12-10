@@ -5,8 +5,7 @@ import { apiErrorCode, apiErrorMessage, retryAfterMinutes } from '@/api/errors';
 import type { MfaSetupDto } from '@/api/schema';
 import { useQrCode } from '@/common/composables/useQrCode';
 
-const SECOND_MS = 1000;
-const MINUTE_MS = 60 * SECOND_MS;
+const EXPIRY_CHECK_MS = 10_000;
 
 /**
  * Turns on two-factor authentication: a new secret for the authenticator
@@ -28,22 +27,17 @@ export function useTwoFactorSetup(
 
   const timer = setInterval(() => {
     now.value = Date.now();
-  }, SECOND_MS);
+  }, EXPIRY_CHECK_MS);
   onUnmounted(() => clearInterval(timer));
 
   /** Grouped in fours, for typing into an authenticator app by hand. */
   const formattedSecret = computed(
     () => setup.value?.secret.match(/.{1,4}/g)?.join(' ') ?? '',
   );
-  const msLeft = computed(() =>
-    setup.value ? new Date(setup.value.expiresAt).getTime() - now.value : 0,
+  const expired = computed(
+    () =>
+      !!setup.value && new Date(setup.value.expiresAt).getTime() <= now.value,
   );
-  const expired = computed(() => !!setup.value && msLeft.value <= 0);
-  const remainingTime = computed(() => {
-    const minutes = Math.floor(msLeft.value / MINUTE_MS);
-    const seconds = Math.floor((msLeft.value % MINUTE_MS) / SECOND_MS);
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-  });
 
   async function start(): Promise<void> {
     loading.value = true;
@@ -53,6 +47,7 @@ export function useTwoFactorSetup(
       setup.value = await unwrap(
         api.POST('/auth/account-action/two-factor/setup'),
       );
+      now.value = Date.now();
     } catch (err: unknown) {
       if (await onFailure(err)) return;
       error.value = apiErrorMessage(
@@ -77,6 +72,7 @@ export function useTwoFactorSetup(
 
   async function activate(): Promise<void> {
     if (code.value.length !== 6 || loading.value) return;
+    now.value = Date.now();
     if (expired.value) {
       error.value = t('account.errors.two_factor_setup_expired');
       return;
@@ -104,7 +100,6 @@ export function useTwoFactorSetup(
     setup,
     qrCodeUrl,
     formattedSecret,
-    remainingTime,
     expired,
     code,
     loading,

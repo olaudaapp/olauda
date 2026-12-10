@@ -30,11 +30,6 @@
     },
     "home": {
       "title": "Ana sayfa",
-      "header": "Üst bilgi",
-      "tagline": {
-        "label": "Günün sözü",
-        "description": "Tarihin altında bir söz gösterir."
-      },
       "suggestions": {
         "title": "Öneriler",
         "reset": {
@@ -67,31 +62,6 @@
           "standard": "Standart",
           "thorough": "Ayrıntılı"
         }
-      }
-    },
-    "schedule": {
-      "title": "Ders programı",
-      "today": "Bugün",
-      "highlight_next_lesson": {
-        "label": "Sonraki ders saatini vurgula",
-        "description": "Devam eden veya sıradaki ders saatini işaretler."
-      },
-      "now_marker": {
-        "label": "Şimdi çizgisi",
-        "description": "Bugünün ders programında şu anki saatte bir çizgi gösterir."
-      },
-      "now_marker_time": {
-        "label": "Zaman bilgisi",
-        "description": "Ders saatleri, teneffüsler ve boş ders saatleri devam ederken ne gösterileceğini belirler.",
-        "options": {
-          "remaining": "Kalan süre",
-          "duration": "Süre"
-        }
-      },
-      "free_time": "Boş ders saatleri",
-      "include_breaks": {
-        "label": "Teneffüsleri boş ders saatlerine dahil et",
-        "description": "Boş ders saatlerini çevrelerindeki teneffüslerle birleştirir, teneffüsleri ayrı göstermez."
       }
     },
     "security": {
@@ -129,7 +99,8 @@
     "confirm_remove": {
       "title": "Geçiş anahtarı kaldırılsın mı?",
       "description": "Artık “{name}” ile oturum açamazsın. Sonrasında onu cihazından veya şifre yöneticinden de silebilirsin."
-    }
+    },
+    "count": "Yok | 1 geçiş anahtarı | {count} geçiş anahtarı"
   },
   "two_factor": {
     "title": "İki faktörlü kimlik doğrulama",
@@ -142,11 +113,16 @@
     }
   },
   "recovery_codes": {
-    "remaining": "Hiç kurtarma kodun kalmadı. Kimlik doğrulama uygulaman olmadan oturum açabilmek için yenilerini oluştur. | Bir kurtarma kodun kaldı. | {count} kurtarma kodun kaldı."
+    "remaining": "Hiç kurtarma kodun kalmadı. Kimlik doğrulama uygulaman olmadan oturum açabilmek için yenilerini oluştur. | Bir kurtarma kodun kaldı. | {count} kurtarma kodun kaldı.",
+    "confirm_regenerate": {
+      "title": "Yeni kurtarma kodları oluşturulsun mu?",
+      "description": "Mevcut kurtarma kodların artık çalışmaz."
+    }
   },
   "connected_accounts": {
     "title": "Bağlı hesaplar",
-    "description": "Şifren yerine bağlı bir hesapla oturum aç."
+    "description": "Şifren yerine bağlı bir hesapla oturum aç.",
+    "none": "Yok"
   },
   "ai_assistants": {
     "title": "Yapay zeka asistanları",
@@ -160,7 +136,8 @@
     "confirm_disconnect": {
       "title": "{name} bağlantısı kesilsin mi?",
       "description": "{name} gruplarına erişimini hemen kaybeder. Daha sonra yeniden bağlayabilirsin."
-    }
+    },
+    "count": "Yok | 1 bağlı | {count} bağlı"
   },
   "sessions": {
     "title": "Oturum açtığın cihazlar",
@@ -177,7 +154,9 @@
     "confirm_sign_out_others": {
       "title": "Diğer tüm cihazların oturumu kapatılsın mı?",
       "description": "Bu cihazda oturumun açık kalır."
-    }
+    },
+    "count": "Yok | 1 cihaz | {count} cihaz",
+    "other_devices": "Diğer cihazlar"
   },
   "data_export": {
     "title": "Verilerin",
@@ -203,7 +182,8 @@
     "export_data": "Verileri dışa aktar",
     "delete": "Hesabı sil",
     "disconnect_assistant": "Bağlantıyı kes",
-    "reset_suggestions": "Önerileri sıfırla"
+    "reset_suggestions": "Önerileri sıfırla",
+    "connect_assistant": "Asistan bağla"
   },
   "errors": {
     "save_setting": "Ayar kaydedilemedi.",
@@ -229,6 +209,16 @@
   "success": {
     "delete": "Hesap silindi.",
     "save_password": "Şifre kaydedildi.",
-    "reset_suggestions": "Öneriler sıfırlandı."
+    "reset_suggestions": "Öneriler sıfırlandı.",
+    "add_passkey": "Geçiş anahtarı eklendi.",
+    "turn_on_two_factor": "İki faktörlü kimlik doğrulama açıldı.",
+    "turn_off_two_factor": "İki faktörlü kimlik doğrulama kapatıldı.",
+    "regenerate_recovery_codes": "Yeni kurtarma kodları oluşturuldu.",
+    "link_google": "Google hesabı bağlandı.",
+    "link_apple": "Apple hesabı bağlandı.",
+    "unlink_google": "Google hesabının bağlantısı kaldırıldı.",
+    "unlink_apple": "Apple hesabının bağlantısı kaldırıldı.",
+    "remove_password": "Şifre kaldırıldı.",
+    "remove_passkey": "Geçiş anahtarı kaldırıldı."
   }
 }

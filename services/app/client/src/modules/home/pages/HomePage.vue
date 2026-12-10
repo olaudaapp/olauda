@@ -4,10 +4,7 @@ import HomeHomeworkQuestion from '@/modules/home/components/HomeHomeworkQuestion
 import HomeTasks from '@/modules/home/components/HomeTasks.vue';
 import HomeScheduleNext from '@/modules/home/components/HomeScheduleNext.vue';
 import HomeScheduleChanges from '@/modules/home/components/HomeScheduleChanges.vue';
-import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
-
-const { settings: homeSettings } = usePageSettings('home');
 
 // Shared by both sections, so a schedule that fails to load is told about once.
 const schedule = useSchedule();
@@ -17,7 +14,7 @@ const TASK_COUNT = 3;
 
 <template>
   <div class="p-4">
-    <HomeTagline :show-quote="homeSettings.tagline" class="mb-8!" />
+    <HomeTagline class="mb-8!" />
 
     <HomeHomeworkQuestion class="mb-4" />
 

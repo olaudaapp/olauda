@@ -92,6 +92,7 @@ export function useOAuth() {
         case 'remove-password':
           await unwrap(api.DELETE('/auth/password'));
           await refreshAccount();
+          toast(t('account.success.remove_password'));
           break;
         case 'data-export':
           await downloadDataExportArchive();
@@ -99,14 +100,17 @@ export function useOAuth() {
         case 'deactivate-mfa':
           await unwrap(api.POST('/mfa/deactivate'));
           await refreshAccount();
+          toast(t('account.success.turn_off_two_factor'));
           break;
         case 'unlink-google':
           await unwrap(unlinkRequest('google'));
           await refreshAccount();
+          toast(t('account.success.unlink_google'));
           break;
         case 'unlink-apple':
           await unwrap(unlinkRequest('apple'));
           await refreshAccount();
+          toast(t('account.success.unlink_apple'));
           break;
         case 'remove-passkey':
           await unwrap(
@@ -115,6 +119,7 @@ export function useOAuth() {
             }),
           );
           await refreshAccount();
+          toast(t('account.success.remove_passkey'));
           break;
       }
     } catch (err: unknown) {

@@ -29,7 +29,16 @@
     "description": "Diese Änderung betrifft die Sicherheit deines Kontos.",
     "second_factor": "Gib außerdem den Code aus deiner Authenticator-App ein.",
     "second_factor_after_google": "Google hat bestätigt, dass du es bist. Gib jetzt den Code aus deiner Authenticator-App ein.",
-    "second_factor_after_apple": "Apple hat bestätigt, dass du es bist. Gib jetzt den Code aus deiner Authenticator-App ein."
+    "second_factor_after_apple": "Apple hat bestätigt, dass du es bist. Gib jetzt den Code aus deiner Authenticator-App ein.",
+    "intents": {
+      "delete-account": "Bestätige deine Identität, um dein Konto endgültig zu löschen.",
+      "remove-password": "Bestätige deine Identität, um dein Passwort zu entfernen.",
+      "data-export": "Bestätige deine Identität, um deine Daten zu exportieren.",
+      "deactivate-mfa": "Bestätige deine Identität, um die Zwei-Faktor-Authentifizierung auszuschalten.",
+      "unlink-google": "Bestätige deine Identität, um die Verknüpfung mit deinem Google-Konto aufzuheben.",
+      "unlink-apple": "Bestätige deine Identität, um die Verknüpfung mit deinem Apple Account aufzuheben.",
+      "remove-passkey": "Bestätige deine Identität, um diesen Passkey zu entfernen."
+    }
   },
   "fields": {
     "current_password": "Aktuelles Passwort"
@@ -41,21 +50,19 @@
     },
     "set_up": {
       "title": "Passwort festlegen",
-      "description": "Dein Konto hat noch kein Passwort. Um eins festzulegen, wird ein Bestätigungscode an {email} gesendet.",
-      "code_sent": "Ein Code wurde an {email} gesendet. Falls er nicht ankommt, schau in deinen Spam-Ordner."
+      "code_sent": "Ein Code wurde an {email} gesendet. Falls er nicht ankommt, schau in deinen Spam-Ordner.",
+      "code_resent": "Ein neuer Code wurde gesendet."
     }
   },
   "two_factor": {
     "scan_description": "Scanne den QR-Code mit deiner Authenticator-App, etwa Google Authenticator.",
     "qr_code": "QR-Code zum Einrichten der Zwei-Faktor-Authentifizierung",
     "manual": "Oder gib diesen Code manuell ein:",
-    "valid_for": "Gültig für {time}",
     "enter_code_description": "Gib den 6-stelligen Code aus deiner Authenticator-App ein, um die Einrichtung abzuschließen."
   },
   "recovery_codes": {
     "title": "Wiederherstellungscodes",
     "description": "Mit diesen Codes meldest du dich an, falls du deine Authenticator-App nicht verwenden kannst. Jeder Code funktioniert nur einmal. Bewahre sie sicher auf, denn sie werden nur jetzt angezeigt.",
-    "renew_description": "Deine bisherigen Wiederherstellungscodes funktionieren dann nicht mehr.",
     "file_header": "Olauda-Wiederherstellungscodes. Jeder Code funktioniert nur einmal.",
     "saved": "Ich habe die Codes sicher aufbewahrt."
   },
@@ -78,10 +85,10 @@
     "confirm_with_apple": "Mit Apple bestätigen",
     "turn_on": "Einschalten",
     "restart_setup": "Neu starten",
-    "regenerate_recovery_codes": "Neue Codes erstellen",
     "add_passkey": "Passkey hinzufügen",
     "link_google": "Google-Konto verknüpfen",
-    "link_apple": "Apple Account verknüpfen"
+    "link_apple": "Apple Account verknüpfen",
+    "open_authenticator": "In Authenticator-App öffnen"
   },
   "errors": {
     "load": "Die Seite konnte nicht geladen werden.",
