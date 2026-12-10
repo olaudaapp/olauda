@@ -8,6 +8,7 @@ import {
   noteDay,
   notesByMonth,
   ownShelfAddresses,
+  promoteShelf,
   shelfKeyOf,
   shelfPrefill,
   sortShelvesByRecency,
@@ -212,6 +213,39 @@ describe('sortShelvesByRecency', () => {
     expect(
       sortShelvesByRecency(shelves).map(({ subjectName }) => subjectName),
     ).toEqual(['biology', 'art', 'chemistry', 'math']);
+  });
+});
+
+describe('promoteShelf', () => {
+  const shelves = sortShelvesByRecency(
+    buildShelves(
+      [
+        note({ subjectName: 'art', createdAt: '2026-11-01T10:00:00Z' }),
+        note({ subjectName: 'biology', createdAt: '2026-11-03T10:00:00Z' }),
+        note({ subjectName: 'chemistry', createdAt: '2026-11-02T10:00:00Z' }),
+      ],
+      regular(),
+    ),
+  );
+
+  it('moves the named shelf to the front without disturbing the rest', () => {
+    expect(
+      promoteShelf(shelves, 'custom:art').map(({ subjectName }) => subjectName),
+    ).toEqual(['art', 'biology', 'chemistry', 'math']);
+  });
+
+  it('leaves the order alone when the shelf is already first or absent', () => {
+    expect(
+      promoteShelf(shelves, 'custom:biology').map(
+        ({ subjectName }) => subjectName,
+      ),
+    ).toEqual(['biology', 'chemistry', 'art', 'math']);
+    expect(
+      promoteShelf(shelves, undefined).map(({ subjectName }) => subjectName),
+    ).toEqual(['biology', 'chemistry', 'art', 'math']);
+    expect(
+      promoteShelf(shelves, 'missing').map(({ subjectName }) => subjectName),
+    ).toEqual(['biology', 'chemistry', 'art', 'math']);
   });
 });
 

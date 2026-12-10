@@ -20,7 +20,6 @@ vi.mock('@/modules/account/composables/usePageSettings', () => ({
   usePageSettings: () => ({
     settings: ref({
       archiveChecked: 'never',
-      archiveOtherCoursesPastDue: false,
     }),
   }),
 }));

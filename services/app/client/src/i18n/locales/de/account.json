@@ -37,10 +37,6 @@
       },
       "suggestions": {
         "title": "Vorschläge",
-        "show": {
-          "label": "Vorschläge anzeigen",
-          "description": "Zeigt Vorschläge anhand deines Stundenplans, etwa die Frage, ob es in einer Stunde Hausaufgaben gab."
-        },
         "reset": {
           "description": "Vorschläge passen sich deinen Antworten an und pausieren, wenn du sie mehrmals hintereinander ausblendest. Wenn du sie zurücksetzt, beginnen sie in jeder Gruppe von vorn."
         }
@@ -48,11 +44,6 @@
     },
     "tasks": {
       "title": "Aufgaben",
-      "list": "Liste",
-      "group_by_due_date": {
-        "label": "Nach Datum gruppieren",
-        "description": "Zeigt Aufgaben unter Überschriften wie Heute, Morgen und Diese Woche."
-      },
       "archive": "Archiv",
       "archive_checked": {
         "label": "Erledigte Aufgaben archivieren",
@@ -62,10 +53,6 @@
           "afterDueDate": "Am angegebenen Tag",
           "never": "Nie"
         }
-      },
-      "archive_other_courses": {
-        "label": "Aufgaben anderer Kurse archivieren",
-        "description": "Verschiebt offene Aufgaben von Kursen, die du nicht belegst, am Tag nach ihrem Datum ins Archiv."
       },
       "solutions": "Lösungen",
       "solution_length": {

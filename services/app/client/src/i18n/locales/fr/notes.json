@@ -2,13 +2,13 @@
   "library": {
     "title": "Notes",
     "description": "Ce qui a été vu en classe, classé par cours",
-    "recent": "Ajoutées récemment",
     "own_courses": "Tes cours",
     "other_courses": "Autres cours",
     "all_courses": "Cours"
   },
-  "study_for_exam": {
-    "title": "Réviser pour l’examen en {subject}"
+  "study_for": {
+    "written_exam": "Réviser pour l’examen",
+    "test": "Réviser pour le contrôle"
   },
   "count": "Aucune note | {count} note | {count} notes",
   "form": {

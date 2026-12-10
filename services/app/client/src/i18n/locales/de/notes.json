@@ -2,13 +2,13 @@
   "library": {
     "title": "Notizen",
     "description": "Was im Unterricht drankam, nach Kursen sortiert",
-    "recent": "Zuletzt hinzugefügt",
     "own_courses": "Deine Kurse",
     "other_courses": "Weitere Kurse",
     "all_courses": "Kurse"
   },
-  "study_for_exam": {
-    "title": "Für die Prüfung in {subject} lernen"
+  "study_for": {
+    "written_exam": "Für die Klausur lernen",
+    "test": "Für den Test lernen"
   },
   "count": "Keine Notizen | {count} Notiz | {count} Notizen",
   "form": {

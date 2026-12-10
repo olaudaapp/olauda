@@ -50,31 +50,12 @@ const solutionLengthOptions = computed<UnitOption[]>(() =>
     />
 
     <section class="flex flex-col gap-2">
-      <h3>{{ t('account.settings.tasks.list') }}</h3>
-
-      <div class="flex flex-col max-md:-mx-6">
-        <BaseList
-          toggle
-          :separator="false"
-          :checked="settings.groupByDueDate"
-          @update:checked="updateSetting('groupByDueDate', $event)"
-        >
-          <template #label>
-            {{ t('account.settings.tasks.group_by_due_date.label') }}
-          </template>
-          <template #desc>
-            {{ t('account.settings.tasks.group_by_due_date.description') }}
-          </template>
-        </BaseList>
-      </div>
-    </section>
-
-    <section class="flex flex-col gap-2">
       <h3>{{ t('account.settings.tasks.archive') }}</h3>
 
       <div class="flex flex-col max-md:-mx-6">
         <BaseList
           select
+          :separator="false"
           :model-value="settings.archiveChecked"
           :options="archiveCheckedOptions"
           :title="t('account.settings.tasks.archive_checked.label')"
@@ -87,20 +68,6 @@ const solutionLengthOptions = computed<UnitOption[]>(() =>
           </template>
           <template #desc>
             {{ t('account.settings.tasks.archive_checked.description') }}
-          </template>
-        </BaseList>
-
-        <BaseList
-          toggle
-          :separator="false"
-          :checked="settings.archiveOtherCoursesPastDue"
-          @update:checked="updateSetting('archiveOtherCoursesPastDue', $event)"
-        >
-          <template #label>
-            {{ t('account.settings.tasks.archive_other_courses.label') }}
-          </template>
-          <template #desc>
-            {{ t('account.settings.tasks.archive_other_courses.description') }}
           </template>
         </BaseList>
       </div>

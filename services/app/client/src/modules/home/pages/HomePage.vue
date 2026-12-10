@@ -19,7 +19,7 @@ const TASK_COUNT = 3;
   <div class="p-4">
     <HomeTagline :show-quote="homeSettings.tagline" class="mb-8!" />
 
-    <HomeHomeworkQuestion v-if="homeSettings.suggestions" class="mb-4" />
+    <HomeHomeworkQuestion class="mb-4" />
 
     <div class="flex flex-col gap-8">
       <HomeTasks :count="TASK_COUNT" />

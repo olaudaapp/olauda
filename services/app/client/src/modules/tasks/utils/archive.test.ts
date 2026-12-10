@@ -11,8 +11,6 @@ const dueYesterday = new Date(2026, 9, 6, 8, 0).toISOString();
 
 const defaults: TaskPreferences = {
   archiveChecked: 'afterDueDate',
-  groupByDueDate: true,
-  archiveOtherCoursesPastDue: true,
   solutionLength: 'standard',
 };
 
@@ -57,20 +55,11 @@ describe('tasks archiving on their own', () => {
     ).toBe(false);
   });
 
-  it('archives past due tasks of other courses unless turned off', () => {
+  it('archives past due tasks of other courses', () => {
     const task = { dueDate: dueYesterday, takesCourse: false };
     expect(archivesOnItsOwn(task, unmarked, defaults, timeZone, now)).toBe(
       true,
     );
-    expect(
-      archivesOnItsOwn(
-        task,
-        unmarked,
-        { ...defaults, archiveOtherCoursesPastDue: false },
-        timeZone,
-        now,
-      ),
-    ).toBe(false);
     expect(
       archivesOnItsOwn(
         { dueDate: dueYesterday, takesCourse: true },

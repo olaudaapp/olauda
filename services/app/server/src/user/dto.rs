@@ -133,10 +133,6 @@ pub enum ArchiveCheckedTasks {
 pub struct TaskPreferencesDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub archive_checked: Option<ArchiveCheckedTasks>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub group_by_due_date: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub archive_other_courses_past_due: Option<bool>,
     /// How long generated solutions are; the task queries read the stored
     /// name.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -168,9 +164,6 @@ pub struct SchedulePreferencesDto {
 pub struct HomePreferencesDto {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tagline: Option<bool>,
-    /// Questions such as whether a lesson gave homework.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub suggestions: Option<bool>,
 }
 
 /// The settings as stored. Settings the user never changed are absent, and
@@ -251,12 +244,15 @@ mod tests {
     fn stored_preferences_read_back_with_their_dismissed_notices() {
         let stored = serde_json::json!({
             "theme": "dark",
-            "tasks": { "groupByDueDate": true },
+            "tasks": { "archiveChecked": "always" },
             "dismissedNotices": ["personalizedSchedule"],
         });
         let preferences = PreferencesDto::from_stored(stored);
         assert_eq!(preferences.theme, Some(Theme::Dark));
-        assert_eq!(preferences.tasks.group_by_due_date, Some(true));
+        assert_eq!(
+            preferences.tasks.archive_checked,
+            Some(ArchiveCheckedTasks::Always)
+        );
         assert_eq!(
             preferences.dismissed_notices,
             [DismissibleNotice::PersonalizedSchedule]
@@ -278,5 +274,31 @@ mod tests {
     fn unknown_task_settings_are_refused() {
         let invalid = serde_json::json!({ "tasks": { "archiveChecked": "sometimes" } });
         assert!(serde_json::from_value::<UpdatePreferencesDto>(invalid).is_err());
+    }
+
+    #[test]
+    fn removed_settings_are_ignored_when_reading_or_updating() {
+        let old = serde_json::json!({
+            "home": { "tagline": false, "suggestions": false },
+            "tasks": {
+                "archiveChecked": "never",
+                "groupByDueDate": false,
+                "archiveOtherCoursesPastDue": false
+            }
+        });
+        let dto: UpdatePreferencesDto = serde_json::from_value(old.clone()).unwrap();
+        let stored = serde_json::to_value(dto).unwrap();
+        assert_eq!(stored["home"], serde_json::json!({ "tagline": false }));
+        assert_eq!(
+            stored["tasks"],
+            serde_json::json!({ "archiveChecked": "never" })
+        );
+
+        let preferences = PreferencesDto::from_stored(old);
+        assert_eq!(preferences.home.tagline, Some(false));
+        assert_eq!(
+            preferences.tasks.archive_checked,
+            Some(ArchiveCheckedTasks::Never)
+        );
     }
 }

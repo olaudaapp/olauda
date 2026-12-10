@@ -13,20 +13,13 @@ interface TaskMarksOf {
 export function archivesOnItsOwn(
   task: Pick<Task, 'dueDate' | 'takesCourse'>,
   { checked, pinned }: TaskMarksOf,
-  settings: Pick<
-    TaskPreferences,
-    'archiveChecked' | 'archiveOtherCoursesPastDue'
-  >,
+  settings: Pick<TaskPreferences, 'archiveChecked'>,
   /** The group's, which decides when its days end. */
   timeZone: string,
   now: Date = new Date(),
 ): boolean {
   if (pinned) return false;
-  if (
-    !task.takesCourse &&
-    settings.archiveOtherCoursesPastDue &&
-    isPastDue(task, now)
-  ) {
+  if (!task.takesCourse && isPastDue(task, now)) {
     return true;
   }
   if (!checked) return false;

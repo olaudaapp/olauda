@@ -3112,8 +3112,6 @@ export interface components {
         };
         HomePreferencesDto: {
             tagline?: boolean | null;
-            /** @description Questions such as whether a lesson gave homework. */
-            suggestions?: boolean | null;
         };
         /**
          * @description `dismissed` hides the question without counting as an answer. The names
@@ -3950,8 +3948,6 @@ export interface components {
         };
         TaskPreferencesDto: {
             archiveChecked?: components["schemas"]["ArchiveCheckedTasks"] | null;
-            groupByDueDate?: boolean | null;
-            archiveOtherCoursesPastDue?: boolean | null;
             solutionLength?: components["schemas"]["SolutionLength"] | null;
         };
         TextContent: {

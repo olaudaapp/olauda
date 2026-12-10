@@ -32,21 +32,30 @@ export function firstDayOfWeek(locale: string): number {
   return (weekInfo?.firstDay ?? MONDAY) % DAYS_PER_WEEK;
 }
 
+/** A YYYY-MM-DD calendar day as midnight UTC, so every day is 24 hours. */
+function calendarDate(day: string): Date {
+  return new Date(`${day}T00:00:00Z`);
+}
+
 /**
  * The school calendar day of an instant as midnight UTC of that date, so its
  * UTC fields read the day in the group's time zone and days are all 24 hours.
  */
 function schoolDate(instant: Date, timeZone: string): Date {
-  return new Date(`${schoolDayOf(instant, timeZone)}T00:00:00Z`);
+  return calendarDate(schoolDayOf(instant, timeZone));
 }
 
-export function dueSectionOf(
-  dueInstant: Date,
+/**
+ * The date section a YYYY-MM-DD school calendar day falls into relative to
+ * `nowInstant` in the group's time zone.
+ */
+export function dueSectionOfDay(
+  day: string,
   nowInstant: Date,
   weekStart: number,
   timeZone: string,
 ): DueSection {
-  const dueDate = schoolDate(dueInstant, timeZone);
+  const dueDate = calendarDate(day);
   const now = schoolDate(nowInstant, timeZone);
   const daysAhead = (dueDate.getTime() - now.getTime()) / MS_PER_DAY;
   if (daysAhead === 0) return { kind: 'today' };
@@ -91,6 +100,20 @@ export function dueSectionOf(
     year: dueDate.getUTCFullYear(),
     month: dueDate.getUTCMonth(),
   };
+}
+
+export function dueSectionOf(
+  dueInstant: Date,
+  nowInstant: Date,
+  weekStart: number,
+  timeZone: string,
+): DueSection {
+  return dueSectionOfDay(
+    schoolDayOf(dueInstant, timeZone),
+    nowInstant,
+    weekStart,
+    timeZone,
+  );
 }
 
 export function dueSectionKey(section: DueSection): string {

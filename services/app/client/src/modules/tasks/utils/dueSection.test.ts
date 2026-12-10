@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { dueSectionOf, formatSectionMonth } from './dueSection';
+import {
+  dueSectionOf,
+  dueSectionOfDay,
+  formatSectionMonth,
+} from './dueSection';
 
 const MONDAY = 1;
 const SUNDAY = 0;
@@ -110,6 +114,23 @@ describe('dueSectionOf in the group’s time zone', () => {
         berlin,
       ).kind,
     ).toBe('next_week');
+  });
+
+  it('compares calendar day strings against the group’s current day', () => {
+    expect(
+      dueSectionOfDay('2026-10-11', sundayNight, MONDAY, berlin).kind,
+    ).toBe('today');
+    expect(
+      dueSectionOfDay('2026-10-10', sundayNight, MONDAY, berlin).kind,
+    ).toBe('yesterday');
+    expect(
+      dueSectionOfDay('2026-10-05', sundayNight, MONDAY, berlin).kind,
+    ).toBe('last_week');
+    expect(dueSectionOfDay('2026-10-04', sundayNight, MONDAY, berlin)).toEqual({
+      kind: 'month',
+      year: 2026,
+      month: 9,
+    });
   });
 });
 

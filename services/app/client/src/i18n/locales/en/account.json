@@ -37,10 +37,6 @@
       },
       "suggestions": {
         "title": "Suggestions",
-        "show": {
-          "label": "Show Suggestions",
-          "description": "Shows suggestions based on your schedule, such as asking whether a lesson gave homework."
-        },
         "reset": {
           "description": "Suggestions adapt to your answers and pause after you hide them several times in a row. Resetting them makes them start over in every group."
         }
@@ -48,11 +44,6 @@
     },
     "tasks": {
       "title": "Tasks",
-      "list": "List",
-      "group_by_due_date": {
-        "label": "Group by Due Date",
-        "description": "Shows tasks under headings like Today, Tomorrow, and This Week."
-      },
       "archive": "Archive",
       "archive_checked": {
         "label": "Archive Completed Tasks",
@@ -62,10 +53,6 @@
           "afterDueDate": "On the due date",
           "never": "Never"
         }
-      },
-      "archive_other_courses": {
-        "label": "Archive Tasks of Other Courses",
-        "description": "Moves open tasks of courses you don’t take to the archive the day after their due date."
       },
       "solutions": "Solutions",
       "solution_length": {

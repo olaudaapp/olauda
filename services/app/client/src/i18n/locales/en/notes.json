@@ -2,13 +2,13 @@
   "library": {
     "title": "Notes",
     "description": "What was covered in class, sorted by course",
-    "recent": "Recently Added",
     "own_courses": "Your Courses",
     "other_courses": "Other Courses",
     "all_courses": "Courses"
   },
-  "study_for_exam": {
-    "title": "Study for the {subject} Exam"
+  "study_for": {
+    "written_exam": "Study for the exam",
+    "test": "Study for the test"
   },
   "count": "No notes | {count} note | {count} notes",
   "form": {

@@ -2,13 +2,13 @@
   "library": {
     "title": "Notlar",
     "description": "Derste işlenenler, kursa göre sıralı",
-    "recent": "Son eklenenler",
     "own_courses": "Kursların",
     "other_courses": "Diğer kurslar",
     "all_courses": "Kurslar"
   },
-  "study_for_exam": {
-    "title": "{subject} sınavına çalış"
+  "study_for": {
+    "written_exam": "Sınava çalış",
+    "test": "Teste çalış"
   },
   "count": "Not yok | {count} not | {count} not",
   "form": {
