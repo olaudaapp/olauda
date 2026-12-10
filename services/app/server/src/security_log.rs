@@ -67,7 +67,13 @@ pub enum SecurityEventKind {
     AdminAnnouncementCreated,
     AdminAnnouncementUpdated,
     AdminAnnouncementDeleted,
-    AdminReportDeleted,
+    AdminReportDismissed,
+    /// A report was upheld by banning the author of its content.
+    AdminReportUpheld,
+    /// Reported content was deleted, which upholds its reports.
+    AdminContentDeleted,
+    AdminNetworkBlocked,
+    AdminNetworkUnblocked,
 }
 
 impl SecurityEventKind {
@@ -103,7 +109,11 @@ impl SecurityEventKind {
             Self::AdminAnnouncementCreated => ("admin:announcement_created", Success),
             Self::AdminAnnouncementUpdated => ("admin:announcement_updated", Success),
             Self::AdminAnnouncementDeleted => ("admin:announcement_deleted", Success),
-            Self::AdminReportDeleted => ("admin:report_deleted", Success),
+            Self::AdminReportDismissed => ("admin:report_dismissed", Success),
+            Self::AdminReportUpheld => ("admin:report_upheld", Success),
+            Self::AdminContentDeleted => ("admin:content_deleted", Success),
+            Self::AdminNetworkBlocked => ("admin:network_blocked", Success),
+            Self::AdminNetworkUnblocked => ("admin:network_unblocked", Success),
         }
     }
 
@@ -157,6 +167,12 @@ impl<'a> SecurityEvent<'a> {
     /// The account the event is about.
     pub const fn user(mut self, user_id: Uuid) -> Self {
         self.user_id = Some(user_id);
+        self
+    }
+
+    /// The account the event is about, where one is known.
+    pub const fn user_if_known(mut self, user_id: Option<Uuid>) -> Self {
+        self.user_id = user_id;
         self
     }
 

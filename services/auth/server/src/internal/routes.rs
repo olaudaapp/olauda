@@ -18,4 +18,6 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(set_access_controls))
         .routes(routes!(search_events))
         .routes(routes!(get_job_backlog))
+        .routes(routes!(get_security_anomalies))
+        .routes(routes!(get_database_stats))
 }

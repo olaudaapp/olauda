@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH decided AS (\n                   UPDATE reports\n                   SET status = $3, decided_at = now(), decided_by = $4\n                   WHERE report_type = $1 AND details->>'itemId' = $2::uuid::text\n                     AND status = 'open'\n                   RETURNING id\n               ),\n               released AS (\n                   DELETE FROM report_attachments\n                   WHERE report_id IN (\n                       SELECT id FROM reports\n                       WHERE report_type = $1 AND details->>'itemId' = $2::uuid::text\n                   )\n               )\n               SELECT id AS \"id!\" FROM decided",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ea161472192d6293471883afade34e71f26c887e08eac68e11592cda6baeea97"
+}

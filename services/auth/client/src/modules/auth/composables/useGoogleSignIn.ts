@@ -21,6 +21,7 @@ type ActionResult = { ok: true } | { ok: false; error: string };
 const REASON_KEYS: Partial<Record<string, string>> = {
   google_account_taken: 'auth.errors.google_account_taken',
   registration_paused: 'auth.errors.sign_ups_paused',
+  network_blocked: 'auth.errors.network_blocked',
 };
 
 // The user cancelled on Google's side, which is their choice and no error.

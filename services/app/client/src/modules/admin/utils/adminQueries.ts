@@ -7,8 +7,10 @@ import api, { unwrap } from '@/api/client';
 import type {
   AdminGroupListQuery,
   AdminUserListQuery,
+  AnomalyRange,
   EventLogQuery,
   MetricsRange,
+  ReportListQuery,
 } from '@/modules/admin/types';
 import { announcementKeys } from '@/modules/announcements/utils/announcementQueries';
 import { isNewestPage } from './eventLog';
@@ -32,6 +34,7 @@ export const adminKeys = {
   emailActivity: () => [...adminKeys.emails(), 'activity'] as const,
   emailQuota: () => [...adminKeys.emails(), 'quota'] as const,
   backgroundJobs: () => [...adminKeys.all, 'background-jobs'] as const,
+  databases: () => [...adminKeys.all, 'databases'] as const,
   events: () => [...adminKeys.all, 'events'] as const,
   eventLog: (query: EventLogQuery) => [...adminKeys.events(), query] as const,
   users: () => [...adminKeys.all, 'users'] as const,
@@ -51,9 +54,16 @@ export const adminKeys = {
   group: (groupId: string) =>
     [...adminKeys.groups(), 'detail', groupId] as const,
   reports: () => [...adminKeys.all, 'reports'] as const,
+  reportList: (query: ReportListQuery) =>
+    [...adminKeys.reports(), query] as const,
   systemAnnouncements: () =>
     [...adminKeys.all, 'system-announcements'] as const,
   accessControls: () => [...adminKeys.all, 'access-controls'] as const,
+  /** Blocking a network changes both the blocks and the anomalies' marks. */
+  security: () => [...adminKeys.all, 'security'] as const,
+  securityAnomalies: (range: AnomalyRange) =>
+    [...adminKeys.security(), 'anomalies', range] as const,
+  networkBlocks: () => [...adminKeys.security(), 'network-blocks'] as const,
 };
 
 /** Refreshes the managed announcements and the banner the admin sees in the app. */
@@ -157,6 +167,13 @@ export const backgroundJobsQuery = () =>
     refetchInterval: LIVE_POLL_MS,
   });
 
+export const databasesQuery = () =>
+  queryOptions({
+    queryKey: adminKeys.databases(),
+    queryFn: ({ signal }) => unwrap(api.GET('/admin/database', { signal })),
+    refetchInterval: LIVE_POLL_MS,
+  });
+
 /** How often the newest entries are checked while the log is shown. */
 const NEWEST_POLL_MS = 15_000;
 
@@ -246,10 +263,12 @@ export const adminGroupQuery = (groupId: string) =>
       ),
   });
 
-export const reportsQuery = () =>
+/** Open reports oldest first, decided ones latest decision first. */
+export const reportsQuery = (query: ReportListQuery) =>
   queryOptions({
-    queryKey: adminKeys.reports(),
-    queryFn: ({ signal }) => unwrap(api.GET('/admin/reports', { signal })),
+    queryKey: adminKeys.reportList(query),
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/admin/reports', { params: { query }, signal })),
   });
 
 /** Latest start first, as the server sends them. */
@@ -265,4 +284,25 @@ export const accessControlsQuery = () =>
     queryKey: adminKeys.accessControls(),
     queryFn: ({ signal }) =>
       unwrap(api.GET('/admin/access-controls', { signal })),
+  });
+
+export const securityAnomaliesQuery = (range: AnomalyRange) =>
+  queryOptions({
+    queryKey: adminKeys.securityAnomalies(range),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/admin/security/anomalies', {
+          params: { query: { range } },
+          signal,
+        }),
+      ),
+    refetchInterval: LIVE_POLL_MS,
+  });
+
+/** The blocks in effect, newest first. */
+export const networkBlocksQuery = () =>
+  queryOptions({
+    queryKey: adminKeys.networkBlocks(),
+    queryFn: ({ signal }) =>
+      unwrap(api.GET('/admin/network-blocks', { signal })),
   });

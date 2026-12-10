@@ -1,0 +1,222 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.report_type AS \"report_type: ReportType\", r.automatic,\n                      r.screening_score, r.reason, r.reporter_id AS \"reported_by\",\n                      r.reporter_email, r.reported_at, r.status AS \"status: ReportStatus\",\n                      r.decided_at, d.email AS \"decided_by_email?\", r.author_id,\n                      a.id IS NOT NULL AS \"author_known!\",\n                      EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = r.author_id)\n                          AS \"author_banned!\",\n                      EXISTS (SELECT 1 FROM user_roles ur\n                              WHERE ur.user_id = r.author_id AND ur.tenant_id IS NULL\n                                AND ur.role_id = $3) AS \"author_superadmin!\",\n                      g.name AS \"group_name?\",\n                      r.details AS \"task: Json<ReportedTaskDto>\",\n                      CASE r.report_type\n                          WHEN 'note' THEN NOT EXISTS (\n                              SELECT 1 FROM notes WHERE id = (r.details->>'itemId')::uuid\n                          )\n                          -- A removed file waits for the sweep, unused and\n                          -- claimed so nothing can attach it again.\n                          WHEN 'media' THEN NOT EXISTS (\n                              SELECT 1 FROM assets f\n                              WHERE f.id = (r.details->>'itemId')::uuid\n                                AND (f.claimed_at IS NULL\n                                     OR EXISTS (SELECT 1 FROM item_attachments WHERE asset_id = f.id)\n                                     OR EXISTS (SELECT 1 FROM note_attachments WHERE asset_id = f.id)\n                                     OR EXISTS (SELECT 1 FROM groups WHERE avatar_id = f.id))\n                          )\n                          ELSE NOT EXISTS (\n                              SELECT 1 FROM items WHERE id = (r.details->>'itemId')::uuid\n                          )\n                      END AS \"content_deleted!\",\n                      count(*) OVER () AS \"total!\"\n               FROM reports r\n               LEFT JOIN users d ON d.id = r.decided_by\n               LEFT JOIN users a ON a.id = r.author_id\n               LEFT JOIN groups g ON g.id = (r.details->>'itemTenantId')::uuid\n               WHERE r.status = $1 AND r.automatic = $2\n               ORDER BY (CASE WHEN r.status = 'open' THEN r.reported_at END) ASC,\n                        r.decided_at DESC, r.id\n               LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "report_type: ReportType",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "report_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "automatic",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "automatic"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "screening_score",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "screening_score"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "reported_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "reporter_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "reporter_email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "reporter_email"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "reported_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "reported_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status: ReportStatus",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "decided_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "decided_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "decided_by_email?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "author_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "author_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "author_known!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "author_banned!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "author_superadmin!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 15,
+        "name": "group_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "task: Json<ReportedTaskDto>",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "reports",
+            "name": "details"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "content_deleted!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      null,
+      null,
+      null,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "fcccab0e5d6f64121a159650948665437715992c9ff29e561d9a20533fb7121e"
+}

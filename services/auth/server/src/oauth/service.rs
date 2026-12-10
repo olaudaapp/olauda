@@ -300,6 +300,15 @@ impl OAuthService {
 
         let page = state.intent.result_page();
 
+        // The callback is a navigation, which the auth client's check of
+        // blocked networks lets through; it gets its answer as a result page.
+        if client
+            .ip
+            .is_some_and(|ip| self.state.network_blocks.blocks(ip))
+        {
+            return (empty_jar, self.error_url(&page, "network_blocked"));
+        }
+
         if error_param == Some("access_denied") {
             return (empty_jar, self.error_url(&page, "access_denied"));
         }

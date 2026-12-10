@@ -4,6 +4,7 @@ pub mod email;
 pub mod encryption;
 pub mod error_code;
 pub mod extractors;
+pub mod geoip;
 pub mod jwt;
 pub mod keys;
 pub mod locale;

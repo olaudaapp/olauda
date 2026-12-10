@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) FILTER (WHERE event_type = 'auth:sign_in') AS \"failed_sign_ins!\",\n                  count(*) FILTER (WHERE event_type = 'auth:second_factor')\n                      AS \"failed_second_factors!\",\n                  count(*) FILTER (WHERE event_type IN ('auth:sign_in_locked',\n                                                        'auth:second_factor_locked',\n                                                        'auth:reauth_locked')) AS \"lockouts!\",\n                  count(*) FILTER (WHERE event_type = 'auth:refresh_token_reused')\n                      AS \"stolen_sessions!\"\n           FROM security_events\n           WHERE outcome = 'failure' AND created_at >= $1\n             AND event_type IN ('auth:sign_in', 'auth:second_factor', 'auth:sign_in_locked',\n                                'auth:second_factor_locked', 'auth:reauth_locked',\n                                'auth:refresh_token_reused')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "failed_sign_ins!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "failed_second_factors!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "lockouts!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "stolen_sessions!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "f82c010b98094b18eaa7a0969b1ce4c235219f782f70526ab1dfb4792dd51678"
+}

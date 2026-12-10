@@ -2293,6 +2293,113 @@
         }
       }
     },
+    "/internal/network-blocks": {
+      "get": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "The blocks that hold now, newest first.",
+        "operationId": "list_network_blocks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NetworkBlockDto"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Blocks a network from signing in and up, or renews its block.",
+        "operationId": "block_network",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewNetworkBlockDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkBlockDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/network-blocks/{id}": {
+      "delete": {
+        "tags": [
+          "internal"
+        ],
+        "operationId": "unblock_network",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/internal/accounts/{user_id}": {
       "get": {
         "tags": [
@@ -2854,6 +2961,80 @@
           }
         }
       }
+    },
+    "/internal/security/anomalies": {
+      "get": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Failed sign-ins of the last `hours`, for the superadmins' security page.",
+        "operationId": "get_security_anomalies",
+        "parameters": [
+          {
+            "name": "hours",
+            "in": "query",
+            "description": "How far back to look, up to four weeks.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityAnomaliesDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/database": {
+      "get": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "The database's size, load and backups, for the superadmins' database page.",
+        "operationId": "get_database_stats",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseStatsDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3257,6 +3438,32 @@
           }
         }
       },
+      "ConnectionPoolDto": {
+        "type": "object",
+        "required": [
+          "size",
+          "idle",
+          "max"
+        ],
+        "properties": {
+          "size": {
+            "type": "integer",
+            "format": "u-int32",
+            "description": "Open connections, idle ones included.",
+            "minimum": 0
+          },
+          "idle": {
+            "type": "integer",
+            "format": "u-int32",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "format": "u-int32",
+            "minimum": 0
+          }
+        }
+      },
       "ConsentDecisionDto": {
         "type": "object",
         "required": [
@@ -3417,6 +3624,99 @@
             "items": {
               "$ref": "#/components/schemas/EmailVerification"
             }
+          }
+        }
+      },
+      "DatabaseBackupDto": {
+        "type": "object",
+        "required": [
+          "name",
+          "sizeBytes",
+          "completedAt"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The encrypted dump's size."
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DatabaseStatsDto": {
+        "type": "object",
+        "description": "A database's size, load and backups, for the superadmins' database page.",
+        "required": [
+          "sizeBytes",
+          "connections",
+          "maxConnections",
+          "pool",
+          "tables",
+          "backups"
+        ],
+        "properties": {
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "growthBytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "How much the tables grew over the last seven days, by their daily\nrecord; unset until a week is recorded."
+          },
+          "connections": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Client connections to the database server, of every database on it."
+          },
+          "maxConnections": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pool": {
+            "$ref": "#/components/schemas/ConnectionPoolDto",
+            "description": "The service's own connections to the database."
+          },
+          "cacheHitRatio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "The share of reads served from memory since the statistics were reset."
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableStatsDto"
+            },
+            "description": "The largest tables, largest first."
+          },
+          "slowQueries": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SlowQueryDto"
+            },
+            "description": "The slowest queries on average, slowest first; unset while\n`pg_stat_statements` is not loaded."
+          },
+          "backups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DatabaseBackupDto"
+            },
+            "description": "The latest backups, newest first."
           }
         }
       },
@@ -3661,7 +3961,9 @@
           "HOLIDAYS_UNREACHABLE",
           "GEMINI_NOT_CONFIGURED",
           "GEMINI_UNREACHABLE",
-          "CLIENT_OUTDATED"
+          "CLIENT_OUTDATED",
+          "NETWORK_BLOCKED",
+          "OWN_NETWORK"
         ]
       },
       "EventPosition": {
@@ -3937,6 +4239,71 @@
             ],
             "description": "Only while two-factor authentication is on.",
             "minimum": 0
+          }
+        }
+      },
+      "NetworkBlockDto": {
+        "type": "object",
+        "description": "A network superadmins blocked from signing in and up.",
+        "required": [
+          "id",
+          "network",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "network": {
+            "type": "string",
+            "description": "In CIDR notation, such as `203.0.113.0/24`."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Unset for a block that holds until it is lifted."
+          },
+          "createdByEmail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The superadmin who blocked it, while the account exists."
+          }
+        }
+      },
+      "NewNetworkBlockDto": {
+        "type": "object",
+        "description": "Blocks a network, or renews the block that holds for it.",
+        "required": [
+          "network",
+          "createdBy"
+        ],
+        "properties": {
+          "network": {
+            "type": "string",
+            "description": "An address or a network in CIDR notation."
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Unset to block until the block is lifted."
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The superadmin who blocks it."
           }
         }
       },
@@ -4349,6 +4716,58 @@
           }
         ],
         "description": "What the user offers as their second factor, sent as `{ \"code\": \"…\" }` or\n`{ \"recoveryCode\": \"…\" }`."
+      },
+      "SecurityAnomaliesDto": {
+        "type": "object",
+        "description": "Failed sign-ins over a recent window: how many there were, the networks\nthey came from and the accounts they were aimed at.",
+        "required": [
+          "since",
+          "failedSignIns",
+          "failedSecondFactors",
+          "lockouts",
+          "stolenSessions",
+          "networks",
+          "accounts"
+        ],
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failedSignIns": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Wrong passwords and attempts for addresses no account has."
+          },
+          "failedSecondFactors": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lockouts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Locks of password sign-in, second factors and reauthentication."
+          },
+          "stolenSessions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sessions ended because a spent refresh token came back."
+          },
+          "networks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuspiciousNetworkDto"
+            },
+            "description": "The networks with the most failures, most first."
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetedAccountDto"
+            },
+            "description": "The accounts with the most failures, most first."
+          }
+        }
       },
       "SecurityEventEntry": {
         "type": "object",
@@ -4799,6 +5218,38 @@
           }
         }
       },
+      "SlowQueryDto": {
+        "type": "object",
+        "description": "A query as `pg_stat_statements` records it: its values replaced by\nplaceholders, so it holds no user data.",
+        "required": [
+          "query",
+          "calls",
+          "meanMs",
+          "totalMs",
+          "rows"
+        ],
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "calls": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "meanMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalMs": {
+            "type": "number",
+            "format": "double"
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "StartAccountActionDto": {
         "type": "object",
         "description": "The API asks for an account action on the user's behalf.",
@@ -4813,6 +5264,153 @@
           "returnUrl": {
             "type": "string",
             "description": "Where the outcome goes: an address on the app's origin, which gets it\nin its query. The page of the web app the user left from, or the link\na native app is opened with."
+          }
+        }
+      },
+      "SuspiciousNetworkDto": {
+        "type": "object",
+        "description": "A network failed sign-ins came from: an IPv4 address or an IPv6 /64, as\nrate limits count clients.",
+        "required": [
+          "network",
+          "failures",
+          "unknownAccounts",
+          "accounts",
+          "successes",
+          "lastSeenAt",
+          "blocked"
+        ],
+        "properties": {
+          "network": {
+            "type": "string",
+            "description": "In CIDR notation, such as `203.0.113.7/32`."
+          },
+          "failures": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unknownAccounts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Failures for addresses no account has: one network trying many of\nthem is the mark of credential stuffing."
+          },
+          "accounts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The distinct known accounts it failed at."
+          },
+          "successes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sign-ins that succeeded from it, such as from a school's shared\naddress."
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where the GeoIP service places it, when it knows."
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "A block holds for it now."
+          }
+        }
+      },
+      "TableStatsDto": {
+        "type": "object",
+        "required": [
+          "name",
+          "totalBytes",
+          "tableBytes",
+          "indexBytes",
+          "liveRows",
+          "deadRows"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "totalBytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The table with its indexes and TOAST data."
+          },
+          "tableBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "indexBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "liveRows": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Estimates, as of the last vacuum or analyze."
+          },
+          "deadRows": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "growthBytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Over the last seven days; unset until a week is recorded."
+          },
+          "lastVacuumAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "TargetedAccountDto": {
+        "type": "object",
+        "description": "An account failed sign-ins were aimed at.",
+        "required": [
+          "userId",
+          "failures",
+          "addresses",
+          "lockouts",
+          "lastSeenAt"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "While the account exists."
+          },
+          "failures": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "addresses": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The distinct addresses the failures came from."
+          },
+          "lockouts": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

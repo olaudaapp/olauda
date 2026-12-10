@@ -70,6 +70,10 @@ pub enum AppError {
     #[error("Sign-ups are paused.")]
     RegistrationPaused,
 
+    /// A superadmin blocked the network the request comes from.
+    #[error("Signing in from this network is blocked.")]
+    NetworkBlocked,
+
     #[error("{0}")]
     Forbidden(String),
 
@@ -195,6 +199,7 @@ impl IntoResponse for AppError {
             AppError::RegistrationPaused => {
                 coded(StatusCode::FORBIDDEN, ErrorCode::RegistrationPaused)
             }
+            AppError::NetworkBlocked => coded(StatusCode::FORBIDDEN, ErrorCode::NetworkBlocked),
             AppError::Forbidden(_) => (StatusCode::FORBIDDEN, ErrorBody::new(message)),
             AppError::NotFound(_) => (StatusCode::NOT_FOUND, ErrorBody::new(message)),
             AppError::Internal(e) => {

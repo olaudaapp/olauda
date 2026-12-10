@@ -228,26 +228,49 @@
   },
   "reports": {
     "title": "Signalements",
-    "empty": "Aucun signalement.",
+    "empty": {
+      "open": "Aucun signalement ouvert.",
+      "upheld": "Aucun signalement confirmé.",
+      "dismissed": "Aucun signalement rejeté."
+    },
     "reason": "Motif",
     "from": "De {email} · {date}",
     "actions": {
-      "delete": "Supprimer le signalement"
+      "dismiss": "Rejeter",
+      "delete_content": "Supprimer le contenu",
+      "ban_author": "Bloquer l’auteur"
     },
     "deleted": "Contenu supprimé",
     "note": "Note",
-    "confirm_delete": {
-      "title": "Supprimer le signalement ?",
-      "description": "Le signalement est définitivement supprimé."
-    },
     "errors": {
       "load": "Impossible de charger les signalements.",
-      "delete": "Impossible de supprimer le signalement."
+      "dismiss": "Impossible de rejeter le signalement.",
+      "delete_content": "Impossible de supprimer le contenu.",
+      "ban_author": "Impossible de bloquer l’auteur."
     },
     "description": "Examiner le contenu signalé",
     "automatic": "Automatique",
     "automatic_from": "Signalement automatique · {date}",
-    "media": "Fichier importé"
+    "media": "Fichier importé",
+    "statuses": {
+      "open": "Ouverts",
+      "upheld": "Confirmés",
+      "dismissed": "Rejetés"
+    },
+    "score": "{score} de risque",
+    "author_banned": "Bloqué",
+    "upheld_by": "Confirmé par {email} · {date}",
+    "upheld_on": "Confirmé · {date}",
+    "dismissed_by": "Rejeté par {email} · {date}",
+    "dismissed_on": "Rejeté · {date}",
+    "confirm_delete_content": {
+      "title": "Supprimer le contenu ?",
+      "description": "La tâche, la note ou le fichier est définitivement supprimé de son groupe."
+    },
+    "confirm_ban_author": {
+      "title": "Bloquer l’auteur ?",
+      "description": "{email} est déconnecté de tous les appareils et ne peut plus se connecter."
+    }
   },
   "log": {
     "title": "Journal",
@@ -540,7 +563,12 @@
         "announcement_created": "Admin : annonce créée",
         "announcement_updated": "Admin : annonce modifiée",
         "announcement_deleted": "Admin : annonce supprimée",
-        "report_deleted": "Admin : signalement supprimé"
+        "report_deleted": "Admin : signalement supprimé",
+        "report_dismissed": "Admin : signalement rejeté",
+        "report_upheld": "Admin : signalement confirmé",
+        "content_deleted": "Admin : contenu signalé supprimé",
+        "network_blocked": "Admin : réseau bloqué",
+        "network_unblocked": "Admin : réseau débloqué"
       }
     },
     "errors": {
@@ -658,6 +686,10 @@
       "auth-event-consumer": {
         "label": "Événements de connexion",
         "rule": "Appliqués par l’API en quelques secondes"
+      },
+      "cleanup-decided-reports": {
+        "label": "Signalements",
+        "rule": "90 jours après la décision"
       }
     },
     "errors": {
@@ -769,5 +801,151 @@
   },
   "errors": {
     "load_stats": "Impossible de charger les statistiques."
+  },
+  "media_review": {
+    "title": "Vérification des fichiers",
+    "description": "Fichiers signalés par la vérification automatique",
+    "empty": "Aucun fichier à vérifier.",
+    "remaining": "Il reste {count} fichier | Il reste {count} fichiers",
+    "uploaded_by": "Importé par {email} · {date}",
+    "uploaded_on": "Importé · {date}",
+    "file_gone": "Le fichier n’existe plus.",
+    "actions": {
+      "keep": "Conserver",
+      "delete": "Supprimer",
+      "show_file": "Afficher le fichier"
+    }
+  },
+  "security": {
+    "title": "Sécurité de la connexion",
+    "description": "Connexions échouées, les réseaux d’où elles viennent et les comptes qu’elles visent",
+    "totals": {
+      "failed_sign_ins": "Connexions échouées",
+      "failed_second_factors": "Deuxièmes facteurs incorrects",
+      "lockouts": "Verrouillages",
+      "stolen_sessions": "Sessions volées"
+    },
+    "columns": {
+      "failures": "Tentatives échouées",
+      "last_seen": "Dernière tentative"
+    },
+    "networks": {
+      "title": "Réseaux",
+      "description": "De nombreuses adresses inconnues depuis un même réseau indiquent du credential stuffing. Des connexions réussies depuis ce réseau suggèrent une connexion partagée, par exemple celle d’une école.",
+      "empty": "Aucune connexion échouée sur cette période.",
+      "blocked": "Bloqué",
+      "columns": {
+        "unknown_accounts": "Adresses inconnues",
+        "accounts": "Comptes",
+        "successes": "Réussies"
+      }
+    },
+    "accounts": {
+      "title": "Comptes visés",
+      "empty": "Aucun compte n’a eu de connexion échouée sur cette période.",
+      "deleted": "Compte supprimé",
+      "columns": {
+        "account": "Compte",
+        "addresses": "Adresses",
+        "lockouts": "Verrouillages"
+      }
+    },
+    "errors": {
+      "load": "Impossible de charger la sécurité de la connexion."
+    }
+  },
+  "network_blocks": {
+    "title": "Blocages réseau",
+    "description": "Depuis un réseau bloqué, personne ne peut se connecter ni s’inscrire. Les personnes déjà connectées le restent.",
+    "empty": "Aucun blocage réseau",
+    "until_lifted": "Jusqu’au déblocage",
+    "columns": {
+      "network": "Réseau",
+      "created": "Bloqué le",
+      "expires": "Bloqué jusqu’au",
+      "created_by": "Bloqué par"
+    },
+    "fields": {
+      "network": {
+        "label": "Adresse ou réseau",
+        "placeholder": "203.0.113.0/24"
+      },
+      "duration": "Durée"
+    },
+    "options": {
+      "hour": "1 heure",
+      "day": "1 jour",
+      "week": "1 semaine",
+      "month": "30 jours",
+      "permanent": "Jusqu’au déblocage"
+    },
+    "actions": {
+      "block": "Bloquer le réseau",
+      "unblock": "Débloquer"
+    },
+    "confirm_unblock": {
+      "title": "Débloquer le réseau ?",
+      "description": "Depuis {network}, on peut de nouveau se connecter et s’inscrire."
+    },
+    "errors": {
+      "load": "Impossible de charger les blocages réseau.",
+      "block": "Impossible de bloquer le réseau.",
+      "unblock": "Impossible de débloquer le réseau.",
+      "own_network": "Tu es connecté depuis ce réseau. Le bloquer te couperait l’accès.",
+      "network_invalid": "Entre une adresse IP ou un réseau comme 203.0.113.0/24.",
+      "network_too_wide": "Entre un réseau plus petit : au moins /16 en IPv4 et /32 en IPv6."
+    }
+  },
+  "databases": {
+    "title": "Bases de données",
+    "description": "Taille, croissance, connexions, requêtes les plus lentes et sauvegardes des bases de données",
+    "names": {
+      "app": "API",
+      "auth": "Serveur d’autorisation"
+    },
+    "figures": {
+      "size": "Taille",
+      "growth": "{change} en 7 jours",
+      "connections": "Connexions",
+      "pool": "Pool utilisé",
+      "cache_hits": "Succès du cache",
+      "of": "{value} sur {limit}",
+      "idle": "{count} libre | {count} libres"
+    },
+    "columns": {
+      "growth": "7 jours"
+    },
+    "tables": {
+      "title": "Tables les plus grandes",
+      "columns": {
+        "name": "Table",
+        "total": "Total",
+        "data": "Données",
+        "indexes": "Index",
+        "rows": "Lignes",
+        "dead_rows": "Lignes mortes",
+        "vacuumed": "Dernier vacuum"
+      }
+    },
+    "queries": {
+      "title": "Requêtes les plus lentes",
+      "empty": "Aucune requête n’a encore été exécutée assez souvent.",
+      "unavailable": "pg_stat_statements n’est pas chargé. Redéploie la base de données pour enregistrer les requêtes.",
+      "columns": {
+        "query": "Requête",
+        "mean": "Moyenne",
+        "total": "Temps total",
+        "calls": "Exécutions",
+        "rows": "Lignes"
+      }
+    },
+    "backups": {
+      "title": "Sauvegardes",
+      "missing": "Aucune sauvegarde enregistrée pour le moment.",
+      "overdue": "La dernière sauvegarde date de plus d’un jour."
+    },
+    "errors": {
+      "load": "Impossible de charger les bases de données."
+    }
   }
 }

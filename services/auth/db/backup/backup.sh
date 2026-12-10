@@ -59,7 +59,7 @@ log() {
 # Every step checks its own result: bash ignores `set -e` inside a function
 # whose caller handles its failure, as `schedule` does.
 backup_now() {
-    local name dump
+    local name dump size
     name="olauda-$(date -u +%Y%m%dT%H%M%SZ).dump"
     dump="$(mktemp)" || return 1
     # Written to a file first, so a dump that fails midway never reaches the
@@ -67,14 +67,23 @@ backup_now() {
     trap 'rm -f "${dump:-}"; trap - RETURN' RETURN
 
     pg_dump --format=custom --dbname="$DATABASE_URL" --file="$dump" || return 1
+    size="$(stat -c %s "$dump")" || return 1
     rclone copyto --s3-no-check-bucket "$dump" "vault:${name}" || return 1
-    log "Stored ${name} ($(stat -c %s "$dump") bytes)."
+    log "Stored ${name} (${size} bytes)."
 
     rclone delete --min-age "${BACKUP_RETENTION_DAYS}d" vault: || return 1
-    # Only a run that also pruned the old backups counts as done.
-    psql --quiet --dbname="$DATABASE_URL" --command="
-        INSERT INTO worker_heartbeats (worker, succeeded_at) VALUES ('${WORKER}', now())
-        ON CONFLICT (worker) DO UPDATE SET succeeded_at = EXCLUDED.succeeded_at" || return 1
+    # Only a run that also pruned the old backups counts as done. The list
+    # the superadmins see keeps what the bucket keeps.
+    psql --quiet --no-psqlrc --single-transaction --set=ON_ERROR_STOP=1 \
+        --dbname="$DATABASE_URL" \
+        --set=name="$name" --set=size="$size" --set=worker="$WORKER" \
+        --set=retention_days="$BACKUP_RETENTION_DAYS" <<'SQL' || return 1
+INSERT INTO database_backups (name, size_bytes) VALUES (:'name', :'size'::bigint);
+DELETE FROM database_backups
+WHERE completed_at < now() - make_interval(days => :'retention_days'::int);
+INSERT INTO worker_heartbeats (worker, succeeded_at) VALUES (:'worker', now())
+ON CONFLICT (worker) DO UPDATE SET succeeded_at = EXCLUDED.succeeded_at;
+SQL
 }
 
 seconds_until_next_run() {

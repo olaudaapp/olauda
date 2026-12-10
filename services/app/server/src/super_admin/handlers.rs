@@ -1,9 +1,11 @@
 use super::{
+    database::read_databases,
     dto::*,
     event_log::{
         dto::{EventLogPage, EventLogQuery},
         service::EventLogService,
     },
+    network_security::NetworkSecurityService,
     service::{
         SuperAdminService, read_email_activity, read_email_quota, read_server_metrics,
         superadmin_caller,
@@ -18,7 +20,11 @@ use crate::{
     },
     error::AppResult,
     group::admin::service::GroupAdminService,
-    reports::{dto::ReportDto, service::ReportsService},
+    identity::service_api::{NetworkBlockDto, SecurityAnomaliesDto},
+    reports::{
+        dto::{ReportDecisionDto, ReportPageDto, ReportsQuery},
+        service::ReportsService,
+    },
     security_settings::dto::SessionInfo,
     state::AppState,
 };
@@ -516,36 +522,137 @@ pub async fn delete_admin_user(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Reports, newest first, each with a snapshot of the reported task.
+/// The reports of one status from members or automatic screening: open
+/// ones oldest first, decided ones latest decision first.
 #[utoipa::path(
     get,
     path = "/admin/reports",
     tag = "admin",
-    responses((status = 200, body = Vec<ReportDto>)),
+    params(ReportsQuery),
+    responses((status = 200, body = ReportPageDto)),
 )]
 pub async fn get_reports(
     State(s): State<AppState>,
     _: SuperAdmin,
-) -> AppResult<Json<Vec<ReportDto>>> {
-    Ok(Json(ReportsService::from_state(&s).list().await?))
+    Query(query): Query<ReportsQuery>,
+) -> AppResult<Json<ReportPageDto>> {
+    Ok(Json(
+        ReportsService::from_state(&s)
+            .list(query.status, query.source)
+            .await?,
+    ))
+}
+
+/// Decides a report, together with every other open report about the same
+/// content.
+#[utoipa::path(
+    post,
+    path = "/admin/reports/{id}/decision",
+    tag = "admin",
+    params(("id" = Uuid, Path)),
+    request_body = ReportDecisionDto,
+    responses((status = 204)),
+)]
+pub async fn decide_report(
+    State(s): State<AppState>,
+    SuperAdmin(admin): SuperAdmin,
+    client: ClientInfo,
+    Path(id): Path<Uuid>,
+    Json(dto): Json<ReportDecisionDto>,
+) -> AppResult<StatusCode> {
+    ReportsService::from_state(&s)
+        .decide(&s, id, dto.action, admin.user_id, &client)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Failed sign-ins of the range: totals, the networks they came from and the
+/// accounts they were aimed at.
+#[utoipa::path(
+    get,
+    path = "/admin/security/anomalies",
+    tag = "admin",
+    params(AnomaliesQuery),
+    responses((status = 200, body = SecurityAnomaliesDto)),
+)]
+pub async fn get_security_anomalies(
+    State(s): State<AppState>,
+    _: SuperAdmin,
+    Query(query): Query<AnomaliesQuery>,
+) -> AppResult<Json<SecurityAnomaliesDto>> {
+    Ok(Json(
+        NetworkSecurityService::from_state(&s)
+            .anomalies(query.range)
+            .await?,
+    ))
+}
+
+/// The networks blocked from signing in and up now, newest first.
+#[utoipa::path(
+    get,
+    path = "/admin/network-blocks",
+    tag = "admin",
+    responses((status = 200, body = Vec<NetworkBlockDto>)),
+)]
+pub async fn list_network_blocks(
+    State(s): State<AppState>,
+    _: SuperAdmin,
+) -> AppResult<Json<Vec<NetworkBlockDto>>> {
+    Ok(Json(NetworkSecurityService::from_state(&s).blocks().await?))
+}
+
+/// Blocks a network from signing in and up, or renews its block.
+#[utoipa::path(
+    post,
+    path = "/admin/network-blocks",
+    tag = "admin",
+    request_body = BlockNetworkDto,
+    responses((status = 200, body = NetworkBlockDto)),
+)]
+pub async fn block_network(
+    State(s): State<AppState>,
+    SuperAdmin(admin): SuperAdmin,
+    client: ClientInfo,
+    Json(dto): Json<BlockNetworkDto>,
+) -> AppResult<Json<NetworkBlockDto>> {
+    Ok(Json(
+        NetworkSecurityService::from_state(&s)
+            .block(&dto, admin.user_id, &client)
+            .await?,
+    ))
 }
 
 #[utoipa::path(
     delete,
-    path = "/admin/reports/{id}",
+    path = "/admin/network-blocks/{id}",
     tag = "admin",
     params(("id" = Uuid, Path)),
     responses((status = 204)),
 )]
-pub async fn delete_report(
+pub async fn unblock_network(
     State(s): State<AppState>,
     SuperAdmin(admin): SuperAdmin,
     client: ClientInfo,
     Path(id): Path<Uuid>,
 ) -> AppResult<StatusCode> {
-    ReportsService::from_state(&s)
-        .delete(id, admin.user_id, &client)
+    NetworkSecurityService::from_state(&s)
+        .unblock(id, admin.user_id, &client)
         .await?;
-
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// The size, load and backups of the API's database and the authorization
+/// server's.
+#[utoipa::path(
+    get,
+    path = "/admin/database",
+    tag = "admin",
+    responses((status = 200, body = DatabasesDto)),
+)]
+pub async fn get_databases(
+    State(s): State<AppState>,
+    _: SuperAdmin,
+) -> AppResult<Json<DatabasesDto>> {
+    Ok(Json(read_databases(&s).await?))
 }

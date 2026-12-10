@@ -73,6 +73,11 @@ pub enum AppError {
     #[error("You are muted in this group.")]
     MutedInGroup { group_id: Uuid },
 
+    /// A superadmin tried to block the network their own request comes
+    /// from, which would lock them out.
+    #[error("Your own network can't be blocked.")]
+    OwnNetwork,
+
     #[error("{0}")]
     Forbidden(String),
 
@@ -250,6 +255,7 @@ impl IntoResponse for AppError {
                     ..ErrorBody::with_code(message, ErrorCode::MutedInGroup)
                 },
             ),
+            AppError::OwnNetwork => coded(StatusCode::BAD_REQUEST, ErrorCode::OwnNetwork),
             AppError::Forbidden(_) => (StatusCode::FORBIDDEN, ErrorBody::new(message)),
             AppError::NotFound(_) => (StatusCode::NOT_FOUND, ErrorBody::new(message)),
             AppError::FileTooLarge { max_bytes } => (

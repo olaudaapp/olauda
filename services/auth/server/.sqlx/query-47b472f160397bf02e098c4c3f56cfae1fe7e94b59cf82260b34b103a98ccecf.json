@@ -1,0 +1,72 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            c.relname::text AS \"name!\",\n            pg_total_relation_size(c.oid) AS \"total_bytes!\",\n            pg_table_size(c.oid) AS \"table_bytes!\",\n            pg_indexes_size(c.oid) AS \"index_bytes!\",\n            coalesce(s.n_live_tup, 0) AS \"live_rows!\",\n            coalesce(s.n_dead_tup, 0) AS \"dead_rows!\",\n            pg_total_relation_size(c.oid) - w.total_bytes AS growth_bytes,\n            greatest(s.last_vacuum, s.last_autovacuum) AS last_vacuum_at\n        FROM pg_class c\n        JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'\n        LEFT JOIN pg_stat_user_tables s ON s.relid = c.oid\n        LEFT JOIN week_old_table_sizes() w ON w.table_name = c.relname\n        WHERE c.relkind IN ('r', 'p')\n        ORDER BY pg_total_relation_size(c.oid) DESC\n        LIMIT $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "total_bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "table_bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "index_bytes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "live_rows!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "dead_rows!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "growth_bytes",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "last_vacuum_at",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "47b472f160397bf02e098c4c3f56cfae1fe7e94b59cf82260b34b103a98ccecf"
+}

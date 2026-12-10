@@ -360,6 +360,12 @@ const routes: RouteRecordRaw[] = [
                 component: () =>
                   import('@/modules/admin/pages/AdminReportsPage.vue'),
               },
+              {
+                path: 'files',
+                name: 'admin-media-review',
+                component: () =>
+                  import('@/modules/admin/pages/AdminMediaReviewPage.vue'),
+              },
             ],
           },
           {
@@ -389,10 +395,28 @@ const routes: RouteRecordRaw[] = [
                   import('@/modules/admin/pages/AdminBackgroundJobsPage.vue'),
               },
               {
+                path: 'databases',
+                name: 'admin-databases',
+                component: () =>
+                  import('@/modules/admin/pages/AdminDatabasePage.vue'),
+              },
+              {
+                path: 'security',
+                name: 'admin-security',
+                component: () =>
+                  import('@/modules/admin/pages/AdminSecurityPage.vue'),
+              },
+              {
                 path: 'access',
                 name: 'admin-access',
                 component: () =>
                   import('@/modules/admin/pages/AdminAccessPage.vue'),
+              },
+              {
+                path: 'network-blocks',
+                name: 'admin-network-blocks',
+                component: () =>
+                  import('@/modules/admin/pages/AdminNetworkBlocksPage.vue'),
               },
               {
                 path: 'announcements',

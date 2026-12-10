@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT network, expires_at FROM network_blocks\n               WHERE expires_at IS NULL OR expires_at > now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "network",
+        "type_info": "Cidr",
+        "origin": {
+          "Table": {
+            "table": "network_blocks",
+            "name": "network"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "network_blocks",
+            "name": "expires_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "bc3ecb01e0eaccfcd0d096cf21c9778eb3b6fbd294d1577e4ffc1a814b504dbc"
+}

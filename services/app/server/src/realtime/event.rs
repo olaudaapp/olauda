@@ -108,6 +108,8 @@ pub enum AdminTopic {
     Users,
     /// Groups: bans, deletion and their members.
     Groups,
+    /// Networks blocked from signing in and up.
+    NetworkBlocks,
 }
 
 /// A part of one account in the superadmin area.

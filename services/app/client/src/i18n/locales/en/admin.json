@@ -228,26 +228,49 @@
   },
   "reports": {
     "title": "Reports",
-    "empty": "No reports.",
+    "empty": {
+      "open": "No open reports.",
+      "upheld": "No upheld reports.",
+      "dismissed": "No dismissed reports."
+    },
     "reason": "Reason",
     "from": "From {email} · {date}",
     "actions": {
-      "delete": "Delete Report"
+      "dismiss": "Dismiss",
+      "delete_content": "Delete Content",
+      "ban_author": "Ban Author"
     },
     "deleted": "Content deleted",
     "note": "Note",
-    "confirm_delete": {
-      "title": "Delete Report?",
-      "description": "The report is permanently deleted."
-    },
     "errors": {
       "load": "Couldn’t load the reports.",
-      "delete": "Couldn’t delete the report."
+      "dismiss": "Couldn’t dismiss the report.",
+      "delete_content": "Couldn’t delete the content.",
+      "ban_author": "Couldn’t ban the author."
     },
     "description": "Review reported content",
     "automatic": "Automatic",
     "automatic_from": "Automatic report · {date}",
-    "media": "Uploaded media"
+    "media": "Uploaded file",
+    "statuses": {
+      "open": "Open",
+      "upheld": "Upheld",
+      "dismissed": "Dismissed"
+    },
+    "score": "{score} risk",
+    "author_banned": "Banned",
+    "upheld_by": "Upheld by {email} · {date}",
+    "upheld_on": "Upheld · {date}",
+    "dismissed_by": "Dismissed by {email} · {date}",
+    "dismissed_on": "Dismissed · {date}",
+    "confirm_delete_content": {
+      "title": "Delete Content?",
+      "description": "The task, note or file is permanently deleted from its group."
+    },
+    "confirm_ban_author": {
+      "title": "Ban Author?",
+      "description": "{email} is signed out on all devices and can’t sign in anymore."
+    }
   },
   "log": {
     "title": "Log",
@@ -540,7 +563,12 @@
         "announcement_created": "Admin: announcement created",
         "announcement_updated": "Admin: announcement updated",
         "announcement_deleted": "Admin: announcement deleted",
-        "report_deleted": "Admin: report deleted"
+        "report_deleted": "Admin: report deleted",
+        "report_dismissed": "Admin: report dismissed",
+        "report_upheld": "Admin: report upheld",
+        "content_deleted": "Admin: reported content deleted",
+        "network_blocked": "Admin: network blocked",
+        "network_unblocked": "Admin: network unblocked"
       }
     },
     "errors": {
@@ -658,6 +686,10 @@
       "auth-event-consumer": {
         "label": "Sign-In Events",
         "rule": "Applied by the API within seconds"
+      },
+      "cleanup-decided-reports": {
+        "label": "Reports",
+        "rule": "90 days after the decision"
       }
     },
     "errors": {
@@ -769,5 +801,151 @@
   },
   "errors": {
     "load_stats": "Couldn’t load the statistics."
+  },
+  "media_review": {
+    "title": "File Review",
+    "description": "Files automatic screening flagged",
+    "empty": "No files to review.",
+    "remaining": "{count} file left | {count} files left",
+    "uploaded_by": "Uploaded by {email} · {date}",
+    "uploaded_on": "Uploaded · {date}",
+    "file_gone": "The file is gone.",
+    "actions": {
+      "keep": "Keep",
+      "delete": "Delete",
+      "show_file": "Show File"
+    }
+  },
+  "security": {
+    "title": "Sign-In Security",
+    "description": "Failed sign-ins, the networks they come from and the accounts they target",
+    "totals": {
+      "failed_sign_ins": "Failed Sign-Ins",
+      "failed_second_factors": "Failed Second Factors",
+      "lockouts": "Lockouts",
+      "stolen_sessions": "Stolen Sessions"
+    },
+    "columns": {
+      "failures": "Failures",
+      "last_seen": "Last Attempt"
+    },
+    "networks": {
+      "title": "Networks",
+      "description": "Many unknown addresses from one network point to credential stuffing. Successful sign-ins from it suggest a shared connection, such as a school’s.",
+      "empty": "No failed sign-ins in this period.",
+      "blocked": "Blocked",
+      "columns": {
+        "unknown_accounts": "Unknown Addresses",
+        "accounts": "Accounts",
+        "successes": "Successful"
+      }
+    },
+    "accounts": {
+      "title": "Targeted Accounts",
+      "empty": "No account had failed sign-ins in this period.",
+      "deleted": "Deleted account",
+      "columns": {
+        "account": "Account",
+        "addresses": "Addresses",
+        "lockouts": "Lockouts"
+      }
+    },
+    "errors": {
+      "load": "Couldn’t load the sign-in security."
+    }
+  },
+  "network_blocks": {
+    "title": "Network Blocks",
+    "description": "Blocked networks can’t sign in or sign up. Accounts that are already signed in stay signed in.",
+    "empty": "No Network Blocks",
+    "until_lifted": "Until unblocked",
+    "columns": {
+      "network": "Network",
+      "created": "Blocked On",
+      "expires": "Blocked Until",
+      "created_by": "Blocked By"
+    },
+    "fields": {
+      "network": {
+        "label": "Address or Network",
+        "placeholder": "203.0.113.0/24"
+      },
+      "duration": "Duration"
+    },
+    "options": {
+      "hour": "1 hour",
+      "day": "1 day",
+      "week": "1 week",
+      "month": "30 days",
+      "permanent": "Until unblocked"
+    },
+    "actions": {
+      "block": "Block Network",
+      "unblock": "Unblock"
+    },
+    "confirm_unblock": {
+      "title": "Unblock Network?",
+      "description": "{network} can sign in and sign up again."
+    },
+    "errors": {
+      "load": "Couldn’t load the network blocks.",
+      "block": "Couldn’t block the network.",
+      "unblock": "Couldn’t unblock the network.",
+      "own_network": "You’re signed in from this network. Blocking it would lock you out.",
+      "network_invalid": "Enter an IP address or a network such as 203.0.113.0/24.",
+      "network_too_wide": "Enter a narrower network: at least /16 for IPv4 and /32 for IPv6."
+    }
+  },
+  "databases": {
+    "title": "Databases",
+    "description": "Size, growth, connections, slowest queries and backups of the databases",
+    "names": {
+      "app": "API",
+      "auth": "Authorization Server"
+    },
+    "figures": {
+      "size": "Size",
+      "growth": "{change} in 7 days",
+      "connections": "Connections",
+      "pool": "Pool in Use",
+      "cache_hits": "Cache Hits",
+      "of": "{value} of {limit}",
+      "idle": "{count} idle | {count} idle"
+    },
+    "columns": {
+      "growth": "7 Days"
+    },
+    "tables": {
+      "title": "Largest Tables",
+      "columns": {
+        "name": "Table",
+        "total": "Total",
+        "data": "Data",
+        "indexes": "Indexes",
+        "rows": "Rows",
+        "dead_rows": "Dead Rows",
+        "vacuumed": "Last Vacuum"
+      }
+    },
+    "queries": {
+      "title": "Slowest Queries",
+      "empty": "No query has run often enough yet.",
+      "unavailable": "pg_stat_statements isn’t loaded. Redeploy the database to record queries.",
+      "columns": {
+        "query": "Query",
+        "mean": "Average",
+        "total": "Total Time",
+        "calls": "Runs",
+        "rows": "Rows"
+      }
+    },
+    "backups": {
+      "title": "Backups",
+      "missing": "No backup recorded yet.",
+      "overdue": "The last backup is more than a day old."
+    },
+    "errors": {
+      "load": "Couldn’t load the databases."
+    }
   }
 }

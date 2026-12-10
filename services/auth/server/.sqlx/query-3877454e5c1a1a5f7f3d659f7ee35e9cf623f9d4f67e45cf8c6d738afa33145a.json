@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH attempts AS (\n               SELECT outcome, user_id, created_at, metadata,\n                      CASE family(ip_address)\n                          WHEN 6 THEN network(set_masklen(ip_address, 64))\n                          ELSE network(set_masklen(ip_address, 32))\n                      END AS network\n               FROM security_events\n               WHERE created_at >= $1 AND ip_address IS NOT NULL\n                 AND event_type IN ('auth:sign_in', 'auth:second_factor')\n           )\n           SELECT a.network::text AS \"network!\",\n                  count(*) FILTER (WHERE a.outcome = 'failure') AS \"failures!\",\n                  count(*) FILTER (WHERE a.outcome = 'failure'\n                                     AND a.metadata->>'reason' = 'unknown_account')\n                      AS \"unknown_accounts!\",\n                  count(DISTINCT a.user_id) FILTER (WHERE a.outcome = 'failure') AS \"accounts!\",\n                  count(*) FILTER (WHERE a.outcome = 'success') AS \"successes!\",\n                  max(a.created_at) AS \"last_seen_at!\",\n                  EXISTS (\n                      SELECT 1 FROM network_blocks b\n                      WHERE b.network >>= a.network\n                        AND (b.expires_at IS NULL OR b.expires_at > now())\n                  ) AS \"blocked!\"\n           FROM attempts a\n           GROUP BY a.network\n           HAVING count(*) FILTER (WHERE a.outcome = 'failure') > 0\n           ORDER BY \"failures!\" DESC, \"last_seen_at!\" DESC\n           LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "network!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "failures!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "unknown_accounts!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "accounts!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "successes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_seen_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "blocked!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "3877454e5c1a1a5f7f3d659f7ee35e9cf623f9d4f67e45cf8c6d738afa33145a"
+}

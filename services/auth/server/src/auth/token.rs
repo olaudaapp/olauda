@@ -2,6 +2,7 @@ use crate::{
     common::{
         account::{IpLocation, SessionInfo},
         client::ClientInfo,
+        geoip::GeoIp,
         keys::SigningKey,
         tokens::{
             ACCESS_TOKEN_TTL, ACCESS_TOKEN_TYPE, AccessClaims, AgentAccessClaims,
@@ -140,8 +141,7 @@ pub struct TokenService {
     issuer: String,
     audience: String,
     agent_audience: String,
-    geoip_url: String,
-    http: reqwest::Client,
+    geoip: GeoIp,
 }
 
 /// A session is a token family, not a row: parallel refreshes leave unused
@@ -246,8 +246,7 @@ impl TokenService {
             issuer: state.config.issuer.clone(),
             audience: state.config.api_origin.clone(),
             agent_audience: state.config.mcp_resource(),
-            geoip_url: state.config.geoip_service_url.clone(),
-            http: state.http.clone(),
+            geoip: GeoIp::from_state(state),
         }
     }
 
@@ -615,15 +614,14 @@ impl TokenService {
             .iter()
             .filter_map(|row| row.ip_address.as_deref())
             .collect();
-        let locations: HashMap<&str, IpLocation> = join_all(
-            addresses
-                .into_iter()
-                .map(|ip| async move { self.lookup_ip(ip).await.map(|location| (ip, location)) }),
-        )
-        .await
-        .into_iter()
-        .flatten()
-        .collect();
+        let locations: HashMap<&str, IpLocation> =
+            join_all(addresses.into_iter().map(|ip| async move {
+                self.geoip.locate(ip).await.map(|location| (ip, location))
+            }))
+            .await
+            .into_iter()
+            .flatten()
+            .collect();
 
         let sessions = rows
             .iter()
@@ -641,27 +639,6 @@ impl TokenService {
             .collect();
 
         Ok(sessions)
-    }
-
-    async fn lookup_ip(&self, ip: &str) -> Option<IpLocation> {
-        let clean_ip = ip.split('/').next().unwrap_or(ip);
-
-        let url = format!("{}/lookup/{}", self.geoip_url, clean_ip);
-
-        let resp = self
-            .http
-            .get(&url)
-            .timeout(std::time::Duration::from_millis(500))
-            .send()
-            .await
-            .ok()?;
-
-        if !resp.status().is_success() {
-            return None;
-        }
-
-        // The GeoIP service answers with more fields; only these two are kept.
-        resp.json::<IpLocation>().await.ok()
     }
 }
 

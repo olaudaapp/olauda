@@ -2,7 +2,7 @@
 import { computed, markRaw } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
-import { Flag } from '@lucide/vue';
+import { Flag, ScanEye } from '@lucide/vue';
 import AdminSectionFrame from '@/modules/admin/components/AdminSectionFrame.vue';
 import { adminStatsQuery } from '@/modules/admin/utils/adminQueries';
 import type { AdminSectionGroup } from '@/modules/admin/types';
@@ -20,6 +20,12 @@ const groups = computed<AdminSectionGroup[]>(() => [
         label: t('admin.reports.title'),
         icon: markRaw(Flag),
         count: stats.data.value?.reportCount,
+      },
+      {
+        name: 'admin-media-review',
+        label: t('admin.media_review.title'),
+        icon: markRaw(ScanEye),
+        count: stats.data.value?.mediaReviewCount,
       },
     ],
   },

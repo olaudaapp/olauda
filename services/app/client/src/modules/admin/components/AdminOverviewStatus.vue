@@ -66,6 +66,18 @@ const reportsTile = computed<StatusTile>(() => {
   };
 });
 
+const mediaReviewTile = computed<StatusTile>(() => {
+  const count = statsQuery.data.value?.mediaReviewCount;
+  return {
+    key: 'media-review',
+    label: t('admin.media_review.title'),
+    to: { name: 'admin-media-review' },
+    value: count === undefined ? null : n(count),
+    tone: count === undefined ? 'neutral' : count ? 'danger' : 'success',
+    hint: count ? t('admin.overview.status.reports_open') : undefined,
+  };
+});
+
 const emailTile = computed<StatusTile>(() => {
   const quota = quotaQuery.data.value;
   const share = quota ? emailQuotaShare(quota) : null;
@@ -130,6 +142,7 @@ const backgroundJobsTile = computed<StatusTile>(() => {
 
 const tiles = computed(() => [
   reportsTile.value,
+  mediaReviewTile.value,
   emailTile.value,
   serverTile.value,
   backgroundJobsTile.value,
