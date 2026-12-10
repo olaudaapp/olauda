@@ -24,7 +24,6 @@ const clockText = ref('09:14');
 const typingMode = ref<'none' | 'single' | 'many'>('single');
 const typingWho = ref('Maja');
 const showReactions = ref(false);
-const isBuzzing = ref(false);
 
 interface FloatingPing {
   slot: number;
@@ -55,17 +54,6 @@ function clearAllTimers() {
     clearTimeout(spamInterval);
     spamInterval = null;
   }
-}
-
-function triggerBuzz() {
-  if (props.phase !== 'chat') return;
-  isBuzzing.value = false;
-  requestAnimationFrame(() => {
-    isBuzzing.value = true;
-    schedule(() => {
-      isBuzzing.value = false;
-    }, 240);
-  });
 }
 
 const spamPool = computed(() => [
@@ -123,7 +111,6 @@ function startChaosEscalation() {
     extraBelowCount.value = Math.min(84, extraBelowCount.value + (step < 6 ? 6 : 3));
     unreadCount.value = Math.min(99, unreadCount.value + (step < 6 ? 9 : 4));
     if (step === 6) clockText.value = '09:18';
-    if (step % 2 === 0 && step < 12) triggerBuzz();
 
     step += 1;
     // Accelerates rapidly through the initial burst, then sustains an urgent cadence.
@@ -140,7 +127,6 @@ function startPlayback() {
   mobileBanner.value = null;
   extraBelowCount.value = 0;
   showReactions.value = false;
-  isBuzzing.value = false;
 
   if (prefersReducedMotion()) {
     visibleCount.value = TOTAL_MESSAGES;
@@ -204,7 +190,6 @@ function startPlayback() {
     visibleCount.value = 7;
     unreadCount.value = 29;
     showReactions.value = true;
-    triggerBuzz();
     startChaosEscalation();
   }, 3220);
 }
@@ -308,7 +293,6 @@ const noiseFadeClass = computed(() =>
     <!-- Sleek studio smartphone frame: deterministic width with iPhone 16 front-face proportions (69.65 × 145.69 mm glass, 393 × 852 pt display, 2.275 mm bezel) -->
     <div
       class="@container/phone relative w-[380px] max-w-full transition-all duration-280 ease-[cubic-bezier(0.4,0,0.2,1)]"
-      :class="{ 'chaos-phone-buzz': isBuzzing }"
       :style="{
         opacity: isExiting ? 0 : 1,
         transform: isExiting
