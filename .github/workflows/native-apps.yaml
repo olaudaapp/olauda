@@ -11,12 +11,11 @@ name: Native Apps
 # uploaded to TestFlight once the App Store Connect API key is set up, and
 # until then a simulator build without signing, which shows the project
 # compiles. What to set up: deploy/README.md, "Native apps".
+#
+# Started by hand only (Actions → Native Apps → Run workflow), when a build
+# is meant for the stores or testers: the iOS job runs on macOS, whose
+# minutes count tenfold against the Actions allowance.
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - "services/app/client/**"
-      - ".github/workflows/native-apps.yaml"
   workflow_dispatch:
 
 concurrency:

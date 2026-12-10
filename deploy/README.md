@@ -253,9 +253,12 @@ Setting it up, once:
 
 ## Native apps
 
-**Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps on
-every push that changes `services/app/client/`, and on demand. Each platform gets two
-builds of the same bundle, talking to the same servers:
+**Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps when it
+is started by hand (Actions → Native Apps → Run workflow), never on a push: its
+iOS job runs on macOS, whose minutes count tenfold against the Actions
+allowance. Start it for every build meant for the stores or testers, at least
+every three weeks (see below). Each platform gets two builds of the same
+bundle, talking to the same servers:
 
 | | Store build | Debug build |
 |---|---|---|
