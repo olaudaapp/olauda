@@ -70,9 +70,7 @@ export function frameHtml(headline, screen) {
   * { box-sizing: border-box; margin: 0; }
   body {
     width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relative;
-    background:
-      radial-gradient(900px 620px at 50% 108%, oklch(0.57 0.235 262.881 / 22%), transparent 70%),
-      linear-gradient(180deg, oklch(0.974 0 0), oklch(0.94 0.008 262));
+    background: linear-gradient(180deg, oklch(0.974 0 0), oklch(0.9 0.04 262));
     font-family: 'Inter', sans-serif; color: #000;
   }
   h1 {
