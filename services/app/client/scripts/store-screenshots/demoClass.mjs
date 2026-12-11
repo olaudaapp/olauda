@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs';
 export const NOW = '2026-12-10T10:12:00+01:00';
 export const BREAK_NOW = '2026-12-10T09:41:00+01:00';
 
-/** Where the group's picture is asked for; the screenshots answer with `groupPicture.svg`. */
-export const GROUP_PICTURE_URL = '/demo/group-picture.svg';
+/** Where the group's picture is asked for; the screenshots answer with `groupPicture.jpg`. */
+export const GROUP_PICTURE_URL = '/demo/group-picture.jpg';
 
 const LOCALE_DIR = new URL('../../src/i18n/locales/', import.meta.url);
 
