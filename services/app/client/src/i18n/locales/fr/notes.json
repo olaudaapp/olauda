@@ -15,6 +15,9 @@
     "new": "Nouvelle note",
     "edit": "Modifier la note"
   },
+  "draft": {
+    "reading": "Lecture des notes dans les fichiers"
+  },
   "fields": {
     "title": {
       "label": "Titre",
@@ -73,7 +76,8 @@
     "show_all": "Afficher toutes les notes",
     "show_all_count": "Tout afficher ({count})",
     "show_course_notes": "Toutes les notes pour {course}",
-    "report_note": "Signaler la note"
+    "report_note": "Signaler la note",
+    "upload_notes": "Importer des notes"
   },
   "errors": {
     "load": "Impossible de charger les notes.",
@@ -89,7 +93,8 @@
     "own_quota_reached": "Tu as déjà ajouté le maximum de {max} fichiers à cette note.",
     "own_quota_exceeded": "Trop de fichiers. Tu peux encore en ajouter {remaining} à cette note, jusqu’à {max}. Rien n’a été importé.",
     "note_quota_reached": "Cette note contient déjà le maximum de {max} fichiers.",
-    "note_quota_exceeded": "Trop de fichiers. Cette note peut encore en recevoir {remaining}, jusqu’à {max}. Rien n’a été importé."
+    "note_quota_exceeded": "Trop de fichiers. Cette note peut encore en recevoir {remaining}, jusqu’à {max}. Rien n’a été importé.",
+    "read_files": "Impossible de lire les fichiers. Tu peux remplir la note toi-même."
   },
   "success": {
     "create": "Note ajoutée.",

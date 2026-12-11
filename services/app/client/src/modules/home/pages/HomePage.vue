@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import HomeTagline from '@/modules/home/components/HomeTagline.vue';
 import HomeHomeworkQuestion from '@/modules/home/components/HomeHomeworkQuestion.vue';
+import HomeQuickAdd from '@/modules/home/components/HomeQuickAdd.vue';
 import HomeTasks from '@/modules/home/components/HomeTasks.vue';
 import HomeScheduleNext from '@/modules/home/components/HomeScheduleNext.vue';
 import HomeScheduleChanges from '@/modules/home/components/HomeScheduleChanges.vue';
@@ -15,6 +16,8 @@ const TASK_COUNT = 3;
 <template>
   <div class="p-4">
     <HomeTagline class="mb-8!" />
+
+    <HomeQuickAdd class="mb-4" />
 
     <HomeHomeworkQuestion class="mb-4" />
 

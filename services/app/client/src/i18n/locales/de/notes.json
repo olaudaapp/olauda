@@ -15,6 +15,9 @@
     "new": "Neue Notiz",
     "edit": "Notiz bearbeiten"
   },
+  "draft": {
+    "reading": "Notizen werden aus den Dateien gelesen"
+  },
   "fields": {
     "title": {
       "label": "Titel",
@@ -73,7 +76,8 @@
     "show_all": "Alle Notizen anzeigen",
     "show_all_count": "Alle anzeigen ({count})",
     "show_course_notes": "Alle Notizen zu {course}",
-    "report_note": "Notiz melden"
+    "report_note": "Notiz melden",
+    "upload_notes": "Notizen hochladen"
   },
   "errors": {
     "load": "Die Notizen konnten nicht geladen werden.",
@@ -89,7 +93,8 @@
     "own_quota_reached": "Du hast dieser Notiz schon die maximale Anzahl von {max} Dateien hinzugefügt.",
     "own_quota_exceeded": "Zu viele Dateien. Du kannst dieser Notiz noch {remaining} hinzufügen, höchstens {max}. Es wurde nichts hochgeladen.",
     "note_quota_reached": "Diese Notiz hat schon die maximale Anzahl von {max} Dateien.",
-    "note_quota_exceeded": "Zu viele Dateien. Diese Notiz hat noch Platz für {remaining}, höchstens {max}. Es wurde nichts hochgeladen."
+    "note_quota_exceeded": "Zu viele Dateien. Diese Notiz hat noch Platz für {remaining}, höchstens {max}. Es wurde nichts hochgeladen.",
+    "read_files": "Die Dateien konnten nicht gelesen werden. Du kannst die Notiz selbst ausfüllen."
   },
   "success": {
     "create": "Notiz hinzugefügt.",
