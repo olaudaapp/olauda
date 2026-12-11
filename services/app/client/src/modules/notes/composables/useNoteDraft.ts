@@ -18,6 +18,7 @@ function draftPrefill(draft: NoteDraftDto, files: TaskFile[]): NotePrefill {
     subjectId: draft.subjectId ?? undefined,
     topic: draft.topic ?? undefined,
     content: draft.content,
+    guessLesson: true,
     files,
   };
 }
@@ -64,7 +65,7 @@ export function useNoteDraft(groupId: MaybeRefOrGetter<string>) {
       progressToast.settle(apiErrorMessage(e, t('notes.errors.read_files')), {
         type: 'error',
       });
-      return { files };
+      return { guessLesson: true, files };
     }
   }
 

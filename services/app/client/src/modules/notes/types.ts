@@ -25,6 +25,11 @@ export interface NotePrefill {
   topic?: string;
   content?: string;
   lesson?: NoteLesson;
+  /**
+   * Links the subject's latest lesson so far rather than only one that is
+   * on now, for notes from files brought home from class.
+   */
+  guessLesson?: boolean;
   files?: TaskFile[];
 }
 

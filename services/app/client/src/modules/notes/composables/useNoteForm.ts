@@ -172,12 +172,18 @@ export function useNoteForm(
     },
   );
 
-  // Until the member picks a lesson, the subject's current lesson follows it.
+  // Until the member picks a lesson, the subject's current lesson follows it,
+  // or for notes from files its latest one.
+  const followedLesson = computed(() =>
+    prefill.guessLesson
+      ? lessonOptions.latest.value
+      : lessonOptions.current.value,
+  );
   watch(
-    () => lessonOptions.current.value,
-    (current) => {
+    followedLesson,
+    (followed) => {
       if (lessonChosen.value) return;
-      lessonSel.value = current ? lessonOptionValue(current) : NO_LESSON;
+      lessonSel.value = followed ? lessonOptionValue(followed) : NO_LESSON;
     },
     { immediate: true },
   );
