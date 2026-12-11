@@ -18,6 +18,7 @@ const { busy, uploadNotes } = useNoteDraft(groupId);
 <template>
   <div v-if="canUploadNotes" class="flex flex-wrap gap-2">
     <BaseButton
+      form
       variant="ghost"
       surface
       :icon="FileUp"

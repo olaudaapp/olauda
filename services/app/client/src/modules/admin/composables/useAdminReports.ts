@@ -40,7 +40,6 @@ export function useAdminReports(source: ReportListQuery['source']) {
     status,
     setStatus: (next: ReportStatus) => setParams({ status: next }),
     reports: computed(() => query.data.value?.items ?? []),
-    total: computed(() => query.data.value?.total ?? 0),
     loadingReports: computed(() => query.isPending.value),
   };
 }

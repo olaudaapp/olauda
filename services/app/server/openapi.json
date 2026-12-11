@@ -10083,7 +10083,8 @@
         "description": "What a new note's form starts out with, read from its files. The member\nchecks and completes it before the note is created.",
         "required": [
           "title",
-          "content"
+          "content",
+          "turnedFiles"
         ],
         "properties": {
           "title": {
@@ -10105,6 +10106,13 @@
           },
           "content": {
             "type": "string"
+          },
+          "turnedFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadDto"
+            },
+            "description": "The pictures that were turned upright, which replace the uploads of\nthe same ID."
           }
         }
       },

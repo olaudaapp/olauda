@@ -811,14 +811,10 @@
     "title": "Vérification des fichiers",
     "description": "Fichiers signalés par la vérification automatique",
     "empty": "Aucun fichier à vérifier.",
-    "remaining": "Il reste {count} fichier | Il reste {count} fichiers",
-    "uploaded_by": "Importé par {email} · {date}",
-    "uploaded_on": "Importé · {date}",
     "file_gone": "Le fichier n’existe plus.",
     "actions": {
       "keep": "Conserver",
-      "delete": "Supprimer",
-      "show_file": "Afficher le fichier"
+      "delete": "Supprimer"
     }
   },
   "security": {

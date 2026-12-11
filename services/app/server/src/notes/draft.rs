@@ -7,16 +7,21 @@ use super::{
     service::{CONTENT_MAX_CHARS, TITLE_MAX_CHARS, TOPIC_MAX_CHARS},
 };
 use crate::{
-    assets::service::{AssetPurpose, CLAIM_WINDOW_HOURS},
+    assets::{
+        dto::UploadDto,
+        image::Rotation,
+        service::{AssetPurpose, AssetService, CLAIM_WINDOW_HOURS},
+    },
     common::{
         cloudinary::{Cloudinary, ResourceType},
         gemini::{Gemini, GeminiError, HYDROGEN_MODEL, InputContent},
     },
     error::{AppError, AppResult, ErrorCode},
-    items::solvable::{TaskAttachment, load_media_blocks},
+    items::solvable::{TaskAttachment, load_indexed_media_blocks},
     schedule::{dto::SubjectDto, service::ScheduleService},
     state::AppState,
 };
+use futures_util::future::join_all;
 use serde::Deserialize;
 use sqlx::PgPool;
 use std::collections::HashMap;
@@ -45,6 +50,7 @@ pub struct NoteDrafts {
     cloudinary: Cloudinary,
     gemini: Gemini,
     schedule: ScheduleService,
+    assets: AssetService,
 }
 
 impl NoteDrafts {
@@ -54,6 +60,7 @@ impl NoteDrafts {
             cloudinary: s.cloudinary.clone(),
             gemini: s.gemini.clone(),
             schedule: ScheduleService::from_state(s),
+            assets: AssetService::from_state(s),
         }
     }
 
@@ -68,7 +75,8 @@ impl NoteDrafts {
     }
 
     /// Reads the uploads of `uploader` that no note or task holds yet and
-    /// drafts a note of `tenant_id` from them.
+    /// drafts a note of `tenant_id` from them, turning pictures upright on
+    /// the way.
     pub async fn draft(
         &self,
         tenant_id: Uuid,
@@ -83,12 +91,29 @@ impl NoteDrafts {
         let prompt = build_prompt(&subjects, &topics, &uploads);
 
         // The semaphore is never closed, so the slot is always granted.
-        let _slot = DRAFT_SLOTS.acquire().await.ok();
-        let mut input = load_media_blocks(&self.cloudinary, &uploads).await;
+        let slot = DRAFT_SLOTS.acquire().await.ok();
+        let media = load_indexed_media_blocks(&self.cloudinary, &uploads).await;
         // Office files are readable only once converted, which takes a moment
         // after their upload.
-        if input.is_empty() {
+        if media.is_empty() {
             return Err(AppError::UnsupportedFile);
+        }
+        let sent: Vec<SentFile> = media
+            .iter()
+            .map(|(index, _)| SentFile {
+                upload: *index,
+                is_picture: uploads[*index].is_image(),
+            })
+            .collect();
+        let mut input = Vec::with_capacity(media.len() * 2 + 1);
+        for (number, (_, block)) in (1..).zip(media) {
+            let kind = if sent[number - 1].is_picture {
+                "picture"
+            } else {
+                "document"
+            };
+            input.push(InputContent::text(format!("File {number} ({kind}):")));
+            input.push(block);
         }
         input.push(InputContent::text(prompt));
 
@@ -112,8 +137,30 @@ impl NoteDrafts {
                     },
                 }
             })?;
+        drop(slot);
 
-        Ok(raw.into_draft(&subjects))
+        let turned_files = self
+            .turn_pictures(uploader, asset_ids, &raw.turns(&sent))
+            .await;
+        Ok(raw.into_draft(&subjects, turned_files))
+    }
+
+    /// Turns the pictures the model found sideways or upside down. A picture
+    /// that can't be turned stays as it is rather than failing the draft.
+    async fn turn_pictures(
+        &self,
+        uploader: Uuid,
+        asset_ids: &[Uuid],
+        turns: &[(usize, Rotation)],
+    ) -> Vec<UploadDto> {
+        let turning = turns.iter().map(|&(upload, turn)| async move {
+            self.assets
+                .turn_unattached_image(uploader, asset_ids[upload], turn)
+                .await
+                .inspect_err(|err| tracing::warn!("Turning a note draft picture failed: {err:?}"))
+                .ok()
+        });
+        join_all(turning).await.into_iter().flatten().collect()
     }
 
     /// The uploads in the order they were given; fails unless every one is a
@@ -199,6 +246,20 @@ fn gemini_not_configured() -> AppError {
     }
 }
 
+/// A file as the model was shown it, numbered from 1 in this order.
+#[derive(Debug, Clone, Copy)]
+struct SentFile {
+    /// Its position among the uploads.
+    upload: usize,
+    is_picture: bool,
+}
+
+#[derive(Debug, Deserialize)]
+struct RawTurn {
+    file: i64,
+    degrees: i64,
+}
+
 #[derive(Debug, Default, Deserialize)]
 struct RawNoteDraft {
     #[serde(default)]
@@ -209,12 +270,38 @@ struct RawNoteDraft {
     topic: Option<String>,
     #[serde(default)]
     content: String,
+    #[serde(default)]
+    turns: Vec<RawTurn>,
 }
 
 impl RawNoteDraft {
+    /// The uploads to turn clockwise, by position: pictures only, once each.
+    fn turns(&self, sent: &[SentFile]) -> Vec<(usize, Rotation)> {
+        let mut turns: Vec<(usize, Rotation)> = Vec::new();
+        for raw in &self.turns {
+            let Some(file) = usize::try_from(raw.file)
+                .ok()
+                .and_then(|number| number.checked_sub(1))
+                .and_then(|index| sent.get(index))
+            else {
+                continue;
+            };
+            let Some(turn) = i16::try_from(raw.degrees)
+                .ok()
+                .and_then(Rotation::from_degrees)
+            else {
+                continue;
+            };
+            if file.is_picture && !turns.iter().any(|(upload, _)| *upload == file.upload) {
+                turns.push((file.upload, turn));
+            }
+        }
+        turns
+    }
+
     /// Fits the model's answer into what the note's form takes; anything out
     /// of bounds is cut down rather than refused, since the member edits it.
-    fn into_draft(self, subjects: &[SubjectDto]) -> NoteDraftDto {
+    fn into_draft(self, subjects: &[SubjectDto], turned_files: Vec<UploadDto>) -> NoteDraftDto {
         let subject_id = self
             .subject_key
             .as_deref()
@@ -233,6 +320,7 @@ impl RawNoteDraft {
             content: truncate_chars(content.trim(), CONTENT_MAX_CHARS)
                 .trim_end()
                 .to_owned(),
+            turned_files,
         }
     }
 }
@@ -278,7 +366,7 @@ fn build_prompt(
     );
     let _ = writeln!(
         out,
-        "- `subject_key`: the key of the group subject below that the material belongs to, or null if none clearly fits."
+        "- `subject_key`: the key of the group subject below that the material most likely belongs to. Pick the closest match even when unsure; null only when the material fits none of them at all."
     );
     let _ = writeln!(
         out,
@@ -287,6 +375,11 @@ fn build_prompt(
     let _ = writeln!(
         out,
         "- `content`: everything the material teaches, faithfully taken over and clearly structured: definitions, rules, formulas, worked examples, and the results of exercises. At most {REQUESTED_CONTENT_CHARS} characters. Leave out what isn't lesson content, such as names, page numbers, or decoration. If a file can't be read or shows no lesson material, rely on the others."
+    );
+
+    let _ = writeln!(
+        out,
+        "- `turns`: for every picture (not documents), by its number from the label before it, how many degrees clockwise it must be turned so its text, handwriting, worksheet, or board reads upright: 90 when the top of the content points to the left, 180 when it is upside down, 270 when the top points to the right, and 0 when it is already upright or has no clear orientation."
     );
 
     let _ = writeln!(out, "\n## Formatting of `content`");
@@ -333,9 +426,20 @@ fn response_schema() -> serde_json::Value {
             "title": { "type": "string" },
             "subject_key": { "type": ["string", "null"] },
             "topic": { "type": ["string", "null"] },
-            "content": { "type": "string" }
+            "content": { "type": "string" },
+            "turns": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "file": { "type": "integer", "minimum": 1 },
+                        "degrees": { "type": "integer" }
+                    },
+                    "required": ["file", "degrees"]
+                }
+            }
         },
-        "required": ["title", "subject_key", "topic", "content"]
+        "required": ["title", "subject_key", "topic", "content", "turns"]
     })
 }
 
@@ -360,6 +464,7 @@ mod tests {
             subject_key: subject_key.map(str::to_owned),
             topic: Some("Analysis".to_owned()),
             content: "Steigung:\n- m = Δy / Δx".to_owned(),
+            turns: Vec::new(),
         }
     }
 
@@ -368,12 +473,20 @@ mod tests {
         let subjects = [subject(1, "german"), subject(2, "math")];
 
         assert_eq!(
-            raw(Some("s1")).into_draft(&subjects).subject_id,
+            raw(Some("s1")).into_draft(&subjects, Vec::new()).subject_id,
             Some(Uuid::from_u128(2))
         );
-        assert_eq!(raw(Some("s2")).into_draft(&subjects).subject_id, None);
-        assert_eq!(raw(Some("math")).into_draft(&subjects).subject_id, None);
-        assert_eq!(raw(None).into_draft(&subjects).subject_id, None);
+        assert_eq!(
+            raw(Some("s2")).into_draft(&subjects, Vec::new()).subject_id,
+            None
+        );
+        assert_eq!(
+            raw(Some("math"))
+                .into_draft(&subjects, Vec::new())
+                .subject_id,
+            None
+        );
+        assert_eq!(raw(None).into_draft(&subjects, Vec::new()).subject_id, None);
     }
 
     #[test]
@@ -383,8 +496,9 @@ mod tests {
             subject_key: None,
             topic: Some("   ".to_owned()),
             content: format!("\r\n{}", "ä".repeat(CONTENT_MAX_CHARS + 5)),
+            turns: Vec::new(),
         }
-        .into_draft(&[]);
+        .into_draft(&[], Vec::new());
 
         assert!(draft.title.starts_with("Die x"));
         assert_eq!(draft.title.chars().count(), TITLE_MAX_CHARS);
@@ -394,10 +508,72 @@ mod tests {
 
     #[test]
     fn keeps_the_lines_of_the_text() {
-        let draft = raw(Some("s0")).into_draft(&[subject(1, "math")]);
+        let draft = raw(Some("s0")).into_draft(&[subject(1, "math")], Vec::new());
 
         assert_eq!(draft.content, "Steigung:\n- m = Δy / Δx");
         assert_eq!(draft.topic.as_deref(), Some("Analysis"));
+    }
+
+    #[test]
+    fn turns_only_pictures_and_each_once() {
+        // Upload 1 was unreadable, so the model saw uploads 0, 2 and 3.
+        let sent = [
+            SentFile {
+                upload: 0,
+                is_picture: true,
+            },
+            SentFile {
+                upload: 2,
+                is_picture: false,
+            },
+            SentFile {
+                upload: 3,
+                is_picture: true,
+            },
+        ];
+        let draft = RawNoteDraft {
+            turns: [
+                (1, 90),
+                (2, 180),
+                (3, 270),
+                (3, 90),
+                (4, 90),
+                (0, 90),
+                (-1, 90),
+            ]
+            .into_iter()
+            .map(|(file, degrees)| RawTurn { file, degrees })
+            .collect(),
+            ..RawNoteDraft::default()
+        };
+
+        assert_eq!(
+            draft.turns(&sent),
+            [(0, Rotation::Deg90), (3, Rotation::Deg270)]
+        );
+    }
+
+    #[test]
+    fn upright_pictures_stay() {
+        let sent = [SentFile {
+            upload: 0,
+            is_picture: true,
+        }];
+        let draft = RawNoteDraft {
+            turns: vec![
+                RawTurn {
+                    file: 1,
+                    degrees: 0,
+                },
+                RawTurn {
+                    file: 1,
+                    degrees: 45,
+                },
+            ],
+            ..RawNoteDraft::default()
+        };
+
+        assert!(draft.turns(&sent).is_empty());
     }
 
     #[test]

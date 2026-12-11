@@ -4,6 +4,7 @@ import { DEFAULT_SCHEDULE_CONFIG } from '@/modules/schedule/utils/slotTimes';
 import {
   currentOccurrence,
   isSameLesson,
+  latestStartedOccurrence,
   recentOccurrences,
   type OccurrenceSchedule,
 } from './noteLessons';
@@ -175,6 +176,50 @@ describe('currentOccurrence', () => {
         courseId: null,
       })?.lessonId,
     ).toBe('math');
+  });
+});
+
+describe('latestStartedOccurrence', () => {
+  const math = { subjectId: 'math', courseId: null };
+  const found = (
+    lessons: Lesson[],
+    now = NOW,
+    changes: Substitution[] = [],
+  ) => {
+    const occurrence = latestStartedOccurrence(
+      schedule(lessons, changes),
+      DEFAULT_SCHEDULE_CONFIG,
+      math,
+      now,
+      4,
+    );
+    return occurrence && `${occurrence.lessonId} ${occurrence.date}`;
+  };
+
+  it('takes today’s lesson once it has started', () => {
+    const monday = lesson({ id: 'mon', day: 1 });
+    const wednesday = lesson({ id: 'wed', day: 3, slot: 3 });
+
+    expect(found([monday, wednesday])).toBe('wed 2026-11-25');
+  });
+
+  it('falls back to an earlier day before today’s lesson starts', () => {
+    const monday = lesson({ id: 'mon', day: 1 });
+    const later = lesson({ id: 'later', day: 3, slot: 5 });
+
+    expect(found([monday, later])).toBe('mon 2026-11-23');
+  });
+
+  it('reaches back to last week and past cancelled lessons', () => {
+    const thursday = lesson({ id: 'thu', day: 4 });
+    const monday = lesson({ id: 'mon', day: 1 });
+    const cancelled = [change({ lessonId: 'mon', cancelled: true })];
+
+    expect(found([thursday, monday], NOW, cancelled)).toBe('thu 2026-11-19');
+  });
+
+  it('finds nothing for a subject without lessons', () => {
+    expect(found([lesson({ subjectId: 'english' })])).toBeNull();
   });
 });
 

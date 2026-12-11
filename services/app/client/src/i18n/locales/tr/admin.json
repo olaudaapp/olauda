@@ -811,14 +811,10 @@
     "title": "Dosya incelemesi",
     "description": "Otomatik incelemenin işaretlediği dosyalar",
     "empty": "İncelenecek dosya yok.",
-    "remaining": "{count} dosya kaldı | {count} dosya kaldı",
-    "uploaded_by": "{email} yükledi · {date}",
-    "uploaded_on": "Yüklendi · {date}",
     "file_gone": "Dosya artık yok.",
     "actions": {
       "keep": "Tut",
-      "delete": "Sil",
-      "show_file": "Dosyayı göster"
+      "delete": "Sil"
     }
   },
   "security": {

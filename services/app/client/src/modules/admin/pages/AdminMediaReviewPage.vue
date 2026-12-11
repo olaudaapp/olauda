@@ -1,25 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import AdminMediaReviewItem from '@/modules/admin/components/AdminMediaReviewItem.vue';
+import AdminMediaReviewCard from '@/modules/admin/components/AdminMediaReviewCard.vue';
 import AdminReportCard from '@/modules/admin/components/AdminReportCard.vue';
+import AdminReportGrid from '@/modules/admin/components/AdminReportGrid.vue';
 import AdminReportStatusTabs from '@/modules/admin/components/AdminReportStatusTabs.vue';
 import { useAdminReports } from '@/modules/admin/composables/useAdminReports';
 import { useReportDecisions } from '@/modules/admin/composables/useReportDecisions';
 
-const { status, setStatus, reports, total, loadingReports } =
+const { status, setStatus, reports, loadingReports } =
   useAdminReports('automatic');
 const { dismiss, deleteContent, banAuthor, isDeciding } = useReportDecisions();
 const { t } = useI18n();
 
-// A file being decided leaves the queue at once, so the next one shows
-// without waiting for the server.
+// A file being decided leaves the grid at once, without waiting for the
+// server.
 const queue = computed(() =>
   reports.value.filter((report) => !isDeciding(report)),
-);
-const current = computed(() => queue.value[0]);
-const remaining = computed(
-  () => total.value - (reports.value.length - queue.value.length),
 );
 </script>
 
@@ -33,15 +30,15 @@ const remaining = computed(
       <BaseSpinner on="ghost" size="24px" />
     </div>
     <template v-else-if="status === 'open'">
-      <AdminMediaReviewItem
-        v-if="current"
-        :key="current.id"
-        :report="current"
-        :remaining="remaining"
-        @keep="dismiss"
-        @delete="(report) => deleteContent(report, true)"
-        @ban-author="banAuthor"
-      />
+      <AdminReportGrid v-if="queue.length">
+        <AdminMediaReviewCard
+          v-for="report in queue"
+          :key="report.id"
+          :report="report"
+          @keep="dismiss"
+          @delete="(report) => deleteContent(report, true)"
+        />
+      </AdminReportGrid>
       <BaseEmptyState v-else>
         {{ t('admin.media_review.empty') }}
       </BaseEmptyState>
@@ -49,10 +46,7 @@ const remaining = computed(
     <BaseEmptyState v-else-if="!reports.length">
       {{ t(`admin.reports.empty.${status}`) }}
     </BaseEmptyState>
-    <div
-      v-else
-      class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-x-8 gap-y-16"
-    >
+    <AdminReportGrid v-else>
       <AdminReportCard
         v-for="report in reports"
         :key="report.id"
@@ -61,6 +55,6 @@ const remaining = computed(
         @delete-content="deleteContent"
         @ban-author="banAuthor"
       />
-    </div>
+    </AdminReportGrid>
   </div>
 </template>
