@@ -29,7 +29,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const CLIENT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const OUT = new URL('../../store/play/phone/', import.meta.url);
-const GROUP_PICTURE = new URL('./groupPicture.svg', import.meta.url);
+const GROUP_PICTURE = new URL('./groupPicture.jpg', import.meta.url);
 
 // Matches the place `NOW` is set in.
 const TIME_ZONE = 'Europe/Berlin';
@@ -169,7 +169,7 @@ async function captureApp(browser, baseUrl, locale) {
     (url) => new URL(url).pathname === GROUP_PICTURE_URL,
     async (route) =>
       route.fulfill({
-        contentType: 'image/svg+xml',
+        contentType: 'image/jpeg',
         body: await readFile(GROUP_PICTURE),
       }),
   );
