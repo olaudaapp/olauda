@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE assets\n               SET public_id = $3,\n                   format = $4,\n                   byte_size = $5,\n                   width = $6,\n                   height = $7,\n                   auto_rotation = $8\n               WHERE id = $1 AND public_id = $2 AND claimed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "be3beb6805760ccdd84f66e40f663d4003a89bc963cabd175ea8cd8cbe210f7f"
+}

@@ -86,6 +86,11 @@ impl Rotation {
         }
     }
 
+    /// `self` followed by `next`, or `None` once they add up to a full turn.
+    pub fn then(self, next: Self) -> Option<Self> {
+        Self::from_degrees((self.degrees() + next.degrees()) % 360)
+    }
+
     /// The clockwise rotation that returns an image to its original orientation.
     pub const fn inverse(self) -> Self {
         match self {
@@ -187,6 +192,19 @@ fn has_transparency(image: &DynamicImage) -> bool {
 mod tests {
     use super::*;
     use image::{ImageFormat, Rgba, RgbaImage};
+
+    #[test]
+    fn turns_add_up_to_what_a_revert_undoes() {
+        assert_eq!(
+            Rotation::Deg90.then(Rotation::Deg90),
+            Some(Rotation::Deg180)
+        );
+        assert_eq!(
+            Rotation::Deg270.then(Rotation::Deg180),
+            Some(Rotation::Deg90)
+        );
+        assert_eq!(Rotation::Deg90.then(Rotation::Deg270), None);
+    }
 
     fn encoded(image: RgbaImage, format: ImageFormat) -> Vec<u8> {
         let mut bytes = Cursor::new(Vec::new());
