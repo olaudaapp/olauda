@@ -18,6 +18,11 @@ use serde_json::json;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
+/// Registrations no user has connected yet, at most about ten kilobytes each.
+/// Far above what assistants register in a day, which is how long an
+/// unconnected registration is kept.
+const MAX_UNCONNECTED_REGISTRATIONS: i64 = 20_000;
+
 #[derive(Debug, Clone)]
 pub struct AgentClient {
     pub id: String,
@@ -46,20 +51,35 @@ impl AgentService {
         &self.state.db
     }
 
-    pub async fn register(&self, registration: &ValidRegistration) -> AppResult<RegisteredClient> {
+    /// Stores a registration, or refuses it with `None` while too many others
+    /// wait for their first connection.
+    pub async fn register(
+        &self,
+        registration: &ValidRegistration,
+    ) -> AppResult<Option<RegisteredClient>> {
         let id = format!("{AGENT_CLIENT_PREFIX}{}", Uuid::new_v4().simple());
+        // Registration needs no account, so nothing but this bound keeps
+        // registrations from many networks from filling the disk until the
+        // daily cleanup removes them. Counting stops at the bound, so a full
+        // table costs no more than one that just reached it.
         let created_at = sqlx::query_scalar!(
             r#"INSERT INTO agent_clients (id, name, redirect_uris)
-               VALUES ($1, $2, $3)
+               SELECT $1, $2, $3
+               WHERE (SELECT count(*) FROM (
+                          SELECT 1 FROM agent_clients c
+                          WHERE NOT EXISTS (SELECT 1 FROM agent_grants g WHERE g.client_id = c.id)
+                          LIMIT $4
+                      ) unconnected) < $4
                RETURNING created_at"#,
             id,
             registration.name,
             &registration.redirect_uris,
+            MAX_UNCONNECTED_REGISTRATIONS,
         )
-        .fetch_one(self.db())
+        .fetch_optional(self.db())
         .await?;
 
-        Ok(RegisteredClient { id, created_at })
+        Ok(created_at.map(|created_at| RegisteredClient { id, created_at }))
     }
 
     pub async fn find_client(&self, client_id: &str) -> AppResult<Option<AgentClient>> {
