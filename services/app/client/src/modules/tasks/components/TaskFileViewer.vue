@@ -340,6 +340,7 @@ onBeforeUnmount(() => {
                   v-if="readablePdf(files[index])"
                   :pdf="readablePdf(files[index])!"
                   :download-url="downloadUrl(files[index])"
+                  @tap="onContentClick"
                 />
                 <!-- Until the conversion is done, or if it failed, the
                      document can only be downloaded. -->
