@@ -278,7 +278,7 @@ fn build_prompt(
     );
     let _ = writeln!(
         out,
-        "- `subject_key`: the key of the group subject below that the material belongs to, or null if none clearly fits."
+        "- `subject_key`: the key of the group subject below that the material most likely belongs to. Pick the closest match even when unsure; null only when the material fits none of them at all."
     );
     let _ = writeln!(
         out,

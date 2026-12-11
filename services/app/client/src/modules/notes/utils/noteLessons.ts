@@ -119,6 +119,29 @@ export function currentOccurrence(
   return started[0] ?? null;
 }
 
+/**
+ * The subject's latest lesson in the last `weeks` weeks that has started by
+ * `now`: the best guess for notes brought home from class, which are often
+ * written up days later. None when the subject had no lesson that long.
+ */
+export function latestStartedOccurrence(
+  schedule: OccurrenceSchedule,
+  config: ScheduleConfig,
+  subject: LessonSubject,
+  now: Date,
+  weeks: number,
+): LessonOccurrence | null {
+  const todayKey = isoDate(now);
+  const minutesNow = now.getHours() * 60 + now.getMinutes();
+  return (
+    recentOccurrences(schedule, subject, now, weeks).find(
+      (occurrence) =>
+        occurrence.date < todayKey ||
+        lessonMinutes(config, occurrence.lesson).start <= minutesNow,
+    ) ?? null
+  );
+}
+
 /** Whether two links name the same occurrence of a lesson. */
 export function isSameLesson(
   a: NoteLesson | null | undefined,
