@@ -811,8 +811,6 @@
     "title": "Dosya incelemesi",
     "description": "Otomatik incelemenin işaretlediği dosyalar",
     "empty": "İncelenecek dosya yok.",
-    "uploaded_by": "{email} yükledi · {date}",
-    "uploaded_on": "Yüklendi · {date}",
     "file_gone": "Dosya artık yok.",
     "actions": {
       "keep": "Tut",

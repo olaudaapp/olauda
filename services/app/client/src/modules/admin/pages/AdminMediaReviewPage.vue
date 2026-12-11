@@ -31,7 +31,7 @@ const queue = computed(() =>
     <template v-else-if="status === 'open'">
       <div
         v-if="queue.length"
-        class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-4 gap-y-8"
+        class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-12"
       >
         <AdminMediaReviewCard
           v-for="report in queue"

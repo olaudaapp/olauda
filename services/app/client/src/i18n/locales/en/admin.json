@@ -811,8 +811,6 @@
     "title": "File Review",
     "description": "Files automatic screening flagged",
     "empty": "No files to review.",
-    "uploaded_by": "Uploaded by {email} · {date}",
-    "uploaded_on": "Uploaded · {date}",
     "file_gone": "The file is gone.",
     "actions": {
       "keep": "Keep",
