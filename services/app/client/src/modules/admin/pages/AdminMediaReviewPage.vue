@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AdminMediaReviewCard from '@/modules/admin/components/AdminMediaReviewCard.vue';
 import AdminReportCard from '@/modules/admin/components/AdminReportCard.vue';
+import AdminReportGrid from '@/modules/admin/components/AdminReportGrid.vue';
 import AdminReportStatusTabs from '@/modules/admin/components/AdminReportStatusTabs.vue';
 import { useAdminReports } from '@/modules/admin/composables/useAdminReports';
 import { useReportDecisions } from '@/modules/admin/composables/useReportDecisions';
@@ -29,10 +30,7 @@ const queue = computed(() =>
       <BaseSpinner on="ghost" size="24px" />
     </div>
     <template v-else-if="status === 'open'">
-      <div
-        v-if="queue.length"
-        class="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-12"
-      >
+      <AdminReportGrid v-if="queue.length">
         <AdminMediaReviewCard
           v-for="report in queue"
           :key="report.id"
@@ -40,7 +38,7 @@ const queue = computed(() =>
           @keep="dismiss"
           @delete="(report) => deleteContent(report, true)"
         />
-      </div>
+      </AdminReportGrid>
       <BaseEmptyState v-else>
         {{ t('admin.media_review.empty') }}
       </BaseEmptyState>
@@ -48,10 +46,7 @@ const queue = computed(() =>
     <BaseEmptyState v-else-if="!reports.length">
       {{ t(`admin.reports.empty.${status}`) }}
     </BaseEmptyState>
-    <div
-      v-else
-      class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-x-8 gap-y-16"
-    >
+    <AdminReportGrid v-else>
       <AdminReportCard
         v-for="report in reports"
         :key="report.id"
@@ -60,6 +55,6 @@ const queue = computed(() =>
         @delete-content="deleteContent"
         @ban-author="banAuthor"
       />
-    </div>
+    </AdminReportGrid>
   </div>
 </template>
