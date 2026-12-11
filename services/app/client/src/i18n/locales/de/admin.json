@@ -811,14 +811,12 @@
     "title": "Dateiprüfung",
     "description": "Von der automatischen Prüfung markierte Dateien",
     "empty": "Keine Dateien zu prüfen.",
-    "remaining": "Noch {count} Datei | Noch {count} Dateien",
     "uploaded_by": "Hochgeladen von {email} · {date}",
     "uploaded_on": "Hochgeladen · {date}",
     "file_gone": "Die Datei ist nicht mehr da.",
     "actions": {
       "keep": "Behalten",
-      "delete": "Löschen",
-      "show_file": "Datei anzeigen"
+      "delete": "Löschen"
     }
   },
   "security": {
