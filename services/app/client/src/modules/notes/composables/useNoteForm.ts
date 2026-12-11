@@ -35,6 +35,7 @@ import {
 } from '@/modules/notes/types';
 import { noteKeys } from '@/modules/notes/utils/noteQueries';
 import { hasTopic, topicsOf } from '@/modules/notes/utils/shelves';
+import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useNoteFileUpload } from './useNoteFileUpload';
 import { useNoteLibrary } from './useNoteLibrary';
 import {
@@ -278,6 +279,17 @@ export function useNoteForm(
     uploadFiles,
     removeAttachment,
   } = useNoteFileUpload(groupId);
+
+  const noteFormModal = useNoteFormModal();
+  watch(
+    () => noteFormModal.replacedFile,
+    (updated) => {
+      if (!updated || initial) return;
+      formFiles.value = formFiles.value.map((file) =>
+        file.id === updated.id ? updated : file,
+      );
+    },
+  );
 
   const canRemoveFile = (file: TaskFile) =>
     !initial || ('createdBy' in file && canDeleteFile(initial, file));

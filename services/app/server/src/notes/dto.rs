@@ -1,5 +1,5 @@
 use crate::{
-    assets::dto::FileDto,
+    assets::dto::{FileDto, UploadDto},
     common::{group_type::CourseType, patch},
     items::{attachments::AttachmentDto, dto::ItemSubjectDto},
 };
@@ -73,6 +73,9 @@ pub struct NoteDraftDto {
     pub subject_id: Option<Uuid>,
     pub topic: Option<String>,
     pub content: String,
+    /// The pictures that were turned upright, which replace the uploads of
+    /// the same ID.
+    pub turned_files: Vec<UploadDto>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

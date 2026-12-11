@@ -52,6 +52,15 @@ impl AssetPurpose {
     }
 }
 
+/// A turned copy of an image, stored but not yet recorded.
+struct TurnedImage {
+    public_id: String,
+    format: &'static str,
+    byte_size: i64,
+    width: Option<i32>,
+    height: Option<i32>,
+}
+
 /// A file as received, before anything about it is trusted.
 pub struct ReceivedFile {
     bytes: Vec<u8>,
@@ -355,34 +364,14 @@ impl AssetService {
             .and_then(Rotation::from_degrees)
             .ok_or_else(|| AppError::bad_request("This image was not automatically rotated."))?;
 
-        let original_bytes = self
-            .cloudinary
-            .download(&row.public_id, row.resource_type, &row.format)
-            .await
-            .map_err(|e| AppError::internal(format!("Failed to download asset to revert: {e}")))?;
-
-        let reverted =
-            image::run_image_work(move || image::rotate(&original_bytes, applied.inverse()))
-                .await
-                .map_err(|e| AppError::internal(format!("Rotating image failed: {e}")))?
-                .ok_or(AppError::UnsupportedFile)?;
-
-        let new_public_id = AssetFolder::Tasks.new_public_id(None);
-        let byte_size = i64::try_from(reverted.bytes.len())
-            .map_err(|_| AppError::internal("File size is out of the database's range"))?;
-        let width = i32::try_from(reverted.width).ok();
-        let height = i32::try_from(reverted.height).ok();
-        let format = reverted.encoding.extension();
-
-        self.cloudinary
-            .upload(
-                &new_public_id,
-                AssetFolder::Tasks,
-                ResourceType::Image,
-                reverted.bytes,
+        let turned = self
+            .store_turned_copy(
+                &row.public_id,
+                row.resource_type,
+                &row.format,
+                applied.inverse(),
             )
-            .await
-            .map_err(|e| AppError::internal(format!("Cloudinary upload failed: {e}")))?;
+            .await?;
 
         let mut tx = self.db.begin().await?;
         let updated = sqlx::query!(
@@ -395,11 +384,11 @@ impl AssetService {
                    auto_rotation = NULL
                WHERE id = $1 AND auto_rotation IS NOT NULL"#,
             asset_id,
-            new_public_id,
-            format,
-            byte_size,
-            width,
-            height
+            turned.public_id,
+            turned.format,
+            turned.byte_size,
+            turned.width,
+            turned.height
         )
         .execute(&mut *tx)
         .await?;
@@ -407,7 +396,7 @@ impl AssetService {
         if updated.rows_affected() == 0 {
             let _ = self
                 .cloudinary
-                .destroy(&new_public_id, ResourceType::Image)
+                .destroy(&turned.public_id, ResourceType::Image)
                 .await;
             return Err(AppError::bad_request("Rotation was already reverted."));
         }
@@ -470,6 +459,137 @@ impl AssetService {
             file: file.to_dto(&self.cloudinary),
             scan: UploadScanDto::default(),
         })
+    }
+
+    /// Turns an image that is still waiting in a form clockwise by `turn`,
+    /// such as one a note draft found sideways. The turn adds up with one
+    /// applied at upload, so reverting returns the image as it was sent.
+    pub async fn turn_unattached_image(
+        &self,
+        uploader: Uuid,
+        asset_id: Uuid,
+        turn: Rotation,
+    ) -> AppResult<UploadDto> {
+        let row = sqlx::query!(
+            r#"SELECT public_id, resource_type AS "resource_type: ResourceType",
+                      format, auto_rotation
+               FROM assets
+               WHERE id = $1
+                 AND uploaded_by = $2
+                 AND purpose = 'attachment'
+                 AND resource_type = 'image'
+                 AND format <> 'pdf'
+                 AND claimed_at IS NULL"#,
+            asset_id,
+            uploader
+        )
+        .fetch_optional(&self.db)
+        .await?
+        .ok_or_else(|| AppError::not_found("Upload not found."))?;
+
+        let total = match row.auto_rotation.and_then(Rotation::from_degrees) {
+            Some(applied) => applied.then(turn),
+            None => Some(turn),
+        };
+        let turned = self
+            .store_turned_copy(&row.public_id, row.resource_type, &row.format, turn)
+            .await?;
+
+        // Keyed by the copy it was turned from, so a revert or a claim in the
+        // meantime wins and this turn is dropped.
+        let updated = sqlx::query!(
+            r#"UPDATE assets
+               SET public_id = $3,
+                   format = $4,
+                   byte_size = $5,
+                   width = $6,
+                   height = $7,
+                   auto_rotation = $8
+               WHERE id = $1 AND public_id = $2 AND claimed_at IS NULL"#,
+            asset_id,
+            row.public_id,
+            turned.public_id,
+            turned.format,
+            turned.byte_size,
+            turned.width,
+            turned.height,
+            total.map(Rotation::degrees)
+        )
+        .execute(&self.db)
+        .await?;
+
+        let replaced = if updated.rows_affected() == 0 {
+            &turned.public_id
+        } else {
+            &row.public_id
+        };
+        if let Err(err) = self.cloudinary.destroy(replaced, ResourceType::Image).await {
+            tracing::warn!(
+                public_id = replaced,
+                "Failed to delete turned image copy: {err}"
+            );
+        }
+        if updated.rows_affected() == 0 {
+            return Err(AppError::UploadUnavailable);
+        }
+
+        let file = stored_file::load(&self.db, &[asset_id])
+            .await?
+            .remove(&asset_id)
+            .ok_or_else(|| AppError::internal("A stored upload vanished"))?;
+
+        Ok(UploadDto {
+            id: asset_id,
+            file: file.to_dto(&self.cloudinary),
+            scan: UploadScanDto {
+                rotated_by: Some(turn.degrees()),
+                ..UploadScanDto::default()
+            },
+        })
+    }
+
+    /// Stores a copy of an image turned clockwise by `turn` under a fresh
+    /// public ID, so CDN and browser caches show the new one at once.
+    async fn store_turned_copy(
+        &self,
+        public_id: &str,
+        resource_type: ResourceType,
+        format: &str,
+        turn: Rotation,
+    ) -> AppResult<TurnedImage> {
+        let original_bytes = self
+            .cloudinary
+            .download(public_id, resource_type, format)
+            .await
+            .map_err(|e| AppError::internal(format!("Failed to download image to turn: {e}")))?;
+
+        let turned = image::run_image_work(move || image::rotate(&original_bytes, turn))
+            .await
+            .map_err(|e| AppError::internal(format!("Rotating image failed: {e}")))?
+            .ok_or(AppError::UnsupportedFile)?;
+
+        let new_public_id = AssetFolder::Tasks.new_public_id(None);
+        let byte_size = i64::try_from(turned.bytes.len())
+            .map_err(|_| AppError::internal("File size is out of the database's range"))?;
+        let stored = TurnedImage {
+            public_id: new_public_id,
+            format: turned.encoding.extension(),
+            byte_size,
+            width: i32::try_from(turned.width).ok(),
+            height: i32::try_from(turned.height).ok(),
+        };
+
+        self.cloudinary
+            .upload(
+                &stored.public_id,
+                AssetFolder::Tasks,
+                ResourceType::Image,
+                turned.bytes,
+            )
+            .await
+            .map_err(|e| AppError::internal(format!("Cloudinary upload failed: {e}")))?;
+
+        Ok(stored)
     }
 
     /// Stores an office document and the preview it carries side by side. The

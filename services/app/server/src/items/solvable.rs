@@ -49,6 +49,11 @@ struct ReadableMedia<'a> {
 }
 
 impl TaskAttachment {
+    /// Whether it is a picture, which can be turned, rather than a document.
+    pub fn is_image(&self) -> bool {
+        self.resource_type == ResourceType::Image && self.format != "pdf"
+    }
+
     fn readable_media(&self) -> Option<ReadableMedia<'_>> {
         match self.resource_type {
             ResourceType::Image => Some(ReadableMedia {
@@ -165,10 +170,23 @@ pub async fn load_media_blocks(
     cloudinary: &Cloudinary,
     attachments: &[TaskAttachment],
 ) -> Vec<InputContent> {
+    load_indexed_media_blocks(cloudinary, attachments)
+        .await
+        .into_iter()
+        .map(|(_, block)| block)
+        .collect()
+}
+
+/// [`load_media_blocks`], each block with the index of the attachment it was
+/// read from, since unreadable ones are left out.
+pub async fn load_indexed_media_blocks(
+    cloudinary: &Cloudinary,
+    attachments: &[TaskAttachment],
+) -> Vec<(usize, InputContent)> {
     let mut blocks = Vec::new();
     let mut total_bytes = 0usize;
 
-    for attachment in attachments {
+    for (index, attachment) in attachments.iter().enumerate() {
         if blocks.len() >= MAX_MEDIA_FILES {
             break;
         }
@@ -186,14 +204,12 @@ pub async fn load_media_blocks(
                     continue;
                 }
                 total_bytes += bytes.len();
-                if media.is_pdf {
-                    blocks.push(InputContent::pdf(&bytes));
+                let block = if media.is_pdf {
+                    InputContent::pdf(&bytes)
                 } else {
-                    blocks.push(InputContent::image(
-                        &bytes,
-                        mime_for_image_format(media.format),
-                    ));
-                }
+                    InputContent::image(&bytes, mime_for_image_format(media.format))
+                };
+                blocks.push((index, block));
             }
             Err(err) => {
                 tracing::warn!(
