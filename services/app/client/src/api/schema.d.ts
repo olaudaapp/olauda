@@ -2252,6 +2252,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/notes/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reads uploads of the member that are not attached yet and drafts a new
+         *     note from them, for the member to check before creating it.
+         */
+        post: operations["draft_note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/admin/schedule/import-image": {
         parameters: {
             query?: never;
@@ -2933,6 +2955,11 @@ export interface components {
             previewUrl?: string | null;
             conversion: components["schemas"]["ConversionDto"];
         };
+        /** @description Files of a note not created yet, to fill in its form from. */
+        DraftNoteDto: {
+            /** @description Uploads of the member not attached to anything yet, in display order. */
+            attachmentIds: string[];
+        };
         /** @description When on its day a task is due. */
         DueTimeDto: {
             /** @enum {string} */
@@ -3600,6 +3627,20 @@ export interface components {
             expiresAt?: string | null;
             /** @description The superadmin who blocked it, while the account exists. */
             createdByEmail?: string | null;
+        };
+        /**
+         * @description What a new note's form starts out with, read from its files. The member
+         *     checks and completes it before the note is created.
+         */
+        NoteDraftDto: {
+            title: string;
+            /**
+             * Format: uuid
+             * @description `None` when the files match none of the group's subjects.
+             */
+            subjectId?: string | null;
+            topic?: string | null;
+            content: string;
         };
         NoteDto: {
             /** Format: uuid */
@@ -4658,6 +4699,7 @@ export type DeviceKind = components['schemas']['DeviceKind'];
 export type DeviceOpens = components['schemas']['DeviceOpens'];
 export type DismissibleNotice = components['schemas']['DismissibleNotice'];
 export type DocumentDto = components['schemas']['DocumentDto'];
+export type DraftNoteDto = components['schemas']['DraftNoteDto'];
 export type DueTimeDto = components['schemas']['DueTimeDto'];
 export type EditorNoteDto = components['schemas']['EditorNoteDto'];
 export type EmailActivityDto = components['schemas']['EmailActivityDto'];
@@ -4717,6 +4759,7 @@ export type MemberRole = components['schemas']['MemberRole'];
 export type MetricPoint = components['schemas']['MetricPoint'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
 export type NetworkBlockDto = components['schemas']['NetworkBlockDto'];
+export type NoteDraftDto = components['schemas']['NoteDraftDto'];
 export type NoteDto = components['schemas']['NoteDto'];
 export type NoteLessonDto = components['schemas']['NoteLessonDto'];
 export type NoteListDto = components['schemas']['NoteListDto'];
@@ -9600,6 +9643,41 @@ export interface operations {
                 };
                 content: {
                     "application/x-ndjson": components["schemas"]["SolutionStreamEvent"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    draft_note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftNoteDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDraftDto"];
                 };
             };
             /** @description The request failed */

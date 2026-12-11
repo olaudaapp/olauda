@@ -6342,6 +6342,58 @@
         }
       }
     },
+    "/groups/{group_id}/notes/draft": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "notes"
+        ],
+        "summary": "Reads uploads of the member that are not attached yet and drafts a new\nnote from them, for the member to check before creating it.",
+        "operationId": "draft_note",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftNoteDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteDraftDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/admin/schedule/import-image": {
       "parameters": [
         {
@@ -8021,6 +8073,23 @@
           },
           "conversion": {
             "$ref": "#/components/schemas/ConversionDto"
+          }
+        }
+      },
+      "DraftNoteDto": {
+        "type": "object",
+        "description": "Files of a note not created yet, to fill in its form from.",
+        "required": [
+          "attachmentIds"
+        ],
+        "properties": {
+          "attachmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Uploads of the member not attached to anything yet, in display order."
           }
         }
       },
@@ -10006,6 +10075,36 @@
               "null"
             ],
             "description": "The superadmin who blocked it, while the account exists."
+          }
+        }
+      },
+      "NoteDraftDto": {
+        "type": "object",
+        "description": "What a new note's form starts out with, read from its files. The member\nchecks and completes it before the note is created.",
+        "required": [
+          "title",
+          "content"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "`None` when the files match none of the group's subjects."
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content": {
+            "type": "string"
           }
         }
       },

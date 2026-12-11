@@ -54,6 +54,27 @@ pub struct UpdateNoteDto {
     pub lesson: Option<Option<NoteLessonDto>>,
 }
 
+/// Files of a note not created yet, to fill in its form from.
+#[derive(Debug, Deserialize, Validate, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DraftNoteDto {
+    /// Uploads of the member not attached to anything yet, in display order.
+    #[validate(length(min = 1, max = 12))]
+    pub attachment_ids: Vec<Uuid>,
+}
+
+/// What a new note's form starts out with, read from its files. The member
+/// checks and completes it before the note is created.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteDraftDto {
+    pub title: String,
+    /// `None` when the files match none of the group's subjects.
+    pub subject_id: Option<Uuid>,
+    pub topic: Option<String>,
+    pub content: String,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct AddNoteAttachmentDto {

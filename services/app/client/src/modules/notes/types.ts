@@ -1,4 +1,5 @@
 import type { NoteDto, NoteSummaryDto } from '@/api/schema';
+import type { TaskFile } from '@/modules/tasks/types';
 
 /** A note of a group with its full text and files. */
 export type Note = NoteDto;
@@ -13,12 +14,18 @@ export interface NoteLesson {
   date: string;
 }
 
-/** What a new note's form starts out with, such as the lesson it is from. */
+/**
+ * What a new note's form starts out with, such as the lesson it is from, or
+ * what was read from files already uploaded for it.
+ */
 export interface NotePrefill {
+  title?: string;
   subjectId?: string;
   courseId?: string;
   topic?: string;
+  content?: string;
   lesson?: NoteLesson;
+  files?: TaskFile[];
 }
 
 /** What the menu of an opened note offers beside its own buttons. */

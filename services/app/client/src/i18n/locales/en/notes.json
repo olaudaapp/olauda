@@ -15,6 +15,9 @@
     "new": "New Note",
     "edit": "Edit Note"
   },
+  "draft": {
+    "reading": "Reading notes from files"
+  },
   "fields": {
     "title": {
       "label": "Title",
@@ -73,7 +76,8 @@
     "show_all": "Show All Notes",
     "show_all_count": "Show All ({count})",
     "show_course_notes": "All Notes for {course}",
-    "report_note": "Report Note"
+    "report_note": "Report Note",
+    "upload_notes": "Upload Notes"
   },
   "errors": {
     "load": "Couldn’t load the notes.",
@@ -89,7 +93,8 @@
     "own_quota_reached": "You’ve already added the maximum of {max} files to this note.",
     "own_quota_exceeded": "Too many files. You can add {remaining} more to this note, up to {max}. Nothing was uploaded.",
     "note_quota_reached": "This note already has the maximum of {max} files.",
-    "note_quota_exceeded": "Too many files. This note has room for {remaining} more, up to {max}. Nothing was uploaded."
+    "note_quota_exceeded": "Too many files. This note has room for {remaining} more, up to {max}. Nothing was uploaded.",
+    "read_files": "Couldn’t read the files. You can fill in the note yourself."
   },
   "success": {
     "create": "Note added.",

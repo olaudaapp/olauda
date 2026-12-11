@@ -76,7 +76,7 @@ export function useNoteForm(
   const { canAttachFiles, canDeleteFile } = useNotePermissions(groupId);
   const library = useNoteLibrary(groupId);
 
-  const title = ref(initial?.title ?? '');
+  const title = ref(initial?.title ?? prefill.title ?? '');
   /** A subject id, or {@link OTHER_SUBJECT} for a name typed in by hand. */
   const subjectSel = ref(
     initial ? (initial.subjectId ?? OTHER_SUBJECT) : (prefill.subjectId ?? ''),
@@ -86,7 +86,7 @@ export function useNoteForm(
   const subjectOther = ref(initialSubjectOther);
   const courseSel = ref(initial?.courseId ?? prefill.courseId ?? '');
   const topic = ref(initial?.topic ?? prefill.topic ?? '');
-  const content = ref(initial?.content ?? '');
+  const content = ref(initial?.content ?? prefill.content ?? '');
 
   const initialLesson: NoteLesson | null =
     initial?.lessonId && initial.lessonDate
@@ -263,7 +263,9 @@ export function useNoteForm(
   }
 
   // Files of a new note stay in the form until it is created.
-  const formFiles = ref<TaskFile[]>([...(initial?.attachments ?? [])]);
+  const formFiles = ref<TaskFile[]>([
+    ...(initial?.attachments ?? prefill.files ?? []),
+  ]);
   const {
     uploading: filesUploading,
     uploadError: fileUploadError,
