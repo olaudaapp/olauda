@@ -811,14 +811,12 @@
     "title": "Revisión de archivos",
     "description": "Archivos marcados por la revisión automática",
     "empty": "No hay archivos por revisar.",
-    "remaining": "Queda {count} archivo | Quedan {count} archivos",
     "uploaded_by": "Subido por {email} · {date}",
     "uploaded_on": "Subido · {date}",
     "file_gone": "El archivo ya no existe.",
     "actions": {
       "keep": "Conservar",
-      "delete": "Eliminar",
-      "show_file": "Mostrar archivo"
+      "delete": "Eliminar"
     }
   },
   "security": {
