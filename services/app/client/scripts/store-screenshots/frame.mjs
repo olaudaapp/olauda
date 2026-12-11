@@ -56,6 +56,20 @@ const FONT_FACES = readFileSync(
     `url(data:font/woff2;base64,${readFileSync(new URL(file, FONTS)).toString('base64')})`,
 );
 
+// Blue rising from the bottom, its strength the square of the height it has
+// left behind, so it fades out softly towards the headline.
+const BACKGROUND_TOP = 'oklch(0.974 0 0)';
+const BACKGROUND_BOTTOM = 'oklch(0.9 0.04 262)';
+const BACKGROUND_STOPS = 12;
+const BACKGROUND = `linear-gradient(180deg, ${Array.from(
+  { length: BACKGROUND_STOPS + 1 },
+  (_, index) => {
+    const depth = index / BACKGROUND_STOPS;
+    const blue = (depth * depth * 100).toFixed(2);
+    return `color-mix(in oklab, ${BACKGROUND_BOTTOM} ${blue}%, ${BACKGROUND_TOP}) ${(depth * 100).toFixed(2)}%`;
+  },
+).join(', ')})`;
+
 /**
  * @param {string} headline
  * @param {{ image: Buffer, width: number, height: number, cornerRadius: number, topInset: number }} screen
@@ -70,7 +84,7 @@ export function frameHtml(headline, screen) {
   * { box-sizing: border-box; margin: 0; }
   body {
     width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; position: relative;
-    background: linear-gradient(180deg, oklch(0.974 0 0), oklch(0.9 0.04 262));
+    background: ${BACKGROUND};
     font-family: 'Inter', sans-serif; color: #000;
   }
   h1 {
