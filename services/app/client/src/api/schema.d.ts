@@ -3641,6 +3641,11 @@ export interface components {
             subjectId?: string | null;
             topic?: string | null;
             content: string;
+            /**
+             * @description The pictures that were turned upright, which replace the uploads of
+             *     the same ID.
+             */
+            turnedFiles: components["schemas"]["UploadDto"][];
         };
         NoteDto: {
             /** Format: uuid */

@@ -35,6 +35,7 @@ import {
 } from '@/modules/notes/types';
 import { noteKeys } from '@/modules/notes/utils/noteQueries';
 import { hasTopic, topicsOf } from '@/modules/notes/utils/shelves';
+import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useNoteFileUpload } from './useNoteFileUpload';
 import { useNoteLibrary } from './useNoteLibrary';
 import {
@@ -172,12 +173,18 @@ export function useNoteForm(
     },
   );
 
-  // Until the member picks a lesson, the subject's current lesson follows it.
+  // Until the member picks a lesson, the subject's current lesson follows it,
+  // or for notes from files its latest one.
+  const followedLesson = computed(() =>
+    prefill.guessLesson
+      ? lessonOptions.latest.value
+      : lessonOptions.current.value,
+  );
   watch(
-    () => lessonOptions.current.value,
-    (current) => {
+    followedLesson,
+    (followed) => {
       if (lessonChosen.value) return;
-      lessonSel.value = current ? lessonOptionValue(current) : NO_LESSON;
+      lessonSel.value = followed ? lessonOptionValue(followed) : NO_LESSON;
     },
     { immediate: true },
   );
@@ -272,6 +279,17 @@ export function useNoteForm(
     uploadFiles,
     removeAttachment,
   } = useNoteFileUpload(groupId);
+
+  const noteFormModal = useNoteFormModal();
+  watch(
+    () => noteFormModal.replacedFile,
+    (updated) => {
+      if (!updated || initial) return;
+      formFiles.value = formFiles.value.map((file) =>
+        file.id === updated.id ? updated : file,
+      );
+    },
+  );
 
   const canRemoveFile = (file: TaskFile) =>
     !initial || ('createdBy' in file && canDeleteFile(initial, file));

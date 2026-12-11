@@ -811,14 +811,10 @@
     "title": "File Review",
     "description": "Files automatic screening flagged",
     "empty": "No files to review.",
-    "remaining": "{count} file left | {count} files left",
-    "uploaded_by": "Uploaded by {email} · {date}",
-    "uploaded_on": "Uploaded · {date}",
     "file_gone": "The file is gone.",
     "actions": {
       "keep": "Keep",
-      "delete": "Delete",
-      "show_file": "Show File"
+      "delete": "Delete"
     }
   },
   "security": {

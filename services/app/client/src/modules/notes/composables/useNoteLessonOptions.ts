@@ -12,6 +12,7 @@ import {
 import { addDays, isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
 import {
   currentOccurrence,
+  latestStartedOccurrence,
   lessonDay,
   recentOccurrences,
   type LessonOccurrence,
@@ -84,6 +85,20 @@ export function useNoteLessonOptions(
     ),
   );
 
+  /** The chosen subject's latest lesson that has started, on any day. */
+  const latest = computed(() => {
+    const chosen = toValue(subject);
+    return chosen
+      ? latestStartedOccurrence(
+          schedule.value,
+          scheduleConfig.value,
+          chosen,
+          now,
+          WEEKS_OFFERED,
+        )
+      : null;
+  });
+
   /** Lessons and their changes are known, so the options are complete. */
   const ready = computed(
     () => lessons.data.value !== undefined && !substitutions.isPending.value,
@@ -110,6 +125,7 @@ export function useNoteLessonOptions(
     occurrences,
     options,
     current,
+    latest,
     ready,
     formatLessonDay,
   };

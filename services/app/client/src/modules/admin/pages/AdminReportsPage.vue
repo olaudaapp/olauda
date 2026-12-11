@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import AdminReportCard from '@/modules/admin/components/AdminReportCard.vue';
+import AdminReportGrid from '@/modules/admin/components/AdminReportGrid.vue';
 import AdminReportStatusTabs from '@/modules/admin/components/AdminReportStatusTabs.vue';
 import { useAdminReports } from '@/modules/admin/composables/useAdminReports';
 import { useReportDecisions } from '@/modules/admin/composables/useReportDecisions';
@@ -23,10 +24,7 @@ const { t } = useI18n();
     <BaseEmptyState v-else-if="!reports.length">
       {{ t(`admin.reports.empty.${status}`) }}
     </BaseEmptyState>
-    <div
-      v-else
-      class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-x-8 gap-y-16"
-    >
+    <AdminReportGrid v-else>
       <AdminReportCard
         v-for="report in reports"
         :key="report.id"
@@ -36,6 +34,6 @@ const { t } = useI18n();
         @delete-content="deleteContent"
         @ban-author="banAuthor"
       />
-    </div>
+    </AdminReportGrid>
   </div>
 </template>

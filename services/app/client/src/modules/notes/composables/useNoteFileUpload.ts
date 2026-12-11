@@ -65,10 +65,19 @@ export function useNoteFileUpload(groupId: MaybeRefOrGetter<string>) {
     });
   }
 
+  /** Tells about uploads of a new note turned after their upload. */
+  function announceTurnedFiles(
+    turned: Upload[],
+    onFileUpdated: (updated: Upload) => void,
+  ) {
+    upload.announceScans(turned, { onFileUpdated });
+  }
+
   return {
     uploading: upload.uploading,
     uploadError: upload.uploadError,
     uploadFiles,
+    announceTurnedFiles,
     removeAttachment: upload.removeAttachment,
   };
 }

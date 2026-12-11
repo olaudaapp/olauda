@@ -63,6 +63,9 @@ export interface AttachmentUploadTarget {
   onFileUpdated?: (updated: Upload) => void;
 }
 
+/** Where the result of reverting an automatic rotation goes. */
+type RevertTarget = Pick<AttachmentUploadTarget, 'ownerId' | 'onFileUpdated'>;
+
 /**
  * Uploads files for what `owner` describes in `groupId` and removes its
  * attachments again. Every caller tracks its own progress and error.
@@ -102,7 +105,7 @@ export function useAttachmentUpload(
   async function revertRotation(
     targetGroupId: string,
     uploadId: string,
-    target: AttachmentUploadTarget,
+    target: RevertTarget,
   ) {
     try {
       const reverted = await revertUploadRotation(targetGroupId, uploadId);
@@ -119,7 +122,7 @@ export function useAttachmentUpload(
   function notifyScanFeedback(
     targetGroupId: string,
     uploads: Upload[],
-    target: AttachmentUploadTarget,
+    target: RevertTarget,
   ) {
     for (const upload of uploads) {
       if (upload.scan?.rotatedBy) {
@@ -326,10 +329,16 @@ export function useAttachmentUpload(
     }
   }
 
+  /** Tells what the server did to uploads afterwards, such as turning them. */
+  function announceScans(uploads: Upload[], target: RevertTarget) {
+    notifyScanFeedback(toValue(groupId), uploads, target);
+  }
+
   return {
     uploading,
     uploadError,
     uploadFiles,
+    announceScans,
     removeAttachment,
   };
 }
