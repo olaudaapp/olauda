@@ -51,7 +51,8 @@
       "eyebrow": "Stundenplan · Aufgaben · Notizen",
       "title": "Schule passt nicht in einen Gruppenchat.",
       "lede": "Gruppenchats begraben Hausaufgaben, Prüfungen und Raumänderungen unter fünfzig Nachrichten. Olauda sortiert Stundenplan, Aufgaben und Notizen nach deinen echten Kursen – kostenlos und ohne Werbung.",
-      "invite_hint": "Einladungslink von deiner Klasse bekommen? Einfach öffnen und beitreten."
+      "invite_hint": "Einladungslink von deiner Klasse bekommen? Einfach öffnen und beitreten.",
+      "platforms": "Im Browser und als App für iOS und Android."
     },
     "chaos": {
       "cta": "Zu Olauda wechseln",
@@ -376,6 +377,10 @@
           "a": "Ja. Standardgruppen bilden Klassen 1–10 mit Klassenfächern und Wahlfächern ab. Abiturgruppen unterstützen komplette Oberstufen mit GK-, LK- und ZK-Kursen – inklusive Kurswahl direkt im Stundenplan."
         },
         {
+          "q": "Gibt es Olauda als App?",
+          "a": "Ja, kostenlos für iOS und Android, und im Browser unter app.olauda.com. Du meldest dich überall mit demselben Konto an, und Änderungen erscheinen sofort auf all deinen Geräten."
+        },
+        {
           "q": "Wie bleibt Olauda ohne Werbung kostenlos?",
           "a": "Olauda ist ein privates, nicht-kommerzielles Projekt aus Berlin. Es gibt weder Werbung noch kostenpflichtige Tarife oder Datenhandel – die Infrastruktur wird privat finanziert."
         },
@@ -396,7 +401,8 @@
     "closing": {
       "eyebrow": "Bereit für deine Klasse",
       "title": "Lass das Chaos im Chat.",
-      "lede": "Leg in zwei Minuten eine Standard- oder Abiturgruppe an, schick deiner Klasse den Einladungslink und haltet Stunden, Aufgaben und Notizen zusammen."
+      "lede": "Leg in zwei Minuten eine Standard- oder Abiturgruppe an, schick deiner Klasse den Einladungslink und haltet Stunden, Aufgaben und Notizen zusammen.",
+      "apps": "Auch als App für iOS und Android"
     }
   },
   "features": {
@@ -554,8 +560,8 @@
             "detail": "Wichtige Gruppenhinweise erscheinen als einzelnes wegklickbares Banner und wandern nach dem Lesen ins Menü."
           },
           {
-            "title": "Für Handy und Desktop gebaut",
-            "detail": "Responsive Web-App mit hellem, dunklem und System-Design sowie nativen iOS- und Android-Builds über Capacitor."
+            "title": "Im Browser, für iOS und Android",
+            "detail": "Ein Konto, überall dasselbe Olauda: als Web-App und als App für iOS und Android, mit hellem, dunklem und System-Design."
           }
         ]
       },
@@ -715,6 +721,16 @@
     "text": "Nur notwendige Cookies für Sprache und Erscheinungsbild. Besuche zählt Umami ohne Cookies.",
     "link": "Datenschutz",
     "dismiss": "Verstanden"
+  },
+  "stores": {
+    "app-store": {
+      "badge": "Laden im App Store",
+      "also": "Auch im App Store"
+    },
+    "google-play": {
+      "badge": "Jetzt bei Google Play",
+      "also": "Auch bei Google Play"
+    }
   },
   "footer": {
     "tagline": "Stundenplan, Aufgaben und Notizen nach deinen Kursen sortiert – statt im Gruppenchat vergraben.",

@@ -51,7 +51,8 @@
       "eyebrow": "Schedule · Tasks · Notes",
       "title": "School doesn’t belong in a group chat.",
       "lede": "Chat apps bury homework, exams, and room changes under fifty messages. Olauda structures Schedule, Tasks, and Notes around your actual courses—free and without ads.",
-      "invite_hint": "Got an invite link from your class? Open it and you’re in."
+      "invite_hint": "Got an invite link from your class? Open it and you’re in.",
+      "platforms": "In your browser and as an app for iOS and Android."
     },
     "chaos": {
       "cta": "Switch to Olauda",
@@ -376,6 +377,10 @@
           "a": "Yes. Standard groups cover Grades 1–10 with shared class lessons and electives. Abitur groups model full upper-school schedules with GK, LK, and ZK courses—where everyone picks their own courses right on the timetable."
         },
         {
+          "q": "Is there an Olauda app?",
+          "a": "Yes, free for iOS and Android, and in your browser at app.olauda.com. You sign in with the same account everywhere, and changes show up on all your devices right away."
+        },
+        {
           "q": "How does Olauda stay free without ads?",
           "a": "Olauda is a private, non-commercial project built and run out of Berlin. There are no ads, subscriptions, or data brokers—just straightforward infrastructure funded privately."
         },
@@ -396,7 +401,8 @@
     "closing": {
       "eyebrow": "Ready when your class is",
       "title": "Leave the chaos in the chat.",
-      "lede": "Set up a Standard or Abitur group in two minutes, send your class the invite link, and keep every lesson, task, and note in one calm place."
+      "lede": "Set up a Standard or Abitur group in two minutes, send your class the invite link, and keep every lesson, task, and note in one calm place.",
+      "apps": "Also as an app for iOS and Android"
     }
   },
   "features": {
@@ -554,8 +560,8 @@
             "detail": "Important class notices appear in a single dismissible banner and tuck neatly into the menu once read."
           },
           {
-            "title": "Phone & desktop ready",
-            "detail": "Responsive web app with light, dark, and system themes, plus native iOS and Android builds via Capacitor."
+            "title": "Browser, iOS & Android",
+            "detail": "One account, the same Olauda everywhere: as a web app and as apps for iOS and Android, with light, dark, and system themes."
           }
         ]
       },
@@ -715,6 +721,16 @@
     "text": "Only essential cookies for language and appearance. Visits are counted with Umami without cookies.",
     "link": "Privacy Policy",
     "dismiss": "Got it"
+  },
+  "stores": {
+    "app-store": {
+      "badge": "Download on the App Store",
+      "also": "Also on the App Store"
+    },
+    "google-play": {
+      "badge": "Get it on Google Play",
+      "also": "Also on Google Play"
+    }
   },
   "footer": {
     "tagline": "Schedule, tasks, and class notes structured around your courses—not buried in a group chat.",

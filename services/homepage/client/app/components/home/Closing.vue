@@ -27,6 +27,11 @@ const appLinks = useAppLinks();
             {{ t('common.sign_in') }}
           </BaseButton>
         </div>
+
+        <p class="mt-8 text-label text-on-ink-muted">
+          {{ t('home.closing.apps') }}
+        </p>
+        <StoreBadges class="mt-3 text-on-ink-muted" />
       </div>
     </div>
 
