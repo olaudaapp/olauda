@@ -1,5 +1,11 @@
 <script setup lang="ts">
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const { url } = useSiteConfig();
+const previewImage = computed(() => {
+  const suffix = locale.value === 'en' ? '' : `-${locale.value}`;
+  return `${url}/og-image${suffix}.png`;
+});
+useSeoMeta({ ogImage: previewImage, twitterImage: previewImage });
 const i18nHead = useLocaleHead({ seo: true });
 
 useHead({

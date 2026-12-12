@@ -1,0 +1,105 @@
+{
+  "docs": {
+    "assistants": {
+      "title": "Assistants IA",
+      "lede": "Connecte Olauda à un assistant IA comme Claude. Il peut répondre à tes questions sur la semaine de ta classe et, avec ton autorisation, tenir à jour tes tâches et tes notes.",
+      "toc_label": "Sur cette page",
+      "connect": {
+        "title": "Connecter un assistant",
+        "body": "Olauda fonctionne avec les assistants qui prennent en charge les connecteurs MCP distants avec authentification, comme Claude. MCP (Model Context Protocol) est un standard ouvert qui relie les assistants à d’autres applications.",
+        "server_url": "URL du serveur",
+        "copy": "Copier",
+        "copied": "URL copiée",
+        "steps": {
+          "add": "Ajoute Olauda depuis la liste des connecteurs de ton assistant. Si Olauda n’y figure pas, ajoute un connecteur personnalisé avec l’URL du serveur.",
+          "sign_in": "Connecte-toi à Olauda quand l’assistant te le demande.",
+          "consent": "Choisis si l’assistant peut effectuer des modifications, puis confirme la connexion. Sans « Autoriser les modifications », il a seulement accès en lecture.",
+          "ask": "Pose une question ou donne une consigne à propos de ta classe."
+        },
+        "examples": {
+          "due": "Que dois-je rendre avant vendredi ?",
+          "cancelled": "Quels cours sont annulés demain ?",
+          "notes": "Quels sujets ont été abordés en biologie la semaine dernière ?",
+          "add_task": "Ajoute la fiche de la page 42 comme devoir de maths pour lundi."
+        },
+        "settings_hint": "L’URL se trouve aussi dans l’appli sous Paramètres du compte → Sécurité → Assistants IA."
+      },
+      "tools": {
+        "title": "Ce que peut faire un assistant",
+        "body": "Ces outils permettent de consulter Olauda dès la connexion. Pour modifier des données, active « Autoriser les modifications ».",
+        "read": "Lecture",
+        "change": "Écriture avec « Autoriser les modifications »",
+        "items": {
+          "list_groups": "Tes groupes et ton rôle dans chacun.",
+          "list_members": "Membres du groupe par pseudonyme et rôle, sans adresse e-mail.",
+          "list_subjects": "Matières du groupe et cours associés.",
+          "list_my_courses": "Cours que tu suis dans un groupe.",
+          "list_tasks": "Tâches en cours ou archivées, avec indication de celles que tu as cochées, épinglées ou archivées.",
+          "get_task": "Une tâche complète et ses fichiers.",
+          "list_notes": "Notes classées par séance de la plus récente à la plus ancienne, avec filtres par matière, cours ou thème.",
+          "get_note": "Une note complète et ses fichiers.",
+          "get_schedule": "Emploi du temps hebdomadaire et changements des semaines à venir.",
+          "get_day": "Cours, changements, annulations, jours fériés, vacances et échéances sur un ou plusieurs jours.",
+          "list_holidays": "Jours fériés et vacances scolaires de l’année.",
+          "list_announcements": "Annonces du groupe et leur état de lecture.",
+          "create_task": "Ajoute une tâche pour tout le groupe.",
+          "update_task": "Modifie le titre, le type, la description ou la date d’une tâche.",
+          "set_task_completed": "Coche ou décoche une tâche pour toi.",
+          "set_task_pinned": "Épingle ou détache une tâche dans ta liste.",
+          "set_task_archived": "Archive ou restaure une tâche de ta liste.",
+          "create_note": "Ajoute une note pour tout le groupe.",
+          "update_note": "Modifie le titre, le thème ou le texte d’une note.",
+          "mark_announcements_read": "Marque des annonces comme lues pour toi.",
+          "set_my_courses": "Choisit les cours que tu suis."
+        }
+      },
+      "limits": {
+        "title": "Limites de l’assistant",
+        "items": {
+          "deletes": "Il ne peut rien supprimer, qu’il s’agisse de tâches, de notes, de groupes ou de fichiers.",
+          "reach": "Il ne peut pas importer de fichiers ni modifier ton compte, ta connexion ou les paramètres des autres membres.",
+          "member": "Il agit en ton nom dans tes groupes avec les mêmes droits que toi. Il ne voit que ce que tu peux voir dans l’appli.",
+          "courses": "Il ignore les tâches et notes des cours que tu ne suis pas.",
+          "emails": "Il voit les pseudonymes des autres membres, jamais leurs adresses e-mail.",
+          "pace": "Le nombre de modifications rapprochées est limité pour éviter qu’un assistant ne surcharge le groupe par erreur."
+        }
+      },
+      "privacy": {
+        "title": "Tes données",
+        "provider": "Les données lues dans Olauda sont transmises au fournisseur de l’assistant, par exemple Anthropic pour Claude, et traitées selon sa politique de confidentialité. Ne connecte que des assistants auxquels tu confierais les données de ta classe.",
+        "records": "Olauda enregistre les connexions et déconnexions des assistants comme les autres événements de sécurité. Consulte la {link}.",
+        "link": "Politique de confidentialité"
+      },
+      "disconnect": {
+        "title": "Déconnecter",
+        "body": "Retrouve les assistants connectés sous Paramètres du compte → Sécurité → Assistants IA. Choisis « Déconnecter » pour retirer l’accès immédiatement. Tu peux te reconnecter plus tard.",
+        "hint": "Retirer Olauda uniquement dans l’assistant peut laisser l’accès ouvert. Déconnecte-le aussi dans Olauda."
+      },
+      "troubleshooting": {
+        "title": "Dépannage",
+        "items": {
+          "read_only": {
+            "problem": "L’assistant indique une connexion en lecture seule.",
+            "solution": "Reconnecte Olauda dans ton assistant et active « Autoriser les modifications »."
+          },
+          "too_many": {
+            "problem": "L’assistant signale trop de modifications.",
+            "solution": "Attends le délai indiqué, puis réessaie."
+          },
+          "expired": {
+            "problem": "Olauda te demande de te reconnecter ou la connexion a expiré.",
+            "solution": "Reconnecte Olauda dans ton assistant. Tes groupes et tes données restent inchangés."
+          },
+          "tools": {
+            "problem": "Des outils manquent ou ne sont plus à jour.",
+            "solution": "L’assistant garde la liste des outils disponibles au moment de la connexion. Déconnecte Olauda dans l’assistant, puis reconnecte-le."
+          }
+        }
+      },
+      "help": {
+        "title": "Aide",
+        "body": "Un problème ? Écris à {email}."
+      }
+    }
+  }
+}

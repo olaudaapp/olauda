@@ -7,9 +7,9 @@ defineProps<{
 </script>
 
 <template>
-  <section class="border-b border-ghost-border pt-14 pb-12 md:pt-20 md:pb-16">
+  <section class="border-b border-ghost-border py-16 md:py-24">
     <div class="page">
-      <p v-if="eyebrow" class="mb-4 text-xs font-semibold tracking-[0.08em] text-accent uppercase">
+      <p v-if="eyebrow" class="mb-6 text-sm font-medium text-on-ghost-muted">
         {{ eyebrow }}
       </p>
       <h1 class="max-w-4xl text-display">

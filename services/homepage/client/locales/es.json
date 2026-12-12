@@ -1,0 +1,198 @@
+{
+  "common": {
+    "create_account": "Empezar",
+    "start": "Empezar gratis",
+    "sign_in": "Iniciar sesión",
+    "country_germany": "Alemania"
+  },
+  "nav": {
+    "primary": "Navegación principal",
+    "features": "Funciones",
+    "about": "Acerca de",
+    "contact": "Contacto",
+    "language": "Idioma",
+    "theme": "Apariencia",
+    "theme_system": "Sistema",
+    "theme_light": "Claro",
+    "theme_dark": "Oscuro",
+    "open_menu": "Abrir menú",
+    "close_menu": "Cerrar menú",
+    "skip_to_content": "Ir al contenido"
+  },
+  "pages": {
+    "home": {
+      "title": "Olauda — Agenda escolar gratis para tu clase",
+      "description": "Comparte el horario, organiza las tareas y los exámenes y encuentra apuntes por curso. Olauda es gratis y sin anuncios para toda tu clase."
+    },
+    "features": {
+      "description": "Conoce el horario, las tareas compartidas, los apuntes y las herramientas de estudio de Olauda.",
+      "title": "Funciones — Olauda"
+    },
+    "about": {
+      "description": "Cómo un proyecto independiente de Berlín ayuda a estudiantes a organizar su semana juntos.",
+      "title": "Acerca de — Olauda"
+    },
+    "contact": {
+      "description": "Contacta a Olauda o consulta el estado del servicio.",
+      "title": "Contacto — Olauda"
+    },
+    "docs_ai_assistants": {
+      "description": "Conecta tu asistente de IA a Olauda y elige qué puede hacer.",
+      "title": "Asistentes de IA — Olauda"
+    },
+    "not_found": {
+      "title": "Página no encontrada"
+    },
+    "server_error": {
+      "title": "Página no disponible"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Una agenda para\ntoda tu clase.",
+      "description": "Compartan horarios, fechas de entrega y apuntes gratis. Cada estudiante ve solo los cursos que lleva."
+    },
+    "overview": {
+      "title": "Qué puedes compartir",
+      "schedule": {
+        "title": "Horarios",
+        "body": "Sube una foto del horario y revisa el resultado. Cada quien elige sus cursos y ve solo sus clases y cambios de salón."
+      },
+      "tasks": {
+        "title": "Tareas y exámenes",
+        "body": "Una persona registra la tarea o el examen y todo el curso recibe la fecha y los archivos. Cuando marcas una tarea como hecha, solo cambia tu lista."
+      },
+      "notes": {
+        "title": "Apuntes de clase",
+        "body": "¿Faltaste a clase? Abre la sesión para ver los apuntes y las fotos de la pizarra que compartieron tus compañeros. Desde el examen puedes ir directo al material de estudio."
+      }
+    },
+    "closing": {
+      "title": "Invita a tus compañeros",
+      "description": "Crea un grupo y envíales el enlace de invitación a tus compañeros. Tu colegio no necesita registrarse. Olauda es gratis, sin anuncios ni suscripciones."
+    },
+    "features": "Ver funciones"
+  },
+  "features": {
+    "title": "Todos tus cursos\nen un solo lugar.",
+    "lede": "Consulta tu próxima clase, revisa tus entregas y encuentra los apuntes que necesitas para un examen.",
+    "index_label": "Explorar funciones",
+    "chapters": {
+      "home": {
+        "title": "Tu próxima clase y tus entregas",
+        "body": "Al abrir tu grupo ves tu próxima clase, el aula, las entregas más cercanas y los cambios de la semana.",
+        "label": "Inicio"
+      },
+      "tasks": {
+        "title": "Comparte una tarea con todo el curso",
+        "body": "Agrega un trabajo o examen con su fecha y archivos. Tus compañeros pueden adjuntar una ficha. Completar, fijar o archivar solo cambia tu lista.",
+        "label": "Tareas"
+      },
+      "schedule": {
+        "title": "Ve solo los cursos que llevas",
+        "body": "Elige tus cursos para ver tus horas libres. Los cambios de aula, las cancelaciones y los reemplazos se aplican solo a la semana correspondiente.",
+        "label": "Horario"
+      },
+      "notes": {
+        "title": "Busca apuntes por clase o tema",
+        "body": "Guarda fotos, fichas y resúmenes por curso y tema. Abre la clase de origen o ve a tus apuntes desde un próximo examen.",
+        "label": "Apuntes"
+      },
+      "groups": {
+        "label": "Grupos",
+        "title": "Invita a tu clase o a toda tu promoción",
+        "body": "Configura materias comunes y electivas o crea un grupo Abitur con cursos paralelos. Invita por enlace o código QR y decide quién puede editar cada sección."
+      },
+      "search": {
+        "label": "Búsqueda",
+        "title": "Busca en todos tus cursos",
+        "body": "Busca en tareas actuales y archivadas, apuntes y clases a la vez. Abre un resultado para ir al original."
+      },
+      "ai": {
+        "label": "IA integrada",
+        "title": "Convierte una foto en un horario o en apuntes",
+        "body": "Importa un horario o crea un borrador de apuntes a partir de una foto. Revisa antes de guardar. Para algunos trabajos, Olauda puede sugerir una solución paso a paso."
+      },
+      "assistant": {
+        "title": "Pregúntale a tu asistente qué debes entregar esta semana",
+        "body": "Conecta un asistente como Claude para consultar el horario y las tareas. Tú eliges si puede agregar tareas y apuntes. Puedes desconectarlo cuando quieras.",
+        "label": "Asistentes de IA"
+      },
+      "security": {
+        "label": "Privacidad",
+        "title": "Mantén tu correo en privado",
+        "body": "Tu clase ve un seudónimo. Protege tu cuenta con una llave de acceso o autenticación de dos factores, revisa tus sesiones y exporta tus datos cuando quieras."
+      }
+    },
+    "assistant": "Conectar un asistente de IA"
+  },
+  "about": {
+    "title": "Una agenda independiente para estudiantes.",
+    "lede": "Aunque tu colegio no use una agenda digital, puedes organizar tus cursos con tus compañeros. Invítalos y decidan quién puede hacer cambios.",
+    "story": {
+      "title": "La idea",
+      "body": "Alguien anota la tarea, otra persona toma una foto de la pizarra y otra se entera del cambio de aula. Olauda reúne esos pequeños favores en una agenda para toda la clase."
+    },
+    "principles": {
+      "title": "Gratis para tu clase",
+      "body": "Olauda es un proyecto independiente de Berlín con financiación privada. Todos tienen las mismas herramientas, sin planes de pago, anuncios ni perfiles publicitarios."
+    },
+    "team": {
+      "title": "Tus ideas",
+      "body": "¿Qué le haría más fácil la próxima semana a tu clase? Cuéntaselo a quien desarrolla Olauda."
+    },
+    "eyebrow": "Acerca de"
+  },
+  "contact": {
+    "title": "¿Qué tienes en mente?",
+    "lede": "Envía tu pregunta, una sugerencia de tu clase o los detalles de un problema.",
+    "email_label": "Correo electrónico",
+    "channels": {
+      "status": {
+        "title": "Estado del servicio",
+        "body": "Consulta la disponibilidad de Olauda y los incidentes recientes.",
+        "link": "Ver estado"
+      },
+      "bugs": {
+        "title": "Reportar un problema",
+        "body": "Indica el dispositivo, el navegador y lo que estabas haciendo. No envíes contraseñas ni códigos de acceso."
+      }
+    },
+    "eyebrow": "Contacto"
+  },
+  "not_found": {
+    "body": "Revisa la dirección o vuelve al inicio.",
+    "link": "Volver al inicio",
+    "title": "Página no encontrada"
+  },
+  "server_error": {
+    "body": "Intenta de nuevo en un momento o vuelve al inicio.",
+    "title": "Página no disponible",
+    "link": "Volver al inicio"
+  },
+  "cookie": {
+    "text": "Este sitio usa cookies necesarias para tus preferencias. Umami cuenta las visitas sin cookies.",
+    "dismiss": "Entendido",
+    "link": "Política de privacidad"
+  },
+  "stores": {
+    "app-store": {
+      "badge": "Descargar en el App Store"
+    },
+    "google-play": {
+      "badge": "Descargar en Google Play"
+    }
+  },
+  "footer": {
+    "tagline": "Una agenda escolar gratis para toda tu clase.",
+    "product": "Producto",
+    "status": "Estado",
+    "ai_assistants": "Asistentes de IA",
+    "legal": "Información legal",
+    "imprint": "Aviso legal",
+    "privacy": "Política de privacidad",
+    "terms": "Condiciones de uso",
+    "delete_account": "Eliminar cuenta",
+    "colophon": "Un proyecto independiente de Berlín"
+  }
+}
