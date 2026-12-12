@@ -15,7 +15,8 @@
   "suggestions": {
     "homework": {
       "title": "¿Deberes en {subject}?",
-      "description": "Tu respuesta ayuda a todos los que tuvieron esta clase.",
+      "description": "Tu respuesta ayuda a todos.",
+      "description_course": "Tu respuesta ayuda a todos en este curso.",
       "add_prompt": {
         "title": "¿Agregar ahora?",
         "description": "También puedes agregarlos más tarde."

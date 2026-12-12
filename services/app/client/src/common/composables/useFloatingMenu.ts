@@ -3,6 +3,7 @@ import {
   ref,
   type ComputedRef,
   type CSSProperties,
+  type MaybeRefOrGetter,
   type Ref,
 } from 'vue';
 import { onClickOutside } from '@vueuse/core';
@@ -16,7 +17,7 @@ import {
 } from '@floating-ui/vue';
 
 interface FloatingMenuOptions {
-  placement?: Placement;
+  placement?: MaybeRefOrGetter<Placement>;
   /** Distance in px between the trigger and the menu. */
   offset?: number;
 }
@@ -26,7 +27,10 @@ interface FloatingMenu {
   /** Attach to the element the menu is anchored to. */
   triggerRef: Ref<HTMLElement | null>;
   /** Attach to the `BaseMenu` component instance. */
-  menuComponentRef: Ref<{ menuEl?: HTMLElement | null } | null>;
+  menuComponentRef: Ref<{
+    menuEl?: HTMLElement | null;
+    sheetEl?: HTMLElement | null;
+  } | null>;
   menuStyles: ComputedRef<CSSProperties>;
   toggle: () => void;
   close: () => void;
@@ -43,8 +47,12 @@ export function useFloatingMenu(
 
   const isOpen = ref(false);
   const triggerRef = ref<HTMLElement | null>(null);
-  const menuComponentRef = ref<{ menuEl?: HTMLElement | null } | null>(null);
+  const menuComponentRef = ref<{
+    menuEl?: HTMLElement | null;
+    sheetEl?: HTMLElement | null;
+  } | null>(null);
   const menuRef = computed(() => menuComponentRef.value?.menuEl ?? null);
+  const sheetRef = computed(() => menuComponentRef.value?.sheetEl ?? null);
 
   const { floatingStyles, isPositioned } = useFloating(triggerRef, menuRef, {
     strategy: 'fixed',
@@ -67,7 +75,7 @@ export function useFloatingMenu(
     isOpen.value = !isOpen.value;
   };
 
-  onClickOutside(triggerRef, close, { ignore: [menuRef] });
+  onClickOutside(triggerRef, close, { ignore: [menuRef, sheetRef] });
 
   return { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close };
 }

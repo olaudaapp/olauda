@@ -60,6 +60,7 @@ export function useNoteForm(
   initial: Note | null | undefined,
   prefill: NotePrefill,
   emit: { (e: 'cancel'): void; (e: 'success'): void },
+  initialFiles: File[] = [],
 ) {
   const i18n = useI18n();
   const t = i18n.t.bind(i18n);
@@ -294,8 +295,10 @@ export function useNoteForm(
   const canRemoveFile = (file: TaskFile) =>
     !initial || ('createdBy' in file && canDeleteFile(initial, file));
 
-  async function addFiles(files: File[]) {
-    const added = await uploadFiles(files, {
+  let pendingUploads = Promise.resolve();
+
+  function addFiles(files: File[]) {
+    const next = uploadFiles(files, {
       held: formFiles.value,
       noteId: initial?.id,
       onFileUpdated: (reverted) => {
@@ -303,8 +306,11 @@ export function useNoteForm(
           file.id === reverted.id ? reverted : file,
         );
       },
+    }).then((added) => {
+      formFiles.value = [...formFiles.value, ...added];
     });
-    formFiles.value = [...formFiles.value, ...added];
+    pendingUploads = pendingUploads.then(() => next);
+    return next;
   }
 
   const pickFiles = async () => addFiles(await chooseFiles());
@@ -468,6 +474,9 @@ export function useNoteForm(
 
     submitting.value = true;
     try {
+      // Wait for files still uploading (e.g. chosen before the form opened)
+      // so none are left off the created note.
+      await pendingUploads;
       if (initial) {
         // An unchanged lesson is left out, so a note from a lesson too long
         // ago to link anew still saves.
@@ -508,7 +517,7 @@ export function useNoteForm(
       title.value !== (initial?.title ?? '') ||
       content.value !== (initial?.content ?? '') ||
       subjectOther.value !== initialSubjectOther ||
-      (!initial && formFiles.value.length > 0),
+      (!initial && (formFiles.value.length > 0 || filesUploading.value)),
   );
 
   const confirmModal = useConfirmModal();
@@ -541,7 +550,12 @@ export function useNoteForm(
   });
 
   const titleInputRef = ref<{ focus: () => void } | null>(null);
-  onMounted(() => titleInputRef.value?.focus());
+  onMounted(() => {
+    titleInputRef.value?.focus();
+    if (!initial && initialFiles.length > 0) {
+      void addFiles(initialFiles);
+    }
+  });
 
   return {
     groupId,

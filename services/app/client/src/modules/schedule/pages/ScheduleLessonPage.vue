@@ -4,9 +4,14 @@ import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useNow } from '@vueuse/core';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useScheduleLesson } from '@/modules/schedule/composables/useScheduleLesson';
+import {
+  lessonCourseId,
+  lessonSubjectId,
+} from '@/modules/schedule/utils/lesson';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
@@ -122,6 +127,54 @@ watch(
 
 onMounted(() => {
   window.scrollTo({ top: 0, behavior: 'instant' });
+});
+
+useGroupCreateContext({
+  task: () => {
+    const shown = lesson.value;
+    const shownDate = lessonDate.value;
+    if (!shown || !shownDate || shown.cancelled) return {};
+    if (shown.isDalton) {
+      return {
+        category: 'assignment',
+        prefill: { type: 'dalton' },
+        onScreen: true,
+      };
+    }
+    return {
+      prefill: {
+        subjectId: lessonSubjectId(shown) ?? undefined,
+        courseId: lessonCourseId(shown) ?? undefined,
+        dueDate: shownDate,
+      },
+      onScreen: true,
+    };
+  },
+  note: () => {
+    const shown = lesson.value;
+    const shownDate = lessonDate.value;
+    const subjectId = shown ? lessonSubjectId(shown) : null;
+    if (
+      !shown ||
+      !shownDate ||
+      shown.cancelled ||
+      shown.isDalton ||
+      !subjectId
+    ) {
+      return {};
+    }
+    return {
+      prefill: {
+        subjectId,
+        courseId: lessonCourseId(shown) ?? undefined,
+        lesson: {
+          lessonId: shown._originalId ?? shown.id,
+          date: shownDate,
+        },
+      },
+      onScreen: true,
+    };
+  },
 });
 </script>
 
