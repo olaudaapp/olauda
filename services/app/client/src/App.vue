@@ -12,6 +12,7 @@ import {
   markGroupMuted,
 } from '@/modules/groups/composables/useGroups';
 import { saveLoginReturn } from '@/modules/auth/utils/loginReturn';
+import AppConnectionStatus from '@/shell/components/AppConnectionStatus.vue';
 import AppLoadingBar from '@/shell/components/AppLoadingBar.vue';
 import AppModalHost from '@/shell/components/AppModalHost.vue';
 import { useLiveUpdates } from '@/shell/composables/useLiveUpdates';
@@ -23,9 +24,6 @@ import { isNativeApp } from '@/api/platform';
 // Rarely shown or interaction-triggered overlays stay out of the entry chunk.
 const AppStatusScreen = defineAsyncComponent(
   () => import('@/shell/components/AppStatusScreen.vue'),
-);
-const AppConnectionStatus = defineAsyncComponent(
-  () => import('@/shell/components/AppConnectionStatus.vue'),
 );
 const BaseToast = defineAsyncComponent(
   () => import('@/common/components/BaseToast.vue'),
@@ -40,7 +38,6 @@ const toast = useToast();
 /** The API no longer serves this version of the native app. */
 const isOutdated = ref(false);
 const toastMounted = ref(toast.toasts.length > 0);
-const connectionStatusMounted = ref(!navigator.onLine);
 useLiveUpdates();
 useNativeShell();
 useResumeAfterShutdown();
@@ -142,10 +139,6 @@ const onGroupMuted = (event: Event) => {
     markGroupMuted(event.detail);
   }
 };
-const onOffline = () => {
-  connectionStatusMounted.value = true;
-};
-
 onMounted(() => {
   logPageload();
 
@@ -157,7 +150,6 @@ onMounted(() => {
   window.addEventListener('client-outdated', onClientOutdated);
   window.addEventListener('group-banned', onGroupBanned);
   window.addEventListener('group-muted', onGroupMuted);
-  window.addEventListener('offline', onOffline);
 });
 
 onUnmounted(() => {
@@ -166,7 +158,6 @@ onUnmounted(() => {
   window.removeEventListener('client-outdated', onClientOutdated);
   window.removeEventListener('group-banned', onGroupBanned);
   window.removeEventListener('group-muted', onGroupMuted);
-  window.removeEventListener('offline', onOffline);
 });
 </script>
 
@@ -196,6 +187,8 @@ onUnmounted(() => {
       <BaseToast v-if="toastMounted" />
     </template>
 
-    <AppConnectionStatus v-if="connectionStatusMounted" />
+    <!-- Loaded with the entry chunk: once the connection is gone, a chunk
+         fetched on demand could no longer arrive. -->
+    <AppConnectionStatus />
   </div>
 </template>
