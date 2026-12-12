@@ -373,8 +373,8 @@
           "a": "Nein. Eine einzelne Person aus der Klasse legt die Gruppe an, trägt den Stundenplan ein und verschickt Einladungslinks. Das klappt für eine Klasse genauso wie für einen ganzen Jahrgang."
         },
         {
-          "q": "Funktioniert das für die Klassen 1–10 und für Abiturkurse?",
-          "a": "Ja. Standardgruppen bilden Klassen 1–10 mit Klassenfächern und Wahlfächern ab. Abiturgruppen unterstützen komplette Oberstufen mit GK-, LK- und ZK-Kursen – inklusive Kurswahl direkt im Stundenplan."
+          "q": "Funktioniert das für Klassen und für Abiturjahrgänge?",
+          "a": "Ja. Standardgruppen bilden Klassen ab, die ihren Unterricht gemeinsam haben, mit Klassenfächern und Wahlfächern. Abiturgruppen unterstützen komplette Oberstufen mit GK-, LK- und ZK-Kursen – inklusive Kurswahl direkt im Stundenplan."
         },
         {
           "q": "Gibt es Olauda als App?",
@@ -401,8 +401,7 @@
     "closing": {
       "eyebrow": "Bereit für deine Klasse",
       "title": "Lass das Chaos im Chat.",
-      "lede": "Leg in zwei Minuten eine Standard- oder Abiturgruppe an, schick deiner Klasse den Einladungslink und haltet Stunden, Aufgaben und Notizen zusammen.",
-      "apps": "Auch als App für iOS und Android"
+      "lede": "Leg in zwei Minuten eine Standard- oder Abiturgruppe an, schick deiner Klasse den Einladungslink und haltet Stunden, Aufgaben und Notizen zusammen."
     }
   },
   "features": {
@@ -526,7 +525,7 @@
         "items": [
           {
             "title": "Standard- & Abiturgruppen",
-            "detail": "Unterstützt Klassen 1–10 mit Pflicht- und Wahlfächern genauso wie Oberstufen mit GK, LK, ZK und optionalem Dalton-Modus."
+            "detail": "Unterstützt Klassen mit Pflicht- und Wahlfächern genauso wie Oberstufen mit GK, LK, ZK und optionalem Dalton-Modus."
           },
           {
             "title": "Kurswahl direkt im Plan",
@@ -724,12 +723,10 @@
   },
   "stores": {
     "app-store": {
-      "badge": "Laden im App Store",
-      "also": "Auch im App Store"
+      "badge": "Laden im App Store"
     },
     "google-play": {
-      "badge": "Jetzt bei Google Play",
-      "also": "Auch bei Google Play"
+      "badge": "Jetzt bei Google Play"
     }
   },
   "footer": {

@@ -20,18 +20,15 @@ onMounted(() => {
   deviceStore.value = storeOfDevice(navigator);
 });
 
-const deviceListing = computed(() =>
-  STORE_LISTINGS.find(({ store }) => store === deviceStore.value),
-);
-/** On a device whose store is listed only that store gets a badge; the others stay as plain links. */
-const badges = computed(() => (deviceListing.value ? [deviceListing.value] : STORE_LISTINGS));
-const textLinks = computed(() =>
-  deviceListing.value ? STORE_LISTINGS.filter((listing) => listing !== deviceListing.value) : [],
-);
+/** A device whose store is listed sees only that store's badge; any other sees them all. */
+const badges = computed(() => {
+  const deviceListing = STORE_LISTINGS.find(({ store }) => store === deviceStore.value);
+  return deviceListing ? [deviceListing] : STORE_LISTINGS;
+});
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+  <div class="flex flex-wrap items-center gap-3">
     <a
       v-for="{ store, url } in badges"
       :key="store"
@@ -47,9 +44,6 @@ const textLinks = computed(() =>
         decoding="async"
         class="h-10 w-auto"
       />
-    </a>
-    <a v-for="{ store, url } in textLinks" :key="store" :href="url" class="link text-label">
-      {{ t(`stores.${store}.also`) }}
     </a>
   </div>
 </template>

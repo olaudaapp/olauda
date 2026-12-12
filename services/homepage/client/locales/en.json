@@ -373,8 +373,8 @@
           "a": "No. A single student can create a group, enter the timetable, and send out invite links. It works for one class, a friend group, or an entire Abitur year."
         },
         {
-          "q": "Does it support both Grades 1–10 and Abitur course systems?",
-          "a": "Yes. Standard groups cover Grades 1–10 with shared class lessons and electives. Abitur groups model full upper-school schedules with GK, LK, and ZK courses—where everyone picks their own courses right on the timetable."
+          "q": "Does it work for both classes and Abitur years?",
+          "a": "Yes. Standard groups cover classes that share their lessons, with class subjects and electives. Abitur groups model full upper-school schedules with GK, LK, and ZK courses—where everyone picks their own courses right on the timetable."
         },
         {
           "q": "Is there an Olauda app?",
@@ -401,8 +401,7 @@
     "closing": {
       "eyebrow": "Ready when your class is",
       "title": "Leave the chaos in the chat.",
-      "lede": "Set up a Standard or Abitur group in two minutes, send your class the invite link, and keep every lesson, task, and note in one calm place.",
-      "apps": "Also as an app for iOS and Android"
+      "lede": "Set up a Standard or Abitur group in two minutes, send your class the invite link, and keep every lesson, task, and note in one calm place."
     }
   },
   "features": {
@@ -526,7 +525,7 @@
         "items": [
           {
             "title": "Standard & Abitur modes",
-            "detail": "Support Grades 1–10 with class subjects and electives, or full Abitur years with GK, LK, ZK levels and optional Dalton mode."
+            "detail": "Support classes with class subjects and electives, or full Abitur years with GK, LK, ZK levels and optional Dalton mode."
           },
           {
             "title": "Visual timetable course setup",
@@ -724,12 +723,10 @@
   },
   "stores": {
     "app-store": {
-      "badge": "Download on the App Store",
-      "also": "Also on the App Store"
+      "badge": "Download on the App Store"
     },
     "google-play": {
-      "badge": "Get it on Google Play",
-      "also": "Also on Google Play"
+      "badge": "Get it on Google Play"
     }
   },
   "footer": {

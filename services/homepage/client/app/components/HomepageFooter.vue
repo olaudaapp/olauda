@@ -22,7 +22,7 @@ const nav = useSiteNav();
           <p class="mt-4 max-w-sm text-sm leading-relaxed text-on-ghost-muted">
             {{ t('footer.tagline') }}
           </p>
-          <StoreBadges class="mt-6 text-on-ghost-muted" />
+          <StoreBadges class="mt-6" />
         </div>
 
         <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
