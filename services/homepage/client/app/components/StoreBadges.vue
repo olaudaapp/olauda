@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArrowUpRight } from '@lucide/vue';
 import { STORE_LISTINGS, storeOfDevice, type AppStore } from '~/utils/appStores';
 
 const { t, locale } = useI18n();
@@ -33,9 +34,10 @@ const badges = computed(() => {
       v-for="{ store, url } in badges"
       :key="store"
       :href="url"
-      class="inline-flex shrink-0 rounded-lg"
+      class="inline-flex max-w-full items-center gap-1 rounded-lg text-sm font-medium hover:text-accent"
     >
       <img
+        v-if="locale === 'en' || locale === 'de'"
         :src="`/images/badges/${store}-${locale}.${BADGE_ARTWORK[store].format}`"
         :alt="t(`stores.${store}.badge`)"
         :width="BADGE_ARTWORK[store].width"
@@ -44,6 +46,10 @@ const badges = computed(() => {
         decoding="async"
         class="h-10 w-auto"
       />
+      <template v-else>
+        {{ t(`stores.${store}.badge`) }}
+        <ArrowUpRight :size="16" class="shrink-0" aria-hidden="true" />
+      </template>
     </a>
   </div>
 </template>

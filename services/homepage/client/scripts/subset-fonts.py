@@ -94,17 +94,6 @@ BUILDS = [
         features=[*DEFAULT_FEATURES, "tnum", "cv11"],
         subsets=SUBSETS,
     ),
-    FontBuild(
-        source="Satoshi-Variable.woff2",
-        family="Satoshi",
-        style="normal",
-        file_prefix="Satoshi",
-        # Every display heading and brand mark on the homepage is bold (700),
-        # so instancing a static 700 face drops the entire variable axis.
-        weight=700,
-        features=[*DEFAULT_FEATURES, "tnum"],
-        subsets=SUBSETS,
-    ),
 ]
 
 

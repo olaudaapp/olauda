@@ -1,143 +1,137 @@
 <script setup lang="ts">
 import { ArrowUpRight, Menu, X } from '@lucide/vue';
-
 const { t } = useI18n();
 const localePath = useLocalePath();
-const route = useRoute();
 const nav = useSiteNav();
-const appLinks = useAppLinks();
-const { y } = useWindowScroll();
-
-const scrolled = computed(() => y.value > 12);
-const menuOpen = ref(false);
+const app = useAppLinks();
+const open = ref(false);
+const header = useTemplateRef('header');
+const toggle = useTemplateRef('toggle');
+const route = useRoute();
+const routeBaseName = useRouteBaseName();
+const overlay = computed(() => {
+  const name = routeBaseName(route);
+  return name === 'index' || name === 'features';
+});
 
 watch(
   () => route.fullPath,
   () => {
-    menuOpen.value = false;
+    open.value = false;
   },
 );
-
-onKeyStroke('Escape', () => {
-  menuOpen.value = false;
+onClickOutside(header, () => {
+  open.value = false;
 });
-
-watch(menuOpen, (open) => {
-  if (import.meta.client) {
-    document.documentElement.style.overflow = open ? 'hidden' : '';
-  }
-});
-
-onBeforeUnmount(() => {
-  if (import.meta.client) {
-    document.documentElement.style.overflow = '';
-  }
-});
+function closeMenu() {
+  if (!open.value) return;
+  open.value = false;
+  toggle.value?.focus();
+}
 </script>
 
 <template>
   <header
-    class="sticky top-0 z-(--z-header) h-(--spacing-header) border-b transition-[background-color,border-color] duration-200"
-    :class="
-      scrolled || menuOpen
-        ? 'border-ghost-border bg-glass backdrop-blur-xl'
-        : 'border-transparent bg-canvas/80 backdrop-blur-md'
-    "
+    ref="header"
+    class="z-(--z-header)"
+    :class="[
+      overlay ? 'absolute inset-x-0 top-0' : 'relative border-b border-ghost-border',
+      overlay && !open ? 'inverse' : 'bg-canvas',
+    ]"
+    @keydown.esc="closeMenu"
   >
-    <div class="page flex h-full items-center justify-between gap-4">
-      <NuxtLink
-        :to="localePath('index')"
-        class="inline-flex shrink-0 items-center gap-2.5 font-display text-[1.1875rem] font-bold tracking-[-0.03em] text-on-ghost"
-      >
-        <BrandLogo class="size-6.5" />
-        <span>Olauda</span>
-      </NuxtLink>
-
-      <nav :aria-label="t('nav.primary')" class="hidden items-center gap-1 md:flex">
+    <div
+      class="page flex h-(--spacing-header) items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]"
+    >
+      <NuxtLink :to="localePath('index')" class="wordmark lg:justify-self-start">Olauda</NuxtLink>
+      <nav :aria-label="t('nav.primary')" class="hidden items-center gap-10 lg:flex">
         <NuxtLink
           v-for="item in nav"
           :key="item.key"
           :to="localePath(item.route)"
-          class="inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors duration-(--duration-hover)"
-          :class="
-            route.path === localePath(item.route)
-              ? 'bg-surface-raised text-on-ghost'
-              : 'text-on-ghost-muted hover:bg-ghost-hover hover:text-on-ghost'
-          "
+          class="nav-link"
+          active-class="active"
         >
           {{ t(`nav.${item.key}`) }}
         </NuxtLink>
       </nav>
-
-      <div class="hidden items-center gap-2 md:flex">
-        <BaseButton :href="appLinks.login" variant="ghost" size="sm">
-          {{ t('common.sign_in') }}
-        </BaseButton>
-        <BaseButton :href="appLinks.register" variant="primary" size="sm">
-          {{ t('common.create_account') }}
-        </BaseButton>
-      </div>
-
-      <div class="flex items-center gap-2 md:hidden">
-        <BaseButton :href="appLinks.register" variant="primary" size="sm">
-          {{ t('common.create_account') }}
-        </BaseButton>
-        <button
-          type="button"
-          class="relative inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-ghost-border bg-surface-subtle text-on-ghost transition-colors hover:bg-surface-raised touch-target"
-          :aria-expanded="menuOpen"
-          aria-controls="mobile-nav-sheet"
-          :aria-label="menuOpen ? t('nav.close_menu') : t('nav.open_menu')"
-          @click="menuOpen = !menuOpen"
+      <div class="flex items-center justify-end gap-1 sm:gap-5">
+        <LanguageSwitch @click="open = false" />
+        <a
+          :href="app.login"
+          class="signin hidden min-h-11 items-center gap-3 rounded-full border px-5 text-sm font-medium sm:flex"
         >
-          <X v-if="menuOpen" :size="18" aria-hidden="true" />
-          <Menu v-else :size="18" aria-hidden="true" />
+          {{ t('common.sign_in') }} <ArrowUpRight :size="16" aria-hidden="true" />
+        </a>
+        <button
+          ref="toggle"
+          type="button"
+          :aria-label="open ? t('nav.close_menu') : t('nav.open_menu')"
+          aria-controls="navigation"
+          :aria-expanded="open"
+          class="grid size-11 cursor-pointer place-items-center lg:hidden"
+          @click="open = !open"
+        >
+          <X v-if="open" :size="20" aria-hidden="true" /><Menu
+            v-else
+            :size="20"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </div>
-  </header>
-
-  <Transition
-    enter-active-class="transition-transform duration-150 ease-settle"
-    enter-from-class="-translate-y-2"
-    leave-active-class="transition-opacity duration-100 ease-out"
-    leave-to-class="opacity-0"
-  >
-    <div
-      v-if="menuOpen"
-      id="mobile-nav-sheet"
-      class="fixed inset-x-0 top-(--spacing-header) bottom-0 z-(--z-sheet) flex flex-col justify-between overflow-y-auto bg-white px-(--spacing-gutter) py-8 dark:bg-onyx md:hidden"
+    <nav
+      v-show="open"
+      id="navigation"
+      :aria-label="t('nav.primary')"
+      class="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--spacing-header))] overflow-auto border-y border-ghost-border bg-canvas px-gutter py-4 shadow-menu lg:hidden"
     >
-      <div class="flex flex-col gap-6">
-        <nav :aria-label="t('nav.primary')" class="flex flex-col border-t border-ghost-border">
-          <NuxtLink
-            v-for="item in nav"
-            :key="item.key"
-            :to="localePath(item.route)"
-            class="flex items-center justify-between border-b border-ghost-border py-4 font-display text-2xl font-bold tracking-[-0.02em]"
-            :class="route.path === localePath(item.route) ? 'text-accent' : 'text-on-ghost'"
-          >
-            <span>{{ t(`nav.${item.key}`) }}</span>
-            <ArrowUpRight :size="20" class="text-on-ghost-subtle" aria-hidden="true" />
-          </NuxtLink>
-        </nav>
-
-        <div class="grid grid-cols-2 gap-3 pt-2">
-          <BaseButton :href="appLinks.login" variant="secondary" size="lg" class="w-full">
-            {{ t('common.sign_in') }}
-          </BaseButton>
-          <BaseButton :href="appLinks.register" variant="primary" size="lg" class="w-full">
-            {{ t('common.create_account') }}
-          </BaseButton>
-        </div>
-      </div>
-
-      <div
-        class="flex flex-wrap items-center justify-between gap-4 border-t border-ghost-border pt-6"
+      <NuxtLink
+        v-for="item in nav"
+        :key="item.key"
+        :to="localePath(item.route)"
+        active-class="active"
+        class="block border-b border-ghost-border py-3 font-display text-xl tracking-tight"
+        @click="open = false"
       >
-        <LanguageSwitch />
+        {{ t(`nav.${item.key}`) }}
+      </NuxtLink>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
         <ThemeSwitch />
+        <a :href="app.login" class="nav-link sm:hidden">{{ t('common.sign_in') }}</a>
       </div>
-    </div>
-  </Transition>
+      <a :href="app.register" class="cta mt-4 w-full">{{ t('common.create_account') }}</a>
+    </nav>
+  </header>
 </template>
+<style scoped>
+.nav-link {
+  font-size: 0.965rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  position: relative;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -0.25em;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 0.25s var(--ease-settle);
+}
+.nav-link:is(:hover, .active)::after {
+  scale: 1;
+}
+.signin {
+  border-color: color-mix(in srgb, currentColor 50%, transparent);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.signin:hover {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+</style>

@@ -20,5 +20,4 @@ if (analyticsUrl && analyticsWebsiteId) {
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
-  <CookieBanner />
 </template>

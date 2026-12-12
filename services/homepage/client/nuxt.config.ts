@@ -53,47 +53,92 @@ export default defineNuxtConfig({
         name: 'Deutsch',
         files: ['de.json', 'legal.de.json', 'docs.de.json'],
       },
+      {
+        code: 'es',
+        language: 'es-PE',
+        name: 'Español',
+        files: ['es.json', 'legal.es.json', 'docs.es.json'],
+      },
+      {
+        code: 'fr',
+        language: 'fr-FR',
+        name: 'Français',
+        files: ['fr.json', 'legal.fr.json', 'docs.fr.json'],
+      },
+      {
+        code: 'tr',
+        language: 'tr-TR',
+        name: 'Türkçe',
+        files: ['tr.json', 'legal.tr.json', 'docs.tr.json'],
+      },
     ],
     strategy: 'prefix_except_default',
-    vueI18n: './i18n.config.ts',
+    vueI18n: '../i18n.config.ts',
     customRoutes: 'config',
     pages: {
       index: {
         en: '/',
         de: '/',
+        es: '/',
+        fr: '/',
+        tr: '/',
       },
       features: {
         en: '/features',
         de: '/funktionen',
+        es: '/funciones',
+        fr: '/fonctionnalites',
+        tr: '/ozellikler',
       },
       about: {
         en: '/about',
         de: '/uber-uns',
+        es: '/acerca-de',
+        fr: '/a-propos',
+        tr: '/hakkinda',
       },
       contact: {
         en: '/contact',
         de: '/kontakt',
+        es: '/contacto',
+        fr: '/contact',
+        tr: '/iletisim',
       },
       'docs-ai-assistants': {
         en: '/docs/ai-assistants',
         de: '/docs/ki-assistenten',
+        es: '/docs/asistentes-de-ia',
+        fr: '/docs/assistants-ia',
+        tr: '/docs/yapay-zeka-asistanlari',
       },
       'legal-imprint': {
         en: '/legal/imprint',
         de: '/legal/impressum',
+        es: '/legal/aviso-legal',
+        fr: '/legal/mentions-legales',
+        tr: '/legal/kunye',
       },
       'legal-privacy-policy': {
         en: '/legal/privacy-policy',
         de: '/legal/datenschutz',
+        es: '/legal/privacidad',
+        fr: '/legal/confidentialite',
+        tr: '/legal/gizlilik',
       },
       'legal-terms': {
         en: '/legal/terms',
         de: '/legal/nutzungsbedingungen',
+        es: '/legal/condiciones',
+        fr: '/legal/conditions',
+        tr: '/legal/kosullar',
       },
       // Linked from the Play Store listing; keep the English path stable.
       'legal-delete-account': {
         en: '/legal/delete-account',
         de: '/legal/konto-loeschen',
+        es: '/legal/eliminar-cuenta',
+        fr: '/legal/supprimer-compte',
+        tr: '/legal/hesabi-sil',
       },
     },
     detectBrowserLanguage: {
@@ -112,7 +157,7 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            'Your class’s timetable, tasks, and class notes—structured around your courses instead of buried in a group chat. Free and without ads.',
+            'Share your class schedule, homework, and notes in Olauda, a free school planner without ads.',
         },
         { name: 'author', content: 'Olauda' },
         {
@@ -124,7 +169,7 @@ export default defineNuxtConfig({
         {
           property: 'og:description',
           content:
-            'Your class’s timetable, tasks, and class notes—structured around your courses instead of buried in a group chat.',
+            'Share your class schedule, homework, and notes in Olauda, a free school planner without ads.',
         },
         { property: 'og:image', content: 'https://olauda.com/og-image.png' },
         { property: 'og:image:width', content: '1200' },
@@ -135,11 +180,11 @@ export default defineNuxtConfig({
         {
           name: 'twitter:description',
           content:
-            'Your class’s timetable, tasks, and class notes—structured around your courses instead of buried in a group chat.',
+            'Share your class schedule, homework, and notes in Olauda, a free school planner without ads.',
         },
         { name: 'twitter:image', content: 'https://olauda.com/og-image.png' },
-        { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
-        { name: 'theme-color', content: '#0f0f0f', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#faf9f6', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#141513', media: '(prefers-color-scheme: dark)' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         {
@@ -150,13 +195,6 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=2' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-        {
-          rel: 'preload',
-          href: '/fonts/Satoshi-Latin.woff2',
-          as: 'font',
-          type: 'font/woff2',
-          crossorigin: '',
-        },
         {
           rel: 'preload',
           href: '/fonts/Inter-Latin.woff2',
@@ -176,7 +214,7 @@ export default defineNuxtConfig({
                 '@id': 'https://olauda.com/#website',
                 url: 'https://olauda.com/',
                 name: 'Olauda',
-                inLanguage: ['en-US', 'de-DE'],
+                inLanguage: ['en-US', 'de-DE', 'es-PE', 'fr-FR', 'tr-TR'],
                 publisher: { '@id': 'https://olauda.com/#organization' },
               },
               {
@@ -185,7 +223,7 @@ export default defineNuxtConfig({
                 url: 'https://app.olauda.com',
                 name: 'Olauda',
                 description:
-                  'Your class’s timetable, tasks, and class notes—structured around your courses instead of buried in a group chat.',
+                  'Share your class schedule, homework, and notes in Olauda, a free school planner without ads.',
                 applicationCategory: 'EducationalApplication',
                 operatingSystem: 'Web',
                 offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
@@ -223,7 +261,7 @@ export default defineNuxtConfig({
 
   sitemap: {
     // Legal pages are noindex; listing them would only produce Search Console warnings.
-    exclude: ['/legal/**', '/de/legal/**'],
+    exclude: ['/legal/**', '/de/legal/**', '/es/legal/**', '/fr/legal/**', '/tr/legal/**'],
   },
 
   nitro: {
