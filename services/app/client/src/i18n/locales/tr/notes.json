@@ -77,7 +77,7 @@
     "show_all_count": "Tümünü göster ({count})",
     "show_course_notes": "{course} için tüm notlar",
     "report_note": "Notu bildir",
-    "upload_notes": "Notları yükle"
+    "upload_notes": "Not yükle"
   },
   "errors": {
     "load": "Notlar yüklenemedi.",
