@@ -45,6 +45,7 @@ const {
 } = provideTasks({
   tab: 'all',
   showOldEntries: false,
+  allCourses: false,
   subject: '',
   hideChecked: true,
 });

@@ -64,11 +64,14 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
       ? route.params.taskId
       : null,
   );
-  const showPersonalized = computed(
+  const personalizationEnabled = computed(
     () => findGroup(groupId)?.personalized ?? false,
   );
 
   const filters = useTaskFilters(fixedFilters);
+  const showPersonalized = computed(
+    () => personalizationEnabled.value && !filters.allCourses.value,
+  );
   const { tab, typeFilter, showOldEntries, subjectFilter, hideChecked } =
     filters;
   const marks = useTaskMarks(groupId, isLoggedIn);
@@ -248,7 +251,8 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     typeFilter,
     subjectFilter,
     showOldEntries,
-    hideChecked,
+    allCourses: filters.allCourses,
+    personalizationEnabled,
     showPersonalized,
     hiddenByCourses: taskItems.hiddenByCourses,
     listLoadError: taskItems.loadError,
