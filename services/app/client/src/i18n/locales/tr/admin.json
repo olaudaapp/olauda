@@ -134,7 +134,7 @@
     },
     "confirm_delete": {
       "title": "Kullanıcı silinsin mi?",
-      "description": "{email} ve ilgili tüm veriler kalıcı olarak silinir."
+      "description": "{email} ve ilgili tüm veriler kalıcı olarak silinecek."
     },
     "errors": {
       "ban": "Kullanıcı yasaklanamadı.",
@@ -209,7 +209,7 @@
     },
     "confirm_ban": {
       "title": "Grup yasaklansın mı?",
-      "description": "Sen yasağı kaldırana kadar “{name}” grubunu yalnızca süper yöneticiler açabilir veya ona katılabilir. Hiçbir şey silinmez."
+      "description": "Sen yasağı kaldırana kadar “{name}” grubunu yalnızca süper yöneticiler açabilir veya ona katılabilir. Hiçbir şey silinmeyecek."
     },
     "confirm_unban": {
       "title": "Grubun yasağı kaldırılsın mı?",
@@ -265,7 +265,7 @@
     "dismissed_on": "Reddedildi · {date}",
     "confirm_delete_content": {
       "title": "İçerik silinsin mi?",
-      "description": "Görev, not veya dosya grubundan kalıcı olarak silinir."
+      "description": "Görev, not veya dosya grubundan kalıcı olarak silinecek."
     },
     "confirm_ban_author": {
       "title": "Yazar yasaklansın mı?",
