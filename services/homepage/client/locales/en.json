@@ -52,32 +52,7 @@
       "title": "School doesn’t belong in a group chat.",
       "lede": "Chat apps bury homework, exams, and room changes under fifty messages. Olauda structures Schedule, Tasks, and Notes around your actual courses—free and without ads.",
       "invite_hint": "Got an invite link from your class? Open it and you’re in.",
-      "platforms": "In your browser and as an app for iOS and Android."
-    },
-    "chaos": {
-      "cta": "Switch to Olauda",
-      "replay": "Replay animation",
-      "olauda": {
-        "schedule_label": "Schedule",
-        "lesson_1": "German",
-        "lesson_2": "Mathematics GK",
-        "now_badge": "Now · 28 min left",
-        "lesson_3": "Physics",
-        "notes_chip": "2 notes",
-        "free_period": "Free Period",
-        "tasks_label": "Tasks",
-        "exam_title": "Genetics & Meiosis",
-        "exam_course": "Biology LK",
-        "exam_when": "Thu, Period 1–2",
-        "exam_notes_link": "4 study notes ready",
-        "homework_title": "Worksheet p. 42, nos. 1–4",
-        "homework_meta": "Mathematics GK · Tomorrow",
-        "notes_label": "Latest Note",
-        "note_title": "Optics — Refraction",
-        "note_meta": "Board diagram and formulas from fifth period.",
-        "bio_note_title": "Genetics — Crossing-over",
-        "bio_note_meta": "Linked directly from Thursday’s Biology exam."
-      },
+      "platforms": "In your browser and as an app for iOS and Android.",
       "chat": {
         "group_name": "Year 12 / 12b",
         "members_meta": "28 members",
@@ -102,24 +77,6 @@
           "examDate": "thu period 1–2",
           "physics": "physics",
           "noteTitle": "optics refraction"
-        },
-        "spam": {
-          "s1_sender": "Noah",
-          "s1_text": "scroll up like 50 msgs someone sent it tuesday",
-          "s2_sender": "+49 170 ··· 19",
-          "s2_text": "wait we have a test tomorrow???",
-          "s3_sender": "Hannah",
-          "s3_text": "can someone resend the blurry photo pls",
-          "s4_sender": "Tim",
-          "s4_text": "no that’s next week i think?? or thursday",
-          "s5_sender": "Lea",
-          "s5_text": "{'@'}everyone STOP SPAMMING i have 90 unread",
-          "s6_sender": "Lukas",
-          "s6_text": "anyone have a charger in room C104",
-          "s7_sender": "Mia",
-          "s7_text": "wrong group lol 💀💀💀",
-          "s8_sender": "+49 152 ··· 63",
-          "s8_text": "wait which room is french??"
         }
       }
     },
