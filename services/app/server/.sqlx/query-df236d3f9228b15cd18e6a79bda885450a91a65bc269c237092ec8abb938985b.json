@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO push_devices (session_id, user_id, token_hash, registration)\n           VALUES ($1, $2, $3, $4)\n           ON CONFLICT (session_id) DO UPDATE SET\n               token_hash = EXCLUDED.token_hash, registration = EXCLUDED.registration, renewed_at = now()\n           WHERE push_devices.user_id = EXCLUDED.user_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "df236d3f9228b15cd18e6a79bda885450a91a65bc269c237092ec8abb938985b"
+}

@@ -1,0 +1,87 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO schedule_subs\n                (tenant_id, lesson_id, week_start, course_id, day, slot, duration, subject, room, cancelled)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)\n               ON CONFLICT (lesson_id, week_start) DO UPDATE SET\n                 course_id = EXCLUDED.course_id,\n                 day = EXCLUDED.day,\n                 slot = EXCLUDED.slot,\n                 duration = EXCLUDED.duration,\n                 subject = EXCLUDED.subject,\n                 room = EXCLUDED.room,\n                 cancelled = EXCLUDED.cancelled\n               WHERE schedule_subs.tenant_id = EXCLUDED.tenant_id\n               RETURNING id, cancelled, created_at, old.id IS NULL AS \"created!\",\n                   old.course_id AS \"previous?\",\n                   (old.course_id, old.day, old.slot, old.duration, old.subject, old.room, old.cancelled)\n                   IS DISTINCT FROM\n                   (new.course_id, new.day, new.slot, new.duration, new.subject, new.room, new.cancelled)\n                   AS \"changed!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "cancelled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "cancelled"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "previous?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "course_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "changed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Uuid",
+        "Text",
+        "Int4",
+        "Int4",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      true,
+      null
+    ]
+  },
+  "hash": "ffc0283037a11fc9096b0ecd8ee7d268ec37dc2502a03c166f4a7e9a437ee368"
+}

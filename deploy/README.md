@@ -254,6 +254,44 @@ Setting it up, once:
 
 ## Native apps
 
+### Encrypted push notifications
+
+The API sends group and system announcements and schedule changes to native sessions.
+The app asks for permission after sign-in. Web sessions do not register.
+Enable either provider independently in the app stack and restart the API.
+
+- For Android, register both `com.olauda.app` and `com.olauda.app.debug` in
+  the same Firebase project. Download a `google-services.json` containing both
+  clients. Put its single-line base64 in the Actions secret
+  `ANDROID_GOOGLE_SERVICES_BASE64`, or place the file in
+  `services/app/client/android/app/` for a local build. Enable the Firebase
+  Cloud Messaging HTTP v1 API. Give a service account permission to send FCM
+  messages and put its JSON key in `FCM_SERVICE_ACCOUNT_BASE64` as single-line
+  base64 on the API server only.
+- For iOS, enable Push Notifications on both app IDs. Allow automatic signing
+  for both notification service extensions (each app ID plus `.PushService`)
+  and the matching shared Keychain groups (each app ID plus `.pushkeys`).
+  Set `APNS_TEAM_ID`, `APNS_KEY_ID` and `APNS_KEY_BASE64` (single-line base64
+  of the APNs signing key in .p8 format). Use production APNs for both
+  TestFlight builds and the store. Set `APNS_SANDBOX=true` only on a separate
+  API used with development-signed apps.
+
+Each device shares a random AES-256 key with the API over authenticated HTTPS.
+The API seals the registration at rest with a separate key derived from
+`ENCRYPTION_KEY`. Providers see routing information, timing and a padded
+ciphertext. iOS can show a generic Olauda alert if the extension cannot run.
+The notification itself can show group names and announcement text according
+to the device's preview settings. Registrations renew on app resume and stop
+receiving messages after 30 days of inactivity.
+
+For a smoke test, sign in as different members on two physical devices and
+allow notifications. Background the apps. Post an announcement from one and
+check only the other receives it. Move and cancel a lesson, then undo the
+change. Check a member whose personalized timetable hides that course stays
+silent. Repeat after signing out and after revoking a session remotely.
+
+### Building the apps
+
 **Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps when it
 is started by hand (Actions → Native Apps → Run workflow), never on a push: its
 iOS job runs on macOS, whose minutes count tenfold against the Actions

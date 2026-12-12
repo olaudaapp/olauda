@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "DELETE FROM courses WHERE id = $1 AND tenant_id = $2",
+  "query": "DELETE FROM push_devices WHERE session_id = $1 AND user_id = $2",
   "describe": {
     "columns": [],
     "parameters": {
@@ -11,5 +11,5 @@
     },
     "nullable": []
   },
-  "hash": "036bc1d5b9153b20c5d3debbc51976f6fe91d5f2224a775b4fa0c77dd915ef91"
+  "hash": "a27dfe6e20f400751be0d4e54e402ad4efa14d9ef0d59b52025e678f55e45fe2"
 }

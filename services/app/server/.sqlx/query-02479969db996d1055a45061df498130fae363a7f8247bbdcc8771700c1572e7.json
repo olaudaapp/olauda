@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE groups SET schedule_config = $1 WHERE id = $2\n               RETURNING old.schedule_config IS DISTINCT FROM new.schedule_config AS \"changed!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "changed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Jsonb",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "02479969db996d1055a45061df498130fae363a7f8247bbdcc8771700c1572e7"
+}
