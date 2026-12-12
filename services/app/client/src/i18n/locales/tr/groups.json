@@ -17,7 +17,7 @@
   "fields": {
     "name": {
       "label": "Grup adı",
-      "placeholder": "9b sınıfı"
+      "placeholder": "11-B sınıfı"
     },
     "picture": {
       "label": "Grup resmi",
@@ -101,7 +101,7 @@
         "regular": {
           "label": "Standart grup",
           "value": "Standart",
-          "description": "1–10. sınıflar, tek bir sınıf için sade dersler ve ders programı"
+          "description": "Birlikte ders gören tek bir sınıf için sade dersler ve ders programı"
         },
         "abitur": {
           "label": "Abitur grubu",

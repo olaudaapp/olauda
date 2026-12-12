@@ -17,7 +17,7 @@
   "fields": {
     "name": {
       "label": "Nom du groupe",
-      "placeholder": "Classe 3e B"
+      "placeholder": "Classe de 1re B"
     },
     "picture": {
       "label": "Photo du groupe",
@@ -101,7 +101,7 @@
         "regular": {
           "label": "Groupe standard",
           "value": "Standard",
-          "description": "Classes 1–10, matières simples et emploi du temps pour une seule classe"
+          "description": "Matières simples et emploi du temps pour une seule classe qui suit les cours ensemble"
         },
         "abitur": {
           "label": "Groupe Abitur",
