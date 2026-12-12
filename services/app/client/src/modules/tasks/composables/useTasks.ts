@@ -64,11 +64,14 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
       ? route.params.taskId
       : null,
   );
-  const showPersonalized = computed(
+  const personalizationEnabled = computed(
     () => findGroup(groupId)?.personalized ?? false,
   );
 
   const filters = useTaskFilters(fixedFilters);
+  const showPersonalized = computed(
+    () => personalizationEnabled.value && !filters.allCourses.value,
+  );
   const { tab, typeFilter, showOldEntries, subjectFilter, hideChecked } =
     filters;
   const marks = useTaskMarks(groupId, isLoggedIn);
@@ -170,16 +173,22 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     taskFormModal.openEdit(groupId, task);
   }
 
-  function openCreateForm() {
+  function createFormDefaults() {
     const category =
       tab.value !== 'all'
         ? tab.value
         : typeFilter.value
           ? categoryOfType(typeFilter.value)
           : undefined;
-    taskFormModal.openNew(groupId, {
+    return {
       category,
       prefill: typeFilter.value ? { type: typeFilter.value } : {},
+    };
+  }
+
+  function openCreateForm() {
+    taskFormModal.openNew(groupId, {
+      ...createFormDefaults(),
       local: true,
     });
   }
@@ -242,7 +251,8 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     typeFilter,
     subjectFilter,
     showOldEntries,
-    hideChecked,
+    allCourses: filters.allCourses,
+    personalizationEnabled,
     showPersonalized,
     hiddenByCourses: taskItems.hiddenByCourses,
     listLoadError: taskItems.loadError,
@@ -265,6 +275,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     openedItemError: opened.openedItemError,
     retryOpenedItem: opened.retryOpenedItem,
     ...permissions,
+    createFormDefaults,
     openCreateForm,
     isChecked: marks.isChecked,
     toggleCheck,
@@ -287,7 +298,9 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     saveNote: notes.saveNote,
     deleteNote: notes.deleteNote,
     fileMenu: files.fileMenu,
+    infoFile: files.infoFile,
     closeFileMenu: files.closeFileMenu,
+    openFileInfo: files.openFileInfo,
     triggerFileUpload: files.triggerFileUpload,
     triggerFileDrop: files.triggerFileDrop,
     triggerFileDelete: files.triggerFileDelete,

@@ -117,3 +117,6 @@ export interface ScheduleDayPanel {
   /** Whether the day reaches down to the bottom of the screen. */
   fillsScreen?: boolean;
 }
+
+/** What a lesson's context menu offers. */
+export type ScheduleLessonMenuAction = 'addTask' | 'addNote' | 'change';

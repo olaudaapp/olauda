@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ie.item_id, ie.user_id, ie.edited_at, u.email AS \"email?: String\"\n           FROM item_editors ie\n           LEFT JOIN users u ON u.id = ie.user_id\n           WHERE ie.item_id = ANY($1)\n           ORDER BY ie.edited_at DESC, ie.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_editors",
+            "name": "item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_editors",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "edited_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "item_editors",
+            "name": "edited_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "email?: String",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "b94548dd57ce9af7ef112223b27012a60e47ece46bd4d45c31a0fa36d6f70447"
+}

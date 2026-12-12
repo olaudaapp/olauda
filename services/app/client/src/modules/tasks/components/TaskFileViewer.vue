@@ -428,24 +428,22 @@ onBeforeUnmount(() => {
           class="fixed inset-0 pointer-events-none"
         >
           <!-- On a phone the close button sits where the thumb reaches it and
-               leaves the corner it came from to the menu. -->
+               leaves the right corner to the menu. On desktop both sit in the
+               top-right corner. -->
           <div
-            class="absolute top-[max(--spacing(4),env(safe-area-inset-top))] left-4 md:left-auto md:right-4 pointer-events-auto"
-            data-viewer-control
+            class="absolute inset-x-4 top-[max(--spacing(4),env(safe-area-inset-top))] flex items-center justify-between gap-2 md:flex-row-reverse md:justify-start pointer-events-none"
           >
-            <BaseButton variant="glass" :icon="X" @click.stop="cancel" />
-          </div>
+            <div class="pointer-events-auto" data-viewer-control>
+              <BaseButton variant="glass" :icon="X" @click.stop="cancel" />
+            </div>
 
-          <div
-            v-if="menu"
-            class="absolute top-[max(--spacing(4),env(safe-area-inset-top))] right-4 md:hidden pointer-events-auto"
-            data-viewer-control
-          >
-            <BaseButton
-              variant="glass"
-              :icon="Ellipsis"
-              @click.stop="openMenu"
-            />
+            <div v-if="menu" class="pointer-events-auto" data-viewer-control>
+              <BaseButton
+                variant="glass"
+                :icon="Ellipsis"
+                @click.stop="openMenu"
+              />
+            </div>
           </div>
 
           <!-- A pointer has no swipe, so the arrows stay on the desktop. -->

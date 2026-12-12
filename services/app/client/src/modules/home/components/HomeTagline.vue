@@ -2,6 +2,17 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSchoolHolidayCountdown } from '@/modules/schedule/composables/useSchoolHolidayCountdown';
+import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
+import {
+  isWeekdayMorning,
+  taglineSchedule,
+} from '@/modules/home/utils/taglines';
+
+const { schedule } = defineProps<{
+  schedule: ReturnType<typeof useSchedule>;
+}>();
+const { now, todayWeek, scheduleConfig, loadingLessons, loadingSubs } =
+  schedule;
 
 const i18n = useI18n();
 const locale = i18n.locale;
@@ -18,14 +29,37 @@ const HOLIDAY_MARKER = '\u0000';
 const countsDownToHolidays = (key: string) =>
   i18n.t(key, { count: HOLIDAY_MARKER }, 2).includes(HOLIDAY_MARKER);
 
-const isWeekdayMorning = (now: Date) => {
-  const day = now.getDay();
-  const hour = now.getHours();
-  return day >= 1 && day <= 5 && hour >= 5 && hour < 8;
-};
+const ready = computed(
+  () => isSettled.value && !loadingLessons.value && !loadingSubs.value,
+);
+const week = computed(() => {
+  const index = todayWeek.value;
+  if (
+    !schedule.substitutionsLoadedFor(index) ||
+    schedule.holidaysFailedFor(index)
+  )
+    return null;
+  return taglineSchedule(
+    schedule.scheduleOfWeek(index).effectiveLessons,
+    scheduleConfig.value,
+    now.value,
+  );
+});
 
 const displayQuote = computed(() => {
   if (selectedKey.value === null) return '';
+  if (selectedKey.value === 'home.taglines_longest_day') {
+    const day = week.value?.longestDay;
+    return day
+      ? i18n.t('home.taglines_longest_day', {
+          day: schedule.formatDayName(day, 'long'),
+        })
+      : '';
+  }
+  if (selectedKey.value === 'home.taglines_early_start') {
+    const hour = week.value?.earlyHour;
+    return hour ? i18n.t('home.taglines_early_start', { hour }) : '';
+  }
   const days = daysToHolidays.value;
   return days === null
     ? i18n.t(selectedKey.value)
@@ -43,8 +77,6 @@ const quoteGraphemes = computed(() =>
   ),
 );
 
-// Picked once the holidays are known, so a countdown is only ever a choice
-// when it has a number to show.
 function pickTagline() {
   const quotes = i18n.tm('home.taglines');
 
@@ -55,7 +87,10 @@ function pickTagline() {
     (key) => daysToHolidays.value !== null || !countsDownToHolidays(key),
   );
 
-  if (isWeekdayMorning(new Date())) {
+  if (week.value?.longestDay) keys.push('home.taglines_longest_day');
+  if (week.value?.earlyHour) keys.push('home.taglines_early_start');
+
+  if (isWeekdayMorning(now.value)) {
     const morningQuotes = i18n.tm('home.taglines_weekday_morning');
     for (let index = 0; index < (morningQuotes?.length ?? 0); index++) {
       keys.push(`home.taglines_weekday_morning.${index}`);
@@ -72,9 +107,12 @@ function pickTagline() {
 }
 
 watch(
-  isSettled,
-  (settled) => {
-    if (settled && selectedKey.value === null) pickTagline();
+  [ready, displayQuote, () => isWeekdayMorning(now.value)],
+  ([settled, quote, morning]) => {
+    const morningEnded =
+      !morning &&
+      selectedKey.value?.startsWith('home.taglines_weekday_morning');
+    if (settled && (!quote || morningEnded)) pickTagline();
   },
   { immediate: true },
 );

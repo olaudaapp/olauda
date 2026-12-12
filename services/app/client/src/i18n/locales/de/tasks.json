@@ -43,8 +43,8 @@
     },
     "all_types": "Alle Typen",
     "all_subjects": "Alle Fächer",
-    "archive": "Archiv",
-    "hide_completed": "Erledigte ausblenden"
+    "all_courses": "Alle Kurse",
+    "archive": "Archiv"
   },
   "fields": {
     "title": "Titel",
@@ -96,6 +96,7 @@
     "created": "Erstellt",
     "edited": "Zuletzt bearbeitet",
     "created_by": "Erstellt von",
+    "edited_by": "Bearbeitet von",
     "not_edited": "Nicht bearbeitet"
   },
   "report": {
@@ -118,6 +119,11 @@
     "uploading": "Dateien werden hochgeladen",
     "preview_unavailable": "Keine Vorschau verfügbar",
     "converting": "Die Vorschau wird vorbereitet",
+    "info": {
+      "title": "Dateiinfo",
+      "uploaded": "Hochgeladen",
+      "uploaded_by": "Hochgeladen von"
+    },
     "page": "Seite {page}",
     "pages_omitted": "Nur die erste Seite wird angezeigt. Lade die Datei herunter, um den Rest zu sehen. | Nur die ersten {count} Seiten werden angezeigt. Lade die Datei herunter, um den Rest zu sehen."
   },
@@ -164,7 +170,7 @@
       },
       {
         "title": "Erledigte Aufgaben",
-        "description": "Hake ab, was du erledigt hast. Dein Fortschritt wird in deinem Konto gespeichert. Schalte <strong>Erledigte ausblenden</strong> ein, um nur noch Offenes zu sehen."
+        "description": "Hake ab, was du erledigt hast. Dein Fortschritt wird in deinem Konto gespeichert."
       },
       {
         "title": "Personalisierte Kurse",

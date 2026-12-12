@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
+import { STORE_LISTINGS } from './app/utils/appStores';
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-04-05',
@@ -190,6 +191,16 @@ export default defineNuxtConfig({
                 offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
                 publisher: { '@id': 'https://olauda.com/#organization' },
               },
+              ...STORE_LISTINGS.map(({ store, operatingSystem, url }) => ({
+                '@type': 'MobileApplication',
+                '@id': `https://olauda.com/#${store}`,
+                name: 'Olauda',
+                applicationCategory: 'EducationalApplication',
+                operatingSystem,
+                installUrl: url,
+                offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+                publisher: { '@id': 'https://olauda.com/#organization' },
+              })),
               {
                 '@type': 'Organization',
                 '@id': 'https://olauda.com/#organization',

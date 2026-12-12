@@ -25,7 +25,7 @@
     },
     "features": {
       "title": "Funktionen — Olauda",
-      "description": "Wie Stundenplan, Aufgaben, Notizen, Kurswahl, Suche und KI-Assistent für deine Klasse zusammenspielen."
+      "description": "Wie Stundenplan, Aufgaben, Notizen, Kurswahl, Suche, eingebaute KI und KI-Assistenten für deine Klasse zusammenspielen."
     },
     "about": {
       "title": "Über uns — Olauda",
@@ -33,7 +33,7 @@
     },
     "contact": {
       "title": "Kontakt — Olauda",
-      "description": "Schreib an contact{'@'}olauda.com, komm auf den Discord-Server oder prüfe den Systemstatus."
+      "description": "Schreib an contact{'@'}olauda.com oder prüfe den Systemstatus."
     },
     "docs_ai_assistants": {
       "title": "KI-Assistenten — Olauda",
@@ -51,32 +51,8 @@
       "eyebrow": "Stundenplan · Aufgaben · Notizen",
       "title": "Schule passt nicht in einen Gruppenchat.",
       "lede": "Gruppenchats begraben Hausaufgaben, Prüfungen und Raumänderungen unter fünfzig Nachrichten. Olauda sortiert Stundenplan, Aufgaben und Notizen nach deinen echten Kursen – kostenlos und ohne Werbung.",
-      "invite_hint": "Einladungslink von deiner Klasse bekommen? Einfach öffnen und beitreten."
-    },
-    "chaos": {
-      "cta": "Zu Olauda wechseln",
-      "replay": "Animation wiederholen",
-      "olauda": {
-        "schedule_label": "Stundenplan",
-        "lesson_1": "Deutsch",
-        "lesson_2": "Mathematik GK",
-        "now_badge": "Jetzt · noch 28 Min.",
-        "lesson_3": "Physik",
-        "notes_chip": "2 Notizen",
-        "free_period": "Freistunde",
-        "tasks_label": "Aufgaben",
-        "exam_title": "Genetik & Meiose",
-        "exam_course": "Biologie LK",
-        "exam_when": "Do, 1.–2. Std.",
-        "exam_notes_link": "4 Notizen zum Lernen",
-        "homework_title": "Arbeitsblatt S. 42, Nr. 1–4",
-        "homework_meta": "Mathematik GK · Morgen",
-        "notes_label": "Neueste Notiz",
-        "note_title": "Optik — Brechung",
-        "note_meta": "Tafelbild und Formeln aus der fünften Stunde.",
-        "bio_note_title": "Genetik — Crossing-over",
-        "bio_note_meta": "Direkt über die Biologie-Prüfung verknüpft."
-      },
+      "invite_hint": "Einladungslink von deiner Klasse bekommen? Einfach öffnen und beitreten.",
+      "platforms": "Im Browser und als App für iOS und Android.",
       "chat": {
         "group_name": "Jahrgang 12 / 12b",
         "members_meta": "28 Mitglieder",
@@ -101,24 +77,6 @@
           "examDate": "do 1.–2. std.",
           "physics": "physik",
           "noteTitle": "optik brechung"
-        },
-        "spam": {
-          "s1_sender": "Noah",
-          "s1_text": "scroll mal 50 nachrichten hoch iwer hats geschickt",
-          "s2_sender": "+49 170 ··· 19",
-          "s2_text": "warte schreiben wir morgen nen test???",
-          "s3_sender": "Hannah",
-          "s3_text": "kann wer das verschwommene foto nochmal schicken",
-          "s4_sender": "Tim",
-          "s4_text": "ne glaub nächste woche?? oder donnerstag",
-          "s5_sender": "Lea",
-          "s5_text": "{'@'}alle HÖRT AUF ZU SPAMMEN hab 90 ungelesene",
-          "s6_sender": "Lukas",
-          "s6_text": "hat wer ein ladekabel in raum C104",
-          "s7_sender": "Mia",
-          "s7_text": "falsche gruppe lol 💀💀💀",
-          "s8_sender": "+49 152 ··· 63",
-          "s8_text": "warte welcher raum ist französisch??"
         }
       }
     },
@@ -299,14 +257,43 @@
           "meta": "2 angehängte Dateien · 2 verknüpfte Notizen"
         }
       },
+      "security": {
+        "title": "Passkeys, 2FA & Google",
+        "body": "Melde dich per Passkey, Google oder Passwort mit Zwei-Faktor-Authentifizierung an. Jede Sitzung ist sichtbar und lässt sich einzeln abmelden.",
+        "sessions_label": "Aktive Sitzungen",
+        "session_current": "Dieses Gerät",
+        "session_other": "Vor 2 Tagen aktiv",
+        "sign_out": "Abmelden"
+      }
+    },
+    "ai": {
+      "eyebrow": "05 · Mit KI",
+      "title": "Olauda nimmt dir die Fleißarbeit ab.",
+      "lede": "Olauda liest Fotos, Arbeitsblätter und Folien und macht daraus fertige Einträge – du schaust kurz drüber und speicherst. Ohne Einrichtung, für alle in der Gruppe.",
+      "schedule": {
+        "title": "Ein Foto, fertiger Stundenplan",
+        "body": "Fotografiere den Stundenplan eurer Klasse. Olauda erkennt Fächer, Kurse, Zeiten und Pausen und trägt alles in den Plan ein.",
+        "photo": "stundenplan.jpg",
+        "lesson_1": "Biologie LK",
+        "lesson_2": "Mathematik GK",
+        "lesson_3": "Physik",
+        "result": "Aus dem Foto übernommen"
+      },
+      "notes": {
+        "title": "Vom Tafelbild zur fertigen Notiz",
+        "body": "Lade Fotos von Tafel, Heft oder Arbeitsblatt hoch. Olauda schreibt Titel, Thema und eine saubere Zusammenfassung vor, die du nur noch ergänzt.",
+        "photo": "tafelbild.jpg",
+        "subject": "Physik",
+        "note_title": "Brechung & Brechungsgesetz",
+        "note_excerpt": "Einfallswinkel, Brechungswinkel und das Brechungsgesetz – mit dem Prisma-Beispiel aus der Stunde.",
+        "result": "Als Notiz vorgeschrieben"
+      },
       "assistant": {
-        "title": "KI-Assistenten sicher verbinden",
-        "safety_badge": "Lesen & freigegebenes Schreiben · Löscht nie",
-        "body": "Verbinde Olauda über MCP mit Assistenten wie Claude. Frag nach Abgaben der Woche oder Raumänderungen – mit deinen eigenen Rechten und ohne Möglichkeit, etwas zu löschen.",
+        "title": "Und wenn du willst: dein eigener KI-Assistent",
+        "safety_badge": "Löscht nie",
+        "body": "Verbinde Olauda mit Assistenten wie Claude und frag nach den Abgaben der Woche oder nach Raumänderungen – mit deinen eigenen Rechten. Löschen kann ein Assistent nichts.",
         "prompt": "„Was steht bis Freitag noch an?“",
-        "answer": "Biologie-Prüfung am Donnerstag in der 1.–2. Stunde (2 Notizen verknüpft) sowie das Mathe-Arbeitsblatt S. 42 morgen im geänderten Raum B204.",
-        "security_title": "Passkeys, 2FA & Google",
-        "security_body": "Melde dich per Passkey, Google oder Passwort mit Zwei-Faktor-Authentifizierung und aktiver Sitzungsverwaltung an."
+        "answer": "Biologie-Prüfung am Donnerstag in der 1.–2. Stunde (2 Notizen verknüpft) sowie das Mathe-Arbeitsblatt S. 42 morgen im geänderten Raum B204."
       }
     },
     "trust": {
@@ -343,8 +330,12 @@
           "a": "Nein. Eine einzelne Person aus der Klasse legt die Gruppe an, trägt den Stundenplan ein und verschickt Einladungslinks. Das klappt für eine Klasse genauso wie für einen ganzen Jahrgang."
         },
         {
-          "q": "Funktioniert das für die Klassen 1–10 und für Abiturkurse?",
-          "a": "Ja. Standardgruppen bilden Klassen 1–10 mit Klassenfächern und Wahlfächern ab. Abiturgruppen unterstützen komplette Oberstufen mit GK-, LK- und ZK-Kursen – inklusive Kurswahl direkt im Stundenplan."
+          "q": "Funktioniert das für Klassen und für Abiturjahrgänge?",
+          "a": "Ja. Standardgruppen bilden Klassen ab, die ihren Unterricht gemeinsam haben, mit Klassenfächern und Wahlfächern. Abiturgruppen unterstützen komplette Oberstufen mit GK-, LK- und ZK-Kursen – inklusive Kurswahl direkt im Stundenplan."
+        },
+        {
+          "q": "Gibt es Olauda als App?",
+          "a": "Ja, kostenlos für iOS und Android, und im Browser unter app.olauda.com. Du meldest dich überall mit demselben Konto an, und Änderungen erscheinen sofort auf all deinen Geräten."
         },
         {
           "q": "Wie bleibt Olauda ohne Werbung kostenlos?",
@@ -353,6 +344,10 @@
         {
           "q": "Wer sieht meinen echten Namen, meine E-Mail oder abgehakte Aufgaben?",
           "a": "Niemand in deiner Klasse. Alle Gruppenmitglieder tragen generierte Zwei-Wort-Pseudonyme wie „quiet-falcon“, und deine Häkchen, Pins und archivierten Aufgaben gehören nur zu deinem Konto. Ein Konto setzt ein Mindestalter von 16 Jahren voraus; Export als ZIP und Löschung gehen jederzeit selbst."
+        },
+        {
+          "q": "Was passiert mit meinen Inhalten bei den KI-Funktionen?",
+          "a": "Für eine KI-Funktion geht nur der Inhalt, den sie braucht – etwa das Foto eines Stundenplans – an einen KI-Dienstleister, der ihn ausschließlich im Auftrag von Olauda verarbeitet. Dein Name, deine E-Mail-Adresse und deine IP-Adresse gehen nicht mit. Die Verarbeitung kann auch außerhalb der EU stattfinden; Anbieter und Einzelheiten nennt die Datenschutzerklärung."
         },
         {
           "q": "Kann einfach jede Person den Stundenplan verstellen oder Notizen löschen?",
@@ -369,7 +364,7 @@
   "features": {
     "eyebrow": "Funktionsübersicht",
     "title": "Alles darauf ausgerichtet, wie Schule wirklich läuft.",
-    "lede": "Acht klar getrennte Bereiche für echte Klassen, Kurse und Schulwochen – ohne generisches Beiwerk.",
+    "lede": "Neun klar getrennte Bereiche für echte Klassen, Kurse und Schulwochen – ohne generisches Beiwerk.",
     "index_label": "Bereiche",
     "chapters": {
       "home": {
@@ -487,7 +482,7 @@
         "items": [
           {
             "title": "Standard- & Abiturgruppen",
-            "detail": "Unterstützt Klassen 1–10 mit Pflicht- und Wahlfächern genauso wie Oberstufen mit GK, LK, ZK und optionalem Dalton-Modus."
+            "detail": "Unterstützt Klassen mit Pflicht- und Wahlfächern genauso wie Oberstufen mit GK, LK, ZK und optionalem Dalton-Modus."
           },
           {
             "title": "Kurswahl direkt im Plan",
@@ -521,8 +516,31 @@
             "detail": "Wichtige Gruppenhinweise erscheinen als einzelnes wegklickbares Banner und wandern nach dem Lesen ins Menü."
           },
           {
-            "title": "Für Handy und Desktop gebaut",
-            "detail": "Responsive Web-App mit hellem, dunklem und System-Design sowie nativen iOS- und Android-Builds über Capacitor."
+            "title": "Im Browser, für iOS und Android",
+            "detail": "Ein Konto, überall dasselbe Olauda: als Web-App und als App für iOS und Android, mit hellem, dunklem und System-Design."
+          }
+        ]
+      },
+      "ai": {
+        "label": "KI im Alltag",
+        "title": "Eingebaute KI für die lästigen Teile von Schule.",
+        "body": "Für alle in der Gruppe da – ohne Einrichtung und ohne eigenes Konto bei einem KI-Anbieter.",
+        "items": [
+          {
+            "title": "Stundenplan per Foto",
+            "detail": "Ein Foto des Stundenplans genügt: Olauda erkennt Fächer, Kurse, Zeiten und Pausen und lädt alles zum Prüfen in den Editor."
+          },
+          {
+            "title": "Notizen aus Tafelbildern",
+            "detail": "Aus Fotos von Tafel, Heft, Arbeitsblättern oder Folien schreibt Olauda Titel, Thema und Text der Notiz vor – passend zu den Themen, die es im Kurs schon gibt."
+          },
+          {
+            "title": "Lösungswege zum Nachvollziehen",
+            "detail": "Enthält ein Auftrag alles Nötige, erstellt Olauda auf Wunsch einen Lösungsvorschlag in der Länge deiner Wahl, sichtbar für die ganze Gruppe. Für Prüfungen gibt es keine Lösungen."
+          },
+          {
+            "title": "Erkennt doppelte Aufgaben",
+            "detail": "Steht dieselbe Aufgabe schon drin, nur anders formuliert oder mit leicht anderem Datum, weist Olauda vor dem Speichern darauf hin."
           }
         ]
       },
@@ -570,6 +588,14 @@
           {
             "title": "DSGVO-Export & Selbstlöschung",
             "detail": "Lade jederzeit ein maschinenlesbares ZIP-Archiv deiner Daten herunter oder lösche dein Konto endgültig selbst."
+          },
+          {
+            "title": "Geprüfte Uploads",
+            "detail": "Hochgeladene Bilder und Dateien werden vor dem Speichern automatisch geprüft, damit Unangemessenes gar nicht erst in der Gruppe landet."
+          },
+          {
+            "title": "Inhalte melden",
+            "detail": "Wer eine unpassende Aufgabe oder Notiz entdeckt, meldet sie direkt aus ihrem Menü an das Olauda-Team."
           }
         ]
       }
@@ -621,11 +647,6 @@
     "lede": "Fragen aus deiner Klasse, Wünsche für neue Funktionen oder ein Fehler im Stundenplan – meld dich jederzeit.",
     "email_label": "Direkt per E-Mail",
     "channels": {
-      "discord": {
-        "title": "Discord-Community",
-        "body": "Neuigkeiten verfolgen, kurze Fragen stellen und Rückmeldungen mit anderen Klassen teilen.",
-        "link": "Discord öffnen"
-      },
       "status": {
         "title": "Systemstatus",
         "body": "Aktuelle Erreichbarkeit und Störungsberichte für Web-App, Anmeldung und API prüfen.",
@@ -633,7 +654,7 @@
       },
       "bugs": {
         "title": "Fehler & Feedback",
-        "body": "Schreib kurz dazu, welches Gerät oder welchen Browser du nutzt und was passiert ist – per E-Mail oder im Discord."
+        "body": "Schreib in deiner E-Mail kurz dazu, welches Gerät oder welchen Browser du nutzt und was passiert ist."
       }
     }
   },
@@ -652,12 +673,19 @@
     "link": "Datenschutz",
     "dismiss": "Verstanden"
   },
+  "stores": {
+    "app-store": {
+      "badge": "Laden im App Store"
+    },
+    "google-play": {
+      "badge": "Jetzt bei Google Play"
+    }
+  },
   "footer": {
     "tagline": "Stundenplan, Aufgaben und Notizen nach deinen Kursen sortiert – statt im Gruppenchat vergraben.",
     "product": "Produkt",
     "status": "Status",
     "ai_assistants": "KI-Assistenten",
-    "community": "Community",
     "legal": "Rechtliches",
     "imprint": "Impressum",
     "privacy": "Datenschutz",

@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO agent_clients (id, name, redirect_uris)\n               SELECT $1, $2, $3\n               WHERE (SELECT count(*) FROM (\n                          SELECT 1 FROM agent_clients c\n                          WHERE NOT EXISTS (SELECT 1 FROM agent_grants g WHERE g.client_id = c.id)\n                          LIMIT $4\n                      ) unconnected) < $4\n               RETURNING created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "agent_clients",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "TextArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f3aa7b37a9e17dcadb02be3202552151829763bdd42cf84a18af8a761aa68346"
+}

@@ -13,6 +13,7 @@ import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import type { Attachment, Task, TaskMenuAction } from '@/modules/tasks/types';
 
+import TaskFileInfoModal from '@/modules/tasks/components/TaskFileInfoModal.vue';
 import TaskFileMenu from '@/modules/tasks/components/TaskFileMenu.vue';
 import TaskDescription from '@/modules/tasks/components/TaskDescription.vue';
 import TaskFileGrid from '@/modules/tasks/components/TaskFileGrid.vue';
@@ -59,7 +60,9 @@ const {
   isPinned,
   isInArchive,
   fileMenu,
+  infoFile,
   closeFileMenu,
+  openFileInfo,
   triggerFileUpload,
   triggerFileDrop,
   triggerFileDelete,
@@ -367,8 +370,16 @@ onMounted(() => {
           : false
       "
       @upload="triggerFileUpload"
+      @info="openFileInfo"
       @delete="triggerFileDelete"
       @cancel="closeFileMenu"
+    />
+
+    <TaskFileInfoModal
+      :open="!!infoFile"
+      :file="infoFile"
+      :is-super-admin="user?.role === 'superadmin'"
+      @cancel="infoFile = null"
     />
   </div>
 </template>

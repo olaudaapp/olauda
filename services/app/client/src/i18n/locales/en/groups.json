@@ -17,7 +17,7 @@
   "fields": {
     "name": {
       "label": "Group Name",
-      "placeholder": "Class 9b"
+      "placeholder": "Class 10b"
     },
     "picture": {
       "label": "Group Picture",
@@ -101,7 +101,7 @@
         "regular": {
           "label": "Standard group",
           "value": "Standard",
-          "description": "Grades 1–10, simple subjects and schedule for a single class"
+          "description": "Simple subjects and schedule for a single class that shares its lessons"
         },
         "abitur": {
           "label": "Abitur group",
@@ -236,8 +236,7 @@
     },
     "categories": {
       "general": "Group Settings",
-      "content": "Tasks and Notes",
-      "info": "Information",
+      "content": "Content",
       "moderation": "Moderation"
     },
     "options": {
@@ -264,15 +263,11 @@
       },
       "create_items": {
         "label": "Create Tasks",
-        "description": "Add new tasks"
+        "description": "Add new tasks and attach files"
       },
       "create_notes": {
         "label": "Create Notes",
-        "description": "Add new notes"
-      },
-      "attach_files": {
-        "label": "Add Files",
-        "description": "Upload files and attach them to tasks and notes"
+        "description": "Add new notes and attach files"
       },
       "manage_notes": {
         "label": "Remarks",
@@ -295,8 +290,8 @@
         "description": "Mute and unmute members"
       },
       "edit_other_content": {
-        "label": "Edit Others’ Content",
-        "description": "Edit tasks and notes created by other members"
+        "label": "Edit Others’ Tasks",
+        "description": "Edit tasks created by other members"
       },
       "delete_other_content": {
         "label": "Delete Others’ Content",

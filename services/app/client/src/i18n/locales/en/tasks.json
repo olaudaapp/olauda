@@ -43,8 +43,8 @@
     },
     "all_types": "All types",
     "all_subjects": "All subjects",
-    "archive": "Archive",
-    "hide_completed": "Hide Completed"
+    "all_courses": "All Courses",
+    "archive": "Archive"
   },
   "fields": {
     "title": "Title",
@@ -96,6 +96,7 @@
     "created": "Created",
     "edited": "Last Edited",
     "created_by": "Created By",
+    "edited_by": "Edited By",
     "not_edited": "Not edited"
   },
   "report": {
@@ -118,6 +119,11 @@
     "uploading": "Uploading files",
     "preview_unavailable": "No preview available",
     "converting": "The preview is being prepared",
+    "info": {
+      "title": "File Info",
+      "uploaded": "Uploaded",
+      "uploaded_by": "Uploaded By"
+    },
     "page": "Page {page}",
     "pages_omitted": "Only the first page is shown. Download the file to see the rest. | Only the first {count} pages are shown. Download the file to see the rest."
   },
@@ -164,7 +170,7 @@
       },
       {
         "title": "Completed Tasks",
-        "description": "Check off what you’ve done. Your progress is saved to your account. Turn on <strong>Hide Completed</strong> to see only what’s left."
+        "description": "Check off what you’ve done. Your progress is saved to your account."
       },
       {
         "title": "Personalized Courses",

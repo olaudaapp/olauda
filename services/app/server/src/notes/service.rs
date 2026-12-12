@@ -251,8 +251,13 @@ impl NotesService {
         .await?
         .ok_or_else(|| AppError::not_found("Note not found."))?;
 
-        let note_attachments =
-            attachments::of_note(&mut *self.db.acquire().await?, &self.cloudinary, row.id).await?;
+        let note_attachments = attachments::of_note(
+            &mut *self.db.acquire().await?,
+            &self.cloudinary,
+            row.id,
+            include_creator_email,
+        )
+        .await?;
         Ok(row.into_dto(note_attachments, include_creator_email))
     }
 
@@ -301,9 +306,6 @@ impl NotesService {
         let content = parse_content(dto.content.as_deref().unwrap_or(""))?;
 
         let attachment_ids = dto.attachment_ids.as_slice();
-        if !attachment_ids.is_empty() && !actor.can_attach_files {
-            return Err(AppError::forbidden("Insufficient permissions."));
-        }
         // Every attachment of a new note is the creator's own. Superadmins are
         // exempt from per-note attachment caps.
         if !actor.is_superadmin {
@@ -387,7 +389,7 @@ impl NotesService {
         .await?
         .ok_or_else(|| AppError::not_found("Note not found."))?;
 
-        if !actor.may_edit(creator) {
+        if !actor.may_edit_note(creator) {
             return Err(AppError::forbidden("Not allowed to edit this note."));
         }
 
@@ -528,7 +530,7 @@ impl NotesService {
         .execute(&mut *tx)
         .await?;
 
-        let attachment = attachments::of_note(&mut tx, &self.cloudinary, note_id)
+        let attachment = attachments::of_note(&mut tx, &self.cloudinary, note_id, is_superadmin)
             .await?
             .into_iter()
             .find(|attachment| attachment.id == attachment_id)

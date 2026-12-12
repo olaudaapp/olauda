@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { MenuRef } from '@/common/types';
-import { Upload, Trash2 } from '@lucide/vue';
+import { Info, Upload, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
 
@@ -15,7 +15,7 @@ const props = defineProps<{
   canDelete: boolean;
 }>();
 
-const emit = defineEmits(['cancel', 'upload', 'delete']);
+const emit = defineEmits(['cancel', 'upload', 'info', 'delete']);
 
 const menuRef = ref<HTMLElement | null>(null);
 function bindMenu(el: unknown) {
@@ -71,6 +71,14 @@ const contextMenuStyles = computed(() => ({
       <BaseMenuButton v-if="canUpload" :icon="Upload" @click="emit('upload')">
         {{ t('tasks.actions.add_files') }}
       </BaseMenuButton>
+
+      <BaseMenuDivider v-if="canUpload" />
+
+      <BaseMenuButton :icon="Info" @click="emit('info')">
+        {{ t('tasks.actions.info') }}
+      </BaseMenuButton>
+
+      <BaseMenuDivider v-if="canDelete" />
 
       <BaseMenuButton
         v-if="canDelete"

@@ -15,6 +15,7 @@ import {
   lessonSubjectId,
   lessonSubjectName,
 } from '@/modules/schedule/utils/lesson';
+import { lessonNotePrefill } from '@/modules/schedule/utils/lessonPrefill';
 
 const props = defineProps<{
   lesson: Lesson;
@@ -56,15 +57,9 @@ const hasEarlierNotes = computed(
 );
 
 function addNote() {
-  if (!subjectId.value) return;
-  noteFormModal.openNew(groupId, {
-    local: true,
-    prefill: {
-      subjectId: subjectId.value,
-      courseId: lessonCourseId(props.lesson) ?? undefined,
-      lesson: { lessonId: scheduledId.value, date: props.date },
-    },
-  });
+  const prefill = lessonNotePrefill(props.lesson, props.date);
+  if (!prefill) return;
+  noteFormModal.openNew(groupId, { local: true, prefill });
 }
 </script>
 

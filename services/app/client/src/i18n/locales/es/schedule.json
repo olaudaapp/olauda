@@ -49,9 +49,9 @@
     "title": "Cambios de horario",
     "empty": "Sin cambios de horario",
     "form": {
-      "title": "Cambiar clase",
-      "summary": "Cambiando {subject} en el salón {room} el {day}",
-      "summary_no_room": "Cambiando {subject} el {day}"
+      "title": "Cambio de horario",
+      "summary": "Para {subject} en el salón {room} el {day}",
+      "summary_no_room": "Para {subject} el {day}"
     },
     "fields": {
       "cancelled": "Cancelada",
@@ -75,6 +75,19 @@
     "confirm_delete": {
       "title": "¿Eliminar cambio de horario?",
       "description": "La clase vuelve a mostrarse según lo previsto originalmente."
+    }
+  },
+  "calendar_feed": {
+    "title": "Suscripción de calendario",
+    "description": "Agrega tus clases a tu app de calendario, con los cambios de horario y las vacaciones. El calendario se actualiza solo.",
+    "privacy": "Cualquier persona con el enlace puede ver tu horario. Restablécelo si alguien no debería tenerlo.",
+    "confirm_reset": {
+      "title": "¿Restablecer enlace?",
+      "description": "Los calendarios suscritos con el enlace actual dejan de actualizarse."
+    },
+    "confirm_delete": {
+      "title": "¿Eliminar enlace?",
+      "description": "Los calendarios suscritos con este enlace dejan de actualizarse."
     }
   },
   "editor": {
@@ -123,7 +136,8 @@
     "next_week": "Semana siguiente",
     "today": "Hoy",
     "show_months": "Mostrar meses",
-    "change_lesson": "Cambiar clase",
+    "add_change": "Agregar cambio de horario",
+    "edit_change": "Editar cambio de horario",
     "add_task": "Agregar tarea",
     "add_note": "Agregar apunte",
     "back_to_schedule": "Volver al horario",
@@ -146,7 +160,12 @@
     "fewer_periods": "Una hora menos",
     "more_periods": "Una hora más",
     "import_image": "Importar desde imagen",
-    "toggle_time_display": "Cambiar visualización de tiempo"
+    "toggle_time_display": "Cambiar visualización de tiempo",
+    "create_calendar_link": "Crear enlace",
+    "add_to_calendar": "Agregar al calendario",
+    "add_to_google_calendar": "Agregar a Google Calendar",
+    "reset_calendar_link": "Restablecer enlace",
+    "delete_calendar_link": "Eliminar enlace"
   },
   "errors": {
     "load": "No se pudo cargar el horario.",
@@ -158,7 +177,11 @@
     "import_image": "No se pudo leer el horario de la imagen.",
     "import_unsupported": "Selecciona una imagen del horario.",
     "import_unavailable": "La importación desde una imagen no está disponible en este momento.",
-    "import_rate_limited": "Alcanzaste el límite de importaciones de horario. Inténtalo más tarde."
+    "import_rate_limited": "Alcanzaste el límite de importaciones de horario. Inténtalo más tarde.",
+    "load_calendar_link": "No se pudo cargar el enlace del calendario.",
+    "create_calendar_link": "No se pudo crear el enlace del calendario.",
+    "reset_calendar_link": "No se pudo restablecer el enlace del calendario.",
+    "delete_calendar_link": "No se pudo eliminar el enlace del calendario."
   },
   "import": {
     "reading": "Leyendo horario de la imagen",

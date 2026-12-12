@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight } from '@lucide/vue';
-import { CONTACT_EMAIL, DISCORD_URL, STATUS_URL } from '~/utils/site';
+import { CONTACT_EMAIL, STATUS_URL } from '~/utils/site';
 
 const { t } = useI18n();
 
@@ -9,8 +9,7 @@ useSeoMetaWithI18n({
   description: () => t('pages.contact.description'),
 });
 
-const channels: { key: 'discord' | 'status' | 'bugs'; href?: string }[] = [
-  { key: 'discord', href: DISCORD_URL },
+const channels: { key: 'status' | 'bugs'; href?: string }[] = [
   { key: 'status', href: STATUS_URL },
   { key: 'bugs' },
 ];
@@ -36,7 +35,7 @@ const channels: { key: 'discord' | 'status' | 'bugs'; href?: string }[] = [
       </a>
     </div>
 
-    <ul class="mt-6 grid gap-4 md:grid-cols-3">
+    <ul class="mt-6 grid gap-4 md:grid-cols-2">
       <li
         v-for="channel in channels"
         :key="channel.key"

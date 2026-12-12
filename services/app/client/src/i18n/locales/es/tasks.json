@@ -43,8 +43,8 @@
     },
     "all_types": "Todos los tipos",
     "all_subjects": "Todas las materias",
-    "archive": "Archivo",
-    "hide_completed": "Ocultar completadas"
+    "all_courses": "Todos los cursos",
+    "archive": "Archivo"
   },
   "fields": {
     "title": "Título",
@@ -96,6 +96,7 @@
     "created": "Creada",
     "edited": "Última edición",
     "created_by": "Creada por",
+    "edited_by": "Editada por",
     "not_edited": "Sin editar"
   },
   "report": {
@@ -118,6 +119,11 @@
     "uploading": "Subiendo archivos",
     "preview_unavailable": "Vista previa no disponible",
     "converting": "Preparando la vista previa",
+    "info": {
+      "title": "Información del archivo",
+      "uploaded": "Subido",
+      "uploaded_by": "Subido por"
+    },
     "page": "Página {page}",
     "pages_omitted": "Solo se muestra la primera página. Descarga el archivo para ver el resto. | Solo se muestran las primeras {count} páginas. Descarga el archivo para ver el resto."
   },
@@ -164,7 +170,7 @@
       },
       {
         "title": "Tareas completadas",
-        "description": "Marca como completado lo que ya hiciste. Tu progreso se guarda en tu cuenta. Activa <strong>Ocultar completadas</strong> para ver solo lo pendiente."
+        "description": "Marca como completado lo que ya hiciste. Tu progreso se guarda en tu cuenta."
       },
       {
         "title": "Cursos personalizados",

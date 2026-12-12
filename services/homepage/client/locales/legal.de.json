@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com, die App unter app.olauda.com und die Apps für iOS und Android. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 10. Dezember 2026"
+            "Stand: 12. Dezember 2026"
           ]
         },
         {
@@ -90,6 +90,7 @@
             "Wird eine Aufgabe angelegt, gehen Fach, Kurs, Titel und Beschreibung zusammen mit denselben Angaben der in Frage kommenden Aufgaben der Gruppe an Gemini, um doppelt eingetragene Aufgaben zu erkennen.",
             "Wird eine Aufgabe angelegt oder geändert, gehen Fach, Kurs, Art, Titel, Beschreibung, Notiz, die Namen der Anhänge und die angehängten Bilder und Dateien an Gemini, um festzustellen, ob sich die Aufgabe automatisch lösen lässt.",
             "Auf Wunsch eines Gruppenmitglieds erstellt Gemini aus diesen Angaben eine Lösung für die Aufgabe. Die Lösung wird mit der Aufgabe gespeichert und ist für alle Mitglieder der Gruppe sichtbar.",
+            "Wer eine Notiz anlegt, kann sie sich aus hochgeladenen Bildern, PDFs und Word-, PowerPoint- oder Excel-Dateien vorschreiben lassen. Dafür gehen diese Dateien zusammen mit den Fächern der Gruppe und den bisherigen Themen ihrer Notizen an Gemini, das daraus Titel, Fach, Thema und Text der Notiz vorschlägt. Gespeichert wird die Notiz erst, wenn das Mitglied sie anlegt.",
             "Beim Schreiben einer Ankündigung geht der Entwurf an Gemini, um vorzuschlagen, sie als wichtig zu markieren oder als Stundenplanänderung einzutragen.",
             "Wer den Stundenplan einer Gruppe verwaltet, kann ein Foto des Stundenplans hochladen; Gemini liest daraus die Stunden aus."
           ],

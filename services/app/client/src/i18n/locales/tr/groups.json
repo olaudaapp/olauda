@@ -17,7 +17,7 @@
   "fields": {
     "name": {
       "label": "Grup adı",
-      "placeholder": "9b sınıfı"
+      "placeholder": "11-B sınıfı"
     },
     "picture": {
       "label": "Grup resmi",
@@ -101,7 +101,7 @@
         "regular": {
           "label": "Standart grup",
           "value": "Standart",
-          "description": "1–10. sınıflar, tek bir sınıf için sade dersler ve ders programı"
+          "description": "Birlikte ders gören tek bir sınıf için sade dersler ve ders programı"
         },
         "abitur": {
           "label": "Abitur grubu",
@@ -236,8 +236,7 @@
     },
     "categories": {
       "general": "Grup ayarları",
-      "content": "Görevler ve notlar",
-      "info": "Bilgiler",
+      "content": "İçerik",
       "moderation": "Moderasyon"
     },
     "options": {
@@ -264,15 +263,11 @@
       },
       "create_items": {
         "label": "Görev oluştur",
-        "description": "Yeni görevler ekleme"
+        "description": "Yeni görevler oluşturma ve dosya ekleme"
       },
       "create_notes": {
         "label": "Not oluştur",
-        "description": "Yeni notlar ekleme"
-      },
-      "attach_files": {
-        "label": "Dosya ekle",
-        "description": "Dosya yükleme ve bunları görevlere ve notlara ekleme"
+        "description": "Yeni notlar oluşturma ve dosya ekleme"
       },
       "manage_notes": {
         "label": "Ek açıklamalar",
@@ -295,8 +290,8 @@
         "description": "Üyeleri sessize alma ve sessize almayı kaldırma"
       },
       "edit_other_content": {
-        "label": "Başkalarının içeriğini düzenle",
-        "description": "Diğer üyelerin oluşturduğu görevleri ve notları düzenleme"
+        "label": "Başkalarının görevlerini düzenle",
+        "description": "Diğer üyelerin oluşturduğu görevleri düzenleme"
       },
       "delete_other_content": {
         "label": "Başkalarının içeriğini sil",

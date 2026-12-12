@@ -260,6 +260,15 @@ impl TenantContext {
         }
     }
 
+    pub fn require_any(&self, permissions: &[Permission]) -> AppResult<()> {
+        self.ensure_not_muted()?;
+        if permissions.iter().any(|&p| self.can(p)) {
+            Ok(())
+        } else {
+            Err(AppError::forbidden("Insufficient permissions."))
+        }
+    }
+
     /// For changes that need no permission, such as editing one's own task.
     pub fn ensure_not_muted(&self) -> AppResult<()> {
         match self.standing() {

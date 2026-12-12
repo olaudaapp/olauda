@@ -4,9 +4,14 @@ import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useNow } from '@vueuse/core';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useScheduleLesson } from '@/modules/schedule/composables/useScheduleLesson';
+import {
+  lessonNotePrefill,
+  lessonTaskPrefill,
+} from '@/modules/schedule/utils/lessonPrefill';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
@@ -123,6 +128,23 @@ watch(
 onMounted(() => {
   window.scrollTo({ top: 0, behavior: 'instant' });
 });
+
+useGroupCreateContext({
+  task: () => {
+    const shown = lesson.value;
+    const shownDate = lessonDate.value;
+    if (!shown || !shownDate) return {};
+    const defaults = lessonTaskPrefill(shown, shownDate);
+    return defaults ? { ...defaults, onScreen: true } : {};
+  },
+  note: () => {
+    const shown = lesson.value;
+    const shownDate = lessonDate.value;
+    if (!shown || !shownDate) return {};
+    const prefill = lessonNotePrefill(shown, shownDate);
+    return prefill ? { prefill, onScreen: true } : {};
+  },
+});
 </script>
 
 <template>
@@ -135,7 +157,11 @@ onMounted(() => {
             :disabled="!changesLoaded"
             @click="isChanging = true"
           >
-            {{ t('schedule.actions.change_lesson') }}
+            {{
+              existingChange
+                ? t('schedule.actions.edit_change')
+                : t('schedule.actions.add_change')
+            }}
           </BaseButton>
         </template>
       </BaseDetailHeader>

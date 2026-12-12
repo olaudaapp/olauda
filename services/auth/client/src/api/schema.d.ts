@@ -2826,6 +2826,15 @@ export interface operations {
                     "application/json": components["schemas"]["RegistrationErrorDto"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description The request failed */
             default: {
                 headers: {

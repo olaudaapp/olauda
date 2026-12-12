@@ -12,7 +12,7 @@ use crate::{
         extractors::AuthUser,
         tokens::{AGENT_CLIENT_PREFIX, AGENT_WRITE_SCOPE},
     },
-    error::{AppError, AppResult},
+    error::{AppError, AppResult, ErrorBody, ErrorCode, too_many_requests},
     oidc::{
         browser_session::{self, BrowserSession},
         error::no_store,
@@ -31,6 +31,9 @@ use axum_extra::extract::CookieJar;
 use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
+
+/// The cleanup that removes unconnected registrations runs hourly.
+const UNCONNECTED_REGISTRATIONS_RETRY_SECS: i64 = 3600;
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Path)]
@@ -56,6 +59,7 @@ pub struct AgentPath {
     responses(
         (status = 201, body = ClientRegistrationResponse),
         (status = 400, body = RegistrationErrorDto),
+        (status = 429, body = ErrorBody),
     ),
 )]
 pub async fn register_client(
@@ -78,7 +82,13 @@ pub async fn register_client(
         }
     };
 
-    let registered = AgentService::from_state(&state).register(&valid).await?;
+    let Some(registered) = AgentService::from_state(&state).register(&valid).await? else {
+        return Ok(too_many_requests(
+            "Too many assistants are waiting to be connected. Please try again later.".into(),
+            ErrorCode::RateLimited,
+            UNCONNECTED_REGISTRATIONS_RETRY_SECS,
+        ));
+    };
 
     let mut response = (
         StatusCode::CREATED,

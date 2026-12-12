@@ -2,18 +2,30 @@ use crate::{auth::token::IssuedTokens, common::tokens::ACCESS_TOKEN_TTL};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
+use validator::Validate;
 
 /// An authorization request (RFC 6749 section 4.1.1, RFC 7636, OIDC Core
 /// section 3.1.2.1).
-#[derive(Debug, Deserialize, IntoParams)]
+///
+/// The request is stored until the user signed in, so the values the client
+/// chooses are bounded: no request can make the server store more than a few
+/// kilobytes. Clients send random values far shorter than these bounds, and
+/// the scopes this server knows fit many times over.
+#[derive(Debug, Deserialize, IntoParams, Validate)]
 #[into_params(parameter_in = Query)]
 pub struct AuthorizeQuery {
     pub response_type: Option<String>,
     pub client_id: String,
     pub redirect_uri: String,
     #[serde(default)]
+    #[param(max_length = 256)]
+    #[validate(length(max = 256))]
     pub scope: String,
+    #[param(max_length = 512)]
+    #[validate(length(max = 512))]
     pub state: Option<String>,
+    #[param(max_length = 512)]
+    #[validate(length(max = 512))]
     pub nonce: Option<String>,
     pub code_challenge: Option<String>,
     pub code_challenge_method: Option<String>,

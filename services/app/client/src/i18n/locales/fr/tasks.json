@@ -43,8 +43,8 @@
     },
     "all_types": "Tous les types",
     "all_subjects": "Toutes les matières",
-    "archive": "Archives",
-    "hide_completed": "Masquer les tâches terminées"
+    "all_courses": "Tous les cours",
+    "archive": "Archives"
   },
   "fields": {
     "title": "Titre",
@@ -96,6 +96,7 @@
     "created": "Créée",
     "edited": "Dernière modification",
     "created_by": "Créée par",
+    "edited_by": "Modifiée par",
     "not_edited": "Non modifiée"
   },
   "report": {
@@ -118,6 +119,11 @@
     "uploading": "Importation des fichiers",
     "preview_unavailable": "Aucun aperçu disponible",
     "converting": "L’aperçu est en cours de préparation",
+    "info": {
+      "title": "Infos sur le fichier",
+      "uploaded": "Importé",
+      "uploaded_by": "Importé par"
+    },
     "page": "Page {page}",
     "pages_omitted": "Seule la première page est affichée. Télécharge le fichier pour voir la suite. | Seules les {count} premières pages sont affichées. Télécharge le fichier pour voir la suite."
   },
@@ -164,7 +170,7 @@
       },
       {
         "title": "Tâches terminées",
-        "description": "Coche ce que tu as fini. Ta progression est enregistrée dans ton compte. Active <strong>Masquer les tâches terminées</strong> pour ne voir que ce qu’il reste à faire."
+        "description": "Coche ce que tu as fini. Ta progression est enregistrée dans ton compte."
       },
       {
         "title": "Cours personnalisés",

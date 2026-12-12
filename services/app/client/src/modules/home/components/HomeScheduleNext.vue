@@ -7,7 +7,7 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
-import { useScheduleLessonChange } from '@/modules/schedule/composables/useScheduleLessonChange';
+import { useScheduleLessonMenu } from '@/modules/schedule/composables/useScheduleLessonMenu';
 import { useHolidayLabel } from '@/modules/schedule/composables/useHolidayLabel';
 import { lessonsSlotRange } from '@/modules/schedule/utils/lesson';
 import { lessonRowsOf } from '@/modules/schedule/utils/layout';
@@ -20,6 +20,7 @@ import type { Lesson } from '@/modules/schedule/types';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
 import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayBlock.vue';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
+import ScheduleLessonMenu from '@/modules/schedule/components/ScheduleLessonMenu.vue';
 
 const props = defineProps<{
   schedule: ReturnType<typeof useSchedule>;
@@ -45,7 +46,6 @@ const {
   defaultPage,
   dateOfPage,
   holidayOf,
-  substitutionsLoadedFor,
   getDisplayName,
 } = props.schedule;
 
@@ -135,24 +135,17 @@ const upcomingLessonPreview = computed(() => {
   };
 });
 
-// Held, the lesson opens its change form, as it does in the schedule.
-const canManageScheduleChanges = computed(() =>
-  checkPermission('manage_schedule_changes'),
-);
-
-const changingLesson = ref<Lesson | null>(null);
+// Held, the lesson opens its menu, as it does in the schedule.
 const {
-  weekStart: changingWeekStart,
-  scheduledLesson: changingScheduledLesson,
-  scheduledDayHeading: changingDayHeading,
-  existingChange: changingExistingChange,
-} = useScheduleLessonChange(props.schedule, changingLesson, upcomingWeek);
-
-/** As in the schedule, only once the week's changes are known. */
-function changeLesson(lesson: Lesson) {
-  if (!substitutionsLoadedFor(upcomingWeek.value)) return;
-  changingLesson.value = lesson;
-}
+  hasLessonMenu,
+  openLessonMenu,
+  closeLessonMenu,
+  onLessonMenuAction,
+  menuProps: lessonMenuProps,
+  canManageScheduleChanges,
+  changeProps: lessonChangeProps,
+  closeChange,
+} = useScheduleLessonMenu(props.schedule);
 
 const hasLessons = computed(() => lessons.value.length > 0);
 const canEditScheduleConfig = computed(() => checkPermission('edit_schedule'));
@@ -223,9 +216,11 @@ const isVisible = computed(
           :group="upcomingLessonPreview.group.lessons"
           :get-display-name="getDisplayName"
           :lesson-route="lessonRoute"
-          :has-context-menu="canManageScheduleChanges"
+          :has-context-menu="hasLessonMenu"
           :style="upcomingLessonPreview.style"
-          @contextmenu-lesson="changeLesson"
+          @contextmenu-lesson="
+            (lesson, event) => openLessonMenu(lesson, upcomingWeek, event)
+          "
         />
       </div>
 
@@ -263,14 +258,17 @@ const isVisible = computed(
       </BaseEmptyState>
     </div>
 
+    <ScheduleLessonMenu
+      v-bind="lessonMenuProps"
+      @action="onLessonMenuAction"
+      @close="closeLessonMenu"
+    />
+
     <ScheduleChangeModal
       v-if="canManageScheduleChanges"
-      :lesson="changingScheduledLesson"
-      :change="changingExistingChange"
-      :week-start="changingWeekStart"
-      :day-label="changingDayHeading"
-      @close="changingLesson = null"
-      @saved="changingLesson = null"
+      v-bind="lessonChangeProps"
+      @close="closeChange"
+      @saved="closeChange"
     />
   </div>
 </template>

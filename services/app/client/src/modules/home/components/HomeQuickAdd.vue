@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { FileUp } from '@lucide/vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -9,8 +8,7 @@ import { useNotePermissions } from '@/modules/notes/composables/useNotePermissio
 const { t } = useI18n();
 const groupId = useGroupPageId();
 
-const { canCreate, canAttachFiles } = useNotePermissions(groupId);
-const canUploadNotes = computed(() => canCreate.value && canAttachFiles.value);
+const { canCreate: canUploadNotes } = useNotePermissions(groupId);
 
 const { busy, uploadNotes } = useNoteDraft(groupId);
 </script>
@@ -24,7 +22,7 @@ const { busy, uploadNotes } = useNoteDraft(groupId);
       :icon="FileUp"
       :loading="busy"
       :disabled="busy"
-      @click="uploadNotes"
+      @click="uploadNotes()"
     >
       {{ t('notes.actions.upload_notes') }}
     </BaseButton>

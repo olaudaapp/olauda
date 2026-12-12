@@ -32,6 +32,7 @@ use chrono::Utc;
 use serde::Deserialize;
 use url::Url;
 use uuid::Uuid;
+use validator::Validate;
 
 /// Where the auth client asks the user to sign in for a parked request.
 const LOGIN_PAGE: &str = "/login";
@@ -153,6 +154,12 @@ pub async fn authorize(
             "unknown_client",
         ));
     };
+
+    // The state may be what is too long, so the refusal does not repeat it.
+    if query.validate().is_err() {
+        let reply = Reply::new(&state.config.issuer, &query.redirect_uri, None);
+        return Ok(Redirect::to(&reply.error("invalid_request")));
+    }
 
     let reply = Reply::new(
         &state.config.issuer,

@@ -17,7 +17,7 @@
   "fields": {
     "name": {
       "label": "Nom du groupe",
-      "placeholder": "Classe 3e B"
+      "placeholder": "Classe de 1re B"
     },
     "picture": {
       "label": "Photo du groupe",
@@ -101,7 +101,7 @@
         "regular": {
           "label": "Groupe standard",
           "value": "Standard",
-          "description": "Classes 1–10, matières simples et emploi du temps pour une seule classe"
+          "description": "Matières simples et emploi du temps pour une seule classe qui suit les cours ensemble"
         },
         "abitur": {
           "label": "Groupe Abitur",
@@ -236,8 +236,7 @@
     },
     "categories": {
       "general": "Paramètres du groupe",
-      "content": "Tâches et notes",
-      "info": "Informations",
+      "content": "Contenu",
       "moderation": "Modération"
     },
     "options": {
@@ -264,15 +263,11 @@
       },
       "create_items": {
         "label": "Créer des tâches",
-        "description": "Ajouter de nouvelles tâches"
+        "description": "Ajouter de nouvelles tâches et joindre des fichiers"
       },
       "create_notes": {
         "label": "Créer des notes",
-        "description": "Ajouter de nouvelles notes"
-      },
-      "attach_files": {
-        "label": "Ajouter des fichiers",
-        "description": "Importer des fichiers et les joindre aux tâches et aux notes"
+        "description": "Ajouter de nouvelles notes et joindre des fichiers"
       },
       "manage_notes": {
         "label": "Remarques",
@@ -295,8 +290,8 @@
         "description": "Mettre des membres en sourdine et lever la mise en sourdine"
       },
       "edit_other_content": {
-        "label": "Modifier le contenu des autres",
-        "description": "Modifier les tâches et les notes créées par d’autres membres"
+        "label": "Modifier les tâches des autres",
+        "description": "Modifier les tâches créées par d’autres membres"
       },
       "delete_other_content": {
         "label": "Supprimer le contenu des autres",

@@ -2355,7 +2355,7 @@
         "tags": [
           "notes"
         ],
-        "summary": "Any member who may add files can add them to any note, so classmates\ncomplete each other's notes with their own photos of the board.",
+        "summary": "Any member who may create notes can add files to any note, so classmates\ncomplete each other's notes with their own photos of the board.",
         "operationId": "add_note_attachment",
         "parameters": [
           {
@@ -2590,6 +2590,99 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/schedule/calendar-feed": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "The member's calendar feed of the schedule, if they have one.",
+        "operationId": "get_calendar_feed",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "Gives the member a new link to their calendar feed; a link given before\nstops working.",
+        "operationId": "renew_calendar_feed",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "Ends the member's calendar feed; subscribed calendars stop updating.",
+        "operationId": "remove_calendar_feed",
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "default": {
             "description": "The request failed",
@@ -4513,6 +4606,48 @@
         }
       }
     },
+    "/calendar/{file}": {
+      "get": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "A member's schedule as an iCalendar file, fetched by calendar apps\nwithout signing in: the secret in the path is the credential.",
+        "operationId": "get_calendar_file",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "description": "The feed's secret followed by `.ics`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/stats": {
       "get": {
         "tags": [
@@ -6200,7 +6335,7 @@
         "tags": [
           "uploads"
         ],
-        "summary": "Stores a file for a task; it is attached by sending its id along with the\ntask or to the task's attachments.",
+        "summary": "Stores a file for a task or note; it is attached by sending its id along\nwith the task or note or to its attachments.",
         "operationId": "upload_attachment",
         "requestBody": {
           "content": {
@@ -7112,7 +7247,8 @@
           {
             "type": "object",
             "required": [
-              "id"
+              "id",
+              "createdAt"
             ],
             "properties": {
               "id": {
@@ -7126,6 +7262,24 @@
                 ],
                 "format": "uuid",
                 "description": "Recorded by the server; lets the uploader remove their file again from\na task they do not own."
+              },
+              "createdByName": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The uploader's pseudonym, the same in every group."
+              },
+              "createdByEmail": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Only for superadmins, who need it to follow up on reports."
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
               }
             }
           }
@@ -7249,6 +7403,19 @@
           "opens": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "CalendarFeedDto": {
+        "type": "object",
+        "description": "The member's calendar feed of the schedule.",
+        "properties": {
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address calendar apps subscribe to; none until the member asks\nfor one."
           }
         }
       },
@@ -8881,7 +9048,6 @@
           "edit_schedule",
           "create_items",
           "create_notes",
-          "attach_files",
           "manage_notes",
           "manage_schedule_changes",
           "manage_announcements",
@@ -8905,9 +9071,6 @@
             "$ref": "#/components/schemas/Role"
           },
           "create_notes": {
-            "$ref": "#/components/schemas/Role"
-          },
-          "attach_files": {
             "$ref": "#/components/schemas/Role"
           },
           "manage_notes": {
@@ -9066,7 +9229,8 @@
           "settings",
           "taskMarks",
           "courses",
-          "suggestions"
+          "suggestions",
+          "calendarFeed"
         ]
       },
       "GroupType": {
@@ -9597,6 +9761,7 @@
           "description",
           "attachments",
           "dueDate",
+          "editors",
           "editorNote",
           "canGenerateSolution",
           "createdAt",
@@ -9714,6 +9879,13 @@
             ],
             "description": "Only for superadmins, who need it to follow up on reports."
           },
+          "editors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemEditorDto"
+            },
+            "description": "Every member who has edited the task, latest edit first."
+          },
           "editorNote": {
             "type": "string"
           },
@@ -9733,6 +9905,40 @@
             "format": "date-time"
           },
           "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ItemEditorDto": {
+        "type": "object",
+        "required": [
+          "editedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "`None` once the editor deleted their account."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The editor's pseudonym, the same in every group."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Only for superadmins, who need it to follow up on reports."
+          },
+          "editedAt": {
             "type": "string",
             "format": "date-time"
           }
@@ -10538,7 +10744,6 @@
           "edit_schedule",
           "create_items",
           "create_notes",
-          "attach_files",
           "manage_notes",
           "manage_schedule_changes",
           "manage_announcements",
@@ -12352,7 +12557,6 @@
                 "edit_schedule",
                 "create_items",
                 "create_notes",
-                "attach_files",
                 "manage_notes",
                 "manage_schedule_changes",
                 "manage_announcements",

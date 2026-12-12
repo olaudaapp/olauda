@@ -7,7 +7,7 @@ use crate::{
         service::{AssetPurpose, claim},
         stored_file,
     },
-    common::cloudinary::Cloudinary,
+    common::{cloudinary::Cloudinary, name_generator::generate_user_name},
     error::{AppError, AppResult},
     items::{
         attachments::{AttachmentCount, AttachmentDto},
@@ -30,15 +30,19 @@ pub async fn of_notes(
     conn: &mut PgConnection,
     cloudinary: &Cloudinary,
     note_ids: &[Uuid],
+    include_creator_email: bool,
 ) -> AppResult<HashMap<Uuid, Vec<AttachmentDto>>> {
     if note_ids.is_empty() {
         return Ok(HashMap::new());
     }
 
     let rows = sqlx::query!(
-        r#"SELECT note_id, id, created_by, asset_id FROM note_attachments
-           WHERE note_id = ANY($1)
-           ORDER BY created_at, id"#,
+        r#"SELECT na.note_id, na.id, na.created_by, na.created_at, na.asset_id,
+                  u.email AS "creator_email?: String"
+           FROM note_attachments na
+           LEFT JOIN users u ON u.id = na.created_by
+           WHERE na.note_id = ANY($1)
+           ORDER BY na.created_at, na.id"#,
         note_ids
     )
     .fetch_all(&mut *conn)
@@ -55,6 +59,11 @@ pub async fn of_notes(
         by_note.entry(row.note_id).or_default().push(AttachmentDto {
             id: row.id,
             created_by: row.created_by,
+            created_by_name: row
+                .created_by
+                .map(|uid| generate_user_name(&uid.to_string())),
+            created_by_email: row.creator_email.filter(|_| include_creator_email),
+            created_at: row.created_at,
             file: file.to_dto(cloudinary),
         });
     }
@@ -66,11 +75,14 @@ pub async fn of_note(
     conn: &mut PgConnection,
     cloudinary: &Cloudinary,
     note_id: Uuid,
+    include_creator_email: bool,
 ) -> AppResult<Vec<AttachmentDto>> {
-    Ok(of_notes(conn, cloudinary, &[note_id])
-        .await?
-        .remove(&note_id)
-        .unwrap_or_default())
+    Ok(
+        of_notes(conn, cloudinary, &[note_id], include_creator_email)
+            .await?
+            .remove(&note_id)
+            .unwrap_or_default(),
+    )
 }
 
 /// The first file of each of `note_ids` that has one, which lists show as the
