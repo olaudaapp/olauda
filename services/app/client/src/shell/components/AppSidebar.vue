@@ -93,7 +93,7 @@ const { fadeMask, onScroll: handleScroll } = useScrollFade(sidebarScrollEl, {
 
 <template>
   <aside
-    class="sidebar sticky top-0 flex flex-col justify-between shrink-0 overflow-hidden h-dvh p-2.5 bg-surface border-r border-ghost-border z-(--z-header) sidebar-motion"
+    class="sidebar sticky top-0 flex flex-col justify-between shrink-0 overflow-hidden h-dvh p-2.5 pt-[max(--spacing(2.5),env(safe-area-inset-top))] bg-surface border-r border-ghost-border z-(--z-header) sidebar-motion"
     :class="isExpanded ? 'w-64' : 'w-[61px]'"
     :data-expanded="isExpanded || undefined"
   >

@@ -145,7 +145,7 @@ defineExpose({ groupButton: groupButtonRef });
 
 <template>
   <header
-    class="relative flex w-full justify-center items-center overflow-x-clip text-on-ghost font-display p-0 h-(--header-height) z-(--z-header)"
+    class="relative flex w-full justify-center items-center overflow-x-clip text-on-ghost font-display p-0 pt-[env(safe-area-inset-top,0px)] h-(--header-height) z-(--z-header)"
     :class="{ 'bg-canvas': !showsFade }"
   >
     <!-- Stays within the header, so it never covers the announcement bar
