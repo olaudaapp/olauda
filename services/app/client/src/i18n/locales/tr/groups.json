@@ -135,7 +135,7 @@
         "description": "Tüm Dalton ders saatleri ders programından kaldırılır ve Dalton artık tür olarak seçilemez. Mevcut Dalton görevleri ve Dalton dersleri korunur."
       }
     },
-    "danger_zone": "Grubu silmek kalıcıdır ve geri alınamaz. Tüm görevler, ders programı ve duyurular her üye için silinir."
+    "danger_zone": "Grubu silmek kalıcıdır ve geri alınamaz. Tüm görevler, ders programı ve duyurular her üye için silinecek."
   },
   "members": {
     "title": "Üyeler",
@@ -307,7 +307,7 @@
     "title": "Grubu sil",
     "warning": "“{name}” kalıcı olarak silinsin mi?",
     "affected": "Etkilenen: {members} · {tasks}",
-    "content": "Grubun tüm görevleri, sınavları, notları ve duyuruları silinir.",
+    "content": "Grubun tüm görevleri, sınavları, notları ve duyuruları silinecek.",
     "schedule": "Dersler, kurslar ve program değişiklikleri dahil ders programı kaldırılır.",
     "members": "Tüm üyeler gruba erişimini hemen kaybeder.",
     "invites": "Mevcut davet bağlantıları artık çalışmaz.",

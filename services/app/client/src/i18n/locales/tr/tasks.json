@@ -139,15 +139,15 @@
   },
   "confirm_delete": {
     "title": "Görev silinsin mi?",
-    "description": "Görev ve tüm dosyaları kalıcı olarak silinir."
+    "description": "Görev ve tüm dosyaları kalıcı olarak silinecek."
   },
   "confirm_delete_remark": {
     "title": "Ek açıklama silinsin mi?",
-    "description": "Ek açıklama kalıcı olarak silinir."
+    "description": "Ek açıklama kalıcı olarak silinecek."
   },
   "confirm_delete_file": {
     "title": "Dosya silinsin mi?",
-    "description": "Dosya kalıcı olarak silinir."
+    "description": "Dosya kalıcı olarak silinecek."
   },
   "help": {
     "title": "Görevler hakkında",
