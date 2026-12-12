@@ -25,7 +25,7 @@
     },
     "features": {
       "title": "Features — Olauda",
-      "description": "How Schedule, Tasks, Notes, course setup, search, and AI assistant access fit together for your class."
+      "description": "How Schedule, Tasks, Notes, course setup, search, built-in AI, and AI assistants fit together for your class."
     },
     "about": {
       "title": "About — Olauda",
@@ -299,14 +299,43 @@
           "meta": "2 attached files · 2 related course notes"
         }
       },
+      "security": {
+        "title": "Passkeys, 2FA & Google",
+        "body": "Sign in with a passkey, Google, or a password protected by two-factor authentication. Every session is listed and can be signed out on its own.",
+        "sessions_label": "Active Sessions",
+        "session_current": "This device",
+        "session_other": "Active 2 days ago",
+        "sign_out": "Sign Out"
+      }
+    },
+    "ai": {
+      "eyebrow": "05 · With AI",
+      "title": "Olauda takes the busywork off your hands.",
+      "lede": "Olauda reads photos, worksheets, and slides and turns them into finished entries—you take a quick look and save. No setup, for everyone in the group.",
+      "schedule": {
+        "title": "One photo, a finished timetable",
+        "body": "Snap your class’s timetable. Olauda picks out subjects, courses, times, and breaks and fills in the schedule for you.",
+        "photo": "timetable.jpg",
+        "lesson_1": "Biology LK",
+        "lesson_2": "Math GK",
+        "lesson_3": "Physics",
+        "result": "Taken from the photo"
+      },
+      "notes": {
+        "title": "From board photo to finished note",
+        "body": "Upload photos of the board, your notebook, or a worksheet. Olauda drafts the title, topic, and a clean summary—you just fill in the rest.",
+        "photo": "board.jpg",
+        "subject": "Physics",
+        "note_title": "Refraction & Snell’s Law",
+        "note_excerpt": "Angles of incidence and refraction and Snell’s law—with the prism example from class.",
+        "result": "Drafted as a note"
+      },
       "assistant": {
-        "title": "Connect your AI assistant, safely",
-        "safety_badge": "Read & consented write · Never deletes",
-        "body": "Plug Olauda into assistants such as Claude via MCP. Ask what’s due this week, look up a room change, or draft a task—under strict member permissions that can never delete anything.",
+        "title": "And if you like: your own AI assistant",
+        "safety_badge": "Never deletes",
+        "body": "Connect Olauda to assistants such as Claude and ask what’s due this week or where a lesson moved—with your own permissions. An assistant can never delete anything.",
         "prompt": "“What’s due before Friday?”",
-        "answer": "Biology Exam on Thursday Period 1–2 (2 notes attached), plus Math Worksheet p. 42 tomorrow in moved room B204.",
-        "security_title": "Passkeys, 2FA & Google",
-        "security_body": "Sign in with a passkey, Google, or a password protected by two-factor authentication and active session controls."
+        "answer": "Biology Exam on Thursday Period 1–2 (2 notes attached), plus Math Worksheet p. 42 tomorrow in moved room B204."
       }
     },
     "trust": {
@@ -355,6 +384,10 @@
           "a": "No one in your class. Members appear under generated two-word pseudonyms like “quiet-falcon”, and your checkmarks, pins, and archived tasks belong strictly to your account. Accounts require you to be at least 16, and you can export your data as a ZIP or delete your account permanently anytime."
         },
         {
+          "q": "What happens to my content with the AI features?",
+          "a": "Each AI feature sends only the content it needs—such as the photo of a timetable—to an AI provider that processes it solely on Olauda’s behalf. Your name, email address, and IP address are never included. Processing may take place outside the EU; the privacy policy names the provider and the details."
+        },
+        {
           "q": "Can everyone mess up the timetable or delete other people’s notes?",
           "a": "Only if the group allows it. The group owner can set separate role thresholds—Everyone, Moderators, or Admins—for editing the timetable, posting schedule changes, creating tasks or notes, and editing others’ entries."
         }
@@ -369,7 +402,7 @@
   "features": {
     "eyebrow": "Product Atlas",
     "title": "Everything wired for how school actually works.",
-    "lede": "Eight focused modules built around classes, courses, and real school weeks—nothing generic bolted on.",
+    "lede": "Nine focused modules built around classes, courses, and real school weeks—nothing generic bolted on.",
     "index_label": "Feature chapters",
     "chapters": {
       "home": {
@@ -526,6 +559,29 @@
           }
         ]
       },
+      "ai": {
+        "label": "Built-in AI",
+        "title": "AI that handles the tedious parts of school.",
+        "body": "There for everyone in the group—no setup and no account with an AI provider needed.",
+        "items": [
+          {
+            "title": "Timetable from a photo",
+            "detail": "One photo of the timetable is enough: Olauda picks out subjects, courses, times, and breaks and loads everything into the editor for you to review."
+          },
+          {
+            "title": "Notes from board photos",
+            "detail": "From photos of the board, a notebook, worksheets, or slides, Olauda drafts the note’s title, topic, and text—matched to the topics the course already has."
+          },
+          {
+            "title": "Solutions you can follow",
+            "detail": "When an assignment contains everything needed, Olauda can write a suggested solution at the length you prefer, visible to the whole group. Exams never get solutions."
+          },
+          {
+            "title": "Spots duplicate tasks",
+            "detail": "If the same task is already there—just worded differently or with a slightly different date—Olauda points it out before you save."
+          }
+        ]
+      },
       "assistant": {
         "label": "AI Assistants",
         "title": "Bring your assistant via MCP—with hard safety rails.",
@@ -570,6 +626,14 @@
           {
             "title": "GDPR export & self-delete",
             "detail": "Download a complete machine-readable ZIP archive of your data or permanently delete your account whenever you choose."
+          },
+          {
+            "title": "Checked uploads",
+            "detail": "Uploaded pictures and files are checked automatically before they’re saved, so inappropriate content never reaches the group."
+          },
+          {
+            "title": "Report content",
+            "detail": "Anyone who spots an inappropriate task or note can report it straight from its menu for the Olauda team to review."
           }
         ]
       }

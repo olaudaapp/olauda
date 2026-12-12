@@ -25,7 +25,7 @@
     },
     "features": {
       "title": "Funktionen — Olauda",
-      "description": "Wie Stundenplan, Aufgaben, Notizen, Kurswahl, Suche und KI-Assistent für deine Klasse zusammenspielen."
+      "description": "Wie Stundenplan, Aufgaben, Notizen, Kurswahl, Suche, eingebaute KI und KI-Assistenten für deine Klasse zusammenspielen."
     },
     "about": {
       "title": "Über uns — Olauda",
@@ -299,14 +299,43 @@
           "meta": "2 angehängte Dateien · 2 verknüpfte Notizen"
         }
       },
+      "security": {
+        "title": "Passkeys, 2FA & Google",
+        "body": "Melde dich per Passkey, Google oder Passwort mit Zwei-Faktor-Authentifizierung an. Jede Sitzung ist sichtbar und lässt sich einzeln abmelden.",
+        "sessions_label": "Aktive Sitzungen",
+        "session_current": "Dieses Gerät",
+        "session_other": "Vor 2 Tagen aktiv",
+        "sign_out": "Abmelden"
+      }
+    },
+    "ai": {
+      "eyebrow": "05 · Mit KI",
+      "title": "Olauda nimmt dir die Fleißarbeit ab.",
+      "lede": "Olauda liest Fotos, Arbeitsblätter und Folien und macht daraus fertige Einträge – du schaust kurz drüber und speicherst. Ohne Einrichtung, für alle in der Gruppe.",
+      "schedule": {
+        "title": "Ein Foto, fertiger Stundenplan",
+        "body": "Fotografiere den Stundenplan eurer Klasse. Olauda erkennt Fächer, Kurse, Zeiten und Pausen und trägt alles in den Plan ein.",
+        "photo": "stundenplan.jpg",
+        "lesson_1": "Biologie LK",
+        "lesson_2": "Mathematik GK",
+        "lesson_3": "Physik",
+        "result": "Aus dem Foto übernommen"
+      },
+      "notes": {
+        "title": "Vom Tafelbild zur fertigen Notiz",
+        "body": "Lade Fotos von Tafel, Heft oder Arbeitsblatt hoch. Olauda schreibt Titel, Thema und eine saubere Zusammenfassung vor, die du nur noch ergänzt.",
+        "photo": "tafelbild.jpg",
+        "subject": "Physik",
+        "note_title": "Brechung & Brechungsgesetz",
+        "note_excerpt": "Einfallswinkel, Brechungswinkel und das Brechungsgesetz – mit dem Prisma-Beispiel aus der Stunde.",
+        "result": "Als Notiz vorgeschrieben"
+      },
       "assistant": {
-        "title": "KI-Assistenten sicher verbinden",
-        "safety_badge": "Lesen & freigegebenes Schreiben · Löscht nie",
-        "body": "Verbinde Olauda über MCP mit Assistenten wie Claude. Frag nach Abgaben der Woche oder Raumänderungen – mit deinen eigenen Rechten und ohne Möglichkeit, etwas zu löschen.",
+        "title": "Und wenn du willst: dein eigener KI-Assistent",
+        "safety_badge": "Löscht nie",
+        "body": "Verbinde Olauda mit Assistenten wie Claude und frag nach den Abgaben der Woche oder nach Raumänderungen – mit deinen eigenen Rechten. Löschen kann ein Assistent nichts.",
         "prompt": "„Was steht bis Freitag noch an?“",
-        "answer": "Biologie-Prüfung am Donnerstag in der 1.–2. Stunde (2 Notizen verknüpft) sowie das Mathe-Arbeitsblatt S. 42 morgen im geänderten Raum B204.",
-        "security_title": "Passkeys, 2FA & Google",
-        "security_body": "Melde dich per Passkey, Google oder Passwort mit Zwei-Faktor-Authentifizierung und aktiver Sitzungsverwaltung an."
+        "answer": "Biologie-Prüfung am Donnerstag in der 1.–2. Stunde (2 Notizen verknüpft) sowie das Mathe-Arbeitsblatt S. 42 morgen im geänderten Raum B204."
       }
     },
     "trust": {
@@ -355,6 +384,10 @@
           "a": "Niemand in deiner Klasse. Alle Gruppenmitglieder tragen generierte Zwei-Wort-Pseudonyme wie „quiet-falcon“, und deine Häkchen, Pins und archivierten Aufgaben gehören nur zu deinem Konto. Ein Konto setzt ein Mindestalter von 16 Jahren voraus; Export als ZIP und Löschung gehen jederzeit selbst."
         },
         {
+          "q": "Was passiert mit meinen Inhalten bei den KI-Funktionen?",
+          "a": "Für eine KI-Funktion geht nur der Inhalt, den sie braucht – etwa das Foto eines Stundenplans – an einen KI-Dienstleister, der ihn ausschließlich im Auftrag von Olauda verarbeitet. Dein Name, deine E-Mail-Adresse und deine IP-Adresse gehen nicht mit. Die Verarbeitung kann auch außerhalb der EU stattfinden; Anbieter und Einzelheiten nennt die Datenschutzerklärung."
+        },
+        {
           "q": "Kann einfach jede Person den Stundenplan verstellen oder Notizen löschen?",
           "a": "Nur, wenn deine Gruppe das erlaubt. Die Eigentümerin oder der Eigentümer stellt für 14 Berechtigungen getrennt ein, ob Alle, Moderation oder Admins Änderungen vornehmen dürfen."
         }
@@ -369,7 +402,7 @@
   "features": {
     "eyebrow": "Funktionsübersicht",
     "title": "Alles darauf ausgerichtet, wie Schule wirklich läuft.",
-    "lede": "Acht klar getrennte Bereiche für echte Klassen, Kurse und Schulwochen – ohne generisches Beiwerk.",
+    "lede": "Neun klar getrennte Bereiche für echte Klassen, Kurse und Schulwochen – ohne generisches Beiwerk.",
     "index_label": "Bereiche",
     "chapters": {
       "home": {
@@ -526,6 +559,29 @@
           }
         ]
       },
+      "ai": {
+        "label": "KI im Alltag",
+        "title": "Eingebaute KI für die lästigen Teile von Schule.",
+        "body": "Für alle in der Gruppe da – ohne Einrichtung und ohne eigenes Konto bei einem KI-Anbieter.",
+        "items": [
+          {
+            "title": "Stundenplan per Foto",
+            "detail": "Ein Foto des Stundenplans genügt: Olauda erkennt Fächer, Kurse, Zeiten und Pausen und lädt alles zum Prüfen in den Editor."
+          },
+          {
+            "title": "Notizen aus Tafelbildern",
+            "detail": "Aus Fotos von Tafel, Heft, Arbeitsblättern oder Folien schreibt Olauda Titel, Thema und Text der Notiz vor – passend zu den Themen, die es im Kurs schon gibt."
+          },
+          {
+            "title": "Lösungswege zum Nachvollziehen",
+            "detail": "Enthält ein Auftrag alles Nötige, erstellt Olauda auf Wunsch einen Lösungsvorschlag in der Länge deiner Wahl, sichtbar für die ganze Gruppe. Für Prüfungen gibt es keine Lösungen."
+          },
+          {
+            "title": "Erkennt doppelte Aufgaben",
+            "detail": "Steht dieselbe Aufgabe schon drin, nur anders formuliert oder mit leicht anderem Datum, weist Olauda vor dem Speichern darauf hin."
+          }
+        ]
+      },
       "assistant": {
         "label": "KI-Assistenten",
         "title": "Deinen Assistenten per MCP anbinden – mit klaren Grenzen.",
@@ -570,6 +626,14 @@
           {
             "title": "DSGVO-Export & Selbstlöschung",
             "detail": "Lade jederzeit ein maschinenlesbares ZIP-Archiv deiner Daten herunter oder lösche dein Konto endgültig selbst."
+          },
+          {
+            "title": "Geprüfte Uploads",
+            "detail": "Hochgeladene Bilder und Dateien werden vor dem Speichern automatisch geprüft, damit Unangemessenes gar nicht erst in der Gruppe landet."
+          },
+          {
+            "title": "Inhalte melden",
+            "detail": "Wer eine unpassende Aufgabe oder Notiz entdeckt, meldet sie direkt aus ihrem Menü an das Olauda-Team."
           }
         ]
       }
