@@ -170,16 +170,22 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     taskFormModal.openEdit(groupId, task);
   }
 
-  function openCreateForm() {
+  function createFormDefaults() {
     const category =
       tab.value !== 'all'
         ? tab.value
         : typeFilter.value
           ? categoryOfType(typeFilter.value)
           : undefined;
-    taskFormModal.openNew(groupId, {
+    return {
       category,
       prefill: typeFilter.value ? { type: typeFilter.value } : {},
+    };
+  }
+
+  function openCreateForm() {
+    taskFormModal.openNew(groupId, {
+      ...createFormDefaults(),
       local: true,
     });
   }
@@ -265,6 +271,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     openedItemError: opened.openedItemError,
     retryOpenedItem: opened.retryOpenedItem,
     ...permissions,
+    createFormDefaults,
     openCreateForm,
     isChecked: marks.isChecked,
     toggleCheck,

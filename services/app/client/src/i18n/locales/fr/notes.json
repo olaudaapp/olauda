@@ -73,6 +73,7 @@
   },
   "actions": {
     "create": "Nouvelle note",
+    "upload": "Importer une note",
     "show_all": "Afficher toutes les notes",
     "show_all_count": "Tout afficher ({count})",
     "show_course_notes": "Toutes les notes pour {course}",

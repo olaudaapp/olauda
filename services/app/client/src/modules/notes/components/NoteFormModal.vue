@@ -24,6 +24,8 @@ const props = defineProps<{
   initial?: Note | null;
   /** Only for a new note. */
   prefill?: NotePrefill;
+  /** Files picked before opening the form, uploaded right away. */
+  initialFiles?: File[];
   local?: boolean;
   open: boolean;
 }>();
@@ -69,7 +71,13 @@ const {
   submit,
   requestCancel,
   titleInputRef,
-} = useNoteForm(props.groupId, props.initial, props.prefill ?? {}, emit);
+} = useNoteForm(
+  props.groupId,
+  props.initial,
+  props.prefill ?? {},
+  emit,
+  props.initialFiles,
+);
 
 const fileEntrance = useAddedEntrance(
   computed(() => formFiles.value.map((file) => file.id)),

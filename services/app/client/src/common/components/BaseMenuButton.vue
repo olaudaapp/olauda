@@ -65,7 +65,10 @@ defineExpose({
   >
     <span
       class="flex items-center"
-      :class="isMobile || $slots.description ? 'gap-3' : 'gap-2'"
+      :class="[
+        isMobile || $slots.description ? 'gap-3' : 'gap-2',
+        { 'shrink-0': $slots.value },
+      ]"
     >
       <slot name="icon" :size="isMobile || $slots.description ? 20 : 18">
         <component

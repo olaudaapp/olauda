@@ -6,6 +6,8 @@ export interface TaskFormOptions {
   category?: TaskCategory;
   /** Opened from the group's own page, which already tells the group. */
   local?: boolean;
+  /** Confirms creation with a toast when the new task isn't shown on screen. */
+  confirm?: boolean;
   prefill?: TaskPrefill;
 }
 
@@ -15,6 +17,7 @@ interface TaskFormPayload {
   item: Task | null;
   category: TaskCategory;
   local: boolean;
+  confirm: boolean;
   prefill: TaskPrefill;
 }
 
@@ -26,10 +29,11 @@ export const useTaskFormModal = defineStore('task-form-modal', () => {
     {
       category = 'assignment',
       local = false,
+      confirm = !local,
       prefill = {},
     }: TaskFormOptions = {},
   ) {
-    modal.open({ groupId, item: null, category, local, prefill });
+    modal.open({ groupId, item: null, category, local, confirm, prefill });
   }
 
   function openEdit(groupId: string, item: Task) {
@@ -38,6 +42,7 @@ export const useTaskFormModal = defineStore('task-form-modal', () => {
       item,
       category: item.category,
       local: false,
+      confirm: false,
       prefill: {},
     });
   }

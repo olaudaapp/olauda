@@ -15,7 +15,8 @@
   "suggestions": {
     "homework": {
       "title": "{subject} dersinde ev ödevi var mı?",
-      "description": "Yanıtın bu ders saatinde olan herkese yardımcı olur.",
+      "description": "Yanıtın herkese yardımcı olur.",
+      "description_course": "Yanıtın bu kurstaki herkese yardımcı olur.",
       "add_prompt": {
         "title": "Şimdi eklensin mi?",
         "description": "Daha sonra da ekleyebilirsin."

@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
-import { formatSubjectDisplay } from '@/modules/courses/utils/subjectLabels';
+import { useSubjectStore } from '@/modules/courses/stores/useSubjectStore';
+import { courseSelectionFor } from '@/modules/courses/types';
+import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
 import { useHomeworkQuestion } from '@/modules/home/composables/useHomeworkQuestion';
 
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const te = i18n.te.bind(i18n);
 const titleId = useId();
+const subjectStore = useSubjectStore();
 
 const { question, pendingAdd, answer, addHomework, dismissAddPrompt } =
   useHomeworkQuestion();
@@ -31,20 +33,24 @@ watch(
   { immediate: true },
 );
 
-const courseIsImplied = useImpliedCourse(() => ({
-  subjectId: shownPrompt.value?.subjectId,
-  courseId: shownPrompt.value?.courseId,
-}));
-
 const subject = computed(() => {
   const asked = shownPrompt.value;
   if (!asked) return '';
-  return formatSubjectDisplay(
-    asked.subjectName,
-    courseIsImplied.value ? null : asked.courseName,
-    t,
-    te,
-  );
+  return subjectLabel(asked.subjectName, t, te);
+});
+
+const isCourseScoped = computed(() => {
+  const asked = shownPrompt.value;
+  if (!asked) return false;
+  const matched = subjectStore.subjects.find((s) => s.id === asked.subjectId);
+  if (!matched) return Boolean(asked.courseId);
+  if (matched.courses.length === 0) return false;
+  const selection = courseSelectionFor(matched.category);
+  if (selection === 'optional') return true;
+  if (selection === 'required') {
+    return Boolean(asked.courseId) && matched.courses.length >= 2;
+  }
+  return false;
 });
 </script>
 
@@ -68,7 +74,11 @@ const subject = computed(() => {
               {{
                 shownStep === 'add'
                   ? t('home.suggestions.homework.add_prompt.description')
-                  : t('home.suggestions.homework.description')
+                  : t(
+                      isCourseScoped
+                        ? 'home.suggestions.homework.description_course'
+                        : 'home.suggestions.homework.description',
+                    )
               }}
             </span>
           </div>
