@@ -17,7 +17,7 @@
   "fields": {
     "name": {
       "label": "Gruppenname",
-      "placeholder": "Klasse 9b"
+      "placeholder": "Klasse 10b"
     },
     "picture": {
       "label": "Gruppenbild",
@@ -101,7 +101,7 @@
         "regular": {
           "label": "Standardgruppe",
           "value": "Standard",
-          "description": "1.–10. Klasse, einfache Fächer und Stundenplan für eine Klasse"
+          "description": "Einfache Fächer und Stundenplan für eine Klasse mit gemeinsamem Unterricht"
         },
         "abitur": {
           "label": "Abiturgruppe",

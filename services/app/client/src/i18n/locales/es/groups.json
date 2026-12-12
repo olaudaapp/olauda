@@ -17,7 +17,7 @@
   "fields": {
     "name": {
       "label": "Nombre del grupo",
-      "placeholder": "3.º B"
+      "placeholder": "5.º B"
     },
     "picture": {
       "label": "Imagen del grupo",
@@ -101,7 +101,7 @@
         "regular": {
           "label": "Grupo estándar",
           "value": "Estándar",
-          "description": "Grados 1–10, materias y horario simples para una sola sección"
+          "description": "Materias y horario simples para una sola sección con clases en común"
         },
         "abitur": {
           "label": "Grupo de Abitur",

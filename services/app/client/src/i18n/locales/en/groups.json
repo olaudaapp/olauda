@@ -17,7 +17,7 @@
   "fields": {
     "name": {
       "label": "Group Name",
-      "placeholder": "Class 9b"
+      "placeholder": "Class 10b"
     },
     "picture": {
       "label": "Group Picture",
@@ -101,7 +101,7 @@
         "regular": {
           "label": "Standard group",
           "value": "Standard",
-          "description": "Grades 1–10, simple subjects and schedule for a single class"
+          "description": "Simple subjects and schedule for a single class that shares its lessons"
         },
         "abitur": {
           "label": "Abitur group",
