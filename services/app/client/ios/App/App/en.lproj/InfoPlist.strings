@@ -1,0 +1,2 @@
+/* Why the camera is needed: file pickers in the web view offer taking a photo. */
+"NSCameraUsageDescription" = "Olauda uses the camera for photos in tasks, notes, the schedule, and a group’s picture.";
