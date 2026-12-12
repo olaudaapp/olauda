@@ -69,7 +69,7 @@
   },
   "confirm_delete": {
     "title": "Not silinsin mi?",
-    "description": "Not ve tüm dosyaları kalıcı olarak silinir."
+    "description": "Not ve tüm dosyaları kalıcı olarak silinecek."
   },
   "actions": {
     "create": "Yeni not",
