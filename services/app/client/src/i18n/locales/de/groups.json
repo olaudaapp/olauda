@@ -236,8 +236,7 @@
     },
     "categories": {
       "general": "Gruppeneinstellungen",
-      "content": "Aufgaben und Notizen",
-      "info": "Informationen",
+      "content": "Inhalte",
       "moderation": "Moderation"
     },
     "options": {
@@ -264,15 +263,11 @@
       },
       "create_items": {
         "label": "Aufgaben erstellen",
-        "description": "Neue Aufgaben hinzufügen"
+        "description": "Neue Aufgaben hinzufügen und Dateien anhängen"
       },
       "create_notes": {
         "label": "Notizen erstellen",
-        "description": "Neue Notizen hinzufügen"
-      },
-      "attach_files": {
-        "label": "Dateien hinzufügen",
-        "description": "Dateien hochladen und an Aufgaben und Notizen anhängen"
+        "description": "Neue Notizen hinzufügen und Dateien anhängen"
       },
       "manage_notes": {
         "label": "Anmerkungen",
@@ -295,8 +290,8 @@
         "description": "Mitglieder stummschalten und die Stummschaltung aufheben"
       },
       "edit_other_content": {
-        "label": "Fremde Inhalte bearbeiten",
-        "description": "Aufgaben und Notizen anderer Mitglieder bearbeiten"
+        "label": "Fremde Aufgaben bearbeiten",
+        "description": "Aufgaben anderer Mitglieder bearbeiten"
       },
       "delete_other_content": {
         "label": "Fremde Inhalte löschen",

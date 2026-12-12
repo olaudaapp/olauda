@@ -13,7 +13,6 @@ pub enum Permission {
     EditSchedule,
     CreateItems,
     CreateNotes,
-    AttachFiles,
     ManageNotes,
     ManageScheduleChanges,
     ManageAnnouncements,
@@ -33,7 +32,6 @@ impl Permission {
             Self::EditSchedule => "edit_schedule",
             Self::CreateItems => "create_items",
             Self::CreateNotes => "create_notes",
-            Self::AttachFiles => "attach_files",
             Self::ManageNotes => "manage_notes",
             Self::ManageScheduleChanges => "manage_schedule_changes",
             Self::ManageAnnouncements => "manage_announcements",
@@ -45,14 +43,13 @@ impl Permission {
         }
     }
 
-    pub const ALL: [Permission; 15] = [
+    pub const ALL: [Permission; 14] = [
         Self::EditGroupProfile,
         Self::EditGroupConfiguration,
         Self::EditSubjectsCourses,
         Self::EditSchedule,
         Self::CreateItems,
         Self::CreateNotes,
-        Self::AttachFiles,
         Self::ManageNotes,
         Self::ManageScheduleChanges,
         Self::ManageAnnouncements,
@@ -82,7 +79,6 @@ impl Permission {
             Self::EditGroupProfile
             | Self::CreateItems
             | Self::CreateNotes
-            | Self::AttachFiles
             | Self::ManageNotes
             | Self::ManageScheduleChanges
             | Self::InviteMembers => Some(Role::User),
@@ -106,7 +102,6 @@ pub struct GroupPermissions {
     pub edit_schedule: Role,
     pub create_items: Role,
     pub create_notes: Role,
-    pub attach_files: Role,
     pub manage_notes: Role,
     pub manage_schedule_changes: Role,
     pub manage_announcements: Role,
@@ -125,7 +120,6 @@ impl Default for GroupPermissions {
             edit_schedule: Role::Admin,
             create_items: Role::User,
             create_notes: Role::User,
-            attach_files: Role::User,
             manage_notes: Role::Moderator,
             manage_schedule_changes: Role::Moderator,
             manage_announcements: Role::Moderator,
@@ -149,7 +143,6 @@ impl GroupPermissions {
             Permission::EditSchedule => self.edit_schedule,
             Permission::CreateItems => self.create_items,
             Permission::CreateNotes => self.create_notes,
-            Permission::AttachFiles => self.attach_files,
             Permission::ManageNotes => self.manage_notes,
             Permission::ManageScheduleChanges => self.manage_schedule_changes,
             Permission::ManageAnnouncements => self.manage_announcements,
@@ -169,7 +162,6 @@ impl GroupPermissions {
             Permission::EditSchedule => &mut self.edit_schedule,
             Permission::CreateItems => &mut self.create_items,
             Permission::CreateNotes => &mut self.create_notes,
-            Permission::AttachFiles => &mut self.attach_files,
             Permission::ManageNotes => &mut self.manage_notes,
             Permission::ManageScheduleChanges => &mut self.manage_schedule_changes,
             Permission::ManageAnnouncements => &mut self.manage_announcements,
@@ -269,7 +261,6 @@ mod tests {
         let p = GroupPermissions::default();
         assert_eq!(p.create_items, Role::User);
         assert_eq!(p.create_notes, Role::User);
-        assert_eq!(p.attach_files, Role::User);
         assert_eq!(p.edit_group_profile, Role::Moderator);
         assert_eq!(p.manage_notes, Role::Moderator);
         assert_eq!(p.manage_schedule_changes, Role::Moderator);
@@ -287,11 +278,12 @@ mod tests {
         let raw = serde_json::json!({
             "create_items": "moderator",
             "create_items_typo": "user",
-            "attach_files": "superadmin",
+            "attach_files": "admin",
+            "create_notes": "superadmin",
         });
         let p = GroupPermissions::from_json_with_defaults(&raw);
         assert_eq!(p.create_items, Role::Moderator);
-        assert_eq!(p.attach_files, Role::User); // default
+        assert_eq!(p.create_notes, Role::User); // default
     }
 
     #[test]

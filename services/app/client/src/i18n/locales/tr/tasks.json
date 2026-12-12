@@ -96,6 +96,7 @@
     "created": "Oluşturuldu",
     "edited": "Son düzenleme",
     "created_by": "Oluşturan",
+    "edited_by": "Düzenleyen",
     "not_edited": "Düzenlenmedi"
   },
   "report": {
@@ -118,6 +119,11 @@
     "uploading": "Dosyalar yükleniyor",
     "preview_unavailable": "Önizleme kullanılamıyor",
     "converting": "Önizleme hazırlanıyor",
+    "info": {
+      "title": "Dosya bilgisi",
+      "uploaded": "Yüklendi",
+      "uploaded_by": "Yükleyen"
+    },
     "page": "Sayfa {page}",
     "pages_omitted": "Yalnızca ilk sayfa gösteriliyor. Kalanını görmek için dosyayı indir. | Yalnızca ilk {count} sayfa gösteriliyor. Kalanını görmek için dosyayı indir."
   },

@@ -24,11 +24,9 @@ export function useNoteFiles(
   });
 
   const deletingFile = ref(false);
+  const infoFile = ref<Attachment | null>(null);
 
   function openFileMenu(event: MouseEvent, note: Note, file: Attachment) {
-    const hasActions =
-      permissions.canAttachFiles.value || permissions.canDeleteFile(note, file);
-    if (!hasActions) return;
     Object.assign(fileMenu, {
       note,
       file,
@@ -40,6 +38,12 @@ export function useNoteFiles(
 
   function closeFileMenu() {
     Object.assign(fileMenu, { visible: false, note: null, file: null });
+  }
+
+  function openFileInfo() {
+    const file = fileMenu.file;
+    closeFileMenu();
+    if (file) infoFile.value = file;
   }
 
   function addFiles(note: Note, files: File[]) {
@@ -77,8 +81,10 @@ export function useNoteFiles(
 
   return {
     fileMenu,
+    infoFile,
     openFileMenu,
     closeFileMenu,
+    openFileInfo,
     addFiles,
     pickFiles,
     deleteFile,

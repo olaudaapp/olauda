@@ -30,6 +30,7 @@ export function useTaskFiles({
   });
 
   const deletingFile = ref(false);
+  const infoFile = ref<Attachment | null>(null);
 
   function handleFileContextMenu(
     event: MouseEvent,
@@ -37,14 +38,17 @@ export function useTaskFiles({
     file: Attachment,
   ) {
     if (!isLoggedIn.value) return;
-    const hasActions =
-      permissions.canAttachFiles.value || permissions.canDeleteFile(task, file);
-    if (!hasActions) return;
     fileMenu.item = task;
     fileMenu.file = file;
     fileMenu.x = event.clientX;
     fileMenu.y = event.clientY;
     fileMenu.visible = true;
+  }
+
+  function openFileInfo() {
+    const file = fileMenu.file;
+    closeFileMenu();
+    if (file) infoFile.value = file;
   }
 
   function closeFileMenu() {
@@ -95,7 +99,9 @@ export function useTaskFiles({
 
   return {
     fileMenu,
+    infoFile,
     closeFileMenu,
+    openFileInfo,
     handleFileContextMenu,
     triggerFileUpload,
     triggerFileDrop,

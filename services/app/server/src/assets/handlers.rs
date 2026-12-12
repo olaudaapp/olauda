@@ -13,7 +13,6 @@ use crate::{
     error::AppResult,
     items::category::ItemCategory,
     notes::attachments::NOTE_ATTACHMENT_QUOTA,
-    require_permission,
     state::AppState,
     user::standing::is_superadmin,
 };
@@ -23,8 +22,8 @@ use axum::{
     http::StatusCode,
 };
 
-/// Stores a file for a task; it is attached by sending its id along with the
-/// task or to the task's attachments.
+/// Stores a file for a task or note; it is attached by sending its id along
+/// with the task or note or to its attachments.
 #[utoipa::path(
     post,
     path = "/items/uploads",
@@ -37,7 +36,7 @@ pub async fn upload_attachment(
     tc: TenantContext,
     multipart: Multipart,
 ) -> AppResult<(StatusCode, Json<UploadDto>)> {
-    require_permission!(tc, Permission::AttachFiles);
+    tc.require_any(&[Permission::CreateItems, Permission::CreateNotes])?;
     let file = ReceivedFile::read(multipart).await?;
 
     let upload = AssetService::from_state(&s)
@@ -61,7 +60,7 @@ pub async fn revert_attachment_rotation(
     tc: TenantContext,
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<Json<UploadDto>> {
-    require_permission!(tc, Permission::AttachFiles);
+    tc.require_any(&[Permission::CreateItems, Permission::CreateNotes])?;
 
     let upload = AssetService::from_state(&s)
         .revert_rotation(tc.tenant_id, tc.user.user_id, id)

@@ -155,7 +155,7 @@ pub async fn delete_note(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// Any member who may add files can add them to any note, so classmates
+/// Any member who may create notes can add files to any note, so classmates
 /// complete each other's notes with their own photos of the board.
 #[utoipa::path(
     post,
@@ -171,7 +171,7 @@ pub async fn add_note_attachment(
     Path(IdPath { id }): Path<IdPath>,
     Json(dto): Json<AddNoteAttachmentDto>,
 ) -> AppResult<(StatusCode, Json<AttachmentDto>)> {
-    require_permission!(tc, Permission::AttachFiles);
+    require_permission!(tc, Permission::CreateNotes);
 
     let attachment = NotesService::from_state(&s)
         .add_attachment(

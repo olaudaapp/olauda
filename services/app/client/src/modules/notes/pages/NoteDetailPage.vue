@@ -13,6 +13,7 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupMemberRoute } from '@/modules/groups/utils/routes';
 import TaskDescription from '@/modules/tasks/components/TaskDescription.vue';
 import TaskFileGrid from '@/modules/tasks/components/TaskFileGrid.vue';
+import TaskFileInfoModal from '@/modules/tasks/components/TaskFileInfoModal.vue';
 import TaskFileMenu from '@/modules/tasks/components/TaskFileMenu.vue';
 import TaskInfoModal from '@/modules/tasks/components/TaskInfoModal.vue';
 import TaskReportModal from '@/modules/tasks/components/TaskReportModal.vue';
@@ -349,8 +350,16 @@ onMounted(() => {
           : false
       "
       @upload="files.pickFiles()"
+      @info="files.openFileInfo()"
       @delete="files.deleteFile"
       @cancel="files.closeFileMenu"
+    />
+
+    <TaskFileInfoModal
+      :open="!!files.infoFile.value"
+      :file="files.infoFile.value"
+      :is-super-admin="user?.role === 'superadmin'"
+      @cancel="files.infoFile.value = null"
     />
 
     <TaskReportModal

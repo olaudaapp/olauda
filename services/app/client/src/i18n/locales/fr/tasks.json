@@ -96,6 +96,7 @@
     "created": "Créée",
     "edited": "Dernière modification",
     "created_by": "Créée par",
+    "edited_by": "Modifiée par",
     "not_edited": "Non modifiée"
   },
   "report": {
@@ -118,6 +119,11 @@
     "uploading": "Importation des fichiers",
     "preview_unavailable": "Aucun aperçu disponible",
     "converting": "L’aperçu est en cours de préparation",
+    "info": {
+      "title": "Infos sur le fichier",
+      "uploaded": "Importé",
+      "uploaded_by": "Importé par"
+    },
     "page": "Page {page}",
     "pages_omitted": "Seule la première page est affichée. Télécharge le fichier pour voir la suite. | Seules les {count} premières pages sont affichées. Télécharge le fichier pour voir la suite."
   },

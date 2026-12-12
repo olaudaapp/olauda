@@ -711,7 +711,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Any member who may add files can add them to any note, so classmates
+         * Any member who may create notes can add files to any note, so classmates
          *     complete each other's notes with their own photos of the board.
          */
         post: operations["add_note_attachment"];
@@ -2242,8 +2242,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Stores a file for a task; it is attached by sending its id along with the
-         *     task or to the task's attachments.
+         * Stores a file for a task or note; it is attached by sending its id along
+         *     with the task or note or to its attachments.
          */
         post: operations["upload_attachment"];
         delete?: never;
@@ -2668,6 +2668,12 @@ export interface components {
              *     a task they do not own.
              */
             createdBy?: string | null;
+            /** @description The uploader's pseudonym, the same in every group. */
+            createdByName?: string | null;
+            /** @description Only for superadmins, who need it to follow up on reports. */
+            createdByEmail?: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         /**
          * @description How many files a task may hold. The per-uploader share keeps a single
@@ -3247,7 +3253,6 @@ export interface components {
             edit_schedule: components["schemas"]["Role"];
             create_items: components["schemas"]["Role"];
             create_notes: components["schemas"]["Role"];
-            attach_files: components["schemas"]["Role"];
             manage_notes: components["schemas"]["Role"];
             manage_schedule_changes: components["schemas"]["Role"];
             manage_announcements: components["schemas"]["Role"];
@@ -3539,6 +3544,8 @@ export interface components {
             createdByName?: string | null;
             /** @description Only for superadmins, who need it to follow up on reports. */
             createdByEmail?: string | null;
+            /** @description Every member who has edited the task, latest edit first. */
+            editors: components["schemas"]["ItemEditorDto"][];
             editorNote: string;
             /**
              * @description True when this assignment has enough information for an automated
@@ -3555,6 +3562,19 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        ItemEditorDto: {
+            /**
+             * Format: uuid
+             * @description `None` once the editor deleted their account.
+             */
+            id?: string | null;
+            /** @description The editor's pseudonym, the same in every group. */
+            name?: string | null;
+            /** @description Only for superadmins, who need it to follow up on reports. */
+            email?: string | null;
+            /** Format: date-time */
+            editedAt: string;
         };
         ItemIdsDto: {
             itemIds: string[];
@@ -3842,7 +3862,7 @@ export interface components {
             height?: number | null;
         };
         /** @enum {string} */
-        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "create_notes" | "attach_files" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
+        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "create_notes" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
         PlatformOpens: {
             platform: components["schemas"]["ClientPlatform"];
             /** Format: int64 */
@@ -4802,6 +4822,7 @@ export type InvitePreviewDto = components['schemas']['InvitePreviewDto'];
 export type IpLocation = components['schemas']['IpLocation'];
 export type ItemCategory = components['schemas']['ItemCategory'];
 export type ItemDto = components['schemas']['ItemDto'];
+export type ItemEditorDto = components['schemas']['ItemEditorDto'];
 export type ItemIdsDto = components['schemas']['ItemIdsDto'];
 export type ItemListDto = components['schemas']['ItemListDto'];
 export type ItemSubjectDto = components['schemas']['ItemSubjectDto'];
