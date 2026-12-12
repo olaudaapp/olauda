@@ -49,9 +49,9 @@
     "title": "Program değişiklikleri",
     "empty": "Program değişikliği yok",
     "form": {
-      "title": "Ders saatini değiştir",
-      "summary": "{day} günkü {room} dersliğindeki {subject} ders saati değiştiriliyor",
-      "summary_no_room": "{day} günkü {subject} ders saati değiştiriliyor"
+      "title": "Program değişikliği",
+      "summary": "{day} günkü {room} dersliğindeki {subject} ders saati için",
+      "summary_no_room": "{day} günkü {subject} ders saati için"
     },
     "fields": {
       "cancelled": "İptal edildi",
@@ -136,7 +136,8 @@
     "next_week": "Sonraki hafta",
     "today": "Bugün",
     "show_months": "Ayları göster",
-    "change_lesson": "Ders saatini değiştir",
+    "add_change": "Program değişikliği ekle",
+    "edit_change": "Program değişikliğini düzenle",
     "add_task": "Görev ekle",
     "add_note": "Not ekle",
     "back_to_schedule": "Ders programına dön",

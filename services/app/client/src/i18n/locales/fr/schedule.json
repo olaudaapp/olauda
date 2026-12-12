@@ -49,9 +49,9 @@
     "title": "Changements d’horaire",
     "empty": "Aucun changement d’horaire",
     "form": {
-      "title": "Modifier l’heure de cours",
-      "summary": "Modifier {subject} en salle {room} le {day}",
-      "summary_no_room": "Modifier {subject} le {day}"
+      "title": "Changement d’horaire",
+      "summary": "Pour {subject} en salle {room} le {day}",
+      "summary_no_room": "Pour {subject} le {day}"
     },
     "fields": {
       "cancelled": "Annulé",
@@ -136,7 +136,8 @@
     "next_week": "Semaine suivante",
     "today": "Aujourd’hui",
     "show_months": "Afficher les mois",
-    "change_lesson": "Modifier l’heure de cours",
+    "add_change": "Ajouter un changement d’horaire",
+    "edit_change": "Modifier le changement d’horaire",
     "add_task": "Ajouter une tâche",
     "add_note": "Ajouter une note",
     "back_to_schedule": "Retour à l’emploi du temps",

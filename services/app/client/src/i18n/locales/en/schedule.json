@@ -49,9 +49,9 @@
     "title": "Schedule Changes",
     "empty": "No schedule changes",
     "form": {
-      "title": "Change Lesson",
-      "summary": "Changing {subject} in room {room} on {day}",
-      "summary_no_room": "Changing {subject} on {day}"
+      "title": "Schedule Change",
+      "summary": "For {subject} in room {room} on {day}",
+      "summary_no_room": "For {subject} on {day}"
     },
     "fields": {
       "cancelled": "Canceled",
@@ -136,7 +136,8 @@
     "next_week": "Next Week",
     "today": "Today",
     "show_months": "Show Months",
-    "change_lesson": "Change Lesson",
+    "add_change": "Add Schedule Change",
+    "edit_change": "Edit Schedule Change",
     "add_task": "Add Task",
     "add_note": "Add Note",
     "back_to_schedule": "Back to Schedule",

@@ -11,8 +11,7 @@ import {
 import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
-import { useScheduleLessonChange } from '@/modules/schedule/composables/useScheduleLessonChange';
-import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useScheduleLessonMenu } from '@/modules/schedule/composables/useScheduleLessonMenu';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
@@ -77,6 +76,7 @@ import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayB
 import ScheduleWeekNav from '@/modules/schedule/components/ScheduleWeekNav.vue';
 import ScheduleMonthView from '@/modules/schedule/components/ScheduleMonthView.vue';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
+import ScheduleLessonMenu from '@/modules/schedule/components/ScheduleLessonMenu.vue';
 import ScheduleCalendarModal from '@/modules/schedule/components/ScheduleCalendarModal.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 
@@ -113,7 +113,6 @@ const {
   holidayOf,
   holidaysFailedFor,
   retryHolidays,
-  substitutionsLoadedFor,
 } = schedule;
 
 const i18n = useI18n();
@@ -707,31 +706,19 @@ const lessonRouteIn = (week: number) => (lesson: Lesson) => {
 };
 
 /*
- * Whoever may change lessons changes one by holding it, as a task's menu
+ * Whoever may act on a lesson opens its menu by holding it, as a task's menu
  * opens; everyone else keeps the link's own preview.
  */
-const { checkPermission } = useGroups();
-const canManageScheduleChanges = computed(() =>
-  checkPermission('manage_schedule_changes'),
-);
-
-const changing = ref<{ lesson: Lesson; week: number } | null>(null);
 const {
-  weekStart: changingWeekStart,
-  scheduledLesson: changingLesson,
-  scheduledDayHeading: changingDayHeading,
-  existingChange: changingExistingChange,
-} = useScheduleLessonChange(
-  schedule,
-  () => changing.value?.lesson ?? null,
-  () => changing.value?.week ?? shownWeek.value,
-);
-
-/** As on the lesson's page, only once the week's changes are known. */
-function changeLesson(lesson: Lesson, week: number) {
-  if (!substitutionsLoadedFor(week)) return;
-  changing.value = { lesson, week };
-}
+  hasLessonMenu,
+  openLessonMenu,
+  closeLessonMenu,
+  onLessonMenuAction,
+  menuProps: lessonMenuProps,
+  canManageScheduleChanges,
+  changeProps: lessonChangeProps,
+  closeChange,
+} = useScheduleLessonMenu(schedule);
 
 // Notes name the lesson as the weekly schedule holds it, on the day it took
 // place.
@@ -931,23 +918,28 @@ const skeletonRows = computed(() =>
             :get-display-name="getDisplayName"
             :lesson-route="lessonRouteIn(week)"
             :lesson-has-notes="lessonHasNotesIn(week)"
-            :has-context-menu="canManageScheduleChanges"
+            :has-context-menu="hasLessonMenu"
             :time="layout.differingTimeOf(lessons)"
             :style="layout.groupStyle(lessons, column)"
-            @contextmenu-lesson="(lesson) => changeLesson(lesson, week)"
+            @contextmenu-lesson="
+              (lesson, event) => openLessonMenu(lesson, week, event)
+            "
           />
         </template>
       </ScheduleGrid>
     </div>
 
+    <ScheduleLessonMenu
+      v-bind="lessonMenuProps"
+      @action="onLessonMenuAction"
+      @close="closeLessonMenu"
+    />
+
     <ScheduleChangeModal
       v-if="canManageScheduleChanges"
-      :lesson="changingLesson"
-      :change="changingExistingChange"
-      :week-start="changingWeekStart"
-      :day-label="changingDayHeading"
-      @close="changing = null"
-      @saved="changing = null"
+      v-bind="lessonChangeProps"
+      @close="closeChange"
+      @saved="closeChange"
     />
 
     <ScheduleCalendarModal

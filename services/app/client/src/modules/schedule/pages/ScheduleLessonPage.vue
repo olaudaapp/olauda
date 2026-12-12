@@ -9,9 +9,9 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useScheduleLesson } from '@/modules/schedule/composables/useScheduleLesson';
 import {
-  lessonCourseId,
-  lessonSubjectId,
-} from '@/modules/schedule/utils/lesson';
+  lessonNotePrefill,
+  lessonTaskPrefill,
+} from '@/modules/schedule/utils/lessonPrefill';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
@@ -133,47 +133,16 @@ useGroupCreateContext({
   task: () => {
     const shown = lesson.value;
     const shownDate = lessonDate.value;
-    if (!shown || !shownDate || shown.cancelled) return {};
-    if (shown.isDalton) {
-      return {
-        category: 'assignment',
-        prefill: { type: 'dalton' },
-        onScreen: true,
-      };
-    }
-    return {
-      prefill: {
-        subjectId: lessonSubjectId(shown) ?? undefined,
-        courseId: lessonCourseId(shown) ?? undefined,
-        dueDate: shownDate,
-      },
-      onScreen: true,
-    };
+    if (!shown || !shownDate) return {};
+    const defaults = lessonTaskPrefill(shown, shownDate);
+    return defaults ? { ...defaults, onScreen: true } : {};
   },
   note: () => {
     const shown = lesson.value;
     const shownDate = lessonDate.value;
-    const subjectId = shown ? lessonSubjectId(shown) : null;
-    if (
-      !shown ||
-      !shownDate ||
-      shown.cancelled ||
-      shown.isDalton ||
-      !subjectId
-    ) {
-      return {};
-    }
-    return {
-      prefill: {
-        subjectId,
-        courseId: lessonCourseId(shown) ?? undefined,
-        lesson: {
-          lessonId: shown._originalId ?? shown.id,
-          date: shownDate,
-        },
-      },
-      onScreen: true,
-    };
+    if (!shown || !shownDate) return {};
+    const prefill = lessonNotePrefill(shown, shownDate);
+    return prefill ? { prefill, onScreen: true } : {};
   },
 });
 </script>
@@ -188,7 +157,11 @@ useGroupCreateContext({
             :disabled="!changesLoaded"
             @click="isChanging = true"
           >
-            {{ t('schedule.actions.change_lesson') }}
+            {{
+              existingChange
+                ? t('schedule.actions.edit_change')
+                : t('schedule.actions.add_change')
+            }}
           </BaseButton>
         </template>
       </BaseDetailHeader>

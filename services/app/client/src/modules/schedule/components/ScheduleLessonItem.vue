@@ -9,7 +9,7 @@ import { Check, NotebookText } from '@lucide/vue';
 
 const emit = defineEmits<{
   (e: 'select', lesson: Lesson, event?: MouseEvent): void;
-  (e: 'contextmenu', lesson: Lesson, event: UIEvent): void;
+  (e: 'contextmenu', lesson: Lesson, event: MouseEvent): void;
 }>();
 
 const props = withDefaults(
