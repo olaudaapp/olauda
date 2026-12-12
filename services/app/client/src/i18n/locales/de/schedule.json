@@ -49,9 +49,9 @@
     "title": "Planänderungen",
     "empty": "Keine Planänderungen",
     "form": {
-      "title": "Stunde ändern",
-      "summary": "{subject} in Raum {room} am {day} ändern",
-      "summary_no_room": "{subject} am {day} ändern"
+      "title": "Planänderung",
+      "summary": "Für {subject} in Raum {room} am {day}",
+      "summary_no_room": "Für {subject} am {day}"
     },
     "fields": {
       "cancelled": "Fällt aus",
@@ -136,7 +136,8 @@
     "next_week": "Nächste Woche",
     "today": "Heute",
     "show_months": "Monate anzeigen",
-    "change_lesson": "Stunde ändern",
+    "add_change": "Planänderung eintragen",
+    "edit_change": "Planänderung bearbeiten",
     "add_task": "Aufgabe hinzufügen",
     "add_note": "Notiz hinzufügen",
     "back_to_schedule": "Zum Stundenplan",

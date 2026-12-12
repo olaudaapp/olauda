@@ -49,9 +49,9 @@
     "title": "Cambios de horario",
     "empty": "Sin cambios de horario",
     "form": {
-      "title": "Cambiar clase",
-      "summary": "Cambiando {subject} en el salón {room} el {day}",
-      "summary_no_room": "Cambiando {subject} el {day}"
+      "title": "Cambio de horario",
+      "summary": "Para {subject} en el salón {room} el {day}",
+      "summary_no_room": "Para {subject} el {day}"
     },
     "fields": {
       "cancelled": "Cancelada",
@@ -136,7 +136,8 @@
     "next_week": "Semana siguiente",
     "today": "Hoy",
     "show_months": "Mostrar meses",
-    "change_lesson": "Cambiar clase",
+    "add_change": "Agregar cambio de horario",
+    "edit_change": "Editar cambio de horario",
     "add_task": "Agregar tarea",
     "add_note": "Agregar apunte",
     "back_to_schedule": "Volver al horario",
