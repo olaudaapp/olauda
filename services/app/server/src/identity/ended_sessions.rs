@@ -17,6 +17,8 @@ pub async fn record(conn: &mut PgConnection, session_ids: &[Uuid]) -> AppResult<
     sqlx::query!(
         r#"WITH pruned AS (
                DELETE FROM ended_sessions WHERE ended_at < now() - interval '15 minutes'
+           ), unregistered AS (
+               DELETE FROM push_devices WHERE session_id = ANY($1::uuid[])
            )
            INSERT INTO ended_sessions (session_id)
            SELECT unnest($1::uuid[])

@@ -10,6 +10,8 @@ const config: CapacitorConfig = {
   appId: 'com.olauda.app',
   appName: 'Olauda',
   webDir: 'dist',
+  // The bridge carries a notification key and native session credentials.
+  loggingBehavior: 'none',
   plugins: {
     // The app draws under the system bars (viewport-fit=cover) and keeps its
     // content clear of them with env(safe-area-inset-*).

@@ -12,6 +12,7 @@ mod holidays;
 mod identity;
 mod items;
 mod notes;
+mod push;
 mod realtime;
 mod reports;
 mod schedule;
@@ -79,6 +80,7 @@ async fn main() -> anyhow::Result<()> {
     }
 
     identity::auth_events::spawn(&state);
+    push::spawn(&state)?;
     assets::sweep::spawn(
         state.db.clone(),
         state.cloudinary.clone(),
