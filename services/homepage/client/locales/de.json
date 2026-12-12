@@ -52,32 +52,7 @@
       "title": "Schule passt nicht in einen Gruppenchat.",
       "lede": "Gruppenchats begraben Hausaufgaben, Prüfungen und Raumänderungen unter fünfzig Nachrichten. Olauda sortiert Stundenplan, Aufgaben und Notizen nach deinen echten Kursen – kostenlos und ohne Werbung.",
       "invite_hint": "Einladungslink von deiner Klasse bekommen? Einfach öffnen und beitreten.",
-      "platforms": "Im Browser und als App für iOS und Android."
-    },
-    "chaos": {
-      "cta": "Zu Olauda wechseln",
-      "replay": "Animation wiederholen",
-      "olauda": {
-        "schedule_label": "Stundenplan",
-        "lesson_1": "Deutsch",
-        "lesson_2": "Mathematik GK",
-        "now_badge": "Jetzt · noch 28 Min.",
-        "lesson_3": "Physik",
-        "notes_chip": "2 Notizen",
-        "free_period": "Freistunde",
-        "tasks_label": "Aufgaben",
-        "exam_title": "Genetik & Meiose",
-        "exam_course": "Biologie LK",
-        "exam_when": "Do, 1.–2. Std.",
-        "exam_notes_link": "4 Notizen zum Lernen",
-        "homework_title": "Arbeitsblatt S. 42, Nr. 1–4",
-        "homework_meta": "Mathematik GK · Morgen",
-        "notes_label": "Neueste Notiz",
-        "note_title": "Optik — Brechung",
-        "note_meta": "Tafelbild und Formeln aus der fünften Stunde.",
-        "bio_note_title": "Genetik — Crossing-over",
-        "bio_note_meta": "Direkt über die Biologie-Prüfung verknüpft."
-      },
+      "platforms": "Im Browser und als App für iOS und Android.",
       "chat": {
         "group_name": "Jahrgang 12 / 12b",
         "members_meta": "28 Mitglieder",
@@ -102,24 +77,6 @@
           "examDate": "do 1.–2. std.",
           "physics": "physik",
           "noteTitle": "optik brechung"
-        },
-        "spam": {
-          "s1_sender": "Noah",
-          "s1_text": "scroll mal 50 nachrichten hoch iwer hats geschickt",
-          "s2_sender": "+49 170 ··· 19",
-          "s2_text": "warte schreiben wir morgen nen test???",
-          "s3_sender": "Hannah",
-          "s3_text": "kann wer das verschwommene foto nochmal schicken",
-          "s4_sender": "Tim",
-          "s4_text": "ne glaub nächste woche?? oder donnerstag",
-          "s5_sender": "Lea",
-          "s5_text": "{'@'}alle HÖRT AUF ZU SPAMMEN hab 90 ungelesene",
-          "s6_sender": "Lukas",
-          "s6_text": "hat wer ein ladekabel in raum C104",
-          "s7_sender": "Mia",
-          "s7_text": "falsche gruppe lol 💀💀💀",
-          "s8_sender": "+49 152 ··· 63",
-          "s8_text": "warte welcher raum ist französisch??"
         }
       }
     },
