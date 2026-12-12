@@ -122,6 +122,18 @@ pub struct ItemsQuery {
     pub personalized: bool,
 }
 
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemEditorDto {
+    /// `None` once the editor deleted their account.
+    pub id: Option<Uuid>,
+    /// The editor's pseudonym, the same in every group.
+    pub name: Option<String>,
+    /// Only for superadmins, who need it to follow up on reports.
+    pub email: Option<String>,
+    pub edited_at: DateTime<Utc>,
+}
+
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ItemDto {
@@ -149,6 +161,8 @@ pub struct ItemDto {
     pub created_by_name: Option<String>,
     /// Only for superadmins, who need it to follow up on reports.
     pub created_by_email: Option<String>,
+    /// Every member who has edited the task, latest edit first.
+    pub editors: Vec<ItemEditorDto>,
     pub editor_note: String,
     /// True when this assignment has enough information for an automated
     /// solution to be generated and none has been saved yet at the member's

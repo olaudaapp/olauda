@@ -14,7 +14,6 @@ pub struct ContentActor {
     pub is_superadmin: bool,
     pub can_edit_others: bool,
     pub can_delete_others: bool,
-    pub can_attach_files: bool,
 }
 
 impl ContentActor {
@@ -25,7 +24,6 @@ impl ContentActor {
             is_superadmin: tc.is_superadmin,
             can_edit_others: tc.can(Permission::EditOtherContent),
             can_delete_others: tc.can(Permission::DeleteOtherContent),
-            can_attach_files: tc.can(Permission::AttachFiles),
         })
     }
 
@@ -33,8 +31,14 @@ impl ContentActor {
         user_id == Some(self.user_id)
     }
 
-    pub fn may_edit(&self, creator: Option<Uuid>) -> bool {
+    pub fn may_edit_task(&self, creator: Option<Uuid>) -> bool {
         self.is(creator) || self.can_edit_others
+    }
+
+    /// Only the author may edit a note, so nobody rewrites another member's
+    /// notes under their name. Moderators moderate notes by deleting them.
+    pub fn may_edit_note(&self, creator: Option<Uuid>) -> bool {
+        self.is(creator)
     }
 
     pub fn may_delete(&self, creator: Option<Uuid>) -> bool {
@@ -56,7 +60,6 @@ mod tests {
             is_superadmin: false,
             can_edit_others: false,
             can_delete_others: false,
-            can_attach_files: false,
         }
     }
 
@@ -64,7 +67,8 @@ mod tests {
     fn creator_keeps_control_without_any_permission() {
         let me = Uuid::new_v4();
         let actor = member(me);
-        assert!(actor.may_edit(Some(me)));
+        assert!(actor.may_edit_task(Some(me)));
+        assert!(actor.may_edit_note(Some(me)));
         assert!(actor.may_delete(Some(me)));
         assert!(actor.may_remove_attachment(Some(me), Some(Uuid::new_v4())));
     }
@@ -73,7 +77,8 @@ mod tests {
     fn plain_member_cannot_touch_foreign_content() {
         let actor = member(Uuid::new_v4());
         let other = Some(Uuid::new_v4());
-        assert!(!actor.may_edit(other));
+        assert!(!actor.may_edit_task(other));
+        assert!(!actor.may_edit_note(other));
         assert!(!actor.may_delete(other));
         assert!(!actor.may_remove_attachment(other, other));
     }
@@ -88,7 +93,8 @@ mod tests {
     #[test]
     fn orphaned_content_belongs_to_nobody() {
         let actor = member(Uuid::new_v4());
-        assert!(!actor.may_edit(None));
+        assert!(!actor.may_edit_task(None));
+        assert!(!actor.may_edit_note(None));
         assert!(!actor.may_delete(None));
         assert!(!actor.may_remove_attachment(None, None));
     }
@@ -100,7 +106,8 @@ mod tests {
             can_edit_others: true,
             ..member(Uuid::new_v4())
         };
-        assert!(editor.may_edit(other));
+        assert!(editor.may_edit_task(other));
+        assert!(!editor.may_edit_note(other));
         assert!(!editor.may_delete(other));
         assert!(!editor.may_remove_attachment(other, other));
 
@@ -108,7 +115,8 @@ mod tests {
             can_delete_others: true,
             ..member(Uuid::new_v4())
         };
-        assert!(!deleter.may_edit(other));
+        assert!(!deleter.may_edit_task(other));
+        assert!(!deleter.may_edit_note(other));
         assert!(deleter.may_delete(other));
         assert!(deleter.may_remove_attachment(other, other));
     }

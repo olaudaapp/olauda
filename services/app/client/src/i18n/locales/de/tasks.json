@@ -96,6 +96,7 @@
     "created": "Erstellt",
     "edited": "Zuletzt bearbeitet",
     "created_by": "Erstellt von",
+    "edited_by": "Bearbeitet von",
     "not_edited": "Nicht bearbeitet"
   },
   "report": {
@@ -118,6 +119,11 @@
     "uploading": "Dateien werden hochgeladen",
     "preview_unavailable": "Keine Vorschau verfügbar",
     "converting": "Die Vorschau wird vorbereitet",
+    "info": {
+      "title": "Dateiinfo",
+      "uploaded": "Hochgeladen",
+      "uploaded_by": "Hochgeladen von"
+    },
     "page": "Seite {page}",
     "pages_omitted": "Nur die erste Seite wird angezeigt. Lade die Datei herunter, um den Rest zu sehen. | Nur die ersten {count} Seiten werden angezeigt. Lade die Datei herunter, um den Rest zu sehen."
   },

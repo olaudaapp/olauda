@@ -96,21 +96,21 @@ const actions = computed<CreateAction[]>(() => {
     });
   }
   if (permissions.value.has('create_notes')) {
-    list.push({
-      id: 'note',
-      label: t('notes.actions.create'),
-      icon: NotebookPen,
-      run: openNewNote,
-    });
-    if (permissions.value.has('attach_files')) {
-      list.push({
+    list.push(
+      {
+        id: 'note',
+        label: t('notes.actions.create'),
+        icon: NotebookPen,
+        run: openNewNote,
+      },
+      {
         id: 'upload-note',
         label: t('notes.actions.upload_notes'),
         icon: FileUp,
         disabled: uploadingNotes.value,
         run: startUploadNotes,
-      });
-    }
+      },
+    );
   }
   if (permissions.value.has('manage_announcements')) {
     list.push({

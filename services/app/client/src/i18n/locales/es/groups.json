@@ -236,8 +236,7 @@
     },
     "categories": {
       "general": "Configuración del grupo",
-      "content": "Tareas y apuntes",
-      "info": "Información",
+      "content": "Contenido",
       "moderation": "Moderación"
     },
     "options": {
@@ -264,15 +263,11 @@
       },
       "create_items": {
         "label": "Crear tareas",
-        "description": "Agregar nuevas tareas"
+        "description": "Agregar nuevas tareas y adjuntar archivos"
       },
       "create_notes": {
         "label": "Crear apuntes",
-        "description": "Agregar nuevos apuntes"
-      },
-      "attach_files": {
-        "label": "Agregar archivos",
-        "description": "Subir archivos y adjuntarlos a tareas y apuntes"
+        "description": "Agregar nuevos apuntes y adjuntar archivos"
       },
       "manage_notes": {
         "label": "Observaciones",
@@ -295,8 +290,8 @@
         "description": "Silenciar y dejar de silenciar miembros"
       },
       "edit_other_content": {
-        "label": "Editar contenido de otros",
-        "description": "Editar tareas y apuntes creados por otros miembros"
+        "label": "Editar tareas de otros",
+        "description": "Editar tareas creadas por otros miembros"
       },
       "delete_other_content": {
         "label": "Eliminar contenido de otros",

@@ -32,6 +32,7 @@ function makeTask(id: string, overrides: Partial<Task> = {}): Task {
     createdBy: null,
     createdByName: null,
     createdByEmail: null,
+    editors: [],
     editorNote: '',
     canGenerateSolution: false,
     solution: null,
