@@ -159,7 +159,16 @@
     "Wanna see nirvana but dont wanna die yet",
     "New beginnings",
     "Lost in the thrill of it all",
-    "Working at the pyramid tonight"
+    "Working at the pyramid tonight",
+    "Probado clínicamente en estudiantes",
+    "Refrigerar después de abrir",
+    "Estás viviendo los buenos tiempos que algún día vas a extrañar",
+    "Ya fue"
   ],
-  "taglines_weekday_morning": ["Time to start your day bruh"]
+  "taglines_weekday_morning": [
+    "Time to start your day bruh",
+    "Que el que madruga se quede con el gusano"
+  ],
+  "taglines_longest_day": "Ahora con un 30 % más de {day}",
+  "taglines_early_start": "¿A quién se le ocurrió que empezar a las {hour} de la mañana era buena idea?"
 }
