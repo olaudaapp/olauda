@@ -205,7 +205,6 @@ function onAccountDeleteError(msg: string) {
     :open="noteForm.isOpen"
     :prefill="noteForm.payload.prefill"
     :initial="noteForm.payload.note"
-    :initial-files="noteForm.payload.files"
     @cancel="noteForm.close()"
     @success="onNoteFormSuccess"
   />

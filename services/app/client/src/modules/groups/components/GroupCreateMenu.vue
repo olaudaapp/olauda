@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, onScopeDispose, watch, type Component } from 'vue';
+import { computed, watch, type Component } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { ListTodo, Megaphone, NotebookPen, Plus, Upload } from '@lucide/vue';
+import { FileUp, ListTodo, Megaphone, NotebookPen, Plus } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import {
@@ -13,9 +13,9 @@ import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnno
 import { useGroupCreateContextHost } from '@/modules/groups/composables/useGroupCreateContext';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useNoteDraft } from '@/modules/notes/composables/useNoteDraft';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
-import { chooseFiles } from '@/modules/tasks/utils/acceptedFiles';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 import { PROMINENT_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
@@ -23,6 +23,7 @@ interface CreateAction {
   id: 'task' | 'note' | 'upload-note' | 'announcement';
   label: string;
   icon: Component;
+  disabled?: boolean;
   run: () => void;
 }
 
@@ -37,17 +38,13 @@ const createContext = useGroupCreateContextHost();
 const taskFormModal = useTaskFormModal();
 const noteFormModal = useNoteFormModal();
 const announcementFormModal = useAnnouncementFormModal();
+const { busy: uploadingNotes, uploadNotes } = useNoteDraft(groupId);
 
 const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
   useFloatingMenu({
     placement: computed(() => (hasSidebar.value ? 'bottom-end' : 'top-end')),
     offset: 8,
   });
-
-let disposed = false;
-onScopeDispose(() => {
-  disposed = true;
-});
 
 function openNewTask() {
   close();
@@ -60,22 +57,23 @@ function openNewTask() {
   });
 }
 
-function openNewNote(files?: File[]) {
+function openNewNote() {
   close();
   const defaults = createContext.value?.note?.();
   noteFormModal.openNew(groupId, {
     prefill: defaults?.prefill,
-    files,
     local: true,
     confirm: !defaults?.onScreen,
   });
 }
 
-async function uploadNote() {
+function startUploadNotes() {
   close();
-  const files = await chooseFiles();
-  if (disposed || files.length === 0) return;
-  openNewNote(files);
+  const defaults = createContext.value?.note?.();
+  void uploadNotes({
+    prefill: defaults?.prefill,
+    confirm: !defaults?.onScreen,
+  });
 }
 
 function openNewAnnouncement() {
@@ -102,14 +100,15 @@ const actions = computed<CreateAction[]>(() => {
       id: 'note',
       label: t('notes.actions.create'),
       icon: NotebookPen,
-      run: () => openNewNote(),
+      run: openNewNote,
     });
     if (permissions.value.has('attach_files')) {
       list.push({
         id: 'upload-note',
-        label: t('notes.actions.upload'),
-        icon: Upload,
-        run: () => void uploadNote(),
+        label: t('notes.actions.upload_notes'),
+        icon: FileUp,
+        disabled: uploadingNotes.value,
+        run: startUploadNotes,
       });
     }
   }
@@ -197,6 +196,7 @@ watch(
         v-for="action in actions"
         :key="action.id"
         :icon="action.icon"
+        :disabled="action.disabled"
         @click="action.run()"
       >
         {{ action.label }}

@@ -73,7 +73,6 @@
   },
   "actions": {
     "create": "Nuevo apunte",
-    "upload": "Subir apunte",
     "show_all": "Mostrar todos los apuntes",
     "show_all_count": "Mostrar todos ({count})",
     "show_course_notes": "Todos los apuntes de {course}",

@@ -73,7 +73,6 @@
   },
   "actions": {
     "create": "Yeni not",
-    "upload": "Not yükle",
     "show_all": "Tüm notları göster",
     "show_all_count": "Tümünü göster ({count})",
     "show_course_notes": "{course} için tüm notlar",

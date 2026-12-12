@@ -10,8 +10,6 @@ export interface NoteFormOptions {
   /** Confirms creation with a toast when the new note isn't shown on screen. */
   confirm?: boolean;
   prefill?: NotePrefill;
-  /** Files picked before opening the form, uploaded right away. */
-  files?: File[];
 }
 
 interface NoteFormPayload {
@@ -21,7 +19,6 @@ interface NoteFormPayload {
   local: boolean;
   confirm: boolean;
   prefill: NotePrefill;
-  files: File[];
 }
 
 export const useNoteFormModal = defineStore('note-form-modal', () => {
@@ -29,14 +26,9 @@ export const useNoteFormModal = defineStore('note-form-modal', () => {
 
   function openNew(
     groupId: string,
-    {
-      local = false,
-      confirm = !local,
-      prefill = {},
-      files = [],
-    }: NoteFormOptions = {},
+    { local = false, confirm = !local, prefill = {} }: NoteFormOptions = {},
   ) {
-    modal.open({ groupId, note: null, local, confirm, prefill, files });
+    modal.open({ groupId, note: null, local, confirm, prefill });
   }
 
   function openEdit(groupId: string, note: Note) {
@@ -46,7 +38,6 @@ export const useNoteFormModal = defineStore('note-form-modal', () => {
       local: true,
       confirm: false,
       prefill: {},
-      files: [],
     });
   }
 
