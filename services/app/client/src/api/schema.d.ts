@@ -794,6 +794,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/schedule/calendar-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /** The member's calendar feed of the schedule, if they have one. */
+        get: operations["get_calendar_feed"];
+        /**
+         * Gives the member a new link to their calendar feed; a link given before
+         *     stops working.
+         */
+        put: operations["renew_calendar_feed"];
+        post?: never;
+        /** Ends the member's calendar feed; subscribed calendars stop updating. */
+        delete: operations["remove_calendar_feed"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/suggestions": {
         parameters: {
             query?: never;
@@ -1657,6 +1681,26 @@ export interface paths {
         };
         /** Best-effort holiday region inferred from the caller's IP address. */
         get: operations["detect_region"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/calendar/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A member's schedule as an iCalendar file, fetched by calendar apps
+         *     without signing in: the secret in the path is the credential.
+         */
+        get: operations["get_calendar_file"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2673,6 +2717,14 @@ export interface components {
             /** Format: int64 */
             opens: number;
         };
+        /** @description The member's calendar feed of the schedule. */
+        CalendarFeedDto: {
+            /**
+             * @description The address calendar apps subscribe to; none until the member asks
+             *     for one.
+             */
+            url?: string | null;
+        };
         ChangeMemberRoleDto: {
             role: components["schemas"]["Role"];
         };
@@ -3250,7 +3302,7 @@ export interface components {
          * @description A part of one group.
          * @enum {string}
          */
-        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "courses" | "suggestions";
+        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "courses" | "suggestions" | "calendarFeed";
         /**
          * @description How a group organises its subjects and its schedule.
          *
@@ -4672,6 +4724,7 @@ export type BlockDuration = components['schemas']['BlockDuration'];
 export type BlockNetworkDto = components['schemas']['BlockNetworkDto'];
 export type BrowserKind = components['schemas']['BrowserKind'];
 export type BrowserOpens = components['schemas']['BrowserOpens'];
+export type CalendarFeedDto = components['schemas']['CalendarFeedDto'];
 export type ChangeMemberRoleDto = components['schemas']['ChangeMemberRoleDto'];
 export type ChangeMembershipRoleDto = components['schemas']['ChangeMembershipRoleDto'];
 export type ClientPlatform = components['schemas']['ClientPlatform'];
@@ -6684,6 +6737,97 @@ export interface operations {
             };
         };
     };
+    get_calendar_feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarFeedDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    renew_calendar_feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarFeedDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove_calendar_feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_suggestions: {
         parameters: {
             query?: never;
@@ -8343,6 +8487,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DetectedHolidayRegionDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_calendar_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The feed's secret followed by `.ics`. */
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
                 };
             };
             /** @description The request failed */

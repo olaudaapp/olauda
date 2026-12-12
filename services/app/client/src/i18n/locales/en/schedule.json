@@ -77,6 +77,19 @@
       "description": "The lesson shows as originally planned again."
     }
   },
+  "calendar_feed": {
+    "title": "Calendar Subscription",
+    "description": "Add your lessons to your calendar app, with schedule changes and holidays. The calendar updates by itself.",
+    "privacy": "Anyone with the link can see your schedule. Reset it if someone shouldn’t have it.",
+    "confirm_reset": {
+      "title": "Reset Link?",
+      "description": "Calendars subscribed with the current link stop updating."
+    },
+    "confirm_delete": {
+      "title": "Delete Link?",
+      "description": "Calendars subscribed with this link stop updating."
+    }
+  },
   "editor": {
     "title": "Editor",
     "lessons": "Lessons",
@@ -146,7 +159,12 @@
     "fewer_periods": "One Period Fewer",
     "more_periods": "One Period More",
     "import_image": "Import from Image",
-    "toggle_time_display": "Switch Time Display"
+    "toggle_time_display": "Switch Time Display",
+    "create_calendar_link": "Create Link",
+    "add_to_calendar": "Add to Calendar",
+    "add_to_google_calendar": "Add to Google Calendar",
+    "reset_calendar_link": "Reset Link",
+    "delete_calendar_link": "Delete Link"
   },
   "errors": {
     "load": "Couldn’t load the schedule.",
@@ -158,7 +176,11 @@
     "import_image": "Couldn’t read the schedule from the image.",
     "import_unsupported": "Select an image of the schedule.",
     "import_unavailable": "Importing a schedule from an image isn’t available right now.",
-    "import_rate_limited": "You’ve reached the schedule import limit. Try again later."
+    "import_rate_limited": "You’ve reached the schedule import limit. Try again later.",
+    "load_calendar_link": "Couldn’t load the calendar link.",
+    "create_calendar_link": "Couldn’t create the calendar link.",
+    "reset_calendar_link": "Couldn’t reset the calendar link.",
+    "delete_calendar_link": "Couldn’t delete the calendar link."
   },
   "import": {
     "reading": "Reading schedule from image",

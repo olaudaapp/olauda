@@ -15,6 +15,16 @@ pub fn group_router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_schedule))
         .routes(routes!(get_subs))
         .routes(routes!(get_subjects))
+        .routes(routes!(
+            get_calendar_feed,
+            renew_calendar_feed,
+            remove_calendar_feed
+        ))
+}
+
+/// The calendar feeds calendar apps fetch, which carry their own credential.
+pub fn calendar_router() -> OpenApiRouter<AppState> {
+    OpenApiRouter::new().routes(routes!(get_calendar_file))
 }
 
 /// Mounted under `/groups/{group_id}` with the upload timeout and body limit.

@@ -77,6 +77,19 @@
       "description": "L’heure de cours s’affiche de nouveau comme prévu initialement."
     }
   },
+  "calendar_feed": {
+    "title": "Abonnement au calendrier",
+    "description": "Ajoute tes heures de cours à ton app de calendrier, avec les changements d’horaire et les vacances. Le calendrier se met à jour tout seul.",
+    "privacy": "Toute personne ayant le lien voit ton emploi du temps. Réinitialise-le si quelqu’un ne devrait pas l’avoir.",
+    "confirm_reset": {
+      "title": "Réinitialiser le lien ?",
+      "description": "Les calendriers abonnés avec le lien actuel ne sont plus mis à jour."
+    },
+    "confirm_delete": {
+      "title": "Supprimer le lien ?",
+      "description": "Les calendriers abonnés avec ce lien ne sont plus mis à jour."
+    }
+  },
   "editor": {
     "title": "Éditeur",
     "lessons": "Heures de cours",
@@ -146,7 +159,12 @@
     "fewer_periods": "Une heure en moins",
     "more_periods": "Une heure en plus",
     "import_image": "Importer depuis une image",
-    "toggle_time_display": "Changer l’affichage du temps"
+    "toggle_time_display": "Changer l’affichage du temps",
+    "create_calendar_link": "Créer le lien",
+    "add_to_calendar": "Ajouter au calendrier",
+    "add_to_google_calendar": "Ajouter à Google Agenda",
+    "reset_calendar_link": "Réinitialiser le lien",
+    "delete_calendar_link": "Supprimer le lien"
   },
   "errors": {
     "load": "Impossible de charger l’emploi du temps.",
@@ -158,7 +176,11 @@
     "import_image": "Impossible de lire l’emploi du temps depuis l’image.",
     "import_unsupported": "Sélectionne une image de l’emploi du temps.",
     "import_unavailable": "L’import depuis une image n’est pas disponible pour le moment.",
-    "import_rate_limited": "Tu as atteint la limite d’imports d’emploi du temps. Réessaie plus tard."
+    "import_rate_limited": "Tu as atteint la limite d’imports d’emploi du temps. Réessaie plus tard.",
+    "load_calendar_link": "Impossible de charger le lien du calendrier.",
+    "create_calendar_link": "Impossible de créer le lien du calendrier.",
+    "reset_calendar_link": "Impossible de réinitialiser le lien du calendrier.",
+    "delete_calendar_link": "Impossible de supprimer le lien du calendrier."
   },
   "import": {
     "reading": "Lecture de l’emploi du temps",

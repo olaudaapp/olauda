@@ -77,6 +77,19 @@
       "description": "Ders saati yeniden başlangıçta planlandığı gibi görünür."
     }
   },
+  "calendar_feed": {
+    "title": "Takvim aboneliği",
+    "description": "Ders saatlerini program değişiklikleri ve tatillerle birlikte takvim uygulamana ekle. Takvim kendiliğinden güncellenir.",
+    "privacy": "Bağlantıya sahip olan herkes ders programını görebilir. Birinin elinde olmaması gerekiyorsa sıfırla.",
+    "confirm_reset": {
+      "title": "Bağlantı sıfırlansın mı?",
+      "description": "Mevcut bağlantıyla abone olunan takvimler artık güncellenmez."
+    },
+    "confirm_delete": {
+      "title": "Bağlantı silinsin mi?",
+      "description": "Bu bağlantıyla abone olunan takvimler artık güncellenmez."
+    }
+  },
   "editor": {
     "title": "Düzenleyici",
     "lessons": "Ders saatleri",
@@ -146,7 +159,12 @@
     "fewer_periods": "Bir ders saati daha az",
     "more_periods": "Bir ders saati daha fazla",
     "import_image": "Görselden içe aktar",
-    "toggle_time_display": "Zaman görünümünü değiştir"
+    "toggle_time_display": "Zaman görünümünü değiştir",
+    "create_calendar_link": "Bağlantı oluştur",
+    "add_to_calendar": "Takvime ekle",
+    "add_to_google_calendar": "Google Takvim’e ekle",
+    "reset_calendar_link": "Bağlantıyı sıfırla",
+    "delete_calendar_link": "Bağlantıyı sil"
   },
   "errors": {
     "load": "Ders programı yüklenemedi.",
@@ -158,7 +176,11 @@
     "import_image": "Görseldeki ders programı okunamadı.",
     "import_unsupported": "Ders programının bir görselini seç.",
     "import_unavailable": "Görselden içe aktarma şu anda kullanılamıyor.",
-    "import_rate_limited": "Ders programı içe aktarma sınırına ulaştın. Daha sonra tekrar dene."
+    "import_rate_limited": "Ders programı içe aktarma sınırına ulaştın. Daha sonra tekrar dene.",
+    "load_calendar_link": "Takvim bağlantısı yüklenemedi.",
+    "create_calendar_link": "Takvim bağlantısı oluşturulamadı.",
+    "reset_calendar_link": "Takvim bağlantısı sıfırlanamadı.",
+    "delete_calendar_link": "Takvim bağlantısı silinemedi."
   },
   "import": {
     "reading": "Görseldeki ders programı okunuyor",

@@ -97,6 +97,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(data_export::routes::router())
         .merge(group::routes::router())
         .merge(holidays::routes::router())
+        .merge(schedule::routes::calendar_router())
         .merge(super_admin::routes::router(state.clone()))
         .route_layer(TimeoutLayer::with_status_code(
             StatusCode::REQUEST_TIMEOUT,

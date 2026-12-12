@@ -4,7 +4,6 @@
 use super::{GroupArgs, Tools, tasks::AgentTask};
 use crate::{
     agents::subject_names::SubjectNames,
-    common::locale::Locale,
     error::{AppError, AppResult},
     group::{dto::ScheduleConfigDto, service::GroupService},
     holidays::{dto::HolidayDto, handlers::HOLIDAY_YEARS_AROUND_NOW, service::HolidayService},
@@ -228,7 +227,7 @@ impl Tools<'_> {
                 let holiday = holidays
                     .iter()
                     .find(|holiday| holiday.start_date <= date && date <= holiday.end_date)
-                    .map(|holiday| localized(&holiday.name, locale));
+                    .map(|holiday| holiday.name.in_locale(locale).to_owned());
                 let lessons = if holiday.is_some() {
                     Vec::new()
                 } else {
@@ -279,7 +278,7 @@ impl Tools<'_> {
         Ok(holidays
             .into_iter()
             .map(|holiday| AgentHoliday {
-                name: localized(&holiday.name, locale),
+                name: holiday.name.in_locale(locale).to_owned(),
                 kind: holiday.kind,
                 first_day: holiday.start_date,
                 last_day: holiday.end_date,
@@ -300,16 +299,6 @@ impl Tools<'_> {
             found.extend(holidays.group_holidays(group_id, year).await?);
         }
         Ok(found)
-    }
-}
-
-fn localized(name: &crate::holidays::dto::LocalizedNameDto, locale: Locale) -> String {
-    match locale {
-        Locale::De => name.de.clone(),
-        Locale::En => name.en.clone(),
-        Locale::Es => name.es.clone(),
-        Locale::Fr => name.fr.clone(),
-        Locale::Tr => name.tr.clone(),
     }
 }
 

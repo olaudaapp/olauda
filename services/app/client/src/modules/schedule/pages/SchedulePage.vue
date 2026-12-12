@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, onActivated, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarRange } from '@lucide/vue';
+import { CalendarRange, CalendarSync } from '@lucide/vue';
 import {
   onBeforeRouteLeave,
   useRoute,
@@ -77,6 +77,7 @@ import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayB
 import ScheduleWeekNav from '@/modules/schedule/components/ScheduleWeekNav.vue';
 import ScheduleMonthView from '@/modules/schedule/components/ScheduleMonthView.vue';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
+import ScheduleCalendarModal from '@/modules/schedule/components/ScheduleCalendarModal.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 
 // Pages run on past Friday into the following weeks, and back before Monday.
@@ -129,6 +130,8 @@ function toggleNowMarkerTime() {
 }
 
 const isPhone = useIsPhoneViewport();
+
+const showCalendarModal = ref(false);
 
 const route = useRoute();
 const router = useRouter();
@@ -784,9 +787,18 @@ const skeletonRows = computed(() =>
          node (no comments beside it) so BasePageStack's transition animates it
          when opening a lesson. -->
     <!-- Wider screens page by weeks, with their own way back in the week nav. -->
-    <AppPageActions v-if="isPhone" v-slot="{ size }">
+    <AppPageActions v-slot="{ size }">
+      <BaseTooltip :content="t('schedule.calendar_feed.title')" placement="top">
+        <BaseButton
+          variant="glass"
+          :size="size"
+          :aria-label="t('schedule.calendar_feed.title')"
+          :icon="CalendarSync"
+          @click="showCalendarModal = true"
+        />
+      </BaseTooltip>
       <BaseTooltip
-        v-if="!showsMonths"
+        v-if="isPhone && !showsMonths"
         :content="t('schedule.actions.show_months')"
         placement="top"
       >
@@ -798,7 +810,12 @@ const skeletonRows = computed(() =>
           @click="openMonths"
         />
       </BaseTooltip>
-      <BaseButton variant="glass" :size="size" @click="showToday">
+      <BaseButton
+        v-if="isPhone"
+        variant="glass"
+        :size="size"
+        @click="showToday"
+      >
         {{ t('schedule.actions.today') }}
       </BaseButton>
     </AppPageActions>
@@ -931,6 +948,12 @@ const skeletonRows = computed(() =>
       :day-label="changingDayHeading"
       @close="changing = null"
       @saved="changing = null"
+    />
+
+    <ScheduleCalendarModal
+      :open="showCalendarModal"
+      :group-id="groupId"
+      @cancel="showCalendarModal = false"
     />
   </div>
 </template>
