@@ -77,6 +77,19 @@
       "description": "Die Stunde wird wieder wie ursprünglich geplant angezeigt."
     }
   },
+  "calendar_feed": {
+    "title": "Kalender-Abo",
+    "description": "Füge deine Stunden mit Planänderungen und Ferien deiner Kalender-App hinzu. Der Kalender aktualisiert sich von selbst.",
+    "privacy": "Jeder mit dem Link sieht deinen Stundenplan. Setze ihn zurück, wenn jemand ihn nicht haben soll.",
+    "confirm_reset": {
+      "title": "Link zurücksetzen?",
+      "description": "Kalender, die den bisherigen Link abonniert haben, werden nicht mehr aktualisiert."
+    },
+    "confirm_delete": {
+      "title": "Link löschen?",
+      "description": "Kalender, die diesen Link abonniert haben, werden nicht mehr aktualisiert."
+    }
+  },
   "editor": {
     "title": "Editor",
     "lessons": "Stunden",
@@ -146,7 +159,12 @@
     "fewer_periods": "Eine Stunde weniger",
     "more_periods": "Eine Stunde mehr",
     "import_image": "Aus Bild importieren",
-    "toggle_time_display": "Zeitanzeige wechseln"
+    "toggle_time_display": "Zeitanzeige wechseln",
+    "create_calendar_link": "Link erstellen",
+    "add_to_calendar": "Zum Kalender hinzufügen",
+    "add_to_google_calendar": "Zu Google Kalender hinzufügen",
+    "reset_calendar_link": "Link zurücksetzen",
+    "delete_calendar_link": "Link löschen"
   },
   "errors": {
     "load": "Der Stundenplan konnte nicht geladen werden.",
@@ -158,7 +176,11 @@
     "import_image": "Der Stundenplan konnte nicht aus dem Bild gelesen werden.",
     "import_unsupported": "Wähle ein Bild des Stundenplans aus.",
     "import_unavailable": "Das Importieren aus einem Bild ist gerade nicht verfügbar.",
-    "import_rate_limited": "Das Limit für den Stundenplan-Import ist erreicht. Versuch es später noch einmal."
+    "import_rate_limited": "Das Limit für den Stundenplan-Import ist erreicht. Versuch es später noch einmal.",
+    "load_calendar_link": "Der Kalender-Link konnte nicht geladen werden.",
+    "create_calendar_link": "Der Kalender-Link konnte nicht erstellt werden.",
+    "reset_calendar_link": "Der Kalender-Link konnte nicht zurückgesetzt werden.",
+    "delete_calendar_link": "Der Kalender-Link konnte nicht gelöscht werden."
   },
   "import": {
     "reading": "Stundenplan wird aus dem Bild gelesen",

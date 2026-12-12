@@ -23,6 +23,8 @@ export const scheduleKeys = {
   /** Under the schedule, which reloads when the group's state changes. */
   holidaysOf: (groupId: string, year: number) =>
     [...scheduleKeys.all(groupId), 'holidays', year] as const,
+  /** The member's own calendar feed, under its own live update topic. */
+  calendarFeed: (groupId: string) => groupKeys.topic(groupId, 'calendarFeed'),
 };
 
 export const scheduleQuery = (groupId: string) =>
@@ -80,4 +82,16 @@ export const holidaysQuery = (groupId: string, year: number) =>
         }),
       ),
     staleTime: HOLIDAYS_STALE_MS,
+  });
+
+export const calendarFeedQuery = (groupId: string) =>
+  queryOptions({
+    queryKey: scheduleKeys.calendarFeed(groupId),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/groups/{group_id}/schedule/calendar-feed', {
+          params: { path: { group_id: groupId } },
+          signal,
+        }),
+      ),
   });

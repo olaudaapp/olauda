@@ -46,6 +46,15 @@ pub struct ScheduleDto {
     pub hidden_by_courses: usize,
 }
 
+/// The member's calendar feed of the schedule.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct CalendarFeedDto {
+    /// The address calendar apps subscribe to; none until the member asks
+    /// for one.
+    pub url: Option<String>,
+}
+
 /// A change to one week: a lesson cancelled, moved or added.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

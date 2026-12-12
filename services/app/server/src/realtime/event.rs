@@ -74,6 +74,8 @@ pub enum GroupTopic {
     /// Answers to what home suggests, such as whether a lesson gave
     /// homework.
     Suggestions,
+    /// The recipient's own calendar feed of the group's schedule.
+    CalendarFeed,
 }
 
 /// A part of the recipient's own account.

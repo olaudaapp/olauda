@@ -2604,6 +2604,99 @@
         }
       }
     },
+    "/groups/{group_id}/schedule/calendar-feed": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "The member's calendar feed of the schedule, if they have one.",
+        "operationId": "get_calendar_feed",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "Gives the member a new link to their calendar feed; a link given before\nstops working.",
+        "operationId": "renew_calendar_feed",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "Ends the member's calendar feed; subscribed calendars stop updating.",
+        "operationId": "remove_calendar_feed",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/suggestions": {
       "parameters": [
         {
@@ -4496,6 +4589,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DetectedHolidayRegionDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar/{file}": {
+      "get": {
+        "tags": [
+          "schedule"
+        ],
+        "summary": "A member's schedule as an iCalendar file, fetched by calendar apps\nwithout signing in: the secret in the path is the credential.",
+        "operationId": "get_calendar_file",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "description": "The feed's secret followed by `.ics`.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -7252,6 +7387,19 @@
           }
         }
       },
+      "CalendarFeedDto": {
+        "type": "object",
+        "description": "The member's calendar feed of the schedule.",
+        "properties": {
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address calendar apps subscribe to; none until the member asks\nfor one."
+          }
+        }
+      },
       "ChangeMemberRoleDto": {
         "type": "object",
         "required": [
@@ -9066,7 +9214,8 @@
           "settings",
           "taskMarks",
           "courses",
-          "suggestions"
+          "suggestions",
+          "calendarFeed"
         ]
       },
       "GroupType": {
