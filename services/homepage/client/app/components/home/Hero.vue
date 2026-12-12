@@ -28,6 +28,9 @@ const appLinks = useAppLinks();
           </div>
 
           <p class="mt-3 text-label text-on-ghost-subtle">
+            {{ t('home.hero.platforms') }}
+          </p>
+          <p class="mt-1 text-label text-on-ghost-subtle">
             {{ t('home.hero.invite_hint') }}
           </p>
         </div>
