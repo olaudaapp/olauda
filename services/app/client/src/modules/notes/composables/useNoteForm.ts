@@ -60,7 +60,6 @@ export function useNoteForm(
   initial: Note | null | undefined,
   prefill: NotePrefill,
   emit: { (e: 'cancel'): void; (e: 'success'): void },
-  initialFiles: File[] = [],
 ) {
   const i18n = useI18n();
   const t = i18n.t.bind(i18n);
@@ -550,12 +549,7 @@ export function useNoteForm(
   });
 
   const titleInputRef = ref<{ focus: () => void } | null>(null);
-  onMounted(() => {
-    titleInputRef.value?.focus();
-    if (!initial && initialFiles.length > 0) {
-      void addFiles(initialFiles);
-    }
-  });
+  onMounted(() => titleInputRef.value?.focus());
 
   return {
     groupId,

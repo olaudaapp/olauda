@@ -24,7 +24,7 @@ const { busy, uploadNotes } = useNoteDraft(groupId);
       :icon="FileUp"
       :loading="busy"
       :disabled="busy"
-      @click="uploadNotes"
+      @click="uploadNotes()"
     >
       {{ t('notes.actions.upload_notes') }}
     </BaseButton>

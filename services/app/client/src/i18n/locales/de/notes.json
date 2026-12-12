@@ -73,7 +73,6 @@
   },
   "actions": {
     "create": "Neue Notiz",
-    "upload": "Notiz hochladen",
     "show_all": "Alle Notizen anzeigen",
     "show_all_count": "Alle anzeigen ({count})",
     "show_course_notes": "Alle Notizen zu {course}",
