@@ -43,8 +43,8 @@
     },
     "all_types": "Alle Typen",
     "all_subjects": "Alle Fächer",
-    "archive": "Archiv",
-    "hide_completed": "Erledigte ausblenden"
+    "all_courses": "Alle Kurse",
+    "archive": "Archiv"
   },
   "fields": {
     "title": "Titel",
@@ -170,7 +170,7 @@
       },
       {
         "title": "Erledigte Aufgaben",
-        "description": "Hake ab, was du erledigt hast. Dein Fortschritt wird in deinem Konto gespeichert. Schalte <strong>Erledigte ausblenden</strong> ein, um nur noch Offenes zu sehen."
+        "description": "Hake ab, was du erledigt hast. Dein Fortschritt wird in deinem Konto gespeichert."
       },
       {
         "title": "Personalisierte Kurse",

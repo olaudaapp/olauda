@@ -43,8 +43,8 @@
     },
     "all_types": "Tüm türler",
     "all_subjects": "Tüm dersler",
-    "archive": "Arşiv",
-    "hide_completed": "Tamamlananları gizle"
+    "all_courses": "Tüm kurslar",
+    "archive": "Arşiv"
   },
   "fields": {
     "title": "Başlık",
@@ -170,7 +170,7 @@
       },
       {
         "title": "Tamamlanan görevler",
-        "description": "Yaptıklarını işaretle. İlerlemen hesabına kaydedilir. Yalnızca kalanları görmek için <strong>Tamamlananları gizle</strong> ayarını aç."
+        "description": "Yaptıklarını işaretle. İlerlemen hesabına kaydedilir."
       },
       {
         "title": "Kişiselleştirilmiş kurslar",

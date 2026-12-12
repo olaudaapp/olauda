@@ -43,8 +43,8 @@
     },
     "all_types": "Todos los tipos",
     "all_subjects": "Todas las materias",
-    "archive": "Archivo",
-    "hide_completed": "Ocultar completadas"
+    "all_courses": "Todos los cursos",
+    "archive": "Archivo"
   },
   "fields": {
     "title": "Título",
@@ -170,7 +170,7 @@
       },
       {
         "title": "Tareas completadas",
-        "description": "Marca como completado lo que ya hiciste. Tu progreso se guarda en tu cuenta. Activa <strong>Ocultar completadas</strong> para ver solo lo pendiente."
+        "description": "Marca como completado lo que ya hiciste. Tu progreso se guarda en tu cuenta."
       },
       {
         "title": "Cursos personalizados",

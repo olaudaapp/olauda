@@ -43,8 +43,8 @@
     },
     "all_types": "All types",
     "all_subjects": "All subjects",
-    "archive": "Archive",
-    "hide_completed": "Hide Completed"
+    "all_courses": "All Courses",
+    "archive": "Archive"
   },
   "fields": {
     "title": "Title",
@@ -170,7 +170,7 @@
       },
       {
         "title": "Completed Tasks",
-        "description": "Check off what you’ve done. Your progress is saved to your account. Turn on <strong>Hide Completed</strong> to see only what’s left."
+        "description": "Check off what you’ve done. Your progress is saved to your account."
       },
       {
         "title": "Personalized Courses",
