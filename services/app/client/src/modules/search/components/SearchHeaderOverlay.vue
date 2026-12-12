@@ -104,7 +104,7 @@ defineExpose({ focus });
     <!-- Laid out like AppHeader's row, so the bar ends where the search
          button sits and the cancel button takes the account button's place. -->
     <div
-      class="fixed top-0 inset-x-0 z-(--z-modal) h-(--header-height) flex justify-center pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+      class="fixed top-0 inset-x-0 z-(--z-modal) h-(--header-height) flex justify-center pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
     >
       <BaseScrollFade
         v-show="resultsScrollY > 0"
