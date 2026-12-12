@@ -42,7 +42,7 @@ const sessions = computed(() => [
       </div>
 
       <!-- Asymmetric 7+5 / 5+7 editorial grid -->
-      <div class="mt-12 grid gap-4 lg:grid-cols-12">
+      <div class="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-12">
         <!-- 1. One update, whole class synced + Granular roles (7 cols) -->
         <article
           class="flex flex-col justify-between rounded-3xl border border-ghost-border bg-surface-subtle p-6 sm:p-8 lg:col-span-7"
