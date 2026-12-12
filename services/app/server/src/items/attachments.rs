@@ -8,9 +8,10 @@ use crate::{
         service::{AssetPurpose, claim},
         stored_file,
     },
-    common::cloudinary::Cloudinary,
+    common::{cloudinary::Cloudinary, name_generator::generate_user_name},
     error::{AppError, AppResult},
 };
+use chrono::{DateTime, Utc};
 use serde::Serialize;
 use sqlx::{PgConnection, PgExecutor};
 use std::collections::HashMap;
@@ -24,6 +25,11 @@ pub struct AttachmentDto {
     /// Recorded by the server; lets the uploader remove their file again from
     /// a task they do not own.
     pub created_by: Option<Uuid>,
+    /// The uploader's pseudonym, the same in every group.
+    pub created_by_name: Option<String>,
+    /// Only for superadmins, who need it to follow up on reports.
+    pub created_by_email: Option<String>,
+    pub created_at: DateTime<Utc>,
     #[serde(flatten)]
     pub file: FileDto,
 }
@@ -39,15 +45,19 @@ pub async fn of_items(
     conn: &mut PgConnection,
     cloudinary: &Cloudinary,
     item_ids: &[Uuid],
+    include_creator_email: bool,
 ) -> AppResult<HashMap<Uuid, Vec<AttachmentDto>>> {
     if item_ids.is_empty() {
         return Ok(HashMap::new());
     }
 
     let rows = sqlx::query!(
-        r#"SELECT item_id, id, created_by, asset_id FROM item_attachments
-           WHERE item_id = ANY($1)
-           ORDER BY created_at, id"#,
+        r#"SELECT ia.item_id, ia.id, ia.created_by, ia.created_at, ia.asset_id,
+                  u.email AS "creator_email?: String"
+           FROM item_attachments ia
+           LEFT JOIN users u ON u.id = ia.created_by
+           WHERE ia.item_id = ANY($1)
+           ORDER BY ia.created_at, ia.id"#,
         item_ids
     )
     .fetch_all(&mut *conn)
@@ -64,6 +74,11 @@ pub async fn of_items(
         by_item.entry(row.item_id).or_default().push(AttachmentDto {
             id: row.id,
             created_by: row.created_by,
+            created_by_name: row
+                .created_by
+                .map(|uid| generate_user_name(&uid.to_string())),
+            created_by_email: row.creator_email.filter(|_| include_creator_email),
+            created_at: row.created_at,
             file: file.to_dto(cloudinary),
         });
     }
@@ -75,11 +90,14 @@ pub async fn of_item(
     conn: &mut PgConnection,
     cloudinary: &Cloudinary,
     item_id: Uuid,
+    include_creator_email: bool,
 ) -> AppResult<Vec<AttachmentDto>> {
-    Ok(of_items(conn, cloudinary, &[item_id])
-        .await?
-        .remove(&item_id)
-        .unwrap_or_default())
+    Ok(
+        of_items(conn, cloudinary, &[item_id], include_creator_email)
+            .await?
+            .remove(&item_id)
+            .unwrap_or_default(),
+    )
 }
 
 pub async fn count<'e>(

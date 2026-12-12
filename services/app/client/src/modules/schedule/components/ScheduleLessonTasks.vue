@@ -60,6 +60,7 @@ const {
   tab: 'all',
   type: '',
   showOldEntries: false,
+  allCourses: false,
   subject: '',
   hideChecked: false,
 });

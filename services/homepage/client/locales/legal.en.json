@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com, the app at app.olauda.com and the apps for iOS and Android. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: December 10, 2026"
+            "Last updated: December 12, 2026"
           ]
         },
         {
@@ -90,6 +90,7 @@
             "When a task is created, its subject, course, title and description are sent to Gemini together with the same details of the group's tasks that could match, to detect tasks entered twice.",
             "When a task is created or changed, its subject, course, type, title, description, note, the names of its attachments and the attached images and files are sent to Gemini to determine whether the task can be solved automatically.",
             "At a group member's request, Gemini writes a solution to the task from these details. The solution is stored with the task and is visible to all members of the group.",
+            "Whoever creates a note can have it drafted from uploaded images, PDFs and Word, PowerPoint or Excel files. For this, these files are sent to Gemini together with the group's subjects and the topics of its existing notes, and Gemini suggests the note's title, subject, topic and text. The note is only stored once the member creates it.",
             "While an announcement is being written, the draft is sent to Gemini to suggest marking it as important or entering it as a schedule change.",
             "Whoever manages a group's schedule can upload a photo of the timetable; Gemini reads the lessons from it."
           ],

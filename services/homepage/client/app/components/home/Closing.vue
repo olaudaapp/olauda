@@ -27,6 +27,8 @@ const appLinks = useAppLinks();
             {{ t('common.sign_in') }}
           </BaseButton>
         </div>
+
+        <StoreBadges class="mt-6" />
       </div>
     </div>
 

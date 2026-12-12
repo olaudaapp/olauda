@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, onActivated, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarRange } from '@lucide/vue';
+import { CalendarRange, CalendarSync } from '@lucide/vue';
 import {
   onBeforeRouteLeave,
   useRoute,
@@ -11,8 +11,7 @@ import {
 import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
-import { useScheduleLessonChange } from '@/modules/schedule/composables/useScheduleLessonChange';
-import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useScheduleLessonMenu } from '@/modules/schedule/composables/useScheduleLessonMenu';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
@@ -77,6 +76,8 @@ import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayB
 import ScheduleWeekNav from '@/modules/schedule/components/ScheduleWeekNav.vue';
 import ScheduleMonthView from '@/modules/schedule/components/ScheduleMonthView.vue';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
+import ScheduleLessonMenu from '@/modules/schedule/components/ScheduleLessonMenu.vue';
+import ScheduleCalendarModal from '@/modules/schedule/components/ScheduleCalendarModal.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 
 // Pages run on past Friday into the following weeks, and back before Monday.
@@ -112,7 +113,6 @@ const {
   holidayOf,
   holidaysFailedFor,
   retryHolidays,
-  substitutionsLoadedFor,
 } = schedule;
 
 const i18n = useI18n();
@@ -129,6 +129,8 @@ function toggleNowMarkerTime() {
 }
 
 const isPhone = useIsPhoneViewport();
+
+const showCalendarModal = ref(false);
 
 const route = useRoute();
 const router = useRouter();
@@ -704,31 +706,19 @@ const lessonRouteIn = (week: number) => (lesson: Lesson) => {
 };
 
 /*
- * Whoever may change lessons changes one by holding it, as a task's menu
+ * Whoever may act on a lesson opens its menu by holding it, as a task's menu
  * opens; everyone else keeps the link's own preview.
  */
-const { checkPermission } = useGroups();
-const canManageScheduleChanges = computed(() =>
-  checkPermission('manage_schedule_changes'),
-);
-
-const changing = ref<{ lesson: Lesson; week: number } | null>(null);
 const {
-  weekStart: changingWeekStart,
-  scheduledLesson: changingLesson,
-  scheduledDayHeading: changingDayHeading,
-  existingChange: changingExistingChange,
-} = useScheduleLessonChange(
-  schedule,
-  () => changing.value?.lesson ?? null,
-  () => changing.value?.week ?? shownWeek.value,
-);
-
-/** As on the lesson's page, only once the week's changes are known. */
-function changeLesson(lesson: Lesson, week: number) {
-  if (!substitutionsLoadedFor(week)) return;
-  changing.value = { lesson, week };
-}
+  hasLessonMenu,
+  openLessonMenu,
+  closeLessonMenu,
+  onLessonMenuAction,
+  menuProps: lessonMenuProps,
+  canManageScheduleChanges,
+  changeProps: lessonChangeProps,
+  closeChange,
+} = useScheduleLessonMenu(schedule);
 
 // Notes name the lesson as the weekly schedule holds it, on the day it took
 // place.
@@ -784,9 +774,18 @@ const skeletonRows = computed(() =>
          node (no comments beside it) so BasePageStack's transition animates it
          when opening a lesson. -->
     <!-- Wider screens page by weeks, with their own way back in the week nav. -->
-    <AppPageActions v-if="isPhone" v-slot="{ size }">
+    <AppPageActions v-slot="{ size }">
+      <BaseTooltip :content="t('schedule.calendar_feed.title')" placement="top">
+        <BaseButton
+          variant="glass"
+          :size="size"
+          :aria-label="t('schedule.calendar_feed.title')"
+          :icon="CalendarSync"
+          @click="showCalendarModal = true"
+        />
+      </BaseTooltip>
       <BaseTooltip
-        v-if="!showsMonths"
+        v-if="isPhone && !showsMonths"
         :content="t('schedule.actions.show_months')"
         placement="top"
       >
@@ -798,7 +797,12 @@ const skeletonRows = computed(() =>
           @click="openMonths"
         />
       </BaseTooltip>
-      <BaseButton variant="glass" :size="size" @click="showToday">
+      <BaseButton
+        v-if="isPhone"
+        variant="glass"
+        :size="size"
+        @click="showToday"
+      >
         {{ t('schedule.actions.today') }}
       </BaseButton>
     </AppPageActions>
@@ -914,23 +918,34 @@ const skeletonRows = computed(() =>
             :get-display-name="getDisplayName"
             :lesson-route="lessonRouteIn(week)"
             :lesson-has-notes="lessonHasNotesIn(week)"
-            :has-context-menu="canManageScheduleChanges"
+            :has-context-menu="hasLessonMenu"
             :time="layout.differingTimeOf(lessons)"
             :style="layout.groupStyle(lessons, column)"
-            @contextmenu-lesson="(lesson) => changeLesson(lesson, week)"
+            @contextmenu-lesson="
+              (lesson, event) => openLessonMenu(lesson, week, event)
+            "
           />
         </template>
       </ScheduleGrid>
     </div>
 
+    <ScheduleLessonMenu
+      v-bind="lessonMenuProps"
+      @action="onLessonMenuAction"
+      @close="closeLessonMenu"
+    />
+
     <ScheduleChangeModal
       v-if="canManageScheduleChanges"
-      :lesson="changingLesson"
-      :change="changingExistingChange"
-      :week-start="changingWeekStart"
-      :day-label="changingDayHeading"
-      @close="changing = null"
-      @saved="changing = null"
+      v-bind="lessonChangeProps"
+      @close="closeChange"
+      @saved="closeChange"
+    />
+
+    <ScheduleCalendarModal
+      :open="showCalendarModal"
+      :group-id="groupId"
+      @cancel="showCalendarModal = false"
     />
   </div>
 </template>

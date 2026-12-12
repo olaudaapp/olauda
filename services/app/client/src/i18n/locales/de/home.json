@@ -15,7 +15,8 @@
   "suggestions": {
     "homework": {
       "title": "Hausaufgaben in {subject}?",
-      "description": "Deine Antwort hilft allen, die diese Stunde hatten.",
+      "description": "Deine Antwort hilft allen.",
+      "description_course": "Deine Antwort hilft allen in diesem Kurs.",
       "add_prompt": {
         "title": "Jetzt hinzufügen?",
         "description": "Du kannst sie auch später hinzufügen."
@@ -158,7 +159,16 @@
     "Wanna see nirvana but dont wanna die yet",
     "New beginnings",
     "Lost in the thrill of it all",
-    "Working at the pyramid tonight"
+    "Working at the pyramid tonight",
+    "Klinisch an Schülern getestet",
+    "Nach dem Öffnen kühl lagern",
+    "Du erlebst gerade die gute alte Zeit",
+    "Machste nix"
   ],
-  "taglines_weekday_morning": ["Time to start your day bruh"]
+  "taglines_weekday_morning": [
+    "Time to start your day bruh",
+    "Der frühe Vogel kann den Wurm behalten"
+  ],
+  "taglines_longest_day": "Jetzt mit 30 % mehr {day}",
+  "taglines_early_start": "Wer fand eigentlich {hour} Uhr morgens eine gute Idee?"
 }

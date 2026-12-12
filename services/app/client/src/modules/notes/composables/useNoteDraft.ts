@@ -12,14 +12,29 @@ import type { NotePrefill } from '@/modules/notes/types';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useNoteFileUpload } from './useNoteFileUpload';
 
+export interface NoteDraftOptions {
+  /** Confirms creation with a toast when the new note isn't shown on screen. */
+  confirm?: boolean;
+  /** Context prefill from the current page, used when the draft leaves fields open. */
+  prefill?: NotePrefill;
+}
+
 /** The form's fields as read from the files, which come along. */
-function draftPrefill(draft: NoteDraftDto, files: TaskFile[]): NotePrefill {
+function draftPrefill(
+  draft: NoteDraftDto,
+  files: TaskFile[],
+  fallback: NotePrefill = {},
+): NotePrefill {
+  const sameSubject =
+    !draft.subjectId || draft.subjectId === fallback.subjectId;
   return {
     title: draft.title,
-    subjectId: draft.subjectId ?? undefined,
-    topic: draft.topic ?? undefined,
+    subjectId: draft.subjectId ?? fallback.subjectId,
+    courseId: sameSubject ? fallback.courseId : undefined,
+    topic: draft.topic ?? (sameSubject ? fallback.topic : undefined),
+    lesson: sameSubject ? fallback.lesson : undefined,
     content: draft.content,
-    guessLesson: true,
+    guessLesson: !(sameSubject && fallback.lesson),
     files,
   };
 }
@@ -58,13 +73,14 @@ export function useNoteDraft(groupId: MaybeRefOrGetter<string>) {
 
   const busy = computed(() => uploading.value || draftNote.isPending.value);
 
-  async function uploadNotes() {
+  async function uploadNotes(options: NoteDraftOptions = {}) {
     if (busy.value) return;
     const picked = await chooseFiles();
     if (picked.length === 0) return;
 
     // Fixed now, so navigating away while the files upload cannot retarget it.
     const targetGroupId = toValue(groupId);
+    const fallback = options.prefill ?? {};
 
     // A turn reverted from its notice reaches the files here until the form
     // opens, and the form after that.
@@ -88,15 +104,19 @@ export function useNoteDraft(groupId: MaybeRefOrGetter<string>) {
       progressToast.dismiss();
       files = draft.turnedFiles.reduce(withReplaced, files);
       announceTurnedFiles(draft.turnedFiles, onFileUpdated);
-      prefill = draftPrefill(draft, files);
+      prefill = draftPrefill(draft, files, fallback);
     } catch (e) {
       progressToast.settle(apiErrorMessage(e, t('notes.errors.read_files')), {
         type: 'error',
       });
-      prefill = { guessLesson: true, files };
+      prefill = { ...fallback, guessLesson: !fallback.lesson, files };
     }
 
-    noteFormModal.openNew(targetGroupId, { local: true, prefill });
+    noteFormModal.openNew(targetGroupId, {
+      local: true,
+      confirm: options.confirm,
+      prefill,
+    });
   }
 
   return { busy, uploadNotes };

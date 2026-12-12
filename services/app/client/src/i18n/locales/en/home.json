@@ -15,7 +15,8 @@
   "suggestions": {
     "homework": {
       "title": "Homework in {subject}?",
-      "description": "Your answer helps everyone who had this lesson.",
+      "description": "Your answer helps everyone.",
+      "description_course": "Your answer helps everyone in this course.",
       "add_prompt": {
         "title": "Add Homework Now?",
         "description": "You can also add it later."
@@ -158,7 +159,16 @@
     "Wanna see nirvana but dont wanna die yet",
     "New beginnings",
     "Lost in the thrill of it all",
-    "Working at the pyramid tonight"
+    "Working at the pyramid tonight",
+    "Clinically tested on students",
+    "Refrigerate after opening",
+    "You’re currently experiencing the good old days",
+    "Whatchu gon do?"
   ],
-  "taglines_weekday_morning": ["Time to start your day bruh"]
+  "taglines_weekday_morning": [
+    "Time to start your day bruh",
+    "The early bird can have the worm"
+  ],
+  "taglines_longest_day": "Now with 30% more {day}",
+  "taglines_early_start": "Who decided that {hour} in the morning was a good idea?"
 }

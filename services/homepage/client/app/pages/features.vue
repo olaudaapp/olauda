@@ -8,6 +8,7 @@ import {
   ListTodo,
   NotebookText,
   Search,
+  Sparkles,
   UsersRound,
 } from '@lucide/vue';
 
@@ -33,8 +34,9 @@ const CHAPTERS = [
   { id: 'notes', num: '04', icon: NotebookText },
   { id: 'groups', num: '05', icon: UsersRound },
   { id: 'search', num: '06', icon: Search },
-  { id: 'assistant', num: '07', icon: Bot },
-  { id: 'security', num: '08', icon: KeyRound },
+  { id: 'ai', num: '07', icon: Sparkles },
+  { id: 'assistant', num: '08', icon: Bot },
+  { id: 'security', num: '09', icon: KeyRound },
 ] as const;
 
 const { activeId } = useScrollSpy(CHAPTERS.map((chapter) => chapter.id));

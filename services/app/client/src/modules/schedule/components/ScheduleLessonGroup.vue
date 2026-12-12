@@ -19,7 +19,7 @@ const props = withDefaults(
     isClickable?: boolean | ((lesson: Lesson) => boolean);
     /** Non-selectable context lessons rendered quietly behind selectable ones. */
     isMuted?: boolean | ((lesson: Lesson) => boolean);
-    hasContextMenu?: boolean;
+    hasContextMenu?: boolean | ((lesson: Lesson) => boolean);
     /** Matches a lesson by its own id or the id it was expanded from. */
     selectedLessonIds?: ReadonlySet<string>;
     singleSelect?: boolean;
@@ -44,7 +44,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'select-lesson', lesson: Lesson, event?: MouseEvent): void;
-  (e: 'contextmenu-lesson', lesson: Lesson, event: UIEvent): void;
+  (e: 'contextmenu-lesson', lesson: Lesson, event: MouseEvent): void;
   (e: 'add-lesson'): void;
 }>();
 
@@ -59,6 +59,11 @@ const isLessonClickable = (lesson: Lesson) =>
 
 const isLessonMuted = (lesson: Lesson) =>
   typeof props.isMuted === 'function' ? props.isMuted(lesson) : props.isMuted;
+
+const lessonHasContextMenu = (lesson: Lesson) =>
+  typeof props.hasContextMenu === 'function'
+    ? props.hasContextMenu(lesson)
+    : props.hasContextMenu;
 
 const allMuted = computed(
   () => props.group.length > 0 && props.group.every(isLessonMuted),
@@ -115,7 +120,7 @@ const periodLabel = (lesson: Lesson) => {
       :has-notes="lessonHasNotes?.(lesson) ?? false"
       :is-clickable="isLessonClickable(lesson)"
       :is-muted="isLessonMuted(lesson)"
-      :has-context-menu="hasContextMenu"
+      :has-context-menu="lessonHasContextMenu(lesson)"
       :is-selected="isLessonSelected(lesson)"
       :single-select="singleSelect"
       :get-display-name="getDisplayName"

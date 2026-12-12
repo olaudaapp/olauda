@@ -138,7 +138,7 @@ onUnmounted(() => setReauthHandler(null));
 // that shows it; edits change what is already on screen.
 function onTaskFormSuccess() {
   const payload = taskForm.payload;
-  if (payload && !payload.item && !payload.local) {
+  if (payload && !payload.item && payload.confirm) {
     toast(t('tasks.success.create'));
   }
   taskForm.close();
@@ -146,14 +146,14 @@ function onTaskFormSuccess() {
 
 function onNoteFormSuccess() {
   const payload = noteForm.payload;
-  if (payload && !payload.note && !payload.local) {
+  if (payload && !payload.note && payload.confirm) {
     toast(t('notes.success.create'));
   }
   noteForm.close();
 }
 
 function onAnnouncementFormSuccess() {
-  if (!announcementForm.payload?.local) {
+  if (announcementForm.payload?.confirm) {
     toast(t('announcements.success.publish'));
   }
   announcementForm.close();

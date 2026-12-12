@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT token_sealed FROM calendar_feeds WHERE tenant_id = $1 AND user_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "token_sealed",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "calendar_feeds",
+            "name": "token_sealed"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c466f12a62573ab369fdefd547e1b580507aa31336f28005950d7fe10293fbb0"
+}

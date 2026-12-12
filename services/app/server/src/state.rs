@@ -21,6 +21,9 @@ use std::sync::Arc;
 /// the server's encryption key.
 const SESSION_SEALING_CONTEXT: &str = "olauda/web-session/v1";
 
+/// Separates the key the calendar feeds' links are sealed with.
+const CALENDAR_FEED_SEALING_CONTEXT: &str = "olauda/calendar-feed/v1";
+
 #[derive(Clone)]
 pub struct AppState {
     pub db: PgPool,
@@ -45,6 +48,8 @@ pub struct AppState {
     pub auth_server: AuthServerClient,
     /// Seals the web sessions' refresh tokens and sign-ins in progress.
     pub sessions: SealingKey,
+    /// Seals the links of the members' calendar feeds.
+    pub calendar_feeds: SealingKey,
     pub realtime: Hub,
     /// Where other services' events arrive (Redis); connects when used.
     pub event_broker: redis::Client,
@@ -85,6 +90,8 @@ impl AppState {
         );
         let auth_server = AuthServerClient::new(http.clone(), &config.auth);
         let sessions = SealingKey::derive(&config.encryption_key, SESSION_SEALING_CONTEXT);
+        let calendar_feeds =
+            SealingKey::derive(&config.encryption_key, CALENDAR_FEED_SEALING_CONTEXT);
         let event_broker = redis::Client::open(config.event_broker_url.as_str())
             .context("EVENT_BROKER_URL must be a redis:// URL")?;
 
@@ -106,6 +113,7 @@ impl AppState {
             auth_keys,
             auth_server,
             sessions,
+            calendar_feeds,
             realtime: Hub::default(),
             event_broker,
             agent_limits: AgentLimits::default(),

@@ -23,6 +23,7 @@ import { useDaltonBanner } from '@/modules/tasks/composables/useDaltonBanner';
 import TaskSkeleton from '@/modules/tasks/components/TaskSkeleton.vue';
 import TaskCard from '@/modules/tasks/components/TaskCard.vue';
 import TaskDaltonBanner from '@/modules/tasks/components/TaskDaltonBanner.vue';
+import TaskQuickFilters from '@/modules/tasks/components/TaskQuickFilters.vue';
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 
@@ -50,10 +51,11 @@ const {
   loading,
   initialLoad,
   subjectFilter,
+  allCourses,
+  personalizationEnabled,
   showPersonalized,
   hiddenByCourses,
   showOldEntries,
-  hideChecked,
   visibleCount,
   limitedItems,
   hasMoreItems,
@@ -128,11 +130,11 @@ const hasActiveFilters = computed(
     typeFilter.value !== '' ||
     subjectFilter.value !== '' ||
     showOldEntries.value ||
-    hideChecked.value,
+    (personalizationEnabled.value && allCourses.value),
 );
 
 const { daltonTime, showDaltonBanner, dismissDaltonBanner, showDaltonTasks } =
-  useDaltonBanner(typeFilter, goTab, goType);
+  useDaltonBanner(typeFilter, showPersonalized, goTab, goType);
 
 const personalizedNotice = useDismissibleNotice('personalizedTasks');
 
@@ -250,6 +252,16 @@ onDeactivated(settleCardEntrance);
         {{ t('tasks.filters.title') }}
       </BaseButton>
     </AppPageActions>
+
+    <TaskQuickFilters
+      v-model:category="selectedCategory"
+      v-model:type="selectedType"
+      v-model:archived="showOldEntries"
+      v-model:all-courses="allCourses"
+      :personalization-enabled="personalizationEnabled"
+      :dalton-enabled="activeGroupDaltonEnabled"
+      class="w-full max-w-192 mx-auto mb-4"
+    />
 
     <TaskDaltonBanner
       :show="showDaltonBanner"
@@ -413,15 +425,19 @@ onDeactivated(settleCardEntrance);
             </template>
           </BaseList>
 
-          <BaseList v-model:checked="showOldEntries" toggle>
+          <BaseList
+            v-if="personalizationEnabled"
+            v-model:checked="allCourses"
+            toggle
+          >
             <template #label>
-              {{ t('tasks.filters.archive') }}
+              {{ t('tasks.filters.all_courses') }}
             </template>
           </BaseList>
 
-          <BaseList v-model:checked="hideChecked" toggle :separator="false">
+          <BaseList v-model:checked="showOldEntries" toggle :separator="false">
             <template #label>
-              {{ t('tasks.filters.hide_completed') }}
+              {{ t('tasks.filters.archive') }}
             </template>
           </BaseList>
         </div>

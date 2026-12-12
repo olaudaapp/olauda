@@ -711,7 +711,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Any member who may add files can add them to any note, so classmates
+         * Any member who may create notes can add files to any note, so classmates
          *     complete each other's notes with their own photos of the board.
          */
         post: operations["add_note_attachment"];
@@ -789,6 +789,30 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/schedule/calendar-feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /** The member's calendar feed of the schedule, if they have one. */
+        get: operations["get_calendar_feed"];
+        /**
+         * Gives the member a new link to their calendar feed; a link given before
+         *     stops working.
+         */
+        put: operations["renew_calendar_feed"];
+        post?: never;
+        /** Ends the member's calendar feed; subscribed calendars stop updating. */
+        delete: operations["remove_calendar_feed"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1665,6 +1689,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/calendar/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A member's schedule as an iCalendar file, fetched by calendar apps
+         *     without signing in: the secret in the path is the credential.
+         */
+        get: operations["get_calendar_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/stats": {
         parameters: {
             query?: never;
@@ -2198,8 +2242,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Stores a file for a task; it is attached by sending its id along with the
-         *     task or to the task's attachments.
+         * Stores a file for a task or note; it is attached by sending its id along
+         *     with the task or note or to its attachments.
          */
         post: operations["upload_attachment"];
         delete?: never;
@@ -2624,6 +2668,12 @@ export interface components {
              *     a task they do not own.
              */
             createdBy?: string | null;
+            /** @description The uploader's pseudonym, the same in every group. */
+            createdByName?: string | null;
+            /** @description Only for superadmins, who need it to follow up on reports. */
+            createdByEmail?: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         /**
          * @description How many files a task may hold. The per-uploader share keeps a single
@@ -2672,6 +2722,14 @@ export interface components {
             browser: components["schemas"]["BrowserKind"];
             /** Format: int64 */
             opens: number;
+        };
+        /** @description The member's calendar feed of the schedule. */
+        CalendarFeedDto: {
+            /**
+             * @description The address calendar apps subscribe to; none until the member asks
+             *     for one.
+             */
+            url?: string | null;
         };
         ChangeMemberRoleDto: {
             role: components["schemas"]["Role"];
@@ -3195,7 +3253,6 @@ export interface components {
             edit_schedule: components["schemas"]["Role"];
             create_items: components["schemas"]["Role"];
             create_notes: components["schemas"]["Role"];
-            attach_files: components["schemas"]["Role"];
             manage_notes: components["schemas"]["Role"];
             manage_schedule_changes: components["schemas"]["Role"];
             manage_announcements: components["schemas"]["Role"];
@@ -3250,7 +3307,7 @@ export interface components {
          * @description A part of one group.
          * @enum {string}
          */
-        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "courses" | "suggestions";
+        GroupTopic: "tasks" | "notes" | "announcements" | "schedule" | "subjects" | "members" | "settings" | "taskMarks" | "courses" | "suggestions" | "calendarFeed";
         /**
          * @description How a group organises its subjects and its schedule.
          *
@@ -3487,6 +3544,8 @@ export interface components {
             createdByName?: string | null;
             /** @description Only for superadmins, who need it to follow up on reports. */
             createdByEmail?: string | null;
+            /** @description Every member who has edited the task, latest edit first. */
+            editors: components["schemas"]["ItemEditorDto"][];
             editorNote: string;
             /**
              * @description True when this assignment has enough information for an automated
@@ -3503,6 +3562,19 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        ItemEditorDto: {
+            /**
+             * Format: uuid
+             * @description `None` once the editor deleted their account.
+             */
+            id?: string | null;
+            /** @description The editor's pseudonym, the same in every group. */
+            name?: string | null;
+            /** @description Only for superadmins, who need it to follow up on reports. */
+            email?: string | null;
+            /** Format: date-time */
+            editedAt: string;
         };
         ItemIdsDto: {
             itemIds: string[];
@@ -3790,7 +3862,7 @@ export interface components {
             height?: number | null;
         };
         /** @enum {string} */
-        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "create_notes" | "attach_files" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
+        Permission: "edit_group_profile" | "edit_group_configuration" | "edit_subjects_courses" | "edit_schedule" | "create_items" | "create_notes" | "manage_notes" | "manage_schedule_changes" | "manage_announcements" | "moderate_members" | "mute_members" | "edit_other_content" | "delete_other_content" | "invite_members";
         PlatformOpens: {
             platform: components["schemas"]["ClientPlatform"];
             /** Format: int64 */
@@ -4672,6 +4744,7 @@ export type BlockDuration = components['schemas']['BlockDuration'];
 export type BlockNetworkDto = components['schemas']['BlockNetworkDto'];
 export type BrowserKind = components['schemas']['BrowserKind'];
 export type BrowserOpens = components['schemas']['BrowserOpens'];
+export type CalendarFeedDto = components['schemas']['CalendarFeedDto'];
 export type ChangeMemberRoleDto = components['schemas']['ChangeMemberRoleDto'];
 export type ChangeMembershipRoleDto = components['schemas']['ChangeMembershipRoleDto'];
 export type ClientPlatform = components['schemas']['ClientPlatform'];
@@ -4749,6 +4822,7 @@ export type InvitePreviewDto = components['schemas']['InvitePreviewDto'];
 export type IpLocation = components['schemas']['IpLocation'];
 export type ItemCategory = components['schemas']['ItemCategory'];
 export type ItemDto = components['schemas']['ItemDto'];
+export type ItemEditorDto = components['schemas']['ItemEditorDto'];
 export type ItemIdsDto = components['schemas']['ItemIdsDto'];
 export type ItemListDto = components['schemas']['ItemListDto'];
 export type ItemSubjectDto = components['schemas']['ItemSubjectDto'];
@@ -6684,6 +6758,97 @@ export interface operations {
             };
         };
     };
+    get_calendar_feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarFeedDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    renew_calendar_feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarFeedDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    remove_calendar_feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_suggestions: {
         parameters: {
             query?: never;
@@ -8343,6 +8508,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DetectedHolidayRegionDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_calendar_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The feed's secret followed by `.ics`. */
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
                 };
             };
             /** @description The request failed */

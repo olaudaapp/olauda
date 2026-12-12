@@ -15,7 +15,8 @@
   "suggestions": {
     "homework": {
       "title": "{subject} dersinde ev ödevi var mı?",
-      "description": "Yanıtın bu ders saatinde olan herkese yardımcı olur.",
+      "description": "Yanıtın herkese yardımcı olur.",
+      "description_course": "Yanıtın bu kurstaki herkese yardımcı olur.",
       "add_prompt": {
         "title": "Şimdi eklensin mi?",
         "description": "Daha sonra da ekleyebilirsin."
@@ -158,7 +159,16 @@
     "Wanna see nirvana but dont wanna die yet",
     "New beginnings",
     "Lost in the thrill of it all",
-    "Working at the pyramid tonight"
+    "Working at the pyramid tonight",
+    "Öğrenciler üzerinde klinik olarak test edildi",
+    "Açıldıktan sonra buzdolabında saklayın",
+    "Şu an o eski güzel günleri yaşıyorsun",
+    "Yapacak bir şey yok"
   ],
-  "taglines_weekday_morning": ["Time to start your day bruh"]
+  "taglines_weekday_morning": [
+    "Time to start your day bruh",
+    "Erken kalkan kuş solucanı kendi yesin"
+  ],
+  "taglines_longest_day": "Şimdi %30 daha fazla {day}",
+  "taglines_early_start": "Sabah saat {hour} iyi bir fikir diye kim düşündü?"
 }

@@ -34,6 +34,7 @@ const SHOWN_IN: Record<GroupTopic, readonly GroupTopic[]> = {
   taskMarks: ['tasks'],
   courses: ['schedule', 'tasks', 'notes', 'suggestions'],
   suggestions: [],
+  calendarFeed: [],
 };
 
 /**

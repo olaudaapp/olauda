@@ -208,6 +208,7 @@ defineExpose({ groupButton: groupButtonRef });
           :open="groupMenuOpen"
           :title="groupName"
           class="top-full mt-1 left-0"
+          :class="{ 'min-w-80!': activeGroup?.courseSetup === 'done' }"
           @close="groupMenuOpen = false"
         >
           <BaseMenuButton

@@ -32,7 +32,7 @@ export function useTaskPermissions(groupId: MaybeRefOrGetter<string>) {
     group.value?.muted !== true && isOwn(owned);
 
   const canCreate = computed(() => can('create_items'));
-  const canAttachFiles = computed(() => can('attach_files'));
+  const canAttachFiles = canCreate;
   const canManageNotes = computed(() => can('manage_notes'));
 
   const canEdit = (item: Pick<Task, 'createdBy'>) =>

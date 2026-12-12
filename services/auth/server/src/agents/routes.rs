@@ -5,11 +5,12 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 
 /// Registration is open to anyone, called from the assistants' servers. Many
 /// users connect through the same few of them, so the burst is generous; an
-/// abandoned registration is removed after a day.
+/// abandoned registration is removed after a day. Counted per subscriber, as
+/// each registration is stored before anyone signed in.
 pub fn protocol_router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(register_client))
-        .layer(rate_limit::per_client(60, Duration::from_secs(1)))
+        .layer(rate_limit::per_site(60, Duration::from_secs(1)))
 }
 
 /// The consent page at the auth client.

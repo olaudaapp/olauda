@@ -7,7 +7,9 @@ use crate::{
     items::{
         attachments::{self, AttachmentDto},
         category::{ItemCategory, ItemType},
-        dto::{CreateItemDto, ItemDto, ItemListDto, SolutionStreamEvent, UpdateItemDto},
+        dto::{
+            CreateItemDto, ItemDto, ItemEditorDto, ItemListDto, SolutionStreamEvent, UpdateItemDto,
+        },
         duplicates::{self, CandidateTask, DraftTask},
         exam_conflicts::{ExamAudience, GroupTimetable, WeeklyLesson},
         limits::SolutionLimits,
@@ -30,8 +32,8 @@ use axum::{
 use chrono::{DateTime, NaiveDate, Utc};
 use futures_util::{StreamExt, stream};
 use serde_json::json;
-use sqlx::PgPool;
-use std::{convert::Infallible, net::IpAddr, time::Duration};
+use sqlx::{PgConnection, PgPool};
+use std::{collections::HashMap, convert::Infallible, net::IpAddr, time::Duration};
 use tokio::{sync::mpsc, time::Instant};
 use uuid::Uuid;
 
@@ -89,6 +91,7 @@ impl ItemRow {
     fn into_dto(
         self,
         attachments: Vec<AttachmentDto>,
+        editors: Vec<ItemEditorDto>,
         include_creator_email: bool,
         generation_configured: bool,
     ) -> ItemDto {
@@ -124,6 +127,7 @@ impl ItemRow {
                 .created_by
                 .map(|uid| crate::common::name_generator::generate_user_name(&uid.to_string())),
             created_by_email: self.creator_email.filter(|_| include_creator_email),
+            editors,
             editor_note: self.editor_note,
             can_generate_solution,
             solution,
@@ -131,6 +135,42 @@ impl ItemRow {
             updated_at: self.updated_at,
         }
     }
+}
+
+/// Every member who has edited each of `item_ids`, latest edit first.
+async fn editors_of_items(
+    conn: &mut PgConnection,
+    item_ids: &[Uuid],
+    include_email: bool,
+) -> AppResult<HashMap<Uuid, Vec<ItemEditorDto>>> {
+    if item_ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+
+    let rows = sqlx::query!(
+        r#"SELECT ie.item_id, ie.user_id, ie.edited_at, u.email AS "email?: String"
+           FROM item_editors ie
+           LEFT JOIN users u ON u.id = ie.user_id
+           WHERE ie.item_id = ANY($1)
+           ORDER BY ie.edited_at DESC, ie.id DESC"#,
+        item_ids
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+
+    let mut by_item: HashMap<Uuid, Vec<ItemEditorDto>> = HashMap::new();
+    for row in rows {
+        by_item.entry(row.item_id).or_default().push(ItemEditorDto {
+            id: row.user_id,
+            name: row
+                .user_id
+                .map(|uid| crate::common::name_generator::generate_user_name(&uid.to_string())),
+            email: row.email.filter(|_| include_email),
+            edited_at: row.edited_at,
+        });
+    }
+
+    Ok(by_item)
 }
 
 pub struct ItemsService {
@@ -273,15 +313,22 @@ impl ItemsService {
         }
 
         let item_ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
-        let mut attachments =
-            attachments::of_items(&mut *self.db.acquire().await?, &self.cloudinary, &item_ids)
-                .await?;
+        let mut conn = self.db.acquire().await?;
+        let mut attachments = attachments::of_items(
+            &mut conn,
+            &self.cloudinary,
+            &item_ids,
+            include_creator_email,
+        )
+        .await?;
+        let mut editors = editors_of_items(&mut conn, &item_ids, include_creator_email).await?;
 
         let generation_configured = self.gemini.generation_configured();
         let items = rows
             .into_iter()
             .map(|r| {
                 let item_attachments = attachments.remove(&r.id).unwrap_or_default();
+                let item_editors = editors.remove(&r.id).unwrap_or_default();
                 ItemRow {
                     id: r.id,
                     category: r.category,
@@ -310,6 +357,7 @@ impl ItemsService {
                 }
                 .into_dto(
                     item_attachments,
+                    item_editors,
                     include_creator_email,
                     generation_configured,
                 )
@@ -371,10 +419,17 @@ impl ItemsService {
         .await?
         .ok_or_else(|| AppError::not_found("Item not found."))?;
 
+        let mut conn = self.db.acquire().await?;
         let item_attachments =
-            attachments::of_item(&mut *self.db.acquire().await?, &self.cloudinary, row.id).await?;
+            attachments::of_item(&mut conn, &self.cloudinary, row.id, include_creator_email)
+                .await?;
+        let item_editors = editors_of_items(&mut conn, &[row.id], include_creator_email)
+            .await?
+            .remove(&row.id)
+            .unwrap_or_default();
         Ok(row.into_dto(
             item_attachments,
+            item_editors,
             include_creator_email,
             self.gemini.generation_configured(),
         ))
@@ -499,9 +554,6 @@ impl ItemsService {
         )?;
 
         let attachment_ids = dto.attachment_ids.as_slice();
-        if !attachment_ids.is_empty() && !actor.can_attach_files {
-            return Err(AppError::forbidden("Insufficient permissions."));
-        }
         // Every attachment of a new task is the creator's own. Superadmins are
         // exempt from per-task attachment caps.
         if !actor.is_superadmin {
@@ -761,7 +813,7 @@ impl ItemsService {
         .await?
         .ok_or_else(|| AppError::not_found("Not found."))?;
 
-        if !actor.may_edit(item.created_by) {
+        if !actor.may_edit_task(item.created_by) {
             return Err(AppError::forbidden("Not allowed to edit this item."));
         }
 
@@ -852,6 +904,16 @@ impl ItemsService {
         .await?;
 
         sqlx::query!(
+            r#"INSERT INTO item_editors (item_id, user_id, edited_at)
+               VALUES ($1, $2, now())
+               ON CONFLICT (item_id, user_id) DO UPDATE SET edited_at = now()"#,
+            id,
+            actor.user_id,
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'item:update', $2)"#,
             actor.user_id,
             json!({ "id": id })
@@ -920,7 +982,7 @@ impl ItemsService {
         .execute(&mut *tx)
         .await?;
 
-        let attachment = attachments::of_item(&mut tx, &self.cloudinary, item_id)
+        let attachment = attachments::of_item(&mut tx, &self.cloudinary, item_id, is_superadmin)
             .await?
             .into_iter()
             .find(|attachment| attachment.id == attachment_id)

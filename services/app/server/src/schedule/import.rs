@@ -857,7 +857,7 @@ fn build_prompt(
         GroupType::Regular => {
             let _ = writeln!(
                 out,
-                "- Group type is REGULAR (single class, grades 1–10). Allowed subject `category` values: `core` (whole class attends together), `elective` (students choose one parallel track/course, e.g. Religion Ev/Kath, 2nd foreign language, WPU), `extra` (optional club/AG)."
+                "- Group type is REGULAR (a single class that attends its lessons together, no course system). Allowed subject `category` values: `core` (whole class attends together), `elective` (students choose one parallel track/course, e.g. Religion Ev/Kath, 2nd foreign language, WPU), `extra` (optional club/AG)."
             );
             let _ = writeln!(
                 out,

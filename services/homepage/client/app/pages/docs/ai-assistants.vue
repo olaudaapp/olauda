@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Check, Copy } from '@lucide/vue';
-import { CONTACT_EMAIL, DISCORD_URL, MCP_URL } from '~/utils/site';
+import { CONTACT_EMAIL, MCP_URL } from '~/utils/site';
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -192,16 +192,6 @@ const toolGroups = [
         <i18n-t keypath="docs.assistants.help.body" tag="p" class="m-0">
           <template #email>
             <a :href="`mailto:${CONTACT_EMAIL}`" class="link text-on-ghost">{{ CONTACT_EMAIL }}</a>
-          </template>
-          <template #discord>
-            <a
-              :href="DISCORD_URL"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="link text-on-ghost"
-            >
-              {{ t('docs.assistants.help.discord') }}
-            </a>
           </template>
         </i18n-t>
       </DocsSection>

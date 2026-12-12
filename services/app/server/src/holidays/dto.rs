@@ -1,5 +1,8 @@
-use crate::common::open_holidays::{
-    Country, HolidayGroup, HolidayKind, HolidayRegion, LocalizedName, Subdivision,
+use crate::common::{
+    locale::Locale,
+    open_holidays::{
+        Country, HolidayGroup, HolidayKind, HolidayRegion, LocalizedName, Subdivision,
+    },
 };
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
@@ -13,6 +16,18 @@ pub struct LocalizedNameDto {
     pub es: String,
     pub fr: String,
     pub tr: String,
+}
+
+impl LocalizedNameDto {
+    pub fn in_locale(&self, locale: Locale) -> &str {
+        match locale {
+            Locale::De => &self.de,
+            Locale::En => &self.en,
+            Locale::Es => &self.es,
+            Locale::Fr => &self.fr,
+            Locale::Tr => &self.tr,
+        }
+    }
 }
 
 impl From<&LocalizedName> for LocalizedNameDto {

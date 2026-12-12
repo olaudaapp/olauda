@@ -15,6 +15,7 @@ export interface TaskFilters {
   tab: TaskCategoryTab;
   type: TaskType | '';
   showOldEntries: boolean;
+  allCourses: boolean;
   subject: string;
   hideChecked: boolean;
 }
@@ -36,9 +37,10 @@ function filtersFromQuery(query: LocationQuery): TaskFilters {
     tab,
     type,
     showOldEntries: query.archived === 'true',
+    allCourses: query.allCourses === 'true',
     // Links from before tasks referenced subjects by id carry a subject name.
     subject: isUuid(query.subject) ? query.subject : '',
-    hideChecked: query.hideChecked === 'true',
+    hideChecked: false,
   };
 }
 
@@ -47,8 +49,8 @@ function queryFromFilters(filters: TaskFilters): LocationQuery {
   if (filters.tab !== 'all') query.category = filters.tab;
   if (filters.type) query.type = filters.type;
   if (filters.showOldEntries) query.archived = 'true';
+  if (filters.allCourses) query.allCourses = 'true';
   if (filters.subject) query.subject = filters.subject;
-  if (filters.hideChecked) query.hideChecked = 'true';
   return query;
 }
 
@@ -62,13 +64,15 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
   const tab = ref<TaskCategoryTab>(initialFilters.tab);
   const typeFilter = ref<TaskType | ''>(initialFilters.type);
   const showOldEntries = ref(initialFilters.showOldEntries);
+  const allCourses = ref(initialFilters.allCourses);
   const subjectFilter = ref(initialFilters.subject);
-  const hideChecked = ref(initialFilters.hideChecked);
+  const hideChecked = computed(() => initialFilters.hideChecked);
 
   const filters = computed<TaskFilters>(() => ({
     tab: tab.value,
     type: typeFilter.value,
     showOldEntries: showOldEntries.value,
+    allCourses: allCourses.value,
     subject: subjectFilter.value,
     hideChecked: hideChecked.value,
   }));
@@ -92,7 +96,7 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
     subjectFilter.value = '';
     typeFilter.value = '';
     showOldEntries.value = false;
-    hideChecked.value = false;
+    allCourses.value = false;
     goTab('all');
   }
 
@@ -106,8 +110,8 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
       tab.value = fromQuery.tab;
       typeFilter.value = fromQuery.type;
       showOldEntries.value = fromQuery.showOldEntries;
+      allCourses.value = fromQuery.allCourses;
       subjectFilter.value = fromQuery.subject;
-      hideChecked.value = fromQuery.hideChecked;
     },
   );
 
@@ -120,6 +124,7 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
     tab,
     typeFilter,
     showOldEntries,
+    allCourses,
     subjectFilter,
     hideChecked,
     filters,

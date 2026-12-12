@@ -1,0 +1,90 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.user_id, f.tenant_id, g.name, g.time_zone, g.schedule_config,\n                      u.preferences->>'language' AS language,\n                      (now() AT TIME ZONE g.time_zone)::date AS \"today!\"\n               FROM calendar_feeds f\n               JOIN groups g ON g.id = f.tenant_id\n               JOIN users u ON u.id = f.user_id\n               WHERE f.token_hash = $1\n                 AND g.banned_at IS NULL\n                 AND EXISTS (\n                     SELECT 1 FROM user_roles ur\n                     WHERE ur.user_id = f.user_id AND ur.tenant_id = f.tenant_id\n                 )\n                 AND NOT EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = f.user_id)\n                 AND NOT (SELECT shutdown FROM access_controls)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "calendar_feeds",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "tenant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "calendar_feeds",
+            "name": "tenant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "time_zone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "time_zone"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "schedule_config",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "schedule_config"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "language",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "today!",
+        "type_info": "Date",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "345ceeb1b30fa0cfcd626d2fd112b49a8eede25a50e0b9d06cc36f869d4c30b5"
+}

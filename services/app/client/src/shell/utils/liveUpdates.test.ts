@@ -35,6 +35,7 @@ const CACHED: QueryKey[] = [
   ['groups', OTHER_GROUP, 'schedule', 'lessons'],
   ['groups', GROUP, 'suggestions', 'current'],
   ['groups', OTHER_GROUP, 'suggestions', 'current'],
+  ['groups', GROUP, 'calendarFeed'],
 ];
 
 /** The cached keys a live update marks stale. */
@@ -73,6 +74,12 @@ describe('invalidationsFor', () => {
     expect(
       invalidatedBy({ scope: 'group', groupId: GROUP, topic: 'suggestions' }),
     ).toEqual([['groups', GROUP, 'suggestions', 'current']]);
+  });
+
+  it('reloads only the member’s calendar link when it changed', () => {
+    expect(
+      invalidatedBy({ scope: 'group', groupId: GROUP, topic: 'calendarFeed' }),
+    ).toEqual([['groups', GROUP, 'calendarFeed']]);
   });
 
   it('reloads the session when a membership or setting of a group changed', () => {
