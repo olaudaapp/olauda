@@ -33,7 +33,7 @@
     },
     "contact": {
       "title": "Kontakt — Olauda",
-      "description": "Schreib an contact{'@'}olauda.com, komm auf den Discord-Server oder prüfe den Systemstatus."
+      "description": "Schreib an contact{'@'}olauda.com oder prüfe den Systemstatus."
     },
     "docs_ai_assistants": {
       "title": "KI-Assistenten — Olauda",
@@ -690,11 +690,6 @@
     "lede": "Fragen aus deiner Klasse, Wünsche für neue Funktionen oder ein Fehler im Stundenplan – meld dich jederzeit.",
     "email_label": "Direkt per E-Mail",
     "channels": {
-      "discord": {
-        "title": "Discord-Community",
-        "body": "Neuigkeiten verfolgen, kurze Fragen stellen und Rückmeldungen mit anderen Klassen teilen.",
-        "link": "Discord öffnen"
-      },
       "status": {
         "title": "Systemstatus",
         "body": "Aktuelle Erreichbarkeit und Störungsberichte für Web-App, Anmeldung und API prüfen.",
@@ -702,7 +697,7 @@
       },
       "bugs": {
         "title": "Fehler & Feedback",
-        "body": "Schreib kurz dazu, welches Gerät oder welchen Browser du nutzt und was passiert ist – per E-Mail oder im Discord."
+        "body": "Schreib in deiner E-Mail kurz dazu, welches Gerät oder welchen Browser du nutzt und was passiert ist."
       }
     }
   },
@@ -734,7 +729,6 @@
     "product": "Produkt",
     "status": "Status",
     "ai_assistants": "KI-Assistenten",
-    "community": "Community",
     "legal": "Rechtliches",
     "imprint": "Impressum",
     "privacy": "Datenschutz",

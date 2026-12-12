@@ -33,7 +33,7 @@
     },
     "contact": {
       "title": "Contact — Olauda",
-      "description": "Write to contact{'@'}olauda.com, join the Discord, or check system status."
+      "description": "Write to contact{'@'}olauda.com or check system status."
     },
     "docs_ai_assistants": {
       "title": "AI Assistants — Olauda",
@@ -690,11 +690,6 @@
     "lede": "Questions from your class, ideas for a new feature, or something broken in your timetable—reach out anytime.",
     "email_label": "Direct email",
     "channels": {
-      "discord": {
-        "title": "Discord community",
-        "body": "Follow upcoming changes, ask quick questions, and share feedback with other classes.",
-        "link": "Open Discord"
-      },
       "status": {
         "title": "System status",
         "body": "Check live availability and past incident reports across the web app, auth server, and API.",
@@ -702,7 +697,7 @@
       },
       "bugs": {
         "title": "Bug reports & ideas",
-        "body": "Include your browser or device and what happened—either by email above or directly inside the Discord server."
+        "body": "Include your browser or device and what happened in your email."
       }
     }
   },
@@ -734,7 +729,6 @@
     "product": "Product",
     "status": "Status",
     "ai_assistants": "AI Assistants",
-    "community": "Community",
     "legal": "Legal",
     "imprint": "Imprint",
     "privacy": "Privacy Policy",

@@ -98,8 +98,7 @@
       },
       "help": {
         "title": "Hilfe",
-        "body": "Klappt etwas nicht? Schreib an {email} oder frag auf unserem {discord}.",
-        "discord": "Discord-Server"
+        "body": "Klappt etwas nicht? Schreib an {email}."
       }
     }
   }
