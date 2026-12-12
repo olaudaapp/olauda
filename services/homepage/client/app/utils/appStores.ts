@@ -6,26 +6,18 @@ export interface StoreListing {
   url: string;
 }
 
-/**
- * The App Store listing's Apple ID (App Store Connect → App Information); the
- * App Store URL cannot be built from the bundle ID. Until it is set, the
- * homepage offers only Google Play and the web app.
- */
-export const APP_STORE_ID: string | null = null;
+/** The App Store listing's Apple ID (App Store Connect → App Information); its URL cannot be built from the bundle ID. */
+export const APP_STORE_ID = '6846534482';
 
 const ANDROID_PACKAGE = 'com.olauda.app';
 
 /** The listings the homepage links to, in the order their badges appear. */
 export const STORE_LISTINGS: readonly StoreListing[] = [
-  ...(APP_STORE_ID
-    ? [
-        {
-          store: 'app-store',
-          operatingSystem: 'iOS',
-          url: `https://apps.apple.com/app/id${APP_STORE_ID}`,
-        } as const,
-      ]
-    : []),
+  {
+    store: 'app-store',
+    operatingSystem: 'iOS',
+    url: `https://apps.apple.com/app/id${APP_STORE_ID}`,
+  },
   {
     store: 'google-play',
     operatingSystem: 'Android',
