@@ -80,7 +80,7 @@ async fn main() -> anyhow::Result<()> {
     }
 
     identity::auth_events::spawn(&state);
-    push::spawn(&state)?;
+    push::spawn(&state);
     assets::sweep::spawn(
         state.db.clone(),
         state.cloudinary.clone(),

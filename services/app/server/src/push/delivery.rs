@@ -57,8 +57,12 @@ struct Worker {
     providers: Providers,
 }
 
-pub fn spawn(state: &AppState) -> anyhow::Result<()> {
-    let providers = Providers::from_env()?;
+pub fn spawn(state: &AppState) {
+    // A broken provider setting must not keep the API from starting.
+    let providers = Providers::from_env().unwrap_or_else(|error| {
+        tracing::error!(%error, "Push notifications disabled: invalid provider settings");
+        None
+    });
     // Registrations and queued jobs must age out even with a provider disabled.
     let db = state.db.clone();
     tokio::spawn(async move {
@@ -78,7 +82,7 @@ pub fn spawn(state: &AppState) -> anyhow::Result<()> {
         }
     });
     let Some(providers) = providers else {
-        return Ok(());
+        return;
     };
     let worker = Worker {
         db: state.db.clone(),
@@ -95,7 +99,6 @@ pub fn spawn(state: &AppState) -> anyhow::Result<()> {
             tokio::time::sleep(Duration::from_secs(3)).await;
         }
     });
-    Ok(())
 }
 
 struct Delivery {
