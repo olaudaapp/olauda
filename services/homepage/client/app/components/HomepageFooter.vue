@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowUpRight } from '@lucide/vue';
-import { CONTACT_EMAIL, DISCORD_URL, STATUS_URL } from '~/utils/site';
+import { CONTACT_EMAIL, STATUS_URL } from '~/utils/site';
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -67,20 +67,9 @@ const nav = useSiteNav();
             <h2
               class="font-sans text-xs font-semibold tracking-wider text-on-ghost-subtle uppercase"
             >
-              {{ t('footer.community') }}
+              {{ t('nav.contact') }}
             </h2>
             <ul class="mt-4 flex flex-col gap-2.5 text-sm">
-              <li>
-                <a
-                  :href="DISCORD_URL"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 text-on-ghost-muted transition-colors hover:text-on-ghost"
-                >
-                  <span>Discord</span>
-                  <ArrowUpRight :size="13" aria-hidden="true" />
-                </a>
-              </li>
               <li>
                 <a
                   :href="`mailto:${CONTACT_EMAIL}`"
