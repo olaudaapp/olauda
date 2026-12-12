@@ -153,7 +153,10 @@ jobs:
 
   ios:
     needs: version
-    runs-on: macos-latest
+    # The image of the current Xcode: App Store Connect takes builds only
+    # from Apple's newest SDK after a grace period (ITMS-90725), and
+    # macos-latest keeps the previous Xcode for months.
+    runs-on: xcode-27
     env:
       HAS_SIGNING: ${{ secrets.APP_STORE_CONNECT_API_KEY != '' && vars.APPLE_TEAM_ID != '' }}
     defaults:
