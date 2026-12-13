@@ -4,19 +4,25 @@ import { useRouter } from 'vue-router';
 import { isNativeApp } from '@/api/platform';
 import { dismissTopOverlay } from '@/common/composables/useOverlayLayer';
 import { useTheme } from '@/common/composables/useTheme';
+import { usePushTargets } from '@/shell/composables/usePushTargets';
 
 /**
  * What only the native apps need from the frame around every page: system
  * bars whose icons stay readable on the app's theme, which may differ from
  * the device's, and Android's back button, which closes the overlay on top
- * before it goes back and leaves the app last.
+ * before it goes back and leaves the app last, and taps on notifications,
+ * which open what they are about.
  */
 export function useNativeShell(): void {
   if (!isNativeApp) return;
   const router = useRouter();
   const account = useUserStore();
+  const { openPushTarget } = usePushTargets();
   const notifications = import('@/api/nativePush');
-  void notifications.then(({ listenForPushChanges }) => listenForPushChanges());
+  void notifications.then(({ listenForPushChanges, listenForPushOpens }) => {
+    listenForPushChanges();
+    listenForPushOpens((target) => void openPushTarget(target));
+  });
   watch(
     () => account.user?.id,
     async (id, previous) => {

@@ -1,0 +1,117 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH published AS (\n                UPDATE system_announcements SET push_pending = false\n                WHERE push_pending AND starts_at <= now()\n                RETURNING id, created_by, starts_at, ends_at\n            ), queued AS (\n                INSERT INTO push_deliveries (session_id, system_id)\n                SELECT d.session_id, s.id FROM published s CROSS JOIN push_devices d\n                WHERE s.created_by IS DISTINCT FROM d.user_id\n                  AND s.starts_at > now() - interval '1 hour'\n                  AND (s.ends_at IS NULL OR s.ends_at > now())\n                  AND d.renewed_at > now() - interval '30 days'\n            ), claimed AS (\n                UPDATE push_deliveries SET attempts = attempts + 1,\n                    due_at = now() + interval '1 minute' * (1 << LEAST(attempts, 4))\n                WHERE id IN (SELECT id FROM push_deliveries WHERE due_at <= now()\n                             ORDER BY due_at LIMIT 32 FOR UPDATE SKIP LOCKED)\n                RETURNING id, attempts, created_at, tenant_id, announcement_id\n            )\n            SELECT q.id, t.session_id AS \"session_id!\", t.registration AS \"registration!\",\n                   t.title AS \"title!\", t.announcement, t.language,\n                   (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS \"eligible!\",\n                   q.tenant_id AS group_id, q.announcement_id\n            FROM claimed q JOIN push_targets t ON t.id = q.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "session_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "session_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "registration!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "registration"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "announcement",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "announcement"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "language",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "push_targets",
+            "name": "language"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "eligible!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "tenant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "announcement_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_deliveries",
+            "name": "announcement_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      true,
+      true
+    ]
+  },
+  "hash": "9b9fdedb6ac12ed75060936305724006d6fe2effd7cae4e98c3b309309d7789e"
+}
