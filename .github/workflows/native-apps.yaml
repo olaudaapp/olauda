@@ -198,10 +198,41 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 
+      # Archiving signs with a development certificate whose private key must
+      # be in the keychain. Without one, Xcode has the API key issue a new
+      # certificate on every run until Apple refuses any more, so every run
+      # uses the same one from the secrets, renewed yearly (deploy/README.md).
+      - name: Install the development certificate
+        if: env.HAS_SIGNING == 'true'
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_DEVELOPMENT_CERTIFICATE_P12_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DEVELOPMENT_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$CERTIFICATE" ]; then
+            echo "::error::APPLE_DEVELOPMENT_CERTIFICATE_P12_BASE64 is not set; Xcode would issue a new certificate for this run (deploy/README.md, iOS)."
+            exit 1
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_password="$(openssl rand -base64 24)"
+          certificate="$RUNNER_TEMP/development.p12"
+          trap 'rm -f "$certificate"' EXIT
+          printf '%s' "$CERTIFICATE" | base64 --decode > "$certificate"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$certificate" -k "$keychain" -f pkcs12 \
+            -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" \
+            $(security list-keychains -d user | tr -d '"')
+          echo "SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
       # Xcode signs in the cloud with the API key (-allowProvisioningUpdates):
-      # it registers the app ids, creates the profiles and needs no
-      # certificate in the repository. Release is the store app, Debug the
-      # debug build; ExportOptions.plist uploads each to its app in TestFlight.
+      # it registers the app ids and creates the profiles; the store
+      # certificate is the cloud-managed one. Release is the store app, Debug
+      # the debug build; ExportOptions.plist uploads each to its app in
+      # TestFlight.
       - name: Archive both builds and upload them to TestFlight
         if: env.HAS_SIGNING == 'true'
         env:
@@ -227,3 +258,7 @@ jobs:
               -exportOptionsPlist ../ExportOptions.plist \
               -exportPath "$RUNNER_TEMP/$configuration" "${signing[@]}"
           done
+
+      - name: Remove the signing keychain
+        if: always() && env.SIGNING_KEYCHAIN != ''
+        run: security delete-keychain "$SIGNING_KEYCHAIN"
