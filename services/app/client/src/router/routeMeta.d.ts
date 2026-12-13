@@ -27,6 +27,11 @@ declare module 'vue-router' {
     access?: 'public' | 'guest';
     requiresSuperAdmin?: boolean;
     fullWidth?: boolean;
+    /**
+     * The page runs to the screen's edges instead of a centered column, so
+     * the header's row does too and its title stays above the page's start.
+     */
+    edgeToEdge?: boolean;
     /** The navigation entry shown as active, when not the route's own. */
     navItem?: string;
     /** The superadmin tab shown as active, inherited by the tab's subpages. */

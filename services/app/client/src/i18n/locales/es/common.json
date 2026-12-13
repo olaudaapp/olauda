@@ -14,6 +14,7 @@
     "done": "Listo",
     "download": "Descargar",
     "edit": "Editar",
+    "hide_list": "Ocultar lista",
     "hide_notice": "Ocultar aviso",
     "leave": "Salir",
     "learn_more": "Más información",
@@ -26,6 +27,7 @@
     "rename": "Cambiar nombre",
     "retry": "Reintentar",
     "save": "Guardar",
+    "show_list": "Mostrar lista",
     "skip": "Omitir",
     "turn_off": "Desactivar",
     "turn_on": "Activar"

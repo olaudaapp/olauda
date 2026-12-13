@@ -100,7 +100,7 @@
       "title": "¿Quitar llave de acceso?",
       "description": "Ya no puedes iniciar sesión con “{name}”. Después también puedes eliminarla de tu dispositivo o gestor de contraseñas."
     },
-    "count": "Ninguna | 1 llave de acceso | {count} llaves de acceso"
+    "count": "Configurar | {count} | {count}"
   },
   "two_factor": {
     "title": "Autenticación de dos factores",
@@ -137,7 +137,7 @@
       "title": "¿Desconectar {name}?",
       "description": "{name} pierde de inmediato el acceso a tus grupos. Puedes volver a conectarlo más adelante."
     },
-    "count": "Ninguno | 1 conectado | {count} conectados"
+    "count": "Ninguno | {count} | {count}"
   },
   "sessions": {
     "title": "Dónde tienes sesión iniciada",
@@ -155,7 +155,7 @@
       "title": "¿Cerrar sesión en los demás dispositivos?",
       "description": "Este dispositivo mantiene la sesión iniciada."
     },
-    "count": "Ninguno | 1 dispositivo | {count} dispositivos",
+    "count": "Ninguno | {count} | {count}",
     "other_devices": "Otros dispositivos"
   },
   "data_export": {

@@ -14,6 +14,7 @@
     "done": "Bitti",
     "download": "İndir",
     "edit": "Düzenle",
+    "hide_list": "Listeyi gizle",
     "hide_notice": "Bildirimi gizle",
     "leave": "Ayrıl",
     "learn_more": "Daha fazla bilgi",
@@ -26,6 +27,7 @@
     "rename": "Yeniden adlandır",
     "retry": "Tekrar dene",
     "save": "Kaydet",
+    "show_list": "Listeyi göster",
     "skip": "Atla",
     "turn_off": "Kapat",
     "turn_on": "Aç"

@@ -100,7 +100,7 @@
       "title": "Remove Passkey?",
       "description": "You can no longer sign in with “{name}”. Afterward, you can also delete it from your device or password manager."
     },
-    "count": "None | 1 passkey | {count} passkeys"
+    "count": "Set up | {count} | {count}"
   },
   "two_factor": {
     "title": "Two-Factor Authentication",
@@ -137,7 +137,7 @@
       "title": "Disconnect {name}?",
       "description": "{name} loses access to your groups right away. You can connect it again later."
     },
-    "count": "None | 1 connected | {count} connected"
+    "count": "None | {count} | {count}"
   },
   "sessions": {
     "title": "Where You’re Signed In",
@@ -155,7 +155,7 @@
       "title": "Sign Out All Other Devices?",
       "description": "This device stays signed in."
     },
-    "count": "None | 1 device | {count} devices",
+    "count": "None | {count} | {count}",
     "other_devices": "Other Devices"
   },
   "data_export": {

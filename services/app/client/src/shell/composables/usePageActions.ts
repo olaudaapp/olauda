@@ -24,7 +24,8 @@ export interface PageActionsHost {
 }
 
 /**
- * 40px beside a bar that collapses into one button, 48px beside one that
+ * 40px beside a bar that collapses into one button, and from `sm` on, where
+ * the bar lays its tabs out in a 40px row. Below that, 48px beside one that
  * collapses into its icons or with no bar at all, 60px beside the full bar.
  */
 export type PageActionSize = 'md' | 'lg' | 'xl';

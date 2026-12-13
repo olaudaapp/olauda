@@ -777,7 +777,7 @@ const isScheduleEmpty = computed(
 </script>
 
 <template>
-  <BaseSplitView :detail-key="detailKey">
+  <BaseSplitView :detail-key="detailKey" narrow-pane="detail">
     <div class="flex flex-1 flex-col px-4 pb-4">
       <!-- The root fills the screen down to its bottom, which a swipe pages from,
          and starts right below the header on phones. Kept as the sole root
