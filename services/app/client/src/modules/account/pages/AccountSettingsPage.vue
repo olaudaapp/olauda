@@ -18,6 +18,7 @@ import AccountSettingsAppearance from '@/modules/account/components/AccountSetti
 import AccountSettingsTasks from '@/modules/account/components/AccountSettingsTasks.vue';
 import AccountSettingsProfile from '@/modules/account/components/AccountSettingsProfile.vue';
 import AppLegalLinks from '@/shell/components/AppLegalLinks.vue';
+import { languageFollowsDevice } from '@/i18n';
 
 const route = useRoute();
 const router = useRouter();
@@ -31,12 +32,17 @@ const { leave: leaveSettings } = useReturnRoute(homeRoute, [
   'group-admin',
 ]);
 
+// General holds only the language, which the native apps take from the device.
 const navItems = computed<NavListItem[]>(() => [
-  {
-    id: 'general',
-    label: t('account.settings.general.title'),
-    icon: markRaw(Cog),
-  },
+  ...(languageFollowsDevice
+    ? []
+    : [
+        {
+          id: 'general',
+          label: t('account.settings.general.title'),
+          icon: markRaw(Cog),
+        },
+      ]),
   {
     id: 'appearance',
     label: t('account.settings.appearance.title'),

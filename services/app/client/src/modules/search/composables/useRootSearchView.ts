@@ -63,6 +63,7 @@ import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { passkeyIcon } from '@/modules/auth/utils/passkeyIcon';
 import type { PermissionKey } from '@/modules/groups/types';
 import type { SearchItem, SearchView } from '@/modules/search/types';
+import { languageFollowsDevice } from '@/i18n';
 import { useContentSearchItems } from './useContentSearchItems';
 
 type Command = SearchItem & { available?: boolean };
@@ -119,7 +120,10 @@ const GROUP_SETTINGS_PAGES: GroupSettingsPage[] = [
 ];
 
 const ACCOUNT_SETTINGS_PAGES: SettingsPage[] = [
-  { tab: 'general', label: 'account.settings.general.title', icon: Cog },
+  // Holds only the language, which the native apps take from the device.
+  ...(languageFollowsDevice
+    ? []
+    : [{ tab: 'general', label: 'account.settings.general.title', icon: Cog }]),
   {
     tab: 'appearance',
     label: 'account.settings.appearance.title',
@@ -534,6 +538,7 @@ export function useRootSearchView(
         kind: 'action',
         icon: Languages,
         opens: 'language',
+        available: !languageFollowsDevice,
         searchOnly: true,
       },
       {

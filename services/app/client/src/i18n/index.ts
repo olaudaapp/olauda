@@ -1,5 +1,6 @@
 import { createI18n } from 'vue-i18n';
 import type en from '@/i18n/locales/en';
+import { isNativeApp } from '@/api/platform';
 import { compileMessage } from './messageCompiler';
 
 const LOCALE_KEY = 'user-locale';
@@ -10,7 +11,20 @@ type MessageSchema = typeof en;
 export const isSupportedLocale = (value: string): value is SupportedLocale =>
   (SUPPORTED_LOCALES as readonly string[]).includes(value);
 
+/**
+ * The native apps show the device's language and offer no choice, like the
+ * other apps on the phone; the account's saved language is the web's alone.
+ */
+export const languageFollowsDevice: boolean = isNativeApp;
+
+function deviceLocale(): SupportedLocale {
+  const language = navigator.language?.split('-')[0] ?? '';
+  return isSupportedLocale(language) ? language : 'en';
+}
+
 function getInitialLocale(): SupportedLocale {
+  if (languageFollowsDevice) return deviceLocale();
+
   try {
     const saved = localStorage.getItem(LOCALE_KEY) as SupportedLocale | null;
     if (saved && SUPPORTED_LOCALES.includes(saved)) {
@@ -97,12 +111,21 @@ export async function switchLocale(locale: SupportedLocale): Promise<void> {
   await loadLocale(locale);
   if (requestedLocale !== locale) return;
   i18n.global.locale.value = locale;
-  try {
-    localStorage.setItem(LOCALE_KEY, locale);
-  } catch {
-    // Without storage the choice lasts until the page is left.
+  if (!languageFollowsDevice) {
+    try {
+      localStorage.setItem(LOCALE_KEY, locale);
+    } catch {
+      // Without storage the choice lasts until the page is left.
+    }
   }
   document.documentElement.setAttribute('lang', locale);
+}
+
+// Android keeps the app running when the device's language changes.
+if (languageFollowsDevice && typeof window !== 'undefined') {
+  window.addEventListener('languagechange', () => {
+    void switchLocale(deviceLocale());
+  });
 }
 
 /** Resolves once the language the app starts in can be shown. */

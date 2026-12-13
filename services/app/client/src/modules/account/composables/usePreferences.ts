@@ -3,7 +3,11 @@ import api, { unwrap } from '@/api/client';
 import type { PreferencesDto, UpdatePreferencesDto } from '@/api/schema';
 import { useTheme, type ThemeMode } from '@/common/composables/useTheme';
 import { useSession } from '@/modules/auth/composables/useSession';
-import i18n, { type SupportedLocale, switchLocale } from '@/i18n';
+import i18n, {
+  languageFollowsDevice,
+  type SupportedLocale,
+  switchLocale,
+} from '@/i18n';
 
 /** Saves a change to the account's preferences. */
 export function savePreferences(
@@ -42,7 +46,11 @@ export function usePreferences() {
     language,
   }: PreferencesDto): Promise<void> {
     if (theme && theme !== currentTheme.value) applyTheme(theme);
-    if (language && language !== currentLanguage.value) {
+    if (
+      !languageFollowsDevice &&
+      language &&
+      language !== currentLanguage.value
+    ) {
       await switchLocale(language);
     }
   }

@@ -4,6 +4,7 @@ import type { MenuRef } from '@/common/types';
 import { LogOut, Settings } from '@lucide/vue';
 import AccountMenuTheme from './AccountMenuTheme.vue';
 import AccountMenuLocale from './AccountMenuLocale.vue';
+import { languageFollowsDevice } from '@/i18n';
 import { useI18n } from 'vue-i18n';
 import { useAccountMenu } from '@/modules/account/composables/useAccountMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
@@ -123,7 +124,7 @@ const { handlers: menuTrigger } = useMenuTrigger(
 
       <AccountMenuTheme />
 
-      <AccountMenuLocale />
+      <AccountMenuLocale v-if="!languageFollowsDevice" />
 
       <BaseMenuDivider />
 
