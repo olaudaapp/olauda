@@ -1,17 +1,9 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowRight, ArrowUpRight } from '@lucide/vue';
+import { ArrowRight, ArrowUpRight } from '@lucide/vue';
 
 const { t } = useI18n();
 const app = useAppLinks();
 const localePath = useLocalePath();
-
-function scrollToOverview() {
-  const overview = document.getElementById('overview');
-  overview?.focus({ preventScroll: true });
-  overview?.scrollIntoView({
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-  });
-}
 </script>
 
 <template>
@@ -37,21 +29,6 @@ function scrollToOverview() {
         </NuxtLink>
       </div>
     </div>
-    <div class="page absolute inset-x-0 bottom-[5svh] hidden sm:block">
-      <button
-        type="button"
-        class="group grid size-11 cursor-pointer place-items-center rounded-full border border-white/40 transition-colors hover:border-white"
-        :aria-label="t('home.overview.title')"
-        @click="scrollToOverview"
-      >
-        <ArrowDown
-          :size="19"
-          :stroke-width="1.6"
-          class="transition-transform group-hover:translate-y-0.5"
-          aria-hidden="true"
-        />
-      </button>
-    </div>
   </section>
 </template>
 <style scoped>
@@ -59,9 +36,6 @@ function scrollToOverview() {
   background: #30271f;
   min-height: 100svh;
   padding-block: calc(var(--spacing-header) + 4rem) 8rem;
-}
-picture {
-  animation: focus-in 1.4s ease-out backwards;
 }
 img {
   width: 117%;
@@ -88,21 +62,6 @@ h1 {
 }
 p {
   margin-block: clamp(1.4rem, 3.5svh, 2.25rem) clamp(1.7rem, 4.1svh, 2.5rem);
-}
-p,
-.actions {
-  animation: rise 0.8s var(--ease-settle) backwards;
-}
-p {
-  animation-delay: 80ms;
-}
-.actions {
-  animation-delay: 160ms;
-}
-@keyframes focus-in {
-  from {
-    transform: scale(1.045);
-  }
 }
 @media (min-aspect-ratio: 5/3) {
   img {
