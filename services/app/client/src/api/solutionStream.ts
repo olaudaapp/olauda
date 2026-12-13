@@ -1,5 +1,6 @@
+import { requestAiConsent } from './aiConsent';
 import { API_BASE_URL } from './client';
-import { ApiError } from './errors';
+import { ApiError, isAiProcessingNotAllowed } from './errors';
 import { LineSplitter } from './eventStream';
 import { appVersion, clientPlatform, isNativeApp } from './platform';
 import type { paths, SolutionStreamEvent } from './schema';
@@ -32,24 +33,23 @@ export async function streamTaskSolution(
   callbacks: SolutionStreamCallbacks,
   signal?: AbortSignal,
 ): Promise<void> {
-  const response = await fetch(
-    solutionStreamUrl({ group_id: groupId, id: taskId }),
-    {
+  const send = async () =>
+    fetch(solutionStreamUrl({ group_id: groupId, id: taskId }), {
       method: 'POST',
       headers: await streamHeaders(),
       credentials: isNativeApp ? 'omit' : 'include',
       signal,
-    },
-  );
+    });
 
+  let response = await send();
+  // Google Gemini writes the solution, which the member has to allow first.
   if (!response.ok) {
-    let body: unknown;
-    try {
-      body = await response.json();
-    } catch {
-      body = undefined;
+    const error = await refusal(response);
+    if (!isAiProcessingNotAllowed(error) || !(await requestAiConsent())) {
+      throw error;
     }
-    throw new ApiError(response.status, body);
+    response = await send();
+    if (!response.ok) throw await refusal(response);
   }
 
   if (!response.body) {
@@ -100,4 +100,9 @@ async function streamHeaders(): Promise<Record<string, string>> {
   const token = await nativeAccessToken();
   if (token) headers.authorization = `Bearer ${token}`;
   return headers;
+}
+
+async function refusal(response: Response): Promise<ApiError> {
+  const body: unknown = await response.json().catch(() => undefined);
+  return new ApiError(response.status, body);
 }

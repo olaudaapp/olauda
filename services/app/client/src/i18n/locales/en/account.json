@@ -162,12 +162,21 @@
     "title": "Your Data",
     "description": "Download a copy of all information stored for your account, from groups and content to security and activity (Art. 15 and 20 GDPR). The ZIP file is machine-readable and contains personal information, so keep it safe."
   },
+  "ai_processing": {
+    "title": "AI Processing",
+    "description": "Google Gemini checks files you upload and text you add to a group, for example to screen uploads, find duplicate tasks, draft notes, and read schedules. Without this, files can’t be uploaded and these features aren’t available. The privacy policy has the details.",
+    "label": "Allow Processing by Google Gemini"
+  },
   "danger_zone": "Deleting your account is permanent and can’t be undone.",
   "delete": {
     "title": "Delete Account?",
     "warning": "Permanently Delete Your Account?",
     "description": "Your account and settings are permanently deleted. Tasks, notes, and announcements you created stay in their groups without your name, and you can’t edit or delete them anymore. Delete them first if you want them gone.",
     "confirm": "I understand that deleting my account is permanent."
+  },
+  "confirm_allow_ai_processing": {
+    "title": "Allow Processing by Google Gemini?",
+    "description": "Files you upload and text you add to a group are checked by Google Gemini, for example to screen uploads, find duplicate tasks, draft notes, and read schedules. Without this, files can’t be uploaded and these features aren’t available. You can change this anytime in Account Settings. The privacy policy has the details."
   },
   "actions": {
     "change_password": "Change Password",
@@ -204,7 +213,8 @@
     "start_change": "Couldn’t start the change.",
     "load_assistants": "Couldn’t load your AI assistants.",
     "disconnect_assistant": "Couldn’t disconnect the assistant.",
-    "reset_suggestions": "Couldn’t reset suggestions."
+    "reset_suggestions": "Couldn’t reset suggestions.",
+    "ai_processing_not_allowed": "This works only after you allow processing by Google Gemini."
   },
   "success": {
     "delete": "Account deleted.",

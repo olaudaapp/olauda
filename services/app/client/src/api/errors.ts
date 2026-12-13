@@ -64,6 +64,14 @@ export function retryAfterMinutes(err: unknown): number {
     : 1;
 }
 
+/**
+ * Whether the API refused the request because it would hand content to
+ * Google Gemini, which the member has not allowed.
+ */
+export function isAiProcessingNotAllowed(err: unknown): boolean {
+  return apiErrorCode(err) === 'AI_PROCESSING_NOT_ALLOWED';
+}
+
 /** Whether the API refused the request for being one too many. */
 export function isRateLimited(err: unknown): boolean {
   return apiErrorStatus(err) === TOO_MANY_REQUESTS;
@@ -166,13 +174,17 @@ export function isTransientFailure(err: unknown): boolean {
 
 /**
  * The message for a failed request in the user's language: the shared one
- * for a rate limit or a mute, which any action can meet, else the fallback
+ * for a rate limit, a mute or a declined permission for Google Gemini, which
+ * many actions can meet, else the fallback
  * naming what failed. The upload quota is a rate limit of its own, which
  * waiting a moment does not lift. The API's own `error` text is English and
  * meant for developers, so it is never shown; a reason worth telling apart
  * comes as a `code` its caller maps.
  */
 export function apiErrorMessage(err: unknown, fallback: string): string {
+  if (isAiProcessingNotAllowed(err)) {
+    return i18n.global.t('account.errors.ai_processing_not_allowed');
+  }
   if (apiErrorCode(err) === 'UPLOAD_QUOTA_EXCEEDED') {
     return i18n.global.t('common.errors.too_many_uploads');
   }

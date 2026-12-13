@@ -8560,7 +8560,8 @@
           "GEMINI_UNREACHABLE",
           "CLIENT_OUTDATED",
           "NETWORK_BLOCKED",
-          "OWN_NETWORK"
+          "OWN_NETWORK",
+          "AI_PROCESSING_NOT_ALLOWED"
         ]
       },
       "Event": {
@@ -10881,6 +10882,14 @@
               "$ref": "#/components/schemas/DismissibleNotice"
             },
             "default": []
+          },
+          "aiProcessing": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether Google Gemini may process what the user adds to a group:\nabsent until they decide. Without it, uploads and the features Gemini\nperforms are refused and the checks it runs on tasks are skipped.",
+            "default": null
           }
         }
       },
@@ -12888,6 +12897,12 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "aiProcessing": {
+            "type": [
+              "boolean",
+              "null"
             ]
           }
         }

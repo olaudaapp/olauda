@@ -116,6 +116,8 @@ pub struct UpdatePreferencesDto {
         alias = "dashboard"
     )]
     pub home: Option<HomePreferencesDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ai_processing: Option<bool>,
 }
 
 /// When checked tasks leave the list for the archive. The task list query
@@ -179,6 +181,11 @@ pub struct PreferencesDto {
     pub schedule: SchedulePreferencesDto,
     pub home: HomePreferencesDto,
     pub dismissed_notices: Vec<DismissibleNotice>,
+    /// Whether Google Gemini may process what the user adds to a group:
+    /// absent until they decide. Without it, uploads and the features Gemini
+    /// performs are refused and the checks it runs on tasks are skipped.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ai_processing: Option<bool>,
 }
 
 impl PreferencesDto {

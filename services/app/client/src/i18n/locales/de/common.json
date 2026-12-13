@@ -1,6 +1,7 @@
 {
   "actions": {
     "add": "Hinzufügen",
+    "allow": "Erlauben",
     "back": "Zurück",
     "cancel": "Abbrechen",
     "clear": "Leeren",

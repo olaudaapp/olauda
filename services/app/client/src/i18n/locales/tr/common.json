@@ -1,6 +1,7 @@
 {
   "actions": {
     "add": "Ekle",
+    "allow": "İzin ver",
     "back": "Geri",
     "cancel": "İptal",
     "clear": "Temizle",
