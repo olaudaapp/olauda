@@ -31,6 +31,7 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.5.3",
     "@capacitor/ios": "8.5.3",
+    "@capacitor/share": "8.0.3",
     "@floating-ui/vue": "^1.1.11",
     "@lucide/vue": "^1.51.0",
     "@tailwindcss/vite": "^4.3.3",

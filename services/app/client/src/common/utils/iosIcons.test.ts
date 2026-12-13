@@ -31,8 +31,7 @@ describe('iOS icons', () => {
   });
 
   it.each([
-    [House, paths['home.tab.fill']],
-    [ListTodo, paths['checkmark.square.fill']],
+    [House, paths['house.tab.fill']],
     [CalendarDays, paths['calendar.tab.fill']],
     [NotebookText, paths['text.book.closed.fill']],
   ] as const)(
@@ -44,6 +43,11 @@ describe('iOS icons', () => {
       expect(await renderToString(h(icon))).not.toContain(path);
     },
   );
+
+  it('keeps the checklist in the Tasks tab', async () => {
+    expect(tabIcon(ListTodo)).toBe(ListTodo);
+    expect(await renderToString(h(ListTodo))).toContain(paths.checklist);
+  });
 
   it('keeps the original component for an unmapped icon', () => {
     expect(ScanEye).toBe(LucideScanEye);

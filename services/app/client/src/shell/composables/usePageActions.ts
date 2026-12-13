@@ -7,6 +7,7 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue';
+import { clientPlatform } from '@/api/platform';
 
 /**
  * Where AppLayout shows a page's actions: in AppHeader's row beside the
@@ -28,12 +29,11 @@ export interface PageActionsHost {
  */
 export type PageActionSize = 'md' | 'lg' | 'xl';
 
-/** An icon drawn larger than its button's own, such as a create button's plus. */
-export const PROMINENT_ICON_CLASSES: Record<PageActionSize, string> = {
-  md: 'size-6',
-  lg: 'size-7',
-  xl: 'size-8',
-};
+/** Only Lucide's plus needs a larger box to match the other page actions. */
+export const PLUS_ICON_CLASSES: Record<PageActionSize, string> =
+  clientPlatform === 'ios'
+    ? { md: '', lg: '', xl: '' }
+    : { md: 'size-6', lg: 'size-7', xl: 'size-8' };
 
 const PAGE_ACTIONS: InjectionKey<PageActionsHost> = Symbol('pageActions');
 

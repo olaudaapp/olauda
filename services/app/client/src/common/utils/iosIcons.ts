@@ -83,7 +83,7 @@ export const Flag = symbol('flag');
 export const Globe = symbol('globe');
 export const GraduationCap = symbol('graduationcap');
 // The Home tab follows Apple Music's continuous roofline and open doorway.
-export const House = withTabVariant('house', 'home.tab.fill');
+export const House = withTabVariant('house', 'house.tab.fill');
 export const ImagePlus = symbol('photo.badge.plus');
 export const ImageUp = symbol('photo');
 export const Info = symbol('info.circle');
@@ -99,7 +99,7 @@ export const Library = symbol('books.vertical');
 export const LifeBuoy = symbol('lifepreserver');
 export const Link2 = symbol('link');
 export const ListFilter = symbol('line.3.horizontal.decrease');
-export const ListTodo = withTabVariant('checklist', 'checkmark.square.fill');
+export const ListTodo = symbol('checklist');
 export const LogOut = symbol('rectangle.portrait.and.arrow.right');
 export const Mail = symbol('envelope');
 export const MapPin = symbol('mappin');

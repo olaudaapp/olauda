@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { Copy, Check, Share } from '@lucide/vue';
 import { useToast } from '@/common/composables/useToast';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
+import { useShareLink } from '@/common/composables/useShareLink';
 import { useQrCode } from '@/common/composables/useQrCode';
 import { inviteRoute } from '@/modules/groups/utils/invites';
 
@@ -43,19 +44,7 @@ const inviteUrl = computed(() =>
 
 const { qrCodeUrl } = useQrCode(inviteUrl);
 
-const canShare = typeof navigator.share === 'function';
-
-async function shareLink() {
-  if (!inviteUrl.value) return;
-
-  try {
-    await navigator.share({ url: inviteUrl.value });
-  } catch (e) {
-    // Closing the share sheet is the user's choice, not a failure.
-    if (e instanceof DOMException && e.name === 'AbortError') return;
-    await copyLink();
-  }
-}
+const { canShare, shareLink } = useShareLink();
 
 async function copyLink() {
   if (!inviteUrl.value) return;
@@ -126,7 +115,7 @@ async function inviteAnotherPerson() {
           surface
           variant="ghost"
           :icon="Share"
-          @click="shareLink"
+          @click="shareLink(inviteUrl)"
         >
           {{ t('groups.actions.share_link') }}
         </BaseButton>

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
+import { useShareLink } from '@/common/composables/useShareLink';
 import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { noteRoute } from '@/modules/notes/utils/routes';
@@ -16,6 +17,7 @@ export function useNoteActions(groupId: string) {
   const confirmModal = useConfirmModal();
   const queryClient = useQueryClient();
   const { absoluteUrl } = useAbsoluteUrl();
+  const { shareLink } = useShareLink();
 
   const reportTarget = ref<string | null>(null);
   const reportReason = ref('');
@@ -88,24 +90,8 @@ export function useNoteActions(groupId: string) {
     }
   }
 
-  async function shareNote(noteId: string) {
-    const shareUrl = absoluteUrl(noteRoute(groupId, noteId));
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ url: shareUrl });
-      } catch {
-        // Closing the share sheet is the member's choice, not a failure.
-      }
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      toast(t('common.success.copy_link'));
-    } catch {
-      toast.error(t('common.errors.copy_link'));
-    }
+  function shareNote(noteId: string) {
+    return shareLink(absoluteUrl(noteRoute(groupId, noteId)));
   }
 
   return {

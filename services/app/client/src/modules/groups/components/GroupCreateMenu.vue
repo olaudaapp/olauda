@@ -17,7 +17,7 @@ import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 import AppSidebarButton from '@/shell/components/AppSidebarButton.vue';
-import { PROMINENT_ICON_CLASSES } from '@/shell/composables/usePageActions';
+import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
 interface CreateAction {
   id: 'task' | 'note' | 'upload-note' | 'announcement';
@@ -223,7 +223,7 @@ watch(
           :aria-haspopup="singleAction ? undefined : 'menu'"
           :aria-expanded="singleAction ? undefined : isOpen"
           :icon="Plus"
-          :icon-classes="PROMINENT_ICON_CLASSES[size]"
+          :icon-classes="PLUS_ICON_CLASSES[size]"
           @pointerdown="onPointerDown"
           @click="onClick"
         />
