@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Check } from '@lucide/vue';
+import { Check } from 'lucide-original';
 import { haptic } from '@/common/utils/haptics';
 
 withDefaults(

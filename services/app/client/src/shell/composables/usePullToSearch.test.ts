@@ -51,21 +51,21 @@ describe('pull to search', () => {
   it('moves the page with resistance and scrubs the preview in both directions', () => {
     const search = useSearchModal();
     touch('touchstart', finger(100));
-    expect(touch('touchmove', finger(140)).defaultPrevented).toBe(true);
+    expect(touch('touchmove', finger(200)).defaultPrevented).toBe(true);
     const halfway = parseFloat(main.style.translate.split(' ')[1]!);
     expect(halfway).toBeGreaterThan(0);
-    expect(halfway).toBeLessThan(40);
+    expect(halfway).toBeLessThan(100);
     expect(search.pullProgress).toBe(0.5);
-    touch('touchmove', finger(180));
+    touch('touchmove', finger(300));
     expect(search.pullProgress).toBe(1);
     const full = parseFloat(main.style.translate.split(' ')[1]!);
     expect(full).toBeGreaterThan(halfway);
     expect(full).toBeLessThan(halfway * 2);
-    touch('touchmove', finger(140));
+    touch('touchmove', finger(200));
     expect(search.pullProgress).toBe(0.5);
     touch('touchend');
     vi.advanceTimersByTime(80);
-    expect(search.pullProgress).toBeGreaterThan(0);
+    expect(search.pullProgress).toBeGreaterThan(0.35);
     expect(search.pullProgress).toBeLessThan(0.5);
     vi.runAllTimers();
     expect(main.style.translate).toBe('');
@@ -73,11 +73,24 @@ describe('pull to search', () => {
     expect(search.isOpen).toBe(false);
   });
 
+  it('treats a short pull as a preview and settles gradually', () => {
+    touch('touchstart', finger(100));
+    touch('touchmove', finger(180));
+    expect(useSearchModal().pullProgress).toBe(0.4);
+    expect(haptic).not.toHaveBeenCalled();
+    touch('touchend');
+    vi.advanceTimersByTime(320);
+    expect(main.style.translate).not.toBe('');
+    expect(useSearchModal().isOpen).toBe(false);
+    vi.runAllTimers();
+    expect(main.style.translate).toBe('');
+  });
+
   it('opens only on release, then settles the page behind search', () => {
     touch('touchstart', finger(100));
     viewport.scrollY = -20;
-    touch('touchmove', finger(190));
-    touch('touchmove', finger(200));
+    touch('touchmove', finger(310));
+    touch('touchmove', finger(320));
     expect(haptic).toHaveBeenCalledExactlyOnceWith('thresholdActivate');
     expect(useSearchModal().isOpen).toBe(false);
     touch('touchend');
@@ -91,14 +104,14 @@ describe('pull to search', () => {
   it('keeps the reveal but leaves the page still with reduced motion', () => {
     vi.spyOn(viewport, 'matchMedia').mockReturnValueOnce({ matches: true });
     touch('touchstart', finger(100));
-    touch('touchmove', finger(140));
+    touch('touchmove', finger(200));
     expect(useSearchModal().pullProgress).toBe(0.5);
     expect(main.style.translate).toBe('');
   });
 
   it('cancels even an armed pull when the system takes the gesture', () => {
     touch('touchstart', finger(100));
-    touch('touchmove', finger(200));
+    touch('touchmove', finger(320));
     touch('touchcancel');
     vi.runAllTimers();
     expect(useSearchModal().pullProgress).toBeNull();
@@ -108,7 +121,7 @@ describe('pull to search', () => {
 
   it('lets a pull retreat below the threshold', () => {
     touch('touchstart', finger(100));
-    touch('touchmove', finger(200));
+    touch('touchmove', finger(320));
     touch('touchmove', finger(120));
     touch('touchend');
     expect(haptic).toHaveBeenLastCalledWith('thresholdDeactivate');
@@ -131,7 +144,7 @@ describe('pull to search', () => {
   ] as const)('ignores a %s gesture even if it ends downward', (_, touches) => {
     touch('touchstart', finger(100));
     expect(touch('touchmove', ...touches).defaultPrevented).toBe(false);
-    touch('touchmove', finger(200));
+    touch('touchmove', finger(320));
     touch('touchend');
     expect(useSearchModal().isOpen).toBe(false);
   });

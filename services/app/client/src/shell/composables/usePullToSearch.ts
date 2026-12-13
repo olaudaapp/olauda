@@ -6,13 +6,13 @@ import {
   rubberBand,
   SCROLL_EDGE_STIFFNESS,
 } from '@/common/utils/gesture';
-import { prefersReducedMotion, SETTLE_CURVE } from '@/common/utils/motion';
+import { prefersReducedMotion } from '@/common/utils/motion';
 import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 
 /** Finger travel in CSS pixels, independent of how far the web view bounces. */
-const PULL_DISTANCE = 80;
-const SETTLE_MS = 320;
+const PULL_DISTANCE = 200;
+const SETTLE_MS = 520;
 
 export function usePullToSearch(
   main: Readonly<Ref<HTMLElement | null>>,
@@ -64,7 +64,8 @@ export function usePullToSearch(
     const run = ++settleRun;
     void transition(distance, distance.value, 0, {
       duration: SETTLE_MS,
-      easing: [...SETTLE_CURVE],
+      // Ease away from the release point before slowing to rest.
+      easing: [0.25, 0.1, 0.2, 1],
       abort: () => run !== settleRun,
       window,
     });
