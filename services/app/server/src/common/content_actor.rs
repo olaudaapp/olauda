@@ -14,6 +14,9 @@ pub struct ContentActor {
     pub is_superadmin: bool,
     pub can_edit_others: bool,
     pub can_delete_others: bool,
+    /// Whether the caller allowed Google Gemini to process what they write,
+    /// so a task they write is checked by it.
+    pub ai_processing_allowed: bool,
 }
 
 impl ContentActor {
@@ -24,6 +27,7 @@ impl ContentActor {
             is_superadmin: tc.is_superadmin,
             can_edit_others: tc.can(Permission::EditOtherContent),
             can_delete_others: tc.can(Permission::DeleteOtherContent),
+            ai_processing_allowed: tc.ai_processing_allowed,
         })
     }
 
@@ -60,6 +64,7 @@ mod tests {
             is_superadmin: false,
             can_edit_others: false,
             can_delete_others: false,
+            ai_processing_allowed: false,
         }
     }
 

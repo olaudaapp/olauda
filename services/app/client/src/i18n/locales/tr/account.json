@@ -162,6 +162,11 @@
     "title": "Verilerin",
     "description": "Gruplardan içeriklere, güvenlikten etkinliklere kadar hesabın için saklanan tüm bilgilerin bir kopyasını indir (GDPR Madde 15 ve 20). ZIP dosyası makine tarafından okunabilir ve kişisel bilgiler içerir; bu yüzden güvenli bir yerde sakla."
   },
+  "ai_processing": {
+    "title": "Yapay zekâ ile işleme",
+    "description": "Google Gemini, yüklediğin dosyaları ve bir gruba eklediğin metinleri kontrol eder; örneğin yüklemeleri denetlemek, aynı görevleri bulmak, not taslakları hazırlamak ve ders programlarını okumak için. Bu izin olmadan dosya yükleyemez ve bu özellikleri kullanamazsın. Ayrıntılar gizlilik politikasında yer alır.",
+    "label": "Google Gemini ile işlenmesine izin ver"
+  },
   "danger_zone": "Hesabını silmek kalıcıdır ve geri alınamaz.",
   "delete": {
     "title": "Hesap silinsin mi?",
@@ -171,7 +176,7 @@
   },
   "confirm_allow_ai_processing": {
     "title": "Google Gemini ile işlenmesine izin verilsin mi?",
-    "description": "Bir gruba eklediğin dosyalar ve metinler Google Gemini tarafından kontrol edilir ve değerlendirilir; örneğin aynı görevleri bulmak, not taslakları hazırlamak ve ders programlarını okumak için. Bu izin olmadan görev ve dosya eklenemez. Ayrıntılar gizlilik politikasında yer alır."
+    "description": "Yüklediğin dosyalar ve bir gruba eklediğin metinler Google Gemini tarafından kontrol edilir; örneğin yüklemeleri denetlemek, aynı görevleri bulmak, not taslakları hazırlamak ve ders programlarını okumak için. Bu izin olmadan dosya yükleyemez ve bu özellikleri kullanamazsın. Bunu istediğin zaman hesap ayarlarından değiştirebilirsin. Ayrıntılar gizlilik politikasında yer alır."
   },
   "actions": {
     "change_password": "Şifreyi değiştir",
@@ -209,7 +214,7 @@
     "load_assistants": "Yapay zeka asistanların yüklenemedi.",
     "disconnect_assistant": "Asistanın bağlantısı kesilemedi.",
     "reset_suggestions": "Öneriler sıfırlanamadı.",
-    "ai_processing_not_allowed": "Görev ve dosya eklemek için önce Google Gemini ile işlenmesine izin ver."
+    "ai_processing_not_allowed": "Bu, ancak Google Gemini ile işlenmesine izin verdikten sonra çalışır."
   },
   "success": {
     "delete": "Hesap silindi.",

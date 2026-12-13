@@ -162,6 +162,11 @@
     "title": "Your Data",
     "description": "Download a copy of all information stored for your account, from groups and content to security and activity (Art. 15 and 20 GDPR). The ZIP file is machine-readable and contains personal information, so keep it safe."
   },
+  "ai_processing": {
+    "title": "AI Processing",
+    "description": "Google Gemini checks files you upload and text you add to a group, for example to screen uploads, find duplicate tasks, draft notes, and read schedules. Without this, files can’t be uploaded and these features aren’t available. The privacy policy has the details.",
+    "label": "Allow Processing by Google Gemini"
+  },
   "danger_zone": "Deleting your account is permanent and can’t be undone.",
   "delete": {
     "title": "Delete Account?",
@@ -171,7 +176,7 @@
   },
   "confirm_allow_ai_processing": {
     "title": "Allow Processing by Google Gemini?",
-    "description": "Files and text you add to a group are checked and evaluated by Google Gemini, for example to find duplicate tasks, draft notes, and read schedules. Without this, tasks and files can’t be added. The privacy policy has the details."
+    "description": "Files you upload and text you add to a group are checked by Google Gemini, for example to screen uploads, find duplicate tasks, draft notes, and read schedules. Without this, files can’t be uploaded and these features aren’t available. You can change this anytime in Account Settings. The privacy policy has the details."
   },
   "actions": {
     "change_password": "Change Password",
@@ -209,7 +214,7 @@
     "load_assistants": "Couldn’t load your AI assistants.",
     "disconnect_assistant": "Couldn’t disconnect the assistant.",
     "reset_suggestions": "Couldn’t reset suggestions.",
-    "ai_processing_not_allowed": "Tasks and files can be added only after you allow processing by Google Gemini."
+    "ai_processing_not_allowed": "This works only after you allow processing by Google Gemini."
   },
   "success": {
     "delete": "Account deleted.",

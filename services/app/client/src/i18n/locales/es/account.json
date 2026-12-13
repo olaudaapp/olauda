@@ -162,6 +162,11 @@
     "title": "Tus datos",
     "description": "Descarga una copia de toda la información almacenada de tu cuenta, desde grupos y contenido hasta seguridad y actividad (arts. 15 y 20 del RGPD). El archivo ZIP es legible por máquina y contiene información personal, así que guárdalo en un lugar seguro."
   },
+  "ai_processing": {
+    "title": "Procesamiento con IA",
+    "description": "Google Gemini revisa los archivos que subes y los textos que agregas a un grupo, por ejemplo para controlar las subidas, detectar tareas duplicadas, redactar apuntes y leer horarios. Sin este permiso, no puedes subir archivos ni usar estas funciones. La política de privacidad tiene los detalles.",
+    "label": "Permitir el procesamiento por Google Gemini"
+  },
   "danger_zone": "Eliminar tu cuenta es permanente y no se puede deshacer.",
   "delete": {
     "title": "¿Eliminar cuenta?",
@@ -171,7 +176,7 @@
   },
   "confirm_allow_ai_processing": {
     "title": "¿Permitir el procesamiento por Google Gemini?",
-    "description": "Google Gemini revisa y analiza los archivos y textos que agregas a un grupo, por ejemplo para detectar tareas duplicadas, redactar apuntes y leer horarios. Sin este permiso, no puedes agregar tareas ni archivos. La política de privacidad tiene los detalles."
+    "description": "Google Gemini revisa los archivos que subes y los textos que agregas a un grupo, por ejemplo para controlar las subidas, detectar tareas duplicadas, redactar apuntes y leer horarios. Sin este permiso, no puedes subir archivos ni usar estas funciones. Puedes cambiarlo en cualquier momento en la configuración de la cuenta. La política de privacidad tiene los detalles."
   },
   "actions": {
     "change_password": "Cambiar contraseña",
@@ -209,7 +214,7 @@
     "load_assistants": "No se pudieron cargar tus asistentes de IA.",
     "disconnect_assistant": "No se pudo desconectar el asistente.",
     "reset_suggestions": "No se pudieron restablecer las sugerencias.",
-    "ai_processing_not_allowed": "Para agregar tareas y archivos, primero permite el procesamiento por Google Gemini."
+    "ai_processing_not_allowed": "Esto solo funciona después de permitir el procesamiento por Google Gemini."
   },
   "success": {
     "delete": "Cuenta eliminada.",

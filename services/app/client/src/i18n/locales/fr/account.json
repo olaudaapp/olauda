@@ -162,6 +162,11 @@
     "title": "Tes données",
     "description": "Télécharge une copie de toutes les informations enregistrées pour ton compte, des groupes et contenus jusqu’à la sécurité et l’activité (art. 15 et 20 du RGPD). Le fichier ZIP est lisible par machine et contient des informations personnelles ; conserve-le en lieu sûr."
   },
+  "ai_processing": {
+    "title": "Traitement par l’IA",
+    "description": "Google Gemini vérifie les fichiers que tu importes et les textes que tu ajoutes à un groupe, par exemple pour contrôler les importations, repérer les tâches en double, rédiger des notes et lire les emplois du temps. Sans cette autorisation, tu ne peux pas importer de fichiers ni utiliser ces fonctions. La politique de confidentialité donne les détails.",
+    "label": "Autoriser le traitement par Google Gemini"
+  },
   "danger_zone": "La suppression de ton compte est définitive et irréversible.",
   "delete": {
     "title": "Supprimer le compte ?",
@@ -171,7 +176,7 @@
   },
   "confirm_allow_ai_processing": {
     "title": "Autoriser le traitement par Google Gemini ?",
-    "description": "Les fichiers et textes que tu ajoutes à un groupe sont vérifiés et analysés par Google Gemini, par exemple pour repérer les tâches en double, rédiger des notes et lire les emplois du temps. Sans cette autorisation, tu ne peux pas ajouter de tâches ni de fichiers. La politique de confidentialité donne les détails."
+    "description": "Les fichiers que tu importes et les textes que tu ajoutes à un groupe sont vérifiés par Google Gemini, par exemple pour contrôler les importations, repérer les tâches en double, rédiger des notes et lire les emplois du temps. Sans cette autorisation, tu ne peux pas importer de fichiers ni utiliser ces fonctions. Tu peux changer cela à tout moment dans les paramètres du compte. La politique de confidentialité donne les détails."
   },
   "actions": {
     "change_password": "Modifier le mot de passe",
@@ -209,7 +214,7 @@
     "load_assistants": "Impossible de charger tes assistants IA.",
     "disconnect_assistant": "Impossible de déconnecter l’assistant.",
     "reset_suggestions": "Impossible de réinitialiser les suggestions.",
-    "ai_processing_not_allowed": "Pour ajouter des tâches et des fichiers, autorise d’abord le traitement par Google Gemini."
+    "ai_processing_not_allowed": "Cela ne fonctionne qu’après avoir autorisé le traitement par Google Gemini."
   },
   "success": {
     "delete": "Compte supprimé.",

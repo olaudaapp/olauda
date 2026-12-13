@@ -10,11 +10,11 @@ use crate::{
         path_params::IdPath,
         permission::Permission,
     },
-    error::AppResult,
+    error::{AppError, AppResult},
     items::category::ItemCategory,
     notes::attachments::NOTE_ATTACHMENT_QUOTA,
     state::AppState,
-    user::standing::is_superadmin,
+    user::standing::{ai_processing_allowed, is_superadmin},
 };
 use axum::{
     Json,
@@ -37,6 +37,8 @@ pub async fn upload_attachment(
     multipart: Multipart,
 ) -> AppResult<(StatusCode, Json<UploadDto>)> {
     tc.require_any(&[Permission::CreateItems, Permission::CreateNotes])?;
+    // Every upload is screened by Google Gemini before it is stored.
+    tc.require_ai_processing()?;
     let file = ReceivedFile::read(multipart).await?;
 
     let upload = AssetService::from_state(&s)
@@ -83,6 +85,10 @@ pub async fn upload_group_avatar(
     user: AuthUser,
     multipart: Multipart,
 ) -> AppResult<(StatusCode, Json<GroupAvatarUploadDto>)> {
+    // Every picture is screened by Google Gemini before it is stored.
+    if !ai_processing_allowed(&s.db, user.user_id).await? {
+        return Err(AppError::AiProcessingNotAllowed);
+    }
     let file = ReceivedFile::read(multipart).await?;
 
     let exempt_from_quota = is_superadmin(&s.db, user.user_id).await?;

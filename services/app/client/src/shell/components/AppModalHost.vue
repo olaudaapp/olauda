@@ -23,7 +23,7 @@ import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { setReauthHandler } from '@/api/reauth';
 import { setAiConsentHandler } from '@/api/aiConsent';
-import { useAiConsent } from '@/modules/account/composables/useAiConsent';
+import { useAiProcessing } from '@/modules/account/composables/useAiProcessing';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useLogout } from '@/modules/auth/composables/useLogout';
 
@@ -139,10 +139,10 @@ const confirmMounted = useMountedOnceOpened(() => confirmModal.isOpen);
 setReauthHandler(confirmReauth);
 onUnmounted(() => setReauthHandler(null));
 
-// Requests that hand content to Google Gemini wait for the member's
-// permission, asked once per account.
-const { confirmAiConsent } = useAiConsent();
-setAiConsentHandler(confirmAiConsent);
+// Requests the API refuses for handing content to Google Gemini without the
+// member's permission ask for it and are repeated once it is saved.
+const { confirmAiProcessing } = useAiProcessing();
+setAiConsentHandler(confirmAiProcessing);
 onUnmounted(() => setAiConsentHandler(null));
 
 // A new entry is confirmed only when the form was opened away from the list

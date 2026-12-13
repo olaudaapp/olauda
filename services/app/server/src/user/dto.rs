@@ -68,14 +68,14 @@ pub struct VisibilityDto {
 /// hint on one page leaves it in place on the others.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
+#[expect(
+    clippy::enum_variant_names,
+    reason = "the names are stored in preferences and named in routes"
+)]
 pub enum DismissibleNotice {
     PersonalizedTasks,
     PersonalizedSchedule,
     PersonalizedNotes,
-    /// The notice that what a member adds to a group is processed by Google
-    /// Gemini, which the app shows before the first request that sends it
-    /// there; hiding it is the member's permission.
-    AiProcessing,
 }
 
 impl DismissibleNotice {
@@ -84,7 +84,6 @@ impl DismissibleNotice {
             Self::PersonalizedTasks => "personalizedTasks",
             Self::PersonalizedSchedule => "personalizedSchedule",
             Self::PersonalizedNotes => "personalizedNotes",
-            Self::AiProcessing => "aiProcessing",
         }
     }
 }
@@ -117,6 +116,8 @@ pub struct UpdatePreferencesDto {
         alias = "dashboard"
     )]
     pub home: Option<HomePreferencesDto>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ai_processing: Option<bool>,
 }
 
 /// When checked tasks leave the list for the archive. The task list query
@@ -180,6 +181,11 @@ pub struct PreferencesDto {
     pub schedule: SchedulePreferencesDto,
     pub home: HomePreferencesDto,
     pub dismissed_notices: Vec<DismissibleNotice>,
+    /// Whether Google Gemini may process what the user adds to a group:
+    /// absent until they decide. Without it, uploads and the features Gemini
+    /// performs are refused and the checks it runs on tasks are skipped.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ai_processing: Option<bool>,
 }
 
 impl PreferencesDto {
@@ -204,7 +210,6 @@ mod tests {
             DismissibleNotice::PersonalizedTasks,
             DismissibleNotice::PersonalizedSchedule,
             DismissibleNotice::PersonalizedNotes,
-            DismissibleNotice::AiProcessing,
         ] {
             let parsed: DismissibleNotice =
                 serde_json::from_value(serde_json::json!(notice.as_str())).unwrap();
