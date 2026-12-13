@@ -140,6 +140,7 @@ const routes: RouteRecordRaw[] = [
               title: 'tasks.list.title',
               headerTitle: 'tasks.list.title',
               fullWidth: true,
+              edgeToEdge: true,
               restoresScroll: true,
               // An opened task keeps the tasks entry of the navigation active.
               navItem: 'group-tasks',
@@ -181,6 +182,7 @@ const routes: RouteRecordRaw[] = [
               title: 'schedule.title',
               headerTitle: 'schedule.title',
               fullWidth: true,
+              edgeToEdge: true,
               restoresScroll: true,
               headerBackdrop: true,
               // An opened lesson keeps the schedule entry of the navigation active.
@@ -226,6 +228,7 @@ const routes: RouteRecordRaw[] = [
                   import('@/modules/notes/pages/NoteShelfPage.vue'),
                 meta: {
                   fullWidth: true,
+                  edgeToEdge: true,
                   headerBackdrop: true,
                 },
               },
@@ -238,6 +241,7 @@ const routes: RouteRecordRaw[] = [
                 // across the whole view beside it.
                 meta: {
                   fullWidth: true,
+                  edgeToEdge: true,
                   headerBackdrop: true,
                 },
               },

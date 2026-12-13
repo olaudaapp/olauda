@@ -76,7 +76,7 @@ const { handlers: menuTrigger } = useMenuTrigger(
         <span
           v-if="!iconOnly"
           class="sidebar-fade flex flex-col gap-1 min-w-0 max-w-44 ml-2"
-          :class="expanded ? 'opacity-100' : 'opacity-0'"
+          :class="expanded ? 'opacity-100' : 'opacity-0 blur-xs'"
         >
           <span class="text-sm/4 font-medium text-on-ghost truncate">{{
             email

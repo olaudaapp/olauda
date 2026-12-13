@@ -100,7 +100,7 @@
       "title": "Geçiş anahtarı kaldırılsın mı?",
       "description": "Artık “{name}” ile oturum açamazsın. Sonrasında onu cihazından veya şifre yöneticinden de silebilirsin."
     },
-    "count": "Yok | 1 geçiş anahtarı | {count} geçiş anahtarı"
+    "count": "Ayarla | {count} | {count}"
   },
   "two_factor": {
     "title": "İki faktörlü kimlik doğrulama",
@@ -137,7 +137,7 @@
       "title": "{name} bağlantısı kesilsin mi?",
       "description": "{name} gruplarına erişimini hemen kaybeder. Daha sonra yeniden bağlayabilirsin."
     },
-    "count": "Yok | 1 bağlı | {count} bağlı"
+    "count": "Yok | {count} | {count}"
   },
   "sessions": {
     "title": "Oturum açtığın cihazlar",
@@ -155,7 +155,7 @@
       "title": "Diğer tüm cihazların oturumu kapatılsın mı?",
       "description": "Bu cihazda oturumun açık kalır."
     },
-    "count": "Yok | 1 cihaz | {count} cihaz",
+    "count": "Yok | {count} | {count}",
     "other_devices": "Diğer cihazlar"
   },
   "data_export": {

@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useWindowScroll } from '@vueuse/core';
-import { ChevronLeft } from '@lucide/vue';
+import { useElementSize, useWindowScroll } from '@vueuse/core';
+import { ChevronLeft, PanelLeft } from '@lucide/vue';
+import { useSplitDetailScroll } from '@/common/composables/useSplitDetailScroll';
+import { useSplitViewList } from '@/common/composables/useSplitViewList';
 
-defineProps<{ embedded?: boolean; hideBack?: boolean }>();
+const props = defineProps<{ embedded?: boolean; hideBack?: boolean }>();
 
 defineEmits<{
   back: [];
@@ -16,23 +18,55 @@ defineSlots<{
 
 const { t } = useI18n();
 const { y: scrollY } = useWindowScroll();
-const isScrolled = computed(() => scrollY.value > 0);
+const { isDetailScrolled } = useSplitDetailScroll();
+// Embedded in a split view's detail pane, which scrolls on its own.
+const isScrolled = computed(() =>
+  props.embedded ? isDetailScrolled.value : scrollY.value > 0,
+);
+
+const root = useTemplateRef('root');
+const { width } = useElementSize(root);
+const splitViewList = props.embedded ? useSplitViewList() : null;
+/**
+ * Whether hiding the list would widen the detail. The page caps its content
+ * in the element around this header, so the detail grows only while that
+ * element is narrower than its cap.
+ */
+const isNarrowerThanCap = computed(() => {
+  const capped = root.value?.parentElement;
+  if (!capped || !width.value) return false;
+  const cap = parseFloat(getComputedStyle(capped).maxWidth);
+  return Number.isNaN(cap) || width.value < cap;
+});
+const showsListToggle = computed(
+  () =>
+    !!splitViewList &&
+    (splitViewList.isHidden.value || isNarrowerThanCap.value),
+);
+const listToggleLabel = computed(() =>
+  splitViewList?.isHidden.value
+    ? t('common.actions.show_list')
+    : t('common.actions.hide_list'),
+);
 </script>
 
 <template>
   <!-- Sticks right under AppHeader and extends the header's scroll fade down
        past the glass buttons so scrolled content blurs out behind them while
-       the buttons stay crisp. Only shown once scrolled, sparing the backdrop
-       filters when there is nothing underneath. Only the buttons take pointer
-       events, leaving the gap between them interactive for scrolled content. -->
+       the buttons stay crisp. Under a see-through header the fade starts at
+       the screen's top edge, beneath the header's own, so the two read as
+       one: starting at the header's bottom edge, its fully tinted top drew a
+       second band there. Under an opaque header it starts at its edge. Only
+       shown once scrolled, sparing the backdrop filters when there is nothing
+       underneath. Only the buttons take pointer events, leaving the gap
+       between them interactive for scrolled content. -->
   <div
-    :class="embedded ? 'top-0 bg-canvas' : 'top-(--header-height)'"
-    class="pointer-events-none sticky z-(--z-docked) mb-3 flex items-center justify-between gap-2 pt-1"
+    ref="root"
+    class="pointer-events-none sticky top-(--header-height) z-(--z-docked) mb-3 flex items-center justify-between gap-2 pt-1"
   >
     <BaseScrollFade
-      v-if="!embedded"
       v-show="isScrolled"
-      class="inset-x-[calc(50%-50vw)] top-0 -bottom-4"
+      class="inset-x-[calc(50%-50vw)] -top-(--header-fade-overlap) -bottom-4"
     />
 
     <BaseTooltip
@@ -46,6 +80,19 @@ const isScrolled = computed(() => scrollY.value > 0);
         :aria-label="t('common.actions.back')"
         :icon="ChevronLeft"
         @click="$emit('back')"
+      />
+    </BaseTooltip>
+    <BaseTooltip
+      v-else-if="showsListToggle"
+      :content="listToggleLabel"
+      placement="bottom"
+      class="pointer-events-auto"
+    >
+      <BaseButton
+        variant="glass"
+        :aria-label="listToggleLabel"
+        :icon="PanelLeft"
+        @click="splitViewList?.toggle()"
       />
     </BaseTooltip>
 

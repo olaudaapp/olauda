@@ -81,7 +81,7 @@ function onPageClick(event: MouseEvent, id: string) {
                 </span>
                 <span
                   class="sidebar-fade ml-0.5 text-sm/5 whitespace-nowrap group-aria-[current=page]:font-medium"
-                  :class="expanded ? 'opacity-100' : 'opacity-0'"
+                  :class="expanded ? 'opacity-100' : 'opacity-0 blur-xs'"
                 >
                   {{ page.label }}
                 </span>

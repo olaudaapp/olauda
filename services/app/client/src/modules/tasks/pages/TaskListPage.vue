@@ -263,7 +263,7 @@ onDeactivated(settleCardEntrance);
 </script>
 
 <template>
-  <BaseSplitView :detail-key="detailKey">
+  <BaseSplitView :detail-key="detailKey" narrow-pane="list" expandable>
     <TaskDetailPage
       v-if="
         split && route.name === 'group-task' && !detailKey && !showFilterModal

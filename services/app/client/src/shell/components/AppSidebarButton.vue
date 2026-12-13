@@ -44,16 +44,24 @@ withDefaults(
         'text-on-ghost! bg-ghost-hover!': active && (icon || expanded),
       }"
     >
-      <span v-if="icon" class="shrink-0">
-        <component :is="icon" :size="20" />
-      </span>
-
       <span
-        v-if="label"
-        class="sidebar-fade text-sm/5 font-medium whitespace-nowrap ml-3"
-        :class="[expanded ? 'opacity-100' : 'opacity-0', !icon ? 'ml-1!' : '']"
+        class="sidebar-shift flex items-center"
+        :class="{ 'translate-x-1.5': expanded }"
       >
-        {{ label }}
+        <span v-if="icon" class="shrink-0">
+          <component :is="icon" :size="20" />
+        </span>
+
+        <span
+          v-if="label"
+          class="sidebar-fade text-sm/5 font-medium whitespace-nowrap ml-2"
+          :class="[
+            expanded ? 'opacity-100' : 'opacity-0 blur-xs',
+            !icon ? 'ml-1!' : '',
+          ]"
+        >
+          {{ label }}
+        </span>
       </span>
     </component>
   </BaseTooltip>
