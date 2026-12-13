@@ -9,6 +9,7 @@ import {
 } from '@/common/utils/gesture';
 import { Spring, type SpringConfig } from '@/common/utils/spring';
 import { haptic, prepareHaptic } from '@/common/utils/haptics';
+import { tabIcon } from '@/common/utils/tabIcon';
 
 export interface NavItem {
   id: string;
@@ -1126,7 +1127,7 @@ onBeforeUnmount(() => {
             />
             <span :class="contentClass" :style="contentStyle(index)">
               <component
-                :is="item.icon"
+                :is="tabIcon(item.icon)"
                 v-if="item.icon"
                 class="shrink-0"
                 :size="isTabBar ? 24 : 20"
@@ -1158,7 +1159,7 @@ onBeforeUnmount(() => {
             >
               <span :class="contentClass" :style="contentStyle(index)">
                 <component
-                  :is="item.icon"
+                  :is="tabIcon(item.icon)"
                   v-if="item.icon"
                   class="shrink-0"
                   :size="20"

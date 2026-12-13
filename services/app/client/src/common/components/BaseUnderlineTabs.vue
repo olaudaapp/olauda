@@ -3,6 +3,7 @@ import { onMounted, useTemplateRef, watch, type Component } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { useResizeObserver } from '@vueuse/core';
 import { GLIDE_EASING, prefersReducedMotion } from '@/common/utils/motion';
+import { tabIcon } from '@/common/utils/tabIcon';
 
 export interface UnderlineTab {
   id: string;
@@ -102,7 +103,7 @@ useResizeObserver(listRef, () => updateIndicator(false));
           class="group flex items-center gap-2 border-b-2 border-transparent py-3 font-medium whitespace-nowrap text-on-ghost-muted outline-none transition-hover hover:text-on-ghost aria-[current=page]:text-on-ghost focus-visible:text-on-ghost forced-colors:aria-[current=page]:border-[Highlight]"
         >
           <component
-            :is="item.icon"
+            :is="tabIcon(item.icon)"
             v-if="item.icon"
             class="shrink-0"
             :size="18"

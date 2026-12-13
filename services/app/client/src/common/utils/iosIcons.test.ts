@@ -3,7 +3,15 @@ import { h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { ScanEye as LucideScanEye } from 'lucide-original';
 import paths from '@/assets/sfSymbols.json';
-import { Home, House, ScanEye } from './iosIcons';
+import {
+  Home,
+  House,
+  ListTodo,
+  CalendarDays,
+  NotebookText,
+  ScanEye,
+} from './iosIcons';
+import { tabIcon } from './tabIcon';
 
 describe('iOS icons', () => {
   it('keeps the SVG, sizing and accessibility of an icon across aliases', async () => {
@@ -22,7 +30,23 @@ describe('iOS icons', () => {
     expect(svg).toContain('fill="currentColor"');
   });
 
+  it.each([
+    [House, paths['home.tab.fill']],
+    [ListTodo, paths['checkmark.square.fill']],
+    [CalendarDays, paths['calendar.tab.fill']],
+    [NotebookText, paths['text.book.closed.fill']],
+  ] as const)(
+    'uses the filled drawing only in tabs (%#)',
+    async (icon, path) => {
+      const filled = tabIcon(icon);
+      expect(filled).toBeDefined();
+      expect(await renderToString(h(filled!, { size: 24 }))).toContain(path);
+      expect(await renderToString(h(icon))).not.toContain(path);
+    },
+  );
+
   it('keeps the original component for an unmapped icon', () => {
     expect(ScanEye).toBe(LucideScanEye);
+    expect(tabIcon(ScanEye)).toBe(LucideScanEye);
   });
 });
