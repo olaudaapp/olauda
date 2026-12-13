@@ -1,7 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { isNativeApp } from '@/api/platform';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import {
+  pageSlideClasses,
+  shouldAnimatePageSlide,
+  type PageSlideDirection,
+} from '@/common/utils/pageSlide';
 
 const props = defineProps<{
   /** The names of the page components kept alive beneath pushed ones. */
@@ -31,38 +37,66 @@ watch(
   },
 );
 
-// Like a page pushed onto a phone's navigation stack, a deeper page slides
-// in over the one beneath it, which only shifts aside. Stepping back swaps
-// them at once: the page beneath is still there.
-const slidesIn = computed(
-  () => isMobile.value && depth.value > previousDepth.value,
+const direction = computed<PageSlideDirection | null>(() => {
+  if (depth.value > previousDepth.value) return 'forward';
+  if (depth.value < previousDepth.value) return 'backward';
+  return null;
+});
+
+// Like a page pushed onto a phone's navigation stack, a deeper page slides in
+// over the one beneath it, which only shifts aside. In the web browser,
+// stepping back swaps them at once so it does not double up with the browser's
+// own swipe-back animation; the native apps animate both ways.
+const animates = computed(() =>
+  shouldAnimatePageSlide(direction.value, isMobile.value, isNativeApp),
 );
+
+const classes = computed(() => pageSlideClasses(direction.value ?? 'forward'));
+
+const slidingEls = new Set<Element>();
 const isSliding = ref(false);
 
-function startSlide() {
-  if (slidesIn.value) isSliding.value = true;
+function startSlide(el: Element) {
+  if (!animates.value) return;
+  slidingEls.add(el);
+  isSliding.value = true;
 }
 
-function endSlide() {
-  isSliding.value = false;
+function endSlide(el: Element) {
+  slidingEls.delete(el);
+  if (slidingEls.size === 0) isSliding.value = false;
 }
 
-// The pushed page opens scrolled to the top, so the page sliding out beneath
-// it is shifted up by as far as it was scrolled, to stay where it was on
-// screen.
-function pinLeavingRoot(el: Element) {
-  if (slidesIn.value) (el as HTMLElement).style.top = `${-window.scrollY}px`;
+let pinnedLeavingEl: HTMLElement | null = null;
+
+// The entering page sets its own scroll (top for a pushed page, or the saved
+// scroll of a kept-alive page returning beneath). Anchoring the leaving page to
+// the difference keeps it where it stood on screen once the scroll settles.
+function pinLeavingPage(el: Element) {
+  if (!animates.value) return;
+  startSlide(el);
+  const leavingEl = el as HTMLElement;
+  const leavingScrollY = window.scrollY;
+  pinnedLeavingEl = leavingEl;
+  leavingEl.style.top = `${-leavingScrollY}px`;
+  void nextTick(() => {
+    if (pinnedLeavingEl === leavingEl) {
+      leavingEl.style.top = `${window.scrollY - leavingScrollY}px`;
+    }
+  });
 }
 
-// The page beneath is kept alive, so it returns with whatever it left with.
-function unpinRoot(el: Element) {
+// A kept-alive page returns with whatever inline style it left with.
+function unpinLeavingPage(el: Element) {
+  if (pinnedLeavingEl === el) pinnedLeavingEl = null;
   (el as HTMLElement).style.top = '';
+  endSlide(el);
 }
 </script>
 
 <template>
-  <!-- Clipped while the pushed page slides in, so it does not widen the page
-       from beyond its edge. -->
+  <!-- Clipped while a page slides, so it does not widen or extend the page
+       beyond its edge. -->
   <div
     class="relative flex flex-1 flex-col"
     :class="{ 'overflow-clip': isSliding }"
@@ -71,17 +105,17 @@ function unpinRoot(el: Element) {
       <!-- The root page stays alive behind a pushed one, so stepping back
            returns to it as it was left instead of loading it again. -->
       <Transition
-        :css="slidesIn"
-        enter-active-class="z-(--z-base) bg-canvas motion-safe:transition-[translate] duration-(--duration-page-push) ease-(--ease-settle)"
-        enter-from-class="motion-safe:translate-x-full"
-        leave-active-class="absolute inset-x-0 isolate motion-safe:transition-[translate] duration-(--duration-page-push) ease-(--ease-settle)"
-        leave-to-class="motion-safe:translate-x-(--page-push-shift)"
+        :css="animates"
+        :enter-active-class="classes.enterActive"
+        :enter-from-class="classes.enterFrom"
+        :leave-active-class="classes.leaveActive"
+        :leave-to-class="classes.leaveTo"
         @before-enter="startSlide"
         @after-enter="endSlide"
         @enter-cancelled="endSlide"
-        @before-leave="pinLeavingRoot"
-        @after-leave="unpinRoot"
-        @leave-cancelled="unpinRoot"
+        @before-leave="pinLeavingPage"
+        @after-leave="unpinLeavingPage"
+        @leave-cancelled="unpinLeavingPage"
       >
         <KeepAlive :include="rootPage">
           <component :is="Component" />
