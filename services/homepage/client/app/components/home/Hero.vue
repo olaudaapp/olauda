@@ -89,10 +89,6 @@ h1 {
 p {
   margin-block: clamp(1.4rem, 3.5svh, 2.25rem) clamp(1.7rem, 4.1svh, 2.5rem);
 }
-/* The heading is the page's largest contentful paint: it moves into place but never starts hidden, so the browser counts it as painted with the first frame. */
-h1 {
-  animation: settle 0.8s var(--ease-settle) backwards;
-}
 p,
 .actions {
   animation: rise 0.8s var(--ease-settle) backwards;
@@ -102,11 +98,6 @@ p {
 }
 .actions {
   animation-delay: 160ms;
-}
-@keyframes settle {
-  from {
-    transform: translateY(1.25rem);
-  }
 }
 @keyframes focus-in {
   from {

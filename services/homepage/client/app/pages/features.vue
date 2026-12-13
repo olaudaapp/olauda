@@ -106,7 +106,6 @@ const featureLinks = sections.flatMap((section) => section.topics);
 }
 h1 {
   font-size: clamp(2.75rem, 6.1vw, 6.25rem);
-  animation: rise 0.7s var(--ease-settle) backwards;
 }
 @media (max-width: 48rem) {
   .intro {
