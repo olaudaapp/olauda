@@ -169,6 +169,10 @@
     "description": "Dein Konto und deine Einstellungen werden endgültig gelöscht. Von dir erstellte Aufgaben, Notizen und Ankündigungen bleiben ohne deinen Namen in ihren Gruppen, und du kannst sie nicht mehr bearbeiten oder löschen. Lösche sie vorher, wenn sie verschwinden sollen.",
     "confirm": "Ich verstehe, dass das Löschen meines Kontos endgültig ist."
   },
+  "confirm_allow_ai_processing": {
+    "title": "Verarbeitung durch Google Gemini erlauben?",
+    "description": "Dateien und Texte, die du einer Gruppe hinzufügst, werden von Google Gemini geprüft und ausgewertet, etwa um doppelte Aufgaben zu erkennen, Notizen zu entwerfen und Stundenpläne zu lesen. Ohne diese Erlaubnis lassen sich keine Aufgaben und Dateien hinzufügen. Mehr dazu steht in der Datenschutzerklärung."
+  },
   "actions": {
     "change_password": "Passwort ändern",
     "set_password": "Passwort festlegen",
@@ -204,7 +208,8 @@
     "start_change": "Die Änderung konnte nicht gestartet werden.",
     "load_assistants": "Deine KI-Assistenten konnten nicht geladen werden.",
     "disconnect_assistant": "Der Assistent konnte nicht getrennt werden.",
-    "reset_suggestions": "Die Vorschläge konnten nicht zurückgesetzt werden."
+    "reset_suggestions": "Die Vorschläge konnten nicht zurückgesetzt werden.",
+    "ai_processing_not_allowed": "Aufgaben und Dateien lassen sich erst hinzufügen, nachdem du die Verarbeitung durch Google Gemini erlaubt hast."
   },
   "success": {
     "delete": "Konto gelöscht.",

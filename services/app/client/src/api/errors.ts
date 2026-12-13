@@ -1,4 +1,5 @@
 import i18n from '@/i18n';
+import { AiConsentDeclined } from './aiConsent';
 import type { ErrorBody, ErrorCode } from './schema';
 
 const UNAUTHORIZED = 401;
@@ -166,13 +167,17 @@ export function isTransientFailure(err: unknown): boolean {
 
 /**
  * The message for a failed request in the user's language: the shared one
- * for a rate limit or a mute, which any action can meet, else the fallback
+ * for a rate limit, a mute or a declined permission for Google Gemini, which
+ * many actions can meet, else the fallback
  * naming what failed. The upload quota is a rate limit of its own, which
  * waiting a moment does not lift. The API's own `error` text is English and
  * meant for developers, so it is never shown; a reason worth telling apart
  * comes as a `code` its caller maps.
  */
 export function apiErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof AiConsentDeclined) {
+    return i18n.global.t('account.errors.ai_processing_not_allowed');
+  }
   if (apiErrorCode(err) === 'UPLOAD_QUOTA_EXCEEDED') {
     return i18n.global.t('common.errors.too_many_uploads');
   }

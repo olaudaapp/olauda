@@ -169,6 +169,10 @@
     "description": "Tu cuenta y tu configuración se eliminan de forma permanente. Las tareas, apuntes y anuncios que creaste permanecen en sus grupos sin tu nombre, y ya no puedes editarlos ni eliminarlos. Elimínalos antes si quieres que desaparezcan.",
     "confirm": "Entiendo que eliminar mi cuenta es permanente."
   },
+  "confirm_allow_ai_processing": {
+    "title": "¿Permitir el procesamiento por Google Gemini?",
+    "description": "Google Gemini revisa y analiza los archivos y textos que agregas a un grupo, por ejemplo para detectar tareas duplicadas, redactar apuntes y leer horarios. Sin este permiso, no puedes agregar tareas ni archivos. La política de privacidad tiene los detalles."
+  },
   "actions": {
     "change_password": "Cambiar contraseña",
     "set_password": "Establecer contraseña",
@@ -204,7 +208,8 @@
     "start_change": "No se pudo iniciar el cambio.",
     "load_assistants": "No se pudieron cargar tus asistentes de IA.",
     "disconnect_assistant": "No se pudo desconectar el asistente.",
-    "reset_suggestions": "No se pudieron restablecer las sugerencias."
+    "reset_suggestions": "No se pudieron restablecer las sugerencias.",
+    "ai_processing_not_allowed": "Para agregar tareas y archivos, primero permite el procesamiento por Google Gemini."
   },
   "success": {
     "delete": "Cuenta eliminada.",

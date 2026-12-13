@@ -8268,7 +8268,8 @@
         "enum": [
           "personalizedTasks",
           "personalizedSchedule",
-          "personalizedNotes"
+          "personalizedNotes",
+          "aiProcessing"
         ]
       },
       "DocumentDto": {

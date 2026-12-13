@@ -9,6 +9,11 @@ import {
   isShutdown,
   mutedGroupId,
 } from './errors';
+import {
+  AiConsentDeclined,
+  requestAiConsent,
+  sendsContentToGemini,
+} from './aiConsent';
 import { appVersion, clientPlatform, isNativeApp } from './platform';
 import { requestReauth } from './reauth';
 import type { paths } from './schema';
@@ -82,9 +87,17 @@ function apiPath(request: Request): string {
  * access token is refreshed and a sensitive action confirmed, after which the
  * request is repeated once as if nothing happened. Conditions that concern
  * the whole app (shutdown, a banned group, a mute) are announced on the way.
+ * A request that hands content to Google Gemini leaves only with the
+ * member's permission; without it, it throws `AiConsentDeclined`.
  */
 async function sendWithSession(request: Request): Promise<Response> {
   const path = apiPath(request);
+  if (
+    sendsContentToGemini(request.method, path) &&
+    !(await requestAiConsent())
+  ) {
+    throw new AiConsentDeclined();
+  }
   let refreshed = false;
   let reauthed = false;
 

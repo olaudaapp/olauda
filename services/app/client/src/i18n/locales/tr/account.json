@@ -169,6 +169,10 @@
     "description": "Hesabın ve ayarların kalıcı olarak silinecek. Oluşturduğun görevler, notlar ve duyurular adın olmadan gruplarında kalır; bunları artık düzenleyemez veya silemezsin. Kalmalarını istemiyorsan önce onları sil.",
     "confirm": "Hesabımı silmenin kalıcı olduğunu anlıyorum."
   },
+  "confirm_allow_ai_processing": {
+    "title": "Google Gemini ile işlenmesine izin verilsin mi?",
+    "description": "Bir gruba eklediğin dosyalar ve metinler Google Gemini tarafından kontrol edilir ve değerlendirilir; örneğin aynı görevleri bulmak, not taslakları hazırlamak ve ders programlarını okumak için. Bu izin olmadan görev ve dosya eklenemez. Ayrıntılar gizlilik politikasında yer alır."
+  },
   "actions": {
     "change_password": "Şifreyi değiştir",
     "set_password": "Şifre belirle",
@@ -204,7 +208,8 @@
     "start_change": "Değişiklik başlatılamadı.",
     "load_assistants": "Yapay zeka asistanların yüklenemedi.",
     "disconnect_assistant": "Asistanın bağlantısı kesilemedi.",
-    "reset_suggestions": "Öneriler sıfırlanamadı."
+    "reset_suggestions": "Öneriler sıfırlanamadı.",
+    "ai_processing_not_allowed": "Görev ve dosya eklemek için önce Google Gemini ile işlenmesine izin ver."
   },
   "success": {
     "delete": "Hesap silindi.",

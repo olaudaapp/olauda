@@ -3018,7 +3018,7 @@ export interface components {
          *     hint on one page leaves it in place on the others.
          * @enum {string}
          */
-        DismissibleNotice: "personalizedTasks" | "personalizedSchedule" | "personalizedNotes";
+        DismissibleNotice: "personalizedTasks" | "personalizedSchedule" | "personalizedNotes" | "aiProcessing";
         DocumentDto: {
             format: components["schemas"]["OfficeFormat"];
             downloadUrl: string;
