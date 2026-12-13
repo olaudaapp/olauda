@@ -98,6 +98,7 @@ pub async fn draft_note(
 ) -> AppResult<Json<NoteDraftDto>> {
     require_permission!(tc, Permission::CreateNotes);
     tc.ensure_not_muted()?;
+    tc.require_ai_processing()?;
 
     let drafts = NoteDrafts::from_state(&s);
     drafts.ensure_available()?;

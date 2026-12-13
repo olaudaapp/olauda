@@ -2,6 +2,7 @@ import createClient from 'openapi-fetch';
 import {
   ApiError,
   bannedGroupId,
+  isAiProcessingNotAllowed,
   isAccessTokenRejected,
   isClientOutdated,
   isReauthRequired,
@@ -9,6 +10,7 @@ import {
   isShutdown,
   mutedGroupId,
 } from './errors';
+import { requestAiConsent } from './aiConsent';
 import { appVersion, clientPlatform, isNativeApp } from './platform';
 import { requestReauth } from './reauth';
 import type { paths } from './schema';
@@ -82,11 +84,14 @@ function apiPath(request: Request): string {
  * access token is refreshed and a sensitive action confirmed, after which the
  * request is repeated once as if nothing happened. Conditions that concern
  * the whole app (shutdown, a banned group, a mute) are announced on the way.
+ * A request refused for handing content to Google Gemini without the
+ * member's permission is repeated once they allowed it.
  */
 async function sendWithSession(request: Request): Promise<Response> {
   const path = apiPath(request);
   let refreshed = false;
   let reauthed = false;
+  let askedForAi = false;
 
   for (;;) {
     // The body can only be read once, so every attempt gets its own copy.
@@ -98,6 +103,13 @@ async function sendWithSession(request: Request): Promise<Response> {
 
     const error = await ApiError.from(response.clone());
     announce(error);
+
+    // Only once, so a permission that does not take cannot loop.
+    if (!askedForAi && isAiProcessingNotAllowed(error)) {
+      askedForAi = true;
+      if (await requestAiConsent()) continue;
+      return response;
+    }
 
     // Only once, so a confirmation that does not take cannot loop.
     if (!reauthed && isReauthRequired(error)) {

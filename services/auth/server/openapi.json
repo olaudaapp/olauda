@@ -4237,7 +4237,8 @@
           "GEMINI_UNREACHABLE",
           "CLIENT_OUTDATED",
           "NETWORK_BLOCKED",
-          "OWN_NETWORK"
+          "OWN_NETWORK",
+          "AI_PROCESSING_NOT_ALLOWED"
         ]
       },
       "EventPosition": {

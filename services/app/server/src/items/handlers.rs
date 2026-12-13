@@ -160,7 +160,13 @@ pub async fn update_item_note(
     let note = DisplayText::parse_optional(Some(&dto.editor_note), NOTE_MAX_CHARS, "editorNote")?;
 
     let editor_note = ItemsService::from_state(&s)
-        .update_item_note(tc.tenant_id, id, tc.user.user_id, note.as_ref())
+        .update_item_note(
+            tc.tenant_id,
+            id,
+            tc.user.user_id,
+            note.as_ref(),
+            tc.ai_processing_allowed,
+        )
         .await?;
 
     Ok(Json(EditorNoteDto { editor_note }))
@@ -267,6 +273,7 @@ pub async fn generate_item_solution(
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<Response> {
     tc.ensure_not_muted()?;
+    tc.require_ai_processing()?;
 
     ItemsService::from_state(&s)
         .stream_solution(

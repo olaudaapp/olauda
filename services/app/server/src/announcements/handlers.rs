@@ -98,7 +98,9 @@ pub async fn suggest_announcement(
     require_permission!(tc, Permission::ManageAnnouncements);
 
     let trimmed = dto.content.trim();
-    if trimmed.chars().count() > CONTENT_MAX_CHARS {
+    // Suggestions are advisory: without the member's permission for Google
+    // Gemini, there are none, and the announcement is published as written.
+    if !tc.ai_processing_allowed || trimmed.chars().count() > CONTENT_MAX_CHARS {
         return Ok(Json(AnnouncementSuggestionDto::default()));
     }
 

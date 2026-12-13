@@ -1,6 +1,7 @@
 {
   "actions": {
     "add": "Agregar",
+    "allow": "Permitir",
     "back": "Atrás",
     "cancel": "Cancelar",
     "clear": "Limpiar",

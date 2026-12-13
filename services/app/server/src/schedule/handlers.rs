@@ -187,6 +187,7 @@ pub async fn import_schedule_image(
     multipart: Multipart,
 ) -> AppResult<Json<ImportedScheduleDto>> {
     require_permission!(tc, Permission::EditSchedule);
+    tc.require_ai_processing()?;
     let bytes = ReceivedFile::read(multipart).await?.into_bytes();
 
     let normalized = image::run_image_work(move || image::normalize(&bytes))

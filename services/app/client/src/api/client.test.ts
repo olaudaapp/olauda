@@ -8,6 +8,7 @@ import {
   vi,
 } from 'vitest';
 import type * as ClientModule from './client';
+import { setAiConsentHandler } from './aiConsent';
 import { ApiError } from './errors';
 import { setReauthHandler } from './reauth';
 
@@ -36,6 +37,13 @@ const REAUTH_REQUIRED: Reply = {
   body: {
     error: "Please confirm it's you to continue.",
     code: 'REAUTH_REQUIRED',
+  },
+};
+const AI_PROCESSING_NOT_ALLOWED: Reply = {
+  status: 403,
+  body: {
+    error: 'Processing by Google Gemini is not allowed in your settings.',
+    code: 'AI_PROCESSING_NOT_ALLOWED',
   },
 };
 
@@ -96,6 +104,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   setReauthHandler(null);
+  setAiConsentHandler(null);
 });
 
 describe('api', () => {
@@ -223,6 +232,28 @@ describe('api', () => {
     });
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(requests).toHaveLength(2);
+  });
+
+  it('repeats a request Gemini processes once the member allowed it', async () => {
+    const requests = serve((_, call) =>
+      call === 1 ? AI_PROCESSING_NOT_ALLOWED : NO_CONTENT,
+    );
+    setAiConsentHandler(() => Promise.resolve(true));
+
+    await expect(deletePasskey()).resolves.toBeUndefined();
+    expect(requests).toHaveLength(2);
+  });
+
+  it('reports the refusal without retrying when the member declines', async () => {
+    const requests = serve(() => AI_PROCESSING_NOT_ALLOWED);
+    const ask = vi.fn(() => Promise.resolve(false));
+    setAiConsentHandler(ask);
+
+    await expect(deletePasskey()).rejects.toMatchObject({
+      code: 'AI_PROCESSING_NOT_ALLOWED',
+    });
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(requests).toHaveLength(1);
   });
 
   it('reports an outdated app without refreshing or retrying', async () => {

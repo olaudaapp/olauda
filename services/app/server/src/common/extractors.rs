@@ -148,6 +148,9 @@ pub struct TenantContext {
     /// Private so no check can skip [`Self::standing`], which keeps callers
     /// with owner rights unmuted.
     is_muted: bool,
+    /// Whether the member allowed Google Gemini to process what they add
+    /// (`preferences.aiProcessing`).
+    pub ai_processing_allowed: bool,
     pub user: AuthUser,
 }
 
@@ -191,6 +194,9 @@ impl TenantContext {
                        WHERE u.id = $1
                          AND NOT EXISTS (SELECT 1 FROM banned_users b WHERE b.user_id = u.id)
                    ) AS "session_active!",
+                   COALESCE((
+                       SELECT (u.preferences->>'aiProcessing')::boolean FROM users u WHERE u.id = $1
+                   ), false) AS "ai_processing_allowed!",
                    (SELECT shutdown FROM access_controls) AS "shutdown!"
             FROM groups g
             WHERE g.id = $2
@@ -234,8 +240,19 @@ impl TenantContext {
             group_permissions: GroupPermissions::from_json_with_defaults(&row.permissions),
             is_superadmin,
             is_muted: row.is_muted,
+            ai_processing_allowed: row.ai_processing_allowed,
             user,
         })
+    }
+
+    /// Refuses a request that would hand content to Google Gemini unless
+    /// the member allowed it.
+    pub fn require_ai_processing(&self) -> AppResult<()> {
+        if self.ai_processing_allowed {
+            Ok(())
+        } else {
+            Err(AppError::AiProcessingNotAllowed)
+        }
     }
 
     pub fn is_owner(&self) -> bool {
