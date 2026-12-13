@@ -53,7 +53,7 @@ function closeMenu() {
         :lang="item.language"
         :hreflang="item.language"
         :aria-current="locale === item.code ? 'true' : undefined"
-        class="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium hover:bg-ghost-hover aria-current:text-accent"
+        class="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium hover:bg-ghost-hover aria-current:bg-surface-subtle focus-visible:outline-current"
         @click="
           setLocaleCookie(item.code);
           closeMenu();

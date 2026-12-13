@@ -33,7 +33,7 @@ const localePath = useLocalePath();
 </template>
 <style scoped>
 .hero {
-  background: #30271f;
+  background: var(--color-stage-ink);
   min-height: 100svh;
   padding-block: calc(var(--spacing-header) + 4rem) 8rem;
 }
@@ -50,12 +50,12 @@ picture::after {
   background:
     linear-gradient(
       to bottom,
-      rgb(15 14 12 / 57%),
+      rgb(0 0 0 / 57%),
       transparent 25%,
       transparent 72%,
-      rgb(15 14 12 / 24%)
+      rgb(0 0 0 / 24%)
     ),
-    linear-gradient(90deg, rgb(16 15 13 / 70%), rgb(20 18 14 / 48%) 34%, transparent 75%);
+    linear-gradient(90deg, rgb(0 0 0 / 70%), rgb(0 0 0 / 48%) 34%, transparent 75%);
 }
 h1 {
   font-size: clamp(3rem, min(6.4vw, 13svh), 6.65rem);
@@ -89,7 +89,7 @@ p {
     object-position: 46% top;
   }
   picture::after {
-    background: linear-gradient(165deg, #151411b8, #15141192 44%, #15141105 73%);
+    background: linear-gradient(165deg, #101010b8, #10101092 44%, #10101005 73%);
   }
   h1 {
     font-size: min(11.55vw, 5rem);
