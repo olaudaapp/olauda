@@ -28,10 +28,9 @@ const stateClasses = computed(() => {
 
 <template>
   <div
-    v-wave
     role="option"
     :aria-selected="active"
-    class="relative flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors"
+    class="relative flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-hover press:scale-99"
     :class="stateClasses"
   >
     <span

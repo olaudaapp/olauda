@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  ref,
+  watch,
+  type Component as PageComponent,
+} from 'vue';
 import { useRoute } from 'vue-router';
 import { isNativeApp } from '@/api/platform';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
@@ -10,6 +16,8 @@ import {
 } from '@/common/utils/pageSlide';
 
 const props = defineProps<{
+  /** On wide screens the parent renders the deepest route in its second pane. */
+  detailParent?: PageComponent;
   /** The names of the page components kept alive beneath pushed ones. */
   rootPage: string | string[];
   /**
@@ -37,6 +45,10 @@ watch(
   },
 );
 
+const splitParent = computed(() =>
+  depth.value === pushedRoutes.value.length ? props.detailParent : undefined,
+);
+
 const direction = computed<PageSlideDirection | null>(() => {
   if (depth.value > previousDepth.value) return 'forward';
   if (depth.value < previousDepth.value) return 'backward';
@@ -47,8 +59,10 @@ const direction = computed<PageSlideDirection | null>(() => {
 // over the one beneath it, which only shifts aside. In the web browser,
 // stepping back swaps them at once so it does not double up with the browser's
 // own swipe-back animation; the native apps animate both ways.
-const animates = computed(() =>
-  shouldAnimatePageSlide(direction.value, isMobile.value, isNativeApp),
+const animates = computed(
+  () =>
+    !props.detailParent &&
+    shouldAnimatePageSlide(direction.value, isMobile.value, isNativeApp),
 );
 
 const classes = computed(() => pageSlideClasses(direction.value ?? 'forward'));
@@ -118,7 +132,7 @@ function unpinLeavingPage(el: Element) {
         @leave-cancelled="unpinLeavingPage"
       >
         <KeepAlive :include="rootPage">
-          <component :is="Component" />
+          <component :is="splitParent ?? Component" />
         </KeepAlive>
       </Transition>
     </RouterView>

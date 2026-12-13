@@ -7,6 +7,7 @@ import {
   inject,
   type InjectionKey,
 } from 'vue';
+import { useSplitView } from '@/common/composables/useViewport';
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
@@ -59,7 +60,8 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   const t = i18n.t.bind(i18n);
   const te = i18n.te.bind(i18n);
 
-  const openedItemId = computed(() =>
+  const split = useSplitView();
+  const linkedId = computed(() =>
     route.name === 'group-task' && typeof route.params.taskId === 'string'
       ? route.params.taskId
       : null,
@@ -89,6 +91,24 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     isPinned: marks.isPinned,
     pendingCheckRemovals: dismissals.pendingCheckRemovals,
   });
+  const visibleItems = computed(() =>
+    listView.limitedItems.value.filter(
+      (task) => !dismissals.dismissedItems.has(task.id),
+    ),
+  );
+  // Checking can archive the first row, which otherwise supplies the default selection.
+  const retainedTaskId = ref<string | null>(null);
+  watch(
+    [split, linkedId, filters.filters, showPersonalized, isLoggedIn],
+    () => {
+      retainedTaskId.value = null;
+    },
+  );
+  const openedItemId = computed(() =>
+    split.value && route.name === 'group-tasks'
+      ? (retainedTaskId.value ?? visibleItems.value[0]?.id ?? null)
+      : linkedId.value,
+  );
   const opened = useOpenedTask({
     groupId,
     openedItemId,
@@ -96,7 +116,16 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     listUpdatedAt: taskItems.updatedAt,
   });
 
+  watch(opened.openedItemError, (error) => {
+    if (error === 'not-found') retainedTaskId.value = null;
+  });
+
   const actions = useTaskActions(groupId);
+  async function deleteItem(id: string) {
+    const deleted = await actions.deleteItem(id);
+    if (deleted && retainedTaskId.value === id) retainedTaskId.value = null;
+    return deleted;
+  }
   const notes = useTaskNotes(groupId);
   const files = useTaskFiles({ isLoggedIn, fileUpload, permissions });
 
@@ -130,8 +159,15 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     if (!isLoggedIn.value) return;
     const isNowChecked = !marks.isChecked(task.id);
     marks.setChecked(task, isNowChecked);
-    if (isNowChecked) dismissals.followCheck(task);
-    else dismissals.restore(task.id);
+    if (isNowChecked) {
+      const movesToArchive = dismissals.followCheck(task);
+      if (movesToArchive && split.value && openedItemId.value === task.id) {
+        retainedTaskId.value = task.id;
+      }
+    } else {
+      dismissals.restore(task.id);
+      if (retainedTaskId.value === task.id) retainedTaskId.value = null;
+    }
   }
 
   const statusNotSaved = (error: unknown) =>
@@ -139,14 +175,16 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
 
   marks.onCheckReverted(({ task, checked, error }) => {
     dismissals.followRevertedCheck(task, checked);
+    if (!checked && retainedTaskId.value === task.id)
+      retainedTaskId.value = null;
     statusNotSaved(error);
   });
 
   marks.onPinReverted(({ error }) => statusNotSaved(error));
 
-  async function archiveItem(task: Task) {
+  async function archiveItem(task: Task, archived = showOldEntries.value) {
     dismissals.dismiss(task.id);
-    const refused = await marks.setInArchive(task, !showOldEntries.value);
+    const refused = await marks.setInArchive(task, !archived);
     if (!refused) return;
     dismissals.restore(task.id);
     statusNotSaved(refused.error);
@@ -193,12 +231,16 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     });
   }
 
-  async function onMenuAction(action: TaskMenuAction, task: Task) {
+  async function onMenuAction(
+    action: TaskMenuAction,
+    task: Task,
+    archived = showOldEntries.value,
+  ) {
     openMenuId.value = null;
     switch (action) {
       case 'archive':
         await new Promise((resolve) => setTimeout(resolve, MENU_CLOSE_MS));
-        return archiveItem(task);
+        return archiveItem(task, archived);
       case 'files':
         return files.triggerFileUpload(task);
       case 'edit':
@@ -206,7 +248,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
       case 'addNote':
         return notes.startEditNote(task);
       case 'delete':
-        return actions.deleteItem(task.id);
+        return deleteItem(task.id);
       case 'report':
         return actions.reportItem(task);
       case 'pin':
@@ -262,9 +304,13 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     goTab: filters.goTab,
     goType: filters.goType,
     resetFilters: filters.resetFilters,
+    listQuery: filters.listQuery,
     visibleCount: listView.visibleCount,
     filteredItems: listView.filteredItems,
     limitedItems: listView.limitedItems,
+    visibleItems,
+    retainedTaskId,
+    openedItemId,
     hasMoreItems: listView.hasMoreItems,
     showMore: listView.showMore,
     dismissedItems: dismissals.dismissedItems,
@@ -285,7 +331,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     isInArchive: marks.isInArchive,
     archiveItem,
     toggleArchive,
-    deleteItem: actions.deleteItem,
+    deleteItem,
     shareItem: actions.shareItem,
     showReportConfirm: actions.showReportConfirm,
     reportReason: actions.reportReason,

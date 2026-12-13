@@ -12,6 +12,7 @@ const props = defineProps<{
   months: readonly number[];
   days: readonly number[];
   today: string;
+  selectedDate?: string;
   /** The weekday heading a column, as the day picker captions it. */
   weekdayLabel: (day: number) => string;
   /** A day's open tasks, undefined until they have loaded. */
@@ -35,7 +36,7 @@ const isScrolled = computed(() => scrollY.value > 0);
        where the months rest once the zoom ends. Prepending months moves the
        window by hand, so the browser must not as well. -->
   <div
-    class="relative [overflow-anchor:none] [--month-weekdays-height:--spacing(5)] [--month-sticky-top:calc(var(--header-height)+var(--month-weekdays-height))] [--month-heading-height:--spacing(11)]"
+    class="@container relative [overflow-anchor:none] [--month-weekdays-height:--spacing(5)] [--month-sticky-top:calc(var(--header-height)+var(--month-weekdays-height))] [--month-heading-height:--spacing(11)]"
   >
     <!-- While zooming, the layer is fixed over the day, its parts moved by
          useScheduleMonthZoom: the curtains keep the day covered except
@@ -46,7 +47,7 @@ const isScrolled = computed(() => scrollY.value > 0);
       data-month-layer
       :class="
         stage
-          ? 'fixed inset-0 z-(--z-docked) overflow-hidden touch-none'
+          ? 'fixed inset-y-0 -ml-4 w-[calc(100cqw+--spacing(8))] z-(--z-docked) overflow-hidden touch-none'
           : 'contents'
       "
       :style="
@@ -114,6 +115,7 @@ const isScrolled = computed(() => scrollY.value > 0);
           :key="month"
           :month="month"
           :today="today"
+          :selected-date="selectedDate"
           :holidays="holidays"
           :open-tasks-on="openTasksOn"
           :stage="stage?.row.month === month ? stage : null"

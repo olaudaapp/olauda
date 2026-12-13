@@ -41,12 +41,12 @@ export function useOpenTaskCounts(
   );
   const checks = useQuery({ ...taskChecksQuery(), enabled: isLoggedIn });
 
+  const checkedIds = computed(() => new Set(checks.data.value?.itemIds));
   const countsByDay = computed(() => {
-    const checkedIds = new Set(checks.data.value?.itemIds);
     const counts = new Map<string, OpenTaskCounts>();
     const timeZone = timeZoneOf(groupId);
     for (const task of tasks.data.value?.items ?? []) {
-      if (checkedIds.has(task.id)) continue;
+      if (checkedIds.value.has(task.id)) continue;
       const day = schoolDayOf(new Date(task.dueDate), timeZone);
       let dayCounts = counts.get(day);
       if (!dayCounts) {
@@ -69,5 +69,5 @@ export function useOpenTaskCounts(
       ? (countsByDay.value.get(isoDate) ?? NO_OPEN_TASKS)
       : undefined;
 
-  return { openTasksOn };
+  return { openTasksOn, tasks };
 }

@@ -37,6 +37,10 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Empiezan mañana | Empiezan en {count} días",
   "school_starts_in": "Mañana empiezan las clases | Faltan {count} días para que empiecen las clases",
+  "day": {
+    "empty": "No hay tareas ni apuntes",
+    "no_lessons": "No hay clases"
+  },
   "lesson": {
     "tasks": "Tareas",
     "dalton_tasks": "Tareas Dalton",

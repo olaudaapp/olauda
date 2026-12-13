@@ -16,6 +16,7 @@ import {
 const props = defineProps<{
   month: number;
   today: string;
+  selectedDate?: string;
   /** The holidays known around the month, which may run into it. */
   holidays: readonly Holiday[];
   /** A day's open tasks, undefined until they have loaded. */
@@ -148,7 +149,7 @@ const isShown = (day: MonthDay, monday: string) =>
   day.inMonth || pickedIn(monday) !== null;
 
 const isFilled = (day: MonthDay, monday: string) =>
-  day.iso === (pickedIn(monday) ?? props.today);
+  day.iso === (pickedIn(monday) ?? props.selectedDate ?? props.today);
 </script>
 
 <template>
@@ -196,6 +197,7 @@ const isFilled = (day: MonthDay, monday: string) =>
         :tabindex="day.inMonth ? undefined : -1"
         :aria-hidden="day.inMonth ? undefined : 'true'"
         :aria-label="dayLabel(day)"
+        :aria-pressed="selectedDate ? day.iso === selectedDate : undefined"
         :aria-current="day.iso === today ? 'date' : undefined"
         @click="emit('select', day.iso, week.monday)"
       >

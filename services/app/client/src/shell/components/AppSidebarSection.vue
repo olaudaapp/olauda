@@ -71,10 +71,9 @@ function onPageClick(event: MouseEvent, id: string) {
           <BaseTooltip :content="page.label" placement="right">
             <RouterLink v-slot="{ href }" :to="page.to" custom>
               <a
-                v-wave
                 :href="href"
                 :aria-current="activePageId === page.id ? 'page' : undefined"
-                class="group relative flex h-9 w-full items-center rounded-full text-on-ghost-muted outline-none transition-hover hover:bg-ghost-hover hover:text-on-ghost aria-[current=page]:bg-ghost-hover aria-[current=page]:text-on-ghost touch-target"
+                class="group relative flex h-9 w-full items-center rounded-full text-on-ghost-muted outline-none transition-hover hover:bg-ghost-hover hover:text-on-ghost aria-[current=page]:bg-ghost-hover aria-[current=page]:text-on-ghost touch-target press:scale-98"
                 @click="onPageClick($event, page.id)"
               >
                 <span class="flex w-10 shrink-0 justify-center">

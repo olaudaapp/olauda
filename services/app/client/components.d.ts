@@ -57,6 +57,7 @@ declare module 'vue' {
     BaseSheet: typeof import('./src/common/components/BaseSheet.vue')['default']
     BaseSkeleton: typeof import('./src/common/components/BaseSkeleton.vue')['default']
     BaseSpinner: typeof import('./src/common/components/BaseSpinner.vue')['default']
+    BaseSplitView: typeof import('./src/common/components/BaseSplitView.vue')['default']
     BaseStepper: typeof import('./src/common/components/BaseStepper.vue')['default']
     BaseSubmenu: typeof import('./src/common/components/BaseSubmenu.vue')['default']
     BaseSwitchRow: typeof import('./src/common/components/BaseSwitchRow.vue')['default']

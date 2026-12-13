@@ -1,4 +1,4 @@
-import { toValue, type MaybeRefOrGetter } from 'vue';
+import { onScopeDispose, toValue, type MaybeRefOrGetter } from 'vue';
 
 export type MenuToggle = (event: MouseEvent) => void;
 
@@ -21,6 +21,34 @@ export function useMenuTrigger(
   toggle: MenuToggle,
 ) {
   let toggledOnPress = false;
+  let releaseTrigger: (() => void) | undefined;
+
+  // Moving focus into the menu clears :active before the mouse is up.
+  // Listen on the window so the item under the pointer still gets the release.
+  function holdTrigger(trigger: HTMLElement, pointerId: number) {
+    releaseTrigger?.();
+    trigger.dataset.menuPressed = '';
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const release = () => {
+      controller.abort();
+      delete trigger.dataset.menuPressed;
+      releaseTrigger = undefined;
+    };
+    const endPress = (event: PointerEvent) => {
+      if (event.pointerId === pointerId) release();
+    };
+    releaseTrigger = release;
+    window.addEventListener('pointerup', endPress, { capture: true, signal });
+    window.addEventListener('pointercancel', endPress, {
+      capture: true,
+      signal,
+    });
+    window.addEventListener('blur', release, { signal });
+  }
+
+  onScopeDispose(() => releaseTrigger?.());
 
   function onPointerDown(event: PointerEvent) {
     // Ctrl with the main button is a right click on macOS.
@@ -29,7 +57,14 @@ export function useMenuTrigger(
     toggledOnPress =
       isMainPress && (event.pointerType === 'mouse' || toValue(isOpen));
 
-    if (toggledOnPress) toggle(event);
+    if (!toggledOnPress) return;
+    if (
+      event.pointerType === 'mouse' &&
+      event.currentTarget instanceof HTMLElement
+    ) {
+      holdTrigger(event.currentTarget, event.pointerId);
+    }
+    toggle(event);
   }
 
   function onClick(event: MouseEvent) {

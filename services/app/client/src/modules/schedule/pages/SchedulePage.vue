@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch, onActivated, useTemplateRef } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  ref,
+  watch,
+  onActivated,
+  useTemplateRef,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { CalendarRange, CalendarSync } from '@lucide/vue';
 import {
@@ -8,8 +15,10 @@ import {
   useRouter,
   type RouteLocationRaw,
 } from 'vue-router';
-import { useIsPhoneViewport } from '@/common/composables/useViewport';
+import ScheduleDayAgenda from '@/modules/schedule/components/ScheduleDayAgenda.vue';
+import { useSplitView } from '@/common/composables/useViewport';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
+import { useScheduleDayAgenda } from '@/modules/schedule/composables/useScheduleDayAgenda';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { useScheduleLessonMenu } from '@/modules/schedule/composables/useScheduleLessonMenu';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -18,10 +27,7 @@ import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePage
 import { useScheduleMonthRange } from '@/modules/schedule/composables/useScheduleMonthRange';
 import { useScheduleMonthZoom } from '@/modules/schedule/composables/useScheduleMonthZoom';
 import { useWeekCache } from '@/modules/schedule/composables/useWeekCache';
-import { useOpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCounts';
-import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import type {
-  Holiday,
   Lesson,
   LessonGroup,
   ScheduleLayout,
@@ -52,11 +58,8 @@ import {
   freeTimeMinutes,
   type MinuteRange,
 } from '@/modules/schedule/utils/slotTimes';
-import {
-  useHolidayLabel,
-  type HolidayLabel,
-} from '@/modules/schedule/composables/useHolidayLabel';
-import { holidayRuns } from '@/modules/schedule/utils/holidays';
+import { useHolidayLabel } from '@/modules/schedule/composables/useHolidayLabel';
+
 import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
 import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
 import {
@@ -106,7 +109,6 @@ const {
   defaultPage,
   dateOfPage,
   pageOfDate,
-  weekKeyOf,
   formatDayDate,
   formatDayHeading,
   formatWeekMonth,
@@ -131,7 +133,10 @@ function toggleNowMarkerTime() {
   );
 }
 
-const isPhone = useIsPhoneViewport();
+const ScheduleLessonPage = defineAsyncComponent(
+  () => import('./ScheduleLessonPage.vue'),
+);
+const split = useSplitView();
 
 const showCalendarModal = ref(false);
 
@@ -140,7 +145,7 @@ const router = useRouter();
 const groupId = useGroupPageId();
 
 /*
- * Above a phone's days lie the months, one page running on through the
+ * Above the days lie the months, one page running on through the
  * years, which zoom into the day picked and back out of the day shown.
  */
 const dayView = useTemplateRef('dayView');
@@ -150,9 +155,7 @@ const monthView = computed(() => {
   return el instanceof HTMLElement ? el : null;
 });
 const zoom = useScheduleMonthZoom(dayView, monthView);
-const showsMonths = computed(
-  () => isPhone.value && zoom.view.value === 'month',
-);
+const showsMonths = computed(() => zoom.view.value === 'month');
 const isZooming = computed(() => zoom.stage.value !== null);
 const monthRange = useScheduleMonthRange(
   monthView,
@@ -188,7 +191,29 @@ async function showToday() {
   monthRange.scrollToMonth(month, 'smooth');
 }
 
-const { openTasksOn } = useOpenTaskCounts(groupId, isPersonalized);
+const selectedDate = computed(() => isoDate(dateOfPage(selectedPage.value)));
+const lessonId = computed(() =>
+  split.value && route.name === 'group-schedule-lesson'
+    ? String(route.params.lessonId)
+    : undefined,
+);
+const {
+  openTasksOn,
+  notes,
+  dayTasks,
+  dayNotes,
+  agendaLoading,
+  agendaEmpty,
+  taskError,
+  noteError,
+  retryTasks,
+  retryNotes,
+} = useScheduleDayAgenda(
+  groupId,
+  isPersonalized,
+  selectedDate,
+  computed(() => split.value && !lessonId.value),
+);
 
 /**
  * Blank until the tasks have loaded, rather than claiming there are none;
@@ -211,42 +236,50 @@ const pageOfQueryDate = (date: unknown) => {
 };
 
 /** A linked date counts as paged to, so the loaded lessons never move off it. */
-const linkedPage = pageOfQueryDate(route.query.date);
+const linkedPage = pageOfQueryDate(route.params.date ?? route.query.date);
 
 if (linkedPage === null) showPage(defaultPage.value);
 else skipToPage(linkedPage);
 
-/*
- * The URL names a date only away from what the schedule opens on: a phone
- * pages through days, a wider screen through weeks, named by their Monday.
- * The months run on as one page, which names none.
- */
-const queryDate = computed(() => {
-  if (showsMonths.value) return undefined;
-  if (isPhone.value) {
-    return selectedPage.value === defaultPage.value
-      ? undefined
-      : isoDate(dateOfPage(selectedPage.value));
-  }
-  const defaultWeek = weekOfPage(defaultPage.value);
-  return shownWeek.value === defaultWeek
+const queryDate = computed(() =>
+  showsMonths.value || selectedPage.value === defaultPage.value
     ? undefined
-    : weekKeyOf(shownWeek.value);
-});
-
-// After the loaded lessons have moved the first page to its school day.
+    : selectedDate.value,
+);
+// A shared lesson, a moved lesson or browser history can select another day.
 watch(
-  queryDate,
-  (date) => {
-    // Kept alive behind an opened lesson, whose URL is not the schedule's.
-    if (route.name !== 'group-schedule' || route.query.date === date) return;
-    void router.replace({ query: { ...route.query, date } });
+  () => route.fullPath,
+  () => {
+    if (!split.value || route.meta.navItem !== 'group-schedule') return;
+    if (showsMonths.value) return;
+    const target =
+      pageOfQueryDate(route.params.date ?? route.query.date) ??
+      defaultPage.value;
+    if (target !== selectedPage.value) skipToPage(target);
   },
-  { immediate: true, flush: 'post' },
+);
+
+watch(
+  [queryDate, selectedPage, showsMonths],
+  ([date]) => {
+    if (lessonId.value) {
+      if (showsMonths.value || selectedDate.value !== route.params.date) {
+        void router.replace({
+          name: 'group-schedule',
+          params: { groupId },
+          query: { date },
+        });
+      }
+    } else if (route.name === 'group-schedule' && route.query.date !== date) {
+      void router.replace({ query: { ...route.query, date } });
+    }
+  },
+  { flush: 'post' },
 );
 
 watch(loadingLessons, (loading) => {
-  if (!loading && !hasPaged.value) showPage(defaultPage.value);
+  if (!loading && !hasPaged.value && !lessonId.value)
+    showPage(defaultPage.value);
 });
 
 /** The days stay selected as the weeks change. */
@@ -281,7 +314,7 @@ interface FreeBlock extends RowSpan {
 interface DayRows {
   dividers: Divider[];
   freeBlocks: FreeBlock[];
-  /** The rows a phone labels, once the lessons are known. */
+  /** The rows the day labels, once the lessons are known. */
   labelledRows?: ReadonlySet<number>;
   /** The labelled rows up to the day's end, which now passes in order. */
   timeline: ScheduleRow[];
@@ -289,7 +322,7 @@ interface DayRows {
 
 /*
  * A day's breaks stop at the last lesson the member attends, where the
- * closing divider takes the place of the row that follows it. A phone labels
+ * closing divider takes the place of the row that follows it. The schedule labels
  * only the rows its day fills: slots up to the last lesson shown and the rows
  * holding a divider.
  *
@@ -440,17 +473,7 @@ const shownWeekLayout = computed(
 const dayLayoutOf = (day: number, week: number) =>
   scheduleOfWeek(week).dayLayouts.get(day) ?? scheduleOfWeek(week).weekLayout;
 
-const weekRowsOf = useWeekCache(
-  (week) =>
-    new Map(
-      days.map((day, dayIndex) => [
-        day,
-        rowsOfDay(scheduleOfWeek(week).weekLayout, day, week, dayIndex + 2),
-      ]),
-    ),
-);
-
-const phoneRowsOf = useWeekCache(
+const dayRowsOf = useWeekCache(
   (week) =>
     new Map(
       days.map((day) => [day, rowsOfDay(dayLayoutOf(day, week), day, week, 2)]),
@@ -458,10 +481,10 @@ const phoneRowsOf = useWeekCache(
 );
 
 const dividersOf = (day: number, week: number) =>
-  (isPhone.value ? phoneRowsOf : weekRowsOf)(week).get(day)?.dividers ?? [];
+  dayRowsOf(week).get(day)?.dividers ?? [];
 
 const labelledRowsOf = (day: number, week: number) =>
-  phoneRowsOf(week).get(day)?.labelledRows;
+  dayRowsOf(week).get(day)?.labelledRows;
 
 const lessonGroupsOfWeek = useWeekCache<ReadonlyMap<number, LessonGroup[]>>(
   (week) =>
@@ -470,64 +493,22 @@ const lessonGroupsOfWeek = useWeekCache<ReadonlyMap<number, LessonGroup[]>>(
       : lessonGroupsByDay(scheduleOfWeek(week).groupedLessons),
 );
 
-interface HolidayCell extends HolidayLabel {
-  key: string;
-  gridColumn: string;
-}
-
 const { holidayLabel } = useHolidayLabel(now, days);
-
-const holidayCell = (
-  holiday: Holiday,
-  key: string,
-  gridColumn: string,
-): HolidayCell => ({
-  key,
-  gridColumn,
-  ...holidayLabel(holiday),
-});
-
-const weekHolidayRunsOf = useWeekCache((week) =>
-  holidayRuns(days, (day) => holidayOf(day, week)),
-);
-
-/**
- * A phone gives a holiday the whole day, its times included. Side by side,
- * days next to each other on the same holiday share one cell, placed by the
- * first of them.
- */
-const holidayCellsOf = (
-  day: number,
-  week: number,
-  column: number,
-): HolidayCell[] => {
-  if (isPhone.value) {
-    const holiday = holidayOf(day, week);
-    return holiday ? [holidayCell(holiday, `holiday-${day}`, '1 / -1')] : [];
-  }
-  return weekHolidayRunsOf(week)
-    .filter((run) => run.firstDay === day)
-    .map((run) =>
-      holidayCell(
-        run.holiday,
-        `holiday-${day}`,
-        `${column} / span ${run.dayCount}`,
-      ),
-    );
+const holidayLabelsOf = (day: number, week: number) => {
+  const holiday = holidayOf(day, week);
+  return holiday ? [holidayLabel(holiday)] : [];
 };
 
-const isHoliday = (day: number, week: number) => !!holidayOf(day, week);
-
 const freeBlocksOf = (day: number, week: number) =>
-  (isPhone.value ? phoneRowsOf : weekRowsOf)(week).get(day)?.freeBlocks ?? [];
+  dayRowsOf(week).get(day)?.freeBlocks ?? [];
 
 const lessonGroupsOf = (day: number, week: number) =>
   lessonGroupsOfWeek(week).get(day) ?? [];
 
-/** Where now falls on today's page, which only a phone marks. */
+/** Where now falls on todayâ€™s page. */
 const todayMarker = computed(() => {
   const page = todayPage.value;
-  if (!isPhone.value || page === null) {
+  if (page === null) {
     return null;
   }
   const week = todayWeek.value;
@@ -545,7 +526,7 @@ const todayMarker = computed(() => {
     ...freeBlocksOf(day, week),
   ];
   return nowMarkerOf(
-    phoneRowsOf(week).get(day)?.timeline ?? [],
+    dayRowsOf(week).get(day)?.timeline ?? [],
     cells,
     minutesToday.value,
   );
@@ -723,9 +704,26 @@ const {
   closeChange,
 } = useScheduleLessonMenu(schedule);
 
-// Notes name the lesson as the weekly schedule holds it, on the day it took
-// place.
-const { notes } = useNoteLibrary(groupId);
+const selectedDay = computed(
+  () => days[selectedPage.value - pageOf(shownWeek.value, 0)]!,
+);
+const emptyDay = (day: number, week: number) =>
+  split.value &&
+  !loadingLessons.value &&
+  !lessonsLoadError.value &&
+  !holidayOf(day, week) &&
+  !lessonGroupsOf(day, week).length &&
+  !dividersOf(day, week).length;
+const detailKey = computed(() => {
+  if (!split.value) return undefined;
+  if (lessonId.value) return `${selectedDate.value}/${lessonId.value}`;
+  if (emptyDay(selectedDay.value, shownWeek.value) && agendaEmpty.value) {
+    return undefined;
+  }
+  return selectedDate.value;
+});
+
+// Notes name the lesson as the weekly schedule holds it, on the day it took place.
 const lessonsWithNotes = computed(
   () =>
     new Set(
@@ -779,189 +777,219 @@ const isScheduleEmpty = computed(
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col p-4" :class="{ 'pt-0': isPhone }">
-    <!-- The root fills the screen down to its bottom, which a swipe pages from,
+  <BaseSplitView :detail-key="detailKey">
+    <div class="flex flex-1 flex-col px-4 pb-4">
+      <!-- The root fills the screen down to its bottom, which a swipe pages from,
          and starts right below the header on phones. Kept as the sole root
          node (no comments beside it) so BasePageStack's transition animates it
          when opening a lesson. -->
-    <!-- Wider screens page by weeks, with their own way back in the week nav. -->
-    <AppPageActions v-slot="{ size }">
-      <BaseTooltip :content="t('schedule.calendar_feed.title')" placement="top">
-        <BaseButton
-          variant="glass"
-          :size="size"
-          :aria-label="t('schedule.calendar_feed.title')"
-          :icon="CalendarSync"
-          @click="showCalendarModal = true"
-        />
-      </BaseTooltip>
-      <BaseTooltip
-        v-if="isPhone && !showsMonths"
-        :content="t('schedule.actions.show_months')"
-        placement="top"
-      >
-        <BaseButton
-          variant="glass"
-          :size="size"
-          :aria-label="t('schedule.actions.show_months')"
-          :icon="CalendarRange"
-          @click="openMonths"
-        />
-      </BaseTooltip>
-      <BaseButton
-        v-if="isPhone"
-        variant="glass"
-        :size="size"
-        @click="showToday"
-      >
-        {{ t('schedule.actions.today') }}
-      </BaseButton>
-    </AppPageActions>
 
-    <ScheduleMonthView
-      v-if="isPhone && hasMonthView"
-      v-show="showsMonths || isZooming"
-      ref="monthView"
-      :months="monthRange.months.value"
-      :days="days"
-      :today="todayDate"
-      :weekday-label="formatDayInitials"
-      :open-tasks-on="openTasksOn"
-      :stage="zoom.stage.value"
-      @select="openMonthDay"
-    />
+      <AppPageActions v-slot="{ size }">
+        <BaseTooltip
+          :content="t('schedule.calendar_feed.title')"
+          placement="top"
+        >
+          <BaseButton
+            variant="glass"
+            :size="size"
+            :aria-label="t('schedule.calendar_feed.title')"
+            :icon="CalendarSync"
+            @click="showCalendarModal = true"
+          />
+        </BaseTooltip>
+        <BaseTooltip
+          v-if="!showsMonths"
+          :content="t('schedule.actions.show_months')"
+          placement="top"
+        >
+          <BaseButton
+            variant="glass"
+            :size="size"
+            :aria-label="t('schedule.actions.show_months')"
+            :icon="CalendarRange"
+            @click="openMonths"
+          />
+        </BaseTooltip>
+        <BaseButton variant="glass" :size="size" @click="showToday">
+          {{ t('schedule.actions.today') }}
+        </BaseButton>
+      </AppPageActions>
 
-    <!-- While the views zoom, the day lies beneath the months, its own
+      <ScheduleMonthView
+        v-if="hasMonthView"
+        v-show="showsMonths || isZooming"
+        ref="monthView"
+        :months="monthRange.months.value"
+        :days="days"
+        :today="todayDate"
+        :selected-date="split ? selectedDate : undefined"
+        :weekday-label="formatDayInitials"
+        :open-tasks-on="openTasksOn"
+        :stage="zoom.stage.value"
+        @select="openMonthDay"
+      />
+
+      <!-- While the views zoom, the day lies beneath the months, its own
          docked picker and heading included. -->
-    <div
-      v-show="!showsMonths || isZooming"
-      ref="dayView"
-      class="flex flex-1 flex-col"
-      :class="{ isolate: isZooming }"
-    >
-      <CoursePersonalizedViewNotice
-        :show="showPersonalizedNotice"
-        class="mb-4"
-        @dismiss="personalizedNotice.dismiss"
+      <div
+        v-show="!showsMonths || isZooming"
+        ref="dayView"
+        class="flex flex-1 flex-col"
+        :class="{ isolate: isZooming }"
+      >
+        <CoursePersonalizedViewNotice
+          :show="showPersonalizedNotice"
+          class="mb-4"
+          @dismiss="personalizedNotice.dismiss"
+        />
+
+        <ScheduleWeekNav
+          v-if="split"
+          class="mb-2"
+          :label="formatWeekMonth(shownWeek)"
+          @shift="shiftWeek"
+          @months="openMonths"
+        />
+
+        <BaseLoadError
+          v-if="lessonsLoadError"
+          class="mb-2"
+          @retry="schedule.retrySchedule"
+        >
+          {{ t('schedule.errors.load') }}
+        </BaseLoadError>
+        <BaseLoadError
+          v-if="substitutionsFailedFor(shownWeek)"
+          class="mb-2"
+          @retry="retrySubstitutions"
+        >
+          {{ t('schedule.errors.load_changes') }}
+        </BaseLoadError>
+
+        <BaseLoadError
+          v-if="holidaysFailedFor(shownWeek)"
+          class="mb-2"
+          @retry="retryHolidays"
+        >
+          {{ t('schedule.errors.load_holidays') }}
+        </BaseLoadError>
+
+        <!-- The days reach through this page's padding and the tab bar's room. -->
+        <ScheduleGrid
+          class="grow"
+          bottom-bleed-class="-mb-[calc(--spacing(4)+var(--tab-bar-height))] pb-[calc(--spacing(4)+var(--tab-bar-height))]"
+          :empty="isScheduleEmpty"
+          single-day
+          sticky-header
+          :pager="dayPager"
+          :layout="shownWeekLayout"
+          :day-layout="dayLayoutOf"
+          :labelled-rows="labelledRowsOf"
+          :hides-times="
+            (day, week) => !!holidayOf(day, week) || emptyDay(day, week)
+          "
+          :now-label="nowLabelOf"
+          :tab-label="formatDayDate"
+          :tab-caption="formatDayInitials"
+          :day-heading="formatDayHeading"
+          :day-subheading="openTasksOf"
+          :current-page="todayPage"
+          @toggle-now-time="toggleNowMarkerTime"
+        >
+          <template #empty>
+            <ScheduleEmptyState />
+          </template>
+
+          <template #default="{ day, week, column, layout }">
+            <ScheduleBreakDivider
+              v-for="{ key, ...divider } in dividersOf(day, week)"
+              :key="key"
+              v-bind="shownDivider(divider, markerOf(day, week), day, week)"
+              @toggle="toggleNowMarkerTime"
+            />
+
+            <ScheduleFreeBlock
+              v-for="{ key, ...block } in freeBlocksOf(day, week)"
+              :key="key"
+              v-bind="shownFreeBlock(block, markerOf(day, week))"
+              @toggle-time="toggleNowMarkerTime"
+            />
+
+            <ScheduleHolidayBlock
+              v-for="label in holidayLabelsOf(day, week)"
+              :key="label.name"
+              grid-column="1 / -1"
+              v-bind="label"
+            />
+
+            <BaseEmptyState
+              v-if="emptyDay(day, week)"
+              class="col-span-full row-start-2"
+            >
+              {{ t('schedule.day.no_lessons') }}
+            </BaseEmptyState>
+            <ScheduleNowMarker :marker="markerOf(day, week)" />
+
+            <ScheduleCellSkeleton
+              v-for="row in skeletonRows"
+              :key="`skel-${column}-${row.slot}`"
+              :grid-column="column"
+              :grid-row="row.gridRow"
+              :slot-number="row.slot"
+              radius="lg"
+            />
+
+            <ScheduleLessonGroup
+              v-for="{ key, lessons } in lessonGroupsOf(day, week)"
+              :key="key"
+              :group="lessons"
+              :is-active="isActiveGroup(key, week)"
+              :get-display-name="getDisplayName"
+              :lesson-route="lessonRouteIn(week)"
+              :lesson-has-notes="lessonHasNotesIn(week)"
+              :has-context-menu="hasLessonMenu"
+              :time="layout.differingTimeOf(lessons)"
+              :style="layout.groupStyle(lessons, column)"
+              @contextmenu-lesson="
+                (lesson, event) => openLessonMenu(lesson, week, event)
+              "
+            />
+          </template>
+        </ScheduleGrid>
+      </div>
+
+      <ScheduleLessonMenu
+        v-bind="lessonMenuProps"
+        @action="onLessonMenuAction"
+        @close="closeLessonMenu"
       />
 
-      <ScheduleWeekNav
-        v-if="!isPhone"
-        class="mb-2"
-        :label="formatWeekMonth(shownWeek)"
-        @shift="shiftWeek"
-        @today="skipToPage(defaultPage)"
+      <ScheduleChangeModal
+        v-if="canManageScheduleChanges"
+        v-bind="lessonChangeProps"
+        @close="closeChange"
+        @saved="closeChange"
       />
 
-      <BaseLoadError
-        v-if="substitutionsFailedFor(shownWeek)"
-        class="mb-2"
-        @retry="retrySubstitutions"
-      >
-        {{ t('schedule.errors.load_changes') }}
-      </BaseLoadError>
-
-      <BaseLoadError
-        v-if="holidaysFailedFor(shownWeek)"
-        class="mb-2"
-        @retry="retryHolidays"
-      >
-        {{ t('schedule.errors.load_holidays') }}
-      </BaseLoadError>
-
-      <!-- The days reach through this page's padding and the tab bar's room. -->
-      <ScheduleGrid
-        class="grow"
-        bottom-bleed-class="-mb-[calc(--spacing(4)+var(--tab-bar-height))] pb-[calc(--spacing(4)+var(--tab-bar-height))]"
-        sticky-header
-        :empty="isScheduleEmpty"
-        :pager="dayPager"
-        :layout="shownWeekLayout"
-        :week-layout="(week) => scheduleOfWeek(week).weekLayout"
-        :day-layout="dayLayoutOf"
-        :labelled-rows="labelledRowsOf"
-        :hides-times="isHoliday"
-        :now-label="nowLabelOf"
-        :tab-label="formatDayDate"
-        :tab-caption="formatDayInitials"
-        :day-heading="formatDayHeading"
-        :day-subheading="openTasksOf"
-        :column-date="formatDayDate"
-        :current-page="todayPage"
-        @toggle-now-time="toggleNowMarkerTime"
-      >
-        <template #empty>
-          <ScheduleEmptyState />
-        </template>
-
-        <template #default="{ day, week, column, layout }">
-          <ScheduleBreakDivider
-            v-for="{ key, ...divider } in dividersOf(day, week)"
-            :key="key"
-            v-bind="shownDivider(divider, markerOf(day, week), day, week)"
-            @toggle="toggleNowMarkerTime"
-          />
-
-          <ScheduleFreeBlock
-            v-for="{ key, ...block } in freeBlocksOf(day, week)"
-            :key="key"
-            v-bind="shownFreeBlock(block, markerOf(day, week))"
-            @toggle-time="toggleNowMarkerTime"
-          />
-
-          <ScheduleHolidayBlock
-            v-for="{ key, ...cell } in holidayCellsOf(day, week, column)"
-            :key="key"
-            v-bind="cell"
-          />
-
-          <ScheduleNowMarker :marker="markerOf(day, week)" />
-
-          <ScheduleCellSkeleton
-            v-for="row in skeletonRows"
-            :key="`skel-${column}-${row.slot}`"
-            :grid-column="column"
-            :grid-row="row.gridRow"
-            :slot-number="row.slot"
-            :radius="isPhone ? 'lg' : 'md'"
-          />
-
-          <ScheduleLessonGroup
-            v-for="{ key, lessons } in lessonGroupsOf(day, week)"
-            :key="key"
-            :group="lessons"
-            :is-active="isActiveGroup(key, week)"
-            :get-display-name="getDisplayName"
-            :lesson-route="lessonRouteIn(week)"
-            :lesson-has-notes="lessonHasNotesIn(week)"
-            :has-context-menu="hasLessonMenu"
-            :time="layout.differingTimeOf(lessons)"
-            :style="layout.groupStyle(lessons, column)"
-            @contextmenu-lesson="
-              (lesson, event) => openLessonMenu(lesson, week, event)
-            "
-          />
-        </template>
-      </ScheduleGrid>
+      <ScheduleCalendarModal
+        :open="showCalendarModal"
+        :group-id="groupId"
+        @cancel="showCalendarModal = false"
+      />
     </div>
-
-    <ScheduleLessonMenu
-      v-bind="lessonMenuProps"
-      @action="onLessonMenuAction"
-      @close="closeLessonMenu"
-    />
-
-    <ScheduleChangeModal
-      v-if="canManageScheduleChanges"
-      v-bind="lessonChangeProps"
-      @close="closeChange"
-      @saved="closeChange"
-    />
-
-    <ScheduleCalendarModal
-      :open="showCalendarModal"
-      :group-id="groupId"
-      @cancel="showCalendarModal = false"
-    />
-  </div>
+    <template #detail>
+      <ScheduleLessonPage v-if="lessonId" embedded />
+      <ScheduleDayAgenda
+        v-else
+        :heading="formatDayHeading(selectedDay, shownWeek)"
+        :tasks="dayTasks"
+        :notes="dayNotes"
+        :loading="agendaLoading"
+        :task-error="taskError"
+        :note-error="noteError"
+        @retry-tasks="retryTasks"
+        @retry-notes="retryNotes"
+      />
+    </template>
+  </BaseSplitView>
 </template>

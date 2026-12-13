@@ -189,14 +189,18 @@ function apiProxy(): Record<string, ProxyOptions> {
   };
 }
 
-export default defineConfig(({ command }) => ({
+function nativeBuild(mode: string) {
+  return mode === 'ios' || mode === 'android';
+}
+
+export default defineConfig(({ command, mode }) => ({
   plugins: [
     apiPreconnect(),
     themeInitScript(),
     builtInSubjects(),
     // nginx serves the .br and .gz copies; the native apps load the files
     // from the device, and Android refuses x.js beside x.js.gz.
-    ...(process.env.VITE_CLIENT === 'native' ? [] : [precompressedAssets()]),
+    ...(!nativeBuild(mode) ? [precompressedAssets()] : []),
     vue(),
     tailwindcss(),
     Components({
@@ -210,6 +214,9 @@ export default defineConfig(({ command }) => ({
   // The compiler stays enabled outside `build` so unit tests can compare
   // against vue-i18n's built-in compiler.
   define: {
+    ...(nativeBuild(mode) && {
+      'import.meta.env.VITE_CLIENT': JSON.stringify('native'),
+    }),
     __APP_VERSION__: JSON.stringify(version),
     __VUE_I18N_FULL_INSTALL__: false,
     __VUE_I18N_LEGACY_API__: false,
@@ -219,6 +226,10 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      'lucide-original': '@lucide/vue',
+      ...(mode === 'ios' && {
+        '@lucide/vue': path.resolve(__dirname, 'src/common/utils/iosIcons.ts'),
+      }),
     },
   },
   build: {

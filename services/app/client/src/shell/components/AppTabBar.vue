@@ -1383,9 +1383,8 @@ useTabBarHeight(navRef);
             <button
               v-for="tab in tabs"
               :key="tab.id"
-              v-wave
               type="button"
-              class="relative h-full w-12 cursor-pointer touch-pan-y rounded-full text-on-ghost touch-target after:min-h-12 after:min-w-12"
+              class="relative h-full w-12 cursor-pointer touch-pan-y rounded-full text-on-ghost touch-target after:min-h-12 after:min-w-12 transition-hover press:scale-95"
               :aria-label="tab.label"
               :aria-current="tab.id === activeTab ? 'page' : undefined"
               @click="selectIcon(tab.id, $event)"
@@ -1418,9 +1417,8 @@ useTabBarHeight(navRef);
           <!-- Collapsed into one button, as large as the page actions beside it -->
           <button
             ref="toggle"
-            v-wave
             type="button"
-            class="absolute bottom-0 left-0 size-12 cursor-pointer touch-pan-y rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12"
+            class="absolute bottom-0 left-0 size-12 cursor-pointer touch-pan-y rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12 transition-hover press:scale-95"
             :class="
               isCollapsed && !collapsesToIcons
                 ? 'pointer-events-auto'
