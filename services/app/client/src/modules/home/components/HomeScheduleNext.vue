@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { ChevronRight, CalendarDays } from '@lucide/vue';
+import { ChevronRight } from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -18,6 +18,7 @@ import { isoDate } from '@/modules/schedule/utils/weekday';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import type { Lesson } from '@/modules/schedule/types';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
+import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState.vue';
 import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayBlock.vue';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
 import ScheduleLessonMenu from '@/modules/schedule/components/ScheduleLessonMenu.vue';
@@ -33,6 +34,7 @@ const groupId = useGroupPageId();
 
 const {
   lessons,
+  hiddenLessonCount,
   effectiveLessons,
   loadingLessons,
   loadingSubs,
@@ -147,7 +149,9 @@ const {
   closeChange,
 } = useScheduleLessonMenu(props.schedule);
 
-const hasLessons = computed(() => lessons.value.length > 0);
+const hasSchedule = computed(
+  () => lessons.value.length > 0 || hiddenLessonCount.value > 0,
+);
 const canEditScheduleConfig = computed(() => checkPermission('edit_schedule'));
 
 const loadingSchedule = computed(
@@ -157,7 +161,7 @@ const loadingSchedule = computed(
 // Members who cannot set up a schedule see the section only once one has
 // loaded, so it never shows up and then vanishes for a group without one.
 const isVisible = computed(
-  () => hasLessons.value || canEditScheduleConfig.value,
+  () => hasSchedule.value || canEditScheduleConfig.value,
 );
 </script>
 
@@ -173,7 +177,7 @@ const isVisible = computed(
       "
     >
       {{ t('home.schedule.next_lesson') }}
-      <template v-if="hasLessons" #action>
+      <template v-if="hasSchedule" #action>
         <div class="size-10 flex items-center justify-center">
           <ChevronRight :size="20" class="text-on-ghost-muted" />
         </div>
@@ -181,7 +185,7 @@ const isVisible = computed(
     </BasePageHeader>
 
     <div
-      v-if="loadingSchedule || hasLessons"
+      v-if="loadingSchedule || hasSchedule"
       class="flex flex-col gap-6 w-full max-w-192 mx-auto"
     >
       <!-- Outside the schedule's grid, it stands as one cell of its own. -->
@@ -237,26 +241,10 @@ const isVisible = computed(
       {{ t('schedule.errors.load') }}
     </BaseLoadError>
 
-    <div
+    <ScheduleEmptyState
       v-else-if="canEditScheduleConfig"
-      class="flex-1 flex items-center justify-center p-6 min-h-55"
-    >
-      <BaseEmptyState
-        :primary-action="
-          () =>
-            $router.push({
-              name: 'group-admin',
-              params: { groupId, tab: 'schedule' },
-            })
-        "
-        :icon="CalendarDays"
-      >
-        <template #message>{{ t('home.schedule.empty') }}</template>
-        <template #primary-action-label>{{
-          t('schedule.actions.set_up')
-        }}</template>
-      </BaseEmptyState>
-    </div>
+      class="max-w-192 mx-auto py-4!"
+    />
 
     <ScheduleLessonMenu
       v-bind="lessonMenuProps"

@@ -10017,7 +10017,8 @@
         "type": "object",
         "required": [
           "items",
-          "hiddenByCourses"
+          "hiddenByCourses",
+          "hasAnyItems"
         ],
         "properties": {
           "items": {
@@ -10030,6 +10031,10 @@
             "type": "integer",
             "description": "How many tasks a personalized list left out because they belong to\ncourses the member does not take.",
             "minimum": 0
+          },
+          "hasAnyItems": {
+            "type": "boolean",
+            "description": "Whether the group currently has any tasks at all, regardless of active\nfilters, archive state, or course selection."
           }
         }
       },

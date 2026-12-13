@@ -2,6 +2,11 @@
   "title": "Horario",
   "short_title": "Horario",
   "description": "Tus clases y cambios de horario",
+  "empty": {
+    "title": "Aún no hay horario",
+    "description": "Configura el horario para ver tus clases, cambios de horario y tareas por día.",
+    "description_read_only": "Las clases, cambios de horario y tareas aparecen aquí después de configurar un horario."
+  },
   "period": "Hora {slot}",
   "double_period": "Horas {first}/{last}",
   "periods": "Horas {first}–{last}",

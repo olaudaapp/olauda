@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { CheckCircle2, ChevronRight } from '@lucide/vue';
+import { CheckCircle2, ChevronRight, ListTodo } from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { provideTasks } from '@/modules/tasks/composables/useTasks';
@@ -27,6 +27,7 @@ const {
   initialLoad,
   listLoadError,
   reloadList,
+  hasAnyItems,
   showOldEntries,
   filteredItems,
   openMenuId,
@@ -59,6 +60,15 @@ const visibleTasks = computed(() =>
 const showTaskSkeleton = computed(
   () => loadingTasks.value && initialLoad.value,
 );
+
+const emptyDescription = computed(() => {
+  if (hasAnyItems.value) {
+    return canCreate.value ? t('home.tasks.empty.description') : '';
+  }
+  return canCreate.value
+    ? t('home.tasks.empty_group.description')
+    : t('tasks.empty.description_read_only');
+});
 
 // Stays in the flow while it folds away, so the rows below follow it up.
 function collapseLeavingRow(el: Element, done: () => void) {
@@ -143,27 +153,24 @@ const {
           {{ t('tasks.errors.load') }}
         </BaseLoadError>
 
-        <div
+        <BaseEmptyState
           v-else-if="!loadingTasks && visibleTasks.length === 0"
-          class="py-4 text-center flex flex-col items-center justify-center"
+          class="py-4!"
+          :icon="hasAnyItems ? CheckCircle2 : ListTodo"
+          :primary-action="canCreate ? openCreateForm : undefined"
         >
-          <CheckCircle2 :size="40" class="text-on-ghost-muted mb-4" />
-          <h3>
-            {{ t('home.tasks.empty.title') }}
-          </h3>
-          <template v-if="canCreate">
-            <p class="mt-1! mb-0! max-w-96">
-              {{ t('home.tasks.empty.description') }}
-            </p>
-            <BaseButton
-              form
-              variant="action"
-              class="mt-6"
-              @click="openCreateForm()"
-              >{{ t('tasks.actions.create') }}
-            </BaseButton>
+          {{
+            hasAnyItems
+              ? t('home.tasks.empty.title')
+              : t('home.tasks.empty_group.title')
+          }}
+          <template v-if="emptyDescription" #message>
+            {{ emptyDescription }}
           </template>
-        </div>
+          <template #primary-action-label>{{
+            t('tasks.actions.create')
+          }}</template>
+        </BaseEmptyState>
       </template>
     </div>
 

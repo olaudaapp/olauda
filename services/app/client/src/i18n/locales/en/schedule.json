@@ -2,6 +2,11 @@
   "title": "Schedule",
   "short_title": "Schedule",
   "description": "Your lessons and schedule changes",
+  "empty": {
+    "title": "No Schedule Yet",
+    "description": "Set up the schedule to see your lessons, schedule changes, and tasks by day.",
+    "description_read_only": "Lessons, schedule changes, and tasks show up here after a schedule is set up."
+  },
   "period": "Period {slot}",
   "double_period": "Periods {first}/{last}",
   "periods": "Periods {first}–{last}",

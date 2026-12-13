@@ -3602,6 +3602,11 @@ export interface components {
              *     courses the member does not take.
              */
             hiddenByCourses: number;
+            /**
+             * @description Whether the group currently has any tasks at all, regardless of active
+             *     filters, archive state, or course selection.
+             */
+            hasAnyItems: boolean;
         };
         /**
          * @description What a task or note is about: a subject of the group, optionally narrowed

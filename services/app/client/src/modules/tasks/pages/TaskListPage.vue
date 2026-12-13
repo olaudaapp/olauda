@@ -55,6 +55,7 @@ const {
   personalizationEnabled,
   showPersonalized,
   hiddenByCourses,
+  hasAnyItems,
   showOldEntries,
   visibleCount,
   limitedItems,
@@ -132,6 +133,14 @@ const hasActiveFilters = computed(
     showOldEntries.value ||
     (personalizationEnabled.value && allCourses.value),
 );
+
+const showFilters = computed(
+  () => !initialLoad.value && (hasAnyItems.value || hasActiveFilters.value),
+);
+
+watch(showFilters, (shown) => {
+  if (!shown) showFilterModal.value = false;
+});
 
 const { daltonTime, showDaltonBanner, dismissDaltonBanner, showDaltonTasks } =
   useDaltonBanner(typeFilter, showPersonalized, goTab, goType);
@@ -220,7 +229,7 @@ onDeactivated(settleCardEntrance);
 
 <template>
   <div class="flex flex-1 flex-col p-4">
-    <AppPageActions v-slot="{ docked, size }">
+    <AppPageActions v-if="showFilters" v-slot="{ docked, size }">
       <!-- Docked there is no room for the label, and a tooltip never opens on
            a touch device, so the active state has to read from the button
            itself: an action-coloured pill fills it while a filter is on. -->
@@ -254,6 +263,7 @@ onDeactivated(settleCardEntrance);
     </AppPageActions>
 
     <TaskQuickFilters
+      v-if="showFilters"
       v-model:category="selectedCategory"
       v-model:type="selectedType"
       v-model:archived="showOldEntries"
