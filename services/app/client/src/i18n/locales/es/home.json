@@ -3,13 +3,16 @@
   "description": "El día de un vistazo",
   "schedule": {
     "next_lesson": "Siguiente clase",
-    "no_more_lessons": "No hay más clases esta semana.",
-    "empty": "Este grupo aún no tiene horario."
+    "no_more_lessons": "No hay más clases esta semana."
   },
   "tasks": {
     "empty": {
       "title": "No hay tareas próximas",
       "description": "Agrega nuevas tareas o descansa."
+    },
+    "empty_group": {
+      "title": "Aún no hay tareas",
+      "description": "Agrega tu primera tarea para que todos en el grupo estén al tanto."
     }
   },
   "suggestions": {

@@ -197,9 +197,8 @@ function onLayerReset(el: Element) {
       >
         <button
           v-if="isIdle"
-          v-wave
           type="button"
-          class="relative flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[inherit] px-5 py-2 text-sm/4 font-medium text-on-ghost whitespace-nowrap select-none outline-none focus-visible:shadow-focus-ring touch-target after:min-w-12 after:min-h-12"
+          class="relative flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[inherit] px-5 py-2 text-sm/4 font-medium text-on-ghost whitespace-nowrap select-none outline-none focus-visible:shadow-focus-ring touch-target after:min-w-12 after:min-h-12 transition-hover press:scale-99"
           @click="open"
         >
           {{ t('tasks.actions.show_solution') }}

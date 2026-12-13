@@ -9,6 +9,7 @@ import {
   isValidTaskType,
   typeBelongsToCategory,
 } from '@/modules/tasks/utils/taskTypes';
+import { useSplitView } from '@/common/composables/useViewport';
 import { isUuid } from '@/common/utils/uuid';
 
 export interface TaskFilters {
@@ -58,7 +59,12 @@ function queryFromFilters(filters: TaskFilters): LocationQuery {
 export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
   const route = useRoute();
   const router = useRouter();
-  const isListRoute = computed(() => route.name === 'group-tasks');
+  const split = useSplitView();
+  const isListRoute = computed(
+    () =>
+      route.name === 'group-tasks' ||
+      (split.value && route.name === 'group-task'),
+  );
 
   const initialFilters = { ...filtersFromQuery(route.query), ...fixedFilters };
   const tab = ref<TaskCategoryTab>(initialFilters.tab);
@@ -100,8 +106,7 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
     goTab('all');
   }
 
-  // The filters live in the list's URL. An opened task has a URL of its own,
-  // so they keep their values behind it and the list comes back unchanged.
+  // A wide task link carries the filters of the list beside it.
   watch(
     () => route.query,
     (query) => {
@@ -115,9 +120,21 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
     },
   );
 
-  watch(filters, (current) => {
+  const listQuery = computed(() => queryFromFilters(filters.value));
+  watch(listQuery, (query) => {
     if (!isListRoute.value) return;
-    void router.replace({ query: queryFromFilters(current) });
+    if (route.name === 'group-task') {
+      // A filter change starts at the first result. History navigation to
+      // an already filtered task must keep the selection in its URL.
+      if (router.resolve({ query }).fullPath === route.fullPath) return;
+      void router.replace({
+        name: 'group-tasks',
+        params: { groupId: route.params.groupId },
+        query,
+      });
+    } else {
+      void router.replace({ query });
+    }
   });
 
   return {
@@ -128,6 +145,7 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
     subjectFilter,
     hideChecked,
     filters,
+    listQuery,
     goTab,
     goType,
     resetFilters,

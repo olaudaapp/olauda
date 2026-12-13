@@ -2,6 +2,11 @@
   "title": "Stundenplan",
   "short_title": "Plan",
   "description": "Deine Stunden und Planänderungen",
+  "empty": {
+    "title": "Noch kein Stundenplan",
+    "description": "Richte den Stundenplan ein, um deine Stunden, Planänderungen und Aufgaben nach Tag zu sehen.",
+    "description_read_only": "Stunden, Planänderungen und Aufgaben erscheinen hier, sobald ein Stundenplan eingerichtet ist."
+  },
   "period": "{slot}. Stunde",
   "double_period": "{first}./{last}. Stunde",
   "periods": "{first}.–{last}. Stunde",
@@ -32,6 +37,10 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Beginnt morgen | Beginnt in {count} Tagen",
   "school_starts_in": "Morgen beginnt die Schule | Noch {count} Tage bis Schulbeginn",
+  "day": {
+    "empty": "Keine Aufgaben oder Notizen",
+    "no_lessons": "Kein Unterricht"
+  },
   "lesson": {
     "tasks": "Aufgaben",
     "dalton_tasks": "Daltonaufgaben",

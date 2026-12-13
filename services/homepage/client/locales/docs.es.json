@@ -1,0 +1,105 @@
+{
+  "docs": {
+    "assistants": {
+      "title": "Asistentes de IA",
+      "lede": "Conecta Olauda a un asistente de IA como Claude para hacerle preguntas sobre la semana de tu clase y, si lo permites, mantener tus tareas y apuntes al día.",
+      "toc_label": "En esta página",
+      "connect": {
+        "title": "Conectar un asistente",
+        "body": "Olauda funciona con asistentes como Claude que admiten conectores MCP remotos con inicio de sesión. MCP (Model Context Protocol) es un estándar abierto para conectar asistentes con otras apps.",
+        "server_url": "URL del servidor",
+        "copy": "Copiar",
+        "copied": "Dirección copiada",
+        "steps": {
+          "add": "Agrega Olauda desde la lista de conectores del asistente. Si no aparece, crea un conector personalizado con la URL del servidor.",
+          "sign_in": "Inicia sesión en Olauda cuando el asistente te lo indique.",
+          "consent": "Elige si el asistente puede hacer cambios y confirma la conexión. Sin “Permitir cambios”, solo puede leer.",
+          "ask": "Hazle preguntas o pídele algo sobre tu clase."
+        },
+        "examples": {
+          "due": "¿Qué debo entregar antes del viernes?",
+          "cancelled": "¿Qué clases se cancelaron mañana?",
+          "notes": "¿Qué temas se vieron en Biología la semana pasada?",
+          "add_task": "Agrega la ficha de la página 42 como tarea de Matemáticas para el lunes."
+        },
+        "settings_hint": "También encontrarás la URL en la app en Configuración de la cuenta → Seguridad → Asistentes de IA."
+      },
+      "tools": {
+        "title": "Qué puede hacer un asistente",
+        "body": "Estas herramientas permiten consultar Olauda desde el momento de la conexión. Para editar, activa “Permitir cambios”.",
+        "read": "Lectura",
+        "change": "Edición con “Permitir cambios”",
+        "items": {
+          "list_groups": "Tus grupos y tu rol en cada uno.",
+          "list_members": "Miembros de un grupo por seudónimo y rol, sin correos electrónicos.",
+          "list_subjects": "Materias del grupo y sus cursos.",
+          "list_my_courses": "Cursos que llevas en un grupo.",
+          "list_tasks": "Tareas actuales o archivadas y si las completaste, fijaste o archivaste.",
+          "get_task": "Una tarea completa con sus archivos.",
+          "list_notes": "Apuntes desde la clase más reciente, con filtros opcionales por materia, curso o tema.",
+          "get_note": "Un apunte completo con sus archivos.",
+          "get_schedule": "Horario semanal y cambios de las próximas semanas.",
+          "get_day": "Clases, cambios, cancelaciones, feriados, vacaciones y entregas de uno o más días.",
+          "list_holidays": "Feriados y vacaciones escolares del año.",
+          "list_announcements": "Anuncios del grupo y si los leíste.",
+          "create_task": "Agrega una tarea para todo el grupo.",
+          "update_task": "Modifica el título, tipo, descripción o fecha de una tarea.",
+          "set_task_completed": "Marca una tarea como completada o pendiente para ti.",
+          "set_task_pinned": "Fija o desfija una tarea de tu lista.",
+          "set_task_archived": "Archiva una tarea de tu lista o la restaura.",
+          "create_note": "Agrega un apunte para todo el grupo.",
+          "update_note": "Modifica el título, tema o texto de un apunte.",
+          "mark_announcements_read": "Marca anuncios como leídos para ti.",
+          "set_my_courses": "Elige los cursos que llevas."
+        }
+      },
+      "limits": {
+        "title": "Límites del asistente",
+        "items": {
+          "deletes": "No puede eliminar tareas, apuntes, grupos ni archivos.",
+          "reach": "No puede subir archivos ni modificar tu cuenta, el inicio de sesión ni la configuración de otros miembros.",
+          "member": "Actúa en tu nombre en los grupos a los que perteneces, con tus mismos permisos. Solo ve lo que puedes ver en la app.",
+          "courses": "Omite tareas y apuntes de cursos que no llevas.",
+          "emails": "Solo ve los seudónimos de otros miembros, nunca sus correos electrónicos.",
+          "pace": "El número de cambios en poco tiempo es limitado para evitar que un asistente llene el grupo por accidente."
+        }
+      },
+      "privacy": {
+        "title": "Tus datos",
+        "provider": "Los datos que lee el asistente llegan a la empresa que lo ofrece, como Anthropic en el caso de Claude, y se rigen por su política de privacidad. Conecta solo asistentes a los que confiarías los datos de tu clase.",
+        "records": "Como con otros eventos de seguridad, Olauda registra cuándo conectas o desconectas un asistente. Consulta la {link}.",
+        "link": "Política de privacidad"
+      },
+      "disconnect": {
+        "title": "Desconectar",
+        "body": "Los asistentes conectados aparecen en Configuración de la cuenta → Seguridad → Asistentes de IA. Elige “Desconectar” para quitar el acceso de inmediato. Puedes volver a conectarlos después.",
+        "hint": "Quitar Olauda desde el asistente puede dejar el acceso abierto. Desconéctalo también en Olauda."
+      },
+      "troubleshooting": {
+        "title": "Solución de problemas",
+        "items": {
+          "read_only": {
+            "problem": "El asistente indica que Olauda está conectado en modo de solo lectura.",
+            "solution": "Vuelve a conectar Olauda en tu asistente y activa “Permitir cambios”."
+          },
+          "too_many": {
+            "problem": "El asistente indica que hubo demasiados cambios.",
+            "solution": "Espera el tiempo indicado e intenta de nuevo."
+          },
+          "expired": {
+            "problem": "Olauda te pide iniciar sesión de nuevo o la conexión expiró.",
+            "solution": "Vuelve a conectar Olauda en tu asistente. Tus grupos y datos se mantienen."
+          },
+          "tools": {
+            "problem": "Faltan herramientas o están desactualizadas.",
+            "solution": "Los asistentes guardan la lista de herramientas al conectarse. Desconecta Olauda en el asistente y vuelve a conectarlo."
+          }
+        }
+      },
+      "help": {
+        "title": "Ayuda",
+        "body": "¿Algo no funciona? Escribe a {email}."
+      }
+    }
+  }
+}

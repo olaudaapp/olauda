@@ -94,10 +94,9 @@ function selectOption(value: string) {
   <component
     :is="to ? RouterLink : 'button'"
     ref="triggerRef"
-    v-wave
     v-bind="$attrs"
     :to="to"
-    class="relative group flex items-center w-full py-3 px-6 md:p-3.5 md:pr-6 md:rounded-2xl bg-transparent cursor-pointer text-left transition-hover hover:bg-ghost-hover active:bg-ghost-hover disabled:opacity-50"
+    class="relative group flex items-center w-full py-3 px-6 md:p-3.5 md:pr-6 md:rounded-2xl bg-transparent cursor-pointer text-left transition-hover hover:bg-ghost-hover active:bg-ghost-hover disabled:opacity-50 press:scale-99"
     :class="[
       $slots.icon ? '' : 'md:pl-6',
       $slots.icon && $slots.desc ? 'gap-4' : 'gap-2',

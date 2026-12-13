@@ -24,7 +24,7 @@ provide(SCROLL_LAYOUT_TO_TOP, () => {
 
 <template>
   <div
-    class="flex w-full flex-col bg-canvas [--simple-header-height:calc(var(--spacing)*12)] max-md:h-dvh md:min-h-screen"
+    class="flex w-full flex-col bg-canvas [--simple-header-height:calc(var(--spacing)*12+env(safe-area-inset-top,0px))] max-md:h-dvh md:min-h-screen"
   >
     <!-- On phones the page scrolls inside the layout instead of the document,
          so its edge cuts content off above a page's secondary actions, which
@@ -37,7 +37,7 @@ provide(SCROLL_LAYOUT_TO_TOP, () => {
       class="flex flex-1 flex-col max-md:min-h-0 max-md:overflow-x-hidden max-md:overflow-y-auto max-md:overscroll-none"
     >
       <header
-        class="relative z-10 h-(--simple-header-height) w-full px-6 py-2 max-md:sticky max-md:top-0"
+        class="relative z-10 h-(--simple-header-height) w-full px-6 pt-[calc(--spacing(2)+env(safe-area-inset-top,0px))] pb-2 max-md:sticky max-md:top-0"
         :class="{ 'bg-canvas': !isScrolled }"
       >
         <!-- Only shown once scrolled, with the header opaque until then, like

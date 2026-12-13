@@ -3,13 +3,16 @@
   "description": "Bugüne bir bakış",
   "schedule": {
     "next_lesson": "Sonraki ders saati",
-    "no_more_lessons": "Bu hafta başka ders saati yok.",
-    "empty": "Bu grubun henüz bir ders programı yok."
+    "no_more_lessons": "Bu hafta başka ders saati yok."
   },
   "tasks": {
     "empty": {
       "title": "Yaklaşan görev yok",
       "description": "Yeni görevler ekle ya da dinlen."
+    },
+    "empty_group": {
+      "title": "Henüz görev yok",
+      "description": "Gruptaki herkesin takip edebilmesi için ilk görevini ekle."
     }
   },
   "suggestions": {

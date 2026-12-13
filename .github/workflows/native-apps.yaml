@@ -1,7 +1,7 @@
 name: Native Apps
 
 # Builds the iOS and Android apps (services/app/client/ios, services/app/client/android) from
-# the app built with VITE_CLIENT=native. Every build gets the next version
+# their respective Vite builds. Every build gets the next version
 # (services/app/client/scripts/bump-version.mjs), committed to main first, so each
 # build can be told apart and the API reads its age off its number. Each
 # platform yields a store build (com.olauda.app) and a debug build
@@ -28,7 +28,6 @@ permissions:
 env:
   # Baked into the bundle like the web app's, but absolute: the apps load it
   # from capacitor://localhost or https://localhost.
-  VITE_CLIENT: native
   VITE_API_URL: ${{ vars.VITE_API_URL }}
   VITE_APP_URL: ${{ vars.VITE_APP_URL }}
   VITE_AUTH_URL: ${{ vars.VITE_AUTH_URL }}
@@ -104,7 +103,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Build the web app and copy it into the project
-        run: pnpm exec vite build && pnpm exec cap sync android
+        run: pnpm build:android
+
+      - name: Configure Firebase messaging
+        env:
+          GOOGLE_SERVICES_BASE64: ${{ secrets.ANDROID_GOOGLE_SERVICES_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_BASE64" | base64 --decode > android/app/google-services.json
+          else
+            echo "::warning::Android push is disabled without ANDROID_GOOGLE_SERVICES_BASE64."
+          fi
 
       # Without the team's debug key, the APK is signed with the runner's own,
       # which the app's domain does not vouch for: sign-ins then open in the
@@ -180,7 +189,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Build the web app and copy it into the project
-        run: pnpm exec vite build && pnpm exec cap sync ios
+        run: pnpm build:ios
 
       - name: Compile for the simulator, unsigned
         if: env.HAS_SIGNING != 'true'

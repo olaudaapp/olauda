@@ -41,6 +41,8 @@ export function useTaskItems(
   const hiddenByCourses = computed(
     () => query.data.value?.hiddenByCourses ?? 0,
   );
+  /** Whether the group has any tasks at all, regardless of active filters. */
+  const hasAnyItems = computed(() => query.data.value?.hasAnyItems ?? false);
   const hasCurrentList = computed(
     () => query.data.value !== undefined && !query.isPlaceholderData.value,
   );
@@ -68,6 +70,7 @@ export function useTaskItems(
   return {
     items,
     hiddenByCourses,
+    hasAnyItems,
     loading,
     initialLoad,
     loadError,

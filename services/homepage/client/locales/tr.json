@@ -1,0 +1,198 @@
+{
+  "common": {
+    "create_account": "Başla",
+    "start": "Ücretsiz başla",
+    "sign_in": "Oturum aç",
+    "country_germany": "Almanya"
+  },
+  "nav": {
+    "primary": "Ana menü",
+    "features": "Özellikler",
+    "about": "Hakkında",
+    "contact": "İletişim",
+    "language": "Dil",
+    "theme": "Görünüm",
+    "theme_system": "Sistem",
+    "theme_light": "Açık",
+    "theme_dark": "Koyu",
+    "open_menu": "Menüyü aç",
+    "close_menu": "Menüyü kapat",
+    "skip_to_content": "İçeriğe geç"
+  },
+  "pages": {
+    "home": {
+      "title": "Olauda — Sınıfın için ücretsiz okul ajandası",
+      "description": "Ders programını paylaş, ödev ve sınavlarını takip et, kurs notlarını bul. Olauda tüm sınıf için ücretsiz ve reklamsız."
+    },
+    "features": {
+      "description": "Olauda’da ders programını, ortak görevleri, notları ve çalışma araçlarını keşfet.",
+      "title": "Özellikler — Olauda"
+    },
+    "about": {
+      "description": "Öğrencilerin haftayı birlikte planlamasına yardımcı olan Berlin merkezli bağımsız proje.",
+      "title": "Hakkında — Olauda"
+    },
+    "contact": {
+      "description": "Olauda’ya ulaş veya hizmet durumunu kontrol et.",
+      "title": "İletişim — Olauda"
+    },
+    "docs_ai_assistants": {
+      "description": "Yapay zeka asistanını Olauda’ya bağla ve izinlerini seç.",
+      "title": "Yapay zeka asistanları — Olauda"
+    },
+    "not_found": {
+      "title": "Sayfa bulunamadı"
+    },
+    "server_error": {
+      "title": "Sayfaya ulaşılamıyor"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Sınıfın için\nortak planlayıcı.",
+      "description": "Ders programını, teslim tarihlerini ve notlarını ücretsiz paylaş. Herkes yalnızca kendi seçtiği dersleri görür."
+    },
+    "overview": {
+      "title": "Neler paylaşabilirsin?",
+      "schedule": {
+        "title": "Ders programları",
+        "body": "Ders programının fotoğrafını yükle ve sonucu kontrol et. Herkes kendi derslerini seçer ve yalnızca o dersleri ve ilgili derslik değişikliklerini görür."
+      },
+      "tasks": {
+        "title": "Ödevler ve sınavlar",
+        "body": "Bir kişi ödevi veya sınavı ekler, dersteki herkes tarihi ve dosyaları görür. Ödevi tamamlandı olarak işaretlediğinde yalnızca senin listen değişir."
+      },
+      "notes": {
+        "title": "Ders notları",
+        "body": "Dersi mi kaçırdın? O derse gidip arkadaşlarının paylaştığı notlara ve tahta fotoğraflarına bak. Sınav tarihinden doğrudan çalışma materyallerine ulaşabilirsin."
+      }
+    },
+    "closing": {
+      "title": "Sınıfını davet et",
+      "description": "Bir grup oluştur ve davet bağlantısını sınıfınla paylaş. Okulunun kaydolması gerekmez. Olauda ücretsizdir, reklam veya abonelik yoktur."
+    },
+    "features": "Özellikleri keşfet"
+  },
+  "features": {
+    "title": "Tüm derslerin\nbir arada.",
+    "lede": "Sıradaki dersine bak, yaklaşan teslim tarihlerini kontrol et ve sınav için gereken notları bul.",
+    "index_label": "Özelliklere göz at",
+    "chapters": {
+      "home": {
+        "title": "Sıradaki dersin ve yaklaşan teslim tarihleri",
+        "body": "Grubunu açtığında sıradaki ders saatini, dersliği, yaklaşan teslim tarihlerini ve haftanın değişikliklerini görürsün.",
+        "label": "Ana sayfa"
+      },
+      "tasks": {
+        "title": "Ödevi tüm sınıfla paylaş",
+        "body": "Ödevi veya sınavı tarih ve dosyalarıyla ekle. Arkadaşların eksik çalışma kâğıdını ekleyebilir. İşaretleme, sabitleme ve arşivleme yalnızca senin listeni değiştirir.",
+        "label": "Görevler"
+      },
+      "schedule": {
+        "title": "Yalnızca aldığın dersleri gör",
+        "body": "Boş saatlerini görmek için kurslarını seç. Derslik değişiklikleri, iptaller ve öğretmen değişiklikleri yalnızca ilgili haftayı etkiler.",
+        "label": "Ders programı"
+      },
+      "notes": {
+        "title": "Derse veya konuya göre notlarını bul",
+        "body": "Tahta fotoğraflarını, çalışma kâğıtlarını ve özetleri kursa ve konuya göre sakla. İlgili ders saatini aç veya yaklaşan sınavdan notlara geç.",
+        "label": "Notlar"
+      },
+      "groups": {
+        "label": "Gruplar",
+        "title": "Sınıfını veya tüm dönem arkadaşlarını davet et",
+        "body": "Ortak ve seçmeli dersleri ayarla veya paralel kurslar için Abitur grubu oluştur. Bağlantı ya da QR koduyla davet et ve düzenleme izinlerini belirle."
+      },
+      "search": {
+        "label": "Arama",
+        "title": "Tüm derslerinde ara",
+        "body": "Görevlerde, arşivde, notlarda ve ders saatlerinde aynı anda ara. Sonucu açarak kayda git."
+      },
+      "ai": {
+        "label": "Yerleşik yapay zeka",
+        "title": "Fotoğraftan ders programı veya not oluştur",
+        "body": "Fotoğraftan ders programını içe aktar veya not taslağı oluştur. Kaydetmeden önce sonucu kontrol et. Olauda bazı ödevler için adım adım çözüm önerebilir."
+      },
+      "assistant": {
+        "title": "Bu haftaki ödevlerini asistanına sor",
+        "body": "Programını ve görevlerini okumak için Claude gibi bir asistan bağla. Görev ve not ekleyip ekleyemeyeceğine sen karar verirsin. Bağlantıyı istediğin zaman kesebilirsin.",
+        "label": "Yapay zeka asistanları"
+      },
+      "security": {
+        "label": "Gizlilik",
+        "title": "E-posta adresini gizli tut",
+        "body": "Sınıfın bir takma ad görür. Hesabını geçiş anahtarı veya iki faktörlü kimlik doğrulamayla koru, cihazlarını kontrol et ve verilerini istediğin zaman dışa aktar."
+      }
+    },
+    "assistant": "Yapay zeka asistanı bağla"
+  },
+  "about": {
+    "title": "Öğrenciler için bağımsız bir planlayıcı.",
+    "lede": "Okulun dijital bir planlayıcı kullanmasa bile derslerini arkadaşlarınla birlikte düzenleyebilirsin. Sınıfını davet et ve kimlerin değişiklik yapabileceğine birlikte karar verin.",
+    "story": {
+      "title": "Fikir",
+      "body": "Biri ödevi yazar, bir başkası tahtanın fotoğrafını çeker, bir diğeri derslik değişikliğini fark eder. Olauda bu küçük yardımları ortak bir ajandada toplar."
+    },
+    "principles": {
+      "title": "Sınıf için ücretsiz",
+      "body": "Olauda Berlin’de kişisel kaynaklarla yürütülen bağımsız bir proje. Her öğrenci aynı araçlara erişir. Ücretli plan, reklam veya reklam profili yok."
+    },
+    "team": {
+      "title": "Fikirlerin",
+      "body": "Sınıfının gelecek haftasını ne kolaylaştırır? Fikrini doğrudan Olauda’yı geliştiren kişiye gönder."
+    },
+    "eyebrow": "Hakkında"
+  },
+  "contact": {
+    "title": "Aklında ne var?",
+    "lede": "Sorunu, sınıfından bir öneriyi veya yaşadığın bir aksaklığı yaz.",
+    "email_label": "E-posta",
+    "channels": {
+      "status": {
+        "title": "Hizmet durumu",
+        "body": "Olauda’nın durumunu ve son kesintileri kontrol et.",
+        "link": "Durumu gör"
+      },
+      "bugs": {
+        "title": "Sorun bildir",
+        "body": "Cihazını, tarayıcını ve o sırada ne yaptığını belirt. Şifreni veya oturum açma kodlarını gönderme."
+      }
+    },
+    "eyebrow": "İletişim"
+  },
+  "not_found": {
+    "body": "Adresi kontrol et veya ana sayfaya dön.",
+    "link": "Ana sayfaya dön",
+    "title": "Sayfa bulunamadı"
+  },
+  "server_error": {
+    "body": "Biraz sonra tekrar dene veya ana sayfaya dön.",
+    "title": "Sayfaya ulaşılamıyor",
+    "link": "Ana sayfaya dön"
+  },
+  "cookie": {
+    "text": "Bu site tercihlerin için gerekli çerezleri kullanır. Umami ziyaretleri çerez olmadan sayar.",
+    "dismiss": "Tamam",
+    "link": "Gizlilik politikası"
+  },
+  "stores": {
+    "app-store": {
+      "badge": "App Store’dan indir"
+    },
+    "google-play": {
+      "badge": "Google Play’den indir"
+    }
+  },
+  "footer": {
+    "tagline": "Tüm sınıfın için ücretsiz okul ajandası.",
+    "product": "Ürün",
+    "status": "Durum",
+    "ai_assistants": "Yapay zeka asistanları",
+    "legal": "Yasal",
+    "imprint": "Künye",
+    "privacy": "Gizlilik politikası",
+    "terms": "Kullanım koşulları",
+    "delete_account": "Hesabı sil",
+    "colophon": "Berlin’den bağımsız bir proje"
+  }
+}

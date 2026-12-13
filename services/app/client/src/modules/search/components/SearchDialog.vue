@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef, type InputHTMLAttributes } from 'vue';
+import { useTemplateRef, type InputHTMLAttributes } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Search, X } from '@lucide/vue';
 import { useBottomFadeMask } from '@/modules/search/composables/useBottomFadeMask';
@@ -28,8 +28,6 @@ function clearQuery() {
   query.value = '';
   focus();
 }
-
-onMounted(focus);
 
 defineExpose({ focus });
 </script>
@@ -76,3 +74,21 @@ defineExpose({ focus });
     </div>
   </BaseBackdrop>
 </template>
+
+<style scoped>
+.search-pull {
+  background-color: color-mix(
+    in oklab,
+    var(--color-black) calc(40% * var(--pull)),
+    transparent
+  );
+  backdrop-filter: blur(calc(var(--blur-md) * var(--pull)));
+}
+.search-pull [role='dialog'] {
+  opacity: var(--pull);
+  @media (prefers-reduced-motion: no-preference) {
+    scale: calc(1.1 - 0.1 * var(--pull));
+  }
+  filter: blur(calc((1 - var(--pull)) * 12px));
+}
+</style>

@@ -17,6 +17,7 @@ const props = withDefaults(
     showCategory?: boolean;
     /** Redundant under a filter that holds a single type. */
     showType?: boolean;
+    hideDueDate?: boolean;
   }>(),
   { showCategory: false, showType: true },
 );
@@ -56,8 +57,12 @@ const dueDate = computed(() =>
 </script>
 
 <template>
-  <div class="text-on-ghost-muted flex justify-between gap-2 text-base">
-    <span class="min-w-0 truncate">{{ leadingParts.join(' • ') }}</span>
-    <span class="shrink-0">{{ dueDate }}</span>
+  <div
+    class="@container text-on-ghost-muted flex sm:flex-wrap justify-between gap-x-2 text-base"
+  >
+    <span class="min-w-0 truncate sm:w-full @xs:w-auto">{{
+      leadingParts.join(' • ')
+    }}</span>
+    <span v-if="!hideDueDate" class="shrink-0">{{ dueDate }}</span>
   </div>
 </template>

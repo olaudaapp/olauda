@@ -84,7 +84,7 @@ Two separate Cargo projects: the API (`services/app/server`, package `app-server
 
 Every file has one owner; its location and name say who that is and what kind of file it is. Ask "which feature is this about?" before "who uses it?".
 
-Both clients follow the same layout; each is its own Vite project with its own `index.html`, `src/main.ts`, `src/App.vue` and `src/router/index.ts`. `services/app/client` also builds the iOS and Android apps with `VITE_CLIENT=native` (`pnpm build:native`). `services/auth/client` has the modules `auth` (signing in and up) and `account` (the pages of account actions) and talks only to the AS, which serves it from its own origin.
+Both clients follow the same layout; each is its own Vite project with its own `index.html`, `src/main.ts`, `src/App.vue` and `src/router/index.ts`. `services/app/client` also builds the iOS and Android apps with `pnpm build:ios` and `pnpm build:android` respectively. Both set `VITE_CLIENT=native`. Only the iOS build maps `@lucide/vue` to SF Symbols. `services/auth/client` has the modules `auth` (signing in and up) and `account` (the pages of account actions) and talks only to the AS, which serves it from its own origin.
 
 ```
 src/

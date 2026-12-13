@@ -65,5 +65,6 @@ function toggleExams() {
     >
       {{ t('tasks.filters.all_courses') }}
     </BaseButton>
+    <slot />
   </div>
 </template>

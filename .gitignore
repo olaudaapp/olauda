@@ -34,3 +34,6 @@ tmp/
 CLAUDE.md
 claude-start.sh
 .claudeignore
+
+# Generated product screenshots and upload archives
+/services/app/client/store/

@@ -77,7 +77,7 @@ onActivated(() => {
 
       <div
         v-if="loading"
-        class="grid grid-cols-2 gap-3 md:grid-cols-3"
+        class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:grid-cols-3"
         aria-busy="true"
       >
         <BaseSkeleton
@@ -121,7 +121,9 @@ onActivated(() => {
       <div v-else class="flex flex-col gap-8">
         <section v-if="ownShelves.length" class="flex flex-col">
           <h3 class="pb-3">{{ t('notes.library.own_courses') }}</h3>
-          <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div
+            class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:grid-cols-3"
+          >
             <NoteShelfCard
               v-for="shelf in ownShelves"
               :key="shelf.key"
@@ -142,7 +144,9 @@ onActivated(() => {
                 : t('notes.library.all_courses')
             }}
           </h3>
-          <div class="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div
+            class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:grid-cols-3"
+          >
             <NoteShelfCard
               v-for="shelf in otherShelves"
               :key="shelf.key"

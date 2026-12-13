@@ -4,6 +4,7 @@ import { ref, computed, watch, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { Library, Plus, Pencil, Trash2, Search } from '@lucide/vue';
+import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
 import { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
 import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGeneralSettings';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
@@ -388,7 +389,7 @@ async function handleDeleteCourse(courseId: string) {
             <BaseButton
               variant="action"
               :icon="Plus"
-              icon-classes="size-6"
+              :icon-classes="PLUS_ICON_CLASSES.md"
               @click="openCreateModal"
             />
           </BaseTooltip>
@@ -682,7 +683,7 @@ async function handleDeleteCourse(courseId: string) {
               v-if="canEditSubjects"
               variant="action"
               :icon="Plus"
-              icon-classes="size-6"
+              :icon-classes="PLUS_ICON_CLASSES.md"
               @click="openCreateCourseModal"
             />
           </BaseTooltip>

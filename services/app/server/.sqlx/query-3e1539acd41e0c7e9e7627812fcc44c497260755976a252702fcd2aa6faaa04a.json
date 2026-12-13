@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH affected AS (\n                 INSERT INTO push_deliveries (session_id, tenant_id)\n                 SELECT d.session_id, m.tenant_id\n                 FROM user_roles m JOIN push_devices d ON d.user_id = m.user_id\n                 WHERE m.tenant_id = $2 AND m.user_id <> $3\n                   AND d.renewed_at > now() - interval '30 days'\n                   AND receives_push(m, ARRAY[$1::uuid])\n                   AND (EXISTS (SELECT FROM schedules WHERE tenant_id = $2 AND course_id = $1)\n                        OR EXISTS (SELECT FROM schedule_subs WHERE tenant_id = $2 AND course_id = $1))\n               )\n               DELETE FROM courses WHERE id = $1 AND tenant_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3e1539acd41e0c7e9e7627812fcc44c497260755976a252702fcd2aa6faaa04a"
+}

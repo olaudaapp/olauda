@@ -1,6 +1,6 @@
 {
   "name": "olauda-app-client",
-  "version": "2026.1212.1",
+  "version": "2026.1213.3",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.33.0",
@@ -11,7 +11,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "build:native": "VITE_CLIENT=native vite build && cap sync",
+    "build:ios": "vite build --mode ios && cap sync ios",
+    "build:android": "vite build --mode android && cap sync android",
     "preview": "vite preview",
     "lint": "eslint \"src/**/*.{ts,vue}\" --fix",
     "format": "prettier --write \"src/**/*.{ts,vue,css}\"",
@@ -20,6 +21,8 @@
     "api:types": "node scripts/generate-api-types.mjs",
     "api:check": "node scripts/generate-api-types.mjs --check",
     "version:bump": "node scripts/bump-version.mjs",
+    "store:screenshots": "node scripts/store-screenshots/generate.mjs",
+    "store:app-store": "node scripts/store-screenshots/generate.mjs --app-store",
     "fonts:subset": "python scripts/subset-fonts.py && prettier --write src/assets/css/fonts.css"
   },
   "dependencies": {
@@ -28,6 +31,7 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.5.3",
     "@capacitor/ios": "8.5.3",
+    "@capacitor/share": "8.0.3",
     "@floating-ui/vue": "^1.1.11",
     "@lucide/vue": "^1.51.0",
     "@tailwindcss/vite": "^4.3.3",
@@ -38,7 +42,6 @@
     "pinia": "^2.3.1",
     "qrcode": "^1.5.4",
     "tailwindcss": "^4.3.3",
-    "v-wave": "^3.1.1",
     "vue": "^3.5.43",
     "vue-i18n": "^11.4.13",
     "vue-router": "^4.6.4"

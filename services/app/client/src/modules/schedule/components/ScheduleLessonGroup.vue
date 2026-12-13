@@ -94,7 +94,7 @@ const periodLabel = (lesson: Lesson) => {
 
 <template>
   <div
-    class="group rounded-md max-xs:rounded-lg border flex flex-col overflow-hidden z-[2]"
+    class="group rounded-lg border flex flex-col overflow-hidden z-[2]"
     :class="[
       allMuted
         ? 'bg-surface/40 border-dashed border-ghost-border/70 shadow-none'

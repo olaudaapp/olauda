@@ -200,6 +200,9 @@ pub struct ItemListDto {
     /// How many tasks a personalized list left out because they belong to
     /// courses the member does not take.
     pub hidden_by_courses: usize,
+    /// Whether the group currently has any tasks at all, regardless of active
+    /// filters, archive state, or course selection.
+    pub has_any_items: bool,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

@@ -2,6 +2,11 @@
   "title": "Schedule",
   "short_title": "Schedule",
   "description": "Your lessons and schedule changes",
+  "empty": {
+    "title": "No Schedule Yet",
+    "description": "Set up the schedule to see your lessons, schedule changes, and tasks by day.",
+    "description_read_only": "Lessons, schedule changes, and tasks show up here after a schedule is set up."
+  },
   "period": "Period {slot}",
   "double_period": "Periods {first}/{last}",
   "periods": "Periods {first}–{last}",
@@ -32,6 +37,10 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Starts tomorrow | Starts in {count} days",
   "school_starts_in": "School starts tomorrow | {count} days until school starts",
+  "day": {
+    "empty": "No Tasks or Notes",
+    "no_lessons": "No Lessons"
+  },
   "lesson": {
     "tasks": "Tasks",
     "dalton_tasks": "Dalton Tasks",

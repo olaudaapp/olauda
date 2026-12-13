@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { useWindowScroll } from '@vueuse/core';
 import { ChevronLeft } from '@lucide/vue';
 
+defineProps<{ embedded?: boolean; hideBack?: boolean }>();
+
 defineEmits<{
   back: [];
 }>();
@@ -24,14 +26,17 @@ const isScrolled = computed(() => scrollY.value > 0);
        filters when there is nothing underneath. Only the buttons take pointer
        events, leaving the gap between them interactive for scrolled content. -->
   <div
-    class="pointer-events-none sticky top-(--header-height) z-(--z-docked) mb-3 flex items-center justify-between gap-2 pt-1"
+    :class="embedded ? 'top-0 bg-canvas' : 'top-(--header-height)'"
+    class="pointer-events-none sticky z-(--z-docked) mb-3 flex items-center justify-between gap-2 pt-1"
   >
     <BaseScrollFade
+      v-if="!embedded"
       v-show="isScrolled"
       class="inset-x-[calc(50%-50vw)] top-0 -bottom-4"
     />
 
     <BaseTooltip
+      v-if="!hideBack"
       :content="t('common.actions.back')"
       placement="bottom"
       class="pointer-events-auto"
@@ -44,7 +49,10 @@ const isScrolled = computed(() => scrollY.value > 0);
       />
     </BaseTooltip>
 
-    <BaseRow v-if="$slots.actions" class="pointer-events-auto flex-nowrap!">
+    <BaseRow
+      v-if="$slots.actions"
+      class="pointer-events-auto ml-auto flex-nowrap!"
+    >
       <slot name="actions"></slot>
     </BaseRow>
   </div>

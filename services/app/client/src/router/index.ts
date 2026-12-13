@@ -139,6 +139,8 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: 'tasks.list.title',
               headerTitle: 'tasks.list.title',
+              fullWidth: true,
+              restoresScroll: true,
               // An opened task keeps the tasks entry of the navigation active.
               navItem: 'group-tasks',
             },
@@ -148,8 +150,6 @@ const routes: RouteRecordRaw[] = [
                 name: 'group-tasks',
                 component: () =>
                   import('@/modules/tasks/pages/TaskListPage.vue'),
-                // Kept alive behind an opened task, it returns to where it was.
-                meta: { restoresScroll: true },
                 // Links shared before tasks had a page of their own pointed
                 // into the list.
                 beforeEnter: (to) =>
@@ -169,9 +169,7 @@ const routes: RouteRecordRaw[] = [
                 name: 'group-task',
                 component: () =>
                   import('@/modules/tasks/pages/TaskDetailPage.vue'),
-                // The page caps its own content, so files can be dropped
-                // across the whole view beside it.
-                meta: { fullWidth: true, headerBackdrop: true },
+                meta: { headerBackdrop: 'phone' },
               },
             ],
           },
@@ -182,6 +180,9 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: 'schedule.title',
               headerTitle: 'schedule.title',
+              fullWidth: true,
+              restoresScroll: true,
+              headerBackdrop: true,
               // An opened lesson keeps the schedule entry of the navigation active.
               navItem: 'group-schedule',
             },
@@ -191,19 +192,12 @@ const routes: RouteRecordRaw[] = [
                 name: 'group-schedule',
                 component: () =>
                   import('@/modules/schedule/pages/SchedulePage.vue'),
-                // Kept alive behind an opened lesson, it returns to where it was.
-                meta: {
-                  restoresScroll: true,
-                  // Its sticky day picker fades the lessons out below it.
-                  headerBackdrop: 'phone',
-                },
               },
               {
                 path: ':date/:lessonId',
                 name: 'group-schedule-lesson',
                 component: () =>
                   import('@/modules/schedule/pages/ScheduleLessonPage.vue'),
-                meta: { headerBackdrop: true },
               },
             ],
           },
@@ -213,6 +207,7 @@ const routes: RouteRecordRaw[] = [
             meta: {
               title: 'notes.library.title',
               headerTitle: 'notes.library.title',
+              restoresScroll: true,
               // A shelf or an opened note keeps the notes entry of the
               // navigation active.
               navItem: 'group-notes',
@@ -223,16 +218,16 @@ const routes: RouteRecordRaw[] = [
                 name: 'group-notes',
                 component: () =>
                   import('@/modules/notes/pages/NoteLibraryPage.vue'),
-                // Kept alive behind a shelf or note, it returns to where it was.
-                meta: { restoresScroll: true },
               },
               {
                 path: 'shelves/:shelfKey',
                 name: 'group-note-shelf',
                 component: () =>
                   import('@/modules/notes/pages/NoteShelfPage.vue'),
-                // Kept alive behind an opened note, like the library.
-                meta: { restoresScroll: true, headerBackdrop: true },
+                meta: {
+                  fullWidth: true,
+                  headerBackdrop: true,
+                },
               },
               {
                 path: ':noteId',
@@ -241,7 +236,10 @@ const routes: RouteRecordRaw[] = [
                   import('@/modules/notes/pages/NoteDetailPage.vue'),
                 // The page caps its own content, so files can be dropped
                 // across the whole view beside it.
-                meta: { fullWidth: true, headerBackdrop: true },
+                meta: {
+                  fullWidth: true,
+                  headerBackdrop: true,
+                },
               },
             ],
           },

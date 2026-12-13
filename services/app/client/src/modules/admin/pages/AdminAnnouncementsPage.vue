@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
 import AdminSystemAnnouncementFormModal from '@/modules/admin/components/AdminSystemAnnouncementFormModal.vue';
 import { useAdminAnnouncements } from '@/modules/admin/composables/useAdminAnnouncements';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
@@ -66,7 +67,7 @@ function onSaved() {
         <BaseButton
           variant="action"
           :icon="Plus"
-          icon-classes="size-6"
+          :icon-classes="PLUS_ICON_CLASSES.md"
           :aria-label="t('admin.announcements.actions.create')"
           @click="openForm(null)"
         />

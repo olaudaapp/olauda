@@ -33,6 +33,7 @@ import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import type { Note, NoteMenuAction } from '@/modules/notes/types';
 import { noteLibraryRoute, noteShelfRoute } from '@/modules/notes/utils/routes';
 
+const props = defineProps<{ embeddedId?: string }>();
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
 const te = i18n.te.bind(i18n);
@@ -42,9 +43,10 @@ const groupId = useGroupPageId();
 const { user } = storeToRefs(useUserStore());
 
 // Followed only while the page is shown, not as it leaves for another route.
-const noteId = ref(String(route.params.noteId));
+const noteId = ref(props.embeddedId ?? String(route.params.noteId));
 onBeforeRouteUpdate((to) => {
-  noteId.value = String(to.params.noteId);
+  if (!props.embeddedId && to.params.noteId)
+    noteId.value = String(to.params.noteId);
 });
 
 const { note, error, retry } = useOpenedNote(groupId, noteId);
@@ -112,7 +114,7 @@ async function onMenuAction(action: NoteMenuAction) {
     case 'report':
       return startReport(shown.id);
     case 'delete':
-      if (await deleteNote(shown.id)) leave();
+      if ((await deleteNote(shown.id)) && !props.embeddedId) leave();
   }
 }
 
@@ -163,14 +165,18 @@ const { isDragOver: isDroppingFiles } = useFileDrop(
 );
 
 onMounted(() => {
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (!props.embeddedId) window.scrollTo({ top: 0, behavior: 'instant' });
 });
 </script>
 
 <template>
   <div ref="view" class="relative flex flex-1 flex-col px-4 pt-0 pb-4">
     <div class="mx-auto flex w-full max-w-192 flex-1 flex-col">
-      <BaseDetailHeader @back="leave">
+      <BaseDetailHeader
+        :embedded="!!embeddedId"
+        :hide-back="!!embeddedId"
+        @back="leave"
+      >
         <template v-if="note" #actions>
           <BaseButton v-if="canEdit(note)" variant="glass" @click="editNote">
             {{ t('common.actions.edit') }}
@@ -246,7 +252,7 @@ onMounted(() => {
             >
               {{ note.topic }}
             </span>
-            <i18n-t keypath="notes.added_by" tag="span">
+            <i18n-t scope="global" keypath="notes.added_by" tag="span">
               <template #name>
                 <BaseLink
                   v-if="note.createdBy && note.createdByName"

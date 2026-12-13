@@ -5,7 +5,7 @@ const props = withDefaults(
   defineProps<{
     href?: string;
     to?: string | Record<string, unknown>;
-    variant?: 'primary' | 'secondary' | 'ghost' | 'inverted' | 'inverted-ghost';
+    variant?: 'primary' | 'secondary';
     size?: 'sm' | 'md' | 'lg';
     icon?: Component;
     target?: string;
@@ -31,9 +31,6 @@ const isExternal = computed(
 const variantClass: Record<NonNullable<typeof props.variant>, string> = {
   primary: 'bg-action text-on-action hover:bg-action-hover shadow-input',
   secondary: 'bg-surface-subtle text-on-ghost border border-ghost-border hover:bg-surface-raised',
-  ghost: 'text-on-ghost-muted hover:text-on-ghost hover:bg-ghost-hover',
-  inverted: 'bg-white text-stage-ink hover:bg-white-highlight shadow-input',
-  'inverted-ghost': 'text-on-ink border border-stage-ink-border hover:bg-stage-ink-raised',
 };
 
 const sizeClass: Record<NonNullable<typeof props.size>, string> = {

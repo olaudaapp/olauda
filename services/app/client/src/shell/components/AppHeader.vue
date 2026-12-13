@@ -80,6 +80,7 @@ const { groupAnnouncements } = useAnnouncementFeed();
 // The search takes over the row on phones (SearchHeaderOverlay): its bar
 // replaces the group and its cancel button the account button.
 const isSearching = computed(() => isMobile.value && searchModal.isOpen);
+const pulling = computed(() => isMobile.value && searchModal.isPulling);
 
 // Timed against the search backdrop's blur: gone while it is still faint on
 // the way in, and back only once it has nearly cleared on the way out.
@@ -92,6 +93,7 @@ const searchHandoverTiming = computed(() =>
     : 'duration-250 delay-200 ease-[cubic-bezier(0.33,1,0.68,1)]',
 );
 const searchHandoverClasses = computed(() => [
+  'search-handover',
   searchHandoverTiming.value,
   { 'opacity-0 pointer-events-none': isSearching.value },
 ]);
@@ -145,8 +147,9 @@ defineExpose({ groupButton: groupButtonRef });
 
 <template>
   <header
-    class="relative flex w-full justify-center items-center overflow-x-clip text-on-ghost font-display p-0 h-(--header-height) z-(--z-header)"
-    :class="{ 'bg-canvas': !showsFade }"
+    class="relative flex w-full justify-center items-center overflow-x-clip text-on-ghost font-display p-0 pt-[env(safe-area-inset-top,0px)] h-(--header-height) z-(--z-header)"
+    :class="{ 'bg-canvas': !showsFade, 'search-pull': pulling }"
+    :style="isMobile ? searchModal.pullStyle : undefined"
   >
     <!-- Stays within the header, so it never covers the announcement bar
          docked below. The x-clip trims the fade's sideways bleed, which would
@@ -182,8 +185,7 @@ defineExpose({ groupButton: groupButtonRef });
       >
         <button
           ref="groupButtonRef"
-          v-wave
-          class="relative flex items-center gap-3 cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover transition-hover rounded-full p-1 min-w-0 touch-target after:min-w-12 after:min-h-12"
+          class="relative flex items-center gap-3 cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover transition-hover rounded-full p-1 min-w-0 touch-target after:min-w-12 after:min-h-12 press:scale-98"
           v-on="groupMenuTrigger"
         >
           <BaseAvatar
@@ -305,7 +307,7 @@ defineExpose({ groupButton: groupButtonRef });
           variant="ghost"
           :aria-label="t('search.title')"
           :icon="Search"
-          :class="{ 'opacity-0': searchModal.isVisible }"
+          :class="{ 'opacity-0': searchModal.isVisible || pulling }"
           @click="searchModal.open()"
         />
 
@@ -314,7 +316,7 @@ defineExpose({ groupButton: groupButtonRef });
           :user-data="user"
           icon-only
           tooltip-placement="left"
-          class="transition-[opacity,scale,filter]"
+          class="search-handover search-account transition-[opacity,scale,filter]"
           :class="[
             searchHandoverTiming,
             { 'opacity-0 scale-50 blur-xs pointer-events-none': isSearching },
@@ -327,6 +329,17 @@ defineExpose({ groupButton: groupButtonRef });
 </template>
 
 <style scoped>
+.search-pull .search-handover {
+  transition: none;
+  opacity: max(0, 1 - var(--pull) * 2.5);
+}
+.search-pull .search-account {
+  filter: blur(min(4px, var(--pull) * 8px));
+  @media (prefers-reduced-motion: no-preference) {
+    scale: max(0.5, 1 - var(--pull));
+  }
+}
+
 .logo-text {
   font-size: var(--text-2xl);
   font-weight: 700;

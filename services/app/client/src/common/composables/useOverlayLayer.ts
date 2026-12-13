@@ -27,6 +27,10 @@ interface Layer extends OverlayLayerOptions {
 /** The overlays on screen, oldest first; Escape and Tab belong to the last. */
 const layers: Layer[] = [];
 
+export function hasOpenOverlay(): boolean {
+  return layers.length > 0;
+}
+
 const TABBABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

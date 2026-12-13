@@ -23,23 +23,23 @@ const channels: { key: 'status' | 'bugs'; href?: string }[] = [
   />
 
   <div class="page py-16 md:py-24">
-    <div class="rounded-3xl border border-ghost-border bg-surface-subtle p-6 sm:p-10">
+    <div class="pb-12">
       <p class="text-xs font-semibold tracking-[0.08em] text-on-ghost-subtle uppercase">
         {{ t('contact.email_label') }}
       </p>
       <a
         :href="`mailto:${CONTACT_EMAIL}`"
-        class="link mt-3 inline-block font-display text-display break-all text-on-ghost"
+        class="link mt-3 inline-block text-[clamp(1.375rem,7.4vw,4.5rem)] tracking-[-0.045em]"
       >
         {{ CONTACT_EMAIL }}
       </a>
     </div>
 
-    <ul class="mt-6 grid gap-4 md:grid-cols-2">
+    <ul class="grid gap-8 md:grid-cols-2">
       <li
         v-for="channel in channels"
         :key="channel.key"
-        class="flex flex-col items-start justify-between gap-6 rounded-3xl border border-ghost-border bg-surface p-6 sm:p-7"
+        class="flex flex-col items-start justify-between gap-6 border-t border-ghost-border py-8"
       >
         <div>
           <h2 class="font-display text-subtitle text-on-ghost">

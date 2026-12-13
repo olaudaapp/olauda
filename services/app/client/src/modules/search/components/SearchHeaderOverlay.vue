@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef, type InputHTMLAttributes } from 'vue';
+import { useTemplateRef, type InputHTMLAttributes } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useResizeObserver, useScroll, useWindowSize } from '@vueuse/core';
 import { Search, X } from '@lucide/vue';
@@ -75,10 +75,6 @@ function clearQuery() {
   focus();
 }
 
-// Focused synchronously: iOS only raises the keyboard for a focus it can tie
-// to the tap that opened the search.
-onMounted(focus);
-
 defineExpose({ focus });
 </script>
 
@@ -104,7 +100,7 @@ defineExpose({ focus });
     <!-- Laid out like AppHeader's row, so the bar ends where the search
          button sits and the cancel button takes the account button's place. -->
     <div
-      class="fixed top-0 inset-x-0 z-(--z-modal) h-(--header-height) flex justify-center pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+      class="fixed top-0 inset-x-0 z-(--z-modal) h-(--header-height) flex justify-center pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
     >
       <BaseScrollFade
         v-show="resultsScrollY > 0"
@@ -158,6 +154,49 @@ defineExpose({ focus });
 </template>
 
 <style scoped>
+/* Grow the bar first. By the time the list comes into focus the page
+   behind it has lost enough detail for the two to stay distinct. */
+.search-pull .search-bar {
+  left: calc((100% - 2.5rem) * (1 - var(--pull)));
+  @media (prefers-reduced-motion: reduce) {
+    left: 0;
+    opacity: var(--pull);
+  }
+}
+.search-pull .search-fill {
+  opacity: min(1, var(--pull) * 2);
+}
+.search-pull .search-input {
+  opacity: clamp(0, var(--pull) * 2 - 0.5, 1);
+  mask-image: linear-gradient(
+    to left,
+    transparent,
+    black calc((1 - var(--pull)) * 3rem)
+  );
+}
+.search-pull .search-backdrop {
+  background-color: color-mix(
+    in oklab,
+    var(--color-canvas) calc(60% * var(--pull)),
+    transparent
+  );
+  backdrop-filter: blur(calc(var(--blur-lg) * var(--pull) * var(--pull)));
+}
+.search-pull .search-results {
+  --reveal: clamp(0, var(--pull) * 2 - 1, 1);
+  opacity: var(--reveal);
+  @media (prefers-reduced-motion: no-preference) {
+    translate: 0 calc((var(--reveal) - 1) * 1rem);
+  }
+}
+.search-pull .search-cancel {
+  opacity: clamp(0, var(--pull) * 2 - 0.5, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    scale: calc(0.5 + 0.5 * var(--pull));
+  }
+  filter: blur(calc((1 - var(--pull)) * 4px));
+}
+
 /* Leaving, the page underneath is already live again. */
 .header-search-leave-active {
   pointer-events: none;
@@ -179,6 +218,7 @@ defineExpose({ focus });
 }
 /* Hidden, the refraction measures zero and skips repainting its map for every
    frame of the resize; it draws once when the bar settles. */
+.search-pull .search-fill :deep([data-glass-refraction]),
 .header-search-enter-active .search-fill :deep([data-glass-refraction]),
 .header-search-leave-active .search-fill :deep([data-glass-refraction]) {
   display: none;

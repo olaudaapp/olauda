@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useSplitView } from '@/common/composables/useViewport';
+import NoteShelfPage from './NoteShelfPage.vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
@@ -6,6 +8,7 @@ import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { NotePrefill } from '@/modules/notes/types';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 
+const split = useSplitView();
 const route = useRoute();
 const groupId = useGroupPageId();
 const library = useNoteLibrary(groupId);
@@ -37,13 +40,17 @@ const prefill = computed<NotePrefill>(() => {
 useGroupCreateContext({
   note: () => ({
     prefill: prefill.value,
-    onScreen: route.name === 'group-notes' || route.name === 'group-note-shelf',
+    onScreen:
+      split.value ||
+      route.name === 'group-notes' ||
+      route.name === 'group-note-shelf',
   }),
 });
 </script>
 
 <template>
   <BasePageStack
+    :detail-parent="split ? NoteShelfPage : undefined"
     :root-page="['NoteLibraryPage', 'NoteShelfPage']"
     :pushed-route="['group-note-shelf', 'group-note']"
   />
