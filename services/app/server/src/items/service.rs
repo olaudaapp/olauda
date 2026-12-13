@@ -324,7 +324,7 @@ impl ItemsService {
         let mut editors = editors_of_items(&mut conn, &item_ids, include_creator_email).await?;
 
         let generation_configured = self.gemini.generation_configured();
-        let items = rows
+        let items: Vec<ItemDto> = rows
             .into_iter()
             .map(|r| {
                 let item_attachments = attachments.remove(&r.id).unwrap_or_default();
@@ -364,9 +364,21 @@ impl ItemsService {
             })
             .collect();
 
+        let has_any_items = if !items.is_empty() || hidden_by_courses > 0 {
+            true
+        } else {
+            sqlx::query_scalar!(
+                r#"SELECT EXISTS(SELECT 1 FROM items WHERE tenant_id = $1) AS "exists!""#,
+                tenant_id
+            )
+            .fetch_one(&mut *conn)
+            .await?
+        };
+
         Ok(ItemListDto {
             items,
             hidden_by_courses,
+            has_any_items,
         })
     }
 

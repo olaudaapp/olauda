@@ -2,6 +2,11 @@
   "title": "Emploi du temps",
   "short_title": "Horaire",
   "description": "Tes heures de cours et changements d’horaire",
+  "empty": {
+    "title": "Aucun emploi du temps pour le moment",
+    "description": "Configure l’emploi du temps pour voir tes heures de cours, changements d’horaire et tâches par jour.",
+    "description_read_only": "Les heures de cours, changements d’horaire et tâches apparaissent ici après la configuration d’un emploi du temps."
+  },
   "period": "Heure {slot}",
   "double_period": "Heures {first}/{last}",
   "periods": "Heures {first}–{last}",

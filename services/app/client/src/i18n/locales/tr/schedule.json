@@ -2,6 +2,11 @@
   "title": "Ders programı",
   "short_title": "Program",
   "description": "Ders saatlerin ve program değişiklikleri",
+  "empty": {
+    "title": "Henüz ders programı yok",
+    "description": "Ders saatlerini, program değişikliklerini ve görevleri güne göre görmek için ders programını kur.",
+    "description_read_only": "Bir ders programı kurulduktan sonra ders saatleri, program değişiklikleri ve görevler burada görünür."
+  },
   "period": "{slot}. ders saati",
   "double_period": "{first}./{last}. ders saati",
   "periods": "{first}.–{last}. ders saati",

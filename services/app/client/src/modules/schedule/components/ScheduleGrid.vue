@@ -58,6 +58,11 @@ const props = withDefaults(
     bottomBleedClass?: string;
     /** Keeps a phone's day picker and day heading on screen as it scrolls. */
     stickyHeader?: boolean;
+    /**
+     * The schedule has no lessons at all: hides period slots and renders the
+     * `#empty` slot across the body of the day or week view instead.
+     */
+    empty?: boolean;
   }>(),
   {
     dayLayout: undefined,
@@ -75,6 +80,7 @@ const props = withDefaults(
     bleedClass: undefined,
     bottomBleedClass: undefined,
     stickyHeader: false,
+    empty: false,
   },
 );
 
@@ -91,6 +97,8 @@ defineSlots<{
     column: number;
     layout: ScheduleLayout;
   }): unknown;
+  /** Shown across the day or week body when `empty` is set. */
+  empty?(): unknown;
 }>();
 
 const { days, formatDayName } = useScheduleDisplay();
@@ -152,7 +160,7 @@ const tabLabelOf = (day: number, week: number) =>
 /** A day one cell fills whole takes the screen, all of it in that cell. */
 const phonePanelOf = (day: number, week: number) => {
   const layout = props.dayLayout?.(day, week) ?? props.layout;
-  const fillsScreen = props.hidesTimes?.(day, week) ?? false;
+  const fillsScreen = props.empty || (props.hidesTimes?.(day, week) ?? false);
   return {
     layout,
     gridStyle: fillsScreen
@@ -183,7 +191,7 @@ function onDayClick(day: number, event: MouseEvent) {
   >
     <template #default="{ day, week, page, panel }">
       <ScheduleStartTimeColumn
-        v-if="!hidesTimes?.(day, week)"
+        v-if="!empty && !hidesTimes?.(day, week)"
         :rows="panel.layout.rows"
         :labelled-rows="labelledRows?.(day, week)"
         :now-label="nowLabel?.(day, week)"
@@ -219,46 +227,67 @@ function onDayClick(day: number, event: MouseEvent) {
         </template>
       </ScheduleDayHeader>
 
-      <slot :day="day" :week="week" :column="2" :layout="panel.layout" />
+      <div
+        v-if="empty"
+        class="col-span-full row-start-2 flex items-center justify-center"
+      >
+        <slot name="empty" />
+      </div>
+      <slot v-else :day="day" :week="week" :column="2" :layout="panel.layout" />
     </template>
   </ScheduleDayTrack>
 
-  <BaseTableWrapper v-else>
-    <div
-      ref="weekTrackRef"
-      class="relative min-h-full min-w-fit overflow-x-clip touch-pan-y scroll-mt-(--header-height)"
-    >
+  <div v-else class="flex min-w-0 flex-1 flex-col">
+    <BaseTableWrapper :class="{ 'flex-1': !empty }">
       <div
-        v-for="{ week, layout: panelLayout } in weekPanels"
-        :key="week"
-        class="grid grid-cols-[2.5rem_repeat(5,minmax(9rem,1fr))] gap-2 items-stretch w-full"
-        :class="[
-          week === activeWeek ? 'relative' : 'absolute inset-x-0 top-0',
-          { 'transition-transform duration-300 ease-out': weekSettling },
-        ]"
-        :style="[weekPanelStyle(week), panelLayout.gridStyle]"
-        @transitionend="onWeekTransitionEnd"
+        ref="weekTrackRef"
+        class="relative min-w-fit overflow-x-clip touch-pan-y scroll-mt-(--header-height)"
+        :class="{ 'min-h-full': !empty }"
       >
-        <ScheduleStartTimeColumn :rows="panelLayout.rows" />
+        <div
+          v-for="{ week, layout: panelLayout } in weekPanels"
+          :key="week"
+          class="grid gap-2 items-stretch w-full"
+          :class="[
+            empty
+              ? 'grid-cols-[repeat(5,minmax(9rem,1fr))]'
+              : 'grid-cols-[2.5rem_repeat(5,minmax(9rem,1fr))]',
+            week === activeWeek ? 'relative' : 'absolute inset-x-0 top-0',
+            { 'transition-transform duration-300 ease-out': weekSettling },
+          ]"
+          :style="
+            empty
+              ? [weekPanelStyle(week)]
+              : [weekPanelStyle(week), panelLayout.gridStyle]
+          "
+          @transitionend="onWeekTransitionEnd"
+        >
+          <ScheduleStartTimeColumn v-if="!empty" :rows="panelLayout.rows" />
 
-        <template v-for="(day, dayIndex) in days" :key="day">
-          <ScheduleDayHeader
-            :grid-column="dayIndex + 2"
-            :label="formatDayName(day)"
-            :date="columnDate?.(day, week)"
-            :is-current="isCurrent(week, dayIndex)"
-            :is-clickable="clickableDays"
-            @click.stop="onDayClick(day, $event)"
-          />
+          <template v-for="(day, dayIndex) in days" :key="day">
+            <ScheduleDayHeader
+              :grid-column="empty ? dayIndex + 1 : dayIndex + 2"
+              :label="formatDayName(day)"
+              :date="columnDate?.(day, week)"
+              :is-current="isCurrent(week, dayIndex)"
+              :is-clickable="clickableDays"
+              @click.stop="onDayClick(day, $event)"
+            />
 
-          <slot
-            :day="day"
-            :week="week"
-            :column="dayIndex + 2"
-            :layout="panelLayout"
-          />
-        </template>
+            <slot
+              v-if="!empty"
+              :day="day"
+              :week="week"
+              :column="dayIndex + 2"
+              :layout="panelLayout"
+            />
+          </template>
+        </div>
       </div>
+    </BaseTableWrapper>
+
+    <div v-if="empty" class="flex flex-1 items-center justify-center">
+      <slot name="empty" />
     </div>
-  </BaseTableWrapper>
+  </div>
 </template>

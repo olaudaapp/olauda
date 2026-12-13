@@ -67,6 +67,7 @@ import {
 
 import CoursePersonalizedViewNotice from '@/modules/courses/components/CoursePersonalizedViewNotice.vue';
 import ScheduleGrid from '@/modules/schedule/components/ScheduleGrid.vue';
+import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState.vue';
 import ScheduleBreakDivider from '@/modules/schedule/components/ScheduleBreakDivider.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
 import ScheduleCellSkeleton from '@/modules/schedule/components/ScheduleCellSkeleton.vue';
@@ -90,7 +91,9 @@ const schedule = useSchedule(shownWeek, { includeDeadlines: true });
 const {
   isPersonalized,
   hiddenLessonCount,
+  lessons: scheduleLessons,
   loadingLessons,
+  lessonsLoadError,
   days,
   scheduleConfig,
   scheduleOfWeek,
@@ -765,6 +768,14 @@ const showPersonalizedNotice = computed(
 const skeletonRows = computed(() =>
   loadingLessons.value ? lessonRowsOf(shownWeekLayout.value) : [],
 );
+
+const isScheduleEmpty = computed(
+  () =>
+    !loadingLessons.value &&
+    !lessonsLoadError.value &&
+    scheduleLessons.value.length === 0 &&
+    hiddenLessonCount.value === 0,
+);
 </script>
 
 <template>
@@ -863,6 +874,7 @@ const skeletonRows = computed(() =>
         class="grow"
         bottom-bleed-class="-mb-[calc(--spacing(4)+var(--tab-bar-height))] pb-[calc(--spacing(4)+var(--tab-bar-height))]"
         sticky-header
+        :empty="isScheduleEmpty"
         :pager="dayPager"
         :layout="shownWeekLayout"
         :week-layout="(week) => scheduleOfWeek(week).weekLayout"
@@ -878,6 +890,10 @@ const skeletonRows = computed(() =>
         :current-page="todayPage"
         @toggle-now-time="toggleNowMarkerTime"
       >
+        <template #empty>
+          <ScheduleEmptyState />
+        </template>
+
         <template #default="{ day, week, column, layout }">
           <ScheduleBreakDivider
             v-for="{ key, ...divider } in dividersOf(day, week)"

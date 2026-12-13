@@ -255,6 +255,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     personalizationEnabled,
     showPersonalized,
     hiddenByCourses: taskItems.hiddenByCourses,
+    hasAnyItems: taskItems.hasAnyItems,
     listLoadError: taskItems.loadError,
     reloadList: taskItems.reloadList,
     subjectOptions,
