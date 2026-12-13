@@ -258,6 +258,7 @@ import {
 import { House, ListTodo, CalendarDays, NotebookText } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
 import { Spring, springMatchingOvershoot } from '@/common/utils/spring';
+import { tabIcon } from '@/common/utils/tabIcon';
 import {
   lockAxis,
   rubberBand,
@@ -1399,7 +1400,7 @@ useTabBarHeight(navRef);
                      magenta line along its top edge in iOS Safari. -->
                 <span class="relative flex">
                   <component
-                    :is="tab.icon"
+                    :is="tabIcon(tab.icon)"
                     :size="24"
                     :stroke-width="1.8"
                     aria-hidden="true"
@@ -1437,7 +1438,7 @@ useTabBarHeight(navRef);
                 class="contents"
               ></span>
               <component
-                :is="activeIcon"
+                :is="tabIcon(activeIcon)"
                 v-else-if="activeIcon"
                 :size="24"
                 :stroke-width="1.8"
