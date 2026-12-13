@@ -28,6 +28,11 @@ const SIDEBAR_BREAKPOINT = 1024;
 /** Matches the Tailwind `xs` breakpoint; narrower screens are phones held upright. */
 const PHONE_BREAKPOINT = 512;
 
+/** Two panes need at least 320px each. */
+export const useSplitView = createSharedComposable(() =>
+  useMediaQuery('(width >= 640px)'),
+);
+
 export function useIsMobileViewport(): ComputedRef<boolean> {
   const { width } = useWindowSize();
   return computed(() => width.value < MOBILE_BREAKPOINT);

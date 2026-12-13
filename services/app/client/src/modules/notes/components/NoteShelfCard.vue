@@ -28,9 +28,8 @@ const course = computed(() => (props.shelf.courseType ? null : subtitle.value));
 
 <template>
   <RouterLink
-    v-wave
     :to="noteShelfRoute(groupId, shelf.key)"
-    class="relative flex flex-col justify-between rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost transition-colors duration-(--duration-hover) ease-(--ease-hover) hover-overlay"
+    class="relative flex flex-col justify-between rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost transition-hover duration-(--duration-hover) ease-(--ease-hover) hover-overlay press:scale-98"
     :class="studyExam ? 'col-span-full gap-2' : 'gap-1'"
   >
     <div class="min-w-0">

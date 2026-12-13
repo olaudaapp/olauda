@@ -37,6 +37,10 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Yarın başlıyor | {count} gün sonra başlıyor",
   "school_starts_in": "Okul yarın başlıyor | Okulun başlamasına {count} gün kaldı",
+  "day": {
+    "empty": "Görev veya not yok",
+    "no_lessons": "Ders yok"
+  },
   "lesson": {
     "tasks": "Görevler",
     "dalton_tasks": "Dalton görevleri",

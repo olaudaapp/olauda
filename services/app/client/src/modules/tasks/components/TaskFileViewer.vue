@@ -356,10 +356,9 @@ onBeforeUnmount(() => {
                     {{ conversionStatus(files[index]) }}
                   </p>
                   <a
-                    v-wave
                     :href="downloadUrl(files[index])"
                     download
-                    class="relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-on-ghost no-underline hover-overlay transition-hover"
+                    class="relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-on-ghost no-underline hover-overlay transition-hover press:scale-95"
                   >
                     <BaseGlass class="-z-2" />
                     <Download :size="18" />

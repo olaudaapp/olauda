@@ -106,7 +106,7 @@ const showsRoom = computed(
   <component
     :is="to ? RouterLink : 'div'"
     :to="to"
-    class="js-lesson-card flex-1 flex flex-col justify-start h-full max-xs:px-2.5 max-xs:py-1.5 px-2 py-1 select-none"
+    class="aria-[current=page]:bg-accent/20 aria-[current=page]:inset-ring-2 aria-[current=page]:inset-ring-accent js-lesson-card flex-1 flex flex-col justify-start h-full first:rounded-t-[calc(var(--radius-lg)-1px)] last:rounded-b-[calc(var(--radius-lg)-1px)] px-3 py-1.5 select-none"
     :class="[
       hasBorder
         ? 'border-b border-ghost-border group-[.highlight-active]:border-on-ghost-muted!'

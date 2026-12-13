@@ -1,20 +1,50 @@
-import { useEventListener } from '@vueuse/core';
-import type { Ref } from 'vue';
+import { transition, useEventListener } from '@vueuse/core';
+import { onScopeDispose, ref, watch, type Ref } from 'vue';
 import { hasOpenOverlay } from '@/common/composables/useOverlayLayer';
-import { lockAxis } from '@/common/utils/gesture';
+import {
+  lockAxis,
+  rubberBand,
+  SCROLL_EDGE_STIFFNESS,
+} from '@/common/utils/gesture';
+import { prefersReducedMotion, SETTLE_CURVE } from '@/common/utils/motion';
 import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 
 /** Finger travel in CSS pixels, independent of how far the web view bounces. */
 const PULL_DISTANCE = 80;
+const SETTLE_MS = 320;
 
 export function usePullToSearch(
   main: Readonly<Ref<HTMLElement | null>>,
   enabled: () => boolean,
 ) {
   const search = useSearchModal();
+  const distance = ref(0);
+  let bounceLimit = 0;
+  let settleRun = 0;
   let start: Touch | undefined;
   let phase: 'pending' | 'pulling' | 'armed' = 'pending';
+
+  watch(
+    distance,
+    (px) => {
+      const page = main.value;
+      if (page) {
+        const offset = rubberBand(px, bounceLimit, SCROLL_EDGE_STIFFNESS);
+        page.style.translate = offset > 0 ? `0 ${offset}px` : '';
+      }
+      if (!search.isVisible && (phase !== 'pending' || search.isPulling)) {
+        search.pullProgress = px > 0 ? Math.min(px / PULL_DISTANCE, 1) : null;
+      }
+    },
+    { flush: 'sync' },
+  );
+
+  onScopeDispose(() => {
+    settleRun++;
+    search.pullProgress = null;
+    if (main.value) main.value.style.translate = '';
+  });
 
   function canPull(event: TouchEvent) {
     return (
@@ -26,13 +56,22 @@ export function usePullToSearch(
     );
   }
 
-  function cancel() {
+  function release() {
+    if (!start) return;
     start = undefined;
     phase = 'pending';
+    if (!distance.value) return;
+    const run = ++settleRun;
+    void transition(distance, distance.value, 0, {
+      duration: SETTLE_MS,
+      easing: [...SETTLE_CURVE],
+      abort: () => run !== settleRun,
+      window,
+    });
   }
 
   function onStart(event: TouchEvent) {
-    cancel();
+    release();
     if (event.touches.length !== 1 || !canPull(event)) return;
     if (
       event.target instanceof Element &&
@@ -46,15 +85,23 @@ export function usePullToSearch(
     if (!start) return;
     const touch = event.touches[0];
     if (event.touches.length !== 1 || !touch || !canPull(event))
-      return cancel();
+      return release();
     const dy = touch.clientY - start.clientY;
     if (phase === 'pending') {
       const axis = lockAxis(touch.clientX - start.clientX, dy);
       if (!axis) return;
-      if (axis === 'x' || dy < 0) return cancel();
+      if (axis === 'x' || dy < 0) return release();
+      settleRun++;
+      bounceLimit = prefersReducedMotion() ? 0 : window.innerHeight;
+      search.mode = 'default';
       phase = 'pulling';
       prepareHaptic('thresholdActivate');
     }
+
+    // Claim only a confirmed downward pull so WebKit doesn't add a second
+    // bounce to the resistance we draw ourselves.
+    if (event.cancelable) event.preventDefault();
+    distance.value = Math.max(0, dy);
 
     const next = dy >= PULL_DISTANCE ? 'armed' : 'pulling';
     if (next === phase) return;
@@ -65,13 +112,12 @@ export function usePullToSearch(
   function onEnd(event: TouchEvent) {
     if (phase === 'armed' && event.touches.length === 0 && canPull(event))
       search.open();
-    cancel();
+    release();
   }
 
-  // Observe the web view's own scroll, including the bounce at the top on iOS.
   const passive = { passive: true };
   useEventListener(main, 'touchstart', onStart, passive);
-  useEventListener(main, 'touchmove', onMove, passive);
+  useEventListener(main, 'touchmove', onMove, { passive: false });
   useEventListener(main, 'touchend', onEnd, passive);
-  useEventListener(main, 'touchcancel', cancel, passive);
+  useEventListener(main, 'touchcancel', release, passive);
 }

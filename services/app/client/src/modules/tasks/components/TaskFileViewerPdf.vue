@@ -56,10 +56,9 @@ const pageAspect = computed(() =>
       </p>
 
       <a
-        v-wave
         :href="downloadUrl"
         download
-        class="flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white no-underline backdrop-blur-xs transition-colors hover:bg-black/40 active:bg-black/40"
+        class="flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white no-underline backdrop-blur-xs transition-hover hover:bg-black/40 active:bg-black/40 press:scale-95"
         @click.stop
       >
         <Download :size="18" />

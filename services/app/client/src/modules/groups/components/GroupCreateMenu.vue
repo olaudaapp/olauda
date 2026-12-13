@@ -11,12 +11,12 @@ import {
 } from '@/common/composables/useViewport';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useGroupCreateContextHost } from '@/modules/groups/composables/useGroupCreateContext';
-import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useNoteDraft } from '@/modules/notes/composables/useNoteDraft';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
+import AppSidebarButton from '@/shell/components/AppSidebarButton.vue';
 import { PROMINENT_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
 interface CreateAction {
@@ -27,10 +27,25 @@ interface CreateAction {
   run: () => void;
 }
 
+const props = withDefaults(
+  defineProps<{
+    /** Targets a specific group; defaults to the current context group. */
+    groupId?: string | null;
+    /** Renders as a sidebar button instead of a page action. */
+    sidebar?: boolean;
+    expanded?: boolean;
+  }>(),
+  {
+    groupId: undefined,
+    sidebar: false,
+    expanded: true,
+  },
+);
+
 const { t } = useI18n();
 const route = useRoute();
-const groupId = useGroupPageId();
-const { findGroup } = useGroups();
+const { contextGroupId, findGroup } = useGroups();
+const targetGroupId = computed(() => props.groupId ?? contextGroupId.value);
 const isMobile = useIsMobileViewport();
 const hasSidebar = useIsSidebarViewport();
 const createContext = useGroupCreateContextHost();
@@ -38,18 +53,28 @@ const createContext = useGroupCreateContextHost();
 const taskFormModal = useTaskFormModal();
 const noteFormModal = useNoteFormModal();
 const announcementFormModal = useAnnouncementFormModal();
-const { busy: uploadingNotes, uploadNotes } = useNoteDraft(groupId);
+const { busy: uploadingNotes, uploadNotes } = useNoteDraft(
+  () => targetGroupId.value ?? '',
+);
 
 const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
   useFloatingMenu({
-    placement: computed(() => (hasSidebar.value ? 'bottom-end' : 'top-end')),
+    placement: computed(() =>
+      props.sidebar
+        ? 'right-start'
+        : hasSidebar.value
+          ? 'bottom-end'
+          : 'top-end',
+    ),
     offset: 8,
   });
 
 function openNewTask() {
+  const id = targetGroupId.value;
+  if (!id) return;
   close();
   const defaults = createContext.value?.task?.();
-  taskFormModal.openNew(groupId, {
+  taskFormModal.openNew(id, {
     category: defaults?.category,
     prefill: defaults?.prefill,
     local: true,
@@ -58,9 +83,11 @@ function openNewTask() {
 }
 
 function openNewNote() {
+  const id = targetGroupId.value;
+  if (!id) return;
   close();
   const defaults = createContext.value?.note?.();
-  noteFormModal.openNew(groupId, {
+  noteFormModal.openNew(id, {
     prefill: defaults?.prefill,
     local: true,
     confirm: !defaults?.onScreen,
@@ -68,6 +95,7 @@ function openNewNote() {
 }
 
 function startUploadNotes() {
+  if (!targetGroupId.value) return;
   close();
   const defaults = createContext.value?.note?.();
   void uploadNotes({
@@ -77,12 +105,14 @@ function startUploadNotes() {
 }
 
 function openNewAnnouncement() {
+  const id = targetGroupId.value;
+  if (!id) return;
   close();
-  announcementFormModal.openFor(groupId, { local: true, confirm: true });
+  announcementFormModal.openFor(id, { local: true, confirm: true });
 }
 
 const permissions = computed(
-  () => new Set(findGroup(groupId)?.effectivePermissions ?? []),
+  () => new Set(findGroup(targetGroupId.value)?.effectivePermissions ?? []),
 );
 
 const actions = computed<CreateAction[]>(() => {
@@ -157,7 +187,29 @@ watch(
 </script>
 
 <template>
-  <AppPageActions v-if="actions.length > 0" v-slot="{ docked, size }" trailing>
+  <div
+    v-if="sidebar && actions.length > 0"
+    ref="triggerRef"
+    class="flex flex-col w-full"
+  >
+    <AppSidebarButton
+      :label="buttonLabel"
+      :expanded="expanded"
+      :icon="Plus"
+      :page="false"
+      :tooltip-disabled="isOpen"
+      :aria-haspopup="singleAction ? undefined : 'menu'"
+      :aria-expanded="singleAction ? undefined : isOpen"
+      @pointerdown="onPointerDown"
+      @click="onClick"
+    />
+  </div>
+
+  <AppPageActions
+    v-else-if="!sidebar && actions.length > 0"
+    v-slot="{ docked, size }"
+    trailing
+  >
     <BaseTooltip
       :content="buttonLabel"
       :placement="docked ? 'top' : 'bottom'"

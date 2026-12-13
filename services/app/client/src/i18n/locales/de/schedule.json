@@ -37,6 +37,10 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Beginnt morgen | Beginnt in {count} Tagen",
   "school_starts_in": "Morgen beginnt die Schule | Noch {count} Tage bis Schulbeginn",
+  "day": {
+    "empty": "Keine Aufgaben oder Notizen",
+    "no_lessons": "Kein Unterricht"
+  },
   "lesson": {
     "tasks": "Aufgaben",
     "dalton_tasks": "Daltonaufgaben",

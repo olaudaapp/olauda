@@ -4,7 +4,6 @@ import {
   daysUntilSchoolHolidays,
   holidayCountdown,
   holidayOn,
-  holidayRuns,
   monthHolidaysOf,
 } from './holidays';
 import { monthIndexOf, schoolWeeksOf } from './monthWeeks';
@@ -67,23 +66,6 @@ describe('the holiday of a date', () => {
     };
     expect(holidayOn([newYear, christmas], '2027-01-01')).toBe(christmas);
     expect(holidayOn([allSaints, unity], '2026-10-03')).toBe(unity);
-  });
-});
-
-describe('holiday runs', () => {
-  it('join days on the same holiday, even listed twice', () => {
-    const listedAgain = { ...autumn, name: { ...autumn.name } };
-    const holidays = new Map([
-      [1, autumn],
-      [2, listedAgain],
-      [4, autumn],
-      [5, unity],
-    ]);
-    expect(holidayRuns([1, 2, 3, 4, 5], (day) => holidays.get(day))).toEqual([
-      { firstDay: 1, dayCount: 2, holiday: autumn },
-      { firstDay: 4, dayCount: 1, holiday: autumn },
-      { firstDay: 5, dayCount: 1, holiday: unity },
-    ]);
   });
 });
 

@@ -22,6 +22,7 @@ import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDi
 import { lessonMinutes } from '@/modules/schedule/utils/slotTimes';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 
+const props = defineProps<{ embedded?: boolean }>();
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -31,6 +32,7 @@ const groupId = useGroupPageId();
 const date = ref(String(route.params.date));
 const lessonId = ref(String(route.params.lessonId));
 onBeforeRouteUpdate((to) => {
+  if (props.embedded || !to.params.lessonId) return;
   date.value = String(to.params.date);
   lessonId.value = String(to.params.lessonId);
 });
@@ -67,7 +69,8 @@ function goToSchedule() {
  * left. A lesson opened from a link has nothing of this app behind it.
  */
 function leave() {
-  if (router.options.history.state.back) router.back();
+  if (props.embedded) goToSchedule();
+  else if (router.options.history.state.back) router.back();
   else goToSchedule();
 }
 
@@ -126,7 +129,7 @@ watch(
 );
 
 onMounted(() => {
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (!props.embedded) window.scrollTo({ top: 0, behavior: 'instant' });
 });
 
 useGroupCreateContext({
@@ -150,7 +153,7 @@ useGroupCreateContext({
 <template>
   <div class="flex flex-1 flex-col px-4 pt-0 pb-4">
     <div class="flex w-full max-w-192 flex-1 flex-col mx-auto">
-      <BaseDetailHeader @back="leave">
+      <BaseDetailHeader :embedded="embedded" @back="leave">
         <template v-if="canManageScheduleChanges && lesson" #actions>
           <BaseButton
             variant="glass"
