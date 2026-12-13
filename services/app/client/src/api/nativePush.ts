@@ -13,6 +13,10 @@ interface PushPlugin {
     event: 'tokenChanged',
     listener: () => void,
   ): Promise<PluginListenerHandle>;
+  addListener(
+    event: 'opened',
+    listener: (target: Record<string, string>) => void,
+  ): Promise<PluginListenerHandle>;
 }
 
 const push = registerPlugin<PushPlugin>('EncryptedPush');
@@ -71,6 +75,16 @@ export function listenForPushChanges(): void {
     if (isActive) refresh();
   });
   void push.addListener('tokenChanged', refresh);
+}
+
+/**
+ * Taps on notifications, with where each leads as the native app decrypted
+ * it. A tap that launched the app arrives as soon as this listens.
+ */
+export function listenForPushOpens(
+  open: (target: Record<string, string>) => void,
+): void {
+  void push.addListener('opened', open);
 }
 
 export function registerPush(userId: string): void {
