@@ -9,7 +9,7 @@ import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useLongPress } from '@/common/composables/useLongPress';
 import GroupMenu from '@/modules/groups/components/GroupMenu.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
-import { PROMINENT_ICON_CLASSES } from '@/shell/composables/usePageActions';
+import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
 
 const { t } = useI18n();
 
@@ -79,7 +79,7 @@ const { handlers: longPressHandlers } = useLongPress(
             :size="size"
             :aria-label="t('groups.actions.create')"
             :icon="Plus"
-            :icon-classes="PROMINENT_ICON_CLASSES[size]"
+            :icon-classes="PLUS_ICON_CLASSES[size]"
             @click="createGroupModal.open()"
           />
         </BaseTooltip>

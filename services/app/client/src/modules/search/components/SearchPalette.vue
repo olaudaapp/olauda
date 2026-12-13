@@ -3,12 +3,14 @@ import {
   computed,
   useId,
   useTemplateRef,
+  watch,
   type ComponentPublicInstance,
   type InputHTMLAttributes,
 } from 'vue';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useSearchPalette } from '@/modules/search/composables/useSearchPalette';
+import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { optionElementId } from '@/modules/search/utils/sections';
 import SearchDialog from './SearchDialog.vue';
 import SearchHeaderOverlay from './SearchHeaderOverlay.vue';
@@ -17,6 +19,7 @@ import SearchResults from './SearchResults.vue';
 const emit = defineEmits<{ cancel: [] }>();
 
 const isMobile = useIsMobileViewport();
+const search = useSearchModal();
 const listboxId = useId();
 const shell = useTemplateRef<ComponentPublicInstance & { focus: () => void }>(
   'shell',
@@ -57,7 +60,17 @@ function backToFullList() {
   shell.value?.focus();
 }
 
-useOverlayLayer(true, {
+// iOS needs focus in the opening tap or touchend. A preview already has a
+// mounted input, but must leave the page in control until that release.
+watch(
+  [shell, () => search.isOpen],
+  ([target, open]) => {
+    if (open) target?.focus();
+  },
+  { flush: 'post' },
+);
+
+useOverlayLayer(() => search.isOpen, {
   dismiss: () => emit('cancel'),
   element: () => shell.value?.$el as HTMLElement | undefined,
   trapFocus: true,
@@ -69,6 +82,9 @@ useOverlayLayer(true, {
     :is="isMobile ? SearchHeaderOverlay : SearchDialog"
     ref="shell"
     v-model="query"
+    :inert="search.isPulling"
+    :class="{ 'search-pull': search.isPulling }"
+    :style="search.pullStyle"
     :label="view.title"
     :placeholder="view.placeholder"
     :input-attrs="inputAttrs"

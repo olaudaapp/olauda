@@ -67,10 +67,11 @@ export function useTaskDismissals({
     dismissedItems.delete(id);
   }
 
-  function followCheck(task: Task) {
+  /** Returns whether the check moves this task into the archive. */
+  function followCheck(task: Task): boolean {
     const dismissesFromOldView = leavesOldView(task);
     const hidesChecked = hideChecked.value;
-    if (!dismissesFromOldView && !hidesChecked) return;
+    if (!dismissesFromOldView && !hidesChecked) return false;
 
     animateListChanges();
     if (hidesChecked) pendingCheckRemovals.add(task.id);
@@ -83,6 +84,7 @@ export function useTaskDismissals({
         if (dismissesFromOldView) dismissedItems.add(task.id);
       }, CHECK_DISMISS_DELAY_MS),
     );
+    return dismissesFromOldView;
   }
 
   /** A check the server refused is undone without animating the list. */

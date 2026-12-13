@@ -3,13 +3,16 @@
   "description": "Today at a glance",
   "schedule": {
     "next_lesson": "Next Lesson",
-    "no_more_lessons": "No more lessons this week.",
-    "empty": "This group has no schedule yet."
+    "no_more_lessons": "No more lessons this week."
   },
   "tasks": {
     "empty": {
       "title": "No Upcoming Tasks",
       "description": "Add new tasks or get some rest."
+    },
+    "empty_group": {
+      "title": "No Tasks Yet",
+      "description": "Add your first task so everyone in the group can keep track."
     }
   },
   "suggestions": {

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useAppShortcuts } from '@/shell/composables/useAppShortcuts';
+import { usePullToSearch } from '@/shell/composables/usePullToSearch';
+import { isNativeApp } from '@/api/platform';
 import { provideHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { providePageActions } from '@/shell/composables/usePageActions';
+import { provideGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
 import AppHeader from '@/shell/components/AppHeader.vue';
 import AnnouncementBanner from '@/modules/announcements/components/AnnouncementBanner.vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -34,6 +37,12 @@ const headerTitle = computed(() =>
 );
 const headerOverlay = provideHeaderOverlay();
 providePageActions();
+provideGroupCreateContext();
+
+const main = useTemplateRef('main');
+if (isNativeApp) {
+  usePullToSearch(main, () => !!user.value && !headerOverlay.value);
+}
 
 const header = useTemplateRef('header');
 const topBarSlot = useTemplateRef('topBarSlot');
@@ -72,6 +81,7 @@ const topBarStyle = computed(() => ({
       <!-- A flex column all the way down, so a page can grow to fill the
            viewport below the header without ever adding scroll. -->
       <main
+        ref="main"
         class="relative flex flex-1 flex-col overflow-x-clip pb-(--tab-bar-height)"
       >
         <div

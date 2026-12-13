@@ -2,6 +2,11 @@
   "title": "Emploi du temps",
   "short_title": "Horaire",
   "description": "Tes heures de cours et changements d’horaire",
+  "empty": {
+    "title": "Aucun emploi du temps pour le moment",
+    "description": "Configure l’emploi du temps pour voir tes heures de cours, changements d’horaire et tâches par jour.",
+    "description_read_only": "Les heures de cours, changements d’horaire et tâches apparaissent ici après la configuration d’un emploi du temps."
+  },
   "period": "Heure {slot}",
   "double_period": "Heures {first}/{last}",
   "periods": "Heures {first}–{last}",
@@ -32,6 +37,10 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Début demain | Début dans {count} jours",
   "school_starts_in": "La rentrée est demain | Rentrée dans {count} jours",
+  "day": {
+    "empty": "Aucune tâche ni note",
+    "no_lessons": "Pas de cours"
+  },
   "lesson": {
     "tasks": "Tâches",
     "dalton_tasks": "Tâches Dalton",

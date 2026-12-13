@@ -88,6 +88,7 @@ impl AnnouncementService {
         content: &DisplayText,
         important: bool,
     ) -> AppResult<AnnouncementDto> {
+        let mut tx = self.db.begin().await?;
         let announcement = sqlx::query_as!(
             AnnouncementDto,
             r#"INSERT INTO announcements (tenant_id, content, important, created_by)
@@ -99,14 +100,16 @@ impl AnnouncementService {
             important,
             user_id
         )
-        .fetch_one(&self.db)
+        .fetch_one(&mut *tx)
         .await?;
 
+        crate::push::announcement(&mut tx, tenant_id, user_id, announcement.id).await?;
         publish(
-            &self.db,
+            &mut *tx,
             [Notice::group(tenant_id, GroupTopic::Announcements)],
         )
         .await?;
+        tx.commit().await?;
 
         Ok(announcement)
     }

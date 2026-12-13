@@ -3,8 +3,6 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import {
   PanelLeft,
-  SquarePen,
-  Megaphone,
   House,
   UsersRound,
   ListTodo,
@@ -12,18 +10,14 @@ import {
   NotebookText,
   Settings,
   Search,
-  Plus,
   Star,
 } from '@lucide/vue';
 import AccountMenu from '@/modules/account/components/AccountMenu.vue';
-import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
-import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
+import GroupCreateMenu from '@/modules/groups/components/GroupCreateMenu.vue';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
-import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
-import { useAnnouncementStore } from '@/modules/announcements/stores/useAnnouncementStore';
 import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { storeToRefs } from 'pinia';
-import { ref, computed } from 'vue';
+import { computed } from 'vue';
 import { useLogout } from '@/modules/auth/composables/useLogout';
 import { useRoute } from 'vue-router';
 import AppSidebarButton from './AppSidebarButton.vue';
@@ -32,9 +26,7 @@ import AppSidebarSection, {
 } from './AppSidebarSection.vue';
 import { useI18n } from 'vue-i18n';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
-import { useOpenGroup } from '@/modules/groups/composables/useOpenGroup';
 import { useAdminNav } from '@/modules/admin/composables/useAdminNav';
-import { useScrollFade } from '@/common/composables/useScrollFade';
 
 const { t } = useI18n();
 const performLogout = useLogout();
@@ -42,19 +34,13 @@ const performLogout = useLogout();
 const userStore = useUserStore();
 const { user, isSuperadmin } = storeToRefs(userStore);
 
-const { activeGroupId, contextGroupId, userGroups, checkPermission } =
-  useGroups();
+const { contextGroupId } = useGroups();
 const route = useRoute();
 
 const sidebarStore = useSidebarStore();
 const { expanded: isExpanded } = storeToRefs(sidebarStore);
 const searchModal = useSearchModal();
-const taskFormModal = useTaskFormModal();
-const announcementsModal = useAnnouncementListModal();
-const { announcements } = storeToRefs(useAnnouncementStore());
-const createGroupModal = useCreateGroupModal();
-const { withGroup, canStartAction, groupPageRoute } = useGroupAction();
-const { openGroupRoute } = useOpenGroup();
+const { groupPageRoute } = useGroupAction();
 const {
   navItems: adminNavItems,
   activeTab: activeAdminTab,
@@ -71,35 +57,18 @@ const adminPages = computed<SidebarSectionPage[]>(() =>
   })),
 );
 
-const showAnnouncements = computed(
-  () =>
-    announcements.value.length > 0 || checkPermission('manage_announcements'),
-);
-
 function toggleExpanded() {
   sidebarStore.toggle();
 }
-
-function handleTask() {
-  withGroup((groupId) => taskFormModal.openNew(groupId), 'create_items');
-}
-
-const sidebarScrollEl = ref<HTMLElement | null>(null);
-
-const { fadeMask, onScroll: handleScroll } = useScrollFade(sidebarScrollEl, {
-  relayout: [userGroups],
-});
 </script>
 
 <template>
   <aside
-    class="sidebar sticky top-0 flex flex-col justify-between shrink-0 overflow-hidden h-dvh p-2.5 bg-surface border-r border-ghost-border z-(--z-header) sidebar-motion"
+    class="sidebar sticky top-0 flex flex-col justify-between shrink-0 overflow-hidden h-dvh p-2.5 pt-[max(--spacing(2.5),env(safe-area-inset-top))] bg-surface border-r border-ghost-border z-(--z-header) sidebar-motion"
     :class="isExpanded ? 'w-64' : 'w-[61px]'"
     :data-expanded="isExpanded || undefined"
   >
-    <!-- Scrolls only once the group list below has shrunk to its minimum,
-         which an open section can force on short screens. Widened to the
-         sidebar's edges so the active markers aren't clipped. -->
+    <!-- Widened to the sidebar's edges so the active markers aren't clipped. -->
     <div
       class="flex flex-col gap-4 flex-1 min-h-0 -mx-2.5 px-2.5 overflow-y-auto overflow-x-hidden scrollbar-hide"
     >
@@ -117,23 +86,10 @@ const { fadeMask, onScroll: handleScroll } = useScrollFade(sidebarScrollEl, {
       />
 
       <div class="flex flex-col gap-0 w-full">
-        <AppSidebarButton
-          v-if="canStartAction('create_items')"
-          :label="t('tasks.actions.create')"
-          :shortcut="['alt', 'n']"
+        <GroupCreateMenu
+          sidebar
+          :group-id="contextGroupId"
           :expanded="isExpanded"
-          :icon="SquarePen"
-          :page="false"
-          @click="handleTask"
-        />
-
-        <AppSidebarButton
-          v-if="showAnnouncements"
-          :label="t('announcements.title')"
-          :expanded="isExpanded"
-          :icon="Megaphone"
-          :page="false"
-          @click="announcementsModal.show()"
         />
 
         <AppSidebarButton
@@ -210,57 +166,6 @@ const { fadeMask, onScroll: handleScroll } = useScrollFade(sidebarScrollEl, {
           @select="selectAdminTab"
         />
       </div>
-
-      <div
-        class="m-1 border-t border-ghost-border"
-        role="separator"
-        aria-orientation="horizontal"
-      ></div>
-
-      <div
-        ref="sidebarScrollEl"
-        class="flex flex-col gap-2 -mx-2.5 px-2.5 overflow-y-auto overflow-x-hidden flex-1 min-h-24 list-fade"
-        :style="{ '--menu-fade-mask': fadeMask }"
-        @scroll="handleScroll"
-      >
-        <BaseTooltip
-          v-for="group in userGroups"
-          :key="group.id"
-          :content="group.name"
-          placement="right"
-        >
-          <RouterLink
-            v-wave
-            :to="openGroupRoute(group.id)"
-            :aria-current="activeGroupId === group.id ? 'true' : undefined"
-            :class="activeGroupId === group.id ? 'active' : ''"
-            class="group relative gap-0 items-center flex p-1 text-on-ghost-muted hover:text-on-ghost rounded-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover transition-hover cursor-pointer outline-none w-full touch-target after:min-w-[calc(100%+24px)] after:min-h-12"
-          >
-            <span
-              class="absolute transition-[max-height,width,top,opacity] duration-200 -left-2.5 group-[.active]:top-0 group-hover:top-[25%] top-[45%] bottom-0 w-0.5 opacity-0 group-[.active]:w-1 group-hover:w-1 group-[.active]:opacity-100 group-hover:opacity-100 group-[.active]:max-h-full group-hover:max-h-[50%] max-h-[10%] bg-action rounded-r-full"
-            ></span>
-            <BaseAvatar
-              :name="group.name"
-              :picture="group.avatarUrl"
-              :size="8"
-            />
-            <span
-              class="sidebar-fade text-sm/5 font-medium whitespace-nowrap ml-2"
-              :class="isExpanded ? 'opacity-100' : 'opacity-0'"
-            >
-              {{ group.name }}
-            </span>
-          </RouterLink>
-        </BaseTooltip>
-
-        <AppSidebarButton
-          :label="t('groups.actions.create')"
-          :expanded="isExpanded"
-          :icon="Plus"
-          :page="false"
-          @click="createGroupModal.open()"
-        />
-      </div>
     </div>
 
     <AccountMenu
@@ -273,10 +178,3 @@ const { fadeMask, onScroll: handleScroll } = useScrollFade(sidebarScrollEl, {
     />
   </aside>
 </template>
-
-<style scoped>
-.list-fade {
-  -webkit-mask-image: var(--menu-fade-mask, none);
-  mask-image: var(--menu-fade-mask, none);
-}
-</style>

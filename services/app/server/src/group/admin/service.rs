@@ -751,12 +751,15 @@ impl GroupAdminService {
         // The pseudo-subject disappears with the setting, so its lessons
         // cannot outlive it. Dalton subject flags stay for a re-enable.
         if dalton_enabled == Some(false) {
-            sqlx::query!(
+            let removed = sqlx::query!(
                 r#"DELETE FROM schedules WHERE tenant_id = $1 AND is_dalton"#,
                 tenant_id
             )
             .execute(&mut *tx)
             .await?;
+            if removed.rows_affected() > 0 {
+                crate::push::schedule(&mut tx, tenant_id, user_id, [None]).await?;
+            }
         }
 
         sqlx::query!(
@@ -1179,26 +1182,28 @@ impl GroupAdminService {
 
         let mut tx = self.db.begin().await?;
 
-        sqlx::query!(
-            r#"UPDATE groups SET schedule_config = $1 WHERE id = $2"#,
+        let config_changed = sqlx::query_scalar!(
+            r#"UPDATE groups SET schedule_config = $1 WHERE id = $2
+               RETURNING old.schedule_config IS DISTINCT FROM new.schedule_config AS "changed!""#,
             schedule_config,
             tenant_id
         )
-        .execute(&mut *tx)
+        .fetch_one(&mut *tx)
         .await?;
 
         // Lessons are synced instead of deleted and re-created: substitutions
         // cascade from their lesson, so only lessons that really left the
         // schedule may take theirs with them.
-        sqlx::query!(
-            r#"DELETE FROM schedules WHERE tenant_id = $1 AND NOT (id = ANY($2))"#,
+        let removed = sqlx::query_scalar!(
+            r#"DELETE FROM schedules WHERE tenant_id = $1 AND NOT (id = ANY($2))
+               RETURNING lesson_push_courses(tenant_id, subject_id, course_id) AS "courses?""#,
             tenant_id,
             &lessons.ids
         )
-        .execute(&mut *tx)
+        .fetch_all(&mut *tx)
         .await?;
 
-        sqlx::query!(
+        let changed = sqlx::query!(
             r#"INSERT INTO schedules (id, tenant_id, day, slot, duration, room, subject_id, course_id, is_dalton)
                SELECT t.id, $1, t.day, t.slot, t.duration, t.room, t.subject_id, t.course_id, t.is_dalton
                FROM UNNEST($2::uuid[], $3::int4[], $4::int4[], $5::int4[], $6::text[], $7::uuid[], $8::uuid[], $9::bool[])
@@ -1216,7 +1221,11 @@ impl GroupAdminService {
                       schedules.subject_id, schedules.course_id, schedules.is_dalton)
                      IS DISTINCT FROM
                      (EXCLUDED.day, EXCLUDED.slot, EXCLUDED.duration, EXCLUDED.room,
-                      EXCLUDED.subject_id, EXCLUDED.course_id, EXCLUDED.is_dalton)"#,
+                      EXCLUDED.subject_id, EXCLUDED.course_id, EXCLUDED.is_dalton)
+               RETURNING CASE WHEN old.id IS NULL THEN ARRAY[]::uuid[]
+                              ELSE lesson_push_courses(old.tenant_id, old.subject_id, old.course_id)
+                         END AS "previous?",
+                         lesson_push_courses(new.tenant_id, new.subject_id, new.course_id) AS "current?""#,
             tenant_id,
             &lessons.ids,
             &lessons.days,
@@ -1227,8 +1236,18 @@ impl GroupAdminService {
             &lessons.course_ids as &[Option<Uuid>],
             &lessons.is_dalton
         )
-        .execute(&mut *tx)
+        .fetch_all(&mut *tx)
         .await?;
+
+        let affected = removed
+            .into_iter()
+            .chain(
+                changed
+                    .into_iter()
+                    .flat_map(|lesson| [lesson.previous, lesson.current]),
+            )
+            .chain(config_changed.then_some(None));
+        crate::push::schedule(&mut tx, tenant_id, user_id, affected).await?;
 
         sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type, meta)
@@ -1262,7 +1281,8 @@ impl GroupAdminService {
         dto: ScheduleSubDto,
     ) -> AppResult<SubstitutionDto> {
         let dto = validate_schedule_sub(dto)?;
-        self.validate_sub_target(tenant_id, dto.lesson_id, dto.course_id)
+        let lesson_courses = self
+            .validate_sub_target(tenant_id, dto.lesson_id, dto.course_id)
             .await?;
 
         let day_str = dto.day.map(|d| d.to_string());
@@ -1284,7 +1304,12 @@ impl GroupAdminService {
                  room = EXCLUDED.room,
                  cancelled = EXCLUDED.cancelled
                WHERE schedule_subs.tenant_id = EXCLUDED.tenant_id
-               RETURNING id, cancelled, created_at, (xmax = 0) AS "created!""#,
+               RETURNING id, cancelled, created_at, old.id IS NULL AS "created!",
+                   old.course_id AS "previous?",
+                   (old.course_id, old.day, old.slot, old.duration, old.subject, old.room, old.cancelled)
+                   IS DISTINCT FROM
+                   (new.course_id, new.day, new.slot, new.duration, new.subject, new.room, new.cancelled)
+                   AS "changed!""#,
             tenant_id,
             dto.lesson_id,
             dto.week_start.monday(),
@@ -1299,6 +1324,19 @@ impl GroupAdminService {
         .fetch_optional(&mut *tx)
         .await?
         .ok_or_else(|| AppError::not_found("Lesson not found"))?;
+
+        if row.changed {
+            let previous = if row.created {
+                dto.course_id
+            } else {
+                row.previous
+            };
+            let courses = match (previous, dto.course_id) {
+                (Some(before), Some(after)) => Some(vec![before, after]),
+                _ => lesson_courses,
+            };
+            crate::push::schedule(&mut tx, tenant_id, user_id, [courses]).await?;
+        }
 
         sqlx::query!(
             r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, $2, $3)"#,
@@ -1339,9 +1377,10 @@ impl GroupAdminService {
         tenant_id: Uuid,
         lesson_id: Uuid,
         course_id: Option<Uuid>,
-    ) -> AppResult<()> {
+    ) -> AppResult<Option<Vec<Uuid>>> {
         let target = sqlx::query!(
             r#"SELECT s.subject_id, s.course_id AS lesson_course_id,
+                      lesson_push_courses(s.tenant_id, s.subject_id, s.course_id) AS "courses?",
                       c.subject_id AS "course_subject_id?"
                FROM schedules s
                LEFT JOIN courses c ON c.id = $3 AND c.tenant_id = s.tenant_id
@@ -1355,7 +1394,7 @@ impl GroupAdminService {
         .ok_or_else(|| AppError::not_found("Lesson not found"))?;
 
         let Some(course_id) = course_id else {
-            return Ok(());
+            return Ok(target.courses);
         };
 
         let course_fits = match target.lesson_course_id {
@@ -1366,7 +1405,7 @@ impl GroupAdminService {
         };
 
         if course_fits {
-            Ok(())
+            Ok(target.courses)
         } else {
             Err(AppError::bad_request(
                 "The course does not take part in this lesson.",
@@ -1374,21 +1413,28 @@ impl GroupAdminService {
         }
     }
 
-    pub async fn delete_schedule_sub(&self, tenant_id: Uuid, id: Uuid) -> AppResult<()> {
+    pub async fn delete_schedule_sub(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        id: Uuid,
+    ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
-        let deleted = sqlx::query!(
-            r#"DELETE FROM schedule_subs WHERE id = $1 AND tenant_id = $2"#,
+        let courses = sqlx::query_scalar!(
+            r#"DELETE FROM schedule_subs sub USING schedules lesson
+               WHERE sub.id = $1 AND sub.tenant_id = $2
+                 AND lesson.id = sub.lesson_id AND lesson.tenant_id = sub.tenant_id
+               RETURNING lesson_push_courses(lesson.tenant_id, lesson.subject_id,
+                            COALESCE(sub.course_id, lesson.course_id)) AS "courses?""#,
             id,
             tenant_id
         )
-        .execute(&mut *tx)
+        .fetch_optional(&mut *tx)
         .await?
-        .rows_affected();
-        if deleted == 0 {
-            return Err(AppError::not_found("Substitution not found"));
-        }
+        .ok_or_else(|| AppError::not_found("Substitution not found"))?;
 
+        crate::push::schedule(&mut tx, tenant_id, user_id, [courses]).await?;
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
         tx.commit().await?;
 
@@ -1523,10 +1569,23 @@ impl GroupAdminService {
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
+        // Deleting the course also removes its lessons and enrollments.
+        // Select the audience in the same snapshot, before both disappear.
         let rows = sqlx::query!(
-            r#"DELETE FROM courses WHERE id = $1 AND tenant_id = $2"#,
+            r#"WITH affected AS (
+                 INSERT INTO push_deliveries (session_id, tenant_id)
+                 SELECT d.session_id, m.tenant_id
+                 FROM user_roles m JOIN push_devices d ON d.user_id = m.user_id
+                 WHERE m.tenant_id = $2 AND m.user_id <> $3
+                   AND d.renewed_at > now() - interval '30 days'
+                   AND receives_push(m, ARRAY[$1::uuid])
+                   AND (EXISTS (SELECT FROM schedules WHERE tenant_id = $2 AND course_id = $1)
+                        OR EXISTS (SELECT FROM schedule_subs WHERE tenant_id = $2 AND course_id = $1))
+               )
+               DELETE FROM courses WHERE id = $1 AND tenant_id = $2"#,
             course_id,
-            tenant_id
+            tenant_id,
+            user_id
         )
         .execute(&mut *tx)
         .await?;

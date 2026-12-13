@@ -2,7 +2,7 @@ import { registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 import authApi, { asForm } from './authClient';
-import { unwrap } from './client';
+import api, { unwrap } from './client';
 import { ApiError } from './errors';
 import { codeChallenge, randomUrlSafe } from './pkce';
 
@@ -131,6 +131,9 @@ async function keep(tokens: TokenSet): Promise<string> {
 async function forgetTokens(): Promise<void> {
   accessToken = null;
   await SecureStorage.remove(REFRESH_TOKEN_KEY).catch(() => false);
+  await import('./nativePush')
+    .then(({ forgetPush }) => forgetPush())
+    .catch(() => undefined);
 }
 
 /** A refusal the app treats like the web app's ended session. */
@@ -309,6 +312,16 @@ export async function nativeAccessToken(): Promise<string | null> {
 
 /** Ends the session at the authorization server and forgets its tokens. */
 export async function signOutNatively(): Promise<void> {
+  // Revoking the session also removes its registration. An offline device
+  // must still erase the local key if the API cannot be reached.
+  if (accessToken && Date.now() < accessToken.renewAt) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    await api
+      .DELETE('/user/push', { signal: controller.signal })
+      .catch(() => undefined)
+      .finally(() => clearTimeout(timeout));
+  }
   const refreshToken = await readStored<string>(REFRESH_TOKEN_KEY);
   await forgetTokens();
   await SecureStorage.set(SIGNED_OUT_KEY, true).catch(() => undefined);

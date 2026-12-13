@@ -3,13 +3,16 @@
   "description": "Der Tag auf einen Blick",
   "schedule": {
     "next_lesson": "Nächste Stunde",
-    "no_more_lessons": "Diese Woche keine weiteren Stunden.",
-    "empty": "Diese Gruppe hat noch keinen Stundenplan."
+    "no_more_lessons": "Diese Woche keine weiteren Stunden."
   },
   "tasks": {
     "empty": {
       "title": "Keine anstehenden Aufgaben",
       "description": "Füge neue Aufgaben hinzu oder ruh dich aus."
+    },
+    "empty_group": {
+      "title": "Noch keine Aufgaben",
+      "description": "Füge deine erste Aufgabe hinzu, damit alle in der Gruppe den Überblick behalten."
     }
   },
   "suggestions": {

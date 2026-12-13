@@ -34,6 +34,7 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
 validator = { version = "0.20", features = ["derive"] }
 jsonwebtoken = { version = "10.4", default-features = false, features = ["rust_crypto"] }
+pkcs8 = { version = "0.10", features = ["pem", "std"] }
 aes-gcm = "0.10"
 sha2 = "0.11"
 sha1 = "0.11"
@@ -42,7 +43,7 @@ base64 = "0.22"
 subtle = "2.6"
 rand = "0.10"
 uuid = { version = "1.23", features = ["v4", "serde", "v7"] }
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "form", "multipart", "query"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "http2", "form", "multipart", "query"] }
 resend-rs = "0.34"
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
 url = "2.5"

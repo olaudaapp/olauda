@@ -9,7 +9,7 @@ defineProps<{
 
 const emit = defineEmits<{
   (e: 'shift', weeks: -1 | 1): void;
-  (e: 'today'): void;
+  (e: 'months'): void;
 }>();
 
 const { t } = useI18n();
@@ -17,19 +17,21 @@ const { t } = useI18n();
 
 <template>
   <div class="flex items-center justify-between gap-2">
-    <BaseRow>
-      <BaseButton
-        :icon="ChevronLeft"
-        :aria-label="t('schedule.actions.previous_week')"
-        @click="emit('shift', -1)"
-      />
-      <BaseButton
-        :icon="ChevronRight"
-        :aria-label="t('schedule.actions.next_week')"
-        @click="emit('shift', 1)"
-      />
+    <BaseButton
+      :icon="ChevronLeft"
+      :aria-label="t('schedule.actions.previous_week')"
+      @click="emit('shift', -1)"
+    />
 
-      <span class="text-xl text-on-ghost" aria-live="polite">
+    <BaseButton
+      variant="ghost"
+      :aria-label="t('schedule.actions.show_months')"
+      @click="emit('months')"
+    >
+      <span
+        class="text-base text-on-ghost whitespace-normal"
+        aria-live="polite"
+      >
         <span
           v-for="(part, index) in label"
           :key="index"
@@ -37,10 +39,11 @@ const { t } = useI18n();
           >{{ part.value }}</span
         >
       </span>
-    </BaseRow>
-
-    <BaseButton @click="emit('today')">
-      {{ t('schedule.actions.today') }}
     </BaseButton>
+    <BaseButton
+      :icon="ChevronRight"
+      :aria-label="t('schedule.actions.next_week')"
+      @click="emit('shift', 1)"
+    />
   </div>
 </template>

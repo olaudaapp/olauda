@@ -1,3 +1,4 @@
+import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { isNativeApp } from '@/api/platform';
@@ -13,6 +14,18 @@ import { useTheme } from '@/common/composables/useTheme';
 export function useNativeShell(): void {
   if (!isNativeApp) return;
   const router = useRouter();
+  const account = useUserStore();
+  const notifications = import('@/api/nativePush');
+  void notifications.then(({ listenForPushChanges }) => listenForPushChanges());
+  watch(
+    () => account.user?.id,
+    async (id, previous) => {
+      const push = await notifications;
+      if (previous) await push.forgetPush();
+      if (id && account.user?.id === id) push.registerPush(id);
+    },
+    { immediate: true },
+  );
   const { appliedThemeClass } = useTheme();
 
   void (async () => {

@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         // The app's own native code, registered before the bridge loads.
         registerPlugin(AuthSessionPlugin.class);
         registerPlugin(HapticsPlugin.class);
+        registerPlugin(EncryptedPushPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

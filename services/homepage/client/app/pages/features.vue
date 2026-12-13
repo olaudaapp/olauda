@@ -1,25 +1,7 @@
 <script setup lang="ts">
-import {
-  ArrowRight,
-  Bot,
-  CalendarDays,
-  House,
-  KeyRound,
-  ListTodo,
-  NotebookText,
-  Search,
-  Sparkles,
-  UsersRound,
-} from '@lucide/vue';
+import { ArrowDown, ArrowRight } from '@lucide/vue';
 
-type Message = Parameters<ReturnType<typeof useI18n>['rt']>[0];
-
-interface RawFeaturePoint {
-  title: Message;
-  detail: Message;
-}
-
-const { t, tm, rt } = useI18n();
+const { t } = useI18n();
 const localePath = useLocalePath();
 
 useSeoMetaWithI18n({
@@ -27,110 +9,115 @@ useSeoMetaWithI18n({
   description: () => t('pages.features.description'),
 });
 
-const CHAPTERS = [
-  { id: 'home', num: '01', icon: House },
-  { id: 'tasks', num: '02', icon: ListTodo },
-  { id: 'schedule', num: '03', icon: CalendarDays },
-  { id: 'notes', num: '04', icon: NotebookText },
-  { id: 'groups', num: '05', icon: UsersRound },
-  { id: 'search', num: '06', icon: Search },
-  { id: 'ai', num: '07', icon: Sparkles },
-  { id: 'assistant', num: '08', icon: Bot },
-  { id: 'security', num: '09', icon: KeyRound },
+const sections = [
+  { photo: 'classmates', topics: ['home', 'tasks', 'schedule'] },
+  { photo: 'notes', topics: ['notes', 'search', 'ai'] },
+  { photo: 'campus-mobile', topics: ['groups', 'assistant', 'security'] },
 ] as const;
-
-const { activeId } = useScrollSpy(CHAPTERS.map((chapter) => chapter.id));
-
-const chapterItems = (id: (typeof CHAPTERS)[number]['id']) =>
-  (tm(`features.chapters.${id}.items`) as RawFeaturePoint[]).map((item) => ({
-    title: rt(item.title),
-    detail: rt(item.detail),
-  }));
+const featureLinks = sections.flatMap((section) => section.topics);
 </script>
 
 <template>
-  <PageIntro
-    :eyebrow="t('features.eyebrow')"
-    :title="t('features.title')"
-    :lede="t('features.lede')"
-  />
-
-  <!-- Sticky chapter jump rail -->
-  <nav
-    :aria-label="t('features.index_label')"
-    class="sticky top-(--spacing-header) z-20 border-b border-ghost-border bg-glass backdrop-blur-xl"
-  >
-    <div class="page flex items-center gap-1.5 overflow-x-auto py-3">
+  <section class="intro inverse relative isolate flex items-end overflow-hidden bg-stage-ink">
+    <img
+      class="absolute inset-0 -z-20 size-full object-cover object-[50%_28%] md:object-[50%_64%] -scale-x-100"
+      src="/images/library.webp"
+      alt=""
+      fetchpriority="high"
+    />
+    <div class="page">
+      <h1 class="text-hero whitespace-pre-line">{{ t('features.title') }}</h1>
+      <p class="mt-6 max-w-lg md:max-w-[min(42vw,31rem)] text-lede tracking-tight">
+        {{ t('features.lede') }}
+      </p>
+    </div>
+  </section>
+  <nav class="border-b border-ghost-border" :aria-label="t('features.index_label')">
+    <div
+      class="page grid grid-cols-3 gap-x-3 gap-y-4 py-6 sm:gap-x-5 lg:flex lg:flex-wrap lg:justify-between"
+    >
       <a
-        v-for="chapter in CHAPTERS"
-        :key="chapter.id"
-        :href="`#${chapter.id}`"
-        :aria-current="activeId === chapter.id ? 'location' : undefined"
-        class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium whitespace-nowrap transition-colors duration-(--duration-hover)"
-        :class="
-          activeId === chapter.id
-            ? 'bg-action text-on-action'
-            : 'bg-surface-subtle text-on-ghost-muted hover:bg-surface-raised hover:text-on-ghost'
-        "
+        v-for="id in featureLinks"
+        :key="id"
+        :href="`#${id}`"
+        class="group inline-flex items-center gap-2 text-[0.81rem] tracking-tight hover:underline underline-offset-4 sm:text-sm"
       >
-        <span class="opacity-60 tabular">{{ chapter.num }}</span>
-        <span>{{ t(`features.chapters.${chapter.id}.label`) }}</span>
+        {{ t(`features.chapters.${id}.label`) }}
+        <ArrowDown
+          :size="14"
+          class="hidden shrink-0 text-on-ghost-subtle transition-transform sm:block group-hover:translate-y-0.5"
+          aria-hidden="true"
+        />
       </a>
     </div>
   </nav>
 
-  <div class="page divide-y divide-ghost-border">
-    <section
-      v-for="chapter in CHAPTERS"
-      :id="chapter.id"
-      :key="chapter.id"
-      :aria-labelledby="`${chapter.id}-title`"
-      class="grid gap-10 py-16 md:py-24 lg:grid-cols-12"
+  <div class="page">
+    <div
+      v-for="({ photo, topics }, index) in sections"
+      :key="photo"
+      class="grid gap-10 border-ghost-border py-16 not-last:border-b md:grid-cols-2 md:gap-[9%] md:py-28"
     >
-      <div class="lg:col-span-5">
-        <div class="flex items-center gap-3">
-          <span
-            class="inline-flex size-9 items-center justify-center rounded-xl border border-ghost-border bg-surface-subtle text-accent"
-          >
-            <component :is="chapter.icon" :size="18" aria-hidden="true" />
-          </span>
-          <span class="text-xs font-semibold tracking-[0.08em] text-on-ghost-subtle tabular">
-            {{ chapter.num }}
-          </span>
-        </div>
-
-        <h2 :id="`${chapter.id}-title`" class="mt-5 text-title text-on-ghost">
-          {{ t(`features.chapters.${chapter.id}.title`) }}
-        </h2>
-        <p class="mt-4 max-w-md text-lede text-on-ghost-muted">
-          {{ t(`features.chapters.${chapter.id}.body`) }}
-        </p>
-        <NuxtLink
-          v-if="chapter.id === 'assistant'"
-          :to="localePath('docs-ai-assistants')"
-          class="link mt-4 inline-flex items-center gap-1 text-sm font-medium text-on-ghost"
-        >
-          <span>{{ t('features.chapters.assistant.docs_link') }}</span>
-          <ArrowRight :size="14" aria-hidden="true" />
-        </NuxtLink>
+      <div class="relative aspect-[3/2] md:aspect-auto" :class="{ 'md:order-last': index === 1 }">
+        <img
+          :src="`/images/${photo}.webp`"
+          alt=""
+          loading="lazy"
+          class="absolute size-full object-cover md:sticky md:top-8 md:max-h-[90svh]"
+        />
       </div>
-
-      <div class="grid gap-3 sm:grid-cols-2 lg:col-span-7">
-        <div
-          v-for="item in chapterItems(chapter.id)"
-          :key="item.title"
-          class="rounded-2xl border border-ghost-border bg-surface-subtle p-5"
-        >
-          <h3 class="font-display text-base font-bold text-on-ghost">
-            {{ item.title }}
-          </h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-on-ghost-muted">
-            {{ item.detail }}
+      <div class="divide-y divide-ghost-border">
+        <section v-for="id in topics" :id="id" :key="id" class="py-9 first:pt-0 last:pb-0">
+          <p class="text-sm font-medium text-on-ghost-subtle">
+            {{ t(`features.chapters.${id}.label`) }}
           </p>
-        </div>
+          <h2 :id="`${id}-title`" class="mt-3 text-title">
+            {{ t(`features.chapters.${id}.title`) }}
+          </h2>
+          <p class="mt-4 max-w-prose text-on-ghost-muted lg:text-lg">
+            {{ t(`features.chapters.${id}.body`) }}
+          </p>
+          <NuxtLink
+            v-if="id === 'assistant'"
+            :to="localePath('docs-ai-assistants')"
+            class="text-link mt-4"
+          >
+            {{ t('features.assistant') }}<ArrowRight :size="17" aria-hidden="true" />
+          </NuxtLink>
+        </section>
       </div>
-    </section>
+    </div>
   </div>
-
   <HomeClosing />
 </template>
+<style scoped>
+.intro {
+  min-height: 66svh;
+  padding-block: calc(var(--spacing-header) + 4rem) clamp(3rem, 6vw, 6rem);
+}
+.intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #171711da, #17171177 39%, #1717110d 74%),
+    linear-gradient(#171711aa, transparent 52%);
+}
+h1 {
+  font-size: clamp(2.75rem, 6.1vw, 6.25rem);
+  animation: rise 0.7s var(--ease-settle) backwards;
+}
+@media (max-width: 48rem) {
+  .intro {
+    align-items: flex-start;
+    padding-block: 7rem 40svh;
+  }
+  .intro::before {
+    background: linear-gradient(#171711b8, #17171196 48%, #17171112 79%);
+  }
+  h1 {
+    font-size: min(11.25vw, 4rem);
+  }
+}
+</style>

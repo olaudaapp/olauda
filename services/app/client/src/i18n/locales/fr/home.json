@@ -3,13 +3,16 @@
   "description": "La journée en un coup d’œil",
   "schedule": {
     "next_lesson": "Prochaine heure de cours",
-    "no_more_lessons": "Plus aucune heure de cours cette semaine.",
-    "empty": "Ce groupe n’a pas encore d’emploi du temps."
+    "no_more_lessons": "Plus aucune heure de cours cette semaine."
   },
   "tasks": {
     "empty": {
       "title": "Aucune tâche à venir",
       "description": "Ajoute de nouvelles tâches ou repose-toi."
+    },
+    "empty_group": {
+      "title": "Aucune tâche pour le moment",
+      "description": "Ajoute ta première tâche pour que tout le groupe reste à jour."
     }
   },
   "suggestions": {

@@ -16,11 +16,13 @@ withDefaults(
     to?: RouteLocationRaw;
     expanded?: boolean;
     active?: boolean;
+    tooltipDisabled?: boolean;
   }>(),
   {
     expanded: true,
     active: false,
     page: true,
+    tooltipDisabled: false,
   },
 );
 </script>
@@ -30,23 +32,18 @@ withDefaults(
     :content="label"
     placement="right"
     :shortcut="shortcut"
-    :disabled="!label"
+    :disabled="!label || tooltipDisabled"
   >
     <component
       :is="to ? RouterLink : 'button'"
-      v-wave
       v-bind="$attrs"
       :to="to"
       :aria-current="page && active ? 'page' : undefined"
-      class="group relative gap-0 items-center flex px-3 py-2.5 lg:p-2.5! min-h-10 min-w-10 text-on-ghost-muted hover:text-on-ghost rounded-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover transition-hover cursor-pointer outline-none w-full touch-target after:min-w-[calc(100%+24px)]"
+      class="relative gap-0 items-center flex p-2.5 min-h-10 min-w-10 text-on-ghost-muted hover:text-on-ghost rounded-full bg-transparent transition-hover cursor-pointer outline-none w-full touch-target after:min-w-[calc(100%+24px)] press:scale-98"
       :class="{
-        'text-on-ghost! active': active && (icon || expanded),
+        'text-on-ghost! bg-ghost-hover!': active && (icon || expanded),
       }"
     >
-      <span
-        v-if="page"
-        class="absolute transition-[max-height,width,top,opacity] duration-200 -left-2.5 group-[.active]:top-0 group-hover:top-[25%] top-[45%] bottom-0 w-0.5 opacity-0 group-[.active]:w-1 group-hover:w-1 group-[.active]:opacity-100 group-hover:opacity-100 group-[.active]:max-h-full group-hover:max-h-[50%] max-h-[10%] bg-action rounded-r-full"
-      ></span>
       <span v-if="icon" class="shrink-0">
         <component :is="icon" :size="20" />
       </span>

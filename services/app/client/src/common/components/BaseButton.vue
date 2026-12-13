@@ -81,7 +81,6 @@ defineExpose({
 <template>
   <button
     ref="buttonEl"
-    v-wave="!(disabled || loading)"
     :type="type"
     :disabled="disabled || loading"
     :class="[
@@ -114,7 +113,7 @@ defineExpose({
             ],
       size === 'lg' || size === 'xl' ? 'text-base/5' : 'text-sm/4',
     ]"
-    class="relative inline-flex items-center justify-center gap-2 rounded-full cursor-pointer select-none whitespace-nowrap transition-hover disabled:opacity-50 touch-target after:min-w-12 after:min-h-12"
+    class="relative inline-flex items-center justify-center gap-2 rounded-full cursor-pointer select-none whitespace-nowrap transition-hover disabled:opacity-50 touch-target after:min-w-12 after:min-h-12 press:scale-95"
     :aria-busy="loading"
     :aria-disabled="disabled"
   >

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Plus, Trash2 } from '@lucide/vue';
+import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useI18n } from 'vue-i18n';
 import { computed } from 'vue';
@@ -38,7 +39,7 @@ const canManageAnnouncements = computed(() =>
           <BaseButton
             variant="action"
             :icon="Plus"
-            icon-classes="size-6"
+            :icon-classes="PLUS_ICON_CLASSES.md"
             @click="announcementFormModal.openFor(groupId, { local: true })"
           />
         </BaseTooltip>

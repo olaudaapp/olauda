@@ -1,0 +1,198 @@
+{
+  "common": {
+    "create_account": "Commencer",
+    "start": "Commencer gratuitement",
+    "sign_in": "Se connecter",
+    "country_germany": "Allemagne"
+  },
+  "nav": {
+    "primary": "Navigation principale",
+    "features": "Fonctionnalités",
+    "about": "À propos",
+    "contact": "Contact",
+    "language": "Langue",
+    "theme": "Apparence",
+    "theme_system": "Système",
+    "theme_light": "Clair",
+    "theme_dark": "Sombre",
+    "open_menu": "Ouvrir le menu",
+    "close_menu": "Fermer le menu",
+    "skip_to_content": "Aller au contenu"
+  },
+  "pages": {
+    "home": {
+      "title": "Olauda — Agenda scolaire gratuit pour ta classe",
+      "description": "Partage ton emploi du temps, suis tes devoirs et tes examens et retrouve les notes de chaque cours. Olauda est gratuit et sans publicité."
+    },
+    "features": {
+      "description": "Découvre l’emploi du temps, les tâches partagées, les notes et les outils de révision d’Olauda.",
+      "title": "Fonctionnalités — Olauda"
+    },
+    "about": {
+      "description": "Un projet indépendant né à Berlin pour aider les élèves à organiser leur semaine ensemble.",
+      "title": "À propos — Olauda"
+    },
+    "contact": {
+      "description": "Contacter Olauda ou consulter l’état du service.",
+      "title": "Contact — Olauda"
+    },
+    "docs_ai_assistants": {
+      "description": "Connecte ton assistant IA à Olauda et choisis ses autorisations.",
+      "title": "Assistants IA — Olauda"
+    },
+    "not_found": {
+      "title": "Page introuvable"
+    },
+    "server_error": {
+      "title": "Page indisponible"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "Un agenda pour\ntoute ta classe.",
+      "description": "Partage gratuitement l’emploi du temps, les devoirs et les notes de ta classe. Choisis tes cours pour voir ton programme."
+    },
+    "overview": {
+      "title": "Ce que tu peux partager",
+      "schedule": {
+        "title": "Emplois du temps",
+        "body": "Importe une photo de l’emploi du temps et vérifie le résultat. Chacun choisit ses cours et voit uniquement les séances et changements de salle qui le concernent."
+      },
+      "tasks": {
+        "title": "Devoirs et examens",
+        "body": "Une seule personne ajoute un devoir ou un examen pour le cours. Tout le monde retrouve la date et les fichiers. Quand tu coches un devoir, seule ta liste change."
+      },
+      "notes": {
+        "title": "Notes de cours",
+        "body": "Tu as manqué un cours ? Ouvre la séance pour retrouver les notes et les photos du tableau de tes camarades. Depuis la date de l’examen, accède directement à tes fiches de révision."
+      }
+    },
+    "closing": {
+      "title": "Invite tes camarades",
+      "description": "Crée un groupe et envoie le lien d’invitation à tes camarades. Ton établissement n’a pas besoin de s’inscrire. Olauda est gratuit, sans publicité ni abonnement."
+    },
+    "features": "Découvrir les fonctions"
+  },
+  "features": {
+    "title": "Tous tes cours\nau même endroit.",
+    "lede": "Consulte ton prochain cours, vérifie les devoirs à rendre et retrouve tes notes pour réviser.",
+    "index_label": "Parcourir les fonctionnalités",
+    "chapters": {
+      "home": {
+        "title": "Ton prochain cours et tes devoirs à rendre",
+        "body": "Ouvre ton groupe pour voir le prochain cours, la salle, les échéances et les changements de la semaine.",
+        "label": "Accueil"
+      },
+      "tasks": {
+        "title": "Partage un devoir avec tout le groupe",
+        "body": "Ajoute un devoir ou un examen avec sa date et ses fichiers. Un camarade peut joindre une fiche oubliée. Cocher, épingler ou archiver ne modifie que ta liste.",
+        "label": "Tâches"
+      },
+      "schedule": {
+        "title": "Affiche uniquement tes cours",
+        "body": "Choisis tes cours pour voir tes heures libres. Les changements de salle, annulations et remplacements ne concernent que la semaine prévue.",
+        "label": "Emploi du temps"
+      },
+      "notes": {
+        "title": "Retrouve tes notes par séance ou par thème",
+        "body": "Classe photos du tableau, fiches et résumés par cours et par thème. Retrouve la séance ou accède aux notes depuis un examen à venir.",
+        "label": "Notes"
+      },
+      "groups": {
+        "label": "Groupes",
+        "title": "Invite ta classe ou toute ta promo",
+        "body": "Configure les matières communes et les options ou crée un groupe Abitur pour les cours parallèles. Invite par lien ou code QR et choisis les droits de chacun."
+      },
+      "search": {
+        "label": "Recherche",
+        "title": "Lance une recherche dans tous tes cours",
+        "body": "Cherche dans les tâches, les archives, les notes et les cours à la fois. Ouvre un résultat pour accéder à l’original."
+      },
+      "ai": {
+        "label": "IA intégrée",
+        "title": "Crée un emploi du temps ou des notes à partir d’une photo",
+        "body": "Importe un emploi du temps ou prépare une note à partir d’une photo. Vérifie le résultat avant d’enregistrer. Pour certains devoirs, Olauda peut proposer une solution détaillée."
+      },
+      "assistant": {
+        "title": "Demande à ton assistant ce que tu dois rendre cette semaine",
+        "body": "Connecte un assistant comme Claude pour consulter ton emploi du temps et tes tâches. Tu décides s’il peut aussi ajouter des tâches et des notes. Déconnecte-le à tout moment.",
+        "label": "Assistants IA"
+      },
+      "security": {
+        "label": "Confidentialité",
+        "title": "Garde ton adresse e-mail privée",
+        "body": "Ta classe voit un pseudonyme. Protège ton compte avec une clé d’accès ou l’authentification à deux facteurs, vérifie tes appareils et exporte tes données quand tu veux."
+      }
+    },
+    "assistant": "Connecter un assistant IA"
+  },
+  "about": {
+    "title": "Un agenda indépendant pour les élèves.",
+    "lede": "Même si ton établissement n’utilise pas d’agenda numérique, tu peux organiser tes cours avec tes camarades. Invite-les et décidez ensemble qui peut faire des modifications.",
+    "story": {
+      "title": "L’idée",
+      "body": "Un élève note les devoirs, un autre photographie le tableau et un troisième remarque un changement de salle. Olauda rassemble ces petits services dans un agenda partagé."
+    },
+    "principles": {
+      "title": "Gratuit pour la classe",
+      "body": "Olauda est un projet berlinois indépendant, financé à titre privé. Chaque élève dispose des mêmes outils, sans abonnement payant, publicité ni profil publicitaire."
+    },
+    "team": {
+      "title": "Tes idées",
+      "body": "Qu’est-ce qui faciliterait la semaine de ta classe ? Écris directement à la personne qui développe Olauda."
+    },
+    "eyebrow": "À propos"
+  },
+  "contact": {
+    "title": "Une question, une idée ?",
+    "lede": "Envoie ta question, une idée de ta classe ou la description d’un problème.",
+    "email_label": "E-mail",
+    "channels": {
+      "status": {
+        "title": "État du service",
+        "body": "Vérifie la disponibilité d’Olauda et consulte les incidents récents.",
+        "link": "Voir l’état"
+      },
+      "bugs": {
+        "title": "Signaler un problème",
+        "body": "Indique ton appareil, ton navigateur et ce que tu faisais à ce moment-là. Garde tes mots de passe et codes de connexion pour toi."
+      }
+    },
+    "eyebrow": "Contact"
+  },
+  "not_found": {
+    "body": "Vérifie l’adresse ou retourne à l’accueil.",
+    "link": "Retour à l’accueil",
+    "title": "Page introuvable"
+  },
+  "server_error": {
+    "body": "Réessaie dans un instant ou retourne à l’accueil.",
+    "title": "Page indisponible",
+    "link": "Retour à l’accueil"
+  },
+  "cookie": {
+    "text": "Ce site utilise des cookies nécessaires pour tes préférences. Umami compte les visites sans cookies.",
+    "dismiss": "Compris",
+    "link": "Politique de confidentialité"
+  },
+  "stores": {
+    "app-store": {
+      "badge": "Télécharger dans l’App Store"
+    },
+    "google-play": {
+      "badge": "Télécharger sur Google Play"
+    }
+  },
+  "footer": {
+    "tagline": "L’agenda scolaire gratuit de toute ta classe.",
+    "product": "Produit",
+    "status": "État du service",
+    "ai_assistants": "Assistants IA",
+    "legal": "Informations légales",
+    "imprint": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d’utilisation",
+    "delete_account": "Supprimer le compte",
+    "colophon": "Un projet indépendant de Berlin"
+  }
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Ellipsis, Paperclip, Share, Upload } from '@lucide/vue';
 
@@ -29,8 +29,10 @@ import NoteShelfPreview from '@/modules/notes/components/NoteShelfPreview.vue';
  */
 const COURSE_NOTES_SHOWN = { exam: 5, other: 3 } as const;
 
+const props = defineProps<{ embedded?: boolean }>();
 const { t } = useI18n();
 const router = useRouter();
+const route = useRoute();
 const groupId = useGroupPageId();
 
 const {
@@ -110,11 +112,11 @@ async function onDetailMenuAction(action: TaskMenuAction) {
   // so the page it came from takes over.
   if (action === 'archive') {
     void toggleArchive(task);
-    leave();
+    if (!props.embedded) leave();
     return;
   }
   if (action === 'delete') {
-    if (await deleteItem(task.id)) leave();
+    if ((await deleteItem(task.id)) && !props.embedded) leave();
     return;
   }
   await onMenuAction(action, task);
@@ -151,7 +153,8 @@ function openFileMenu(event: MouseEvent, file: Attachment) {
 }
 
 watchEffect(() => {
-  if (item.value) document.title = `${item.value.title} | Olauda`;
+  if (item.value && route.name === 'group-task')
+    document.title = `${item.value.title} | Olauda`;
 });
 
 // Files dropped anywhere on the task's view are attached to it.
@@ -163,7 +166,7 @@ const { isDragOver: isDroppingFiles } = useFileDrop(
 );
 
 onMounted(() => {
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  if (!props.embedded) window.scrollTo({ top: 0, behavior: 'instant' });
 });
 </script>
 
@@ -174,7 +177,11 @@ onMounted(() => {
          node, not even a comment beside it, so the page transition can swap
          its hooks when it leaves. -->
     <div class="flex w-full max-w-192 flex-1 flex-col mx-auto">
-      <BaseDetailHeader @back="leave">
+      <BaseDetailHeader
+        :embedded="embedded"
+        :hide-back="embedded"
+        @back="leave"
+      >
         <template v-if="isReady && item" #actions>
           <BaseButton
             v-if="canEdit(item)"

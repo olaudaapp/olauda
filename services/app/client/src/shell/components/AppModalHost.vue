@@ -105,13 +105,16 @@ onUnmounted(() => mobileQuery.removeEventListener('change', onMobileChange));
 
 // On phones the search grows out of the header (SearchHeaderOverlay). Its
 // parts animate on their own, so the transition is told the longest one.
-const searchTransition = computed(() =>
-  isMobile.value
-    ? { name: 'header-search', duration: { enter: 500, leave: 300 } }
-    : { name: 'fade-scale' },
-);
-
 const searchModal = useSearchModal();
+const searchTransition = computed(() => {
+  // The finger drives both directions of a preview. Only an opened search
+  // uses the timed transitions, including its eventual exit.
+  if (!searchModal.isVisible) return { css: false };
+  return isMobile.value
+    ? { name: 'header-search', duration: { enter: 500, leave: 300 } }
+    : { name: 'fade-scale' };
+});
+
 const taskForm = useTaskFormModal();
 const noteForm = useNoteFormModal();
 const announcementForm = useAnnouncementFormModal();
@@ -180,7 +183,10 @@ function onAccountDeleteError(msg: string) {
       appear
       @after-leave="searchModal.onHidden()"
     >
-      <SearchPalette v-if="searchModal.isOpen" @cancel="searchModal.close()" />
+      <SearchPalette
+        v-if="searchModal.isOpen || searchModal.isPulling"
+        @cancel="searchModal.close()"
+      />
     </Transition>
   </Teleport>
 

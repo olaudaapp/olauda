@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA42F6000000000000000010 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000001; };
+		AA42F6000000000000000011 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000002; };
+		AA42F6000000000000000012 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000002; };
+		AA42F6000000000000000013 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000003; };
+		AA42F6000000000000000014 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000006; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -23,7 +28,39 @@
 		A1D5E0092FF0000100A0C001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E00A2FF0000100A0C001 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		AA42F6000000000000000021 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (AA42F6000000000000000014 /* PushService.appex */, );
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AA42F6000000000000000022 = {isa = PBXTargetDependency; target = AA42F6000000000000000024; targetProxy = AA42F6000000000000000023; };
+/* End PBXTargetDependency section */
+
+/* Begin PBXContainerItemProxy section */
+		AA42F6000000000000000023 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F;
+			proxyType = 1;
+			remoteGlobalIDString = AA42F6000000000000000024;
+			remoteInfo = PushService;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		AA42F6000000000000000001 /* EncryptedPushPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedPushPlugin.swift; sourceTree = "<group>"; };
+		AA42F6000000000000000002 /* PushKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushKey.swift; sourceTree = "<group>"; };
+		AA42F6000000000000000003 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		AA42F6000000000000000004 /* PushService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PushService.entitlements; sourceTree = "<group>"; };
+		AA42F6000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA42F6000000000000000006 /* PushService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = PushService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -58,11 +95,23 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		AA42F6000000000000000020 /* PushService */ = {
+			isa = PBXGroup;
+			children = (
+				AA42F6000000000000000002 /* PushKey.swift */,
+				AA42F6000000000000000003 /* NotificationService.swift */,
+				AA42F6000000000000000004 /* PushService.entitlements */,
+				AA42F6000000000000000005 /* Info.plist */,
+			);
+			path = PushService;
+			sourceTree = "<group>";
+		};
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				AA42F6000000000000000020 /* PushService */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -71,6 +120,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				AA42F6000000000000000006 /* PushService.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -82,6 +132,7 @@
 				A1D5E0022FF0000100A0C001 /* AuthSessionPlugin.swift */,
 				A1D5E0042FF0000100A0C001 /* AppViewController.swift */,
 				A1D5E0062FF0000100A0C001 /* HapticsPlugin.swift */,
+				AA42F6000000000000000001 /* EncryptedPushPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -106,10 +157,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				AA42F6000000000000000021 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AA42F6000000000000000022 /* PushService */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -118,6 +171,17 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		AA42F6000000000000000024 /* PushService */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA42F6000000000000000025;
+			buildPhases = (AA42F6000000000000000026 /* Sources */, );
+			buildRules = ();
+			dependencies = ();
+			name = PushService;
+			productName = PushService;
+			productReference = AA42F6000000000000000006;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -156,6 +220,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				AA42F6000000000000000024 /* PushService */,
 			);
 		};
 /* End PBXProject section */
@@ -179,6 +244,12 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		AA42F6000000000000000026 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (AA42F6000000000000000012 /* PushKey.swift */, AA42F6000000000000000013 /* NotificationService.swift */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -188,6 +259,8 @@
 				A1D5E0012FF0000100A0C001 /* AuthSessionPlugin.swift in Sources */,
 				A1D5E0032FF0000100A0C001 /* AppViewController.swift in Sources */,
 				A1D5E0052FF0000100A0C001 /* HapticsPlugin.swift in Sources */,
+				AA42F6000000000000000010 /* EncryptedPushPlugin.swift in Sources */,
+				AA42F6000000000000000011 /* PushKey.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -225,6 +298,44 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		AA42F6000000000000000028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PushService/PushService.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 26121303;
+				INFOPLIST_FILE = PushService/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 2026.1213.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.olauda.app.PushService;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PUSH_KEY_GROUP = com.olauda.app.pushkeys;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AA42F6000000000000000027 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PushService/PushService.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 26121303;
+				INFOPLIST_FILE = PushService/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 2026.1213.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.olauda.app.debug.PushService;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PUSH_KEY_GROUP = com.olauda.app.debug.pushkeys;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		504EC3141FED79650016851F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
@@ -342,16 +453,17 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 26121201;
+				CURRENT_PROJECT_VERSION = 26121303;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.1212.1;
+				MARKETING_VERSION = 2026.1213.3;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.olauda.app.debug;
+				PUSH_KEY_GROUP = com.olauda.app.debug.pushkeys;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
@@ -366,15 +478,16 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 26121201;
+				CURRENT_PROJECT_VERSION = 26121303;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.1212.1;
+				MARKETING_VERSION = 2026.1213.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.olauda.app;
+				PUSH_KEY_GROUP = com.olauda.app.pushkeys;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
@@ -385,6 +498,12 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		AA42F6000000000000000025 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AA42F6000000000000000027 /* Debug */, AA42F6000000000000000028 /* Release */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

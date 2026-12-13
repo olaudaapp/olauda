@@ -2,7 +2,10 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { courseLabel } from '@/modules/courses/utils/subjectLabels';
+import {
+  courseLabel,
+  formatSubjectDisplay,
+} from '@/modules/courses/utils/subjectLabels';
 import TaskFileThumbnail from '@/modules/tasks/components/TaskFileThumbnail.vue';
 import type { NoteSummary } from '@/modules/notes/types';
 import { noteRoute } from '@/modules/notes/utils/routes';
@@ -10,9 +13,11 @@ import { useNoteDay } from '@/modules/notes/composables/useNoteDay';
 
 const props = defineProps<{
   note: NoteSummary;
+  selected?: boolean;
   groupId: string;
   /** Names the day, for lists that are not of one lesson. */
   showDay?: boolean;
+  showSubject?: boolean;
 }>();
 
 const i18n = useI18n();
@@ -34,9 +39,11 @@ const isOwnCourse = computed(
  * of them it came from; one from the member's own course stands out.
  */
 const courseTag = computed(() =>
-  props.note.courseName && props.note.courseType
-    ? courseLabel(props.note.courseName, t, te)
-    : null,
+  props.showSubject
+    ? formatSubjectDisplay(props.note.subjectName, props.note.courseName, t, te)
+    : props.note.courseName && props.note.courseType
+      ? courseLabel(props.note.courseName, t, te)
+      : null,
 );
 
 const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
@@ -44,9 +51,10 @@ const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
 
 <template>
   <RouterLink
-    v-wave
     :to="noteRoute(groupId, note.id)"
-    class="grid grid-flow-col grid-cols-[minmax(0,1fr)] auto-cols-auto items-start gap-3 rounded-none md:rounded-xl px-4 md:px-3 py-3 md:pt-2 text-on-ghost outline-none transition-[background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring"
+    :aria-current="selected ? 'true' : undefined"
+    :class="{ 'bg-ghost-hover': selected }"
+    class="grid grid-flow-col grid-cols-[minmax(0,1fr)] auto-cols-auto items-start gap-3 rounded-none md:rounded-xl px-4 md:px-3 py-3 md:pt-2 text-on-ghost outline-none transition-[background-color,scale] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring press:scale-99"
   >
     <div class="flex min-w-0 flex-col">
       <h3 class="truncate text-lg/6!" :title="note.title">{{ note.title }}</h3>

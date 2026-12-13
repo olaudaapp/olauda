@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH expired AS (\n                    DELETE FROM push_deliveries WHERE created_at < now() - interval '1 hour'\n                )\n                DELETE FROM push_devices WHERE renewed_at < now() - interval '30 days'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "43f95ee6d6e9db70f5f161b7db97c00c54bdefc312df58e096c705636bda54a8"
+}

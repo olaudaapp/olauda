@@ -6,12 +6,13 @@ import {
   watch,
   type ComponentPublicInstance,
 } from 'vue';
+import type { LocationQuery } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Ellipsis, Pin } from '@lucide/vue';
 import { useLongPress } from '@/common/composables/useLongPress';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { useInputMode } from '@/common/composables/useInputMode';
 import {
   useSwipeCard,
   type SwipeAction,
@@ -27,8 +28,11 @@ import TaskMeta from './TaskMeta.vue';
 const props = withDefaults(
   defineProps<{
     item: Task;
+    selected?: boolean;
+    listQuery?: LocationQuery;
     showCategory: boolean;
     showType?: boolean;
+    hideDueDate?: boolean;
     isArchiveView: boolean;
     isChecked: boolean;
     isPinned: boolean;
@@ -37,7 +41,7 @@ const props = withDefaults(
     canAttachFiles: boolean;
     canDelete: boolean;
   }>(),
-  { showType: true },
+  { showType: true, listQuery: undefined },
 );
 
 const emit = defineEmits<{
@@ -51,11 +55,13 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const groupId = useGroupPageId();
-// On phones the card's menu opens on a long press, which frees the row for the
-// title; the task's own page keeps the button.
-const isMobile = useIsMobileViewport();
+// Touch users open the card menu with a long press.
+const { inputMode } = useInputMode();
 
-const to = computed(() => taskRoute(groupId, props.item.id));
+const to = computed(() => ({
+  ...taskRoute(groupId, props.item.id),
+  query: props.listQuery,
+}));
 
 const menuPosition = ref<MenuAnchor | null>(null);
 
@@ -166,9 +172,9 @@ function runSecondarySwipeAction(event: MouseEvent) {
 
     <div
       ref="card"
-      v-wave
-      class="item-card group/task relative bg-canvas border-ghost-border p-1 cursor-default touch-pan-y outline-2 transition-[outline-color,background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:has-[.item-card-link:hover]:bg-ghost-hover has-[.item-card-link:active]:bg-ghost-hover has-[.item-card-link:focus-visible]:shadow-focus-ring"
+      class="item-card group/task relative bg-canvas border-ghost-border p-1 cursor-default touch-pan-y outline-2 transition-[outline-color,background-color,scale] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:has-[.item-card-link:hover]:bg-ghost-hover has-[.item-card-link:active]:bg-ghost-hover has-[.item-card-link:focus-visible]:shadow-focus-ring press:has-[.item-card-link:active]:scale-99"
       :class="[
+        { 'bg-ghost-hover!': selected },
         isDragOver ? 'outline-accent' : 'outline-transparent',
         isRevealed ? 'rounded-xl bg-ghost-hover' : 'rounded-none md:rounded-xl',
       ]"
@@ -192,11 +198,9 @@ function runSecondarySwipeAction(event: MouseEvent) {
                 class="flex-1 min-w-0 text-lg/6! overflow-hidden text-ellipsis whitespace-nowrap -my-0.75!"
                 :title="item.title"
               >
-                <!-- The card ripples only for presses on its link, not on the
-                     controls lifted above it. -->
                 <RouterLink
-                  v-wave-trigger
                   :to="to"
+                  :aria-current="selected ? 'true' : undefined"
                   class="item-card-link outline-none after:absolute after:inset-0"
                   >{{ item.title }}</RouterLink
                 >
@@ -212,7 +216,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
               <!-- Pulled into the title's line box so the row keeps its height.
                    Collapsed rather than display:none, so it stays focusable. -->
               <BaseButton
-                v-if="!isMobile"
+                v-if="inputMode === 'mouse'"
                 variant="ghost"
                 size="sm"
                 class="z-10 -my-2 -mr-2"
@@ -238,6 +242,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
               :group-id="groupId"
               :show-category="showCategory"
               :show-type="showType"
+              :hide-due-date="hideDueDate"
             />
           </div>
         </div>

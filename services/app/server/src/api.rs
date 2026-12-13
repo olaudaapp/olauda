@@ -93,6 +93,7 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(security_settings::routes::router())
         .merge(agents::routes::router())
         .merge(user::routes::router())
+        .merge(crate::push::router())
         .merge(suggestions::routes::router())
         .merge(data_export::routes::router())
         .merge(group::routes::router())

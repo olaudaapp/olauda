@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import type { SearchMode } from '@/modules/search/types';
 
 export const useSearchModal = defineStore('search-modal', () => {
@@ -7,8 +7,15 @@ export const useSearchModal = defineStore('search-modal', () => {
   const mode = ref<SearchMode>('default');
   /** Unlike isOpen, stays set while the search animates closed. */
   const isVisible = ref(false);
+  /** While the finger controls the reveal, the palette is inert even at 100%. */
+  const pullProgress = ref<number | null>(null);
+  const isPulling = computed(() => pullProgress.value !== null);
+  const pullStyle = computed(() =>
+    pullProgress.value === null ? undefined : { '--pull': pullProgress.value },
+  );
 
   function open(nextMode: SearchMode = 'default') {
+    pullProgress.value = null;
     mode.value = nextMode;
     isOpen.value = true;
     isVisible.value = true;
@@ -23,5 +30,15 @@ export const useSearchModal = defineStore('search-modal', () => {
     isVisible.value = isOpen.value;
   }
 
-  return { isOpen, mode, isVisible, open, close, onHidden };
+  return {
+    isOpen,
+    mode,
+    isVisible,
+    pullProgress,
+    isPulling,
+    pullStyle,
+    open,
+    close,
+    onHidden,
+  };
 });
