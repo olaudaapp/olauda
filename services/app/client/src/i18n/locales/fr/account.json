@@ -169,6 +169,10 @@
     "description": "Ton compte et tes paramètres sont définitivement supprimés. Les tâches, notes et annonces que tu as créées restent dans leurs groupes sans ton nom, et tu ne peux plus les modifier ni les supprimer. Supprime-les d’abord si tu veux qu’elles disparaissent.",
     "confirm": "Je comprends que la suppression de mon compte est définitive."
   },
+  "confirm_allow_ai_processing": {
+    "title": "Autoriser le traitement par Google Gemini ?",
+    "description": "Les fichiers et textes que tu ajoutes à un groupe sont vérifiés et analysés par Google Gemini, par exemple pour repérer les tâches en double, rédiger des notes et lire les emplois du temps. Sans cette autorisation, tu ne peux pas ajouter de tâches ni de fichiers. La politique de confidentialité donne les détails."
+  },
   "actions": {
     "change_password": "Modifier le mot de passe",
     "set_password": "Définir un mot de passe",
@@ -204,7 +208,8 @@
     "start_change": "Impossible de démarrer la modification.",
     "load_assistants": "Impossible de charger tes assistants IA.",
     "disconnect_assistant": "Impossible de déconnecter l’assistant.",
-    "reset_suggestions": "Impossible de réinitialiser les suggestions."
+    "reset_suggestions": "Impossible de réinitialiser les suggestions.",
+    "ai_processing_not_allowed": "Pour ajouter des tâches et des fichiers, autorise d’abord le traitement par Google Gemini."
   },
   "success": {
     "delete": "Compte supprimé.",

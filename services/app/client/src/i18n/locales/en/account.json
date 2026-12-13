@@ -169,6 +169,10 @@
     "description": "Your account and settings are permanently deleted. Tasks, notes, and announcements you created stay in their groups without your name, and you can’t edit or delete them anymore. Delete them first if you want them gone.",
     "confirm": "I understand that deleting my account is permanent."
   },
+  "confirm_allow_ai_processing": {
+    "title": "Allow Processing by Google Gemini?",
+    "description": "Files and text you add to a group are checked and evaluated by Google Gemini, for example to find duplicate tasks, draft notes, and read schedules. Without this, tasks and files can’t be added. The privacy policy has the details."
+  },
   "actions": {
     "change_password": "Change Password",
     "set_password": "Set Password",
@@ -204,7 +208,8 @@
     "start_change": "Couldn’t start the change.",
     "load_assistants": "Couldn’t load your AI assistants.",
     "disconnect_assistant": "Couldn’t disconnect the assistant.",
-    "reset_suggestions": "Couldn’t reset suggestions."
+    "reset_suggestions": "Couldn’t reset suggestions.",
+    "ai_processing_not_allowed": "Tasks and files can be added only after you allow processing by Google Gemini."
   },
   "success": {
     "delete": "Account deleted.",

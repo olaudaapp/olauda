@@ -1,3 +1,4 @@
+import { AiConsentDeclined, requestAiConsent } from './aiConsent';
 import { API_BASE_URL } from './client';
 import { ApiError } from './errors';
 import { LineSplitter } from './eventStream';
@@ -32,6 +33,9 @@ export async function streamTaskSolution(
   callbacks: SolutionStreamCallbacks,
   signal?: AbortSignal,
 ): Promise<void> {
+  // The solution is written by Google Gemini from the task and its files.
+  if (!(await requestAiConsent())) throw new AiConsentDeclined();
+
   const response = await fetch(
     solutionStreamUrl({ group_id: groupId, id: taskId }),
     {
