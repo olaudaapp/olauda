@@ -162,6 +162,11 @@
     "title": "Deine Daten",
     "description": "Lade eine Kopie aller Informationen zu deinem Konto herunter, von Gruppen und Inhalten bis zu Sicherheit und Aktivität (Art. 15 und 20 DSGVO). Die ZIP-Datei ist maschinenlesbar und enthält persönliche Informationen, bewahre sie also sicher auf."
   },
+  "ai_processing": {
+    "title": "KI-Verarbeitung",
+    "description": "Google Gemini prüft Dateien, die du hochlädst, und Texte, die du einer Gruppe hinzufügst, etwa um Uploads zu kontrollieren, doppelte Aufgaben zu erkennen, Notizen zu entwerfen und Stundenpläne zu lesen. Ohne diese Erlaubnis lassen sich keine Dateien hochladen und diese Funktionen nicht nutzen. Mehr dazu steht in der Datenschutzerklärung.",
+    "label": "Verarbeitung durch Google Gemini erlauben"
+  },
   "danger_zone": "Das Löschen deines Kontos ist endgültig und kann nicht rückgängig gemacht werden.",
   "delete": {
     "title": "Konto löschen?",
@@ -171,7 +176,7 @@
   },
   "confirm_allow_ai_processing": {
     "title": "Verarbeitung durch Google Gemini erlauben?",
-    "description": "Dateien und Texte, die du einer Gruppe hinzufügst, werden von Google Gemini geprüft und ausgewertet, etwa um doppelte Aufgaben zu erkennen, Notizen zu entwerfen und Stundenpläne zu lesen. Ohne diese Erlaubnis lassen sich keine Aufgaben und Dateien hinzufügen. Mehr dazu steht in der Datenschutzerklärung."
+    "description": "Dateien, die du hochlädst, und Texte, die du einer Gruppe hinzufügst, werden von Google Gemini geprüft, etwa um Uploads zu kontrollieren, doppelte Aufgaben zu erkennen, Notizen zu entwerfen und Stundenpläne zu lesen. Ohne diese Erlaubnis lassen sich keine Dateien hochladen und diese Funktionen nicht nutzen. Du kannst das jederzeit in den Kontoeinstellungen ändern. Mehr dazu steht in der Datenschutzerklärung."
   },
   "actions": {
     "change_password": "Passwort ändern",
@@ -209,7 +214,7 @@
     "load_assistants": "Deine KI-Assistenten konnten nicht geladen werden.",
     "disconnect_assistant": "Der Assistent konnte nicht getrennt werden.",
     "reset_suggestions": "Die Vorschläge konnten nicht zurückgesetzt werden.",
-    "ai_processing_not_allowed": "Aufgaben und Dateien lassen sich erst hinzufügen, nachdem du die Verarbeitung durch Google Gemini erlaubt hast."
+    "ai_processing_not_allowed": "Das geht erst, nachdem du die Verarbeitung durch Google Gemini erlaubt hast."
   },
   "success": {
     "delete": "Konto gelöscht.",

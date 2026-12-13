@@ -90,6 +90,11 @@ pub enum AppError {
     #[error("Only images, PDFs and Word, PowerPoint or Excel documents can be uploaded.")]
     UnsupportedFile,
 
+    /// The request would hand content to Google Gemini, which the member
+    /// has not allowed in their settings.
+    #[error("Processing by Google Gemini is not allowed in your settings.")]
+    AiProcessingNotAllowed,
+
     /// Automated content screening refused the file at high confidence.
     #[error("This file violates content guidelines and cannot be uploaded.")]
     MediaBlocked,
@@ -271,6 +276,9 @@ impl IntoResponse for AppError {
             ),
             AppError::MediaBlocked => {
                 coded(StatusCode::UNPROCESSABLE_ENTITY, ErrorCode::MediaBlocked)
+            }
+            AppError::AiProcessingNotAllowed => {
+                coded(StatusCode::FORBIDDEN, ErrorCode::AiProcessingNotAllowed)
             }
             AppError::UploadUnavailable => {
                 coded(StatusCode::CONFLICT, ErrorCode::UploadUnavailable)

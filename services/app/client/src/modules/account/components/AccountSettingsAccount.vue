@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { Download } from '@lucide/vue';
+import { computed } from 'vue';
+import { useAiProcessing } from '@/modules/account/composables/useAiProcessing';
 import { useDataExport } from '@/modules/account/composables/useDataExport';
 
 defineProps<{
@@ -13,6 +15,12 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const { exporting, downloadDataExport } = useDataExport();
+const aiProcessing = useAiProcessing();
+
+const aiProcessingAllowed = computed({
+  get: () => aiProcessing.allowed.value,
+  set: (value: boolean) => void aiProcessing.setAllowed(value),
+});
 </script>
 
 <template>
@@ -37,6 +45,17 @@ const { exporting, downloadDataExport } = useDataExport();
           {{ t('account.actions.export_data') }}
         </BaseButton>
       </div>
+    </section>
+
+    <section class="flex flex-col gap-3 max-w-160">
+      <h3>{{ t('account.ai_processing.title') }}</h3>
+      <p class="text-sm/relaxed text-on-ghost-muted m-0!">
+        {{ t('account.ai_processing.description') }}
+      </p>
+      <BaseSwitchRow
+        v-model="aiProcessingAllowed"
+        :label="t('account.ai_processing.label')"
+      />
     </section>
 
     <section class="flex flex-col max-w-160">

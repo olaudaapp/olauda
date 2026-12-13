@@ -22,6 +22,20 @@ pub async fn is_superadmin(db: &PgPool, user_id: Uuid) -> AppResult<bool> {
     Ok(is_superadmin)
 }
 
+/// Whether the user allowed Google Gemini to process what they add, for
+/// requests outside a group; a group's requests read it with their context.
+pub async fn ai_processing_allowed(db: &PgPool, user_id: Uuid) -> AppResult<bool> {
+    let allowed = sqlx::query_scalar!(
+        r#"SELECT COALESCE((preferences->>'aiProcessing')::boolean, false) AS "allowed!"
+           FROM users WHERE id = $1"#,
+        user_id
+    )
+    .fetch_optional(db)
+    .await?;
+
+    Ok(allowed.unwrap_or(false))
+}
+
 /// Where the session an access token was issued for stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SessionStatus {

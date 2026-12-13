@@ -67,6 +67,9 @@ pub enum ErrorCode {
     /// A superadmin tried to block the network their own request comes
     /// from, which would lock them out.
     OwnNetwork,
+    /// The request would hand content to Google Gemini, which the member has
+    /// not allowed; the client asks for permission and repeats it.
+    AiProcessingNotAllowed,
 }
 
 /// An error response as both services send it, read back by the API when it

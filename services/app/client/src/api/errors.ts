@@ -1,5 +1,4 @@
 import i18n from '@/i18n';
-import { AiConsentDeclined } from './aiConsent';
 import type { ErrorBody, ErrorCode } from './schema';
 
 const UNAUTHORIZED = 401;
@@ -63,6 +62,14 @@ export function retryAfterMinutes(err: unknown): number {
   return typeof seconds === 'number'
     ? Math.max(1, Math.ceil(seconds / SECONDS_PER_MINUTE))
     : 1;
+}
+
+/**
+ * Whether the API refused the request because it would hand content to
+ * Google Gemini, which the member has not allowed.
+ */
+export function isAiProcessingNotAllowed(err: unknown): boolean {
+  return apiErrorCode(err) === 'AI_PROCESSING_NOT_ALLOWED';
 }
 
 /** Whether the API refused the request for being one too many. */
@@ -175,7 +182,7 @@ export function isTransientFailure(err: unknown): boolean {
  * comes as a `code` its caller maps.
  */
 export function apiErrorMessage(err: unknown, fallback: string): string {
-  if (err instanceof AiConsentDeclined) {
+  if (isAiProcessingNotAllowed(err)) {
     return i18n.global.t('account.errors.ai_processing_not_allowed');
   }
   if (apiErrorCode(err) === 'UPLOAD_QUOTA_EXCEEDED') {

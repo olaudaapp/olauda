@@ -609,7 +609,9 @@ impl ItemsService {
             .fetch_optional(&self.db)
             .await?;
 
-            let duplicate_id = if self.gemini.classifier_configured() {
+            // Without the member's permission, only the exact check runs.
+            let duplicate_id = if actor.ai_processing_allowed && self.gemini.classifier_configured()
+            {
                 let candidate_rows = sqlx::query!(
                     r#"SELECT i.id, i.category AS "category: ItemCategory",
                               i.type AS "type: ItemType", i.title,
@@ -777,7 +779,7 @@ impl ItemsService {
         if !attachment_ids.is_empty() {
             self.conversions.wake();
         }
-        if dto.category == ItemCategory::Assignment {
+        if dto.category == ItemCategory::Assignment && actor.ai_processing_allowed {
             self.solvability.request(tenant_id, row.id);
         }
 
@@ -936,7 +938,7 @@ impl ItemsService {
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
         tx.commit().await?;
 
-        if item.category == ItemCategory::Assignment {
+        if item.category == ItemCategory::Assignment && actor.ai_processing_allowed {
             self.solvability.request(tenant_id, id);
         }
 
@@ -1059,7 +1061,7 @@ impl ItemsService {
         tx.commit().await?;
         self.asset_sweep.wake();
 
-        if item.category == ItemCategory::Assignment {
+        if item.category == ItemCategory::Assignment && actor.ai_processing_allowed {
             self.solvability.request(tenant_id, item_id);
         }
 
@@ -1123,6 +1125,7 @@ impl ItemsService {
         id: Uuid,
         user_id: Uuid,
         note: Option<&DisplayText>,
+        ai_processing_allowed: bool,
     ) -> AppResult<String> {
         // The column keeps '' rather than NULL for "no note", as clients expect.
         let note = note.map_or("", DisplayText::as_str);
@@ -1152,7 +1155,7 @@ impl ItemsService {
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Tasks)]).await?;
         tx.commit().await?;
 
-        if category == ItemCategory::Assignment {
+        if category == ItemCategory::Assignment && ai_processing_allowed {
             self.solvability.request(tenant_id, id);
         }
 
