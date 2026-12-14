@@ -78,6 +78,7 @@
       "description": "Grup bunun yerine baş harflerini gösterir."
     }
   },
+  "holiday_source": "Resmi tatiller ve okul tatilleri, bunları resmi yayınlardan derleyen {source} kaynağından gelir. Olauda hiçbir devlet kurumunu veya okul yönetimini temsil etmez.",
   "join": {
     "title": "Gruba katıl",
     "description": "Bu gruba katılmaya davet edildin.",
