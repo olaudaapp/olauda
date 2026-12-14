@@ -126,6 +126,10 @@
   --duration-sidebar-collapse: 150ms;
   --ease-sidebar-collapse: cubic-bezier(0.32, 0, 0.67, 1);
 
+  /* A split view's list sliding away for the detail and back, both ways alike. */
+  --duration-split-list: 400ms;
+  --ease-split-list: cubic-bezier(0.22, 1, 0.36, 1);
+
   --duration-page-push: 400ms;
 
   --duration-tooltip-trail: 700ms;
@@ -176,6 +180,8 @@
 
   /* Space the fixed mobile tab bar covers at the bottom; AppTabBar measures it. */
   --tab-bar-height: 0px;
+  /* How far a page's scroll fade reaches up under the header; AppHeader sets it. */
+  --header-fade-overlap: 0px;
   /*
    * The tab bar's gap to the screen edges. Equal at the sides and the bottom,
    * the capsule's corners share their centre with the screen's rounded corners,
@@ -992,7 +998,15 @@ html.is-long-pressing {
 }
 
 @utility sidebar-fade {
-  transition: opacity var(--sidebar-duration, 0ms) var(--sidebar-ease, ease);
+  transition:
+    opacity var(--sidebar-duration, 0ms) var(--sidebar-ease, ease),
+    filter var(--sidebar-duration, 0ms) var(--sidebar-ease, ease);
+}
+
+/* Moves content as its button's inset changes with the sidebar, translated
+   instead of padded so a toggle still lays out nothing but the width. */
+@utility sidebar-shift {
+  transition: translate var(--sidebar-duration, 0ms) var(--sidebar-ease, ease);
 }
 
 @utility transition-focus {

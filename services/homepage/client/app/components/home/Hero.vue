@@ -1,17 +1,9 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowRight, ArrowUpRight } from '@lucide/vue';
+import { ArrowRight, ArrowUpRight } from '@lucide/vue';
 
 const { t } = useI18n();
 const app = useAppLinks();
 const localePath = useLocalePath();
-
-function scrollToOverview() {
-  const overview = document.getElementById('overview');
-  overview?.focus({ preventScroll: true });
-  overview?.scrollIntoView({
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-  });
-}
 </script>
 
 <template>
@@ -37,31 +29,13 @@ function scrollToOverview() {
         </NuxtLink>
       </div>
     </div>
-    <div class="page absolute inset-x-0 bottom-[5svh] hidden sm:block">
-      <button
-        type="button"
-        class="group grid size-11 cursor-pointer place-items-center rounded-full border border-white/40 transition-colors hover:border-white"
-        :aria-label="t('home.overview.title')"
-        @click="scrollToOverview"
-      >
-        <ArrowDown
-          :size="19"
-          :stroke-width="1.6"
-          class="transition-transform group-hover:translate-y-0.5"
-          aria-hidden="true"
-        />
-      </button>
-    </div>
   </section>
 </template>
 <style scoped>
 .hero {
-  background: #30271f;
+  background: var(--color-stage-ink);
   min-height: 100svh;
   padding-block: calc(var(--spacing-header) + 4rem) 8rem;
-}
-picture {
-  animation: focus-in 1.4s ease-out backwards;
 }
 img {
   width: 117%;
@@ -76,34 +50,18 @@ picture::after {
   background:
     linear-gradient(
       to bottom,
-      rgb(15 14 12 / 57%),
+      rgb(0 0 0 / 57%),
       transparent 25%,
       transparent 72%,
-      rgb(15 14 12 / 24%)
+      rgb(0 0 0 / 24%)
     ),
-    linear-gradient(90deg, rgb(16 15 13 / 70%), rgb(20 18 14 / 48%) 34%, transparent 75%);
+    linear-gradient(90deg, rgb(0 0 0 / 70%), rgb(0 0 0 / 48%) 34%, transparent 75%);
 }
 h1 {
   font-size: clamp(3rem, min(6.4vw, 13svh), 6.65rem);
 }
 p {
   margin-block: clamp(1.4rem, 3.5svh, 2.25rem) clamp(1.7rem, 4.1svh, 2.5rem);
-}
-h1,
-p,
-.actions {
-  animation: rise 0.8s var(--ease-settle) backwards;
-}
-p {
-  animation-delay: 80ms;
-}
-.actions {
-  animation-delay: 160ms;
-}
-@keyframes focus-in {
-  from {
-    transform: scale(1.045);
-  }
 }
 @media (min-aspect-ratio: 5/3) {
   img {
@@ -131,7 +89,7 @@ p {
     object-position: 46% top;
   }
   picture::after {
-    background: linear-gradient(165deg, #151411b8, #15141192 44%, #15141105 73%);
+    background: linear-gradient(165deg, #101010b8, #10101092 44%, #10101005 73%);
   }
   h1 {
     font-size: min(11.55vw, 5rem);

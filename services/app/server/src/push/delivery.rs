@@ -22,6 +22,30 @@ use uuid::Uuid;
 struct Alert<'a> {
     title: &'a str,
     body: &'a str,
+    /// Inside the sealed payload, so Apple and Google never learn the group.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    target: Option<Target>,
+}
+
+/// Where tapping the notification leads in the app. Platform announcements
+/// have none: the app shows them on every page.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(tag = "view", rename_all = "camelCase")]
+enum Target {
+    Announcement { group: Uuid, announcement: Uuid },
+    Schedule { group: Uuid },
+}
+
+impl Target {
+    fn of(group: Option<Uuid>, announcement: Option<Uuid>) -> Option<Self> {
+        match (group?, announcement) {
+            (group, Some(announcement)) => Some(Self::Announcement {
+                group,
+                announcement,
+            }),
+            (group, None) => Some(Self::Schedule { group }),
+        }
+    }
 }
 
 fn schedule_message(language: Locale) -> &'static str {
@@ -109,6 +133,8 @@ struct Delivery {
     announcement: Option<String>,
     language: Option<String>,
     eligible: bool,
+    group_id: Option<Uuid>,
+    announcement_id: Option<Uuid>,
 }
 
 impl Worker {
@@ -133,11 +159,12 @@ impl Worker {
                     due_at = now() + interval '1 minute' * (1 << LEAST(attempts, 4))
                 WHERE id IN (SELECT id FROM push_deliveries WHERE due_at <= now()
                              ORDER BY due_at LIMIT 32 FOR UPDATE SKIP LOCKED)
-                RETURNING id, attempts, created_at
+                RETURNING id, attempts, created_at, tenant_id, announcement_id
             )
             SELECT q.id, t.session_id AS "session_id!", t.registration AS "registration!",
                    t.title AS "title!", t.announcement, t.language,
-                   (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS "eligible!"
+                   (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS "eligible!",
+                   q.tenant_id AS group_id, q.announcement_id
             FROM claimed q JOIN push_targets t ON t.id = q.id"#
         )
         .fetch_all(&self.db)
@@ -174,6 +201,7 @@ impl Worker {
                 .announcement
                 .as_deref()
                 .unwrap_or_else(|| schedule_message(Locale::from_stored(job.language.as_deref()))),
+            target: Target::of(job.group_id, job.announcement_id),
         };
         let Some(sealed) = encrypt(&device.key, alert) else {
             return Some(job.id);
@@ -212,6 +240,7 @@ mod tests {
                 Alert {
                     title: "Klasse",
                     body,
+                    target: Target::of(Some(Uuid::nil()), None),
                 },
             )
             .unwrap()
@@ -227,7 +256,30 @@ mod tests {
             serde_json::from_slice::<serde_json::Value>(&plain).unwrap()["body"],
             "Übung"
         );
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(&plain).unwrap()["target"]["view"],
+            "schedule"
+        );
         bytes[12] ^= 1;
         assert!(cipher.decrypt(&nonce, &bytes[12..]).is_err());
+    }
+
+    #[test]
+    fn a_tap_opens_the_group_announcement_or_schedule_and_nothing_for_the_platform() {
+        let group = Uuid::from_u128(1);
+        let announcement = Uuid::from_u128(2);
+        assert_eq!(
+            serde_json::to_value(Target::of(Some(group), Some(announcement))).unwrap(),
+            serde_json::json!({
+                "view": "announcement",
+                "group": group,
+                "announcement": announcement,
+            })
+        );
+        assert_eq!(
+            serde_json::to_value(Target::of(Some(group), None)).unwrap(),
+            serde_json::json!({ "view": "schedule", "group": group })
+        );
+        assert_eq!(Target::of(None, None), None);
     }
 }

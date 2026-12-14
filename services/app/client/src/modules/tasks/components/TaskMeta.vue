@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatSubjectDisplay } from '@/modules/courses/utils/subjectLabels';
-import { useIsPhoneViewport } from '@/common/composables/useViewport';
 import type { Task } from '@/modules/tasks/types';
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
@@ -44,25 +43,27 @@ const leadingParts = computed(() => [
   ),
   ...(kindLabel.value ? [kindLabel.value] : []),
 ]);
-const isPhoneViewport = useIsPhoneViewport();
 const { timeZoneOf } = useGroups();
-const dueDate = computed(() =>
-  formatDueDate(
-    new Date(props.item.dueDate),
-    i18n.locale.value,
-    isPhoneViewport.value ? 'short' : 'long',
-    timeZoneOf(props.groupId),
-  ),
-);
+const dueDates = computed(() => {
+  const dueDate = new Date(props.item.dueDate);
+  const timeZone = timeZoneOf(props.groupId);
+  return {
+    short: formatDueDate(dueDate, i18n.locale.value, 'short', timeZone),
+    long: formatDueDate(dueDate, i18n.locale.value, 'long', timeZone),
+  };
+});
 </script>
 
 <template>
   <div
-    class="@container text-on-ghost-muted flex sm:flex-wrap justify-between gap-x-2 text-base"
+    class="@container text-on-ghost-muted flex justify-between gap-x-2 text-base"
   >
-    <span class="min-w-0 truncate sm:w-full @xs:w-auto">{{
-      leadingParts.join(' • ')
-    }}</span>
-    <span v-if="!hideDueDate" class="shrink-0">{{ dueDate }}</span>
+    <span class="min-w-0 truncate">{{ leadingParts.join(' • ') }}</span>
+    <!-- The card's own width decides, not the screen's: split view halves it.
+         The hidden one is display: none, so screen readers read one date. -->
+    <template v-if="!hideDueDate">
+      <span class="shrink-0 @md:hidden">{{ dueDates.short }}</span>
+      <span class="shrink-0 @max-md:hidden">{{ dueDates.long }}</span>
+    </template>
   </div>
 </template>

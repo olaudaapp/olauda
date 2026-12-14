@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Languages, Moon, Sun, SunMoon } from '@lucide/vue';
 import { isThemeMode, useTheme } from '@/common/composables/useTheme';
-import { isSupportedLocale, switchLocale } from '@/i18n';
+import { isSupportedLocale, languageFollowsDevice, switchLocale } from '@/i18n';
 
 // Before signing in there is no account to keep the choice with, so it
 // stays in this browser, as it does in the app until the user signs in.
@@ -55,6 +55,7 @@ function setLocale(value: string): void {
       </template>
     </BaseSelect>
     <BaseSelect
+      v-if="!languageFollowsDevice"
       :model-value="locale"
       :options="localeOptions"
       :form="false"

@@ -21,7 +21,7 @@ const dismissed = useCookie<boolean>('cookie_notice_dismissed', { maxAge: 60 * 6
       </p>
       <button
         type="button"
-        class="h-9 shrink-0 cursor-pointer rounded-full bg-surface-raised px-4 font-medium text-on-ghost hover:text-accent"
+        class="h-9 shrink-0 cursor-pointer rounded-full bg-surface-raised px-4 font-medium text-on-ghost hover:bg-action hover:text-on-action"
         @click="dismissed = true"
       >
         {{ t('cookie.dismiss') }}

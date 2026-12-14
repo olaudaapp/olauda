@@ -14,11 +14,7 @@ const selected = ref<Topic | null>(topics[0].id);
 </script>
 
 <template>
-  <section
-    id="overview"
-    tabindex="-1"
-    class="page -scroll-mt-6 grid items-center gap-10 py-section outline-none md:grid-cols-2 md:gap-[7%]"
-  >
+  <section class="page grid items-center gap-10 py-section md:grid-cols-2 md:gap-[7%]">
     <div class="reveal">
       <h2 class="text-display">
         {{ t('home.overview.title') }}
