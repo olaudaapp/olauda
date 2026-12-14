@@ -161,6 +161,20 @@ export function subjectNeedsCourseChoice(
  */
 export const DALTON_SUBJECT_KEY = 'dalton';
 
+/**
+ * Subjects that end before the Oberstufe, so an Abitur group is not offered
+ * them: the combined NaWi and GeWi of the lower grades, whose parts the
+ * Oberstufe teaches separately, WPU, which its courses replace, and the
+ * class hour and Enrichment, which belong to a fixed class.
+ */
+export const PRE_OBERSTUFE_SUBJECT_KEYS: readonly string[] = [
+  'science',
+  'social_studies',
+  'elective',
+  'homeroom',
+  'enrichment',
+];
+
 /** Mirrors the server's limits in `common::names`. */
 export const SUBJECT_NAME_MAX_LENGTH = 60;
 export const COURSE_NAME_MAX_LENGTH = 60;

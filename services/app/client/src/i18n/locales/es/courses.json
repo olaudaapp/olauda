@@ -13,6 +13,7 @@
     "geography": "Geografía",
     "german": "Alemán",
     "history": "Historia",
+    "italian": "Italiano",
     "latin": "Latín",
     "math": "Matemática",
     "music": "Música",
@@ -21,8 +22,13 @@
     "physics": "Física",
     "politics": "Política",
     "religion": "Religión",
+    "russian": "Ruso",
+    "science": "Ciencias naturales",
+    "social_studies": "Ciencias sociales",
+    "spanish": "Español",
     "theater": "Teatro",
-    "elective": "Electivo"
+    "elective": "Electivo",
+    "turkish": "Turco"
   },
   "teacher_titles": {
     "mr": "Sr.",

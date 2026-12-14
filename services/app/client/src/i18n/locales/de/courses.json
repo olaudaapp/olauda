@@ -13,6 +13,7 @@
     "geography": "Erdkunde",
     "german": "Deutsch",
     "history": "Geschichte",
+    "italian": "Italienisch",
     "latin": "Latein",
     "math": "Mathe",
     "music": "Musik",
@@ -21,8 +22,13 @@
     "physics": "Physik",
     "politics": "Politik",
     "religion": "Religion",
+    "russian": "Russisch",
+    "science": "NaWi",
+    "social_studies": "GeWi",
+    "spanish": "Spanisch",
     "theater": "Theater",
-    "elective": "WPU"
+    "elective": "WPU",
+    "turkish": "Türkisch"
   },
   "teacher_titles": {
     "mr": "Hr.",
