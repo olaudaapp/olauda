@@ -15,6 +15,7 @@ import {
   useFloating,
   type Placement,
 } from '@floating-ui/vue';
+import { unscaledReference } from '@/common/utils/unscaledReference';
 
 interface FloatingMenuOptions {
   placement?: MaybeRefOrGetter<Placement>;
@@ -54,13 +55,21 @@ export function useFloatingMenu(
   const menuRef = computed(() => menuComponentRef.value?.menuEl ?? null);
   const sheetRef = computed(() => menuComponentRef.value?.sheetEl ?? null);
 
-  const { floatingStyles, isPositioned } = useFloating(triggerRef, menuRef, {
-    strategy: 'fixed',
-    placement,
-    whileElementsMounted: autoUpdate,
-    transform: false,
-    middleware: [offset(gap), flip(), shift({ padding: 8 })],
-  });
+  const triggerReference = computed(
+    () => triggerRef.value && unscaledReference(triggerRef.value),
+  );
+
+  const { floatingStyles, isPositioned } = useFloating(
+    triggerReference,
+    menuRef,
+    {
+      strategy: 'fixed',
+      placement,
+      whileElementsMounted: autoUpdate,
+      transform: false,
+      middleware: [offset(gap), flip(), shift({ padding: 8 })],
+    },
+  );
 
   const menuStyles = computed<CSSProperties>(() => ({
     ...floatingStyles.value,

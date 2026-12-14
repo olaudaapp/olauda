@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
 import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
 import { useSwipePager } from '@/common/composables/useSwipePager';
 import { labelTextFor } from '@/common/utils/labelText';
+import { unscaledReference } from '@/common/utils/unscaledReference';
 
 /** Value format matches `<input type="date">`: `YYYY-MM-DD`. */
 const model = defineModel<string | null>();
@@ -60,7 +61,11 @@ const gridRef = ref<HTMLElement | null>(null);
 const triggerEl = computed(() => triggerRef.value?.$el || null);
 const menuEl = computed(() => floatingRef.value?.menuEl || null);
 
-const { floatingStyles, isPositioned } = useFloating(triggerEl, menuEl, {
+const triggerReference = computed(
+  () => triggerEl.value && unscaledReference(triggerEl.value),
+);
+
+const { floatingStyles, isPositioned } = useFloating(triggerReference, menuEl, {
   placement: 'bottom-start',
   whileElementsMounted: autoUpdate,
   transform: false,
