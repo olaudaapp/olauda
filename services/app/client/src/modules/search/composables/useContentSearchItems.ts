@@ -1,4 +1,4 @@
-import { computed, type Component, type ComputedRef, type Ref } from 'vue';
+import { computed, type Component, type Ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useQuery } from '@tanstack/vue-query';
@@ -42,9 +42,7 @@ import type { SearchItem } from '@/modules/search/types';
  * search-only, so nothing loads before the user starts `searching`. A failed
  * load leaves its kind out silently: pages and actions still fill the search.
  */
-export function useContentSearchItems(
-  searching: Readonly<Ref<boolean>>,
-): ComputedRef<SearchItem[]> {
+export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
   const i18n = useI18n();
   const t = i18n.t.bind(i18n);
   const te = i18n.te.bind(i18n);
@@ -242,7 +240,15 @@ export function useContentSearchItems(
     })),
   );
 
-  return computed(() => [
+  const loading = computed(
+    () =>
+      loadsGroup.value &&
+      [tasks, archivedTasks, notes, members, subjects, announcements].some(
+        (query) => query.isLoading.value,
+      ),
+  );
+
+  const items = computed(() => [
     ...taskItems.value,
     ...noteItems.value,
     ...memberItems.value,
@@ -250,4 +256,5 @@ export function useContentSearchItems(
     ...groupItems.value,
     ...announcementItems.value,
   ]);
+  return { items, loading };
 }

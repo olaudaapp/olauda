@@ -8,7 +8,6 @@ import {
   type InputHTMLAttributes,
 } from 'vue';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
-import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useSearchPalette } from '@/modules/search/composables/useSearchPalette';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { optionElementId } from '@/modules/search/utils/sections';
@@ -18,29 +17,34 @@ import SearchResults from './SearchResults.vue';
 
 const emit = defineEmits<{ cancel: [] }>();
 
-const isMobile = useIsMobileViewport();
 const search = useSearchModal();
 const listboxId = useId();
+const results = useTemplateRef('results');
 const shell = useTemplateRef<ComponentPublicInstance & { focus: () => void }>(
   'shell',
 );
 
 const {
   query,
+  touch,
+  launching,
   view,
   isNested,
   sections,
   activeItem,
+  keyboard,
   setActive,
   select,
   back,
   handleKeydown,
-} = useSearchPalette(() => emit('cancel'));
+} = useSearchPalette(
+  () => emit('cancel'),
+  () => results.value?.pageSize() ?? 1,
+);
 
-// Phones show no highlight: it and the hints that come with it are for arrow
-// keys. Enter on the on-screen keyboard still picks the top result.
+// A hardware keyboard can navigate even on a touch-first tablet.
 const highlightedItem = computed(() =>
-  isMobile.value ? undefined : activeItem.value,
+  touch.value && !keyboard.value ? undefined : activeItem.value,
 );
 
 const inputAttrs = computed<InputHTMLAttributes>(() => ({
@@ -79,7 +83,7 @@ useOverlayLayer(() => search.isOpen, {
 
 <template>
   <component
-    :is="isMobile ? SearchHeaderOverlay : SearchDialog"
+    :is="touch ? SearchHeaderOverlay : SearchDialog"
     ref="shell"
     v-model="query"
     :inert="search.isPulling"
@@ -88,16 +92,21 @@ useOverlayLayer(() => search.isOpen, {
     :label="view.title"
     :placeholder="view.placeholder"
     :input-attrs="inputAttrs"
+    v-bind="touch ? {} : { nested: isNested, onBack: backToFullList }"
     @cancel="emit('cancel')"
   >
     <SearchResults
       :id="listboxId"
+      ref="results"
       :title="view.title"
       :nested="isNested"
       :query="query"
       :sections="sections"
+      :loading="view.loading"
+      :launching="launching"
       :active-item="highlightedItem"
-      :touch="isMobile"
+      :keyboard="keyboard"
+      :touch="touch"
       @select="select"
       @activate="setActive"
       @back="backToFullList"

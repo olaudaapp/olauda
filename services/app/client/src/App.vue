@@ -15,6 +15,7 @@ import { saveLoginReturn } from '@/modules/auth/utils/loginReturn';
 import AppConnectionStatus from '@/shell/components/AppConnectionStatus.vue';
 import AppLoadingBar from '@/shell/components/AppLoadingBar.vue';
 import AppModalHost from '@/shell/components/AppModalHost.vue';
+import { provideGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
 import { useLiveUpdates } from '@/shell/composables/useLiveUpdates';
 import { useNativeShell } from '@/shell/composables/useNativeShell';
 import { useToast } from '@/common/composables/useToast';
@@ -38,6 +39,8 @@ const toast = useToast();
 /** The API no longer serves this version of the native app. */
 const isOutdated = ref(false);
 const toastMounted = ref(toast.toasts.length > 0);
+// Search and the sidebar share the active page’s create-form defaults.
+provideGroupCreateContext();
 useLiveUpdates();
 useNativeShell();
 useResumeAfterShutdown();

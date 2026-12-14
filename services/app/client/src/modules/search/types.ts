@@ -2,7 +2,7 @@ import type { Component } from 'vue';
 
 /** The search's views: the full list, and the pickers some of its items open. */
 export type SearchMode =
-  'default' | 'group' | 'theme' | 'language' | 'personalization';
+  'default' | 'add' | 'group' | 'theme' | 'language' | 'personalization';
 
 /** Options show a check on the one in effect. */
 export type SearchItemKind = 'link' | 'action' | 'option';
@@ -11,7 +11,7 @@ interface SearchItemDisplay {
   /** Unique within its view. */
   id: string;
   label: string;
-  /** The page this item is a subpage of; shown ahead of the label and searchable. */
+  /** Searchable context for this result, such as a settings page or course. */
   parent?: string;
   description?: string;
   icon?: Component;
@@ -23,7 +23,7 @@ interface SearchItemDisplay {
   searchOnly?: boolean;
 }
 
-/** Either runs once picked, closing the search, or opens another of its views. */
+/** A command closes search. Pickers keep it open. */
 export type SearchItem = SearchItemDisplay &
   ({ run: () => unknown } | { opens: SearchMode });
 
@@ -35,6 +35,7 @@ export interface SearchSection {
 export interface SearchView {
   title: string;
   placeholder: string;
+  loading?: boolean;
   sections: SearchSection[];
   /** Heading over the ranked matches; without one they are listed untitled. */
   resultsTitle?: string;
