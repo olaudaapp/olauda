@@ -14,6 +14,7 @@
     "done": "Done",
     "download": "Download",
     "edit": "Edit",
+    "hide_list": "Hide List",
     "hide_notice": "Hide Notice",
     "leave": "Leave",
     "learn_more": "Learn More",
@@ -26,6 +27,7 @@
     "rename": "Rename",
     "retry": "Try Again",
     "save": "Save",
+    "show_list": "Show List",
     "skip": "Skip",
     "turn_off": "Turn Off",
     "turn_on": "Turn On"

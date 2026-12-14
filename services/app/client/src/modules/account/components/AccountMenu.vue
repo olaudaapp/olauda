@@ -4,6 +4,7 @@ import type { MenuRef } from '@/common/types';
 import { LogOut, Settings } from '@lucide/vue';
 import AccountMenuTheme from './AccountMenuTheme.vue';
 import AccountMenuLocale from './AccountMenuLocale.vue';
+import { languageFollowsDevice } from '@/i18n';
 import { useI18n } from 'vue-i18n';
 import { useAccountMenu } from '@/modules/account/composables/useAccountMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
@@ -76,7 +77,7 @@ const { handlers: menuTrigger } = useMenuTrigger(
         <span
           v-if="!iconOnly"
           class="sidebar-fade flex flex-col gap-1 min-w-0 max-w-44 ml-2"
-          :class="expanded ? 'opacity-100' : 'opacity-0'"
+          :class="expanded ? 'opacity-100' : 'opacity-0 blur-xs'"
         >
           <span class="text-sm/4 font-medium text-on-ghost truncate">{{
             email
@@ -123,7 +124,7 @@ const { handlers: menuTrigger } = useMenuTrigger(
 
       <AccountMenuTheme />
 
-      <AccountMenuLocale />
+      <AccountMenuLocale v-if="!languageFollowsDevice" />
 
       <BaseMenuDivider />
 

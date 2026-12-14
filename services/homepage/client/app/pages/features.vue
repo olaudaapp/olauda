@@ -101,12 +101,11 @@ const featureLinks = sections.flatMap((section) => section.topics);
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #171711da, #17171177 39%, #1717110d 74%),
-    linear-gradient(#171711aa, transparent 52%);
+    linear-gradient(90deg, #101010da, #10101077 39%, #1010100d 74%),
+    linear-gradient(#101010aa, transparent 52%);
 }
 h1 {
   font-size: clamp(2.75rem, 6.1vw, 6.25rem);
-  animation: rise 0.7s var(--ease-settle) backwards;
 }
 @media (max-width: 48rem) {
   .intro {
@@ -114,7 +113,7 @@ h1 {
     padding-block: 7rem 40svh;
   }
   .intro::before {
-    background: linear-gradient(#171711b8, #17171196 48%, #17171112 79%);
+    background: linear-gradient(#101010b8, #10101096 48%, #10101012 79%);
   }
   h1 {
     font-size: min(11.25vw, 4rem);

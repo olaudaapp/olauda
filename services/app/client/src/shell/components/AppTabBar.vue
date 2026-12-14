@@ -9,6 +9,13 @@ const ACTIONS_GAP = 8;
 const INLINE_ACTION_SIZE = 60;
 /** The page actions beside a bar collapsed into its icons: as tall as it, in px. */
 const ICONS_ACTION_SIZE = 48;
+/** The page actions beside a bar whose icons sit beside their labels: as tall as it, in px. */
+const ROW_ACTION_SIZE = 40;
+/**
+ * Tailwind's `sm`. From here on BaseTabs lays the bar's icons beside their
+ * labels in a bar low enough that it never collapses.
+ */
+const ROW_LAYOUT_QUERY = '(width >= 640px)';
 /** How far the page actions swing out on their way into the row, in px. */
 const ACTIONS_ARC = 10;
 /** Below 1, the swing peaks before halfway, where the bar gives most way. */
@@ -42,12 +49,10 @@ const LABELS_FADE: FadeWindow = { collapsing: 0.6, expanding: 0.9 };
 const CLICK_SUPPRESS_WINDOW = 400;
 
 const CAPTURE = { capture: true } as const;
-/** The bar gliding between the middle and the start of its row. */
-const SLIDE: SpringConfig = { response: 0.5, dampingRatio: 0.86 };
-/** Tenth of a pixel; the slide is measured in px. */
-const SLIDE_REST = 0.1;
 /** The bar springing back after a pill pulled it out: matched to BaseTabs' release spring. */
 const STRETCH: SpringConfig = { response: 0.36, dampingRatio: 0.82 };
+/** Tenth of a pixel; the stretch is measured in px. */
+const STRETCH_REST = 0.1;
 /** The most a pill pushed past the bar's ends pulls its glass out, in px. */
 const STRETCH_LIMIT = 8;
 /** Inset of the single-icon stand-in pill inside the collapsed toggle button, matching `p-1`. */
@@ -251,6 +256,7 @@ import {
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
+  useMediaQuery,
   usePreferredReducedMotion,
   useResizeObserver,
   useWindowScroll,
@@ -281,6 +287,7 @@ const route = useRoute();
 const router = useRouter();
 const isKeyboardOpen = useIsOnScreenKeyboardOpen();
 const reducedMotion = usePreferredReducedMotion();
+const isRowLayout = useMediaQuery(ROW_LAYOUT_QUERY);
 const { withGroup } = useGroupAction();
 const pageActions = usePageActionsHost();
 
@@ -339,9 +346,9 @@ const isBarLeaving = ref(false);
 // ─── Sharing a row ───────────────────────────────────────────────────────────
 
 /*
- * Where the bar has reached its widest and room is left beside it, the page
- * actions grow to its height and sit in its row for good: the bar on the
- * left, the actions on the right.
+ * The bar always stays in the middle. Where it has reached its widest and the
+ * room right of it still holds the page actions, they grow to its height and
+ * sit in its row for good, at the row's end.
  */
 const navRef = useTemplateRef<HTMLElement>('nav');
 const barRef = useTemplateRef<HTMLElement>('bar');
@@ -364,7 +371,10 @@ function measureRow() {
   if (iconsRef.value) iconsWidth.value = iconsRef.value.offsetWidth;
   const actions = pageActions.dockTarget.value;
   if (actions) {
-    actionsInlineWidth.value = actionsWidthAt(actions, INLINE_ACTION_SIZE);
+    actionsInlineWidth.value = actionsWidthAt(
+      actions,
+      isRowLayout.value ? ROW_ACTION_SIZE : INLINE_ACTION_SIZE,
+    );
     actionsBesideIconsWidth.value = actionsWidthAt(actions, ICONS_ACTION_SIZE);
   }
 }
@@ -373,8 +383,8 @@ const isInline = computed(
   () =>
     !!routeTab.value &&
     hasActions.value &&
-    rowWidth.value >=
-      barMaxWidth.value + ACTIONS_GAP + actionsInlineWidth.value,
+    (rowWidth.value - barMaxWidth.value) / 2 >=
+      ACTIONS_GAP + actionsInlineWidth.value,
 );
 
 /**
@@ -392,16 +402,17 @@ const keepsIcons = computed(
 );
 
 // Off the full bar's row, the actions match the collapsed bar, icons or single
-// button alike, and keep that size without a bar beside them.
+// button alike, and keep that size without a bar beside them. Beside a bar
+// laid out in a row, they match its height.
 watch(
-  isInline,
-  (inline) => {
-    pageActions.dockSize.value = inline ? 'xl' : 'lg';
+  [isInline, isRowLayout],
+  ([inline, row]) => {
+    pageActions.dockSize.value = row ? 'md' : inline ? 'xl' : 'lg';
   },
   { immediate: true },
 );
 useResizeObserver([navRef, barRef, pageActions.dockTarget], measureRow);
-watch([routeTab, hasActions], measureRow, { flush: 'post' });
+watch([routeTab, hasActions, isRowLayout], measureRow, { flush: 'post' });
 
 // ─── Collapsing ──────────────────────────────────────────────────────────────
 
@@ -433,6 +444,7 @@ const isCollapsed = computed(
     !!routeTab.value &&
     hasActions.value &&
     !isInline.value &&
+    !isRowLayout.value &&
     isScrolledIn.value &&
     !isOpenedByHand.value,
 );
@@ -570,8 +582,6 @@ const standInRef = useTemplateRef<HTMLElement>('standIn');
 // The morph lives outside Vue's reactivity, like BaseTabs' pill: it changes
 // every frame, and only touches a few style properties.
 const morph = new Spring(MORPH, MORPH_REST);
-/** How far the bar still sits from where its row puts it, in px. */
-const slide = new Spring(SLIDE, SLIDE_REST);
 if (isCollapsed.value) morph.jump(1);
 /**
  * The form the bar collapses into. It only follows `keepsIcons` while the bar
@@ -588,7 +598,7 @@ function adoptCollapsedForm() {
 }
 
 /** How far the bar gives way under a pill pushed past its ends, in px. */
-const stretch = new Spring(STRETCH, SLIDE_REST);
+const stretch = new Spring(STRETCH, STRETCH_REST);
 let stretchOffset = 0;
 let stretchReleasing = false;
 
@@ -1003,20 +1013,10 @@ function actionsArcAt(progress: number) {
   return ACTIONS_ARC * Math.sin(Math.PI * along);
 }
 
-function paintSlide(offset: number, clipShadows = true) {
-  const el = barRef.value;
-  if (!el) return;
-  if (offset === 0) el.style.removeProperty('translate');
-  else el.style.translate = `${px(offset)} 0`;
-  if (clipShadows) clipActionShadows();
-}
-
 function frame(now: number) {
   frameId = 0;
   const needsMorph = isMorphing || !morph.resting || stretchReleasing;
-  const needsSlide = !slide.resting;
   let moving = false;
-  let sliding = false;
 
   if (stretchReleasing) {
     [stretchOffset, stretchReleasing] = stretch.settle(now);
@@ -1031,14 +1031,9 @@ function frame(now: number) {
       settleCarriedAction();
       adoptCollapsedForm();
     }
+    clipActionShadows();
   }
-  if (needsSlide) {
-    let offset: number;
-    [offset, sliding] = slide.settle(now);
-    paintSlide(offset, false);
-  }
-  if (needsMorph || needsSlide) clipActionShadows();
-  if (moving || sliding || stretchReleasing) schedule();
+  if (moving || stretchReleasing) schedule();
 }
 
 function schedule() {
@@ -1084,39 +1079,6 @@ watch(
 watch(keepsIcons, adoptCollapsedForm);
 watch([shownTab, isInline, collapsesToIcons], measure, { flush: 'post' });
 
-// Joining the page actions' row moves the bar from the middle to the start,
-// and back on leaving it. It glides over from wherever it was, keeping the
-// speed of a glide still under way.
-watch(
-  isInline,
-  async () => {
-    const el = barRef.value;
-    if (!el) return;
-    const before = el.getBoundingClientRect().left;
-    const [offset, velocity] = slide.sample(performance.now());
-
-    await nextTick();
-    if (barRef.value !== el) return;
-    if (reducedMotion.value === 'reduce') {
-      slide.jump(0);
-      paintSlide(0);
-      return;
-    }
-    // Still drawn at `offset`, so the new place in the row is `after - offset`.
-    const after = el.getBoundingClientRect().left;
-    const delta = before - after + offset;
-    if (Math.abs(delta) < SLIDE_REST && velocity === 0) {
-      slide.jump(0);
-      paintSlide(0);
-      return;
-    }
-    const now = performance.now();
-    slide.launch(delta, velocity, 0, now);
-    paintSlide(delta);
-    schedule();
-  },
-  { flush: 'pre' },
-);
 useResizeObserver([dockRef, computed(() => elementOf(tabsRef.value))], measure);
 // A page's actions arrive without resizing anything, but still need placing.
 watch(hasActions, () => paint(progressNow()), { flush: 'post' });
@@ -1313,8 +1275,9 @@ useTabBarHeight(navRef);
       ref="dock"
       class="relative flex w-full"
       :class="[
-        isInline ? 'justify-start' : 'max-w-md justify-center',
-        { 'min-h-12': hasActions },
+        'justify-center',
+        { 'max-w-md': !isInline },
+        { 'min-h-12 sm:min-h-10': hasActions },
       ]"
     >
       <Transition

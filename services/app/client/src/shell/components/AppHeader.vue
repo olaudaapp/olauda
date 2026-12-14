@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppLogo from './AppLogo.vue';
-import { ref, computed } from 'vue';
-import { onClickOutside, useWindowScroll } from '@vueuse/core';
+import { ref, computed, watchEffect } from 'vue';
+import { onClickOutside, useCssVar, useWindowScroll } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -34,6 +34,7 @@ import {
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { useSplitDetailScroll } from '@/common/composables/useSplitDetailScroll';
 
 defineProps<{
   /** Shown in place of the group's name, or of the brand outside a group. */
@@ -51,7 +52,8 @@ const hasSidebar = useIsSidebarViewport();
 const searchModal = useSearchModal();
 const pageActions = usePageActionsHost();
 const { y: scrollY } = useWindowScroll();
-const isScrolled = computed(() => scrollY.value > 0);
+const { isDetailScrolled } = useSplitDetailScroll();
+const isScrolled = computed(() => scrollY.value > 0 || isDetailScrolled.value);
 const route = useRoute();
 const isPhone = useIsPhoneViewport();
 const pageHasHeaderBackdrop = computed(
@@ -62,6 +64,15 @@ const pageHasHeaderBackdrop = computed(
 const showsFade = computed(
   () => isScrolled.value && !pageHasHeaderBackdrop.value,
 );
+// A page's fade continues the header's where the header is see-through, so it
+// reaches up under it; under the opaque header it would only show its weakest
+// part at the header's edge.
+const headerFadeOverlap = useCssVar('--header-fade-overlap');
+watchEffect(() => {
+  headerFadeOverlap.value = pageHasHeaderBackdrop.value
+    ? '0px'
+    : 'var(--header-height)';
+});
 
 const {
   groupName,
@@ -163,7 +174,10 @@ defineExpose({ groupButton: groupButtonRef });
          transparent header at load could keep that blur. -->
     <BaseScrollFade v-show="showsFade" class="inset-0 -bottom-4" />
 
-    <div class="relative h-full w-full flex items-center gap-2 px-4 max-w-325">
+    <div
+      class="relative h-full w-full flex items-center gap-2 px-4"
+      :class="{ 'max-w-325': !route.meta.edgeToEdge }"
+    >
       <div
         v-if="overlay"
         class="flex items-center gap-2 min-w-0 transition-opacity"

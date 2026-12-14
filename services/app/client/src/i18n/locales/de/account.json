@@ -100,7 +100,7 @@
       "title": "Passkey entfernen?",
       "description": "Du kannst dich dann nicht mehr mit „{name}“ anmelden. Danach kannst du ihn auch von deinem Gerät oder aus deinem Passwortmanager löschen."
     },
-    "count": "Keine | 1 Passkey | {count} Passkeys"
+    "count": "Einrichten | {count} | {count}"
   },
   "two_factor": {
     "title": "Zwei-Faktor-Authentifizierung",
@@ -137,7 +137,7 @@
       "title": "{name} trennen?",
       "description": "{name} verliert sofort den Zugriff auf deine Gruppen. Du kannst ihn später wieder verbinden."
     },
-    "count": "Keine | 1 verbunden | {count} verbunden"
+    "count": "Keine | {count} | {count}"
   },
   "sessions": {
     "title": "Wo du angemeldet bist",
@@ -155,7 +155,7 @@
       "title": "Alle anderen Geräte abmelden?",
       "description": "Dieses Gerät bleibt angemeldet."
     },
-    "count": "Keine | 1 Gerät | {count} Geräte",
+    "count": "Keine | {count} | {count}",
     "other_devices": "Andere Geräte"
   },
   "data_export": {

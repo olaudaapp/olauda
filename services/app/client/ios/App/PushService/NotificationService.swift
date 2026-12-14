@@ -5,6 +5,7 @@ final class NotificationService: UNNotificationServiceExtension {
     private struct Alert: Decodable {
         let title: String
         let body: String
+        let target: [String: String]?
     }
 
     override func didReceive(_ request: UNNotificationRequest,
@@ -21,6 +22,11 @@ final class NotificationService: UNNotificationServiceExtension {
         }
         content.title = alert.title
         content.body = alert.body
+        // Where a tap leads (EncryptedPushPlugin.openTarget); the ciphertext is dropped.
+        content.userInfo = [:]
+        if let target = alert.target {
+            content.userInfo["target"] = target
+        }
         contentHandler(content)
     }
 }

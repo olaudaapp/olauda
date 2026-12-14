@@ -384,8 +384,11 @@ App Link. Either way Android checks the build's signature against
 ### iOS
 
 Xcode signs in the cloud with an App Store Connect API key: it registers the
-app ids, creates the provisioning profiles and certificates itself, so
-nothing of it lives in the repository and no Mac is needed.
+app ids and creates the provisioning profiles itself, and the store builds
+are signed with the cloud-managed distribution certificate. Only archiving
+needs a development certificate of our own, kept in the secrets: without
+one, every run would issue a new one until Apple refuses any more. No Mac is
+needed.
 
 1. In the Apple Developer account, Certificates, Identifiers & Profiles →
    Identifiers, register `com.olauda.app` and `com.olauda.app.debug` as App
@@ -401,7 +404,28 @@ nothing of it lives in the repository and no Mac is needed.
    `.p8` file), `APP_STORE_CONNECT_API_KEY_ID`,
    `APP_STORE_CONNECT_API_ISSUER_ID`; the variable `APPLE_TEAM_ID`
    (Membership details in the developer account).
-5. In TestFlight, add the developers as internal testers of both apps. They
+5. The development certificate, made with `openssl` and renewed yearly,
+   before it expires (Certificates shows the date):
+
+   ```bash
+   openssl genrsa -out ci-development.key 2048
+   openssl req -new -key ci-development.key -out ci-development.csr -subj "/CN=Olauda CI/C=DE"
+   ```
+
+   Certificates → + → Apple Development, upload `ci-development.csr`,
+   download `development.cer`, then:
+
+   ```bash
+   openssl x509 -inform DER -in development.cer -out ci-development.pem
+   openssl pkcs12 -export -legacy -inkey ci-development.key -in ci-development.pem -out ci-development.p12
+   base64 -w0 ci-development.p12   # the value of APPLE_DEVELOPMENT_CERTIFICATE_P12_BASE64
+   ```
+
+   Repository secrets: `APPLE_DEVELOPMENT_CERTIFICATE_P12_BASE64` and
+   `APPLE_DEVELOPMENT_CERTIFICATE_PASSWORD` (the export password, a random
+   one such as `openssl rand -base64 24`). Delete the local files afterwards,
+   and revoke the old certificate once a run has used the new one.
+6. In TestFlight, add the developers as internal testers of both apps. They
    install the TestFlight app and get every build. Internal builds need no
    review and stay installable for 90 days.
 

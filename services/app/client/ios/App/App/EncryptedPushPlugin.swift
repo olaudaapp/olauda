@@ -14,12 +14,29 @@ public class EncryptedPushPlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandl
     ]
 
     static weak var current: EncryptedPushPlugin?
+    /// A tap that launched the app before this plugin loaded.
+    private static var launchResponse: UNNotificationResponse?
     private var pending: CAPPluginCall?
     private var lastToken: String?
+    private var lastOpened: String?
 
     public override func load() {
         Self.current = self
         bridge?.notificationRouter.pushNotificationHandler = self
+        if let response = Self.launchResponse {
+            Self.launchResponse = nil
+            openTarget(of: response)
+        }
+    }
+
+    /// A cold start hands the tap to the scene, which may connect before the
+    /// notification center's delegate exists.
+    static func launched(by response: UNNotificationResponse) {
+        if let plugin = current {
+            plugin.openTarget(of: response)
+        } else {
+            launchResponse = response
+        }
     }
 
     @objc func token(_ call: CAPPluginCall) {
@@ -75,5 +92,20 @@ public class EncryptedPushPlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandl
         [.banner, .list, .sound]
     }
 
-    public func didReceive(response: UNNotificationResponse) {}
+    public func didReceive(response: UNNotificationResponse) {
+        openTarget(of: response)
+    }
+
+    /// Retained until the web app listens, which on a cold start comes later.
+    /// Both the scene and the delegate may report the same launching tap.
+    private func openTarget(of response: UNNotificationResponse) {
+        let request = response.notification.request
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+              request.identifier != lastOpened,
+              let target = request.content.userInfo["target"] as? [String: String] else {
+            return
+        }
+        lastOpened = request.identifier
+        notifyListeners("opened", data: target, retainUntilConsumed: true)
+    }
 }

@@ -100,7 +100,7 @@
       "title": "Retirer la clé d’accès ?",
       "description": "Tu ne peux plus te connecter avec « {name} ». Ensuite, tu peux aussi la supprimer de ton appareil ou de ton gestionnaire de mots de passe."
     },
-    "count": "Aucune | 1 clé d’accès | {count} clés d’accès"
+    "count": "Configurer | {count} | {count}"
   },
   "two_factor": {
     "title": "Authentification à deux facteurs",
@@ -137,7 +137,7 @@
       "title": "Déconnecter {name} ?",
       "description": "{name} perd immédiatement l’accès à tes groupes. Tu peux le reconnecter plus tard."
     },
-    "count": "Aucun | 1 connecté | {count} connectés"
+    "count": "Aucun | {count} | {count}"
   },
   "sessions": {
     "title": "Où tu es connecté",
@@ -155,7 +155,7 @@
       "title": "Déconnecter tous les autres appareils ?",
       "description": "Cet appareil reste connecté."
     },
-    "count": "Aucun | 1 appareil | {count} appareils",
+    "count": "Aucun | {count} | {count}",
     "other_devices": "Autres appareils"
   },
   "data_export": {

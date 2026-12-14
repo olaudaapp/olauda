@@ -21,7 +21,8 @@ export interface NavItem {
  * `segmented` is an inline control that fills its row, scrolling once its
  * labels no longer fit. `tab-bar` is an app's bottom navigation: tabs that
  * share the width equally, as far as their labels allow, with a large icon
- * over a small label.
+ * over a small label; from `sm` on, a smaller icon sits beside its label in
+ * a 40px row.
  */
 export type TabsVariant = 'segmented' | 'tab-bar';
 
@@ -305,12 +306,12 @@ const structure = computed(() => props.items.map((item) => item.id).join('\n'));
 /** Shared by the tabs and their copies inside the pill, which must lay out identically. */
 const tabClass = computed(() =>
   isTabBar.value
-    ? 'flex grow basis-0 items-center justify-center whitespace-nowrap px-[min(var(--tab-padding),var(--tab-slack,var(--tab-padding)))] py-1.5 text-2xs font-medium'
+    ? 'flex grow basis-0 items-center justify-center whitespace-nowrap px-[min(var(--tab-padding),var(--tab-slack,var(--tab-padding)))] py-1.5 text-2xs font-medium sm:py-1 sm:text-xs'
     : 'flex min-h-9 min-w-9 shrink-0 grow items-center justify-center whitespace-nowrap px-3.5 py-2 text-sm/4 font-medium first:pl-5 last:pr-5',
 );
 const contentClass = computed(() =>
   isTabBar.value
-    ? 'flex flex-col items-center gap-0.5'
+    ? 'flex flex-col items-center gap-0.5 sm:flex-row sm:gap-1.5'
     : 'flex items-center gap-2',
 );
 const contentShifts = ref<number[]>([]);
@@ -1089,7 +1090,7 @@ onBeforeUnmount(() => {
       class="relative isolate flex max-w-full overflow-x-auto overflow-y-hidden rounded-full border scrollbar-hide select-none [-webkit-touch-callout:none] has-focus-visible:ring-2 has-focus-visible:ring-focus"
       :class="[
         isTabBar
-          ? 'border-transparent p-1'
+          ? 'border-transparent p-1 sm:h-10'
           : 'border-ghost-border bg-surface shadow-input',
         'w-full',
         isDragging && 'cursor-grabbing **:cursor-grabbing',
@@ -1130,6 +1131,7 @@ onBeforeUnmount(() => {
                 :is="tabIcon(item.icon)"
                 v-if="item.icon"
                 class="shrink-0"
+                :class="isTabBar && 'sm:size-5'"
                 :size="isTabBar ? 24 : 20"
                 :stroke-width="1.8"
                 aria-hidden="true"

@@ -183,8 +183,8 @@ export default defineNuxtConfig({
             'Share your class schedule, homework, and notes in Olauda, a free school planner without ads.',
         },
         { name: 'twitter:image', content: 'https://olauda.com/og-image.png' },
-        { name: 'theme-color', content: '#faf9f6', media: '(prefers-color-scheme: light)' },
-        { name: 'theme-color', content: '#141513', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#ffffff', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#101010', media: '(prefers-color-scheme: dark)' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         {
