@@ -5,6 +5,7 @@ import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGe
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { isSameHolidayRegion } from '@/modules/groups/utils/holidayRegions';
 import GroupHolidayRegionPicker from './GroupHolidayRegionPicker.vue';
+import GroupHolidaySource from './GroupHolidaySource.vue';
 import type { HolidayRegion } from '@/modules/groups/types';
 
 const { t } = useI18n();
@@ -45,5 +46,7 @@ async function pickHolidayRegion(region: HolidayRegion | null) {
       :disabled="!canEditConfiguration || savingHolidayRegion"
       @update:model-value="pickHolidayRegion"
     />
+
+    <GroupHolidaySource />
   </div>
 </template>

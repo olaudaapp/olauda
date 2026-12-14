@@ -78,6 +78,7 @@
       "description": "El grupo muestra sus iniciales en su lugar."
     }
   },
+  "holiday_source": "Los feriados y las vacaciones provienen de {source}, que los recopila de publicaciones oficiales. Olauda no representa a ningún gobierno ni autoridad educativa.",
   "join": {
     "title": "Unirse al grupo",
     "description": "Te invitaron a unirte a este grupo.",
