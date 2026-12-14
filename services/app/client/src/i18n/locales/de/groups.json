@@ -78,6 +78,7 @@
       "description": "Die Gruppe zeigt dann ihre Initialen."
     }
   },
+  "holiday_source": "Feiertage und Ferien stammen von {source}, das sie aus offiziellen Veröffentlichungen zusammenstellt. Olauda vertritt keine Regierung und keine Schulbehörde.",
   "join": {
     "title": "Gruppe beitreten",
     "description": "Du wurdest eingeladen, dieser Gruppe beizutreten.",
