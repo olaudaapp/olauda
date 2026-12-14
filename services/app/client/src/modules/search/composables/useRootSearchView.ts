@@ -47,6 +47,7 @@ import {
   NotebookText,
   NotebookPen,
 } from '@lucide/vue';
+import type { GroupCreateAction } from '@/modules/groups/composables/useGroupCreateActions';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
 import { useLogout } from '@/modules/auth/composables/useLogout';
@@ -184,6 +185,8 @@ const settingsPageParams = ({
  */
 export function useRootSearchView(
   searching: Readonly<Ref<boolean>>,
+  launching: Readonly<Ref<boolean>>,
+  createActions: ComputedRef<GroupCreateAction[]>,
 ): ComputedRef<SearchView> {
   const { t } = useI18n();
   const router = useRouter();
@@ -427,6 +430,8 @@ export function useRootSearchView(
 
   const actions = computed<Command[]>(() => {
     const groupId = activeGroupId.value;
+    const choices = launching.value ? createActions.value : [];
+    const single = choices.length === 1 ? choices[0] : undefined;
 
     return [
       {
@@ -441,6 +446,14 @@ export function useRootSearchView(
         searchOnly: true,
       },
       {
+        id: 'add',
+        kind: 'action',
+        label: t('common.actions.add'),
+        icon: Plus,
+        ...(single ? { run: single.run } : { opens: 'add' as const }),
+        available: choices.length > 0,
+      },
+      {
         id: 'create-entry',
         label: t('tasks.actions.create'),
         description: t('search.descriptions.create_task'),
@@ -448,7 +461,7 @@ export function useRootSearchView(
         icon: SquarePen,
         shortcut: ['alt', 'n'],
         run: () => withGroup((id) => taskFormModal.openNew(id), 'create_items'),
-        available: canStartAction('create_items'),
+        available: !launching.value && canStartAction('create_items'),
       },
       {
         id: 'create-note',
@@ -458,7 +471,7 @@ export function useRootSearchView(
         icon: NotebookPen,
         shortcut: ['alt', 'm'],
         run: () => withGroup((id) => noteFormModal.openNew(id), 'create_notes'),
-        available: canStartAction('create_notes'),
+        available: !launching.value && canStartAction('create_notes'),
       },
       {
         id: 'create-announcement',
@@ -579,6 +592,7 @@ export function useRootSearchView(
     title: t('search.palette.title'),
     placeholder: t('search.palette.placeholder'),
     resultsTitle: t('search.palette.results'),
+    loading: content.loading.value,
     sections: [
       {
         title: t('search.palette.pages'),
@@ -588,7 +602,7 @@ export function useRootSearchView(
         title: t('search.palette.actions'),
         items: actions.value.filter(isAvailable),
       },
-      { items: content.value },
+      { items: searching.value ? content.items.value : [] },
     ],
   }));
 }

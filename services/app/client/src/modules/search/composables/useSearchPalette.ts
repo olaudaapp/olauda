@@ -1,17 +1,19 @@
 import { computed, ref, watch } from 'vue';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
 import { visibleSections } from '@/modules/search/utils/sections';
+import { useGroupCreateActions } from '@/modules/groups/composables/useGroupCreateActions';
+import { useTouchSearch } from './useTouchSearch';
 import { useActiveItem } from './useActiveItem';
 import { useRootSearchView } from './useRootSearchView';
 import { usePickerSearchViews } from './usePickerSearchViews';
-import type { SearchItem, SearchMode } from '@/modules/search/types';
+import type { SearchItem } from '@/modules/search/types';
 
 /**
  * The search's state: the open view, the query filtering it and the item the
  * keyboard points at. Picking an item closes the search through `close`,
  * unless it opens another view.
  */
-export function useSearchPalette(close: () => void) {
+export function useSearchPalette(close: () => void, pageSize: () => number) {
   const searchModal = useSearchModal();
 
   const query = ref('');
@@ -21,31 +23,36 @@ export function useSearchPalette(close: () => void) {
     () => !isNested.value && !!query.value.trim(),
   );
 
+  const touch = useTouchSearch();
+  const launching = computed(
+    () => !touch.value && !isNested.value && !searchesContent.value,
+  );
+  const createActions = useGroupCreateActions();
   const views = {
-    default: useRootSearchView(searchesContent),
-    ...usePickerSearchViews(),
+    default: useRootSearchView(searchesContent, launching, createActions),
+    ...usePickerSearchViews(createActions),
   };
   const view = computed(() => views[mode.value].value);
   const sections = computed(() => visibleSections(view.value, query.value));
   const items = computed(() => sections.value.flatMap(({ items }) => items));
 
-  const { activeItem, moveActive, setActive } = useActiveItem(items);
+  const { activeItem, keyboard, resetActive, moveActive, setActive } =
+    useActiveItem(items, launching);
 
-  watch(mode, () => {
-    query.value = '';
+  let rootQuery = '';
+  watch(mode, (next, previous) => {
+    if (previous === 'default') rootQuery = query.value;
+    query.value = next === 'default' ? rootQuery : '';
   });
-
-  function openView(next: SearchMode) {
-    searchModal.mode = next;
-  }
+  watch([query, mode], resetActive);
 
   function back() {
-    openView('default');
+    searchModal.mode = 'default';
   }
 
   function select(item: SearchItem) {
     if ('opens' in item) {
-      openView(item.opens);
+      searchModal.mode = item.opens;
       return;
     }
     close();
@@ -56,11 +63,33 @@ export function useSearchPalette(close: () => void) {
     if (event.isComposing) return;
 
     switch (event.key) {
+      case 'ArrowLeft':
+      case 'ArrowRight':
+        if (
+          !launching.value ||
+          query.value ||
+          event.shiftKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey
+        )
+          return;
+        moveActive(event.key === 'ArrowLeft' ? -1 : 1, true);
+        break;
       case 'ArrowDown':
-        moveActive(1);
+        moveActive(1, true);
         break;
       case 'ArrowUp':
-        moveActive(-1);
+        moveActive(-1, true);
+        break;
+      case 'PageDown':
+      case 'PageUp':
+        moveActive(event.key === 'PageDown' ? pageSize() : -pageSize());
+        break;
+      case 'Home':
+      case 'End':
+        if (!(event.ctrlKey || event.metaKey) || event.shiftKey) return;
+        moveActive(event.key === 'Home' ? -Infinity : Infinity);
         break;
       case 'Enter':
         if (activeItem.value) select(activeItem.value);
@@ -77,10 +106,13 @@ export function useSearchPalette(close: () => void) {
 
   return {
     query,
+    touch,
+    launching,
     view,
     isNested,
     sections,
     activeItem,
+    keyboard,
     setActive,
     select,
     back,
