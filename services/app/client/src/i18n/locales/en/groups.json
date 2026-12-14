@@ -78,6 +78,7 @@
       "description": "The group shows its initials instead."
     }
   },
+  "holiday_source": "Holidays come from {source}, which compiles them from official publications. Olauda doesn’t represent any government or school authority.",
   "join": {
     "title": "Join Group",
     "description": "You’re invited to join this group.",

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import GroupHolidaySource from '@/modules/groups/components/GroupHolidaySource.vue';
+
 defineProps<{
   /** A column, or on a phone the whole width, times included. */
   gridColumn: string;
@@ -17,5 +19,6 @@ defineProps<{
       {{ name }}
     </span>
     <span class="text-sm text-on-ghost-muted">{{ detail }}</span>
+    <GroupHolidaySource class="mt-6 max-w-80 text-balance" />
   </div>
 </template>
