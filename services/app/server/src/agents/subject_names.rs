@@ -47,7 +47,7 @@ impl BuiltInSubject {
 
 /// The built-in subjects: key, German, English, Spanish, French, Turkish.
 /// A copy of the app's `courses.subjects`, held to it by the test below.
-const BUILT_IN_SUBJECTS: [BuiltInSubject; 23] = [
+const BUILT_IN_SUBJECTS: [BuiltInSubject; 29] = [
     BuiltInSubject::new("art", "Kunst", "Art", "Arte", "Arts plastiques", "Sanat"),
     BuiltInSubject::new(
         "biology",
@@ -175,6 +175,40 @@ const BUILT_IN_SUBJECTS: [BuiltInSubject; 23] = [
     BuiltInSubject::new(
         "elective", "WPU", "Elective", "Electivo", "Option", "Seçmeli",
     ),
+    BuiltInSubject::new(
+        "italian",
+        "Italienisch",
+        "Italian",
+        "Italiano",
+        "Italien",
+        "İtalyanca",
+    ),
+    BuiltInSubject::new("russian", "Russisch", "Russian", "Ruso", "Russe", "Rusça"),
+    BuiltInSubject::new(
+        "science",
+        "NaWi",
+        "Science",
+        "Ciencias naturales",
+        "Sciences",
+        "Fen bilimleri",
+    ),
+    BuiltInSubject::new(
+        "social_studies",
+        "GeWi",
+        "Social Studies",
+        "Ciencias sociales",
+        "Sciences sociales",
+        "Sosyal bilgiler",
+    ),
+    BuiltInSubject::new(
+        "spanish",
+        "Spanisch",
+        "Spanish",
+        "Español",
+        "Espagnol",
+        "İspanyolca",
+    ),
+    BuiltInSubject::new("turkish", "Türkisch", "Turkish", "Turco", "Turc", "Türkçe"),
 ];
 
 /// Turkish `İ` lowercases to `i\u{0307}` in locale-independent Unicode, and

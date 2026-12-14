@@ -92,7 +92,7 @@ async function changeDaltonEnabled(enabled: boolean) {
   if (!ok) daltonInput.value = activeGroupDaltonEnabled.value;
 }
 
-const newSubjectNamePicker = useSubjectNamePicker();
+const newSubjectNamePicker = useSubjectNamePicker(activeGroupType);
 const newSubjectCategory = ref(defaultSubjectCategory(activeGroupType.value));
 const newSubjectIsDalton = ref(false);
 const showCreateModal = ref(false);
@@ -112,7 +112,7 @@ const subject = computed(() => {
   return subjects.value.find((s) => s.id === subTabId.value) || null;
 });
 
-const subjectNamePicker = useSubjectNamePicker();
+const subjectNamePicker = useSubjectNamePicker(activeGroupType);
 const subjectCategoryInput = ref(defaultSubjectCategory(activeGroupType.value));
 const subjectIsDaltonInput = ref(false);
 

@@ -13,6 +13,7 @@
     "geography": "Coğrafya",
     "german": "Almanca",
     "history": "Tarih",
+    "italian": "İtalyanca",
     "latin": "Latince",
     "math": "Matematik",
     "music": "Müzik",
@@ -21,8 +22,13 @@
     "physics": "Fizik",
     "politics": "Siyaset",
     "religion": "Din kültürü",
+    "russian": "Rusça",
+    "science": "Fen bilimleri",
+    "social_studies": "Sosyal bilgiler",
+    "spanish": "İspanyolca",
     "theater": "Tiyatro",
-    "elective": "Seçmeli"
+    "elective": "Seçmeli",
+    "turkish": "Türkçe"
   },
   "teacher_titles": {
     "mr": "Bay",
