@@ -39,7 +39,7 @@ useSeoMetaWithI18n({
       </section>
     </div>
     <img
-      class="max-h-[88svh] w-full object-cover md:sticky md:top-10"
+      class="max-h-[88svh] w-full object-cover"
       src="/images/campus-mobile.webp"
       alt=""
       width="960"

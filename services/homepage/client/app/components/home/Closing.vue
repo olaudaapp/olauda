@@ -6,7 +6,7 @@ const app = useAppLinks();
 
 <template>
   <section class="inverse bg-stage-ink">
-    <div class="page reveal grid items-center gap-8 py-20 md:grid-cols-2 md:gap-[7%] md:py-28">
+    <div class="page grid items-center gap-8 py-20 md:grid-cols-2 md:gap-[7%] md:py-28">
       <h2 class="text-display">
         {{ t('home.closing.title') }}
       </h2>

@@ -76,7 +76,6 @@
   "features": {
     "title": "Tous tes cours\nau même endroit.",
     "lede": "Consulte ton prochain cours, vérifie les devoirs à rendre et retrouve tes notes pour réviser.",
-    "index_label": "Parcourir les fonctionnalités",
     "chapters": {
       "home": {
         "title": "Ton prochain cours et tes devoirs à rendre",
