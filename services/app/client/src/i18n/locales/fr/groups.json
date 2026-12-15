@@ -78,7 +78,7 @@
       "description": "Le groupe affiche ses initiales à la place."
     }
   },
-  "holiday_source": "Les jours fériés et les vacances proviennent de {source}, qui les compile à partir de publications officielles. Olauda ne représente aucun gouvernement ni aucune autorité scolaire.",
+  "holiday_source": "Les jours fériés et les vacances proviennent d’{source}, qui les compile à partir de publications officielles. Olauda ne représente aucun gouvernement ni aucune autorité scolaire.",
   "join": {
     "title": "Rejoindre le groupe",
     "description": "Tu es invité à rejoindre ce groupe.",
