@@ -76,7 +76,6 @@
   "features": {
     "title": "Todos tus cursos\nen un solo lugar.",
     "lede": "Consulta tu próxima clase, revisa tus entregas y encuentra los apuntes que necesitas para un examen.",
-    "index_label": "Explorar funciones",
     "chapters": {
       "home": {
         "title": "Tu próxima clase y tus entregas",
