@@ -312,6 +312,14 @@ talks only to the AS, through the typed client of `src/api/schema.d.ts`,
 generated from `services/auth/server/openapi.json`. The app's `/login` and `/register`
 routes only leave for it.
 
+Its sign-in and sign-up pages exist only for an authorization request. Opened
+without one, from a bookmark or by typing the address, they send the browser to
+the app's `/login` or `/register` (OpenID Connect's login initiated by a third
+party), which starts a request at `/authorize`. The AS then answers a browser
+it knows at once and shows any other the page again, now for the request. So
+whether the browser is signed in stays the AS's decision, the auth client
+never learns it, and no one signs in or up beside the session the app holds.
+
 ## Sessions and the API
 
 Every session that starts or ends at the AS (a sign-in, a sign-out, a
