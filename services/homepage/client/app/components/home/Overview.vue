@@ -15,7 +15,7 @@ const selected = ref<Topic | null>(topics[0].id);
 
 <template>
   <section class="page grid items-center gap-10 py-section md:grid-cols-2 md:gap-[7%]">
-    <div class="reveal">
+    <div>
       <h2 class="text-display">
         {{ t('home.overview.title') }}
       </h2>
@@ -53,7 +53,7 @@ const selected = ref<Topic | null>(topics[0].id);
       </NuxtLink>
     </div>
     <div
-      class="reveal relative aspect-[4/3] overflow-hidden bg-surface-raised md:aspect-auto md:h-full md:max-h-[48rem] md:min-h-[min(40vw,44rem)]"
+      class="relative aspect-[4/3] overflow-hidden bg-surface-raised md:aspect-auto md:h-full md:max-h-[48rem] md:min-h-[min(40vw,44rem)]"
     >
       <img
         v-for="{ id, photo } in topics"
