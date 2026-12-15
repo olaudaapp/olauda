@@ -1,37 +1,25 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { Check, ChevronRight } from '@lucide/vue';
 import type { SearchItem } from '@/modules/search/types';
 
-const props = defineProps<{
+defineProps<{
   item: SearchItem;
   active: boolean;
-  /** Lists for touch drop the hover highlight and rule off their items instead. */
-  touch: boolean;
   /** Draws a rule above, inset to where the label starts, like BaseList. */
   separated: boolean;
 }>();
-
-const stateClasses = computed(() => {
-  if (props.touch) {
-    return [
-      'active:bg-ghost-hover',
-      props.separated &&
-        'before:absolute before:top-0 before:left-15 before:right-4 before:border-t before:border-ghost-border',
-    ];
-  }
-  return props.active
-    ? 'bg-ghost-hover'
-    : 'hover:bg-surface-highlight active:bg-surface-highlight';
-});
 </script>
 
 <template>
   <div
     role="option"
     :aria-selected="active"
-    class="relative flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-hover press:scale-99"
-    :class="stateClasses"
+    class="relative flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-hover active:bg-ghost-hover press:scale-99"
+    :class="{
+      'before:absolute before:top-0 before:left-15 before:right-4 before:border-t before:border-ghost-border':
+        separated,
+      'bg-ghost-hover': active,
+    }"
   >
     <span
       v-if="item.icon || item.avatar"
@@ -66,10 +54,5 @@ const stateClasses = computed(() => {
     <template v-if="item.kind === 'option'">
       <Check v-if="item.checked" :size="16" class="shrink-0 text-on-ghost" />
     </template>
-    <BaseKbdGroup
-      v-else-if="active && item.shortcut"
-      :keys="item.shortcut"
-      class="shrink-0"
-    />
   </div>
 </template>

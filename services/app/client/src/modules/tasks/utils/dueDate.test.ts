@@ -54,6 +54,15 @@ describe('formatDueDate', () => {
     );
   });
 
+  it('keeps German abbreviations and English names separate for the same zone', () => {
+    expect(formatDueDate(dueDate, 'de-DE', 'short', 'Europe/Berlin', now)).toBe(
+      'Mo. 12. Okt.',
+    );
+    expect(formatDueDate(dueDate, 'en', 'short', 'Europe/Berlin', now)).toBe(
+      'Mon, Oct 12',
+    );
+  });
+
   it('names distant dates in the group’s time zone too', () => {
     const distantNow = new Date('2025-01-01T12:00:00Z');
     expect(

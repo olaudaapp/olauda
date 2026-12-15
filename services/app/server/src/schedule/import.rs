@@ -846,11 +846,13 @@ fn build_prompt(
          `french` (Französisch/F), `geography` (Erdkunde/EK/Geo), `german` (Deutsch/D), `history` (Geschichte/Ge), \
          `latin` (Latein/L), `math` (Mathe/Mathematik/M), `music` (Musik/Mu), `pe` (Sport/Sp), \
          `philosophy` (Philosophie/Pl), `physics` (Physik/Ph), `politics` (Politik/Pw/PoWi), \
-         `religion` (Religion/Rel/KR/ER), `theater` (Theater/DS), `elective` (WPU/WP)."
+         `religion` (Religion/Rel/KR/ER), `theater` (Theater/DS), `elective` (WPU/WP), \
+         `spanish` (Spanisch/S/Spa), `italian` (Italienisch/Ita), `russian` (Russisch/R/Ru), `turkish` (Türkisch/Tü), \
+         `science` (Naturwissenschaften/NaWi, grades 5–6), `social_studies` (Gesellschaftswissenschaften/GeWi, grades 5–6)."
     );
     let _ = writeln!(
         out,
-        "- CUSTOM SUBJECTS: If a subject is NOT one of the 22 built-in keys above (e.g. Spanisch, Sozialwissenschaften, Pädagogik, Psychologie, Wirtschaft, Technik, Niederländisch, Literatur, Projektkurs), set `name` to the clean, full, properly capitalized subject name in the timetable's language — expand cryptic abbreviations where clear (e.g. 'Spa' -> 'Spanisch', 'SW'/'Sowi' -> 'Sozialwissenschaften', 'Pä'/'EW' -> 'Pädagogik', 'Psy' -> 'Psychologie')."
+        "- CUSTOM SUBJECTS: If a subject is NOT one of the 28 built-in keys above (e.g. Sozialwissenschaften, Pädagogik, Psychologie, Wirtschaft, Technik, Niederländisch, Literatur, Projektkurs), set `name` to the clean, full, properly capitalized subject name in the timetable's language — expand cryptic abbreviations where clear (e.g. 'SW'/'Sowi' -> 'Sozialwissenschaften', 'Pä'/'EW' -> 'Pädagogik', 'Psy' -> 'Psychologie')."
     );
 
     match group_type {
@@ -1424,6 +1426,12 @@ fn canonical_subject_keys(token: &str) -> &'static [&'static str] {
         "ds" | "dg" | "theater" | "darstellendesspiel" => &["theater"],
         "kl" | "klst" | "klassenstunde" | "klassenlehrerstunde" | "homeroom" => &["homeroom"],
         "wpu" | "wp" | "wahlpflicht" | "wahlpflichtunterricht" => &["elective"],
+        "s" | "spa" | "span" | "spanisch" => &["spanish"],
+        "ita" | "ital" | "italienisch" => &["italian"],
+        "ru" | "rus" | "russ" | "russisch" => &["russian"],
+        "tü" | "tue" | "tür" | "türk" | "türkisch" | "tuerkisch" => &["turkish"],
+        "nw" | "nawi" | "naturwissenschaften" => &["science"],
+        "gw" | "gewi" | "gesellschaftswissenschaften" => &["social_studies"],
         _ => &[],
     }
 }

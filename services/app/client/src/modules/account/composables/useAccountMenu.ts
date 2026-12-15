@@ -94,6 +94,7 @@ export function useAccountMenu(
     if (!open.value) return;
     const target = e.target as Node;
     if (refs.root.value?.contains(target)) return;
+    if (refs.popupInner.value?.contains(target)) return;
     if (isMobile.value) return;
     cancel();
   });

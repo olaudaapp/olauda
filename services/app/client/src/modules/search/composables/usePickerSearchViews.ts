@@ -1,6 +1,7 @@
 import { computed, type Component, type ComputedRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Filter, Languages, LayoutGrid, Moon, Sun, SunMoon } from '@lucide/vue';
+import type { GroupCreateAction } from '@/modules/groups/composables/useGroupCreateActions';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { usePersonalization } from '@/modules/courses/composables/usePersonalization';
 import { useOpenGroup } from '@/modules/groups/composables/useOpenGroup';
@@ -46,17 +47,31 @@ function choiceView({
   };
 }
 
-/** The views the full list's items open: one to pick a group or a setting from. */
-export function usePickerSearchViews(): Record<
-  Exclude<SearchMode, 'default'>,
-  ComputedRef<SearchView>
-> {
+/** The choices available inside each search subview. */
+export function usePickerSearchViews(
+  createActions: ComputedRef<GroupCreateAction[]>,
+): Record<Exclude<SearchMode, 'default'>, ComputedRef<SearchView>> {
   const { t } = useI18n();
   const { activeGroupId, contextGroupId, userGroups, findGroup } = useGroups();
   const { openGroup } = useOpenGroup();
   const { currentTheme, currentLanguage, setTheme, setLanguage } =
     usePreferences();
   const { setPersonalization } = usePersonalization();
+
+  const add = computed<SearchView>(() => ({
+    title: t('common.actions.add'),
+    placeholder: t('search.placeholders.add'),
+    sections: [
+      {
+        items: createActions.value
+          .filter((action) => !action.disabled)
+          .map((action) => ({
+            ...action,
+            kind: 'action',
+          })),
+      },
+    ],
+  }));
 
   const group = computed<SearchView>(() => ({
     title: t('groups.actions.switch'),
@@ -141,5 +156,5 @@ export function usePickerSearchViews(): Record<
     });
   });
 
-  return { group, theme, language, personalization };
+  return { add, group, theme, language, personalization };
 }
