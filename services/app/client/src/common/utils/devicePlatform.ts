@@ -1,4 +1,4 @@
-/** What the device the app runs on calls for: its modifier keys and engine. */
+/** What the device the app runs on calls for: its modifier keys, system and engine. */
 export function devicePlatform() {
   const isBrowser = typeof window !== 'undefined';
 
@@ -7,6 +7,8 @@ export function devicePlatform() {
   const platform = (isBrowser ? nav.platform || '' : '').toLowerCase();
 
   const isMac = platform.includes('mac') || ua.includes('macintosh');
+  // The Android app's web view names Android too.
+  const isAndroid = ua.includes('android');
 
   // Every Chromium browser names itself Chrome; those on iOS are WebKit and don't.
   const isChromium = /chrome|chromium/.test(ua);
@@ -15,5 +17,12 @@ export function devicePlatform() {
   const optionSymbol = isMac ? '⌥' : 'Alt';
   const shiftSymbol = isMac ? '⇧' : 'Shift';
 
-  return { isMac, isChromium, shortcutSymbol, optionSymbol, shiftSymbol };
+  return {
+    isMac,
+    isAndroid,
+    isChromium,
+    shortcutSymbol,
+    optionSymbol,
+    shiftSymbol,
+  };
 }

@@ -89,6 +89,7 @@
   "calendar_feed": {
     "title": "Calendar Subscription",
     "description": "Add your lessons to your calendar app, with schedule changes and holidays. The calendar updates by itself.",
+    "google_sync": "Subscribe with the Google account you use on this device. In the Google Calendar app, the calendar shows up after you turn on “Sync” for it in Settings. Changes can take a few hours to appear.",
     "privacy": "Anyone with the link can see your schedule. Reset it if someone shouldn’t have it.",
     "confirm_reset": {
       "title": "Reset Link?",

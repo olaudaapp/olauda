@@ -89,6 +89,7 @@
   "calendar_feed": {
     "title": "Takvim aboneliği",
     "description": "Ders saatlerini program değişiklikleri ve tatillerle birlikte takvim uygulamana ekle. Takvim kendiliğinden güncellenir.",
+    "google_sync": "Bu cihazda kullandığın Google hesabıyla abone ol. Google Takvim uygulamasında takvim, ayarlardan onun için “Senkronize et” seçeneğini açtıktan sonra görünür. Değişikliklerin görünmesi birkaç saat sürebilir.",
     "privacy": "Bağlantıya sahip olan herkes ders programını görebilir. Birinin elinde olmaması gerekiyorsa sıfırla.",
     "confirm_reset": {
       "title": "Bağlantı sıfırlansın mı?",
