@@ -218,12 +218,6 @@
   &:hover {
     background-color: var(--color-action-hover);
   }
-  & svg {
-    transition: transform 240ms var(--ease-settle);
-  }
-  &:hover svg {
-    transform: translate(2px, -2px);
-  }
 }
 
 @utility inverse {
@@ -239,33 +233,6 @@
   gap: 0.75rem;
   font-weight: 500;
   letter-spacing: -0.02em;
-  & svg {
-    transition: transform 240ms var(--ease-settle);
-  }
-  &:hover svg {
-    transform: translateX(4px);
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(1.25rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

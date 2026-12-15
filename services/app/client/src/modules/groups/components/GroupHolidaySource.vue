@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { I18nT } from 'vue-i18n';
+
 /**
  * Where the public and school holidays come from. Google Play asks apps that
  * show government information to link its source and to say that they don't

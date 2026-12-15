@@ -76,7 +76,6 @@
   "features": {
     "title": "Tüm derslerin\nbir arada.",
     "lede": "Sıradaki dersine bak, yaklaşan teslim tarihlerini kontrol et ve sınav için gereken notları bul.",
-    "index_label": "Özelliklere göz at",
     "chapters": {
       "home": {
         "title": "Sıradaki dersin ve yaklaşan teslim tarihleri",

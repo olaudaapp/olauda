@@ -117,12 +117,10 @@ function closeMenu() {
   inset: auto 0 -0.25em;
   height: 1px;
   background: currentColor;
-  transform-origin: left;
-  scale: 0 1;
-  transition: scale 0.25s var(--ease-settle);
+  opacity: 0;
 }
 .nav-link:is(:hover, .active)::after {
-  scale: 1;
+  opacity: 1;
 }
 .signin {
   border-color: color-mix(in srgb, currentColor 50%, transparent);
