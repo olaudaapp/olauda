@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.group_type AS \"group_type: GroupType\", ur.personalized,\n                      ur.done_course_setup,\n                      ARRAY(\n                          SELECT uc.course_id FROM user_courses uc\n                          JOIN courses c ON c.id = uc.course_id\n                          WHERE uc.user_id = ur.user_id AND c.tenant_id = g.id\n                      ) AS \"courses!\"\n               FROM user_roles ur\n               JOIN groups g ON g.id = ur.tenant_id\n               WHERE ur.user_id = $1 AND ur.tenant_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "group_type: GroupType",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "group_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "personalized",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "user_roles",
+            "name": "personalized"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "done_course_setup",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "user_roles",
+            "name": "done_course_setup"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "courses!",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "14ecf4af3ff79fd2b879d0888aee4b9ba4c2bcaca2644448c70e33e1188259b6"
+}

@@ -4,6 +4,7 @@ pub mod handlers;
 mod ical;
 mod import;
 pub mod limits;
+pub mod personal;
 pub mod routes;
 pub mod service;
 pub mod timetable;

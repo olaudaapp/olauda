@@ -7,6 +7,7 @@
 use super::{
     dto::{CalendarFeedDto, LessonDto, SubstitutionDto},
     ical::{Calendar, Event, EventTime},
+    personal::PersonalTimetable,
     service::ScheduleService,
     timetable::{DayLesson, lesson_span, lessons_on, monday_of, weeks_between},
 };
@@ -19,7 +20,7 @@ use crate::{
     realtime::event::{GroupTopic, Notice, publish},
     state::AppState,
 };
-use chrono::{Datelike, Days, NaiveDate, NaiveDateTime, Utc};
+use chrono::{DateTime, Datelike, Days, NaiveDate, NaiveDateTime, Utc};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 use std::{collections::BTreeSet, str::FromStr};
@@ -187,8 +188,8 @@ impl CalendarFeedService {
         let last = monday_of(subscriber.today) + Days::new(7 * COMING_WEEKS - 1);
 
         let schedules = ScheduleService::from_state(state);
-        let (schedule, subs, holidays) = tokio::try_join!(
-            schedules.get_schedule(subscriber.tenant_id, Some(subscriber.user_id)),
+        let (timetable, subs, holidays) = tokio::try_join!(
+            schedules.member_timetable(subscriber.tenant_id, subscriber.user_id),
             schedules.get_subs(
                 subscriber.tenant_id,
                 weeks_between(monday_of(first), monday_of(last))
@@ -200,7 +201,7 @@ impl CalendarFeedService {
         let lessons = lessons_between(
             first,
             last,
-            &schedule.lessons,
+            &timetable.lessons,
             &subs,
             &holidays,
             &subscriber.schedule_config,
@@ -218,27 +219,15 @@ impl CalendarFeedService {
         let mut events: Vec<Event> = lessons
             .iter()
             .zip(instants.as_chunks::<2>().0)
-            .map(|(lesson, [starts, ends])| Event {
-                uid: format!(
-                    "{}-{}@{host}",
-                    lesson.lesson.lesson.id,
-                    lesson.date.format("%Y%m%d")
-                ),
-                when: EventTime::Timed {
-                    starts: *starts,
-                    ends: *ends,
-                },
-                summary: lesson_summary(&lesson.lesson, names, subscriber.locale)
-                    .unwrap_or_else(|| subscriber.group_name.clone()),
-                location: lesson.lesson.room.map(str::to_owned),
-                description: lesson
-                    .lesson
-                    .lesson
-                    .course_name
-                    .as_deref()
-                    .map(|course| names.course(course)),
-                cancelled: lesson.lesson.cancelled,
-                busy: !lesson.lesson.cancelled,
+            .map(|(lesson, [starts, ends])| {
+                lesson_event(
+                    lesson,
+                    (*starts, *ends),
+                    &timetable,
+                    names,
+                    &subscriber,
+                    host,
+                )
             })
             .collect();
         events.extend(school_holiday_events(&holidays, subscriber.locale, host));
@@ -293,7 +282,7 @@ impl CalendarFeedService {
         &self,
         local: &[NaiveDateTime],
         time_zone: &str,
-    ) -> AppResult<Vec<chrono::DateTime<Utc>>> {
+    ) -> AppResult<Vec<DateTime<Utc>>> {
         Ok(sqlx::query_scalar!(
             r#"SELECT (t.local AT TIME ZONE $2) AS "at!"
                FROM unnest($1::timestamp[]) WITH ORDINALITY AS t(local, n)
@@ -303,6 +292,38 @@ impl CalendarFeedService {
         )
         .fetch_all(&self.db)
         .await?)
+    }
+}
+
+/// The lesson as an event. Lessons of courses the member does not take,
+/// listed because they look at the whole group's timetable, leave the time
+/// free, as cancelled ones do.
+fn lesson_event(
+    lesson: &LessonOnDay<'_>,
+    (starts, ends): (DateTime<Utc>, DateTime<Utc>),
+    timetable: &PersonalTimetable,
+    names: SubjectNames,
+    subscriber: &Subscriber,
+    host: &str,
+) -> Event {
+    let day_lesson = &lesson.lesson;
+    Event {
+        uid: format!(
+            "{}-{}@{host}",
+            day_lesson.lesson.id,
+            lesson.date.format("%Y%m%d")
+        ),
+        when: EventTime::Timed { starts, ends },
+        summary: lesson_summary(day_lesson, names, subscriber.locale)
+            .unwrap_or_else(|| subscriber.group_name.clone()),
+        location: day_lesson.room.map(str::to_owned),
+        description: day_lesson
+            .lesson
+            .course_name
+            .as_deref()
+            .map(|course| names.course(course)),
+        cancelled: day_lesson.cancelled,
+        busy: !day_lesson.cancelled && timetable.attends(day_lesson.lesson),
     }
 }
 
@@ -338,10 +359,11 @@ fn school_holiday_events(holidays: &[HolidayDto], locale: Locale, host: &str) ->
     holidays
         .iter()
         .filter(|holiday| holiday.kind == HolidayKind::School)
-        .enumerate()
-        .map(|(index, holiday)| Event {
+        // Their days name them, as no two are listed for the same days, so a
+        // holiday keeps its UID while others enter and leave the window.
+        .map(|holiday| Event {
             uid: format!(
-                "holiday-{}-{}-{index}@{host}",
+                "holiday-{}-{}@{host}",
                 holiday.start_date.format("%Y%m%d"),
                 holiday.end_date.format("%Y%m%d")
             ),
@@ -432,7 +454,7 @@ fn cancelled(locale: Locale, subject: &str) -> String {
 mod tests {
     use super::*;
     use crate::holidays::dto::LocalizedNameDto;
-    use chrono::{DateTime, NaiveTime};
+    use chrono::NaiveTime;
     use std::collections::BTreeMap;
 
     fn config() -> ScheduleConfigDto {
@@ -558,6 +580,22 @@ mod tests {
             &config(),
         );
         assert!(found.is_empty());
+    }
+
+    #[test]
+    fn a_holiday_keeps_its_uid_while_earlier_ones_leave_the_feed() {
+        let christmas = || holiday("2026-12-21", "2027-01-02");
+        let uids = |holidays: &[HolidayDto]| -> Vec<String> {
+            school_holiday_events(holidays, Locale::De, "olauda.com")
+                .into_iter()
+                .map(|event| event.uid)
+                .collect()
+        };
+
+        let before = uids(&[holiday("2026-10-12", "2026-10-24"), christmas()]);
+        let after = uids(&[christmas()]);
+        assert_eq!(before[1], after[0]);
+        assert_eq!(after[0], "holiday-20261221-20270102@olauda.com");
     }
 
     #[test]
