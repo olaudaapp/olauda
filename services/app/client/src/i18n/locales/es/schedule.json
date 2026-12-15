@@ -89,6 +89,7 @@
   "calendar_feed": {
     "title": "Suscripción de calendario",
     "description": "Agrega tus clases a tu app de calendario, con los cambios de horario y las vacaciones. El calendario se actualiza solo.",
+    "google_sync": "Suscríbete con la cuenta de Google que usas en este dispositivo. En la app Google Calendar, el calendario aparece después de que actives “Sincronizar” para él en la configuración. Los cambios pueden tardar unas horas en aparecer.",
     "privacy": "Cualquier persona con el enlace puede ver tu horario. Restablécelo si alguien no debería tenerlo.",
     "confirm_reset": {
       "title": "¿Restablecer enlace?",

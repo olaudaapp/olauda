@@ -5,6 +5,7 @@ import { CalendarPlus, Check, Copy } from '@lucide/vue';
 import { apiErrorMessage } from '@/api/errors';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useToast } from '@/common/composables/useToast';
+import { devicePlatform } from '@/common/utils/devicePlatform';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useScheduleCalendarFeed } from '@/modules/schedule/composables/useScheduleCalendarFeed';
 import {
@@ -35,6 +36,12 @@ useLoadErrorToast(query, (err) =>
 );
 
 const copied = ref(false);
+
+/*
+ * Android has no calendar app that takes `webcal:` links, so its calendar
+ * subscribes through Google Calendar, which syncs to the device.
+ */
+const { isAndroid } = devicePlatform();
 
 function createLink() {
   renew.mutate(undefined, {
@@ -126,6 +133,7 @@ async function deleteLink() {
 
       <div v-else-if="feedUrl" class="flex flex-wrap justify-center gap-2 mt-6">
         <BaseButton
+          v-if="!isAndroid"
           surface
           variant="ghost"
           :icon="CalendarPlus"
@@ -133,7 +141,12 @@ async function deleteLink() {
         >
           {{ t('schedule.actions.add_to_calendar') }}
         </BaseButton>
-        <BaseButton surface variant="ghost" @click="addToGoogleCalendar">
+        <BaseButton
+          surface
+          variant="ghost"
+          :icon="isAndroid ? CalendarPlus : undefined"
+          @click="addToGoogleCalendar"
+        >
           {{ t('schedule.actions.add_to_google_calendar') }}
         </BaseButton>
         <BaseButton
@@ -162,6 +175,13 @@ async function deleteLink() {
           {{ t('schedule.actions.create_calendar_link') }}
         </BaseButton>
       </div>
+
+      <p
+        v-if="feedUrl && isAndroid"
+        class="text-sm/relaxed text-on-ghost-muted mx-2! mt-6! mb-0!"
+      >
+        {{ t('schedule.calendar_feed.google_sync') }}
+      </p>
 
       <p
         v-if="feedUrl"
