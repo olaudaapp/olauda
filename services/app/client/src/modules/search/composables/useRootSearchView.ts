@@ -20,7 +20,6 @@ import {
   Star,
   Flag,
   Building2,
-  SquarePen,
   UserRoundPlus,
   UserRoundCog,
   UserRound,
@@ -45,7 +44,6 @@ import {
   MonitorSmartphone,
   GraduationCap,
   NotebookText,
-  NotebookPen,
 } from '@lucide/vue';
 import type { GroupCreateAction } from '@/modules/groups/composables/useGroupCreateActions';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -458,7 +456,7 @@ export function useRootSearchView(
         label: t('tasks.actions.create'),
         description: t('search.descriptions.create_task'),
         kind: 'action',
-        icon: SquarePen,
+        icon: ListTodo,
         shortcut: ['alt', 'n'],
         run: () => withGroup((id) => taskFormModal.openNew(id), 'create_items'),
         available: !launching.value && canStartAction('create_items'),
@@ -468,7 +466,7 @@ export function useRootSearchView(
         label: t('notes.actions.create'),
         description: t('search.descriptions.create_note'),
         kind: 'action',
-        icon: NotebookPen,
+        icon: NotebookText,
         shortcut: ['alt', 'm'],
         run: () => withGroup((id) => noteFormModal.openNew(id), 'create_notes'),
         available: !launching.value && canStartAction('create_notes'),

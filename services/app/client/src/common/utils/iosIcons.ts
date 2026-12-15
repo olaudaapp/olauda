@@ -111,10 +111,7 @@ export const Monitor = symbol('desktopcomputer');
 export const MonitorSmartphone = symbol('macbook.and.iphone');
 export const Moon = symbol('moon');
 export const NotebookPen = symbol('square.and.pencil');
-export const NotebookText = withTabVariant(
-  'note.text',
-  'text.book.closed.fill',
-);
+export const NotebookText = withTabVariant('book.pages', 'book.pages.fill');
 export const PanelLeft = symbol('sidebar.left');
 export const Paperclip = symbol('paperclip');
 export const Pencil = symbol('pencil');
