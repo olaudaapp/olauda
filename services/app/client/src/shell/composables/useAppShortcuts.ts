@@ -24,7 +24,9 @@ export function useAppShortcuts() {
 
     if (e.ctrlKey || e.metaKey) {
       e.preventDefault();
-      searchModal.open();
+      if (e.repeat) return;
+      if (searchModal.isOpen) searchModal.close();
+      else searchModal.open();
     }
   });
 
@@ -35,6 +37,7 @@ export function useAppShortcuts() {
       if (!canStartAction('create_items')) return;
 
       e.preventDefault();
+      searchModal.close();
       withGroup((groupId) => taskFormModal.openNew(groupId), 'create_items');
     },
   );
@@ -46,6 +49,7 @@ export function useAppShortcuts() {
       if (!canStartAction('create_notes')) return;
 
       e.preventDefault();
+      searchModal.close();
       withGroup((groupId) => noteFormModal.openNew(groupId), 'create_notes');
     },
   );
@@ -57,6 +61,7 @@ export function useAppShortcuts() {
       if (!canInAnyGroup('manage_announcements')) return;
 
       e.preventDefault();
+      searchModal.close();
       withGroup(
         (groupId) => announcementFormModal.openFor(groupId),
         'manage_announcements',
@@ -69,6 +74,7 @@ export function useAppShortcuts() {
 
     if ((e.ctrlKey || e.metaKey) && e.shiftKey) {
       e.preventDefault();
+      searchModal.close();
       sidebarStore.toggle();
     }
   });

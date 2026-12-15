@@ -8,6 +8,7 @@
     "results": "Results"
   },
   "placeholders": {
+    "add": "Choose what to add",
     "group": "Search groups",
     "theme": "Choose a theme",
     "language": "Choose a language",

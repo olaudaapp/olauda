@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { ComponentRootRef, MenuRef } from '@/common/types';
 import { ref, nextTick, computed, useAttrs } from 'vue';
-import { onClickOutside, useElementBounding } from '@vueuse/core';
+import { onClickOutside, useElementSize } from '@vueuse/core';
 import { ChevronDown } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
 import { labelTextFor } from '@/common/utils/labelText';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { unscaledReference } from '@/common/utils/unscaledReference';
 
 const { t } = useI18n();
 
@@ -50,14 +51,19 @@ const triggerEl = computed(() => wrapperRef.value?.$el || null);
 const menuEl = computed(() => floatingRef.value?.menuEl || null);
 const sheetEl = computed(() => floatingRef.value?.sheetEl || null);
 
-const { floatingStyles, isPositioned } = useFloating(triggerEl, menuEl, {
+const triggerReference = computed(
+  () => triggerEl.value && unscaledReference(triggerEl.value),
+);
+
+const { floatingStyles, isPositioned } = useFloating(triggerReference, menuEl, {
   placement: 'bottom-start',
   whileElementsMounted: autoUpdate,
   transform: false,
   middleware: [offset(4), flip(), shift({ padding: 8 })],
 });
 
-const { width } = useElementBounding(triggerEl);
+// The layout width, which the trigger's press scale leaves alone.
+const { width } = useElementSize(triggerEl, undefined, { box: 'border-box' });
 
 const selectStyles = computed(() => ({
   ...floatingStyles.value,

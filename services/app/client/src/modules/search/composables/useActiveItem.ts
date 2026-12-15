@@ -1,26 +1,62 @@
 import { computed, ref, watch, type Ref } from 'vue';
+import type { SearchItem } from '@/modules/search/types';
 
-/** The highlighted one of `items`, moved by arrow keys; back at the top whenever they change. */
-export function useActiveItem<T>(items: Readonly<Ref<readonly T[]>>) {
-  const activeIndex = ref(0);
+/** Follow the best match until the user picks a row. More matches can arrive
+ * as group data loads, so hold that choice by id, not by position. */
+export function useActiveItem(
+  items: Readonly<Ref<SearchItem[]>>,
+  launcher: Readonly<Ref<boolean>>,
+) {
+  const selectedId = ref<string>();
+  const keyboard = ref(false);
+  const activeIndex = computed(() => {
+    if (selectedId.value) {
+      const index = items.value.findIndex(
+        (item) => item.id === selectedId.value,
+      );
+      if (index >= 0) return index;
+    }
+    // A blank launcher waits for a choice. A query always has a best match.
+    return launcher.value ? -1 : 0;
+  });
+  const activeItem = computed(() => items.value[activeIndex.value]);
+
+  function resetActive() {
+    selectedId.value = undefined;
+    keyboard.value = false;
+  }
 
   watch(items, () => {
-    activeIndex.value = 0;
+    if (selectedId.value && selectedId.value !== activeItem.value?.id)
+      resetActive();
   });
 
-  const activeItem = computed<T | undefined>(
-    () => items.value[activeIndex.value],
-  );
-
-  function moveActive(step: number) {
+  function moveActive(step: number, wrap = false) {
     const count = items.value.length;
-    if (count) activeIndex.value = (activeIndex.value + step + count) % count;
+    if (!count) return;
+    const index =
+      activeIndex.value < 0
+        ? step > 0
+          ? step - 1
+          : count + step
+        : activeIndex.value + step;
+    const next = wrap
+      ? (index + count) % count
+      : Math.min(count - 1, Math.max(0, index));
+    selectedId.value = items.value[next]?.id;
+    keyboard.value = true;
   }
 
-  function setActive(item: T) {
-    const index = items.value.indexOf(item);
-    if (index !== -1) activeIndex.value = index;
+  function setActive(item: SearchItem) {
+    selectedId.value = item.id;
+    keyboard.value = false;
   }
 
-  return { activeItem, moveActive, setActive };
+  return {
+    activeItem,
+    keyboard,
+    resetActive,
+    moveActive,
+    setActive,
+  };
 }

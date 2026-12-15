@@ -21,6 +21,7 @@ import { useI18n } from 'vue-i18n';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
 import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
+import { useTouchSearch } from '@/modules/search/composables/useTouchSearch';
 import { useAnnouncementFeed } from '@/modules/announcements/composables/useAnnouncementFeed';
 import AccountMenu from '@/modules/account/components/AccountMenu.vue';
 import GroupMenuPersonalization from '@/modules/groups/components/GroupMenuPersonalization.vue';
@@ -88,10 +89,11 @@ const createGroupModal = useCreateGroupModal();
 const announcementsModal = useAnnouncementListModal();
 const { groupAnnouncements } = useAnnouncementFeed();
 
-// The search takes over the row on phones (SearchHeaderOverlay): its bar
-// replaces the group and its cancel button the account button.
-const isSearching = computed(() => isMobile.value && searchModal.isOpen);
-const pulling = computed(() => isMobile.value && searchModal.isPulling);
+// Only the layout without a sidebar has a search button to grow out of.
+const touchSearch = useTouchSearch();
+const replacesHeader = computed(() => touchSearch.value && !hasSidebar.value);
+const isSearching = computed(() => replacesHeader.value && searchModal.isOpen);
+const pulling = computed(() => replacesHeader.value && searchModal.isPulling);
 
 // Timed against the search backdrop's blur: gone while it is still faint on
 // the way in, and back only once it has nearly cleared on the way out.
@@ -160,7 +162,7 @@ defineExpose({ groupButton: groupButtonRef });
   <header
     class="relative flex w-full justify-center items-center overflow-x-clip text-on-ghost font-display p-0 pt-[env(safe-area-inset-top,0px)] h-(--header-height) z-(--z-header)"
     :class="{ 'bg-canvas': !showsFade, 'search-pull': pulling }"
-    :style="isMobile ? searchModal.pullStyle : undefined"
+    :style="replacesHeader ? searchModal.pullStyle : undefined"
   >
     <!-- Stays within the header, so it never covers the announcement bar
          docked below. The x-clip trims the fade's sideways bleed, which would
@@ -321,7 +323,9 @@ defineExpose({ groupButton: groupButtonRef });
           variant="ghost"
           :aria-label="t('search.title')"
           :icon="Search"
-          :class="{ 'opacity-0': searchModal.isVisible || pulling }"
+          :class="{
+            'opacity-0': replacesHeader && (searchModal.isVisible || pulling),
+          }"
           @click="searchModal.open()"
         />
 

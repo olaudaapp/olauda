@@ -33,7 +33,7 @@ describe('iOS icons', () => {
   it.each([
     [House, paths['house.tab.fill']],
     [CalendarDays, paths['calendar.tab.fill']],
-    [NotebookText, paths['text.book.closed.fill']],
+    [NotebookText, paths['book.pages.fill']],
   ] as const)(
     'uses the filled drawing only in tabs (%#)',
     async (icon, path) => {

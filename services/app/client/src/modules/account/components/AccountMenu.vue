@@ -91,46 +91,50 @@ const { handlers: menuTrigger } = useMenuTrigger(
       </button>
     </BaseTooltip>
 
-    <BaseMenu
-      :ref="bindMenu"
-      :open="open"
-      :title="email"
-      class="fixed pointer-events-auto origin-top-left min-w-80"
-      :style="popupStyle"
-      role="menu"
-      :aria-label="t('account.menu.label')"
-      @click.stop
-      @cancel="cancel"
-    >
-      <!-- Desktop only: the sheet shows the email as BaseMenu's sticky title. -->
-      <div
-        class="hidden md:flex px-3 py-1.5 font-semibold text-sm text-on-ghost overflow-hidden text-ellipsis whitespace-nowrap"
+    <!-- The sidebar's backdrop filter and overflow would clip a fixed menu
+         inside it. -->
+    <Teleport to="body">
+      <BaseMenu
+        :ref="bindMenu"
+        :open="open"
         :title="email"
+        class="fixed pointer-events-auto origin-top-left min-w-80"
+        :style="popupStyle"
+        role="menu"
+        :aria-label="t('account.menu.label')"
+        @click.stop
+        @cancel="cancel"
       >
-        {{ email }}
-      </div>
+        <!-- Desktop only: the sheet shows the email as BaseMenu's sticky title. -->
+        <div
+          class="hidden md:flex px-3 py-1.5 font-semibold text-sm text-on-ghost overflow-hidden text-ellipsis whitespace-nowrap"
+          :title="email"
+        >
+          {{ email }}
+        </div>
 
-      <BaseMenuDivider class="hidden md:block" />
+        <BaseMenuDivider class="hidden md:block" />
 
-      <BaseMenuButton
-        ref="firstMenuBtnRef"
-        :icon="Settings"
-        @click="openAccountSettings"
-      >
-        {{ t('account.settings.title') }}
-      </BaseMenuButton>
+        <BaseMenuButton
+          ref="firstMenuBtnRef"
+          :icon="Settings"
+          @click="openAccountSettings"
+        >
+          {{ t('account.settings.title') }}
+        </BaseMenuButton>
 
-      <BaseMenuDivider />
+        <BaseMenuDivider />
 
-      <AccountMenuTheme />
+        <AccountMenuTheme />
 
-      <AccountMenuLocale v-if="!languageFollowsDevice" />
+        <AccountMenuLocale v-if="!languageFollowsDevice" />
 
-      <BaseMenuDivider />
+        <BaseMenuDivider />
 
-      <BaseMenuButton :icon="LogOut" @click="handleLogout">
-        {{ t('auth.actions.sign_out') }}
-      </BaseMenuButton>
-    </BaseMenu>
+        <BaseMenuButton :icon="LogOut" @click="handleLogout">
+          {{ t('auth.actions.sign_out') }}
+        </BaseMenuButton>
+      </BaseMenu>
+    </Teleport>
   </div>
 </template>

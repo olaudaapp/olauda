@@ -9,7 +9,7 @@ import {
 } from '@/common/utils/shadowClip';
 
 /**
- * The search on phones. It grows out of AppHeader's search button: the bar
+ * Touch search. It grows out of AppHeader's search button: the bar
  * slides out to the left carrying the button's icon, and the results fade in
  * over the frosted page. AppModalHost runs its enter and leave as the
  * `header-search` transition.
@@ -91,7 +91,7 @@ defineExpose({ focus });
     <!-- Reaches up under the bar, so results scroll beneath its fade. -->
     <div
       ref="results"
-      class="search-results fixed inset-x-0 top-0 z-(--z-modal) pt-[calc(var(--header-height)+0.5rem)] pb-[env(safe-area-inset-bottom,0px)] overflow-y-auto overscroll-contain"
+      class="search-results fixed inset-x-0 top-0 z-(--z-modal) lg:max-w-180 mx-auto pt-[calc(var(--header-height)+0.5rem)] lg:pt-[calc(var(--header-height)+2rem)] pb-[env(safe-area-inset-bottom,0px)] overflow-y-auto overscroll-contain scroll-pt-[calc(var(--header-height)+0.5rem)] lg:scroll-pt-[calc(var(--header-height)+2rem)]"
       :style="{ maxHeight: `${visibleHeight}px` }"
     >
       <slot></slot>
@@ -100,7 +100,7 @@ defineExpose({ focus });
     <!-- Laid out like AppHeader's row, so the bar ends where the search
          button sits and the cancel button takes the account button's place. -->
     <div
-      class="fixed top-0 inset-x-0 z-(--z-modal) h-(--header-height) flex justify-center pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+      class="fixed top-0 lg:top-6 inset-x-0 lg:max-w-180 mx-auto z-(--z-modal) h-(--header-height) flex justify-center pt-[env(safe-area-inset-top,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
     >
       <BaseScrollFade
         v-show="resultsScrollY > 0"
@@ -301,5 +301,25 @@ defineExpose({ focus });
   opacity: 0;
   scale: 0.5;
   filter: blur(4px);
+}
+
+/* Wide tablets launch from the sidebar, with no header button to return to. */
+@media (width >= 64rem) {
+  .search-pull .search-bar {
+    left: 0;
+    opacity: var(--pull);
+  }
+  .header-search-enter-active .search-bar,
+  .header-search-leave-active .search-bar {
+    transition:
+      translate 300ms var(--ease-settle),
+      opacity 150ms ease-out;
+  }
+  .header-search-enter-from .search-bar,
+  .header-search-leave-to .search-bar {
+    left: 0;
+    translate: 0 -0.5rem;
+    opacity: 0;
+  }
 }
 </style>

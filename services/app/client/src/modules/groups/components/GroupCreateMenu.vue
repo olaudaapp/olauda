@@ -1,31 +1,21 @@
 <script setup lang="ts">
-import { computed, watch, type Component } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { FileUp, ListTodo, Megaphone, NotebookPen, Plus } from '@lucide/vue';
+import { Plus } from '@lucide/vue';
 import { useFloatingMenu } from '@/common/composables/useFloatingMenu';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import {
   useIsMobileViewport,
   useIsSidebarViewport,
 } from '@/common/composables/useViewport';
-import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
-import { useGroupCreateContextHost } from '@/modules/groups/composables/useGroupCreateContext';
-import { useGroups } from '@/modules/groups/composables/useGroups';
-import { useNoteDraft } from '@/modules/notes/composables/useNoteDraft';
-import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
-import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
+import {
+  useGroupCreateActions,
+  type GroupCreateAction,
+} from '@/modules/groups/composables/useGroupCreateActions';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
 import AppSidebarButton from '@/shell/components/AppSidebarButton.vue';
 import { PLUS_ICON_CLASSES } from '@/shell/composables/usePageActions';
-
-interface CreateAction {
-  id: 'task' | 'note' | 'upload-note' | 'announcement';
-  label: string;
-  icon: Component;
-  disabled?: boolean;
-  run: () => void;
-}
 
 const props = withDefaults(
   defineProps<{
@@ -44,18 +34,9 @@ const props = withDefaults(
 
 const { t } = useI18n();
 const route = useRoute();
-const { contextGroupId, findGroup } = useGroups();
-const targetGroupId = computed(() => props.groupId ?? contextGroupId.value);
 const isMobile = useIsMobileViewport();
 const hasSidebar = useIsSidebarViewport();
-const createContext = useGroupCreateContextHost();
-
-const taskFormModal = useTaskFormModal();
-const noteFormModal = useNoteFormModal();
-const announcementFormModal = useAnnouncementFormModal();
-const { busy: uploadingNotes, uploadNotes } = useNoteDraft(
-  () => targetGroupId.value ?? '',
-);
+const actions = useGroupCreateActions(() => props.groupId);
 
 const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
   useFloatingMenu({
@@ -69,89 +50,10 @@ const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
     offset: 8,
   });
 
-function openNewTask() {
-  const id = targetGroupId.value;
-  if (!id) return;
+function choose(action: GroupCreateAction) {
   close();
-  const defaults = createContext.value?.task?.();
-  taskFormModal.openNew(id, {
-    category: defaults?.category,
-    prefill: defaults?.prefill,
-    local: true,
-    confirm: !defaults?.onScreen,
-  });
+  action.run();
 }
-
-function openNewNote() {
-  const id = targetGroupId.value;
-  if (!id) return;
-  close();
-  const defaults = createContext.value?.note?.();
-  noteFormModal.openNew(id, {
-    prefill: defaults?.prefill,
-    local: true,
-    confirm: !defaults?.onScreen,
-  });
-}
-
-function startUploadNotes() {
-  if (!targetGroupId.value) return;
-  close();
-  const defaults = createContext.value?.note?.();
-  void uploadNotes({
-    prefill: defaults?.prefill,
-    confirm: !defaults?.onScreen,
-  });
-}
-
-function openNewAnnouncement() {
-  const id = targetGroupId.value;
-  if (!id) return;
-  close();
-  announcementFormModal.openFor(id, { local: true, confirm: true });
-}
-
-const permissions = computed(
-  () => new Set(findGroup(targetGroupId.value)?.effectivePermissions ?? []),
-);
-
-const actions = computed<CreateAction[]>(() => {
-  const list: CreateAction[] = [];
-  if (permissions.value.has('create_items')) {
-    list.push({
-      id: 'task',
-      label: t('tasks.actions.create'),
-      icon: ListTodo,
-      run: openNewTask,
-    });
-  }
-  if (permissions.value.has('create_notes')) {
-    list.push(
-      {
-        id: 'note',
-        label: t('notes.actions.create'),
-        icon: NotebookPen,
-        run: openNewNote,
-      },
-      {
-        id: 'upload-note',
-        label: t('notes.actions.upload_notes'),
-        icon: FileUp,
-        disabled: uploadingNotes.value,
-        run: startUploadNotes,
-      },
-    );
-  }
-  if (permissions.value.has('manage_announcements')) {
-    list.push({
-      id: 'announcement',
-      label: t('announcements.actions.create'),
-      icon: Megaphone,
-      run: openNewAnnouncement,
-    });
-  }
-  return list;
-});
 
 const singleAction = computed(() =>
   actions.value.length === 1 ? actions.value[0] : null,
@@ -168,7 +70,7 @@ function onPointerDown(event: PointerEvent) {
 
 function onClick(event: MouseEvent) {
   if (singleAction.value) {
-    singleAction.value.run();
+    choose(singleAction.value);
     return;
   }
   menuTrigger.click(event);
@@ -249,7 +151,7 @@ watch(
         :key="action.id"
         :icon="action.icon"
         :disabled="action.disabled"
-        @click="action.run()"
+        @click="choose(action)"
       >
         {{ action.label }}
       </BaseMenuButton>

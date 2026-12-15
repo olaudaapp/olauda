@@ -20,23 +20,41 @@ const DISTANT_FORMAT: Intl.DateTimeFormatOptions = {
  */
 const COMMALESS_WEEKDAY_LANGUAGES = new Set(['de']);
 
+// Search formats both the current list and the archive in one pass.
+const dueDateFormats = new Map<string, Intl.DateTimeFormat>();
+
+function dueDateFormat(
+  locale: string,
+  length: DueDateNameLength | 'numeric',
+  timeZone: string,
+) {
+  const key = `${locale}:${length}:${timeZone}`;
+  let format = dueDateFormats.get(key);
+  if (!format) {
+    format = new Intl.DateTimeFormat(
+      locale,
+      length === 'numeric'
+        ? { ...DISTANT_FORMAT, timeZone }
+        : { weekday: length, day: 'numeric', month: length, timeZone },
+    );
+    dueDateFormats.set(key, format);
+  }
+  return format;
+}
+
 function formatRecentDueDate(
   dueDate: Date,
   locale: string,
   nameLength: DueDateNameLength,
   timeZone: string,
 ): string {
-  const parts = new Intl.DateTimeFormat(locale, {
-    weekday: nameLength,
-    day: 'numeric',
-    month: nameLength,
-    timeZone,
-  }).formatToParts(dueDate);
-  if (!COMMALESS_WEEKDAY_LANGUAGES.has(new Intl.Locale(locale).language)) {
-    return parts.map((part) => part.value).join('');
+  const format = dueDateFormat(locale, nameLength, timeZone);
+  if (!COMMALESS_WEEKDAY_LANGUAGES.has(locale.split('-')[0]!.toLowerCase())) {
+    return format.format(dueDate);
   }
-  return parts
-    .map((part, index) => {
+  return format
+    .formatToParts(dueDate)
+    .map((part, index, parts) => {
       const previous = parts[index - 1];
       const followsAbbreviatedWeekday =
         previous?.type === 'weekday' && previous.value.endsWith('.');
@@ -58,7 +76,7 @@ export function formatDueDate(
   const distanceDays = Math.abs(dueDate.getTime() - now.getTime()) / MS_PER_DAY;
   return distanceDays <= RECENT_WINDOW_DAYS
     ? formatRecentDueDate(dueDate, locale, nameLength, timeZone)
-    : dueDate.toLocaleDateString(locale, { ...DISTANT_FORMAT, timeZone });
+    : dueDateFormat(locale, 'numeric', timeZone).format(dueDate);
 }
 
 export function isPastDue(

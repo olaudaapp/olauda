@@ -19,6 +19,8 @@ import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import { useReauth } from '@/modules/auth/composables/useReauth';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
+import { useTouchSearch } from '@/modules/search/composables/useTouchSearch';
+import { prefersReducedMotion } from '@/common/utils/motion';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { setReauthHandler } from '@/api/reauth';
@@ -95,26 +97,15 @@ const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
 const performLogout = useLogout();
 
-// Mirrors MOBILE_BREAKPOINT in useViewport.ts without pulling @vueuse/core
-// into the entry chunk.
-const mobileQuery = window.matchMedia('(width < 768px)');
-const isMobile = ref(mobileQuery.matches);
-const onMobileChange = (event: MediaQueryListEvent) => {
-  isMobile.value = event.matches;
-};
-mobileQuery.addEventListener('change', onMobileChange);
-onUnmounted(() => mobileQuery.removeEventListener('change', onMobileChange));
-
-// On phones the search grows out of the header (SearchHeaderOverlay). Its
-// parts animate on their own, so the transition is told the longest one.
+const touchSearch = useTouchSearch();
 const searchModal = useSearchModal();
 const searchTransition = computed(() => {
   // The finger drives both directions of a preview. Only an opened search
   // uses the timed transitions, including its eventual exit.
-  if (!searchModal.isVisible) return { css: false };
-  return isMobile.value
+  if (!searchModal.isVisible || prefersReducedMotion()) return { css: false };
+  return touchSearch.value
     ? { name: 'header-search', duration: { enter: 500, leave: 300 } }
-    : { name: 'fade-scale' };
+    : { name: 'desktop-search', duration: { enter: 320, leave: 130 } };
 });
 
 const taskForm = useTaskFormModal();
