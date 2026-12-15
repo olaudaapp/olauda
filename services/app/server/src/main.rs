@@ -133,7 +133,7 @@ async fn main() -> anyhow::Result<()> {
         .layer(CompressionLayer::new().compress_when(
             DefaultPredicate::new().and(NotForContentType::const_new(STREAM_CONTENT_TYPE)),
         ))
-        .layer(TraceLayer::new_for_http())
+        .layer(TraceLayer::new_for_http().make_span_with(request_span))
         .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid));
 
     let addr = std::net::SocketAddr::from(([0, 0, 0, 0], port));
@@ -158,6 +158,22 @@ async fn main() -> anyhow::Result<()> {
     .context("Server error")?;
 
     Ok(())
+}
+
+/// Names a request by its route rather than its path: a calendar feed's path
+/// is the secret that opens it, and no log may hold one. `Router::layer` runs
+/// the layer per route, so the matched route is known here.
+fn request_span(request: &axum::extract::Request) -> tracing::Span {
+    let route = request
+        .extensions()
+        .get::<axum::extract::MatchedPath>()
+        .map(axum::extract::MatchedPath::as_str);
+    tracing::debug_span!(
+        "request",
+        method = %request.method(),
+        route,
+        version = ?request.version(),
+    )
 }
 
 /// Every deploy replaces the container with SIGTERM. Requests in flight must
