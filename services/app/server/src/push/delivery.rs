@@ -1,5 +1,6 @@
 use super::{
     PushRegistration,
+    lesson_change::{Change, LessonChange, Planned},
     providers::{Outcome, Providers},
     registration_key,
 };
@@ -12,10 +13,11 @@ use aes_gcm::{
     aead::{Aead, OsRng, rand_core::RngCore},
 };
 use base64::{Engine, prelude::BASE64_STANDARD};
+use chrono::NaiveDate;
 use futures_util::{StreamExt, stream};
 use serde::Serialize;
 use sqlx::PgPool;
-use std::time::Duration;
+use std::{borrow::Cow, time::Duration};
 use uuid::Uuid;
 
 #[derive(Serialize)]
@@ -135,6 +137,47 @@ struct Delivery {
     eligible: bool,
     group_id: Option<Uuid>,
     announcement_id: Option<Uuid>,
+    week_start: Option<NaiveDate>,
+    lesson_day: Option<i32>,
+    lesson_slot: Option<i32>,
+    lesson_subject: Option<String>,
+    change_day: Option<String>,
+    change_slot: Option<i32>,
+    change_subject: Option<String>,
+    change_room: Option<String>,
+    change_cancelled: Option<bool>,
+}
+
+impl Delivery {
+    /// The changed lesson as it stands now; `None` for any other notice and
+    /// for a lesson that left the timetable or has no subject.
+    fn lesson_change(&self) -> Option<LessonChange<'_>> {
+        let planned = Planned {
+            week_start: self.week_start?,
+            weekday: self.lesson_day?,
+            period: self.lesson_slot?,
+            subject: self.lesson_subject.as_deref()?,
+        };
+        let change = self.change_cancelled.map(|cancelled| Change {
+            weekday: self.change_day.as_deref(),
+            period: self.change_slot,
+            subject: self.change_subject.as_deref(),
+            room: self.change_room.as_deref(),
+            cancelled,
+        });
+        LessonChange::of(planned, change)
+    }
+
+    fn body(&self) -> Cow<'_, str> {
+        if let Some(announcement) = &self.announcement {
+            return Cow::Borrowed(announcement);
+        }
+        let language = Locale::from_stored(self.language.as_deref());
+        match self.lesson_change() {
+            Some(lesson) => Cow::Owned(lesson.message(language)),
+            None => Cow::Borrowed(schedule_message(language)),
+        }
+    }
 }
 
 impl Worker {
@@ -159,13 +202,22 @@ impl Worker {
                     due_at = now() + interval '1 minute' * (1 << LEAST(attempts, 4))
                 WHERE id IN (SELECT id FROM push_deliveries WHERE due_at <= now()
                              ORDER BY due_at LIMIT 32 FOR UPDATE SKIP LOCKED)
-                RETURNING id, attempts, created_at, tenant_id, announcement_id
+                RETURNING id, attempts, created_at, tenant_id, announcement_id, lesson_id, week_start
             )
             SELECT q.id, t.session_id AS "session_id!", t.registration AS "registration!",
                    t.title AS "title!", t.announcement, t.language,
                    (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS "eligible!",
-                   q.tenant_id AS group_id, q.announcement_id
-            FROM claimed q JOIN push_targets t ON t.id = q.id"#
+                   q.tenant_id AS group_id, q.announcement_id, q.week_start,
+                   l.day AS "lesson_day?", l.slot AS "lesson_slot?",
+                   CASE WHEN l.is_dalton THEN 'dalton' ELSE subject.name END AS "lesson_subject?",
+                   change.day AS "change_day?", change.slot AS "change_slot?",
+                   change.subject AS "change_subject?", change.room AS "change_room?",
+                   change.cancelled AS "change_cancelled?"
+            FROM claimed q JOIN push_targets t ON t.id = q.id
+            LEFT JOIN schedules l ON l.id = q.lesson_id AND l.tenant_id = q.tenant_id
+            LEFT JOIN subjects subject ON subject.id = l.subject_id
+            LEFT JOIN schedule_subs change
+                   ON change.lesson_id = l.id AND change.week_start = q.week_start"#
         )
         .fetch_all(&self.db)
         .await?;
@@ -195,12 +247,10 @@ impl Worker {
         let Some(device) = device else {
             return Some(job.id);
         };
+        let body = job.body();
         let alert = Alert {
             title: &job.title,
-            body: job
-                .announcement
-                .as_deref()
-                .unwrap_or_else(|| schedule_message(Locale::from_stored(job.language.as_deref()))),
+            body: &body,
             target: Target::of(job.group_id, job.announcement_id),
         };
         let Some(sealed) = encrypt(&device.key, alert) else {

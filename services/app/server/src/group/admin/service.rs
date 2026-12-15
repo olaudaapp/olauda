@@ -1335,7 +1335,11 @@ impl GroupAdminService {
                 (Some(before), Some(after)) => Some(vec![before, after]),
                 _ => lesson_courses,
             };
-            crate::push::schedule(&mut tx, tenant_id, user_id, [courses]).await?;
+            let lesson = crate::push::LessonWeek {
+                lesson: dto.lesson_id,
+                week_start: dto.week_start.monday(),
+            };
+            crate::push::lesson_change(&mut tx, tenant_id, user_id, courses, lesson).await?;
         }
 
         sqlx::query!(
@@ -1421,11 +1425,12 @@ impl GroupAdminService {
     ) -> AppResult<()> {
         let mut tx = self.db.begin().await?;
 
-        let courses = sqlx::query_scalar!(
+        let removed = sqlx::query!(
             r#"DELETE FROM schedule_subs sub USING schedules lesson
                WHERE sub.id = $1 AND sub.tenant_id = $2
                  AND lesson.id = sub.lesson_id AND lesson.tenant_id = sub.tenant_id
-               RETURNING lesson_push_courses(lesson.tenant_id, lesson.subject_id,
+               RETURNING sub.lesson_id, sub.week_start,
+                         lesson_push_courses(lesson.tenant_id, lesson.subject_id,
                             COALESCE(sub.course_id, lesson.course_id)) AS "courses?""#,
             id,
             tenant_id
@@ -1434,7 +1439,11 @@ impl GroupAdminService {
         .await?
         .ok_or_else(|| AppError::not_found("Substitution not found"))?;
 
-        crate::push::schedule(&mut tx, tenant_id, user_id, [courses]).await?;
+        let lesson = crate::push::LessonWeek {
+            lesson: removed.lesson_id,
+            week_start: removed.week_start,
+        };
+        crate::push::lesson_change(&mut tx, tenant_id, user_id, removed.courses, lesson).await?;
         publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Schedule)]).await?;
         tx.commit().await?;
 

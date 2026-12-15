@@ -1,4 +1,5 @@
 mod delivery;
+mod lesson_change;
 mod providers;
 
 use crate::{
@@ -12,6 +13,7 @@ use crate::{
 };
 use axum::{extract::State, http::StatusCode};
 use base64::{Engine, prelude::BASE64_STANDARD};
+use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::PgConnection;
@@ -128,7 +130,7 @@ pub async fn announcement(
     author: Uuid,
     id: Uuid,
 ) -> AppResult<()> {
-    enqueue(db, group, author, Some(id), None).await
+    enqueue(db, group, author, Some(id), None, None).await
 }
 
 /// A single timetable save can affect many lessons, including courses a
@@ -143,7 +145,27 @@ pub async fn schedule(
     if courses.as_ref().is_some_and(Vec::is_empty) {
         return Ok(());
     }
-    enqueue(db, group, actor, None, courses.as_deref()).await
+    enqueue(db, group, actor, None, courses.as_deref(), None).await
+}
+
+/// One lesson changed for one week: its notification says how.
+pub struct LessonWeek {
+    pub lesson: Uuid,
+    pub week_start: NaiveDate,
+}
+
+pub async fn lesson_change(
+    db: &mut PgConnection,
+    group: Uuid,
+    actor: Uuid,
+    courses: Option<Vec<Uuid>>,
+    lesson: LessonWeek,
+) -> AppResult<()> {
+    let courses = affected_courses([courses]);
+    if courses.as_ref().is_some_and(Vec::is_empty) {
+        return Ok(());
+    }
+    enqueue(db, group, actor, None, courses.as_deref(), Some(lesson)).await
 }
 
 fn affected_courses(affected: impl IntoIterator<Item = Option<Vec<Uuid>>>) -> Option<Vec<Uuid>> {
@@ -162,17 +184,20 @@ async fn enqueue(
     actor: Uuid,
     announcement: Option<Uuid>,
     courses: Option<&[Uuid]>,
+    lesson: Option<LessonWeek>,
 ) -> AppResult<()> {
     sqlx::query!(
-        r#"INSERT INTO push_deliveries (session_id, tenant_id, announcement_id, courses)
-           SELECT d.session_id, m.tenant_id, $3, $4
+        r#"INSERT INTO push_deliveries (session_id, tenant_id, announcement_id, courses, lesson_id, week_start)
+           SELECT d.session_id, m.tenant_id, $3, $4, $5, $6
            FROM user_roles m JOIN push_devices d ON d.user_id = m.user_id
            WHERE m.tenant_id = $1 AND m.user_id <> $2 AND receives_push(m, $4)
              AND d.renewed_at > now() - interval '30 days'"#,
         group,
         actor,
         announcement,
-        courses
+        courses,
+        lesson.as_ref().map(|lesson| lesson.lesson),
+        lesson.as_ref().map(|lesson| lesson.week_start)
     )
     .execute(db)
     .await?;

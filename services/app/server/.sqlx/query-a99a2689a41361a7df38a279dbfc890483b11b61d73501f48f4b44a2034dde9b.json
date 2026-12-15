@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM schedule_subs sub USING schedules lesson\n               WHERE sub.id = $1 AND sub.tenant_id = $2\n                 AND lesson.id = sub.lesson_id AND lesson.tenant_id = sub.tenant_id\n               RETURNING sub.lesson_id, sub.week_start,\n                         lesson_push_courses(lesson.tenant_id, lesson.subject_id,\n                            COALESCE(sub.course_id, lesson.course_id)) AS \"courses?\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lesson_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "lesson_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "week_start",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "schedule_subs",
+            "name": "week_start"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "courses?",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "a99a2689a41361a7df38a279dbfc890483b11b61d73501f48f4b44a2034dde9b"
+}
