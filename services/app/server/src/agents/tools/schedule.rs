@@ -14,7 +14,7 @@ use crate::{
 };
 use chrono::{Datelike, Days, NaiveDate, NaiveTime};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -137,12 +137,25 @@ impl Tools<'_> {
         );
         let (summary, schedule, subs, names) = tokio::try_join!(
             groups.get_group(&group),
-            schedules.get_schedule(group.tenant_id, Some(self.user_id())),
+            schedules.member_timetable(group.tenant_id, self.user_id()),
             schedules.get_subs(group.tenant_id, weeks),
             self.subject_names(),
         )?;
 
         let config = summary.schedule_config;
+        // A change for one course is not the member's when their lesson is
+        // another course's.
+        let course_of: HashMap<Uuid, Option<Uuid>> = schedule
+            .lessons
+            .iter()
+            .map(|lesson| (lesson.id, lesson.course_id))
+            .collect();
+        let changes = subs.into_iter().filter(|sub| {
+            course_of.get(&sub.lesson_id).is_some_and(|course_id| {
+                sub.course_id
+                    .is_none_or(|changed| Some(changed) == *course_id)
+            })
+        });
         Ok(AgentSchedule {
             lessons: schedule
                 .lessons
@@ -163,8 +176,7 @@ impl Tools<'_> {
                     }
                 })
                 .collect(),
-            changes: subs
-                .into_iter()
+            changes: changes
                 .map(|sub| AgentScheduleChange {
                     week_starting: sub.week_start,
                     lesson_id: sub.lesson_id,
@@ -197,7 +209,7 @@ impl Tools<'_> {
         let schedules = ScheduleService::from_state(self.state);
         let (summary, schedule, subs, names, locale, current, archived) = tokio::try_join!(
             groups.get_group(&group),
-            schedules.get_schedule(group.tenant_id, Some(self.user_id())),
+            schedules.member_timetable(group.tenant_id, self.user_id()),
             schedules.get_subs(
                 group.tenant_id,
                 weeks_between(monday_of(first), monday_of(last))

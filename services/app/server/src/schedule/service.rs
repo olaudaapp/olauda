@@ -1,13 +1,17 @@
-use super::dto::{
-    CourseDto, LessonDto, ScheduleDto, ScheduleSubsQuery, SubjectDto, SubstitutionDto,
+use super::{
+    dto::{CourseDto, LessonDto, ScheduleDto, ScheduleSubsQuery, SubjectDto, SubstitutionDto},
+    personal::{CourseChoice, PersonalTimetable, personal_timetable},
 };
 use crate::{
-    common::{group_type::SubjectCategory, school_week::WeekStart},
+    common::{
+        group_type::{GroupType, SubjectCategory},
+        school_week::WeekStart,
+    },
     error::AppResult,
     state::AppState,
 };
 use sqlx::{PgPool, types::Json};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
 pub struct ScheduleService {
@@ -57,6 +61,57 @@ impl ScheduleService {
             hidden_by_courses: lesson_count - lessons.len(),
             lessons,
         })
+    }
+
+    /// The member's timetable as the app shows it to them, for those who read
+    /// it outside the app: their calendar feed and their AI assistants.
+    pub async fn member_timetable(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+    ) -> AppResult<PersonalTimetable> {
+        let (schedule, subjects, choice) = tokio::try_join!(
+            self.get_schedule(tenant_id, None),
+            self.get_subjects(tenant_id),
+            self.course_choice(tenant_id, user_id),
+        )?;
+        let subject_courses: HashMap<Uuid, Vec<CourseDto>> = subjects
+            .into_iter()
+            .map(|subject| (subject.id, subject.courses))
+            .collect();
+        Ok(personal_timetable(
+            schedule.lessons,
+            &subject_courses,
+            &choice,
+        ))
+    }
+
+    /// How the member picked their courses in the group; a caller who is not
+    /// a member has picked none.
+    async fn course_choice(&self, tenant_id: Uuid, user_id: Uuid) -> AppResult<CourseChoice> {
+        let row = sqlx::query!(
+            r#"SELECT g.group_type AS "group_type: GroupType", ur.personalized,
+                      ur.done_course_setup,
+                      ARRAY(
+                          SELECT uc.course_id FROM user_courses uc
+                          JOIN courses c ON c.id = uc.course_id
+                          WHERE uc.user_id = ur.user_id AND c.tenant_id = g.id
+                      ) AS "courses!"
+               FROM user_roles ur
+               JOIN groups g ON g.id = ur.tenant_id
+               WHERE ur.user_id = $1 AND ur.tenant_id = $2"#,
+            user_id,
+            tenant_id
+        )
+        .fetch_optional(&self.db)
+        .await?;
+
+        Ok(row.map_or_else(CourseChoice::default, |row| CourseChoice {
+            group_type: row.group_type,
+            chosen: row.done_course_setup,
+            personalized: row.personalized,
+            courses: row.courses.into_iter().collect(),
+        }))
     }
 
     /// The courses the member takes, or `None` when their timetable shows
