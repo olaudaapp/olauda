@@ -76,7 +76,6 @@
   "features": {
     "title": "Alle Kurse\nan einem Ort.",
     "lede": "Sieh nach, wo deine nächste Stunde stattfindet, welche Aufgaben fällig sind und was du für die Klausur lernen musst.",
-    "index_label": "Funktionen durchsuchen",
     "chapters": {
       "home": {
         "title": "Deine nächste Stunde und anstehende Abgaben",

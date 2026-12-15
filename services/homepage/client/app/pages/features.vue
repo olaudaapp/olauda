@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowRight } from '@lucide/vue';
+import { ArrowRight } from '@lucide/vue';
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -14,7 +14,6 @@ const sections = [
   { photo: 'notes', topics: ['notes', 'search', 'ai'] },
   { photo: 'campus-mobile', topics: ['groups', 'assistant', 'security'] },
 ] as const;
-const featureLinks = sections.flatMap((section) => section.topics);
 </script>
 
 <template>
@@ -32,25 +31,6 @@ const featureLinks = sections.flatMap((section) => section.topics);
       </p>
     </div>
   </section>
-  <nav class="border-b border-ghost-border" :aria-label="t('features.index_label')">
-    <div
-      class="page grid grid-cols-3 gap-x-3 gap-y-4 py-6 sm:gap-x-5 lg:flex lg:flex-wrap lg:justify-between"
-    >
-      <a
-        v-for="id in featureLinks"
-        :key="id"
-        :href="`#${id}`"
-        class="group inline-flex items-center gap-2 text-[0.81rem] tracking-tight hover:underline underline-offset-4 sm:text-sm"
-      >
-        {{ t(`features.chapters.${id}.label`) }}
-        <ArrowDown
-          :size="14"
-          class="hidden shrink-0 text-on-ghost-subtle transition-transform sm:block group-hover:translate-y-0.5"
-          aria-hidden="true"
-        />
-      </a>
-    </div>
-  </nav>
 
   <div class="page">
     <div
@@ -63,7 +43,7 @@ const featureLinks = sections.flatMap((section) => section.topics);
           :src="`/images/${photo}.webp`"
           alt=""
           loading="lazy"
-          class="absolute size-full object-cover md:sticky md:top-8 md:max-h-[90svh]"
+          class="absolute size-full object-cover md:static md:max-h-[90svh]"
         />
       </div>
       <div class="divide-y divide-ghost-border">
