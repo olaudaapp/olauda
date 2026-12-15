@@ -1,6 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import i18n, { initialLocaleReady } from '@/i18n';
+import {
+  appSignInStart,
+  authorizationRequest,
+} from '@/modules/auth/utils/authorization';
 
 /**
  * The pages of the authorization server's origin: signing in and up, and
@@ -83,6 +87,23 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+
+// The pages that begin a sign-in or sign-up. They exist only for an
+// authorization request, so the authorization server decides whether the
+// browser is signed in already; the others carry their own state.
+const SIGN_IN_ENTRY_ROUTES = new Set(['login', 'register']);
+
+router.beforeEach((to) => {
+  if (!SIGN_IN_ENTRY_ROUTES.has(String(to.name))) return true;
+  // The landing URL is read before App.vue keeps its request. Google's and
+  // Apple's answers name the request they belong to as well.
+  if (to.query.request || authorizationRequest()) return true;
+
+  const start = appSignInStart(to.name === 'register');
+  if (!start) return true;
+  window.location.replace(start);
+  return false;
 });
 
 router.afterEach((to) => {

@@ -6,7 +6,7 @@
  */
 const REQUEST_KEY = 'olauda:authorization-request';
 
-/** Where the app lives, for a sign-in started at the auth client itself. */
+/** Where the app lives, which starts every sign-in. */
 const APP_URL: string = import.meta.env.VITE_APP_URL || '/';
 
 function readStored(): string | null {
@@ -34,10 +34,33 @@ export function authorizationRequest(): string | null {
 }
 
 /**
+ * The app's page that starts a sign-in or sign-up, for a visitor who opened
+ * the auth client's without an authorization request, such as from a
+ * bookmark (OpenID Connect's login initiated by a third party). The app
+ * starts one at `/authorize`, which answers a browser signed in here at once
+ * and sends any other back to this page, now for the request. `null` when
+ * the app's address is unknown or this origin, where going there would
+ * only open this page again.
+ */
+export function appSignInStart(
+  signUp: boolean,
+  appUrl: string = APP_URL,
+  currentOrigin: string = window.location.origin,
+): string | null {
+  let start: URL;
+  try {
+    start = new URL(signUp ? '/register' : '/login', appUrl);
+  } catch {
+    return null;
+  }
+  return start.origin === currentOrigin ? null : start.href;
+}
+
+/**
  * Hands the signed-in browser back to the authorization server, which
- * answers the request with a code for the app. Without a request the user
- * signed in here directly and goes to the app, which then signs in without
- * asking again.
+ * answers the request with a code for the app. Without a request (the tab
+ * lost it, or a password reset began in the app's settings) the user goes
+ * to the app, which then signs in without asking again.
  */
 export function continueAuthorization(): void {
   const request = readStored();
