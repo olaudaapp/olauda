@@ -193,8 +193,9 @@ final class NativePageActionsView: UIView {
             button.heightAnchor.constraint(equalToConstant: Self.buttonHeight),
             minimumWidth
         ])
-        // A symbol alone fills a circle, not more.
-        button.setContentHuggingPriority(.required, for: .horizontal)
+        // A symbol alone fills a circle, not more. Below the minimum width,
+        // which would otherwise give way and leave the symbol's own width.
+        button.setContentHuggingPriority(.defaultHigh, for: .horizontal)
         button.addAction(UIAction { [weak self, weak button] _ in
             // A button with a menu opens it instead.
             guard let self, let button, button.menu == nil else { return }

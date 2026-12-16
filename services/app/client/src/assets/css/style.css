@@ -482,6 +482,9 @@ body,
 
 html {
   scrollbar-gutter: stable;
+  /* The page's background, which the iOS app's swipe back fills with where
+     WebKit drops its snapshot of the page before. */
+  background-color: var(--color-canvas);
 }
 
 body {
