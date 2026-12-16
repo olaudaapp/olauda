@@ -6,8 +6,9 @@ import UIKit
 /// the page aside over a snapshot of the one before it; the tab bar and the
 /// page's actions, laid over the web view, stay where they are. The web app
 /// turns it on wherever the page shows a back button, as a navigation stack's
-/// swipe works. The swipe is told to the page as it begins and ends (`swipe`),
-/// so the page does not animate the step a second time.
+/// swipe works. The page knows the step for the swipe's own and does not
+/// animate it again (src/common/composables/useSystemNavigationTransition.ts);
+/// SwipeBackWebView keeps the page swiped away from flashing at the end.
 @objc(SwipeBackPlugin)
 public class SwipeBackPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "SwipeBackPlugin"
@@ -16,40 +17,10 @@ public class SwipeBackPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setEnabled", returnType: CAPPluginReturnNone)
     ]
 
-    /// The swipe's recognizers already followed.
-    private var followedRecognizers = Set<ObjectIdentifier>()
-    private var isSwiping = false
-
     @objc func setEnabled(_ call: CAPPluginCall) {
         let enabled = call.getBool("enabled") ?? false
         DispatchQueue.main.async {
-            guard let webView = self.bridge?.webView else { return }
-            webView.allowsBackForwardNavigationGestures = enabled
-            if enabled { self.followSwipe(of: webView) }
-        }
-    }
-
-    /// WebKit puts the recognizers of its swipe on the web view itself once
-    /// the swipe is allowed; the page's own scrolling and touches are handled
-    /// by views inside it.
-    private func followSwipe(of webView: UIView) {
-        for recognizer in webView.gestureRecognizers ?? [] where recognizer is UIPanGestureRecognizer {
-            guard followedRecognizers.insert(ObjectIdentifier(recognizer)).inserted else { continue }
-            recognizer.addTarget(self, action: #selector(swipeChanged(_:)))
-        }
-    }
-
-    @objc private func swipeChanged(_ recognizer: UIGestureRecognizer) {
-        switch recognizer.state {
-        case .began where !isSwiping:
-            isSwiping = true
-            notifyListeners("swipe", data: ["phase": "began"])
-        case .ended, .cancelled, .failed:
-            guard isSwiping else { return }
-            isSwiping = false
-            notifyListeners("swipe", data: ["phase": "ended"])
-        default:
-            break
+            self.bridge?.webView?.allowsBackForwardNavigationGestures = enabled
         }
     }
 }
