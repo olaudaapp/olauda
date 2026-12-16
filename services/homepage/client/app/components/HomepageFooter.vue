@@ -50,10 +50,7 @@ const legal = [
         class="mt-12 flex flex-col items-start justify-between gap-5 border-t border-ghost-border pt-6 sm:flex-row sm:items-center"
       >
         <p class="text-label text-on-ghost-muted">{{ t('footer.colophon') }}</p>
-        <div class="flex flex-wrap items-center gap-3">
-          <LanguageSwitch />
-          <ThemeSwitch />
-        </div>
+        <LanguageSwitch />
       </div>
       <CookieBanner class="mt-6" />
     </div>

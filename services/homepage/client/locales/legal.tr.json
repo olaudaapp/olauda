@@ -185,7 +185,7 @@
             "Uygulama ve oturum açma için __Host-session (web oturumu, kullanırken yenilenen 7 gün), __Host-login (devam eden giriş, 30 dakika), __Host-auth_session (oturum açma sayfalarındaki oturum, 12 saat), __Host-mfa_pending (ikinci faktör, 5 dakika), __Host-oauth_state ve __Host-oauth_pending (Google veya Apple ile giriş, 10 ve 15 dakika) ve __Host-account_action (güvenlik ayarı değişikliği, 30 dakika) kullanılır.",
             "Tarayıcı dil, renk teması, oturumun son yenilenme zamanı ve oturum açana kadar açtığın davet bağlantısını (en fazla 24 saat) yerel olarak saklar.",
             "iOS ve Android uygulamalarında oturum bilgilerin çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. Dil ve renk teması web uygulamasındaki gibi saklanır.",
-            "Sitede i18n_locale (dil, 1 yıl), nuxt-homepage-color-mode (renk teması, 1 yıl) ve cookie_notice_dismissed (bildirimin kapatılması, 180 gün) kullanılır."
+            "Sitede i18n_locale (dil, 1 yıl) ve cookie_notice_dismissed (bildirimin kapatılması, 180 gün) kullanılır."
           ]
         },
         {

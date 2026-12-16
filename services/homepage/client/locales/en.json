@@ -10,11 +10,7 @@
     "features": "Features",
     "about": "About",
     "contact": "Contact",
-    "language": "Language",
-    "theme": "Appearance",
-    "theme_system": "System",
-    "theme_light": "Light",
-    "theme_dark": "Dark",
+    "language": "Language",
     "open_menu": "Open Menu",
     "close_menu": "Close Menu",
     "skip_to_content": "Skip to Content"
@@ -50,7 +46,9 @@
   "home": {
     "hero": {
       "title": "A shared planner\nfor your class.",
-      "description": "Share schedules, deadlines, and notes for free. Each classmate sees just the courses they take."
+      "description": "Share schedules, deadlines, and notes for free. Each classmate sees just the courses they take.",
+      "title_video": "Paper is\nhistory",
+      "description_video": "Organize worksheets, exams, and your schedule for free and share them with your class."
     },
     "overview": {
       "title": "What you can share",

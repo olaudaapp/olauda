@@ -6,7 +6,7 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   ssr: true,
 
-  modules: ['@vueuse/nuxt', '@nuxtjs/color-mode', '@nuxtjs/sitemap', '@nuxtjs/i18n'],
+  modules: ['@vueuse/nuxt', '@nuxtjs/sitemap', '@nuxtjs/i18n'],
 
   vite: {
     plugins: [tailwindcss()],
@@ -17,22 +17,6 @@ export default defineNuxtConfig({
   site: {
     url: 'https://olauda.com',
     name: 'Olauda',
-  },
-
-  colorMode: {
-    preference: 'system',
-    fallback: 'dark',
-    globalName: '__NUXT_COLOR_MODE__',
-    componentName: 'ColorScheme',
-    classPrefix: '',
-    classSuffix: '',
-    storage: 'cookie',
-    storageKey: 'nuxt-homepage-color-mode',
-    cookieAttrs: {
-      'max-age': '31536000',
-      path: '/',
-      sameSite: 'lax',
-    },
   },
 
   i18n: {
@@ -275,6 +259,9 @@ export default defineNuxtConfig({
       headers: { 'cache-control': 'public, max-age=31536000, immutable' },
     },
     '/images/**': {
+      headers: { 'cache-control': 'public, max-age=2592000' },
+    },
+    '/videos/**': {
       headers: { 'cache-control': 'public, max-age=2592000' },
     },
   },
