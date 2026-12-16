@@ -133,8 +133,8 @@ pub fn inspect_office(bytes: &[u8]) -> Option<OfficeDocument> {
         return None;
     }
     if archive
-        .file_names()
-        .any(|name| name.ends_with("vbaProject.bin"))
+        .file_names_raw()
+        .any(|name| name.ends_with(b"vbaProject.bin"))
     {
         return None;
     }
