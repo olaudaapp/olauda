@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
-  House,
+  Home,
   ListTodo,
   CalendarDays,
   NotebookText,
@@ -23,7 +23,7 @@ const groupLinks = computed(() => {
       key: 'home',
       title: t('home.title'),
       description: t('home.description'),
-      icon: House,
+      icon: Home,
       to: { name: 'group-home', params },
     },
     {

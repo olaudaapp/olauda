@@ -24,6 +24,10 @@
 		A1D5E0012FF0000100A0C001 /* AuthSessionPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E0022FF0000100A0C001 /* AuthSessionPlugin.swift */; };
 		A1D5E0032FF0000100A0C001 /* AppViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E0042FF0000100A0C001 /* AppViewController.swift */; };
 		A1D5E0052FF0000100A0C001 /* HapticsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E0062FF0000100A0C001 /* HapticsPlugin.swift */; };
+		A1D5E1012FF0000100A0C001 /* AppShellController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1022FF0000100A0C001 /* AppShellController.swift */; };
+		A1D5E1032FF0000100A0C001 /* NativeTabsController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1042FF0000100A0C001 /* NativeTabsController.swift */; };
+		A1D5E1052FF0000100A0C001 /* TabBarPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1062FF0000100A0C001 /* TabBarPlugin.swift */; };
+		A1D5E1072FF0000100A0C001 /* MenuPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1082FF0000100A0C001 /* MenuPlugin.swift */; };
 		A1D5E0072FF0000100A0C001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E0082FF0000100A0C001 /* PrivacyInfo.xcprivacy */; };
 		A1D5E0092FF0000100A0C001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E00A2FF0000100A0C001 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
@@ -75,6 +79,10 @@
 		A1D5E0022FF0000100A0C001 /* AuthSessionPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSessionPlugin.swift; sourceTree = "<group>"; };
 		A1D5E0042FF0000100A0C001 /* AppViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewController.swift; sourceTree = "<group>"; };
 		A1D5E0062FF0000100A0C001 /* HapticsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsPlugin.swift; sourceTree = "<group>"; };
+		A1D5E1022FF0000100A0C001 /* AppShellController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShellController.swift; sourceTree = "<group>"; };
+		A1D5E1042FF0000100A0C001 /* NativeTabsController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTabsController.swift; sourceTree = "<group>"; };
+		A1D5E1062FF0000100A0C001 /* TabBarPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarPlugin.swift; sourceTree = "<group>"; };
+		A1D5E1082FF0000100A0C001 /* MenuPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuPlugin.swift; sourceTree = "<group>"; };
 		A1D5E0082FF0000100A0C001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A1D5E00B2FF0000100A0C001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1D5E00C2FF0000100A0C001 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -132,6 +140,10 @@
 				A1D5E0022FF0000100A0C001 /* AuthSessionPlugin.swift */,
 				A1D5E0042FF0000100A0C001 /* AppViewController.swift */,
 				A1D5E0062FF0000100A0C001 /* HapticsPlugin.swift */,
+				A1D5E1022FF0000100A0C001 /* AppShellController.swift */,
+				A1D5E1042FF0000100A0C001 /* NativeTabsController.swift */,
+				A1D5E1062FF0000100A0C001 /* TabBarPlugin.swift */,
+				A1D5E1082FF0000100A0C001 /* MenuPlugin.swift */,
 				AA42F6000000000000000001 /* EncryptedPushPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -259,6 +271,10 @@
 				A1D5E0012FF0000100A0C001 /* AuthSessionPlugin.swift in Sources */,
 				A1D5E0032FF0000100A0C001 /* AppViewController.swift in Sources */,
 				A1D5E0052FF0000100A0C001 /* HapticsPlugin.swift in Sources */,
+				A1D5E1012FF0000100A0C001 /* AppShellController.swift in Sources */,
+				A1D5E1032FF0000100A0C001 /* NativeTabsController.swift in Sources */,
+				A1D5E1052FF0000100A0C001 /* TabBarPlugin.swift in Sources */,
+				A1D5E1072FF0000100A0C001 /* MenuPlugin.swift in Sources */,
 				AA42F6000000000000000010 /* EncryptedPushPlugin.swift in Sources */,
 				AA42F6000000000000000011 /* PushKey.swift in Sources */,
 			);
@@ -304,10 +320,10 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = PushService/PushService.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 26121500;
+				CURRENT_PROJECT_VERSION = 26121600;
 				INFOPLIST_FILE = PushService/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 2026.1215.0;
+				MARKETING_VERSION = 2026.1216.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.olauda.app.PushService;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PUSH_KEY_GROUP = com.olauda.app.pushkeys;
@@ -323,10 +339,10 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = PushService/PushService.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 26121500;
+				CURRENT_PROJECT_VERSION = 26121600;
 				INFOPLIST_FILE = PushService/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 2026.1215.0;
+				MARKETING_VERSION = 2026.1216.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.olauda.app.debug.PushService;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PUSH_KEY_GROUP = com.olauda.app.debug.pushkeys;
@@ -453,14 +469,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 26121500;
+				CURRENT_PROJECT_VERSION = 26121600;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.1215.0;
+				MARKETING_VERSION = 2026.1216.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.olauda.app.debug;
 				PUSH_KEY_GROUP = com.olauda.app.debug.pushkeys;
@@ -478,14 +494,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 26121500;
+				CURRENT_PROJECT_VERSION = 26121600;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.1215.0;
+				MARKETING_VERSION = 2026.1216.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.olauda.app;
 				PUSH_KEY_GROUP = com.olauda.app.pushkeys;
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, provide, watch, nextTick, onBeforeUnmount } from 'vue';
+import {
+  computed,
+  ref,
+  provide,
+  inject,
+  watch,
+  nextTick,
+  onBeforeUnmount,
+} from 'vue';
 import { useEventListener, useTimeoutFn } from '@vueuse/core';
 import { useScrollFade } from '@/common/composables/useScrollFade';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
@@ -7,6 +15,13 @@ import { useMenuDragRelease } from '@/common/composables/useMenuDragRelease';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { ChevronLeft } from '@lucide/vue';
 import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
+import {
+  canShowNativeMenus,
+  describeNativeMenu,
+  NATIVE_MENU_KEY,
+  showNativeMenu,
+  type NativeMenuSession,
+} from '@/common/utils/nativeMenu';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
@@ -43,6 +58,72 @@ const emit = defineEmits<{
 
 const isMobile = useIsMobileViewport();
 
+// ─── The system's menu ───────────────────────────────────────────────────────
+
+/*
+ * In the iOS app the menu shows as the system's own wherever its content
+ * fits one (nativeMenu.ts), decided anew each time it opens: the content
+ * renders out of sight first, and is read from there. A submenu's menu, inside
+ * another one, follows the web menu it belongs to.
+ */
+const isSubmenuMenu = inject(NATIVE_MENU_KEY, undefined) !== undefined;
+type Presentation = 'reading' | 'native' | 'web';
+const presentation = ref<Presentation>('web');
+const isNative = computed(() => presentation.value !== 'web');
+provide(NATIVE_MENU_KEY, isNative);
+/** Open as the web's menu, on screen. */
+const isWebOpen = computed(() => props.open && !isNative.value);
+
+const nativeContentEl = ref<HTMLElement | null>(null);
+let nativeSession: NativeMenuSession | null = null;
+
+async function openNatively() {
+  presentation.value = 'reading';
+  await nextTick();
+  if (!props.open || presentation.value !== 'reading') return;
+  const content =
+    nativeContentEl.value && describeNativeMenu(nativeContentEl.value);
+  if (!content) {
+    presentation.value = 'web';
+    return;
+  }
+  presentation.value = 'native';
+  const session = showNativeMenu(content, props.title);
+  nativeSession = session;
+  const picked = await session.picked;
+  // Closed, or opened again, in the meantime.
+  if (nativeSession !== session) return;
+  nativeSession = null;
+  const target = picked ? content.targets.get(picked) : undefined;
+  if (target?.isConnected) target.click();
+  // An item's handler closes the menu, unless the web one stays open after
+  // it; the system's menu has closed either way.
+  await nextTick();
+  if (props.open && !nativeSession && presentation.value === 'native') {
+    if (!target) emit('cancel');
+    emit('close');
+  }
+}
+
+watch(
+  () => props.open,
+  (open) => {
+    if (open) {
+      if (!isSubmenuMenu && canShowNativeMenus()) void openNatively();
+      return;
+    }
+    nativeSession?.dismiss();
+    nativeSession = null;
+    if (isNative.value) {
+      presentation.value = 'web';
+      emit('after-leave');
+    }
+  },
+  { immediate: true },
+);
+
+onBeforeUnmount(() => nativeSession?.dismiss());
+
 const desktopMenuCardRef = ref<{ menuEl: HTMLElement | null } | null>(null);
 const sheetComponentRef = ref<{ sheetEl: HTMLElement | null } | null>(null);
 
@@ -59,7 +140,7 @@ const activeMenuEl = () =>
 
 useMenuDragRelease(activeMenuEl);
 
-useOverlayLayer(() => props.open, {
+useOverlayLayer(isWebOpen, {
   dismiss: startClose,
   element: activeMenuEl,
   // A select's menu starts on the option chosen.
@@ -79,7 +160,7 @@ watch(
 );
 
 useEventListener(window, 'pointerdown', (e: PointerEvent) => {
-  if (!props.open || isMobile.value || !desktopMenuEl.value) return;
+  if (!isWebOpen.value || isMobile.value || !desktopMenuEl.value) return;
 
   // A trigger may open the menu on the very press that is now reaching the
   // window (useMenuTrigger); that press must not close it again.
@@ -106,7 +187,7 @@ useEventListener(
   window,
   'scroll',
   (e: Event) => {
-    if (!props.open || isMobile.value) return;
+    if (!isWebOpen.value || isMobile.value) return;
 
     // Ignore scroll events originating from within the menu itself
     if (desktopMenuEl.value && desktopMenuEl.value.contains(e.target as Node)) {
@@ -280,9 +361,13 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
 </script>
 
 <template>
+  <div v-if="open && isNative" ref="nativeContentEl" hidden>
+    <slot></slot>
+  </div>
+
   <BaseMenuCard
     ref="desktopMenuCardRef"
-    :open="open && !isMobile"
+    :open="isWebOpen && !isMobile"
     :desktop-transition="desktopTransition"
     v-bind="$attrs"
     role="menu"
@@ -303,7 +388,7 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
   <BaseSheet
     v-if="isMobile"
     ref="sheetComponentRef"
-    :open="open"
+    :open="isWebOpen"
     :elevated="elevated"
     layer="menu"
     role="menu"

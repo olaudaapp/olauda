@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAppShortcuts } from '@/shell/composables/useAppShortcuts';
 import { usePullToSearch } from '@/shell/composables/usePullToSearch';
-import { isNativeApp } from '@/api/platform';
+import { clientPlatform, isNativeApp } from '@/api/platform';
 import { provideHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { providePageActions } from '@/shell/composables/usePageActions';
 import AppHeader from '@/shell/components/AppHeader.vue';
@@ -22,6 +22,11 @@ const AppSidebar = defineAsyncComponent(
 const AppTabBar = defineAsyncComponent(
   () => import('@/shell/components/AppTabBar.vue'),
 );
+// The iOS app shows the system's own tab bar over the web view instead.
+const AppNativeTabBar = defineAsyncComponent(
+  () => import('@/shell/components/AppNativeTabBar.vue'),
+);
+const hasNativeTabBar = clientPlatform === 'ios';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -100,6 +105,9 @@ const topBarStyle = computed(() => ({
       </main>
     </div>
 
-    <AppTabBar v-if="user && !hasSidebar" />
+    <template v-if="user && !hasSidebar">
+      <AppNativeTabBar v-if="hasNativeTabBar" />
+      <AppTabBar v-else />
+    </template>
   </div>
 </template>
