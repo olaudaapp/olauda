@@ -186,11 +186,10 @@ const NEWEST_POLL_MS = 15_000;
 export const eventLogQuery = (query: EventLogQuery) =>
   infiniteQueryOptions({
     queryKey: adminKeys.eventLog(query),
-    // Vue Query reads `enabled` as a getter, so the check takes the query one
-    // call deeper, where TanStack Query passes it.
-    enabled:
-      () => (cached: { state: { data?: { pages: readonly unknown[] } } }) =>
-        isNewestPage(cached.state.data),
+    // Typed by hand: inferred from context, the query's data type would be
+    // fixed before `queryFn` names it.
+    enabled: (cached: { state: { data?: { pages: readonly unknown[] } } }) =>
+      isNewestPage(cached.state.data),
     refetchInterval: NEWEST_POLL_MS,
     queryFn: ({ pageParam, signal }) =>
       unwrap(

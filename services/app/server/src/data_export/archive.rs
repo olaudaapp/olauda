@@ -212,7 +212,9 @@ mod tests {
             let archive = ZipArchive::new(Cursor::new(bytes)).unwrap();
 
             assert!(
-                archive.file_names().any(|name| name == expected_name),
+                archive
+                    .file_names_raw()
+                    .any(|name| name == expected_name.as_bytes()),
                 "{language} missing {expected_name}"
             );
             assert_eq!(archive.len(), 2, "{language} archive entry count");

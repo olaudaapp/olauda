@@ -61,7 +61,7 @@ ipnetwork = "0.21.1"
 tower = "0.5.3"
 tower_governor = { version = "0.8", features = ["axum"]}
 governor = "0.10.4"
-zip = { version = "8.6", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
 utoipa = { version = "6.0.0", features = ["axum_extras", "uuid", "chrono", "preserve_order", "preserve_path_order", "non_strict_integers"] }
 utoipa-axum = "0.3.0"
