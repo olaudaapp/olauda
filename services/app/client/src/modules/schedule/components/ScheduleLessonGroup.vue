@@ -13,6 +13,8 @@ const props = withDefaults(
     isActive?: boolean;
     /** Where each lesson's card links to, for cards that open the lesson. */
     lessonRoute?: (lesson: Lesson) => RouteLocationRaw;
+    /** Accents the card of the lesson whose route is open. */
+    marksCurrentLesson?: boolean;
     /** Whether notes were taken in the lesson, which its card then shows. */
     lessonHasNotes?: (lesson: Lesson) => boolean;
     /** Every lesson of the cell, or only those the predicate accepts. */
@@ -32,6 +34,7 @@ const props = withDefaults(
     time: null,
     isActive: false,
     lessonRoute: undefined,
+    marksCurrentLesson: false,
     lessonHasNotes: undefined,
     isClickable: false,
     isMuted: false,
@@ -117,6 +120,7 @@ const periodLabel = (lesson: Lesson) => {
       :has-border="index < group.length - 1"
       :period-label="periodLabel(lesson)"
       :to="lessonRoute?.(lesson)"
+      :marks-current="marksCurrentLesson"
       :has-notes="lessonHasNotes?.(lesson) ?? false"
       :is-clickable="isLessonClickable(lesson)"
       :is-muted="isLessonMuted(lesson)"
