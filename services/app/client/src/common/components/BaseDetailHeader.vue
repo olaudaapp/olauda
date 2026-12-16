@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useElementSize, useWindowScroll } from '@vueuse/core';
 import { ChevronLeft, PanelLeft } from '@lucide/vue';
+import { useBackButton } from '@/common/composables/useBackButton';
 import { useSplitDetailScroll } from '@/common/composables/useSplitDetailScroll';
 import { useSplitViewList } from '@/common/composables/useSplitViewList';
 
@@ -17,6 +18,7 @@ defineSlots<{
 }>();
 
 const { t } = useI18n();
+useBackButton(() => !props.hideBack);
 const { y: scrollY } = useWindowScroll();
 const { isDetailScrolled } = useSplitDetailScroll();
 // Embedded in a split view's detail pane, which scrolls on its own.

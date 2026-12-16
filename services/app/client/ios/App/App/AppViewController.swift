@@ -12,6 +12,7 @@ class AppViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(HapticsPlugin())
         bridge?.registerPluginInstance(EncryptedPushPlugin())
         bridge?.registerPluginInstance(MenuPlugin())
+        bridge?.registerPluginInstance(SwipeBackPlugin())
 
         let tabBar = TabBarPlugin()
         tabBar.tabs = tabs

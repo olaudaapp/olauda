@@ -7,6 +7,7 @@ import {
   type InjectionKey,
   type ShallowRef,
 } from 'vue';
+import { useBackButton } from '@/common/composables/useBackButton';
 
 /** AppHeader reduced to a back button and a title, as over an overlay. */
 export interface HeaderOverlay {
@@ -33,6 +34,7 @@ export function useHeaderOverlay(overlay: HeaderOverlayGetter) {
     throw new Error('useHeaderOverlay needs a layout that provides AppHeader');
   }
   owner.value = overlay;
+  useBackButton(true);
   // The next page may already have claimed the header by the time this one
   // unmounts.
   onScopeDispose(() => {

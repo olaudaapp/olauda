@@ -10,19 +10,26 @@ export interface PageSlideClasses {
 const MOTION_CLASSES =
   'motion-safe:transition-[translate] duration-(--duration-page-push) ease-(--ease-settle)';
 
+export interface PageSlideContext {
+  isMobileViewport: boolean;
+  isNative: boolean;
+  /** The browser animated the navigation itself, as a swipe back. */
+  isAnimatedBySystem: boolean;
+}
+
 /**
  * Whether a page-stack navigation should run a slide transition.
  *
- * Wider viewports swap pages immediately. On narrow screens, the web browser
- * already animates swipe-back navigation, so only going deeper slides there;
+ * Wider viewports swap pages immediately, and so does a navigation the browser
+ * animated itself. On narrow screens, the web browser animates swipe-back
+ * navigation, whether or not it says so, so only going deeper slides there;
  * the native apps animate both directions.
  */
 export function shouldAnimatePageSlide(
   direction: PageSlideDirection | null,
-  isMobileViewport: boolean,
-  isNative: boolean,
+  { isMobileViewport, isNative, isAnimatedBySystem }: PageSlideContext,
 ): boolean {
-  if (!isMobileViewport || !direction) return false;
+  if (!isMobileViewport || !direction || isAnimatedBySystem) return false;
   return direction === 'forward' || isNative;
 }
 

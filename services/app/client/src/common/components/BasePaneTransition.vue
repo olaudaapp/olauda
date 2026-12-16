@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { isNativeApp } from '@/api/platform';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { useSystemNavigationTransition } from '@/common/composables/useSystemNavigationTransition';
 import {
   pageSlideClasses,
   shouldAnimatePageSlide,
@@ -15,13 +16,18 @@ const props = defineProps<{
 }>();
 
 const isMobile = useIsMobileViewport();
+const isAnimatedBySystem = useSystemNavigationTransition();
 
 // The pane on top slides across the full width, the one beneath only shifts
 // aside, like a phone's navigation stack. Wider screens swap panes at once,
 // and in the web browser going back swaps at once so it does not double up
 // with the browser's own swipe-back animation.
 const animates = computed(() =>
-  shouldAnimatePageSlide(props.direction, isMobile.value, isNativeApp),
+  shouldAnimatePageSlide(props.direction, {
+    isMobileViewport: isMobile.value,
+    isNative: isNativeApp,
+    isAnimatedBySystem: isAnimatedBySystem.value,
+  }),
 );
 
 const classes = computed(() => pageSlideClasses(props.direction));

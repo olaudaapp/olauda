@@ -23,6 +23,7 @@ import {
 import { accessStatusQuery } from '@/modules/auth/utils/sessionQueries';
 import { startSignIn } from '@/modules/auth/utils/signIn';
 import { isNativeApp } from '@/api/platform';
+import { trackSystemNavigationTransitions } from '@/common/composables/useSystemNavigationTransition';
 import { queryClient } from '@/api/queryClient';
 
 const toast = useToast();
@@ -657,6 +658,8 @@ router.beforeEach(async (to, from) => {
     }
   }
 });
+
+trackSystemNavigationTransitions(router);
 
 // A navigation that throws never reaches afterEach.
 router.onError((error, to) => {
