@@ -1,4 +1,11 @@
-import { onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 'vue';
+import {
+  computed,
+  onScopeDispose,
+  ref,
+  toValue,
+  watch,
+  type MaybeRefOrGetter,
+} from 'vue';
 
 export interface OverlayLayerOptions {
   /** Closes the overlay. Escape calls it while the overlay is on top. */
@@ -26,10 +33,15 @@ interface Layer extends OverlayLayerOptions {
 
 /** The overlays on screen, oldest first; Escape and Tab belong to the last. */
 const layers: Layer[] = [];
+/** `layers.length`, for what follows it reactively. */
+const layerCount = ref(0);
 
 export function hasOpenOverlay(): boolean {
   return layers.length > 0;
 }
+
+/** Whether an overlay is on screen, for chrome that steps aside meanwhile. */
+export const isOverlayOpen = computed(() => layerCount.value > 0);
 
 const TABBABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -136,6 +148,7 @@ export function useOverlayLayer(
       document.addEventListener('keydown', onKeydown);
     }
     layers.push(added);
+    layerCount.value = layers.length;
     if (added.takesFocus === false) return;
     // After the content mounted, so its own autofocus goes first, and after
     // the press that opened it: a menu opens on pointerdown, and the
@@ -159,6 +172,7 @@ export function useOverlayLayer(
     layer = null;
     const element = removed.element();
     layers.splice(layers.indexOf(removed), 1);
+    layerCount.value = layers.length;
     if (layers.length === 0) {
       document.removeEventListener('keydown', onKeydown);
     }

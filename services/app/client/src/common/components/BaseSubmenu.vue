@@ -11,6 +11,7 @@ import { useEventListener, useWindowSize } from '@vueuse/core';
 import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
 import type { Component } from 'vue';
 import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
+import { NATIVE_MENU_KEY } from '@/common/utils/nativeMenu';
 
 const props = defineProps<{
   label?: string;
@@ -23,6 +24,7 @@ const menuComponentRef = ref<MenuRef | null>(null);
 const menuRef = computed(() => menuComponentRef.value?.menuEl || null);
 
 const sheetCtx = inject(MENU_SHEET_KEY, undefined);
+const isInNativeMenu = inject(NATIVE_MENU_KEY, undefined);
 const { width: vw } = useWindowSize();
 const isMobile = computed(() => vw.value < 768 && !!sheetCtx);
 
@@ -111,7 +113,22 @@ const submenuStyles = computed(() => ({
 </script>
 
 <template>
+  <!-- Read out of sight for the iOS app's system menu: its items right below
+       the button that opens them, which nativeMenu.ts reads as a submenu. -->
+  <div v-if="isInNativeMenu" data-menu-submenu>
+    <BaseMenuButton :icon="icon" is-submenu :disabled="disabled" type="button">
+      <template v-if="$slots.icon" #icon="{ size }">
+        <slot name="icon" :size="size"></slot>
+      </template>
+      <slot name="label">{{ label }}</slot>
+      <template v-if="$slots.value" #value><slot name="value"></slot></template>
+    </BaseMenuButton>
+    <div data-menu-children>
+      <slot></slot>
+    </div>
+  </div>
   <div
+    v-else
     class="relative"
     @mouseenter="!isMobile && onMouseEnter()"
     @focusin="!isMobile && onMouseEnter()"
