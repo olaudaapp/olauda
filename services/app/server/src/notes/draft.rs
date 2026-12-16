@@ -1,10 +1,11 @@
 //! Drafts a new note from the files a member uploaded for it: `gemini-4-hydrogen`
-//! reads the board photos, worksheets or slides and fills in the note's form,
-//! which the member checks and completes before creating the note.
+//! reads the board photos, worksheets or slides and fills in how the note is
+//! filed (title, subject, topic), which the member checks before creating the
+//! note. It writes no text of its own: the files are the note.
 
 use super::{
     dto::NoteDraftDto,
-    service::{CONTENT_MAX_CHARS, TITLE_MAX_CHARS, TOPIC_MAX_CHARS},
+    service::{TITLE_MAX_CHARS, TOPIC_MAX_CHARS},
 };
 use crate::{
     assets::{
@@ -37,12 +38,8 @@ static DRAFT_SLOTS: Semaphore = Semaphore::const_new(2);
 const TOPICS_PER_SUBJECT: usize = 12;
 const TOPICS_LOOKED_AT: i64 = 300;
 
-/// Shorter than the note's limit, so the answer stays a study note rather
-/// than a transcript of every word on a worksheet.
-const REQUESTED_CONTENT_CHARS: usize = 6_000;
-
-const SYSTEM_INSTRUCTION: &str = "You turn photos, scans and documents from a school lesson \
-     into a student's note for their class's shared notes, and return strictly valid JSON \
+const SYSTEM_INSTRUCTION: &str = "You file photos, scans and documents from a school lesson \
+     in a class's shared notes by naming and categorizing them, and return strictly valid JSON \
      matching the provided schema.";
 
 pub struct NoteDrafts {
@@ -269,8 +266,6 @@ struct RawNoteDraft {
     #[serde(default)]
     topic: Option<String>,
     #[serde(default)]
-    content: String,
-    #[serde(default)]
     turns: Vec<RawTurn>,
 }
 
@@ -311,15 +306,11 @@ impl RawNoteDraft {
             .map(|subject| subject.id);
 
         let topic = single_line(self.topic.as_deref().unwrap_or_default(), TOPIC_MAX_CHARS);
-        let content = self.content.replace("\r\n", "\n");
 
         NoteDraftDto {
             title: single_line(&self.title, TITLE_MAX_CHARS),
             subject_id,
             topic: (!topic.is_empty()).then_some(topic),
-            content: truncate_chars(content.trim(), CONTENT_MAX_CHARS)
-                .trim_end()
-                .to_owned(),
             turned_files,
         }
     }
@@ -352,13 +343,13 @@ fn build_prompt(
     let mut out = String::new();
     let _ = writeln!(
         out,
-        "The attached files are what a student brought home from one lesson: photos of the board or of a notebook, worksheets, scans, or slides. Write the note a classmate who missed the lesson would study from."
+        "The attached files are what a student brought home from one lesson: photos of the board or of a notebook, worksheets, scans, or slides. They are shared with the class as they are: only name and categorize them so classmates find them. Don't summarize or transcribe their content."
     );
 
     let _ = writeln!(out, "\n## Fields");
     let _ = writeln!(
         out,
-        "- Write `title`, `topic` and `content` in the language the material is written in."
+        "- Write `title` and `topic` in the language the material is written in."
     );
     let _ = writeln!(
         out,
@@ -374,26 +365,12 @@ fn build_prompt(
     );
     let _ = writeln!(
         out,
-        "- `content`: everything the material teaches, faithfully taken over and clearly structured: definitions, rules, formulas, worked examples, and the results of exercises. At most {REQUESTED_CONTENT_CHARS} characters. Leave out what isn't lesson content, such as names, page numbers, or decoration. If a file can't be read or shows no lesson material, rely on the others."
+        "- If a file can't be read or shows no lesson material, rely on the others."
     );
 
     let _ = writeln!(
         out,
         "- `turns`: for every picture (not documents), by its number from the label before it, how many degrees clockwise it must be turned so its text, handwriting, worksheet, or board reads upright: 90 when the top of the content points to the left, 180 when it is upside down, 270 when the top points to the right, and 0 when it is already upright or has no clear orientation."
-    );
-
-    let _ = writeln!(out, "\n## Formatting of `content`");
-    let _ = writeln!(
-        out,
-        "- Plain text only: short paragraphs, and lists with \"- \" at the start of a line (nested items indented by two spaces). A short line ending in a colon may introduce a part, such as \"Formulas:\"."
-    );
-    let _ = writeln!(
-        out,
-        "- Never use headings with #, bold, italics, tables, code blocks, or LaTeX. Write formulas in plain text with Unicode symbols (x², √x, π, ≤, →)."
-    );
-    let _ = writeln!(
-        out,
-        "- Output only the note itself: no greetings, no remarks about the files, the student, or yourself."
     );
 
     let names: Vec<&str> = uploads
@@ -426,7 +403,6 @@ fn response_schema() -> serde_json::Value {
             "title": { "type": "string" },
             "subject_key": { "type": ["string", "null"] },
             "topic": { "type": ["string", "null"] },
-            "content": { "type": "string" },
             "turns": {
                 "type": "array",
                 "items": {
@@ -439,7 +415,7 @@ fn response_schema() -> serde_json::Value {
                 }
             }
         },
-        "required": ["title", "subject_key", "topic", "content", "turns"]
+        "required": ["title", "subject_key", "topic", "turns"]
     })
 }
 
@@ -463,7 +439,6 @@ mod tests {
             title: "Lineare Funktionen".to_owned(),
             subject_key: subject_key.map(str::to_owned),
             topic: Some("Analysis".to_owned()),
-            content: "Steigung:\n- m = Δy / Δx".to_owned(),
             turns: Vec::new(),
         }
     }
@@ -495,7 +470,6 @@ mod tests {
             title: format!("  Die\n{}  ", "x".repeat(TITLE_MAX_CHARS)),
             subject_key: None,
             topic: Some("   ".to_owned()),
-            content: format!("\r\n{}", "ä".repeat(CONTENT_MAX_CHARS + 5)),
             turns: Vec::new(),
         }
         .into_draft(&[], Vec::new());
@@ -503,14 +477,12 @@ mod tests {
         assert!(draft.title.starts_with("Die x"));
         assert_eq!(draft.title.chars().count(), TITLE_MAX_CHARS);
         assert_eq!(draft.topic, None);
-        assert_eq!(draft.content.chars().count(), CONTENT_MAX_CHARS);
     }
 
     #[test]
-    fn keeps_the_lines_of_the_text() {
+    fn keeps_the_topic() {
         let draft = raw(Some("s0")).into_draft(&[subject(1, "math")], Vec::new());
 
-        assert_eq!(draft.content, "Steigung:\n- m = Δy / Δx");
         assert_eq!(draft.topic.as_deref(), Some("Analysis"));
     }
 

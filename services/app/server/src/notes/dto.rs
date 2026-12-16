@@ -63,8 +63,8 @@ pub struct DraftNoteDto {
     pub attachment_ids: Vec<Uuid>,
 }
 
-/// What a new note's form starts out with, read from its files. The member
-/// checks and completes it before the note is created.
+/// How a new note is filed, read from its files. The member checks it and
+/// adds any text of their own before the note is created.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct NoteDraftDto {
@@ -72,7 +72,6 @@ pub struct NoteDraftDto {
     /// `None` when the files match none of the group's subjects.
     pub subject_id: Option<Uuid>,
     pub topic: Option<String>,
-    pub content: String,
     /// The pictures that were turned upright, which replace the uploads of
     /// the same ID.
     pub turned_files: Vec<UploadDto>,
