@@ -19,6 +19,12 @@ export interface NativePageAction {
   highlighted: boolean;
   disabled: boolean;
   /**
+   * One of the actions that stay at the outer end, such as the button to
+   * create something, rather than the page's own (`trailing` of
+   * AppPageActions): beside the tab bar, they stand at its other end.
+   */
+  trailing: boolean;
+  /**
    * The menu the button opens itself, as a press on it, so the item the
    * finger is lifted on is picked.
    */
@@ -34,9 +40,18 @@ interface PageActionsPlugin {
     aboveBar: boolean;
   }): void;
   setHidden(options: { hidden: boolean; animated: boolean }): void;
+  /**
+   * Whether the actions stand in the tab bar's row, at either end of it, as
+   * on a landscape iPhone, rather than in a row of their own above it.
+   */
+  getPlacement(): Promise<{ besideBar: boolean }>;
   addListener(
     event: 'select',
     listener: (selection: { id: string; anchor: ScreenRect }) => void,
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    event: 'placement',
+    listener: (placement: { besideBar: boolean }) => void,
   ): Promise<PluginListenerHandle>;
 }
 
@@ -86,7 +101,7 @@ export function readPageActions(
     Array.from(group.querySelectorAll('button'))
       .filter((button) => !button.closest('[role="menu"]'))
       .map((button) => ({
-        ...describeButton(button, register(button)),
+        ...describeButton(button, register(button), isTrailing(group)),
         menu: readButtonMenu(button, container, register),
       })),
   );
@@ -96,6 +111,7 @@ export function readPageActions(
 function describeButton(
   button: HTMLButtonElement,
   id: string,
+  trailing: boolean,
 ): NativePageAction {
   const text = button.textContent?.trim() || undefined;
   const symbol = button.dataset.sfSymbol;
@@ -108,6 +124,7 @@ function describeButton(
     symbol,
     highlighted: 'highlighted' in button.dataset,
     disabled: button.disabled,
+    trailing,
   };
 }
 

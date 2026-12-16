@@ -13,20 +13,23 @@ struct NativePageAction {
     let symbol: String?
     let highlighted: Bool
     let disabled: Bool
+    /// One of the actions that stay at the outer end, such as the button to
+    /// create something, rather than the page's own.
+    let trailing: Bool
     /// The sections of the menu the action opens, as MenuPlugin reads them,
     /// for an action that opens one.
     let menu: JSArray?
 }
 
-/// The page's actions as the system's glass buttons, in a row that
-/// NativeTabsController places beside the tab bar. A tap, or an item picked
+/// Page actions as the system's glass buttons, in a row that
+/// NativeTabsController places at one end of the tab bar. A tap, or an item picked
 /// from an action's menu, is reported, not handled: the web app runs what its
 /// own button or menu item runs.
 final class NativePageActionsView: UIView {
     /// As tall as the web's docked page actions ('lg' in
     /// src/shell/composables/usePageActions.ts), which the web keeps room for.
     static let buttonHeight: CGFloat = 48
-    private static let spacing: CGFloat = 8
+    static let spacing: CGFloat = 8
     /// How small a button is when it starts to appear or has gone.
     private static let shrunk = CGAffineTransform(scaleX: 0.4, y: 0.4)
 
@@ -35,6 +38,16 @@ final class NativePageActionsView: UIView {
     private let row = UIStackView()
     /// The buttons shown, in order; those still leaving are only in `row`.
     private var buttons: [PageActionButton] = []
+
+    var isEmpty: Bool { buttons.isEmpty }
+
+    /// How wide the row is once its buttons have come and gone, for deciding
+    /// where it fits before it is laid out.
+    var settledWidth: CGFloat {
+        guard !buttons.isEmpty else { return 0 }
+        let widths = buttons.map { max(Self.buttonHeight, $0.intrinsicContentSize.width) }
+        return widths.reduce(0, +) + Self.spacing * CGFloat(buttons.count - 1)
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -51,6 +64,12 @@ final class NativePageActionsView: UIView {
             row.topAnchor.constraint(equalTo: topAnchor),
             row.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
+        // Nothing else holds an empty row's size, which the row beside it
+        // counts on being none.
+        for collapsed in [widthAnchor.constraint(equalToConstant: 0), heightAnchor.constraint(equalToConstant: 0)] {
+            collapsed.priority = .fittingSizeLevel
+            collapsed.isActive = true
+        }
     }
 
     @available(*, unavailable)

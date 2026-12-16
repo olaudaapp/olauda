@@ -60,7 +60,8 @@ private final class ShellView: UIView {
         // Only the bar and the page's actions are UI. The tab controller's
         // own container views, whatever classes UIKit gives them, are empty
         // space.
-        if hit.isDescendant(of: tabs.tabBar) || hit.isDescendant(of: tabs.pageActions) {
+        if hit.isDescendant(of: tabs.tabBar)
+            || tabs.pageActionRows.contains(where: { hit.isDescendant(of: $0) }) {
             return hit
         }
         return webView.hitTest(convert(point, to: webView), with: event)
