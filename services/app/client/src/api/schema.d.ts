@@ -3722,8 +3722,8 @@ export interface components {
             createdByEmail?: string | null;
         };
         /**
-         * @description What a new note's form starts out with, read from its files. The member
-         *     checks and completes it before the note is created.
+         * @description How a new note is filed, read from its files. The member checks it and
+         *     adds any text of their own before the note is created.
          */
         NoteDraftDto: {
             title: string;
@@ -3733,7 +3733,6 @@ export interface components {
              */
             subjectId?: string | null;
             topic?: string | null;
-            content: string;
             /**
              * @description The pictures that were turned upright, which replace the uploads of
              *     the same ID.
