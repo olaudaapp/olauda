@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarPlus, Check, Copy } from '@lucide/vue';
+import { CalendarPlus, Check, Copy, Share } from '@lucide/vue';
 import { apiErrorMessage } from '@/api/errors';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import { useShareLink } from '@/common/composables/useShareLink';
 import { useToast } from '@/common/composables/useToast';
 import { devicePlatform } from '@/common/utils/devicePlatform';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
@@ -37,11 +38,16 @@ useLoadErrorToast(query, (err) =>
 
 const copied = ref(false);
 
+const { isAndroid, isIos } = devicePlatform();
+/** Android has no calendar app that takes `webcal:` links. */
+const calendarAppSubscribes = !isAndroid;
 /*
- * Android has no calendar app that takes `webcal:` links, so its calendar
- * subscribes through Google Calendar, which syncs to the device.
+ * Google Calendar adds a calendar by its link only in a computer's browser;
+ * on a phone or tablet its page opens without subscribing. There the link
+ * is shared to a computer instead, and the calendar syncs back to the device.
  */
-const { isAndroid } = devicePlatform();
+const googleSubscribes = !isAndroid && !isIos;
+const { canShare, shareLink } = useShareLink();
 
 function createLink() {
   renew.mutate(undefined, {
@@ -133,7 +139,7 @@ async function deleteLink() {
 
       <div v-else-if="feedUrl" class="flex flex-wrap justify-center gap-2 mt-6">
         <BaseButton
-          v-if="!isAndroid"
+          v-if="calendarAppSubscribes"
           surface
           variant="ghost"
           :icon="CalendarPlus"
@@ -142,12 +148,21 @@ async function deleteLink() {
           {{ t('schedule.actions.add_to_calendar') }}
         </BaseButton>
         <BaseButton
+          v-if="googleSubscribes"
           surface
           variant="ghost"
-          :icon="isAndroid ? CalendarPlus : undefined"
           @click="addToGoogleCalendar"
         >
           {{ t('schedule.actions.add_to_google_calendar') }}
+        </BaseButton>
+        <BaseButton
+          v-if="!googleSubscribes && canShare"
+          surface
+          variant="ghost"
+          :icon="Share"
+          @click="shareLink(feedUrl)"
+        >
+          {{ t('schedule.actions.share_calendar_link') }}
         </BaseButton>
         <BaseButton
           surface
@@ -177,10 +192,10 @@ async function deleteLink() {
       </div>
 
       <p
-        v-if="feedUrl && isAndroid"
+        v-if="feedUrl && !googleSubscribes"
         class="text-sm/relaxed text-on-ghost-muted mx-2! mt-6! mb-0!"
       >
-        {{ t('schedule.calendar_feed.google_sync') }}
+        {{ t('schedule.calendar_feed.google_on_computer') }}
       </p>
 
       <p

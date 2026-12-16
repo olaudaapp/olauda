@@ -187,7 +187,7 @@
             "L’application et la connexion utilisent __Host-session (session web, 7 jours renouvelés pendant l’utilisation), __Host-login (connexion en cours, 30 minutes), __Host-auth_session (session sur les pages de connexion, 12 heures), __Host-mfa_pending (deuxième facteur, 5 minutes), __Host-oauth_state et __Host-oauth_pending (Google ou Apple, 10 et 15 minutes) et __Host-account_action (modification de la sécurité, 30 minutes).",
             "Le navigateur conserve la langue, le thème, la dernière heure de renouvellement de session et, jusqu’à ta connexion, le lien d’invitation ouvert (24 heures maximum).",
             "Sur iOS et Android, la connexion reste dans le trousseau iOS ou le Keystore Android jusqu’à la déconnexion. La langue et le thème sont conservés comme sur le web.",
-            "Le site utilise i18n_locale (langue, 1 an), nuxt-homepage-color-mode (thème, 1 an) et cookie_notice_dismissed (avis fermé, 180 jours)."
+            "Le site utilise i18n_locale (langue, 1 an) et cookie_notice_dismissed (avis fermé, 180 jours)."
           ]
         },
         {

@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import './fonts.css';
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
@@ -88,20 +86,21 @@
 }
 
 @layer base {
-  html.dark {
-    --color-canvas: #101010;
-    --color-surface: #212121;
-    --color-surface-subtle: #181818;
-    --color-surface-raised: #303030;
-    --color-on-ghost: #fff;
-    --color-on-ghost-muted: #c7c7c7;
-    --color-on-ghost-subtle: #aaa;
-    --color-ghost-border: #ffffff26;
-    --color-ghost-hover: #ffffff10;
-    --color-action: #fff;
-    --color-action-hover: #ddd;
-    --color-on-action: #111;
-    color-scheme: dark;
+  @media (prefers-color-scheme: dark) {
+    html {
+      --color-canvas: #101010;
+      --color-surface: #212121;
+      --color-surface-subtle: #181818;
+      --color-surface-raised: #303030;
+      --color-on-ghost: #fff;
+      --color-on-ghost-muted: #c7c7c7;
+      --color-on-ghost-subtle: #aaa;
+      --color-ghost-border: #ffffff26;
+      --color-ghost-hover: #ffffff10;
+      --color-action: #fff;
+      --color-action-hover: #ddd;
+      --color-on-action: #111;
+    }
   }
 
   html {
@@ -114,7 +113,7 @@
     text-rendering: optimizeLegibility;
     scroll-padding-top: 1.5rem;
     overflow-x: clip;
-    color-scheme: light;
+    color-scheme: light dark;
   }
 
   body {

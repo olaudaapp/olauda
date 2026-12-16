@@ -19,7 +19,6 @@
   },
   "dependencies": {
     "@lucide/vue": "^1.51.0",
-    "@nuxtjs/color-mode": "^4.0.1",
     "@nuxtjs/i18n": "^10.6.0",
     "@nuxtjs/sitemap": "^5.3.5",
     "@tailwindcss/vite": "^4.3.3",

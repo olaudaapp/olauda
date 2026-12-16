@@ -91,15 +91,14 @@ function closeMenu() {
         :key="item.key"
         :to="localePath(item.route)"
         active-class="active"
-        class="block border-b border-ghost-border py-3 font-display text-xl tracking-tight"
+        class="block border-t border-ghost-border py-3 first:border-t-0 font-display text-xl tracking-tight"
         @click="open = false"
       >
         {{ t(`nav.${item.key}`) }}
       </NuxtLink>
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
-        <ThemeSwitch />
-        <a :href="app.login" class="nav-link sm:hidden">{{ t('common.sign_in') }}</a>
-      </div>
+      <a :href="app.login" class="nav-link mt-4 inline-block sm:hidden">{{
+        t('common.sign_in')
+      }}</a>
       <a :href="app.register" class="cta mt-4 w-full">{{ t('common.create_account') }}</a>
     </nav>
   </header>

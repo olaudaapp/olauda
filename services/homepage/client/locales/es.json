@@ -10,11 +10,7 @@
     "features": "Funciones",
     "about": "Acerca de",
     "contact": "Contacto",
-    "language": "Idioma",
-    "theme": "Apariencia",
-    "theme_system": "Sistema",
-    "theme_light": "Claro",
-    "theme_dark": "Oscuro",
+    "language": "Idioma",
     "open_menu": "Abrir menú",
     "close_menu": "Cerrar menú",
     "skip_to_content": "Ir al contenido"
@@ -50,7 +46,9 @@
   "home": {
     "hero": {
       "title": "Una agenda para\ntoda tu clase.",
-      "description": "Compartan horarios, fechas de entrega y apuntes gratis. Cada estudiante ve solo los cursos que lleva."
+      "description": "Compartan horarios, fechas de entrega y apuntes gratis. Cada estudiante ve solo los cursos que lleva.",
+      "title_video": "El papel ya\nes historia",
+      "description_video": "Organiza tus hojas de trabajo, exámenes y horario gratis y compártelos con tu clase."
     },
     "overview": {
       "title": "Qué puedes compartir",

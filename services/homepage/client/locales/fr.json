@@ -10,11 +10,7 @@
     "features": "Fonctionnalités",
     "about": "À propos",
     "contact": "Contact",
-    "language": "Langue",
-    "theme": "Apparence",
-    "theme_system": "Système",
-    "theme_light": "Clair",
-    "theme_dark": "Sombre",
+    "language": "Langue",
     "open_menu": "Ouvrir le menu",
     "close_menu": "Fermer le menu",
     "skip_to_content": "Aller au contenu"
@@ -50,7 +46,9 @@
   "home": {
     "hero": {
       "title": "Un agenda pour\ntoute ta classe.",
-      "description": "Partage gratuitement l’emploi du temps, les devoirs et les notes de ta classe. Choisis tes cours pour voir ton programme."
+      "description": "Partage gratuitement l’emploi du temps, les devoirs et les notes de ta classe. Choisis tes cours pour voir ton programme.",
+      "title_video": "Le papier,\nc’est du passé",
+      "description_video": "Organise gratuitement tes fiches, tes examens et ton emploi du temps, et partage-les avec ta classe."
     },
     "overview": {
       "title": "Ce que tu peux partager",
