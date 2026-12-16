@@ -946,6 +946,7 @@ const isScheduleEmpty = computed(
               :is-active="isActiveGroup(key, week)"
               :get-display-name="getDisplayName"
               :lesson-route="lessonRouteIn(week)"
+              :marks-current-lesson="split"
               :lesson-has-notes="lessonHasNotesIn(week)"
               :has-context-menu="hasLessonMenu"
               :time="layout.differingTimeOf(lessons)"
