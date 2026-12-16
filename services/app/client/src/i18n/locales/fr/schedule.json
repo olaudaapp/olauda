@@ -89,7 +89,7 @@
   "calendar_feed": {
     "title": "Abonnement au calendrier",
     "description": "Ajoute tes heures de cours à ton app de calendrier, avec les changements d’horaire et les vacances. Le calendrier se met à jour tout seul.",
-    "google_sync": "Abonne-toi avec le compte Google que tu utilises sur cet appareil. Dans l’app Google Agenda, le calendrier apparaît après que tu as activé « Synchroniser » pour lui dans les paramètres. Les changements peuvent mettre quelques heures à apparaître.",
+    "google_on_computer": "Google Agenda ne s’abonne à un calendrier que sur un ordinateur : sur calendar.google.com, à côté de « Autres agendas », sélectionne « + » puis « À partir de l’URL », et entre le lien. Le calendrier apparaît ensuite aussi dans l’app Google Agenda une fois que tu as activé « Synchroniser » dans ses paramètres.",
     "privacy": "Toute personne ayant le lien voit ton emploi du temps. Réinitialise-le si quelqu’un ne devrait pas l’avoir.",
     "confirm_reset": {
       "title": "Réinitialiser le lien ?",
@@ -174,6 +174,7 @@
     "create_calendar_link": "Créer le lien",
     "add_to_calendar": "Ajouter au calendrier",
     "add_to_google_calendar": "Ajouter à Google Agenda",
+    "share_calendar_link": "Partager le lien",
     "reset_calendar_link": "Réinitialiser le lien",
     "delete_calendar_link": "Supprimer le lien"
   },

@@ -89,7 +89,7 @@
   "calendar_feed": {
     "title": "Calendar Subscription",
     "description": "Add your lessons to your calendar app, with schedule changes and holidays. The calendar updates by itself.",
-    "google_sync": "Subscribe with the Google account you use on this device. In the Google Calendar app, the calendar shows up after you turn on “Sync” for it in Settings. Changes can take a few hours to appear.",
+    "google_on_computer": "Google Calendar subscribes to a calendar only on a computer: at calendar.google.com, next to “Other calendars,” select “+” and then “From URL,” and enter the link. The calendar then also shows up in the Google Calendar app after you turn on “Sync” for it in its settings.",
     "privacy": "Anyone with the link can see your schedule. Reset it if someone shouldn’t have it.",
     "confirm_reset": {
       "title": "Reset Link?",
@@ -174,6 +174,7 @@
     "create_calendar_link": "Create Link",
     "add_to_calendar": "Add to Calendar",
     "add_to_google_calendar": "Add to Google Calendar",
+    "share_calendar_link": "Share Link",
     "reset_calendar_link": "Reset Link",
     "delete_calendar_link": "Delete Link"
   },

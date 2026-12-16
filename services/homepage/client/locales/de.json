@@ -10,11 +10,7 @@
     "features": "Funktionen",
     "about": "Über uns",
     "contact": "Kontakt",
-    "language": "Sprache",
-    "theme": "Darstellung",
-    "theme_system": "System",
-    "theme_light": "Hell",
-    "theme_dark": "Dunkel",
+    "language": "Sprache",
     "open_menu": "Menü öffnen",
     "close_menu": "Menü schließen",
     "skip_to_content": "Zum Inhalt"
@@ -50,7 +46,9 @@
   "home": {
     "hero": {
       "title": "Ein Planer für\neure Klasse.",
-      "description": "Teilt Stundenpläne, Abgabetermine und Mitschriften kostenlos. Wähle deine Kurse und sieh, was für dich ansteht."
+      "description": "Teilt Stundenpläne, Abgabetermine und Mitschriften kostenlos. Wähle deine Kurse und sieh, was für dich ansteht.",
+      "title_video": "Papier war\ngestern",
+      "description_video": "Arbeitsblätter, Prüfungen und Stundenplan kostenlos organisieren und mit deiner Klasse teilen."
     },
     "overview": {
       "title": "Was ihr teilen könnt",

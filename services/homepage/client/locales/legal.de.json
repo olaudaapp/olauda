@@ -185,7 +185,7 @@
             "App und Anmeldung: __Host-session (deine Sitzung in der Web-App, 7 Tage, verlängert sich bei Nutzung), __Host-login (eine laufende Anmeldung, 30 Minuten), __Host-auth_session (deine Anmeldung auf den Anmeldeseiten von Olauda, 12 Stunden), __Host-mfa_pending (5 Minuten, während der Zwei-Faktor-Abfrage), __Host-oauth_state und __Host-oauth_pending (10 bzw. 15 Minuten, während der Anmeldung mit Google oder Apple), __Host-account_action (30 Minuten, während du eine Sicherheitseinstellung änderst).",
             "App, lokaler Speicher im Browser: Sprache, Farbschema, Zeitpunkt der letzten Sitzungsverlängerung und, bis du angemeldet bist, ein geöffneter Einladungslink (höchstens 24 Stunden).",
             "Apps für iOS und Android: deine Anmeldung im Schlüsselbund (iOS) bzw. Keystore (Android), bis du dich abmeldest; Sprache und Farbschema wie in der Web-App.",
-            "Website: i18n_locale (Sprache, 1 Jahr), nuxt-homepage-color-mode (Farbschema, 1 Jahr), cookie_notice_dismissed (Hinweis geschlossen, 180 Tage)."
+            "Website: i18n_locale (Sprache, 1 Jahr), cookie_notice_dismissed (Hinweis geschlossen, 180 Tage)."
           ]
         },
         {

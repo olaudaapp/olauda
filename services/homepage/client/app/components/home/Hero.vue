@@ -8,17 +8,42 @@ const localePath = useLocalePath();
 
 <template>
   <section class="hero inverse relative isolate flex items-center overflow-hidden">
-    <picture class="absolute inset-0 -z-10">
-      <source
-        media="(max-width: 47.99rem), (max-aspect-ratio: 1/1)"
-        srcset="/images/campus-mobile.webp"
-      />
-      <img src="/images/campus.webp" fetchpriority="high" alt="" class="h-full object-cover" />
-    </picture>
+    <div class="backdrop absolute inset-0 -z-10">
+      <picture>
+        <source
+          media="(max-width: 47.99rem), (max-aspect-ratio: 1/1)"
+          srcset="/images/campus-mobile.webp"
+        />
+        <img src="/images/hero-poster.webp" fetchpriority="high" alt="" class="object-cover" />
+      </picture>
+      <!-- The source's media query keeps phones and reduced motion from downloading the video;
+           the poster frame beneath shows until it plays. -->
+      <video
+        autoplay
+        muted
+        loop
+        playsinline
+        disablepictureinpicture
+        aria-hidden="true"
+        class="absolute inset-0 size-full object-cover"
+      >
+        <source
+          src="/videos/hero.mp4"
+          type="video/mp4"
+          media="(min-width: 48rem) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference)"
+        />
+      </video>
+    </div>
     <div class="page">
-      <h1 class="text-hero whitespace-pre-line">{{ t('home.hero.title') }}</h1>
+      <!-- Both texts are rendered so server rendering needs no screen size; CSS shows the one
+           written for the scene on screen. -->
+      <h1 class="text-hero whitespace-pre-line">
+        <HomeHeroTitle class="basket-copy" :text="t('home.hero.title_video')" />
+        <span class="campus-copy">{{ t('home.hero.title') }}</span>
+      </h1>
       <p class="max-w-[25em] text-lede leading-[1.5] tracking-[-0.015em]">
-        {{ t('home.hero.description') }}
+        <span class="basket-copy">{{ t('home.hero.description_video') }}</span>
+        <span class="campus-copy">{{ t('home.hero.description') }}</span>
       </p>
       <div class="actions flex flex-wrap items-center gap-x-8 gap-y-4">
         <a :href="app.register" class="cta">
@@ -33,17 +58,25 @@ const localePath = useLocalePath();
 </template>
 <style scoped>
 .hero {
+  container-type: inline-size;
   background: var(--color-stage-ink);
   min-height: 100svh;
   padding-block: calc(var(--spacing-header) + 4rem) 8rem;
 }
+picture,
 img {
-  width: 117%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  transform: scaleX(-1);
-  object-position: 50% 49%;
 }
-picture::after {
+img,
+video {
+  /* Keeps the basket in frame when narrow screens crop the sides. */
+  object-position: 80% 50%;
+}
+.backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -63,19 +96,28 @@ h1 {
 p {
   margin-block: clamp(1.4rem, 3.5svh, 2.25rem) clamp(1.7rem, 4.1svh, 2.5rem);
 }
-@media (min-aspect-ratio: 5/3) {
-  img {
-    object-position: 50% 41%;
+/*
+ * The text wraps before it reaches the basket. The video covers the hero (16:9, positioned at
+ * 80%) and the basket's left edge sits at 60.7% of its width, so the edge lands at
+ * 80% × hero − 20% × video width. The hero's height is taken as 100svh, its minimum.
+ */
+@media not ((max-aspect-ratio: 1/1) or (max-width: 47.99rem)) {
+  .page {
+    --video-width: max(100cqw, 100svh * 16 / 9);
+    --basket-left: calc(80cqw - 0.2 * var(--video-width));
+    --text-left: calc(max(0px, (100cqw - var(--container-page)) / 2) + var(--spacing-gutter));
+    --basket-gap: 3rem;
+    --text-max-width: calc(var(--basket-left) - var(--basket-gap) - var(--text-left));
   }
-}
-@media (min-aspect-ratio: 2/1) {
-  img {
-    object-position: 50% 34%;
+  h1,
+  .actions {
+    max-width: var(--text-max-width);
   }
-}
-@media (min-width: 48rem) {
   p {
-    max-width: min(26em, 44vw);
+    max-width: min(26em, var(--text-max-width));
+  }
+  .hero .campus-copy {
+    display: none;
   }
 }
 @media (max-aspect-ratio: 1/1), (max-width: 47.99rem) {
@@ -84,11 +126,15 @@ p {
     padding-block: max(15svh, 6.25rem) max(41svh, 16rem);
   }
   img {
-    width: 100%;
     height: 123%;
+    transform: scaleX(-1);
     object-position: 46% top;
   }
-  picture::after {
+  video,
+  .hero .basket-copy {
+    display: none;
+  }
+  .backdrop::after {
     background: linear-gradient(165deg, #101010b8, #10101092 44%, #10101005 73%);
   }
   h1 {

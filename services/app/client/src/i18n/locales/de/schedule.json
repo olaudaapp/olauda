@@ -89,7 +89,7 @@
   "calendar_feed": {
     "title": "Kalender-Abo",
     "description": "Füge deine Stunden mit Planänderungen und Ferien deiner Kalender-App hinzu. Der Kalender aktualisiert sich von selbst.",
-    "google_sync": "Abonniere mit dem Google-Konto, das du auf diesem Gerät nutzt. In der Google-Kalender-App erscheint der Kalender, nachdem du in den Einstellungen bei ihm „Synchronisieren“ eingeschaltet hast. Änderungen können einige Stunden brauchen.",
+    "google_on_computer": "Google Kalender abonniert Kalender nur am Computer: Wähle auf calendar.google.com neben „Weitere Kalender“ das „+“ und dann „Per URL“ aus und gib den Link ein. Danach erscheint der Kalender auch in der Google-Kalender-App, sobald du dort in seinen Einstellungen „Synchronisieren“ einschaltest.",
     "privacy": "Jeder mit dem Link sieht deinen Stundenplan. Setze ihn zurück, wenn jemand ihn nicht haben soll.",
     "confirm_reset": {
       "title": "Link zurücksetzen?",
@@ -174,6 +174,7 @@
     "create_calendar_link": "Link erstellen",
     "add_to_calendar": "Zum Kalender hinzufügen",
     "add_to_google_calendar": "Zu Google Kalender hinzufügen",
+    "share_calendar_link": "Link teilen",
     "reset_calendar_link": "Link zurücksetzen",
     "delete_calendar_link": "Link löschen"
   },
