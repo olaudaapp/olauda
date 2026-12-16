@@ -6,6 +6,7 @@ use super::{
 };
 use crate::{
     common::{locale::Locale, sealed::SealingKey},
+    group::dto::ScheduleConfigDto,
     state::AppState,
 };
 use aes_gcm::{
@@ -13,7 +14,7 @@ use aes_gcm::{
     aead::{Aead, OsRng, rand_core::RngCore},
 };
 use base64::{Engine, prelude::BASE64_STANDARD};
-use chrono::NaiveDate;
+use chrono::{NaiveDate, NaiveDateTime};
 use futures_util::{StreamExt, stream};
 use serde::Serialize;
 use sqlx::PgPool;
@@ -140,12 +141,17 @@ struct Delivery {
     week_start: Option<NaiveDate>,
     lesson_day: Option<i32>,
     lesson_slot: Option<i32>,
+    lesson_periods: Option<i32>,
     lesson_subject: Option<String>,
     change_day: Option<String>,
     change_slot: Option<i32>,
+    change_periods: Option<i32>,
     change_subject: Option<String>,
     change_room: Option<String>,
     change_cancelled: Option<bool>,
+    /// The group's wall-clock time, for lesson changes only.
+    group_now: Option<NaiveDateTime>,
+    schedule_config: Option<serde_json::Value>,
 }
 
 impl Delivery {
@@ -156,11 +162,13 @@ impl Delivery {
             week_start: self.week_start?,
             weekday: self.lesson_day?,
             period: self.lesson_slot?,
+            periods: self.lesson_periods?,
             subject: self.lesson_subject.as_deref()?,
         };
         let change = self.change_cancelled.map(|cancelled| Change {
             weekday: self.change_day.as_deref(),
             period: self.change_slot,
+            periods: self.change_periods,
             subject: self.change_subject.as_deref(),
             room: self.change_room.as_deref(),
             cancelled,
@@ -168,15 +176,24 @@ impl Delivery {
         LessonChange::of(planned, change)
     }
 
-    fn body(&self) -> Cow<'_, str> {
+    /// `None` for a change to a lesson that already took place.
+    fn body(&self) -> Option<Cow<'_, str>> {
         if let Some(announcement) = &self.announcement {
-            return Cow::Borrowed(announcement);
+            return Some(Cow::Borrowed(announcement));
         }
         let language = Locale::from_stored(self.language.as_deref());
-        match self.lesson_change() {
-            Some(lesson) => Cow::Owned(lesson.message(language)),
-            None => Cow::Borrowed(schedule_message(language)),
+        let (Some(lesson), Some(now)) = (self.lesson_change(), self.group_now) else {
+            return Some(Cow::Borrowed(schedule_message(language)));
+        };
+        let config = self
+            .schedule_config
+            .clone()
+            .map(ScheduleConfigDto::from_stored)
+            .unwrap_or_default();
+        if lesson.is_over(now, &config) {
+            return None;
         }
+        Some(Cow::Owned(lesson.message(language, now.date())))
     }
 }
 
@@ -208,13 +225,17 @@ impl Worker {
                    t.title AS "title!", t.announcement, t.language,
                    (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS "eligible!",
                    q.tenant_id AS group_id, q.announcement_id, q.week_start,
-                   l.day AS "lesson_day?", l.slot AS "lesson_slot?",
+                   l.day AS "lesson_day?", l.slot AS "lesson_slot?", l.duration AS "lesson_periods?",
                    CASE WHEN l.is_dalton THEN 'dalton' ELSE subject.name END AS "lesson_subject?",
                    change.day AS "change_day?", change.slot AS "change_slot?",
+                   change.duration AS "change_periods?",
                    change.subject AS "change_subject?", change.room AS "change_room?",
-                   change.cancelled AS "change_cancelled?"
+                   change.cancelled AS "change_cancelled?",
+                   now() AT TIME ZONE g.time_zone AS "group_now?",
+                   g.schedule_config AS "schedule_config?"
             FROM claimed q JOIN push_targets t ON t.id = q.id
             LEFT JOIN schedules l ON l.id = q.lesson_id AND l.tenant_id = q.tenant_id
+            LEFT JOIN groups g ON g.id = l.tenant_id
             LEFT JOIN subjects subject ON subject.id = l.subject_id
             LEFT JOIN schedule_subs change
                    ON change.lesson_id = l.id AND change.week_start = q.week_start"#
@@ -247,7 +268,9 @@ impl Worker {
         let Some(device) = device else {
             return Some(job.id);
         };
-        let body = job.body();
+        let Some(body) = job.body() else {
+            return Some(job.id);
+        };
         let alert = Alert {
             title: &job.title,
             body: &body,
