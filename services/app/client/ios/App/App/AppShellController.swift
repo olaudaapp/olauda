@@ -45,20 +45,24 @@ class AppShellController: UIViewController {
     }
 }
 
-/// Hands every touch that does not land on the tab bar to the web view below,
-/// so the empty, screen-sized tab controller over it never swallows one.
+/// Hands every touch that does not land on the tab bar or the page's actions
+/// to the web view below, so the empty, screen-sized tab controller over it
+/// never swallows one.
 private final class ShellView: UIView {
     weak var webView: UIView?
-    weak var tabs: UITabBarController?
+    weak var tabs: NativeTabsController?
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard let hit = super.hitTest(point, with: event) else { return nil }
         guard let tabs, let webView, hit.isDescendant(of: tabs.view) else {
             return hit
         }
-        // Only the bar itself is UI. The tab controller's own container
-        // views, whatever classes UIKit gives them, are empty space.
-        if hit.isDescendant(of: tabs.tabBar) { return hit }
+        // Only the bar and the page's actions are UI. The tab controller's
+        // own container views, whatever classes UIKit gives them, are empty
+        // space.
+        if hit.isDescendant(of: tabs.tabBar) || hit.isDescendant(of: tabs.pageActions) {
+            return hit
+        }
         return webView.hitTest(convert(point, to: webView), with: event)
     }
 }
