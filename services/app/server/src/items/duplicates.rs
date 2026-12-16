@@ -1,4 +1,4 @@
-//! Semantic duplicate detection for new tasks via `gemini-decision-1`.
+//! Semantic duplicate detection for new tasks via `gemini-decision-2`.
 //!
 //! Works alongside the exact SQL check:
 //! - Catches duplicates that SQL misses (reworded titles, slightly different
@@ -49,7 +49,7 @@ pub struct CandidateTask {
 }
 
 /// Decides whether `draft` duplicates one of `candidates`, combining
-/// `sql_duplicate_id` with calibrated `gemini-decision-1` probabilities.
+/// `sql_duplicate_id` with calibrated `gemini-decision-2` probabilities.
 pub async fn find_duplicate(
     gemini: &Gemini,
     draft: &DraftTask<'_>,

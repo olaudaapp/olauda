@@ -1,4 +1,4 @@
-//! Evaluates a draft announcement with `gemini-decision-1` to suggest marking
+//! Evaluates a draft announcement with `gemini-decision-2` to suggest marking
 //! it as important or entering a weekday schedule change (room change or
 //! cancellation) instead.
 

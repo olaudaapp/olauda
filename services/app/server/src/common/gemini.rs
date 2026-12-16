@@ -1,4 +1,4 @@
-//! Client for Google's Gemini API (`gemini-decision-1` via the Decisions API
+//! Client for Google's Gemini API (`gemini-decision-2` via the Decisions API
 //! and `gemini-4-hydrogen` / `gemini-4-neon` via the Interactions API).
 //!
 //! The classifier and text generation each have a key of their own:
@@ -16,7 +16,7 @@ use std::{
     time::Duration,
 };
 
-pub const DECISION_MODEL: &str = "gemini-decision-1";
+pub const DECISION_MODEL: &str = "gemini-decision-2";
 pub const HYDROGEN_MODEL: &str = "gemini-4-hydrogen";
 pub const NEON_MODEL: &str = "gemini-4-neon";
 /// Used only when `gemini-4-hydrogen` returns persistent 503 high-demand errors.
