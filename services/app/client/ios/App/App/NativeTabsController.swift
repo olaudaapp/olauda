@@ -15,29 +15,43 @@ struct NativeTab: Equatable {
 /// open. The bar shows the tab it is told, and reports a tap as a request.
 /// It selects the tapped tab at once, as the system's own bar does, and the
 /// web app puts the selection back if the navigation fails. The page's actions
-/// stand above the bar's end (NativePageActionsView).
+/// stand at the bar's leading end, and those that stay at the outer end, such
+/// as the button to create something, at its trailing end: above the bar, so
+/// the two rows and the bar make a U, or in the bar's row on a landscape
+/// iPhone, where the bar is short (NativePageActionsView).
 final class NativeTabsController: UITabBarController, UITabBarControllerDelegate {
     var onSelect: ((String) -> Void)?
     var onReselect: ((String) -> Void)?
     /// How far the bar reaches up from the bottom edge, in points.
     var onFootprintChange: ((CGFloat) -> Void)?
-    let pageActions = NativePageActionsView()
+    var onPageActionsBesideBarChange: ((Bool) -> Void)?
+    /// The page's own actions.
+    let leadingPageActions = NativePageActionsView()
+    /// The actions that stay at the outer end, such as the button to create
+    /// something.
+    let trailingPageActions = NativePageActionsView()
+    var pageActionRows: [NativePageActionsView] { [leadingPageActions, trailingPageActions] }
+    private(set) var arePageActionsBesideBar = false
 
     private(set) var footprint: CGFloat = 0
+    /// Where the bar's glass shows, in the view's coordinates, when it was
+    /// last on screen: the bar itself spans the screen's width.
+    private var visibleBarFrame: CGRect?
     // Not `tabs`, which UITabBarController has from iOS 18 on.
     private var shownTabs: [NativeTab] = []
     private var isBarHidden = true
     /// Whether the bar is the compact one of a landscape iPhone, as the tab
     /// images were last drawn for.
     private var isBarCompact = false
-    /// Whether the page belongs to a tab, so its actions stand above the bar
+    /// Whether the page belongs to a tab, so its actions stand by the bar
     /// even while an overlay hides it, rather than at the bottom edge.
     private var arePageActionsAboveBar = true
     private var arePageActionsHidden = true
-    private lazy var pageActionsBottom = pageActions.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+    private var pageActionsPlacement: PageActionsPlacement?
+    private var pageActionsConstraints: [NSLayoutConstraint] = []
 
     // As the web dock lays out the page's actions (AppNativeTabBar.vue): the
-    // tab bar's margin to the screen's edges, and the gap above the bar.
+    // margin to the screen's edges without a bar, and the gap to the bar.
     private static let pageActionsMargin: CGFloat = 24
     private static let pageActionsGap: CGFloat = 8
 
@@ -61,30 +75,13 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
             tabBar.scrollEdgeAppearance = appearance
         }
         applyBarHidden(true, animated: false)
-        pageActions.setShown(false, animated: false)
-        placePageActions()
-    }
-
-    /// At the end of the row above the bar, as wide as its buttons. Its
-    /// buttons give it its size, so it follows any change to them.
-    private func placePageActions() {
-        pageActions.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(pageActions)
-        // The margin, or the safe area where that reaches further in.
-        let atMargin = pageActions.trailingAnchor.constraint(
-            equalTo: view.trailingAnchor,
-            constant: -Self.pageActionsMargin
-        )
-        atMargin.priority = .defaultHigh
-        NSLayoutConstraint.activate([
-            pageActions.trailingAnchor.constraint(
-                lessThanOrEqualTo: view.trailingAnchor,
-                constant: -Self.pageActionsMargin
-            ),
-            pageActions.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor),
-            atMargin,
-            pageActionsBottom
-        ])
+        // Their buttons give the rows their size, so they follow any change
+        // to them; only where they stand is set here.
+        for row in pageActionRows {
+            row.setShown(false, animated: false)
+            row.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(row)
+        }
     }
 
     override func viewWillLayoutSubviews() {
@@ -101,12 +98,17 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        updateFootprint()
+        measureBar()
         layoutPageActions()
     }
 
-    private func updateFootprint() {
+    /// The bar's footprint, and where its glass shows. Both keep their last
+    /// values while the bar is hidden, so nothing moves under an overlay.
+    private func measureBar() {
         guard !isBarHidden else { return }
+        // The bar lays out its glass after this view has laid it out.
+        tabBar.layoutIfNeeded()
+        visibleBarFrame = Self.visibleFrame(of: tabBar, in: view)
         let barTop = tabBar.convert(tabBar.bounds, to: view).minY
         let reach = view.bounds.maxY - barTop
         guard reach > 0, abs(reach - footprint) >= 0.5 else { return }
@@ -114,31 +116,139 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
         onFootprintChange?(reach)
     }
 
-    private func layoutPageActions() {
-        // Above the tab placeholders' views, which UIKit adds as tabs open.
-        if view.subviews.last !== pageActions { view.bringSubviewToFront(pageActions) }
-        updatePageActionsBottom()
+    /// Where `bar` shows anything, in `container`'s coordinates. From iOS 26
+    /// on, the bar spans the screen's width and draws only its glass, which
+    /// leaves room at its ends in landscape, so the views that span the width
+    /// as well are looked into rather than counted.
+    private static func visibleFrame(of bar: UIView, in container: UIView) -> CGRect? {
+        var pending = [bar]
+        var visible = CGRect.null
+        while let next = pending.popLast() {
+            guard !next.isHidden, next.alpha > 0.01 else { continue }
+            let frame = next.convert(next.bounds, to: container)
+            if frame.width >= container.bounds.width - 1 {
+                pending.append(contentsOf: next.subviews)
+            } else if !frame.isEmpty {
+                visible = visible.union(frame)
+            }
+        }
+        return visible.isNull ? nil : visible
     }
 
-    private func updatePageActionsBottom() {
-        // The bar's last footprint, which stays put while the bar is hidden.
-        let inset = arePageActionsAboveBar && footprint > 0
-            ? footprint + Self.pageActionsGap
-            : max(Self.pageActionsGap, min(Self.pageActionsMargin, view.safeAreaInsets.bottom))
-        // Set only on a change, as it lays the view out again.
-        if pageActionsBottom.constant != -inset { pageActionsBottom.constant = -inset }
+    private func layoutPageActions() {
+        // Above the tab placeholders' views, which UIKit adds as tabs open.
+        if !view.subviews.suffix(2).elementsEqual(pageActionRows, by: ===) {
+            for row in pageActionRows { view.bringSubviewToFront(row) }
+        }
+        placePageActions(at: currentPageActionsPlacement())
     }
 
     func showPageActions(_ actions: [NativePageAction], aboveBar: Bool) {
         arePageActionsAboveBar = aboveBar
-        updatePageActionsBottom()
-        pageActions.show(actions, animated: !arePageActionsHidden)
+        leadingPageActions.show(actions.filter { !$0.trailing }, animated: !arePageActionsHidden)
+        trailingPageActions.show(actions.filter(\.trailing), animated: !arePageActionsHidden)
+        placePageActions(at: currentPageActionsPlacement())
     }
 
     func setPageActionsHidden(_ hidden: Bool, animated: Bool) {
         guard hidden != arePageActionsHidden else { return }
         arePageActionsHidden = hidden
-        pageActions.setShown(!hidden, animated: animated)
+        for row in pageActionRows { row.setShown(!hidden, animated: animated) }
+    }
+
+    /// Where the rows of page actions stand. Horizontal positions count from
+    /// the leading edge, so they hold in either layout direction.
+    private enum PageActionsPlacement: Equatable {
+        /// In the row above the bar, flush with its ends.
+        case aboveBar(start: CGFloat, end: CGFloat, bottomInset: CGFloat)
+        /// In the bar's row, hugging its ends.
+        case besideBar(start: CGFloat, end: CGFloat, centerY: CGFloat)
+        /// Without a bar, side by side at the end of the bottom edge.
+        case atBottomEdge(end: CGFloat, gap: CGFloat, bottomInset: CGFloat)
+    }
+
+    private func currentPageActionsPlacement() -> PageActionsPlacement {
+        let width = view.bounds.width
+        let isRightToLeft = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let safeArea = view.safeAreaInsets
+        let startInset = isRightToLeft ? safeArea.right : safeArea.left
+        let endInset = isRightToLeft ? safeArea.left : safeArea.right
+        let gap = Self.pageActionsGap
+
+        // The bar's last footprint, which stays put while the bar is hidden.
+        guard arePageActionsAboveBar, footprint > 0 else {
+            return .atBottomEdge(
+                end: width - max(Self.pageActionsMargin, endInset),
+                gap: leadingPageActions.isEmpty || trailingPageActions.isEmpty ? 0 : NativePageActionsView.spacing,
+                bottomInset: max(gap, min(Self.pageActionsMargin, safeArea.bottom))
+            )
+        }
+        guard let bar = visibleBarFrame else {
+            return .aboveBar(
+                start: max(Self.pageActionsMargin, startInset),
+                end: width - max(Self.pageActionsMargin, endInset),
+                bottomInset: footprint + gap
+            )
+        }
+        let barStart = isRightToLeft ? width - bar.maxX : bar.minX
+        let barEnd = isRightToLeft ? width - bar.minX : bar.maxX
+
+        // A landscape iPhone's bar is short and its screen low, so the actions
+        // join the bar's row, unless they would not fit beside it.
+        if traitCollection.verticalSizeClass == .compact {
+            let roomBefore = barStart - gap - max(gap, startInset)
+            let roomAfter = width - max(gap, endInset) - (barEnd + gap)
+            if leadingPageActions.settledWidth <= roomBefore,
+               trailingPageActions.settledWidth <= roomAfter {
+                return .besideBar(start: barStart, end: barEnd, centerY: bar.midY)
+            }
+        }
+        return .aboveBar(
+            start: max(barStart, startInset),
+            end: min(barEnd, width - endInset),
+            bottomInset: footprint + gap
+        )
+    }
+
+    private func placePageActions(at placement: PageActionsPlacement) {
+        // Set only on a change, as it lays the view out again.
+        guard placement != pageActionsPlacement else { return }
+        pageActionsPlacement = placement
+        let leading = leadingPageActions
+        let trailing = trailingPageActions
+        let gap = Self.pageActionsGap
+        NSLayoutConstraint.deactivate(pageActionsConstraints)
+        switch placement {
+        case let .aboveBar(start, end, bottomInset):
+            pageActionsConstraints = [
+                leading.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: start),
+                trailing.trailingAnchor.constraint(equalTo: view.leadingAnchor, constant: end),
+                leading.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomInset),
+                trailing.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomInset)
+            ]
+        case let .besideBar(start, end, centerY):
+            pageActionsConstraints = [
+                leading.trailingAnchor.constraint(equalTo: view.leadingAnchor, constant: start - gap),
+                trailing.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: end + gap),
+                leading.centerYAnchor.constraint(equalTo: view.topAnchor, constant: centerY),
+                trailing.centerYAnchor.constraint(equalTo: view.topAnchor, constant: centerY)
+            ]
+        case let .atBottomEdge(end, rowGap, bottomInset):
+            pageActionsConstraints = [
+                trailing.trailingAnchor.constraint(equalTo: view.leadingAnchor, constant: end),
+                leading.trailingAnchor.constraint(equalTo: trailing.leadingAnchor, constant: -rowGap),
+                leading.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomInset),
+                trailing.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -bottomInset)
+            ]
+        }
+        NSLayoutConstraint.activate(pageActionsConstraints)
+
+        let besideBar: Bool
+        if case .besideBar = placement { besideBar = true } else { besideBar = false }
+        if besideBar != arePageActionsBesideBar {
+            arePageActionsBesideBar = besideBar
+            onPageActionsBesideBarChange?(besideBar)
+        }
     }
 
     /// Shows `newTabs`, keeping the tabs that stay, and selects `selected`.

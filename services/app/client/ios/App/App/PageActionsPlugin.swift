@@ -5,7 +5,9 @@ import UIKit
 /// (NativePageActionsView): which actions show, where and whether. Taps come
 /// back as `select`, with where the button is in the web view, so a menu the
 /// action opens comes from it, and so do the items picked from a menu the
-/// button opens itself (src/shell/utils/nativePageActions.ts).
+/// button opens itself. Whether they stand in the bar's row comes back as
+/// `placement`, so the web keeps no room above the bar for them
+/// (src/shell/utils/nativePageActions.ts).
 /// Only with Liquid Glass, from iOS 26 on: before that, the web app shows its
 /// own.
 @objc(PageActionsPlugin)
@@ -15,7 +17,8 @@ public class PageActionsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "isAvailable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setActions", returnType: CAPPluginReturnNone),
-        CAPPluginMethod(name: "setHidden", returnType: CAPPluginReturnNone)
+        CAPPluginMethod(name: "setHidden", returnType: CAPPluginReturnNone),
+        CAPPluginMethod(name: "getPlacement", returnType: CAPPluginReturnPromise)
     ]
 
     /// Set before the plugin is registered (AppViewController).
@@ -27,7 +30,7 @@ public class PageActionsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     override public func load() {
-        tabs?.pageActions.onSelect = { [weak self] id, button in
+        let onSelect = { [weak self] (id: String, button: UIView) in
             guard let self, let webView = self.bridge?.webView else { return }
             let frame = button.convert(button.bounds, to: webView)
             self.notifyListeners("select", data: [
@@ -39,6 +42,10 @@ public class PageActionsPlugin: CAPPlugin, CAPBridgedPlugin {
                     "height": Double(frame.height)
                 ]
             ])
+        }
+        tabs?.pageActionRows.forEach { $0.onSelect = onSelect }
+        tabs?.onPageActionsBesideBarChange = { [weak self] besideBar in
+            self?.notifyListeners("placement", data: ["besideBar": besideBar])
         }
     }
 
@@ -64,6 +71,12 @@ public class PageActionsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func getPlacement(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["besideBar": self.tabs?.arePageActionsBesideBar ?? false])
+        }
+    }
+
     private static func action(_ object: JSObject) -> NativePageAction? {
         guard let id = object["id"] as? String, let label = object["label"] as? String else {
             return nil
@@ -75,6 +88,7 @@ public class PageActionsPlugin: CAPPlugin, CAPBridgedPlugin {
             symbol: object["symbol"] as? String,
             highlighted: object["highlighted"] as? Bool ?? false,
             disabled: object["disabled"] as? Bool ?? false,
+            trailing: object["trailing"] as? Bool ?? false,
             menu: object["menu"] as? JSArray
         )
     }
