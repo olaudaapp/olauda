@@ -18,7 +18,8 @@ struct NativeTab: Equatable {
 /// stand at the bar's leading end, and those that stay at the outer end, such
 /// as the button to create something, at its trailing end: above the bar, so
 /// the two rows and the bar make a U, or in the bar's row on a landscape
-/// iPhone, where the bar is short (NativePageActionsView).
+/// iPhone, where the bar is short, at the screen's edges with the bar centred
+/// between them (NativePageActionsView).
 final class NativeTabsController: UITabBarController, UITabBarControllerDelegate {
     var onSelect: ((String) -> Void)?
     var onReselect: ((String) -> Void)?
@@ -161,7 +162,7 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
     private enum PageActionsPlacement: Equatable {
         /// In the row above the bar, flush with its ends.
         case aboveBar(start: CGFloat, end: CGFloat, bottomInset: CGFloat)
-        /// In the bar's row, hugging its ends.
+        /// In the bar's row, at the screen's edges.
         case besideBar(start: CGFloat, end: CGFloat, centerY: CGFloat)
         /// Without a bar, side by side at the end of the bottom edge.
         case atBottomEdge(end: CGFloat, gap: CGFloat, bottomInset: CGFloat)
@@ -194,13 +195,14 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
         let barEnd = isRightToLeft ? width - bar.minX : bar.maxX
 
         // A landscape iPhone's bar is short and its screen low, so the actions
-        // join the bar's row, unless they would not fit beside it.
+        // join the bar's row at the screen's edges, unless they would reach
+        // the bar.
         if traitCollection.verticalSizeClass == .compact {
-            let roomBefore = barStart - gap - max(gap, startInset)
-            let roomAfter = width - max(gap, endInset) - (barEnd + gap)
-            if leadingPageActions.settledWidth <= roomBefore,
-               trailingPageActions.settledWidth <= roomAfter {
-                return .besideBar(start: barStart, end: barEnd, centerY: bar.midY)
+            let start = max(Self.pageActionsMargin, startInset)
+            let end = width - max(Self.pageActionsMargin, endInset)
+            if leadingPageActions.settledWidth <= barStart - gap - start,
+               trailingPageActions.settledWidth <= end - (barEnd + gap) {
+                return .besideBar(start: start, end: end, centerY: bar.midY)
             }
         }
         return .aboveBar(
@@ -216,7 +218,6 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
         pageActionsPlacement = placement
         let leading = leadingPageActions
         let trailing = trailingPageActions
-        let gap = Self.pageActionsGap
         NSLayoutConstraint.deactivate(pageActionsConstraints)
         switch placement {
         case let .aboveBar(start, end, bottomInset):
@@ -228,8 +229,8 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
             ]
         case let .besideBar(start, end, centerY):
             pageActionsConstraints = [
-                leading.trailingAnchor.constraint(equalTo: view.leadingAnchor, constant: start - gap),
-                trailing.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: end + gap),
+                leading.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: start),
+                trailing.trailingAnchor.constraint(equalTo: view.leadingAnchor, constant: end),
                 leading.centerYAnchor.constraint(equalTo: view.topAnchor, constant: centerY),
                 trailing.centerYAnchor.constraint(equalTo: view.topAnchor, constant: centerY)
             ]
