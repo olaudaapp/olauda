@@ -19,7 +19,7 @@ export interface NoteDraftOptions {
   prefill?: NotePrefill;
 }
 
-/** The form's fields as read from the files, which come along. */
+/** How the note is filed as read from the files, which come along. */
 function draftPrefill(
   draft: NoteDraftDto,
   files: TaskFile[],
@@ -33,7 +33,6 @@ function draftPrefill(
     courseId: sameSubject ? fallback.courseId : undefined,
     topic: draft.topic ?? (sameSubject ? fallback.topic : undefined),
     lesson: sameSubject ? fallback.lesson : undefined,
-    content: draft.content,
     guessLesson: !(sameSubject && fallback.lesson),
     files,
   };

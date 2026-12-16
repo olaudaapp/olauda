@@ -10346,10 +10346,9 @@
       },
       "NoteDraftDto": {
         "type": "object",
-        "description": "What a new note's form starts out with, read from its files. The member\nchecks and completes it before the note is created.",
+        "description": "How a new note is filed, read from its files. The member checks it and\nadds any text of their own before the note is created.",
         "required": [
           "title",
-          "content",
           "turnedFiles"
         ],
         "properties": {
@@ -10369,9 +10368,6 @@
               "string",
               "null"
             ]
-          },
-          "content": {
-            "type": "string"
           },
           "turnedFiles": {
             "type": "array",
