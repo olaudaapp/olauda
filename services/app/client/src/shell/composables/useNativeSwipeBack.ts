@@ -8,7 +8,6 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { isBackButtonShown } from '@/common/composables/useBackButton';
-import { reportsSystemNavigationTransitions } from '@/common/composables/useSystemNavigationTransition';
 import { nativeSwipeBack } from '@/shell/utils/nativeSwipeBack';
 
 /**
@@ -16,9 +15,9 @@ import { nativeSwipeBack } from '@/shell/utils/nativeSwipeBack';
  * the page shows a back button to the page before it, as a navigation
  * stack's swipe does. A tab's own page shows none, so the swipe never steps
  * into whatever came before it. WebKit slides the page over a snapshot of
- * the one before it, beneath the system's tab bar, and says so on the step
- * (useSystemNavigationTransition), so the page does not slide again. A web
- * view that does not say so keeps the swipe off.
+ * the one before it, beneath the system's tab bar; the page knows the step
+ * for the swipe's own (useSystemNavigationTransition) and does not slide
+ * again.
  */
 export function useNativeSwipeBack(options: {
   /** While an overlay is open, the page beneath it stays. */
@@ -39,7 +38,6 @@ export function useNativeSwipeBack(options: {
 
   const enabled = computed(
     () =>
-      reportsSystemNavigationTransitions &&
       isBackButtonShown.value &&
       hasPageBehind.value &&
       !toValue(options.disabled),

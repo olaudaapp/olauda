@@ -6,8 +6,8 @@ import UIKit
 /// the page aside over a snapshot of the one before it; the tab bar and the
 /// page's actions, laid over the web view, stay where they are. The web app
 /// turns it on wherever the page shows a back button, as a navigation stack's
-/// swipe works, and only where WebKit tells the page that it animated the
-/// step itself, so the page does not slide a second time.
+/// swipe works. Every step through history the web app does not take itself
+/// is the swipe's, so the page does not slide a second time.
 @objc(SwipeBackPlugin)
 public class SwipeBackPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "SwipeBackPlugin"
