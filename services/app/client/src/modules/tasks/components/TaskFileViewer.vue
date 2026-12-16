@@ -430,7 +430,7 @@ onBeforeUnmount(() => {
                leaves the right corner to the menu. On desktop both sit in the
                top-right corner. -->
           <div
-            class="absolute inset-x-4 top-[max(--spacing(4),env(safe-area-inset-top))] flex items-center justify-between gap-2 md:flex-row-reverse md:justify-start pointer-events-none"
+            class="absolute top-[max(--spacing(4),env(safe-area-inset-top))] right-[max(--spacing(4),env(safe-area-inset-right))] left-[max(--spacing(4),env(safe-area-inset-left))] flex items-center justify-between gap-2 md:flex-row-reverse md:justify-start pointer-events-none"
           >
             <div class="pointer-events-auto" data-viewer-control>
               <BaseButton variant="glass" :icon="X" @click.stop="cancel" />

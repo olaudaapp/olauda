@@ -88,10 +88,11 @@ defineExpose({ focus });
       @cancel="$emit('cancel')"
     />
 
-    <!-- Reaches up under the bar, so results scroll beneath its fade. -->
+    <!-- Reaches up under the bar, so results scroll beneath its fade, and
+         keeps clear of a landscape notch or Dynamic Island at the sides. -->
     <div
       ref="results"
-      class="search-results fixed inset-x-0 top-0 z-(--z-modal) lg:max-w-180 mx-auto pt-[calc(var(--header-height)+0.5rem)] lg:pt-[calc(var(--header-height)+2rem)] pb-[env(safe-area-inset-bottom,0px)] overflow-y-auto overscroll-contain scroll-pt-[calc(var(--header-height)+0.5rem)] lg:scroll-pt-[calc(var(--header-height)+2rem)]"
+      class="search-results fixed inset-x-0 top-0 z-(--z-modal) lg:max-w-180 mx-auto pt-[calc(var(--header-height)+0.5rem)] lg:pt-[calc(var(--header-height)+2rem)] pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] overflow-y-auto overscroll-contain scroll-pt-[calc(var(--header-height)+0.5rem)] lg:scroll-pt-[calc(var(--header-height)+2rem)]"
       :style="{ maxHeight: `${visibleHeight}px` }"
     >
       <slot></slot>
