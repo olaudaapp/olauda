@@ -10,11 +10,7 @@
     "features": "Özellikler",
     "about": "Hakkında",
     "contact": "İletişim",
-    "language": "Dil",
-    "theme": "Görünüm",
-    "theme_system": "Sistem",
-    "theme_light": "Açık",
-    "theme_dark": "Koyu",
+    "language": "Dil",
     "open_menu": "Menüyü aç",
     "close_menu": "Menüyü kapat",
     "skip_to_content": "İçeriğe geç"
@@ -50,7 +46,9 @@
   "home": {
     "hero": {
       "title": "Sınıfın için\nortak planlayıcı.",
-      "description": "Ders programını, teslim tarihlerini ve notlarını ücretsiz paylaş. Herkes yalnızca kendi seçtiği dersleri görür."
+      "description": "Ders programını, teslim tarihlerini ve notlarını ücretsiz paylaş. Herkes yalnızca kendi seçtiği dersleri görür.",
+      "title_video": "Kâğıt artık\ngeçmişte kaldı",
+      "description_video": "Çalışma kâğıtlarını, sınavlarını ve ders programını ücretsiz düzenle ve sınıfınla paylaş."
     },
     "overview": {
       "title": "Neler paylaşabilirsin?",

@@ -185,7 +185,7 @@
             "Aplicación e inicio de sesión. __Host-session (sesión web, 7 días renovables durante el uso), __Host-login (inicio en curso, 30 minutos), __Host-auth_session (sesión en las páginas de acceso, 12 horas), __Host-mfa_pending (segundo factor, 5 minutos), __Host-oauth_state y __Host-oauth_pending (Google o Apple, 10 y 15 minutos) y __Host-account_action (cambio de ajustes de seguridad, 30 minutos).",
             "El navegador guarda localmente el idioma, tema de color, hora de la última renovación de sesión y, hasta que inicies sesión, el enlace de invitación abierto (máximo 24 horas).",
             "En iOS y Android se guarda la sesión en el llavero de iOS o Keystore de Android hasta que cierres sesión, además del idioma y el tema como en la web.",
-            "El sitio usa i18n_locale (idioma, 1 año), nuxt-homepage-color-mode (tema, 1 año) y cookie_notice_dismissed (aviso cerrado, 180 días)."
+            "El sitio usa i18n_locale (idioma, 1 año) y cookie_notice_dismissed (aviso cerrado, 180 días)."
           ]
         },
         {

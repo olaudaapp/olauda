@@ -27,12 +27,12 @@ function closeMenu() {
     <button
       ref="toggle"
       type="button"
-      class="flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-2 text-sm font-medium hover:bg-ghost-hover"
+      class="flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-medium hover:bg-ghost-hover"
       :aria-label="t('nav.language') + ' · ' + locale.toUpperCase()"
       :aria-expanded="open"
       @click="open = !open"
     >
-      <Globe :size="17" aria-hidden="true" />
+      <Globe :size="16" aria-hidden="true" />
       <span class="uppercase">{{ locale }}</span>
       <ChevronDown
         :size="14"
