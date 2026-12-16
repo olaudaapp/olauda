@@ -19,7 +19,7 @@
           "title": "Kapsam",
           "paragraphs": [
             "Bu politika olauda.com sitesini, app.olauda.com adresindeki uygulamayı ve iOS ile Android uygulamalarını kapsar. Hangi kişisel verilerin neden işlendiğini, ne kadar saklandığını ve haklarını açıklar.",
-            "Son güncelleme 12 Aralık 2026"
+            "Son güncelleme 16 Aralık 2026"
           ]
         },
         {
@@ -49,6 +49,15 @@
           ]
         },
         {
+          "title": "Anlık bildirimler",
+          "paragraphs": [
+            "iOS ve Android uygulamaları sana gruplarındaki ve Olauda’daki yeni duyurular ile derslerinin programındaki değişiklikler için bildirim gönderebilir; örneğin bir ders taşındığında veya iptal edildiğinde. Bildirim alıp almayacağına cihazının ayarlarından sen karar verirsin; uygulama oturum açtıktan sonra bunu sorar. Web uygulaması bildirim göndermez.",
+            "Bildirimler Android’de Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, İrlanda) tarafından sunulan Firebase Cloud Messaging, iOS’ta ise Apple Inc. (ABD) tarafından sunulan Apple Push Notification service üzerinden iletilir. Bunun için ilgili hizmet, uygulama kurulumuna atadığı kimliği, bildirimin zamanını ve şifrelenmiş içeriğini alır. Veriler AB-ABD Veri Gizliliği Çerçevesi kapsamında sertifikalı Google LLC’ye (ABD) ve ABD’deki Apple Inc. şirketine aktarılabilir.",
+            "Olauda’nın sunucusu içeriği, uygulamanın cihazında oluşturduğu bir anahtarla şifreler; bu yüzden Google ve Apple içeriği okuyamaz. İçeriği yalnızca cihazın çözer ve ayarlarına bağlı olarak kilit ekranında da gösterir. Bir iPhone veya iPad bildirimi çözemezse yalnızca “Olauda” gösterir.",
+            "Kimlik ve anahtar oturumunla birlikte şifrelenmiş olarak saklanır. Çıkış yaptığında, oturumun sona erdiğinde veya uygulama 30 gün boyunca açılmadığında silinir. Uygulama anahtarı cihazının Anahtar Zinciri’nde (iOS) veya Keystore’da (Android) saklar. Hukuki dayanak kullanıcı sözleşmesinin ifasıdır (GDPR md. 6/1-b)."
+          ]
+        },
+        {
           "title": "Hesabın",
           "paragraphs": [
             "Olauda 16 yaş ve üstü kişiler içindir. Kaydolurken en az 16 yaşında olduğunu doğrularsın. Hesap oluşturmak için e-posta adresin ve şifren gerekir. Şifrenin yalnızca özeti (Argon2) saklanır. Hesabın için aşağıdaki bilgiler de kaydedilir."
@@ -70,7 +79,16 @@
           "paragraphs": [
             "Gruplarda senin ve diğer üyelerin oluşturduğu görevler, sınavlar ve notlar açıklama, görsel ve dosyalarıyla birlikte işlenir. Duyurular, ders programları ve öğretmen değişiklikleri de işlenir. Üyeliğin ve rolün kaydedilir.",
             "Diğer üyeler seni rastgele oluşturulan bir adla görür. E-posta adresini göremezler ancak grupta paylaştığın her şeyi görürler.",
+            "Bir grubun tatil bölgesini ayarlarken sana bir bölge önerilir. Bunun için IP adresinden yaklaşık ülken ve bölgen, Olauda’nın kendi sunucusundaki bir veri tabanıyla belirlenir. IP adresin bu amaçla paylaşılmaz ve sonuç saklanmaz. Seçilen bölgenin tatilleri OpenHolidays API’den (openholidaysapi.org) alınır; bu API’ye yalnızca bölge gönderilir, seninle ilgili hiçbir veri gönderilmez.",
             "Hukuki dayanak kullanım koşullarının ifasıdır (GDPR md. 6/1-b)."
+          ]
+        },
+        {
+          "title": "Takvim aboneliği",
+          "paragraphs": [
+            "Bir gruptaki ders programına Google Takvim veya Apple Takvim gibi bir takvim uygulamasından abone olabilirsin. Bunun için sana kişisel bir bağlantı oluşturulur. Takvim, dört hafta öncesinden on iki hafta sonrasına kadar derslerini ders adı, saat, derslik ve öğretmen değişiklikleri ya da iptaller gibi değişikliklerle birlikte içerir. Grubun tatilleri de takvimde yer alır.",
+            "Bağlantı oturum açmadan çalışır. Bağlantıyı bilen herkes ders programını okuyabilir, bu yüzden paylaşma. Bağlantıyı uygulamada istediğin zaman yenileyebilir veya silebilirsin; yenilediğinde eski bağlantı artık çalışmaz. Gruptan ayrıldığında veya hesabını sildiğinde bağlantı çalışmaz. Bağlantı sana yeniden gösterilebilmesi için şifrelenmiş olarak saklanır.",
+            "Takvim uygulaman takvimi Olauda’nın sunucusundan düzenli olarak alır ve saklar. Uygulamanın sağlayıcısı bu işlemlerden kendi gizlilik politikası uyarınca sorumludur. Hukuki dayanak kullanıcı sözleşmesinin ifasıdır (GDPR md. 6/1-b)."
           ]
         },
         {
@@ -184,7 +202,7 @@
           "items": [
             "Uygulama ve oturum açma için __Host-session (web oturumu, kullanırken yenilenen 7 gün), __Host-login (devam eden giriş, 30 dakika), __Host-auth_session (oturum açma sayfalarındaki oturum, 12 saat), __Host-mfa_pending (ikinci faktör, 5 dakika), __Host-oauth_state ve __Host-oauth_pending (Google veya Apple ile giriş, 10 ve 15 dakika) ve __Host-account_action (güvenlik ayarı değişikliği, 30 dakika) kullanılır.",
             "Tarayıcı dil, renk teması, oturumun son yenilenme zamanı ve oturum açana kadar açtığın davet bağlantısını (en fazla 24 saat) yerel olarak saklar.",
-            "iOS ve Android uygulamalarında oturum bilgilerin çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. Dil ve renk teması web uygulamasındaki gibi saklanır.",
+            "iOS ve Android uygulamalarında oturum bilgilerin ve bildirimlere izin verdiysen onları şifreleyen anahtar, çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. Dil ve renk teması web uygulamasındaki gibi saklanır.",
             "Sitede i18n_locale (dil, 1 yıl) ve cookie_notice_dismissed (bildirimin kapatılması, 180 gün) kullanılır."
           ]
         },
@@ -195,6 +213,8 @@
             "Doğrulanmayan kayıtlar 2 gün sonra doğrulama kodunun süresi dolunca silinir.",
             "Şifre sıfırlama veya belirleme kodları 30 dakika geçerlidir. 24 saat sonra silinir ve o zamana kadar adres başına gönderilen kod sayısını sınırlamak için kullanılır.",
             "IP adresi ve tarayıcı tanımlayıcısı dahil oturum verileri son kullanımdan yaklaşık 7 gün sonra silinir.",
+            "Bir cihazın bildirim kaydı çıkış yaptığında, oturumun sona erdiğinde veya uygulama 30 gün boyunca açılmadığında silinir. Henüz iletilmemiş bildirimler en geç bir saat sonra silinir.",
+            "Takvim aboneliğinin bağlantısı, sen onu yenileyene veya silene, gruptan ayrılana ya da hesabını silene kadar saklanır.",
             "Asistan sen bağlantıyı kesene veya 7 gün boyunca Olauda’yı kullanmayana kadar bağlı kalır. Kimsenin bağlamadığı asistanın kaydı bir gün sonra silinir.",
             "Etkinlik günlüğü 28, güvenlik günlüğü 90 gün sonra silinir. Hesaba yönelik saldırılar bazen haftalar sonra fark edilir.",
             "Yedekler 28 gün güncel yedek ve 28 gün önceki sürüm olarak toplam sekiz hafta saklanır.",

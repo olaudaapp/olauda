@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com, die App unter app.olauda.com und die Apps für iOS und Android. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 12. Dezember 2026"
+            "Stand: 16. Dezember 2026"
           ]
         },
         {
@@ -49,6 +49,15 @@
           ]
         },
         {
+          "title": "Push-Benachrichtigungen",
+          "paragraphs": [
+            "Die Apps für iOS und Android können dir Benachrichtigungen schicken: zu neuen Ankündigungen deiner Gruppen und von Olauda und zu Änderungen im Stundenplan deiner Kurse, etwa wenn eine Stunde verlegt wird oder ausfällt. Ob du Benachrichtigungen erhältst, entscheidest du in den Einstellungen deines Geräts; die App fragt dich danach, wenn du dich angemeldet hast. Die Web-App verschickt keine Benachrichtigungen.",
+            "Zugestellt werden sie auf Android über Firebase Cloud Messaging der Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland) und auf iOS über den Apple Push Notification service der Apple Inc. (USA). Der jeweilige Dienst erhält dafür die Kennung, die er deiner App-Installation zugeteilt hat, den Zeitpunkt und den verschlüsselten Inhalt der Benachrichtigung. Dabei können Daten an die Google LLC in den USA übermittelt werden, die unter dem EU-US Data Privacy Framework zertifiziert ist, und an die Apple Inc. in den USA.",
+            "Den Inhalt verschlüsselt unser Server mit einem Schlüssel, den die App auf deinem Gerät erzeugt; Google und Apple können ihn nicht lesen. Erst dein Gerät entschlüsselt ihn und zeigt ihn je nach deinen Einstellungen auch auf dem Sperrbildschirm. Kann ein iPhone oder iPad eine Benachrichtigung nicht entschlüsseln, zeigt es nur „Olauda“.",
+            "Kennung und Schlüssel speichern wir verschlüsselt zu deiner Anmeldung und löschen sie, wenn du dich abmeldest, deine Anmeldung endet oder die App 30 Tage lang nicht geöffnet wurde. Die App bewahrt den Schlüssel im Schlüsselbund (iOS) bzw. Keystore (Android) deines Geräts auf. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
+          ]
+        },
+        {
           "title": "Dein Konto",
           "paragraphs": [
             "Olauda richtet sich an Personen ab 16 Jahren. Bei der Anmeldung bestätigst du, dass du mindestens 16 Jahre alt bist. Für ein Konto brauchen wir deine E-Mail-Adresse und ein Passwort. Das Passwort speichern wir nur als Hash (Argon2), nie im Klartext. Außerdem speichern wir zu deinem Konto:"
@@ -70,7 +79,16 @@
           "paragraphs": [
             "In Gruppen verarbeiten wir die Inhalte, die du und andere Mitglieder anlegen: Aufgaben, Klausuren und Notizen mit Beschreibungen, Bildern und Dateien, Ankündigungen sowie Stundenplan und Vertretungen. Dazu speichern wir deine Mitgliedschaft und deine Rolle.",
             "Andere Mitglieder sehen dich nur unter einem zufällig erzeugten Namen, nicht unter deiner E-Mail-Adresse. Sie sehen aber alles, was du in der Gruppe veröffentlichst.",
+            "Wenn du die Ferienregion einer Gruppe einstellst, schlagen wir dir eine vor. Dazu ermitteln wir aus deiner IP-Adresse mit einer Datenbank auf unserem eigenen Server dein ungefähres Land und Bundesland; die IP-Adresse geben wir dafür nicht weiter, und das Ergebnis speichern wir nicht. Ferien und Feiertage der gewählten Region laden wir von der OpenHolidays API (openholidaysapi.org) und übermitteln ihr dabei nur die Region, keine Daten über dich.",
             "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
+          ]
+        },
+        {
+          "title": "Kalender-Abo",
+          "paragraphs": [
+            "Du kannst deinen Stundenplan einer Gruppe in einer Kalender-App abonnieren, etwa in Google Kalender oder im Kalender von Apple. Dafür erzeugen wir einen persönlichen Link für dich. Der Kalender enthält deine Stunden mit Fach, Zeit, Raum und Änderungen wie Vertretungen und Ausfällen, von vier Wochen vor bis zwölf Wochen nach heute, und die Ferien und Feiertage der Gruppe.",
+            "Der Link funktioniert ohne Anmeldung: Wer ihn kennt, kann deinen Stundenplan lesen. Gib ihn deshalb nicht weiter. Du kannst ihn in der App jederzeit erneuern, dann funktioniert der alte nicht mehr, oder löschen. Sobald du die Gruppe verlässt oder dein Konto löschst, funktioniert er nicht mehr. Wir speichern den Link verschlüsselt, damit wir ihn dir erneut anzeigen können.",
+            "Deine Kalender-App ruft den Kalender regelmäßig von unserem Server ab und speichert ihn. Was ihr Anbieter dabei verarbeitet, regelt seine eigene Datenschutzerklärung; dafür ist er verantwortlich, nicht wir. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
           ]
         },
         {
@@ -184,7 +202,7 @@
           "items": [
             "App und Anmeldung: __Host-session (deine Sitzung in der Web-App, 7 Tage, verlängert sich bei Nutzung), __Host-login (eine laufende Anmeldung, 30 Minuten), __Host-auth_session (deine Anmeldung auf den Anmeldeseiten von Olauda, 12 Stunden), __Host-mfa_pending (5 Minuten, während der Zwei-Faktor-Abfrage), __Host-oauth_state und __Host-oauth_pending (10 bzw. 15 Minuten, während der Anmeldung mit Google oder Apple), __Host-account_action (30 Minuten, während du eine Sicherheitseinstellung änderst).",
             "App, lokaler Speicher im Browser: Sprache, Farbschema, Zeitpunkt der letzten Sitzungsverlängerung und, bis du angemeldet bist, ein geöffneter Einladungslink (höchstens 24 Stunden).",
-            "Apps für iOS und Android: deine Anmeldung im Schlüsselbund (iOS) bzw. Keystore (Android), bis du dich abmeldest; Sprache und Farbschema wie in der Web-App.",
+            "Apps für iOS und Android: deine Anmeldung und, wenn du Benachrichtigungen erlaubst, der Schlüssel für ihre Verschlüsselung im Schlüsselbund (iOS) bzw. Keystore (Android), bis du dich abmeldest; Sprache und Farbschema wie in der Web-App.",
             "Website: i18n_locale (Sprache, 1 Jahr), cookie_notice_dismissed (Hinweis geschlossen, 180 Tage)."
           ]
         },
@@ -195,6 +213,8 @@
             "Unbestätigte Registrierungen löschen wir, sobald ihr Bestätigungscode nach 2 Tagen abgelaufen ist.",
             "Codes zum Zurücksetzen oder Festlegen des Passworts sind 30 Minuten gültig. Wir löschen sie nach 24 Stunden; bis dahin begrenzen wir mit ihnen, wie viele Codes eine E-Mail-Adresse erhält.",
             "Sitzungsdaten mit IP-Adresse und Browserkennung löschen wir etwa 7 Tage nach ihrer letzten Nutzung.",
+            "Die Registrierung eines Geräts für Benachrichtigungen löschen wir, wenn du dich abmeldest, deine Anmeldung endet oder die App 30 Tage lang nicht geöffnet wurde. Noch nicht zugestellte Benachrichtigungen löschen wir nach spätestens einer Stunde.",
+            "Den Link eines Kalender-Abos speichern wir, bis du ihn erneuerst oder löschst, die Gruppe verlässt oder dein Konto löschst.",
             "Ein KI-Assistent bleibt verbunden, bis du ihn trennst oder er Olauda 7 Tage lang nicht nutzt. Die Anmeldung eines Assistenten, den niemand verbindet, löschen wir nach einem Tag.",
             "Das Aktivitätsprotokoll löschen wir nach 28 Tagen, das Sicherheitsprotokoll nach 90 Tagen. Angriffe auf ein Konto fallen oft erst Wochen später auf, deshalb bewahren wir es länger auf.",
             "Datenbank-Sicherungen bewahren wir insgesamt acht Wochen auf: 28 Tage als aktuelle Sicherung und weitere 28 Tage als ältere Version.",

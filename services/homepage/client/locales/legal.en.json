@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com, the app at app.olauda.com and the apps for iOS and Android. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: December 12, 2026"
+            "Last updated: December 16, 2026"
           ]
         },
         {
@@ -49,6 +49,15 @@
           ]
         },
         {
+          "title": "Push notifications",
+          "paragraphs": [
+            "The apps for iOS and Android can send you notifications: about new announcements in your groups and from Olauda, and about changes to the schedule of your courses, for example when a lesson is moved or cancelled. You decide in your device’s settings whether you receive notifications; the app asks you after you sign in. The web app does not send notifications.",
+            "They are delivered via Firebase Cloud Messaging of Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland) on Android and via the Apple Push Notification service of Apple Inc. (USA) on iOS. For this, the service receives the identifier it assigned to your app installation, the time and the encrypted content of the notification. Data may be transferred to Google LLC in the USA, which is certified under the EU-U.S. Data Privacy Framework, and to Apple Inc. in the USA.",
+            "Our server encrypts the content with a key the app creates on your device, so Google and Apple cannot read it. Only your device decrypts it and, depending on your settings, also shows it on the lock screen. If an iPhone or iPad cannot decrypt a notification, it only shows “Olauda”.",
+            "We store the identifier and the key encrypted with your sign-in and delete them when you sign out, your sign-in ends or the app has not been opened for 30 days. The app keeps the key in the Keychain (iOS) or the Keystore (Android) of your device. The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR)."
+          ]
+        },
+        {
           "title": "Your account",
           "paragraphs": [
             "Olauda is for people aged 16 and over. When you sign up, you confirm that you are at least 16 years old. To create an account we need your email address and a password. We only store a hash of your password (Argon2), never the password itself. We also store for your account:"
@@ -70,7 +79,16 @@
           "paragraphs": [
             "In groups we process the content you and other members create: tasks, exams and notes with descriptions, images and files, announcements, and timetables and substitutions. We also store your membership and your role.",
             "Other members only see you under a randomly generated name, not your email address. They do see everything you post in the group.",
+            "When you set a group’s holiday region, we suggest one. To do so, we determine your approximate country and state from your IP address with a database on our own server; we do not pass your IP address on for this and do not store the result. We load the holidays of the chosen region from the OpenHolidays API (openholidaysapi.org) and send it only the region, no data about you.",
             "The legal basis is the performance of our terms of use (Art. 6(1)(b) GDPR)."
+          ]
+        },
+        {
+          "title": "Calendar subscription",
+          "paragraphs": [
+            "You can subscribe to your schedule of a group in a calendar app, such as Google Calendar or Apple Calendar. For this, we create a personal link for you. The calendar contains your lessons with subject, time, room and changes such as substitutions and cancellations, from four weeks before to twelve weeks after today, and the group’s holidays.",
+            "The link works without signing in: anyone who knows it can read your schedule, so do not share it. You can renew it in the app at any time, after which the old link stops working, or delete it. It stops working as soon as you leave the group or delete your account. We store the link encrypted so that we can show it to you again.",
+            "Your calendar app fetches the calendar from our server regularly and stores it. What its provider processes is governed by its own privacy policy; it is responsible for that, not us. The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR)."
           ]
         },
         {
@@ -184,7 +202,7 @@
           "items": [
             "App and sign-in: __Host-session (your session in the web app, 7 days, renewed while you use it), __Host-login (a sign-in in progress, 30 minutes), __Host-auth_session (your sign-in on Olauda’s sign-in pages, 12 hours), __Host-mfa_pending (5 minutes, during the two-factor prompt), __Host-oauth_state and __Host-oauth_pending (10 and 15 minutes, during sign-in with Google or Apple), __Host-account_action (30 minutes, while you change a security setting).",
             "App, local browser storage: language, colour scheme, time of the last session renewal and, until you are signed in, an opened invite link (at most 24 hours).",
-            "Apps for iOS and Android: your sign-in in the Keychain (iOS) or Keystore (Android) until you sign out; language and colour scheme as in the web app.",
+            "Apps for iOS and Android: your sign-in and, if you allow notifications, the key that encrypts them in the Keychain (iOS) or Keystore (Android) until you sign out; language and colour scheme as in the web app.",
             "Website: i18n_locale (language, 1 year), cookie_notice_dismissed (notice closed, 180 days)."
           ]
         },
@@ -195,6 +213,8 @@
             "We delete unconfirmed sign-ups once their confirmation code has expired after 2 days.",
             "Codes to reset or set your password are valid for 30 minutes. We delete them after 24 hours; until then, we use them to limit how many codes an email address receives.",
             "We delete session data with IP address and browser identifier about 7 days after it was last used.",
+            "We delete a device’s registration for notifications when you sign out, your sign-in ends or the app has not been opened for 30 days. We delete notifications not yet delivered after one hour at most.",
+            "We keep the link of a calendar subscription until you renew or delete it, leave the group or delete your account.",
             "An AI assistant stays connected until you disconnect it or it does not use Olauda for 7 days. We delete the registration of an assistant nobody connects after one day.",
             "We delete the activity log after 28 days and the security log after 90 days. Attacks on an account are often noticed only weeks later, so we keep it longer.",
             "We keep database backups for eight weeks in total: 28 days as the current backup and another 28 days as a prior version.",
