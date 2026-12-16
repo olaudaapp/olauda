@@ -114,7 +114,6 @@ const showsRoom = computed(
       isClickable || to
         ? 'cursor-pointer transition-colors duration-150 hover:bg-ghost-hover'
         : '',
-      props.isMuted ? 'opacity-60' : '',
       props.isSelected
         ? props.singleSelect
           ? 'bg-surface-highlight'
