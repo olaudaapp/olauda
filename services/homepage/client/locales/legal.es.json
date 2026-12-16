@@ -19,7 +19,7 @@
           "title": "Alcance",
           "paragraphs": [
             "Esta política cubre olauda.com, la aplicación de app.olauda.com y las aplicaciones para iOS y Android. Explica qué datos personales se tratan, para qué se necesitan, cuánto tiempo se conservan y qué derechos tienes.",
-            "Última actualización del 12 de diciembre de 2026"
+            "Última actualización del 16 de diciembre de 2026"
           ]
         },
         {
@@ -49,6 +49,15 @@
           ]
         },
         {
+          "title": "Notificaciones push",
+          "paragraphs": [
+            "Las aplicaciones para iOS y Android pueden enviarte notificaciones sobre nuevos anuncios de tus grupos y de Olauda, y sobre cambios en el horario de tus cursos, por ejemplo cuando una clase se mueve o se cancela. Tú decides en los ajustes del dispositivo si las recibes; la app te lo pregunta después de que inicias sesión. La aplicación web no envía notificaciones.",
+            "En Android se entregan mediante Firebase Cloud Messaging de Google Ireland Limited (Gordon House, Barrow Street, Dublín 4, Irlanda) y en iOS mediante el Apple Push Notification service de Apple Inc. (EE. UU.). Para ello, el servicio recibe el identificador que asignó a tu instalación de la app, la hora y el contenido cifrado de la notificación. Puede haber transferencias a Google LLC en EE. UU., certificada en el Marco de Privacidad de Datos UE-EE. UU., y a Apple Inc. en EE. UU.",
+            "El servidor de Olauda cifra el contenido con una clave que la app crea en tu dispositivo, así que Google y Apple no pueden leerlo. Solo tu dispositivo lo descifra y, según tus ajustes, también lo muestra en la pantalla de bloqueo. Si un iPhone o iPad no puede descifrar una notificación, solo muestra “Olauda”.",
+            "El identificador y la clave se guardan cifrados junto con tu sesión y se eliminan cuando cierras sesión, cuando tu sesión termina o si la app no se abre durante 30 días. La app guarda la clave en el llavero de iOS o Keystore de Android. La base jurídica es la ejecución del contrato de uso (art. 6.1.b del RGPD)."
+          ]
+        },
+        {
           "title": "Tu cuenta",
           "paragraphs": [
             "Olauda es para personas de 16 años o más. Al registrarte confirmas que cumples ese requisito. Para crear una cuenta se necesita tu correo y una contraseña. Solo se guarda el hash de la contraseña (Argon2), nunca la contraseña. También se guardan los siguientes datos."
@@ -70,7 +79,16 @@
           "paragraphs": [
             "Se tratan las tareas, exámenes y apuntes con sus descripciones, imágenes y archivos, los anuncios, horarios y reemplazos que tú y los demás crean en los grupos. También se guardan tu pertenencia al grupo y tu rol.",
             "Los demás miembros ven un nombre generado al azar y todo lo que publicas en el grupo. Tu correo permanece privado.",
+            "Cuando configuras la región de vacaciones de un grupo, se te sugiere una. Para ello se calculan tu país y región aproximados a partir de tu dirección IP con una base de datos propia en el servidor, sin compartir tu IP para ese fin y sin guardar el resultado. Las vacaciones y feriados de la región elegida se obtienen de la OpenHolidays API (openholidaysapi.org), a la que solo se envía la región, ningún dato sobre ti.",
             "La base jurídica es la ejecución de las condiciones de uso (art. 6.1.b del RGPD)."
+          ]
+        },
+        {
+          "title": "Suscripción al calendario",
+          "paragraphs": [
+            "Puedes suscribirte a tu horario de un grupo desde una app de calendario, como Google Calendar o el Calendario de Apple. Para ello se crea un enlace personal. El calendario contiene tus clases con materia, hora, aula y cambios como reemplazos y cancelaciones, desde cuatro semanas antes hasta doce semanas después de hoy, además de las vacaciones y feriados del grupo.",
+            "El enlace funciona sin iniciar sesión: cualquiera que lo conozca puede ver tu horario, así que no lo compartas. Puedes renovarlo en la app en cualquier momento, y el anterior deja de funcionar, o eliminarlo. Deja de funcionar en cuanto sales del grupo o eliminas tu cuenta. El enlace se guarda cifrado para poder mostrártelo de nuevo.",
+            "Tu app de calendario descarga el calendario del servidor de Olauda con regularidad y lo guarda. Su proveedor es responsable de ese tratamiento según su propia política de privacidad. La base jurídica es la ejecución del contrato de uso (art. 6.1.b del RGPD)."
           ]
         },
         {
@@ -184,7 +202,7 @@
           "items": [
             "Aplicación e inicio de sesión. __Host-session (sesión web, 7 días renovables durante el uso), __Host-login (inicio en curso, 30 minutos), __Host-auth_session (sesión en las páginas de acceso, 12 horas), __Host-mfa_pending (segundo factor, 5 minutos), __Host-oauth_state y __Host-oauth_pending (Google o Apple, 10 y 15 minutos) y __Host-account_action (cambio de ajustes de seguridad, 30 minutos).",
             "El navegador guarda localmente el idioma, tema de color, hora de la última renovación de sesión y, hasta que inicies sesión, el enlace de invitación abierto (máximo 24 horas).",
-            "En iOS y Android se guarda la sesión en el llavero de iOS o Keystore de Android hasta que cierres sesión, además del idioma y el tema como en la web.",
+            "En iOS y Android se guardan la sesión y, si permites notificaciones, la clave que las cifra en el llavero de iOS o Keystore de Android hasta que cierres sesión, además del idioma y el tema como en la web.",
             "El sitio usa i18n_locale (idioma, 1 año) y cookie_notice_dismissed (aviso cerrado, 180 días)."
           ]
         },
@@ -195,6 +213,8 @@
             "Los registros sin confirmar se eliminan cuando expira el código a los 2 días.",
             "Los códigos para crear o restablecer la contraseña duran 30 minutos. Se eliminan a las 24 horas y hasta entonces permiten limitar los envíos por correo.",
             "Los datos de sesión con IP e identificador del navegador se eliminan unos 7 días después del último uso.",
+            "El registro de un dispositivo para notificaciones se elimina cuando cierras sesión, cuando tu sesión termina o si la app no se abre durante 30 días. Las notificaciones aún no entregadas se eliminan como máximo después de una hora.",
+            "El enlace de una suscripción al calendario se conserva hasta que lo renuevas o eliminas, sales del grupo o eliminas tu cuenta.",
             "Un asistente permanece conectado hasta que lo desconectes o pase 7 días sin usar Olauda. El registro de un asistente que nadie conecta se elimina tras un día.",
             "El registro de actividad se elimina a los 28 días y el de seguridad a los 90 días, ya que los ataques pueden tardar semanas en detectarse.",
             "Las copias de seguridad duran ocho semanas, 28 días como copia actual y 28 como versión anterior.",
