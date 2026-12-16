@@ -1,7 +1,13 @@
-import { registerPlugin } from '@capacitor/core';
+import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import type { SystemSwipePhase } from '@/common/composables/useSystemNavigationTransition';
 
 interface SwipeBackPlugin {
   setEnabled(options: { enabled: boolean }): void;
+  /** The swipe began or ended, whether it stepped back or was let go. */
+  addListener(
+    event: 'swipe',
+    listener: (swipe: { phase: SystemSwipePhase }) => void,
+  ): Promise<PluginListenerHandle>;
 }
 
 /**
