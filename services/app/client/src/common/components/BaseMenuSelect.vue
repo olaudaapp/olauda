@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import type { Component } from 'vue';
 import type { MenuOption } from '@/common/types';
 
 const props = defineProps<{
   modelValue: string;
   options: MenuOption[];
   prefix?: string;
+  icon?: Component;
   disabled?: boolean;
 }>();
 
@@ -42,10 +44,10 @@ function selectOption(value: string) {
 <template>
   <BaseSubmenu
     :label="prefix ?? selectedOption?.label"
-    :icon="selectedOption?.icon"
+    :icon="icon ?? selectedOption?.icon"
     :disabled="disabled"
   >
-    <template v-if="selectedOption?.icon" #icon="{ size }">
+    <template v-if="!icon && selectedOption?.icon" #icon="{ size }">
       <span class="swap-stack shrink-0">
         <Transition name="swap-icon">
           <component :is="selectedOption.icon" :key="iconKey" :size="size" />
