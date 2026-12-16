@@ -190,6 +190,8 @@
     "privacy": "Política de privacidad",
     "terms": "Condiciones de uso",
     "delete_account": "Eliminar cuenta",
-    "colophon": "Un proyecto independiente de Berlín"
+    "colophon": "Privado y no comercial",
+    "server_location": "Servidores en Alemania",
+    "encryption": "Todas las conexiones cifradas con TLS"
   }
 }
