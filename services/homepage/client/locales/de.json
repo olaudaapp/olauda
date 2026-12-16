@@ -190,6 +190,8 @@
     "privacy": "Datenschutz",
     "terms": "Nutzungsbedingungen",
     "delete_account": "Konto löschen",
-    "colophon": "Ein unabhängiges Projekt aus Berlin"
+    "colophon": "Privat & nicht-kommerziell",
+    "server_location": "Server in Deutschland",
+    "encryption": "Alle Verbindungen TLS-verschlüsselt"
   }
 }

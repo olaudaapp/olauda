@@ -190,6 +190,8 @@
     "privacy": "Gizlilik politikası",
     "terms": "Kullanım koşulları",
     "delete_account": "Hesabı sil",
-    "colophon": "Berlin’den bağımsız bir proje"
+    "colophon": "Özel ve ticari olmayan",
+    "server_location": "Sunucular Almanya’da",
+    "encryption": "Tüm bağlantılar TLS ile şifreli"
   }
 }

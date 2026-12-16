@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUpRight } from '@lucide/vue';
+import { ArrowUpRight, Lock, Server } from '@lucide/vue';
 import { CONTACT_EMAIL, STATUS_URL } from '~/utils/site';
 
 const { t } = useI18n();
@@ -50,6 +50,16 @@ const legal = [
         class="mt-12 flex flex-col items-start justify-between gap-5 border-t border-ghost-border pt-6 sm:flex-row sm:items-center"
       >
         <p class="text-label text-on-ghost-muted">{{ t('footer.colophon') }}</p>
+        <ul
+          class="flex flex-col gap-x-6 gap-y-2 text-label text-on-ghost-muted sm:flex-row sm:flex-wrap"
+        >
+          <li class="inline-flex items-center gap-1.5">
+            <Server :size="14" aria-hidden="true" />{{ t('footer.server_location') }}
+          </li>
+          <li class="inline-flex items-center gap-1.5">
+            <Lock :size="14" aria-hidden="true" />{{ t('footer.encryption') }}
+          </li>
+        </ul>
         <LanguageSwitch />
       </div>
       <CookieBanner class="mt-6" />
