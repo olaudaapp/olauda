@@ -68,7 +68,7 @@ async function confirmDeleteGroup() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-8">
+  <div class="flex w-full max-w-200 flex-col gap-8 mx-auto">
     <div
       v-if="!canEditConfiguration"
       class="text-center text-base text-on-ghost-muted"
@@ -76,7 +76,7 @@ async function confirmDeleteGroup() {
       <p class="m-0">{{ t('groups.settings.no_permission') }}</p>
     </div>
 
-    <div class="flex flex-col max-w-120 max-md:-mx-6">
+    <div class="flex flex-col max-md:-mx-6">
       <BaseList
         :to="{
           name: 'group-admin',
