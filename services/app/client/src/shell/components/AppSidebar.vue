@@ -3,7 +3,7 @@ import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import {
   PanelLeft,
-  House,
+  Home,
   UsersRound,
   ListTodo,
   CalendarDays,
@@ -107,7 +107,7 @@ function toggleExpanded() {
           :label="t('home.title')"
           :expanded="isExpanded"
           :active="$route.name === 'group-home'"
-          :icon="House"
+          :icon="Home"
           :to="groupPageRoute('group-home')"
         />
 
