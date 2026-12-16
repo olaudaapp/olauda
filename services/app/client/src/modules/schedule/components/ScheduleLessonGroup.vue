@@ -97,7 +97,7 @@ const periodLabel = (lesson: Lesson) => {
     class="group rounded-lg border flex flex-col overflow-hidden z-[2]"
     :class="[
       allMuted
-        ? 'bg-surface/40 border-dashed border-ghost-border/70 shadow-none'
+        ? 'border-dashed border-ghost-border shadow-none'
         : 'bg-surface border-ghost-border shadow-input',
       { 'highlight-active bg-action! border-action!': isActive },
     ]"
