@@ -7,8 +7,10 @@ export * from 'lucide-original';
 // SF Symbols 7 SVG paths from brendanballon/sfsymbols-svg (97cfe993),
 // centered in a 100-unit square. Lucide supplies sizing, stroke weight,
 // currentColor and accessibility attributes just as on the other platforms.
+// Each keeps its symbol's name, so the system's menus can show it too
+// (src/common/utils/nativeMenu.ts).
 function symbol(name: keyof typeof paths) {
-  return createLucideIcon({
+  const icon = createLucideIcon({
     name,
     size: 100,
     node: [
@@ -22,6 +24,7 @@ function symbol(name: keyof typeof paths) {
       ],
     ],
   });
+  return Object.assign(icon, { sfSymbol: name });
 }
 
 function withTabVariant(name: keyof typeof paths, filled: keyof typeof paths) {

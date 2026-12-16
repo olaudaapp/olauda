@@ -253,7 +253,6 @@ import {
   useTemplateRef,
   watch,
 } from 'vue';
-import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
   useMediaQuery,
@@ -261,8 +260,6 @@ import {
   useResizeObserver,
   useWindowScroll,
 } from '@vueuse/core';
-import { House, ListTodo, CalendarDays, NotebookText } from '@lucide/vue';
-import type { NavItem } from '@/common/components/BaseTabs.vue';
 import { Spring, springMatchingOvershoot } from '@/common/utils/spring';
 import { tabIcon } from '@/common/utils/tabIcon';
 import {
@@ -271,7 +268,7 @@ import {
   SCROLL_EDGE_STIFFNESS,
 } from '@/common/utils/gesture';
 import { useIsOnScreenKeyboardOpen } from '@/common/composables/useViewport';
-import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
+import { useGroupTabs } from '@/shell/composables/useGroupTabs';
 import { useTabBarHeight } from '@/shell/composables/useTabBarHeight';
 import { useTabBarScroll } from '@/shell/composables/useTabBarScroll';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
@@ -283,33 +280,16 @@ import {
 } from '@/common/utils/shadowClip';
 
 const { t } = useI18n();
-const route = useRoute();
-const router = useRouter();
 const isKeyboardOpen = useIsOnScreenKeyboardOpen();
 const reducedMotion = usePreferredReducedMotion();
 const isRowLayout = useMediaQuery(ROW_LAYOUT_QUERY);
-const { withGroup } = useGroupAction();
 const pageActions = usePageActionsHost();
 
-/** Each tab's id is the name of the route it opens. */
-const tabs = computed<NavItem[]>(() => [
-  { id: 'group-home', label: t('home.title'), icon: House },
-  { id: 'group-tasks', label: t('tasks.list.title'), icon: ListTodo },
-  {
-    id: 'group-schedule',
-    label: t('schedule.short_title'),
-    icon: CalendarDays,
-  },
-  { id: 'group-notes', label: t('notes.library.title'), icon: NotebookText },
-]);
+const { tabs, routeTab, openTab } = useGroupTabs();
 
 /** The tab being navigated to, shown as selected until the navigation settles. */
 const pendingTab = ref<string | null>(null);
 
-const routeTab = computed(() => {
-  const current = route.meta.navItem ?? route.name;
-  return tabs.value.find((tab) => tab.id === current)?.id ?? null;
-});
 /** The tab the bar keeps showing while it collapses into the next page's action. */
 const heldTab = ref<string | null>(null);
 const shownTab = computed(() => routeTab.value ?? heldTab.value);
@@ -318,26 +298,15 @@ const activeIcon = computed(
   () => tabs.value.find((tab) => tab.id === activeTab.value)?.icon,
 );
 
-async function openTab(name: string, location: RouteLocationRaw) {
-  const isSwitchingTab = routeTab.value !== name;
+async function selectTab(name: string) {
   pendingTab.value = name;
   try {
-    const failure = await router.push(location);
-    // Another tab opens at its top, like a native tab bar. Tapping the current
-    // tab, e.g. from an opened task, leaves the page to restore its own place.
-    if (!failure && isSwitchingTab) {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-    }
+    await openTab(name);
   } finally {
     // A blocked or failed navigation hands the selection back to the route,
     // unless a later tap has already claimed it.
     if (pendingTab.value === name) pendingTab.value = null;
   }
-}
-
-function selectTab(name: string) {
-  // Pages outside a group have no :groupId to inherit, so tabs pass it explicitly.
-  withGroup((groupId) => void openTab(name, { name, params: { groupId } }));
 }
 
 const hasActions = computed(() => pageActions.count.value > 0);
@@ -503,7 +472,7 @@ function expand(event: MouseEvent) {
  */
 function selectIcon(id: string, event: MouseEvent) {
   expand(event);
-  if (id !== activeTab.value) selectTab(id);
+  if (id !== activeTab.value) void selectTab(id);
 }
 
 // ─── Swiping ─────────────────────────────────────────────────────────────────

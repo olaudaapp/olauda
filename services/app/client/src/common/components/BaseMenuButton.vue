@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { ref, inject, computed } from 'vue';
+import { ref, inject, computed, useSlots } from 'vue';
 import { Check, ChevronRight } from '@lucide/vue';
 import type { Component } from 'vue';
 import { useWindowSize } from '@vueuse/core';
 import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
+import { sfSymbolOf } from '@/common/utils/nativeMenu';
 
 const sheetCtx = inject(MENU_SHEET_KEY, undefined);
 const { width: vw } = useWindowSize();
 const isMobile = computed(() => vw.value < 768 && !!sheetCtx);
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     active?: boolean;
     isSelect?: boolean;
@@ -29,6 +30,14 @@ withDefaults(
 );
 
 const buttonEl = ref<HTMLButtonElement | null>(null);
+
+// Marks for the iOS app's system menus (nativeMenu.ts). An icon slot draws the
+// `icon` given beside it, or one of its own, which no system menu can show.
+const slots = useSlots();
+const sfSymbol = computed(() => sfSymbolOf(props.icon));
+const hasCustomIcon = computed(
+  () => !sfSymbol.value && !!(props.icon || slots.icon),
+);
 
 defineExpose({
   focus: () => buttonEl.value?.focus(),
@@ -61,6 +70,10 @@ defineExpose({
     "
     :role="isSelect ? 'menuitemradio' : 'menuitem'"
     :aria-checked="isSelect ? active : undefined"
+    data-menu-item
+    :data-sf-symbol="sfSymbol"
+    :data-menu-custom-icon="hasCustomIcon ? '' : undefined"
+    :data-menu-danger="danger ? '' : undefined"
   >
     <span
       class="flex items-center"
@@ -79,6 +92,7 @@ defineExpose({
       </slot>
       <span class="flex flex-col">
         <span
+          data-menu-label
           class="truncate"
           :class="[
             active && !$slots.description ? 'font-bold' : 'font-medium',
@@ -92,6 +106,7 @@ defineExpose({
         ></span>
         <span
           v-if="$slots.description"
+          data-menu-description
           class="text-xs/4 text-on-ghost-muted font-normal"
           ><slot name="description"></slot
         ></span>
@@ -104,6 +119,7 @@ defineExpose({
     >
       <span
         v-if="$slots.value"
+        data-menu-value
         class="truncate text-on-ghost-muted font-normal"
         :class="isMobile ? 'text-sm/6' : 'text-sm/4'"
         ><slot name="value"></slot
