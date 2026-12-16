@@ -13,19 +13,29 @@ import {
   type NativePageAction,
 } from '@/shell/utils/nativePageActions';
 
-/** What a button shows natively; a change to anything else is not sent. */
+/**
+ * What a button, or an item of its menu, shows natively; a change to anything
+ * else is not sent.
+ */
 const SHOWN_ATTRIBUTES = [
   'aria-label',
+  'aria-haspopup',
+  'aria-controls',
+  'aria-checked',
   'disabled',
+  'style',
   'data-sf-symbol',
   'data-highlighted',
+  'data-menu-danger',
+  'data-menu-custom-icon',
 ];
 
 /**
  * Shows the page's actions, rendered out of sight in `container`, as the iOS
  * app's system glass buttons, and clicks the web button of the one tapped, so
  * it runs the same handler a tap on the web would. A menu it opens comes from
- * the glass button.
+ * the glass button. A button whose menu is rendered beside it opens that menu
+ * itself, and the menu item picked there is clicked instead.
  */
 export function useNativePageActions(
   container: MaybeRefOrGetter<HTMLElement | null>,
@@ -34,30 +44,31 @@ export function useNativePageActions(
     hidden: MaybeRefOrGetter<boolean>;
   },
 ) {
-  const ids = new WeakMap<HTMLButtonElement, string>();
+  const ids = new WeakMap<HTMLElement, string>();
   let lastId = 0;
-  function idOf(button: HTMLButtonElement) {
-    let id = ids.get(button);
+  function idOf(element: HTMLElement) {
+    let id = ids.get(element);
     if (!id) {
       id = String(++lastId);
-      ids.set(button, id);
+      ids.set(element, id);
     }
     return id;
   }
 
-  let buttons = new Map<string, HTMLButtonElement>();
+  let targets = new Map<string, HTMLElement>();
   const actions = shallowRef<NativePageAction[]>([]);
   let sent = '[]';
 
   function read() {
     const root = toValue(container);
-    const read = root ? readPageActions(root, idOf) : [];
-    buttons = new Map(read.map(({ action, button }) => [action.id, button]));
-    const next = read.map(({ action }) => action);
-    const serialized = JSON.stringify(next);
+    const read = root
+      ? readPageActions(root, idOf)
+      : { actions: [], targets: new Map<string, HTMLElement>() };
+    targets = read.targets;
+    const serialized = JSON.stringify(read.actions);
     if (serialized === sent) return;
     sent = serialized;
-    actions.value = next;
+    actions.value = read.actions;
   }
 
   useMutationObserver(() => toValue(container), read, {
@@ -81,10 +92,10 @@ export function useNativePageActions(
   );
 
   const listener = nativePageActions.addListener('select', ({ id, anchor }) => {
-    const button = buttons.get(id);
-    if (!button || button.disabled) return;
-    notePressOnNativeControl(button, anchor);
-    button.click();
+    const target = targets.get(id);
+    if (!target || target.matches(':disabled')) return;
+    notePressOnNativeControl(target, anchor);
+    target.click();
   });
 
   onScopeDispose(() => {

@@ -21,6 +21,8 @@ export interface PageActionsHost {
   count: Ref<number>;
   /** The docked actions' size: as tall as the tab bar in the row they share. */
   dockSize: Ref<PageActionSize>;
+  /** Whether the iOS app's system glass buttons show the docked actions. */
+  dockIsNative: Ref<boolean>;
 }
 
 /**
@@ -45,6 +47,7 @@ export function providePageActions() {
     dockTarget: shallowRef(null),
     count: ref(0),
     dockSize: ref('md'),
+    dockIsNative: ref(false),
   };
   provide(PAGE_ACTIONS, host);
   return host;

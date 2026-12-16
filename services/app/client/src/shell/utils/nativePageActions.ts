@@ -1,8 +1,14 @@
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
-import type { ScreenRect } from '@/common/utils/nativeMenu';
+import {
+  readMenuEntries,
+  toNativeSections,
+  type NativeMenuSection,
+  type ScreenRect,
+} from '@/common/utils/nativeMenu';
 
 /** A page action as the iOS app's system glass buttons show it. */
 export interface NativePageAction {
+  /** Stays the same for as long as the web's button does. */
   id: string;
   /** What VoiceOver reads. */
   label: string;
@@ -12,6 +18,11 @@ export interface NativePageAction {
   symbol?: string;
   highlighted: boolean;
   disabled: boolean;
+  /**
+   * The menu the button opens itself, as a press on it, so the item the
+   * finger is lifted on is picked.
+   */
+  menu?: NativeMenuSection[];
 }
 
 interface PageActionsPlugin {
@@ -37,21 +48,24 @@ interface PageActionsPlugin {
 export const nativePageActions =
   registerPlugin<PageActionsPlugin>('PageActions');
 
-/** A page action read from its web button, which a tap on its native one clicks. */
-export interface PageActionButton {
-  action: NativePageAction;
-  button: HTMLButtonElement;
+/** The page actions read from their web buttons, which a tap clicks. */
+export interface PageActions {
+  actions: NativePageAction[];
+  /** The button, or menu item, each id a tap reports stands for. */
+  targets: Map<string, HTMLElement>;
 }
 
 /**
  * The page actions rendered in `container` (AppPageActions), in the order
  * they show. Their buttons say what they show: an SF Symbol, text, and
- * whether they are highlighted (BaseButton). `idOf` names each button.
+ * whether they are highlighted (BaseButton). A button with a menu of its own
+ * names it with `aria-controls`, rendered beside it. `idOf` names each button
+ * and menu item.
  */
 export function readPageActions(
   container: Element,
-  idOf: (button: HTMLButtonElement) => string,
-): PageActionButton[] {
+  idOf: (element: HTMLElement) => string,
+): PageActions {
   const groups = Array.from(
     container.querySelectorAll<HTMLElement>(':scope > [data-page-actions]'),
   );
@@ -62,12 +76,21 @@ export function readPageActions(
     ...groups.filter((group) => !isTrailing(group)),
     ...groups.filter(isTrailing),
   ];
-  return ordered.flatMap((group) =>
-    Array.from(group.querySelectorAll('button'), (button) => ({
-      action: describeButton(button, idOf(button)),
-      button,
-    })),
+  const targets = new Map<string, HTMLElement>();
+  const register = (element: HTMLElement) => {
+    const id = idOf(element);
+    targets.set(id, element);
+    return id;
+  };
+  const actions = ordered.flatMap((group) =>
+    Array.from(group.querySelectorAll('button'))
+      .filter((button) => !button.closest('[role="menu"]'))
+      .map((button) => ({
+        ...describeButton(button, register(button)),
+        menu: readButtonMenu(button, container, register),
+      })),
   );
+  return { actions, targets };
 }
 
 function describeButton(
@@ -86,4 +109,24 @@ function describeButton(
     highlighted: 'highlighted' in button.dataset,
     disabled: button.disabled,
   };
+}
+
+/**
+ * The menu `button` opens, where one is rendered for it in `container` and
+ * the system's menu can show all of it. Any other opens as the web's would,
+ * on a tap on the button.
+ */
+function readButtonMenu(
+  button: HTMLButtonElement,
+  container: Element,
+  register: (element: HTMLElement) => string,
+): NativeMenuSection[] | undefined {
+  const menuId = button.getAttribute('aria-controls');
+  if (button.getAttribute('aria-haspopup') !== 'menu' || !menuId) {
+    return undefined;
+  }
+  const menu = container.querySelector(`#${CSS.escape(menuId)}`);
+  if (!menu) return undefined;
+  const sections = toNativeSections(readMenuEntries(menu), register);
+  return sections && sections.length > 0 ? sections : undefined;
 }

@@ -44,6 +44,17 @@ nativePageActions
     actionsHost.value = 'web';
   });
 
+watch(
+  actionsHost,
+  (host) => {
+    pageActions.dockIsNative.value = host === 'native';
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  pageActions.dockIsNative.value = false;
+});
+
 useNativePageActions(
   () => (actionsHost.value === 'native' ? pageActions.dockTarget.value : null),
   {
