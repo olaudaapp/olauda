@@ -3,7 +3,8 @@ import UIKit
 
 /// The app's web view, with the native code the app itself brings.
 class AppViewController: CAPBridgeViewController {
-    /// The tab bar over the web view (AppShellController), set before it loads.
+    /// The tab bar and the page's actions over the web view
+    /// (AppShellController), set before it loads.
     weak var tabs: NativeTabsController?
 
     override func capacitorDidLoad() {
@@ -15,5 +16,9 @@ class AppViewController: CAPBridgeViewController {
         let tabBar = TabBarPlugin()
         tabBar.tabs = tabs
         bridge?.registerPluginInstance(tabBar)
+
+        let pageActions = PageActionsPlugin()
+        pageActions.tabs = tabs
+        bridge?.registerPluginInstance(pageActions)
     }
 }

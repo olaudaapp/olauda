@@ -14,17 +14,31 @@ struct NativeTab: Equatable {
 /// nothing: the web app's router stays the one place that knows which page is
 /// open. The bar shows the tab it is told, and reports a tap as a request.
 /// It selects the tapped tab at once, as the system's own bar does, and the
-/// web app puts the selection back if the navigation fails.
+/// web app puts the selection back if the navigation fails. The page's actions
+/// stand above the bar's end (NativePageActionsView).
 final class NativeTabsController: UITabBarController, UITabBarControllerDelegate {
     var onSelect: ((String) -> Void)?
     var onReselect: ((String) -> Void)?
     /// How far the bar reaches up from the bottom edge, in points.
     var onFootprintChange: ((CGFloat) -> Void)?
+    let pageActions = NativePageActionsView()
 
     private(set) var footprint: CGFloat = 0
     // Not `tabs`, which UITabBarController has from iOS 18 on.
     private var shownTabs: [NativeTab] = []
     private var isBarHidden = true
+    /// Whether the bar is the compact one of a landscape iPhone, as the tab
+    /// images were last drawn for.
+    private var isBarCompact = false
+    /// Whether the page belongs to a tab, so its actions stand above the bar
+    /// even while an overlay hides it, rather than at the bottom edge.
+    private var arePageActionsAboveBar = true
+    private var arePageActionsHidden = true
+
+    // As the web dock lays out the page's actions (AppNativeTabBar.vue): the
+    // tab bar's margin to the screen's edges, and the gap above the bar.
+    private static let pageActionsMargin: CGFloat = 24
+    private static let pageActionsGap: CGFloat = 8
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -46,16 +60,68 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
             tabBar.scrollEdgeAppearance = appearance
         }
         applyBarHidden(true, animated: false)
+        pageActions.setShown(false, animated: false)
+        view.addSubview(pageActions)
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        // Laid out anew on rotation, once the traits have changed.
+        let compact = traitCollection.verticalSizeClass == .compact
+        guard compact != isBarCompact else { return }
+        isBarCompact = compact
+        for case let placeholder as TabPlaceholder in viewControllers ?? [] {
+            guard let tab = shownTabs.first(where: { $0.id == placeholder.tabID }) else { continue }
+            applyImages(of: tab, to: placeholder)
+        }
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        updateFootprint()
+        layoutPageActions()
+    }
+
+    private func updateFootprint() {
         guard !isBarHidden else { return }
         let barTop = tabBar.convert(tabBar.bounds, to: view).minY
         let reach = view.bounds.maxY - barTop
         guard reach > 0, abs(reach - footprint) >= 0.5 else { return }
         footprint = reach
         onFootprintChange?(reach)
+    }
+
+    private func layoutPageActions() {
+        // Above the tab placeholders' views, which UIKit adds as tabs open.
+        if view.subviews.last !== pageActions { view.bringSubviewToFront(pageActions) }
+        let size = pageActions.fittingSize
+        let bounds = view.bounds
+        let insets = view.safeAreaInsets
+        let trailing = bounds.maxX - max(Self.pageActionsMargin, insets.right)
+        // The bar's last footprint, which stays put while the bar is hidden.
+        let bottom = arePageActionsAboveBar && footprint > 0
+            ? bounds.maxY - footprint - Self.pageActionsGap
+            : bounds.maxY - max(Self.pageActionsGap, min(Self.pageActionsMargin, insets.bottom))
+        pageActions.frame = CGRect(
+            x: trailing - size.width,
+            y: bottom - size.height,
+            width: size.width,
+            height: size.height
+        )
+    }
+
+    func showPageActions(_ actions: [NativePageAction], aboveBar: Bool) {
+        arePageActionsAboveBar = aboveBar
+        pageActions.show(actions, animated: !arePageActionsHidden) { [weak self] in
+            self?.view.setNeedsLayout()
+            self?.view.layoutIfNeeded()
+        }
+    }
+
+    func setPageActionsHidden(_ hidden: Bool, animated: Bool) {
+        guard hidden != arePageActionsHidden else { return }
+        arePageActionsHidden = hidden
+        pageActions.setShown(!hidden, animated: animated)
     }
 
     /// Shows `newTabs`, keeping the tabs that stay, and selects `selected`.
@@ -70,8 +136,7 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
             let controllers = newTabs.map { (tab) -> TabPlaceholder in
                 let placeholder = existing[tab.id] ?? TabPlaceholder(tabID: tab.id)
                 placeholder.tabBarItem.title = tab.title
-                placeholder.tabBarItem.image = Self.firstSymbol(of: tab.symbols)
-                placeholder.tabBarItem.selectedImage = Self.firstSymbol(of: tab.selectedSymbols)
+                applyImages(of: tab, to: placeholder)
                 return placeholder
             }
             setViewControllers(controllers, animated: false)
@@ -118,11 +183,34 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
         return true
     }
 
-    private static func firstSymbol(of names: [String]) -> UIImage? {
+    private func applyImages(of tab: NativeTab, to placeholder: TabPlaceholder) {
+        placeholder.tabBarItem.image = tabImage(of: tab.symbols)
+        placeholder.tabBarItem.selectedImage = tabImage(of: tab.selectedSymbols)
+    }
+
+    // Apple's sizes for a custom tab bar image: in the regular bar, and in
+    // the compact one a landscape iPhone shows.
+    private static let customImageSize: CGFloat = 25
+    private static let compactCustomImageSize: CGFloat = 18
+
+    /// The first of `names` found. A system symbol scales with the bar by
+    /// itself; an image of the app's own is drawn at the bar's size for one.
+    private func tabImage(of names: [String]) -> UIImage? {
         for name in names {
-            if let image = UIImage.symbolOrAsset(named: name) { return image }
+            if let symbol = UIImage(systemName: name) { return symbol }
+            if let image = UIImage(named: name) {
+                let side = isBarCompact ? Self.compactCustomImageSize : Self.customImageSize
+                return Self.resized(image, to: CGSize(width: side, height: side))
+            }
         }
         return nil
+    }
+
+    private static func resized(_ image: UIImage, to size: CGSize) -> UIImage {
+        guard image.size != size else { return image }
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }.withRenderingMode(.alwaysTemplate)
     }
 }
 

@@ -2,6 +2,7 @@
 import type { Component } from 'vue';
 import { computed, ref } from 'vue';
 import { X } from '@lucide/vue';
+import { sfSymbolOf } from '@/common/utils/nativeMenu';
 
 export interface Props {
   type?: 'button' | 'submit' | 'reset';
@@ -36,6 +37,9 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const buttonEl = ref<HTMLButtonElement | null>(null);
+
+/** Marks what it shows for the iOS app's system controls that stand in for it. */
+const sfSymbol = computed(() => sfSymbolOf(props.icon));
 
 const iconSize = computed(
   () => ({ xs: 16, sm: 18, md: 20, lg: 24, xl: 24 })[props.size],
@@ -116,6 +120,8 @@ defineExpose({
     class="relative inline-flex items-center justify-center gap-2 rounded-full cursor-pointer select-none whitespace-nowrap transition-hover disabled:opacity-50 touch-target after:min-w-12 after:min-h-12 press:scale-95"
     :aria-busy="loading"
     :aria-disabled="disabled"
+    :data-sf-symbol="sfSymbol"
+    :data-highlighted="highlighted || undefined"
   >
     <BaseGlass v-if="variant === 'glass'" class="-z-2" />
     <Transition

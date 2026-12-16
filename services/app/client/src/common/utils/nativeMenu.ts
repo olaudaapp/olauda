@@ -213,7 +213,8 @@ export function describeNativeMenu(root: Element): NativeMenuContent | null {
 
 // ─── Showing it ──────────────────────────────────────────────────────────────
 
-interface Rect {
+/** A box in the web view, in its points. */
+export interface ScreenRect {
   x: number;
   y: number;
   width: number;
@@ -224,15 +225,18 @@ interface MenuPlugin {
   isAvailable(): Promise<{ available: boolean }>;
   show(options: {
     title?: string;
-    anchor: Rect;
+    anchor: ScreenRect;
     sections: NativeMenuSection[];
   }): Promise<{ picked?: string }>;
   dismiss(): void;
 }
 
 let plugin: MenuPlugin | null = null;
-/** What was pressed last, which a menu opening now most likely belongs to. */
-let lastPress: { target: Element; at: number } | null = null;
+/**
+ * What was pressed last, which a menu opening now most likely belongs to, and
+ * where it is when the system draws it rather than the web.
+ */
+let lastPress: { target: Element; at: number; rect?: ScreenRect } | null = null;
 /** How long after a press a menu opening still belongs to it, in ms. */
 const PRESS_WINDOW_MS = 1000;
 
@@ -261,22 +265,32 @@ export function canShowNativeMenus(): boolean {
   return plugin !== null;
 }
 
-/** The element a menu opening now belongs to: the control pressed, or focused. */
-function anchorElement(): Element | null {
-  const pressed =
-    lastPress &&
+/**
+ * Records a press on a control the system draws for `target`, at `rect`, so a
+ * menu it opens comes from there (src/shell/utils/nativePageActions.ts).
+ */
+export function notePressOnNativeControl(target: Element, rect: ScreenRect) {
+  lastPress = { target, at: performance.now(), rect };
+}
+
+function recentPress() {
+  return lastPress &&
     lastPress.target.isConnected &&
     performance.now() - lastPress.at < PRESS_WINDOW_MS
-      ? lastPress.target
-      : null;
+    ? lastPress
+    : null;
+}
+
+/** The element a menu opening now belongs to: the control pressed, or focused. */
+function anchorElement(): Element | null {
   const element =
-    pressed ??
+    recentPress()?.target ??
     (document.activeElement !== document.body ? document.activeElement : null);
   return element?.closest(INTERACTIVE) ?? element;
 }
 
 /** Where `element` is on screen, in the web view's points. */
-function screenRect(element: Element | null): Rect {
+function screenRect(element: Element | null): ScreenRect {
   const viewport = window.visualViewport;
   const offsetX = viewport?.offsetLeft ?? 0;
   const offsetY = viewport?.offsetTop ?? 0;
@@ -320,7 +334,7 @@ export function showNativeMenu(
     picked: menus
       .show({
         title,
-        anchor: screenRect(anchorElement()),
+        anchor: recentPress()?.rect ?? screenRect(anchorElement()),
         sections: content.sections,
       })
       .then(({ picked }) => picked ?? null)

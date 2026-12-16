@@ -4,15 +4,18 @@ import type { PluginListenerHandle } from '@capacitor/core';
 import { isOverlayOpen } from '@/common/composables/useOverlayLayer';
 import { useIsOnScreenKeyboardOpen } from '@/common/composables/useViewport';
 import { useGroupTabs } from '@/shell/composables/useGroupTabs';
+import { useNativePageActions } from '@/shell/composables/useNativePageActions';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
 import { useTabBarHeight } from '@/shell/composables/useTabBarHeight';
+import { nativePageActions } from '@/shell/utils/nativePageActions';
 import { nativeTabBar, type NativeTab } from '@/shell/utils/nativeTabBar';
 
 /*
  * The iOS app's tab bar is the system's own (ios/App/App/NativeTabsController
  * .swift), laid over the web view. This keeps it in step with the router,
  * moves it aside while an overlay is open, since the web draws every overlay
- * below it, and docks the page's actions above it.
+ * below it, and docks the page's actions above it: from iOS 26 on as the
+ * system's glass buttons, before that as the web's.
  */
 
 const { tabs, routeTab, openTab } = useGroupTabs();
@@ -26,6 +29,28 @@ const hasActions = computed(() => pageActions.count.value > 0);
 const hasBar = computed(() => !!routeTab.value);
 /** How far the bar reaches up from the bottom edge, in px. */
 const barFootprint = ref(0);
+
+/**
+ * Who draws the page's actions. Undecided until the app answers, which takes
+ * a moment, so they never show twice.
+ */
+const actionsHost = ref<'pending' | 'native' | 'web'>('pending');
+nativePageActions
+  .isAvailable()
+  .then(({ available }) => {
+    actionsHost.value = available ? 'native' : 'web';
+  })
+  .catch(() => {
+    actionsHost.value = 'web';
+  });
+
+useNativePageActions(
+  () => (actionsHost.value === 'native' ? pageActions.dockTarget.value : null),
+  {
+    aboveBar: hasBar,
+    hidden: () => isOverlayOpen.value || isKeyboardOpen.value,
+  },
+);
 
 watch(
   tabs,
@@ -97,7 +122,9 @@ useTabBarHeight(dock);
 <template>
   <!-- Spans the bottom edge only for its padding: the room the bar takes,
        which pages keep free through --tab-bar-height, with the page's actions
-       above it at the end of the row. -->
+       above it at the end of the row. The system's glass buttons stand where
+       the web's would, as tall as the web's 'lg' ones, and the row keeps their
+       room; the web renders them out of sight for them to read. -->
   <div
     v-show="!isKeyboardOpen && (hasBar || hasActions)"
     ref="dock"
@@ -110,8 +137,13 @@ useTabBarHeight(dock);
     :style="{ '--native-tab-bar-footprint': `${barFootprint}px` }"
   >
     <div
+      v-if="actionsHost === 'web'"
       :ref="pageActions.dockTarget"
       class="pointer-events-auto flex items-center gap-2"
     ></div>
+    <template v-else-if="actionsHost === 'native'">
+      <div v-if="hasActions" class="h-12" aria-hidden="true"></div>
+      <div :ref="pageActions.dockTarget" hidden></div>
+    </template>
   </div>
 </template>

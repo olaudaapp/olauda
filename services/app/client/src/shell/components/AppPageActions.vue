@@ -75,7 +75,12 @@ const target = computed(() =>
       enter-active-class="transition-opacity duration-300 ease-out"
       enter-from-class="opacity-0"
     >
-      <div class="flex items-center gap-2" :class="{ 'order-last': trailing }">
+      <div
+        class="flex items-center gap-2"
+        :class="{ 'order-last': trailing }"
+        data-page-actions
+        :data-page-actions-trailing="trailing || undefined"
+      >
         <slot :docked="!hasSidebar" :size="size"></slot>
       </div>
     </Transition>
