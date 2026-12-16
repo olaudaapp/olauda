@@ -1,4 +1,4 @@
-//! Screens uploaded media in a single `gemini-decision-1` forward pass:
+//! Screens uploaded media in a single `gemini-decision-2` forward pass:
 //! policy safety (blocking at high confidence, filing an automatic superadmin
 //! report at borderline confidence, while permitting educational school content),
 //! clockwise orientation correction for photos, legibility, and task relevance.
