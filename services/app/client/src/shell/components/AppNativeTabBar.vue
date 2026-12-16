@@ -5,6 +5,7 @@ import { isOverlayOpen } from '@/common/composables/useOverlayLayer';
 import { useIsOnScreenKeyboardOpen } from '@/common/composables/useViewport';
 import { useGroupTabs } from '@/shell/composables/useGroupTabs';
 import { useNativePageActions } from '@/shell/composables/useNativePageActions';
+import { useNativeSwipeBack } from '@/shell/composables/useNativeSwipeBack';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
 import { useTabBarHeight } from '@/shell/composables/useTabBarHeight';
 import { nativePageActions } from '@/shell/utils/nativePageActions';
@@ -15,7 +16,8 @@ import { nativeTabBar, type NativeTab } from '@/shell/utils/nativeTabBar';
  * .swift), laid over the web view. This keeps it in step with the router,
  * moves it aside while an overlay is open, since the web draws every overlay
  * below it, and docks the page's actions above it: from iOS 26 on as the
- * system's glass buttons, before that as the web's.
+ * system's glass buttons, before that as the web's. Wherever the page shows a
+ * back button, the web view's swipe back steps back beneath it.
  */
 
 const { tabs, routeTab, openTab } = useGroupTabs();
@@ -62,6 +64,8 @@ useNativePageActions(
     hidden: () => isOverlayOpen.value || isKeyboardOpen.value,
   },
 );
+
+useNativeSwipeBack({ disabled: isOverlayOpen });
 
 watch(
   tabs,

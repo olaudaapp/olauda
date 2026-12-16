@@ -9,6 +9,7 @@ import {
 import { useRoute } from 'vue-router';
 import { isNativeApp } from '@/api/platform';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { useSystemNavigationTransition } from '@/common/composables/useSystemNavigationTransition';
 import {
   pageSlideClasses,
   shouldAnimatePageSlide,
@@ -29,6 +30,7 @@ const props = defineProps<{
 
 const route = useRoute();
 const isMobile = useIsMobileViewport();
+const isAnimatedBySystem = useSystemNavigationTransition();
 
 const pushedRoutes = computed(() => [props.pushedRoute].flat());
 
@@ -62,7 +64,11 @@ const direction = computed<PageSlideDirection | null>(() => {
 const animates = computed(
   () =>
     !props.detailParent &&
-    shouldAnimatePageSlide(direction.value, isMobile.value, isNativeApp),
+    shouldAnimatePageSlide(direction.value, {
+      isMobileViewport: isMobile.value,
+      isNative: isNativeApp,
+      isAnimatedBySystem: isAnimatedBySystem.value,
+    }),
 );
 
 const classes = computed(() => pageSlideClasses(direction.value ?? 'forward'));

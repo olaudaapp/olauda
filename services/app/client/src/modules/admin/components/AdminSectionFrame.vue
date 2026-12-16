@@ -2,6 +2,7 @@
 import { computed, useId, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ChevronLeft } from '@lucide/vue';
+import { useBackButton } from '@/common/composables/useBackButton';
 import { useIsSidebarViewport } from '@/common/composables/useViewport';
 import type { AdminSection, AdminSectionGroup } from '@/modules/admin/types';
 
@@ -21,6 +22,8 @@ const labelId = (group: AdminSectionGroup) =>
   group.label ? `${idBase}-${group.id}` : undefined;
 
 const isIndex = computed(() => route.name === props.indexName);
+// Beside no sidebar, a section leads back to the index.
+useBackButton(() => !isWide.value && !isIndex.value);
 const firstSection = computed(() => props.groups[0]?.sections[0]);
 
 // Wide screens show the list beside a section, so the list alone has no page

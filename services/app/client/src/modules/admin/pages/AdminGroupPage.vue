@@ -7,6 +7,7 @@ import { useAdminGroup } from '@/modules/admin/composables/useAdminGroup';
 import { useAdminGroupActions } from '@/modules/admin/composables/useAdminGroupActions';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import GroupDeleteModal from '@/modules/groups/components/GroupDeleteModal.vue';
+import { useBackButton } from '@/common/composables/useBackButton';
 
 const props = defineProps<{
   groupId: string;
@@ -14,6 +15,7 @@ const props = defineProps<{
 
 const { t, n } = useI18n();
 const router = useRouter();
+useBackButton(true);
 const { fmtDate, fmtDateTime } = useAdminFormat();
 const { group, state, reload } = useAdminGroup(() => props.groupId);
 const {

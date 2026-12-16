@@ -2,26 +2,52 @@ import { describe, expect, it } from 'vitest';
 import { pageSlideClasses, shouldAnimatePageSlide } from './pageSlide';
 
 describe('shouldAnimatePageSlide', () => {
+  const context = (
+    isMobileViewport: boolean,
+    isNative: boolean,
+    isAnimatedBySystem = false,
+  ) => ({ isMobileViewport, isNative, isAnimatedBySystem });
+
   it('never animates on wider viewports', () => {
-    expect(shouldAnimatePageSlide('forward', false, false)).toBe(false);
-    expect(shouldAnimatePageSlide('backward', false, false)).toBe(false);
-    expect(shouldAnimatePageSlide('forward', false, true)).toBe(false);
-    expect(shouldAnimatePageSlide('backward', false, true)).toBe(false);
+    expect(shouldAnimatePageSlide('forward', context(false, false))).toBe(
+      false,
+    );
+    expect(shouldAnimatePageSlide('backward', context(false, false))).toBe(
+      false,
+    );
+    expect(shouldAnimatePageSlide('forward', context(false, true))).toBe(false);
+    expect(shouldAnimatePageSlide('backward', context(false, true))).toBe(
+      false,
+    );
   });
 
   it('never animates without a direction', () => {
-    expect(shouldAnimatePageSlide(null, true, false)).toBe(false);
-    expect(shouldAnimatePageSlide(null, true, true)).toBe(false);
+    expect(shouldAnimatePageSlide(null, context(true, false))).toBe(false);
+    expect(shouldAnimatePageSlide(null, context(true, true))).toBe(false);
   });
 
   it('animates only forward in the web browser on narrow screens', () => {
-    expect(shouldAnimatePageSlide('forward', true, false)).toBe(true);
-    expect(shouldAnimatePageSlide('backward', true, false)).toBe(false);
+    expect(shouldAnimatePageSlide('forward', context(true, false))).toBe(true);
+    expect(shouldAnimatePageSlide('backward', context(true, false))).toBe(
+      false,
+    );
   });
 
   it('animates both directions in the native apps on narrow screens', () => {
-    expect(shouldAnimatePageSlide('forward', true, true)).toBe(true);
-    expect(shouldAnimatePageSlide('backward', true, true)).toBe(true);
+    expect(shouldAnimatePageSlide('forward', context(true, true))).toBe(true);
+    expect(shouldAnimatePageSlide('backward', context(true, true))).toBe(true);
+  });
+
+  it('never animates what the browser animated itself', () => {
+    expect(shouldAnimatePageSlide('backward', context(true, true, true))).toBe(
+      false,
+    );
+    expect(shouldAnimatePageSlide('forward', context(true, true, true))).toBe(
+      false,
+    );
+    expect(shouldAnimatePageSlide('forward', context(true, false, true))).toBe(
+      false,
+    );
   });
 });
 

@@ -8,6 +8,7 @@ import { useAdminUserActions } from '@/modules/admin/composables/useAdminUserAct
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 import AdminUserMemberships from '@/modules/admin/components/AdminUserMemberships.vue';
 import AdminUserSessions from '@/modules/admin/components/AdminUserSessions.vue';
+import { useBackButton } from '@/common/composables/useBackButton';
 
 const props = defineProps<{
   userId: string;
@@ -15,6 +16,7 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const router = useRouter();
+useBackButton(true);
 const { fmtDate, fmtDateTime } = useAdminFormat();
 const { user, memberships, state, reload, changingGroupId, changeRole } =
   useAdminUser(() => props.userId);

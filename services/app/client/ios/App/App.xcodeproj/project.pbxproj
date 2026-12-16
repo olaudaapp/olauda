@@ -30,6 +30,7 @@
 		A1D5E1072FF0000100A0C001 /* MenuPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1082FF0000100A0C001 /* MenuPlugin.swift */; };
 		A1D5E1092FF0000100A0C001 /* NativePageActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E10A2FF0000100A0C001 /* NativePageActionsView.swift */; };
 		A1D5E10B2FF0000100A0C001 /* PageActionsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E10C2FF0000100A0C001 /* PageActionsPlugin.swift */; };
+		A1D5E10D2FF0000100A0C001 /* SwipeBackPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E10E2FF0000100A0C001 /* SwipeBackPlugin.swift */; };
 		A1D5E0072FF0000100A0C001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E0082FF0000100A0C001 /* PrivacyInfo.xcprivacy */; };
 		A1D5E0092FF0000100A0C001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E00A2FF0000100A0C001 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
@@ -87,6 +88,7 @@
 		A1D5E1082FF0000100A0C001 /* MenuPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuPlugin.swift; sourceTree = "<group>"; };
 		A1D5E10A2FF0000100A0C001 /* NativePageActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePageActionsView.swift; sourceTree = "<group>"; };
 		A1D5E10C2FF0000100A0C001 /* PageActionsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageActionsPlugin.swift; sourceTree = "<group>"; };
+		A1D5E10E2FF0000100A0C001 /* SwipeBackPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeBackPlugin.swift; sourceTree = "<group>"; };
 		A1D5E0082FF0000100A0C001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A1D5E00B2FF0000100A0C001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1D5E00C2FF0000100A0C001 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -150,6 +152,7 @@
 				A1D5E1082FF0000100A0C001 /* MenuPlugin.swift */,
 				A1D5E10A2FF0000100A0C001 /* NativePageActionsView.swift */,
 				A1D5E10C2FF0000100A0C001 /* PageActionsPlugin.swift */,
+				A1D5E10E2FF0000100A0C001 /* SwipeBackPlugin.swift */,
 				AA42F6000000000000000001 /* EncryptedPushPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -283,6 +286,7 @@
 				A1D5E1072FF0000100A0C001 /* MenuPlugin.swift in Sources */,
 				A1D5E1092FF0000100A0C001 /* NativePageActionsView.swift in Sources */,
 				A1D5E10B2FF0000100A0C001 /* PageActionsPlugin.swift in Sources */,
+				A1D5E10D2FF0000100A0C001 /* SwipeBackPlugin.swift in Sources */,
 				AA42F6000000000000000010 /* EncryptedPushPlugin.swift in Sources */,
 				AA42F6000000000000000011 /* PushKey.swift in Sources */,
 			);

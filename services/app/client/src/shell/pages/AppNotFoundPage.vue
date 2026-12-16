@@ -10,8 +10,10 @@ import {
   ChevronLeft,
 } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useBackButton } from '@/common/composables/useBackButton';
 
 const router = useRouter();
+useBackButton(true);
 const { t } = useI18n();
 
 const { contextGroupId } = useGroups();
