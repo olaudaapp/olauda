@@ -1,7 +1,9 @@
+import Capacitor
 import UIKit
 
 /// A page's action, as the web app describes it (src/shell/utils/nativePageActions.ts).
-struct NativePageAction: Equatable {
+struct NativePageAction {
+    /// Stays the same for as long as the web's button does.
     let id: String
     /// What VoiceOver reads.
     let label: String
@@ -11,20 +13,27 @@ struct NativePageAction: Equatable {
     let symbol: String?
     let highlighted: Bool
     let disabled: Bool
+    /// The sections of the menu the action opens, as MenuPlugin reads them,
+    /// for an action that opens one.
+    let menu: JSArray?
 }
 
 /// The page's actions as the system's glass buttons, in a row that
-/// NativeTabsController places beside the tab bar. A tap is reported, not
-/// handled: the web app runs the action its own button runs.
+/// NativeTabsController places beside the tab bar. A tap, or an item picked
+/// from an action's menu, is reported, not handled: the web app runs what its
+/// own button or menu item runs.
 final class NativePageActionsView: UIView {
     /// As tall as the web's docked page actions ('lg' in
     /// src/shell/composables/usePageActions.ts), which the web keeps room for.
     static let buttonHeight: CGFloat = 48
     private static let spacing: CGFloat = 8
+    /// How small a button is when it starts to appear or has gone.
+    private static let shrunk = CGAffineTransform(scaleX: 0.4, y: 0.4)
 
     var onSelect: ((_ id: String, _ button: UIView) -> Void)?
 
     private let row = UIStackView()
+    /// The buttons shown, in order; those still leaving are only in `row`.
     private var buttons: [PageActionButton] = []
 
     override init(frame: CGRect) {
@@ -34,6 +43,8 @@ final class NativePageActionsView: UIView {
         row.spacing = Self.spacing
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
+        // The row's buttons give it its size, so it follows any change to
+        // them, such as a new title, without being measured.
         NSLayoutConstraint.activate([
             row.leadingAnchor.constraint(equalTo: leadingAnchor),
             row.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -47,77 +58,112 @@ final class NativePageActionsView: UIView {
         fatalError("init(coder:) is not used")
     }
 
-    /// The room the row takes.
-    var fittingSize: CGSize {
-        buttons.isEmpty ? .zero : row.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
-    }
+    /// Shows `actions`. A button stays for as long as its action does, so
+    /// only the actions that come or go appear or leave: a leaving one
+    /// shrinks away before its room closes, and an appearing one grows into
+    /// the room that opens for it.
+    func show(_ actions: [NativePageAction], animated: Bool) {
+        var shown: [String: PageActionButton] = [:]
+        for button in buttons { shown[button.actionID] = button }
+        let next = actions.map { action -> PageActionButton in
+            let button = shown.removeValue(forKey: action.id) ?? makeButton()
+            button.apply(action)
+            return button
+        }
+        let leaving = buttons.filter { button in !next.contains { $0 === button } }
+        let entering = next.filter { $0.superview == nil }
+        let staying = next.filter { $0.superview != nil }
+        buttons = next
 
-    /// Shows `actions`. The buttons there turn into the new ones from the
-    /// row's outer end, where it is anchored, as the web dock's do; the rest
-    /// leave or enter on their own. `relayout` places the row anew.
-    func show(_ actions: [NativePageAction], animated: Bool, relayout: @escaping () -> Void) {
-        let kept = min(buttons.count, actions.count)
-        let leaving = Array(buttons.dropLast(kept))
-        let staying = Array(buttons.suffix(kept))
-        let entering = actions.dropLast(kept).map { _ in makeButton() }
-
-        // Before the first button that stays, behind any still leaving.
-        var index = staying.first.flatMap { row.arrangedSubviews.firstIndex(of: $0) }
-            ?? row.arrangedSubviews.count
-        for button in entering {
+        keepInOrder(staying)
+        // Each in front of the button that follows it, which is placed
+        // already when they are placed from the end.
+        for (index, button) in next.enumerated().reversed() where button.superview == nil {
+            let following = next.indices.contains(index + 1)
+                ? row.arrangedSubviews.firstIndex(of: next[index + 1])
+                : nil
             button.isHidden = true
             button.alpha = 0
-            button.transform = CGAffineTransform(scaleX: 0.5, y: 0.5)
-            row.insertArrangedSubview(button, at: index)
-            index += 1
-        }
-        buttons = entering + staying
-        for (button, action) in zip(buttons, actions) {
-            button.apply(action)
+            button.transform = Self.shrunk
+            row.insertArrangedSubview(button, at: following ?? row.arrangedSubviews.count)
         }
         for button in leaving {
             button.isUserInteractionEnabled = false
         }
 
-        let change = {
+        let fade = {
             for button in leaving {
-                button.isHidden = true
                 button.alpha = 0
-                button.transform = CGAffineTransform(scaleX: 0.5, y: 0.5)
+                button.transform = Self.shrunk
             }
+        }
+        // A stack view counts repeated hides of a view, so each is set once.
+        let arrange = {
+            for button in leaving where !button.isHidden { button.isHidden = true }
+            for button in entering where button.isHidden { button.isHidden = false }
+            self.superview?.layoutIfNeeded()
+        }
+        let grow = {
             for button in entering {
-                button.isHidden = false
                 button.alpha = 1
                 button.transform = .identity
             }
-            relayout()
         }
         let removeLeaving = { (_: Bool) in
             leaving.forEach { $0.removeFromSuperview() }
         }
         guard animated, window != nil else {
-            change()
+            fade()
+            arrange()
+            grow()
             removeLeaving(true)
             return
         }
-        UIView.performWithoutAnimation(relayout)
+
+        // The new buttons start out where they will be, without room yet.
+        UIView.performWithoutAnimation { superview?.layoutIfNeeded() }
+        let options: UIView.AnimationOptions = [.beginFromCurrentState, .allowUserInteraction]
+        UIView.animate(withDuration: 0.2, delay: 0, options: options.union(.curveEaseIn), animations: fade)
         UIView.animate(
-            withDuration: 0.45,
-            delay: 0,
-            usingSpringWithDamping: 0.8,
+            withDuration: 0.5,
+            delay: leaving.isEmpty ? 0 : 0.1,
+            usingSpringWithDamping: 0.85,
             initialSpringVelocity: 0,
-            options: [.beginFromCurrentState, .allowUserInteraction],
-            animations: change,
+            options: options,
+            animations: arrange,
             completion: removeLeaving
+        )
+        UIView.animate(
+            withDuration: 0.55,
+            delay: 0.12,
+            usingSpringWithDamping: 0.6,
+            initialSpringVelocity: 0,
+            options: options,
+            animations: grow
         )
     }
 
+    /// Hides the row, as while an overlay is open, shrinking it a little as
+    /// it fades, and brings it back with a slight bounce.
     func setShown(_ shown: Bool, animated: Bool) {
         isUserInteractionEnabled = shown
         accessibilityElementsHidden = !shown
-        UIView.animate(withDuration: animated ? 0.25 : 0, delay: 0, options: [.beginFromCurrentState]) {
+        let change = {
             self.alpha = shown ? 1 : 0
+            self.transform = shown ? .identity : CGAffineTransform(scaleX: 0.8, y: 0.8)
         }
+        guard animated else {
+            change()
+            return
+        }
+        UIView.animate(
+            withDuration: shown ? 0.5 : 0.3,
+            delay: 0,
+            usingSpringWithDamping: shown ? 0.7 : 1,
+            initialSpringVelocity: 0,
+            options: [.beginFromCurrentState, .allowUserInteraction],
+            animations: change
+        )
     }
 
     /// Only the buttons are UI: the gaps between them are the page's.
@@ -126,45 +172,74 @@ final class NativePageActionsView: UIView {
         return buttons.contains(where: { hit.isDescendant(of: $0) }) ? hit : nil
     }
 
+    /// Moves `staying` back into their order if the web reordered its
+    /// buttons, which pages do not do as they change.
+    private func keepInOrder(_ staying: [PageActionButton]) {
+        let places = staying.compactMap { row.arrangedSubviews.firstIndex(of: $0) }
+        guard places != places.sorted() else { return }
+        for button in staying {
+            row.removeArrangedSubview(button)
+            row.addArrangedSubview(button)
+        }
+    }
+
     private func makeButton() -> PageActionButton {
         let button = PageActionButton()
         button.translatesAutoresizingMaskIntoConstraints = false
+        // Below required: a hidden button in a stack view is zero wide.
+        let minimumWidth = button.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.buttonHeight)
+        minimumWidth.priority = UILayoutPriority(999)
         NSLayoutConstraint.activate([
             button.heightAnchor.constraint(equalToConstant: Self.buttonHeight),
-            button.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.buttonHeight)
+            minimumWidth
         ])
         // A symbol alone fills a circle, not more.
         button.setContentHuggingPriority(.required, for: .horizontal)
         button.addAction(UIAction { [weak self, weak button] _ in
-            guard let self, let button else { return }
+            // A button with a menu opens it instead.
+            guard let self, let button, button.menu == nil else { return }
             self.onSelect?(button.actionID, button)
         }, for: .primaryActionTriggered)
+        button.onSelectMenuItem = { [weak self, weak button] id in
+            guard let self, let button else { return }
+            self.onSelect?(id, button)
+        }
         return button
     }
 }
 
 private final class PageActionButton: UIButton {
     private(set) var actionID = ""
+    var onSelectMenuItem: ((String) -> Void)?
 
     func apply(_ action: NativePageAction) {
         actionID = action.id
         configuration = Self.configuration(for: action)
-        // Prominent glass takes its color from the tint: the web's action
-        // color, black in light mode and white in dark mode.
-        tintColor = action.highlighted ? .label : nil
         isEnabled = !action.disabled
         accessibilityLabel = action.label
+        // The system's menu opens from the button itself, as a press, and
+        // picks the item the finger is lifted on.
+        menu = action.menu.map { sections in
+            UIMenu(children: SystemMenu.elements(of: sections) { [weak self] id in
+                self?.onSelectMenuItem?(id)
+            })
+        }
+        showsMenuAsPrimaryAction = menu != nil
     }
 
     private static func configuration(for action: NativePageAction) -> UIButton.Configuration {
         var configuration: UIButton.Configuration
+        // Highlighted, as an action that is on: the app's tint fills the
+        // button, as the system's own buttons show it.
         if #available(iOS 26.0, *) {
             configuration = action.highlighted ? .prominentGlass() : .glass()
         } else {
             configuration = action.highlighted ? .filled() : .gray()
         }
         configuration.cornerStyle = .capsule
-        configuration.baseForegroundColor = action.highlighted ? .systemBackground : .label
+        if !action.highlighted {
+            configuration.baseForegroundColor = .label
+        }
         configuration.image = action.symbol.flatMap(UIImage.symbolOrAsset(named:))
         configuration.preferredSymbolConfigurationForImage =
             UIImage.SymbolConfiguration(pointSize: 20, weight: .medium)

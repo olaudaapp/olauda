@@ -34,6 +34,7 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
     /// even while an overlay hides it, rather than at the bottom edge.
     private var arePageActionsAboveBar = true
     private var arePageActionsHidden = true
+    private lazy var pageActionsBottom = pageActions.bottomAnchor.constraint(equalTo: view.bottomAnchor)
 
     // As the web dock lays out the page's actions (AppNativeTabBar.vue): the
     // tab bar's margin to the screen's edges, and the gap above the bar.
@@ -61,7 +62,29 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
         }
         applyBarHidden(true, animated: false)
         pageActions.setShown(false, animated: false)
+        placePageActions()
+    }
+
+    /// At the end of the row above the bar, as wide as its buttons. Its
+    /// buttons give it its size, so it follows any change to them.
+    private func placePageActions() {
+        pageActions.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(pageActions)
+        // The margin, or the safe area where that reaches further in.
+        let atMargin = pageActions.trailingAnchor.constraint(
+            equalTo: view.trailingAnchor,
+            constant: -Self.pageActionsMargin
+        )
+        atMargin.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            pageActions.trailingAnchor.constraint(
+                lessThanOrEqualTo: view.trailingAnchor,
+                constant: -Self.pageActionsMargin
+            ),
+            pageActions.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor),
+            atMargin,
+            pageActionsBottom
+        ])
     }
 
     override func viewWillLayoutSubviews() {
@@ -94,28 +117,22 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
     private func layoutPageActions() {
         // Above the tab placeholders' views, which UIKit adds as tabs open.
         if view.subviews.last !== pageActions { view.bringSubviewToFront(pageActions) }
-        let size = pageActions.fittingSize
-        let bounds = view.bounds
-        let insets = view.safeAreaInsets
-        let trailing = bounds.maxX - max(Self.pageActionsMargin, insets.right)
+        updatePageActionsBottom()
+    }
+
+    private func updatePageActionsBottom() {
         // The bar's last footprint, which stays put while the bar is hidden.
-        let bottom = arePageActionsAboveBar && footprint > 0
-            ? bounds.maxY - footprint - Self.pageActionsGap
-            : bounds.maxY - max(Self.pageActionsGap, min(Self.pageActionsMargin, insets.bottom))
-        pageActions.frame = CGRect(
-            x: trailing - size.width,
-            y: bottom - size.height,
-            width: size.width,
-            height: size.height
-        )
+        let inset = arePageActionsAboveBar && footprint > 0
+            ? footprint + Self.pageActionsGap
+            : max(Self.pageActionsGap, min(Self.pageActionsMargin, view.safeAreaInsets.bottom))
+        // Set only on a change, as it lays the view out again.
+        if pageActionsBottom.constant != -inset { pageActionsBottom.constant = -inset }
     }
 
     func showPageActions(_ actions: [NativePageAction], aboveBar: Bool) {
         arePageActionsAboveBar = aboveBar
-        pageActions.show(actions, animated: !arePageActionsHidden) { [weak self] in
-            self?.view.setNeedsLayout()
-            self?.view.layoutIfNeeded()
-        }
+        updatePageActionsBottom()
+        pageActions.show(actions, animated: !arePageActionsHidden)
     }
 
     func setPageActionsHidden(_ hidden: Bool, animated: Bool) {

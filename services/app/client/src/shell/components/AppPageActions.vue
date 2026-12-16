@@ -17,6 +17,9 @@ import {
  * A page's actions, shown in AppHeader beside the sidebar and docked beside
  * the tab bar below it. `docked` lets the page shape them for either place;
  * `size` is the buttons' size there, as large as the tab bar beside them.
+ * `native` says that the iOS app's system buttons show them: a button's menu
+ * rendered beside it then opens from the system button itself
+ * (nativePageActions.ts).
  */
 withDefaults(
   defineProps<{
@@ -30,7 +33,11 @@ withDefaults(
 );
 
 defineSlots<{
-  default(props: { docked: boolean; size: PageActionSize }): unknown;
+  default(props: {
+    docked: boolean;
+    size: PageActionSize;
+    native: boolean;
+  }): unknown;
 }>();
 
 const host = usePageActionsHost();
@@ -61,6 +68,8 @@ const size = computed<PageActionSize>(() =>
   hasSidebar.value ? 'md' : host.dockSize.value,
 );
 
+const isNative = computed(() => !hasSidebar.value && host.dockIsNative.value);
+
 const target = computed(() =>
   hasSidebar.value ? host.headerTarget.value : host.dockTarget.value,
 );
@@ -81,7 +90,7 @@ const target = computed(() =>
         data-page-actions
         :data-page-actions-trailing="trailing || undefined"
       >
-        <slot :docked="!hasSidebar" :size="size"></slot>
+        <slot :docked="!hasSidebar" :size="size" :native="isNative"></slot>
       </div>
     </Transition>
   </Teleport>

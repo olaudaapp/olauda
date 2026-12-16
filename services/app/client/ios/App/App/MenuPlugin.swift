@@ -51,7 +51,9 @@ public class MenuPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             anchor.menu = UIMenu(
                 title: title,
-                children: Self.elements(of: sections, anchor: anchor)
+                children: SystemMenu.elements(of: sections) { [weak anchor] id in
+                    anchor?.end(picked: id)
+                }
             )
             webView.addSubview(anchor)
             self.anchor = anchor
@@ -66,21 +68,37 @@ public class MenuPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    // MARK: Building the menu
+    // MARK: Reading the call
 
+    private static func rect(_ object: JSObject) -> CGRect? {
+        guard let x = number(object["x"]), let y = number(object["y"]),
+              let width = number(object["width"]), let height = number(object["height"]) else {
+            return nil
+        }
+        return CGRect(x: x, y: y, width: max(width, 1), height: max(height, 1))
+    }
+
+    private static func number(_ value: JSValue?) -> CGFloat? {
+        (value as? NSNumber).map { CGFloat($0.doubleValue) }
+    }
+}
+
+/// A web menu's items as the system's (src/common/utils/nativeMenu.ts), for
+/// MenuPlugin and the page's actions (NativePageActionsView).
+enum SystemMenu {
     /// Separate sections are separated as the web menu's dividers separate
-    /// them: as inline menus.
-    private static func elements(of sections: JSArray, anchor: MenuAnchorButton) -> [UIMenuElement] {
+    /// them: as inline menus. `select` gets the `id` of the item picked.
+    static func elements(of sections: JSArray, select: @escaping (String) -> Void) -> [UIMenuElement] {
         let built = sections.compactMap { section in
             (section as? JSArray)?.compactMap { node in
-                (node as? JSObject).flatMap { element(of: $0, anchor: anchor) }
+                (node as? JSObject).flatMap { element(of: $0, select: select) }
             }
         }.filter { !$0.isEmpty }
         if built.count == 1 { return built[0] }
         return built.map { UIMenu(title: "", options: .displayInline, children: $0) }
     }
 
-    private static func element(of node: JSObject, anchor: MenuAnchorButton) -> UIMenuElement? {
+    private static func element(of node: JSObject, select: @escaping (String) -> Void) -> UIMenuElement? {
         guard let title = node["title"] as? String else { return nil }
         let image = (node["symbol"] as? String).flatMap(UIImage.symbolOrAsset(named:))
         let subtitle = node["subtitle"] as? String
@@ -90,7 +108,7 @@ public class MenuPlugin: CAPPlugin, CAPBridgedPlugin {
                 title: title,
                 subtitle: subtitle,
                 image: image,
-                children: elements(of: sections, anchor: anchor)
+                children: elements(of: sections, select: select)
             )
         }
 
@@ -104,21 +122,9 @@ public class MenuPlugin: CAPPlugin, CAPBridgedPlugin {
             image: image,
             attributes: attributes,
             state: node["checked"] as? Bool == true ? .on : .off
-        ) { [weak anchor] _ in
-            anchor?.end(picked: id)
+        ) { _ in
+            select(id)
         }
-    }
-
-    private static func rect(_ object: JSObject) -> CGRect? {
-        guard let x = number(object["x"]), let y = number(object["y"]),
-              let width = number(object["width"]), let height = number(object["height"]) else {
-            return nil
-        }
-        return CGRect(x: x, y: y, width: max(width, 1), height: max(height, 1))
-    }
-
-    private static func number(_ value: JSValue?) -> CGFloat? {
-        (value as? NSNumber).map { CGFloat($0.doubleValue) }
     }
 }
 

@@ -4,7 +4,8 @@ import UIKit
 /// The web app's hold on the page's actions beside the tab bar
 /// (NativePageActionsView): which actions show, where and whether. Taps come
 /// back as `select`, with where the button is in the web view, so a menu the
-/// action opens comes from it (src/shell/utils/nativePageActions.ts).
+/// action opens comes from it, and so do the items picked from a menu the
+/// button opens itself (src/shell/utils/nativePageActions.ts).
 /// Only with Liquid Glass, from iOS 26 on: before that, the web app shows its
 /// own.
 @objc(PageActionsPlugin)
@@ -73,7 +74,8 @@ public class PageActionsPlugin: CAPPlugin, CAPBridgedPlugin {
             title: object["title"] as? String,
             symbol: object["symbol"] as? String,
             highlighted: object["highlighted"] as? Bool ?? false,
-            disabled: object["disabled"] as? Bool ?? false
+            disabled: object["disabled"] as? Bool ?? false,
+            menu: object["menu"] as? JSArray
         )
     }
 }

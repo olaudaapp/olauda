@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed, useId, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Plus } from '@lucide/vue';
@@ -37,6 +37,8 @@ const route = useRoute();
 const isMobile = useIsMobileViewport();
 const hasSidebar = useIsSidebarViewport();
 const actions = useGroupCreateActions(() => props.groupId);
+/** The menu the iOS app's system button opens itself. */
+const nativeMenuId = useId();
 
 const { isOpen, triggerRef, menuComponentRef, menuStyles, toggle, close } =
   useFloatingMenu({
@@ -109,7 +111,7 @@ watch(
 
   <AppPageActions
     v-else-if="!sidebar && actions.length > 0"
-    v-slot="{ docked, size }"
+    v-slot="{ docked, size, native }"
     trailing
   >
     <BaseTooltip
@@ -124,6 +126,7 @@ watch(
           :aria-label="buttonLabel"
           :aria-haspopup="singleAction ? undefined : 'menu'"
           :aria-expanded="singleAction ? undefined : isOpen"
+          :aria-controls="native && !singleAction ? nativeMenuId : undefined"
           :icon="Plus"
           :icon-classes="PLUS_ICON_CLASSES[size]"
           @pointerdown="onPointerDown"
@@ -131,6 +134,18 @@ watch(
         />
       </div>
     </BaseTooltip>
+    <!-- For the system button to open as its own menu, out of sight. -->
+    <div v-if="native && !singleAction" :id="nativeMenuId" role="menu" hidden>
+      <BaseMenuButton
+        v-for="action in actions"
+        :key="action.id"
+        :icon="action.icon"
+        :disabled="action.disabled"
+        @click="choose(action)"
+      >
+        {{ action.label }}
+      </BaseMenuButton>
+    </div>
   </AppPageActions>
 
   <Teleport
