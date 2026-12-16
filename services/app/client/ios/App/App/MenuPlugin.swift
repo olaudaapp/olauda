@@ -82,7 +82,7 @@ public class MenuPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private static func element(of node: JSObject, anchor: MenuAnchorButton) -> UIMenuElement? {
         guard let title = node["title"] as? String else { return nil }
-        let image = (node["symbol"] as? String).flatMap { UIImage(systemName: $0) }
+        let image = (node["symbol"] as? String).flatMap(UIImage.symbolOrAsset(named:))
         let subtitle = node["subtitle"] as? String
 
         if let sections = node["sections"] as? JSArray {

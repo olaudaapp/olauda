@@ -4,7 +4,8 @@ import UIKit
 struct NativeTab: Equatable {
     let id: String
     let title: String
-    /// SF Symbols, the first one this system has is shown.
+    /// SF Symbols, or images of the app's own (Assets.xcassets): the first
+    /// one found is shown.
     let symbols: [String]
     let selectedSymbols: [String]
 }
@@ -119,9 +120,17 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
 
     private static func firstSymbol(of names: [String]) -> UIImage? {
         for name in names {
-            if let image = UIImage(systemName: name) { return image }
+            if let image = UIImage.symbolOrAsset(named: name) { return image }
         }
         return nil
+    }
+}
+
+extension UIImage {
+    /// The system's SF Symbol `name`, or else the app's own image of that name,
+    /// such as the Home drawing no system symbol has (src/common/utils/iosIcons.ts).
+    static func symbolOrAsset(named name: String) -> UIImage? {
+        UIImage(systemName: name) ?? UIImage(named: name)
     }
 }
 

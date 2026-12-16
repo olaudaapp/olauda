@@ -26,12 +26,17 @@ describe('iOS icons', () => {
     expect(svg).toContain('aria-label="Home"');
     expect(svg).not.toContain('aria-hidden');
     expect(svg).toMatch(/class="[^"]*\btab\b/);
-    expect(svg).toContain(paths.house);
+    expect(svg).toContain(paths['house.tab.fill']);
     expect(svg).toContain('fill="currentColor"');
   });
 
+  it('draws Home as the Home tab everywhere, never the plain house', async () => {
+    expect(tabIcon(Home)).toBe(Home);
+    expect(await renderToString(h(Home))).toContain(paths['house.tab.fill']);
+    expect(paths).not.toHaveProperty('house');
+  });
+
   it.each([
-    [House, paths['house.tab.fill']],
     [CalendarDays, paths['calendar.tab.fill']],
     [NotebookText, paths['book.pages.fill']],
   ] as const)(

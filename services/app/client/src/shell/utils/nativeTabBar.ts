@@ -4,7 +4,7 @@ import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 export interface NativeTab {
   id: string;
   title: string;
-  /** SF Symbols, the first one the system has is shown. */
+  /** SF Symbols or the app's own images, the first one found is shown. */
   symbols: string[];
   selectedSymbols: string[];
 }

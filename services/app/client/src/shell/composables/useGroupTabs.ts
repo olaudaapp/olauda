@@ -1,13 +1,16 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { House, ListTodo, CalendarDays, NotebookText } from '@lucide/vue';
+import { Home, ListTodo, CalendarDays, NotebookText } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 
 /** A tab of the group's tab bar; its id is the name of the route it opens. */
 export interface GroupTab extends NavItem {
-  /** The iOS tab bar's SF Symbols, the first one the system has is shown. */
+  /**
+   * The iOS tab bar's SF Symbols, or images of the app's own in
+   * ios/App/App/Assets.xcassets; the first one found is shown.
+   */
   symbols: string[];
   selectedSymbols: string[];
 }
@@ -26,9 +29,10 @@ export function useGroupTabs() {
     {
       id: 'group-home',
       label: t('home.title'),
-      icon: House,
-      symbols: ['house'],
-      selectedSymbols: ['house.fill'],
+      icon: Home,
+      // Apple Music's Home drawing, which no system symbol has.
+      symbols: ['house.tab.fill'],
+      selectedSymbols: ['house.tab.fill'],
     },
     {
       id: 'group-tasks',
