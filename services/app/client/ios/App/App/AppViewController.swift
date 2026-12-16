@@ -1,11 +1,16 @@
 import Capacitor
 import UIKit
+import WebKit
 
 /// The app's web view, with the native code the app itself brings.
 class AppViewController: CAPBridgeViewController {
     /// The tab bar and the page's actions over the web view
     /// (AppShellController), set before it loads.
     weak var tabs: NativeTabsController?
+
+    override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
+        SwipeBackWebView(frame: frame, configuration: configuration)
+    }
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(AuthSessionPlugin())

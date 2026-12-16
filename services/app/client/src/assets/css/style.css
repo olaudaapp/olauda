@@ -1065,11 +1065,11 @@ hr {
   }
 }
 
-/* The iOS web view's swipe through history animates the page itself
-   (useSystemNavigationTransition); nothing on it moves on its own meanwhile. */
-[data-system-swipe] *,
-[data-system-swipe] ::before,
-[data-system-swipe] ::after {
+/* A step through history the system animates itself
+   (useSystemNavigationTransition); nothing on the page moves on its own. */
+[data-system-navigation] *,
+[data-system-navigation] ::before,
+[data-system-navigation] ::after {
   transition: none !important;
 }
 
