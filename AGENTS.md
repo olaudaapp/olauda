@@ -84,7 +84,7 @@ Two separate Cargo projects: the API (`services/app/server`, package `app-server
 
 Every file has one owner; its location and name say who that is and what kind of file it is. Ask "which feature is this about?" before "who uses it?".
 
-Both clients follow the same layout; each is its own Vite project with its own `index.html`, `src/main.ts`, `src/App.vue` and `src/router/index.ts`. `services/app/client` also builds the iOS and Android apps with `pnpm build:ios` and `pnpm build:android` respectively. Both set `VITE_CLIENT=native`. Only the iOS build maps `@lucide/vue` to SF Symbols. `services/auth/client` has the modules `auth` (signing in and up) and `account` (the pages of account actions) and talks only to the AS, which serves it from its own origin.
+Both clients follow the same layout; each is its own Vite project with its own `index.html`, `src/main.ts`, `src/App.vue` and `src/router/index.ts`. `services/app/client` also builds the iOS and Android apps with `pnpm build:ios` and `pnpm build:android` respectively. Both set `VITE_CLIENT=native`. Only the iOS build maps `@lucide/vue` to SF Symbols. The iOS app shows the system's own tab bar over the web view (`AppNativeTabBar`, `ios/App/App/AppShellController.swift`), hidden while any overlay is open since every overlay is drawn below it, and opens a `BaseMenu` as a system menu whenever its content fits one (`common/utils/nativeMenu.ts`; anything else keeps the web menu): menu items say what they show through `BaseMenuButton`, `BaseSubmenu` and `BaseMenuDivider`. `services/auth/client` has the modules `auth` (signing in and up) and `account` (the pages of account actions) and talks only to the AS, which serves it from its own origin.
 
 ```
 src/

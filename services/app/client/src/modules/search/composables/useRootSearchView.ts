@@ -7,7 +7,7 @@ import {
 import { useI18n } from 'vue-i18n';
 import {
   Blocks,
-  House,
+  Home,
   ListTodo,
   CalendarDays,
   Database,
@@ -128,7 +128,7 @@ const ACCOUNT_SETTINGS_PAGES: SettingsPage[] = [
     label: 'account.settings.appearance.title',
     icon: Contrast,
   },
-  { tab: 'home', label: 'account.settings.home.title', icon: House },
+  { tab: 'home', label: 'account.settings.home.title', icon: Home },
   { tab: 'tasks', label: 'account.settings.tasks.title', icon: ListTodo },
   {
     tab: 'security',
@@ -224,7 +224,7 @@ export function useRootSearchView(
         label: t('home.title'),
         description: t('home.description'),
         kind: 'link',
-        icon: House,
+        icon: Home,
         run: () => navigateInGroup('group-home'),
       },
       {

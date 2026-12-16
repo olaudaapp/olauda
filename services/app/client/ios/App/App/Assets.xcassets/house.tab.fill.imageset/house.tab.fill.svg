@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Home drawing of src/assets/sfSymbols.json ("house.tab.fill"), for the
+     system's tab bar and menus. 25 pt square, the size Apple gives custom tab
+     bar icons; drawn as a template, so the bar tints it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 100 100">
+  <path d="M3 42Q3 36.5 7.3 33L44.8 4.5Q50 0.5 55.2 4.5L92.7 33Q97 36.5 97 42V87Q97 97 87 97H66.5Q63.5 97 63.5 94V67Q63.5 62 58.5 62H41.5Q36.5 62 36.5 67V94Q36.5 97 33.5 97H13Q3 97 3 87Z"/>
+</svg>

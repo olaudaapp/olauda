@@ -1,0 +1,86 @@
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { Home, ListTodo, CalendarDays, NotebookText } from '@lucide/vue';
+import type { NavItem } from '@/common/components/BaseTabs.vue';
+import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
+
+/** A tab of the group's tab bar; its id is the name of the route it opens. */
+export interface GroupTab extends NavItem {
+  /**
+   * The iOS tab bar's SF Symbols, or images of the app's own in
+   * ios/App/App/Assets.xcassets; the first one found is shown.
+   */
+  symbols: string[];
+  selectedSymbols: string[];
+}
+
+/**
+ * The group's tabs, which of them the page on screen belongs to, and opening
+ * one, for the web's tab bar and the iOS app's system tab bar alike.
+ */
+export function useGroupTabs() {
+  const { t } = useI18n();
+  const route = useRoute();
+  const router = useRouter();
+  const { withGroup } = useGroupAction();
+
+  const tabs = computed<GroupTab[]>(() => [
+    {
+      id: 'group-home',
+      label: t('home.title'),
+      icon: Home,
+      // Apple Music's Home drawing, which no system symbol has.
+      symbols: ['house.tab.fill'],
+      selectedSymbols: ['house.tab.fill'],
+    },
+    {
+      id: 'group-tasks',
+      label: t('tasks.list.title'),
+      icon: ListTodo,
+      symbols: ['checklist'],
+      selectedSymbols: ['checklist'],
+    },
+    {
+      id: 'group-schedule',
+      label: t('schedule.short_title'),
+      icon: CalendarDays,
+      symbols: ['calendar'],
+      selectedSymbols: ['calendar'],
+    },
+    {
+      id: 'group-notes',
+      label: t('notes.library.title'),
+      icon: NotebookText,
+      // Book pages arrived with iOS 17.
+      symbols: ['book.pages', 'book'],
+      selectedSymbols: ['book.pages.fill', 'book.fill'],
+    },
+  ]);
+
+  const routeTab = computed(() => {
+    const current = route.meta.navItem ?? route.name;
+    return tabs.value.find((tab) => tab.id === current)?.id ?? null;
+  });
+
+  /**
+   * Opens tab `name` in the group shown last, and resolves whether it did.
+   * Another tab opens at its top, like a native tab bar. Tapping the current
+   * tab, e.g. from an opened task, leaves the page to restore its own place.
+   */
+  function openTab(name: string): Promise<boolean> {
+    const isSwitchingTab = routeTab.value !== name;
+    let opened = Promise.resolve(false);
+    // Pages outside a group have no :groupId to inherit, so tabs pass it explicitly.
+    withGroup((groupId) => {
+      opened = router.push({ name, params: { groupId } }).then((failure) => {
+        if (failure) return false;
+        if (isSwitchingTab) window.scrollTo({ top: 0, behavior: 'instant' });
+        return true;
+      });
+    });
+    return opened;
+  }
+
+  return { tabs, routeTab, openTab };
+}

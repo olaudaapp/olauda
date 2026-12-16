@@ -7,8 +7,10 @@ export * from 'lucide-original';
 // SF Symbols 7 SVG paths from brendanballon/sfsymbols-svg (97cfe993),
 // centered in a 100-unit square. Lucide supplies sizing, stroke weight,
 // currentColor and accessibility attributes just as on the other platforms.
+// Each keeps its symbol's name, so the system's menus can show it too
+// (src/common/utils/nativeMenu.ts).
 function symbol(name: keyof typeof paths) {
-  return createLucideIcon({
+  const icon = createLucideIcon({
     name,
     size: 100,
     node: [
@@ -22,6 +24,7 @@ function symbol(name: keyof typeof paths) {
       ],
     ],
   });
+  return Object.assign(icon, { sfSymbol: name });
 }
 
 function withTabVariant(name: keyof typeof paths, filled: keyof typeof paths) {
@@ -82,8 +85,10 @@ export const FingerprintPattern = symbol('touchid');
 export const Flag = symbol('flag');
 export const Globe = symbol('globe');
 export const GraduationCap = symbol('graduationcap');
-// The Home tab follows Apple Music's continuous roofline and open doorway.
-export const House = withTabVariant('house', 'house.tab.fill');
+// Home is Apple Music's Home tab drawing, with its continuous roofline and
+// open doorway, wherever it shows; never the plain house. The system's tab bar
+// shows it from the app's assets (ios/App/App/Assets.xcassets).
+export const Home = symbol('house.tab.fill');
 export const ImagePlus = symbol('photo.badge.plus');
 export const ImageUp = symbol('photo');
 export const Info = symbol('info.circle');
@@ -160,4 +165,4 @@ export const X = symbol('xmark');
 export const ZoomIn = symbol('plus.magnifyingglass');
 export const ZoomOut = symbol('minus.magnifyingglass');
 
-export { House as Home, Key as KeyRound, Key as LucideKeyRound };
+export { Home as House, Key as KeyRound, Key as LucideKeyRound };
