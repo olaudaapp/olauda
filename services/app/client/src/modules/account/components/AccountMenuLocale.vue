@@ -8,11 +8,11 @@ import { useI18n } from 'vue-i18n';
 const { t } = useI18n();
 
 const localeOptions: MenuOption[] = [
-  { value: 'de', label: 'Deutsch', icon: Languages },
-  { value: 'en', label: 'English', icon: Languages },
-  { value: 'es', label: 'Español', icon: Languages },
-  { value: 'fr', label: 'Français', icon: Languages },
-  { value: 'tr', label: 'Türkçe', icon: Languages },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
+  { value: 'fr', label: 'Français' },
+  { value: 'tr', label: 'Türkçe' },
 ];
 
 const { currentLanguage, setLanguage } = usePreferences();
@@ -27,6 +27,7 @@ function updateLocale(loc: string) {
     :model-value="currentLanguage"
     :options="localeOptions"
     :prefix="t('account.settings.language')"
+    :icon="Languages"
     @update:model-value="updateLocale"
   />
 </template>
