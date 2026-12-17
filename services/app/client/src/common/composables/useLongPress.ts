@@ -2,6 +2,7 @@ import { onScopeDispose } from 'vue';
 import { haptic, prepareHaptic } from '@/common/utils/haptics';
 import { growWhilePressed, type PressGrowth } from '@/common/utils/pressGrowth';
 import { HOLD_TOLERANCE } from '@/common/utils/gesture';
+import { usesSystemContextMenus } from '@/common/utils/nativeMenu';
 
 export type LongPressTrigger = (event: PointerEvent | MouseEvent) => void;
 
@@ -121,6 +122,10 @@ function clearStraySelection() {
  * `-webkit-touch-callout`/`user-select` WebKit shows its own callout over the
  * menu, and without `touch-action` the lifted finger keeps Safari's
  * double-tap-zoom delay, which outlives any click-suppression window.
+ *
+ * In the iOS app the system tracks a touch hold itself, on the link the
+ * target holds for it (BaseContextMenuArea), and asks for the menu with a
+ * `contextmenu` event (nativeMenu.ts); every target there needs that link.
  */
 export function useLongPress(
   trigger: LongPressTrigger,
@@ -375,6 +380,8 @@ export function useLongPress(
 
     // A mouse gets its menu from the native contextmenu event.
     if (event.pointerType === 'mouse') return;
+
+    if (usesSystemContextMenus()) return;
 
     startTracking(event);
     startGrowth(event);

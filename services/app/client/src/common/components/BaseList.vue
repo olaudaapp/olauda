@@ -152,6 +152,7 @@ function selectOption(value: string) {
     <BaseToggle v-else-if="toggle" :model-value="checked" decorative />
 
     <ChevronRight v-else-if="to" :size="20" class="text-on-ghost-muted" />
+    <slot></slot>
   </component>
 
   <div
