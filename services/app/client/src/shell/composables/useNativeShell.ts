@@ -1,8 +1,11 @@
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { clientPlatform, isNativeApp } from '@/api/platform';
-import { dismissTopOverlay } from '@/common/composables/useOverlayLayer';
+import {
+  dismissTopOverlay,
+  isOverlayOpen,
+} from '@/common/composables/useOverlayLayer';
 import { useTheme } from '@/common/composables/useTheme';
 import { useNativeActions } from '@/shell/composables/useNativeActions';
 import { usePushTargets } from '@/shell/composables/usePushTargets';
@@ -12,12 +15,15 @@ import { useSpotlightIndex } from '@/shell/composables/useSpotlightIndex';
  * What only the native apps need from the frame around every page: system
  * bars whose icons stay readable on the app's theme, which may differ from
  * the device's, and Android's back button, which closes the overlay on top
- * before it goes back and leaves the app last, taps on notifications, which
+ * before it goes back. Where back would leave the app, the app lets Android
+ * have it, which previews the home screen during the gesture (predictive
+ * back). Taps on notifications, which
  * open what they are about, and what the system asks for from outside the
  * app: quick actions, App Shortcuts and Siri, and Spotlight on iOS.
  */
 export function useNativeShell(): void {
   if (!isNativeApp) return;
+  const route = useRoute();
   const router = useRouter();
   const account = useUserStore();
   const { openPushTarget } = usePushTargets();
@@ -68,5 +74,25 @@ export function useNativeShell(): void {
       if (canGoBack) router.back();
       else void App.exitApp();
     });
+
+    if (clientPlatform === 'android') {
+      // The history is not reactive; it has moved by the time the route has.
+      const hasPageBehind = ref(false);
+      watch(
+        () => route.fullPath,
+        () => {
+          hasPageBehind.value = !!router.options.history.state.back;
+        },
+        { immediate: true },
+      );
+      const handlesBack = computed(
+        () => isOverlayOpen.value || hasPageBehind.value,
+      );
+      watch(
+        handlesBack,
+        (enabled) => void App.toggleBackButtonHandler({ enabled }),
+        { immediate: true },
+      );
+    }
   })();
 }
