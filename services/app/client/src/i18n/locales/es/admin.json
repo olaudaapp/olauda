@@ -824,27 +824,25 @@
       "stolen_sessions": "Sesiones robadas"
     },
     "columns": {
-      "failures": "Intentos fallidos",
-      "last_seen": "Último intento"
+      "failures": "Intentos fallidos"
     },
     "networks": {
       "title": "Redes",
-      "description": "Muchas direcciones desconocidas desde una red apuntan a credential stuffing. Los inicios de sesión correctos desde ella sugieren una conexión compartida, por ejemplo la de un colegio.",
-      "empty": "No hubo inicios de sesión fallidos en este periodo.",
+      "description": "Redes con al menos 10 intentos fallidos o con intentos fallidos en 3 o más cuentas.",
+      "empty": "Ninguna red destaca en este periodo.",
       "blocked": "Bloqueada",
       "columns": {
-        "unknown_accounts": "Direcciones desconocidas",
-        "accounts": "Cuentas",
-        "successes": "Correctos"
-      }
+        "accounts": "Cuentas"
+      },
+      "shared_connection": "{count} inicio de sesión correcto, posiblemente una conexión compartida | {count} inicios de sesión correctos, posiblemente una conexión compartida"
     },
     "accounts": {
       "title": "Cuentas atacadas",
-      "empty": "Ninguna cuenta tuvo inicios de sesión fallidos en este periodo.",
+      "description": "Cuentas bloqueadas y cuentas con al menos 5 intentos fallidos desde distintas direcciones.",
+      "empty": "Ninguna cuenta destaca en este periodo.",
       "deleted": "Cuenta eliminada",
       "columns": {
         "account": "Cuenta",
-        "addresses": "Direcciones",
         "lockouts": "Bloqueos"
       }
     },
@@ -905,10 +903,8 @@
       "size": "Tamaño",
       "growth": "{change} en 7 días",
       "connections": "Conexiones",
-      "pool": "Pool en uso",
-      "cache_hits": "Aciertos de caché",
       "of": "{value} de {limit}",
-      "idle": "{count} libre | {count} libres"
+      "backup": "Última copia de seguridad"
     },
     "columns": {
       "growth": "7 días"
@@ -917,13 +913,10 @@
       "title": "Tablas más grandes",
       "columns": {
         "name": "Tabla",
-        "total": "Total",
-        "data": "Datos",
-        "indexes": "Índices",
-        "rows": "Filas",
-        "dead_rows": "Filas muertas",
-        "vacuumed": "Último vacuum"
-      }
+        "size": "Tamaño",
+        "rows": "Filas"
+      },
+      "dead_rows": "{count} fila muerta | {count} filas muertas"
     },
     "queries": {
       "title": "Consultas más lentas",
@@ -932,15 +925,15 @@
       "columns": {
         "query": "Consulta",
         "mean": "Promedio",
-        "total": "Tiempo total",
-        "calls": "Ejecuciones",
-        "rows": "Filas"
+        "calls": "Ejecuciones"
       }
     },
-    "backups": {
-      "title": "Copias de seguridad",
-      "missing": "Todavía no hay ninguna copia de seguridad registrada.",
-      "overdue": "La última copia de seguridad tiene más de un día."
+    "notices": {
+      "backup_missing": "Todavía no hay ninguna copia de seguridad registrada.",
+      "backup_overdue": "La última copia de seguridad tiene más de un día.",
+      "connections_busy": "{used} de {limit} conexiones están en uso.",
+      "pool_busy": "{used} de {limit} conexiones del pool están en uso.",
+      "cache_hits_low": "Solo el {ratio} de las lecturas se sirve desde la memoria."
     },
     "errors": {
       "load": "No se pudieron cargar las bases de datos."

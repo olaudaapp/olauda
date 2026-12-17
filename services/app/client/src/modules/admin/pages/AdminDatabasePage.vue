@@ -11,7 +11,8 @@ import {
   useDatabases,
 } from '@/modules/admin/composables/useDatabases';
 import {
-  backupStateOf,
+  type DatabaseNotice,
+  databaseNoticesOf,
   formatByteChange,
 } from '@/modules/admin/utils/databases';
 import {
@@ -36,13 +37,37 @@ function onDatabaseChange(id: string) {
   if (isDatabaseName(id)) void setDatabase(id);
 }
 
-const backupState = computed(() =>
-  stats.value ? backupStateOf(stats.value.backups, now.value) : 'ok',
+const notices = computed(() =>
+  stats.value ? databaseNoticesOf(stats.value, now.value) : [],
 );
+
+function noticeText(notice: DatabaseNotice) {
+  switch (notice.kind) {
+    case 'backup_missing':
+      return t('admin.databases.notices.backup_missing');
+    case 'backup_overdue':
+      return t('admin.databases.notices.backup_overdue');
+    case 'connections_busy':
+      return t('admin.databases.notices.connections_busy', {
+        used: n(notice.used),
+        limit: n(notice.limit),
+      });
+    case 'pool_busy':
+      return t('admin.databases.notices.pool_busy', {
+        used: n(notice.used),
+        limit: n(notice.limit),
+      });
+    case 'cache_hits_low':
+      return t('admin.databases.notices.cache_hits_low', {
+        ratio: formatPercent(notice.ratio * 100, locale.value),
+      });
+  }
+}
 
 const figures = computed(() => {
   const s = stats.value;
   if (!s) return [];
+  const backup = s.latestBackup;
   return [
     {
       key: 'size',
@@ -62,19 +87,11 @@ const figures = computed(() => {
       }),
     },
     {
-      key: 'pool',
-      value: t('admin.databases.figures.of', {
-        value: n(s.pool.size - s.pool.idle),
-        limit: n(s.pool.max),
-      }),
-      detail: t('admin.databases.figures.idle', s.pool.idle),
-    },
-    {
-      key: 'cache_hits',
-      value:
-        s.cacheHitRatio == null
-          ? '—'
-          : formatPercent(s.cacheHitRatio * 100, locale.value),
+      key: 'backup',
+      value: backup ? fmtDateTime(backup.completedAt) : '—',
+      detail: backup
+        ? formatByteSize(backup.sizeBytes, locale.value)
+        : undefined,
     },
   ];
 });
@@ -98,11 +115,11 @@ const figures = computed(() => {
       </BaseButton>
     </div>
     <template v-else-if="stats">
-      <dl class="grid grid-cols-2 gap-4 m-0 md:grid-cols-4">
+      <dl class="grid grid-cols-2 gap-4 m-0 md:grid-cols-3">
         <div
           v-for="figure in figures"
           :key="figure.key"
-          class="flex flex-col gap-1 rounded-xl border border-ghost-border bg-surface px-4 py-3"
+          class="flex flex-col gap-1 rounded-xl border border-ghost-border bg-surface px-4 py-3 last:col-span-2 md:last:col-span-1"
         >
           <dt class="text-sm text-on-ghost-muted">
             {{ t(`admin.databases.figures.${figure.key}`) }}
@@ -119,33 +136,15 @@ const figures = computed(() => {
         </div>
       </dl>
 
-      <section class="flex flex-col gap-2">
-        <h2 class="m-0 text-base font-semibold">
-          {{ t('admin.databases.backups.title') }}
-        </h2>
-        <p
-          v-if="backupState !== 'ok'"
-          class="m-0 text-sm font-semibold text-danger"
+      <ul v-if="notices.length" class="flex flex-col gap-1 m-0 p-0 list-none">
+        <li
+          v-for="notice in notices"
+          :key="notice.kind"
+          class="text-sm font-semibold text-danger"
         >
-          {{ t(`admin.databases.backups.${backupState}`) }}
-        </p>
-        <ul
-          v-if="stats.backups.length"
-          class="m-0 p-0 list-none divide-y divide-ghost-border"
-        >
-          <li
-            v-for="backup in stats.backups"
-            :key="backup.name"
-            class="flex items-baseline justify-between gap-3 py-2 text-sm"
-          >
-            <span class="font-mono truncate">{{ backup.name }}</span>
-            <span class="shrink-0 tabular-nums text-on-ghost-muted">
-              {{ fmtDateTime(backup.completedAt) }} ·
-              {{ formatByteSize(backup.sizeBytes, locale) }}
-            </span>
-          </li>
-        </ul>
-      </section>
+          {{ noticeText(notice) }}
+        </li>
+      </ul>
 
       <section class="flex flex-col gap-2">
         <h2 class="m-0 text-base font-semibold">

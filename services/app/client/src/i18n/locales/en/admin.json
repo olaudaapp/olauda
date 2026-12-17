@@ -824,27 +824,25 @@
       "stolen_sessions": "Stolen Sessions"
     },
     "columns": {
-      "failures": "Failures",
-      "last_seen": "Last Attempt"
+      "failures": "Failures"
     },
     "networks": {
       "title": "Networks",
-      "description": "Many unknown addresses from one network point to credential stuffing. Successful sign-ins from it suggest a shared connection, such as a school’s.",
-      "empty": "No failed sign-ins in this period.",
+      "description": "Networks with at least 10 failures, or with failures at 3 or more accounts.",
+      "empty": "No network stands out in this period.",
       "blocked": "Blocked",
       "columns": {
-        "unknown_accounts": "Unknown Addresses",
-        "accounts": "Accounts",
-        "successes": "Successful"
-      }
+        "accounts": "Accounts"
+      },
+      "shared_connection": "{count} successful sign-in, possibly a shared connection | {count} successful sign-ins, possibly a shared connection"
     },
     "accounts": {
       "title": "Targeted Accounts",
-      "empty": "No account had failed sign-ins in this period.",
+      "description": "Locked accounts, and accounts with at least 5 failures from different addresses.",
+      "empty": "No account stands out in this period.",
       "deleted": "Deleted account",
       "columns": {
         "account": "Account",
-        "addresses": "Addresses",
         "lockouts": "Lockouts"
       }
     },
@@ -905,10 +903,8 @@
       "size": "Size",
       "growth": "{change} in 7 days",
       "connections": "Connections",
-      "pool": "Pool in Use",
-      "cache_hits": "Cache Hits",
       "of": "{value} of {limit}",
-      "idle": "{count} idle | {count} idle"
+      "backup": "Last Backup"
     },
     "columns": {
       "growth": "7 Days"
@@ -917,13 +913,10 @@
       "title": "Largest Tables",
       "columns": {
         "name": "Table",
-        "total": "Total",
-        "data": "Data",
-        "indexes": "Indexes",
-        "rows": "Rows",
-        "dead_rows": "Dead Rows",
-        "vacuumed": "Last Vacuum"
-      }
+        "size": "Size",
+        "rows": "Rows"
+      },
+      "dead_rows": "{count} dead row | {count} dead rows"
     },
     "queries": {
       "title": "Slowest Queries",
@@ -932,15 +925,15 @@
       "columns": {
         "query": "Query",
         "mean": "Average",
-        "total": "Total Time",
-        "calls": "Runs",
-        "rows": "Rows"
+        "calls": "Runs"
       }
     },
-    "backups": {
-      "title": "Backups",
-      "missing": "No backup recorded yet.",
-      "overdue": "The last backup is more than a day old."
+    "notices": {
+      "backup_missing": "No backup recorded yet.",
+      "backup_overdue": "The last backup is more than a day old.",
+      "connections_busy": "{used} of {limit} connections are in use.",
+      "pool_busy": "{used} of {limit} connections in the pool are in use.",
+      "cache_hits_low": "Only {ratio} of reads are served from memory."
     },
     "errors": {
       "load": "Couldn’t load the databases."

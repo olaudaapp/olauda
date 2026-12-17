@@ -20,16 +20,14 @@ const { t, n, locale } = useI18n();
         <tr>
           <th>{{ t('admin.databases.queries.columns.query') }}</th>
           <th>{{ t('admin.databases.queries.columns.mean') }}</th>
-          <th>{{ t('admin.databases.queries.columns.total') }}</th>
           <th>{{ t('admin.databases.queries.columns.calls') }}</th>
-          <th>{{ t('admin.databases.queries.columns.rows') }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="query in queries" :key="query.query">
           <td class="max-w-xl">
             <code
-              class="block font-mono text-xs line-clamp-3 break-all select-all"
+              class="block font-mono text-xs truncate select-all"
               :title="query.query"
               >{{ query.query }}</code
             >
@@ -37,11 +35,7 @@ const { t, n, locale } = useI18n();
           <td class="tabular-nums font-semibold">
             {{ formatQueryTime(query.meanMs, locale) }}
           </td>
-          <td class="tabular-nums">
-            {{ formatQueryTime(query.totalMs, locale) }}
-          </td>
           <td class="tabular-nums">{{ n(query.calls) }}</td>
-          <td class="tabular-nums">{{ n(query.rows) }}</td>
         </tr>
       </tbody>
     </table>
