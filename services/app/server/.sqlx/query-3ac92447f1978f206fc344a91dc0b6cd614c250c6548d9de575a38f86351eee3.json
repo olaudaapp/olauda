@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE system_announcements\n           SET notice_due_at = CASE WHEN ends_at > now() THEN ends_at END\n           WHERE notice_due_at <= now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "3ac92447f1978f206fc344a91dc0b6cd614c250c6548d9de575a38f86351eee3"
+}

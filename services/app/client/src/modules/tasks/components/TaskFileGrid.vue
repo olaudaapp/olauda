@@ -64,6 +64,7 @@ const { handlers: longPressHandlers } = useLongPress(
           @click.stop="$emit('open-viewer', idx)"
         >
           <TaskFileThumbnail :file="file" />
+          <BaseContextMenuArea />
         </button>
       </div>
     </div>

@@ -1,21 +1,10 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT name, size_bytes, completed_at FROM database_backups\n             ORDER BY completed_at DESC LIMIT $1",
+  "query": "SELECT size_bytes, completed_at FROM database_backups\n             ORDER BY completed_at DESC LIMIT 1",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "name",
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "database_backups",
-            "name": "name"
-          }
-        }
-      },
-      {
-        "ordinal": 1,
         "name": "size_bytes",
         "type_info": "Int8",
         "origin": {
@@ -26,7 +15,7 @@
         }
       },
       {
-        "ordinal": 2,
+        "ordinal": 1,
         "name": "completed_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -38,15 +27,12 @@
       }
     ],
     "parameters": {
-      "Left": [
-        "Int8"
-      ]
+      "Left": []
     },
     "nullable": [
-      false,
       false,
       false
     ]
   },
-  "hash": "4c36365ce675ea27b0b3afca5f99648a0ff4e4e83ee08f2d218ad2164ee17b30"
+  "hash": "b669e6ff0a197adc13f4dbba4598f4a4913d5f417c2e12bdf7f0631c0aef3e8f"
 }

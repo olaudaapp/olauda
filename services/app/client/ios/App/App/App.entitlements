@@ -9,6 +9,10 @@
 		<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 		<string>$(AppIdentifierPrefix)$(PUSH_KEY_GROUP)</string>
 	</array>
+	<!-- Lets notifications from a group show its picture (NSUserActivityTypes
+	     in Info.plist, PushService/NotificationService.swift). -->
+	<key>com.apple.developer.usernotifications.communication</key>
+	<true/>
 	<!-- The app's domain, which serves apple-app-site-association for it
 	     (nginx/render-app-links.sh). applinks opens
 	     https://app.olauda.com/app/callback (the debug build:

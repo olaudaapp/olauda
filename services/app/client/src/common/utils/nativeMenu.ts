@@ -1,4 +1,5 @@
-import type { Component, InjectionKey, Ref } from 'vue';
+import { shallowRef, type Component, type InjectionKey, type Ref } from 'vue';
+import type { PluginListenerHandle } from '@capacitor/core';
 import { clientPlatform } from '@/api/platform';
 
 /*
@@ -8,6 +9,12 @@ import { clientPlatform } from '@/api/platform';
  * is rendered out of sight and read from there, and the item the user picks
  * there is clicked, so it runs the same handler a tap on the web would.
  * Anything else, such as a time field or a heading, keeps the web menu.
+ *
+ * An item with a menu (useLongPress) opens it from a hold the system tracks
+ * itself: the item lifts, the system's haptic plays, and the menu shows
+ * beneath it, with no title since the item shows what it is about. WebKit
+ * gives that hold to links only, so such an item holds an empty link spread
+ * over it (BaseContextMenuArea), and the system asks for its menu here.
  */
 
 /** Set while a menu's content renders for the system's menu, not on screen. */
@@ -221,6 +228,13 @@ export interface ScreenRect {
   height: number;
 }
 
+/** How the menu of a held item ended. */
+interface ContextMenuOutcome {
+  picked?: string;
+  /** The lifted item was tapped, to open it. */
+  committed?: boolean;
+}
+
 interface MenuPlugin {
   isAvailable(): Promise<{ available: boolean }>;
   show(options: {
@@ -228,7 +242,18 @@ interface MenuPlugin {
     anchor: ScreenRect;
     sections: NativeMenuSection[];
   }): Promise<{ picked?: string }>;
+  /** Gives the system the menu of the item it lifts; resolves once it ended. */
+  answerContextMenu(options: {
+    request: string;
+    sections: NativeMenuSection[];
+  }): Promise<ContextMenuOutcome>;
+  /** The hold has no menu the system can show. */
+  declineContextMenu(options: { request: string }): Promise<void>;
   dismiss(): void;
+  addListener(
+    event: 'contextMenuRequest',
+    listener: (event: { request: string }) => void,
+  ): Promise<PluginListenerHandle>;
 }
 
 let plugin: MenuPlugin | null = null;
@@ -236,7 +261,13 @@ let plugin: MenuPlugin | null = null;
  * What was pressed last, which a menu opening now most likely belongs to, and
  * where it is when the system draws it rather than the web.
  */
-let lastPress: { target: Element; at: number; rect?: ScreenRect } | null = null;
+let lastPress: {
+  target: Element;
+  at: number;
+  x: number;
+  y: number;
+  rect?: ScreenRect;
+} | null = null;
 /** How long after a press a menu opening still belongs to it, in ms. */
 const PRESS_WINDOW_MS = 1000;
 
@@ -252,12 +283,21 @@ if (clientPlatform === 'ios') {
       'pointerdown',
       (event) => {
         if (event.target instanceof Element) {
-          lastPress = { target: event.target, at: event.timeStamp };
+          lastPress = {
+            target: event.target,
+            at: event.timeStamp,
+            x: event.clientX,
+            y: event.clientY,
+          };
         }
       },
       { capture: true, passive: true },
     );
+    await menus.addListener('contextMenuRequest', ({ request }) =>
+      openHeldItemMenu(menus, request),
+    );
     plugin = menus;
+    systemContextMenus.value = true;
   });
 }
 
@@ -265,12 +305,97 @@ export function canShowNativeMenus(): boolean {
   return plugin !== null;
 }
 
+const systemContextMenus = shallowRef(false);
+
+/**
+ * Whether items open their menu from the system's hold (BaseContextMenuArea)
+ * rather than the web's. Reactive, as the app learns it shortly after start.
+ */
+export function usesSystemContextMenus(): boolean {
+  return systemContextMenus.value;
+}
+
+// ─── Held items ──────────────────────────────────────────────────────────────
+
+/** The link an item holds for the system's hold (BaseContextMenuArea). */
+const CONTEXT_MENU_AREA = '[data-context-menu-area]';
+
+/** A hold the system asked a menu for, until the item's menu claims it. */
+interface ContextMenuRequest {
+  id: string;
+  area: HTMLElement;
+}
+
+let pendingRequest: ContextMenuRequest | null = null;
+
+/**
+ * How long the item's menu has to claim a hold. A menu that has no place in
+ * the system's claims none and opens as the web's, so the system shows none.
+ */
+const CLAIM_WINDOW_MS = 300;
+
+/**
+ * Opens the menu of the item held, as a right click on it would
+ * (useLongPress), for its BaseMenu to hand to the system in showNativeMenu.
+ */
+function openHeldItemMenu(menus: MenuPlugin, id: string) {
+  const press = recentPress();
+  const area = press?.target.closest<HTMLElement>(CONTEXT_MENU_AREA);
+  if (!press || !area) {
+    void menus.declineContextMenu({ request: id });
+    return;
+  }
+
+  const request: ContextMenuRequest = { id, area };
+  pendingRequest = request;
+  area.dispatchEvent(
+    new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: press.x,
+      clientY: press.y,
+    }),
+  );
+
+  setTimeout(() => {
+    if (pendingRequest !== request) return;
+    pendingRequest = null;
+    void menus.declineContextMenu({ request: id });
+  }, CLAIM_WINDOW_MS);
+}
+
+function claimContextMenuRequest(): ContextMenuRequest | null {
+  const request = pendingRequest;
+  pendingRequest = null;
+  return request;
+}
+
+/** The menu for a held item, beneath it; a tap on the item opens it. */
+async function answerContextMenu(
+  menus: MenuPlugin,
+  request: ContextMenuRequest,
+  sections: NativeMenuSection[],
+): Promise<string | undefined> {
+  const { picked, committed } = await menus.answerContextMenu({
+    request: request.id,
+    sections,
+  });
+  if (committed && request.area.isConnected) request.area.click();
+  return picked;
+}
+
 /**
  * Records a press on a control the system draws for `target`, at `rect`, so a
  * menu it opens comes from there (src/shell/utils/nativePageActions.ts).
  */
 export function notePressOnNativeControl(target: Element, rect: ScreenRect) {
-  lastPress = { target, at: performance.now(), rect };
+  lastPress = {
+    target,
+    at: performance.now(),
+    x: rect.x + rect.width / 2,
+    y: rect.y + rect.height / 2,
+    rect,
+  };
 }
 
 function recentPress() {
@@ -321,7 +446,10 @@ export interface NativeMenuSession {
 
 let currentSession: NativeMenuSession | null = null;
 
-/** Opens the system's menu from the control the user just pressed. */
+/**
+ * Opens the system's menu: beneath the item the system lifts when it was
+ * held, otherwise from the control the user just pressed.
+ */
 export function showNativeMenu(
   content: NativeMenuContent,
   title?: string,
@@ -330,14 +458,19 @@ export function showNativeMenu(
   if (!menus) {
     return { picked: Promise.resolve(null), dismiss: () => {} };
   }
+  const request = claimContextMenuRequest();
+  const picked = request
+    ? answerContextMenu(menus, request, content.sections)
+    : menus
+        .show({
+          title,
+          anchor: recentPress()?.rect ?? screenRect(anchorElement()),
+          sections: content.sections,
+        })
+        .then((outcome) => outcome.picked);
   const session: NativeMenuSession = {
-    picked: menus
-      .show({
-        title,
-        anchor: recentPress()?.rect ?? screenRect(anchorElement()),
-        sections: content.sections,
-      })
-      .then(({ picked }) => picked ?? null)
+    picked: picked
+      .then((id) => id ?? null)
       .catch(() => null)
       .finally(() => {
         if (currentSession === session) currentSession = null;

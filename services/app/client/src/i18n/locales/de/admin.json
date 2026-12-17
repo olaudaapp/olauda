@@ -763,9 +763,6 @@
     "confirm_delete": {
       "description_active": "Die Ankündigung verschwindet sofort bei allen Benutzern.",
       "description_scheduled": "Die Ankündigung wird nicht veröffentlicht."
-    },
-    "success": {
-      "save": "Ankündigung gespeichert."
     }
   },
   "charts": {
@@ -827,27 +824,25 @@
       "stolen_sessions": "Gestohlene Sitzungen"
     },
     "columns": {
-      "failures": "Fehlversuche",
-      "last_seen": "Letzter Versuch"
+      "failures": "Fehlversuche"
     },
     "networks": {
       "title": "Netze",
-      "description": "Viele unbekannte Adressen aus einem Netz deuten auf Credential Stuffing hin. Erfolgreiche Anmeldungen daraus sprechen für einen geteilten Anschluss, etwa den einer Schule.",
-      "empty": "Keine fehlgeschlagenen Anmeldungen in diesem Zeitraum.",
+      "description": "Netze mit mindestens 10 Fehlversuchen oder mit Fehlversuchen bei 3 oder mehr Konten.",
+      "empty": "In diesem Zeitraum fällt kein Netz auf.",
       "blocked": "Gesperrt",
       "columns": {
-        "unknown_accounts": "Unbekannte Adressen",
-        "accounts": "Konten",
-        "successes": "Erfolgreich"
-      }
+        "accounts": "Konten"
+      },
+      "shared_connection": "{count} erfolgreiche Anmeldung, vermutlich ein geteilter Anschluss | {count} erfolgreiche Anmeldungen, vermutlich ein geteilter Anschluss"
     },
     "accounts": {
       "title": "Angegriffene Konten",
-      "empty": "Kein Konto hatte in diesem Zeitraum fehlgeschlagene Anmeldungen.",
+      "description": "Gesperrte Konten und Konten mit mindestens 5 Fehlversuchen von verschiedenen Adressen.",
+      "empty": "In diesem Zeitraum fällt kein Konto auf.",
       "deleted": "Gelöschtes Konto",
       "columns": {
         "account": "Konto",
-        "addresses": "Adressen",
         "lockouts": "Sperren"
       }
     },
@@ -908,10 +903,8 @@
       "size": "Größe",
       "growth": "{change} in 7 Tagen",
       "connections": "Verbindungen",
-      "pool": "Pool belegt",
-      "cache_hits": "Cache-Treffer",
       "of": "{value} von {limit}",
-      "idle": "{count} frei | {count} frei"
+      "backup": "Letztes Backup"
     },
     "columns": {
       "growth": "7 Tage"
@@ -920,13 +913,10 @@
       "title": "Größte Tabellen",
       "columns": {
         "name": "Tabelle",
-        "total": "Gesamt",
-        "data": "Daten",
-        "indexes": "Indizes",
-        "rows": "Zeilen",
-        "dead_rows": "Tote Zeilen",
-        "vacuumed": "Letztes Vacuum"
-      }
+        "size": "Größe",
+        "rows": "Zeilen"
+      },
+      "dead_rows": "{count} tote Zeile | {count} tote Zeilen"
     },
     "queries": {
       "title": "Langsamste Abfragen",
@@ -935,15 +925,15 @@
       "columns": {
         "query": "Abfrage",
         "mean": "Durchschnitt",
-        "total": "Gesamtzeit",
-        "calls": "Aufrufe",
-        "rows": "Zeilen"
+        "calls": "Aufrufe"
       }
     },
-    "backups": {
-      "title": "Backups",
-      "missing": "Noch kein Backup erfasst.",
-      "overdue": "Das letzte Backup ist älter als ein Tag."
+    "notices": {
+      "backup_missing": "Noch kein Backup erfasst.",
+      "backup_overdue": "Das letzte Backup ist älter als ein Tag.",
+      "connections_busy": "{used} von {limit} Verbindungen sind belegt.",
+      "pool_busy": "{used} von {limit} Verbindungen im Pool sind belegt.",
+      "cache_hits_low": "Nur {ratio} der Lesezugriffe kommen aus dem Speicher."
     },
     "errors": {
       "load": "Die Datenbanken konnten nicht geladen werden."

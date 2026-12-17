@@ -90,6 +90,9 @@ function blockNetwork(network: string) {
         <h2 class="m-0 text-base font-semibold">
           {{ t('admin.security.accounts.title') }}
         </h2>
+        <p class="m-0 text-sm text-on-ghost-muted">
+          {{ t('admin.security.accounts.description') }}
+        </p>
         <AdminSecurityAccounts :accounts="anomalies.accounts" />
       </section>
     </template>

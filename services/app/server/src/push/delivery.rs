@@ -5,7 +5,11 @@ use super::{
     registration_key,
 };
 use crate::{
-    common::{locale::Locale, sealed::SealingKey},
+    common::{
+        cloudinary::{Cloudinary, Delivery as ImageDelivery},
+        locale::Locale,
+        sealed::SealingKey,
+    },
     group::dto::ScheduleConfigDto,
     state::AppState,
 };
@@ -28,6 +32,10 @@ struct Alert<'a> {
     /// Inside the sealed payload, so Apple and Google never learn the group.
     #[serde(skip_serializing_if = "Option::is_none")]
     target: Option<Target>,
+    /// The group's picture, which the app shows in place of its own icon.
+    /// A group without one gets its initial, as in the app.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    image: Option<String>,
 }
 
 /// Where tapping the notification leads in the app. Platform announcements
@@ -61,15 +69,21 @@ fn schedule_message(language: Locale) -> &'static str {
     }
 }
 
+const SEALED_ALERT_BYTES: usize = 2048;
+
 /// CryptoKit's combined representation: nonce, ciphertext, authentication tag.
 /// Pad both kinds of alert to the same size to conceal the length of the post.
-fn encrypt(key: &str, alert: Alert<'_>) -> Option<String> {
+fn encrypt(key: &str, mut alert: Alert<'_>) -> Option<String> {
     let cipher = Aes256Gcm::new_from_slice(&BASE64_STANDARD.decode(key).ok()?).ok()?;
     let mut bytes = serde_json::to_vec(&alert).ok()?;
-    if bytes.len() > 2048 {
+    // A long post still arrives, with the group's initial for a picture.
+    if bytes.len() > SEALED_ALERT_BYTES && alert.image.take().is_some() {
+        bytes = serde_json::to_vec(&alert).ok()?;
+    }
+    if bytes.len() > SEALED_ALERT_BYTES {
         return None;
     }
-    bytes.resize(2048, b' ');
+    bytes.resize(SEALED_ALERT_BYTES, b' ');
     let mut nonce = [0; 12];
     OsRng.fill_bytes(&mut nonce);
     let encrypted = cipher.encrypt(&Nonce::from(nonce), bytes.as_slice()).ok()?;
@@ -82,6 +96,7 @@ struct Worker {
     db: PgPool,
     key: SealingKey,
     providers: Providers,
+    cloudinary: Cloudinary,
 }
 
 pub fn spawn(state: &AppState) {
@@ -115,6 +130,7 @@ pub fn spawn(state: &AppState) {
         db: state.db.clone(),
         key: registration_key(state),
         providers,
+        cloudinary: state.cloudinary.clone(),
     };
     tokio::spawn(async move {
         loop {
@@ -137,6 +153,7 @@ struct Delivery {
     language: Option<String>,
     eligible: bool,
     group_id: Option<Uuid>,
+    group_avatar: Option<String>,
     announcement_id: Option<Uuid>,
     week_start: Option<NaiveDate>,
     lesson_day: Option<i32>,
@@ -226,7 +243,8 @@ impl Worker {
             SELECT q.id AS "id!", t.session_id AS "session_id!", t.registration AS "registration!",
                    t.title AS "title!", t.announcement, t.language,
                    (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS "eligible!",
-                   q.tenant_id AS group_id, q.announcement_id, q.week_start,
+                   q.tenant_id AS group_id, avatar.public_id AS "group_avatar?",
+                   q.announcement_id, q.week_start,
                    l.day AS "lesson_day?", l.slot AS "lesson_slot?", l.duration AS "lesson_periods?",
                    CASE WHEN l.is_dalton THEN 'dalton' ELSE subject.name END AS "lesson_subject?",
                    change.day AS "change_day?", change.slot AS "change_slot?",
@@ -236,6 +254,8 @@ impl Worker {
                    now() AT TIME ZONE g.time_zone AS "group_now?",
                    g.schedule_config AS "schedule_config?"
             FROM claimed q JOIN push_targets t ON t.id = q.id
+            LEFT JOIN groups target ON target.id = q.tenant_id
+            LEFT JOIN assets avatar ON avatar.id = target.avatar_id
             LEFT JOIN schedules l ON l.id = q.lesson_id AND l.tenant_id = q.tenant_id
             LEFT JOIN groups g ON g.id = l.tenant_id
             LEFT JOIN subjects subject ON subject.id = l.subject_id
@@ -277,6 +297,10 @@ impl Worker {
             title: &job.title,
             body: &body,
             target: Target::of(job.group_id, job.announcement_id),
+            image: job.group_avatar.as_deref().map(|avatar| {
+                self.cloudinary
+                    .image_url(avatar, ImageDelivery::NotificationAvatar)
+            }),
         };
         let Some(sealed) = encrypt(&device.key, alert) else {
             return Some(job.id);
@@ -316,6 +340,7 @@ mod tests {
                     title: "Klasse",
                     body,
                     target: Target::of(Some(Uuid::nil()), None),
+                    image: None,
                 },
             )
             .unwrap()
@@ -337,6 +362,34 @@ mod tests {
         );
         bytes[12] ^= 1;
         assert!(cipher.decrypt(&nonce, &bytes[12..]).is_err());
+    }
+
+    #[test]
+    fn a_post_too_long_for_its_picture_arrives_without_it() {
+        let key = BASE64_STANDARD.encode([7; 32]);
+        let open = |sealed: String| {
+            let bytes = BASE64_STANDARD.decode(sealed).unwrap();
+            let nonce = Nonce::from(<[u8; 12]>::try_from(&bytes[..12]).unwrap());
+            let cipher = Aes256Gcm::new_from_slice(&[7; 32]).unwrap();
+            let plain = cipher.decrypt(&nonce, &bytes[12..]).unwrap();
+            serde_json::from_slice::<serde_json::Value>(&plain).unwrap()
+        };
+        let alert = |body| Alert {
+            title: "Klasse",
+            body,
+            target: Target::of(Some(Uuid::nil()), None),
+            image: Some("https://res.cloudinary.com/cloud/image/upload/avatar".to_owned()),
+        };
+        let short = open(encrypt(&key, alert("Übung")).unwrap());
+        assert_eq!(
+            short["image"],
+            "https://res.cloudinary.com/cloud/image/upload/avatar"
+        );
+        let long = "ü".repeat(950);
+        let sealed = open(encrypt(&key, alert(&long)).unwrap());
+        assert_eq!(sealed["body"], long.as_str());
+        assert!(sealed.get("image").is_none());
+        assert!(encrypt(&key, alert(&"ü".repeat(1100))).is_none());
     }
 
     #[test]

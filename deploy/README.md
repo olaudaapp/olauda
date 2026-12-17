@@ -268,9 +268,10 @@ Enable either provider independently in the app stack and restart the API.
   Cloud Messaging HTTP v1 API. Give a service account permission to send FCM
   messages and put its JSON key in `FCM_SERVICE_ACCOUNT_BASE64` as single-line
   base64 on the API server only.
-- For iOS, enable Push Notifications on both app IDs. Allow automatic signing
-  for both notification service extensions (each app ID plus `.PushService`)
-  and the matching shared Keychain groups (each app ID plus `.pushkeys`).
+- For iOS, enable Push Notifications and Communication Notifications on both
+  app IDs. Allow automatic signing for both notification service extensions
+  (each app ID plus `.PushService`) and the matching shared Keychain groups
+  (each app ID plus `.pushkeys`).
   Set `APNS_TEAM_ID`, `APNS_KEY_ID` and `APNS_KEY_BASE64` (single-line base64
   of the APNs signing key in .p8 format). Use production APNs for both
   TestFlight builds and the store. Set `APNS_SANDBOX=true` only on a separate
@@ -281,14 +282,19 @@ The API seals the registration at rest with a separate key derived from
 `ENCRYPTION_KEY`. Providers see routing information, timing and a padded
 ciphertext. iOS can show a generic Olauda alert if the extension cannot run.
 The notification itself can show group names and announcement text according
-to the device's preview settings. Registrations renew on app resume and stop
-receiving messages after 30 days of inactivity.
+to the device's preview settings. A group's notification shows the group's
+picture, or its initial, with the app icon as a badge: the sealed payload
+carries a signed Cloudinary link, which the device loads like the app does,
+and the group becomes a conversation (iOS communication notifications, Android
+conversation shortcuts), which signing out removes. Registrations renew on app
+resume and stop receiving messages after 30 days of inactivity.
 
 For a smoke test, sign in as different members on two physical devices and
 allow notifications. Background the apps. Post an announcement from one and
-check only the other receives it. Move and cancel a lesson, then undo the
-change. Check a member whose personalized timetable hides that course stays
-silent. Repeat after signing out and after revoking a session remotely.
+check only the other receives it, with the group's picture. Move and cancel a
+lesson, then undo the change. Check a member whose personalized timetable
+hides that course stays silent. Repeat after signing out and after revoking a
+session remotely.
 
 ### Building the apps
 

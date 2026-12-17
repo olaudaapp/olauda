@@ -39,6 +39,8 @@ pub struct AppState {
     pub conversions: Wakeup,
     /// Wakes the sweep that deletes files nothing uses anymore.
     pub asset_sweep: Wakeup,
+    /// Wakes the worker that announces when system announcements start or end.
+    pub system_announcement_notices: Wakeup,
     pub hetzner: HetznerCloud,
     pub holidays: OpenHolidays,
     pub email: EmailService,
@@ -107,6 +109,7 @@ impl AppState {
             gotenberg,
             conversions: Wakeup::default(),
             asset_sweep: Wakeup::default(),
+            system_announcement_notices: Wakeup::default(),
             hetzner,
             holidays,
             email,

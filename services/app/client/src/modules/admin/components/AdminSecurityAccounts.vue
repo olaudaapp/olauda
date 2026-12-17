@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import type { SecurityAnomalies } from '@/modules/admin/types';
-import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
 
 defineProps<{
   accounts: SecurityAnomalies['accounts'];
 }>();
 
 const { t, n } = useI18n();
-const { fmtDateTime } = useAdminFormat();
 </script>
 
 <template>
@@ -21,9 +19,7 @@ const { fmtDateTime } = useAdminFormat();
         <tr>
           <th>{{ t('admin.security.accounts.columns.account') }}</th>
           <th>{{ t('admin.security.columns.failures') }}</th>
-          <th>{{ t('admin.security.accounts.columns.addresses') }}</th>
           <th>{{ t('admin.security.accounts.columns.lockouts') }}</th>
-          <th>{{ t('admin.security.columns.last_seen') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -36,9 +32,7 @@ const { fmtDateTime } = useAdminFormat();
             </BaseLink>
           </td>
           <td class="tabular-nums font-semibold">{{ n(account.failures) }}</td>
-          <td class="tabular-nums">{{ n(account.addresses) }}</td>
           <td class="tabular-nums">{{ n(account.lockouts) }}</td>
-          <td class="tabular-nums">{{ fmtDateTime(account.lastSeenAt) }}</td>
         </tr>
       </tbody>
     </table>
