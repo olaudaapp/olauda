@@ -202,8 +202,8 @@ function runSecondarySwipeAction(event: MouseEvent) {
                   :to="to"
                   :aria-current="selected ? 'true' : undefined"
                   class="item-card-link outline-none after:absolute after:inset-0"
-                  >{{ item.title }}</RouterLink
-                >
+                  >{{ item.title }}<BaseContextMenuArea
+                /></RouterLink>
               </h3>
 
               <Pin

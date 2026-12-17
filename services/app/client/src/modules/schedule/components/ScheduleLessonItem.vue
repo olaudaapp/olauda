@@ -109,7 +109,7 @@ const showsRoom = computed(
   <component
     :is="to ? RouterLink : 'div'"
     :to="to"
-    class="js-lesson-card flex-1 flex flex-col justify-start h-full first:rounded-t-[calc(var(--radius-lg)-1px)] last:rounded-b-[calc(var(--radius-lg)-1px)] px-3 py-1.5 select-none"
+    class="js-lesson-card relative flex-1 flex flex-col justify-start h-full first:rounded-t-[calc(var(--radius-lg)-1px)] last:rounded-b-[calc(var(--radius-lg)-1px)] px-3 py-1.5 select-none"
     :class="[
       marksCurrent
         ? 'aria-[current=page]:bg-accent/20 aria-[current=page]:inset-ring-2 aria-[current=page]:inset-ring-accent'
@@ -225,5 +225,7 @@ const showsRoom = computed(
         />
       </div>
     </div>
+
+    <BaseContextMenuArea v-if="hasContextMenu" />
   </component>
 </template>
