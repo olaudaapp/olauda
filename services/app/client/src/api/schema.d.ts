@@ -898,6 +898,25 @@ export interface paths {
         patch: operations["update_personalization"];
         trace?: never;
     };
+    "/groups/{group_id}/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Turns this group's notifications on or off for the caller. */
+        patch: operations["update_group_notifications"];
+        trace?: never;
+    };
     "/groups/{group_id}/items/{id}/visibility": {
         parameters: {
             query?: never;
@@ -3318,6 +3337,8 @@ export interface components {
             banned: boolean;
             /** @description The caller may read the group but not change anything in it. */
             muted: boolean;
+            /** @description Whether the caller gets this group's notifications in the native apps. */
+            notifications: boolean;
         };
         /**
          * @description A part of one group.
@@ -3831,6 +3852,15 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        /**
+         * @description What the native apps notify about, in every group. Absent means on. The
+         *     push queries read the stored names (`wants_push`), so they must not change.
+         */
+        NotificationPreferencesDto: {
+            scheduleChanges?: boolean | null;
+            /** @description The group's announcements and Olauda's own. */
+            announcements?: boolean | null;
+        };
         /** @enum {string} */
         NowMarkerTime: "remaining" | "duration";
         /** @enum {string} */
@@ -3908,6 +3938,8 @@ export interface components {
             schedule: components["schemas"]["SchedulePreferencesDto"];
             /** @default {} */
             home: components["schemas"]["HomePreferencesDto"];
+            /** @default {} */
+            notifications: components["schemas"]["NotificationPreferencesDto"];
             /** @default [] */
             dismissedNotices: components["schemas"]["DismissibleNotice"][];
             /**
@@ -4540,6 +4572,10 @@ export interface components {
         UpdateEditorNoteDto: {
             editorNote: string;
         };
+        UpdateGroupNotificationsDto: {
+            /** @description Whether the member gets this group's notifications at all. */
+            notifications: boolean;
+        };
         /** @description Only the permissions to change; the others keep their current role. */
         UpdateGroupPermissionsDto: {
             permissions: {
@@ -4597,6 +4633,7 @@ export interface components {
             schedule?: components["schemas"]["SchedulePreferencesDto"] | null;
             home?: components["schemas"]["HomePreferencesDto"] | null;
             aiProcessing?: boolean | null;
+            notifications?: components["schemas"]["NotificationPreferencesDto"] | null;
         };
         UpdateSetupDto: {
             courses: components["schemas"]["CourseSelectionDto"][];
@@ -4879,6 +4916,7 @@ export type NoteDto = components['schemas']['NoteDto'];
 export type NoteLessonDto = components['schemas']['NoteLessonDto'];
 export type NoteListDto = components['schemas']['NoteListDto'];
 export type NoteSummaryDto = components['schemas']['NoteSummaryDto'];
+export type NotificationPreferencesDto = components['schemas']['NotificationPreferencesDto'];
 export type NowMarkerTime = components['schemas']['NowMarkerTime'];
 export type OfficeFormat = components['schemas']['OfficeFormat'];
 export type Outcome = components['schemas']['Outcome'];
@@ -4951,6 +4989,7 @@ export type TransferOwnershipDto = components['schemas']['TransferOwnershipDto']
 export type UpdateAccessControlsDto = components['schemas']['UpdateAccessControlsDto'];
 export type UpdateCourseDto = components['schemas']['UpdateCourseDto'];
 export type UpdateEditorNoteDto = components['schemas']['UpdateEditorNoteDto'];
+export type UpdateGroupNotificationsDto = components['schemas']['UpdateGroupNotificationsDto'];
 export type UpdateGroupPermissionsDto = components['schemas']['UpdateGroupPermissionsDto'];
 export type UpdateGroupSettingsDto = components['schemas']['UpdateGroupSettingsDto'];
 export type UpdateItemDto = components['schemas']['UpdateItemDto'];
@@ -7025,6 +7064,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdatePersonalizationDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_group_notifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGroupNotificationsDto"];
             };
         };
         responses: {

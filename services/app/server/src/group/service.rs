@@ -100,6 +100,7 @@ struct Membership {
     offers_course_choice: bool,
     banned: bool,
     muted: bool,
+    notifications: bool,
 }
 
 /// An invite that still opens, as its preview shows it.
@@ -246,6 +247,7 @@ impl GroupService {
                     personalized: g.personalized,
                     banned: g.banned,
                     muted: standing == Standing::Muted,
+                    notifications: g.notifications,
                 })
             })
             .collect::<AppResult<_>>()?;
@@ -263,7 +265,8 @@ impl GroupService {
             r#"SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS "avatar_public_id?",
                       g.permissions, g.group_type AS "group_type: GroupType", g.dalton_enabled,
                       g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
-                      ur.role_id, ur.done_course_setup, ur.personalized, g.banned_at IS NOT NULL AS "banned!",
+                      ur.role_id, ur.done_course_setup, ur.personalized, ur.notifications,
+                      g.banned_at IS NOT NULL AS "banned!",
                       EXISTS (SELECT 1 FROM group_mutes m
                               WHERE m.tenant_id = g.id AND m.user_id = ur.user_id) AS "muted!",
                       EXISTS (SELECT 1 FROM courses c
@@ -292,6 +295,7 @@ impl GroupService {
                       g.banned_at IS NOT NULL AS "banned!",
                       COALESCE(ur.done_course_setup, false) AS "done_course_setup!",
                       COALESCE(ur.personalized, true) AS "personalized!",
+                      COALESCE(ur.notifications, true) AS "notifications!",
                       ur.user_id IS NOT NULL AND EXISTS (
                           SELECT 1 FROM courses c
                           JOIN subjects s ON s.id = c.subject_id
@@ -333,6 +337,7 @@ impl GroupService {
             personalized: g.personalized,
             banned: g.banned,
             muted: tc.standing() == Standing::Muted,
+            notifications: g.notifications,
         })
     }
 

@@ -63,6 +63,37 @@ impl UserService {
     /// settings (`tasks`, `schedule`, ...) arrive one at a time, so they extend
     /// the stored ones instead of replacing them. Merging inside a single
     /// statement keeps two settings saved at once from overwriting each other.
+    pub async fn update_group_notifications(
+        &self,
+        user_id: Uuid,
+        tenant_id: Uuid,
+        notifications: bool,
+    ) -> AppResult<()> {
+        let mut tx = self.db.begin().await?;
+
+        sqlx::query!(
+            r#"UPDATE user_roles SET notifications = $1
+               WHERE user_id = $2 AND tenant_id = $3
+               RETURNING notifications"#,
+            notifications,
+            user_id,
+            tenant_id
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| AppError::not_found("Membership not found"))?;
+
+        sqlx::query!(
+            r#"INSERT INTO user_activity (user_id, type, meta) VALUES ($1, 'profile:notifications:update', $2)"#,
+            user_id, json!({ "notifications": notifications, "groupId": tenant_id })
+        ).execute(&mut *tx).await?;
+
+        publish(&mut *tx, [Notice::account(user_id, AccountTopic::Groups)]).await?;
+        tx.commit().await?;
+
+        Ok(())
+    }
+
     pub async fn update_preferences(
         &self,
         user_id: Uuid,

@@ -2896,6 +2896,51 @@
         }
       }
     },
+    "/groups/{group_id}/me/notifications": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "patch": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Turns this group's notifications on or off for the caller.",
+        "operationId": "update_group_notifications",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGroupNotificationsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/items/{id}/visibility": {
       "parameters": [
         {
@@ -9197,7 +9242,8 @@
           "courseSetup",
           "personalized",
           "banned",
-          "muted"
+          "muted",
+          "notifications"
         ],
         "properties": {
           "id": {
@@ -9268,6 +9314,10 @@
           "muted": {
             "type": "boolean",
             "description": "The caller may read the group but not change anything in it."
+          },
+          "notifications": {
+            "type": "boolean",
+            "description": "Whether the caller gets this group's notifications in the native apps."
           }
         }
       },
@@ -10659,6 +10709,25 @@
           }
         }
       },
+      "NotificationPreferencesDto": {
+        "type": "object",
+        "description": "What the native apps notify about, in every group. Absent means on. The\npush queries read the stored names (`wants_push`), so they must not change.",
+        "properties": {
+          "scheduleChanges": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "announcements": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "The group's announcements and Olauda's own."
+          }
+        }
+      },
       "NowMarkerTime": {
         "type": "string",
         "enum": [
@@ -10870,6 +10939,10 @@
           },
           "home": {
             "$ref": "#/components/schemas/HomePreferencesDto",
+            "default": {}
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/NotificationPreferencesDto",
             "default": {}
           },
           "dismissedNotices": {
@@ -12628,6 +12701,18 @@
           }
         }
       },
+      "UpdateGroupNotificationsDto": {
+        "type": "object",
+        "required": [
+          "notifications"
+        ],
+        "properties": {
+          "notifications": {
+            "type": "boolean",
+            "description": "Whether the member gets this group's notifications at all."
+          }
+        }
+      },
       "UpdateGroupPermissionsDto": {
         "type": "object",
         "description": "Only the permissions to change; the others keep their current role.",
@@ -12899,6 +12984,16 @@
             "type": [
               "boolean",
               "null"
+            ]
+          },
+          "notifications": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotificationPreferencesDto"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }

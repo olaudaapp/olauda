@@ -210,7 +210,9 @@ impl Worker {
             ), queued AS (
                 INSERT INTO push_deliveries (session_id, system_id)
                 SELECT d.session_id, s.id FROM published s CROSS JOIN push_devices d
+                JOIN users u ON u.id = d.user_id
                 WHERE s.created_by IS DISTINCT FROM d.user_id
+                  AND wants_push(u.preferences, 'announcements')
                   AND s.starts_at > now() - interval '1 hour'
                   AND (s.ends_at IS NULL OR s.ends_at > now())
                   AND d.renewed_at > now() - interval '30 days'
@@ -221,7 +223,7 @@ impl Worker {
                              ORDER BY due_at LIMIT 32 FOR UPDATE SKIP LOCKED)
                 RETURNING id, attempts, created_at, tenant_id, announcement_id, lesson_id, week_start
             )
-            SELECT q.id, t.session_id AS "session_id!", t.registration AS "registration!",
+            SELECT q.id AS "id!", t.session_id AS "session_id!", t.registration AS "registration!",
                    t.title AS "title!", t.announcement, t.language,
                    (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS "eligible!",
                    q.tenant_id AS group_id, q.announcement_id, q.week_start,

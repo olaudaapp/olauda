@@ -28,6 +28,21 @@
     "appearance": {
       "title": "Erscheinungsbild"
     },
+    "notifications": {
+      "title": "Mitteilungen",
+      "schedule_changes": {
+        "label": "Planänderungen",
+        "description": "Benachrichtigt dich, wenn eine Stunde deiner Kurse ausfällt, verlegt oder geändert wird."
+      },
+      "announcements": {
+        "label": "Ankündigungen",
+        "description": "Benachrichtigt dich über neue Ankündigungen deiner Gruppen und von Olauda."
+      },
+      "groups": {
+        "title": "Gruppen",
+        "description": "Eine Gruppe, die du ausschaltest, schickt dir keine Mitteilungen."
+      }
+    },
     "home": {
       "title": "Start",
       "suggestions": {

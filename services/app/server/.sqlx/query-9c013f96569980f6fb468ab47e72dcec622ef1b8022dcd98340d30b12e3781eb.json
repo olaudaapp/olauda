@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS \"avatar_public_id?\",\n                      g.permissions, g.group_type AS \"group_type: GroupType\", g.dalton_enabled,\n                      g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,\n                      ur.role_id, ur.done_course_setup, ur.personalized, g.banned_at IS NOT NULL AS \"banned!\",\n                      EXISTS (SELECT 1 FROM group_mutes m\n                              WHERE m.tenant_id = g.id AND m.user_id = ur.user_id) AS \"muted!\",\n                      EXISTS (SELECT 1 FROM courses c\n                              JOIN subjects s ON s.id = c.subject_id\n                              WHERE s.tenant_id = g.id AND s.category <> 'core')\n                          AS \"offers_course_choice!\"\n               FROM user_roles ur\n               JOIN groups g ON g.id = ur.tenant_id\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               WHERE ur.user_id = $1\n               ORDER BY ur.assigned_at",
+  "query": "SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS \"avatar_public_id?\",\n                      g.permissions, g.group_type AS \"group_type: GroupType\", g.dalton_enabled,\n                      g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,\n                      ur.role_id, ur.done_course_setup, ur.personalized, ur.notifications,\n                      g.banned_at IS NOT NULL AS \"banned!\",\n                      EXISTS (SELECT 1 FROM group_mutes m\n                              WHERE m.tenant_id = g.id AND m.user_id = ur.user_id) AS \"muted!\",\n                      EXISTS (SELECT 1 FROM courses c\n                              JOIN subjects s ON s.id = c.subject_id\n                              WHERE s.tenant_id = g.id AND s.category <> 'core')\n                          AS \"offers_course_choice!\"\n               FROM user_roles ur\n               JOIN groups g ON g.id = ur.tenant_id\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               WHERE ur.user_id = $1\n               ORDER BY ur.assigned_at",
   "describe": {
     "columns": [
       {
@@ -170,18 +170,29 @@
       },
       {
         "ordinal": 15,
+        "name": "notifications",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "user_roles",
+            "name": "notifications"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
         "name": "banned!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "muted!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "offers_course_choice!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -208,10 +219,11 @@
       false,
       false,
       false,
+      false,
       null,
       null,
       null
     ]
   },
-  "hash": "c40a31a9ad4af2974843c0daf85edc809ad991bcbf9fbfcfb95a56cdb9012fb5"
+  "hash": "9c013f96569980f6fb468ab47e72dcec622ef1b8022dcd98340d30b12e3781eb"
 }
