@@ -4,10 +4,15 @@ import type {
 } from 'vue-router';
 import { groupSwitchRoute } from '@/modules/groups/utils/routes';
 
-/** Where a tapped notification leads, as the API seals it (`push::delivery::Target`). */
+/**
+ * Where a tapped notification leads, as the API seals it (`push::delivery::Target`).
+ * `group` comes from the shortcut Android keeps for a group's notifications
+ * (`PushService.fromGroup`), which a launcher may list.
+ */
 export type PushTarget =
   | { view: 'announcement'; group: string; announcement: string }
-  | { view: 'schedule'; group: string };
+  | { view: 'schedule'; group: string }
+  | { view: 'group'; group: string };
 
 /** Anything else, such as a view a newer API added, opens nothing. */
 export function parsePushTarget(
@@ -18,14 +23,14 @@ export function parsePushTarget(
   if (view === 'announcement' && announcement) {
     return { view, group, announcement };
   }
-  if (view === 'schedule') return { view, group };
+  if (view === 'schedule' || view === 'group') return { view, group };
   return null;
 }
 
 /**
  * The page a target opens, or null to stay on the current one. Announcements
  * are listed over every page of their group, so only another group means
- * leaving the page, the way switching groups does.
+ * leaving the page, the way switching groups does; so does opening a group.
  */
 export function pushTargetRoute(
   target: PushTarget,
