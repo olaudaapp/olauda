@@ -763,9 +763,6 @@
     "confirm_delete": {
       "description_active": "El anuncio desaparece de inmediato para todos los usuarios.",
       "description_scheduled": "El anuncio no se publica."
-    },
-    "success": {
-      "save": "Anuncio guardado."
     }
   },
   "charts": {

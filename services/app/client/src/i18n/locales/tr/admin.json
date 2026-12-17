@@ -763,9 +763,6 @@
     "confirm_delete": {
       "description_active": "Duyuru tüm kullanıcılar için hemen kalkar.",
       "description_scheduled": "Duyuru yayınlanmaz."
-    },
-    "success": {
-      "save": "Duyuru kaydedildi."
     }
   },
   "charts": {

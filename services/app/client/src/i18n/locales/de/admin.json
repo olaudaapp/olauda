@@ -763,9 +763,6 @@
     "confirm_delete": {
       "description_active": "Die Ankündigung verschwindet sofort bei allen Benutzern.",
       "description_scheduled": "Die Ankündigung wird nicht veröffentlicht."
-    },
-    "success": {
-      "save": "Ankündigung gespeichert."
     }
   },
   "charts": {
