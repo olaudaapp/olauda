@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The store app opens the links people share: an invite and a group's pages
+     (src/shell/utils/appLinks.ts). Only the release build claims them, so a
+     debug build installed beside it never makes Android ask which app should
+     open one. Verified against assetlinks.json like the sign-in link
+     (nginx/render-app-links.sh). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".MainActivity">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="app.olauda.com" />
+                <data android:pathPrefix="/invite/" />
+                <data android:path="/groups" />
+                <data android:pathPrefix="/groups/" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

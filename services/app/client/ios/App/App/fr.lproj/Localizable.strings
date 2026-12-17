@@ -1,0 +1,41 @@
+/* Names of what Siri and the Shortcuts app can do (AppIntents.swift), and
+   the picker for files to upload (FilePicker.swift). */
+
+/* App Shortcut, Siri and quick action: opens a new task */
+"New Task" = "Nouvelle tâche";
+
+/* App Shortcut, Siri and quick action: opens a new note */
+"New Note" = "Nouvelle note";
+
+/* App Shortcut, Siri and quick action: picks files for a note */
+"Upload Notes" = "Importer des notes";
+
+/* App Shortcut and Siri: opens the schedule */
+"Open Schedule" = "Ouvrir l’emploi du temps";
+
+/* App Shortcut and Siri: opens the tasks */
+"Open Tasks" = "Ouvrir les tâches";
+
+/* App Shortcut and Siri: opens the notes */
+"Open Notes" = "Ouvrir les notes";
+
+/* App Shortcut tile: the schedule */
+"Schedule" = "Emploi du temps";
+
+/* App Shortcut tile: the tasks */
+"Tasks" = "Tâches";
+
+/* App Shortcut tile: the notes */
+"Notes" = "Notes";
+
+/* Picking files to upload: the camera */
+"Take Photo" = "Prendre une photo";
+
+/* Picking files to upload: the photos */
+"Photo Library" = "Photothèque";
+
+/* Picking files to upload: the Files app */
+"Choose Files" = "Choisir des fichiers";
+
+/* Picking files to upload: picks nothing */
+"Cancel" = "Annuler";

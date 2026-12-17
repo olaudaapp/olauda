@@ -57,6 +57,35 @@
       </array>
     </dict>
 	</dict>
+	<!-- The Home Screen icon's quick actions (AppActionsPlugin.swift). Their
+	     titles are keys of InfoPlist.strings. -->
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>new-task</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>New Task</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>checklist</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>new-note</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>New Note</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>square.and.pencil</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>upload-notes</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Upload Notes</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>doc.badge.arrow.up</string>
+		</dict>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

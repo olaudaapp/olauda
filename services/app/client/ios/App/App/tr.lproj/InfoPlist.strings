@@ -1,2 +1,7 @@
 /* Why the camera is needed: file pickers in the web view offer taking a photo. */
 "NSCameraUsageDescription" = "Olauda kamerayı görevler, notlar, ders programı ve grup resmi için fotoğraf çekmek üzere kullanır.";
+
+/* The Home Screen icon's quick actions (Info.plist). */
+"New Task" = "Yeni görev";
+"New Note" = "Yeni not";
+"Upload Notes" = "Not yükle";

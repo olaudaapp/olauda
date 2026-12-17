@@ -1,0 +1,41 @@
+/* Names of what Siri and the Shortcuts app can do (AppIntents.swift), and
+   the picker for files to upload (FilePicker.swift). */
+
+/* App Shortcut, Siri and quick action: opens a new task */
+"New Task" = "Yeni görev";
+
+/* App Shortcut, Siri and quick action: opens a new note */
+"New Note" = "Yeni not";
+
+/* App Shortcut, Siri and quick action: picks files for a note */
+"Upload Notes" = "Not yükle";
+
+/* App Shortcut and Siri: opens the schedule */
+"Open Schedule" = "Ders programını aç";
+
+/* App Shortcut and Siri: opens the tasks */
+"Open Tasks" = "Görevleri aç";
+
+/* App Shortcut and Siri: opens the notes */
+"Open Notes" = "Notları aç";
+
+/* App Shortcut tile: the schedule */
+"Schedule" = "Ders programı";
+
+/* App Shortcut tile: the tasks */
+"Tasks" = "Görevler";
+
+/* App Shortcut tile: the notes */
+"Notes" = "Notlar";
+
+/* Picking files to upload: the camera */
+"Take Photo" = "Fotoğraf çek";
+
+/* Picking files to upload: the photos */
+"Photo Library" = "Fotoğraf arşivi";
+
+/* Picking files to upload: the Files app */
+"Choose Files" = "Dosyaları seç";
+
+/* Picking files to upload: picks nothing */
+"Cancel" = "Vazgeç";

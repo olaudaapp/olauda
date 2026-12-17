@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1D5E30012FF0000100A0C001 /* AppActionsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30022FF0000100A0C001 /* AppActionsPlugin.swift */; };
+		A1D5E30032FF0000100A0C001 /* FilePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30042FF0000100A0C001 /* FilePicker.swift */; };
+		A1D5E30052FF0000100A0C001 /* SpotlightPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */; };
+		A1D5E30072FF0000100A0C001 /* AppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30082FF0000100A0C001 /* AppIntents.swift */; };
+		A1D5E30092FF0000100A0C001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E300A2FF0000100A0C001 /* Localizable.strings */; };
+		A1D5E30102FF0000100A0C001 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E30112FF0000100A0C001 /* AppShortcuts.strings */; };
+		A1D5E2012FF0000100A0C001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E2022FF0000100A0C001 /* AppIcon.icon */; };
 		AA42F6000000000000000010 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000001; };
 		AA42F6000000000000000011 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000002; };
 		AA42F6000000000000000012 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000002; };
@@ -63,6 +70,21 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A1D5E30022FF0000100A0C001 /* AppActionsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppActionsPlugin.swift; sourceTree = "<group>"; };
+		A1D5E30042FF0000100A0C001 /* FilePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePicker.swift; sourceTree = "<group>"; };
+		A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotlightPlugin.swift; sourceTree = "<group>"; };
+		A1D5E30082FF0000100A0C001 /* AppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntents.swift; sourceTree = "<group>"; };
+		A1D5E300B2FF0000100A0C001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A1D5E300C2FF0000100A0C001 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A1D5E300D2FF0000100A0C001 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A1D5E300E2FF0000100A0C001 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A1D5E300F2FF0000100A0C001 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A1D5E30122FF0000100A0C001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		A1D5E30132FF0000100A0C001 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		A1D5E30142FF0000100A0C001 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		A1D5E30152FF0000100A0C001 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		A1D5E30162FF0000100A0C001 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		A1D5E2022FF0000100A0C001 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		AA42F6000000000000000001 /* EncryptedPushPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedPushPlugin.swift; sourceTree = "<group>"; };
 		AA42F6000000000000000002 /* PushKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushKey.swift; sourceTree = "<group>"; };
 		AA42F6000000000000000003 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
@@ -157,10 +179,17 @@
 				A1D5E10E2FF0000100A0C001 /* SwipeBackPlugin.swift */,
 				A1D5E1102FF0000100A0C001 /* SwipeBackWebView.swift */,
 				AA42F6000000000000000001 /* EncryptedPushPlugin.swift */,
+				A1D5E30022FF0000100A0C001 /* AppActionsPlugin.swift */,
+				A1D5E30042FF0000100A0C001 /* FilePicker.swift */,
+				A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */,
+				A1D5E30082FF0000100A0C001 /* AppIntents.swift */,
+				A1D5E300A2FF0000100A0C001 /* Localizable.strings */,
+				A1D5E30112FF0000100A0C001 /* AppShortcuts.strings */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
+				A1D5E2022FF0000100A0C001 /* AppIcon.icon */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
 				A1D5E00A2FF0000100A0C001 /* InfoPlist.strings */,
@@ -257,11 +286,14 @@
 				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
+				A1D5E2012FF0000100A0C001 /* AppIcon.icon in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				A1D5E0072FF0000100A0C001 /* PrivacyInfo.xcprivacy in Resources */,
 				A1D5E0092FF0000100A0C001 /* InfoPlist.strings in Resources */,
+				A1D5E30092FF0000100A0C001 /* Localizable.strings in Resources */,
+				A1D5E30102FF0000100A0C001 /* AppShortcuts.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -292,6 +324,10 @@
 				A1D5E10D2FF0000100A0C001 /* SwipeBackPlugin.swift in Sources */,
 				A1D5E10F2FF0000100A0C001 /* SwipeBackWebView.swift in Sources */,
 				AA42F6000000000000000010 /* EncryptedPushPlugin.swift in Sources */,
+				A1D5E30012FF0000100A0C001 /* AppActionsPlugin.swift in Sources */,
+				A1D5E30032FF0000100A0C001 /* FilePicker.swift in Sources */,
+				A1D5E30052FF0000100A0C001 /* SpotlightPlugin.swift in Sources */,
+				A1D5E30072FF0000100A0C001 /* AppIntents.swift in Sources */,
 				AA42F6000000000000000011 /* PushKey.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -299,6 +335,30 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXVariantGroup section */
+		A1D5E300A2FF0000100A0C001 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A1D5E300B2FF0000100A0C001 /* en */,
+				A1D5E300C2FF0000100A0C001 /* de */,
+				A1D5E300D2FF0000100A0C001 /* es */,
+				A1D5E300E2FF0000100A0C001 /* fr */,
+				A1D5E300F2FF0000100A0C001 /* tr */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		A1D5E30112FF0000100A0C001 /* AppShortcuts.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A1D5E30122FF0000100A0C001 /* en */,
+				A1D5E30132FF0000100A0C001 /* de */,
+				A1D5E30142FF0000100A0C001 /* es */,
+				A1D5E30152FF0000100A0C001 /* fr */,
+				A1D5E30162FF0000100A0C001 /* tr */,
+			);
+			name = AppShortcuts.strings;
+			sourceTree = "<group>";
+		};
 		A1D5E00A2FF0000100A0C001 /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (

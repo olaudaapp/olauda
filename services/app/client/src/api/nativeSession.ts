@@ -230,26 +230,34 @@ async function completeSignIn(link: URL): Promise<NativeSignInResult> {
   }
 }
 
-let onSignInResult: ((result: NativeSignInResult) => void) | null = null;
+export interface AppLinkHandlers {
+  onSignIn: (result: NativeSignInResult) => void;
+  /** Any other link that opened the app. */
+  onLink: (link: URL) => void;
+}
 
-/** Finishes a sign-in a callback link brought back. */
+let linkHandlers: AppLinkHandlers | null = null;
+
+/** Finishes a sign-in a callback link brought back; hands on any other link. */
 async function deliver(link: URL): Promise<void> {
-  if (link.pathname !== (await ownCallbackPath())) return;
+  if (link.pathname !== (await ownCallbackPath())) {
+    linkHandlers?.onLink(link);
+    return;
+  }
   // An account action returns here as well; `openAccountAction` reads the
   // outcome.
   if (!link.searchParams.has('state')) return;
-  onSignInResult?.(await completeSignIn(link));
+  linkHandlers?.onSignIn(await completeSignIn(link));
 }
 
 /**
- * Handles every sign-in that comes back: through the browser for signing
- * in, or as an App Link when Android ended the app while the browser was
- * open.
+ * Handles every link that opens the app: a sign-in that comes back, through
+ * the browser for signing in or as an App Link when Android ended the app
+ * while the browser was open, and the links people share. One listener takes
+ * them all: the link that launched the app goes only to the first.
  */
-export function listenForSignIn(
-  onResult: (result: NativeSignInResult) => void,
-): void {
-  onSignInResult = onResult;
+export function listenForAppLinks(handlers: AppLinkHandlers): void {
+  linkHandlers = handlers;
   void App.addListener('appUrlOpen', ({ url }) => {
     if (sessionOpen) return;
     // Any app can open a link to this one, so it may not be an address.

@@ -23,6 +23,7 @@
     "version:bump": "node scripts/bump-version.mjs",
     "store:screenshots": "node scripts/store-screenshots/generate.mjs",
     "store:app-store": "node scripts/store-screenshots/generate.mjs --app-store",
+    "icons": "node scripts/app-icons.mjs",
     "fonts:subset": "python scripts/subset-fonts.py && prettier --write src/assets/css/fonts.css"
   },
   "dependencies": {

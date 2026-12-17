@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's quick actions, run by AppActionsPlugin.java. A shortcut names
+     its app's package, so the debug build has a copy of its own
+     (src/debug/res/xml/shortcuts.xml); change both together. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new-task"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new_task"
+        android:shortcutShortLabel="@string/shortcut_new_task"
+        android:shortcutLongLabel="@string/shortcut_new_task">
+        <intent
+            android:action="com.olauda.app.action.NEW_TASK"
+            android:targetPackage="com.olauda.app"
+            android:targetClass="com.olauda.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new-note"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new_note"
+        android:shortcutShortLabel="@string/shortcut_new_note"
+        android:shortcutLongLabel="@string/shortcut_new_note">
+        <intent
+            android:action="com.olauda.app.action.NEW_NOTE"
+            android:targetPackage="com.olauda.app"
+            android:targetClass="com.olauda.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="upload-notes"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_upload_notes"
+        android:shortcutShortLabel="@string/shortcut_upload_notes"
+        android:shortcutLongLabel="@string/shortcut_upload_notes">
+        <intent
+            android:action="com.olauda.app.action.UPLOAD_NOTES"
+            android:targetPackage="com.olauda.app"
+            android:targetClass="com.olauda.app.MainActivity" />
+    </shortcut>
+</shortcuts>

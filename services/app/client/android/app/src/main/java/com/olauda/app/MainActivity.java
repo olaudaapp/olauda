@@ -11,8 +11,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AuthSessionPlugin.class);
         registerPlugin(HapticsPlugin.class);
         registerPlugin(EncryptedPushPlugin.class);
-        // A restored activity gets the tap that started it once more.
-        if (savedInstanceState != null) getIntent().removeExtra(EncryptedPushPlugin.EXTRA_TARGET);
+        registerPlugin(AppActionsPlugin.class);
+        // A restored activity gets the tap or quick action that started it once more.
+        if (savedInstanceState != null) {
+            getIntent().removeExtra(EncryptedPushPlugin.EXTRA_TARGET);
+            AppActionsPlugin.forgetLaunchAction(getIntent());
+        }
         super.onCreate(savedInstanceState);
     }
 }
