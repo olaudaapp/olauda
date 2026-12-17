@@ -2941,7 +2941,6 @@ export interface components {
          */
         DataArchive: Blob;
         DatabaseBackupDto: {
-            name: string;
             /**
              * Format: int64
              * @description The encrypted dump's size.
@@ -2981,8 +2980,7 @@ export interface components {
              *     `pg_stat_statements` is not loaded.
              */
             slowQueries?: components["schemas"]["SlowQueryDto"][] | null;
-            /** @description The latest backups, newest first. */
-            backups: components["schemas"]["DatabaseBackupDto"][];
+            latestBackup?: components["schemas"]["DatabaseBackupDto"] | null;
         };
         /** @description The API's database and the authorization server's. */
         DatabasesDto: {
@@ -4191,9 +4189,9 @@ export interface components {
              * @description Sessions ended because a spent refresh token came back.
              */
             stolenSessions: number;
-            /** @description The networks with the most failures, most first. */
+            /** @description The networks that stand out, most failures first. */
             networks: components["schemas"]["SuspiciousNetworkDto"][];
-            /** @description The accounts with the most failures, most first. */
+            /** @description The accounts that stand out, most failures first. */
             accounts: components["schemas"]["TargetedAccountDto"][];
         };
         ServerCapabilities: {
@@ -4263,10 +4261,6 @@ export interface components {
             calls: number;
             /** Format: double */
             meanMs: number;
-            /** Format: double */
-            totalMs: number;
-            /** Format: int64 */
-            rows: number;
         };
         /**
          * @description How long a member wants generated solutions to be. An assignment keeps one
@@ -4386,12 +4380,6 @@ export interface components {
             failures: number;
             /**
              * Format: int64
-             * @description Failures for addresses no account has: one network trying many of
-             *     them is the mark of credential stuffing.
-             */
-            unknownAccounts: number;
-            /**
-             * Format: int64
              * @description The distinct known accounts it failed at.
              */
             accounts: number;
@@ -4401,8 +4389,6 @@ export interface components {
              *     address.
              */
             successes: number;
-            /** Format: date-time */
-            lastSeenAt: string;
             /** @description Where the GeoIP service places it, when it knows. */
             country?: string | null;
             /** @description A block holds for it now. */
@@ -4426,10 +4412,6 @@ export interface components {
              * @description The table with its indexes and TOAST data.
              */
             totalBytes: number;
-            /** Format: int64 */
-            tableBytes: number;
-            /** Format: int64 */
-            indexBytes: number;
             /**
              * Format: int64
              * @description Estimates, as of the last vacuum or analyze.
@@ -4442,8 +4424,6 @@ export interface components {
              * @description Over the last seven days; unset until a week is recorded.
              */
             growthBytes?: number | null;
-            /** Format: date-time */
-            lastVacuumAt?: string | null;
         };
         /** @description An account failed sign-ins were aimed at. */
         TargetedAccountDto: {
@@ -4453,15 +4433,8 @@ export interface components {
             email?: string | null;
             /** Format: int64 */
             failures: number;
-            /**
-             * Format: int64
-             * @description The distinct addresses the failures came from.
-             */
-            addresses: number;
             /** Format: int64 */
             lockouts: number;
-            /** Format: date-time */
-            lastSeenAt: string;
         };
         TaskAttachmentQuotaDto: components["schemas"]["AttachmentQuota"] & {
             category: components["schemas"]["ItemCategory"];

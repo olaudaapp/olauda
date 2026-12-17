@@ -1,6 +1,11 @@
 //! Failed sign-ins of a recent window for the superadmins' security page:
 //! the networks they come from, as rate limits count clients, and the
-//! accounts they are aimed at.
+//! accounts they are aimed at. Both lists hold only what stands out: a
+//! student mistyping a password is no anomaly.
+//!
+//! The page's descriptions name the thresholds
+//! (`admin.security.networks.description`,
+//! `admin.security.accounts.description` in the app's locales).
 
 use crate::{
     common::geoip::GeoIp,
@@ -15,8 +20,16 @@ use sqlx::PgConnection;
 /// The longest window: the security log keeps more, but a page this long
 /// already shows every pattern worth acting on.
 const MAX_HOURS: i32 = 28 * 24;
-/// The networks and accounts each list shows.
-const TOP: i64 = 20;
+/// The most networks and accounts each list shows.
+const TOP: i64 = 10;
+/// A network stands out with this many failures in the window …
+const NETWORK_MIN_FAILURES: i64 = 10;
+/// … or failures at this many distinct accounts.
+const NETWORK_MIN_ACCOUNTS: i64 = 3;
+/// An account stands out once locked, or with this many failures …
+const ACCOUNT_MIN_FAILURES: i64 = 5;
+/// … from this many distinct addresses.
+const ACCOUNT_MIN_ADDRESSES: i64 = 2;
 
 pub struct AnomalyReader {
     state: AppState,
@@ -118,12 +131,8 @@ async fn networks(
            )
            SELECT a.network::text AS "network!",
                   count(*) FILTER (WHERE a.outcome = 'failure') AS "failures!",
-                  count(*) FILTER (WHERE a.outcome = 'failure'
-                                     AND a.metadata->>'reason' = 'unknown_account')
-                      AS "unknown_accounts!",
                   count(DISTINCT a.user_id) FILTER (WHERE a.outcome = 'failure') AS "accounts!",
                   count(*) FILTER (WHERE a.outcome = 'success') AS "successes!",
-                  max(a.created_at) AS "last_seen_at!",
                   EXISTS (
                       SELECT 1 FROM network_blocks b
                       WHERE b.network >>= a.network
@@ -131,10 +140,13 @@ async fn networks(
                   ) AS "blocked!"
            FROM attempts a
            GROUP BY a.network
-           HAVING count(*) FILTER (WHERE a.outcome = 'failure') > 0
-           ORDER BY "failures!" DESC, "last_seen_at!" DESC
-           LIMIT $2"#,
+           HAVING count(*) FILTER (WHERE a.outcome = 'failure') >= $2
+               OR count(DISTINCT a.user_id) FILTER (WHERE a.outcome = 'failure') >= $3
+           ORDER BY "failures!" DESC, max(a.created_at) DESC
+           LIMIT $4"#,
         since,
+        NETWORK_MIN_FAILURES,
+        NETWORK_MIN_ACCOUNTS,
         TOP
     )
     .fetch_all(conn)
@@ -145,10 +157,8 @@ async fn networks(
         .map(|row| SuspiciousNetworkDto {
             network: row.network,
             failures: row.failures,
-            unknown_accounts: row.unknown_accounts,
             accounts: row.accounts,
             successes: row.successes,
-            last_seen_at: row.last_seen_at,
             country: None,
             blocked: row.blocked,
         })
@@ -164,20 +174,25 @@ async fn accounts(
         r#"SELECT e.user_id AS "user_id!", a.email AS "email?",
                   count(*) FILTER (WHERE e.event_type IN ('auth:sign_in', 'auth:second_factor'))
                       AS "failures!",
-                  count(DISTINCT e.ip_address) AS "addresses!",
                   count(*) FILTER (WHERE e.event_type IN ('auth:sign_in_locked',
                                                           'auth:second_factor_locked'))
-                      AS "lockouts!",
-                  max(e.created_at) AS "last_seen_at!"
+                      AS "lockouts!"
            FROM security_events e
            LEFT JOIN accounts a ON a.id = e.user_id
            WHERE e.created_at >= $1 AND e.outcome = 'failure' AND e.user_id IS NOT NULL
              AND e.event_type IN ('auth:sign_in', 'auth:second_factor', 'auth:sign_in_locked',
                                   'auth:second_factor_locked')
            GROUP BY e.user_id, a.email
-           ORDER BY "failures!" DESC, "last_seen_at!" DESC
-           LIMIT $2"#,
+           HAVING count(*) FILTER (WHERE e.event_type IN ('auth:sign_in_locked',
+                                                          'auth:second_factor_locked')) > 0
+               OR (count(*) FILTER (WHERE e.event_type IN ('auth:sign_in', 'auth:second_factor'))
+                       >= $2
+                   AND count(DISTINCT e.ip_address) >= $3)
+           ORDER BY "failures!" DESC, max(e.created_at) DESC
+           LIMIT $4"#,
         since,
+        ACCOUNT_MIN_FAILURES,
+        ACCOUNT_MIN_ADDRESSES,
         TOP
     )
     .fetch_all(conn)

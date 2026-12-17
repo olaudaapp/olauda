@@ -824,27 +824,25 @@
       "stolen_sessions": "Sessions volées"
     },
     "columns": {
-      "failures": "Tentatives échouées",
-      "last_seen": "Dernière tentative"
+      "failures": "Tentatives échouées"
     },
     "networks": {
       "title": "Réseaux",
-      "description": "De nombreuses adresses inconnues depuis un même réseau indiquent du credential stuffing. Des connexions réussies depuis ce réseau suggèrent une connexion partagée, par exemple celle d’une école.",
-      "empty": "Aucune connexion échouée sur cette période.",
+      "description": "Réseaux avec au moins 10 tentatives échouées, ou avec des tentatives échouées sur 3 comptes ou plus.",
+      "empty": "Aucun réseau ne se distingue sur cette période.",
       "blocked": "Bloqué",
       "columns": {
-        "unknown_accounts": "Adresses inconnues",
-        "accounts": "Comptes",
-        "successes": "Réussies"
-      }
+        "accounts": "Comptes"
+      },
+      "shared_connection": "{count} connexion réussie, peut-être une connexion partagée | {count} connexions réussies, peut-être une connexion partagée"
     },
     "accounts": {
       "title": "Comptes visés",
-      "empty": "Aucun compte n’a eu de connexion échouée sur cette période.",
+      "description": "Comptes verrouillés, et comptes avec au moins 5 tentatives échouées depuis des adresses différentes.",
+      "empty": "Aucun compte ne se distingue sur cette période.",
       "deleted": "Compte supprimé",
       "columns": {
         "account": "Compte",
-        "addresses": "Adresses",
         "lockouts": "Verrouillages"
       }
     },
@@ -905,10 +903,8 @@
       "size": "Taille",
       "growth": "{change} en 7 jours",
       "connections": "Connexions",
-      "pool": "Pool utilisé",
-      "cache_hits": "Succès du cache",
       "of": "{value} sur {limit}",
-      "idle": "{count} libre | {count} libres"
+      "backup": "Dernière sauvegarde"
     },
     "columns": {
       "growth": "7 jours"
@@ -917,13 +913,10 @@
       "title": "Tables les plus grandes",
       "columns": {
         "name": "Table",
-        "total": "Total",
-        "data": "Données",
-        "indexes": "Index",
-        "rows": "Lignes",
-        "dead_rows": "Lignes mortes",
-        "vacuumed": "Dernier vacuum"
-      }
+        "size": "Taille",
+        "rows": "Lignes"
+      },
+      "dead_rows": "{count} ligne morte | {count} lignes mortes"
     },
     "queries": {
       "title": "Requêtes les plus lentes",
@@ -932,15 +925,15 @@
       "columns": {
         "query": "Requête",
         "mean": "Moyenne",
-        "total": "Temps total",
-        "calls": "Exécutions",
-        "rows": "Lignes"
+        "calls": "Exécutions"
       }
     },
-    "backups": {
-      "title": "Sauvegardes",
-      "missing": "Aucune sauvegarde enregistrée pour le moment.",
-      "overdue": "La dernière sauvegarde date de plus d’un jour."
+    "notices": {
+      "backup_missing": "Aucune sauvegarde enregistrée pour le moment.",
+      "backup_overdue": "La dernière sauvegarde date de plus d’un jour.",
+      "connections_busy": "{used} connexions sur {limit} sont utilisées.",
+      "pool_busy": "{used} connexions sur {limit} du pool sont utilisées.",
+      "cache_hits_low": "Seulement {ratio} des lectures sont servies depuis la mémoire."
     },
     "errors": {
       "load": "Impossible de charger les bases de données."

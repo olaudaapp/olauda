@@ -824,27 +824,25 @@
       "stolen_sessions": "Çalınan oturumlar"
     },
     "columns": {
-      "failures": "Başarısız denemeler",
-      "last_seen": "Son deneme"
+      "failures": "Başarısız denemeler"
     },
     "networks": {
       "title": "Ağlar",
-      "description": "Bir ağdan gelen çok sayıda bilinmeyen adres credential stuffing’e işaret eder. Aynı ağdan başarılı oturum açmalar, örneğin bir okulunki gibi ortak bir bağlantıyı gösterir.",
-      "empty": "Bu dönemde başarısız oturum açma yok.",
+      "description": "En az 10 başarısız denemesi olan veya 3 ya da daha fazla hesapta başarısız denemesi olan ağlar.",
+      "empty": "Bu dönemde öne çıkan bir ağ yok.",
       "blocked": "Engellendi",
       "columns": {
-        "unknown_accounts": "Bilinmeyen adresler",
-        "accounts": "Hesaplar",
-        "successes": "Başarılı"
-      }
+        "accounts": "Hesaplar"
+      },
+      "shared_connection": "{count} başarılı oturum açma, muhtemelen ortak bir bağlantı | {count} başarılı oturum açma, muhtemelen ortak bir bağlantı"
     },
     "accounts": {
       "title": "Hedef alınan hesaplar",
-      "empty": "Bu dönemde hiçbir hesapta başarısız oturum açma olmadı.",
+      "description": "Kilitlenen hesaplar ve farklı adreslerden en az 5 başarısız denemesi olan hesaplar.",
+      "empty": "Bu dönemde öne çıkan bir hesap yok.",
       "deleted": "Silinmiş hesap",
       "columns": {
         "account": "Hesap",
-        "addresses": "Adresler",
         "lockouts": "Kilitlenmeler"
       }
     },
@@ -905,10 +903,8 @@
       "size": "Boyut",
       "growth": "7 günde {change}",
       "connections": "Bağlantılar",
-      "pool": "Kullanılan havuz",
-      "cache_hits": "Önbellek isabetleri",
       "of": "{value} / {limit}",
-      "idle": "{count} boşta | {count} boşta"
+      "backup": "Son yedek"
     },
     "columns": {
       "growth": "7 gün"
@@ -917,13 +913,10 @@
       "title": "En büyük tablolar",
       "columns": {
         "name": "Tablo",
-        "total": "Toplam",
-        "data": "Veri",
-        "indexes": "Dizinler",
-        "rows": "Satırlar",
-        "dead_rows": "Ölü satırlar",
-        "vacuumed": "Son vacuum"
-      }
+        "size": "Boyut",
+        "rows": "Satırlar"
+      },
+      "dead_rows": "{count} ölü satır | {count} ölü satır"
     },
     "queries": {
       "title": "En yavaş sorgular",
@@ -932,15 +925,15 @@
       "columns": {
         "query": "Sorgu",
         "mean": "Ortalama",
-        "total": "Toplam süre",
-        "calls": "Çalışma sayısı",
-        "rows": "Satırlar"
+        "calls": "Çalışma sayısı"
       }
     },
-    "backups": {
-      "title": "Yedekler",
-      "missing": "Henüz kaydedilmiş yedek yok.",
-      "overdue": "Son yedek bir günden eski."
+    "notices": {
+      "backup_missing": "Henüz kaydedilmiş yedek yok.",
+      "backup_overdue": "Son yedek bir günden eski.",
+      "connections_busy": "{limit} bağlantının {used} tanesi kullanımda.",
+      "pool_busy": "Havuzdaki {limit} bağlantının {used} tanesi kullanımda.",
+      "cache_hits_low": "Okumaların yalnızca {ratio} kadarı bellekten karşılanıyor."
     },
     "errors": {
       "load": "Veritabanları yüklenemedi."

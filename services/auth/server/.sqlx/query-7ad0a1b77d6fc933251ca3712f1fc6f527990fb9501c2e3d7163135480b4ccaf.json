@@ -1,0 +1,57 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.user_id AS \"user_id!\", a.email AS \"email?\",\n                  count(*) FILTER (WHERE e.event_type IN ('auth:sign_in', 'auth:second_factor'))\n                      AS \"failures!\",\n                  count(*) FILTER (WHERE e.event_type IN ('auth:sign_in_locked',\n                                                          'auth:second_factor_locked'))\n                      AS \"lockouts!\"\n           FROM security_events e\n           LEFT JOIN accounts a ON a.id = e.user_id\n           WHERE e.created_at >= $1 AND e.outcome = 'failure' AND e.user_id IS NOT NULL\n             AND e.event_type IN ('auth:sign_in', 'auth:second_factor', 'auth:sign_in_locked',\n                                  'auth:second_factor_locked')\n           GROUP BY e.user_id, a.email\n           HAVING count(*) FILTER (WHERE e.event_type IN ('auth:sign_in_locked',\n                                                          'auth:second_factor_locked')) > 0\n               OR (count(*) FILTER (WHERE e.event_type IN ('auth:sign_in', 'auth:second_factor'))\n                       >= $2\n                   AND count(DISTINCT e.ip_address) >= $3)\n           ORDER BY \"failures!\" DESC, max(e.created_at) DESC\n           LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "security_events",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "accounts",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "failures!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "lockouts!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "7ad0a1b77d6fc933251ca3712f1fc6f527990fb9501c2e3d7163135480b4ccaf"
+}
