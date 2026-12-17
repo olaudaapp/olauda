@@ -1,2 +1,7 @@
 /* Why the camera is needed: file pickers in the web view offer taking a photo. */
 "NSCameraUsageDescription" = "Olauda utilise l’appareil photo pour les tâches, les notes, l’emploi du temps et la photo du groupe.";
+
+/* The Home Screen icon's quick actions (Info.plist). */
+"New Task" = "Nouvelle tâche";
+"New Note" = "Nouvelle note";
+"Upload Notes" = "Importer des notes";

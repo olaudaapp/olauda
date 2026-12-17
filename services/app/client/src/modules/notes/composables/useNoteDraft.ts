@@ -17,6 +17,8 @@ export interface NoteDraftOptions {
   confirm?: boolean;
   /** Context prefill from the current page, used when the draft leaves fields open. */
   prefill?: NotePrefill;
+  /** How the files are picked; the page's own picker by default. */
+  pick?: () => Promise<File[]>;
 }
 
 /** How the note is filed as read from the files, which come along. */
@@ -74,7 +76,7 @@ export function useNoteDraft(groupId: MaybeRefOrGetter<string>) {
 
   async function uploadNotes(options: NoteDraftOptions = {}) {
     if (busy.value) return;
-    const picked = await chooseFiles();
+    const picked = await (options.pick ?? chooseFiles)();
     if (picked.length === 0) return;
 
     // Fixed now, so navigating away while the files upload cannot retarget it.

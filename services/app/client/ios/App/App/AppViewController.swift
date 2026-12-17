@@ -18,6 +18,8 @@ class AppViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(EncryptedPushPlugin())
         bridge?.registerPluginInstance(MenuPlugin())
         bridge?.registerPluginInstance(SwipeBackPlugin())
+        bridge?.registerPluginInstance(AppActionsPlugin())
+        bridge?.registerPluginInstance(SpotlightPlugin())
 
         let tabBar = TabBarPlugin()
         tabBar.tabs = tabs

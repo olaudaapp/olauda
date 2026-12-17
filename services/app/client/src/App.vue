@@ -18,6 +18,7 @@ import AppModalHost from '@/shell/components/AppModalHost.vue';
 import { provideGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
 import { useLiveUpdates } from '@/shell/composables/useLiveUpdates';
 import { useNativeShell } from '@/shell/composables/useNativeShell';
+import { appLinkLocation } from '@/shell/utils/appLinks';
 import { useToast } from '@/common/composables/useToast';
 import api, { unwrap } from '@/api/client';
 import { isNativeApp } from '@/api/platform';
@@ -95,13 +96,26 @@ function handleShutdown() {
 }
 
 // The native apps come back from the browser for signing in with a link, without
-// a page load; the web app's sign-in lands on its page directly.
-async function listenForNativeSignIn(): Promise<void> {
-  const { listenForSignIn } = await import('@/api/nativeSession');
-  listenForSignIn((result) => {
-    if (result.ok) void enterAfterNativeSignIn(result.returnTo);
-    else reportSignInFailure(result.reason);
+// a page load; the web app's sign-in lands on its page directly. Links people
+// share open their page in the app.
+async function listenForNativeLinks(): Promise<void> {
+  const { listenForAppLinks } = await import('@/api/nativeSession');
+  listenForAppLinks({
+    onSignIn: (result) => {
+      if (result.ok) void enterAfterNativeSignIn(result.returnTo);
+      else reportSignInFailure(result.reason);
+    },
+    onLink: (link) => {
+      const location = appLinkLocation(link, import.meta.env.VITE_APP_URL);
+      if (location) void openAppLink(location);
+    },
   });
+}
+
+async function openAppLink(location: string): Promise<void> {
+  // A link that launched the app waits for the page the app starts on.
+  await router.isReady();
+  await router.push(location).catch(() => undefined);
 }
 
 async function enterAfterNativeSignIn(returnTo: string): Promise<void> {
@@ -146,7 +160,7 @@ onMounted(() => {
   logPageload();
 
   handleOAuthReturn();
-  if (isNativeApp) void listenForNativeSignIn();
+  if (isNativeApp) void listenForNativeLinks();
 
   window.addEventListener('auth-expired', onAuthExpired);
   window.addEventListener('shutdown', handleShutdown);

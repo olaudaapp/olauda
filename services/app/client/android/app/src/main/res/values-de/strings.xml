@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- The launcher icon's quick actions (res/xml/shortcuts.xml). -->
+    <string name="shortcut_new_task">Neue Aufgabe</string>
+    <string name="shortcut_new_note">Neue Notiz</string>
+    <string name="shortcut_upload_notes">Notizen hochladen</string>
+</resources>

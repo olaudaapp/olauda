@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The languages the app speaks (src/i18n/index.ts, SUPPORTED_LOCALES), so
+     Android 13+ offers them in the app's language setting. The web view reports
+     the choice as navigator.language, which the app follows. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="de" />
+    <locale android:name="es" />
+    <locale android:name="fr" />
+    <locale android:name="tr" />
+</locale-config>

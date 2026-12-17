@@ -4,4 +4,8 @@
     <string name="title_activity_main">Olauda</string>
     <string name="package_name">com.olauda.app</string>
     <string name="custom_url_scheme">com.olauda.app</string>
+    <!-- The launcher icon's quick actions (res/xml/shortcuts.xml). -->
+    <string name="shortcut_new_task">New Task</string>
+    <string name="shortcut_new_note">New Note</string>
+    <string name="shortcut_upload_notes">Upload Notes</string>
 </resources>

@@ -1,0 +1,94 @@
+import Capacitor
+import CoreSpotlight
+import UIKit
+
+/// What the system can ask the app to do from outside it: a quick action of
+/// the Home Screen icon (Info.plist), an App Shortcut or Siri
+/// (AppIntents.swift). The web app runs each (src/shell/composables/useNativeActions.ts).
+enum AppAction: String {
+    case newTask = "new-task"
+    case newNote = "new-note"
+    case uploadNotes = "upload-notes"
+    case openSchedule = "open-schedule"
+    case openTasks = "open-tasks"
+    case openNotes = "open-notes"
+}
+
+/// Hands the web app what the system asks for from outside it: an `action`,
+/// or a page to `open` for a tapped Spotlight result (SpotlightPlugin). One
+/// that arrives before the web app listens, such as the one that launched the
+/// app, waits for it. `pickFiles` shows the system's pickers for files the user
+/// hands over without having selected anything in the page, which the web
+/// view's own picker requires.
+@objc(AppActionsPlugin)
+public class AppActionsPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "AppActionsPlugin"
+    public let jsName = "AppActions"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "pickFiles", returnType: CAPPluginReturnPromise)
+    ]
+
+    private static weak var current: AppActionsPlugin?
+    /// Events from before the plugin loaded. Only touched on the main thread.
+    private static var waiting: [(event: String, data: [String: Any])] = []
+
+    private var picker: FilePicker?
+
+    override public func load() {
+        Self.current = self
+        let events = Self.waiting
+        Self.waiting = []
+        for (event, data) in events {
+            notifyListeners(event, data: data, retainUntilConsumed: true)
+        }
+    }
+
+    static func perform(_ action: AppAction) {
+        send("action", ["kind": action.rawValue])
+    }
+
+    /// Runs a quick action of the Home Screen icon; false for one this
+    /// version does not know.
+    @discardableResult
+    static func perform(_ item: UIApplicationShortcutItem) -> Bool {
+        guard let action = AppAction(rawValue: item.type) else { return false }
+        perform(action)
+        return true
+    }
+
+    /// Opens the page of a tapped Spotlight result; false for any other
+    /// activity, which Capacitor handles.
+    @discardableResult
+    static func continueActivity(_ activity: NSUserActivity) -> Bool {
+        guard activity.activityType == CSSearchableItemActionType,
+              let path = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String
+        else { return false }
+        send("open", ["path": path])
+        return true
+    }
+
+    private static func send(_ event: String, _ data: [String: Any]) {
+        if let plugin = current {
+            plugin.notifyListeners(event, data: data, retainUntilConsumed: true)
+        } else {
+            waiting.append((event, data))
+        }
+    }
+
+    @objc func pickFiles(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let presenter = self.bridge?.viewController else {
+                call.resolve(["files": []])
+                return
+            }
+            let picker = FilePicker(presenter: presenter) { [weak self] files in
+                self?.picker = nil
+                call.resolve(["files": files.map { file in
+                    ["path": file.url.absoluteString, "name": file.name, "type": file.mimeType]
+                }])
+            }
+            self.picker = picker
+            picker.start()
+        }
+    }
+}

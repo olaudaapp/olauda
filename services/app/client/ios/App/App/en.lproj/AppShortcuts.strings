@@ -1,0 +1,14 @@
+/* What to say to Siri for each App Shortcut (AppIntents.swift). */
+
+"New task in ${applicationName}" = "New task in ${applicationName}";
+"Add a task in ${applicationName}" = "Add a task in ${applicationName}";
+"New note in ${applicationName}" = "New note in ${applicationName}";
+"Add a note in ${applicationName}" = "Add a note in ${applicationName}";
+"Upload notes to ${applicationName}" = "Upload notes to ${applicationName}";
+"Upload notes in ${applicationName}" = "Upload notes in ${applicationName}";
+"Open schedule in ${applicationName}" = "Open schedule in ${applicationName}";
+"Show my schedule in ${applicationName}" = "Show my schedule in ${applicationName}";
+"Open tasks in ${applicationName}" = "Open tasks in ${applicationName}";
+"Show my tasks in ${applicationName}" = "Show my tasks in ${applicationName}";
+"Open notes in ${applicationName}" = "Open notes in ${applicationName}";
+"Show my notes in ${applicationName}" = "Show my notes in ${applicationName}";
