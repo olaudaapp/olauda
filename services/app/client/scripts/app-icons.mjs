@@ -13,6 +13,9 @@
  *                                       the quick actions' icons (res/xml/shortcuts.xml),
  *                                       drawn from the app's own Lucide icons
  *
+ * The mark is dark on white. Only iOS turns it around, when the person has
+ * chosen dark icons: the system draws its own dark background then.
+ *
  * The logo fills LOGO_SHARE of what the system shows of the icon: the whole
  * canvas on iOS, the 72 of an adaptive icon's 108 dp that a launcher's mask
  * leaves visible, which keeps the logo inside the 66 dp circle no mask cuts.
@@ -28,8 +31,12 @@ import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const LOGO_SHARE = 0.75;
-const BACKGROUND = '#0F0F0F';
+const LOGO_SHARE = 0.7;
+/** Android's background; iOS takes the system's own light and dark ones. */
+const BACKGROUND = '#FFFFFF';
+const MARK = '#0F0F0F';
+/** The mark on the system's dark background, as Apple's own icons draw it. */
+const DARK_MARK = 'extended-gray:1.00000,1.00000';
 const LOGO_VIEWBOX = 1024;
 
 /** Adaptive icons: the canvas and the part of it a mask leaves visible. */
@@ -75,31 +82,42 @@ async function logoPaths() {
 /** The logo filling a 1024 canvas; Icon Composer scales the layer. */
 function iconComposerLogo(paths) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${LOGO_VIEWBOX}" height="${LOGO_VIEWBOX}" viewBox="0 0 ${LOGO_VIEWBOX} ${LOGO_VIEWBOX}">
-${paths.map((d) => `  <path fill="#FFFFFF" d="${d}"/>`).join('\n')}
+${paths.map((d) => `  <path fill="${MARK}" d="${d}"/>`).join('\n')}
 </svg>
 `;
 }
 
 function iconComposerDocument() {
   const [r, g, b] = [1, 3, 5].map(
-    (start) => parseInt(BACKGROUND.slice(start, start + 2), 16) / 255,
+    (start) => parseInt(MARK.slice(start, start + 2), 16) / 255,
   );
   const channel = (value) => value.toFixed(5);
   return {
-    fill: {
-      solid: `srgb:${channel(r)},${channel(g)},${channel(b)},1.00000`,
-    },
+    // Apple's own light and dark backgrounds, so dark icons look like the
+    // system's rather than a color of ours.
+    'fill-specializations': [
+      { value: 'system-light' },
+      { appearance: 'dark', value: 'system-dark' },
+    ],
     groups: [
       {
         layers: [
           {
+            'fill-specializations': [
+              {
+                value: {
+                  solid: `srgb:${channel(r)},${channel(g)},${channel(b)},1.00000`,
+                },
+              },
+              { appearance: 'dark', value: { solid: DARK_MARK } },
+            ],
             'image-name': 'logo.svg',
             name: 'logo',
             position: { scale: LOGO_SHARE, 'translation-in-points': [0, 0] },
           },
         ],
         shadow: { kind: 'neutral', opacity: 0.5 },
-        // The mark stays solid white, as everywhere else it appears.
+        // The mark stays solid, as everywhere else it appears.
         translucency: { enabled: false, value: 0.5 },
       },
     ],
@@ -127,7 +145,7 @@ function adaptiveForeground(paths) {
 ${paths
   .map(
     (d) => `        <path
-            android:fillColor="#FFFFFF"
+            android:fillColor="${MARK}"
             android:pathData="${d}" />`,
   )
   .join('\n')}
@@ -160,7 +178,7 @@ function lucidePathData([tag, attrs]) {
   throw new Error(`Lucide <${tag}> has no path form here`);
 }
 
-/** Lucide's strokes in white, `glyph` dp wide and centered on `canvas` dp. */
+/** Lucide's strokes in the mark's color, `glyph` dp wide and centered on `canvas` dp. */
 function glyphGroup(nodes, canvas, glyph) {
   const scale = Number((glyph / LUCIDE_SIZE).toFixed(5));
   const offset = (canvas - glyph) / 2;
@@ -173,7 +191,7 @@ ${nodes
   .map(
     (node) => `        <path
             android:pathData="${lucidePathData(node)}"
-            android:strokeColor="#FFFFFF"
+            android:strokeColor="${MARK}"
             android:strokeWidth="2"
             android:strokeLineCap="round"
             android:strokeLineJoin="round" />`,
@@ -238,7 +256,7 @@ function legacyIcon(paths, size, round) {
   const corner = round ? size / 2 : size * LEGACY_CORNER_SHARE;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
   <rect width="${size}" height="${size}" rx="${corner}" fill="${BACKGROUND}"/>
-  <g transform="translate(${offset} ${offset}) scale(${logo / LOGO_VIEWBOX})" fill="#FFFFFF">
+  <g transform="translate(${offset} ${offset}) scale(${logo / LOGO_VIEWBOX})" fill="${MARK}">
 ${paths.map((d) => `    <path d="${d}"/>`).join('\n')}
   </g>
 </svg>`;

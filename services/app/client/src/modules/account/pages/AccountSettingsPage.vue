@@ -3,7 +3,15 @@ import { markRaw, computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { Home, Contrast, Cog, ListTodo, Shield, UserRound } from '@lucide/vue';
+import {
+  Bell,
+  Home,
+  Contrast,
+  Cog,
+  ListTodo,
+  Shield,
+  UserRound,
+} from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -16,9 +24,11 @@ import AccountSettingsHome from '@/modules/account/components/AccountSettingsHom
 import AccountSettingsGeneral from '@/modules/account/components/AccountSettingsGeneral.vue';
 import AccountSettingsAppearance from '@/modules/account/components/AccountSettingsAppearance.vue';
 import AccountSettingsTasks from '@/modules/account/components/AccountSettingsTasks.vue';
+import AccountSettingsNotifications from '@/modules/account/components/AccountSettingsNotifications.vue';
 import AccountSettingsProfile from '@/modules/account/components/AccountSettingsProfile.vue';
 import AppLegalLinks from '@/shell/components/AppLegalLinks.vue';
 import { languageFollowsDevice } from '@/i18n';
+import { isNativeApp } from '@/api/platform';
 
 const route = useRoute();
 const router = useRouter();
@@ -48,6 +58,16 @@ const navItems = computed<NavListItem[]>(() => [
     label: t('account.settings.appearance.title'),
     icon: markRaw(Contrast),
   },
+  // Only the native apps notify.
+  ...(isNativeApp
+    ? [
+        {
+          id: 'notifications',
+          label: t('account.settings.notifications.title'),
+          icon: markRaw(Bell),
+        },
+      ]
+    : []),
   {
     id: 'home',
     label: t('account.settings.home.title'),
@@ -184,6 +204,10 @@ useHeaderOverlay(() =>
           <AccountSettingsGeneral v-else-if="activeTab === 'general'" />
 
           <AccountSettingsAppearance v-else-if="activeTab === 'appearance'" />
+
+          <AccountSettingsNotifications
+            v-else-if="isNativeApp && activeTab === 'notifications'"
+          />
 
           <AccountSettingsHome v-else-if="activeTab === 'home'" />
 

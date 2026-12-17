@@ -19,6 +19,10 @@ const DEFAULT_PAGE_SETTINGS: PageSettings = {
   schedule: {
     nowMarkerTime: 'remaining',
   },
+  notifications: {
+    scheduleChanges: true,
+    announcements: true,
+  },
 };
 
 /** A page's settings as the member chose them, the defaults filling the rest. */

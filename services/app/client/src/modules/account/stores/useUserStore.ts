@@ -20,10 +20,17 @@ export type { DismissibleNotice };
 
 export type UserData = CurrentUserDto;
 
+/** What the native apps notify about, in every group. */
+export interface NotificationPreferences {
+  scheduleChanges: boolean;
+  announcements: boolean;
+}
+
 /** The settings each page has, every one of them set. */
 export interface PageSettings {
   tasks: TaskPreferences;
   schedule: SchedulePreferences;
+  notifications: NotificationPreferences;
 }
 
 export type SettingsPage = keyof PageSettings;
