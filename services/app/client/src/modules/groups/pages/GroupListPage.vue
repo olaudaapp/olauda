@@ -108,6 +108,8 @@ const { handlers: longPressHandlers } = useLongPress(
             <template #label>{{ group.name }}</template>
 
             <template #desc>{{ roleLabel(group.role) }}</template>
+
+            <BaseContextMenuArea />
           </BaseList>
         </div>
       </div>

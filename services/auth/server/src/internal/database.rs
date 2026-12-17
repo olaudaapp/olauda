@@ -1,6 +1,6 @@
 //! The authorization server's database as the superadmins' database page
 //! shows it: size and growth, connections, the slowest queries and the
-//! backups. The API has its own copy for its database.
+//! latest backup. The API has its own copy for its database.
 
 use crate::{
     error::AppResult,
@@ -10,14 +10,12 @@ use crate::{
 };
 use sqlx::{PgConnection, PgPool};
 
-/// The tables the page lists.
-const TOP_TABLES: i64 = 15;
-/// The queries the page lists.
-const TOP_QUERIES: i64 = 10;
+/// The tables the page lists: the few that decide the size.
+const TOP_TABLES: i64 = 5;
+/// The queries the page lists: the few worth a look.
+const TOP_QUERIES: i64 = 5;
 /// Queries run fewer times than this say little about their speed.
 const MIN_CALLS: i64 = 5;
-/// The backups the page lists: a week of daily ones.
-const RECENT_BACKUPS: i64 = 7;
 
 pub struct DatabaseReader {
     db: PgPool,
@@ -59,13 +57,12 @@ impl DatabaseReader {
         } else {
             None
         };
-        let backups = sqlx::query_as!(
+        let latest_backup = sqlx::query_as!(
             DatabaseBackupDto,
-            "SELECT name, size_bytes, completed_at FROM database_backups
-             ORDER BY completed_at DESC LIMIT $1",
-            RECENT_BACKUPS,
+            "SELECT size_bytes, completed_at FROM database_backups
+             ORDER BY completed_at DESC LIMIT 1",
         )
-        .fetch_all(&mut *conn)
+        .fetch_optional(&mut *conn)
         .await?;
 
         Ok(DatabaseStatsDto {
@@ -81,7 +78,7 @@ impl DatabaseReader {
             cache_hit_ratio: overview.cache_hit_ratio,
             tables,
             slow_queries,
-            backups,
+            latest_backup,
         })
     }
 }
@@ -93,12 +90,9 @@ async fn tables(conn: &mut PgConnection) -> AppResult<Vec<TableStatsDto>> {
         SELECT
             c.relname::text AS "name!",
             pg_total_relation_size(c.oid) AS "total_bytes!",
-            pg_table_size(c.oid) AS "table_bytes!",
-            pg_indexes_size(c.oid) AS "index_bytes!",
             coalesce(s.n_live_tup, 0) AS "live_rows!",
             coalesce(s.n_dead_tup, 0) AS "dead_rows!",
-            pg_total_relation_size(c.oid) - w.total_bytes AS growth_bytes,
-            greatest(s.last_vacuum, s.last_autovacuum) AS last_vacuum_at
+            pg_total_relation_size(c.oid) - w.total_bytes AS growth_bytes
         FROM pg_class c
         JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
         LEFT JOIN pg_stat_user_tables s ON s.relid = c.oid
@@ -120,9 +114,7 @@ async fn slow_queries(conn: &mut PgConnection) -> AppResult<Vec<SlowQueryDto>> {
         SELECT
             left(regexp_replace(query, '\s+', ' ', 'g'), 2000) AS "query!",
             calls AS "calls!",
-            mean_exec_time AS "mean_ms!",
-            total_exec_time AS "total_ms!",
-            rows AS "rows!"
+            mean_exec_time AS "mean_ms!"
         FROM pg_stat_statements
         WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
           AND toplevel

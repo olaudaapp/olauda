@@ -86,6 +86,14 @@
 			<string>doc.badge.arrow.up</string>
 		</dict>
 	</array>
+	<!-- Notifications from a group show its picture, with the app icon as a
+	     badge: the service extension (PushService/NotificationService.swift)
+	     turns them into communication notifications, which need this and
+	     the communication entitlement (App.entitlements). -->
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>INSendMessageIntent</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

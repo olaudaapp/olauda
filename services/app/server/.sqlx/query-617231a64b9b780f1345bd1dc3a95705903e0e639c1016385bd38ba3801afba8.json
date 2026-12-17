@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "WITH published AS (\n                UPDATE system_announcements SET push_pending = false\n                WHERE push_pending AND starts_at <= now()\n                RETURNING id, created_by, starts_at, ends_at\n            ), queued AS (\n                INSERT INTO push_deliveries (session_id, system_id)\n                SELECT d.session_id, s.id FROM published s CROSS JOIN push_devices d\n                JOIN users u ON u.id = d.user_id\n                WHERE s.created_by IS DISTINCT FROM d.user_id\n                  AND wants_push(u.preferences, 'announcements')\n                  AND s.starts_at > now() - interval '1 hour'\n                  AND (s.ends_at IS NULL OR s.ends_at > now())\n                  AND d.renewed_at > now() - interval '30 days'\n            ), claimed AS (\n                UPDATE push_deliveries SET attempts = attempts + 1,\n                    due_at = now() + interval '1 minute' * (1 << LEAST(attempts, 4))\n                WHERE id IN (SELECT id FROM push_deliveries WHERE due_at <= now()\n                             ORDER BY due_at LIMIT 32 FOR UPDATE SKIP LOCKED)\n                RETURNING id, attempts, created_at, tenant_id, announcement_id, lesson_id, week_start\n            )\n            SELECT q.id AS \"id!\", t.session_id AS \"session_id!\", t.registration AS \"registration!\",\n                   t.title AS \"title!\", t.announcement, t.language,\n                   (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS \"eligible!\",\n                   q.tenant_id AS group_id, q.announcement_id, q.week_start,\n                   l.day AS \"lesson_day?\", l.slot AS \"lesson_slot?\", l.duration AS \"lesson_periods?\",\n                   CASE WHEN l.is_dalton THEN 'dalton' ELSE subject.name END AS \"lesson_subject?\",\n                   change.day AS \"change_day?\", change.slot AS \"change_slot?\",\n                   change.duration AS \"change_periods?\",\n                   change.subject AS \"change_subject?\", change.room AS \"change_room?\",\n                   change.cancelled AS \"change_cancelled?\",\n                   now() AT TIME ZONE g.time_zone AS \"group_now?\",\n                   g.schedule_config AS \"schedule_config?\"\n            FROM claimed q JOIN push_targets t ON t.id = q.id\n            LEFT JOIN schedules l ON l.id = q.lesson_id AND l.tenant_id = q.tenant_id\n            LEFT JOIN groups g ON g.id = l.tenant_id\n            LEFT JOIN subjects subject ON subject.id = l.subject_id\n            LEFT JOIN schedule_subs change\n                   ON change.lesson_id = l.id AND change.week_start = q.week_start",
+  "query": "WITH published AS (\n                UPDATE system_announcements SET push_pending = false\n                WHERE push_pending AND starts_at <= now()\n                RETURNING id, created_by, starts_at, ends_at\n            ), queued AS (\n                INSERT INTO push_deliveries (session_id, system_id)\n                SELECT d.session_id, s.id FROM published s CROSS JOIN push_devices d\n                JOIN users u ON u.id = d.user_id\n                WHERE s.created_by IS DISTINCT FROM d.user_id\n                  AND wants_push(u.preferences, 'announcements')\n                  AND s.starts_at > now() - interval '1 hour'\n                  AND (s.ends_at IS NULL OR s.ends_at > now())\n                  AND d.renewed_at > now() - interval '30 days'\n            ), claimed AS (\n                UPDATE push_deliveries SET attempts = attempts + 1,\n                    due_at = now() + interval '1 minute' * (1 << LEAST(attempts, 4))\n                WHERE id IN (SELECT id FROM push_deliveries WHERE due_at <= now()\n                             ORDER BY due_at LIMIT 32 FOR UPDATE SKIP LOCKED)\n                RETURNING id, attempts, created_at, tenant_id, announcement_id, lesson_id, week_start\n            )\n            SELECT q.id AS \"id!\", t.session_id AS \"session_id!\", t.registration AS \"registration!\",\n                   t.title AS \"title!\", t.announcement, t.language,\n                   (t.eligible AND q.attempts <= 5 AND q.created_at > now() - interval '1 hour') AS \"eligible!\",\n                   q.tenant_id AS group_id, avatar.public_id AS \"group_avatar?\",\n                   q.announcement_id, q.week_start,\n                   l.day AS \"lesson_day?\", l.slot AS \"lesson_slot?\", l.duration AS \"lesson_periods?\",\n                   CASE WHEN l.is_dalton THEN 'dalton' ELSE subject.name END AS \"lesson_subject?\",\n                   change.day AS \"change_day?\", change.slot AS \"change_slot?\",\n                   change.duration AS \"change_periods?\",\n                   change.subject AS \"change_subject?\", change.room AS \"change_room?\",\n                   change.cancelled AS \"change_cancelled?\",\n                   now() AT TIME ZONE g.time_zone AS \"group_now?\",\n                   g.schedule_config AS \"schedule_config?\"\n            FROM claimed q JOIN push_targets t ON t.id = q.id\n            LEFT JOIN groups target ON target.id = q.tenant_id\n            LEFT JOIN assets avatar ON avatar.id = target.avatar_id\n            LEFT JOIN schedules l ON l.id = q.lesson_id AND l.tenant_id = q.tenant_id\n            LEFT JOIN groups g ON g.id = l.tenant_id\n            LEFT JOIN subjects subject ON subject.id = l.subject_id\n            LEFT JOIN schedule_subs change\n                   ON change.lesson_id = l.id AND change.week_start = q.week_start",
   "describe": {
     "columns": [
       {
@@ -88,6 +88,17 @@
       },
       {
         "ordinal": 8,
+        "name": "group_avatar?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "assets",
+            "name": "public_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
         "name": "announcement_id",
         "type_info": "Uuid",
         "origin": {
@@ -98,7 +109,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "week_start",
         "type_info": "Date",
         "origin": {
@@ -109,7 +120,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "lesson_day?",
         "type_info": "Int4",
         "origin": {
@@ -120,7 +131,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "lesson_slot?",
         "type_info": "Int4",
         "origin": {
@@ -131,7 +142,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "lesson_periods?",
         "type_info": "Int4",
         "origin": {
@@ -142,13 +153,13 @@
         }
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "lesson_subject?",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "change_day?",
         "type_info": "Text",
         "origin": {
@@ -159,7 +170,7 @@
         }
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "change_slot?",
         "type_info": "Int4",
         "origin": {
@@ -170,7 +181,7 @@
         }
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "change_periods?",
         "type_info": "Int4",
         "origin": {
@@ -181,7 +192,7 @@
         }
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "change_subject?",
         "type_info": "Text",
         "origin": {
@@ -192,7 +203,7 @@
         }
       },
       {
-        "ordinal": 18,
+        "ordinal": 19,
         "name": "change_room?",
         "type_info": "Text",
         "origin": {
@@ -203,7 +214,7 @@
         }
       },
       {
-        "ordinal": 19,
+        "ordinal": 20,
         "name": "change_cancelled?",
         "type_info": "Bool",
         "origin": {
@@ -214,13 +225,13 @@
         }
       },
       {
-        "ordinal": 20,
+        "ordinal": 21,
         "name": "group_now?",
         "type_info": "Timestamp",
         "origin": "Expression"
       },
       {
-        "ordinal": 21,
+        "ordinal": 22,
         "name": "schedule_config?",
         "type_info": "Jsonb",
         "origin": {
@@ -245,6 +256,7 @@
       true,
       true,
       true,
+      true,
       false,
       false,
       false,
@@ -259,5 +271,5 @@
       true
     ]
   },
-  "hash": "d3def1c43aad84e7db1939dd0f0dcfdb1190f3dd686b6ff19b8b76415a80aa0c"
+  "hash": "617231a64b9b780f1345bd1dc3a95705903e0e639c1016385bd38ba3801afba8"
 }

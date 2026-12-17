@@ -3,7 +3,7 @@ use super::dto::{
     SystemAnnouncementStatus,
 };
 use crate::{
-    common::client::ClientInfo,
+    common::{client::ClientInfo, wakeup::Wakeup},
     error::{AppError, AppResult},
     realtime::event::{Notice, PlatformTopic, publish},
     security_log::{SecurityEvent, SecurityEventKind},
@@ -15,11 +15,15 @@ use uuid::Uuid;
 
 pub struct SystemAnnouncementService {
     db: PgPool,
+    notices: Wakeup,
 }
 
 impl SystemAnnouncementService {
     pub fn from_state(s: &AppState) -> Self {
-        Self { db: s.db.clone() }
+        Self {
+            db: s.db.clone(),
+            notices: s.system_announcement_notices.clone(),
+        }
     }
 
     /// The running announcements the user has yet to read, newest first.
@@ -137,6 +141,7 @@ impl SystemAnnouncementService {
         )
         .await?;
         tx.commit().await?;
+        self.notices.wake();
 
         Ok(id)
     }
@@ -194,6 +199,7 @@ impl SystemAnnouncementService {
         )
         .await?;
         tx.commit().await?;
+        self.notices.wake();
 
         Ok(())
     }

@@ -1,6 +1,6 @@
 {
   "name": "olauda-app-client",
-  "version": "2026.1216.9",
+  "version": "2026.1217.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.33.0",

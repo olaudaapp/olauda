@@ -87,6 +87,10 @@ async fn main() -> anyhow::Result<()> {
         state.asset_sweep.clone(),
     );
     assets::conversion::spawn(&state);
+    system_announcements::notices::spawn(
+        state.db.clone(),
+        state.system_announcement_notices.clone(),
+    );
     super_admin::memory_sampler::spawn(state.db.clone());
     state.agent_limits.spawn_pruning();
     state.schedule_import_limits.spawn_pruning();

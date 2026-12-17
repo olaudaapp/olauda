@@ -8137,14 +8137,10 @@
       "DatabaseBackupDto": {
         "type": "object",
         "required": [
-          "name",
           "sizeBytes",
           "completedAt"
         ],
         "properties": {
-          "name": {
-            "type": "string"
-          },
           "sizeBytes": {
             "type": "integer",
             "format": "int64",
@@ -8164,8 +8160,7 @@
           "connections",
           "maxConnections",
           "pool",
-          "tables",
-          "backups"
+          "tables"
         ],
         "properties": {
           "sizeBytes": {
@@ -8218,12 +8213,16 @@
             },
             "description": "The slowest queries on average, slowest first; unset while\n`pg_stat_statements` is not loaded."
           },
-          "backups": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DatabaseBackupDto"
-            },
-            "description": "The latest backups, newest first."
+          "latestBackup": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DatabaseBackupDto",
+                "description": "Unset until the first backup is recorded."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -11777,14 +11776,14 @@
             "items": {
               "$ref": "#/components/schemas/SuspiciousNetworkDto"
             },
-            "description": "The networks with the most failures, most first."
+            "description": "The networks that stand out, most failures first."
           },
           "accounts": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TargetedAccountDto"
             },
-            "description": "The accounts with the most failures, most first."
+            "description": "The accounts that stand out, most failures first."
           }
         }
       },
@@ -11978,9 +11977,7 @@
         "required": [
           "query",
           "calls",
-          "meanMs",
-          "totalMs",
-          "rows"
+          "meanMs"
         ],
         "properties": {
           "query": {
@@ -11993,14 +11990,6 @@
           "meanMs": {
             "type": "number",
             "format": "double"
-          },
-          "totalMs": {
-            "type": "number",
-            "format": "double"
-          },
-          "rows": {
-            "type": "integer",
-            "format": "int64"
           }
         }
       },
@@ -12290,10 +12279,8 @@
         "required": [
           "network",
           "failures",
-          "unknownAccounts",
           "accounts",
           "successes",
-          "lastSeenAt",
           "blocked"
         ],
         "properties": {
@@ -12305,11 +12292,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "unknownAccounts": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Failures for addresses no account has: one network trying many of\nthem is the mark of credential stuffing."
-          },
           "accounts": {
             "type": "integer",
             "format": "int64",
@@ -12319,10 +12301,6 @@
             "type": "integer",
             "format": "int64",
             "description": "Sign-ins that succeeded from it, such as from a school's shared\naddress."
-          },
-          "lastSeenAt": {
-            "type": "string",
-            "format": "date-time"
           },
           "country": {
             "type": [
@@ -12375,8 +12353,6 @@
         "required": [
           "name",
           "totalBytes",
-          "tableBytes",
-          "indexBytes",
           "liveRows",
           "deadRows"
         ],
@@ -12388,14 +12364,6 @@
             "type": "integer",
             "format": "int64",
             "description": "The table with its indexes and TOAST data."
-          },
-          "tableBytes": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "indexBytes": {
-            "type": "integer",
-            "format": "int64"
           },
           "liveRows": {
             "type": "integer",
@@ -12413,13 +12381,6 @@
             ],
             "format": "int64",
             "description": "Over the last seven days; unset until a week is recorded."
-          },
-          "lastVacuumAt": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
           }
         }
       },
@@ -12429,9 +12390,7 @@
         "required": [
           "userId",
           "failures",
-          "addresses",
-          "lockouts",
-          "lastSeenAt"
+          "lockouts"
         ],
         "properties": {
           "userId": {
@@ -12449,18 +12408,9 @@
             "type": "integer",
             "format": "int64"
           },
-          "addresses": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The distinct addresses the failures came from."
-          },
           "lockouts": {
             "type": "integer",
             "format": "int64"
-          },
-          "lastSeenAt": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },

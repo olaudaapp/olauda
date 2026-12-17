@@ -62,6 +62,9 @@ pub enum Delivery {
     PdfPreview,
     /// One page of a PDF, counted from 1, wide enough to read when zoomed in.
     PdfPage(u32),
+    /// A square picture for a notification. Fetched by the system's own
+    /// image decoders, which may not read whatever format `f_auto` picks.
+    NotificationAvatar,
 }
 
 impl Delivery {
@@ -73,6 +76,7 @@ impl Delivery {
             Self::ImagePreview => format!("{BASE},{TILE}"),
             Self::PdfPreview => format!("{BASE},{TILE},pg_1"),
             Self::PdfPage(page) => format!("{BASE},c_limit,dn_200,w_1600,pg_{page}"),
+            Self::NotificationAvatar => format!("f_png,{TILE}"),
         }
     }
 }
