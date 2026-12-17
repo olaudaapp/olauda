@@ -30,6 +30,14 @@ describe('parsePushTarget', () => {
     });
   });
 
+  it("reads the group a conversation's shortcut opens", () => {
+    expect(parsePushTarget({ view: 'group', group: GROUP })).toEqual({
+      view: 'group',
+      group: GROUP,
+    });
+    expect(parsePushTarget({ view: 'group' })).toBeNull();
+  });
+
   it('opens nothing for an unknown view or a missing id', () => {
     expect(parsePushTarget({ view: 'task', group: GROUP })).toBeNull();
     expect(parsePushTarget({ view: 'announcement', group: GROUP })).toBeNull();
@@ -85,5 +93,29 @@ describe('pushTargetRoute', () => {
       name: 'group-home',
       params: { groupId: GROUP },
     });
+  });
+
+  it('opens a group the way switching to it does', () => {
+    const target = { view: 'group', group: GROUP } as const;
+    expect(
+      pushTargetRoute(
+        target,
+        page(
+          'group-schedule',
+          { groupId: GROUP },
+          { navItem: 'group-schedule' },
+        ),
+      ),
+    ).toBeNull();
+    expect(
+      pushTargetRoute(
+        target,
+        page(
+          'group-note',
+          { groupId: OTHER_GROUP, noteId: 'x' },
+          { navItem: 'group-notes' },
+        ),
+      ),
+    ).toEqual({ name: 'group-notes', params: { groupId: GROUP } });
   });
 });

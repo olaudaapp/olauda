@@ -1,4 +1,5 @@
 import Capacitor
+import Intents
 import Security
 import UIKit
 import UserNotifications
@@ -84,6 +85,8 @@ public class EncryptedPushPlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandl
 
     @objc func clear(_ call: CAPPluginCall) {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        // The groups a notification named (NotificationService.fromGroup) leave with the account.
+        INInteraction.deleteAll()
         PushKey.clear()
         call.resolve()
     }
