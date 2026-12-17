@@ -763,9 +763,6 @@
     "confirm_delete": {
       "description_active": "The announcement disappears for every user right away.",
       "description_scheduled": "The announcement isn’t published."
-    },
-    "success": {
-      "save": "Announcement saved."
     }
   },
   "charts": {

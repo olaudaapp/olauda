@@ -763,9 +763,6 @@
     "confirm_delete": {
       "description_active": "L’annonce disparaît immédiatement pour chaque utilisateur.",
       "description_scheduled": "L’annonce n’est pas publiée."
-    },
-    "success": {
-      "save": "Annonce enregistrée."
     }
   },
   "charts": {
