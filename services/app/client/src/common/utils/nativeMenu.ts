@@ -242,10 +242,14 @@ interface MenuPlugin {
     anchor: ScreenRect;
     sections: NativeMenuSection[];
   }): Promise<{ picked?: string }>;
-  /** Gives the system the menu of the item it lifts; resolves once it ended. */
+  /**
+   * Gives the system the menu of the item it lifts, and where the item is, for
+   * the preview above the menu; resolves once the menu ended.
+   */
   answerContextMenu(options: {
     request: string;
     sections: NativeMenuSection[];
+    item: ScreenRect;
   }): Promise<ContextMenuOutcome>;
   /** The hold has no menu the system can show. */
   declineContextMenu(options: { request: string }): Promise<void>;
@@ -379,6 +383,7 @@ async function answerContextMenu(
   const { picked, committed } = await menus.answerContextMenu({
     request: request.id,
     sections,
+    item: screenRect(request.area),
   });
   if (committed && request.area.isConnected) request.area.click();
   return picked;
