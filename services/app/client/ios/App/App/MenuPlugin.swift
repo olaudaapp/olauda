@@ -11,7 +11,9 @@ import WebKit
 /// An item the user holds lifts and shows its menu beneath it, as a context
 /// menu does. WebKit tracks that hold on links, so the item holds an empty
 /// one (BaseContextMenuArea); WebKit asks its UI delegate for the menu, and
-/// the plugin asks the web app, which answers with the item's menu.
+/// the plugin asks the web app, which answers with the item's menu. WebKit
+/// lifts the link's box as a plain rectangle; above the menu the item shows
+/// on the system's rounded platter instead (HeldItemPreview).
 @objc(MenuPlugin)
 public class MenuPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "MenuPlugin"
@@ -103,15 +105,16 @@ public class MenuPlugin: CAPPlugin, CAPBridgedPlugin {
 
     // MARK: Held items
 
-    /// Shows the menu of the item held beneath it. Resolves once the menu
-    /// ended, with the `id` of the action picked, or `committed` when the
-    /// lifted item was tapped to open it.
+    /// Shows the menu of the item held beneath it, and the item above it.
+    /// Resolves once the menu ended, with the `id` of the action picked, or
+    /// `committed` when the lifted item was tapped to open it.
     @objc func answerContextMenu(_ call: CAPPluginCall) {
         guard let request = call.getString("request"),
               let sections = call.getArray("sections") else {
             call.reject("An answer needs a request and sections")
             return
         }
+        let item = call.getObject("item").flatMap(Self.rect)
 
         DispatchQueue.main.async {
             guard let completion = self.pendingHolds.removeValue(forKey: request) else {
@@ -121,8 +124,12 @@ public class MenuPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             let menu = HeldItemMenu(call: call)
             self.heldItemMenu = menu
-            // No preview of its own: the system lifts the item as WebKit draws it.
-            completion(UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
+            // Taken now, as the item looks while held, before the menu opens.
+            var previewProvider: UIContextMenuContentPreviewProvider?
+            if let item, let preview = self.bridge?.webView.flatMap({ HeldItemPreview(of: item, in: $0) }) {
+                previewProvider = { preview }
+            }
+            completion(UIContextMenuConfiguration(identifier: nil, previewProvider: previewProvider) { _ in
                 UIMenu(
                     title: "",
                     children: SystemMenu.elements(of: sections) { [weak menu] id in
@@ -347,5 +354,50 @@ extension HeldItemMenus: WKUIDelegate {
 
     func webView(_ webView: WKWebView, contextMenuDidEndForElement elementInfo: WKContextMenuElementInfo) {
         plugin?.contextMenuEnded()
+    }
+}
+
+/// The held item above its menu: a snapshot of it at its own size, which the
+/// system shows on its rounded platter and scales down where it has less room.
+private final class HeldItemPreview: UIViewController {
+    private let snapshot: UIView
+    private let itemSize: CGSize
+    /// Around the item where the platter is shaped differently from it.
+    private let pageBackground: UIColor?
+
+    init?(of frame: CGRect, in webView: WKWebView) {
+        guard let snapshot = webView.resizableSnapshotView(
+            from: frame,
+            afterScreenUpdates: false,
+            withCapInsets: .zero
+        ) else {
+            return nil
+        }
+        self.snapshot = snapshot
+        itemSize = frame.size
+        pageBackground = webView.backgroundColor
+        super.init(nibName: nil, bundle: nil)
+        preferredContentSize = frame.size
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    override func loadView() {
+        view = UIView()
+        view.backgroundColor = pageBackground
+        snapshot.frame = CGRect(origin: .zero, size: itemSize)
+        view.addSubview(snapshot)
+    }
+
+    /// A resizable snapshot stretches; scaled as a whole, the item keeps its shape.
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let bounds = view.bounds.size
+        let scale = min(bounds.width / itemSize.width, bounds.height / itemSize.height, 1)
+        snapshot.transform = CGAffineTransform(scaleX: scale, y: scale)
+        snapshot.center = CGPoint(x: bounds.width / 2, y: bounds.height / 2)
     }
 }
