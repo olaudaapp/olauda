@@ -357,13 +357,20 @@ extension HeldItemMenus: WKUIDelegate {
     }
 }
 
-/// The held item above its menu: a snapshot of it at its own size, which the
-/// system shows on its rounded platter and scales down where it has less room.
+/// The held item above its menu: a snapshot of it at its own size, scaled
+/// down as a whole where the system has less room. The system rounds its
+/// platter more than the app's cards are, so the platter stays clear and the
+/// item is a card of the app's own rounding inside it, kept clear of the
+/// platter's corners.
 private final class HeldItemPreview: UIViewController {
+    private static let cornerRadius: CGFloat = 16
+    /// Room around the card, so a platter rounded up to about twice as much
+    /// still leaves its corners whole.
+    private static let inset: CGFloat = 6
+
+    private let card = UIView()
     private let snapshot: UIView
     private let itemSize: CGSize
-    /// Around the item where the platter is shaped differently from it.
-    private let pageBackground: UIColor?
 
     init?(of frame: CGRect, in webView: WKWebView) {
         guard let snapshot = webView.resizableSnapshotView(
@@ -375,9 +382,12 @@ private final class HeldItemPreview: UIViewController {
         }
         self.snapshot = snapshot
         itemSize = frame.size
-        pageBackground = webView.backgroundColor
         super.init(nibName: nil, bundle: nil)
-        preferredContentSize = frame.size
+        card.backgroundColor = webView.backgroundColor
+        preferredContentSize = CGSize(
+            width: frame.width + 2 * Self.inset,
+            height: frame.height + 2 * Self.inset
+        )
     }
 
     @available(*, unavailable)
@@ -387,17 +397,24 @@ private final class HeldItemPreview: UIViewController {
 
     override func loadView() {
         view = UIView()
-        view.backgroundColor = pageBackground
+        view.backgroundColor = .clear
+        card.layer.cornerRadius = Self.cornerRadius
+        card.layer.cornerCurve = .continuous
+        card.clipsToBounds = true
         snapshot.frame = CGRect(origin: .zero, size: itemSize)
-        view.addSubview(snapshot)
+        card.addSubview(snapshot)
+        view.addSubview(card)
     }
 
-    /// A resizable snapshot stretches; scaled as a whole, the item keeps its shape.
+    /// A resizable snapshot stretches; scaled as a whole, the item keeps its
+    /// shape, and the card keeps its rounding.
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        let bounds = view.bounds.size
-        let scale = min(bounds.width / itemSize.width, bounds.height / itemSize.height, 1)
+        let room = view.bounds.insetBy(dx: Self.inset, dy: Self.inset)
+        let scale = max(0, min(room.width / itemSize.width, room.height / itemSize.height, 1))
+        card.bounds = CGRect(x: 0, y: 0, width: itemSize.width * scale, height: itemSize.height * scale)
+        card.center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
         snapshot.transform = CGAffineTransform(scaleX: scale, y: scale)
-        snapshot.center = CGPoint(x: bounds.width / 2, y: bounds.height / 2)
+        snapshot.center = CGPoint(x: card.bounds.midX, y: card.bounds.midY)
     }
 }
