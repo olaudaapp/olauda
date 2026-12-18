@@ -586,21 +586,27 @@ export function useRootSearchView(
     ];
   });
 
-  return computed(() => ({
-    title: t('search.palette.title'),
-    placeholder: t('search.palette.placeholder'),
-    resultsTitle: t('search.palette.results'),
-    loading: content.loading.value,
-    sections: [
-      {
-        title: t('search.palette.pages'),
-        items: pages.value.filter(isAvailable),
-      },
-      {
-        title: t('search.palette.actions'),
-        items: actions.value.filter(isAvailable),
-      },
-      { items: searching.value ? content.items.value : [] },
-    ],
-  }));
+  return computed(() => {
+    const pageSection = {
+      title: t('search.palette.pages'),
+      items: pages.value.filter(isAvailable),
+    };
+    const actionSection = {
+      title: t('search.palette.actions'),
+      items: actions.value.filter(isAvailable),
+    };
+
+    return {
+      title: t('search.palette.title'),
+      placeholder: t('search.palette.placeholder'),
+      resultsTitle: t('search.palette.results'),
+      loading: content.loading.value,
+      sections: [
+        ...(launching.value
+          ? [actionSection, pageSection]
+          : [pageSection, actionSection]),
+        { items: searching.value ? content.items.value : [] },
+      ],
+    };
+  });
 }

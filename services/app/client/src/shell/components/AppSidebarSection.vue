@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { Component } from 'vue';
+import { computed, ref, useId, watch, type Component } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
+import { ChevronDown } from '@lucide/vue';
 import AppSidebarButton from './AppSidebarButton.vue';
 
 export interface SidebarSectionPage {
@@ -10,84 +11,75 @@ export interface SidebarSectionPage {
   to: RouteLocationRaw;
 }
 
-defineProps<{
+const props = defineProps<{
   label: string;
-  icon: Component;
-  /** The page the section's own entry opens. */
-  to: RouteLocationRaw;
   pages: SidebarSectionPage[];
   activePageId: string | null;
-  /** Whether the current route lies inside the section, which shows its pages. */
-  open: boolean;
   expanded: boolean;
 }>();
 
-const emit = defineEmits<{
-  (e: 'select', id: string): void;
-}>();
+const listId = useId();
+const hasActivePage = computed(() => props.activePageId !== null);
+const open = ref(hasActivePage.value);
 
-function onPageClick(event: MouseEvent, id: string) {
-  // Modified clicks keep the browser's own handling, such as a new tab.
-  if (
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  ) {
-    return;
-  }
-  event.preventDefault();
-  emit('select', id);
-}
+watch(hasActivePage, (active) => {
+  if (active) open.value = true;
+});
 </script>
 
 <template>
   <div
-    class="group/section relative flex flex-col rounded-[20px] transition-colors duration-(--duration-sidebar-expand) ease-(--ease-sidebar-expand) data-open:bg-surface-highlight motion-reduce:transition-none"
+    class="group/section flex flex-col w-full"
     :data-open="open || undefined"
   >
-    <!-- One marker spans the open section, so its pages read as part of it. -->
-    <span
-      class="pointer-events-none absolute inset-y-0 -left-2.5 w-1 origin-left scale-x-0 rounded-r-full bg-action transition-transform duration-200 group-data-open/section:scale-x-100"
-    ></span>
-
-    <AppSidebarButton
-      :label="label"
-      :icon="icon"
-      :expanded="expanded"
-      :active="open"
-      :page="!open"
-      :to="to"
-    />
+    <BaseTooltip :content="label" placement="right" :disabled="expanded">
+      <button
+        type="button"
+        :aria-expanded="open"
+        :aria-controls="listId"
+        class="group/header relative flex min-h-9 min-w-10 w-full items-center rounded-full px-2.5 py-2 text-on-ghost bg-transparent transition-hover cursor-pointer outline-none touch-target after:min-w-[calc(100%+24px)] press:scale-98"
+        @click="open = !open"
+      >
+        <span
+          class="sidebar-shift min-w-0 flex-1 overflow-hidden text-left"
+          :class="{ 'translate-x-1.5': expanded }"
+        >
+          <span
+            class="sidebar-fade block truncate pr-3 text-sm/5 font-semibold"
+            :class="expanded ? 'opacity-100' : 'opacity-0 blur-xs'"
+          >
+            {{ label }}
+          </span>
+        </span>
+        <span
+          class="sidebar-shift flex w-5 shrink-0 items-center justify-center text-on-ghost-muted transition-hover group-hover/header:text-on-ghost"
+          :class="{ '-translate-x-1.5': expanded }"
+        >
+          <ChevronDown
+            :size="16"
+            aria-hidden="true"
+            class="transition-transform duration-200 ease-out motion-reduce:transition-none"
+            :class="{ '-rotate-90': !open }"
+          />
+        </span>
+      </button>
+    </BaseTooltip>
 
     <!-- Rows of 0fr to 1fr animate the list's height without measuring it. -->
     <div
+      :id="listId"
       class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-(--duration-sidebar-expand) ease-(--ease-sidebar-expand) group-data-open/section:grid-rows-[1fr] group-data-open/section:opacity-100 motion-reduce:transition-none"
       :inert="!open"
     >
       <ul :aria-label="label" class="flex min-h-0 flex-col overflow-hidden">
         <li v-for="page in pages" :key="page.id" class="flex flex-col">
-          <BaseTooltip :content="page.label" placement="right">
-            <RouterLink v-slot="{ href }" :to="page.to" custom>
-              <a
-                :href="href"
-                :aria-current="activePageId === page.id ? 'page' : undefined"
-                class="group relative flex h-9 w-full items-center rounded-full text-on-ghost-muted outline-none transition-hover hover:bg-ghost-hover hover:text-on-ghost aria-[current=page]:bg-ghost-hover aria-[current=page]:text-on-ghost touch-target press:scale-98"
-                @click="onPageClick($event, page.id)"
-              >
-                <span class="flex w-10 shrink-0 justify-center">
-                  <component :is="page.icon" :size="16" />
-                </span>
-                <span
-                  class="sidebar-fade ml-0.5 text-sm/5 whitespace-nowrap group-aria-[current=page]:font-medium"
-                  :class="expanded ? 'opacity-100' : 'opacity-0 blur-xs'"
-                >
-                  {{ page.label }}
-                </span>
-              </a>
-            </RouterLink>
-          </BaseTooltip>
+          <AppSidebarButton
+            :label="page.label"
+            :icon="page.icon"
+            :to="page.to"
+            :expanded="expanded"
+            :active="activePageId === page.id"
+          />
         </li>
       </ul>
     </div>

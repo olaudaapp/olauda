@@ -12,6 +12,7 @@ import {
   CUSTOM_SUBJECT_OPTION,
   useSubjectNamePicker,
 } from '@/modules/groups/composables/useSubjectNamePicker';
+import CourseTypePicker from '@/modules/courses/components/CourseTypePicker.vue';
 import {
   courseLabel,
   subjectLabel,
@@ -24,7 +25,6 @@ import {
   defaultSubjectCategory,
   normalizeSubjectCategory,
   resolveCourseType,
-  SELECTABLE_COURSE_TYPES,
   subjectCategoriesFor,
   usesCourseTypes,
   ZUSATZKURS_CATEGORY,
@@ -159,22 +159,10 @@ const filteredSubjects = computed(() =>
   ]),
 );
 
-function courseTypeLabel(courseType: string): string {
-  const key = `courses.types.${courseType}`;
-  return i18n.te(key) ? t(key) : courseType.toUpperCase();
-}
-
 function courseTypeShortLabel(courseType: string): string {
   const key = `courses.type_abbreviations.${courseType}`;
   return i18n.te(key) ? t(key) : courseType.toUpperCase();
 }
-
-const courseTypeOptions = computed(() =>
-  SELECTABLE_COURSE_TYPES.map((courseType) => ({
-    value: courseType,
-    label: courseTypeLabel(courseType),
-  })),
-);
 
 // A Zusatzkurs subject types its courses itself, and a regular group has no
 // course types at all — only then does the form offer the choice.
@@ -310,16 +298,23 @@ watch(showCreateModal, async (open) => {
 const showCreateCourseModal = ref(false);
 const newCourseName = ref('');
 const newCourseType = ref<CourseType>(DEFAULT_COURSE_TYPE);
+const newCourseInputRef = ref<{ focus: () => void } | null>(null);
 
 const showEditCourseModal = ref(false);
 const editingCourse = ref<AdminCourse | null>(null);
 const editCourseName = ref('');
 const editCourseType = ref<CourseType>(DEFAULT_COURSE_TYPE);
+const editCourseInputRef = ref<{
+  focus: () => void;
+  select: () => void;
+} | null>(null);
 
-function openCreateCourseModal() {
+async function openCreateCourseModal() {
   newCourseName.value = '';
   newCourseType.value = DEFAULT_COURSE_TYPE;
   showCreateCourseModal.value = true;
+  await nextTick();
+  newCourseInputRef.value?.focus();
 }
 
 async function handleCreateCourse() {
@@ -336,7 +331,7 @@ async function handleCreateCourse() {
   }
 }
 
-function openEditCourseModal(course: AdminCourse) {
+async function openEditCourseModal(course: AdminCourse) {
   editingCourse.value = course;
   editCourseName.value = course.name;
   editCourseType.value =
@@ -344,6 +339,9 @@ function openEditCourseModal(course: AdminCourse) {
       ? course.courseType
       : DEFAULT_COURSE_TYPE;
   showEditCourseModal.value = true;
+  await nextTick();
+  editCourseInputRef.value?.focus();
+  editCourseInputRef.value?.select();
 }
 
 const editCourseChanged = computed(
@@ -744,6 +742,7 @@ async function handleDeleteCourse(courseId: string) {
             }}</BaseLabel>
             <BaseInput
               id="new-course-name"
+              ref="newCourseInputRef"
               v-model="newCourseName"
               :maxlength="COURSE_NAME_MAX_LENGTH"
               :placeholder="t('courses.course.name')"
@@ -751,21 +750,11 @@ async function handleDeleteCourse(courseId: string) {
               @keyup.enter="handleCreateCourse"
             />
           </BaseFormGroup>
-          <BaseFormGroup
+          <CourseTypePicker
             v-if="showCourseTypeField"
-            id="new-course-type"
-            class="flex flex-col gap-2"
-          >
-            <BaseLabel for="new-course-type" required>{{
-              t('courses.course.type')
-            }}</BaseLabel>
-            <BaseSelect
-              id="new-course-type"
-              v-model="newCourseType"
-              :disabled="saving"
-              :options="courseTypeOptions"
-            />
-          </BaseFormGroup>
+            v-model="newCourseType"
+            :disabled="saving"
+          />
         </template>
 
         <template #action-text>
@@ -792,6 +781,7 @@ async function handleDeleteCourse(courseId: string) {
             }}</BaseLabel>
             <BaseInput
               id="edit-course-name"
+              ref="editCourseInputRef"
               v-model="editCourseName"
               :maxlength="COURSE_NAME_MAX_LENGTH"
               :placeholder="t('courses.course.name')"
@@ -799,21 +789,11 @@ async function handleDeleteCourse(courseId: string) {
               @keyup.enter="handleEditCourse"
             />
           </BaseFormGroup>
-          <BaseFormGroup
+          <CourseTypePicker
             v-if="showCourseTypeField"
-            id="edit-course-type"
-            class="flex flex-col gap-2"
-          >
-            <BaseLabel for="edit-course-type" required>{{
-              t('courses.course.type')
-            }}</BaseLabel>
-            <BaseSelect
-              id="edit-course-type"
-              v-model="editCourseType"
-              :disabled="saving"
-              :options="courseTypeOptions"
-            />
-          </BaseFormGroup>
+            v-model="editCourseType"
+            :disabled="saving"
+          />
         </template>
 
         <template #action-text>

@@ -21,7 +21,8 @@ defineEmits<{
       :key="section.title"
       role="group"
       :aria-label="section.title"
-      class="launcher-group flex flex-auto items-start"
+      class="launcher-group flex basis-0 items-start"
+      :style="{ flexGrow: section.items.length }"
     >
       <div
         v-for="item in section.items"
