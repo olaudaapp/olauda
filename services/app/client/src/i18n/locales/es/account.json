@@ -28,6 +28,21 @@
     "appearance": {
       "title": "Apariencia"
     },
+    "notifications": {
+      "title": "Notificaciones",
+      "schedule_changes": {
+        "label": "Cambios de horario",
+        "description": "Te avisa cuando una clase de tus cursos se cancela, se mueve o cambia."
+      },
+      "announcements": {
+        "label": "Anuncios",
+        "description": "Te avisa de los nuevos anuncios de tus grupos y de Olauda."
+      },
+      "groups": {
+        "title": "Grupos",
+        "description": "Un grupo que desactivas no te envía notificaciones."
+      }
+    },
     "home": {
       "title": "Inicio",
       "suggestions": {

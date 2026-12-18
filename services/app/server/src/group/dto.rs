@@ -57,6 +57,8 @@ pub struct GroupSummaryDto {
     pub banned: bool,
     /// The caller may read the group but not change anything in it.
     pub muted: bool,
+    /// Whether the caller gets this group's notifications in the native apps.
+    pub notifications: bool,
 }
 
 /// Where the caller stands with picking their courses in a group.

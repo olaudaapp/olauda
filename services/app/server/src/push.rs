@@ -190,7 +190,11 @@ async fn enqueue(
         r#"INSERT INTO push_deliveries (session_id, tenant_id, announcement_id, courses, lesson_id, week_start)
            SELECT d.session_id, m.tenant_id, $3, $4, $5, $6
            FROM user_roles m JOIN push_devices d ON d.user_id = m.user_id
+           JOIN users u ON u.id = m.user_id
            WHERE m.tenant_id = $1 AND m.user_id <> $2 AND receives_push(m, $4)
+             AND m.notifications
+             AND wants_push(u.preferences, CASE WHEN $3::uuid IS NULL THEN 'scheduleChanges'
+                                                ELSE 'announcements' END)
              AND d.renewed_at > now() - interval '30 days'"#,
         group,
         actor,

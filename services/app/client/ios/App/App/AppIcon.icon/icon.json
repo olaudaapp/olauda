@@ -1,15 +1,44 @@
 {
-  "fill": {
-    "solid": "srgb:0.05882,0.05882,0.05882,1.00000"
-  },
+  "fill-specializations": [
+    {
+      "value": "system-light"
+    },
+    {
+      "appearance": "dark",
+      "value": "system-dark"
+    },
+    {
+      "appearance": "tinted",
+      "value": "system-dark"
+    }
+  ],
   "groups": [
     {
       "layers": [
         {
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.05882,0.05882,0.05882,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-gray:1.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "extended-gray:1.00000,1.00000"
+              }
+            }
+          ],
           "image-name": "logo.svg",
           "name": "logo",
           "position": {
-            "scale": 0.75,
+            "scale": 0.7,
             "translation-in-points": [
               0,
               0
