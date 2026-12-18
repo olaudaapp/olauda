@@ -1221,7 +1221,7 @@ impl ItemsService {
             });
         }
 
-        // Only cache misses call `gemini-4-hydrogen`; superadmins are exempt.
+        // Only cache misses call `gemini-helium`; superadmins are exempt.
         if !is_superadmin && let Err(retry_after) = self.solution_limits.check(user_id, client_ip) {
             return Err(AppError::RateLimited { retry_after });
         }

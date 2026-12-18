@@ -1,5 +1,5 @@
 //! Streams a shared solution for a solvable assignment using
-//! `gemini-4-hydrogen`, combining the task text and all readable attachments,
+//! `gemini-helium`, combining the task text and all readable attachments,
 //! at the length the member chose.
 
 use super::solvable::{TaskContext, format_task_text};
@@ -111,7 +111,7 @@ Formatting:
 - Use headings sparingly only when separating sections genuinely helps, and ONLY use level-3 headings (### Heading). Never use #, ##, ####, or horizontal rules.
 - Only use a Markdown pipe table when the task genuinely calls for tabular data.";
 
-/// Opens a live text-delta stream from `gemini-4-hydrogen` (with automatic
+/// Opens a live text-delta stream from `gemini-helium` (with automatic
 /// `gemini-3.8-flash` fallback on `503`/`429`) for `ctx`, written at `length`.
 pub async fn open_stream(
     gemini: &Gemini,

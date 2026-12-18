@@ -1,4 +1,4 @@
-//! Drafts a new note from the files a member uploaded for it: `gemini-4-hydrogen`
+//! Drafts a new note from the files a member uploaded for it: `gemini-helium`
 //! reads the board photos, worksheets or slides and fills in how the note is
 //! filed (title, subject, topic), which the member checks before creating the
 //! note. It writes no text of its own: the files are the note.
@@ -15,7 +15,7 @@ use crate::{
     },
     common::{
         cloudinary::{Cloudinary, ResourceType},
-        gemini::{Gemini, GeminiError, HYDROGEN_MODEL, InputContent},
+        gemini::{Gemini, GeminiError, HELIUM_MODEL, InputContent},
     },
     error::{AppError, AppResult, ErrorCode},
     items::solvable::{TaskAttachment, load_indexed_media_blocks},
@@ -117,7 +117,7 @@ impl NoteDrafts {
         let raw: RawNoteDraft = self
             .gemini
             .interact_json(
-                HYDROGEN_MODEL,
+                HELIUM_MODEL,
                 input,
                 Some(SYSTEM_INSTRUCTION),
                 Some("low"),

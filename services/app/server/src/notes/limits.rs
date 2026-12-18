@@ -1,4 +1,4 @@
-//! Rate limits for drafting notes from uploaded files (`gemini-4-hydrogen`).
+//! Rate limits for drafting notes from uploaded files (`gemini-helium`).
 //!
 //! Every draft is a paid generation that nothing caches, so non-superadmins
 //! get enough for a busy school day of notes, while scripts cannot burn the

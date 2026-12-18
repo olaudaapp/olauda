@@ -1,4 +1,4 @@
-//! Lenient rate limits for AI assignment solution generation (`gemini-4-hydrogen`).
+//! Lenient rate limits for AI assignment solution generation (`gemini-helium`).
 //!
 //! Solutions are shared across a group, so classmates mostly read from the
 //! database cache without hitting Gemini. These limits only apply on cache
