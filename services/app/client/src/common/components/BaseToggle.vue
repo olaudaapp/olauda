@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { clientPlatform } from '@/api/platform';
 import { haptic } from '@/common/utils/haptics';
+
+/**
+ * The iOS app shows the system's own switch, which WebKit draws for a
+ * checkbox with the `switch` attribute (iOS 17.4 and later), animates and
+ * gives its haptic itself. Older versions and every other platform keep the
+ * app's own.
+ */
+const systemSwitch =
+  clientPlatform === 'ios' && 'switch' in HTMLInputElement.prototype;
 
 const model = defineModel<boolean>({ default: false });
 
@@ -54,7 +64,23 @@ const dotClasses = computed(() => {
 
 <template>
   <div class="inline-flex items-center gap-3">
-    <span v-if="decorative" aria-hidden="true" :class="buttonClasses">
+    <!-- A row that is itself the switch keeps the clicks and tells assistive
+         technology the state; this one only shows it. -->
+    <input
+      v-if="systemSwitch"
+      :id="decorative ? undefined : id"
+      v-bind="{ switch: '' }"
+      type="checkbox"
+      :checked="model"
+      :disabled="disabled"
+      :tabindex="decorative ? -1 : undefined"
+      :aria-hidden="decorative ? 'true' : undefined"
+      class="scheme-light [.dark_&]:scheme-dark"
+      :class="decorative ? 'pointer-events-none' : 'cursor-pointer'"
+      @change="model = ($event.target as HTMLInputElement).checked"
+    />
+
+    <span v-else-if="decorative" aria-hidden="true" :class="buttonClasses">
       <span :class="dotWrapperClasses">
         <span :class="hoverClasses"></span>
         <span :class="dotClasses"></span>
