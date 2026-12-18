@@ -1,5 +1,5 @@
 //! Client for Google's Gemini API (`gemini-decision-2` via the Decisions API
-//! and `gemini-4-hydrogen` / `gemini-4-neon` via the Interactions API).
+//! and `gemini-helium` / `gemini-4-neon` via the Interactions API).
 //!
 //! The classifier and text generation each have a key of their own:
 //! `GEMINI_API_KEY` (free tier) for the classifier, `GEMINI_GENERATION_API_KEY`
@@ -17,10 +17,10 @@ use std::{
 };
 
 pub const DECISION_MODEL: &str = "gemini-decision-2";
-pub const HYDROGEN_MODEL: &str = "gemini-4-hydrogen";
+pub const HELIUM_MODEL: &str = "gemini-helium";
 pub const NEON_MODEL: &str = "gemini-4-neon";
-/// Used only when `gemini-4-hydrogen` returns persistent 503 high-demand errors.
-const HYDROGEN_FALLBACK_MODEL: &str = "gemini-3.8-flash";
+/// Used only when `gemini-helium` returns persistent 503 high-demand errors.
+const HELIUM_FALLBACK_MODEL: &str = "gemini-3.8-flash";
 
 const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com";
 const INTERACTIONS_API_REVISION: &str = "2026-05-20";
@@ -155,9 +155,9 @@ impl Gemini {
         schema: serde_json::Value,
     ) -> Result<T, GeminiError> {
         let models: &[&'static str] = if model == NEON_MODEL {
-            &[NEON_MODEL, HYDROGEN_MODEL]
+            &[NEON_MODEL, HELIUM_MODEL]
         } else {
-            &[model, HYDROGEN_FALLBACK_MODEL]
+            &[model, HELIUM_FALLBACK_MODEL]
         };
         let text = self
             .run_interaction(
@@ -175,7 +175,7 @@ impl Gemini {
         Ok(serde_json::from_str(&text)?)
     }
 
-    /// Runs a stateless `gemini-4-hydrogen` interaction returning a channel of
+    /// Runs a stateless `gemini-helium` interaction returning a channel of
     /// incremental text deltas (`POST /v1beta/interactions?alt=sse`, `stream: true`).
     /// Falls back to `gemini-3.8-flash` on persistent `503` or `429` responses.
     pub async fn interact_text_stream(
@@ -196,7 +196,7 @@ impl Gemini {
         let mut last_status = StatusCode::SERVICE_UNAVAILABLE;
         let mut last_body = String::new();
 
-        for model in [HYDROGEN_MODEL, HYDROGEN_FALLBACK_MODEL] {
+        for model in [HELIUM_MODEL, HELIUM_FALLBACK_MODEL] {
             let payload = CreateInteractionRequest {
                 model,
                 input: &input,
@@ -207,7 +207,7 @@ impl Gemini {
                 response_format: None,
             };
 
-            let max_attempts = if model == HYDROGEN_MODEL {
+            let max_attempts = if model == HELIUM_MODEL {
                 INTERACTION_MAX_ATTEMPTS
             } else {
                 2
@@ -245,9 +245,9 @@ impl Gemini {
                         tokio::time::sleep(INTERACTION_RETRY_DELAY * attempt as u32).await;
                         continue;
                     }
-                    if model == HYDROGEN_MODEL {
+                    if model == HELIUM_MODEL {
                         tracing::warn!(
-                            "gemini-4-hydrogen stream returned {status}; falling back to {HYDROGEN_FALLBACK_MODEL}"
+                            "gemini-helium stream returned {status}; falling back to {HELIUM_FALLBACK_MODEL}"
                         );
                     }
                     break;
