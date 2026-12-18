@@ -10,7 +10,6 @@ import {
   NotebookText,
   Settings,
   Search,
-  Star,
 } from '@lucide/vue';
 import AccountMenu from '@/modules/account/components/AccountMenu.vue';
 import GroupCreateMenu from '@/modules/groups/components/GroupCreateMenu.vue';
@@ -19,7 +18,6 @@ import { useSidebarStore } from '@/shell/stores/useSidebarStore';
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { useLogout } from '@/modules/auth/composables/useLogout';
-import { useRoute } from 'vue-router';
 import AppSidebarButton from './AppSidebarButton.vue';
 import AppSidebarSection, {
   type SidebarSectionPage,
@@ -35,19 +33,13 @@ const userStore = useUserStore();
 const { user, isSuperadmin } = storeToRefs(userStore);
 
 const { contextGroupId } = useGroups();
-const route = useRoute();
 
 const sidebarStore = useSidebarStore();
 const { expanded: isExpanded } = storeToRefs(sidebarStore);
 const searchModal = useSearchModal();
 const { groupPageRoute } = useGroupAction();
-const {
-  navItems: adminNavItems,
-  activeTab: activeAdminTab,
-  selectTab: selectAdminTab,
-} = useAdminNav();
+const { navItems: adminNavItems, activeTab: activeAdminTab } = useAdminNav();
 
-const isInAdminArea = computed(() => route.meta.navItem === 'super-admin');
 const adminPages = computed<SidebarSectionPage[]>(() =>
   adminNavItems.value.map(({ id, label, icon, name }) => ({
     id,
@@ -68,7 +60,6 @@ function toggleExpanded() {
     :class="isExpanded ? 'w-64' : 'w-[61px]'"
     :data-expanded="isExpanded || undefined"
   >
-    <!-- Widened to the sidebar's edges so the active markers aren't clipped. -->
     <div
       class="flex flex-col gap-4 flex-1 min-h-0 -mx-2.5 px-2.5 overflow-y-auto overflow-x-hidden scrollbar-hide"
     >
@@ -153,19 +144,15 @@ function toggleExpanded() {
           :icon="UsersRound"
           :to="{ name: 'groups' }"
         />
-
-        <AppSidebarSection
-          v-if="isSuperadmin"
-          :label="t('admin.title')"
-          :icon="Star"
-          :pages="adminPages"
-          :active-page-id="activeAdminTab"
-          :open="isInAdminArea"
-          :expanded="isExpanded"
-          :to="{ name: 'super-admin' }"
-          @select="selectAdminTab"
-        />
       </div>
+
+      <AppSidebarSection
+        v-if="isSuperadmin"
+        :label="t('admin.title')"
+        :pages="adminPages"
+        :active-page-id="activeAdminTab"
+        :expanded="isExpanded"
+      />
     </div>
 
     <AccountMenu
