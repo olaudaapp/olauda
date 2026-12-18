@@ -12,6 +12,30 @@ import { haptic } from '@/common/utils/haptics';
 const systemSwitch =
   clientPlatform === 'ios' && 'switch' in HTMLInputElement.prototype;
 
+/**
+ * WebKit draws iOS 26's switch in a 71 × 31 box by default, larger than
+ * UIKit's 64 × 28 (WebKit's own `idealSwitchSize`), so it gets UIKit's size.
+ * The switch of earlier versions already has UIKit's size, 51 × 31. The
+ * user agent names no version past 18, so the default box tells them apart.
+ */
+const LIQUID_GLASS_SWITCH_MIN_WIDTH = 60;
+let systemSwitchSize: string | undefined;
+
+function systemSwitchSizeClass(): string {
+  if (systemSwitchSize !== undefined) return systemSwitchSize;
+  const probe = document.createElement('input');
+  probe.type = 'checkbox';
+  probe.setAttribute('switch', '');
+  probe.style.position = 'absolute';
+  probe.style.visibility = 'hidden';
+  document.body.append(probe);
+  const liquidGlass =
+    probe.getBoundingClientRect().width > LIQUID_GLASS_SWITCH_MIN_WIDTH;
+  probe.remove();
+  systemSwitchSize = liquidGlass ? 'w-[64px] h-[28px]' : '';
+  return systemSwitchSize;
+}
+
 const model = defineModel<boolean>({ default: false });
 
 const props = withDefaults(
@@ -76,7 +100,10 @@ const dotClasses = computed(() => {
       :tabindex="decorative ? -1 : undefined"
       :aria-hidden="decorative ? 'true' : undefined"
       class="scheme-light [.dark_&]:scheme-dark"
-      :class="decorative ? 'pointer-events-none' : 'cursor-pointer'"
+      :class="[
+        systemSwitchSizeClass(),
+        decorative ? 'pointer-events-none' : 'cursor-pointer',
+      ]"
       @change="model = ($event.target as HTMLInputElement).checked"
     />
 
