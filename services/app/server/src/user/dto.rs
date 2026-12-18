@@ -21,6 +21,13 @@ pub struct UpdatePersonalizationDto {
     pub personalized: bool,
 }
 
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateGroupNotificationsDto {
+    /// Whether the member gets this group's notifications at all.
+    pub notifications: bool,
+}
+
 /// A course the user takes, with the subject it belongs to.
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -118,6 +125,20 @@ pub struct UpdatePreferencesDto {
     pub home: Option<HomePreferencesDto>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ai_processing: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notifications: Option<NotificationPreferencesDto>,
+}
+
+/// What the native apps notify about, in every group. Absent means on. The
+/// push queries read the stored names (`wants_push`), so they must not change.
+#[derive(Debug, Default, Deserialize, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct NotificationPreferencesDto {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub schedule_changes: Option<bool>,
+    /// The group's announcements and Olauda's own.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub announcements: Option<bool>,
 }
 
 /// When checked tasks leave the list for the archive. The task list query
@@ -180,6 +201,7 @@ pub struct PreferencesDto {
     pub tasks: TaskPreferencesDto,
     pub schedule: SchedulePreferencesDto,
     pub home: HomePreferencesDto,
+    pub notifications: NotificationPreferencesDto,
     pub dismissed_notices: Vec<DismissibleNotice>,
     /// Whether Google Gemini may process what the user adds to a group:
     /// absent until they decide. Without it, uploads and the features Gemini
@@ -226,6 +248,15 @@ mod tests {
         ] {
             assert_eq!(serde_json::to_value(setting).unwrap(), stored);
         }
+    }
+
+    #[test]
+    fn notification_settings_keep_the_names_the_push_queries_read() {
+        let changed = serde_json::json!({
+            "notifications": { "scheduleChanges": false, "announcements": true }
+        });
+        let dto: UpdatePreferencesDto = serde_json::from_value(changed.clone()).unwrap();
+        assert_eq!(serde_json::to_value(dto).unwrap(), changed);
     }
 
     #[test]

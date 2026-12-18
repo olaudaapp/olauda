@@ -28,6 +28,21 @@
     "appearance": {
       "title": "Görünüm"
     },
+    "notifications": {
+      "title": "Bildirimler",
+      "schedule_changes": {
+        "label": "Program değişiklikleri",
+        "description": "Kurslarındaki bir ders saati iptal edildiğinde, taşındığında veya değiştiğinde sana haber verir."
+      },
+      "announcements": {
+        "label": "Duyurular",
+        "description": "Gruplarındaki ve Olauda’dan gelen yeni duyuruları sana haber verir."
+      },
+      "groups": {
+        "title": "Gruplar",
+        "description": "Kapattığın bir grup sana bildirim göndermez."
+      }
+    },
     "home": {
       "title": "Ana sayfa",
       "suggestions": {

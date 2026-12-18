@@ -28,6 +28,21 @@
     "appearance": {
       "title": "Appearance"
     },
+    "notifications": {
+      "title": "Notifications",
+      "schedule_changes": {
+        "label": "Schedule Changes",
+        "description": "Notifies you when a lesson in your courses is canceled, moved, or changed."
+      },
+      "announcements": {
+        "label": "Announcements",
+        "description": "Notifies you about new announcements in your groups and from Olauda."
+      },
+      "groups": {
+        "title": "Groups",
+        "description": "A group you turn off sends you no notifications."
+      }
+    },
     "home": {
       "title": "Home",
       "suggestions": {

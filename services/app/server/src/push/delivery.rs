@@ -227,7 +227,9 @@ impl Worker {
             ), queued AS (
                 INSERT INTO push_deliveries (session_id, system_id)
                 SELECT d.session_id, s.id FROM published s CROSS JOIN push_devices d
+                JOIN users u ON u.id = d.user_id
                 WHERE s.created_by IS DISTINCT FROM d.user_id
+                  AND wants_push(u.preferences, 'announcements')
                   AND s.starts_at > now() - interval '1 hour'
                   AND (s.ends_at IS NULL OR s.ends_at > now())
                   AND d.renewed_at > now() - interval '30 days'

@@ -167,6 +167,11 @@ export function useGroups() {
     updateGroup(groupId, { personalized });
   }
 
+  /** Mirrors whether the member gets this group's notifications. */
+  function setNotifications(groupId: string, notifications: boolean): void {
+    updateGroup(groupId, { notifications });
+  }
+
   /** Called once a navigation is confirmed, with the group its URL names. */
   function showGroup(groupId: string | null): void {
     if (groupId === activeGroupId.value) return;
@@ -245,6 +250,7 @@ export function useGroups() {
     showGroup,
     setCourseSetup,
     setPersonalized,
+    setNotifications,
     createGroup,
     checkPermission,
   };

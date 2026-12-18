@@ -36,6 +36,26 @@ pub async fn update_personalization(
     Ok(StatusCode::NO_CONTENT)
 }
 
+/// Turns this group's notifications on or off for the caller.
+#[utoipa::path(
+    patch,
+    path = "/me/notifications",
+    tag = "user",
+    request_body = UpdateGroupNotificationsDto,
+    responses((status = 204)),
+)]
+pub async fn update_group_notifications(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Json(dto): Json<UpdateGroupNotificationsDto>,
+) -> AppResult<StatusCode> {
+    UserService::from_state(&s)
+        .update_group_notifications(tc.user.user_id, tc.tenant_id, dto.notifications)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
 /// Saves the named settings and keeps the others.
 #[utoipa::path(
     patch,
