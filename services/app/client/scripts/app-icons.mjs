@@ -14,7 +14,8 @@
  *                                       drawn from the app's own Lucide icons
  *
  * The mark is dark on white. Only iOS turns it around, when the person has
- * chosen dark icons: the system draws its own dark background then.
+ * chosen dark, clear or tinted icons: the system draws its own background
+ * then.
  *
  * The logo fills LOGO_SHARE of what the system shows of the icon: the whole
  * canvas on iOS, the 72 of an adaptive icon's 108 dp that a launcher's mask
@@ -94,10 +95,13 @@ function iconComposerDocument() {
   const channel = (value) => value.toFixed(5);
   return {
     // Apple's own light and dark backgrounds, so dark icons look like the
-    // system's rather than a color of ours.
+    // system's rather than a color of ours. Clear and tinted icons are drawn
+    // from the tinted appearance, which keeps what is light and lets through
+    // what is dark: there the mark is light on dark, as in the dark icon.
     'fill-specializations': [
       { value: 'system-light' },
       { appearance: 'dark', value: 'system-dark' },
+      { appearance: 'tinted', value: 'system-dark' },
     ],
     groups: [
       {
@@ -110,6 +114,7 @@ function iconComposerDocument() {
                 },
               },
               { appearance: 'dark', value: { solid: DARK_MARK } },
+              { appearance: 'tinted', value: { solid: DARK_MARK } },
             ],
             'image-name': 'logo.svg',
             name: 'logo',
