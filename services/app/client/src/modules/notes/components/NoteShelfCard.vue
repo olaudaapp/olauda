@@ -30,7 +30,7 @@ const course = computed(() => (props.shelf.courseType ? null : subtitle.value));
   <RouterLink
     :to="noteShelfRoute(groupId, shelf.key)"
     class="relative flex flex-col justify-between rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost transition-hover duration-(--duration-hover) ease-(--ease-hover) hover-overlay press:scale-98"
-    :class="studyExam ? 'col-span-full gap-2' : 'gap-1'"
+    :class="studyExam ? 'col-span-full gap-2' : ''"
   >
     <div class="min-w-0">
       <div class="flex items-baseline gap-1.5 text-lg/6">
