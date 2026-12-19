@@ -50,12 +50,7 @@
         "description": "Setting up subjects, times, and lessons from the image."
       },
       "summary": {
-        "title": "Schedule Ready",
-        "description": "You can add more subjects or edit the schedule anytime in the group settings.",
-        "lessons_count": "{count} lesson | {count} lessons",
-        "subjects_count": "{count} subject | {count} subjects",
-        "periods_count": "{count} period | {count} periods",
-        "breaks_count": "{count} break | {count} breaks"
+        "title": "Schedule Ready"
       },
       "actions": {
         "edit_subjects": "Edit Subjects",

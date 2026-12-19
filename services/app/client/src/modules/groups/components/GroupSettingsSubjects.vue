@@ -571,7 +571,7 @@ async function handleDeleteCourse(courseId: string) {
     <div v-else class="flex flex-col gap-8">
       <div>
         <BasePageHeader>{{ t('courses.subject.appearance') }}</BasePageHeader>
-        <BaseFormContent class="max-w-120">
+        <BaseFormContent v-if="canEditSubjects" class="max-w-120">
           <BaseFormGroup id="subject-name">
             <BaseLabel for="subject-name">{{
               t('courses.subject.name')
@@ -580,7 +580,7 @@ async function handleDeleteCourse(courseId: string) {
               id="subject-name"
               v-model="subjectNamePicker.selection.value"
               class="w-full"
-              :disabled="saving || !canEditSubjects"
+              :disabled="saving"
               :options="subjectNamePicker.options.value"
             />
           </BaseFormGroup>
@@ -596,7 +596,7 @@ async function handleDeleteCourse(courseId: string) {
               v-model="subjectNamePicker.customName.value"
               class="w-full"
               :maxlength="SUBJECT_NAME_MAX_LENGTH"
-              :disabled="saving || !canEditSubjects"
+              :disabled="saving"
               @keyup.enter="handleSave"
             />
           </BaseFormGroup>
@@ -609,7 +609,7 @@ async function handleDeleteCourse(courseId: string) {
               id="subject-category"
               :model-value="subjectCategoryInput"
               class="w-full"
-              :disabled="saving || !canEditSubjects"
+              :disabled="saving"
               :options="categoryOptions"
               @update:model-value="
                 (value) => (subjectCategoryInput = toCategory(value))
@@ -635,12 +635,12 @@ async function handleDeleteCourse(courseId: string) {
               <BaseToggle
                 id="subject-dalton"
                 v-model="subjectIsDaltonInput"
-                :disabled="saving || !canEditSubjects"
+                :disabled="saving"
               />
             </div>
           </BaseFormGroup>
 
-          <BaseRow v-if="canEditSubjects" stack-on-mobile justify="end">
+          <BaseRow stack-on-mobile justify="end">
             <BaseButton
               form
               variant="ghost"
@@ -663,6 +663,32 @@ async function handleDeleteCourse(courseId: string) {
             </BaseButton>
           </BaseRow>
         </BaseFormContent>
+        <dl v-else class="flex flex-col gap-4 max-w-120 m-0">
+          <div class="min-w-0">
+            <dt class="text-sm text-on-ghost-muted">
+              {{ t('courses.subject.name') }}
+            </dt>
+            <dd class="m-0 text-base text-on-ghost font-medium">
+              {{ subjectLabel(subject.name, t, translationExists) }}
+            </dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="text-sm text-on-ghost-muted">
+              {{ t('courses.subject.category') }}
+            </dt>
+            <dd class="m-0 text-base text-on-ghost font-medium">
+              {{ categoryLabel(storedCategory) }}
+            </dd>
+          </div>
+          <div v-if="activeGroupDaltonEnabled" class="min-w-0">
+            <dt class="text-sm text-on-ghost-muted">
+              {{ t('courses.subject.dalton') }}
+            </dt>
+            <dd class="m-0 text-base text-on-ghost font-medium">
+              {{ subject.isDalton ? t('common.yes') : t('common.no') }}
+            </dd>
+          </div>
+        </dl>
       </div>
 
       <!-- Courses list section for elective/extra subjects -->

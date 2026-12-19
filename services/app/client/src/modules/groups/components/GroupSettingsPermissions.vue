@@ -189,7 +189,8 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
             :model-value="permissions[key]"
             :options="roleOptions(lowestRole)"
             :title="t(`groups.permissions.items.${key}.label`)"
-            :disabled="!canManage || saving"
+            :readonly="!canManage"
+            :disabled="saving"
             @update:model-value="savePermission(key, $event as PermissionRole)"
           >
             <template #label>

@@ -46,7 +46,7 @@ const props = withDefaults(
     clickableDays?: boolean;
     bleedClass?: string;
     bottomBleedClass?: string;
-    /** Keeps a phone's day picker and day heading on screen as it scrolls. */
+    /** Keeps the day headings or phone picker visible while the schedule scrolls. */
     stickyHeader?: boolean;
     /**
      * The schedule has no lessons at all: hides period slots and renders the
@@ -143,6 +143,7 @@ function onDayClick(day: number, event: MouseEvent) {
         :key="page"
         :class="{
           'sticky top-(--schedule-sticky-top) z-(--z-docked)': stickyHeader,
+          'bg-canvas': stickyHeader && !isScrolled,
         }"
         :grid-column="2"
         standalone
@@ -178,15 +179,25 @@ function onDayClick(day: number, event: MouseEvent) {
   </ScheduleDayTrack>
 
   <div v-else class="flex min-w-0 flex-1 flex-col">
-    <BaseTableWrapper :class="{ 'flex-1': !empty }">
+    <!-- A horizontal scroller would trap sticky headings. A pinned week
+         switches to a single day before its columns stop fitting. -->
+    <BaseTableWrapper
+      :class="{ 'flex-1': !empty, 'overflow-visible!': stickyHeader }"
+    >
       <div class="min-w-fit" :class="{ 'min-h-full': !empty }">
         <div
           class="grid grid-cols-[2.5rem_repeat(5,minmax(9rem,1fr))] gap-2 items-stretch w-full"
           :style="empty ? undefined : layout.gridStyle"
         >
           <ScheduleStartTimeColumn v-if="!empty" :rows="layout.rows" />
+          <div
+            v-if="stickyHeader"
+            aria-hidden="true"
+            class="sticky top-(--header-height) z-3 col-span-full row-start-1 bg-canvas"
+          />
           <template v-for="(day, dayIndex) in days" :key="day">
             <ScheduleDayHeader
+              :class="{ 'sticky top-(--header-height) z-3': stickyHeader }"
               :grid-column="dayIndex + 2"
               :label="formatDayName(day)"
               :is-clickable="clickableDays"

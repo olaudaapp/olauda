@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { CalendarDays } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { groupScheduleSettingsRoute } from '@/modules/groups/utils/routes';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -14,10 +15,7 @@ const { checkPermission } = useGroups();
 const canEditSchedule = computed(() => checkPermission('edit_schedule'));
 
 function openScheduleSetup() {
-  void router.push({
-    name: 'group-admin',
-    params: { groupId, tab: 'schedule' },
-  });
+  void router.push(groupScheduleSettingsRoute(groupId, 'lessons'));
 }
 </script>
 

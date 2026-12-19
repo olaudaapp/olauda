@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Trash2 } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupScheduleChanges } from '@/modules/groups/composables/useGroupScheduleChanges';
+import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
 import { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
 import type { ScheduleSubstitution } from '@/modules/groups/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
@@ -18,16 +19,13 @@ import {
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
 
-const props = defineProps<{
-  /** The group's weekly schedule, which names the lesson each change is for. */
-  lessons: readonly Lesson[];
-}>();
-
 const i18n = useI18n();
 const { t, locale } = i18n;
 const te = i18n.te.bind(i18n);
 
 const { changes, loadingChanges, deleteChange } = useGroupScheduleChanges();
+// The weekly schedule names the lesson each change is for.
+const { lessons } = useGroupScheduleAdmin();
 const { checkPermission } = useGroups();
 const { subjects } = useSubjectAdmin();
 const { formatDayName } = useScheduleDisplay();
@@ -37,7 +35,7 @@ const canManageScheduleChanges = computed(() =>
 );
 
 const lessonsById = computed(
-  () => new Map(props.lessons.map((lesson) => [lesson.id, lesson])),
+  () => new Map(lessons.value.map((lesson) => [lesson.id, lesson])),
 );
 
 function changedCourseName(courseId?: string | null): string {

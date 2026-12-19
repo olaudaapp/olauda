@@ -91,6 +91,7 @@ export function useGroupScheduleAdmin() {
   return {
     lessons,
     loadingLessons: query.isPending,
+    lessonsLoaded: query.isSuccess,
     savingScheduleConfig: save.isPending,
     saveScheduleBatch,
   };

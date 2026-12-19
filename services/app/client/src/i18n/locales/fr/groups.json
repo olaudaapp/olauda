@@ -50,12 +50,7 @@
         "description": "Création des matières, horaires et heures de cours depuis l’image."
       },
       "summary": {
-        "title": "Emploi du temps prêt",
-        "description": "Tu peux ajouter d’autres matières ou modifier l’emploi du temps à tout moment dans les paramètres du groupe.",
-        "lessons_count": "{count} heure | {count} heures",
-        "subjects_count": "{count} matière | {count} matières",
-        "periods_count": "{count} heure | {count} heures",
-        "breaks_count": "{count} pause | {count} pauses"
+        "title": "Emploi du temps prêt"
       },
       "actions": {
         "edit_subjects": "Modifier les matières",

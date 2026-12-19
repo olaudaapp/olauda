@@ -1,7 +1,19 @@
 <script setup lang="ts">
 import AppLogo from './AppLogo.vue';
-import { ref, computed, watchEffect } from 'vue';
-import { onClickOutside, useCssVar, useWindowScroll } from '@vueuse/core';
+import {
+  ref,
+  shallowRef,
+  computed,
+  useTemplateRef,
+  watchEffect,
+  type ComponentPublicInstance,
+} from 'vue';
+import {
+  onClickOutside,
+  useCssVar,
+  useElementSize,
+  useWindowScroll,
+} from '@vueuse/core';
 import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -34,6 +46,7 @@ import {
 } from '@/common/composables/useViewport';
 import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
 import { usePageActionsHost } from '@/shell/composables/usePageActions';
+import { useHeaderNoticeHost } from '@/shell/composables/useHeaderNotice';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useSplitDetailScroll } from '@/common/composables/useSplitDetailScroll';
 
@@ -52,6 +65,7 @@ const isMobile = useIsMobileViewport();
 const hasSidebar = useIsSidebarViewport();
 const searchModal = useSearchModal();
 const pageActions = usePageActionsHost();
+const headerNotice = useHeaderNoticeHost();
 const { y: scrollY } = useWindowScroll();
 const { isDetailScrolled } = useSplitDetailScroll();
 const isScrolled = computed(() => scrollY.value > 0 || isDetailScrolled.value);
@@ -155,6 +169,44 @@ function openAnnouncements() {
   announcementsModal.show();
 }
 
+const HEADER_NOTICE_GAP = 16;
+const rowRef = useTemplateRef('rowRef');
+const leadingEl = shallowRef<HTMLElement | null>(null);
+function setLeadingEl(el: Element | ComponentPublicInstance | null) {
+  if (el instanceof HTMLElement) {
+    leadingEl.value = el;
+  } else if (el && '$el' in el && el.$el instanceof HTMLElement) {
+    leadingEl.value = el.$el;
+  } else {
+    leadingEl.value = null;
+  }
+}
+function setGroupMenuEl(el: Element | ComponentPublicInstance | null) {
+  groupMenuRef.value = el instanceof HTMLElement ? el : null;
+  setLeadingEl(el);
+}
+const { width: rowWidth } = useElementSize(rowRef);
+const { width: leadingWidth } = useElementSize(leadingEl, undefined, {
+  box: 'border-box',
+});
+const { width: trailingWidth } = useElementSize(
+  pageActions.headerTarget,
+  undefined,
+  { box: 'border-box' },
+);
+watchEffect(() => {
+  const noticeWidth = headerNotice.contentWidth.value;
+  if (!hasSidebar.value || noticeWidth <= 0) {
+    headerNotice.fits.value = false;
+    return;
+  }
+  const needed =
+    Math.max(leadingWidth.value, trailingWidth.value) * 2 +
+    noticeWidth +
+    HEADER_NOTICE_GAP * 2;
+  headerNotice.fits.value = rowWidth.value >= needed;
+});
+
 defineExpose({ groupButton: groupButtonRef });
 </script>
 
@@ -177,11 +229,13 @@ defineExpose({ groupButton: groupButtonRef });
     <BaseScrollFade v-show="showsFade" class="inset-0 -bottom-4" />
 
     <div
+      ref="rowRef"
       class="relative h-full w-full flex items-center gap-2 px-4"
       :class="{ 'max-w-325': !route.meta.edgeToEdge }"
     >
       <div
         v-if="overlay"
+        :ref="setLeadingEl"
         class="flex items-center gap-2 min-w-0 transition-opacity"
         :class="searchHandoverClasses"
       >
@@ -195,7 +249,7 @@ defineExpose({ groupButton: groupButtonRef });
       </div>
       <div
         v-else-if="activeGroupId && groupName"
-        ref="groupMenuRef"
+        :ref="setGroupMenuEl"
         class="relative flex items-center min-w-0 max-w-full transition-opacity"
         :class="searchHandoverClasses"
       >
@@ -288,6 +342,7 @@ defineExpose({ groupButton: groupButtonRef });
       </div>
       <div
         v-else-if="title"
+        :ref="setLeadingEl"
         class="flex leading-8 gap-3 px-1 min-w-0 transition-opacity"
         :class="searchHandoverClasses"
       >
@@ -298,6 +353,7 @@ defineExpose({ groupButton: groupButtonRef });
       </div>
       <router-link
         v-else
+        :ref="setLeadingEl"
         :to="{ name: 'groups' }"
         class="flex leading-8 gap-3 px-1 min-w-0 transition-opacity"
         :class="searchHandoverClasses"
@@ -305,6 +361,13 @@ defineExpose({ groupButton: groupButtonRef });
         <AppLogo aria-hidden="true" />
         <span class="logo-text font-logo truncate">Olauda</span>
       </router-link>
+
+      <div
+        v-if="hasSidebar"
+        :ref="headerNotice.target"
+        class="absolute left-1/2 -translate-x-1/2 flex items-center whitespace-nowrap"
+        :class="{ 'invisible pointer-events-none': !headerNotice.fits.value }"
+      ></div>
 
       <!-- Beside the sidebar, the page's own actions take the right end of
            the row; below it, they dock beside the tab bar. -->

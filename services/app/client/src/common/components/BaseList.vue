@@ -13,6 +13,7 @@ const { t } = useI18n();
 const props = withDefaults(
   defineProps<{
     disabled?: boolean;
+    readonly?: boolean;
     separator?: boolean;
     to?: RouteLocationRaw;
     select?: boolean;
@@ -27,6 +28,7 @@ const props = withDefaults(
   }>(),
   {
     disabled: false,
+    readonly: false,
     separator: true,
     to: undefined,
     select: false,
@@ -73,10 +75,12 @@ watch(isOpen, async (open) => {
 const { handlers: menuTrigger } = useMenuTrigger(isOpen, toggleMenu);
 
 function handlePointerDown(event: PointerEvent) {
+  if (props.readonly) return;
   if (props.select) menuTrigger.pointerdown(event);
 }
 
 function handleClick(event: MouseEvent) {
+  if (props.readonly) return;
   if (props.select) menuTrigger.click(event);
   else if (props.toggle) {
     emit('update:checked', !props.checked);
@@ -92,21 +96,24 @@ function selectOption(value: string) {
 
 <template>
   <component
-    :is="to ? RouterLink : 'button'"
+    :is="readonly ? 'div' : to ? RouterLink : 'button'"
     ref="triggerRef"
     v-bind="$attrs"
-    :to="to"
-    class="relative group flex items-center w-full py-3 px-6 md:p-3.5 md:pr-6 md:rounded-2xl bg-transparent cursor-pointer text-left transition-hover hover:bg-ghost-hover active:bg-ghost-hover disabled:opacity-50 press:scale-99"
+    :to="readonly ? undefined : to"
+    class="relative group flex items-center w-full py-3 px-6 md:p-3.5 md:pr-6 md:rounded-2xl bg-transparent text-left"
     :class="[
+      readonly
+        ? ''
+        : 'cursor-pointer transition-hover hover:bg-ghost-hover active:bg-ghost-hover disabled:opacity-50 press:scale-99',
       $slots.icon ? '' : 'md:pl-6',
       $slots.icon && $slots.desc ? 'gap-4' : 'gap-2',
-      { 'bg-ghost-hover': select && isOpen },
+      { 'bg-ghost-hover': select && !readonly && isOpen },
     ]"
-    :disabled="to ? undefined : disabled"
-    :role="toggle ? 'switch' : undefined"
-    :aria-checked="toggle ? checked : undefined"
-    :aria-haspopup="select ? 'menu' : undefined"
-    :aria-expanded="select ? isOpen : undefined"
+    :disabled="readonly || to ? undefined : disabled"
+    :role="toggle && !readonly ? 'switch' : undefined"
+    :aria-checked="toggle && !readonly ? checked : undefined"
+    :aria-haspopup="select && !readonly ? 'menu' : undefined"
+    :aria-expanded="select && !readonly ? isOpen : undefined"
     @pointerdown="handlePointerDown"
     @click="handleClick"
   >
@@ -136,9 +143,10 @@ function selectOption(value: string) {
     <span
       v-if="select"
       class="flex items-center gap-1 shrink-0 text-on-ghost-muted"
+      :class="{ 'text-base/5': readonly }"
     >
       <span>{{ selectedOption?.label ?? t('common.select.placeholder') }}</span>
-      <ChevronsUpDown :size="20" />
+      <ChevronsUpDown v-if="!readonly" :size="20" />
     </span>
 
     <span
@@ -146,12 +154,16 @@ function selectOption(value: string) {
       class="flex items-center gap-1 shrink-0 text-on-ghost-muted text-base/5"
     >
       <slot name="value"></slot>
-      <ChevronRight v-if="to" :size="20" />
+      <ChevronRight v-if="to && !readonly" :size="20" />
     </span>
 
     <BaseToggle v-else-if="toggle" :model-value="checked" decorative />
 
-    <ChevronRight v-else-if="to" :size="20" class="text-on-ghost-muted" />
+    <ChevronRight
+      v-else-if="to && !readonly"
+      :size="20"
+      class="text-on-ghost-muted"
+    />
     <slot></slot>
   </component>
 
@@ -168,7 +180,7 @@ function selectOption(value: string) {
     "
   ></div>
 
-  <Teleport v-if="select" to="body">
+  <Teleport v-if="select && !readonly" to="body">
     <BaseMenu
       ref="menuComponentRef"
       :open="isOpen"

@@ -50,12 +50,7 @@
         "description": "Görselden dersler, saatler ve ders saatleri oluşturuluyor."
       },
       "summary": {
-        "title": "Ders programı hazır",
-        "description": "Grup ayarlarından istediğin zaman daha fazla ders ekleyebilir veya ders programını düzenleyebilirsin.",
-        "lessons_count": "{count} ders saati | {count} ders saati",
-        "subjects_count": "{count} ders | {count} ders",
-        "periods_count": "{count} ders saati | {count} ders saati",
-        "breaks_count": "{count} teneffüs | {count} teneffüs"
+        "title": "Ders programı hazır"
       },
       "actions": {
         "edit_subjects": "Dersleri düzenle",
