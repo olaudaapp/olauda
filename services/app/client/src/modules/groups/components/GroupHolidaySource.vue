@@ -13,8 +13,8 @@ const OPEN_HOLIDAYS_URL = 'https://www.openholidaysapi.org';
   <i18n-t
     scope="global"
     keypath="groups.holiday_source"
-    tag="p"
-    class="text-sm/relaxed text-on-ghost-muted m-0"
+    tag="span"
+    class="text-xs/relaxed text-on-ghost-muted m-0"
   >
     <template #source>
       <BaseLink :to="OPEN_HOLIDAYS_URL" inline>OpenHolidays</BaseLink>
