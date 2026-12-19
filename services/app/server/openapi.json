@@ -6644,7 +6644,7 @@
         "tags": [
           "schedule"
         ],
-        "summary": "Reads a photo or screenshot of a timetable with `gemini-4-neon` at medium\nthinking, automatically sets up missing subjects and courses (when the\ncaller has permission), infers times/breaks/slots when decipherable, and\nreturns the full schedule ready for review or saving.",
+        "summary": "Reads a photo or screenshot of a timetable with `gemini-helium` at low\nthinking, automatically sets up missing subjects and courses (when the\ncaller has permission), infers times/breaks/slots when decipherable, and\nreturns the full schedule ready for review or saving.",
         "operationId": "import_schedule_image",
         "requestBody": {
           "content": {

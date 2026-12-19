@@ -1,5 +1,5 @@
 //! Extracts a full weekly timetable—subjects, courses, daily times/breaks,
-//! and lessons—from an uploaded image using `gemini-4-neon` at `medium`
+//! and lessons—from an uploaded image using `gemini-helium` at `low`
 //! thinking with structured JSON output.
 
 use super::dto::{
@@ -9,7 +9,7 @@ use crate::{
     agents::subject_names::built_in_subject_key,
     assets::image::NormalizedImage,
     common::{
-        gemini::{Gemini, GeminiError, InputContent, NEON_MODEL},
+        gemini::{Gemini, GeminiError, HELIUM_MODEL, InputContent},
         group_type::{CourseType, GroupType, SubjectCategory, resolve_course_type},
         names::{COURSE_NAME_MAX_CHARS, DisplayName, SUBJECT_NAME_MAX_CHARS},
     },
@@ -161,7 +161,7 @@ pub struct ProvisioningPlan {
     course_key_names: HashMap<String, (String, String)>,
 }
 
-/// Calls `gemini-4-neon` at `medium` thinking on `image` and returns the raw
+/// Calls `gemini-helium` at `low` thinking on `image` and returns the raw
 /// structured timetable extraction.
 pub async fn extract_raw_from_image(
     gemini: &Gemini,
@@ -181,7 +181,7 @@ pub async fn extract_raw_from_image(
     let prompt = build_prompt(group_type, dalton_enabled, current_config, subjects);
     gemini
         .interact_json(
-            NEON_MODEL,
+            HELIUM_MODEL,
             vec![
                 InputContent::image(&image.bytes, image.encoding.mime_type()),
                 InputContent::text(prompt),
@@ -193,7 +193,7 @@ pub async fn extract_raw_from_image(
                  when printed or clearly inferable, and every missing subject and course needed \
                  to represent the timetable cleanly.",
             ),
-            Some("medium"),
+            Some("low"),
             response_schema(),
         )
         .await

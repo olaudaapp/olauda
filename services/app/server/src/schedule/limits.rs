@@ -1,6 +1,6 @@
-//! Strict rate limits for AI timetable image imports (`gemini-4-neon`).
+//! Strict rate limits for AI timetable image imports (`gemini-helium`).
 //!
-//! Because `gemini-4-neon` is a paid frontier model, non-superadmins are
+//! Because `gemini-helium` is a paid generation model, non-superadmins are
 //! heavily capped both per account and per network so random users or
 //! throwaway accounts cannot run up API costs. Superadmins bypass these limits.
 

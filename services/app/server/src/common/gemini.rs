@@ -1,5 +1,5 @@
 //! Client for Google's Gemini API (`gemini-decision-2` via the Decisions API
-//! and `gemini-helium` / `gemini-4-neon` via the Interactions API).
+//! and `gemini-helium` via the Interactions API).
 //!
 //! The classifier and text generation each have a key of their own:
 //! `GEMINI_API_KEY` (free tier) for the classifier, `GEMINI_GENERATION_API_KEY`
@@ -18,7 +18,6 @@ use std::{
 
 pub const DECISION_MODEL: &str = "gemini-decision-2";
 pub const HELIUM_MODEL: &str = "gemini-helium";
-pub const NEON_MODEL: &str = "gemini-4-neon";
 /// Used only when `gemini-helium` returns persistent 503 high-demand errors.
 const HELIUM_FALLBACK_MODEL: &str = "gemini-3.8-flash";
 
@@ -154,11 +153,7 @@ impl Gemini {
         thinking_level: Option<&str>,
         schema: serde_json::Value,
     ) -> Result<T, GeminiError> {
-        let models: &[&'static str] = if model == NEON_MODEL {
-            &[NEON_MODEL, HELIUM_MODEL]
-        } else {
-            &[model, HELIUM_FALLBACK_MODEL]
-        };
+        let models: &[&'static str] = &[model, HELIUM_FALLBACK_MODEL];
         let text = self
             .run_interaction(
                 models,

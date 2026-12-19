@@ -169,7 +169,7 @@ pub async fn get_calendar_file(
     ))
 }
 
-/// Reads a photo or screenshot of a timetable with `gemini-4-neon` at medium
+/// Reads a photo or screenshot of a timetable with `gemini-helium` at low
 /// thinking, automatically sets up missing subjects and courses (when the
 /// caller has permission), infers times/breaks/slots when decipherable, and
 /// returns the full schedule ready for review or saving.
@@ -202,7 +202,7 @@ pub async fn import_schedule_image(
         });
     }
 
-    // Heavily rate-limit non-superadmins before calling the paid `gemini-4-neon` model.
+    // Rate-limit non-superadmins before calling the paid `gemini-helium` model.
     if !tc.is_superadmin
         && let Err(retry_after) = s.schedule_import_limits.check(tc.user.user_id, client.ip)
     {
