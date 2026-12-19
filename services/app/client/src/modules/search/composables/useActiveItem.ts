@@ -1,5 +1,6 @@
 import { computed, ref, watch, type Ref } from 'vue';
 import type { SearchItem } from '@/modules/search/types';
+import { clamp } from '@/common/utils/clamp';
 
 /** Follow the best match until the user picks a row. More matches can arrive
  * as group data loads, so hold that choice by id, not by position. */
@@ -40,9 +41,7 @@ export function useActiveItem(
           ? step - 1
           : count + step
         : activeIndex.value + step;
-    const next = wrap
-      ? (index + count) % count
-      : Math.min(count - 1, Math.max(0, index));
+    const next = wrap ? (index + count) % count : clamp(index, 0, count - 1);
     selectedId.value = items.value[next]?.id;
     keyboard.value = true;
   }

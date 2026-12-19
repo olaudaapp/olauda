@@ -11,8 +11,7 @@ import {
 /**
  * Touch search. It grows out of AppHeader's search button: the bar
  * slides out to the left carrying the button's icon, and the results fade in
- * over the frosted page. AppModalHost runs its enter and leave as the
- * `header-search` transition.
+ * over the frosted page.
  */
 defineProps<{
   label: string;
@@ -67,6 +66,7 @@ function clipCancelShadow() {
 useResizeObserver(barSlot, clipCancelShadow);
 
 function focus() {
+  if (results.value) results.value.scrollTop = 0;
   input.value?.focus({ preventScroll: true });
 }
 
@@ -79,7 +79,7 @@ defineExpose({ focus });
 </script>
 
 <template>
-  <div role="dialog" aria-modal="true" :aria-label="label">
+  <div data-search-overlay role="dialog" aria-modal="true" :aria-label="label">
     <BaseBackdrop
       tint="frost"
       opacity="heavy"
@@ -112,32 +112,36 @@ defineExpose({ focus });
           <label
             class="search-bar absolute inset-0 isolate flex items-center cursor-text"
           >
-            <BaseGlass aria-hidden="true" class="search-fill -z-10" />
-            <span class="shrink-0 w-10 flex justify-center text-on-ghost-muted">
+            <BaseGlass :refraction="false" class="search-fill -z-10" />
+            <span class="search-icon shrink-0 w-10 flex justify-center">
               <Search :size="20" />
             </span>
-            <input
-              ref="input"
-              v-model="query"
-              v-bind="inputAttrs"
-              type="text"
-              :aria-label="label"
-              enterkeyhint="go"
-              :placeholder="placeholder"
-              autocomplete="off"
-              spellcheck="false"
-              class="search-input flex-1 min-w-0 h-full p-0 rounded-none bg-transparent border-none outline-none shadow-none text-on-ghost text-base/4 placeholder:text-on-ghost-subtle"
-              :class="query ? 'pr-1' : 'pr-4'"
-            />
-            <BaseButton
-              v-if="query"
-              class="shrink-0 mr-2"
-              size="xs"
-              :icon="X"
-              :aria-label="t('common.actions.clear')"
-              @mousedown.prevent
-              @click="clearQuery"
-            />
+            <span
+              class="search-input flex items-center flex-1 min-w-0 h-full overflow-clip"
+            >
+              <input
+                ref="input"
+                v-model="query"
+                v-bind="inputAttrs"
+                type="text"
+                :aria-label="label"
+                enterkeyhint="go"
+                :placeholder="placeholder"
+                autocomplete="off"
+                spellcheck="false"
+                class="flex-1 min-w-0 h-full p-0 rounded-none bg-transparent border-none outline-none shadow-none text-on-ghost text-base/4 placeholder:text-on-ghost-subtle"
+                :class="query ? 'mr-1' : 'mr-4'"
+              />
+              <BaseButton
+                v-if="query"
+                class="shrink-0 mr-2"
+                size="xs"
+                :icon="X"
+                :aria-label="t('common.actions.clear')"
+                @mousedown.prevent
+                @click="clearQuery"
+              />
+            </span>
           </label>
         </div>
 
@@ -154,173 +158,108 @@ defineExpose({ focus });
   </div>
 </template>
 
-<style scoped>
-/* Grow the bar first. By the time the list comes into focus the page
-   behind it has lost enough detail for the two to stay distinct. */
-.search-pull .search-bar {
-  left: calc((100% - 2.5rem) * (1 - var(--pull)));
-  @media (prefers-reduced-motion: reduce) {
-    left: 0;
-    opacity: var(--pull);
+<style>
+/* Shared with AppHeader so the buttons and overlay stay in step. Taps
+   interpolate the same progress the finger controls directly. */
+@property --search-reveal {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.search-reveal {
+  --search-reveal: 0;
+  transition: --search-reveal 290ms cubic-bezier(0.29, 0.32, 0.28, 1);
+}
+.search-reveal.search-open {
+  --search-reveal: 1;
+  transition: --search-reveal 440ms cubic-bezier(0.21, 0.68, 0.28, 1);
+}
+.search-reveal.search-pull {
+  --search-reveal: var(--pull);
+  transition: none;
+}
+@starting-style {
+  .search-reveal.search-open {
+    --search-reveal: 0;
   }
 }
-.search-pull .search-fill {
-  opacity: min(1, var(--pull) * 2);
+</style>
+
+<style scoped>
+/* The leading edge follows the finger at first and comes to rest with
+   zero slope at the threshold. Neither rounded end gets stretched. */
+.search-bar {
+  --extension: calc(
+    var(--search-reveal) + var(--search-reveal) * var(--search-reveal) *
+      (1 - var(--search-reveal))
+  );
+  left: calc((100% - 2.5rem) * (1 - var(--extension)));
 }
-.search-pull .search-input {
-  opacity: clamp(0, var(--pull) * 2 - 0.5, 1);
+.search-fill {
+  opacity: min(1, var(--search-reveal) * 2);
+}
+.search-icon {
+  color: color-mix(
+    in oklab,
+    var(--color-on-ghost-muted) calc(var(--search-reveal) * 100%),
+    var(--color-on-ghost)
+  );
+}
+.search-input {
+  opacity: clamp(0, var(--search-reveal) * 1.6 - 0.2, 1);
+}
+.search-input input {
   mask-image: linear-gradient(
     to left,
     transparent,
-    black calc((1 - var(--pull)) * 3rem)
+    black calc((1 - var(--search-reveal)) * 3rem)
   );
 }
-.search-pull .search-backdrop {
+
+.search-backdrop {
   background-color: color-mix(
     in oklab,
-    var(--color-canvas) calc(60% * var(--pull)),
+    var(--color-canvas) calc(60% * var(--search-reveal)),
     transparent
   );
-  backdrop-filter: blur(calc(var(--blur-lg) * var(--pull) * var(--pull)));
-}
-.search-pull .search-results {
-  --reveal: clamp(0, var(--pull) * 2 - 1, 1);
-  opacity: var(--reveal);
-  @media (prefers-reduced-motion: no-preference) {
-    translate: 0 calc((var(--reveal) - 1) * 1rem);
-  }
-}
-.search-pull .search-cancel {
-  opacity: clamp(0, var(--pull) * 2 - 0.5, 1);
-  @media (prefers-reduced-motion: no-preference) {
-    scale: calc(0.5 + 0.5 * var(--pull));
-  }
-  filter: blur(calc((1 - var(--pull)) * 4px));
+  backdrop-filter: blur(
+    calc(
+      var(--blur-lg) * var(--search-reveal) * var(--search-reveal) *
+        (3 - 2 * var(--search-reveal))
+    )
+  );
 }
 
-/* Leaving, the page underneath is already live again. */
-.header-search-leave-active {
-  pointer-events: none;
+.search-results,
+.search-scroll-fade {
+  --progress: clamp(0, (var(--search-reveal) - 0.3) / 0.7, 1);
+  opacity: calc(var(--progress) * var(--progress) * (3 - 2 * var(--progress)));
+}
+.search-results {
+  translate: 0 calc((var(--progress) - 1) * 0.75rem);
+}
+.search-cancel {
+  opacity: clamp(0, var(--search-reveal) * 2 - 0.4, 1);
+  scale: calc(
+    1 - 0.35 * (1 - var(--search-reveal)) * (1 - var(--search-reveal))
+  );
+  transition: none;
 }
 
-/* The bar grows out of the button by its left edge, so its glass keeps both
-   rounded ends, rim and shadow all the way. Only the bar itself lays out. */
-.header-search-enter-active .search-bar {
-  transition: left 500ms var(--ease-settle);
-}
-.header-search-leave-active .search-bar {
-  transition: left 300ms var(--ease-settle);
-}
-/* Narrowed to its last 2.5rem: a circle over the header's search button, with
-   its icon right where the button's is. */
-.header-search-enter-from .search-bar,
-.header-search-leave-to .search-bar {
-  left: calc(100% - 2.5rem);
-}
-/* Hidden, the refraction measures zero and skips repainting its map for every
-   frame of the resize; it draws once when the bar settles. */
-.search-pull .search-fill :deep([data-glass-refraction]),
-.header-search-enter-active .search-fill :deep([data-glass-refraction]),
-.header-search-leave-active .search-fill :deep([data-glass-refraction]) {
-  display: none;
-}
-
-/* The fill fades out while closing, so the circle it collapses into never
-   outlives the bar and pops off over the button. */
-.header-search-enter-active .search-fill {
-  transition: opacity 200ms ease-out;
-}
-.header-search-leave-active .search-fill {
-  transition: opacity 300ms cubic-bezier(0.5, 0, 1, 1);
-}
-
-.header-search-enter-active .search-input {
-  transition: opacity 300ms ease-out 100ms;
-}
-.header-search-leave-active .search-input {
-  transition: opacity 100ms linear;
-}
-
-/* The blur grows instead of fading in. Blur reads roughly logarithmically, so
-   a radius that picks up speed only gradually looks like steady growth rather
-   than a jump in its first frames. The tint rides along on the same curve.
-   AppHeader times its group and account fades against these curves. */
-.header-search-enter-active .search-backdrop {
-  transition-property:
-    -webkit-backdrop-filter, backdrop-filter, background-color;
-  transition-duration: 500ms;
-  transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
-}
-.header-search-leave-active .search-backdrop {
-  transition-property:
-    -webkit-backdrop-filter, backdrop-filter, background-color;
-  transition-duration: 300ms;
-  transition-timing-function: cubic-bezier(0.8, 0, 0.55, 1);
-}
-.header-search-enter-from .search-backdrop,
-.header-search-leave-to .search-backdrop {
-  -webkit-backdrop-filter: blur(0);
-  backdrop-filter: blur(0);
-  background-color: transparent;
-}
-
-/* Quick and a little late, so the results land on blur that is already there. */
-.header-search-enter-active .search-results,
-.header-search-enter-active .search-scroll-fade {
-  transition: opacity 200ms ease-out 100ms;
-}
-.header-search-leave-active .search-results,
-.header-search-leave-active .search-scroll-fade {
-  transition: opacity 100ms linear;
-}
-
-.header-search-enter-from .search-fill,
-.header-search-leave-to .search-fill,
-.header-search-enter-from .search-input,
-.header-search-leave-to .search-input,
-.header-search-enter-from .search-results,
-.header-search-leave-to .search-results,
-.header-search-enter-from .search-scroll-fade,
-.header-search-leave-to .search-scroll-fade {
-  opacity: 0;
-}
-
-.header-search-enter-active .search-cancel {
-  transition:
-    opacity 200ms linear,
-    scale 450ms cubic-bezier(0.34, 1.4, 0.64, 1),
-    filter 300ms cubic-bezier(0.25, 0.5, 0.75, 1);
-}
-.header-search-leave-active .search-cancel {
-  transition:
-    opacity 150ms linear,
-    scale 200ms cubic-bezier(0.5, 0, 1, 1),
-    filter 200ms cubic-bezier(0.25, 0, 0.3, 1);
-}
-.header-search-enter-from .search-cancel,
-.header-search-leave-to .search-cancel {
-  opacity: 0;
-  scale: 0.5;
-  filter: blur(4px);
-}
-
-/* Wide tablets launch from the sidebar, with no header button to return to. */
-@media (width >= 64rem) {
-  .search-pull .search-bar {
+/* A wide tablet has a sidebar instead of a button to grow from. */
+@media (width >= 64rem), (prefers-reduced-motion: reduce) {
+  .search-bar {
     left: 0;
-    opacity: var(--pull);
+    opacity: var(--search-reveal);
   }
-  .header-search-enter-active .search-bar,
-  .header-search-leave-active .search-bar {
-    transition:
-      translate 300ms var(--ease-settle),
-      opacity 150ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-results {
+    translate: none;
   }
-  .header-search-enter-from .search-bar,
-  .header-search-leave-to .search-bar {
-    left: 0;
-    translate: 0 -0.5rem;
-    opacity: 0;
+  .search-cancel {
+    scale: none;
   }
 }
 </style>

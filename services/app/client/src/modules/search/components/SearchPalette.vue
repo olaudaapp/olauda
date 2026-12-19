@@ -4,6 +4,7 @@ import {
   useId,
   useTemplateRef,
   watch,
+  watchPostEffect,
   type ComponentPublicInstance,
   type InputHTMLAttributes,
 } from 'vue';
@@ -74,6 +75,21 @@ watch(
   { flush: 'post' },
 );
 
+// A new tap or pull can reverse the exit. Only unmounting waits for it,
+// never focus or page interaction. Ignore ongoing animations like spinners.
+watchPostEffect((onCleanup) => {
+  if (search.isOpen || search.isPulling || !shell.value) return;
+  const dialog: HTMLElement = shell.value.$el;
+  const exits = dialog
+    .getAnimations({ subtree: !touch.value })
+    .filter((animation) => animation instanceof CSSTransition);
+  let cancelled = false;
+  onCleanup(() => (cancelled = true));
+  void Promise.allSettled(exits.map((exit) => exit.finished)).then(() => {
+    if (!cancelled) search.onHidden();
+  });
+});
+
 useOverlayLayer(() => search.isOpen, {
   dismiss: () => emit('cancel'),
   element: () => shell.value?.$el as HTMLElement | undefined,
@@ -86,8 +102,8 @@ useOverlayLayer(() => search.isOpen, {
     :is="touch ? SearchHeaderOverlay : SearchDialog"
     ref="shell"
     v-model="query"
-    :inert="search.isPulling"
-    :class="{ 'search-pull': search.isPulling }"
+    :inert="!search.isOpen"
+    :class="touch ? search.revealClasses : undefined"
     :style="search.pullStyle"
     :label="view.title"
     :placeholder="view.placeholder"

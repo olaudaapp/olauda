@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  defineAsyncComponent,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-} from 'vue';
+import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
 import { storeToRefs } from 'pinia';
@@ -19,8 +12,6 @@ import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import { useReauth } from '@/modules/auth/composables/useReauth';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
-import { useTouchSearch } from '@/modules/search/composables/useTouchSearch';
-import { prefersReducedMotion } from '@/common/utils/motion';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { setReauthHandler } from '@/api/reauth';
@@ -97,16 +88,7 @@ const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
 const performLogout = useLogout();
 
-const touchSearch = useTouchSearch();
 const searchModal = useSearchModal();
-const searchTransition = computed(() => {
-  // The finger drives both directions of a preview. Only an opened search
-  // uses the timed transitions, including its eventual exit.
-  if (!searchModal.isVisible || prefersReducedMotion()) return { css: false };
-  return touchSearch.value
-    ? { name: 'header-search', duration: { enter: 500, leave: 300 } }
-    : { name: 'desktop-search', duration: { enter: 320, leave: 130 } };
-});
 
 const taskForm = useTaskFormModal();
 const noteForm = useNoteFormModal();
@@ -177,16 +159,10 @@ function onAccountDeleteError(msg: string) {
 
 <template>
   <Teleport to="body">
-    <Transition
-      v-bind="searchTransition"
-      appear
-      @after-leave="searchModal.onHidden()"
-    >
-      <SearchPalette
-        v-if="searchModal.isOpen || searchModal.isPulling"
-        @cancel="searchModal.close()"
-      />
-    </Transition>
+    <SearchPalette
+      v-if="searchModal.isVisible || searchModal.isPulling"
+      @cancel="searchModal.close()"
+    />
   </Teleport>
 
   <TaskFormModal

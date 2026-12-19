@@ -173,13 +173,25 @@ watch(
 /* Change surfaces once when typing starts or a picker opens. Subsequent
    keystrokes update the same list without replaying the entrance. */
 .search-options {
-  animation: reveal-options 160ms var(--ease-settle);
+  animation: reveal-options 280ms var(--ease-settle);
+}
+
+/* Let the page soften for a frame before drawing text over it. */
+.search-options[aria-orientation='vertical'] {
+  animation:
+    reveal-options 280ms var(--ease-settle),
+    fade-in-results 115ms 24ms ease-out backwards;
+}
+
+@keyframes fade-in-results {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes reveal-options {
   from {
-    opacity: 0.5;
-    translate: 0 -0.5rem;
+    translate: 0 -0.375rem;
   }
 }
 </style>

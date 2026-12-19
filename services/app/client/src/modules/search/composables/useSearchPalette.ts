@@ -40,10 +40,21 @@ export function useSearchPalette(close: () => void, pageSize: () => number) {
     useActiveItem(items, launching);
 
   let rootQuery = '';
-  watch(mode, (next, previous) => {
-    if (previous === 'default') rootQuery = query.value;
-    query.value = next === 'default' ? rootQuery : '';
-  });
+  watch(
+    [mode, () => searchModal.isOpen || searchModal.isPulling],
+    ([next, active], [previous, wasActive]) => {
+      if (!active) return;
+      if (!wasActive) {
+        // Reopening during dismissal reuses the dialog, but starts a fresh search.
+        rootQuery = '';
+        query.value = '';
+        resetActive();
+        return;
+      }
+      if (previous === 'default') rootQuery = query.value;
+      query.value = next === 'default' ? rootQuery : '';
+    },
+  );
   watch([query, mode], resetActive);
 
   function back() {

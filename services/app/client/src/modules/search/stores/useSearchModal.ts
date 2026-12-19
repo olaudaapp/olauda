@@ -10,6 +10,11 @@ export const useSearchModal = defineStore('search-modal', () => {
   /** While the finger controls the reveal, the palette is inert even at 100%. */
   const pullProgress = ref<number | null>(null);
   const isPulling = computed(() => pullProgress.value !== null);
+  const revealClasses = computed(() => ({
+    'search-reveal': true,
+    'search-open': isOpen.value,
+    'search-pull': isPulling.value,
+  }));
   const pullStyle = computed(() =>
     pullProgress.value === null ? undefined : { '--pull': pullProgress.value },
   );
@@ -36,6 +41,7 @@ export const useSearchModal = defineStore('search-modal', () => {
     isVisible,
     pullProgress,
     isPulling,
+    revealClasses,
     pullStyle,
     open,
     close,

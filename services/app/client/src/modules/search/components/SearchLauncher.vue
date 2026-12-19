@@ -66,19 +66,18 @@ defineEmits<{
 }
 .launcher-icon {
   transition:
-    transform 230ms var(--ease-spring),
-    background-color 120ms,
-    box-shadow 120ms;
+    transform 310ms var(--ease-settle),
+    background-color 100ms;
 }
 .launcher-item[aria-selected='true'] {
   color: var(--color-on-ghost);
 }
 .launcher-item[aria-selected='true'] .launcher-icon {
-  transform: translateY(-0.25rem) scale(1.06);
-  background: var(--color-glass);
-  box-shadow: var(--inset-shadow-rim), var(--shadow-menu);
+  transform: translateY(-0.1875rem) scale(1.05);
+  background-color: var(--color-ghost-hover);
 }
 .launcher-item:active .launcher-icon {
   transform: scale(0.95);
+  transition-duration: 80ms;
 }
 </style>

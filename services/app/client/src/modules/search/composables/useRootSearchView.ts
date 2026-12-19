@@ -209,8 +209,13 @@ export function useRootSearchView(
 ): ComputedRef<SearchView> {
   const { t } = useI18n();
   const router = useRouter();
-  const { activeGroupId, findGroup, checkPermission, canInAnyGroup } =
-    useGroups();
+  const {
+    activeGroupId,
+    userGroups,
+    findGroup,
+    checkPermission,
+    canInAnyGroup,
+  } = useGroups();
   const { withGroup, canStartAction } = useGroupAction();
   const { inviteMember } = useGroupMenuActions();
   const performLogout = useLogout();
@@ -514,6 +519,7 @@ export function useRootSearchView(
         kind: 'action',
         icon: UsersRound,
         opens: 'group',
+        available: userGroups.value.length > 1,
       },
       {
         id: 'invite-member',

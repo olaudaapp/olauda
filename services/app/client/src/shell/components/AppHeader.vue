@@ -106,24 +106,10 @@ const { groupAnnouncements } = useAnnouncementFeed();
 // Only the layout without a sidebar has a search button to grow out of.
 const touchSearch = useTouchSearch();
 const replacesHeader = computed(() => touchSearch.value && !hasSidebar.value);
-const isSearching = computed(() => replacesHeader.value && searchModal.isOpen);
-const pulling = computed(() => replacesHeader.value && searchModal.isPulling);
-
-// Timed against the search backdrop's blur: gone while it is still faint on
-// the way in, and back only once it has nearly cleared on the way out.
-// Returning under strong blur, they would bloom into a bright smudge. Not a
-// time-reversed exit, though: that would accelerate into place and land with a
-// thud, so they return easing out, settling after the backdrop is gone.
-const searchHandoverTiming = computed(() =>
-  isSearching.value
-    ? 'duration-200 ease-out'
-    : 'duration-250 delay-200 ease-[cubic-bezier(0.33,1,0.68,1)]',
+const handingOverSearch = computed(
+  () =>
+    replacesHeader.value && (searchModal.isVisible || searchModal.isPulling),
 );
-const searchHandoverClasses = computed(() => [
-  'search-handover',
-  searchHandoverTiming.value,
-  { 'opacity-0 pointer-events-none': isSearching.value },
-]);
 
 const groupMenuOpen = ref(false);
 const groupMenuRef = ref<HTMLElement | null>(null);
@@ -213,7 +199,10 @@ defineExpose({ groupButton: groupButtonRef });
 <template>
   <header
     class="relative flex w-full justify-center items-center overflow-x-clip text-on-ghost font-display p-0 pt-[env(safe-area-inset-top,0px)] h-(--header-height) z-(--z-header)"
-    :class="{ 'bg-canvas': !showsFade, 'search-pull': pulling }"
+    :class="[
+      { 'bg-canvas': !showsFade },
+      handingOverSearch && searchModal.revealClasses,
+    ]"
     :style="replacesHeader ? searchModal.pullStyle : undefined"
   >
     <!-- Stays within the header, so it never covers the announcement bar
@@ -236,8 +225,7 @@ defineExpose({ groupButton: groupButtonRef });
       <div
         v-if="overlay"
         :ref="setLeadingEl"
-        class="flex items-center gap-2 min-w-0 transition-opacity"
-        :class="searchHandoverClasses"
+        class="search-handover flex items-center gap-2 min-w-0"
       >
         <BaseButton
           variant="glass"
@@ -250,8 +238,7 @@ defineExpose({ groupButton: groupButtonRef });
       <div
         v-else-if="activeGroupId && groupName"
         :ref="setGroupMenuEl"
-        class="relative flex items-center min-w-0 max-w-full transition-opacity"
-        :class="searchHandoverClasses"
+        class="search-handover relative flex items-center min-w-0 max-w-full"
       >
         <button
           ref="groupButtonRef"
@@ -343,8 +330,7 @@ defineExpose({ groupButton: groupButtonRef });
       <div
         v-else-if="title"
         :ref="setLeadingEl"
-        class="flex leading-8 gap-3 px-1 min-w-0 transition-opacity"
-        :class="searchHandoverClasses"
+        class="search-handover flex leading-8 gap-3 px-1 min-w-0"
       >
         <router-link :to="{ name: 'groups' }">
           <AppLogo aria-hidden="true" />
@@ -355,8 +341,7 @@ defineExpose({ groupButton: groupButtonRef });
         v-else
         :ref="setLeadingEl"
         :to="{ name: 'groups' }"
-        class="flex leading-8 gap-3 px-1 min-w-0 transition-opacity"
-        :class="searchHandoverClasses"
+        class="search-handover flex leading-8 gap-3 px-1 min-w-0"
       >
         <AppLogo aria-hidden="true" />
         <span class="logo-text font-logo truncate">Olauda</span>
@@ -386,9 +371,7 @@ defineExpose({ groupButton: groupButtonRef });
           variant="ghost"
           :aria-label="t('search.title')"
           :icon="Search"
-          :class="{
-            'opacity-0': replacesHeader && (searchModal.isVisible || pulling),
-          }"
+          :class="{ 'opacity-0': handingOverSearch }"
           @click="searchModal.open()"
         />
 
@@ -397,11 +380,7 @@ defineExpose({ groupButton: groupButtonRef });
           :user-data="user"
           icon-only
           tooltip-placement="left"
-          class="search-handover search-account transition-[opacity,scale,filter]"
-          :class="[
-            searchHandoverTiming,
-            { 'opacity-0 scale-50 blur-xs pointer-events-none': isSearching },
-          ]"
+          class="search-handover search-account"
           @logout="performLogout"
         />
       </div>
@@ -410,14 +389,15 @@ defineExpose({ groupButton: groupButtonRef });
 </template>
 
 <style scoped>
-.search-pull .search-handover {
-  transition: none;
-  opacity: max(0, 1 - var(--pull) * 2.5);
+.search-reveal .search-handover {
+  opacity: max(0, 1 - var(--search-reveal) * 2.5);
 }
-.search-pull .search-account {
-  filter: blur(min(4px, var(--pull) * 8px));
+.search-open .search-handover {
+  pointer-events: none;
+}
+.search-reveal .search-account {
   @media (prefers-reduced-motion: no-preference) {
-    scale: max(0.5, 1 - var(--pull));
+    scale: max(0.7, 1 - var(--search-reveal) * 0.75);
   }
 }
 

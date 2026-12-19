@@ -101,12 +101,50 @@ describe('pull to search', () => {
     expect(useSearchModal().isOpen).toBe(true);
   });
 
+  it('picks up a retreating preview and cancels its old return', () => {
+    const search = useSearchModal();
+    touch('touchstart', finger(100));
+    touch('touchmove', finger(220));
+    touch('touchend');
+    vi.advanceTimersByTime(96);
+    const progress = search.pullProgress!;
+    expect(progress).toBeGreaterThan(0);
+    touch('touchstart', finger(100));
+    touch('touchmove', finger(120));
+    expect(search.pullProgress).toBeCloseTo(progress + 0.1);
+    vi.runAllTimers();
+    expect(search.pullProgress).toBeCloseTo(progress + 0.1);
+    touch('touchmove', finger(310));
+    touch('touchend');
+    expect(search.isOpen).toBe(true);
+  });
+
+  it('can reverse a dismissal from the frame on screen', () => {
+    const search = useSearchModal();
+    search.open();
+    search.close();
+    vi.stubGlobal('document', { querySelector: () => ({}) });
+    vi.stubGlobal('getComputedStyle', () => ({
+      getPropertyValue: () => '0.5',
+    }));
+    touch('touchstart', finger(100));
+    touch('touchmove', finger(120));
+    expect(search.pullProgress).toBeCloseTo(0.6);
+    expect(parseFloat(main.style.translate.split(' ')[1]!)).toBeLessThan(20);
+    touch('touchmove', finger(200));
+    expect(search.isOpen).toBe(false);
+    touch('touchend');
+    expect(search.isOpen).toBe(true);
+  });
+
   it('keeps the reveal but leaves the page still with reduced motion', () => {
     vi.spyOn(viewport, 'matchMedia').mockReturnValueOnce({ matches: true });
     touch('touchstart', finger(100));
     touch('touchmove', finger(200));
     expect(useSearchModal().pullProgress).toBe(0.5);
     expect(main.style.translate).toBe('');
+    touch('touchend');
+    expect(useSearchModal().pullProgress).toBeNull();
   });
 
   it('cancels even an armed pull when the system takes the gesture', () => {
