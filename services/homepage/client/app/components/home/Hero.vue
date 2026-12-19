@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { ArrowRight, ArrowUpRight } from '@lucide/vue';
-
 const { t } = useI18n();
 const app = useAppLinks();
 const localePath = useLocalePath();
@@ -47,10 +45,10 @@ const localePath = useLocalePath();
       </p>
       <div class="actions flex flex-wrap items-center gap-x-8 gap-y-4">
         <a :href="app.register" class="cta">
-          {{ t('common.start') }} <ArrowUpRight :size="19" aria-hidden="true" />
+          {{ t('common.start') }}
         </a>
         <NuxtLink :to="localePath('features')" class="text-link">
-          {{ t('home.features') }} <ArrowRight :size="18" aria-hidden="true" />
+          {{ t('home.features') }}
         </NuxtLink>
       </div>
     </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, Minus, Plus } from '@lucide/vue';
+import { Minus, Plus } from '@lucide/vue';
 
 const { t } = useI18n();
 const localePath = useLocalePath();
@@ -49,7 +49,7 @@ const selected = ref<Topic | null>(topics[0].id);
         </div>
       </div>
       <NuxtLink :to="localePath('features')" class="text-link mt-9">
-        {{ t('home.features') }} <ArrowRight :size="18" aria-hidden="true" />
+        {{ t('home.features') }}
       </NuxtLink>
     </div>
     <div
