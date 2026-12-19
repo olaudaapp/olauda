@@ -175,23 +175,22 @@
   },
   "data_export": {
     "title": "Deine Daten",
-    "description": "Lade eine Kopie aller Informationen zu deinem Konto herunter, von Gruppen und Inhalten bis zu Sicherheit und Aktivität (Art. 15 und 20 DSGVO). Die ZIP-Datei ist maschinenlesbar und enthält persönliche Informationen, bewahre sie also sicher auf."
+    "description": "Lade eine Kopie deiner Kontodaten als ZIP-Datei herunter."
   },
   "ai_processing": {
     "title": "KI-Verarbeitung",
-    "description": "Google Gemini prüft Dateien, die du hochlädst, und Texte, die du einer Gruppe hinzufügst, etwa um Uploads zu kontrollieren, doppelte Aufgaben zu erkennen, Notizen zu entwerfen und Stundenpläne zu lesen. Ohne diese Erlaubnis lassen sich keine Dateien hochladen und diese Funktionen nicht nutzen. Mehr dazu steht in der Datenschutzerklärung.",
+    "description": "Google Gemini verarbeitet Dateien und Texte, die du hinzufügst. Ohne diese Erlaubnis kannst du keine Dateien hochladen und keine KI-Funktionen nutzen.",
     "label": "Verarbeitung durch Google Gemini erlauben"
   },
   "danger_zone": "Das Löschen deines Kontos ist endgültig und kann nicht rückgängig gemacht werden.",
   "delete": {
     "title": "Konto löschen?",
-    "warning": "Konto endgültig löschen?",
-    "description": "Dein Konto und deine Einstellungen werden endgültig gelöscht. Von dir erstellte Aufgaben, Notizen und Ankündigungen bleiben ohne deinen Namen in ihren Gruppen, und du kannst sie nicht mehr bearbeiten oder löschen. Lösche sie vorher, wenn sie verschwinden sollen.",
+    "description": "Dein Konto ({email}) und deine Einstellungen werden endgültig gelöscht. Von dir erstellte Aufgaben, Notizen und Ankündigungen bleiben ohne deinen Namen in ihren Gruppen. Lösche sie vorher, wenn sie verschwinden sollen.",
     "confirm": "Ich verstehe, dass das Löschen meines Kontos endgültig ist."
   },
   "confirm_allow_ai_processing": {
     "title": "Verarbeitung durch Google Gemini erlauben?",
-    "description": "Dateien, die du hochlädst, und Texte, die du einer Gruppe hinzufügst, werden von Google Gemini geprüft, etwa um Uploads zu kontrollieren, doppelte Aufgaben zu erkennen, Notizen zu entwerfen und Stundenpläne zu lesen. Ohne diese Erlaubnis lassen sich keine Dateien hochladen und diese Funktionen nicht nutzen. Du kannst das jederzeit in den Kontoeinstellungen ändern. Mehr dazu steht in der Datenschutzerklärung."
+    "description": "Google Gemini verarbeitet Dateien und Texte, die du hinzufügst, damit du Dateien hochladen und KI-Funktionen nutzen kannst. Du kannst das jederzeit in den Kontoeinstellungen ändern."
   },
   "actions": {
     "change_password": "Passwort ändern",

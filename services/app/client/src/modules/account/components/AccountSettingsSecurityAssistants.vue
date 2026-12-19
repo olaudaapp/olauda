@@ -118,7 +118,7 @@ async function copyConnectorUrl() {
 
     <div v-if="showConnector" class="flex items-center gap-2">
       <code
-        class="flex-1 min-w-0 truncate rounded-md bg-ghost px-3 py-2 text-sm text-on-ghost"
+        class="flex-1 min-w-0 truncate rounded-md bg-ghost-hover px-3 py-2 text-sm text-on-ghost"
         :aria-label="t('account.ai_assistants.connector_link')"
       >
         {{ connectorUrl }}

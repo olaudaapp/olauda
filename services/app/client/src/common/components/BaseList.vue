@@ -127,7 +127,7 @@ function selectOption(value: string) {
 
     <span class="flex flex-col flex-1 gap-1 min-w-0">
       <span
-        class="text-on-ghost text-base/5 truncate"
+        class="text-on-ghost text-base/5 wrap-break-word"
         :class="$slots.desc ? 'font-semibold' : 'font-normal'"
       >
         <slot name="label"></slot>
@@ -157,12 +157,17 @@ function selectOption(value: string) {
       <ChevronRight v-if="to && !readonly" :size="20" />
     </span>
 
-    <BaseToggle v-else-if="toggle" :model-value="checked" decorative />
+    <BaseToggle
+      v-else-if="toggle"
+      :model-value="checked"
+      decorative
+      class="shrink-0"
+    />
 
     <ChevronRight
       v-else-if="to && !readonly"
       :size="20"
-      class="text-on-ghost-muted"
+      class="shrink-0 text-on-ghost-muted"
     />
     <slot></slot>
   </component>

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
+import { watch } from 'vue';
+import { I18nT, useI18n } from 'vue-i18n';
 import { useDeleteAccount } from '@/modules/account/composables/useDeleteAccount';
 
 const { t } = useI18n();
 
-defineProps<{
+const props = defineProps<{
   email: string;
   open: boolean;
 }>();
@@ -17,6 +18,16 @@ const emit = defineEmits<{
 
 const { understoodChecked, submitting, errorMsg, confirmDelete } =
   useDeleteAccount(emit);
+
+watch(
+  () => props.open,
+  (open) => {
+    if (open) {
+      understoodChecked.value = false;
+      errorMsg.value = '';
+    }
+  },
+);
 </script>
 
 <template>
@@ -24,6 +35,7 @@ const { understoodChecked, submitting, errorMsg, confirmDelete } =
     :open="open"
     :submit="confirmDelete"
     :loading="submitting"
+    :close-button="false"
     danger
     :requirement="understoodChecked"
     :error="errorMsg"
@@ -34,17 +46,11 @@ const { understoodChecked, submitting, errorMsg, confirmDelete } =
     </template>
 
     <template #content>
-      <div class="bg-danger-hover border border-danger rounded-xl px-3 py-2">
-        <strong class="font-sans text-lg text-danger block mb-2">{{
-          t('account.delete.warning')
-        }}</strong>
-        <div class="text-sm text-on-ghost font-bold">
-          {{ t('auth.fields.email.label') }}: {{ email }}
-        </div>
-        <p class="text-sm/relaxed text-on-ghost">
-          {{ t('account.delete.description') }}
-        </p>
-      </div>
+      <i18n-t keypath="account.delete.description" tag="p" class="m-0!">
+        <template #email>
+          <strong>{{ email }}</strong>
+        </template>
+      </i18n-t>
 
       <BaseCheckbox v-model="understoodChecked">
         {{ t('account.delete.confirm') }}

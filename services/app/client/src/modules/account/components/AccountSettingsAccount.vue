@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import { Download } from '@lucide/vue';
-import { computed } from 'vue';
 import { useAiProcessing } from '@/modules/account/composables/useAiProcessing';
 import { useDataExport } from '@/modules/account/composables/useDataExport';
 
@@ -16,11 +14,6 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const { exporting, downloadDataExport } = useDataExport();
 const aiProcessing = useAiProcessing();
-
-const aiProcessingAllowed = computed({
-  get: () => aiProcessing.allowed.value,
-  set: (value: boolean) => void aiProcessing.setAllowed(value),
-});
 </script>
 
 <template>
@@ -30,15 +23,15 @@ const aiProcessingAllowed = computed({
       <span class="text-base font-semibold text-on-ghost">{{ email }}</span>
     </section>
 
-    <section class="flex flex-col gap-3 max-w-160">
-      <h3>{{ t('account.data_export.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted m-0!">
+    <section class="flex flex-col max-w-160">
+      <h3 class="mb-2!">{{ t('account.data_export.title') }}</h3>
+      <p class="text-sm/relaxed text-on-ghost-muted mt-0!">
         {{ t('account.data_export.description') }}
       </p>
       <div>
         <BaseButton
+          form
           variant="action"
-          :icon="Download"
           :loading="exporting"
           @click="downloadDataExport"
         >
@@ -47,15 +40,24 @@ const aiProcessingAllowed = computed({
       </div>
     </section>
 
-    <section class="flex flex-col gap-3 max-w-160">
-      <h3>{{ t('account.ai_processing.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted m-0!">
+    <section class="flex flex-col max-w-160">
+      <h3 class="mb-2!">{{ t('account.ai_processing.title') }}</h3>
+      <p class="text-sm/relaxed text-on-ghost-muted mt-0!">
         {{ t('account.ai_processing.description') }}
       </p>
-      <BaseSwitchRow
-        v-model="aiProcessingAllowed"
-        :label="t('account.ai_processing.label')"
-      />
+      <div class="flex flex-col max-md:-mx-6">
+        <BaseList
+          toggle
+          :separator="false"
+          :checked="aiProcessing.allowed.value"
+          :disabled="aiProcessing.saving.value"
+          @update:checked="void aiProcessing.setAllowed($event)"
+        >
+          <template #label>
+            {{ t('account.ai_processing.label') }}
+          </template>
+        </BaseList>
+      </div>
     </section>
 
     <section class="flex flex-col max-w-160">

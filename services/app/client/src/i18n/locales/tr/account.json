@@ -175,23 +175,22 @@
   },
   "data_export": {
     "title": "Verilerin",
-    "description": "Gruplardan içeriklere, güvenlikten etkinliklere kadar hesabın için saklanan tüm bilgilerin bir kopyasını indir (GDPR Madde 15 ve 20). ZIP dosyası makine tarafından okunabilir ve kişisel bilgiler içerir; bu yüzden güvenli bir yerde sakla."
+    "description": "Hesap verilerinin bir kopyasını ZIP dosyası olarak indir."
   },
   "ai_processing": {
     "title": "Yapay zekâ ile işleme",
-    "description": "Google Gemini, yüklediğin dosyaları ve bir gruba eklediğin metinleri kontrol eder; örneğin yüklemeleri denetlemek, aynı görevleri bulmak, not taslakları hazırlamak ve ders programlarını okumak için. Bu izin olmadan dosya yükleyemez ve bu özellikleri kullanamazsın. Ayrıntılar gizlilik politikasında yer alır.",
+    "description": "Google Gemini, eklediğin dosya ve metinleri işler. Bu izin olmadan dosya yükleyemez ve yapay zeka özelliklerini kullanamazsın.",
     "label": "Google Gemini ile işlenmesine izin ver"
   },
   "danger_zone": "Hesabını silmek kalıcıdır ve geri alınamaz.",
   "delete": {
     "title": "Hesap silinsin mi?",
-    "warning": "Hesabın kalıcı olarak silinsin mi?",
-    "description": "Hesabın ve ayarların kalıcı olarak silinecek. Oluşturduğun görevler, notlar ve duyurular adın olmadan gruplarında kalır; bunları artık düzenleyemez veya silemezsin. Kalmalarını istemiyorsan önce onları sil.",
+    "description": "Hesabın ({email}) ve ayarların kalıcı olarak silinecek. Oluşturduğun görevler, notlar ve duyurular adın olmadan gruplarında kalır. Kalmalarını istemiyorsan önce onları sil.",
     "confirm": "Hesabımı silmenin kalıcı olduğunu anlıyorum."
   },
   "confirm_allow_ai_processing": {
     "title": "Google Gemini ile işlenmesine izin verilsin mi?",
-    "description": "Yüklediğin dosyalar ve bir gruba eklediğin metinler Google Gemini tarafından kontrol edilir; örneğin yüklemeleri denetlemek, aynı görevleri bulmak, not taslakları hazırlamak ve ders programlarını okumak için. Bu izin olmadan dosya yükleyemez ve bu özellikleri kullanamazsın. Bunu istediğin zaman hesap ayarlarından değiştirebilirsin. Ayrıntılar gizlilik politikasında yer alır."
+    "description": "Dosya yükleyebilmen ve yapay zeka özelliklerini kullanabilmen için Google Gemini, eklediğin dosya ve metinleri işler. Bunu istediğin zaman hesap ayarlarından değiştirebilirsin."
   },
   "actions": {
     "change_password": "Şifreyi değiştir",
