@@ -32,8 +32,26 @@ const {
 } = useTwoFactorSetup(props.handleFailure);
 
 const copied = ref(false);
+const step = ref<'scan' | 'verify'>('scan');
 
 onMounted(start);
+
+function goToVerify() {
+  error.value = '';
+  step.value = 'verify';
+}
+
+function goBack() {
+  if (loading.value) return;
+  error.value = '';
+  code.value = '';
+  step.value = 'scan';
+}
+
+async function restart() {
+  step.value = 'scan';
+  await start();
+}
 
 async function copySecret() {
   if (!setup.value) return;
@@ -66,7 +84,7 @@ async function copySecret() {
         <BaseButton surface variant="ghost" @click="emit('cancel')">
           {{ t('common.actions.cancel') }}
         </BaseButton>
-        <BaseButton variant="action" @click="start">
+        <BaseButton variant="action" @click="restart">
           {{ t('common.actions.retry') }}
         </BaseButton>
       </BaseRow>
@@ -81,19 +99,17 @@ async function copySecret() {
       <BaseButton surface variant="ghost" @click="emit('cancel')">
         {{ t('common.actions.cancel') }}
       </BaseButton>
-      <BaseButton variant="action" :loading="loading" @click="start">
+      <BaseButton variant="action" :loading="loading" @click="restart">
         {{ t('account.actions.restart_setup') }}
       </BaseButton>
     </BaseRow>
   </div>
 
   <BaseForm
-    v-else
-    :submit="activate"
+    v-else-if="step === 'scan'"
+    key="scan"
+    :submit="goToVerify"
     :cancel="() => emit('cancel')"
-    :loading="loading"
-    :requirement="code.length === 6"
-    :error="error"
   >
     <template #content>
       <p class="m-0! text-sm/relaxed text-on-ghost-muted">
@@ -140,22 +156,36 @@ async function copySecret() {
           />
         </div>
       </div>
-
-      <div class="flex flex-col gap-2 pt-2">
-        <p class="m-0! text-sm/relaxed text-on-ghost-muted">
-          {{ t('account.two_factor.enter_code_description') }}
-        </p>
-        <BaseCodeInput
-          id="two-factor-setup-code"
-          v-model="code"
-          :aria-label="t('auth.fields.code')"
-          :invalid="!!error"
-          @input="error = ''"
-          @complete="activate"
-        />
-      </div>
     </template>
 
+    <template #action-text>{{ t('common.actions.continue') }}</template>
+  </BaseForm>
+
+  <BaseForm
+    v-else
+    key="verify"
+    :submit="activate"
+    :cancel="goBack"
+    :loading="loading"
+    :requirement="code.length === 6"
+    :error="error"
+  >
+    <template #content>
+      <p class="m-0! text-sm/relaxed text-on-ghost-muted">
+        {{ t('account.two_factor.enter_code_description') }}
+      </p>
+      <BaseCodeInput
+        id="two-factor-setup-code"
+        v-model="code"
+        :aria-label="t('auth.fields.code')"
+        :invalid="!!error"
+        autofocus
+        @input="error = ''"
+        @complete="activate"
+      />
+    </template>
+
+    <template #cancel-text>{{ t('common.actions.back') }}</template>
     <template #action-text>{{ t('account.actions.turn_on') }}</template>
   </BaseForm>
 </template>
