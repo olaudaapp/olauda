@@ -61,11 +61,16 @@ const decidedLine = computed(() => {
     <footer
       class="flex flex-col gap-2 pt-2 mt-2 border-t border-ghost-border text-base"
     >
-      <div v-if="report.reason">
+      <div v-if="report.category || report.reason">
         <div class="text-on-ghost font-bold">
           {{ t('admin.reports.reason') }}
         </div>
-        <div class="text-on-ghost-muted italic">"{{ report.reason }}"</div>
+        <div v-if="report.category" class="text-on-ghost">
+          {{ t(`tasks.report.category.options.${report.category}`) }}
+        </div>
+        <div v-if="report.reason" class="text-on-ghost-muted italic">
+          "{{ report.reason }}"
+        </div>
       </div>
 
       <div class="text-sm text-on-ghost-muted">

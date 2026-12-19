@@ -101,13 +101,23 @@
   },
   "report": {
     "title": "Aufgabe melden?",
-    "reason": {
+    "category": {
       "label": "Grund (optional)",
+      "options": {
+        "spam": "Spam oder Werbung",
+        "offensive": "Beleidigend oder hasserfüllt",
+        "bullying": "Mobbing oder Belästigung",
+        "personal_info": "Persönliche Daten",
+        "explicit": "Sexuell oder gewalttätig"
+      }
+    },
+    "details": {
+      "label": "Details (optional)",
       "placeholder": "Beschreibe das Problem"
     },
     "help": {
       "title": "Über das Melden",
-      "description": "Jede Meldung wird geprüft, und Inhalte, die gegen die Nutzungsbedingungen oder geltendes Recht verstoßen, werden entfernt. Ein Grund ist optional, hilft aber, wenn das Problem nicht offensichtlich ist."
+      "description": "Jede Meldung wird geprüft, und Inhalte, die gegen die Nutzungsbedingungen oder geltendes Recht verstoßen, werden entfernt. Grund und Details sind optional, helfen aber, wenn das Problem nicht offensichtlich ist."
     }
   },
   "remark": {

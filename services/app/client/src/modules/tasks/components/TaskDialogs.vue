@@ -11,6 +11,7 @@ const {
   user,
   infoItem,
   showReportConfirm,
+  reportCategory,
   reportReason,
   doReport,
   cancelReport,
@@ -40,6 +41,7 @@ if (!infoMounted.value) {
 <template>
   <TaskReportModal
     v-if="reportMounted"
+    v-model:category="reportCategory"
     v-model:reason="reportReason"
     :open="showReportConfirm"
     @confirm="doReport"

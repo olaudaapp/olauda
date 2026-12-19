@@ -101,13 +101,23 @@
   },
   "report": {
     "title": "Görev bildirilsin mi?",
-    "reason": {
+    "category": {
       "label": "Neden (zorunlu değil)",
+      "options": {
+        "spam": "Spam veya reklam",
+        "offensive": "Saldırgan veya nefret içerikli",
+        "bullying": "Zorbalık veya taciz",
+        "personal_info": "Kişisel bilgiler",
+        "explicit": "Cinsel veya şiddet içerikli"
+      }
+    },
+    "details": {
+      "label": "Ayrıntılar (zorunlu değil)",
       "placeholder": "Sorunu açıkla"
     },
     "help": {
       "title": "Bildirme hakkında",
-      "description": "Her bildirim incelenir ve kullanım koşullarını veya yasaları ihlal eden içerikler kaldırılır. Neden belirtmek zorunlu değildir ancak sorun açık değilse yardımcı olur."
+      "description": "Her bildirim incelenir ve kullanım koşullarını veya yasaları ihlal eden içerikler kaldırılır. Neden ve ayrıntı belirtmek zorunlu değildir ancak sorun açık değilse yardımcı olur."
     }
   },
   "remark": {

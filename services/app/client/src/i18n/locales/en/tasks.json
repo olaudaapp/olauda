@@ -101,13 +101,23 @@
   },
   "report": {
     "title": "Report Task?",
-    "reason": {
+    "category": {
       "label": "Reason (Optional)",
+      "options": {
+        "spam": "Spam or advertising",
+        "offensive": "Offensive or hateful",
+        "bullying": "Bullying or harassment",
+        "personal_info": "Personal information",
+        "explicit": "Sexual or violent"
+      }
+    },
+    "details": {
+      "label": "Details (Optional)",
       "placeholder": "Describe the problem"
     },
     "help": {
       "title": "About Reporting",
-      "description": "Every report is reviewed, and content that breaks the terms of use or the law is removed. A reason is optional but helps when the problem isn’t obvious."
+      "description": "Every report is reviewed, and content that breaks the terms of use or the law is removed. A reason and details are optional but help when the problem isn’t obvious."
     }
   },
   "remark": {

@@ -56,6 +56,7 @@ const {
   deleteNote,
   shareNote,
   reportTarget,
+  reportCategory,
   reportReason,
   startReport,
   cancelReport,
@@ -369,6 +370,7 @@ onMounted(() => {
     />
 
     <TaskReportModal
+      v-model:category="reportCategory"
       v-model:reason="reportReason"
       :open="reportTarget !== null"
       :title="t('notes.report.title')"

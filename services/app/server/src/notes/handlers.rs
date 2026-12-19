@@ -231,6 +231,7 @@ pub async fn report_note(
             tc.user.user_id,
             &tc.user.email,
             dto.note_id,
+            dto.category,
             reason.as_ref(),
         )
         .await?;

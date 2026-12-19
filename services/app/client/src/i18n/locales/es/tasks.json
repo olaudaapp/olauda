@@ -101,13 +101,23 @@
   },
   "report": {
     "title": "¿Reportar tarea?",
-    "reason": {
+    "category": {
       "label": "Motivo (opcional)",
+      "options": {
+        "spam": "Spam o publicidad",
+        "offensive": "Ofensivo o de odio",
+        "bullying": "Acoso o intimidación",
+        "personal_info": "Datos personales",
+        "explicit": "Sexual o violento"
+      }
+    },
+    "details": {
+      "label": "Detalles (opcional)",
       "placeholder": "Describe el problema"
     },
     "help": {
       "title": "Acerca de los reportes",
-      "description": "Cada reporte se revisa y se quita el contenido que incumple los términos de uso o la ley. El motivo es opcional, pero ayuda cuando el problema no es evidente."
+      "description": "Cada reporte se revisa y se quita el contenido que incumple los términos de uso o la ley. El motivo y los detalles son opcionales, pero ayudan cuando el problema no es evidente."
     }
   },
   "remark": {

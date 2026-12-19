@@ -1,8 +1,8 @@
 use super::{
     content,
     dto::{
-        AuthorStanding, ReportAction, ReportDto, ReportPageDto, ReportSource, ReportStatus,
-        ReportType, ReportedTaskDto,
+        AuthorStanding, ReportAction, ReportCategory, ReportDto, ReportPageDto, ReportSource,
+        ReportStatus, ReportType, ReportedTaskDto,
     },
 };
 use crate::{
@@ -31,6 +31,7 @@ const PAGE_SIZE: i64 = 100;
 struct NewReport<'a> {
     report_type: ReportType,
     automatic: bool,
+    category: Option<ReportCategory>,
     reason: Option<&'a str>,
     reporter_id: Option<Uuid>,
     reporter_email: Option<&'a str>,
@@ -69,6 +70,7 @@ impl ReportsService {
         reporter_id: Uuid,
         reporter_email: &str,
         item_id: Uuid,
+        category: Option<ReportCategory>,
         reason: Option<&DisplayText>,
     ) -> AppResult<()> {
         let item = sqlx::query!(
@@ -102,6 +104,7 @@ impl ReportsService {
             NewReport {
                 report_type: ReportType::Task,
                 automatic: false,
+                category,
                 reason: reason.map(DisplayText::as_str),
                 reporter_id: Some(reporter_id),
                 reporter_email: Some(reporter_email),
@@ -159,6 +162,7 @@ impl ReportsService {
         reporter_id: Uuid,
         reporter_email: &str,
         note_id: Uuid,
+        category: Option<ReportCategory>,
         reason: Option<&DisplayText>,
     ) -> AppResult<()> {
         let note = sqlx::query!(
@@ -188,6 +192,7 @@ impl ReportsService {
             NewReport {
                 report_type: ReportType::Note,
                 automatic: false,
+                category,
                 reason: reason.map(DisplayText::as_str),
                 reporter_id: Some(reporter_id),
                 reporter_email: Some(reporter_email),
@@ -260,6 +265,7 @@ impl ReportsService {
             NewReport {
                 report_type: ReportType::Media,
                 automatic: true,
+                category: None,
                 reason: None,
                 reporter_id: None,
                 reporter_email: None,
@@ -311,7 +317,8 @@ impl ReportsService {
         let mut conn = self.db.acquire().await?;
         let rows = sqlx::query!(
             r#"SELECT r.id, r.report_type AS "report_type: ReportType", r.automatic,
-                      r.screening_score, r.reason, r.reporter_id AS "reported_by",
+                      r.screening_score, r.category AS "category: ReportCategory", r.reason,
+                      r.reporter_id AS "reported_by",
                       r.reporter_email, r.reported_at, r.status AS "status: ReportStatus",
                       r.decided_at, d.email AS "decided_by_email?", r.author_id,
                       a.id IS NOT NULL AS "author_known!",
@@ -388,6 +395,7 @@ impl ReportsService {
                 report_type: r.report_type,
                 automatic: r.automatic,
                 screening_score: r.screening_score,
+                category: r.category,
                 reason: r.reason,
                 reported_by: r.reported_by,
                 reporter_email: r.reporter_email,
@@ -635,12 +643,13 @@ impl ReportsService {
     async fn insert(conn: &mut PgConnection, report: NewReport<'_>) -> AppResult<Uuid> {
         let id = sqlx::query_scalar!(
             r#"INSERT INTO reports
-                   (report_type, automatic, reason, reporter_id, reporter_email, author_id,
-                    screening_score, details)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                   (report_type, automatic, category, reason, reporter_id, reporter_email,
+                    author_id, screening_score, details)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                RETURNING id"#,
             report.report_type as ReportType,
             report.automatic,
+            report.category as Option<ReportCategory>,
             report.reason,
             report.reporter_id,
             report.reporter_email,

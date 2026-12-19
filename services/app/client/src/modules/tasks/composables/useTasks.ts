@@ -334,6 +334,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     deleteItem,
     shareItem: actions.shareItem,
     showReportConfirm: actions.showReportConfirm,
+    reportCategory: actions.reportCategory,
     reportReason: actions.reportReason,
     doReport: actions.doReport,
     cancelReport: actions.cancelReport,

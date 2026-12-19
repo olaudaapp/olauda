@@ -306,7 +306,7 @@ impl DataExportService {
         .await?;
 
         let filed_reports = sqlx::query!(
-            r#"SELECT report_type, reason, reporter_email, reported_at, details
+            r#"SELECT report_type, category, reason, reporter_email, reported_at, details
                FROM reports
                WHERE reporter_id = $1
                ORDER BY reported_at"#,
@@ -318,6 +318,7 @@ impl DataExportService {
         .map(|r| FiledReport {
             reported_content: reported_content(&r.report_type, r.details),
             kind: r.report_type,
+            category: r.category,
             reason: r.reason,
             reporter_email: r.reporter_email,
             reported_at: r.reported_at,

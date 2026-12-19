@@ -245,6 +245,7 @@ pub async fn report_item(
             tc.user.user_id,
             &tc.user.email,
             dto.item_id,
+            dto.category,
             reason.as_ref(),
         )
         .await?;

@@ -269,6 +269,7 @@ pub struct ReportsExport {
 pub struct FiledReport {
     #[serde(rename = "type")]
     pub kind: String,
+    pub category: Option<String>,
     pub reason: Option<String>,
     pub reporter_email: Option<String>,
     pub reported_at: DateTime<Utc>,

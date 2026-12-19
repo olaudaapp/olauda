@@ -3980,6 +3980,12 @@ export interface components {
          * @enum {string}
          */
         ReportAction: "dismiss" | "deleteContent" | "banAuthor";
+        /**
+         * @description What a member says a report is about, picked from a fixed list. Anything
+         *     else they describe in the report's reason.
+         * @enum {string}
+         */
+        ReportCategory: "spam" | "offensive" | "bullying" | "personal_info" | "explicit";
         ReportDecisionDto: {
             action: components["schemas"]["ReportAction"];
         };
@@ -3995,6 +4001,8 @@ export interface components {
              *     policy, from 0 to 1. Automatic reports only.
              */
             screeningScore?: number | null;
+            category?: components["schemas"]["ReportCategory"] | null;
+            /** @description The member's own words about it. */
             reason?: string | null;
             /** Format: uuid */
             reportedBy?: string | null;
@@ -4022,11 +4030,13 @@ export interface components {
         ReportItemDto: {
             /** Format: uuid */
             itemId: string;
+            category?: components["schemas"]["ReportCategory"] | null;
             reason?: string | null;
         };
         ReportNoteDto: {
             /** Format: uuid */
             noteId: string;
+            category?: components["schemas"]["ReportCategory"] | null;
             reason?: string | null;
         };
         /**
@@ -4907,6 +4917,7 @@ export type PushRegistration = components['schemas']['PushRegistration'];
 export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];
 export type ReplaceScheduleDto = components['schemas']['ReplaceScheduleDto'];
 export type ReportAction = components['schemas']['ReportAction'];
+export type ReportCategory = components['schemas']['ReportCategory'];
 export type ReportDecisionDto = components['schemas']['ReportDecisionDto'];
 export type ReportDto = components['schemas']['ReportDto'];
 export type ReportItemDto = components['schemas']['ReportItemDto'];

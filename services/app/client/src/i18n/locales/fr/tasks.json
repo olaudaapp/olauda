@@ -101,13 +101,23 @@
   },
   "report": {
     "title": "Signaler la tâche ?",
-    "reason": {
+    "category": {
       "label": "Motif (facultatif)",
+      "options": {
+        "spam": "Spam ou publicité",
+        "offensive": "Insultant ou haineux",
+        "bullying": "Harcèlement",
+        "personal_info": "Données personnelles",
+        "explicit": "Sexuel ou violent"
+      }
+    },
+    "details": {
+      "label": "Détails (facultatif)",
       "placeholder": "Décris le problème"
     },
     "help": {
       "title": "À propos des signalements",
-      "description": "Chaque signalement est examiné, et tout contenu contraire aux conditions d’utilisation ou à la loi est retiré. Un motif est facultatif, mais utile si le problème n’est pas évident."
+      "description": "Chaque signalement est examiné, et tout contenu contraire aux conditions d’utilisation ou à la loi est retiré. Le motif et les détails sont facultatifs, mais utiles si le problème n’est pas évident."
     }
   },
   "remark": {

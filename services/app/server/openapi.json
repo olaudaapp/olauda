@@ -11064,6 +11064,17 @@
           "banAuthor"
         ]
       },
+      "ReportCategory": {
+        "type": "string",
+        "description": "What a member says a report is about, picked from a fixed list. Anything\nelse they describe in the report's reason.",
+        "enum": [
+          "spam",
+          "offensive",
+          "bullying",
+          "personal_info",
+          "explicit"
+        ]
+      },
       "ReportDecisionDto": {
         "type": "object",
         "required": [
@@ -11112,11 +11123,23 @@
                 "format": "float",
                 "description": "How likely automatic screening found the file to break the content\npolicy, from 0 to 1. Automatic reports only."
               },
+              "category": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ReportCategory",
+                    "description": "What the member picked the report is about. Automatic reports and\nearlier ones have none."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "reason": {
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "The member's own words about it."
               },
               "reportedBy": {
                 "type": [
@@ -11194,6 +11217,16 @@
             "type": "string",
             "format": "uuid"
           },
+          "category": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reason": {
             "type": [
               "string",
@@ -11211,6 +11244,16 @@
           "noteId": {
             "type": "string",
             "format": "uuid"
+          },
+          "category": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "reason": {
             "type": [

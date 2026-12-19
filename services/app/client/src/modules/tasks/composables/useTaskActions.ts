@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
+import type { ReportCategory, ReportItemDto } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useShareLink } from '@/common/composables/useShareLink';
@@ -21,6 +22,7 @@ export function useTaskActions(groupId: string) {
   const { shareLink } = useShareLink();
 
   const showReportConfirm = ref(false);
+  const reportCategory = ref<ReportCategory | null>(null);
   const reportReason = ref('');
   const reportTarget = ref<Task | null>(null);
 
@@ -40,11 +42,11 @@ export function useTaskActions(groupId: string) {
   });
 
   const report = useMutation({
-    mutationFn: ({ itemId, reason }: { itemId: string; reason: string }) =>
+    mutationFn: (body: ReportItemDto) =>
       unwrap(
         api.POST('/groups/{group_id}/items/reports', {
           params: { path: { group_id: groupId } },
-          body: { itemId, reason },
+          body,
         }),
       ),
   });
@@ -70,6 +72,7 @@ export function useTaskActions(groupId: string) {
 
   function reportItem(task: Task) {
     reportTarget.value = task;
+    reportCategory.value = null;
     reportReason.value = '';
     showReportConfirm.value = true;
   }
@@ -77,17 +80,19 @@ export function useTaskActions(groupId: string) {
   function cancelReport() {
     showReportConfirm.value = false;
     reportTarget.value = null;
+    reportCategory.value = null;
     reportReason.value = '';
   }
 
   async function doReport() {
     const task = reportTarget.value;
     if (!task) return;
+    const category = reportCategory.value;
     const reason = reportReason.value;
     cancelReport();
 
     try {
-      await report.mutateAsync({ itemId: task.id, reason });
+      await report.mutateAsync({ itemId: task.id, category, reason });
       toast(t('tasks.success.report'));
     } catch (e) {
       toast.error(apiErrorMessage(e, t('tasks.errors.report')));
@@ -100,6 +105,7 @@ export function useTaskActions(groupId: string) {
 
   return {
     showReportConfirm,
+    reportCategory,
     reportReason,
     reportItem,
     doReport,

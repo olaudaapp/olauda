@@ -17,6 +17,24 @@ pub enum ReportType {
     Media,
 }
 
+/// What a member says a report is about, picked from a fixed list. Anything
+/// else they describe in the report's reason.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[serde(rename_all = "snake_case")]
+#[sqlx(type_name = "text", rename_all = "snake_case")]
+pub enum ReportCategory {
+    /// Spam or advertising.
+    Spam,
+    /// Insults, hate or discrimination.
+    Offensive,
+    /// Bullying or harassment of a person.
+    Bullying,
+    /// Someone's personal information, such as an address or a phone number.
+    PersonalInfo,
+    /// Sexual or violent content.
+    Explicit,
+}
+
 /// Open until a superadmin decides: upheld when the content was deleted or
 /// its author banned, dismissed when it may stay.
 #[derive(
@@ -128,6 +146,10 @@ pub struct ReportDto {
     /// How likely automatic screening found the file to break the content
     /// policy, from 0 to 1. Automatic reports only.
     pub screening_score: Option<f32>,
+    /// What the member picked the report is about. Automatic reports and
+    /// earlier ones have none.
+    pub category: Option<ReportCategory>,
+    /// The member's own words about it.
     pub reason: Option<String>,
     pub reported_by: Option<Uuid>,
     pub reporter_email: Option<String>,

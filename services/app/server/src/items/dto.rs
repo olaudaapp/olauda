@@ -3,7 +3,7 @@ use super::{
     category::{ItemCategory, ItemType},
     timing::{DueTimeDto, IndividualDatesDto},
 };
-use crate::{common::patch, error::ErrorCode};
+use crate::{common::patch, error::ErrorCode, reports::dto::ReportCategory};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -100,6 +100,8 @@ pub struct UpdateEditorNoteDto {
 #[serde(rename_all = "camelCase")]
 pub struct ReportItemDto {
     pub item_id: Uuid,
+    #[serde(default)]
+    pub category: Option<ReportCategory>,
     pub reason: Option<String>,
 }
 

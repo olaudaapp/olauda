@@ -2,6 +2,7 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
+import type { ReportCategory, ReportNoteDto } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useShareLink } from '@/common/composables/useShareLink';
@@ -20,6 +21,7 @@ export function useNoteActions(groupId: string) {
   const { shareLink } = useShareLink();
 
   const reportTarget = ref<string | null>(null);
+  const reportCategory = ref<ReportCategory | null>(null);
   const reportReason = ref('');
 
   const deletion = useMutation({
@@ -38,11 +40,11 @@ export function useNoteActions(groupId: string) {
   });
 
   const report = useMutation({
-    mutationFn: ({ noteId, reason }: { noteId: string; reason: string }) =>
+    mutationFn: (body: ReportNoteDto) =>
       unwrap(
         api.POST('/groups/{group_id}/notes/reports', {
           params: { path: { group_id: groupId } },
-          body: { noteId, reason },
+          body,
         }),
       ),
   });
@@ -68,22 +70,25 @@ export function useNoteActions(groupId: string) {
 
   function startReport(noteId: string) {
     reportTarget.value = noteId;
+    reportCategory.value = null;
     reportReason.value = '';
   }
 
   function cancelReport() {
     reportTarget.value = null;
+    reportCategory.value = null;
     reportReason.value = '';
   }
 
   async function sendReport() {
     const noteId = reportTarget.value;
     if (!noteId) return;
+    const category = reportCategory.value;
     const reason = reportReason.value;
     cancelReport();
 
     try {
-      await report.mutateAsync({ noteId, reason });
+      await report.mutateAsync({ noteId, category, reason });
       toast(t('notes.success.report'));
     } catch (e) {
       toast.error(apiErrorMessage(e, t('notes.errors.report')));
@@ -98,6 +103,7 @@ export function useNoteActions(groupId: string) {
     deleteNote,
     shareNote,
     reportTarget,
+    reportCategory,
     reportReason,
     startReport,
     cancelReport,
