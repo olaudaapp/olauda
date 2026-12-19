@@ -9,8 +9,9 @@ withDefaults(
     icon: Component;
     /** Off for a notice that must stay as long as its condition holds. */
     dismissible?: boolean;
+    centered?: boolean;
   }>(),
-  { dismissible: true },
+  { dismissible: true, centered: false },
 );
 
 const emit = defineEmits<{ dismiss: [] }>();
@@ -22,14 +23,20 @@ const { t } = useI18n();
   <Transition name="notice-reveal">
     <div v-if="show" class="notice-reveal">
       <div class="min-h-0">
-        <div class="flex items-center gap-2 text-sm text-on-ghost-muted">
+        <div
+          class="flex items-center gap-2 text-sm text-on-ghost-muted"
+          :class="{ 'justify-center text-center': centered }"
+        >
           <component
             :is="icon"
             :size="16"
             class="shrink-0"
             aria-hidden="true"
           />
-          <span class="m-0 flex flex-1 flex-wrap items-center gap-x-1.5">
+          <span
+            class="m-0 flex flex-wrap items-center gap-x-1.5"
+            :class="centered ? 'justify-center' : 'flex-1'"
+          >
             <slot />
           </span>
           <button

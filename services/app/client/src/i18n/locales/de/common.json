@@ -41,6 +41,8 @@
     "other": "Anderes"
   },
   "unknown": "Unbekannt",
+  "yes": "Ja",
+  "no": "Nein",
   "just_now": "Gerade eben",
   "search": {
     "empty": {

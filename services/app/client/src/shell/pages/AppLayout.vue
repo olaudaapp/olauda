@@ -4,6 +4,7 @@ import { usePullToSearch } from '@/shell/composables/usePullToSearch';
 import { clientPlatform, isNativeApp } from '@/api/platform';
 import { provideHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { providePageActions } from '@/shell/composables/usePageActions';
+import { provideHeaderNotice } from '@/shell/composables/useHeaderNotice';
 import AppHeader from '@/shell/components/AppHeader.vue';
 import AnnouncementBanner from '@/modules/announcements/components/AnnouncementBanner.vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
@@ -41,6 +42,7 @@ const headerTitle = computed(() =>
 );
 const headerOverlay = provideHeaderOverlay();
 providePageActions();
+provideHeaderNotice();
 
 const main = useTemplateRef('main');
 if (isNativeApp) {

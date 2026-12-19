@@ -50,12 +50,7 @@
         "description": "Fächer, Zeiten und Stunden werden aus dem Bild übernommen."
       },
       "summary": {
-        "title": "Stundenplan bereit",
-        "description": "Du kannst jederzeit weitere Fächer hinzufügen oder den Stundenplan in den Gruppeneinstellungen anpassen.",
-        "lessons_count": "{count} Stunde | {count} Stunden",
-        "subjects_count": "{count} Fach | {count} Fächer",
-        "periods_count": "{count} Stunde | {count} Stunden",
-        "breaks_count": "{count} Pause | {count} Pausen"
+        "title": "Stundenplan bereit"
       },
       "actions": {
         "edit_subjects": "Fächer bearbeiten",

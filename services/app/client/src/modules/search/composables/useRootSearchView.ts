@@ -6,7 +6,10 @@ import {
 } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import {
+  ArrowLeftRight,
   Blocks,
+  Clock,
+  Table,
   Home,
   ListTodo,
   CalendarDays,
@@ -114,6 +117,24 @@ const GROUP_SETTINGS_PAGES: GroupSettingsPage[] = [
   },
   { tab: 'permissions', label: 'groups.permissions.title', icon: Key },
   { tab: 'schedule', label: 'schedule.title', icon: CalendarDays },
+  {
+    tab: 'schedule',
+    subTab: 'lessons',
+    label: 'schedule.editor.lessons',
+    icon: Table,
+  },
+  {
+    tab: 'schedule',
+    subTab: 'setup',
+    label: 'schedule.config.title',
+    icon: Clock,
+  },
+  {
+    tab: 'schedule',
+    subTab: 'changes',
+    label: 'schedule.changes.title',
+    icon: ArrowLeftRight,
+  },
   { tab: 'subjects', label: 'courses.subject_list.title', icon: Library },
   { tab: 'announcements', label: 'announcements.title', icon: Megaphone },
 ];

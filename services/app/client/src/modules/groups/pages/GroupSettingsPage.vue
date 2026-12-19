@@ -23,6 +23,9 @@ import GroupSettingsMembersBanned from '@/modules/groups/components/GroupSetting
 import GroupSettingsMembersInvites from '@/modules/groups/components/GroupSettingsMembersInvites.vue';
 import GroupSettingsPermissions from '@/modules/groups/components/GroupSettingsPermissions.vue';
 import GroupSettingsSchedule from '@/modules/groups/components/GroupSettingsSchedule.vue';
+import GroupSettingsScheduleLessons from '@/modules/groups/components/GroupSettingsScheduleLessons.vue';
+import GroupSettingsScheduleConfig from '@/modules/groups/components/GroupSettingsScheduleConfig.vue';
+import GroupSettingsScheduleChanges from '@/modules/groups/components/GroupSettingsScheduleChanges.vue';
 import GroupSettingsAnnouncements from '@/modules/groups/components/GroupSettingsAnnouncements.vue';
 import GroupSettingsSubjects from '@/modules/groups/components/GroupSettingsSubjects.vue';
 import GroupSettingsGeneral from '@/modules/groups/components/GroupSettingsGeneral.vue';
@@ -138,6 +141,15 @@ const activeTabLabel = computed(() => {
   if (route.params.tab === 'members' && route.params.subTab === 'invites') {
     return t('groups.invites.title');
   }
+  if (route.params.tab === 'schedule' && route.params.subTab === 'lessons') {
+    return t('schedule.editor.lessons');
+  }
+  if (route.params.tab === 'schedule' && route.params.subTab === 'setup') {
+    return t('schedule.config.title');
+  }
+  if (route.params.tab === 'schedule' && route.params.subTab === 'changes') {
+    return t('schedule.changes.title');
+  }
   if (route.params.tab === 'general' && route.params.subTab === 'type') {
     return t('groups.settings.type.title');
   }
@@ -246,7 +258,27 @@ useHeaderOverlay(() =>
             "
           />
 
-          <GroupSettingsSchedule v-if="activeTab === 'schedule'" />
+          <GroupSettingsSchedule
+            v-if="activeTab === 'schedule' && !route.params.subTab"
+          />
+
+          <GroupSettingsScheduleLessons
+            v-else-if="
+              activeTab === 'schedule' && route.params.subTab === 'lessons'
+            "
+          />
+
+          <GroupSettingsScheduleConfig
+            v-else-if="
+              activeTab === 'schedule' && route.params.subTab === 'setup'
+            "
+          />
+
+          <GroupSettingsScheduleChanges
+            v-else-if="
+              activeTab === 'schedule' && route.params.subTab === 'changes'
+            "
+          />
 
           <GroupSettingsAnnouncements v-if="activeTab === 'announcements'" />
 

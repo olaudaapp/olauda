@@ -28,6 +28,19 @@ export function groupSubjectRoute(
   };
 }
 
+/** The pages of the schedule's settings, named by the route's `subTab`. */
+export type ScheduleSettingsPage = 'lessons' | 'setup' | 'changes';
+
+export function groupScheduleSettingsRoute(
+  groupId: string,
+  page: ScheduleSettingsPage,
+): RouteLocationNamedRaw {
+  return {
+    name: 'group-admin',
+    params: { groupId, tab: 'schedule', subTab: page },
+  };
+}
+
 /**
  * Where switching to another group leads. A group page opens the same page of
  * the other group, so a settings tab keeps its tab. A page inside a

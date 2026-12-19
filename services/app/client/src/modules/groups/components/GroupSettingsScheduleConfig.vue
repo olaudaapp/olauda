@@ -10,22 +10,31 @@ import {
 import type { ScheduleConfig } from '@/modules/schedule/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { breaksOn } from '@/modules/schedule/utils/breaks';
+import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
 import {
   MAX_SLOTS,
   useScheduleConfigForm,
 } from '@/modules/groups/composables/useScheduleConfigForm';
 import GroupSettingsScheduleDayPlan from './GroupSettingsScheduleDayPlan.vue';
 
-const props = defineProps<{
-  canEdit: boolean;
-  saving: boolean;
-  save: (config: ScheduleConfig) => Promise<boolean>;
-}>();
-
-const isEditing = defineModel<boolean>('editing', { default: false });
+const isEditing = ref(false);
 
 const { t, locale } = useI18n();
 const { days, scheduleConfig, formatDayName } = useScheduleDisplay();
+const { checkPermission } = useGroups();
+const {
+  lessons,
+  lessonsLoaded,
+  savingScheduleConfig: saving,
+  saveScheduleBatch,
+} = useGroupScheduleAdmin();
+
+// The server saves the day's layout together with the lessons, so saving it
+// before they loaded would empty the schedule.
+const canEdit = computed(
+  () => checkPermission('edit_schedule') && lessonsLoaded.value,
+);
 
 const {
   form,
@@ -179,7 +188,7 @@ const savedBreaks = computed(() =>
 );
 
 function startEditing() {
-  if (!props.canEdit) return;
+  if (!canEdit.value) return;
   reset();
   shownDay.value = savedShownDay.value;
   isEditing.value = true;
@@ -190,7 +199,7 @@ function stopEditing() {
 }
 
 async function submit() {
-  if (await props.save(draftConfig.value)) stopEditing();
+  if (await saveScheduleBatch(lessons.value, draftConfig.value)) stopEditing();
 }
 </script>
 
@@ -198,6 +207,13 @@ async function submit() {
   <div class="@container">
     <BasePageHeader>
       {{ t('schedule.config.title') }}
+
+      <template #info>
+        <BaseInfoButton
+          :title="t('schedule.config.title')"
+          :description="t('schedule.config.description')"
+        />
+      </template>
 
       <template #action>
         <BaseButton

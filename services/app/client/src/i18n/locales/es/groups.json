@@ -50,12 +50,7 @@
         "description": "Configurando materias, horas y clases a partir de la imagen."
       },
       "summary": {
-        "title": "Horario listo",
-        "description": "Puedes agregar más materias o editar el horario en cualquier momento en la configuración del grupo.",
-        "lessons_count": "{count} clase | {count} clases",
-        "subjects_count": "{count} materia | {count} materias",
-        "periods_count": "{count} hora | {count} horas",
-        "breaks_count": "{count} descanso | {count} descansos"
+        "title": "Horario listo"
       },
       "actions": {
         "edit_subjects": "Editar materias",

@@ -40,7 +40,7 @@ const isOnTab = computed(() => {
   </BaseEmptyState>
   <template v-else>
     <GroupCreateMenu v-if="isOnTab" :group-id="groupId" />
-    <GroupMutedNotice class="mx-4 mt-4" />
+    <GroupMutedNotice />
     <router-view />
   </template>
 </template>

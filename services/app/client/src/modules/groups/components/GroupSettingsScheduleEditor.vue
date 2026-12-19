@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useMediaQuery } from '@vueuse/core';
 import { Plus } from '@lucide/vue';
 import type {
   Lesson,
@@ -36,6 +37,8 @@ const props = withDefaults(
     lessons: Lesson[];
     subjects?: ScheduleSubject[];
     scheduleConfig?: ScheduleConfig;
+    initialDay?: number;
+    inModal?: boolean;
     selectedLessonIds?: ReadonlySet<string>;
     isEditable?: boolean;
     individualCourses?: boolean;
@@ -43,6 +46,8 @@ const props = withDefaults(
   {
     subjects: undefined,
     scheduleConfig: undefined,
+    initialDay: undefined,
+    inModal: false,
     selectedLessonIds: undefined,
     isEditable: false,
     individualCourses: false,
@@ -153,18 +158,30 @@ const onAddToGroup = (group: Lesson[]) => {
   emit('add-lesson', { day: first.day, slot: first.slot });
 };
 
+// The week needs 50rem plus the modal's inner and outer gutters.
+const narrowModal = useMediaQuery('(width < 55rem)');
 const dayPager = useSchedulePager(days.length);
-const todayIndex = daysSinceMonday(new Date());
-dayPager.showPage(todayIndex < days.length ? todayIndex : 0);
+const initialIndex =
+  props.initialDay === undefined
+    ? daysSinceMonday(new Date())
+    : days.indexOf(props.initialDay);
+dayPager.showPage(
+  initialIndex >= 0 && initialIndex < days.length ? initialIndex : 0,
+);
 </script>
 
 <template>
   <ScheduleGrid
     :pager="dayPager"
+    :single-day="inModal && narrowModal"
+    :sticky-header="inModal"
     :layout="layout"
     :day-layout="dayLayoutOf"
     :clickable-days="isEditable"
-    bleed-class="-mx-6 px-6"
+    :bleed-class="inModal ? '-mx-4 px-4' : '-mx-6 px-6'"
+    :class="{
+      '[&_[data-day-circle]]:text-sm [&_[data-day-picker]]:bg-canvas': inModal,
+    }"
     @select-day="(day, event) => emit('select-day', day, event)"
   >
     <template #default="{ day, column, layout: dayLayout }">
