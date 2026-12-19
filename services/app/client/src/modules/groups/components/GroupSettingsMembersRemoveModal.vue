@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { I18nT, useI18n } from 'vue-i18n';
-import { useNativePresentation } from '@/common/composables/useNativePresentation';
-import { showNativeAlert } from '@/common/utils/nativeSheet';
 
-const props = defineProps<{
+defineProps<{
   open: boolean;
   name: string;
 }>();
@@ -18,38 +16,11 @@ const { t } = useI18n();
 function remove() {
   emit('confirm', false);
 }
-
-// The iOS app asks with the system's alert, which shows the name unbolded.
-const { webOpen } = useNativePresentation(
-  () => props.open,
-  async () => {
-    const action = await showNativeAlert({
-      title: t('groups.members.confirm_remove.title'),
-      message: t('groups.members.remove_hint', { name: props.name }),
-      actions: [
-        {
-          id: 'remove',
-          title: t('common.actions.remove'),
-          style: 'destructive',
-        },
-        {
-          id: 'ban',
-          title: t('groups.actions.remove_and_ban'),
-          style: 'destructive',
-        },
-        { id: 'cancel', title: t('common.actions.cancel'), style: 'cancel' },
-      ],
-    });
-    if (action === 'remove') emit('confirm', false);
-    else if (action === 'ban') emit('confirm', true);
-    else emit('cancel');
-  },
-);
 </script>
 
 <template>
   <BaseModal
-    :open="webOpen"
+    :open="open"
     danger
     :close-button="false"
     :submit="remove"

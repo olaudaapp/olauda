@@ -2,11 +2,10 @@ import { shallowRef } from 'vue';
 import { clientPlatform } from '@/api/platform';
 
 /*
- * The iOS app shows dialogs that hold nothing but text as the system's own
- * (ios/App/App/SheetPlugin.swift): help as a sheet, a list of facts as a sheet
- * of grouped rows, a question as an alert. Each resolves once it has closed,
- * with the action the user picked, if any. Anything with a field, a switch or
- * a picture stays a web dialog, as does every dialog on the web and Android.
+ * The iOS app shows help that is only text (BaseHelpModal) as the system's
+ * own sheet (ios/App/App/SheetPlugin.swift), which resolves once it has
+ * closed. Help with content of its own, and every dialog on the web and
+ * Android, stays the web's.
  */
 
 export interface NativeHelpSection {
@@ -15,49 +14,13 @@ export interface NativeHelpSection {
   text: string;
 }
 
-export interface NativeDetailsValue {
-  text: string;
-  /** Smaller text beneath, such as an email only admins see. */
-  note?: string;
-  /** Shown dimmed, for a value that says there is none. */
-  muted?: boolean;
-  /** Makes the row tappable; the sheet closes with this action. */
-  action?: string;
-}
-
-export interface NativeDetailsField {
-  label: string;
-  values: NativeDetailsValue[];
-}
-
-export interface NativeAlertAction {
-  id: string;
-  title: string;
-  style?: 'default' | 'destructive' | 'cancel';
-  /** The action Return picks on a hardware keyboard, shown bold. */
-  preferred?: boolean;
-}
-
-interface Picked {
-  action?: string;
-}
-
 interface SheetPlugin {
   isAvailable(): Promise<{ available: boolean }>;
   showHelp(options: {
     title: string;
     description?: string;
     sections: NativeHelpSection[];
-  }): Promise<Picked>;
-  showDetails(options: {
-    title: string;
-    fields: NativeDetailsField[];
-  }): Promise<Picked>;
-  showAlert(options: {
-    title: string;
-    message?: string;
-    actions: NativeAlertAction[];
-  }): Promise<Picked>;
+  }): Promise<void>;
   dismiss(): void;
 }
 
@@ -78,7 +41,7 @@ if (clientPlatform === 'ios') {
   });
 }
 
-/** Whether dialogs show as the system's own. Reactive. */
+/** Whether help shows as the system's sheet. Reactive. */
 export function canShowNativeSheets(): boolean {
   return plugin.value !== null;
 }
@@ -96,26 +59,7 @@ export async function showNativeHelp(options: {
   await requirePlugin().showHelp(options);
 }
 
-/** Resolves with the action of the row tapped, or undefined when closed. */
-export async function showNativeDetails(options: {
-  title: string;
-  fields: NativeDetailsField[];
-}): Promise<string | undefined> {
-  const { action } = await requirePlugin().showDetails(options);
-  return action;
-}
-
-/** Resolves with the action picked, or undefined when cancelled. */
-export async function showNativeAlert(options: {
-  title: string;
-  message?: string;
-  actions: NativeAlertAction[];
-}): Promise<string | undefined> {
-  const { action } = await requirePlugin().showAlert(options);
-  return action;
-}
-
-/** Closes the native dialog on screen, whose call resolves without an action. */
+/** Closes the native sheet on screen. */
 export function dismissNativeSheet() {
   plugin.value?.dismiss();
 }
