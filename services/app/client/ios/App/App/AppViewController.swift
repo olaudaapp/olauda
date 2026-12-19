@@ -20,6 +20,7 @@ class AppViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(SwipeBackPlugin())
         bridge?.registerPluginInstance(AppActionsPlugin())
         bridge?.registerPluginInstance(SpotlightPlugin())
+        bridge?.registerPluginInstance(SheetPlugin())
 
         let tabBar = TabBarPlugin()
         tabBar.tabs = tabs

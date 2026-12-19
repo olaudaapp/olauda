@@ -33,6 +33,8 @@ const isModalOpen = ref(false);
     :sections="props.sections"
     @close="isModalOpen = false"
   >
-    <slot></slot>
+    <!-- Passed on only when given, as help with content of its own keeps
+         the web's sheet in the iOS app. -->
+    <template v-if="$slots.default" #default><slot></slot></template>
   </BaseHelpModal>
 </template>

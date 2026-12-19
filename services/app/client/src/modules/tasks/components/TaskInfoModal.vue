@@ -10,7 +10,13 @@ type CreatedContent = Pick<
 > & {
   editors?: Task['editors'];
 };
+import { useRouter } from 'vue-router';
 import { formatDate as formatRelativeDate } from '@/common/utils/formatDate';
+import { useNativePresentation } from '@/common/composables/useNativePresentation';
+import {
+  showNativeDetails,
+  type NativeDetailsValue,
+} from '@/common/utils/nativeSheet';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupMemberRoute } from '@/modules/groups/utils/routes';
 
@@ -40,10 +46,70 @@ const showUpdated = computed(() => {
   );
   return diff > 30_000;
 });
+
+const router = useRouter();
+
+/** A member as a row that opens their page, where they are still known. */
+function memberValue(member: {
+  id?: string | null;
+  name?: string | null;
+  email?: string | null;
+}): NativeDetailsValue {
+  return {
+    text: member.name || t('common.unknown'),
+    note: (props.isSuperAdmin && member.email) || undefined,
+    action: member.id && member.name ? member.id : undefined,
+  };
+}
+
+// The iOS app shows the facts as the system's sheet of grouped rows.
+const { webOpen } = useNativePresentation(
+  () => props.open,
+  async () => {
+    const item = props.item;
+    const memberId = await showNativeDetails({
+      title: props.title ?? t('tasks.info.title'),
+      fields: [
+        {
+          label: t('tasks.info.created'),
+          values: [{ text: formatDate(item?.createdAt) }],
+        },
+        {
+          label: t('tasks.info.edited'),
+          values: [
+            showUpdated.value
+              ? { text: formatDate(item?.updatedAt) }
+              : { text: t('tasks.info.not_edited'), muted: true },
+          ],
+        },
+        {
+          label: t('tasks.info.created_by'),
+          values: [
+            memberValue({
+              id: item?.createdBy,
+              name: item?.createdByName,
+              email: item?.createdByEmail,
+            }),
+          ],
+        },
+        ...(item?.editors?.length
+          ? [
+              {
+                label: t('tasks.info.edited_by'),
+                values: item.editors.map(memberValue),
+              },
+            ]
+          : []),
+      ],
+    });
+    if (memberId) void router.push(groupMemberRoute(groupId, memberId));
+    emit('cancel');
+  },
+);
 </script>
 
 <template>
-  <BaseModal :open="open" sheet @cancel="emit('cancel')">
+  <BaseModal :open="webOpen" sheet @cancel="emit('cancel')">
     <template #title>
       {{ title ?? t('tasks.info.title') }}
     </template>
