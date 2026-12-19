@@ -120,7 +120,7 @@ impl NoteDrafts {
                 HELIUM_MODEL,
                 input,
                 Some(SYSTEM_INSTRUCTION),
-                Some("low"),
+                Some("minimal"),
                 response_schema(),
             )
             .await

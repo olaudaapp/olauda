@@ -189,14 +189,15 @@ impl Gemini {
         }
 
         let url = format!("{}/v1beta/interactions?alt=sse", self.0.base_url);
-        let generation_config = thinking_level.map(|level| GenerationConfig {
-            thinking_level: level,
-        });
 
         let mut last_status = StatusCode::SERVICE_UNAVAILABLE;
         let mut last_body = String::new();
 
         for model in [HELIUM_MODEL, HELIUM_FALLBACK_MODEL] {
+            let generation_config =
+                thinking_level_for_model(model, thinking_level).map(|level| GenerationConfig {
+                    thinking_level: level,
+                });
             let payload = CreateInteractionRequest {
                 model,
                 input: &input,
@@ -276,14 +277,15 @@ impl Gemini {
         }
 
         let url = format!("{}/v1beta/interactions", self.0.base_url);
-        let generation_config = thinking_level.map(|level| GenerationConfig {
-            thinking_level: level,
-        });
 
         let mut last_status = StatusCode::SERVICE_UNAVAILABLE;
         let mut last_body = String::new();
 
         for (index, &model) in models.iter().enumerate() {
+            let generation_config =
+                thinking_level_for_model(model, thinking_level).map(|level| GenerationConfig {
+                    thinking_level: level,
+                });
             let payload = CreateInteractionRequest {
                 model,
                 input: &input,
@@ -342,6 +344,15 @@ impl Gemini {
             status: last_status,
             body: last_body,
         })
+    }
+}
+
+fn thinking_level_for_model<'a>(model: &str, level: Option<&'a str>) -> Option<&'a str> {
+    // gemini-3.8-flash rejects `minimal`; downgrade to its lowest supported level.
+    if model == HELIUM_FALLBACK_MODEL && level == Some("minimal") {
+        Some("low")
+    } else {
+        level
     }
 }
 
@@ -824,5 +835,22 @@ mod tests {
             parse_sse_data(error),
             StreamLine::Failed("The model is overloaded.".to_owned())
         );
+    }
+
+    #[test]
+    fn downgrades_minimal_thinking_for_helium_fallback_model() {
+        assert_eq!(
+            thinking_level_for_model(HELIUM_MODEL, Some("minimal")),
+            Some("minimal")
+        );
+        assert_eq!(
+            thinking_level_for_model(HELIUM_FALLBACK_MODEL, Some("minimal")),
+            Some("low")
+        );
+        assert_eq!(
+            thinking_level_for_model(HELIUM_FALLBACK_MODEL, Some("low")),
+            Some("low")
+        );
+        assert_eq!(thinking_level_for_model(HELIUM_FALLBACK_MODEL, None), None);
     }
 }
