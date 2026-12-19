@@ -1,3 +1,5 @@
+import { clamp } from '@/common/utils/clamp';
+
 export function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -6,7 +8,7 @@ export function prefersReducedMotion() {
  * Decelerates hard from a fast start, the way an iOS sheet glides into place.
  * Shared by slides and page turns so they all move as one material.
  */
-export const GLIDE_CURVE = [0.32, 0.72, 0, 1] as const;
+const GLIDE_CURVE = [0.32, 0.72, 0, 1] as const;
 export const GLIDE_EASING = `cubic-bezier(${GLIDE_CURVE.join(', ')})`;
 
 /** A gentler curve for something let go of, settling back where it rests. */
@@ -26,5 +28,5 @@ export function glideDuration(
 ) {
   if (speed <= 0) return max;
   const startSlope = GLIDE_CURVE[1] / GLIDE_CURVE[0];
-  return Math.min(max, Math.max(min, (startSlope * distance) / speed));
+  return clamp((startSlope * distance) / speed, min, max);
 }

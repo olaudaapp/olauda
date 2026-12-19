@@ -39,7 +39,6 @@ const props = withDefaults(
   }>(),
   {
     open: true,
-    elevated: false,
     layer: 'modal',
     origin: null,
   },
@@ -144,9 +143,7 @@ function onTouchMove(e: TouchEvent) {
     return;
   }
 
-  if (deltaY > 0 && e.cancelable) {
-    e.preventDefault();
-  }
+  if (deltaY > 0 && e.cancelable) e.preventDefault();
 
   const wasPastThreshold = currentDragY > DISMISS_THRESHOLD;
   currentDragY = deltaY;
@@ -169,14 +166,17 @@ function onTouchMove(e: TouchEvent) {
   }
 }
 
+function clearSheetDrag() {
+  if (!sheetEl.value) return;
+  sheetEl.value.style.transform = '';
+  sheetEl.value.style.transition = '';
+}
+
 function onTouchEnd() {
   if (!isDragging || !sheetEl.value) return;
   isDragging = false;
 
-  const wasDrag = Math.abs(currentDragY) >= TOUCH_SLOP;
-  if (wasDrag) {
-    dragHandled = true;
-  }
+  if (Math.abs(currentDragY) >= TOUCH_SLOP) dragHandled = true;
 
   const velocity = dragVelocity.velocity(performance.now());
   const shouldDismiss =
@@ -198,13 +198,8 @@ function onTouchEnd() {
       emit('cancel');
       afterSettling(300, () => {
         isDraggingDismiss.value = false;
-        if (sheetEl.value) {
-          sheetEl.value.style.transform = '';
-          sheetEl.value.style.transition = '';
-        }
-        if (backdropEl) {
-          clearBackdropDim(backdropEl);
-        }
+        clearSheetDrag();
+        if (backdropEl) clearBackdropDim(backdropEl);
         dragHandled = false;
       });
     });
@@ -225,13 +220,8 @@ function onTouchEnd() {
 
     afterSettling(220, () => {
       dragHandled = false;
-      if (sheetEl.value) {
-        sheetEl.value.style.transform = '';
-        sheetEl.value.style.transition = '';
-      }
-      if (backdropEl && snappedBackdrop) {
-        clearBackdropDim(backdropEl);
-      }
+      clearSheetDrag();
+      if (backdropEl && snappedBackdrop) clearBackdropDim(backdropEl);
     });
   }
 }

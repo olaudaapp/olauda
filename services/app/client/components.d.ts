@@ -15,7 +15,6 @@ declare module 'vue' {
     BaseBackdrop: typeof import('./src/common/components/BaseBackdrop.vue')['default']
     BaseButton: typeof import('./src/common/components/BaseButton.vue')['default']
     BaseCheckbox: typeof import('./src/common/components/BaseCheckbox.vue')['default']
-    BaseCodeInput: typeof import('./src/common/components/BaseCodeInput.vue')['default']
     BaseConfirmModal: typeof import('./src/common/components/BaseConfirmModal.vue')['default']
     BaseContextMenuArea: typeof import('./src/common/components/BaseContextMenuArea.vue')['default']
     BaseDatePicker: typeof import('./src/common/components/BaseDatePicker.vue')['default']

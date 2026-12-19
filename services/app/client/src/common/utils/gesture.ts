@@ -1,3 +1,5 @@
+import { clamp } from '@/common/utils/clamp';
+
 /**
  * The numbers every touch gesture in the app shares, so swiping a pager, a
  * tab pill or a picture feels like handling the same material.
@@ -17,7 +19,7 @@ export const TOUCH_SLOP = 6;
 export const HOLD_TOLERANCE = 10;
 
 /** Only the finger's most recent movement counts towards its release speed, in ms. */
-export const VELOCITY_WINDOW_MS = 100;
+const VELOCITY_WINDOW_MS = 100;
 
 /** A release faster than this decides by its direction alone, in px/ms. */
 export const FLICK_VELOCITY = 0.3;
@@ -130,7 +132,7 @@ export class VelocityTracker {
     }
 
     const speed = variance > 0 ? covariance / variance : 0;
-    return Math.max(-MAX_FLING_SPEED, Math.min(MAX_FLING_SPEED, speed));
+    return clamp(speed, -MAX_FLING_SPEED, MAX_FLING_SPEED);
   }
 }
 

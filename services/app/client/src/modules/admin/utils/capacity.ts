@@ -2,7 +2,7 @@ import type { ServerMetrics } from '@/modules/admin/types';
 import { averageOf } from '@/modules/admin/utils/metricFormat';
 
 /** From this share of a capacity on, it shows as running out. */
-export const CAPACITY_DANGER_SHARE = 0.9;
+const CAPACITY_DANGER_SHARE = 0.9;
 
 export const isNearCapacity = (share: number) => share >= CAPACITY_DANGER_SHARE;
 

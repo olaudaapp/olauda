@@ -14,6 +14,7 @@ import {
 } from '@/modules/tasks/utils/fileViewerMotion';
 import { animateControls } from '@/modules/tasks/utils/fileViewerControls';
 import type { FileViewerControls } from './useFileViewerControls';
+import { clamp } from '@/common/utils/clamp';
 
 // Both directions decelerate into their end state on the same curve, so the
 // viewer settles onto the tile the way it grew out of it. The close is a touch
@@ -152,7 +153,7 @@ export function useFileViewerTransition(options: ViewerTransitionOptions) {
       ? colorAlpha(getComputedStyle(backdrop).backgroundColor)
       : DIM_ALPHA;
     animation.cancel();
-    return Math.min(1, Math.max(0, alpha / DIM_ALPHA));
+    return clamp(alpha / DIM_ALPHA, 0, 1);
   }
 
   // Starts synchronously on insert so the Web Animations run before the first

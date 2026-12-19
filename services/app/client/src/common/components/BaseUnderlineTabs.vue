@@ -4,6 +4,7 @@ import type { RouteLocationRaw } from 'vue-router';
 import { useResizeObserver } from '@vueuse/core';
 import { GLIDE_EASING, prefersReducedMotion } from '@/common/utils/motion';
 import { tabIcon } from '@/common/utils/tabIcon';
+import { clamp } from '@/common/utils/clamp';
 
 export interface UnderlineTab {
   id: string;
@@ -49,7 +50,7 @@ function revealActive(el: HTMLElement, smooth: boolean) {
 
   const target = el.offsetLeft + el.offsetWidth / 2 - list.clientWidth / 2;
   list.scrollTo({
-    left: Math.min(Math.max(target, 0), max),
+    left: clamp(target, 0, max),
     behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto',
   });
 }

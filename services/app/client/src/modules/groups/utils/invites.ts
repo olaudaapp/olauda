@@ -45,7 +45,7 @@ export function clearPendingInvite(): void {
   }
 }
 
-export function getPendingInvite(): string | null {
+function getPendingInvite(): string | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;

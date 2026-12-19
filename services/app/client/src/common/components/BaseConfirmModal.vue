@@ -8,24 +8,17 @@ defineEmits<{
   cancel: [];
 }>();
 
-withDefaults(
-  defineProps<{
-    title: string;
-    submitText?: string;
-    danger?: boolean;
-    open: boolean;
-    /**
-     * Opens the dialog above a fullscreen overlay such as the image viewer;
-     * see BaseSheet's own `elevated`.
-     */
-    elevated?: boolean;
-  }>(),
-  {
-    danger: false,
-    submitText: undefined,
-    elevated: false,
-  },
-);
+defineProps<{
+  title: string;
+  submitText?: string;
+  danger?: boolean;
+  open: boolean;
+  /**
+   * Opens the dialog above a fullscreen overlay such as the image viewer;
+   * see BaseSheet's own `elevated`.
+   */
+  elevated?: boolean;
+}>();
 </script>
 
 <template>

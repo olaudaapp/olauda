@@ -10,6 +10,7 @@ import { lessonsSlotRange, type SlotRange } from './lesson';
 import { breaksOn } from './breaks';
 import { formatMinuteRange, slotRangeMinutes } from './slotTimes';
 import { formatTimeOfDay } from '@/common/utils/timeOfDay';
+import { clamp } from '@/common/utils/clamp';
 
 /** The day headers take the first row. */
 const FIRST_SLOT_ROW = 2;
@@ -124,7 +125,7 @@ export function buildScheduleLayout(
   const lessonGridRows = new Map<number, number>();
   /** The time most days start each slot at, which its row names. */
   const sharedStarts = new Map<number, number>();
-  const lastSlot = Math.min(Math.max(maxSlot, 0), config.totalSlots);
+  const lastSlot = clamp(maxSlot, 0, config.totalSlots);
   let gridRow = FIRST_SLOT_ROW;
   for (let slot = 1; slot <= lastSlot; slot++) {
     const ranges = days.map((day) => ({

@@ -20,9 +20,7 @@ withDefaults(
   }>(),
   {
     expanded: true,
-    active: false,
     page: true,
-    tooltipDisabled: false,
   },
 );
 </script>

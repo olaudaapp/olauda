@@ -262,8 +262,7 @@ pub async fn delete_me(
     let groups = leave_all_groups(&mut tx, user.user_id).await?;
     users::forget(&mut tx, user.user_id).await?;
 
-    let notices = [Notice::account(user.user_id, AccountTopic::Security)]
-        .into_iter()
+    let notices = std::iter::once(Notice::account(user.user_id, AccountTopic::Security))
         .chain(
             groups
                 .into_iter()

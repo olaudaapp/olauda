@@ -18,22 +18,18 @@ const props = withDefaults(
 
 const generated = computed(() => getAvatarData(props.name ?? ''));
 
-const avatarStyle = computed(() => {
-  const px = props.size * 4;
-  return {
-    width: `${px}px`,
-    height: `${px}px`,
-  };
-});
+const px = computed(() => props.size * 4);
 
-const generatedStyle = computed(() => {
-  const px = props.size * 4;
-  return {
-    ...avatarStyle.value,
-    fontSize: `${(px / 5) * 3}px`,
-    background: generated.value.background,
-  };
-});
+const avatarStyle = computed(() => ({
+  width: `${px.value}px`,
+  height: `${px.value}px`,
+}));
+
+const generatedStyle = computed(() => ({
+  ...avatarStyle.value,
+  fontSize: `${px.value * 0.6}px`,
+  background: generated.value.background,
+}));
 </script>
 
 <template>

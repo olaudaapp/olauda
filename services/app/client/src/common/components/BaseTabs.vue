@@ -89,10 +89,6 @@ interface Gesture {
   nearestTab: number;
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max);
-}
-
 /**
  * How far along the ascending `stops` the value `x` lies, counted in stops:
  * 1.5 is halfway between the second and the third. Past either end the
@@ -250,6 +246,7 @@ import {
   watch,
 } from 'vue';
 import { usePreferredReducedMotion } from '@vueuse/core';
+import { clamp } from '@/common/utils/clamp';
 
 const props = withDefaults(
   defineProps<{

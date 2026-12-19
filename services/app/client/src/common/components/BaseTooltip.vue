@@ -27,14 +27,9 @@ const openedWarm = ref(false);
 const triggerRef = ref<HTMLElement | null>(null);
 const tooltipStyle = ref<CSSProperties>({});
 
-let showTimeout: ReturnType<typeof setTimeout> | null = null;
+let showTimeout: ReturnType<typeof setTimeout> | undefined;
 
-const clearTimers = () => {
-  if (showTimeout) {
-    clearTimeout(showTimeout);
-    showTimeout = null;
-  }
-};
+const clearTimers = () => clearTimeout(showTimeout);
 
 const updatePosition = () => {
   if (!triggerRef.value) return;
@@ -110,10 +105,7 @@ const showOnHover = () => {
     return;
   }
 
-  showTimeout = setTimeout(() => {
-    showTimeout = null;
-    openNow(false);
-  }, delay);
+  showTimeout = setTimeout(() => openNow(false), delay);
 };
 
 const showOnFocus = () => {
@@ -130,11 +122,7 @@ const hide = () => {
 };
 
 const immediateHide = () => {
-  clearTimers();
-  if (isVisible.value) {
-    isVisible.value = false;
-    releaseActiveTooltip(forceHide);
-  }
+  hide();
   coolDownTooltips();
 };
 

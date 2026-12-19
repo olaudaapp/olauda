@@ -12,36 +12,23 @@ const emit = defineEmits<{
   (e: 'contextmenu', lesson: Lesson, event: MouseEvent): void;
 }>();
 
-const props = withDefaults(
-  defineProps<{
-    lesson: Lesson;
-    hasBorder: boolean;
-    /** Makes the card a link to this route, in place of emitting `select`. */
-    to?: RouteLocationRaw;
-    /** Accents the card while its link is the open route, as beside it in a split view. */
-    marksCurrent?: boolean;
-    isClickable?: boolean;
-    isMuted?: boolean;
-    isSelected?: boolean;
-    singleSelect?: boolean;
-    hasContextMenu?: boolean;
-    periodLabel?: string;
-    /** Notes were taken in the lesson. */
-    hasNotes?: boolean;
-    getDisplayName: (lesson: Lesson) => string;
-  }>(),
-  {
-    to: undefined,
-    marksCurrent: false,
-    isClickable: false,
-    isMuted: false,
-    isSelected: false,
-    singleSelect: false,
-    hasContextMenu: false,
-    periodLabel: undefined,
-    hasNotes: false,
-  },
-);
+const props = defineProps<{
+  lesson: Lesson;
+  hasBorder: boolean;
+  /** Makes the card a link to this route, in place of emitting `select`. */
+  to?: RouteLocationRaw;
+  /** Accents the card while its link is the open route, as beside it in a split view. */
+  marksCurrent?: boolean;
+  isClickable?: boolean;
+  isMuted?: boolean;
+  isSelected?: boolean;
+  singleSelect?: boolean;
+  hasContextMenu?: boolean;
+  periodLabel?: string;
+  /** Notes were taken in the lesson. */
+  hasNotes?: boolean;
+  getDisplayName: (lesson: Lesson) => string;
+}>();
 
 const { t } = useI18n();
 

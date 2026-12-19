@@ -1,20 +1,12 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
 
-const props = withDefaults(
-  defineProps<{
-    primaryAction?: () => void;
-    secondaryAction?: () => void;
-    icon?: Component;
-    fullPage?: boolean;
-  }>(),
-  {
-    primaryAction: undefined,
-    secondaryAction: undefined,
-    icon: undefined,
-    fullPage: false,
-  },
-);
+const props = defineProps<{
+  primaryAction?: () => void;
+  secondaryAction?: () => void;
+  icon?: Component;
+  fullPage?: boolean;
+}>();
 
 const actionButtonClass = computed(() =>
   props.fullPage ? undefined : 'max-md:flex-1 max-md:min-w-fit',

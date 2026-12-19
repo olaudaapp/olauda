@@ -912,7 +912,7 @@ impl GroupAdminService {
         is_dalton: bool,
     ) -> AppResult<SubjectDto> {
         let group_type = self.group_type(tenant_id).await?;
-        let category = category.unwrap_or(group_type.default_category());
+        let category = category.unwrap_or_else(|| group_type.default_category());
         validate_category(group_type, category)?;
 
         let mut tx = self.db.begin().await?;
@@ -1534,7 +1534,8 @@ impl GroupAdminService {
 
         // A request that only renames the course keeps the type it has. A stale
         // 'zk' under a GK/LK subject is not a valid pick, so it falls back.
-        let requested = course_type.or(course.course_type.filter(|kept| *kept != CourseType::Zk));
+        let requested =
+            course_type.or_else(|| course.course_type.filter(|kept| *kept != CourseType::Zk));
         let course_type = self
             .course_type_for_subject(tenant_id, course.subject_id, requested)
             .await?;

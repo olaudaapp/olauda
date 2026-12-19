@@ -23,15 +23,18 @@ interface FloatingMenuOptions {
   offset?: number;
 }
 
+/** What a `BaseMenu` instance exposes. */
+interface MenuElements {
+  menuEl?: HTMLElement | null;
+  sheetEl?: HTMLElement | null;
+}
+
 interface FloatingMenu {
   isOpen: Ref<boolean>;
   /** Attach to the element the menu is anchored to. */
   triggerRef: Ref<HTMLElement | null>;
   /** Attach to the `BaseMenu` component instance. */
-  menuComponentRef: Ref<{
-    menuEl?: HTMLElement | null;
-    sheetEl?: HTMLElement | null;
-  } | null>;
+  menuComponentRef: Ref<MenuElements | null>;
   menuStyles: ComputedRef<CSSProperties>;
   toggle: () => void;
   close: () => void;
@@ -48,10 +51,7 @@ export function useFloatingMenu(
 
   const isOpen = ref(false);
   const triggerRef = ref<HTMLElement | null>(null);
-  const menuComponentRef = ref<{
-    menuEl?: HTMLElement | null;
-    sheetEl?: HTMLElement | null;
-  } | null>(null);
+  const menuComponentRef = ref<MenuElements | null>(null);
   const menuRef = computed(() => menuComponentRef.value?.menuEl ?? null);
   const sheetRef = computed(() => menuComponentRef.value?.sheetEl ?? null);
 

@@ -3,10 +3,10 @@ import { schoolDayOf } from '@/modules/tasks/utils/dueDate';
 import { assignmentDeadlineMinutes } from '@/modules/tasks/utils/taskTiming';
 
 /** Uncompleted deadlines turn danger-colored this many minutes before they are due. */
-export const DEADLINE_URGENT_MINUTES = 30;
+const DEADLINE_URGENT_MINUTES = 30;
 
 /** Starting at 2 hours, deadline countdowns round to whole hours instead of minutes. */
-export const DEADLINE_HOUR_ROUNDING_MINUTES = 120;
+const DEADLINE_HOUR_ROUNDING_MINUTES = 120;
 
 export type DividerTone = 'default' | 'success' | 'danger';
 

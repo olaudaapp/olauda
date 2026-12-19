@@ -1,3 +1,4 @@
+import { clamp } from '@/common/utils/clamp';
 /** A slot in the week, Monday first, as the server sends it. */
 export interface WeekSlot {
   weekday: number;
@@ -9,7 +10,7 @@ export interface WeekSlot {
  * stays visible next to them. Above that the scale is linear to the busiest slot. */
 export function intensityLevel(value: number, max: number, levels: number) {
   if (value <= 0 || max <= 0) return 0;
-  return Math.min(levels, Math.max(1, Math.ceil((value / max) * levels)));
+  return clamp(Math.ceil((value / max) * levels), 1, levels);
 }
 
 /** The first busiest slot of the week, or `null` while no one has used the app. */

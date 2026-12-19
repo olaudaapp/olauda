@@ -10,6 +10,7 @@ import { averageOf, totalOf } from '@/modules/admin/utils/metricFormat';
 import { timeTicks } from '@/modules/admin/utils/timeTicks';
 import { valueScale } from '@/modules/admin/utils/valueScale';
 import type { MetricPoint } from '@/modules/admin/types';
+import { clamp } from '@/common/utils/clamp';
 
 export interface ChartSeries {
   label: string;
@@ -155,7 +156,7 @@ function onPointerMove(event: PointerEvent) {
   const plot = plotRef.value;
   if (!plot || !timeline.value.length) return;
   const { left, width } = plot.getBoundingClientRect();
-  const fraction = Math.min(Math.max((event.clientX - left) / width, 0), 1);
+  const fraction = clamp((event.clientX - left) / width, 0, 1);
   activeIndex.value = nearestIndex(
     props.start + fraction * (props.end - props.start),
   );

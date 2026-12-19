@@ -19,10 +19,7 @@ withDefaults(
   }>(),
   {
     error: '',
-    danger: false,
-    loading: false,
     requirement: true,
-    margin: false,
   },
 );
 </script>

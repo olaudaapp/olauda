@@ -53,7 +53,7 @@ export function coursesAtLevel(subject: Subject, level: CourseLevel): Course[] {
  * Nothing for a subject that can be dropped; otherwise GK, the common case,
  * or whatever single level the subject runs.
  */
-export function defaultCourseLevel(
+function defaultCourseLevel(
   levels: readonly CourseLevel[],
 ): CourseLevel | null {
   if (levels.includes('no')) return 'no';
@@ -62,7 +62,7 @@ export function defaultCourseLevel(
 }
 
 /** The level an enrolled course belongs to, when the subject still offers it. */
-export function levelOfEnrolledCourse(
+function levelOfEnrolledCourse(
   subject: Subject,
   courseId: string,
   offered: readonly CourseLevel[],

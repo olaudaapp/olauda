@@ -74,33 +74,20 @@ const selectStyles = computed(() => ({
 const attrs = useAttrs();
 const sheetTitle = ref<string>();
 
-const toggleMenu = async () => {
-  if (!props.disabled) {
-    isOpen.value = !isOpen.value;
+async function toggleMenu() {
+  if (props.disabled) return;
+  isOpen.value = !isOpen.value;
+  if (!isOpen.value) return;
 
-    if (isOpen.value) {
-      sheetTitle.value = props.title ?? labelTextFor(attrs.id);
-      await nextTick();
-
-      if (floatingRef.value) {
-        const innerMenuEl = floatingRef.value.menuEl;
-
-        const selectedElement = innerMenuEl?.querySelector(
-          '[aria-checked="true"]',
-        );
-
-        if (selectedElement) {
-          requestAnimationFrame(() => {
-            selectedElement.scrollIntoView({
-              block: 'nearest',
-              behavior: 'auto',
-            });
-          });
-        }
-      }
-    }
+  sheetTitle.value = props.title ?? labelTextFor(attrs.id);
+  await nextTick();
+  const selected = menuEl.value?.querySelector('[aria-checked="true"]');
+  if (selected) {
+    requestAnimationFrame(() =>
+      selected.scrollIntoView({ block: 'nearest', behavior: 'auto' }),
+    );
   }
-};
+}
 
 const { handlers: menuTrigger } = useMenuTrigger(
   isOpen,

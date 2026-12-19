@@ -283,5 +283,3 @@ export function useTaskMarks(
     onPinReverted: pinReverted.on,
   };
 }
-
-export type TaskMarks = ReturnType<typeof useTaskMarks>;

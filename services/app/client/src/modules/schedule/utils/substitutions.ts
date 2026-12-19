@@ -4,7 +4,7 @@ const isSet = <T>(value: T | null | undefined | ''): value is T =>
   value !== null && value !== undefined && value !== '';
 
 /** The lesson as its change turns it out, keeping the original to compare. */
-export function applySubstitution(original: Lesson, sub: Substitution): Lesson {
+function applySubstitution(original: Lesson, sub: Substitution): Lesson {
   const merged: Lesson = { ...original, _original: original };
   if (isSet(sub.day)) merged.day = sub.day;
   if (isSet(sub.slot)) merged.slot = sub.slot;

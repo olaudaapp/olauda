@@ -1071,8 +1071,7 @@ impl SuperAdminService {
 
         publish(
             &mut *tx,
-            [security_changed(target_id)]
-                .into_iter()
+            std::iter::once(security_changed(target_id))
                 .chain(
                     groups
                         .into_iter()

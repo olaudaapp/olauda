@@ -90,7 +90,7 @@ impl AppState {
             &config.auth.issuer,
             &config.api_origin,
         );
-        let auth_server = AuthServerClient::new(http.clone(), &config.auth);
+        let auth_server = AuthServerClient::new(http, &config.auth);
         let sessions = SealingKey::derive(&config.encryption_key, SESSION_SEALING_CONTEXT);
         let calendar_feeds =
             SealingKey::derive(&config.encryption_key, CALENDAR_FEED_SEALING_CONTEXT);

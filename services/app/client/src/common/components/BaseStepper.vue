@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Minus, Plus } from '@lucide/vue';
+import { clamp } from '@/common/utils/clamp';
 
 const props = defineProps<{
   min: number;
@@ -18,7 +19,7 @@ function stepBy(direction: 1 | -1) {
     direction === 1
       ? Math.floor(value.value / step + 1) * step
       : Math.ceil(value.value / step - 1) * step;
-  value.value = Math.min(Math.max(stepped, min), max);
+  value.value = clamp(stepped, min, max);
 }
 </script>
 

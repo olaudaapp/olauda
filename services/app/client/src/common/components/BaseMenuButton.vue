@@ -10,24 +10,15 @@ const sheetCtx = inject(MENU_SHEET_KEY, undefined);
 const { width: vw } = useWindowSize();
 const isMobile = computed(() => vw.value < 768 && !!sheetCtx);
 
-const props = withDefaults(
-  defineProps<{
-    active?: boolean;
-    isSelect?: boolean;
-    isSubmenu?: boolean;
-    forceHover?: boolean;
-    danger?: boolean;
-    icon?: Component;
-    disabled?: boolean;
-  }>(),
-  {
-    danger: false,
-    disabled: false,
-    isSelect: false,
-    isSubmenu: false,
-    forceHover: false,
-  },
-);
+const props = defineProps<{
+  active?: boolean;
+  isSelect?: boolean;
+  isSubmenu?: boolean;
+  forceHover?: boolean;
+  danger?: boolean;
+  icon?: Component;
+  disabled?: boolean;
+}>();
 
 const buttonEl = ref<HTMLButtonElement | null>(null);
 

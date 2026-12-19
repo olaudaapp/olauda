@@ -10,7 +10,7 @@ export interface TimeOfDay {
  * Parses an `HH:MM` string. Malformed or missing parts fall back to
  * {@link DEFAULT_START_TIME} so a bad config never yields NaN minutes.
  */
-export function parseTimeOfDay(time: string | null | undefined): TimeOfDay {
+function parseTimeOfDay(time: string | null | undefined): TimeOfDay {
   const [hour, minute] = (time || DEFAULT_START_TIME).split(':').map(Number);
   return {
     hour: Number.isFinite(hour) ? (hour as number) : 8,

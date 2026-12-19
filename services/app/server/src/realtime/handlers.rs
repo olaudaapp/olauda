@@ -50,7 +50,7 @@ pub async fn public_events(State(s): State<AppState>, client: ClientInfo) -> App
         .visitor_permit(client.ip)
         .ok_or(AppError::TooManyStreams)?;
 
-    Ok(into_stream(PublicFeed::new(s.realtime.clone(), permit)))
+    Ok(into_stream(PublicFeed::new(s.realtime, permit)))
 }
 
 /// Tells whoever holds an invite link when its preview changes or the link

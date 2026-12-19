@@ -9,7 +9,7 @@ import {
 import { SCHOOL_DAYS } from '@/modules/schedule/utils/weekday';
 
 export const MAX_SLOTS = 15;
-export const DEFAULT_BREAK_MINS = 15;
+const DEFAULT_BREAK_MINS = 15;
 
 const formOf = (config: ScheduleConfig): ScheduleConfig => ({
   ...config,

@@ -155,7 +155,7 @@ impl<H: EventHandler> Consumer<H> {
             .filter_map(|entry| {
                 decode(entry, field)
                     .inspect_err(|err| {
-                        tracing::error!("Unreadable entry {} on {stream}: {err}", entry.id)
+                        tracing::error!("Unreadable entry {} on {stream}: {err}", entry.id);
                     })
                     .ok()
             })

@@ -45,7 +45,6 @@ const props = withDefaults(
   {
     open: true,
     desktopTransition: 'fade-dropdown',
-    elevated: false,
     takesFocus: true,
   },
 );
@@ -190,11 +189,7 @@ useEventListener(
     if (!isWebOpen.value || isMobile.value) return;
 
     // Ignore scroll events originating from within the menu itself
-    if (desktopMenuEl.value && desktopMenuEl.value.contains(e.target as Node)) {
-      return;
-    }
-
-    startClose();
+    if (!desktopMenuEl.value?.contains(e.target as Node)) startClose();
   },
   { capture: true, passive: true },
 );
@@ -275,81 +270,57 @@ watch(
   },
 );
 
-function handleKeydown(e: KeyboardEvent) {
-  if (!props.open) return;
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([tabindex="-1"]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
-  const target = e.target as HTMLElement;
-  const isMenuInteraction =
-    (desktopMenuEl.value && desktopMenuEl.value.contains(target)) ||
-    (sheetEl.value && sheetEl.value.contains(target));
-
-  if (!isMenuInteraction) return;
-
-  const menuContainer = isMobile.value ? sheetEl.value : desktopMenuEl.value;
-  if (!menuContainer) return;
-
-  const focusableSelectors =
-    'button:not([disabled]), [href], input:not([tabindex="-1"]), select, textarea, [tabindex]:not([tabindex="-1"])';
-
-  const allFocusableElements = Array.from(
-    menuContainer.querySelectorAll<HTMLElement>(focusableSelectors),
-  );
-
-  const focusableElements = allFocusableElements.filter((el) => {
-    if (el.offsetWidth === 0 || el.offsetHeight === 0) return false;
-
-    if (isMobile.value) {
-      const inRootView = rootViewEl.value?.contains(el);
-      const inSubView = subViewEl.value?.contains(el);
-      if (activeViewId.value === 'root' && inSubView) return false;
-      if (activeViewId.value !== 'root' && inRootView) return false;
-    }
-    return true;
-  });
-
-  if (focusableElements.length === 0) return;
-
-  const currentIndex = focusableElements.indexOf(target);
-
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    const nextIndex =
-      currentIndex === -1 || currentIndex === focusableElements.length - 1
-        ? 0
-        : currentIndex + 1;
-    focusableElements[nextIndex]?.focus();
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    const nextIndex =
-      currentIndex === -1 || currentIndex === 0
-        ? focusableElements.length - 1
-        : currentIndex - 1;
-    focusableElements[nextIndex]?.focus();
-  }
+function isInActiveView(el: HTMLElement) {
+  if (!isMobile.value) return true;
+  const hiddenView =
+    activeViewId.value === 'root' ? subViewEl.value : rootViewEl.value;
+  return !hiddenView?.contains(el);
 }
 
-watch(
-  () => props.open,
-  (newVal) => {
-    if (newVal) {
-      document.addEventListener('keydown', handleKeydown);
-    } else {
-      document.removeEventListener('keydown', handleKeydown);
-    }
-  },
-  { immediate: true },
-);
+// Arrow keys move through the items in a loop.
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const target = e.target as HTMLElement;
+  const isMenuInteraction =
+    !!desktopMenuEl.value?.contains(target) ||
+    !!sheetEl.value?.contains(target);
+  const menuContainer = activeMenuEl();
+  if (!isMenuInteraction || !menuContainer) return;
 
-onBeforeUnmount(() => {
-  document.removeEventListener('keydown', handleKeydown);
-});
+  const items = Array.from(
+    menuContainer.querySelectorAll<HTMLElement>(FOCUSABLE),
+  ).filter(
+    (el) => el.offsetWidth > 0 && el.offsetHeight > 0 && isInActiveView(el),
+  );
+  if (items.length === 0) return;
+
+  e.preventDefault();
+  const current = items.indexOf(target);
+  const step = e.key === 'ArrowDown' ? 1 : -1;
+  const next =
+    current === -1
+      ? step > 0
+        ? 0
+        : items.length - 1
+      : (current + step + items.length) % items.length;
+  items[next]?.focus();
+}
+
+useEventListener(
+  () => (props.open ? document : null),
+  'keydown',
+  handleKeydown,
+);
 
 const desktopScrollEl = ref<HTMLElement | null>(null);
 const mobileScrollEl = ref<HTMLElement | null>(null);
 
-const activeScrollEl = computed(() => {
-  return isMobile.value ? mobileScrollEl.value : desktopScrollEl.value;
-});
+const activeScrollEl = computed(() =>
+  isMobile.value ? mobileScrollEl.value : desktopScrollEl.value,
+);
 
 const {
   fadeMask,

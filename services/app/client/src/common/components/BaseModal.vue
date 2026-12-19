@@ -41,14 +41,9 @@ const props = withDefaults(
     origin?: MorphOrigin | null;
   }>(),
   {
-    danger: false,
     error: '',
-    loading: false,
     requirement: true,
-    sheet: false,
-    elevated: false,
     closeButton: true,
-    headerActions: false,
     origin: null,
   },
 );

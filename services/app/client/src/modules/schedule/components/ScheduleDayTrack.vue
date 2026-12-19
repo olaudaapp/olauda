@@ -48,12 +48,8 @@ const props = withDefaults(
     sticky?: boolean;
   }>(),
   {
-    tabCaption: undefined,
-    tabAriaLabel: undefined,
     currentPage: null,
     bleedClass: '-mx-4 px-4',
-    bottomBleedClass: undefined,
-    sticky: false,
   },
 );
 

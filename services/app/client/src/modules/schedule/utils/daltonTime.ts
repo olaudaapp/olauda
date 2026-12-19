@@ -5,7 +5,7 @@ import { slotRangeMinutes, type MinuteRange } from './slotTimes';
 import { daysSinceMonday } from './weekday';
 
 /** How long before Dalton starts it already counts as coming up. */
-export const DALTON_LEAD_MINUTES = 5;
+const DALTON_LEAD_MINUTES = 5;
 
 /** Back-to-back Dalton lessons of one day, as the member spends them. */
 export interface DaltonTime extends SlotRange, MinuteRange {

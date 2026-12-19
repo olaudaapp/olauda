@@ -32,27 +32,16 @@ const {
   getDisplayName,
 } = useScheduleDisplay();
 
-const props = withDefaults(
-  defineProps<{
-    lessons: Lesson[];
-    subjects?: ScheduleSubject[];
-    scheduleConfig?: ScheduleConfig;
-    initialDay?: number;
-    inModal?: boolean;
-    selectedLessonIds?: ReadonlySet<string>;
-    isEditable?: boolean;
-    individualCourses?: boolean;
-  }>(),
-  {
-    subjects: undefined,
-    scheduleConfig: undefined,
-    initialDay: undefined,
-    inModal: false,
-    selectedLessonIds: undefined,
-    isEditable: false,
-    individualCourses: false,
-  },
-);
+const props = defineProps<{
+  lessons: Lesson[];
+  subjects?: ScheduleSubject[];
+  scheduleConfig?: ScheduleConfig;
+  initialDay?: number;
+  inModal?: boolean;
+  selectedLessonIds?: ReadonlySet<string>;
+  isEditable?: boolean;
+  individualCourses?: boolean;
+}>();
 
 const activeScheduleConfig = computed(
   () => props.scheduleConfig ?? displayScheduleConfig.value,

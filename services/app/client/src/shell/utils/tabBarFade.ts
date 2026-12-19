@@ -1,3 +1,4 @@
+import { clamp } from '@/common/utils/clamp';
 /**
  * A part of the tab bar shown while the bar is open, fully at morph progress 0
  * and gone from the progress its fade starts at. Opening, the fade starts
@@ -10,7 +11,7 @@ export interface FadeWindow {
 
 /** How far a part is shown at `progress`, fading out from 0 to `start`. */
 export function visibilityAt(progress: number, start: number) {
-  return 1 - Math.min(Math.max(progress / start, 0), 1);
+  return 1 - clamp(progress / start, 0, 1);
 }
 
 /**

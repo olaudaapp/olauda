@@ -10,8 +10,6 @@ withDefaults(
   }>(),
   {
     sublines: () => [],
-    isClickable: false,
-    standalone: false,
   },
 );
 

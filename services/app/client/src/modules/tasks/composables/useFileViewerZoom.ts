@@ -6,6 +6,7 @@ import {
   SNAP_DURATION,
   TRANSITION_SLACK_MS,
 } from '@/modules/tasks/utils/fileViewerMotion';
+import { clamp } from '@/common/utils/clamp';
 
 // The image never grows past this many times the size it fits the screen at.
 const MAX_ZOOM = 4;
@@ -29,7 +30,7 @@ interface ViewerZoomOptions {
 export type PinchEndResult = 'active' | 'pan' | 'ended';
 
 function clampTo(value: number, limit: number) {
-  return Math.min(limit, Math.max(-limit, value));
+  return clamp(value, -limit, limit);
 }
 
 // Past either end of the range the scale follows the pinch less and less.
@@ -174,7 +175,7 @@ export function useFileViewerZoom(options: ViewerZoomOptions) {
   // around `focus`, which stays where it is on screen, and the image moved no
   // further than its edges allow at that scale.
   function nearestValid(state: ZoomState, focusX = 0, focusY = 0): ZoomState {
-    const target = Math.min(Math.max(state.scale, 1), MAX_ZOOM);
+    const target = clamp(state.scale, 1, MAX_ZOOM);
     if (target === 1) return { scale: 1, x: 0, y: 0 };
 
     const ratio = target / state.scale;

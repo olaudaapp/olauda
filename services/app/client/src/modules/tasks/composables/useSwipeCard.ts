@@ -19,7 +19,7 @@ function restWidth(buttonCount: number) {
 }
 
 /** Settles the card and its buttons together. */
-export const SWIPE_SETTLE_TIMING = `${SWIPE_SETTLE_MS}ms ${SWIPE_SETTLE_EASING}`;
+const SWIPE_SETTLE_TIMING = `${SWIPE_SETTLE_MS}ms ${SWIPE_SETTLE_EASING}`;
 
 const FOCUS_TIMING = 'var(--duration-focus) var(--ease-focus)';
 

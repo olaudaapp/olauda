@@ -101,10 +101,9 @@ async fn main() -> anyhow::Result<()> {
 
     // The web app sends its session cookie; the native apps' web views send
     // bearer tokens from their own origins.
-    let origins = [state.config.app_origin.as_str()]
-        .into_iter()
+    let origins = std::iter::once(state.config.app_origin.as_str())
         .chain(api::NATIVE_APP_ORIGINS)
-        .map(|origin| origin.parse::<axum::http::HeaderValue>())
+        .map(str::parse::<axum::http::HeaderValue>)
         .collect::<Result<Vec<_>, _>>()
         .context("Invalid APP_ORIGIN")?;
 

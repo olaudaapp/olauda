@@ -22,7 +22,6 @@ withDefaults(
   }>(),
   {
     expanded: true,
-    iconOnly: false,
     tooltipPlacement: 'right',
   },
 );

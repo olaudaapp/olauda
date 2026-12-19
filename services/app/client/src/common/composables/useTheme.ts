@@ -1,6 +1,6 @@
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 
-export const THEME_MODES = ['system', 'light', 'dark'] as const;
+const THEME_MODES = ['system', 'light', 'dark'] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
 
 export const isThemeMode = (value: string): value is ThemeMode =>
@@ -12,26 +12,15 @@ const LOCAL_STORAGE_KEY = 'theme-preference2gl';
 const selectedThemeMode = ref<ThemeMode>('system');
 const appliedThemeClass = ref<'light' | 'dark'>('dark');
 
-function prefersDarkScheme(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
+// Absent where tests run without a DOM.
+const darkSchemeQuery =
+  typeof window === 'undefined'
+    ? null
+    : window.matchMedia('(prefers-color-scheme: dark)');
 
-function applyThemeClass(mode: 'light' | 'dark') {
-  const htmlElement = document.documentElement;
-  if (mode === 'dark') {
-    htmlElement.classList.add('dark');
-  } else {
-    htmlElement.classList.remove('dark');
-  }
-  appliedThemeClass.value = mode;
-}
-
-function calculateAppliedMode(selectedMode: ThemeMode): 'light' | 'dark' {
-  if (selectedMode === 'system') {
-    return prefersDarkScheme() ? 'dark' : 'light';
-  }
-  return selectedMode;
+function applyThemeClass(isDark: boolean) {
+  document.documentElement.classList.toggle('dark', isDark);
+  appliedThemeClass.value = isDark ? 'dark' : 'light';
 }
 
 // Storage can be blocked or full (private modes, site settings); the theme
@@ -53,42 +42,21 @@ function storeMode(mode: ThemeMode) {
   }
 }
 
+function applyTheme(mode: ThemeMode) {
+  selectedThemeMode.value = mode;
+  storeMode(mode);
+  applyThemeClass(
+    mode === 'system' ? !!darkSchemeQuery?.matches : mode === 'dark',
+  );
+}
+
 function initializeTheme() {
   applyTheme(readStoredMode() ?? 'system');
 }
 
-function applyTheme(newMode: ThemeMode) {
-  selectedThemeMode.value = newMode;
-  storeMode(newMode);
-
-  const modeToApply = calculateAppliedMode(newMode);
-  applyThemeClass(modeToApply);
-}
-
-function setupSystemModeListener() {
-  if (typeof window === 'undefined') return;
-
-  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-  const handler = (e: MediaQueryListEvent) => {
-    if (selectedThemeMode.value === 'system') {
-      applyThemeClass(e.matches ? 'dark' : 'light');
-    }
-  };
-
-  mediaQuery.addEventListener('change', handler);
-}
-
-watch(
-  selectedThemeMode,
-  (newMode) => {
-    const modeToApply = calculateAppliedMode(newMode);
-    applyThemeClass(modeToApply);
-  },
-  { immediate: false },
-);
-
-setupSystemModeListener();
+darkSchemeQuery?.addEventListener('change', (event) => {
+  if (selectedThemeMode.value === 'system') applyThemeClass(event.matches);
+});
 
 export function useTheme() {
   return {

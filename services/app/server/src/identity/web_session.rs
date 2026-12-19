@@ -43,7 +43,7 @@ pub struct EndedSession {
 
 pub fn cookie_token(jar: &CookieJar) -> Option<&str> {
     jar.get(SESSION_COOKIE)
-        .map(|c| c.value())
+        .map(Cookie::value)
         .filter(|token| !token.is_empty())
 }
 

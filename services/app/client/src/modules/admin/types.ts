@@ -1,7 +1,6 @@
 import type { Component } from 'vue';
 import type {
   AccessControls as AccessControlsDto,
-  AccountSecurityDto,
   AdminGroupDto,
   AdminSystemAnnouncementDto,
   AdminUserDto,
@@ -17,7 +16,6 @@ import type {
   SaveSystemAnnouncementDto,
   SecurityAnomaliesDto,
   ServerMetricsDto,
-  StatsDto,
   UserMembershipDto,
   WeeklyRhythmDto,
   operations,
@@ -40,8 +38,6 @@ export interface ListWindow<T> {
   items: T[];
   total: number;
 }
-
-export type AdminStats = StatsDto;
 
 /** A scheduled background job (a cleanup, the asset sweep or the backup), named
  * as in `background_job_backlog()`, with the rows it should already have removed. */
@@ -67,10 +63,6 @@ export type DailyActivity = DailyActivityDto;
 export type WeeklyRhythm = WeeklyRhythmDto;
 
 export type DailyMetric = Exclude<keyof DailyActivity, 'day'>;
-
-/** Every account split by how it is secured and how it signs in. Each
- * breakdown's parts add up to all accounts. */
-export type AccountSecurity = AccountSecurityDto;
 
 /** Emails Resend sent per UTC day over the daily activity's days, and how
  * many failed to arrive; emails still on their way count as neither. */

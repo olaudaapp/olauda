@@ -10,8 +10,6 @@ withDefaults(
     size?: 'md' | 'lg';
   }>(),
   {
-    modelValue: false,
-    checked: false,
     size: 'md',
   },
 );

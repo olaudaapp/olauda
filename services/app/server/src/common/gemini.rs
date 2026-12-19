@@ -644,14 +644,11 @@ async fn forward_interaction_sse(
     let mut raw_pending = Vec::new();
 
     loop {
-        let chunk = match tokio::time::timeout(STREAM_IDLE_TIMEOUT, response.chunk()).await {
-            Ok(chunk) => chunk,
-            Err(_) => {
-                let _ = tx
-                    .send(Err(GeminiError::StreamStalled(STREAM_IDLE_TIMEOUT)))
-                    .await;
-                return;
-            }
+        let Ok(chunk) = tokio::time::timeout(STREAM_IDLE_TIMEOUT, response.chunk()).await else {
+            let _ = tx
+                .send(Err(GeminiError::StreamStalled(STREAM_IDLE_TIMEOUT)))
+                .await;
+            return;
         };
         match chunk {
             Ok(Some(bytes)) => {

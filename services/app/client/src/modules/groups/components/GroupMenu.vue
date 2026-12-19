@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
-import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
+import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { LogOut, Settings, UserRoundPlus } from '@lucide/vue';
+import { useAnchoredMenu } from '@/common/composables/useAnchoredMenu';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import type { UserGroup } from '@/modules/groups/composables/useGroups';
 import type { MenuAnchor } from '@/common/utils/menuAnchor';
@@ -29,35 +29,9 @@ const {
 } = useGroupMenuActions();
 
 const menu = useTemplateRef<{ menuEl: HTMLElement | null }>('menu');
-const menuEl = computed(() => menu.value?.menuEl ?? null);
-
-// Without a reference while closed, the menu stops tracking its position.
-const anchorElement = computed(() => {
-  if (!props.open || !props.anchor) return null;
-  const { x, y } = props.anchor;
-  return {
-    getBoundingClientRect: () => new DOMRect(x, y, 0, 0),
-  };
-});
-
-const { floatingStyles, isPositioned } = useFloating(anchorElement, menuEl, {
-  strategy: 'fixed',
-  placement: 'bottom-start',
-  whileElementsMounted: autoUpdate,
-  transform: false,
-  middleware: [
-    offset(4),
-    flip({
-      fallbackPlacements: ['bottom-end', 'top-start', 'top-end'],
-    }),
-    shift({ padding: 8 }),
-  ],
-});
-
-const menuStyles = computed(() => ({
-  ...floatingStyles.value,
-  opacity: isPositioned.value ? undefined : 0,
-}));
+const menuStyles = useAnchoredMenu(menu, () =>
+  props.open ? props.anchor : null,
+);
 
 function invite(group: UserGroup) {
   emit('close');

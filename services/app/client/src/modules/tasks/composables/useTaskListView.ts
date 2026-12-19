@@ -2,7 +2,7 @@ import { computed, ref, type Ref } from 'vue';
 import type { Task } from '@/modules/tasks/types';
 
 /** Tasks shown at first, and added each time the list is scrolled to its end. */
-export const TASK_PAGE_SIZE = 10;
+const TASK_PAGE_SIZE = 10;
 
 interface ListViewOptions {
   items: Readonly<Ref<Task[]>>;

@@ -50,7 +50,7 @@ import { useNotePermissions } from './useNotePermissions';
 
 export const OTHER_SUBJECT = '__OTHER__';
 /** The lesson select's value for a note from no lesson in particular. */
-export const NO_LESSON = '';
+const NO_LESSON = '';
 
 /** How many of a shelf's topics the form offers to pick with one press. */
 const SUGGESTED_TOPICS = 6;

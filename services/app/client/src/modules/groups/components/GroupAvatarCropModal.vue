@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ZoomIn, ZoomOut } from '@lucide/vue';
 import { useInputMode } from '@/common/composables/useInputMode';
+import { clamp } from '@/common/utils/clamp';
 
 const props = defineProps<{
   open: boolean;
@@ -39,15 +40,13 @@ const scale = computed(() => zoom.value * minScale.value);
 const imgW = computed(() => originalWidth.value * scale.value);
 const imgH = computed(() => originalHeight.value * scale.value);
 
-const imgStyle = computed(() => {
-  return {
-    width: `${imgW.value}px`,
-    height: `${imgH.value}px`,
-    transform: `translate3d(${(boxSize - imgW.value) / 2 + x.value}px, ${(boxSize - imgH.value) / 2 + y.value}px, 0)`,
-    maxWidth: 'none',
-    maxHeight: 'none',
-  };
-});
+const imgStyle = computed(() => ({
+  width: `${imgW.value}px`,
+  height: `${imgH.value}px`,
+  transform: `translate3d(${(boxSize - imgW.value) / 2 + x.value}px, ${(boxSize - imgH.value) / 2 + y.value}px, 0)`,
+  maxWidth: 'none',
+  maxHeight: 'none',
+}));
 
 function clampPosition() {
   const maxX = Math.max(0, (imgW.value - cropSize) / 2);
@@ -117,7 +116,7 @@ function onPointerUp(e: PointerEvent) {
 
 function onWheel(e: WheelEvent) {
   const delta = -e.deltaY * 0.003;
-  zoom.value = Math.max(1.0, Math.min(4.0, zoom.value + delta));
+  zoom.value = clamp(zoom.value + delta, 1, 4);
 }
 
 function applyCrop() {

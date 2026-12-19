@@ -17,7 +17,7 @@ export const TRANSITION_SLACK_MS = 40;
 
 // The task grid's rounded-sm, for a tile whose corners cannot be read. The
 // viewer frame is rounded-xl.
-export const THUMB_RADIUS = 4;
+const THUMB_RADIUS = 4;
 export const FRAME_RADIUS = 16;
 // BaseBackdrop defaults: bg-black/40 with backdrop-blur-md.
 export const VIEWER_BACKDROP: BackdropSpec = {

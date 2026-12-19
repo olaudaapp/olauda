@@ -9,6 +9,7 @@ import {
   VelocityTracker,
 } from '@/common/utils/gesture';
 import { GLIDE_EASING, glideDuration } from '@/common/utils/motion';
+import { clamp } from '@/common/utils/clamp';
 
 export type PageStep = -1 | 1;
 
@@ -29,9 +30,6 @@ const SLIDE_MS = 450;
 const COMMIT_FRACTION = 0.5;
 /** Pages rendered per side while a slide catches up with rapid page turns. */
 const MAX_REACH = 2;
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
 
 /**
  * Pages a strip of equally wide panels, the current one at offset 0 and its

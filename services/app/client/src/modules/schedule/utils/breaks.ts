@@ -6,7 +6,7 @@ export function breaksOn(config: ScheduleConfig, day: number): ScheduleBreaks {
 }
 
 /** The breaks that still follow a lesson of the day, earliest first. */
-export function breaksWithin(
+function breaksWithin(
   breaks: ScheduleBreaks,
   totalSlots: number,
 ): ScheduleBreaks {
@@ -34,7 +34,7 @@ export function nextBreakSlot(
   return free.findLast((slot) => breaks[slot - 1]) ?? free[0] ?? null;
 }
 
-export function sameBreaks(a: ScheduleBreaks, b: ScheduleBreaks): boolean {
+function sameBreaks(a: ScheduleBreaks, b: ScheduleBreaks): boolean {
   const aSlots = Object.keys(a);
   return (
     aSlots.length === Object.keys(b).length &&

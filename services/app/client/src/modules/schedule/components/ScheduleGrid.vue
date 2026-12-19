@@ -55,21 +55,7 @@ const props = withDefaults(
     empty?: boolean;
   }>(),
   {
-    singleDay: false,
-    dayLayout: undefined,
-    labelledRows: undefined,
-    hidesTimes: undefined,
-    nowLabel: undefined,
-    tabLabel: undefined,
-    tabCaption: undefined,
-    dayHeading: undefined,
-    daySubheading: undefined,
     currentPage: null,
-    clickableDays: false,
-    bleedClass: undefined,
-    bottomBleedClass: undefined,
-    stickyHeader: false,
-    empty: false,
   },
 );
 

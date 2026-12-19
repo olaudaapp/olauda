@@ -16,20 +16,20 @@ const props = withDefaults(
   },
 );
 
-const STROKE_WIDTH = '2px';
+const STROKE_WIDTH = 2;
 
-const activeColor = computed(() => {
-  if (props.color) return props.color;
-  if (props.on === 'action') return 'var(--color-on-action)';
-  if (props.on === 'danger') return 'var(--color-on-danger)';
-  if (props.on === 'success') return 'var(--color-on-success)';
-  if (props.on === 'ghost') return 'var(--color-on-ghost-muted)';
-  return 'var(--color-on-ghost)';
-});
+const COLOR_ON = {
+  action: 'var(--color-on-action)',
+  danger: 'var(--color-on-danger)',
+  success: 'var(--color-on-success)',
+  ghost: 'var(--color-on-ghost-muted)',
+  input: 'var(--color-on-ghost)',
+} as const;
+
+const activeColor = computed(() => props.color || COLOR_ON[props.on]);
 
 const sizeNum = computed(() => parseFloat(props.size || '16'));
-const strokeNum = parseFloat(STROKE_WIDTH);
-const radius = computed(() => Math.max(1, (sizeNum.value - strokeNum) / 2));
+const radius = computed(() => Math.max(1, (sizeNum.value - STROKE_WIDTH) / 2));
 const center = computed(() => sizeNum.value / 2);
 </script>
 

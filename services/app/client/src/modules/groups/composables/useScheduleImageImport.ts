@@ -17,7 +17,7 @@ export interface ScheduleImportOptions {
 }
 
 /** Opens the OS image picker for a single timetable photo or screenshot. */
-export function pickScheduleImage(): Promise<File | null> {
+function pickScheduleImage(): Promise<File | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';

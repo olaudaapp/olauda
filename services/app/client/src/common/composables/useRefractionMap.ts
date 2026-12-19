@@ -1,5 +1,6 @@
 import { computed, type MaybeRefOrGetter } from 'vue';
 import { useElementSize } from '@vueuse/core';
+import { clamp } from '@/common/utils/clamp';
 
 /** How far in from the rim the glass curves, as a share of the pill's height. */
 const BEZEL_RATIO = 0.3;
@@ -64,7 +65,7 @@ function paintRefractionMap(width: number, height: number, bezel: number) {
       normalX *= Math.sign(fromCenterX);
       normalY *= Math.sign(fromCenterY);
 
-      const depth = Math.min(1, Math.max(0, 1 - (radius - fromCore) / bezel));
+      const depth = clamp(1 - (radius - fromCore) / bezel, 0, 1);
       const pull = bend(depth) * MAX_OFFSET;
 
       const i = (y * width + x) * 4;

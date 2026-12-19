@@ -55,35 +55,28 @@ const props = withDefaults(
   },
 );
 
-const toggle = () => {
-  if (!props.disabled) {
-    model.value = !model.value;
-    haptic(model.value ? 'toggleOn' : 'toggleOff');
-  }
-};
+function toggle() {
+  if (props.disabled) return;
+  model.value = !model.value;
+  haptic(model.value ? 'toggleOn' : 'toggleOff');
+}
 
-const buttonClasses = computed(() => {
-  return [
-    props.decorative ? '' : 'group',
-    'relative inline-flex h-6 w-14 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 touch-target after:min-h-12 after:min-w-12',
-    model.value ? 'bg-accent' : 'bg-ghost',
-  ];
-});
+const buttonClasses = computed(() => [
+  props.decorative ? '' : 'group',
+  'relative inline-flex h-6 w-14 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 touch-target after:min-h-12 after:min-w-12',
+  model.value ? 'bg-accent' : 'bg-ghost',
+]);
 
-const dotWrapperClasses = computed(() => {
-  return [
-    'pointer-events-none relative inline-block h-5 w-8 transform transition-transform duration-150 ease-in-out',
-    model.value ? 'translate-x-5' : 'translate-x-0',
-  ];
-});
+const dotWrapperClasses = computed(() => [
+  'pointer-events-none relative inline-block h-5 w-8 transform transition-transform duration-150 ease-in-out',
+  model.value ? 'translate-x-5' : 'translate-x-0',
+]);
 
-const hoverClasses = computed(() => {
-  return 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-11 rounded-full bg-[oklch(0.8_0_0/40%)] opacity-0 scale-70 group-hover:opacity-100 group-hover:scale-100 group-disabled:opacity-0 transition duration-150 ease-in-out';
-});
+const hoverClasses =
+  'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-11 rounded-full bg-[oklch(0.8_0_0/40%)] opacity-0 scale-70 group-hover:opacity-100 group-hover:scale-100 group-disabled:opacity-0 transition duration-150 ease-in-out';
 
-const dotClasses = computed(() => {
-  return 'absolute inset-0 bg-white transform rounded-full ring-0 transition-transform scale-100 group-active:scale-80 duration-200 ease-in-out';
-});
+const dotClasses =
+  'absolute inset-0 bg-white transform rounded-full ring-0 transition-transform scale-100 group-active:scale-80 duration-200 ease-in-out';
 </script>
 
 <template>

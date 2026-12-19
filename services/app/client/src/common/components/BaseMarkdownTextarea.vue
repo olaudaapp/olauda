@@ -15,7 +15,6 @@ const props = withDefaults(
   }>(),
   {
     rows: '4',
-    maxRows: undefined,
   },
 );
 

@@ -24,7 +24,7 @@ pub enum Permission {
 }
 
 impl Permission {
-    pub const fn as_str(&self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::EditGroupProfile => "edit_group_profile",
             Self::EditGroupConfiguration => "edit_group_configuration",

@@ -55,11 +55,11 @@ const CATEGORY_EQUIVALENTS: Record<SubjectCategory, SubjectCategory> = {
   zk: 'extra',
 };
 
-export function isSubjectCategory(value: unknown): value is SubjectCategory {
+function isSubjectCategory(value: unknown): value is SubjectCategory {
   return typeof value === 'string' && value in COURSE_SELECTION;
 }
 
-export function isCourseType(value: unknown): value is CourseType {
+function isCourseType(value: unknown): value is CourseType {
   return value === 'gk' || value === 'lk' || value === 'zk';
 }
 

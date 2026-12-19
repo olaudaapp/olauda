@@ -1,8 +1,9 @@
 import type { ScheduleRow } from '@/modules/schedule/types';
 import { minutesSinceMidnight } from '@/common/utils/timeOfDay';
+import { clamp } from '@/common/utils/clamp';
 
 /** How long before the day's first time the marker appears. */
-export const LEAD_MINUTES = 3;
+const LEAD_MINUTES = 3;
 
 /** Rows one cell spans, which now passes as one. */
 export interface RowSpan {
@@ -22,7 +23,7 @@ export interface NowMarker extends RowSpan {
   minutesLeft: number | null;
 }
 
-const clampProgress = (progress: number) => Math.min(Math.max(progress, 0), 1);
+const clampProgress = (progress: number) => clamp(progress, 0, 1);
 
 /**
  * Where now falls along a day's rows, ordered by time. A lesson's row runs

@@ -1,7 +1,7 @@
 import type { Task } from '@/modules/tasks/types';
 
 /** Far enough ahead to start studying, near enough to be pressing. */
-export const STUDY_WINDOW_DAYS = 7;
+const STUDY_WINDOW_DAYS = 7;
 
 /** Exam types that call for studying from class notes. */
 export type StudyExamType = 'written_exam' | 'test';

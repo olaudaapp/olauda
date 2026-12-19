@@ -13,28 +13,18 @@ const model = defineModel<string | null>();
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(
-  defineProps<{
-    id: string;
-    /** Mobile sheet title; defaults to the text of the picker's label. */
-    title?: string;
-    min?: string;
-    max?: string;
-    disabled?: boolean;
-    /** Shown while no day is picked. */
-    placeholder?: string;
-    /** Offers "Tomorrow" and "Next week" and names those days and today relative to now. */
-    shortcuts?: boolean;
-  }>(),
-  {
-    title: undefined,
-    min: undefined,
-    max: undefined,
-    disabled: false,
-    placeholder: undefined,
-    shortcuts: false,
-  },
-);
+const props = defineProps<{
+  id: string;
+  /** Mobile sheet title; defaults to the text of the picker's label. */
+  title?: string;
+  min?: string;
+  max?: string;
+  disabled?: boolean;
+  /** Shown while no day is picked. */
+  placeholder?: string;
+  /** Offers "Tomorrow" and "Next week" and names those days and today relative to now. */
+  shortcuts?: boolean;
+}>();
 
 const { t, locale } = useI18n();
 

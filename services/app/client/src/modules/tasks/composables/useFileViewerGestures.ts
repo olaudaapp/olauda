@@ -16,6 +16,7 @@ import {
 import type { FileViewerControls } from './useFileViewerControls';
 import type { FileViewerTrack } from './useFileViewerTrack';
 import type { FileViewerZoom } from './useFileViewerZoom';
+import { clamp } from '@/common/utils/clamp';
 
 // How far a zoomed in image can be pulled past its edge, as the share of the
 // viewport it approaches but never reaches.
@@ -185,7 +186,7 @@ export function useFileViewerGestures(options: ViewerGestureOptions) {
     const limits = zoom.panLimits(zoom.currentScale());
 
     const rawX = panBaseX + dx;
-    const clampedX = Math.min(limits.x, Math.max(-limits.x, rawX));
+    const clampedX = clamp(rawX, -limits.x, limits.x);
     const overflowX = rawX - clampedX;
     const turning =
       overflowX > 0 ? panTurnsToPrev : overflowX < 0 && panTurnsToNext;
@@ -201,7 +202,7 @@ export function useFileViewerGestures(options: ViewerGestureOptions) {
     }
 
     const rawY = panBaseY + dy;
-    const clampedY = Math.min(limits.y, Math.max(-limits.y, rawY));
+    const clampedY = clamp(rawY, -limits.y, limits.y);
     const nextY =
       clampedY +
       rubberBand(rawY - clampedY, viewport.height.value * PAN_OVERSCROLL);

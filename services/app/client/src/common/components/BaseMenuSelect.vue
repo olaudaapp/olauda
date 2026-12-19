@@ -15,9 +15,9 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
 }>();
 
-const selectedOption = computed(() => {
-  return props.options.find((o) => o.value === props.modelValue);
-});
+const selectedOption = computed(() =>
+  props.options.find((o) => o.value === props.modelValue),
+);
 
 // Keyed by the first option using the same icon, so the icon only animates when it actually changes
 const iconKey = computed(() =>

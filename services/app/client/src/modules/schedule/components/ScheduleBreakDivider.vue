@@ -18,10 +18,7 @@ const props = withDefaults(
     to?: RouteLocationRaw;
   }>(),
   {
-    isNow: false,
-    toggleable: false,
     tone: 'default',
-    to: undefined,
   },
 );
 

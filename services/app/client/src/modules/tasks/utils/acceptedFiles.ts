@@ -6,7 +6,7 @@ const OFFICE_TYPES = new Set([
 const OFFICE_EXTENSION = /\.(docx|pptx|xlsx)$/i;
 
 /** What the file picker offers for a task. */
-export const ACCEPTED_FILE_TYPES = 'image/*,application/pdf,.docx,.pptx,.xlsx';
+const ACCEPTED_FILE_TYPES = 'image/*,application/pdf,.docx,.pptx,.xlsx';
 
 export const isImageFile = (file: File) => file.type.startsWith('image/');
 

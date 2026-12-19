@@ -1,11 +1,11 @@
 import {
   computed,
   onScopeDispose,
-  ref,
   toValue,
   watch,
   type MaybeRefOrGetter,
 } from 'vue';
+import { useDocumentVisibility } from '@vueuse/core';
 import { openEventStream, type EventStreamConnection } from '@/api/eventStream';
 import type { Event as LiveEvent } from '@/api/schema';
 
@@ -32,11 +32,7 @@ export function useEventStream(
   url: MaybeRefOrGetter<string | null>,
   { onEvent, onOpen, beforeReconnect }: EventStreamHandlers,
 ): void {
-  const visibility = ref<DocumentVisibilityState>(document.visibilityState);
-  const onVisibilityChange = () => {
-    visibility.value = document.visibilityState;
-  };
-  document.addEventListener('visibilitychange', onVisibilityChange);
+  const visibility = useDocumentVisibility();
   const target = computed(() =>
     visibility.value === 'visible' ? toValue(url) : null,
   );
@@ -104,8 +100,5 @@ export function useEventStream(
     },
     { immediate: true },
   );
-  onScopeDispose(() => {
-    document.removeEventListener('visibilitychange', onVisibilityChange);
-    disconnect();
-  });
+  onScopeDispose(disconnect);
 }

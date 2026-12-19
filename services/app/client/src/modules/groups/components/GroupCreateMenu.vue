@@ -26,8 +26,6 @@ const props = withDefaults(
     expanded?: boolean;
   }>(),
   {
-    groupId: undefined,
-    sidebar: false,
     expanded: true,
   },
 );

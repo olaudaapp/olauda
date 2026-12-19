@@ -109,7 +109,7 @@ function adminUserInvalidations(
  * carries the access status; reloading a signed-out session would try a
  * refresh the server refuses.
  */
-export function resyncFilters(signedIn: boolean): InvalidateQueryFilters {
+function resyncFilters(signedIn: boolean): InvalidateQueryFilters {
   return signedIn ? {} : { queryKey: accessStatusKey };
 }
 

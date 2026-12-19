@@ -2,9 +2,6 @@ import { API_BASE_URL } from '@/api/client';
 import { isNativeApp } from '@/api/platform';
 import { consumeLoginReturn } from './loginReturn';
 
-/** Where the auth client lives, for links to its pages. */
-const AUTH_CLIENT_URL: string = import.meta.env.VITE_AUTH_URL || '';
-
 // Set while the page leaves for the authorization server's logout. A request
 // the ending session refuses starts a sign-in on its own, whose navigation
 // would replace the logout's: the authorization server would still know the
@@ -47,13 +44,4 @@ export async function startSignIn({
   const params = new URLSearchParams({ returnTo });
   if (signUp) params.set('signUp', 'true');
   window.location.assign(`${API_BASE_URL}/auth/login?${params}`);
-}
-
-/** A page of the auth client, such as the password reset. */
-export function authClientUrl(
-  path: string,
-  query: Record<string, string> = {},
-): string {
-  const search = new URLSearchParams(query).toString();
-  return `${AUTH_CLIENT_URL}${path}${search ? `?${search}` : ''}`;
 }

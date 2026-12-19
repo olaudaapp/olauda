@@ -19,7 +19,7 @@ import type { UnitOption } from '@/common/components/BaseSelect.vue';
 
 export type Enrollment = CourseSelectionDto;
 
-export const NO_COURSE = 'NONE';
+const NO_COURSE = 'NONE';
 
 /**
  * The member's course per subject of `groupId`, shared by the

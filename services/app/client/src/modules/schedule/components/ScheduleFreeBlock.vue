@@ -1,19 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
-withDefaults(
-  defineProps<{
-    gridColumn: number;
-    firstRow: number;
-    lastRow: number;
-    detail: string;
-    /** Where now is, so it carries on from the now marker's label. */
-    isNow?: boolean;
-  }>(),
-  {
-    isNow: false,
-  },
-);
+defineProps<{
+  gridColumn: number;
+  firstRow: number;
+  lastRow: number;
+  detail: string;
+  /** Where now is, so it carries on from the now marker's label. */
+  isNow?: boolean;
+}>();
 
 const emit = defineEmits<{
   (e: 'toggle-time'): void;

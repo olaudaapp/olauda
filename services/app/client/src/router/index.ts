@@ -28,6 +28,11 @@ import { queryClient } from '@/api/queryClient';
 
 const toast = useToast();
 
+const AppLayout = () => import('@/shell/pages/AppLayout.vue');
+const AppSimpleLayout = () => import('@/shell/pages/AppSimpleLayout.vue');
+const AuthLayout = () => import('@/modules/auth/pages/AuthLayout.vue');
+const AuthStartPage = () => import('@/modules/auth/pages/AuthStartPage.vue');
+
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -39,12 +44,12 @@ const routes: RouteRecordRaw[] = [
   // since the system browser can be closed without signing in.
   {
     path: '/login',
-    component: () => import('@/modules/auth/pages/AuthLayout.vue'),
+    component: AuthLayout,
     children: [
       {
         path: '',
         name: 'login',
-        component: () => import('@/modules/auth/pages/AuthStartPage.vue'),
+        component: AuthStartPage,
         meta: { title: 'auth.sign_in.title', access: 'guest' },
         beforeEnter: () => {
           if (!isNativeApp) void startSignIn();
@@ -54,16 +59,14 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/register',
-    component: () => import('@/modules/auth/pages/AuthLayout.vue'),
+    component: AuthLayout,
     children: [
       {
         path: '',
         name: 'register',
-        component: () => import('@/modules/auth/pages/AuthStartPage.vue'),
+        component: AuthStartPage,
         meta: { title: 'auth.sign_up.title', access: 'guest' },
-        beforeEnter: () => {
-          void startSignIn({ signUp: true });
-        },
+        beforeEnter: () => void startSignIn({ signUp: true }),
       },
     ],
   },
@@ -77,7 +80,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/maintenance',
-    component: () => import('@/modules/auth/pages/AuthLayout.vue'),
+    component: AuthLayout,
     children: [
       {
         path: '',
@@ -97,7 +100,7 @@ const routes: RouteRecordRaw[] = [
 
   {
     path: '/',
-    component: () => import('@/shell/pages/AppLayout.vue'),
+    component: AppLayout,
     children: [
       {
         path: 'groups',
@@ -273,7 +276,7 @@ const routes: RouteRecordRaw[] = [
 
   {
     path: '/admin',
-    component: () => import('@/shell/pages/AppLayout.vue'),
+    component: AppLayout,
     meta: {
       title: 'admin.title',
       headerTitle: 'admin.title',
@@ -436,7 +439,7 @@ const routes: RouteRecordRaw[] = [
 
   {
     path: '/invite/:token',
-    component: () => import('@/shell/pages/AppSimpleLayout.vue'),
+    component: AppSimpleLayout,
     children: [
       {
         path: '',
@@ -451,7 +454,7 @@ const routes: RouteRecordRaw[] = [
   {
     // Kept out of the group's own layout until the member is done with it.
     path: '/groups/:groupId/setup',
-    component: () => import('@/shell/pages/AppSimpleLayout.vue'),
+    component: AppSimpleLayout,
     children: [
       {
         path: '',
@@ -464,7 +467,7 @@ const routes: RouteRecordRaw[] = [
 
   {
     path: '/:pathMatch(.*)*',
-    component: () => import('@/shell/pages/AppLayout.vue'),
+    component: AppLayout,
     children: [
       {
         path: '',
@@ -618,11 +621,9 @@ router.beforeEach(async (to, from) => {
     typeof to.meta.title === 'function' ? to.meta.title() : to.meta.title;
   document.title = titleKey ? `${i18n.global.t(titleKey)} | Olauda` : 'Olauda';
 
-  if (to.meta.requiresSuperAdmin) {
-    if (!userStore.isSuperadmin) {
-      finish();
-      return { name: 'groups', replace: true };
-    }
+  if (to.meta.requiresSuperAdmin && !userStore.isSuperadmin) {
+    finish();
+    return { name: 'groups', replace: true };
   }
 
   const routeGroupId = to.params.groupId;

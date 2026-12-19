@@ -17,6 +17,7 @@ import {
 } from '@/modules/tasks/composables/useSwipeCard';
 import type { Props as BaseButtonProps } from '@/common/components/BaseButton.vue';
 import type { SwipeSide } from '@/modules/tasks/composables/useSwipeToDismiss';
+import { clamp } from '@/common/utils/clamp';
 
 const props = defineProps<{
   /** The card edge the buttons come out from. */
@@ -105,7 +106,7 @@ const POP_IN_DISTANCE = SWIPE_BUTTON_SIZE / 2 + SWIPE_BUTTON_GAP;
 function buttonProgress(buttonIndex: number) {
   const pastCentre =
     props.offset - SWIPE_BUTTON_GAP - buttonIndex * BUTTON_STEP - POP_IN_START;
-  return Math.min(1, Math.max(0, pastCentre / POP_IN_DISTANCE));
+  return clamp(pastCentre / POP_IN_DISTANCE, 0, 1);
 }
 
 // Widths and offsets are expressed against the strip (`100%`) so they follow

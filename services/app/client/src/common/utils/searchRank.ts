@@ -150,7 +150,7 @@ function bestFieldScore(fields: SearchField[], needle: string): number {
 }
 
 /** How well `query` matches an item described by `fields`, from 0 (no match) upwards. */
-export function searchScore(rawFields: SearchField[], query: string): number {
+function searchScore(rawFields: SearchField[], query: string): number {
   const phrase = normalizeSearchText(query);
   if (!phrase) return 1;
 

@@ -21,6 +21,7 @@ import {
   TRANSITION_SLACK_MS,
   VIEWER_BACKDROP,
 } from '@/modules/tasks/utils/fileViewerMotion';
+import { clamp } from '@/common/utils/clamp';
 
 // Lower than BaseSheet's numbers on purpose: there is nothing to read
 // underneath the image, so letting go of it should be easy.
@@ -152,7 +153,7 @@ export function useFileViewerDismiss({
           colorAlpha(getComputedStyle(el).backgroundColor) / DIM_ALPHA;
         const factor = 1 - fadeProgress(offset) * DISMISS_BACKDROP_FADE;
         if (Number.isFinite(drawnDim) && factor > 0) {
-          openDim = Math.min(1, Math.max(0, drawnDim / factor));
+          openDim = clamp(drawnDim / factor, 0, 1);
         }
       }
 

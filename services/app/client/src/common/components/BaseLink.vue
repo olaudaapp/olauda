@@ -13,9 +13,9 @@ const isExternal = computed(() => {
   return /^(https?:|mailto:|tel:)/.test(props.to);
 });
 
-const href = computed(() => {
-  return typeof props.to === 'string' ? props.to : undefined;
-});
+const href = computed(() =>
+  typeof props.to === 'string' ? props.to : undefined,
+);
 
 // Links inside wrapped text skip the enlarged target so it can't overlap neighbouring lines and links.
 const classes = computed(() => [

@@ -8,7 +8,7 @@ use crate::{
 };
 use serde::de::DeserializeOwned;
 use std::{
-    sync::{Arc, RwLock},
+    sync::{Arc, PoisonError, RwLock},
     time::{Duration, Instant},
 };
 use tokio::sync::Mutex;
@@ -85,7 +85,7 @@ impl AuthServerKeys {
         typ: &str,
         audience: &str,
     ) -> Result<C, TokenError> {
-        let keys = self.keys.read().unwrap_or_else(|e| e.into_inner());
+        let keys = self.keys.read().unwrap_or_else(PoisonError::into_inner);
         tokens::verify(
             token,
             &keys,
@@ -102,12 +102,15 @@ impl AuthServerKeys {
         if self
             .keys
             .read()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .is_empty()
         {
             self.refetch().await;
         }
-        self.keys.read().unwrap_or_else(|e| e.into_inner()).clone()
+        self.keys
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 
     /// Fetches the keys unless that happened just now. `true` when new keys
@@ -121,7 +124,7 @@ impl AuthServerKeys {
 
         match self.fetch().await {
             Ok(keys) => {
-                *self.keys.write().unwrap_or_else(|e| e.into_inner()) = keys;
+                *self.keys.write().unwrap_or_else(PoisonError::into_inner) = keys;
                 true
             }
             Err(e) => {

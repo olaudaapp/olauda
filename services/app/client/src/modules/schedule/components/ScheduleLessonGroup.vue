@@ -32,16 +32,9 @@ const props = withDefaults(
   }>(),
   {
     time: null,
-    isActive: false,
-    lessonRoute: undefined,
-    marksCurrentLesson: false,
-    lessonHasNotes: undefined,
     isClickable: false,
     isMuted: false,
     hasContextMenu: false,
-    selectedLessonIds: undefined,
-    singleSelect: false,
-    canAddLesson: false,
   },
 );
 

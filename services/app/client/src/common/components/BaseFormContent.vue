@@ -7,7 +7,6 @@ withDefaults(
   }>(),
   {
     error: '',
-    fill: false,
   },
 );
 

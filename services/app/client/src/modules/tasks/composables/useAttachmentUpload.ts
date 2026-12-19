@@ -342,5 +342,3 @@ export function useAttachmentUpload(
     removeAttachment,
   };
 }
-
-export type AttachmentUpload = ReturnType<typeof useAttachmentUpload>;

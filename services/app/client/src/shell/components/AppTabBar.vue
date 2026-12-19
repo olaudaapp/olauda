@@ -121,10 +121,6 @@ interface HeldAction extends CarriedAction {
   reveal: () => void;
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(Math.max(value, min), max);
-}
-
 /** How far `progress` has come between `start` and `end`, from 0 to 1. */
 function within(progress: number, start: number, end: number) {
   return clamp((progress - start) / (end - start), 0, 1);
@@ -171,7 +167,7 @@ function actionsWidthAt(actions: HTMLElement, size: number) {
 /** The centres of `els`, from the bottom left corner of `frame`, with its scaling undone. */
 function centresIn(frame: HTMLElement, els: Element[]): Point[] {
   const box = frame.getBoundingClientRect();
-  const scale = frame.offsetWidth > 0 ? box.width / frame.offsetWidth : 1;
+  const scale = drawnScale(frame, box);
   return els.map((el) => {
     const rect = el.getBoundingClientRect();
     return {
@@ -184,7 +180,7 @@ function centresIn(frame: HTMLElement, els: Element[]): Point[] {
 /** The box of `el`, from the top left corner of `frame`, with its scaling undone. */
 function boxIn(frame: HTMLElement, el: Element): Box {
   const box = frame.getBoundingClientRect();
-  const scale = frame.offsetWidth > 0 ? box.width / frame.offsetWidth : 1;
+  const scale = drawnScale(frame, box);
   const rect = el.getBoundingClientRect();
   return {
     left: (rect.left - box.left) / scale,
@@ -192,6 +188,11 @@ function boxIn(frame: HTMLElement, el: Element): Box {
     width: rect.width / scale,
     height: rect.height / scale,
   };
+}
+
+/** How much `el` is drawn scaled by the transforms around it, from its `box`. */
+function drawnScale(el: HTMLElement, box: DOMRect) {
+  return el.offsetWidth > 0 ? box.width / el.offsetWidth : 1;
 }
 
 function mix(from: number, to: number, amount: number) {
@@ -213,11 +214,9 @@ function flightsOf(
 ): Flight[] {
   const to = centresIn(frame, landings);
   const frameBox = frame.getBoundingClientRect();
-  const frameScale =
-    frame.offsetWidth > 0 ? frameBox.width / frame.offsetWidth : 1;
+  const frameScale = drawnScale(frame, frameBox);
   const tabsBox = tabsEl.getBoundingClientRect();
-  const tabsScaleX =
-    tabsEl.offsetWidth > 0 ? tabsBox.width / tabsEl.offsetWidth : 1;
+  const tabsScaleX = drawnScale(tabsEl, tabsBox);
   const from = sources.map((el) => {
     const rect = el.getBoundingClientRect();
     return {
@@ -278,6 +277,7 @@ import {
   clipAroundCapsule,
   GLASS_SHADOW_REACH,
 } from '@/common/utils/shadowClip';
+import { clamp } from '@/common/utils/clamp';
 
 const { t } = useI18n();
 const isKeyboardOpen = useIsOnScreenKeyboardOpen();
@@ -689,11 +689,9 @@ function measureStandIn(tabsEl: HTMLElement): StandIn | null {
   // Measure `row` relative to `tabsEl` with `tabsEl`'s own horizontal stretch
   // undone, so measuring mid-overdrag never bakes a stretch offset into `row.x`.
   const frameRect = frame.getBoundingClientRect();
-  const frameScale =
-    frame.offsetWidth > 0 ? frameRect.width / frame.offsetWidth : 1;
+  const frameScale = drawnScale(frame, frameRect);
   const tabsRect = tabsEl.getBoundingClientRect();
-  const tabsScaleX =
-    tabsEl.offsetWidth > 0 ? tabsRect.width / tabsEl.offsetWidth : 1;
+  const tabsScaleX = drawnScale(tabsEl, tabsRect);
   const rowRect = row.getBoundingClientRect();
   const rowOrigin: Point = {
     x: geometry.left + (rowRect.left - tabsRect.left) / tabsScaleX,

@@ -9,7 +9,7 @@ export const WARM_WINDOW_MS = 400;
 let activeHide: (() => void) | null = null;
 let warmUntil = 0;
 
-export function isTooltipWarm(now = Date.now()): boolean {
+function isTooltipWarm(now = Date.now()): boolean {
   return activeHide !== null || now < warmUntil;
 }
 

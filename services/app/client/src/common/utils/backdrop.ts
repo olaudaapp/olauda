@@ -3,7 +3,7 @@
  * `bg-black/{25,40}`), so JS-driven drags and Web Animations stay in step with
  * the resting CSS and hand back to it without a jump.
  */
-export const BACKDROP_BLUR_PX = {
+const BACKDROP_BLUR_PX = {
   sm: 8,
   md: 12,
   lg: 16,

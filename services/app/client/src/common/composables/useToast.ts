@@ -81,7 +81,7 @@ function updateTimers() {
   if (isHovered.value) return;
 
   while (state.toasts.length > 0) {
-    const frontToast = state.toasts[state.toasts.length - 1]!;
+    const frontToast = state.toasts.at(-1)!;
     if (frontToast.duration <= 0) return;
 
     if (frontToast.remainingTime <= 0) {
@@ -90,27 +90,16 @@ function updateTimers() {
     }
 
     frontToast.lastStartTime = now;
-    frontToast.timerId = setTimeout(() => {
-      dismiss(frontToast.id);
-    }, frontToast.remainingTime);
+    frontToast.timerId = setTimeout(
+      () => dismiss(frontToast.id),
+      frontToast.remainingTime,
+    );
     return;
   }
 }
 
-function add(
-  message: string,
-  durationOrOptions?: number | ToastOptions,
-  opts?: ToastOptions,
-): number {
+function add(message: string, options: ToastOptions): number {
   const id = _nextId++;
-
-  let options: ToastOptions = {};
-  if (typeof durationOrOptions === 'number') {
-    options = { duration: durationOrOptions, ...opts };
-  } else if (durationOrOptions) {
-    options = durationOrOptions;
-  }
-
   const {
     type = 'regular',
     duration = defaultDurationFor(message),
@@ -127,9 +116,7 @@ function add(
     action,
     remainingTime: duration,
   });
-
   updateTimers();
-
   return id;
 }
 
@@ -140,10 +127,8 @@ function update(id: number, patch: ToastPatch): void {
   Object.assign(toast, patch);
 
   if (patch.duration !== undefined) {
-    if (toast.timerId) {
-      clearTimeout(toast.timerId);
-      toast.timerId = undefined;
-    }
+    clearTimeout(toast.timerId);
+    toast.timerId = undefined;
     toast.lastStartTime = undefined;
     toast.remainingTime = patch.duration;
     updateTimers();
@@ -165,9 +150,9 @@ function progress(
     progress: { current: 0, total: Math.max(total, 0) },
   });
 
-  const current = () =>
-    state.toasts.find((t) => t.id === id)?.progress?.current ?? 0;
-  const max = () => state.toasts.find((t) => t.id === id)?.progress?.total ?? 0;
+  const progressOf = () => state.toasts.find((t) => t.id === id)?.progress;
+  const current = () => progressOf()?.current ?? 0;
+  const max = () => progressOf()?.total ?? 0;
 
   return {
     id,
@@ -195,10 +180,7 @@ function dismiss(id: number): void {
   const index = state.toasts.findIndex((t) => t.id === id);
   if (index === -1) return;
 
-  const toast = state.toasts[index];
-  if (toast?.timerId) {
-    clearTimeout(toast.timerId);
-  }
+  clearTimeout(state.toasts[index]?.timerId);
   state.toasts.splice(index, 1);
   updateTimers();
 }

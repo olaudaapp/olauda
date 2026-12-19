@@ -188,8 +188,7 @@ impl GroupService {
             .record(&mut *tx)
             .await?;
 
-        let notices = [Notice::account(user_id, AccountTopic::Groups)]
-            .into_iter()
+        let notices = std::iter::once(Notice::account(user_id, AccountTopic::Groups))
             .chain(Notice::admin_memberships());
         publish(&mut *tx, notices).await?;
         tx.commit().await?;
@@ -582,13 +581,11 @@ impl GroupService {
         .fetch_optional(&mut *tx)
         .await?;
 
-        let (invite_id, group_id) = match invite {
-            Some(row) => (row.id, row.tenant_id),
-            None => {
-                tx.rollback().await?;
-                return self.resolve_unaccepted_invite(token, user_id).await;
-            }
+        let Some(row) = invite else {
+            tx.rollback().await?;
+            return self.resolve_unaccepted_invite(token, user_id).await;
         };
+        let (invite_id, group_id) = (row.id, row.tenant_id);
 
         let ban = sqlx::query!(
             "SELECT id FROM group_bans WHERE tenant_id = $1 AND user_id = $2",

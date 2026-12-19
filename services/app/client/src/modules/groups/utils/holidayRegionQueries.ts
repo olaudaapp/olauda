@@ -4,7 +4,7 @@ import api, { unwrap } from '@/api/client';
 // What OpenHolidays knows changes about once a year.
 const PLACES_STALE_MS = 24 * 60 * 60 * 1000;
 
-export const holidayRegionKeys = {
+const holidayRegionKeys = {
   all: ['holiday-regions'] as const,
   countries: () => [...holidayRegionKeys.all, 'countries'] as const,
   areas: (country: string) =>

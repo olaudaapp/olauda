@@ -56,6 +56,14 @@ export function apiErrorStatus(err: unknown): number | undefined {
   return err instanceof ApiError ? err.status : undefined;
 }
 
+function isApiErrorWith(
+  err: unknown,
+  status: number,
+  code: ErrorCode,
+): err is ApiError {
+  return err instanceof ApiError && err.status === status && err.code === code;
+}
+
 /** Whole minutes until a locked action may be tried again, at least one. */
 export function retryAfterMinutes(err: unknown): number {
   const seconds = err instanceof ApiError ? err.body?.retryAfter : undefined;
@@ -83,10 +91,7 @@ export function isRateLimited(err: unknown): boolean {
  * about the session.
  */
 export function isAccessTokenRejected(err: unknown): boolean {
-  return (
-    apiErrorStatus(err) === UNAUTHORIZED &&
-    apiErrorCode(err) === 'AUTH_REQUIRED'
-  );
+  return isApiErrorWith(err, UNAUTHORIZED, 'AUTH_REQUIRED');
 }
 
 /**
@@ -94,9 +99,7 @@ export function isAccessTokenRejected(err: unknown): boolean {
  * action. The session itself is fine, which is why this is a 403.
  */
 export function isReauthRequired(err: unknown): boolean {
-  return (
-    apiErrorStatus(err) === FORBIDDEN && apiErrorCode(err) === 'REAUTH_REQUIRED'
-  );
+  return isApiErrorWith(err, FORBIDDEN, 'REAUTH_REQUIRED');
 }
 
 /**
@@ -115,10 +118,7 @@ export function isSessionRejected(err: unknown): boolean {
  * user is back in once it ends.
  */
 export function isShutdown(err: unknown): boolean {
-  return (
-    apiErrorStatus(err) === SERVICE_UNAVAILABLE &&
-    apiErrorCode(err) === 'SHUTDOWN'
-  );
+  return isApiErrorWith(err, SERVICE_UNAVAILABLE, 'SHUTDOWN');
 }
 
 /**
@@ -126,10 +126,7 @@ export function isShutdown(err: unknown): boolean {
  * has to be updated from the store first.
  */
 export function isClientOutdated(err: unknown): boolean {
-  return (
-    apiErrorStatus(err) === UPGRADE_REQUIRED &&
-    apiErrorCode(err) === 'CLIENT_OUTDATED'
-  );
+  return isApiErrorWith(err, UPGRADE_REQUIRED, 'CLIENT_OUTDATED');
 }
 
 /**
@@ -146,14 +143,13 @@ export function mutedGroupId(err: unknown): string | undefined {
 }
 
 function refusingGroupId(err: unknown, code: ErrorCode): string | undefined {
-  if (apiErrorStatus(err) !== FORBIDDEN || apiErrorCode(err) !== code) {
-    return undefined;
-  }
-  return err instanceof ApiError ? (err.body?.groupId ?? undefined) : undefined;
+  return isApiErrorWith(err, FORBIDDEN, code)
+    ? (err.body?.groupId ?? undefined)
+    : undefined;
 }
 
 /** Whether the request was aborted, by a newer one or by leaving the page. */
-export function isAborted(err: unknown): boolean {
+function isAborted(err: unknown): boolean {
   return err instanceof DOMException && err.name === 'AbortError';
 }
 
