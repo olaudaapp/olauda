@@ -96,17 +96,33 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
       (task) => !dismissals.dismissedItems.has(task.id),
     ),
   );
-  // Checking can archive the first row, which otherwise supplies the default selection.
-  const retainedTaskId = ref<string | null>(null);
-  watch(
-    [split, linkedId, filters.filters, showPersonalized, isLoggedIn],
-    () => {
-      retainedTaskId.value = null;
-    },
+  // Waits for the due order, so a cold load does not re-sort the cards once
+  // the schedule changes arrive.
+  const loading = computed(
+    () =>
+      taskItems.loading.value || marks.loading.value || dueOrder.settling.value,
   );
+
+  const hasLoadedOnce = ref(false);
+  watch(
+    loading,
+    (isLoading) => {
+      if (!isLoading) hasLoadedOnce.value = true;
+    },
+    { immediate: true },
+  );
+  const initialLoad = computed(
+    () => !hasLoadedOnce.value || taskItems.initialLoad.value,
+  );
+
+  // In split view, once a task is shown in the detail pane it stays open
+  // across filter changes (and when checking archives it) until the user
+  // opens another task or the shown one is archived or deleted.
+  const retainedTaskId = ref<string | null>(null);
   const openedItemId = computed(() =>
     split.value && route.name === 'group-tasks'
-      ? (retainedTaskId.value ?? visibleItems.value[0]?.id ?? null)
+      ? (retainedTaskId.value ??
+        (loading.value ? null : (visibleItems.value[0]?.id ?? null)))
       : linkedId.value,
   );
   const opened = useOpenedTask({
@@ -115,6 +131,20 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     findInList: taskItems.findInList,
     listUpdatedAt: taskItems.updatedAt,
   });
+
+  watch(
+    [split, () => opened.openedItem.value?.id ?? null],
+    ([isSplit, itemId]) => {
+      if (!isSplit) {
+        retainedTaskId.value = null;
+        return;
+      }
+      if (itemId && !dismissals.dismissedItems.has(itemId)) {
+        retainedTaskId.value = itemId;
+      }
+    },
+    { immediate: true },
+  );
 
   watch(opened.openedItemError, (error) => {
     if (error === 'not-found') retainedTaskId.value = null;
@@ -136,37 +166,14 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
     openMenuId.value = null;
   });
 
-  // Waits for the due order, so a cold load does not re-sort the cards once
-  // the schedule changes arrive.
-  const loading = computed(
-    () =>
-      taskItems.loading.value || marks.loading.value || dueOrder.settling.value,
-  );
-
-  const hasLoadedOnce = ref(false);
-  watch(
-    loading,
-    (isLoading) => {
-      if (!isLoading) hasLoadedOnce.value = true;
-    },
-    { immediate: true },
-  );
-  const initialLoad = computed(
-    () => !hasLoadedOnce.value || taskItems.initialLoad.value,
-  );
-
   function toggleCheck(task: Task) {
     if (!isLoggedIn.value) return;
     const isNowChecked = !marks.isChecked(task.id);
     marks.setChecked(task, isNowChecked);
     if (isNowChecked) {
-      const movesToArchive = dismissals.followCheck(task);
-      if (movesToArchive && split.value && openedItemId.value === task.id) {
-        retainedTaskId.value = task.id;
-      }
+      dismissals.followCheck(task);
     } else {
       dismissals.restore(task.id);
-      if (retainedTaskId.value === task.id) retainedTaskId.value = null;
     }
   }
 
@@ -175,18 +182,19 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
 
   marks.onCheckReverted(({ task, checked, error }) => {
     dismissals.followRevertedCheck(task, checked);
-    if (!checked && retainedTaskId.value === task.id)
-      retainedTaskId.value = null;
     statusNotSaved(error);
   });
 
   marks.onPinReverted(({ error }) => statusNotSaved(error));
 
   async function archiveItem(task: Task, archived = showOldEntries.value) {
+    const wasRetained = retainedTaskId.value === task.id;
     dismissals.dismiss(task.id);
+    if (wasRetained) retainedTaskId.value = null;
     const refused = await marks.setInArchive(task, !archived);
     if (!refused) return;
     dismissals.restore(task.id);
+    if (wasRetained && !retainedTaskId.value) retainedTaskId.value = task.id;
     statusNotSaved(refused.error);
   }
 
@@ -276,6 +284,7 @@ function createTasks(fixedFilters: Partial<TaskFilters>) {
   // What the server lists, such as whether checked tasks are left out,
   // depends on who asks.
   watch(isLoggedIn, (loggedIn) => {
+    retainedTaskId.value = null;
     if (!loggedIn) dismissals.clear();
     void taskItems.reloadList();
   });

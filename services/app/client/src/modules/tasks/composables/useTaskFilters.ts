@@ -123,18 +123,10 @@ export function useTaskFilters(fixedFilters: Partial<TaskFilters>) {
   const listQuery = computed(() => queryFromFilters(filters.value));
   watch(listQuery, (query) => {
     if (!isListRoute.value) return;
-    if (route.name === 'group-task') {
-      // A filter change starts at the first result. History navigation to
-      // an already filtered task must keep the selection in its URL.
-      if (router.resolve({ query }).fullPath === route.fullPath) return;
-      void router.replace({
-        name: 'group-tasks',
-        params: { groupId: route.params.groupId },
-        query,
-      });
-    } else {
-      void router.replace({ query });
-    }
+    // Filtering keeps the open task on the right and only updates the list's
+    // query. History navigation to a filtered task already matches fullPath.
+    if (router.resolve({ query }).fullPath === route.fullPath) return;
+    void router.replace({ query });
   });
 
   return {

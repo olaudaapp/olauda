@@ -69,7 +69,6 @@ const {
   openedItemId,
   retainedTaskId,
   visibleItems,
-  filteredItems,
   hasMoreItems,
   tab,
   typeFilter,
@@ -77,7 +76,6 @@ const {
   showMore,
   onMenuAction,
   archiveItem,
-  dismissedItems,
   useListTransitions,
   canCreate,
   canDelete,
@@ -118,23 +116,18 @@ const emptyListMessage = computed(() => {
 });
 
 const detailKey = computed(() =>
-  split.value && (visibleItems.value.length || retainedTaskId.value)
-    ? (openedItemId.value ?? undefined)
-    : undefined,
+  split.value ? (openedItemId.value ?? undefined) : undefined,
 );
 
-// A shared task can start outside the list. A checked task can stay open after leaving it.
-const listedSelection = computed(() => {
+// An opened task URL steps back to the list once that task is archived or deleted;
+// a broken link that never loaded stays on screen so its not-found state can show.
+const activeTaskRoute = computed(() => {
   const id = route.params.taskId;
-  return split.value &&
-    typeof id === 'string' &&
-    (retainedTaskId.value === id ||
-      (!dismissedItems.has(id) &&
-        filteredItems.value.some((task) => task.id === id)))
+  return split.value && typeof id === 'string' && retainedTaskId.value === id
     ? id
     : null;
 });
-watch(listedSelection, (current, previous) => {
+watch(activeTaskRoute, (current, previous) => {
   if (previous && !current && route.params.taskId === previous && split.value) {
     void router.replace({
       name: 'group-tasks',
@@ -264,12 +257,7 @@ onDeactivated(settleCardEntrance);
 
 <template>
   <BaseSplitView :detail-key="detailKey" narrow-pane="list" expandable>
-    <TaskDetailPage
-      v-if="
-        split && route.name === 'group-task' && !detailKey && !showFilterModal
-      "
-    />
-    <div v-else class="flex flex-1 flex-col p-4">
+    <div class="flex flex-1 flex-col p-4">
       <AppPageActions v-if="showFilters && !split" v-slot="{ size }">
         <!-- Docked there is no room for the label, and a tooltip never opens on
            a touch device, so the active state has to read from the button
