@@ -107,8 +107,8 @@
       },
       "ai": {
         "label": "Yerleşik yapay zeka",
-        "title": "Fotoğraftan ders programı veya not oluştur",
-        "body": "Fotoğraftan ders programını içe aktar veya not taslağı oluştur. Kaydetmeden önce sonucu kontrol et. Olauda bazı ödevler için adım adım çözüm önerebilir."
+        "title": "Dosyalardan görev ve not oluştur",
+        "body": "Çalışma kağıdı, sınav konuları listesi veya tahta fotoğrafı yükle. Kaydetmeden önce önerileri gözden geçir. Ayrıca fotoğraftan ders programını içe aktarabilir ve bazı ödevlerin adım adım çözümünü görebilirsin."
       },
       "assistant": {
         "title": "Bu haftaki ödevlerini asistanına sor",

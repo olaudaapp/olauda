@@ -107,8 +107,8 @@
       },
       "ai": {
         "label": "IA integrada",
-        "title": "Convierte una foto en un horario o en apuntes",
-        "body": "Importa un horario o crea un borrador de apuntes a partir de una foto. Revisa antes de guardar. Para algunos trabajos, Olauda puede sugerir una solución paso a paso."
+        "title": "Crea tareas y apuntes a partir de archivos",
+        "body": "Sube una ficha de trabajo, una lista de temas para un examen o una foto de la pizarra. Revisa los datos antes de guardar. También puedes importar un horario desde una foto y ver la solución paso a paso de algunos trabajos."
       },
       "assistant": {
         "title": "Pregúntale a tu asistente qué debes entregar esta semana",

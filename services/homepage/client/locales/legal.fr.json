@@ -108,7 +108,7 @@
             "À la création d’une tâche, sa matière, son cours, son titre et sa description sont envoyés avec les mêmes informations pour les tâches similaires du groupe afin de repérer les doublons.",
             "Lors de la création ou modification d’une tâche, Gemini reçoit sa matière, son cours, son type, son titre, sa description, sa remarque, les noms des pièces jointes ainsi que les images et fichiers joints pour évaluer si une résolution automatique est possible.",
             "À la demande d’un membre, Gemini rédige une solution à partir de ces données. Elle est enregistrée avec la tâche et visible par tout le groupe.",
-            "La personne qui crée une note peut demander un brouillon à partir d’images, de PDF ou de fichiers Word, PowerPoint ou Excel. Gemini reçoit ces fichiers, les matières du groupe et les thèmes des notes existantes et propose un titre, une matière, un thème et un texte. La note est enregistrée uniquement quand le membre la crée.",
+            "Quand tu choisis « Importer des fichiers », Gemini reçoit les images, PDF et fichiers Word, PowerPoint ou Excel sélectionnés, leurs noms, les matières et les cours du groupe, les thèmes des notes récentes et la date du jour. Gemini propose un devoir, un examen ou une note et complète des champs comme le titre, la matière, le thème ou la date limite. La description et le texte de la note restent vides. Tu vérifies le brouillon avant de créer la tâche ou la note.",
             "Le brouillon d’une annonce en cours de rédaction est transmis à Gemini pour suggérer de la marquer comme importante ou de créer un changement d’horaire.",
             "La personne qui gère l’emploi du temps peut importer une photo dont Gemini extrait les heures de cours."
           ],

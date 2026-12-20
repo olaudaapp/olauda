@@ -107,8 +107,8 @@
       },
       "ai": {
         "label": "IA intégrée",
-        "title": "Crée un emploi du temps ou des notes à partir d’une photo",
-        "body": "Importe un emploi du temps ou prépare une note à partir d’une photo. Vérifie le résultat avant d’enregistrer. Pour certains devoirs, Olauda peut proposer une solution détaillée."
+        "title": "Crée des tâches et des notes à partir de fichiers",
+        "body": "Importe une feuille d’exercices, une liste de révision ou une photo du tableau. Vérifie les détails avant d’enregistrer. Tu peux aussi importer un emploi du temps à partir d’une photo et voir la solution de certains devoirs étape par étape."
       },
       "assistant": {
         "title": "Demande à ton assistant ce que tu dois rendre cette semaine",

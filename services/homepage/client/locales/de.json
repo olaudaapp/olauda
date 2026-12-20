@@ -107,8 +107,8 @@
       },
       "ai": {
         "label": "Integrierte KI",
-        "title": "Aus einem Foto einen Stundenplan oder eine Mitschrift erstellen",
-        "body": "Importiere den Stundenplan oder erstelle aus einem Foto einen Notizentwurf. Prüfe das Ergebnis vor dem Speichern. Bei manchen Aufträgen kann Olauda auch einen Lösungsweg vorschlagen."
+        "title": "Aufgaben und Notizen aus Dateien erstellen",
+        "body": "Lade ein Arbeitsblatt, eine Checkliste für eine Prüfung oder ein Tafelbild hoch. Prüfe die Vorschläge vor dem Speichern. Du kannst auch einen Stundenplan aus einem Foto importieren und dir für manche Aufträge einen Lösungsweg zeigen lassen."
       },
       "assistant": {
         "title": "Frag deinen Assistenten, was diese Woche ansteht",

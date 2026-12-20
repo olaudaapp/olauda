@@ -108,7 +108,7 @@
             "Aynı görevin iki kez girilmesini önlemek için yeni görevin dersi, kursu, başlığı ve açıklaması ile gruptaki olası eşleşmelerin aynı bilgileri Gemini’ye iletilir.",
             "Bir görev oluşturulduğunda veya değiştirildiğinde otomatik çözümün mümkün olup olmadığını değerlendirmek için dersi, kursu, türü, başlığı, açıklaması, ek açıklaması, eklerin adları, görseller ve dosyalar Gemini’ye gönderilir.",
             "Bir üye isterse Gemini bu bilgilerden bir çözüm yazar. Çözüm görevle birlikte kaydedilir ve tüm grup üyelerine görünür.",
-            "Not oluşturan kişi yüklediği görsellerden, PDF’lerden veya Word, PowerPoint ve Excel dosyalarından taslak hazırlatabilir. Bu dosyalar grubun dersleri ve mevcut notların konularıyla birlikte Gemini’ye gönderilir. Gemini başlık, ders, konu ve metin önerir. Not yalnızca üye oluşturduğunda kaydedilir.",
+            "“Dosya yükle” seçeneğini kullandığında seçtiğin görseller, PDF, Word, PowerPoint veya Excel dosyaları, dosya adları, grubun dersleri ve kursları, son notların konuları ve günün tarihi Gemini’ye gönderilir. Gemini ödev, sınav veya not önerir ve başlık, ders, konu veya teslim tarihi gibi bilgileri doldurur. Açıklama ve not metni boş kalır. Görevi veya notu oluşturmadan önce taslağı gözden geçirirsin.",
             "Duyuru yazılırken taslak Gemini’ye gönderilir. Gemini duyurunun önemli olarak işaretlenmesini veya program değişikliği olarak girilmesini önerebilir.",
             "Grubun programını yöneten kişi ders programının fotoğrafını yükleyebilir. Gemini ders saatlerini okur."
           ],

@@ -107,8 +107,8 @@
       },
       "ai": {
         "label": "Built-in AI",
-        "title": "Turn a photo into a schedule or notes",
-        "body": "Import a schedule or draft notes from a photo. Review the result before saving. For some assignments, Olauda can also suggest a solution with the steps explained."
+        "title": "Draft tasks and notes from files",
+        "body": "Upload a worksheet, an exam checklist, or a photo of the board. Review the suggested details before saving. You can also import a schedule from a photo or get a step-by-step solution for some assignments."
       },
       "assistant": {
         "title": "Ask your assistant what’s due this week",

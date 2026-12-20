@@ -108,7 +108,7 @@
             "Para detectar duplicados, al crear una tarea se envían su materia, curso, título y descripción junto con los mismos datos de las posibles coincidencias del grupo.",
             "Al crear o modificar una tarea se envían materia, curso, tipo, título, descripción, observación, nombres de adjuntos, imágenes y archivos adjuntos para determinar si puede resolverse automáticamente.",
             "A petición de un miembro, Gemini redacta una solución con estos datos. Se guarda junto a la tarea y todo el grupo puede verla.",
-            "Al crear un apunte puedes pedir un borrador a partir de imágenes, PDF o archivos de Word, PowerPoint o Excel. Gemini recibe los archivos, las materias del grupo y los temas de los apuntes existentes y sugiere título, materia, tema y texto. El apunte solo se guarda cuando lo creas.",
+            "Al elegir “Subir archivos”, Gemini recibe las imágenes, los PDF y los archivos de Word, PowerPoint o Excel que selecciones, sus nombres, las materias y los cursos del grupo, los temas recientes de los apuntes y la fecha actual. Gemini sugiere un trabajo, un examen o un apunte y completa datos como el título, la materia, el tema o la fecha de entrega. La descripción y el texto del apunte quedan en blanco. Revisas el borrador antes de crear la tarea o el apunte.",
             "Mientras redactas un anuncio, se envía el borrador a Gemini para que sugiera marcarlo como importante o registrarlo como cambio de horario.",
             "Quien administra el horario puede subir una foto para que Gemini lea las clases."
           ],
