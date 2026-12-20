@@ -17,6 +17,7 @@ import {
 } from 'vue-router';
 import ScheduleDayAgenda from '@/modules/schedule/components/ScheduleDayAgenda.vue';
 import { useSplitView } from '@/common/composables/useViewport';
+import { useInputMode } from '@/common/composables/useInputMode';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import { useScheduleDayAgenda } from '@/modules/schedule/composables/useScheduleDayAgenda';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
@@ -137,6 +138,8 @@ const ScheduleLessonPage = defineAsyncComponent(
   () => import('./ScheduleLessonPage.vue'),
 );
 const split = useSplitView();
+// Touch swipes between weeks and opens the months from the page actions.
+const { inputMode } = useInputMode();
 
 const showCalendarModal = ref(false);
 
@@ -844,7 +847,7 @@ const isScheduleEmpty = computed(
         />
 
         <ScheduleWeekNav
-          v-if="split"
+          v-if="split && inputMode === 'mouse'"
           class="mb-2"
           :label="formatWeekMonth(shownWeek)"
           @shift="shiftWeek"
