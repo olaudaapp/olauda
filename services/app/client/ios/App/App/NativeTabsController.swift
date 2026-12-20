@@ -41,9 +41,6 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
     // Not `tabs`, which UITabBarController has from iOS 18 on.
     private var shownTabs: [NativeTab] = []
     private var isBarHidden = true
-    /// Whether the bar is the compact one of a landscape iPhone, as the tab
-    /// images were last drawn for.
-    private var isBarCompact = false
     /// Whether the page belongs to a tab, so its actions stand by the bar
     /// even while an overlay hides it, rather than at the bottom edge.
     private var arePageActionsAboveBar = true
@@ -82,18 +79,6 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
             row.setShown(false, animated: false)
             row.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(row)
-        }
-    }
-
-    override func viewWillLayoutSubviews() {
-        super.viewWillLayoutSubviews()
-        // Laid out anew on rotation, once the traits have changed.
-        let compact = traitCollection.verticalSizeClass == .compact
-        guard compact != isBarCompact else { return }
-        isBarCompact = compact
-        for case let placeholder as TabPlaceholder in viewControllers ?? [] {
-            guard let tab = shownTabs.first(where: { $0.id == placeholder.tabID }) else { continue }
-            applyImages(of: tab, to: placeholder)
         }
     }
 
@@ -316,34 +301,15 @@ final class NativeTabsController: UITabBarController, UITabBarControllerDelegate
         placeholder.tabBarItem.selectedImage = tabImage(of: tab.selectedSymbols)
     }
 
-    // Apple's sizes for a custom tab bar image: in the regular bar, and in
-    // the compact one a landscape iPhone shows.
-    private static let customImageSize: CGFloat = 25
-    private static let compactCustomImageSize: CGFloat = 18
-
-    /// The first of `names` found. A system symbol scales with the bar by
-    /// itself; an image of the app's own is drawn at the bar's size for one.
+    /// The first of `names` found, a system symbol or one of the app's own
+    /// (Assets.xcassets), which the bar sizes and aligns alike.
     private func tabImage(of names: [String]) -> UIImage? {
-        for name in names {
-            if let symbol = UIImage(systemName: name) { return symbol }
-            if let image = UIImage(named: name) {
-                let side = isBarCompact ? Self.compactCustomImageSize : Self.customImageSize
-                return Self.resized(image, to: CGSize(width: side, height: side))
-            }
-        }
-        return nil
-    }
-
-    private static func resized(_ image: UIImage, to size: CGSize) -> UIImage {
-        guard image.size != size else { return image }
-        return UIGraphicsImageRenderer(size: size).image { _ in
-            image.draw(in: CGRect(origin: .zero, size: size))
-        }.withRenderingMode(.alwaysTemplate)
+        names.lazy.compactMap(UIImage.symbolOrAsset(named:)).first
     }
 }
 
 extension UIImage {
-    /// The system's SF Symbol `name`, or else the app's own image of that name,
+    /// The system's SF Symbol `name`, or else the app's own symbol of that name,
     /// such as the Home drawing no system symbol has (src/common/utils/iosIcons.ts).
     static func symbolOrAsset(named name: String) -> UIImage? {
         UIImage(systemName: name) ?? UIImage(named: name)
