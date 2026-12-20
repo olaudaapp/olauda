@@ -52,4 +52,22 @@ describe('createReturnPath', () => {
     returnPath.clear();
     expect(returnPath.consume()).toBeNull();
   });
+
+  it('keeps the path in memory when sessionStorage is unavailable', () => {
+    vi.stubGlobal('sessionStorage', {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+      removeItem: () => {
+        throw new Error('blocked');
+      },
+    });
+
+    returnPath.save('/invite/token');
+    expect(returnPath.consume()).toBe('/invite/token');
+    expect(returnPath.consume()).toBeNull();
+  });
 });

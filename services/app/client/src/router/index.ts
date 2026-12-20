@@ -537,10 +537,16 @@ function reloadOnNewBuild(path: string): void {
  * don't confirm it twice. When joining doesn't work, the invite page says why
  * or offers to try again.
  */
-async function joinPendingInvite(token: string): Promise<RouteLocationRaw> {
+async function joinPendingInvite(
+  token: string,
+  to: RouteLocationNormalized,
+): Promise<RouteLocationRaw | undefined> {
   const result = await acceptInvite(token);
   if (!result.ok) {
     if (result.error) toast.error(result.error);
+    if (to.name === 'group-invite' && to.params.token === token) {
+      return undefined;
+    }
     return { ...inviteRoute(token), replace: true };
   }
   if (result.alreadyMember) {
@@ -595,12 +601,22 @@ router.beforeEach(async (to, from) => {
   }
 
   // Resume an invite that was opened before signing in, regardless of which
-  // auth flow (password, MFA, OAuth, registration) brought the user back.
-  if (isLoggedIn.value && to.name !== 'group-invite') {
-    const pendingInvite = consumePendingInvite();
+  // auth flow (password, MFA, OAuth, registration) brought the user back. When
+  // returning straight to an invite URL, only auto-join if this is the link
+  // the user already confirmed before leaving for auth.
+  if (isLoggedIn.value) {
+    const pendingInvite =
+      to.name === 'group-invite'
+        ? consumePendingInvite(
+            typeof to.params.token === 'string' ? to.params.token : '',
+          )
+        : consumePendingInvite();
     if (pendingInvite) {
-      finish();
-      return joinPendingInvite(pendingInvite);
+      const redirect = await joinPendingInvite(pendingInvite, to);
+      if (redirect) {
+        finish();
+        return redirect;
+      }
     }
   }
 

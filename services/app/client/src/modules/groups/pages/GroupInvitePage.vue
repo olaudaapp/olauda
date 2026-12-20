@@ -12,8 +12,10 @@ import { apiErrorMessage } from '@/api/errors';
 import { AlertCircle } from '@lucide/vue';
 import {
   clearPendingInvite,
+  inviteRoute,
   savePendingInvite,
 } from '@/modules/groups/utils/invites';
+import { saveLoginReturn } from '@/modules/auth/utils/loginReturn';
 import { entranceDelay } from '@/common/utils/entrance';
 
 const props = defineProps<{ token: string }>();
@@ -94,11 +96,14 @@ async function openExistingGroup(groupId: string) {
 }
 
 // The token is only persisted once the visitor chooses to sign in or sign up,
-// so merely viewing a link never leaves it behind on a shared device. Signed-out
+// so merely viewing a link never leaves it behind on a shared device. Passing
+// the invite as `returnTo` as well lets the server bring the visitor back to
+// this page even if localStorage does not survive the sign-in. Signed-out
 // visitors rarely have an account yet, so the button leads to registration,
 // which links to sign-in for those who do.
 function continueWithAuth() {
   savePendingInvite(props.token);
+  saveLoginReturn(router.resolve(inviteRoute(props.token)).fullPath);
   void router.push({ name: 'register' });
 }
 

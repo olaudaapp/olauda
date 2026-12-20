@@ -17,16 +17,20 @@ export function isAppPath(path: unknown): path is string {
  * stays in this tab.
  */
 export function createReturnPath(storageKey: string) {
+  let fallback: string | null = null;
+
   function save(path: string): void {
     if (!isAppPath(path)) return;
+    fallback = path;
     try {
       sessionStorage.setItem(storageKey, path);
     } catch {
-      // Storage unavailable: the user lands on the start page instead.
+      // Storage unavailable: kept in memory for this navigation.
     }
   }
 
   function clear(): void {
+    fallback = null;
     try {
       sessionStorage.removeItem(storageKey);
     } catch {
@@ -35,13 +39,16 @@ export function createReturnPath(storageKey: string) {
   }
 
   function consume(): string | null {
+    const inMemory = fallback;
+    fallback = null;
     try {
       const path = sessionStorage.getItem(storageKey);
       sessionStorage.removeItem(storageKey);
-      return isAppPath(path) ? path : null;
+      if (isAppPath(path)) return path;
     } catch {
-      return null;
+      // Storage unavailable: fall back to the path saved in this navigation.
     }
+    return isAppPath(inMemory) ? inMemory : null;
   }
 
   return { save, clear, consume };

@@ -66,9 +66,14 @@ function getPendingInvite(): string | null {
   }
 }
 
-/** Returns the stored token and removes it (one-shot). */
-export function consumePendingInvite(): string | null {
+/**
+ * Returns the stored token and removes it (one-shot). When `onlyToken` is
+ * given, leaves any other pending invite untouched so opening a different
+ * invite link does not accept an earlier one instead.
+ */
+export function consumePendingInvite(onlyToken?: string): string | null {
   const token = getPendingInvite();
-  if (token) clearPendingInvite();
+  if (!token || (onlyToken !== undefined && token !== onlyToken)) return null;
+  clearPendingInvite();
   return token;
 }
