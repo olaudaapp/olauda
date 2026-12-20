@@ -314,7 +314,14 @@
     "title": "Grupo bloqueado",
     "description": "Este grupo está bloqueado en este momento. Inténtalo más tarde."
   },
+  "upload": {
+    "title": "¿Qué quieres crear?",
+    "note": "Apunte",
+    "suggested": "Sugerencia",
+    "reading": "Leyendo archivos"
+  },
   "actions": {
+    "upload_files": "Subir archivos",
     "create": "Nuevo grupo",
     "switch": "Cambiar de grupo",
     "leave": "Salir del grupo",
@@ -341,6 +348,8 @@
     "revoke": "Revocar"
   },
   "errors": {
+    "read_files": "No se pudieron leer los archivos. Puedes completar los datos a mano.",
+    "too_many_files": "Selecciona hasta {max} archivos a la vez.",
     "load_members": "No se pudieron cargar los miembros.",
     "load_banned": "No se pudieron cargar los miembros bloqueados.",
     "load_invite": "No se pudo cargar el enlace de invitación.",

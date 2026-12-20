@@ -138,7 +138,8 @@ export function useTaskForm(
   const { data: uploadLimits } = useQuery(uploadLimitsQuery());
 
   /** The task's files, or the uploads a new task gets once it is created. */
-  const formFiles = ref<TaskFile[]>([...(initial?.attachments ?? [])]);
+  const formFiles =
+    prefill.files ?? ref<TaskFile[]>([...(initial?.attachments ?? [])]);
 
   const { canAttachFiles, canDeleteFile } = useTaskPermissions(groupId);
 
@@ -190,7 +191,7 @@ export function useTaskForm(
     { enabled: canAttachFiles },
   );
 
-  const title = ref(initial?.title || '');
+  const title = ref(initial?.title ?? prefill.title ?? '');
   /** A subject id, or {@link OTHER_SUBJECT} for a name typed in by hand. */
   const subjectSel = ref(
     initial ? (initial.subjectId ?? OTHER_SUBJECT) : (prefill.subjectId ?? ''),
@@ -412,7 +413,7 @@ export function useTaskForm(
     initialDate:
       initialDueKey ?? prefill.dueDate ?? isoDateOnlyFromIso(now.toISOString()),
     dateGiven: !!initial || !!prefill.dueDate,
-    initial,
+    initial: initial ?? prefill,
     now,
   });
   const { dueDate } = timing;

@@ -11,7 +11,7 @@ import {
 export type NativeAction =
   | 'new-task'
   | 'new-note'
-  | 'upload-notes'
+  | 'upload-files'
   | 'open-schedule'
   | 'open-tasks'
   | 'open-notes';
@@ -48,7 +48,7 @@ export const appActions = registerPlugin<AppActionsPlugin>('AppActions');
 const NATIVE_ACTIONS: readonly string[] = [
   'new-task',
   'new-note',
-  'upload-notes',
+  'upload-files',
   'open-schedule',
   'open-tasks',
   'open-notes',

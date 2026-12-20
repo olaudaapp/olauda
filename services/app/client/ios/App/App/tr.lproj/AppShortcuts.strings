@@ -4,8 +4,8 @@
 "Add a task in ${applicationName}" = "${applicationName} uygulamasında görev ekle";
 "New note in ${applicationName}" = "${applicationName} ile yeni not";
 "Add a note in ${applicationName}" = "${applicationName} uygulamasında not ekle";
-"Upload notes to ${applicationName}" = "${applicationName} uygulamasına not yükle";
-"Upload notes in ${applicationName}" = "${applicationName} ile not yükle";
+"Upload files to ${applicationName}" = "${applicationName} uygulamasına dosya yükle";
+"Upload files in ${applicationName}" = "${applicationName} ile dosya yükle";
 "Open schedule in ${applicationName}" = "${applicationName} ders programını aç";
 "Show my schedule in ${applicationName}" = "${applicationName} uygulamasında ders programımı göster";
 "Open tasks in ${applicationName}" = "${applicationName} görevlerini aç";

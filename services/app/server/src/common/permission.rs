@@ -74,9 +74,9 @@ impl Permission {
             | Self::ManageAnnouncements
             | Self::ModerateMembers
             | Self::MuteMembers
-            | Self::EditOtherContent
             | Self::DeleteOtherContent => Some(Role::Moderator),
             Self::EditGroupProfile
+            | Self::EditOtherContent
             | Self::CreateItems
             | Self::CreateNotes
             | Self::ManageNotes
@@ -297,11 +297,11 @@ mod tests {
     #[test]
     fn stored_overrides_skip_roles_a_permission_does_not_accept() {
         let p = GroupPermissions::from_json_with_defaults(&serde_json::json!({
-            "edit_other_content": "admin",
+            "edit_other_content": "user",
             "delete_other_content": "user",
             "manage_notes": "user",
         }));
-        assert_eq!(p.edit_other_content, Role::Admin);
+        assert_eq!(p.edit_other_content, Role::User);
         assert_eq!(p.delete_other_content, Role::Moderator);
         assert_eq!(p.manage_notes, Role::User);
     }

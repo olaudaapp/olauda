@@ -4,8 +4,8 @@
 "Add a task in ${applicationName}" = "Aufgabe in ${applicationName} hinzufügen";
 "New note in ${applicationName}" = "Neue Notiz in ${applicationName}";
 "Add a note in ${applicationName}" = "Notiz in ${applicationName} hinzufügen";
-"Upload notes to ${applicationName}" = "Notizen zu ${applicationName} hochladen";
-"Upload notes in ${applicationName}" = "Notizen in ${applicationName} hochladen";
+"Upload files to ${applicationName}" = "Dateien zu ${applicationName} hochladen";
+"Upload files in ${applicationName}" = "Dateien in ${applicationName} hochladen";
 "Open schedule in ${applicationName}" = "Stundenplan in ${applicationName} öffnen";
 "Show my schedule in ${applicationName}" = "Zeig meinen Stundenplan in ${applicationName}";
 "Open tasks in ${applicationName}" = "Aufgaben in ${applicationName} öffnen";

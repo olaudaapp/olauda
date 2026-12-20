@@ -60,7 +60,7 @@ const LEGACY_CORNER_SHARE = 0.08;
 const SHORTCUT_GLYPHS = {
   new_task: 'list-todo',
   new_note: 'notebook-pen',
-  upload_notes: 'file-up',
+  upload_files: 'file-up',
 };
 const LUCIDE_SIZE = 24;
 /** The glyph on an adaptive shortcut icon's 108 dp canvas. */

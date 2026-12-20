@@ -62,7 +62,7 @@ pub fn spawn(state: &AppState) {
 }
 
 #[derive(Debug, thiserror::Error)]
-enum Failure {
+pub(crate) enum Failure {
     #[error(transparent)]
     Converter(#[from] ConversionError),
     #[error("Gotenberg did not return a PDF")]
@@ -89,6 +89,26 @@ struct Worker {
     solvability: SolvabilityChecks,
     gotenberg: Gotenberg,
     assets: AssetService,
+}
+
+/// A draft needs a temporary PDF before the document has an owner. Only
+/// the background worker stores the rendition once the member saves it.
+pub(crate) async fn document_pdf(
+    cloudinary: &Cloudinary,
+    gotenberg: &Gotenberg,
+    public_id: &str,
+    format: &str,
+) -> Result<Vec<u8>, Failure> {
+    let original = cloudinary
+        .download(public_id, ResourceType::Raw, format)
+        .await?;
+    let pdf = gotenberg
+        .convert_to_pdf(original, format, MAX_PDF_BYTES)
+        .await?;
+    if file_kind::sniff(&pdf) != Some(Signature::Pdf) {
+        return Err(Failure::NotPdf);
+    }
+    Ok(pdf)
 }
 
 impl Worker {
@@ -168,19 +188,13 @@ impl Worker {
     }
 
     async fn convert(&self, document: &PendingDocument) -> Result<(), Failure> {
-        let original = self
-            .cloudinary
-            .download(&document.public_id, ResourceType::Raw, &document.format)
-            .await?;
-
-        let pdf = self
-            .gotenberg
-            .convert_to_pdf(original, &document.format, MAX_PDF_BYTES)
-            .await?;
-        if file_kind::sniff(&pdf) != Some(Signature::Pdf) {
-            return Err(Failure::NotPdf);
-        }
-
+        let pdf = document_pdf(
+            &self.cloudinary,
+            &self.gotenberg,
+            &document.public_id,
+            &document.format,
+        )
+        .await?;
         let rendition = self.assets.store_rendition(pdf).await?;
         let attached_assignment = self.link(document.id, rendition).await?;
         if let Some((tenant_id, item_id)) = attached_assignment {

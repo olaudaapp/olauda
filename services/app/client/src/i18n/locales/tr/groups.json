@@ -314,7 +314,14 @@
     "title": "Grup yasaklandı",
     "description": "Bu grup şu an yasaklı. Daha sonra tekrar dene."
   },
+  "upload": {
+    "title": "Ne oluşturmak istiyorsun?",
+    "note": "Not",
+    "suggested": "Öneri",
+    "reading": "Dosyalar okunuyor"
+  },
   "actions": {
+    "upload_files": "Dosya yükle",
     "create": "Yeni grup",
     "switch": "Grup değiştir",
     "leave": "Gruptan ayrıl",
@@ -341,6 +348,8 @@
     "revoke": "İptal et"
   },
   "errors": {
+    "read_files": "Dosyalar okunamadı. Bilgileri kendin girebilirsin.",
+    "too_many_files": "Tek seferde en fazla {max} dosya seç.",
     "load_members": "Üyeler yüklenemedi.",
     "load_banned": "Yasaklı üyeler yüklenemedi.",
     "load_invite": "Davet bağlantısı yüklenemedi.",

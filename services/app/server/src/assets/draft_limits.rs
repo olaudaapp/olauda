@@ -1,7 +1,7 @@
-//! Rate limits for drafting notes from uploaded files (`gemini-helium`).
+//! Rate limits for drafting tasks and notes from uploaded files (`gemini-helium`).
 //!
 //! Every draft is a paid generation that nothing caches, so non-superadmins
-//! get enough for a busy school day of notes, while scripts cannot burn the
+//! get enough for a busy school day, while scripts cannot burn the
 //! API quota. Superadmins bypass these limits.
 
 use crate::common::rate_limit::client_network;
@@ -35,12 +35,12 @@ type UserLimiter = RateLimiter<Uuid, DefaultKeyedStateStore<Uuid>, DefaultClock>
 type NetworkLimiter = RateLimiter<IpAddr, DefaultKeyedStateStore<IpAddr>, DefaultClock>;
 
 #[derive(Clone)]
-pub struct NoteDraftLimits {
+pub struct FileDraftLimits {
     per_user: Arc<UserLimiter>,
     per_network: Arc<NetworkLimiter>,
 }
 
-impl Default for NoteDraftLimits {
+impl Default for FileDraftLimits {
     fn default() -> Self {
         Self {
             per_user: Arc::new(keyed_limiter(USER_BURST, USER_REFILL)),
@@ -49,7 +49,7 @@ impl Default for NoteDraftLimits {
     }
 }
 
-impl NoteDraftLimits {
+impl FileDraftLimits {
     /// Checks and consumes one draft allowance for a non-superadmin caller.
     pub fn check(&self, user_id: Uuid, ip: Option<IpAddr>) -> Result<(), chrono::TimeDelta> {
         check_key(&self.per_user, &user_id)?;
@@ -109,7 +109,7 @@ mod tests {
 
     #[test]
     fn user_is_rate_limited_after_burst() {
-        let limits = NoteDraftLimits::default();
+        let limits = FileDraftLimits::default();
         let user = Uuid::from_u128(1);
         let ip: IpAddr = "203.0.113.10".parse().unwrap();
 
@@ -122,7 +122,7 @@ mod tests {
 
     #[test]
     fn network_cap_stops_multi_account_abuse_from_same_ip() {
-        let limits = NoteDraftLimits::default();
+        let limits = FileDraftLimits::default();
         let ip: IpAddr = "203.0.113.20".parse().unwrap();
 
         for i in 1..=(NETWORK_BURST as u128) {

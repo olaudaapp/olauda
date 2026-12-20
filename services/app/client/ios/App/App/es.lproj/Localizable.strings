@@ -7,8 +7,8 @@
 /* App Shortcut, Siri and quick action: opens a new note */
 "New Note" = "Nuevo apunte";
 
-/* App Shortcut, Siri and quick action: picks files for a note */
-"Upload Notes" = "Subir apuntes";
+/* App Shortcut, Siri and quick action: picks files for a task or note */
+"Upload Files" = "Subir archivos";
 
 /* App Shortcut and Siri: opens the schedule */
 "Open Schedule" = "Abrir horario";

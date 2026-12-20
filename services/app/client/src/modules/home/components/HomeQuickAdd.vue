@@ -2,19 +2,15 @@
 import { useI18n } from 'vue-i18n';
 import { FileUp } from '@lucide/vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
-import { useNoteDraft } from '@/modules/notes/composables/useNoteDraft';
-import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
+import { useGroupFileUpload } from '@/modules/groups/composables/useGroupFileUpload';
 
 const { t } = useI18n();
 const groupId = useGroupPageId();
-
-const { canCreate: canUploadNotes } = useNotePermissions(groupId);
-
-const { busy, uploadNotes } = useNoteDraft(groupId);
+const { busy, canUpload, uploadFiles } = useGroupFileUpload(groupId);
 </script>
 
 <template>
-  <div v-if="canUploadNotes" class="flex flex-wrap gap-2">
+  <div v-if="canUpload" class="flex flex-wrap gap-2">
     <BaseButton
       form
       variant="ghost"
@@ -22,9 +18,9 @@ const { busy, uploadNotes } = useNoteDraft(groupId);
       :icon="FileUp"
       :loading="busy"
       :disabled="busy"
-      @click="uploadNotes()"
+      @click="uploadFiles()"
     >
-      {{ t('notes.actions.upload_notes') }}
+      {{ t('groups.actions.upload_files') }}
     </BaseButton>
   </div>
 </template>

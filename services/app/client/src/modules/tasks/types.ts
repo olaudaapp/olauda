@@ -1,3 +1,4 @@
+import type { Ref } from 'vue';
 import type { Attachment, StoredFile, Upload } from '@/api/files';
 import type {
   ArchiveCheckedTasks,
@@ -19,7 +20,12 @@ export type TaskType = ItemType;
 export type TaskCategoryTab = TaskCategory | 'all';
 
 /** What a new task's form starts out with, such as the lesson it is due in. */
-export interface TaskPrefill {
+export interface TaskPrefill extends Pick<
+  Task,
+  'dueTime' | 'lengthMins' | 'individualDates'
+> {
+  title?: string;
+  files?: Ref<TaskFile[]>;
   type?: TaskType;
   subjectId?: string;
   courseId?: string;

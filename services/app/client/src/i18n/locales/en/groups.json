@@ -314,7 +314,14 @@
     "title": "Group Banned",
     "description": "This group is banned right now. Try again later."
   },
+  "upload": {
+    "title": "What Do You Want to Create?",
+    "note": "Note",
+    "suggested": "Suggested",
+    "reading": "Reading files"
+  },
   "actions": {
+    "upload_files": "Upload Files",
     "create": "New Group",
     "switch": "Switch Group",
     "leave": "Leave Group",
@@ -341,6 +348,8 @@
     "revoke": "Revoke"
   },
   "errors": {
+    "read_files": "Couldn’t read the files. You can fill in the details yourself.",
+    "too_many_files": "Select up to {max} files at a time.",
     "load_members": "Couldn’t load the members.",
     "load_banned": "Couldn’t load the banned members.",
     "load_invite": "Couldn’t load the invite link.",

@@ -1,12 +1,17 @@
 use super::{
-    dto::{GroupAvatarUploadDto, TaskAttachmentQuotaDto, UploadDto, UploadForm, UploadLimitsDto},
+    draft::FileDrafts,
+    dto::{
+        DraftFilesDto, FileDraftDto, GroupAvatarUploadDto, TaskAttachmentQuotaDto, UploadDto,
+        UploadForm, UploadLimitsDto,
+    },
     file_kind::MAX_UPLOAD_BYTES,
     image::MAX_DIMENSION,
     service::{AssetService, ReceivedFile},
 };
 use crate::{
     common::{
-        extractors::{AuthUser, TenantContext},
+        client::ClientInfo,
+        extractors::{AuthUser, TenantContext, ValidatedJson},
         path_params::IdPath,
         permission::Permission,
     },
@@ -46,6 +51,45 @@ pub async fn upload_attachment(
         .await?;
 
     Ok((StatusCode::CREATED, Json(upload)))
+}
+
+/// Reads uploads of the member that are not attached yet and drafts a task
+/// or note from them, for the member to check before creating it.
+#[utoipa::path(
+    post,
+    path = "/uploads/draft",
+    tag = "uploads",
+    request_body = DraftFilesDto,
+    responses((status = 200, body = FileDraftDto)),
+)]
+pub async fn draft_files(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    client: ClientInfo,
+    ValidatedJson(dto): ValidatedJson<DraftFilesDto>,
+) -> AppResult<Json<FileDraftDto>> {
+    tc.require_any(&[Permission::CreateItems, Permission::CreateNotes])?;
+    tc.require_ai_processing()?;
+
+    let drafts = FileDrafts::from_state(&s);
+    drafts.ensure_available()?;
+    // Every draft is a paid generation, so non-superadmins are capped first.
+    if !tc.is_superadmin
+        && let Err(retry_after) = s.file_draft_limits.check(tc.user.user_id, client.ip)
+    {
+        return Err(AppError::RateLimited { retry_after });
+    }
+
+    Ok(Json(
+        drafts
+            .draft(
+                tc.tenant_id,
+                tc.user.user_id,
+                &dto.attachment_ids,
+                dto.today,
+            )
+            .await?,
+    ))
 }
 
 /// Restores an auto-rotated attachment image to the orientation it was

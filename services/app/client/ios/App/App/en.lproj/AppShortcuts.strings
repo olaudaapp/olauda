@@ -4,8 +4,8 @@
 "Add a task in ${applicationName}" = "Add a task in ${applicationName}";
 "New note in ${applicationName}" = "New note in ${applicationName}";
 "Add a note in ${applicationName}" = "Add a note in ${applicationName}";
-"Upload notes to ${applicationName}" = "Upload notes to ${applicationName}";
-"Upload notes in ${applicationName}" = "Upload notes in ${applicationName}";
+"Upload files to ${applicationName}" = "Upload files to ${applicationName}";
+"Upload files in ${applicationName}" = "Upload files in ${applicationName}";
 "Open schedule in ${applicationName}" = "Open schedule in ${applicationName}";
 "Show my schedule in ${applicationName}" = "Show my schedule in ${applicationName}";
 "Open tasks in ${applicationName}" = "Open tasks in ${applicationName}";

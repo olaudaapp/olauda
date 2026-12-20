@@ -6470,6 +6470,58 @@
         }
       }
     },
+    "/groups/{group_id}/uploads/draft": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Reads uploads of the member that are not attached yet and drafts a task\nor note from them, for the member to check before creating it.",
+        "operationId": "draft_files",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftFilesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileDraftDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/items/uploads/{id}/revert-rotation": {
       "parameters": [
         {
@@ -6559,58 +6611,6 @@
               "application/x-ndjson": {
                 "schema": {
                   "$ref": "#/components/schemas/SolutionStreamEvent"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The request failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/groups/{group_id}/notes/draft": {
-      "parameters": [
-        {
-          "name": "group_id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "format": "uuid"
-          }
-        }
-      ],
-      "post": {
-        "tags": [
-          "notes"
-        ],
-        "summary": "Reads uploads of the member that are not attached yet and drafts a new\nnote from them, for the member to check before creating it.",
-        "operationId": "draft_note",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DraftNoteDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NoteDraftDto"
                 }
               }
             }
@@ -8341,11 +8341,12 @@
           }
         }
       },
-      "DraftNoteDto": {
+      "DraftFilesDto": {
         "type": "object",
-        "description": "Files of a note not created yet, to fill in its form from.",
+        "description": "One selection of related files to read together.",
         "required": [
-          "attachmentIds"
+          "attachmentIds",
+          "today"
         ],
         "properties": {
           "attachmentIds": {
@@ -8353,8 +8354,12 @@
             "items": {
               "type": "string",
               "format": "uuid"
-            },
-            "description": "Uploads of the member not attached to anything yet, in display order."
+            }
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "description": "Today's school day in the group's time zone, for relative dates."
           }
         }
       },
@@ -8944,6 +8949,102 @@
             ],
             "description": "A Word, PowerPoint or Excel document, shown as the PDF it is converted\nto."
           }
+        ]
+      },
+      "FileDraftDto": {
+        "type": "object",
+        "description": "Suggestions for review. The uploaded files supply all the content.",
+        "required": [
+          "kind",
+          "title",
+          "turnedFiles"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FileDraftKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "courseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ItemType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "dueTime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DueTimeDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "individualDates": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IndividualDatesDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lengthMins": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int16"
+          },
+          "turnedFiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadDto"
+            },
+            "description": "Turned pictures replace the uploads of the same ID."
+          }
+        }
+      },
+      "FileDraftKind": {
+        "type": "string",
+        "enum": [
+          "note",
+          "assignment",
+          "exam"
         ]
       },
       "FileDto": {
@@ -10390,40 +10491,6 @@
               "null"
             ],
             "description": "The superadmin who blocked it, while the account exists."
-          }
-        }
-      },
-      "NoteDraftDto": {
-        "type": "object",
-        "description": "How a new note is filed, read from its files. The member checks it and\nadds any text of their own before the note is created.",
-        "required": [
-          "title",
-          "turnedFiles"
-        ],
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "subjectId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid",
-            "description": "`None` when the files match none of the group's subjects."
-          },
-          "topic": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "turnedFiles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UploadDto"
-            },
-            "description": "The pictures that were turned upright, which replace the uploads of\nthe same ID."
           }
         }
       },

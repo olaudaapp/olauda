@@ -79,9 +79,9 @@
 		</dict>
 		<dict>
 			<key>UIApplicationShortcutItemType</key>
-			<string>upload-notes</string>
+			<string>upload-files</string>
 			<key>UIApplicationShortcutItemTitle</key>
-			<string>Upload Notes</string>
+			<string>Upload Files</string>
 			<key>UIApplicationShortcutItemIconSymbolName</key>
 			<string>doc.badge.arrow.up</string>
 		</dict>

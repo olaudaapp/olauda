@@ -8,7 +8,7 @@ import {
   type GroupCreateOption,
 } from '@/modules/groups/utils/groupCreateOptions';
 import { useGroups } from './useGroups';
-import { useNoteDraft } from '@/modules/notes/composables/useNoteDraft';
+import { useGroupFileUpload } from './useGroupFileUpload';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 
@@ -33,7 +33,7 @@ export function useGroupCreateActions(
   const taskFormModal = useTaskFormModal();
   const noteFormModal = useNoteFormModal();
   const announcementFormModal = useAnnouncementFormModal();
-  const { busy: uploadingNotes, uploadNotes } = useNoteDraft(
+  const { busy: uploading, uploadFiles } = useGroupFileUpload(
     () => targetGroupId.value ?? '',
   );
 
@@ -60,12 +60,11 @@ export function useGroupCreateActions(
     });
   }
 
-  function startUploadNotes() {
+  function startUpload() {
     if (!targetGroupId.value) return;
-    const defaults = createContext.value?.note?.();
-    void uploadNotes({
-      prefill: defaults?.prefill,
-      confirm: !defaults?.onScreen,
+    void uploadFiles({
+      note: createContext.value?.note?.(),
+      task: createContext.value?.task?.(),
     });
   }
 
@@ -89,11 +88,11 @@ export function useGroupCreateActions(
         icon: NotebookPen,
         run: openNewNote,
       },
-      'upload-note': {
-        label: t('notes.actions.upload_notes'),
+      'upload-files': {
+        label: t('groups.actions.upload_files'),
         icon: FileUp,
-        disabled: uploadingNotes.value,
-        run: startUploadNotes,
+        disabled: uploading.value,
+        run: startUpload,
       },
       announcement: {
         label: t('announcements.actions.create'),

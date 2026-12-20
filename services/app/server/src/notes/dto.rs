@@ -1,5 +1,5 @@
 use crate::{
-    assets::dto::{FileDto, UploadDto},
+    assets::dto::FileDto,
     common::{group_type::CourseType, patch},
     items::{attachments::AttachmentDto, dto::ItemSubjectDto},
     reports::dto::ReportCategory,
@@ -53,29 +53,6 @@ pub struct UpdateNoteDto {
     #[serde(default, deserialize_with = "patch::nullable")]
     #[schema(value_type = Option<NoteLessonDto>)]
     pub lesson: Option<Option<NoteLessonDto>>,
-}
-
-/// Files of a note not created yet, to fill in its form from.
-#[derive(Debug, Deserialize, Validate, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct DraftNoteDto {
-    /// Uploads of the member not attached to anything yet, in display order.
-    #[validate(length(min = 1, max = 12))]
-    pub attachment_ids: Vec<Uuid>,
-}
-
-/// How a new note is filed, read from its files. The member checks it and
-/// adds any text of their own before the note is created.
-#[derive(Debug, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct NoteDraftDto {
-    pub title: String,
-    /// `None` when the files match none of the group's subjects.
-    pub subject_id: Option<Uuid>,
-    pub topic: Option<String>,
-    /// The pictures that were turned upright, which replace the uploads of
-    /// the same ID.
-    pub turned_files: Vec<UploadDto>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

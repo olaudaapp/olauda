@@ -1,3 +1,4 @@
+import type { Ref } from 'vue';
 import type { NoteDto, NoteSummaryDto } from '@/api/schema';
 import type { TaskFile } from '@/modules/tasks/types';
 
@@ -30,7 +31,7 @@ export interface NotePrefill {
    * on now, for notes from files brought home from class.
    */
   guessLesson?: boolean;
-  files?: TaskFile[];
+  files?: Ref<TaskFile[]>;
 }
 
 /** What the menu of an opened note offers beside its own buttons. */

@@ -2287,6 +2287,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/uploads/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reads uploads of the member that are not attached yet and drafts a task
+         *     or note from them, for the member to check before creating it.
+         */
+        post: operations["draft_files"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/items/uploads/{id}/revert-rotation": {
         parameters: {
             query?: never;
@@ -2331,28 +2353,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/groups/{group_id}/notes/draft": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                group_id: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reads uploads of the member that are not attached yet and drafts a new
-         *     note from them, for the member to check before creating it.
-         */
-        post: operations["draft_note"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/groups/{group_id}/admin/schedule/import-image": {
         parameters: {
             query?: never;
@@ -2365,7 +2365,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Reads a photo or screenshot of a timetable with `gemini-4-neon` at medium
+         * Reads a photo or screenshot of a timetable with `gemini-helium` at low
          *     thinking, automatically sets up missing subjects and courses (when the
          *     caller has permission), infers times/breaks/slots when decipherable, and
          *     returns the full schedule ready for review or saving.
@@ -3046,10 +3046,14 @@ export interface components {
             previewUrl?: string | null;
             conversion: components["schemas"]["ConversionDto"];
         };
-        /** @description Files of a note not created yet, to fill in its form from. */
-        DraftNoteDto: {
-            /** @description Uploads of the member not attached to anything yet, in display order. */
+        /** @description One selection of related files to read together. */
+        DraftFilesDto: {
             attachmentIds: string[];
+            /**
+             * Format: date
+             * @description Today's school day in the group's time zone, for relative dates.
+             */
+            today: string;
         };
         /** @description When on its day a task is due. */
         DueTimeDto: {
@@ -3207,6 +3211,27 @@ export interface components {
             /** @enum {string} */
             kind: "document";
         });
+        /** @description Suggestions for review. The uploaded files supply all the content. */
+        FileDraftDto: {
+            kind: components["schemas"]["FileDraftKind"];
+            title: string;
+            /** Format: uuid */
+            subjectId?: string | null;
+            /** Format: uuid */
+            courseId?: string | null;
+            topic?: string | null;
+            type?: components["schemas"]["ItemType"] | null;
+            /** Format: date */
+            dueDate?: string | null;
+            dueTime?: components["schemas"]["DueTimeDto"] | null;
+            individualDates?: components["schemas"]["IndividualDatesDto"] | null;
+            /** Format: int16 */
+            lengthMins?: number | null;
+            /** @description Turned pictures replace the uploads of the same ID. */
+            turnedFiles: components["schemas"]["UploadDto"][];
+        };
+        /** @enum {string} */
+        FileDraftKind: "note" | "assignment" | "exam";
         /**
          * @description A stored file with the URLs clients load it from. The URLs are signed and
          *     stay valid as long as the file exists.
@@ -3739,24 +3764,6 @@ export interface components {
             expiresAt?: string | null;
             /** @description The superadmin who blocked it, while the account exists. */
             createdByEmail?: string | null;
-        };
-        /**
-         * @description How a new note is filed, read from its files. The member checks it and
-         *     adds any text of their own before the note is created.
-         */
-        NoteDraftDto: {
-            title: string;
-            /**
-             * Format: uuid
-             * @description `None` when the files match none of the group's subjects.
-             */
-            subjectId?: string | null;
-            topic?: string | null;
-            /**
-             * @description The pictures that were turned upright, which replace the uploads of
-             *     the same ID.
-             */
-            turnedFiles: components["schemas"]["UploadDto"][];
         };
         NoteDto: {
             /** Format: uuid */
@@ -4833,7 +4840,7 @@ export type DeviceKind = components['schemas']['DeviceKind'];
 export type DeviceOpens = components['schemas']['DeviceOpens'];
 export type DismissibleNotice = components['schemas']['DismissibleNotice'];
 export type DocumentDto = components['schemas']['DocumentDto'];
-export type DraftNoteDto = components['schemas']['DraftNoteDto'];
+export type DraftFilesDto = components['schemas']['DraftFilesDto'];
 export type DueTimeDto = components['schemas']['DueTimeDto'];
 export type EditorNoteDto = components['schemas']['EditorNoteDto'];
 export type EmailActivityDto = components['schemas']['EmailActivityDto'];
@@ -4846,6 +4853,8 @@ export type EventLogEntryDto = components['schemas']['EventLogEntryDto'];
 export type EventLogPage = components['schemas']['EventLogPage'];
 export type EventSource = components['schemas']['EventSource'];
 export type FileContentDto = components['schemas']['FileContentDto'];
+export type FileDraftDto = components['schemas']['FileDraftDto'];
+export type FileDraftKind = components['schemas']['FileDraftKind'];
 export type FileDto = components['schemas']['FileDto'];
 export type GoogleBreakdown = components['schemas']['GoogleBreakdown'];
 export type GroupAvatarUploadDto = components['schemas']['GroupAvatarUploadDto'];
@@ -4894,7 +4903,6 @@ export type MemberRole = components['schemas']['MemberRole'];
 export type MetricPoint = components['schemas']['MetricPoint'];
 export type MfaStatusDto = components['schemas']['MfaStatusDto'];
 export type NetworkBlockDto = components['schemas']['NetworkBlockDto'];
-export type NoteDraftDto = components['schemas']['NoteDraftDto'];
 export type NoteDto = components['schemas']['NoteDto'];
 export type NoteLessonDto = components['schemas']['NoteLessonDto'];
 export type NoteListDto = components['schemas']['NoteListDto'];
@@ -9946,6 +9954,41 @@ export interface operations {
             };
         };
     };
+    draft_files: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftFilesDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileDraftDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     revert_attachment_rotation: {
         parameters: {
             query?: never;
@@ -9997,41 +10040,6 @@ export interface operations {
                 };
                 content: {
                     "application/x-ndjson": components["schemas"]["SolutionStreamEvent"];
-                };
-            };
-            /** @description The request failed */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-        };
-    };
-    draft_note: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                group_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DraftNoteDto"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NoteDraftDto"];
                 };
             };
             /** @description The request failed */

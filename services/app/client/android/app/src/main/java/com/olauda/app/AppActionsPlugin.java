@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -68,7 +69,7 @@ public class AppActionsPlugin extends Plugin {
         if (action == null || !action.startsWith(ACTION_PREFIX)) return;
         intent.setAction(Intent.ACTION_MAIN);
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
-        String kind = action.substring(ACTION_PREFIX.length()).toLowerCase().replace('_', '-');
+        String kind = action.substring(ACTION_PREFIX.length()).toLowerCase(Locale.ROOT).replace('_', '-');
         JSObject data = new JSObject();
         data.put("kind", kind);
         notifyListeners("action", data, true);

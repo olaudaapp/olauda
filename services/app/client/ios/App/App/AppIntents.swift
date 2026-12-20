@@ -30,13 +30,13 @@ struct NewNoteIntent: AppIntent {
 }
 
 @available(iOS 16.0, *)
-struct UploadNotesIntent: AppIntent {
-    static var title: LocalizedStringResource = "Upload Notes"
+struct UploadFilesIntent: AppIntent {
+    static var title: LocalizedStringResource = "Upload Files"
     static var openAppWhenRun = true
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        AppActionsPlugin.perform(.uploadNotes)
+        AppActionsPlugin.perform(.uploadFiles)
         return .result()
     }
 }
@@ -100,12 +100,12 @@ struct OlaudaShortcuts: AppShortcutsProvider {
             systemImageName: "square.and.pencil"
         )
         AppShortcut(
-            intent: UploadNotesIntent(),
+            intent: UploadFilesIntent(),
             phrases: [
-                "Upload notes to \(.applicationName)",
-                "Upload notes in \(.applicationName)"
+                "Upload files to \(.applicationName)",
+                "Upload files in \(.applicationName)"
             ],
-            shortTitle: "Upload Notes",
+            shortTitle: "Upload Files",
             systemImageName: "doc.badge.arrow.up"
         )
         AppShortcut(

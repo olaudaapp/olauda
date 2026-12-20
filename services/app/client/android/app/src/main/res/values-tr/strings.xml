@@ -3,5 +3,5 @@
     <!-- The launcher icon's quick actions (res/xml/shortcuts.xml). -->
     <string name="shortcut_new_task">Yeni görev</string>
     <string name="shortcut_new_note">Yeni not</string>
-    <string name="shortcut_upload_notes">Not yükle</string>
+    <string name="shortcut_upload_files">Dosya yükle</string>
 </resources>

@@ -314,7 +314,14 @@
     "title": "Groupe bloqué",
     "description": "Ce groupe est bloqué pour le moment. Réessaie plus tard."
   },
+  "upload": {
+    "title": "Que veux-tu créer ?",
+    "note": "Note",
+    "suggested": "Suggestion",
+    "reading": "Lecture des fichiers"
+  },
   "actions": {
+    "upload_files": "Importer des fichiers",
     "create": "Nouveau groupe",
     "switch": "Changer de groupe",
     "leave": "Quitter le groupe",
@@ -341,6 +348,8 @@
     "revoke": "Révoquer"
   },
   "errors": {
+    "read_files": "Impossible de lire les fichiers. Tu peux remplir les champs toi-même.",
+    "too_many_files": "Sélectionne au maximum {max} fichiers à la fois.",
     "load_members": "Impossible de charger les membres.",
     "load_banned": "Impossible de charger les membres bloqués.",
     "load_invite": "Impossible de charger le lien d’invitation.",

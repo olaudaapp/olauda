@@ -462,7 +462,7 @@ impl AssetService {
     }
 
     /// Turns an image that is still waiting in a form clockwise by `turn`,
-    /// such as one a note draft found sideways. The turn adds up with one
+    /// such as one a file draft found sideways. The turn adds up with one
     /// applied at upload, so reverting returns the image as it was sent.
     pub async fn turn_unattached_image(
         &self,

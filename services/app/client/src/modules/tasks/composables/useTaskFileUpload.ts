@@ -19,7 +19,7 @@ export interface UploadTarget {
   onFileUpdated?: (updated: Upload) => void;
 }
 
-const TASK_ATTACHMENTS: AttachmentOwner = {
+export const TASK_ATTACHMENTS: AttachmentOwner = {
   attach: (groupId, taskId, assetId) =>
     unwrap(
       api.POST('/groups/{group_id}/items/{id}/attachments', {

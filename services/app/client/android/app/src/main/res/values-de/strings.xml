@@ -3,5 +3,5 @@
     <!-- The launcher icon's quick actions (res/xml/shortcuts.xml). -->
     <string name="shortcut_new_task">Neue Aufgabe</string>
     <string name="shortcut_new_note">Neue Notiz</string>
-    <string name="shortcut_upload_notes">Notizen hochladen</string>
+    <string name="shortcut_upload_files">Dateien hochladen</string>
 </resources>

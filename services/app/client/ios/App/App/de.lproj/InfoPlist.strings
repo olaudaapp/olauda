@@ -4,4 +4,4 @@
 /* The Home Screen icon's quick actions (Info.plist). */
 "New Task" = "Neue Aufgabe";
 "New Note" = "Neue Notiz";
-"Upload Notes" = "Notizen hochladen";
+"Upload Files" = "Dateien hochladen";

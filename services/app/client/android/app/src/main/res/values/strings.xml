@@ -7,5 +7,5 @@
     <!-- The launcher icon's quick actions (res/xml/shortcuts.xml). -->
     <string name="shortcut_new_task">New Task</string>
     <string name="shortcut_new_note">New Note</string>
-    <string name="shortcut_upload_notes">Upload Notes</string>
+    <string name="shortcut_upload_files">Upload Files</string>
 </resources>

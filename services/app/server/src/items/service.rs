@@ -37,7 +37,7 @@ use std::{collections::HashMap, convert::Infallible, net::IpAddr, time::Duration
 use tokio::{sync::mpsc, time::Instant};
 use uuid::Uuid;
 
-const TITLE_MAX_CHARS: usize = 60;
+pub(crate) const TITLE_MAX_CHARS: usize = 60;
 const DESCRIPTION_MAX_CHARS: usize = 1000;
 
 /// A description as stored: blank text clears it.

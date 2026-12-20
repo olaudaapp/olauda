@@ -9,6 +9,7 @@ import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useCreateGroupModal } from '@/modules/groups/stores/useCreateGroupModal';
 import { useDeleteAccountModal } from '@/modules/account/stores/useDeleteAccountModal';
 import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
+import { useGroupUploadModal } from '@/modules/groups/stores/useGroupUploadModal';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import { useReauth } from '@/modules/auth/composables/useReauth';
 import { useSearchModal } from '@/modules/search/stores/useSearchModal';
@@ -35,6 +36,9 @@ const NoteFormModal = defineAsyncComponent(
 );
 const AccountDeleteModal = defineAsyncComponent(
   () => import('@/modules/account/components/AccountDeleteModal.vue'),
+);
+const GroupUploadModal = defineAsyncComponent(
+  () => import('@/modules/groups/components/GroupUploadModal.vue'),
 );
 const GroupCreateModal = defineAsyncComponent(
   () => import('@/modules/groups/components/GroupCreateModal.vue'),
@@ -96,6 +100,7 @@ const announcementForm = useAnnouncementFormModal();
 const announcements = useAnnouncementListModal();
 const fileViewer = useFileViewerModal();
 const deleteAccount = useDeleteAccountModal();
+const upload = useGroupUploadModal();
 const createGroup = useCreateGroupModal();
 const invite = useInviteModal();
 const confirmModal = useConfirmModal();
@@ -164,6 +169,8 @@ function onAccountDeleteError(msg: string) {
       @cancel="searchModal.close()"
     />
   </Teleport>
+
+  <GroupUploadModal v-if="upload.payload" />
 
   <TaskFormModal
     v-if="taskForm.payload"

@@ -7,16 +7,19 @@ describe('group creation choices', () => {
   });
 
   it('offers the only action directly when there is just one', () => {
-    expect(groupCreateOptions(['create_items'])).toEqual(['task']);
     expect(groupCreateOptions(['manage_announcements'])).toEqual([
       'announcement',
     ]);
   });
 
-  it('keeps note upload beside the blank note in menu order', () => {
+  it('offers one upload action with either creation permission', () => {
+    expect(groupCreateOptions(['create_items'])).toEqual([
+      'task',
+      'upload-files',
+    ]);
     expect(groupCreateOptions(['create_notes'])).toEqual([
       'note',
-      'upload-note',
+      'upload-files',
     ]);
     expect(
       groupCreateOptions([
@@ -24,6 +27,6 @@ describe('group creation choices', () => {
         'create_notes',
         'create_items',
       ]),
-    ).toEqual(['task', 'note', 'upload-note', 'announcement']);
+    ).toEqual(['task', 'note', 'upload-files', 'announcement']);
   });
 });

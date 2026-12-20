@@ -8,7 +8,7 @@ import UIKit
 enum AppAction: String {
     case newTask = "new-task"
     case newNote = "new-note"
-    case uploadNotes = "upload-notes"
+    case uploadFiles = "upload-files"
     case openSchedule = "open-schedule"
     case openTasks = "open-tasks"
     case openNotes = "open-notes"

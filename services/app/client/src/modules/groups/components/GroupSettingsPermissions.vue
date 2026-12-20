@@ -57,7 +57,7 @@ const PERMISSION_SECTIONS: PermissionSection[] = [
     permissions: [
       { key: 'moderate_members', lowestRole: 'moderator' },
       { key: 'mute_members', lowestRole: 'moderator' },
-      { key: 'edit_other_content', lowestRole: 'moderator' },
+      { key: 'edit_other_content', lowestRole: 'user' },
       { key: 'delete_other_content', lowestRole: 'moderator' },
     ],
   },

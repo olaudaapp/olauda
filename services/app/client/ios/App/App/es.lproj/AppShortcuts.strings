@@ -4,8 +4,8 @@
 "Add a task in ${applicationName}" = "Agregar una tarea en ${applicationName}";
 "New note in ${applicationName}" = "Nuevo apunte en ${applicationName}";
 "Add a note in ${applicationName}" = "Agregar un apunte en ${applicationName}";
-"Upload notes to ${applicationName}" = "Subir apuntes a ${applicationName}";
-"Upload notes in ${applicationName}" = "Subir apuntes en ${applicationName}";
+"Upload files to ${applicationName}" = "Subir archivos a ${applicationName}";
+"Upload files in ${applicationName}" = "Subir archivos en ${applicationName}";
 "Open schedule in ${applicationName}" = "Abrir horario en ${applicationName}";
 "Show my schedule in ${applicationName}" = "Muéstrame mi horario en ${applicationName}";
 "Open tasks in ${applicationName}" = "Abrir tareas en ${applicationName}";

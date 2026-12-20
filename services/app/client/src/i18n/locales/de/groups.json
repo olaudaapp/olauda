@@ -314,7 +314,14 @@
     "title": "Gruppe gesperrt",
     "description": "Diese Gruppe ist gerade gesperrt. Versuche es später erneut."
   },
+  "upload": {
+    "title": "Was möchtest du erstellen?",
+    "note": "Notiz",
+    "suggested": "Vorschlag",
+    "reading": "Dateien werden gelesen"
+  },
   "actions": {
+    "upload_files": "Dateien hochladen",
     "create": "Neue Gruppe",
     "switch": "Gruppe wechseln",
     "leave": "Gruppe verlassen",
@@ -341,6 +348,8 @@
     "revoke": "Widerrufen"
   },
   "errors": {
+    "read_files": "Die Dateien konnten nicht gelesen werden. Du kannst die Angaben selbst eintragen.",
+    "too_many_files": "Wähle höchstens {max} Dateien auf einmal aus.",
     "load_members": "Die Mitglieder konnten nicht geladen werden.",
     "load_banned": "Die gesperrten Mitglieder konnten nicht geladen werden.",
     "load_invite": "Der Einladungslink konnte nicht geladen werden.",

@@ -16,10 +16,16 @@ export function useGroupAction() {
   const router = useRouter();
   const { contextGroupId, userGroups, findGroup } = useGroups();
 
-  function targetGroupId(permission?: PermissionKey): string | null {
+  function targetGroupId(
+    permission?: PermissionKey | PermissionKey[],
+  ): string | null {
     if (!permission) return contextGroupId.value;
     const grants = (groupId: string | null) =>
-      !!findGroup(groupId)?.effectivePermissions.includes(permission);
+      !!findGroup(groupId)?.effectivePermissions.some((key) =>
+        Array.isArray(permission)
+          ? permission.includes(key)
+          : key === permission,
+      );
     if (grants(contextGroupId.value)) return contextGroupId.value;
     return userGroups.value.find((group) => grants(group.id))?.id ?? null;
   }
@@ -33,7 +39,7 @@ export function useGroupAction() {
 
   const withGroup = (
     action: (groupId: string) => void,
-    permission?: PermissionKey,
+    permission?: PermissionKey | PermissionKey[],
   ) => {
     const groupId = targetGroupId(permission);
     if (groupId) {

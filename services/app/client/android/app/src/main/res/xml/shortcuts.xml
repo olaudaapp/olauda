@@ -26,13 +26,13 @@
             android:targetClass="com.olauda.app.MainActivity" />
     </shortcut>
     <shortcut
-        android:shortcutId="upload-notes"
+        android:shortcutId="upload-files"
         android:enabled="true"
-        android:icon="@drawable/ic_shortcut_upload_notes"
-        android:shortcutShortLabel="@string/shortcut_upload_notes"
-        android:shortcutLongLabel="@string/shortcut_upload_notes">
+        android:icon="@drawable/ic_shortcut_upload_files"
+        android:shortcutShortLabel="@string/shortcut_upload_files"
+        android:shortcutLongLabel="@string/shortcut_upload_files">
         <intent
-            android:action="com.olauda.app.action.UPLOAD_NOTES"
+            android:action="com.olauda.app.action.UPLOAD_FILES"
             android:targetPackage="com.olauda.app"
             android:targetClass="com.olauda.app.MainActivity" />
     </shortcut>

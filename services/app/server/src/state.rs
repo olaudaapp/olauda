@@ -1,5 +1,6 @@
 use crate::{
     agents::limits::AgentLimits,
+    assets::draft_limits::FileDraftLimits,
     common::{
         cloudinary::Cloudinary, email::EmailService, gemini::Gemini, geoip::GeoIpClient,
         gotenberg::Gotenberg, hetzner::HetznerCloud, open_holidays::OpenHolidays,
@@ -8,7 +9,6 @@ use crate::{
     config::Config,
     identity::{client::AuthServerClient, keys::AuthServerKeys},
     items::{limits::SolutionLimits, solvable::SolvabilityChecks},
-    notes::limits::NoteDraftLimits,
     realtime::hub::Hub,
     schedule::limits::ScheduleImportLimits,
 };
@@ -61,8 +61,8 @@ pub struct AppState {
     pub schedule_import_limits: ScheduleImportLimits,
     /// Lenient rate limits for non-superadmin AI assignment solution generation.
     pub solution_limits: SolutionLimits,
-    /// Rate limits for non-superadmin AI note drafts from uploaded files.
-    pub note_draft_limits: NoteDraftLimits,
+    /// Rate limits for non-superadmin AI drafts from uploaded files.
+    pub file_draft_limits: FileDraftLimits,
 }
 
 impl AppState {
@@ -122,7 +122,7 @@ impl AppState {
             agent_limits: AgentLimits::default(),
             schedule_import_limits: ScheduleImportLimits::default(),
             solution_limits: SolutionLimits::default(),
-            note_draft_limits: NoteDraftLimits::default(),
+            file_draft_limits: FileDraftLimits::default(),
         })
     }
 }

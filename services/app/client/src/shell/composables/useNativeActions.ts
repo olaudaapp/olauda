@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { useRouter, type RouteRecordName } from 'vue-router';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
-import { useNoteDraft } from '@/modules/notes/composables/useNoteDraft';
+import { useGroupFileUpload } from '@/modules/groups/composables/useGroupFileUpload';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
@@ -29,7 +29,7 @@ export function useNativeActions() {
   const noteFormModal = useNoteFormModal();
 
   const uploadGroupId = ref('');
-  const { uploadNotes } = useNoteDraft(uploadGroupId);
+  const { uploadFiles } = useGroupFileUpload(uploadGroupId);
 
   /** An action that launched the app waits for the page it starts on. */
   async function whenSignedIn(): Promise<boolean> {
@@ -48,12 +48,15 @@ export function useNativeActions() {
       withGroup((groupId) => taskFormModal.openNew(groupId), 'create_items');
     } else if (action === 'new-note') {
       withGroup((groupId) => noteFormModal.openNew(groupId), 'create_notes');
-    } else if (action === 'upload-notes') {
+    } else if (action === 'upload-files') {
       const { pickNativeFiles } = await import('@/shell/utils/nativeActions');
-      withGroup((groupId) => {
-        uploadGroupId.value = groupId;
-        void uploadNotes({ pick: pickNativeFiles });
-      }, 'create_notes');
+      withGroup(
+        (groupId) => {
+          uploadGroupId.value = groupId;
+          void uploadFiles({ pick: pickNativeFiles });
+        },
+        ['create_notes', 'create_items'],
+      );
     }
   }
 

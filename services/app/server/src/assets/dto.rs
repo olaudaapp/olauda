@@ -1,8 +1,14 @@
 use super::file_kind::OfficeFormat;
-use crate::items::category::{AttachmentQuota, ItemCategory};
+use crate::items::{
+    category::{AttachmentQuota, ItemCategory, ItemType},
+    timing::{DueTimeDto, IndividualDatesDto},
+};
+use chrono::NaiveDate;
+use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
+use validator::Validate;
 
 /// A stored file with the URLs clients load it from. The URLs are signed and
 /// stay valid as long as the file exists.
@@ -134,4 +140,40 @@ pub struct TaskAttachmentQuotaDto {
     pub category: ItemCategory,
     #[serde(flatten)]
     pub quota: AttachmentQuota,
+}
+
+/// One selection of related files to read together.
+#[derive(Debug, Deserialize, Validate, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DraftFilesDto {
+    #[validate(length(min = 1, max = 12))]
+    pub attachment_ids: Vec<Uuid>,
+    /// Today's school day in the group's time zone, for relative dates.
+    pub today: NaiveDate,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum FileDraftKind {
+    Note,
+    Assignment,
+    Exam,
+}
+
+/// Suggestions for review. The uploaded files supply all the content.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct FileDraftDto {
+    pub kind: FileDraftKind,
+    pub title: String,
+    pub subject_id: Option<Uuid>,
+    pub course_id: Option<Uuid>,
+    pub topic: Option<String>,
+    pub r#type: Option<ItemType>,
+    pub due_date: Option<NaiveDate>,
+    pub due_time: Option<DueTimeDto>,
+    pub individual_dates: Option<IndividualDatesDto>,
+    pub length_mins: Option<i16>,
+    /// Turned pictures replace the uploads of the same ID.
+    pub turned_files: Vec<UploadDto>,
 }

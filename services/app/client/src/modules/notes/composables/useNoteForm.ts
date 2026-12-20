@@ -35,7 +35,6 @@ import {
 } from '@/modules/notes/types';
 import { noteKeys } from '@/modules/notes/utils/noteQueries';
 import { hasTopic, topicsOf } from '@/modules/notes/utils/shelves';
-import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useNoteFileUpload } from './useNoteFileUpload';
 import { useNoteLibrary } from './useNoteLibrary';
 import {
@@ -270,26 +269,14 @@ export function useNoteForm(
   }
 
   // Files of a new note stay in the form until it is created.
-  const formFiles = ref<TaskFile[]>([
-    ...(initial?.attachments ?? prefill.files ?? []),
-  ]);
+  const formFiles =
+    prefill.files ?? ref<TaskFile[]>([...(initial?.attachments ?? [])]);
   const {
     uploading: filesUploading,
     uploadError: fileUploadError,
     uploadFiles,
     removeAttachment,
   } = useNoteFileUpload(groupId);
-
-  const noteFormModal = useNoteFormModal();
-  watch(
-    () => noteFormModal.replacedFile,
-    (updated) => {
-      if (!updated || initial) return;
-      formFiles.value = formFiles.value.map((file) =>
-        file.id === updated.id ? updated : file,
-      );
-    },
-  );
 
   const canRemoveFile = (file: TaskFile) =>
     !initial || ('createdBy' in file && canDeleteFile(initial, file));
