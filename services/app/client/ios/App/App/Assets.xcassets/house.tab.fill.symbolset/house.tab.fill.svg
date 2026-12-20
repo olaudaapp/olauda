@@ -1,22 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The Home drawing of src/assets/sfSymbols.json ("house.tab.fill") as a
      custom SF Symbol, so the system's tab bar and menus size, align and pad it
-     like their own symbols. Only Regular-M is drawn; the system derives the
-     other weights and scales from it. The drawing (100 units square) is scaled
-     by 0.9 and centered on the cap height's middle, like a circled symbol. -->
+     like their own symbols. Drawn in the regular weight at all three scales:
+     the tab bar shows the large one in portrait and the medium one in
+     landscape, at one point size. The drawing (100 units square) is centered
+     on the cap height's middle and scaled to Apple Music's Home tab, measured
+     on an iPhone: 53 px tall in landscape, 72 px in portrait (@3x). -->
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
   <g id="Guides">
     <line id="Baseline-S" x1="263" x2="3036" y1="696" y2="696" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"/>
-    <line id="Capline-S" x1="263" x2="3036" y1="625.541" y2="625.541" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"/>
+    <line id="Capline-S" x1="263" x2="3036" y1="625.54" y2="625.54" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"/>
     <line id="Baseline-M" x1="263" x2="3036" y1="1126" y2="1126" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"/>
     <line id="Capline-M" x1="263" x2="3036" y1="1055.54" y2="1055.54" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"/>
     <line id="Baseline-L" x1="263" x2="3036" y1="1556" y2="1556" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"/>
     <line id="Capline-L" x1="263" x2="3036" y1="1485.54" y2="1485.54" style="fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"/>
-    <line id="left-margin-Regular-M" x1="1391.3" x2="1391.3" y1="1030.79" y2="1150.12" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"/>
-    <line id="right-margin-Regular-M" x1="1479.9" x2="1479.9" y1="1030.79" y2="1150.12" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"/>
+    <line id="left-margin-Regular-S" x1="1397.77" x2="1397.77" y1="586" y2="736" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"/>
+    <line id="right-margin-Regular-S" x1="1482.83" x2="1482.83" y1="586" y2="736" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"/>
+    <line id="left-margin-Regular-M" x1="1385.96" x2="1385.96" y1="1016" y2="1166" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"/>
+    <line id="right-margin-Regular-M" x1="1494.64" x2="1494.64" y1="1016" y2="1166" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"/>
+    <line id="left-margin-Regular-L" x1="1366.46" x2="1366.46" y1="1446" y2="1596" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"/>
+    <line id="right-margin-Regular-L" x1="1514.14" x2="1514.14" y1="1446" y2="1596" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;"/>
   </g>
   <g id="Symbols">
-    <g id="Regular-M" transform="matrix(0.9 0 0 0.9 1390.6 1045.96)">
+    <g id="Regular-S" transform="matrix(0.868 0 0 0.868 1396.90 617.59)">
+      <path d="M3 42Q3 36.5 7.3 33L44.8 4.5Q50 0.5 55.2 4.5L92.7 33Q97 36.5 97 42V87Q97 97 87 97H66.5Q63.5 97 63.5 94V67Q63.5 62 58.5 62H41.5Q36.5 62 36.5 67V94Q36.5 97 33.5 97H13Q3 97 3 87Z"/>
+    </g>
+    <g id="Regular-M" transform="matrix(1.109 0 0 1.109 1384.85 1035.60)">
+      <path d="M3 42Q3 36.5 7.3 33L44.8 4.5Q50 0.5 55.2 4.5L92.7 33Q97 36.5 97 42V87Q97 97 87 97H66.5Q63.5 97 63.5 94V67Q63.5 62 58.5 62H41.5Q36.5 62 36.5 67V94Q36.5 97 33.5 97H13Q3 97 3 87Z"/>
+    </g>
+    <g id="Regular-L" transform="matrix(1.507 0 0 1.507 1364.95 1445.80)">
       <path d="M3 42Q3 36.5 7.3 33L44.8 4.5Q50 0.5 55.2 4.5L92.7 33Q97 36.5 97 42V87Q97 97 87 97H66.5Q63.5 97 63.5 94V67Q63.5 62 58.5 62H41.5Q36.5 62 36.5 67V94Q36.5 97 33.5 97H13Q3 97 3 87Z"/>
     </g>
   </g>
