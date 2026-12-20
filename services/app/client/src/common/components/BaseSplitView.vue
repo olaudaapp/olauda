@@ -82,7 +82,7 @@ if (props.expandable) {
         <div
           class="flex flex-1 flex-col"
           :class="{
-            'w-[min(50cqw,--spacing(160))] flex-none':
+            'w-[min(50cqw,--spacing(160))]':
               expandable && narrowPane === 'list' && detailKey,
           }"
         >

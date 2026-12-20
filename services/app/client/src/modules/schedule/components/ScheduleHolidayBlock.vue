@@ -19,6 +19,6 @@ defineProps<{
       {{ name }}
     </span>
     <span class="text-sm text-on-ghost-muted">{{ detail }}</span>
-    <GroupHolidaySource class="mt-6 max-w-80 text-balance" />
+    <GroupHolidaySource class="mt-6 max-w-xl text-balance" />
   </div>
 </template>
