@@ -45,12 +45,13 @@ const localePath = useLocalePath();
       </p>
       <div class="actions flex flex-wrap items-center gap-x-8 gap-y-4">
         <a :href="app.register" class="cta">
-          {{ t('common.start') }}
+          {{ t('common.create_account') }}
         </a>
         <NuxtLink :to="localePath('features')" class="text-link">
           {{ t('home.features') }}
         </NuxtLink>
       </div>
+      <small class="mt-4 block text-sm text-white/70">{{ t('home.hero.free_note') }}</small>
     </div>
   </section>
 </template>

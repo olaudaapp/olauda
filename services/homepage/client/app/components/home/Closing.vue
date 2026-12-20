@@ -13,7 +13,7 @@ const app = useAppLinks();
         <p class="text-lg text-white/85">{{ t('home.closing.description') }}</p>
         <div class="mt-7 flex flex-wrap items-center gap-6">
           <a :href="app.register" class="cta">
-            {{ t('common.start') }}
+            {{ t('common.create_account') }}
           </a>
           <a :href="app.login" class="underline-offset-4 hover:underline">{{
             t('common.sign_in')

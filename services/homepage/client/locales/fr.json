@@ -1,7 +1,6 @@
 {
   "common": {
     "create_account": "Commencer",
-    "start": "Commencer gratuitement",
     "sign_in": "Se connecter",
     "country_germany": "Allemagne"
   },
@@ -48,7 +47,8 @@
       "title": "Un agenda pour\ntoute ta classe.",
       "description": "Partage gratuitement l’emploi du temps, les devoirs et les notes de ta classe. Choisis tes cours pour voir ton programme.",
       "title_video": "Le papier,\nc’est du passé",
-      "description_video": "Organise gratuitement tes fiches, tes examens et ton emploi du temps, et partage-les avec ta classe."
+      "description_video": "Organise gratuitement tes fiches, tes examens et ton emploi du temps, et partage-les avec ta classe.",
+      "free_note": "Gratuit pour toujours. Aucune offre payante."
     },
     "overview": {
       "title": "Ce que tu peux partager",

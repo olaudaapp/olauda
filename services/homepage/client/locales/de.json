@@ -1,7 +1,6 @@
 {
   "common": {
     "create_account": "Loslegen",
-    "start": "Kostenlos starten",
     "sign_in": "Anmelden",
     "country_germany": "Deutschland"
   },
@@ -10,7 +9,7 @@
     "features": "Funktionen",
     "about": "Über uns",
     "contact": "Kontakt",
-    "language": "Sprache",
+    "language": "Sprache",
     "open_menu": "Menü öffnen",
     "close_menu": "Menü schließen",
     "skip_to_content": "Zum Inhalt"
@@ -48,7 +47,8 @@
       "title": "Ein Planer für\neure Klasse.",
       "description": "Teilt Stundenpläne, Abgabetermine und Mitschriften kostenlos. Wähle deine Kurse und sieh, was für dich ansteht.",
       "title_video": "Papier war\ngestern",
-      "description_video": "Arbeitsblätter, Prüfungen und Stundenplan kostenlos organisieren und mit deiner Klasse teilen."
+      "description_video": "Arbeitsblätter, Prüfungen und Stundenplan kostenlos organisieren und mit deiner Klasse teilen.",
+      "free_note": "Für immer kostenlos. Ohne Werbung oder Abo."
     },
     "overview": {
       "title": "Was ihr teilen könnt",

@@ -1,7 +1,6 @@
 {
   "common": {
     "create_account": "Get started",
-    "start": "Get started free",
     "sign_in": "Sign in",
     "country_germany": "Germany"
   },
@@ -10,7 +9,7 @@
     "features": "Features",
     "about": "About",
     "contact": "Contact",
-    "language": "Language",
+    "language": "Language",
     "open_menu": "Open Menu",
     "close_menu": "Close Menu",
     "skip_to_content": "Skip to Content"
@@ -48,7 +47,8 @@
       "title": "A shared planner\nfor your class.",
       "description": "Share schedules, deadlines, and notes for free. Each classmate sees just the courses they take.",
       "title_video": "Paper is\nhistory",
-      "description_video": "Organize worksheets, exams, and your schedule for free and share them with your class."
+      "description_video": "Organize worksheets, exams, and your schedule for free and share them with your class.",
+      "free_note": "Free forever. No ads or paid plans."
     },
     "overview": {
       "title": "What you can share",

@@ -1,7 +1,6 @@
 {
   "common": {
     "create_account": "Empezar",
-    "start": "Empezar gratis",
     "sign_in": "Iniciar sesión",
     "country_germany": "Alemania"
   },
@@ -10,7 +9,7 @@
     "features": "Funciones",
     "about": "Acerca de",
     "contact": "Contacto",
-    "language": "Idioma",
+    "language": "Idioma",
     "open_menu": "Abrir menú",
     "close_menu": "Cerrar menú",
     "skip_to_content": "Ir al contenido"
@@ -48,7 +47,8 @@
       "title": "Una agenda para\ntoda tu clase.",
       "description": "Compartan horarios, fechas de entrega y apuntes gratis. Cada estudiante ve solo los cursos que lleva.",
       "title_video": "El papel ya\nes historia",
-      "description_video": "Organiza tus hojas de trabajo, exámenes y horario gratis y compártelos con tu clase."
+      "description_video": "Organiza tus hojas de trabajo, exámenes y horario gratis y compártelos con tu clase.",
+      "free_note": "Gratis para siempre. Sin publicidad o subscripcion."
     },
     "overview": {
       "title": "Qué puedes compartir",

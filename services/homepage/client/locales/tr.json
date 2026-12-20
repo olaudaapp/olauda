@@ -1,7 +1,6 @@
 {
   "common": {
     "create_account": "Başla",
-    "start": "Ücretsiz başla",
     "sign_in": "Oturum aç",
     "country_germany": "Almanya"
   },
@@ -48,7 +47,8 @@
       "title": "Sınıfın için\nortak planlayıcı.",
       "description": "Ders programını, teslim tarihlerini ve notlarını ücretsiz paylaş. Herkes yalnızca kendi seçtiği dersleri görür.",
       "title_video": "Kâğıt artık\ngeçmişte kaldı",
-      "description_video": "Çalışma kâğıtlarını, sınavlarını ve ders programını ücretsiz düzenle ve sınıfınla paylaş."
+      "description_video": "Çalışma kâğıtlarını, sınavlarını ve ders programını ücretsiz düzenle ve sınıfınla paylaş.",
+      "free_note": "Her zaman ücretsiz. Reklam veya abonelik yok."
     },
     "overview": {
       "title": "Neler paylaşabilirsin?",
