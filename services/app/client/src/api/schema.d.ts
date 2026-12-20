@@ -2516,15 +2516,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /**
-         * @description The switches as stored and as superadmins manage them. Shutdown closes
-         *     sign-ups without touching `registration_paused`, so ending it restores
-         *     what sign-ups were set to.
-         */
-        AccessControls: {
-            registrationPaused: boolean;
-            shutdown: boolean;
-        };
         /** @description What the sign-in and sign-up pages need to know before anyone signs in. */
         AccessStatusDto: {
             registrationOpen: boolean;
@@ -2584,6 +2575,27 @@ export interface components {
         AddNoteAttachmentDto: {
             /** Format: uuid */
             assetId: string;
+        };
+        /** @description The access controls as superadmins manage them. */
+        AdminAccessControlsDto: {
+            registrationPaused: boolean;
+            shutdown: boolean;
+            /**
+             * @description The oldest iOS app version served; `null` serves every version.
+             * @example 2026.1201.0
+             */
+            minIosVersion?: string | null;
+            /**
+             * @description The oldest Android app version served; `null` serves every version.
+             * @example 2026.1201.0
+             */
+            minAndroidVersion?: string | null;
+            /**
+             * @description The newest app version this API was built with: no minimum can be
+             *     newer.
+             * @example 2026.1219.1
+             */
+            newestAppVersion?: string | null;
         };
         AdminGroupDto: {
             /** Format: uuid */
@@ -2682,11 +2694,12 @@ export interface components {
         };
         AppConfigDto: {
             /**
-             * @description The oldest version of the iOS and Android apps the API serves today;
-             *     a version stays served for 30 days after it was built.
-             * @example 2026.924.0
+             * @description The oldest version of the asking platform's app (`X-Client-Platform`)
+             *     the API serves; `null` while every version is served, and always for
+             *     the web app.
+             * @example 2026.1201.0
              */
-            minVersion: string;
+            minVersion?: string | null;
         };
         /**
          * @description When checked tasks leave the list for the archive. The task list query
@@ -4546,12 +4559,22 @@ export interface components {
             targetUserId: string;
         };
         /**
-         * @description Each switch is changed only when sent, so two admins flipping different
-         *     switches at once never undo each other. Serialized as is for the audit log.
+         * @description Each setting is changed only when sent, so two admins changing different
+         *     ones at once never undo each other. Serialized as is for the audit log.
          */
         UpdateAccessControlsDto: {
             registrationPaused?: boolean | null;
             shutdown?: boolean | null;
+            /**
+             * @description `YYYY.MMDD.N`; `null` serves every iOS version again.
+             * @example 2026.1201.0
+             */
+            minIosVersion?: string | null;
+            /**
+             * @description `YYYY.MMDD.N`; `null` serves every Android version again.
+             * @example 2026.1201.0
+             */
+            minAndroidVersion?: string | null;
         };
         /** @description A course keeps its type when none is sent. */
         UpdateCourseDto: {
@@ -4778,7 +4801,6 @@ export interface components {
     headers: never;
     pathItems: never;
 }
-export type AccessControls = components['schemas']['AccessControls'];
 export type AccessStatusDto = components['schemas']['AccessStatusDto'];
 export type AccountAction = components['schemas']['AccountAction'];
 export type AccountActionLinkDto = components['schemas']['AccountActionLinkDto'];
@@ -4787,6 +4809,7 @@ export type AccountSecurityDto = components['schemas']['AccountSecurityDto'];
 export type AccountTopic = components['schemas']['AccountTopic'];
 export type AddAttachmentDto = components['schemas']['AddAttachmentDto'];
 export type AddNoteAttachmentDto = components['schemas']['AddNoteAttachmentDto'];
+export type AdminAccessControlsDto = components['schemas']['AdminAccessControlsDto'];
 export type AdminGroupDto = components['schemas']['AdminGroupDto'];
 export type AdminSystemAnnouncementDto = components['schemas']['AdminSystemAnnouncementDto'];
 export type AdminTopic = components['schemas']['AdminTopic'];
@@ -9872,7 +9895,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccessControls"];
+                    "application/json": components["schemas"]["AdminAccessControlsDto"];
                 };
             };
             /** @description The request failed */
@@ -9905,7 +9928,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccessControls"];
+                    "application/json": components["schemas"]["AdminAccessControlsDto"];
                 };
             };
             /** @description The request failed */

@@ -1,6 +1,6 @@
 import type { Component } from 'vue';
 import type {
-  AccessControls as AccessControlsDto,
+  AdminAccessControlsDto,
   AdminGroupDto,
   AdminSystemAnnouncementDto,
   AdminUserDto,
@@ -157,10 +157,13 @@ export type Databases = DatabasesDto;
 
 export type DatabaseStats = DatabasesDto['app'];
 
-/** The platform-wide switches, as superadmins manage them. */
-export type AccessControls = AccessControlsDto;
+/** The platform-wide switches and app minimums, as superadmins manage them. */
+export type AccessControls = AdminAccessControlsDto;
 
-export type AccessControlSwitch = keyof AccessControls;
+export type AccessControlSwitch = 'registrationPaused' | 'shutdown';
+
+/** The platforms whose apps the API serves only from a minimum version on. */
+export type AppPlatform = 'ios' | 'android';
 
 /** A point in the viewport, e.g. where a chart's tooltip points. */
 export interface ViewportPoint {

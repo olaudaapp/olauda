@@ -1,6 +1,6 @@
 use super::{
-    dto::{AccessStatusDto, UpdateAccessControlsDto},
-    service::{self, AccessControlService, AccessControls},
+    dto::{AccessStatusDto, AdminAccessControlsDto, UpdateAccessControlsDto},
+    service::{self, AccessControlService},
 };
 use crate::{
     common::{client::ClientInfo, extractors::SuperAdmin},
@@ -25,13 +25,13 @@ pub async fn get_access_status(State(s): State<AppState>) -> AppResult<Json<Acce
     get,
     path = "/admin/access-controls",
     tag = "admin",
-    responses((status = 200, body = AccessControls)),
+    responses((status = 200, body = AdminAccessControlsDto)),
 )]
 pub async fn get_access_controls(
     State(s): State<AppState>,
     _: SuperAdmin,
-) -> AppResult<Json<AccessControls>> {
-    Ok(Json(service::load(&s.db).await?))
+) -> AppResult<Json<AdminAccessControlsDto>> {
+    Ok(Json(service::load(&s.db).await?.into()))
 }
 
 #[utoipa::path(
@@ -39,17 +39,18 @@ pub async fn get_access_controls(
     path = "/admin/access-controls",
     tag = "admin",
     request_body = UpdateAccessControlsDto,
-    responses((status = 200, body = AccessControls)),
+    responses((status = 200, body = AdminAccessControlsDto)),
 )]
 pub async fn update_access_controls(
     State(s): State<AppState>,
     SuperAdmin(admin): SuperAdmin,
     client: ClientInfo,
     Json(changes): Json<UpdateAccessControlsDto>,
-) -> AppResult<Json<AccessControls>> {
+) -> AppResult<Json<AdminAccessControlsDto>> {
     Ok(Json(
         AccessControlService::from_state(&s)
             .update(&changes, admin.user_id, &client)
-            .await?,
+            .await?
+            .into(),
     ))
 }

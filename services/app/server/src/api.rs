@@ -107,7 +107,10 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .merge(realtime::routes::router())
         // An app too old to keep up gets one answer for everything, except
         // what tells it so.
-        .route_layer(middleware::from_fn(require_supported_client))
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            require_supported_client,
+        ))
         .merge(system::routes::router())
         .layer(DefaultBodyLimit::max(DEFAULT_BODY_LIMIT_BYTES))
         .layer(rate_limit::global())

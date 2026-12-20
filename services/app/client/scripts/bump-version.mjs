@@ -1,6 +1,7 @@
 // Numbers the next native release by the day it is built: `YYYY.MMDD.N`,
-// where N counts the builds of that day. The API reads the age of a version
-// off its number and serves it for 30 days (services/app/server/src/common/app_version.rs).
+// where N counts the builds of that day. The API compares versions by number
+// against the minimum superadmins set per platform
+// (services/app/server/src/common/app_version.rs).
 // Writes the version into package.json and the iOS project; Android derives
 // its version from package.json when it builds (android/app/build.gradle).
 import { readFile, writeFile } from 'node:fs/promises';

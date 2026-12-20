@@ -716,9 +716,21 @@
       "title": "¿Activar cierre temporal?",
       "description": "Todos menos los superadmins pierden el acceso a Olauda de inmediato y no pueden iniciar sesión ni registrarse."
     },
+    "app_versions": {
+      "title": "Versiones mínimas de las apps",
+      "description": "Las apps de iOS y Android más antiguas dejan de funcionar y piden actualizarse. Establece una versión mínima solo cuando haya una versión más reciente disponible en el App Store o en Google Play. Deja un campo vacío para permitir todas las versiones.",
+      "placeholder": "2026.1201.0",
+      "hint": "Versión más reciente compilada: {version}"
+    },
+    "confirm_save_app_versions": {
+      "title": "¿Guardar versiones mínimas?",
+      "description": "Las apps más antiguas que la nueva versión mínima dejan de funcionar de inmediato hasta que se actualicen. Asegúrate de que esta versión esté disponible en la tienda."
+    },
     "errors": {
       "load": "No se pudo cargar la configuración de acceso.",
-      "save": "No se pudo guardar el cambio."
+      "save": "No se pudo guardar el cambio.",
+      "min_version_malformed": "Ingresa una versión como 2026.1201.0: el día en que se compiló y la compilación de ese día.",
+      "min_version_not_built": "Ninguna app tiene esta versión todavía. La más reciente es {version}."
     }
   },
   "announcements": {

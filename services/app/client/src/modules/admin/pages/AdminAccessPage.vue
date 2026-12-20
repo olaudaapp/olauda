@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import AdminAccessAppVersions from '@/modules/admin/components/AdminAccessAppVersions.vue';
 import { useAccessControls } from '@/modules/admin/composables/useAccessControls';
 
 const { t } = useI18n();
@@ -48,4 +49,5 @@ const { controls, loading, saving, load, setSwitch } = useAccessControls();
       </BaseList>
     </template>
   </div>
+  <AdminAccessAppVersions v-if="controls" :controls="controls" class="mt-6" />
 </template>

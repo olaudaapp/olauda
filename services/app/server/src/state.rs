@@ -2,9 +2,9 @@ use crate::{
     agents::limits::AgentLimits,
     assets::draft_limits::FileDraftLimits,
     common::{
-        cloudinary::Cloudinary, email::EmailService, gemini::Gemini, geoip::GeoIpClient,
-        gotenberg::Gotenberg, hetzner::HetznerCloud, open_holidays::OpenHolidays,
-        sealed::SealingKey, wakeup::Wakeup,
+        app_version::AppVersionGate, cloudinary::Cloudinary, email::EmailService, gemini::Gemini,
+        geoip::GeoIpClient, gotenberg::Gotenberg, hetzner::HetznerCloud,
+        open_holidays::OpenHolidays, sealed::SealingKey, wakeup::Wakeup,
     },
     config::Config,
     identity::{client::AuthServerClient, keys::AuthServerKeys},
@@ -63,6 +63,8 @@ pub struct AppState {
     pub solution_limits: SolutionLimits,
     /// Rate limits for non-superadmin AI drafts from uploaded files.
     pub file_draft_limits: FileDraftLimits,
+    /// The oldest native app versions served, as superadmins set them.
+    pub app_versions: AppVersionGate,
 }
 
 impl AppState {
@@ -123,6 +125,7 @@ impl AppState {
             schedule_import_limits: ScheduleImportLimits::default(),
             solution_limits: SolutionLimits::default(),
             file_draft_limits: FileDraftLimits::default(),
+            app_versions: AppVersionGate::default(),
         })
     }
 }

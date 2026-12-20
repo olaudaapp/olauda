@@ -1,4 +1,8 @@
-use crate::common::app_version::{self, AppVersion};
+use crate::{
+    common::app_version::{AppVersion, NativePlatform},
+    state::AppState,
+};
+use axum::{extract::State, http::HeaderMap};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -26,10 +30,11 @@ pub async fn health() -> axum::Json<HealthDto> {
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct AppConfigDto {
-    /// The oldest version of the iOS and Android apps the API serves today;
-    /// a version stays served for 30 days after it was built.
-    #[schema(value_type = String, example = "2026.924.0")]
-    pub min_version: AppVersion,
+    /// The oldest version of the asking platform's app (`X-Client-Platform`)
+    /// the API serves; `null` while every version is served, and always for
+    /// the web app.
+    #[schema(value_type = Option<String>, example = "2026.1201.0")]
+    pub min_version: Option<AppVersion>,
 }
 
 /// What a native app checks at start, before anything else: whether it is
@@ -41,8 +46,9 @@ pub struct AppConfigDto {
     tag = "system",
     responses((status = 200, body = AppConfigDto)),
 )]
-pub async fn app_config() -> axum::Json<AppConfigDto> {
+pub async fn app_config(State(s): State<AppState>, headers: HeaderMap) -> axum::Json<AppConfigDto> {
     axum::Json(AppConfigDto {
-        min_version: app_version::minimum_supported(),
+        min_version: NativePlatform::of(&headers)
+            .and_then(|platform| s.app_versions.minimum_for(platform)),
     })
 }

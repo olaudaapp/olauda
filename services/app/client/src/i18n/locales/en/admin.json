@@ -716,9 +716,21 @@
       "title": "Turn On Shutdown?",
       "description": "Everyone except superadmins loses access to Olauda right away and can neither sign in nor sign up."
     },
+    "app_versions": {
+      "title": "Minimum App Versions",
+      "description": "Older iOS and Android apps stop working and ask to be updated. Set a minimum only once a newer version is available in the App Store or on Google Play. Leave a field empty to allow every version.",
+      "placeholder": "2026.1201.0",
+      "hint": "Newest version built: {version}"
+    },
+    "confirm_save_app_versions": {
+      "title": "Save Minimum Versions?",
+      "description": "Apps older than the new minimum stop working right away until they’re updated. Make sure this version is available in the store."
+    },
     "errors": {
       "load": "Couldn’t load the access settings.",
-      "save": "Couldn’t save the change."
+      "save": "Couldn’t save the change.",
+      "min_version_malformed": "Enter a version like 2026.1201.0: the day it was built and the build of that day.",
+      "min_version_not_built": "No app has this version yet. The newest is {version}."
     }
   },
   "announcements": {

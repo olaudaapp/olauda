@@ -716,9 +716,21 @@
       "title": "Kapatma modu açılsın mı?",
       "description": "Süper yöneticiler dışındaki herkes Olauda’ya erişimini hemen kaybeder ve ne oturum açabilir ne de kaydolabilir."
     },
+    "app_versions": {
+      "title": "Minimum uygulama sürümleri",
+      "description": "Daha eski iOS ve Android uygulamaları çalışmayı durdurur ve güncellenmeyi ister. Minimum sürümü yalnızca daha yeni bir sürüm App Store’da veya Google Play’de yayınlandıktan sonra belirle. Her sürüme izin vermek için alanı boş bırak.",
+      "placeholder": "2026.1201.0",
+      "hint": "Derlenen en yeni sürüm: {version}"
+    },
+    "confirm_save_app_versions": {
+      "title": "Minimum sürümler kaydedilsin mi?",
+      "description": "Yeni minimum sürümden eski uygulamalar güncellenene kadar hemen çalışmayı durdurur. Bu sürümün mağazada yayınlandığından emin ol."
+    },
     "errors": {
       "load": "Erişim ayarları yüklenemedi.",
-      "save": "Değişiklik kaydedilemedi."
+      "save": "Değişiklik kaydedilemedi.",
+      "min_version_malformed": "2026.1201.0 gibi bir sürüm gir: derlendiği gün ve o günün derleme numarası.",
+      "min_version_not_built": "Henüz hiçbir uygulamada bu sürüm yok. En yenisi {version}."
     }
   },
   "announcements": {

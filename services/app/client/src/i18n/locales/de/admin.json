@@ -716,9 +716,21 @@
       "title": "Shutdown einschalten?",
       "description": "Alle außer Superadmins verlieren sofort den Zugriff auf Olauda und können sich weder anmelden noch registrieren."
     },
+    "app_versions": {
+      "title": "Mindestversionen der Apps",
+      "description": "Ältere iOS- und Android-Apps funktionieren nicht mehr und fordern zum Aktualisieren auf. Lege eine Mindestversion erst fest, wenn eine neuere Version im App Store oder bei Google Play verfügbar ist. Lass ein Feld leer, um jede Version zuzulassen.",
+      "placeholder": "2026.1201.0",
+      "hint": "Neueste gebaute Version: {version}"
+    },
+    "confirm_save_app_versions": {
+      "title": "Mindestversionen speichern?",
+      "description": "Apps, die älter als die neue Mindestversion sind, funktionieren sofort nicht mehr, bis sie aktualisiert werden. Stell sicher, dass diese Version im Store verfügbar ist."
+    },
     "errors": {
       "load": "Die Zugangseinstellungen konnten nicht geladen werden.",
-      "save": "Die Änderung konnte nicht gespeichert werden."
+      "save": "Die Änderung konnte nicht gespeichert werden.",
+      "min_version_malformed": "Gib eine Version wie 2026.1201.0 ein: den Tag, an dem sie gebaut wurde, und den Build dieses Tages.",
+      "min_version_not_built": "Noch keine App hat diese Version. Die neueste ist {version}."
     }
   },
   "announcements": {

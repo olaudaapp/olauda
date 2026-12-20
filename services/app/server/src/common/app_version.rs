@@ -3,30 +3,46 @@
 //! The API is not versioned: there is one API, and changes to it stay
 //! compatible with every app version still in use. An app version is
 //! numbered by the day it was built (`YYYY.MMDD.N`, see
-//! `services/app/client/scripts/bump-version.mjs`), so its age can be read off its
-//! number. Once a version is more than [`MAX_AGE_DAYS`] old, it is turned
-//! away as a whole with `426 Upgrade Required` and
-//! [`ErrorCode::ClientOutdated`](crate::error::ErrorCode::ClientOutdated),
-//! and the app asks its user to update instead of failing request by
-//! request. The web app always runs the latest version and sends no version.
+//! `services/app/client/scripts/bump-version.mjs`).
+//!
+//! Superadmins set the oldest version of each platform the API serves, once a
+//! newer one is live in that platform's store (`access_controls`, managed on
+//! the admin's access page). An older version is turned away as a whole with
+//! `426 Upgrade Required` and
+//! [`ErrorCode::ClientOutdated`](crate::error::ErrorCode::ClientOutdated), and
+//! the app asks its user to update instead of failing request by request.
+//! Without a minimum every version is served: nothing is turned away by the
+//! calendar alone, so a store review that takes longer than planned never
+//! locks anyone out. The web app always runs the latest version and sends no
+//! version.
 //!
 //! The newest version this API was built with is never turned away, so a
-//! pause between releases cannot lock everyone out.
+//! minimum set for a newer build (before a rollback, for instance) cannot lock
+//! out the apps this API knows.
 
-use crate::error::{AppError, AppResult};
-use axum::{extract::Request, http::HeaderMap, middleware::Next, response::Response};
-use chrono::{Datelike, Days, NaiveDate, Utc};
-use serde::{Deserialize, Serialize};
-use std::{fmt, str::FromStr, sync::LazyLock};
+use crate::{
+    error::{AppError, AppResult},
+    state::AppState,
+};
+use axum::{
+    extract::{Request, State},
+    http::HeaderMap,
+    middleware::Next,
+    response::Response,
+};
+use chrono::NaiveDate;
+use serde::{Deserialize, Deserializer, Serialize, de};
+use std::{
+    fmt,
+    str::FromStr,
+    sync::{Arc, LazyLock, PoisonError, RwLock},
+};
 
 pub const PLATFORM_HEADER: &str = "x-client-platform";
 pub const VERSION_HEADER: &str = "x-client-version";
 
-/// How old a native app may get before it has to be updated.
-pub const MAX_AGE_DAYS: u64 = 30;
-
-/// The app's `package.json`, whose version is the newest one released when
-/// this API was built.
+/// The app's `package.json`, whose version is the newest one built when this
+/// API was built.
 const APP_PACKAGE_JSON: &str = include_str!("../../../client/package.json");
 
 static NEWEST: LazyLock<Option<AppVersion>> = LazyLock::new(|| {
@@ -39,6 +55,11 @@ static NEWEST: LazyLock<Option<AppVersion>> = LazyLock::new(|| {
         .and_then(|package| package.version.parse().ok())
 });
 
+/// The newest app version this API was built with.
+pub fn newest() -> Option<AppVersion> {
+    *NEWEST
+}
+
 /// `YYYY.MMDD.N`: the day the version was built and the how-manieth build
 /// of that day it is. Three numbers, as the stores require.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -48,19 +69,19 @@ pub struct AppVersion {
     build: u32,
 }
 
-impl AppVersion {
-    /// The first version that could have been built on `day`.
-    fn first_of(day: NaiveDate) -> Self {
-        Self {
-            year: day.year().unsigned_abs(),
-            month_day: day.month() * 100 + day.day(),
-            build: 0,
-        }
-    }
+/// Why a version cannot be a platform's minimum.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MinimumProblem {
+    /// The number names no day, such as one from before versions were
+    /// numbered by date.
+    Undated,
+    /// No such app exists yet: this API was built with an older newest
+    /// version, so the minimum would turn away every app there is.
+    NotBuiltYet,
+}
 
-    /// The day the version was built; `None` for a number that names no day,
-    /// such as one from before versions were numbered by date.
-    #[cfg(test)]
+impl AppVersion {
+    /// The day the version was built; `None` for a number that names no day.
     fn built_on(self) -> Option<NaiveDate> {
         NaiveDate::from_ymd_opt(
             i32::try_from(self.year).ok()?,
@@ -69,18 +90,16 @@ impl AppVersion {
         )
     }
 
-    /// Whether the API still serves this version on `today`.
-    fn is_supported(self, newest: Option<Self>, today: NaiveDate) -> bool {
-        newest.is_some_and(|newest| self >= newest) || self >= Self::minimum(newest, today)
-    }
-
-    /// The oldest version served on `today`.
-    fn minimum(newest: Option<Self>, today: NaiveDate) -> Self {
-        let oldest_day = today
-            .checked_sub_days(Days::new(MAX_AGE_DAYS))
-            .unwrap_or(NaiveDate::MIN);
-        let by_age = Self::first_of(oldest_day);
-        newest.map_or(by_age, |newest| newest.min(by_age))
+    /// Whether this version may be stored as a platform's minimum, given the
+    /// newest version this API was built with.
+    pub fn check_as_minimum(self, newest: Option<Self>) -> Result<(), MinimumProblem> {
+        if self.built_on().is_none() {
+            return Err(MinimumProblem::Undated);
+        }
+        if newest.is_some_and(|newest| self > newest) {
+            return Err(MinimumProblem::NotBuiltYet);
+        }
+        Ok(())
     }
 }
 
@@ -114,30 +133,106 @@ impl Serialize for AppVersion {
     }
 }
 
-/// The oldest native app version the API serves today.
-pub fn minimum_supported() -> AppVersion {
-    AppVersion::minimum(*NEWEST, Utc::now().date_naive())
+impl<'de> Deserialize<'de> for AppVersion {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let raw = String::deserialize(deserializer)?;
+        raw.parse()
+            .map_err(|()| de::Error::custom("expected a version of three numbers, YYYY.MMDD.N"))
+    }
+}
+
+/// The native apps, which name themselves in [`PLATFORM_HEADER`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NativePlatform {
+    Ios,
+    Android,
+}
+
+impl NativePlatform {
+    /// The platform a request names; `None` for the web app and anything
+    /// unknown.
+    pub fn of(headers: &HeaderMap) -> Option<Self> {
+        match headers.get(PLATFORM_HEADER)?.to_str().ok()? {
+            "ios" => Some(Self::Ios),
+            "android" => Some(Self::Android),
+            _ => None,
+        }
+    }
+}
+
+/// The oldest version of each platform's app the API serves, as stored. A
+/// platform without one is served in every version.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MinimumAppVersions {
+    pub ios: Option<AppVersion>,
+    pub android: Option<AppVersion>,
+}
+
+impl MinimumAppVersions {
+    /// The oldest version served on `platform`: the stored minimum, but never
+    /// above the newest version this API was built with.
+    fn in_effect(self, platform: NativePlatform, newest: Option<AppVersion>) -> Option<AppVersion> {
+        let stored = match platform {
+            NativePlatform::Ios => self.ios,
+            NativePlatform::Android => self.android,
+        }?;
+        Some(newest.map_or(stored, |newest| stored.min(newest)))
+    }
+}
+
+/// The minimums in effect, kept in memory: every request of a native app is
+/// checked against them, so reading them must cost no database round trip.
+/// They are loaded when the API starts and replaced whenever a superadmin
+/// changes them (`access_control::service`). The API runs as one instance;
+/// a second one would have to follow those changes as well.
+#[derive(Debug, Clone, Default)]
+pub struct AppVersionGate(Arc<RwLock<MinimumAppVersions>>);
+
+impl AppVersionGate {
+    pub fn set(&self, minimums: MinimumAppVersions) {
+        // The value is a plain copy, so a writer that panicked cannot have
+        // left it half written.
+        *self.0.write().unwrap_or_else(PoisonError::into_inner) = minimums;
+    }
+
+    fn minimums(&self) -> MinimumAppVersions {
+        *self.0.read().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// The oldest version served on `platform` now; `None` serves every
+    /// version.
+    pub fn minimum_for(&self, platform: NativePlatform) -> Option<AppVersion> {
+        self.minimums().in_effect(platform, newest())
+    }
 }
 
 /// Whether a request with these headers comes from an app version the API
-/// still serves. A request without a platform is the web app; a native one
-/// whose version cannot be read is as old as it gets.
-fn admits(headers: &HeaderMap, newest: Option<AppVersion>, today: NaiveDate) -> bool {
-    let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
-
-    if header(PLATFORM_HEADER).is_none_or(|platform| !matches!(platform, "ios" | "android")) {
+/// still serves. A request without a known platform is the web app. A native
+/// one whose version cannot be read is as old as it gets, which matters only
+/// once its platform has a minimum.
+fn admits(headers: &HeaderMap, minimums: MinimumAppVersions, newest: Option<AppVersion>) -> bool {
+    let Some(platform) = NativePlatform::of(headers) else {
         return true;
-    }
+    };
+    let Some(minimum) = minimums.in_effect(platform, newest) else {
+        return true;
+    };
 
-    header(VERSION_HEADER)
+    headers
+        .get(VERSION_HEADER)
+        .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<AppVersion>().ok())
-        .is_some_and(|version| version.is_supported(newest, today))
+        .is_some_and(|version| version >= minimum)
 }
 
-/// Turns away native app versions older than [`MAX_AGE_DAYS`].
+/// Turns away native app versions older than their platform's minimum.
 /// `/app-config` stays open to them, so they can tell why.
-pub async fn require_supported_client(request: Request, next: Next) -> AppResult<Response> {
-    if admits(request.headers(), *NEWEST, Utc::now().date_naive()) {
+pub async fn require_supported_client(
+    State(state): State<AppState>,
+    request: Request,
+    next: Next,
+) -> AppResult<Response> {
+    if admits(request.headers(), state.app_versions.minimums(), newest()) {
         Ok(next.run(request).await)
     } else {
         Err(AppError::ClientOutdated)
@@ -160,19 +255,23 @@ mod tests {
         headers
     }
 
-    fn day(raw: &str) -> NaiveDate {
-        raw.parse().unwrap()
-    }
-
     fn version(raw: &str) -> AppVersion {
         raw.parse().unwrap()
     }
 
-    const TODAY: &str = "2026-10-24";
+    fn ios_from(raw: &str) -> MinimumAppVersions {
+        MinimumAppVersions {
+            ios: Some(version(raw)),
+            android: None,
+        }
+    }
+
+    const NEWEST_BUILT: &str = "2026.1219.1";
 
     #[test]
     fn the_app_s_own_version_is_one() {
-        let newest = NEWEST.expect("services/app/client/package.json holds a YYYY.MMDD.N version");
+        let newest =
+            newest().expect("services/app/client/package.json holds a YYYY.MMDD.N version");
         assert!(newest.built_on().is_some());
     }
 
@@ -193,57 +292,129 @@ mod tests {
     }
 
     #[test]
-    fn a_version_is_served_for_thirty_days() {
-        let today = day(TODAY);
-        let newest = Some(version("2026.1024.0"));
-        assert!(version("2026.924.0").is_supported(newest, today));
-        assert!(!version("2026.923.3").is_supported(newest, today));
+    fn versions_read_from_json_as_text() {
+        let parsed: AppVersion = serde_json::from_str(r#""2026.1219.01""#).unwrap();
+        assert_eq!(parsed, version("2026.1219.1"));
+        assert_eq!(serde_json::to_string(&parsed).unwrap(), r#""2026.1219.1""#);
+        assert!(serde_json::from_str::<AppVersion>(r#""latest""#).is_err());
     }
 
     #[test]
-    fn the_newest_version_is_served_however_old() {
-        let today = day(TODAY);
-        let newest = Some(version("2026.801.2"));
-        assert!(version("2026.801.2").is_supported(newest, today));
-        assert!(!version("2026.801.1").is_supported(newest, today));
-        assert_eq!(AppVersion::minimum(newest, today), version("2026.801.2"));
+    fn without_a_minimum_every_version_is_served() {
+        let newest = Some(version(NEWEST_BUILT));
+        let none = MinimumAppVersions::default();
+        assert!(admits(
+            &headers(Some("ios"), Some("2020.101.0")),
+            none,
+            newest
+        ));
+        assert!(admits(
+            &headers(Some("android"), Some("latest")),
+            none,
+            newest
+        ));
+        assert!(admits(&headers(Some("ios"), None), none, newest));
     }
 
     #[test]
-    fn a_version_from_before_dates_is_too_old() {
-        let today = day(TODAY);
-        assert!(!version("1.0.0").is_supported(Some(version("2026.1020.0")), today));
-        assert_eq!(version("1.0.0").built_on(), None);
+    fn a_minimum_turns_away_older_versions_of_its_platform_only() {
+        let newest = Some(version(NEWEST_BUILT));
+        let minimums = ios_from("2026.1201.2");
+        assert!(admits(
+            &headers(Some("ios"), Some("2026.1201.2")),
+            minimums,
+            newest
+        ));
+        assert!(admits(
+            &headers(Some("ios"), Some("2026.1205.0")),
+            minimums,
+            newest
+        ));
+        assert!(!admits(
+            &headers(Some("ios"), Some("2026.1201.1")),
+            minimums,
+            newest
+        ));
+        assert!(admits(
+            &headers(Some("android"), Some("2026.1101.0")),
+            minimums,
+            newest
+        ));
     }
 
     #[test]
-    fn the_minimum_is_the_first_version_of_the_oldest_day_served() {
+    fn under_a_minimum_an_unreadable_version_is_too_old() {
+        let newest = Some(version(NEWEST_BUILT));
+        let minimums = ios_from("2026.1201.0");
+        assert!(!admits(&headers(Some("ios"), None), minimums, newest));
+        assert!(!admits(
+            &headers(Some("ios"), Some("latest")),
+            minimums,
+            newest
+        ));
+    }
+
+    #[test]
+    fn the_newest_version_built_is_served_whatever_the_minimum() {
+        let newest = Some(version("2026.1201.0"));
+        let minimums = ios_from("2026.1219.1");
+        assert!(admits(
+            &headers(Some("ios"), Some("2026.1201.0")),
+            minimums,
+            newest
+        ));
+        assert!(!admits(
+            &headers(Some("ios"), Some("2026.1130.9")),
+            minimums,
+            newest
+        ));
         assert_eq!(
-            AppVersion::minimum(Some(version("2026.1024.1")), day(TODAY)),
-            version("2026.924.0")
+            minimums.in_effect(NativePlatform::Ios, newest),
+            Some(version("2026.1201.0"))
         );
     }
 
     #[test]
-    fn a_native_app_without_a_readable_version_is_refused() {
-        let today = day(TODAY);
-        assert!(!admits(&headers(Some("ios"), None), None, today));
-        assert!(!admits(
-            &headers(Some("android"), Some("latest")),
-            None,
-            today
-        ));
-        assert!(admits(
-            &headers(Some("ios"), Some("2026.1020.0")),
-            None,
-            today
-        ));
+    fn the_web_app_and_unknown_platforms_pass() {
+        let newest = Some(version(NEWEST_BUILT));
+        let minimums = MinimumAppVersions {
+            ios: Some(version(NEWEST_BUILT)),
+            android: Some(version(NEWEST_BUILT)),
+        };
+        assert!(admits(&headers(None, None), minimums, newest));
+        assert!(admits(&headers(Some("windows"), None), minimums, newest));
     }
 
     #[test]
-    fn the_web_app_and_unknown_platforms_pass() {
-        let today = day(TODAY);
-        assert!(admits(&headers(None, None), None, today));
-        assert!(admits(&headers(Some("windows"), None), None, today));
+    fn a_minimum_names_a_day_and_an_app_that_exists() {
+        let newest = Some(version(NEWEST_BUILT));
+        assert_eq!(version("2026.1201.3").check_as_minimum(newest), Ok(()));
+        assert_eq!(version(NEWEST_BUILT).check_as_minimum(newest), Ok(()));
+        assert_eq!(
+            version("1.0.0").check_as_minimum(newest),
+            Err(MinimumProblem::Undated)
+        );
+        assert_eq!(
+            version("2026.1332.0").check_as_minimum(newest),
+            Err(MinimumProblem::Undated)
+        );
+        assert_eq!(
+            version("2026.1219.2").check_as_minimum(newest),
+            Err(MinimumProblem::NotBuiltYet)
+        );
+    }
+
+    #[test]
+    fn the_gate_serves_what_was_set_last() {
+        let gate = AppVersionGate::default();
+        assert_eq!(gate.minimum_for(NativePlatform::Ios), None);
+
+        let oldest = version("2026.101.0");
+        gate.set(MinimumAppVersions {
+            ios: None,
+            android: Some(oldest),
+        });
+        assert_eq!(gate.minimum_for(NativePlatform::Ios), None);
+        assert_eq!(gate.minimum_for(NativePlatform::Android), Some(oldest));
     }
 }

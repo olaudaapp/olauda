@@ -716,9 +716,21 @@
       "title": "Activer la mise hors ligne ?",
       "description": "Tous les utilisateurs sauf les superadmins perdent immédiatement l’accès à Olauda et ne peuvent ni se connecter ni s’inscrire."
     },
+    "app_versions": {
+      "title": "Versions minimales des apps",
+      "description": "Les apps iOS et Android plus anciennes cessent de fonctionner et demandent une mise à jour. Définis une version minimale seulement quand une version plus récente est disponible sur l’App Store ou Google Play. Laisse un champ vide pour autoriser toutes les versions.",
+      "placeholder": "2026.1201.0",
+      "hint": "Version la plus récente compilée : {version}"
+    },
+    "confirm_save_app_versions": {
+      "title": "Enregistrer les versions minimales ?",
+      "description": "Les apps plus anciennes que la nouvelle version minimale cessent immédiatement de fonctionner jusqu’à leur mise à jour. Vérifie que cette version est disponible dans la boutique."
+    },
     "errors": {
       "load": "Impossible de charger les paramètres d’accès.",
-      "save": "Impossible d’enregistrer la modification."
+      "save": "Impossible d’enregistrer la modification.",
+      "min_version_malformed": "Entre une version comme 2026.1201.0 : le jour de sa compilation et la compilation de ce jour.",
+      "min_version_not_built": "Aucune app n’a encore cette version. La plus récente est {version}."
     }
   },
   "announcements": {

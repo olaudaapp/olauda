@@ -292,15 +292,22 @@ Native apps send `X-Client-Platform` (`ios` or `android`) and
 was built, `YYYY.MMDD.N` (the N-th build of that day): the Native Apps
 workflow runs `services/app/client/scripts/bump-version.mjs` for every build and
 commits the version to `package.json` and the iOS project, from which
-Android derives its version code. The API reads a version's age off its
-number and serves it for 30 days (`MAX_AGE_DAYS` in
-`services/app/server/src/common/app_version.rs`), and always serves the newest version
-it was built with, so a pause between releases cannot lock everyone out.
-`GET /app-config` names the oldest version served today. A request from an
-older version answers `426` with code `CLIENT_OUTDATED`, and the app shows
-that it needs an update. The web app sends neither header and is never
-refused. Since a version expires 30 days after it was built, a store release
-has to follow at least every three weeks.
+Android derives its version code.
+
+Superadmins set the oldest version each platform is served on the admin's
+access page (`min_ios_version` and `min_android_version` in
+`access_controls`), once a newer version is live in that platform's store.
+Without a minimum every version is served, so nothing is turned away by the
+calendar alone and a store review that takes longer than planned locks
+nobody out. A minimum names a day and can be no newer than the newest version
+the API was built with, and that newest version is always served, so a
+minimum cannot lock out every app there is. The API keeps the minimums in
+memory (`AppVersionGate` in `services/app/server/src/common/app_version.rs`),
+loads them at start and replaces them on every change; it runs as one
+instance. `GET /app-config` names the oldest version served on the asking
+platform, or `null`. A request from an older version answers `426` with code
+`CLIENT_OUTDATED`, and the app shows that it needs an update. The web app
+sends neither header and is never refused.
 
 ## Auth client
 

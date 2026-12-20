@@ -1,0 +1,69 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE access_controls\n               SET registration_paused = COALESCE($1, registration_paused),\n                   shutdown = COALESCE($2, shutdown),\n                   min_ios_version = CASE WHEN $3 THEN $4 ELSE min_ios_version END,\n                   min_android_version = CASE WHEN $5 THEN $6 ELSE min_android_version END\n               RETURNING registration_paused, shutdown, min_ios_version, min_android_version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "registration_paused",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "access_controls",
+            "name": "registration_paused"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "shutdown",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "access_controls",
+            "name": "shutdown"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "min_ios_version",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_controls",
+            "name": "min_ios_version"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "min_android_version",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "access_controls",
+            "name": "min_android_version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool",
+        "Bool",
+        "Bool",
+        "Text",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "9f673a63f0491328fe507c61a4a5a55bb459945436b56f3b00a8164fa1494028"
+}

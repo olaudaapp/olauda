@@ -72,6 +72,13 @@ async fn main() -> anyhow::Result<()> {
 
     let state = AppState::new(db, config)?;
 
+    // Before the first request, so no outdated app slips through while the
+    // minimums are still unknown.
+    let controls = access_control::service::load(&state.db)
+        .await
+        .context("Failed to load the access controls")?;
+    state.app_versions.set(controls.minimum_app_versions());
+
     // Requests arriving before the keys can verify nothing; the keys are
     // fetched again when a token names one the API does not know.
     state.auth_keys.refetch().await;

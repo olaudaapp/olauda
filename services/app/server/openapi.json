@@ -6362,7 +6362,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccessControls"
+                  "$ref": "#/components/schemas/AdminAccessControlsDto"
                 }
               }
             }
@@ -6400,7 +6400,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccessControls"
+                  "$ref": "#/components/schemas/AdminAccessControlsDto"
                 }
               }
             }
@@ -6919,22 +6919,6 @@
   },
   "components": {
     "schemas": {
-      "AccessControls": {
-        "type": "object",
-        "description": "The switches as stored and as superadmins manage them. Shutdown closes\nsign-ups without touching `registration_paused`, so ending it restores\nwhat sign-ups were set to.",
-        "required": [
-          "registrationPaused",
-          "shutdown"
-        ],
-        "properties": {
-          "registrationPaused": {
-            "type": "boolean"
-          },
-          "shutdown": {
-            "type": "boolean"
-          }
-        }
-      },
       "AccessStatusDto": {
         "type": "object",
         "description": "What the sign-in and sign-up pages need to know before anyone signs in.",
@@ -7053,6 +7037,46 @@
           "assetId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "AdminAccessControlsDto": {
+        "type": "object",
+        "description": "The access controls as superadmins manage them.",
+        "required": [
+          "registrationPaused",
+          "shutdown"
+        ],
+        "properties": {
+          "registrationPaused": {
+            "type": "boolean"
+          },
+          "shutdown": {
+            "type": "boolean"
+          },
+          "minIosVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The oldest iOS app version served; `null` serves every version.",
+            "example": "2026.1201.0"
+          },
+          "minAndroidVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The oldest Android app version served; `null` serves every version.",
+            "example": "2026.1201.0"
+          },
+          "newestAppVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The newest app version this API was built with: no minimum can be\nnewer.",
+            "example": "2026.1219.1"
           }
         }
       },
@@ -7318,14 +7342,14 @@
       },
       "AppConfigDto": {
         "type": "object",
-        "required": [
-          "minVersion"
-        ],
         "properties": {
           "minVersion": {
-            "type": "string",
-            "description": "The oldest version of the iOS and Android apps the API serves today;\na version stays served for 30 days after it was built.",
-            "example": "2026.924.0"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The oldest version of the asking platform's app (`X-Client-Platform`)\nthe API serves; `null` while every version is served, and always for\nthe web app.",
+            "example": "2026.1201.0"
           }
         }
       },
@@ -12710,7 +12734,7 @@
       },
       "UpdateAccessControlsDto": {
         "type": "object",
-        "description": "Each switch is changed only when sent, so two admins flipping different\nswitches at once never undo each other. Serialized as is for the audit log.",
+        "description": "Each setting is changed only when sent, so two admins changing different\nones at once never undo each other. Serialized as is for the audit log.",
         "properties": {
           "registrationPaused": {
             "type": [
@@ -12723,6 +12747,22 @@
               "boolean",
               "null"
             ]
+          },
+          "minIosVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY.MMDD.N`; `null` serves every iOS version again.",
+            "example": "2026.1201.0"
+          },
+          "minAndroidVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`YYYY.MMDD.N`; `null` serves every Android version again.",
+            "example": "2026.1201.0"
           }
         },
         "additionalProperties": false
