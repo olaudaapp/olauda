@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT c.id, c.name, c.redirect_uris, g.may_write,\n                      s.family_id AS \"family_id!\",\n                      s.connected_at AS \"connected_at!\",\n                      s.last_used_at AS \"last_used_at!\"\n               FROM agent_grants g\n               JOIN agent_clients c ON c.id = g.client_id\n               JOIN LATERAL (\n                   SELECT family_id, min(issued_at) AS connected_at,\n                          max(last_used_at) AS last_used_at\n                   FROM refresh_tokens\n                   WHERE user_id = g.user_id AND client_id = g.client_id\n                     AND revoked_at IS NULL AND expires_at > now()\n                   GROUP BY family_id\n                   ORDER BY max(last_used_at) DESC\n                   LIMIT 1\n               ) s ON true\n               WHERE g.user_id = $1\n               ORDER BY s.last_used_at DESC",
+  "query": "SELECT c.id, c.name, g.may_write,\n                      COALESCE(g.redirect_uri, c.redirect_uris[1]) AS redirect_uri,\n                      s.family_id AS \"family_id!\",\n                      s.connected_at AS \"connected_at!\",\n                      s.last_used_at AS \"last_used_at!\"\n               FROM agent_grants g\n               JOIN agent_clients c ON c.id = g.client_id\n               JOIN LATERAL (\n                   SELECT family_id, min(issued_at) AS connected_at,\n                          max(last_used_at) AS last_used_at\n                   FROM refresh_tokens\n                   WHERE user_id = g.user_id AND client_id = g.client_id\n                     AND revoked_at IS NULL AND expires_at > now()\n                   GROUP BY family_id\n                   ORDER BY max(last_used_at) DESC\n                   LIMIT 1\n               ) s ON true\n               WHERE g.user_id = $1\n               ORDER BY s.last_used_at DESC",
   "describe": {
     "columns": [
       {
@@ -27,17 +27,6 @@
       },
       {
         "ordinal": 2,
-        "name": "redirect_uris",
-        "type_info": "TextArray",
-        "origin": {
-          "Table": {
-            "table": "agent_clients",
-            "name": "redirect_uris"
-          }
-        }
-      },
-      {
-        "ordinal": 3,
         "name": "may_write",
         "type_info": "Bool",
         "origin": {
@@ -46,6 +35,12 @@
             "name": "may_write"
           }
         }
+      },
+      {
+        "ordinal": 3,
+        "name": "redirect_uri",
+        "type_info": "Text",
+        "origin": "Expression"
       },
       {
         "ordinal": 4,
@@ -80,11 +75,11 @@
       false,
       false,
       false,
-      false,
+      null,
       false,
       null,
       null
     ]
   },
-  "hash": "cd262bf4520fff812db1808655d300058a62b85fb94bb1dc0f74245aa233eb61"
+  "hash": "bd39c6be60f064317d2df7453188f93c77d56931d05ecde6ba2101c8e5356c08"
 }

@@ -194,6 +194,7 @@ pub async fn add_attachment(
             id,
             tc.user.user_id,
             tc.is_superadmin,
+            tc.ai_processing_allowed,
             dto.asset_id,
         )
         .await?;

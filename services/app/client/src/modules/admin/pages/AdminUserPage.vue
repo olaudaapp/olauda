@@ -3,6 +3,7 @@ import { computed, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ChevronLeft, ScrollText } from '@lucide/vue';
+import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useAdminUser } from '@/modules/admin/composables/useAdminUser';
 import { useAdminUserActions } from '@/modules/admin/composables/useAdminUserActions';
 import { useAdminFormat } from '@/modules/admin/composables/useAdminFormat';
@@ -16,6 +17,7 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const router = useRouter();
+const userStore = useUserStore();
 useBackButton(true);
 const { fmtDate, fmtDateTime } = useAdminFormat();
 const { user, memberships, state, reload, changingGroupId, changeRole } =
@@ -25,6 +27,11 @@ const { pendingAction, toggleBan, resetMfa, deleteUser } =
 
 const ownsGroup = computed(() =>
   memberships.value.some((m) => m.role === 'owner'),
+);
+
+// Superadmins turn their own two-factor authentication off in their settings.
+const canResetMfa = computed(
+  () => user.value?.mfaEnabled === true && user.value.id !== userStore.user?.id,
 );
 
 const status = computed(() => {
@@ -143,13 +150,13 @@ watchEffect(() => {
       <section class="flex flex-col gap-2">
         <p
           v-if="user.isSuperadmin"
-          :class="{ 'border-b border-ghost-border': user.mfaEnabled }"
+          :class="{ 'border-b border-ghost-border': canResetMfa }"
         >
           {{ t('admin.users.details.superadmin_hint') }}
         </p>
 
         <BaseButton
-          v-if="user.mfaEnabled"
+          v-if="canResetMfa"
           form
           variant="ghost"
           surface

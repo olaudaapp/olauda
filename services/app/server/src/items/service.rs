@@ -951,6 +951,7 @@ impl ItemsService {
         item_id: Uuid,
         user_id: Uuid,
         is_superadmin: bool,
+        ai_processing_allowed: bool,
         asset_id: Uuid,
     ) -> AppResult<AttachmentDto> {
         let mut tx = self.db.begin().await?;
@@ -1006,7 +1007,7 @@ impl ItemsService {
         tx.commit().await?;
         self.conversions.wake();
 
-        if category == ItemCategory::Assignment {
+        if category == ItemCategory::Assignment && ai_processing_allowed {
             self.solvability.request(tenant_id, item_id);
         }
 

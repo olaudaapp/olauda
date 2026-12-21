@@ -941,6 +941,14 @@ impl SuperAdminService {
         admin_id: Uuid,
         client: &ClientInfo,
     ) -> AppResult<()> {
+        // Turning it off in the settings asks to confirm who the user is
+        // first. A taken-over session must not get around that here.
+        if target_id == admin_id {
+            return Err(AppError::bad_request(
+                "Admins cannot reset their own two-factor authentication.",
+            ));
+        }
+
         let mut tx = self.db.begin().await?;
 
         // The authorization server tells the user by email.
@@ -1105,4 +1113,24 @@ pub fn superadmin_caller(admin_id: Uuid) -> Caller {
 /// ended session's event stream closes with the notice.
 const fn security_changed(user_id: Uuid) -> Notice {
     Notice::account(user_id, AccountTopic::Security)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn admins_cannot_reset_their_own_second_factor() {
+        let admin = Uuid::new_v4();
+        let client = ClientInfo {
+            ip: None,
+            user_agent: None,
+        };
+
+        let refused = SuperAdminService::from_state(&AppState::for_tests())
+            .reset_user_mfa(admin, admin, &client)
+            .await;
+
+        assert!(matches!(refused, Err(AppError::BadRequest(_))));
+    }
 }

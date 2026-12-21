@@ -207,6 +207,8 @@ impl Worker {
     /// Links the PDF to its document and tells the document's group, whose
     /// clients then reload the task to show it. A document removed from its
     /// task in the meantime takes the PDF along when the sweep deletes it.
+    /// Returns the assignment to check for solvability, if the member who
+    /// attached the document still allows Gemini to process it.
     async fn link(&self, document: Uuid, rendition: Uuid) -> sqlx::Result<Option<(Uuid, Uuid)>> {
         let mut tx = self.db.begin().await?;
 
@@ -227,7 +229,9 @@ impl Worker {
             r#"SELECT i.tenant_id, i.id AS item_id
                FROM item_attachments at
                JOIN items i ON i.id = at.item_id
+               JOIN users u ON u.id = at.created_by
                WHERE at.asset_id = $1 AND i.category = 'assignment'
+                 AND (u.preferences->>'aiProcessing')::boolean
                LIMIT 1"#,
             document
         )

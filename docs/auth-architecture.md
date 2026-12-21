@@ -223,7 +223,7 @@ prescribes, so an assistant needs nothing but that address:
    its codes go to, which it cannot make up, and the account. Reading is what
    connecting means; changes are a box the user ticks, offered only when the
    assistant asked for them. Declining answers `access_denied`.
-4. The consent is stored (`agent_grants`: user, client, `may_write`), and the
+4. The consent is stored (`agent_grants`: user, client, redirect URI, `may_write`), and the
    code is issued. The code is not tied to the browser's AS session, so
    disconnecting an assistant never signs the browser out.
 5. At `/token` the assistant gets a refresh token and an access token whose

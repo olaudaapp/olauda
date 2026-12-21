@@ -85,7 +85,7 @@ async fn main() -> anyhow::Result<()> {
 
     let app = Router::new()
         .merge(api.with_state(state))
-        .layer(TraceLayer::new_for_http())
+        .layer(TraceLayer::new_for_http().make_span_with(request_span))
         .layer(SetRequestIdLayer::x_request_id(MakeRequestUuid));
 
     let addr = std::net::SocketAddr::from(([0, 0, 0, 0], port));
@@ -111,6 +111,23 @@ async fn main() -> anyhow::Result<()> {
     auth::security_notice::finish_pending(NOTICE_SHUTDOWN_GRACE).await;
 
     Ok(())
+}
+
+/// Names a request by its route rather than its address: the query carries
+/// authorization codes and one-time links, and no log may hold one.
+/// `Router::layer` runs the layer per route, so the matched route is known
+/// here.
+fn request_span(request: &axum::extract::Request) -> tracing::Span {
+    let route = request
+        .extensions()
+        .get::<axum::extract::MatchedPath>()
+        .map(axum::extract::MatchedPath::as_str);
+    tracing::debug_span!(
+        "request",
+        method = %request.method(),
+        route,
+        version = ?request.version(),
+    )
 }
 
 /// Every deploy replaces the container with SIGTERM. Requests in flight must

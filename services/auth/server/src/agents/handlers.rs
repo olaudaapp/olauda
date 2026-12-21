@@ -181,6 +181,7 @@ pub async fn decide_consent(
         .grant(
             consent.session.user_id,
             &consent.agent,
+            &consent.request.redirect_uri,
             may_write,
             &client_info,
         )

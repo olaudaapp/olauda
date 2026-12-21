@@ -7,7 +7,9 @@ use crate::{
     account_actions, agents, auth,
     common::{origin_check::require_own_origin, rate_limit},
     error::ErrorBody,
-    health, internal, mfa, network_blocks, oauth, oidc, passkeys,
+    health, internal, mfa, network_blocks, oauth,
+    oidc::{self, error::no_store},
+    passkeys,
     state::AppState,
 };
 use axum::{
@@ -72,6 +74,14 @@ pub fn router(state: &AppState) -> (Router<AppState>, openapi::OpenApi) {
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             network_blocks::blocklist::reject_blocked_networks,
+        ))
+        // Among them are authenticator secrets, recovery codes and links that
+        // carry a code.
+        .route_layer(middleware::map_response(
+            async |mut response: axum::response::Response| {
+                no_store(&mut response);
+                response
+            },
         ));
 
     // Reached by the API only: every route takes a service token.
@@ -171,7 +181,9 @@ fn operations_mut(item: &mut PathItem) -> impl Iterator<Item = &mut Operation> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::{body::Body, extract::Request};
     use std::{collections::HashSet, path::Path};
+    use tower::ServiceExt;
 
     /// The committed description the client is generated from. Run
     /// `UPDATE_OPENAPI=1 cargo test` after changing the API to rewrite it.
@@ -191,6 +203,23 @@ mod tests {
             committed == generated,
             "openapi.json is outdated; run `UPDATE_OPENAPI=1 cargo test` and regenerate the client"
         );
+    }
+
+    /// Its answers carry authenticator secrets, recovery codes and links with
+    /// a code in them.
+    #[tokio::test]
+    async fn no_answer_to_the_auth_client_may_be_cached() {
+        let state = AppState::for_tests();
+        let (routes, _) = router(&state);
+        let request = Request::get("/auth/account-action")
+            .header("x-forwarded-for", "192.0.2.1")
+            .body(Body::empty())
+            .unwrap();
+
+        let response = routes.with_state(state).oneshot(request).await.unwrap();
+
+        assert_ne!(response.status(), StatusCode::NOT_FOUND);
+        assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
     }
 
     #[tokio::test]

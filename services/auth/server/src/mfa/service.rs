@@ -15,6 +15,7 @@ use crate::{
         jwt::now_secs,
     },
     error::{AppError, AppResult, AuthFailure},
+    oidc::browser_session,
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
@@ -168,8 +169,7 @@ impl MfaService {
             .record(&mut *tx)
             .await?;
 
-        self.tokens
-            .revoke_all_for_user(&mut tx, user_id, MFA_CHANGE, Some(session_id))
+        self.end_other_sessions(&mut tx, user_id, session_id)
             .await?;
         // Only once the other sessions are revoked, so their open streams
         // recheck them and end instead of seeing them still active.
@@ -253,8 +253,7 @@ impl MfaService {
             .record(&mut *tx)
             .await?;
 
-        self.tokens
-            .revoke_all_for_user(&mut tx, user_id, MFA_CHANGE, Some(session_id))
+        self.end_other_sessions(&mut tx, user_id, session_id)
             .await?;
         // Only once the other sessions are revoked, so their open streams
         // recheck them and end instead of seeing them still active.
@@ -268,6 +267,21 @@ impl MfaService {
         );
 
         Ok(())
+    }
+
+    /// Only the session that changed the second factor stays. A browser signed
+    /// in here goes too, even one without a session of its own: it would
+    /// otherwise start new ones without ever being asked for the new factor.
+    async fn end_other_sessions(
+        &self,
+        conn: &mut PgConnection,
+        user_id: Uuid,
+        session_id: Uuid,
+    ) -> AppResult<()> {
+        self.tokens
+            .revoke_all_for_user(conn, user_id, MFA_CHANGE, Some(session_id))
+            .await?;
+        browser_session::end_all_for_user(&mut *conn, user_id).await
     }
 }
 

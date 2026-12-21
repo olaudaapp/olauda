@@ -107,18 +107,21 @@ impl AgentService {
         &self,
         user_id: Uuid,
         client: &AgentClient,
+        redirect_uri: &str,
         may_write: bool,
         client_info: &ClientInfo,
     ) -> AppResult<()> {
         let mut tx = self.db().begin().await?;
         sqlx::query!(
-            r#"INSERT INTO agent_grants (user_id, client_id, may_write)
-               VALUES ($1, $2, $3)
+            r#"INSERT INTO agent_grants (user_id, client_id, may_write, redirect_uri)
+               VALUES ($1, $2, $3, $4)
                ON CONFLICT (user_id, client_id)
-               DO UPDATE SET may_write = EXCLUDED.may_write, granted_at = now()"#,
+               DO UPDATE SET may_write = EXCLUDED.may_write,
+                             redirect_uri = EXCLUDED.redirect_uri, granted_at = now()"#,
             user_id,
             client.id,
             may_write,
+            redirect_uri,
         )
         .execute(&mut *tx)
         .await?;
@@ -157,7 +160,8 @@ impl AgentService {
     /// The assistants with a live session, most recently used first.
     pub async fn list_connected(&self, user_id: Uuid) -> AppResult<ConnectedAgentListDto> {
         let rows = sqlx::query!(
-            r#"SELECT c.id, c.name, c.redirect_uris, g.may_write,
+            r#"SELECT c.id, c.name, g.may_write,
+                      COALESCE(g.redirect_uri, c.redirect_uris[1]) AS redirect_uri,
                       s.family_id AS "family_id!",
                       s.connected_at AS "connected_at!",
                       s.last_used_at AS "last_used_at!"
@@ -184,9 +188,9 @@ impl AgentService {
             .into_iter()
             .map(|row| ConnectedAgentDto {
                 redirect_host: row
-                    .redirect_uris
-                    .first()
-                    .map(|uri| display_host(uri))
+                    .redirect_uri
+                    .as_deref()
+                    .map(display_host)
                     .unwrap_or_default(),
                 client_id: row.id,
                 name: row.name,
