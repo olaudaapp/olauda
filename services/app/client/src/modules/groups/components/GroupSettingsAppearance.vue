@@ -2,7 +2,7 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGeneralSettings';
-import { Pencil } from '@lucide/vue';
+import { Check, Pencil, X } from '@lucide/vue';
 import type { GroupAvatarUpload } from '@/api/files';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -137,31 +137,30 @@ async function deleteAvatar() {
         />
       </div>
 
-      <div class="flex-1 min-w-0 flex flex-col">
-        <div
-          class="flex items-center gap-2 min-h-10 max-md:grid max-md:grid-cols-[repeat(2,minmax(0,auto))]"
-          :class="{ 'max-md:justify-start': !editingGroupName }"
-        >
-          <h2
-            class="relative max-w-full justify-self-start"
-            :class="
-              editingGroupName
-                ? 'min-w-48 max-md:col-span-2 max-md:w-full'
-                : 'min-w-0'
-            "
-          >
+      <!-- The input covers the title where it stands and the actions get a
+           column of their own, so editing moves nothing vertically and never
+           pushes the actions after they appear. -->
+      <div
+        class="@container relative flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2"
+      >
+        <!-- Positioned, unlike the heading inside it, so the input and its
+             underline span the whole field while inheriting the heading's type. -->
+        <div class="relative flex h-10 min-w-0 items-center gap-2">
+          <h2 class="group/name min-w-0 leading-10">
             <span
               class="block overflow-hidden text-ellipsis whitespace-pre"
               :class="{ invisible: editingGroupName }"
               :aria-hidden="editingGroupName"
               >{{ groupNameText }}</span
             >
+            <!-- Takes the heading's typeface over the one style.css gives
+                 every input, or the title's glyphs change as editing starts. -->
             <input
               v-if="editingGroupName"
               id="group-name"
               ref="groupNameInputRef"
               v-model="newGroupName"
-              class="peer absolute inset-0 w-full p-0 bg-transparent border-0 outline-none placeholder:text-on-ghost-subtle"
+              class="absolute inset-0 size-full p-0 bg-transparent border-0 outline-none [font-family:inherit]! placeholder:text-on-ghost-subtle"
               autocomplete="off"
               :maxlength="GROUP_NAME_MAX_LENGTH"
               :placeholder="t('groups.fields.name.placeholder')"
@@ -169,22 +168,30 @@ async function deleteAvatar() {
               @keydown.enter.prevent="saveGroupName"
               @keydown.esc.stop="cancelEditGroupName"
             />
-            <Transition enter-from-class="scale-x-0" leave-to-class="scale-x-0">
+            <Transition
+              enter-active-class="transition-[scale] duration-(--duration-inline-edit) ease-(--ease-settle)"
+              enter-from-class="scale-x-0"
+              leave-active-class="transition-[opacity] duration-(--duration-focus) ease-(--ease-focus)"
+              leave-to-class="opacity-0"
+            >
               <span
                 v-if="editingGroupName"
-                class="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full origin-left bg-ghost-border peer-focus:bg-focus transition-[scale,background-color] duration-(--duration-focus) ease-(--ease-settle)"
+                class="absolute inset-x-0 bottom-0 h-0.5 origin-left"
                 aria-hidden="true"
-              />
+              >
+                <span
+                  class="block size-full rounded-full bg-ghost-border transition-colors duration-(--duration-focus) ease-(--ease-focus) group-focus-within/name:bg-focus"
+                />
+              </span>
             </Transition>
           </h2>
 
           <Transition
             v-if="canEditSettings"
-            mode="out-in"
-            enter-active-class="transition-[opacity,scale] duration-(--duration-focus) ease-(--ease-settle)"
-            enter-from-class="opacity-0 scale-90"
-            leave-active-class="transition-[opacity,scale] duration-(--duration-hover) ease-(--ease-focus)"
-            leave-to-class="opacity-0 scale-90"
+            enter-active-class="transition-[opacity,scale,filter] duration-(--duration-inline-edit) ease-(--ease-spring)"
+            enter-from-class="opacity-0 scale-75 blur-xs"
+            leave-active-class="pointer-events-none transition-[opacity,scale,filter] duration-(--duration-focus) ease-(--ease-focus)"
+            leave-to-class="opacity-0 scale-75 blur-xs"
           >
             <BaseTooltip
               v-if="!editingGroupName"
@@ -197,29 +204,59 @@ async function deleteAvatar() {
                 @click="startEditGroupName"
               />
             </BaseTooltip>
-
-            <BaseRow
-              v-else
-              justify="end"
-              class="shrink-0 flex-nowrap max-md:col-span-2"
-            >
-              <BaseButton variant="ghost" @click="cancelEditGroupName">{{
-                t('common.actions.cancel')
-              }}</BaseButton>
-              <BaseButton
-                :disabled="!canSaveGroupName"
-                variant="action"
-                @click="saveGroupName"
-              >
-                {{
-                  savingGroupName
-                    ? t('common.states.saving')
-                    : t('common.actions.save')
-                }}
-              </BaseButton>
-            </BaseRow>
           </Transition>
         </div>
+
+        <!-- Leaving, the actions give their column back at once and fade out
+             where they stood, so the title's room never changes twice. -->
+        <Transition
+          v-if="canEditSettings"
+          enter-active-class="transition-[opacity,scale,filter] duration-(--duration-inline-edit) ease-(--ease-spring)"
+          enter-from-class="opacity-0 scale-90 blur-xs"
+          leave-active-class="pointer-events-none absolute inset-y-0 right-0 transition-[opacity,scale,filter] duration-(--duration-focus) ease-(--ease-focus)"
+          leave-to-class="opacity-0 scale-90 blur-xs"
+        >
+          <div
+            v-if="editingGroupName"
+            class="col-start-2 row-start-1 flex origin-right items-center gap-2"
+          >
+            <!-- Labels only where the field keeps a useful width beside them. -->
+            <BaseButton
+              class="@sm:hidden"
+              variant="ghost"
+              :icon="X"
+              :aria-label="t('common.actions.cancel')"
+              @click="cancelEditGroupName"
+            />
+            <BaseButton
+              class="@max-sm:hidden"
+              variant="ghost"
+              @click="cancelEditGroupName"
+              >{{ t('common.actions.cancel') }}</BaseButton
+            >
+            <BaseButton
+              class="@sm:hidden"
+              variant="action"
+              :icon="Check"
+              :loading="savingGroupName"
+              :disabled="!canSaveGroupName"
+              :aria-label="t('common.actions.save')"
+              @click="saveGroupName"
+            />
+            <BaseButton
+              class="@max-sm:hidden"
+              variant="action"
+              :disabled="!canSaveGroupName"
+              @click="saveGroupName"
+            >
+              {{
+                savingGroupName
+                  ? t('common.states.saving')
+                  : t('common.actions.save')
+              }}
+            </BaseButton>
+          </div>
+        </Transition>
       </div>
     </div>
   </div>

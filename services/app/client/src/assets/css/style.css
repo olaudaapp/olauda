@@ -121,6 +121,10 @@
   --duration-focus: 200ms;
   --ease-focus: ease;
 
+  /* A title turning into its own text field: the underline drawing in and
+     the actions arriving. Leaving takes --duration-focus. */
+  --duration-inline-edit: 400ms;
+
   --duration-sidebar-expand: 400ms;
   --ease-sidebar-expand: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-sidebar-collapse: 150ms;
