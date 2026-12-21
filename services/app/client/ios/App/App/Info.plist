@@ -32,6 +32,20 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<!-- Only for the share extension to bring the app up after it saved the
+	     shared files (Share/ShareViewController.swift); the web app ignores
+	     the link itself (src/shell/utils/appLinks.ts). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Olauda uses the camera for photos in tasks, notes, the schedule, and a group’s picture.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

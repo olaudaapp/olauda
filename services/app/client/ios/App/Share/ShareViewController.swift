@@ -34,7 +34,7 @@ final class ShareViewController: UIViewController {
                 }
                 // The app can only see complete selections, even if it resumes during a copy.
                 try FileManager.default.moveItem(at: staging, to: staging.appendingPathExtension("ready"))
-                finish("share.ready")
+                openOlauda()
             } catch {
                 try? FileManager.default.removeItem(at: staging)
                 finish("share.unreadable")
@@ -73,6 +73,36 @@ final class ShareViewController: UIViewController {
                 }
             }
         }
+    }
+
+    /// Brings up Olauda, which picks the files up as it becomes active
+    /// (AppActionsPlugin.receiveShares) and asks where they go. The app's own
+    /// URL scheme is its bundle id (App/Info.plist), the extension's without
+    /// `.Share`. Share extensions have no API to open their app, so this goes
+    /// through the responder chain to the UIApplication; should that ever stop
+    /// working, the user is told to open Olauda instead.
+    private func openOlauda() {
+        guard let id = Bundle.main.bundleIdentifier,
+              let url = URL(string: "\(id.components(separatedBy: ".").dropLast().joined(separator: ".")):///share")
+        else {
+            finish("share.ready")
+            return
+        }
+        var responder: UIResponder? = self
+        while let current = responder {
+            if let application = current as? UIApplication {
+                application.open(url, options: [:]) { [weak self] opened in
+                    if opened {
+                        self?.extensionContext?.completeRequest(returningItems: nil)
+                    } else {
+                        self?.finish("share.ready")
+                    }
+                }
+                return
+            }
+            responder = current.next
+        }
+        finish("share.ready")
     }
 
     private func finish(_ key: String) {
