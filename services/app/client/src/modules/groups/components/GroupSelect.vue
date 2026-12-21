@@ -7,6 +7,8 @@ import type { PermissionKey } from '@/modules/groups/types';
 const props = defineProps<{
   /** Groups lacking this permission are listed but cannot be picked. */
   permission?: PermissionKey | PermissionKey[];
+  /** Spans its row, for a form rather than a title bar. */
+  full?: boolean;
 }>();
 
 const groupId = defineModel<string>({ required: true });
@@ -38,7 +40,9 @@ const avatarByGroupId = computed(
     :form="false"
     :title="t('groups.group')"
     class="min-w-0"
-    classes="w-48! max-w-full pl-2! min-h-0! -my-0.5"
+    :classes="
+      full ? 'w-full! pl-2!' : 'w-48! max-w-full pl-2! min-h-0! -my-0.5'
+    "
   >
     <template #icon="{ option, size }">
       <BaseAvatar

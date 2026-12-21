@@ -75,6 +75,7 @@ function choose(kind: FileDraftKind) {
           v-if="userGroups.length > 1"
           v-model="groupId"
           :permission="['create_items', 'create_notes']"
+          full
         />
         <div class="flex flex-col gap-2">
           <BaseButton
