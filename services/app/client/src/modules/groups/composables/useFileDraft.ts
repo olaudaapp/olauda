@@ -1,4 +1,4 @@
-import { ref, watch, type Ref, type WatchHandle } from 'vue';
+import { watch, type Ref, type WatchHandle } from 'vue';
 import type { FileDraftDto, FileDraftKind } from '@/api/schema';
 import { schoolDayOf } from '@/modules/tasks/utils/dueDate';
 import { useGroups } from './useGroups';
@@ -20,12 +20,12 @@ export function useFileDraft<T extends DraftFields>(
   ) => void,
 ) {
   const { timeZoneOf } = useGroups();
-  const firstBatch = ref(!editing);
+  let firstBatch = !editing;
   const changed = new Set<keyof T>();
   const tracking: WatchHandle[] = [];
 
   function begin() {
-    if (!firstBatch.value || fields.title.value.trim()) return;
+    if (!firstBatch || fields.title.value.trim()) return;
     const id = groupId.value;
     const requested = kind();
     changed.clear();
@@ -69,8 +69,8 @@ export function useFileDraft<T extends DraftFields>(
   function finish(added: number) {
     for (const stop of tracking) stop();
     tracking.length = 0;
-    if (added) firstBatch.value = false;
+    if (added) firstBatch = false;
   }
 
-  return { begin, finish, firstBatch };
+  return { begin, finish };
 }

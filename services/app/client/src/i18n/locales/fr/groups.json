@@ -317,7 +317,6 @@
   },
   "upload": {
     "title": "Que veux-tu créer ?",
-    "hint": "Ajoute d’abord des fichiers pour remplir automatiquement les champs vides.",
     "reading": "Lecture des fichiers"
   },
   "actions": {

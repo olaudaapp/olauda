@@ -196,6 +196,7 @@
     "create": "Nueva tarea",
     "add_remark": "Agregar observación",
     "add_files": "Agregar archivos",
+    "scan_documents": "Escanear documentos",
     "pin": "Fijar",
     "unpin": "Desfijar",
     "archive": "Archivar",

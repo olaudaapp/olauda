@@ -1,3 +1,5 @@
+import { clientPlatform } from '@/api/platform';
+
 const OFFICE_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -24,19 +26,26 @@ export function isAcceptedFile(file: File): boolean {
 }
 
 /** Opens the system's file picker; resolves to nothing when it is cancelled. */
-export function chooseFiles(source?: 'camera'): Promise<File[]> {
+export function chooseFiles(): Promise<File[]> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
-    if (source === 'camera') {
-      input.accept = 'image/*';
-      input.capture = 'environment';
-    } else {
-      input.accept = ACCEPTED_FILE_TYPES;
-      input.multiple = true;
-    }
+    input.accept = ACCEPTED_FILE_TYPES;
+    input.multiple = true;
     input.oncancel = () => resolve([]);
     input.onchange = () => resolve(Array.from(input.files ?? []));
     input.click();
   });
+}
+
+/**
+ * Scanning pages of a worksheet takes VisionKit's document camera, which only
+ * the iOS app has. The system's file picker already offers taking a photo.
+ */
+export const canScanDocuments = clientPlatform === 'ios';
+
+/** Opens the document camera; resolves to the scanned pages as one PDF. */
+export async function scanDocuments(): Promise<File[]> {
+  const { scanNativeDocuments } = await import('@/shell/utils/nativeActions');
+  return scanNativeDocuments();
 }

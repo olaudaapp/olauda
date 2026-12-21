@@ -1,0 +1,97 @@
+import UIKit
+import VisionKit
+
+/// VisionKit's document camera, for pages of a worksheet or a handout: the
+/// system finds each page, straightens and cleans it up. The pages of one scan
+/// become one PDF, written into a folder of its own in the temporary directory,
+/// which the web view reads it from; the next scan clears the last one's.
+final class DocumentScanner: NSObject {
+    static var isSupported: Bool { VNDocumentCameraViewController.isSupported }
+
+    /// A4's width in points: pages keep their shape, at a size PDF viewers
+    /// open at a readable zoom.
+    private static let pageWidth: CGFloat = 595
+    private static let root = FileManager.default.temporaryDirectory
+        .appendingPathComponent("scanned", isDirectory: true)
+
+    private let presenter: UIViewController
+    private let completion: (FilePicker.Picked?) -> Void
+    private var finished = false
+
+    init(presenter: UIViewController, completion: @escaping (FilePicker.Picked?) -> Void) {
+        self.presenter = presenter
+        self.completion = completion
+    }
+
+    func start() {
+        try? FileManager.default.removeItem(at: Self.root)
+        let camera = VNDocumentCameraViewController()
+        camera.delegate = self
+        var top = presenter
+        while let presented = top.presentedViewController { top = presented }
+        top.present(camera, animated: true)
+    }
+
+    private func finish(_ file: FilePicker.Picked?) {
+        guard !finished else { return }
+        finished = true
+        completion(file)
+    }
+
+    private static func writePDF(of scan: VNDocumentCameraScan) -> FilePicker.Picked? {
+        guard scan.pageCount > 0 else { return nil }
+        let name = NSLocalizedString("Scan", comment: "File name of scanned pages") + ".pdf"
+        let folder = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let target = folder.appendingPathComponent(name)
+        let renderer = UIGraphicsPDFRenderer(bounds: .zero)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try renderer.writePDF(to: target) { context in
+                for index in 0..<scan.pageCount {
+                    // Drawn from JPEG data, the PDF embeds the JPEG as it is
+                    // rather than the page's uncompressed pixels.
+                    guard let data = scan.imageOfPage(at: index).jpegData(compressionQuality: 0.8),
+                          let page = UIImage(data: data)
+                    else { continue }
+                    let bounds = CGRect(
+                        x: 0,
+                        y: 0,
+                        width: pageWidth,
+                        height: pageWidth * page.size.height / page.size.width
+                    )
+                    context.beginPage(withBounds: bounds, pageInfo: [:])
+                    page.draw(in: bounds)
+                }
+            }
+        } catch {
+            return nil
+        }
+        return FilePicker.Picked(url: target, name: name, mimeType: "application/pdf")
+    }
+}
+
+extension DocumentScanner: VNDocumentCameraViewControllerDelegate {
+    func documentCameraViewController(
+        _ controller: VNDocumentCameraViewController,
+        didFinishWith scan: VNDocumentCameraScan
+    ) {
+        controller.dismiss(animated: true)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let file = Self.writePDF(of: scan)
+            DispatchQueue.main.async { self.finish(file) }
+        }
+    }
+
+    func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
+        controller.dismiss(animated: true)
+        finish(nil)
+    }
+
+    func documentCameraViewController(
+        _ controller: VNDocumentCameraViewController,
+        didFailWithError error: Error
+    ) {
+        controller.dismiss(animated: true)
+        finish(nil)
+    }
+}

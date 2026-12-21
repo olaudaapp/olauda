@@ -40,6 +40,9 @@
 /* Picking files to upload: picks nothing */
 "Cancel" = "Cancel";
 
+/* File name of scanned pages (DocumentScanner.swift) */
+"Scan" = "Scan";
+
 "share.ready" = "Open Olauda to choose where to add your files.";
 
 "share.unreadable" = "Couldn’t read the files.";

@@ -26,6 +26,8 @@ interface PickedFile {
 interface AppActionsPlugin {
   /** The system's file pickers, which need no selection in the page first. */
   pickFiles(): Promise<{ files: PickedFile[] }>;
+  /** VisionKit's document camera (iOS): the scanned pages as one PDF. */
+  scanDocuments(): Promise<{ files: PickedFile[] }>;
   addListener(
     event: 'action',
     listener: (action: { kind: string }) => void,
@@ -69,6 +71,12 @@ export const isNativeAction = (kind: string): kind is NativeAction =>
  */
 export async function pickNativeFiles(): Promise<File[]> {
   const { files } = await appActions.pickFiles();
+  return files.length ? readNativeFiles(files) : [];
+}
+
+/** Lets the user scan pages with the system's document camera (iOS). */
+export async function scanNativeDocuments(): Promise<File[]> {
+  const { files } = await appActions.scanDocuments();
   return files.length ? readNativeFiles(files) : [];
 }
 

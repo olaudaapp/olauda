@@ -47,11 +47,11 @@ const {
   selectedSubjectHasCourses,
   formFiles,
   filesUploading,
-  firstBatch,
   fileUploadError,
   canAttachFiles,
   canRemoveFile,
   pickFiles,
+  scanFiles,
   removeFile,
   isDragging,
   dropHandlers,
@@ -105,13 +105,13 @@ const {
 
       <TaskFormFiles
         :editing="!!initial"
-        :suggest="firstBatch && !title.trim()"
         :form-files="formFiles"
         :files-uploading="filesUploading"
         :file-upload-error="fileUploadError"
         :can-attach-files="canAttachFiles"
         :can-remove-file="canRemoveFile"
         @pick="pickFiles"
+        @scan="scanFiles"
         @remove="removeFile"
       />
 

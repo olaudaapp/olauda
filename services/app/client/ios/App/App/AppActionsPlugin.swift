@@ -20,13 +20,15 @@ enum AppAction: String {
 /// that arrives before the web app listens, such as the one that launched the
 /// app, waits for it. `pickFiles` shows the system's pickers for files the user
 /// hands over without having selected anything in the page, which the web
-/// view's own picker requires.
+/// view's own picker requires. `scanDocuments` opens VisionKit's document
+/// camera (DocumentScanner.swift).
 @objc(AppActionsPlugin)
 public class AppActionsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "AppActionsPlugin"
     public let jsName = "AppActions"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "pickFiles", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pickFiles", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scanDocuments", returnType: CAPPluginReturnPromise)
     ]
 
     private static weak var current: AppActionsPlugin?
@@ -34,6 +36,7 @@ public class AppActionsPlugin: CAPPlugin, CAPBridgedPlugin {
     private static var waiting: [(event: String, data: [String: Any])] = []
 
     private var picker: FilePicker?
+    private var scanner: DocumentScanner?
 
     override public func load() {
         Self.current = self
@@ -115,6 +118,22 @@ public class AppActionsPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             self.picker = picker
             picker.start()
+        }
+    }
+
+    @objc func scanDocuments(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard DocumentScanner.isSupported, let presenter = self.bridge?.viewController else {
+                call.resolve(["files": []])
+                return
+            }
+            let scanner = DocumentScanner(presenter: presenter) { [weak self] file in
+                self?.scanner = nil
+                let files = file.map { [["path": $0.url.absoluteString, "name": $0.name, "type": $0.mimeType]] }
+                call.resolve(["files": files ?? []])
+            }
+            self.scanner = scanner
+            scanner.start()
         }
     }
 }

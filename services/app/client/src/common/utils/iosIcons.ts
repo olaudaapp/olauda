@@ -128,6 +128,7 @@ export const Redo2 = symbol('arrow.uturn.forward');
 export const RotateCcw = symbol('arrow.counterclockwise');
 export const RotateCw = symbol('arrow.clockwise');
 export const ScanFace = symbol('faceid');
+export const ScanText = symbol('document.viewfinder');
 export const ScrollText = withTabVariant('scroll', 'scroll.fill');
 export const Search = symbol('magnifyingglass');
 export const Server = withTabVariant('server.rack', 'externaldrive.fill');

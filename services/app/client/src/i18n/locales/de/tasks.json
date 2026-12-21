@@ -196,6 +196,7 @@
     "create": "Neue Aufgabe",
     "add_remark": "Anmerkung hinzufügen",
     "add_files": "Dateien hinzufügen",
+    "scan_documents": "Dokumente scannen",
     "pin": "Anheften",
     "unpin": "Loslösen",
     "archive": "Archivieren",

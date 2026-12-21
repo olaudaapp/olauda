@@ -317,7 +317,6 @@
   },
   "upload": {
     "title": "Ne oluşturmak istiyorsun?",
-    "hint": "Eksik bilgileri otomatik doldurmak için önce dosya ekle.",
     "reading": "Dosyalar okunuyor"
   },
   "actions": {

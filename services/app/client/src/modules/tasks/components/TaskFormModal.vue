@@ -37,10 +37,10 @@ const {
   toggleType,
   formFiles,
   filesUploading,
-  firstBatch,
   fileUploadError,
   fileQuotaError,
   pickFiles,
+  scanFiles,
   removeFile,
   isDragging,
   dropHandlers,
@@ -166,13 +166,13 @@ const lengthValue = computed({
 
       <TaskFormFiles
         :editing="!!initial"
-        :suggest="firstBatch && !title.trim()"
         :form-files="formFiles"
         :files-uploading="filesUploading"
         :file-upload-error="fileQuotaError || fileUploadError"
         :can-attach-files="canAttachFiles"
         :can-remove-file="canRemoveFile"
         @pick="pickFiles"
+        @scan="scanFiles"
         @remove="removeFile"
       />
 

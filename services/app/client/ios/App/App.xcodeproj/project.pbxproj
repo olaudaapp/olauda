@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A1D5E30012FF0000100A0C001 /* AppActionsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30022FF0000100A0C001 /* AppActionsPlugin.swift */; };
 		A1D5E30032FF0000100A0C001 /* FilePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30042FF0000100A0C001 /* FilePicker.swift */; };
+		A1D5E30172FF0000100A0C001 /* DocumentScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30182FF0000100A0C001 /* DocumentScanner.swift */; };
 		A1D5E30052FF0000100A0C001 /* SpotlightPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */; };
 		A1D5E31052FF0000100A0C001 /* SheetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E31062FF0000100A0C001 /* SheetPlugin.swift */; };
 		A1D5E30072FF0000100A0C001 /* AppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30082FF0000100A0C001 /* AppIntents.swift */; };
@@ -84,6 +85,7 @@
 /* Begin PBXFileReference section */
 		A1D5E30022FF0000100A0C001 /* AppActionsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppActionsPlugin.swift; sourceTree = "<group>"; };
 		A1D5E30042FF0000100A0C001 /* FilePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePicker.swift; sourceTree = "<group>"; };
+		A1D5E30182FF0000100A0C001 /* DocumentScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentScanner.swift; sourceTree = "<group>"; };
 		A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotlightPlugin.swift; sourceTree = "<group>"; };
 		A1D5E31062FF0000100A0C001 /* SheetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetPlugin.swift; sourceTree = "<group>"; };
 		A1D5E30082FF0000100A0C001 /* AppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntents.swift; sourceTree = "<group>"; };
@@ -210,6 +212,7 @@
 				AA42F6000000000000000001 /* EncryptedPushPlugin.swift */,
 				A1D5E30022FF0000100A0C001 /* AppActionsPlugin.swift */,
 				A1D5E30042FF0000100A0C001 /* FilePicker.swift */,
+				A1D5E30182FF0000100A0C001 /* DocumentScanner.swift */,
 				A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */,
 				A1D5E31062FF0000100A0C001 /* SheetPlugin.swift */,
 				A1D5E30082FF0000100A0C001 /* AppIntents.swift */,
@@ -381,6 +384,7 @@
 				AA42F6000000000000000010 /* EncryptedPushPlugin.swift in Sources */,
 				A1D5E30012FF0000100A0C001 /* AppActionsPlugin.swift in Sources */,
 				A1D5E30032FF0000100A0C001 /* FilePicker.swift in Sources */,
+				A1D5E30172FF0000100A0C001 /* DocumentScanner.swift in Sources */,
 				A1D5E30052FF0000100A0C001 /* SpotlightPlugin.swift in Sources */,
 				A1D5E31052FF0000100A0C001 /* SheetPlugin.swift in Sources */,
 				A1D5E30072FF0000100A0C001 /* AppIntents.swift in Sources */,

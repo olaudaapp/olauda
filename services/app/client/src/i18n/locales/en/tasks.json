@@ -196,6 +196,7 @@
     "create": "New Task",
     "add_remark": "Add Remark",
     "add_files": "Add Files",
+    "scan_documents": "Scan Documents",
     "pin": "Pin",
     "unpin": "Unpin",
     "archive": "Archive",

@@ -40,6 +40,9 @@
 /* Picking files to upload: picks nothing */
 "Cancel" = "Vazgeç";
 
+/* File name of scanned pages (DocumentScanner.swift) */
+"Scan" = "Tarama";
+
 "share.ready" = "Dosyalarını nereye ekleyeceğini seçmek için Olauda’yı aç.";
 
 "share.unreadable" = "Dosyalar okunamadı.";

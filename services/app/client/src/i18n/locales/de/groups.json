@@ -317,7 +317,6 @@
   },
   "upload": {
     "title": "Was möchtest du erstellen?",
-    "hint": "Füge zuerst Dateien hinzu, um fehlende Angaben automatisch auszufüllen.",
     "reading": "Dateien werden gelesen"
   },
   "actions": {

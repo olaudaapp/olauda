@@ -23,7 +23,10 @@ import { taskKeys, uploadLimitsQuery } from '@/modules/tasks/utils/taskQueries';
 import { taskRoute } from '@/modules/tasks/utils/routes';
 import { useTaskFileUpload } from './useTaskFileUpload';
 import { useFileDrop } from './useFileDrop';
-import { chooseFiles } from '@/modules/tasks/utils/acceptedFiles';
+import {
+  chooseFiles,
+  scanDocuments,
+} from '@/modules/tasks/utils/acceptedFiles';
 import { useTaskPermissions } from './useTaskPermissions';
 import { useTaskFormTiming } from './useTaskFormTiming';
 import { timingPayload } from '@/modules/tasks/utils/taskTiming';
@@ -170,8 +173,8 @@ export function useTaskForm(
     formFiles.value = [...formFiles.value, ...added];
   }
 
-  const pickFiles = async (source?: 'camera') =>
-    addFiles(await chooseFiles(source));
+  const pickFiles = async () => addFiles(await chooseFiles());
+  const scanFiles = async () => addFiles(await scanDocuments());
 
   /** An existing task loses the file at once; a new task's form just drops it. */
   async function removeFile(file: TaskFile) {
@@ -751,10 +754,10 @@ export function useTaskForm(
     toggleType,
     formFiles,
     filesUploading,
-    firstBatch: draft.firstBatch,
     fileUploadError,
     fileQuotaError,
     pickFiles,
+    scanFiles,
     removeFile,
     isDragging,
     dropHandlers,

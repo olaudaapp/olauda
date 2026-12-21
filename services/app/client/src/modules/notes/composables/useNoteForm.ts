@@ -24,7 +24,10 @@ import {
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useFileDrop } from '@/modules/tasks/composables/useFileDrop';
-import { chooseFiles } from '@/modules/tasks/utils/acceptedFiles';
+import {
+  chooseFiles,
+  scanDocuments,
+} from '@/modules/tasks/utils/acceptedFiles';
 import type { TaskFile } from '@/modules/tasks/types';
 import {
   NOTE_CONTENT_MAX_LENGTH,
@@ -322,8 +325,8 @@ export function useNoteForm(
     formFiles.value = [...formFiles.value, ...added];
   }
 
-  const pickFiles = async (source?: 'camera') =>
-    addFiles(await chooseFiles(source));
+  const pickFiles = async () => addFiles(await chooseFiles());
+  const scanFiles = async () => addFiles(await scanDocuments());
 
   async function removeFile(file: TaskFile) {
     const removed = initial
@@ -583,11 +586,11 @@ export function useNoteForm(
     selectedSubjectHasCourses,
     formFiles,
     filesUploading,
-    firstBatch: draft.firstBatch,
     fileUploadError,
     canAttachFiles,
     canRemoveFile,
     pickFiles,
+    scanFiles,
     removeFile,
     isDragging,
     dropHandlers,
