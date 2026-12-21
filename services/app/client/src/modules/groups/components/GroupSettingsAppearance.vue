@@ -2,11 +2,12 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGeneralSettings';
-import { Check, Pencil, X } from '@lucide/vue';
+import { Pencil } from '@lucide/vue';
 import type { GroupAvatarUpload } from '@/api/files';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { useIsMobileViewport } from '@/common/composables/useViewport';
 import GroupAvatarMenu from './GroupAvatarMenu.vue';
 import { GROUP_NAME_MAX_LENGTH } from '@/modules/groups/types';
 
@@ -27,6 +28,11 @@ const {
 } = useGroupGeneralSettings();
 
 const groupNameInputRef = ref<HTMLInputElement | null>(null);
+
+const isMobileViewport = useIsMobileViewport();
+const avatarMadeWay = computed(
+  () => editingGroupName.value && isMobileViewport.value,
+);
 
 watch(
   editingGroupName,
@@ -85,8 +91,18 @@ async function deleteAvatar() {
 
 <template>
   <div>
-    <div class="flex items-center gap-6">
-      <div class="relative flex-shrink-0">
+    <div class="flex items-center">
+      <!-- On phones the picture makes way for the name while it is edited:
+           width and scale shrink along one curve, so the receding picture
+           never overlaps the name sliding after it. -->
+      <div
+        class="relative flex-shrink-0 w-24 mr-6 origin-left transition-[width,margin,scale,opacity,filter] duration-(--duration-inline-edit) ease-(--ease-settle)"
+        :class="{
+          'max-md:w-0 max-md:mr-0 max-md:scale-0 max-md:opacity-0 max-md:blur-xl':
+            editingGroupName,
+        }"
+        :inert="avatarMadeWay"
+      >
         <button
           v-if="canEditSettings"
           type="button"
@@ -137,11 +153,16 @@ async function deleteAvatar() {
         />
       </div>
 
-      <!-- The input covers the title where it stands and the actions get a
-           column of their own, so editing moves nothing vertically and never
-           pushes the actions after they appear. -->
+      <!-- The input covers the title where it stands. The actions get a
+           column of their own beside it, or on phones a row below it that
+           opens smoothly, so they never push anything after they appear. -->
       <div
-        class="@container relative flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2"
+        class="relative flex-1 min-w-0 grid md:grid-cols-[minmax(0,1fr)_auto] items-center md:gap-x-2 max-md:transition-[grid-template-rows] max-md:duration-(--duration-inline-edit) max-md:ease-(--ease-settle)"
+        :class="
+          editingGroupName
+            ? 'max-md:grid-rows-[--spacing(10)_1fr]'
+            : 'max-md:grid-rows-[--spacing(10)_0fr]'
+        "
       >
         <!-- Positioned, unlike the heading inside it, so the input and its
              underline span the whole field while inheriting the heading's type. -->
@@ -207,54 +228,37 @@ async function deleteAvatar() {
           </Transition>
         </div>
 
-        <!-- Leaving, the actions give their column back at once and fade out
-             where they stood, so the title's room never changes twice. -->
+        <!-- Leaving beside the field, the actions give their column back at
+             once and fade out where they stood, so the title's room never
+             changes twice. Below it, their row closes as they fade. -->
         <Transition
           v-if="canEditSettings"
           enter-active-class="transition-[opacity,scale,filter] duration-(--duration-inline-edit) ease-(--ease-spring)"
           enter-from-class="opacity-0 scale-90 blur-xs"
-          leave-active-class="pointer-events-none absolute inset-y-0 right-0 transition-[opacity,scale,filter] duration-(--duration-focus) ease-(--ease-focus)"
+          leave-active-class="pointer-events-none md:absolute md:inset-y-0 md:right-0 transition-[opacity,scale,filter] duration-(--duration-focus) ease-(--ease-focus)"
           leave-to-class="opacity-0 scale-90 blur-xs"
         >
+          <!-- The spacing sits inside, so the closed row is truly empty. -->
           <div
             v-if="editingGroupName"
-            class="col-start-2 row-start-1 flex origin-right items-center gap-2"
+            class="min-h-0 origin-top-right md:origin-right md:col-start-2 md:row-start-1"
           >
-            <!-- Labels only where the field keeps a useful width beside them. -->
-            <BaseButton
-              class="@sm:hidden"
-              variant="ghost"
-              :icon="X"
-              :aria-label="t('common.actions.cancel')"
-              @click="cancelEditGroupName"
-            />
-            <BaseButton
-              class="@max-sm:hidden"
-              variant="ghost"
-              @click="cancelEditGroupName"
-              >{{ t('common.actions.cancel') }}</BaseButton
-            >
-            <BaseButton
-              class="@sm:hidden"
-              variant="action"
-              :icon="Check"
-              :loading="savingGroupName"
-              :disabled="!canSaveGroupName"
-              :aria-label="t('common.actions.save')"
-              @click="saveGroupName"
-            />
-            <BaseButton
-              class="@max-sm:hidden"
-              variant="action"
-              :disabled="!canSaveGroupName"
-              @click="saveGroupName"
-            >
-              {{
-                savingGroupName
-                  ? t('common.states.saving')
-                  : t('common.actions.save')
-              }}
-            </BaseButton>
+            <div class="flex h-full items-center justify-end gap-2 max-md:pt-3">
+              <BaseButton variant="ghost" @click="cancelEditGroupName">{{
+                t('common.actions.cancel')
+              }}</BaseButton>
+              <BaseButton
+                variant="action"
+                :disabled="!canSaveGroupName"
+                @click="saveGroupName"
+              >
+                {{
+                  savingGroupName
+                    ? t('common.states.saving')
+                    : t('common.actions.save')
+                }}
+              </BaseButton>
+            </div>
           </div>
         </Transition>
       </div>
