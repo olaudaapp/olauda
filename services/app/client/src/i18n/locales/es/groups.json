@@ -316,12 +316,10 @@
   },
   "upload": {
     "title": "¿Qué quieres crear?",
-    "note": "Apunte",
-    "suggested": "Sugerencia",
+    "hint": "Agrega archivos primero para completar los datos que faltan.",
     "reading": "Leyendo archivos"
   },
   "actions": {
-    "upload_files": "Subir archivos",
     "create": "Nuevo grupo",
     "switch": "Cambiar de grupo",
     "leave": "Salir del grupo",

@@ -33,7 +33,14 @@ export const useTaskFormModal = defineStore('task-form-modal', () => {
       prefill = {},
     }: TaskFormOptions = {},
   ) {
-    modal.open({ groupId, item: null, category, local, confirm, prefill });
+    modal.open({
+      groupId,
+      item: null,
+      category,
+      local,
+      confirm,
+      prefill,
+    });
   }
 
   function openEdit(groupId: string, item: Task) {
@@ -47,5 +54,12 @@ export const useTaskFormModal = defineStore('task-form-modal', () => {
     });
   }
 
-  return { ...modal, openNew, openEdit };
+  function close() {
+    modal.close();
+    // The payload survives closing for the animation. Release the original files.
+    if (modal.payload.value?.prefill.sharedFiles)
+      modal.payload.value.prefill = {};
+  }
+
+  return { ...modal, openNew, openEdit, close };
 });

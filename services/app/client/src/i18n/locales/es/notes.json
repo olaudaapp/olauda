@@ -6,6 +6,7 @@
     "other_courses": "Otros cursos",
     "all_courses": "Cursos"
   },
+  "kind": "Apunte",
   "study_for": {
     "written_exam": "Estudiar para el examen",
     "test": "Estudiar para la prueba"

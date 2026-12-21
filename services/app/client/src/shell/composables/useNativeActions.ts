@@ -1,4 +1,5 @@
-import { ref } from 'vue';
+import { watch, shallowRef } from 'vue';
+import { useGroupUploadModal } from '@/modules/groups/stores/useGroupUploadModal';
 import { useRouter, type RouteRecordName } from 'vue-router';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
 import { useGroupFileUpload } from '@/modules/groups/composables/useGroupFileUpload';
@@ -28,8 +29,42 @@ export function useNativeActions() {
   const taskFormModal = useTaskFormModal();
   const noteFormModal = useNoteFormModal();
 
-  const uploadGroupId = ref('');
-  const { uploadFiles } = useGroupFileUpload(uploadGroupId);
+  const uploadFiles = useGroupFileUpload();
+
+  const review = useGroupUploadModal();
+  const pending = shallowRef<Array<() => Promise<File[]>>>([]);
+  const reading = shallowRef(false);
+
+  function receiveFiles(pick: () => Promise<File[]>) {
+    pending.value = [...pending.value, pick];
+  }
+
+  // A share may arrive before sign-in, or while another draft is open.
+  watch(
+    () =>
+      isLoggedIn.value &&
+      !reading.value &&
+      !review.isOpen &&
+      !taskFormModal.isOpen &&
+      !noteFormModal.isOpen &&
+      pending.value[0],
+    async (pick) => {
+      if (!pick) return;
+      reading.value = true;
+      pending.value = pending.value.slice(1);
+      await router.isReady();
+      let selection: Promise<unknown> | undefined;
+      if (isLoggedIn.value)
+        withGroup(
+          (id) => {
+            selection = uploadFiles(id, pick);
+          },
+          ['create_notes', 'create_items'],
+        );
+      await selection;
+      reading.value = false;
+    },
+  );
 
   /** An action that launched the app waits for the page it starts on. */
   async function whenSignedIn(): Promise<boolean> {
@@ -50,13 +85,7 @@ export function useNativeActions() {
       withGroup((groupId) => noteFormModal.openNew(groupId), 'create_notes');
     } else if (action === 'upload-files') {
       const { pickNativeFiles } = await import('@/shell/utils/nativeActions');
-      withGroup(
-        (groupId) => {
-          uploadGroupId.value = groupId;
-          void uploadFiles({ pick: pickNativeFiles });
-        },
-        ['create_notes', 'create_items'],
-      );
+      receiveFiles(pickNativeFiles);
     }
   }
 
@@ -68,5 +97,5 @@ export function useNativeActions() {
     await router.push(location).catch(() => undefined);
   }
 
-  return { runAction, openPath };
+  return { runAction, openPath, receiveFiles };
 }

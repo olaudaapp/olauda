@@ -13,7 +13,10 @@ export function useScheduleDayAgenda(
   selectedDate: Readonly<Ref<string>>,
   enabled: Readonly<Ref<boolean>>,
 ) {
-  const { openTasksOn, tasks } = useOpenTaskCounts(groupId, isPersonalized);
+  const { openTasksOn, groupHasTasks, tasks } = useOpenTaskCounts(
+    groupId,
+    isPersonalized,
+  );
 
   const library = useNoteLibrary(groupId);
   const { notes } = library;
@@ -59,6 +62,7 @@ export function useScheduleDayAgenda(
   );
   return {
     openTasksOn,
+    groupHasTasks,
     notes,
     dayTasks,
     dayNotes,

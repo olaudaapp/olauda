@@ -1,3 +1,4 @@
+import { useFileDraft } from '@/modules/groups/composables/useFileDraft';
 import { onMounted, ref, watch, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
@@ -79,7 +80,12 @@ export function useTaskForm(
     () => targetGroup.value?.daltonEnabled === true,
   );
   /** Only worth showing when the user could mean more than one group. */
-  const canChooseGroup = computed(() => userGroups.value.length > 1);
+  const canChooseGroup = computed(
+    () =>
+      userGroups.value.length > 1 &&
+      !filesUploading.value &&
+      !formFiles.value.length,
+  );
 
   const categoryTabItems = computed(() => [
     { id: 'assignment', label: t('tasks.categories.assignment') },
@@ -138,8 +144,7 @@ export function useTaskForm(
   const { data: uploadLimits } = useQuery(uploadLimitsQuery());
 
   /** The task's files, or the uploads a new task gets once it is created. */
-  const formFiles =
-    prefill.files ?? ref<TaskFile[]>([...(initial?.attachments ?? [])]);
+  const formFiles = ref<TaskFile[]>([...(initial?.attachments ?? [])]);
 
   const { canAttachFiles, canDeleteFile } = useTaskPermissions(groupId);
 
@@ -149,7 +154,9 @@ export function useTaskForm(
 
   // uploadFiles filters unsupported types and enforces the size and quota limits.
   async function addFiles(files: File[]) {
+    if (filesUploading.value || !files.length || !canAttachFiles.value) return;
     const added = await uploadFiles(files, {
+      draft: draft.begin(),
       category: activeCategory.value,
       held: formFiles.value,
       taskId: initial?.id,
@@ -159,10 +166,12 @@ export function useTaskForm(
         );
       },
     });
+    draft.finish(added.length);
     formFiles.value = [...formFiles.value, ...added];
   }
 
-  const pickFiles = async () => addFiles(await chooseFiles());
+  const pickFiles = async (source?: 'camera') =>
+    addFiles(await chooseFiles(source));
 
   /** An existing task loses the file at once; a new task's form just drops it. */
   async function removeFile(file: TaskFile) {
@@ -266,9 +275,13 @@ export function useTaskForm(
   const enrolledCourseId = (subjectId: string) =>
     enrolledCourseForSubjectId(subjectId)?.id ?? '';
 
-  watch(subjectSel, (subjectId) => {
-    courseSel.value = enrolledCourseId(subjectId);
-  });
+  watch(
+    subjectSel,
+    (subjectId) => {
+      courseSel.value = enrolledCourseId(subjectId);
+    },
+    { flush: 'sync' },
+  );
 
   // A prefilled subject starts out with the member's course, like a picked one.
   if (prefill.subjectId && !courseSel.value) {
@@ -328,6 +341,8 @@ export function useTaskForm(
   watch(selectedType, () => {
     const current = subjectSel.value;
     if (
+      selectedType.value === 'dalton' &&
+      subjectSource.subjects.value.length > 0 &&
       current &&
       current !== OTHER_SUBJECT &&
       !selectableSubjects.value.some((s) => s.id === current)
@@ -416,6 +431,38 @@ export function useTaskForm(
     initial: initial ?? prefill,
     now,
   });
+  const draft = useFileDraft(
+    !!initial,
+    groupId,
+    () => activeCategory.value,
+    {
+      title,
+      subject: subjectSel,
+      course: courseSel,
+      selectedType,
+      ...timing.draftFields,
+    },
+    (suggestion, untouched) => {
+      const type = suggestion.type;
+      const compatible =
+        type !== 'dalton' ||
+        !subjectSel.value ||
+        subjectSel.value === OTHER_SUBJECT ||
+        subjectSource.daltonSubjects.value.some(
+          (s) => s.id === subjectSel.value,
+        );
+      if (
+        type &&
+        compatible &&
+        untouched('selectedType') &&
+        !selectedType.value &&
+        availableTypes.value.includes(type)
+      ) {
+        selectedType.value = type;
+      }
+      timing.applyDraft(suggestion, untouched);
+    },
+  );
   const { dueDate } = timing;
   const dueDateUnchanged = computed(() => dueDate.value === initialDueKey);
 
@@ -467,6 +514,7 @@ export function useTaskForm(
   }
 
   async function submit() {
+    if (filesUploading.value) return;
     submitting.value = true;
     submitError.value = '';
 
@@ -655,7 +703,7 @@ export function useTaskForm(
       title.value !== (initial?.title || '') ||
       description.value !== (initial?.description || '') ||
       subjectOther.value !== initialSubjectOther ||
-      (!initial && formFiles.value.length > 0),
+      (!initial && (formFiles.value.length > 0 || filesUploading.value)),
   );
 
   const confirmModal = useConfirmModal();
@@ -687,7 +735,8 @@ export function useTaskForm(
   });
 
   onMounted(() => {
-    titleInputRef.value?.focus();
+    if (prefill.sharedFiles) void addFiles(prefill.sharedFiles);
+    else if (initial) titleInputRef.value?.focus();
   });
 
   return {
@@ -702,6 +751,7 @@ export function useTaskForm(
     toggleType,
     formFiles,
     filesUploading,
+    firstBatch: draft.firstBatch,
     fileUploadError,
     fileQuotaError,
     pickFiles,

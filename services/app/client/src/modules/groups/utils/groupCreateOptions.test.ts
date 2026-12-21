@@ -12,21 +12,15 @@ describe('group creation choices', () => {
     ]);
   });
 
-  it('offers one upload action with either creation permission', () => {
-    expect(groupCreateOptions(['create_items'])).toEqual([
-      'task',
-      'upload-files',
-    ]);
-    expect(groupCreateOptions(['create_notes'])).toEqual([
-      'note',
-      'upload-files',
-    ]);
+  it('keeps uploads inside the permitted forms', () => {
+    expect(groupCreateOptions(['create_items'])).toEqual(['task']);
+    expect(groupCreateOptions(['create_notes'])).toEqual(['note']);
     expect(
       groupCreateOptions([
         'manage_announcements',
         'create_notes',
         'create_items',
       ]),
-    ).toEqual(['task', 'note', 'upload-files', 'announcement']);
+    ).toEqual(['task', 'note', 'announcement']);
   });
 });

@@ -6,6 +6,7 @@ import type { TaskFile } from '@/modules/tasks/types';
 import {
   useAttachmentUpload,
   type AttachmentOwner,
+  type AttachmentUploadTarget,
 } from '@/modules/tasks/composables/useAttachmentUpload';
 import { noteKeys } from '@/modules/notes/utils/noteQueries';
 
@@ -50,10 +51,12 @@ export function useNoteFileUpload(groupId: MaybeRefOrGetter<string>) {
     {
       held,
       noteId,
+      draft,
       onFileUpdated,
     }: {
       held: readonly TaskFile[];
       noteId?: string;
+      draft?: AttachmentUploadTarget['draft'];
       onFileUpdated?: (updated: Upload) => void;
     },
   ): Promise<TaskFile[]> {
@@ -61,6 +64,7 @@ export function useNoteFileUpload(groupId: MaybeRefOrGetter<string>) {
       quota: (limits) => limits.attachmentsPerNote,
       held,
       ownerId: noteId,
+      draft,
       onFileUpdated,
     });
   }

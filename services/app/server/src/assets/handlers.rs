@@ -1,8 +1,8 @@
 use super::{
-    draft::FileDrafts,
+    draft::{FileDrafts, MAX_DRAFT_FILES},
     dto::{
-        DraftFilesDto, FileDraftDto, GroupAvatarUploadDto, TaskAttachmentQuotaDto, UploadDto,
-        UploadForm, UploadLimitsDto,
+        DraftUploadForm, FileDraftUploadDto, GroupAvatarUploadDto, TaskAttachmentQuotaDto,
+        UploadDto, UploadForm, UploadLimitsDto,
     },
     file_kind::MAX_UPLOAD_BYTES,
     image::MAX_DIMENSION,
@@ -11,7 +11,7 @@ use super::{
 use crate::{
     common::{
         client::ClientInfo,
-        extractors::{AuthUser, TenantContext, ValidatedJson},
+        extractors::{AuthUser, TenantContext},
         path_params::IdPath,
         permission::Permission,
     },
@@ -53,43 +53,51 @@ pub async fn upload_attachment(
     Ok((StatusCode::CREATED, Json(upload)))
 }
 
-/// Reads uploads of the member that are not attached yet and drafts a task
-/// or note from them, for the member to check before creating it.
+/// Stores a selection of files for a task or note and drafts it from them,
+/// for the member to check before creating it.
 #[utoipa::path(
     post,
     path = "/uploads/draft",
     tag = "uploads",
-    request_body = DraftFilesDto,
-    responses((status = 200, body = FileDraftDto)),
+    request_body(content = DraftUploadForm, content_type = "multipart/form-data"),
+    responses((status = 201, body = FileDraftUploadDto)),
 )]
-pub async fn draft_files(
+pub async fn draft_upload(
     State(s): State<AppState>,
     tc: TenantContext,
     client: ClientInfo,
-    ValidatedJson(dto): ValidatedJson<DraftFilesDto>,
-) -> AppResult<Json<FileDraftDto>> {
+    multipart: Multipart,
+) -> AppResult<(StatusCode, Json<FileDraftUploadDto>)> {
     tc.require_any(&[Permission::CreateItems, Permission::CreateNotes])?;
+    // Google Gemini reads and screens every file of the selection.
     tc.require_ai_processing()?;
 
     let drafts = FileDrafts::from_state(&s);
     drafts.ensure_available()?;
-    // Every draft is a paid generation, so non-superadmins are capped first.
+    // Every draft is a paid generation, so non-superadmins are capped before
+    // their files are even read.
     if !tc.is_superadmin
         && let Err(retry_after) = s.file_draft_limits.check(tc.user.user_id, client.ip)
     {
         return Err(AppError::RateLimited { retry_after });
     }
+    let (files, today, kind) = ReceivedFile::read_selection(multipart, MAX_DRAFT_FILES).await?;
 
-    Ok(Json(
-        drafts
-            .draft(
-                tc.tenant_id,
-                tc.user.user_id,
-                &dto.attachment_ids,
-                dto.today,
-            )
-            .await?,
-    ))
+    tc.require_any(&[match kind {
+        super::dto::FileDraftKind::Note => Permission::CreateNotes,
+        _ => Permission::CreateItems,
+    }])?;
+    let drafted = drafts
+        .draft_upload(
+            tc.tenant_id,
+            tc.user.user_id,
+            tc.is_superadmin,
+            files,
+            today,
+            kind,
+        )
+        .await?;
+    Ok((StatusCode::CREATED, Json(drafted)))
 }
 
 /// Restores an auto-rotated attachment image to the orientation it was

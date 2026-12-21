@@ -2299,10 +2299,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Reads uploads of the member that are not attached yet and drafts a task
-         *     or note from them, for the member to check before creating it.
+         * Stores a selection of files for a task or note and drafts it from them,
+         *     for the member to check before creating it.
          */
-        post: operations["draft_files"];
+        post: operations["draft_upload"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2755,6 +2755,11 @@ export interface components {
             bannedAt: string;
         };
         /**
+         * Format: binary
+         * @description The bytes of one file in a multipart form.
+         */
+        BinaryFile: Blob;
+        /**
          * @description How long a network stays blocked.
          * @enum {string}
          */
@@ -3059,14 +3064,19 @@ export interface components {
             previewUrl?: string | null;
             conversion: components["schemas"]["ConversionDto"];
         };
-        /** @description One selection of related files to read together. */
-        DraftFilesDto: {
-            attachmentIds: string[];
+        /**
+         * @description One selection of related files to read together, sent as a multipart
+         *     form.
+         */
+        DraftUploadForm: {
+            /** @description One field per file, at most 12. */
+            file: components["schemas"]["BinaryFile"][];
             /**
              * Format: date
              * @description Today's school day in the group's time zone, for relative dates.
              */
             today: string;
+            kind: components["schemas"]["FileDraftKind"];
         };
         /** @description When on its day a task is due. */
         DueTimeDto: {
@@ -3240,11 +3250,15 @@ export interface components {
             individualDates?: components["schemas"]["IndividualDatesDto"] | null;
             /** Format: int16 */
             lengthMins?: number | null;
-            /** @description Turned pictures replace the uploads of the same ID. */
-            turnedFiles: components["schemas"]["UploadDto"][];
         };
         /** @enum {string} */
         FileDraftKind: "note" | "assignment" | "exam";
+        /** @description The stored files of a selection and what they were read as. */
+        FileDraftUploadDto: {
+            /** @description In the order they were sent, pictures turned upright. */
+            files: components["schemas"]["UploadDto"][];
+            draft?: components["schemas"]["FileDraftDto"] | null;
+        };
         /**
          * @description A stored file with the URLs clients load it from. The URLs are signed and
          *     stay valid as long as the file exists.
@@ -4826,6 +4840,7 @@ export type AttachmentQuota = components['schemas']['AttachmentQuota'];
 export type AuthorStanding = components['schemas']['AuthorStanding'];
 export type BackgroundJobDto = components['schemas']['BackgroundJobDto'];
 export type BannedMemberDto = components['schemas']['BannedMemberDto'];
+export type BinaryFile = components['schemas']['BinaryFile'];
 export type BlockDuration = components['schemas']['BlockDuration'];
 export type BlockNetworkDto = components['schemas']['BlockNetworkDto'];
 export type BrowserKind = components['schemas']['BrowserKind'];
@@ -4863,7 +4878,7 @@ export type DeviceKind = components['schemas']['DeviceKind'];
 export type DeviceOpens = components['schemas']['DeviceOpens'];
 export type DismissibleNotice = components['schemas']['DismissibleNotice'];
 export type DocumentDto = components['schemas']['DocumentDto'];
-export type DraftFilesDto = components['schemas']['DraftFilesDto'];
+export type DraftUploadForm = components['schemas']['DraftUploadForm'];
 export type DueTimeDto = components['schemas']['DueTimeDto'];
 export type EditorNoteDto = components['schemas']['EditorNoteDto'];
 export type EmailActivityDto = components['schemas']['EmailActivityDto'];
@@ -4878,6 +4893,7 @@ export type EventSource = components['schemas']['EventSource'];
 export type FileContentDto = components['schemas']['FileContentDto'];
 export type FileDraftDto = components['schemas']['FileDraftDto'];
 export type FileDraftKind = components['schemas']['FileDraftKind'];
+export type FileDraftUploadDto = components['schemas']['FileDraftUploadDto'];
 export type FileDto = components['schemas']['FileDto'];
 export type GoogleBreakdown = components['schemas']['GoogleBreakdown'];
 export type GroupAvatarUploadDto = components['schemas']['GroupAvatarUploadDto'];
@@ -9977,7 +9993,7 @@ export interface operations {
             };
         };
     };
-    draft_files: {
+    draft_upload: {
         parameters: {
             query?: never;
             header?: never;
@@ -9988,17 +10004,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DraftFilesDto"];
+                "multipart/form-data": components["schemas"]["DraftUploadForm"];
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FileDraftDto"];
+                    "application/json": components["schemas"]["FileDraftUploadDto"];
                 };
             };
             /** @description The request failed */

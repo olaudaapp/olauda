@@ -1,6 +1,4 @@
-import type { Ref } from 'vue';
 import type { NoteDto, NoteSummaryDto } from '@/api/schema';
-import type { TaskFile } from '@/modules/tasks/types';
 
 /** A note of a group with its full text and files. */
 export type Note = NoteDto;
@@ -17,7 +15,7 @@ export interface NoteLesson {
 
 /**
  * What a new note's form starts out with, such as the lesson it is from, or
- * what was read from files already uploaded for it.
+ * files shared from another app.
  */
 export interface NotePrefill {
   title?: string;
@@ -26,12 +24,7 @@ export interface NotePrefill {
   topic?: string;
   content?: string;
   lesson?: NoteLesson;
-  /**
-   * Links the subject's latest lesson so far rather than only one that is
-   * on now, for notes from files brought home from class.
-   */
-  guessLesson?: boolean;
-  files?: Ref<TaskFile[]>;
+  sharedFiles?: File[];
 }
 
 /** What the menu of an opened note offers beside its own buttons. */

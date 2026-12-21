@@ -6,6 +6,7 @@
     "other_courses": "Autres cours",
     "all_courses": "Cours"
   },
+  "kind": "Note",
   "study_for": {
     "written_exam": "Réviser pour l’examen",
     "test": "Réviser pour le contrôle"

@@ -202,6 +202,7 @@ const lessonId = computed(() =>
 );
 const {
   openTasksOn,
+  groupHasTasks,
   notes,
   dayTasks,
   dayNotes,
@@ -219,13 +220,14 @@ const {
 );
 
 /**
- * Blank until the tasks have loaded, rather than claiming there are none;
- * then the exams if any, and the open assignments, even none.
+ * Blank until the tasks have loaded, rather than claiming there are none,
+ * and in a group without any task yet; then the exams if any, and the open
+ * assignments, even none.
  */
 const openTasksOf = (day: number, week: number) => {
   const date = isoDate(dateOfPage(pageOf(week, days.indexOf(day))));
   const counts = openTasksOn(date);
-  if (!counts) return [];
+  if (!counts || !groupHasTasks.value) return [];
   const assignments = t('tasks.open_count', counts.assignments);
   return counts.exams > 0
     ? [t('tasks.exam_count', counts.exams), assignments]
@@ -777,6 +779,9 @@ const isScheduleEmpty = computed(
     scheduleLessons.value.length === 0 &&
     hiddenLessonCount.value === 0,
 );
+/** A holiday still shows on a schedule that is not set up yet. */
+const isEmptyScheduleDay = (day: number, week: number) =>
+  isScheduleEmpty.value && !holidayOf(day, week);
 </script>
 
 <template>
@@ -881,7 +886,7 @@ const isScheduleEmpty = computed(
         <ScheduleGrid
           class="grow"
           bottom-bleed-class="-mb-[calc(--spacing(4)+var(--tab-bar-height))] pb-[calc(--spacing(4)+var(--tab-bar-height))]"
-          :empty="isScheduleEmpty"
+          :empty="isEmptyScheduleDay"
           single-day
           sticky-header
           :pager="dayPager"

@@ -1,3 +1,4 @@
+import { useFileDraft } from '@/modules/groups/composables/useFileDraft';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
@@ -67,7 +68,12 @@ export function useNoteForm(
   const { userGroups } = useGroups();
   const groupId = ref(initialGroupId);
   /** Only worth showing when the user could mean more than one group. */
-  const canChooseGroup = computed(() => userGroups.value.length > 1);
+  const canChooseGroup = computed(
+    () =>
+      userGroups.value.length > 1 &&
+      !filesUploading.value &&
+      !formFiles.value.length,
+  );
 
   const subjectSource = useGroupSubjects(groupId);
   const { enrolledCourseForSubjectId, userSubjectsFirst } = useEnrolledCourses(
@@ -152,9 +158,13 @@ export function useNoteForm(
   const enrolledCourseId = (subjectId: string) =>
     enrolledCourseForSubjectId(subjectId)?.id ?? '';
 
-  watch(subjectSel, (subjectId) => {
-    courseSel.value = enrolledCourseId(subjectId);
-  });
+  watch(
+    subjectSel,
+    (subjectId) => {
+      courseSel.value = enrolledCourseId(subjectId);
+    },
+    { flush: 'sync' },
+  );
 
   // A prefilled subject starts out with the member's course, like a picked one.
   if (subjectSel.value && !courseSel.value) {
@@ -174,10 +184,9 @@ export function useNoteForm(
 
   // Until the member picks a lesson, the subject's current lesson follows it,
   // or for notes from files its latest one.
+  const fromFiles = ref(false);
   const followedLesson = computed(() =>
-    prefill.guessLesson
-      ? lessonOptions.latest.value
-      : lessonOptions.current.value,
+    fromFiles.value ? lessonOptions.latest.value : lessonOptions.current.value,
   );
   watch(
     followedLesson,
@@ -269,8 +278,7 @@ export function useNoteForm(
   }
 
   // Files of a new note stay in the form until it is created.
-  const formFiles =
-    prefill.files ?? ref<TaskFile[]>([...(initial?.attachments ?? [])]);
+  const formFiles = ref<TaskFile[]>([...(initial?.attachments ?? [])]);
   const {
     uploading: filesUploading,
     uploadError: fileUploadError,
@@ -281,10 +289,27 @@ export function useNoteForm(
   const canRemoveFile = (file: TaskFile) =>
     !initial || ('createdBy' in file && canDeleteFile(initial, file));
 
-  let pendingUploads = Promise.resolve();
+  const draft = useFileDraft(
+    !!initial,
+    groupId,
+    () => 'note',
+    {
+      title,
+      subject: subjectSel,
+      course: courseSel,
+      topic,
+    },
+    (suggestion, untouched) => {
+      if (!lessonSel.value && !lessonChosen.value) fromFiles.value = true;
+      if (suggestion.topic && !topic.value && untouched('topic'))
+        topic.value = suggestion.topic;
+    },
+  );
 
-  function addFiles(files: File[]) {
-    const next = uploadFiles(files, {
+  async function addFiles(files: File[]) {
+    if (filesUploading.value || !files.length || !canAttachFiles.value) return;
+    const added = await uploadFiles(files, {
+      draft: draft.begin(),
       held: formFiles.value,
       noteId: initial?.id,
       onFileUpdated: (reverted) => {
@@ -292,14 +317,13 @@ export function useNoteForm(
           file.id === reverted.id ? reverted : file,
         );
       },
-    }).then((added) => {
-      formFiles.value = [...formFiles.value, ...added];
     });
-    pendingUploads = pendingUploads.then(() => next);
-    return next;
+    draft.finish(added.length);
+    formFiles.value = [...formFiles.value, ...added];
   }
 
-  const pickFiles = async () => addFiles(await chooseFiles());
+  const pickFiles = async (source?: 'camera') =>
+    addFiles(await chooseFiles(source));
 
   async function removeFile(file: TaskFile) {
     const removed = initial
@@ -454,15 +478,13 @@ export function useNoteForm(
   const submitError = ref('');
 
   async function submit() {
+    if (filesUploading.value) return;
     submitError.value = '';
     const fields = validate();
     if (!fields) return;
 
     submitting.value = true;
     try {
-      // Wait for files still uploading (e.g. chosen before the form opened)
-      // so none are left off the created note.
-      await pendingUploads;
       if (initial) {
         // An unchanged lesson is left out, so a note from a lesson too long
         // ago to link anew still saves.
@@ -536,7 +558,10 @@ export function useNoteForm(
   });
 
   const titleInputRef = ref<{ focus: () => void } | null>(null);
-  onMounted(() => titleInputRef.value?.focus());
+  onMounted(() => {
+    if (prefill.sharedFiles) void addFiles(prefill.sharedFiles);
+    else if (initial) titleInputRef.value?.focus();
+  });
 
   return {
     groupId,
@@ -558,6 +583,7 @@ export function useNoteForm(
     selectedSubjectHasCourses,
     formFiles,
     filesUploading,
+    firstBatch: draft.firstBatch,
     fileUploadError,
     canAttachFiles,
     canRemoveFile,

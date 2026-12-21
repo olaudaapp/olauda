@@ -1,6 +1,8 @@
 import api, { unwrap } from './client';
 import type {
   AttachmentDto,
+  FileDraftUploadDto,
+  FileDraftKind,
   FileDto,
   GroupAvatarUploadDto,
   ImportedScheduleDto,
@@ -26,6 +28,8 @@ export type GroupAvatarUpload = GroupAvatarUploadDto;
 
 export type UploadLimits = UploadLimitsDto;
 
+export type FileDraftUpload = FileDraftUploadDto;
+
 /** Sends the file as the multipart form every upload endpoint reads. */
 function fileForm({ file }: { file: Blob }, name?: string): FormData {
   const form = new FormData();
@@ -40,6 +44,31 @@ export function uploadTaskFile(groupId: string, file: File): Promise<Upload> {
       params: { path: { group_id: groupId } },
       body: { file },
       bodySerializer: (body) => fileForm(body, file.name),
+    }),
+  );
+}
+
+/**
+ * Uploads a selection of files for a task or note of the group and has the
+ * server draft it from them; attach the returned files by their `id`.
+ */
+export function uploadFilesForDraft(
+  groupId: string,
+  files: File[],
+  today: string,
+  kind: FileDraftKind,
+): Promise<FileDraftUpload> {
+  return unwrap(
+    api.POST('/groups/{group_id}/uploads/draft', {
+      params: { path: { group_id: groupId } },
+      body: { file: files, today, kind },
+      bodySerializer: (body) => {
+        const form = new FormData();
+        files.forEach((file) => form.append('file', file, file.name));
+        form.append('today', body.today);
+        form.append('kind', body.kind);
+        return form;
+      },
     }),
   );
 }

@@ -6,7 +6,7 @@ import type { PermissionKey } from '@/modules/groups/types';
 
 const props = defineProps<{
   /** Groups lacking this permission are listed but cannot be picked. */
-  permission?: PermissionKey;
+  permission?: PermissionKey | PermissionKey[];
 }>();
 
 const groupId = defineModel<string>({ required: true });
@@ -20,7 +20,9 @@ const options = computed(() =>
     value: group.id,
     disabled:
       !!props.permission &&
-      !group.effectivePermissions.includes(props.permission),
+      !(
+        Array.isArray(props.permission) ? props.permission : [props.permission]
+      ).some((key) => group.effectivePermissions.includes(key)),
   })),
 );
 

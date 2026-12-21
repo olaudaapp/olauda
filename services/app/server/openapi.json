@@ -6486,25 +6486,25 @@
         "tags": [
           "uploads"
         ],
-        "summary": "Reads uploads of the member that are not attached yet and drafts a task\nor note from them, for the member to check before creating it.",
-        "operationId": "draft_files",
+        "summary": "Stores a selection of files for a task or note and drafts it from them,\nfor the member to check before creating it.",
+        "operationId": "draft_upload",
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/DraftFilesDto"
+                "$ref": "#/components/schemas/DraftUploadForm"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FileDraftDto"
+                  "$ref": "#/components/schemas/FileDraftUploadDto"
                 }
               }
             }
@@ -7474,6 +7474,11 @@
           }
         }
       },
+      "BinaryFile": {
+        "type": "string",
+        "format": "binary",
+        "description": "The bytes of one file in a multipart form."
+      },
       "BlockDuration": {
         "type": "string",
         "description": "How long a network stays blocked.",
@@ -8365,25 +8370,29 @@
           }
         }
       },
-      "DraftFilesDto": {
+      "DraftUploadForm": {
         "type": "object",
-        "description": "One selection of related files to read together.",
+        "description": "One selection of related files to read together, sent as a multipart\nform.",
         "required": [
-          "attachmentIds",
-          "today"
+          "file",
+          "today",
+          "kind"
         ],
         "properties": {
-          "attachmentIds": {
+          "file": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
-            }
+              "$ref": "#/components/schemas/BinaryFile"
+            },
+            "description": "One field per file, at most 12."
           },
           "today": {
             "type": "string",
             "format": "date",
             "description": "Today's school day in the group's time zone, for relative dates."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FileDraftKind"
           }
         }
       },
@@ -8980,8 +8989,7 @@
         "description": "Suggestions for review. The uploaded files supply all the content.",
         "required": [
           "kind",
-          "title",
-          "turnedFiles"
+          "title"
         ],
         "properties": {
           "kind": {
@@ -9053,13 +9061,6 @@
               "null"
             ],
             "format": "int16"
-          },
-          "turnedFiles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UploadDto"
-            },
-            "description": "Turned pictures replace the uploads of the same ID."
           }
         }
       },
@@ -9070,6 +9071,33 @@
           "assignment",
           "exam"
         ]
+      },
+      "FileDraftUploadDto": {
+        "type": "object",
+        "description": "The stored files of a selection and what they were read as.",
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadDto"
+            },
+            "description": "In the order they were sent, pictures turned upright."
+          },
+          "draft": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FileDraftDto",
+                "description": "Missing if the files could not be read."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       },
       "FileDto": {
         "allOf": [

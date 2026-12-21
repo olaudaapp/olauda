@@ -4,8 +4,6 @@
 
 use super::category::{ItemCategory, ItemType};
 use crate::{
-    assets::conversion::document_pdf,
-    common::gotenberg::Gotenberg,
     common::{
         cloudinary::{Cloudinary, ResourceType},
         gemini::{DecisionQuestion, DecisionResponse, Gemini, InputContent},
@@ -51,11 +49,6 @@ struct ReadableMedia<'a> {
 }
 
 impl TaskAttachment {
-    /// Whether it is a picture, which can be turned, rather than a document.
-    pub fn is_image(&self) -> bool {
-        self.resource_type == ResourceType::Image && self.format != "pdf"
-    }
-
     fn readable_media(&self) -> Option<ReadableMedia<'_>> {
         match self.resource_type {
             ResourceType::Image => Some(ReadableMedia {
@@ -172,73 +165,39 @@ pub async fn load_media_blocks(
     cloudinary: &Cloudinary,
     attachments: &[TaskAttachment],
 ) -> Vec<InputContent> {
-    load_indexed_media_blocks(cloudinary, attachments, None)
-        .await
-        .into_iter()
-        .map(|(_, block)| block)
-        .collect()
-}
-
-/// [`load_media_blocks`], each block with the index of the attachment it was
-/// read from, since unreadable ones are left out.
-pub async fn load_indexed_media_blocks(
-    cloudinary: &Cloudinary,
-    attachments: &[TaskAttachment],
-    draft_converter: Option<&Gotenberg>,
-) -> Vec<(usize, InputContent)> {
     let mut blocks = Vec::new();
     let mut total_bytes = 0usize;
 
-    for (index, attachment) in attachments.iter().enumerate() {
-        // A draft is already limited to 12 uploads by its request DTO.
-        if (draft_converter.is_none() && blocks.len() >= MAX_MEDIA_FILES)
-            || total_bytes == MAX_TOTAL_MEDIA_BYTES
-        {
+    for attachment in attachments {
+        if blocks.len() >= MAX_MEDIA_FILES || total_bytes == MAX_TOTAL_MEDIA_BYTES {
             break;
         }
 
-        let (bytes, is_pdf) = if let Some(media) = attachment.readable_media() {
-            match cloudinary
-                .download(media.public_id, ResourceType::Image, media.format)
-                .await
-            {
-                Ok(bytes) => (bytes, media.is_pdf),
-                Err(err) => {
-                    tracing::warn!(
-                        public_id = media.public_id,
-                        "Failed to download attachment for Gemini: {err}"
-                    );
-                    continue;
-                }
-            }
-        } else if let Some(converter) = draft_converter {
-            match document_pdf(
-                cloudinary,
-                converter,
-                &attachment.public_id,
-                &attachment.format,
-            )
-            .await
-            {
-                Ok(bytes) => (bytes, true),
-                Err(err) => {
-                    tracing::warn!("Converting a draft document failed: {err}");
-                    continue;
-                }
-            }
-        } else {
+        let Some(media) = attachment.readable_media() else {
             continue;
+        };
+        let bytes = match cloudinary
+            .download(media.public_id, ResourceType::Image, media.format)
+            .await
+        {
+            Ok(bytes) => bytes,
+            Err(err) => {
+                tracing::warn!(
+                    public_id = media.public_id,
+                    "Failed to download attachment for Gemini: {err}"
+                );
+                continue;
+            }
         };
         if bytes.is_empty() || total_bytes + bytes.len() > MAX_TOTAL_MEDIA_BYTES {
             continue;
         }
         total_bytes += bytes.len();
-        let block = if is_pdf {
+        blocks.push(if media.is_pdf {
             InputContent::pdf(&bytes)
         } else {
             InputContent::image(&bytes, mime_for_image_format(&attachment.format))
-        };
-        blocks.push((index, block));
+        });
     }
 
     blocks

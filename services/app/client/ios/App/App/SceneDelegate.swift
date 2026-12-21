@@ -29,6 +29,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         completionHandler(AppActionsPlugin.perform(shortcutItem))
     }
 
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        AppActionsPlugin.receiveShares()
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }

@@ -49,10 +49,11 @@ const props = withDefaults(
     /** Keeps the day headings or phone picker visible while the schedule scrolls. */
     stickyHeader?: boolean;
     /**
-     * The schedule has no lessons at all: hides period slots and renders the
-     * `#empty` slot across the body of the day or week view instead.
+     * Days the schedule has nothing for at all: they hide their period slots
+     * and render the `#empty` slot across their body instead. The week view
+     * does so once every day of its template week is empty.
      */
-    empty?: boolean;
+    empty?: (day: number, week: number) => boolean;
   }>(),
   {
     currentPage: null,
@@ -72,7 +73,7 @@ defineSlots<{
     column: number;
     layout: ScheduleLayout;
   }): unknown;
-  /** Shown across the day or week body when `empty` is set. */
+  /** Shown across the body of a day or week that `empty` holds. */
   empty?(): unknown;
 }>();
 
@@ -81,13 +82,18 @@ const isPhone = useIsPhoneViewport();
 const { y: scrollY } = useWindowScroll();
 const isScrolled = computed(() => scrollY.value > 0);
 
+const isEmpty = (day: number, week: number) =>
+  props.empty?.(day, week) ?? false;
+const isWeekEmpty = computed(() => days.every((day) => isEmpty(day, 0)));
+
 const tabLabelOf = (day: number, week: number) =>
   props.tabLabel?.(day, week) ?? formatDayName(day, 'short');
 
 /** A day one cell fills whole takes the screen, all of it in that cell. */
 const dayPanelOf = (day: number, week: number) => {
   const layout = props.dayLayout?.(day, week) ?? props.layout;
-  const fillsScreen = props.empty || (props.hidesTimes?.(day, week) ?? false);
+  const fillsScreen =
+    isEmpty(day, week) || (props.hidesTimes?.(day, week) ?? false);
   return {
     layout,
     gridStyle: fillsScreen
@@ -118,7 +124,7 @@ function onDayClick(day: number, event: MouseEvent) {
   >
     <template #default="{ day, week, page, panel }">
       <ScheduleStartTimeColumn
-        v-if="!empty && !hidesTimes?.(day, week)"
+        v-if="!isEmpty(day, week) && !hidesTimes?.(day, week)"
         :rows="panel.layout.rows"
         :labelled-rows="labelledRows?.(day, week)"
         :now-label="nowLabel?.(day, week)"
@@ -155,7 +161,7 @@ function onDayClick(day: number, event: MouseEvent) {
       </ScheduleDayHeader>
 
       <div
-        v-if="empty"
+        v-if="isEmpty(day, week)"
         class="col-span-full row-start-2 flex items-center justify-center"
       >
         <slot name="empty" />
@@ -168,14 +174,14 @@ function onDayClick(day: number, event: MouseEvent) {
     <!-- A horizontal scroller would trap sticky headings. A pinned week
          switches to a single day before its columns stop fitting. -->
     <BaseTableWrapper
-      :class="{ 'flex-1': !empty, 'overflow-visible!': stickyHeader }"
+      :class="{ 'flex-1': !isWeekEmpty, 'overflow-visible!': stickyHeader }"
     >
-      <div class="min-w-fit" :class="{ 'min-h-full': !empty }">
+      <div class="min-w-fit" :class="{ 'min-h-full': !isWeekEmpty }">
         <div
           class="grid grid-cols-[2.5rem_repeat(5,minmax(9rem,1fr))] gap-2 items-stretch w-full"
-          :style="empty ? undefined : layout.gridStyle"
+          :style="isWeekEmpty ? undefined : layout.gridStyle"
         >
-          <ScheduleStartTimeColumn v-if="!empty" :rows="layout.rows" />
+          <ScheduleStartTimeColumn v-if="!isWeekEmpty" :rows="layout.rows" />
           <div
             v-if="stickyHeader"
             aria-hidden="true"
@@ -190,7 +196,7 @@ function onDayClick(day: number, event: MouseEvent) {
               @click.stop="onDayClick(day, $event)"
             />
             <slot
-              v-if="!empty"
+              v-if="!isWeekEmpty"
               :day="day"
               :week="0"
               :column="dayIndex + 2"
@@ -201,7 +207,7 @@ function onDayClick(day: number, event: MouseEvent) {
       </div>
     </BaseTableWrapper>
 
-    <div v-if="empty" class="flex flex-1 items-center justify-center">
+    <div v-if="isWeekEmpty" class="flex flex-1 items-center justify-center">
       <slot name="empty" />
     </div>
   </div>

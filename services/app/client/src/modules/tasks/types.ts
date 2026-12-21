@@ -1,4 +1,3 @@
-import type { Ref } from 'vue';
 import type { Attachment, StoredFile, Upload } from '@/api/files';
 import type {
   ArchiveCheckedTasks,
@@ -25,7 +24,7 @@ export interface TaskPrefill extends Pick<
   'dueTime' | 'lengthMins' | 'individualDates'
 > {
   title?: string;
-  files?: Ref<TaskFile[]>;
+  sharedFiles?: File[];
   type?: TaskType;
   subjectId?: string;
   courseId?: string;

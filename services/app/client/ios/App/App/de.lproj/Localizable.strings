@@ -39,3 +39,9 @@
 
 /* Picking files to upload: picks nothing */
 "Cancel" = "Abbrechen";
+
+"share.ready" = "Öffne Olauda und wähle aus, wo du deine Dateien hinzufügen möchtest.";
+
+"share.unreadable" = "Die Dateien konnten nicht gelesen werden.";
+
+"share.done" = "Fertig";

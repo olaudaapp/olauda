@@ -39,3 +39,9 @@
 
 /* Picking files to upload: picks nothing */
 "Cancel" = "Vazgeç";
+
+"share.ready" = "Dosyalarını nereye ekleyeceğini seçmek için Olauda’yı aç.";
+
+"share.unreadable" = "Dosyalar okunamadı.";
+
+"share.done" = "Bitti";

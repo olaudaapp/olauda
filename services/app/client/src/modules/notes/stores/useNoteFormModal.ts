@@ -39,5 +39,12 @@ export const useNoteFormModal = defineStore('note-form-modal', () => {
     });
   }
 
-  return { ...modal, openNew, openEdit };
+  function close() {
+    modal.close();
+    // The payload survives closing for the animation. Release the original files.
+    if (modal.payload.value?.prefill.sharedFiles)
+      modal.payload.value.prefill = {};
+  }
+
+  return { ...modal, openNew, openEdit, close };
 });

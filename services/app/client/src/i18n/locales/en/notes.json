@@ -6,6 +6,7 @@
     "other_courses": "Other Courses",
     "all_courses": "Courses"
   },
+  "kind": "Note",
   "study_for": {
     "written_exam": "Study for the exam",
     "test": "Study for the test"

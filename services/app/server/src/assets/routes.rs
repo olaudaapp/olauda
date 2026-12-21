@@ -1,4 +1,4 @@
-use super::{file_kind::MAX_UPLOAD_BYTES, handlers::*};
+use super::{draft::MAX_DRAFT_FILES, file_kind::MAX_UPLOAD_BYTES, handlers::*};
 use crate::{common::rate_limit, state::AppState};
 use axum::extract::DefaultBodyLimit;
 use tower::ServiceBuilder;
@@ -9,6 +9,7 @@ use utoipa_axum::{
 
 /// The file plus room for the multipart framing around it.
 const UPLOAD_BODY_LIMIT: usize = MAX_UPLOAD_BYTES + 64 * 1024;
+const DRAFT_BODY_LIMIT: usize = MAX_DRAFT_FILES * UPLOAD_BODY_LIMIT;
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -32,6 +33,12 @@ pub fn group_router() -> OpenApiRouter<AppState> {
                     .layer(DefaultBodyLimit::max(UPLOAD_BODY_LIMIT)),
             ),
         )
-        .routes(routes!(draft_files))
+        .routes(
+            routes!(draft_upload).layer(
+                ServiceBuilder::new()
+                    .layer(rate_limit::uploads())
+                    .layer(DefaultBodyLimit::max(DRAFT_BODY_LIMIT)),
+            ),
+        )
         .routes(routes!(revert_attachment_rotation).layer(rate_limit::uploads()))
 }

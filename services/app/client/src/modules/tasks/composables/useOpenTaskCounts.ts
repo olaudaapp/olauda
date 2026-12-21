@@ -69,5 +69,8 @@ export function useOpenTaskCounts(
       ? (countsByDay.value.get(isoDate) ?? NO_OPEN_TASKS)
       : undefined;
 
-  return { openTasksOn, tasks };
+  /** Whether the group has any task at all, archived or in other courses included. */
+  const groupHasTasks = computed(() => !!tasks.data.value?.hasAnyItems);
+
+  return { openTasksOn, groupHasTasks, tasks };
 }

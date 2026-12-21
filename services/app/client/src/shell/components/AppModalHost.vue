@@ -170,7 +170,11 @@ function onAccountDeleteError(msg: string) {
     />
   </Teleport>
 
-  <GroupUploadModal v-if="upload.payload" />
+  <GroupUploadModal
+    v-if="upload.isOpen && upload.payload"
+    :key="upload.key"
+    v-bind="upload.payload"
+  />
 
   <TaskFormModal
     v-if="taskForm.payload"

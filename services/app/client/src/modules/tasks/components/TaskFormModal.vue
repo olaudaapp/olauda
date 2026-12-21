@@ -1,19 +1,16 @@
 <script setup lang="ts">
+import TaskFormFiles from './TaskFormFiles.vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useFileViewerModal } from '@/modules/tasks/stores/useFileViewerModal';
 import type { Task, TaskCategory, TaskPrefill } from '@/modules/tasks/types';
-import { X, Plus, Paperclip } from '@lucide/vue';
 import {
   OTHER_SUBJECT,
   useTaskForm,
 } from '@/modules/tasks/composables/useTaskForm';
-import { useAddedEntrance } from '@/modules/tasks/composables/useAddedEntrance';
 import { CUSTOM_SUBJECT_MAX_LENGTH } from '@/modules/courses/types';
 import { EXAM_LENGTHS_MINS } from '@/modules/tasks/utils/taskTiming';
 import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
 import TaskDueTimeSelect from './TaskDueTimeSelect.vue';
-import TaskFileThumbnail from './TaskFileThumbnail.vue';
 import TaskMeta from './TaskMeta.vue';
 import TaskPreview from './TaskPreview.vue';
 
@@ -40,6 +37,7 @@ const {
   toggleType,
   formFiles,
   filesUploading,
+  firstBatch,
   fileUploadError,
   fileQuotaError,
   pickFiles,
@@ -121,30 +119,13 @@ const lengthValue = computed({
     lengthMins.value = value === NO_LENGTH ? null : Number(value);
   },
 });
-
-const fileEntrance = useAddedEntrance(
-  computed(() => formFiles.value.map((file) => file.id)),
-);
-
-const fileViewerModal = useFileViewerModal();
-
-// The viewer grows out of the tile it was opened from and shrinks back into
-// it, so it has to find that tile again, also after paging to another file.
-function fileTile(index: number) {
-  return document.querySelector<HTMLElement>(
-    `[data-task-form-files] [data-file-index="${index}"]`,
-  );
-}
-
-function openFile(index: number) {
-  fileViewerModal.show(formFiles.value, index, fileTile);
-}
 </script>
 
 <template>
   <BaseModal
     :open="open"
     :submit="submit"
+    :requirement="!filesUploading"
     :error="submitError"
     :loading="submitting"
     header-actions
@@ -179,9 +160,21 @@ function openFile(index: number) {
         <BaseTabs
           :items="categoryTabItems"
           :active-id="activeCategory"
-          @change="(id) => (activeCategory = id as TaskCategory)"
+          @change="activeCategory = $event as TaskCategory"
         />
       </BaseFormGroup>
+
+      <TaskFormFiles
+        :editing="!!initial"
+        :suggest="firstBatch && !title.trim()"
+        :form-files="formFiles"
+        :files-uploading="filesUploading"
+        :file-upload-error="fileQuotaError || fileUploadError"
+        :can-attach-files="canAttachFiles"
+        :can-remove-file="canRemoveFile"
+        @pick="pickFiles"
+        @remove="removeFile"
+      />
 
       <BaseFormGroup id="type">
         <BaseLabel for="type">{{ t('tasks.fields.type') }}</BaseLabel>
@@ -340,70 +333,6 @@ function openFile(index: number) {
           max-rows="8"
           :aria-describedby="descriptionError ? 'description-error' : undefined"
         ></BaseMarkdownTextarea>
-      </BaseFormGroup>
-
-      <BaseFormGroup
-        v-if="canAttachFiles || formFiles.length"
-        id="files"
-        :error="fileQuotaError || fileUploadError"
-      >
-        <BaseLabel v-if="formFiles.length" for="files">{{
-          t('tasks.fields.files')
-        }}</BaseLabel>
-        <BaseRow id="files" data-task-form-files>
-          <div
-            v-for="(file, idx) in formFiles"
-            :key="file.id"
-            :data-file-index="idx"
-            class="relative size-32 rounded-xl overflow-hidden bg-ghost-hover"
-            :class="{ 'animate-enter': fileEntrance.isEntering(file.id) }"
-            @animationend="fileEntrance.handleEntranceEnd($event, file.id)"
-          >
-            <button
-              type="button"
-              class="block w-full h-full cursor-pointer bg-transparent"
-              @click="openFile(idx)"
-            >
-              <TaskFileThumbnail :file="file" />
-            </button>
-
-            <div v-if="canRemoveFile(file)" class="absolute top-1 right-1">
-              <BaseButton
-                type="button"
-                variant="danger"
-                :icon="X"
-                size="xs"
-                @click="removeFile(file)"
-              />
-            </div>
-          </div>
-
-          <BaseTooltip
-            v-if="canAttachFiles"
-            :content="t('tasks.actions.add_files')"
-            placement="right"
-          >
-            <button
-              v-if="formFiles.length"
-              type="button"
-              :disabled="filesUploading"
-              class="relative flex justify-center items-center size-32 rounded-xl cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover touch-target"
-              @click="pickFiles"
-            >
-              <BaseSpinner v-if="filesUploading" size="32" />
-              <Plus v-else :size="32" />
-            </button>
-            <BaseButton
-              v-else
-              type="button"
-              :disabled="filesUploading"
-              variant="ghost"
-              :loading="filesUploading"
-              :icon="Paperclip"
-              @click="pickFiles"
-            />
-          </BaseTooltip>
-        </BaseRow>
       </BaseFormGroup>
     </template>
 

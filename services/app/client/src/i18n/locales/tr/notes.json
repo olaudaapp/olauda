@@ -6,6 +6,7 @@
     "other_courses": "Diğer kurslar",
     "all_courses": "Kurslar"
   },
+  "kind": "Not",
   "study_for": {
     "written_exam": "Sınava çalış",
     "test": "Teste çalış"

@@ -30,6 +30,10 @@ interface AppActionsPlugin {
     event: 'action',
     listener: (action: { kind: string }) => void,
   ): Promise<PluginListenerHandle>;
+  addListener(
+    event: 'share',
+    listener: (event: { files: PickedFile[] }) => void,
+  ): Promise<PluginListenerHandle>;
   /** A tapped Spotlight result (iOS): the path of its page. */
   addListener(
     event: 'open',
@@ -65,11 +69,17 @@ export const isNativeAction = (kind: string): kind is NativeAction =>
  */
 export async function pickNativeFiles(): Promise<File[]> {
   const { files } = await appActions.pickFiles();
+  return files.length ? readNativeFiles(files) : [];
+}
+
+export async function readNativeFiles(files: PickedFile[]): Promise<File[]> {
+  if (!files.length) throw new Error('Empty share');
   // The files are on the device; fetch reads them through Capacitor's local
   // server, no request leaves it.
   return Promise.all(
     files.map(async ({ path, name, type }) => {
       const response = await fetch(Capacitor.convertFileSrc(path));
+      if (!response.ok) throw new Error('Cannot read shared file');
       return new File([await response.blob()], name, { type });
     }),
   );

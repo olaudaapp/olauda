@@ -1,6 +1,6 @@
 import { computed, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { FileUp, ListTodo, Megaphone, NotebookPen } from '@lucide/vue';
+import { ListTodo, Megaphone, NotebookPen } from '@lucide/vue';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useGroupCreateContextHost } from './useGroupCreateContext';
 import {
@@ -8,7 +8,6 @@ import {
   type GroupCreateOption,
 } from '@/modules/groups/utils/groupCreateOptions';
 import { useGroups } from './useGroups';
-import { useGroupFileUpload } from './useGroupFileUpload';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useTaskFormModal } from '@/modules/tasks/stores/useTaskFormModal';
 
@@ -33,10 +32,6 @@ export function useGroupCreateActions(
   const taskFormModal = useTaskFormModal();
   const noteFormModal = useNoteFormModal();
   const announcementFormModal = useAnnouncementFormModal();
-  const { busy: uploading, uploadFiles } = useGroupFileUpload(
-    () => targetGroupId.value ?? '',
-  );
-
   function openNewTask() {
     const id = targetGroupId.value;
     if (!id) return;
@@ -60,14 +55,6 @@ export function useGroupCreateActions(
     });
   }
 
-  function startUpload() {
-    if (!targetGroupId.value) return;
-    void uploadFiles({
-      note: createContext.value?.note?.(),
-      task: createContext.value?.task?.(),
-    });
-  }
-
   function openNewAnnouncement() {
     const id = targetGroupId.value;
     if (!id) return;
@@ -87,12 +74,6 @@ export function useGroupCreateActions(
         label: t('notes.actions.create'),
         icon: NotebookPen,
         run: openNewNote,
-      },
-      'upload-files': {
-        label: t('groups.actions.upload_files'),
-        icon: FileUp,
-        disabled: uploading.value,
-        run: startUpload,
       },
       announcement: {
         label: t('announcements.actions.create'),

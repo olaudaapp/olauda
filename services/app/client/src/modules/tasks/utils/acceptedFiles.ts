@@ -24,12 +24,17 @@ export function isAcceptedFile(file: File): boolean {
 }
 
 /** Opens the system's file picker; resolves to nothing when it is cancelled. */
-export function chooseFiles(): Promise<File[]> {
+export function chooseFiles(source?: 'camera'): Promise<File[]> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = ACCEPTED_FILE_TYPES;
-    input.multiple = true;
+    if (source === 'camera') {
+      input.accept = 'image/*';
+      input.capture = 'environment';
+    } else {
+      input.accept = ACCEPTED_FILE_TYPES;
+      input.multiple = true;
+    }
     input.oncancel = () => resolve([]);
     input.onchange = () => resolve(Array.from(input.files ?? []));
     input.click();

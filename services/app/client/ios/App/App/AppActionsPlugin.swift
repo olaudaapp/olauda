@@ -1,6 +1,7 @@
 import Capacitor
 import CoreSpotlight
 import UIKit
+import UniformTypeIdentifiers
 
 /// What the system can ask the app to do from outside it: a quick action of
 /// the Home Screen icon (Info.plist), an App Shortcut or Siri
@@ -72,6 +73,31 @@ public class AppActionsPlugin: CAPPlugin, CAPBridgedPlugin {
             plugin.notifyListeners(event, data: data, retainUntilConsumed: true)
         } else {
             waiting.append((event, data))
+        }
+    }
+
+    static func receiveShares() {
+        guard let id = Bundle.main.bundleIdentifier,
+              let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.\(id).share")
+        else { return }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let manager = FileManager.default
+            let root = container.appendingPathComponent("Library/Caches/Shared")
+            guard let batches = try? manager.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return }
+            for batch in batches where batch.pathExtension == "ready" {
+                let local = manager.temporaryDirectory.appendingPathComponent(batch.lastPathComponent)
+                guard (try? manager.moveItem(at: batch, to: local)) != nil,
+                      let folders = try? manager.contentsOfDirectory(at: local, includingPropertiesForKeys: nil)
+                else { continue }
+                let ordered = folders.sorted { (Int($0.lastPathComponent) ?? 0) < (Int($1.lastPathComponent) ?? 0) }
+                let files: [[String: String]] = ordered.compactMap { folder in
+                    guard let url = try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).first
+                    else { return nil }
+                    let type = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType
+                    return ["name": url.lastPathComponent, "path": url.absoluteString, "type": type ?? "application/octet-stream"]
+                }
+                DispatchQueue.main.async { send("share", ["files": files]) }
+            }
         }
     }
 

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE assets SET claimed_at = now()\n               WHERE id = ANY($1) AND uploaded_by = $2 AND claimed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c05dfd9ae6ed9422f961ccc4c55d919323504b8267d9984488f5ca698084c796"
+}

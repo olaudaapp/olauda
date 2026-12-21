@@ -27,12 +27,16 @@ export function useNativeShell(): void {
   const router = useRouter();
   const account = useUserStore();
   const { openPushTarget } = usePushTargets();
-  const { runAction, openPath } = useNativeActions();
+  const { runAction, openPath, receiveFiles } = useNativeActions();
   void import('@/shell/utils/nativeActions').then(
-    ({ appActions, isNativeAction }) => {
+    ({ appActions, isNativeAction, readNativeFiles }) => {
       void appActions.addListener('action', ({ kind }) => {
         if (isNativeAction(kind)) void runAction(kind);
       });
+      void appActions.addListener(
+        'share',
+        ({ files }) => void receiveFiles(() => readNativeFiles(files)),
+      );
       void appActions.addListener('open', ({ path }) => void openPath(path));
     },
   );

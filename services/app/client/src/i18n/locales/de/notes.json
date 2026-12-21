@@ -6,6 +6,7 @@
     "other_courses": "Weitere Kurse",
     "all_courses": "Kurse"
   },
+  "kind": "Notiz",
   "study_for": {
     "written_exam": "Für die Klausur lernen",
     "test": "Für den Test lernen"

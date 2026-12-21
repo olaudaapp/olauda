@@ -1,3 +1,4 @@
+import type { FileDraftDto } from '@/api/schema';
 import { computed, ref, watch, type Ref } from 'vue';
 import type { Task, TaskCategory, TaskType } from '@/modules/tasks/types';
 import { dueSlotOn, nextLessonDay } from '@/modules/tasks/utils/dueLesson';
@@ -149,8 +150,49 @@ export function useTaskFormTiming({
   /** The one day the task is saved and listed with, YYYY-MM-DD. */
   const dueDate = computed(() => listedDueDate(timing.value.due));
 
+  const draftFields = {
+    time: timeChoice,
+    length: lengthMins,
+    range: individualDatesOn,
+    latest: latestDate,
+    inLessons: individualDatesInLessons,
+  };
+
+  function applyDraft(
+    suggestion: FileDraftDto,
+    untouched: (key: keyof typeof draftFields) => boolean,
+  ) {
+    if (
+      suggestion.lengthMins &&
+      untouched('length') &&
+      lengthMins.value === null
+    ) {
+      lengthMins.value = suggestion.lengthMins;
+    }
+    if (!untouched('range') || individualDatesOn.value) return;
+    if (suggestion.dueDate && !datePicked.value)
+      date.value = suggestion.dueDate;
+    if (suggestion.dueDate && date.value !== suggestion.dueDate) return;
+    if (!untouched('time') || initial?.dueTime) return;
+    const dates = suggestion.individualDates;
+    if (
+      dates &&
+      canHaveIndividualDates.value &&
+      untouched('latest') &&
+      untouched('inLessons')
+    ) {
+      individualDatesOn.value = true;
+      latestDate.value = dates.latestDate;
+      individualDatesInLessons.value = dates.inLessons;
+    } else if (suggestion.dueTime) {
+      timeChoice.value = suggestion.dueTime;
+    }
+  }
+
   return {
     date,
+    draftFields,
+    applyDraft,
     latestDate,
     lessonSlot,
     timeChoice,

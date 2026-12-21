@@ -66,6 +66,11 @@ public class AppActionsPlugin extends Plugin {
     private void performAction(Intent intent) {
         if (intent == null) return;
         String action = intent.getAction();
+        if (Intent.ACTION_SEND.equals(action) || Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+            intent.setAction(Intent.ACTION_MAIN);
+            if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) receiveShare(intent, action);
+            return;
+        }
         if (action == null || !action.startsWith(ACTION_PREFIX)) return;
         intent.setAction(Intent.ACTION_MAIN);
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
@@ -78,7 +83,31 @@ public class AppActionsPlugin extends Plugin {
     /** A restored activity gets the intent that started it once more. */
     static void forgetLaunchAction(Intent intent) {
         String action = intent.getAction();
-        if (action != null && action.startsWith(ACTION_PREFIX)) intent.setAction(Intent.ACTION_MAIN);
+        if (action != null && (action.startsWith(ACTION_PREFIX) || Intent.ACTION_SEND.equals(action)
+                || Intent.ACTION_SEND_MULTIPLE.equals(action))) intent.setAction(Intent.ACTION_MAIN);
+    }
+
+    private void receiveShare(Intent intent, String action) {
+        List<Uri> uris = new ArrayList<>();
+        if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+            List<Uri> streams = androidx.core.content.IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri.class);
+            if (streams != null) uris.addAll(streams);
+        } else {
+            Uri stream = androidx.core.content.IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class);
+            if (stream != null) uris.add(stream);
+        }
+        ClipData clip = intent.getClipData();
+        if (uris.isEmpty() && clip != null) {
+            for (int i = 0; i < clip.getItemCount(); i++) uris.add(clip.getItemAt(i).getUri());
+        }
+        // The sender cannot use the exported activity to read private app files.
+        String ownProvider = getContext().getPackageName() + ".fileprovider";
+        uris.removeIf(uri -> uri == null || !"content".equals(uri.getScheme()) || ownProvider.equals(uri.getHost()));
+        copying.execute(() -> {
+            File folder = new File(getContext().getCacheDir(), "share-" + UUID.randomUUID());
+            JSObject result = keep(uris.size() <= 12 ? uris : new ArrayList<>(), folder);
+            getActivity().runOnUiThread(() -> notifyListeners("share", result, true));
+        });
     }
 
     @PluginMethod
@@ -113,22 +142,39 @@ public class AppActionsPlugin extends Plugin {
     private JSObject keep(List<Uri> uris) {
         File root = new File(getContext().getCacheDir(), "picked");
         deleteRecursively(root);
+        return keep(uris, root);
+    }
+
+    private JSObject keep(List<Uri> uris, File root) {
         ContentResolver resolver = getContext().getContentResolver();
         JSArray files = new JSArray();
         for (Uri uri : uris) {
             File folder = new File(root, UUID.randomUUID().toString());
             if (!folder.mkdirs()) continue;
             String name = displayName(resolver, uri);
+            if (name.isEmpty() || name.equals(".") || name.equals("..")) continue;
             File target = new File(folder, name);
             try (InputStream in = resolver.openInputStream(uri); OutputStream out = new FileOutputStream(target)) {
                 if (in == null) continue;
                 byte[] buffer = new byte[64 * 1024];
                 int read;
-                while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                long size = 0;
+                while ((read = in.read(buffer)) != -1) {
+                    // Bound cache use before the app resizes photos for upload.
+                    size += read;
+                    if (size > 32L * 1024 * 1024) throw new IOException("File too large");
+                    out.write(buffer, 0, read);
+                }
             } catch (IOException | SecurityException e) {
+                target.delete();
                 continue;
             }
-            String type = resolver.getType(uri);
+            String type;
+            try {
+                type = resolver.getType(uri);
+            } catch (RuntimeException ignored) {
+                type = null;
+            }
             JSObject file = new JSObject();
             file.put("path", Uri.fromFile(target).toString());
             file.put("name", name);

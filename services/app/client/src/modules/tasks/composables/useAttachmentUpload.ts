@@ -5,11 +5,16 @@ import { apiErrorCode, apiErrorMessage } from '@/api/errors';
 import {
   revertUploadRotation,
   uploadTaskFile,
+  uploadFilesForDraft,
   type Attachment,
   type Upload,
   type UploadLimits,
 } from '@/api/files';
-import type { AttachmentQuota } from '@/api/schema';
+import type {
+  AttachmentQuota,
+  FileDraftDto,
+  FileDraftKind,
+} from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import type { TaskFile } from '@/modules/tasks/types';
@@ -54,6 +59,11 @@ export interface AttachmentOwner {
 
 /** Where a selection of files goes. */
 export interface AttachmentUploadTarget {
+  draft?: {
+    kind: FileDraftKind;
+    today: string;
+    apply: (draft: FileDraftDto) => void;
+  };
   quota: (limits: UploadLimits) => AttachmentQuota | undefined;
   /** The files the owner or form already holds, for the quota. */
   held: readonly TaskFile[];
@@ -100,6 +110,20 @@ export function useAttachmentUpload(
       const attached = await owner.attach(toValue(groupId), ownerId, upload.id);
       return { file: attached, upload };
     },
+  });
+
+  const draftUpload = useMutation({
+    mutationFn: ({
+      id,
+      files,
+      kind,
+      today,
+    }: {
+      id: string;
+      files: File[];
+      kind: FileDraftKind;
+      today: string;
+    }) => uploadFilesForDraft(id, files, today, kind),
   });
 
   async function revertRotation(
@@ -268,6 +292,46 @@ export function useAttachmentUpload(
         return [];
       }
 
+      const draft = target.draft;
+      if (draft && !target.ownerId && selection.files.length <= 12) {
+        const id = toValue(groupId);
+        const progress = toast.progress(t('groups.upload.reading'), 1);
+        try {
+          const result = await draftUpload.mutateAsync({
+            id,
+            files: selection.files,
+            kind: draft.kind,
+            today: draft.today,
+          });
+          if (result.draft) {
+            progress.dismiss();
+            draft.apply(result.draft);
+          } else {
+            progress.settle(t('groups.errors.read_files'), { type: 'error' });
+          }
+          notifyScanFeedback(id, result.files, target);
+          return result.files;
+        } catch (error) {
+          const code = apiErrorCode(error);
+          // Only a refusal before storage can safely fall back to ordinary uploads.
+          const fallback =
+            code === 'RATE_LIMITED' || code === 'GEMINI_NOT_CONFIGURED';
+          const message = apiErrorMessage(
+            error,
+            t(
+              fallback
+                ? 'groups.errors.read_files'
+                : 'tasks.errors.upload_files',
+            ),
+          );
+          progress.settle(message, { type: 'error' });
+          if (!fallback) {
+            uploadError.value = message;
+            return [];
+          }
+        }
+      }
+
       const progressToast = toast.progress(
         t('tasks.files.uploading'),
         selection.files.length,
@@ -329,16 +393,10 @@ export function useAttachmentUpload(
     }
   }
 
-  /** Tells what the server did to uploads afterwards, such as turning them. */
-  function announceScans(uploads: Upload[], target: RevertTarget) {
-    notifyScanFeedback(toValue(groupId), uploads, target);
-  }
-
   return {
     uploading,
     uploadError,
     uploadFiles,
-    announceScans,
     removeAttachment,
   };
 }

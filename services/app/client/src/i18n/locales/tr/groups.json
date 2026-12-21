@@ -316,12 +316,10 @@
   },
   "upload": {
     "title": "Ne oluşturmak istiyorsun?",
-    "note": "Not",
-    "suggested": "Öneri",
+    "hint": "Eksik bilgileri otomatik doldurmak için önce dosya ekle.",
     "reading": "Dosyalar okunuyor"
   },
   "actions": {
-    "upload_files": "Dosya yükle",
     "create": "Yeni grup",
     "switch": "Grup değiştir",
     "leave": "Gruptan ayrıl",

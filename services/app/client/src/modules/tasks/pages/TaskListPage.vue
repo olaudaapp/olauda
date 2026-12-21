@@ -13,7 +13,7 @@ import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useIntersectionObserver } from '@vueuse/core';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
-import { ListFilter } from '@lucide/vue';
+import { ListFilter, ListTodo } from '@lucide/vue';
 
 import { useTasks } from '@/modules/tasks/composables/useTasks';
 import { useCardEntrance } from '@/common/composables/useCardEntrance';
@@ -407,6 +407,7 @@ onDeactivated(settleCardEntrance);
         <BaseEmptyState
           v-else-if="!loading && !visibleItems.length"
           class="flex-1"
+          :icon="ListTodo"
           :primary-action="canCreate ? openCreateForm : undefined"
           :secondary-action="hasActiveFilters ? resetFilters : undefined"
         >

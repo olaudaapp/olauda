@@ -7,6 +7,7 @@ import { taskKeys } from '@/modules/tasks/utils/taskQueries';
 import {
   useAttachmentUpload,
   type AttachmentOwner,
+  type AttachmentUploadTarget,
 } from './useAttachmentUpload';
 
 /** Where a selection of files goes. */
@@ -16,6 +17,7 @@ export interface UploadTarget {
   held: readonly TaskFile[];
   /** Missing for a task not created yet, whose form keeps the uploads. */
   taskId?: string;
+  draft?: AttachmentUploadTarget['draft'];
   onFileUpdated?: (updated: Upload) => void;
 }
 
@@ -63,13 +65,14 @@ export function useTaskFileUpload(groupId: MaybeRefOrGetter<string>) {
    */
   function uploadFiles(
     files: File[],
-    { category, held, taskId, onFileUpdated }: UploadTarget,
+    { category, held, taskId, draft, onFileUpdated }: UploadTarget,
   ): Promise<TaskFile[]> {
     return upload.uploadFiles(files, {
       quota: (limits) =>
         limits.attachmentsPerTask.find((entry) => entry.category === category),
       held,
       ownerId: taskId,
+      draft,
       onFileUpdated,
     });
   }

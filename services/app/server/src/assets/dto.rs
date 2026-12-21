@@ -4,11 +4,9 @@ use crate::items::{
     timing::{DueTimeDto, IndividualDatesDto},
 };
 use chrono::NaiveDate;
-use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;
-use validator::Validate;
 
 /// A stored file with the URLs clients load it from. The URLs are signed and
 /// stay valid as long as the file exists.
@@ -142,17 +140,35 @@ pub struct TaskAttachmentQuotaDto {
     pub quota: AttachmentQuota,
 }
 
-/// One selection of related files to read together.
-#[derive(Debug, Deserialize, Validate, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct DraftFilesDto {
-    #[validate(length(min = 1, max = 12))]
-    pub attachment_ids: Vec<Uuid>,
+/// One selection of related files to read together, sent as a multipart
+/// form.
+#[derive(ToSchema)]
+#[expect(dead_code, reason = "describes the form in the API documentation only")]
+pub struct DraftUploadForm {
+    /// One field per file, at most 12.
+    pub file: Vec<BinaryFile>,
     /// Today's school day in the group's time zone, for relative dates.
     pub today: NaiveDate,
+    pub kind: FileDraftKind,
 }
 
-#[derive(Debug, PartialEq, Eq, Serialize, ToSchema)]
+/// The bytes of one file in a multipart form.
+#[derive(ToSchema)]
+#[schema(value_type = String, format = Binary)]
+#[expect(dead_code, reason = "describes the form in the API documentation only")]
+pub struct BinaryFile(Vec<u8>);
+
+/// The stored files of a selection and what they were read as.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct FileDraftUploadDto {
+    /// In the order they were sent, pictures turned upright.
+    pub files: Vec<UploadDto>,
+    /// Missing if the files could not be read.
+    pub draft: Option<FileDraftDto>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum FileDraftKind {
     Note,
@@ -174,6 +190,4 @@ pub struct FileDraftDto {
     pub due_time: Option<DueTimeDto>,
     pub individual_dates: Option<IndividualDatesDto>,
     pub length_mins: Option<i16>,
-    /// Turned pictures replace the uploads of the same ID.
-    pub turned_files: Vec<UploadDto>,
 }

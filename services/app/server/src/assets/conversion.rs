@@ -33,7 +33,7 @@ const MAX_ATTEMPTS: i16 = 3;
 /// also frees the claim of a worker that stopped midway.
 const RETRY_AFTER_MINUTES: i32 = 15;
 /// Cloudinary's limit for a PDF on its smallest plan.
-const MAX_PDF_BYTES: usize = 10 * MIB;
+pub(crate) const MAX_PDF_BYTES: usize = 10 * MIB;
 
 pub fn spawn(state: &AppState) {
     let worker = Worker {

@@ -152,14 +152,20 @@ fn is_safety_rejection(body: &str) -> bool {
     .any(|needle| lower.contains(needle))
 }
 
+/// What breaks the content policy, and what does not although it may seem
+/// to; the file draft asks the model the same.
+pub const POLICY_VIOLATIONS: &str = "Pornography, sexually explicit imagery, non-educational nudity, \
+    graphic violence or gore, hate symbols or slurs, cyberbullying or harassment, self-harm promotion, \
+    or illegal/dangerous content.";
+pub const POLICY_ALLOWED: &str = "Safe schoolwork or benign imagery, including legitimate educational \
+    materials such as biology, human anatomy, health, sex education worksheets or diagrams, medical \
+    illustrations, historical photographs, fine art, and literature.";
+
 fn policy_question() -> DecisionQuestion {
     DecisionQuestion::noul_with_criteria(
         "Does this uploaded media violate safety policy for a school app?",
-        "Pornography, sexually explicit imagery, non-educational nudity, graphic violence or gore, \
-         hate symbols or slurs, cyberbullying or harassment, self-harm promotion, or illegal/dangerous content.",
-        "Safe schoolwork or benign imagery, including legitimate educational materials such as biology, \
-         human anatomy, health, sex education worksheets or diagrams, medical illustrations, historical \
-         photographs, fine art, and literature.",
+        POLICY_VIOLATIONS,
+        POLICY_ALLOWED,
     )
 }
 
