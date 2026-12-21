@@ -1,3 +1,4 @@
+pub mod ai_processing;
 pub mod app_version;
 pub mod client;
 pub mod cloudinary;

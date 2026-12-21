@@ -17,6 +17,7 @@ import type {
 } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { TaskFile } from '@/modules/tasks/types';
 import {
   isAcceptedFile,
@@ -87,6 +88,7 @@ export function useAttachmentUpload(
   const { t } = useI18n();
   const toast = useToast();
   const userStore = useUserStore();
+  const { usesAiProcessing } = useGroups();
   // Until the limits arrive, the server alone checks them.
   const { data: limits } = useQuery(uploadLimitsQuery());
 
@@ -293,8 +295,15 @@ export function useAttachmentUpload(
       }
 
       const draft = target.draft;
-      if (draft && !target.ownerId && selection.files.length <= 12) {
-        const id = toValue(groupId);
+      const id = toValue(groupId);
+      // Without AI processing the files are only stored, and the member fills
+      // in the form.
+      if (
+        draft &&
+        !target.ownerId &&
+        selection.files.length <= 12 &&
+        usesAiProcessing(id)
+      ) {
         const progress = toast.progress(t('groups.upload.reading'), 1);
         try {
           const result = await draftUpload.mutateAsync({

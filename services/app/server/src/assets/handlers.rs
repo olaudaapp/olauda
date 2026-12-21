@@ -10,6 +10,7 @@ use super::{
 };
 use crate::{
     common::{
+        ai_processing::UploadScreening,
         client::ClientInfo,
         extractors::{AuthUser, TenantContext},
         path_params::IdPath,
@@ -42,13 +43,22 @@ pub async fn upload_attachment(
     multipart: Multipart,
 ) -> AppResult<(StatusCode, Json<UploadDto>)> {
     tc.require_any(&[Permission::CreateItems, Permission::CreateNotes])?;
-    // Every upload is screened by Google Gemini before it is stored.
-    tc.require_ai_processing()?;
+    let screening = tc.ai_processing.upload_screening()?;
     let file = ReceivedFile::read(multipart).await?;
 
-    let upload = AssetService::from_state(&s)
-        .upload_attachment(tc.tenant_id, tc.user.user_id, tc.is_superadmin, file)
-        .await?;
+    let assets = AssetService::from_state(&s);
+    let upload = match screening {
+        UploadScreening::Gemini => {
+            assets
+                .upload_attachment(tc.tenant_id, tc.user.user_id, tc.is_superadmin, file)
+                .await?
+        }
+        UploadScreening::None => {
+            assets
+                .upload_attachment_unscreened(tc.user.user_id, tc.is_superadmin, file)
+                .await?
+        }
+    };
 
     Ok((StatusCode::CREATED, Json(upload)))
 }
@@ -70,7 +80,7 @@ pub async fn draft_upload(
 ) -> AppResult<(StatusCode, Json<FileDraftUploadDto>)> {
     tc.require_any(&[Permission::CreateItems, Permission::CreateNotes])?;
     // Google Gemini reads and screens every file of the selection.
-    tc.require_ai_processing()?;
+    tc.ai_processing.require()?;
 
     let drafts = FileDrafts::from_state(&s);
     drafts.ensure_available()?;
@@ -145,7 +155,37 @@ pub async fn upload_group_avatar(
 
     let exempt_from_quota = is_superadmin(&s.db, user.user_id).await?;
     let upload = AssetService::from_state(&s)
-        .upload_group_avatar(user.user_id, exempt_from_quota, file)
+        .upload_group_avatar(
+            user.user_id,
+            exempt_from_quota,
+            file,
+            UploadScreening::Gemini,
+        )
+        .await?;
+
+    Ok((StatusCode::CREATED, Json(upload)))
+}
+
+/// Stores a new picture for an existing group, whose settings decide whether
+/// it is screened; it is set by sending its id along with the group's settings.
+#[utoipa::path(
+    post,
+    path = "/uploads/avatar",
+    tag = "uploads",
+    request_body(content = UploadForm, content_type = "multipart/form-data"),
+    responses((status = 201, body = GroupAvatarUploadDto)),
+)]
+pub async fn replace_group_avatar(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    multipart: Multipart,
+) -> AppResult<(StatusCode, Json<GroupAvatarUploadDto>)> {
+    tc.require(Permission::EditGroupProfile)?;
+    let screening = tc.ai_processing.upload_screening()?;
+    let file = ReceivedFile::read(multipart).await?;
+
+    let upload = AssetService::from_state(&s)
+        .upload_group_avatar(tc.user.user_id, tc.is_superadmin, file, screening)
         .await?;
 
     Ok((StatusCode::CREATED, Json(upload)))

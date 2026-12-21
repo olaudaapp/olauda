@@ -8,6 +8,7 @@ use super::{
 };
 use crate::{
     common::{
+        ai_processing::UploadScreening,
         cloudinary::{AssetFolder, Cloudinary, CloudinaryError, Delivery, ResourceType},
         gemini::Gemini,
         wakeup::Wakeup,
@@ -406,7 +407,26 @@ impl AssetService {
         })
     }
 
-    /// Stores a verified upload as it is, for a caller that screens it itself.
+    /// Stores a file for a task or note as it is, for a group that does
+    /// without Gemini.
+    pub async fn upload_attachment_unscreened(
+        &self,
+        uploader: Uuid,
+        exempt_from_quota: bool,
+        file: ReceivedFile,
+    ) -> AppResult<UploadDto> {
+        let stored = self
+            .store_unscreened(uploader, exempt_from_quota, file.prepare().await?)
+            .await?;
+
+        self.uploads(&[stored])
+            .await?
+            .pop()
+            .ok_or_else(|| AppError::internal("A stored upload vanished"))
+    }
+
+    /// Stores a verified upload as it is, for a caller that screens it itself
+    /// or a group that does without screening.
     pub(super) async fn store_unscreened(
         &self,
         uploader: Uuid,
@@ -799,13 +819,18 @@ impl AssetService {
         uploader: Uuid,
         exempt_from_quota: bool,
         file: ReceivedFile,
+        screening: UploadScreening,
     ) -> AppResult<GroupAvatarUploadDto> {
         let PreparedFile::Image(image) = prepare(file.bytes).await? else {
             return Err(AppError::UnsupportedFile);
         };
 
-        let policy =
-            scan::scan_policy_only(&self.gemini, &image.bytes, image.encoding.mime_type()).await;
+        let policy = match screening {
+            UploadScreening::Gemini => {
+                scan::scan_policy_only(&self.gemini, &image.bytes, image.encoding.mime_type()).await
+            }
+            UploadScreening::None => PolicyVerdict::Allow,
+        };
         if policy == PolicyVerdict::Block {
             return Err(AppError::MediaBlocked);
         }

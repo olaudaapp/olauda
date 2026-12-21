@@ -1,5 +1,6 @@
 use crate::{
     common::{
+        ai_processing::AiProcessing,
         path_params::GroupPath,
         permission::{GroupPermissions, Permission, Standing},
         role::Role,
@@ -148,9 +149,8 @@ pub struct TenantContext {
     /// Private so no check can skip [`Self::standing`], which keeps callers
     /// with owner rights unmuted.
     is_muted: bool,
-    /// Whether the member allowed Google Gemini to process what they add
-    /// (`preferences.aiProcessing`).
-    pub ai_processing_allowed: bool,
+    /// Whether Google Gemini may process what the member adds to the group.
+    pub ai_processing: AiProcessing,
     pub user: AuthUser,
 }
 
@@ -178,6 +178,7 @@ impl TenantContext {
             r#"
             SELECT g.owner_id,
                    g.permissions,
+                   g.ai_processing,
                    g.banned_at IS NOT NULL AS "banned!",
                    (SELECT r.name FROM user_roles ur
                     JOIN roles r ON r.id = ur.role_id
@@ -196,7 +197,7 @@ impl TenantContext {
                    ) AS "session_active!",
                    COALESCE((
                        SELECT (u.preferences->>'aiProcessing')::boolean FROM users u WHERE u.id = $1
-                   ), false) AS "ai_processing_allowed!",
+                   ), false) AS "member_allows_ai!",
                    (SELECT shutdown FROM access_controls) AS "shutdown!"
             FROM groups g
             WHERE g.id = $2
@@ -240,19 +241,9 @@ impl TenantContext {
             group_permissions: GroupPermissions::from_json_with_defaults(&row.permissions),
             is_superadmin,
             is_muted: row.is_muted,
-            ai_processing_allowed: row.ai_processing_allowed,
+            ai_processing: AiProcessing::of(row.ai_processing, row.member_allows_ai),
             user,
         })
-    }
-
-    /// Refuses a request that would hand content to Google Gemini unless
-    /// the member allowed it.
-    pub fn require_ai_processing(&self) -> AppResult<()> {
-        if self.ai_processing_allowed {
-            Ok(())
-        } else {
-            Err(AppError::AiProcessingNotAllowed)
-        }
     }
 
     pub fn is_owner(&self) -> bool {

@@ -73,7 +73,23 @@ export function uploadFilesForDraft(
   );
 }
 
-export function uploadGroupAvatar(image: Blob): Promise<GroupAvatarUpload> {
+/**
+ * Uploads a picture for `groupId`, whose settings decide whether it is
+ * screened, or for a group that is still being created.
+ */
+export function uploadGroupAvatar(
+  image: Blob,
+  groupId?: string,
+): Promise<GroupAvatarUpload> {
+  if (groupId) {
+    return unwrap(
+      api.POST('/groups/{group_id}/uploads/avatar', {
+        params: { path: { group_id: groupId } },
+        body: { file: image },
+        bodySerializer: (body) => fileForm(body, 'avatar'),
+      }),
+    );
+  }
   return unwrap(
     api.POST('/uploads/group-avatar', {
       body: { file: image },

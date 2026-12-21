@@ -5,6 +5,7 @@ import { useGroupGeneralSettings } from '@/modules/groups/composables/useGroupGe
 import { Pencil } from '@lucide/vue';
 import type { GroupAvatarUpload } from '@/api/files';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
@@ -13,6 +14,7 @@ import { GROUP_NAME_MAX_LENGTH } from '@/modules/groups/types';
 
 const confirmModal = useConfirmModal();
 const { t } = useI18n();
+const groupId = useGroupPageId();
 const { activeGroupAvatarUrl, checkPermission } = useGroups();
 const canEditSettings = computed(() => checkPermission('edit_group_profile'));
 
@@ -145,6 +147,7 @@ async function deleteAvatar() {
           v-if="canEditSettings"
           v-model:busy="savingAvatar"
           :open="isMenuOpen"
+          :group-id="groupId"
           :has-picture="!!activeGroupAvatarUrl"
           :save="saveAvatar"
           class="left-0 mt-2 z-30 min-w-45"

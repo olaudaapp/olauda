@@ -179,7 +179,7 @@
   },
   "ai_processing": {
     "title": "Traitement par l’IA",
-    "description": "Google Gemini traite les fichiers et les textes que tu ajoutes. Sans cette autorisation, tu ne peux pas importer de fichiers ni utiliser les fonctions d’IA.",
+    "description": "Google Gemini traite les fichiers et les textes que tu ajoutes dans les groupes avec traitement par l’IA. Sans cette autorisation, tu ne peux pas y importer de fichiers ni y utiliser les fonctions d’IA.",
     "label": "Autoriser le traitement par Google Gemini"
   },
   "danger_zone": "La suppression de ton compte est définitive et irréversible.",

@@ -179,7 +179,7 @@
   },
   "ai_processing": {
     "title": "Procesamiento con IA",
-    "description": "Google Gemini procesa los archivos y textos que agregas. Sin este permiso, no puedes subir archivos ni usar funciones de IA.",
+    "description": "Google Gemini procesa los archivos y textos que agregas en grupos con procesamiento con IA. Sin este permiso, no puedes subir archivos ni usar funciones de IA en ellos.",
     "label": "Permitir el procesamiento por Google Gemini"
   },
   "danger_zone": "Eliminar tu cuenta es permanente y no se puede deshacer.",

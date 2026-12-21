@@ -13,6 +13,8 @@ defineOptions({ inheritAttrs: false });
 
 const props = defineProps<{
   open: boolean;
+  /** Missing while the group is still being created. */
+  groupId?: string;
   hasPicture: boolean;
   /** Takes the uploaded picture; the menu stays busy until it is done. */
   save: (upload: GroupAvatarUpload) => Promise<void> | void;
@@ -31,7 +33,9 @@ const cameraInputRef = ref<HTMLInputElement | null>(null);
 const cropSource = ref('');
 const cropping = ref(false);
 
-const avatarUpload = useMutation({ mutationFn: uploadGroupAvatar });
+const avatarUpload = useMutation({
+  mutationFn: (image: Blob) => uploadGroupAvatar(image, props.groupId),
+});
 
 function choose(input: HTMLInputElement | null) {
   emit('close');

@@ -18,14 +18,20 @@ import GroupDeleteModal from './GroupDeleteModal.vue';
 import { Globe, GraduationCap } from '@lucide/vue';
 
 const { t, locale } = useI18n();
-const { activeGroupType, activeHolidayRegion, checkPermission } = useGroups();
+const {
+  activeGroupType,
+  activeHolidayRegion,
+  checkPermission,
+  usesAiProcessing,
+} = useGroups();
 const { checkAuthStatus } = useSession();
 const canEditConfiguration = computed(() =>
   checkPermission('edit_group_configuration'),
 );
 
 const { hasOwnerRights } = useGroupSettingsAccess();
-const { groupName, deleteGroup } = useGroupGeneralSettings();
+const { groupName, savingAiProcessing, saveAiProcessing, deleteGroup } =
+  useGroupGeneralSettings();
 
 const router = useRouter();
 const groupId = useGroupPageId();
@@ -106,6 +112,26 @@ async function confirmDeleteGroup() {
         <template #value>{{ regionName }}</template>
       </BaseList>
     </div>
+
+    <section class="flex flex-col">
+      <h3 class="mb-2!">{{ t('account.ai_processing.title') }}</h3>
+      <p class="text-sm/relaxed text-on-ghost-muted mt-0!">
+        {{ t('groups.settings.ai_processing.description') }}
+      </p>
+      <div class="flex flex-col max-md:-mx-6">
+        <BaseList
+          toggle
+          :separator="false"
+          :checked="usesAiProcessing(groupId)"
+          :disabled="!canEditConfiguration || savingAiProcessing"
+          @update:checked="void saveAiProcessing($event)"
+        >
+          <template #label>
+            {{ t('account.ai_processing.label') }}
+          </template>
+        </BaseList>
+      </div>
+    </section>
 
     <div v-if="hasOwnerRights">
       <h3 class="text-danger! mb-2!">

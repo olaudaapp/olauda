@@ -123,6 +123,9 @@
         "none": "Non précisée"
       }
     },
+    "ai_processing": {
+      "description": "Google Gemini traite les fichiers et les textes que les membres ajoutent, s’ils l’autorisent pour eux-mêmes. Si ce réglage est désactivé, rien n’est envoyé à Google Gemini. Les membres peuvent toujours importer des fichiers, mais pas utiliser les fonctions d’IA."
+    },
     "dalton": {
       "label": "Dalton",
       "description": "Ajoute Dalton comme type de devoir et permet de planifier Dalton comme une matière dans l’emploi du temps. Les matières peuvent être marquées comme matières Dalton.",
@@ -361,6 +364,7 @@
     "save_name": "Impossible d’enregistrer le nom du groupe.",
     "save_type": "Impossible de changer le type de groupe.",
     "save_dalton": "Impossible de modifier le paramètre Dalton.",
+    "save_ai_processing": "Impossible de modifier le paramètre de traitement par l’IA.",
     "save_holiday_region": "Impossible de modifier le lieu.",
     "load_holiday_regions": "Impossible de charger les lieux.",
     "save_picture": "Impossible d’enregistrer la photo du groupe.",

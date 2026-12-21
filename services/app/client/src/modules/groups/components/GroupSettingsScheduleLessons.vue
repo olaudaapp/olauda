@@ -88,12 +88,17 @@ function toScheduleConfig(dto: ScheduleConfigDto): ScheduleConfig {
   };
 }
 
-const { activeGroupDaltonEnabled, checkPermission } = useGroups();
+const { activeGroupDaltonEnabled, checkPermission, usesAiProcessing } =
+  useGroups();
 const { subjects } = useSubjectAdmin();
 const { scheduleConfig, schedulesCoursesIndividually, formatDayName } =
   useScheduleDisplay();
 
 const canEditScheduleConfig = computed(() => checkPermission('edit_schedule'));
+// Google Gemini reads the image, so only groups that use it can import one.
+const canImportImage = computed(
+  () => canEditScheduleConfig.value && usesAiProcessing(groupId),
+);
 const TOOLBAR_TRANSITION_MS = 300;
 const MAX_UNDO_STEPS = 50;
 
@@ -611,7 +616,7 @@ function draftSubjectLesson(id: string): Lesson | null {
             <Transition name="swap-icon">
               <div v-if="!isEditMode" class="flex items-center gap-2">
                 <BaseButton
-                  v-if="canEditScheduleConfig"
+                  v-if="canImportImage"
                   variant="ghost"
                   :icon="ImageUp"
                   :disabled="importingScheduleImage"
@@ -713,6 +718,7 @@ function draftSubjectLesson(id: string): Lesson | null {
                     </BaseTooltip>
 
                     <BaseTooltip
+                      v-if="canImportImage"
                       :content="t('schedule.actions.import_image')"
                       placement="bottom"
                     >

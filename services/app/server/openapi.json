@@ -884,7 +884,7 @@
         "tags": [
           "groups"
         ],
-        "summary": "The group's profile (name, picture) and configuration (type, Dalton, region) need\nseparate permissions.",
+        "summary": "The group's profile (name, picture) and configuration (type, Dalton, AI\nprocessing, region) need separate permissions.",
         "operationId": "update_group_settings",
         "requestBody": {
           "content": {
@@ -6522,6 +6522,58 @@
         }
       }
     },
+    "/groups/{group_id}/uploads/avatar": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Stores a new picture for an existing group, whose settings decide whether\nit is screened; it is set by sending its id along with the group's settings.",
+        "operationId": "replace_group_avatar",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupAvatarUploadDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/items/uploads/{id}/revert-rotation": {
       "parameters": [
         {
@@ -9389,6 +9441,7 @@
           "permissions",
           "groupType",
           "daltonEnabled",
+          "aiProcessing",
           "timeZone",
           "effectivePermissions",
           "courseSetup",
@@ -9430,6 +9483,10 @@
           },
           "daltonEnabled": {
             "type": "boolean"
+          },
+          "aiProcessing": {
+            "type": "boolean",
+            "description": "Whether Google Gemini may process what members who allow it add. Without\nit, files are stored as they are and no AI feature works in the group."
           },
           "holidayRegion": {
             "oneOf": [
@@ -12904,6 +12961,12 @@
             ]
           },
           "daltonEnabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "aiProcessing": {
             "type": [
               "boolean",
               "null"

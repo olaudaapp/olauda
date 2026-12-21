@@ -179,7 +179,7 @@
   },
   "ai_processing": {
     "title": "KI-Verarbeitung",
-    "description": "Google Gemini verarbeitet Dateien und Texte, die du hinzufügst. Ohne diese Erlaubnis kannst du keine Dateien hochladen und keine KI-Funktionen nutzen.",
+    "description": "Google Gemini verarbeitet Dateien und Texte, die du in Gruppen mit KI-Verarbeitung hinzufügst. Ohne diese Erlaubnis kannst du dort keine Dateien hochladen und keine KI-Funktionen nutzen.",
     "label": "Verarbeitung durch Google Gemini erlauben"
   },
   "danger_zone": "Das Löschen deines Kontos ist endgültig und kann nicht rückgängig gemacht werden.",

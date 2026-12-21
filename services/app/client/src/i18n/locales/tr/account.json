@@ -179,7 +179,7 @@
   },
   "ai_processing": {
     "title": "Yapay zekâ ile işleme",
-    "description": "Google Gemini, eklediğin dosya ve metinleri işler. Bu izin olmadan dosya yükleyemez ve yapay zeka özelliklerini kullanamazsın.",
+    "description": "Google Gemini, yapay zeka ile işlemenin açık olduğu gruplara eklediğin dosya ve metinleri işler. Bu izin olmadan orada dosya yükleyemez ve yapay zeka özelliklerini kullanamazsın.",
     "label": "Google Gemini ile işlenmesine izin ver"
   },
   "danger_zone": "Hesabını silmek kalıcıdır ve geri alınamaz.",

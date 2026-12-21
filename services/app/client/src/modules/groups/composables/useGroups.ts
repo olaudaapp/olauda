@@ -90,6 +90,11 @@ function timeZoneOf(groupId: string): string {
   return findGroup(groupId)?.timeZone ?? FALLBACK_TIME_ZONE;
 }
 
+/** Whether the group lets Google Gemini process what its members add. */
+function usesAiProcessing(groupId: string): boolean {
+  return findGroup(groupId)?.aiProcessing !== false;
+}
+
 /**
  * The group an action started outside a group page defaults to: the one on
  * screen, else the one this tab showed last, else where the user landed.
@@ -245,6 +250,7 @@ export function useGroups() {
     userGroups,
     findGroup,
     timeZoneOf,
+    usesAiProcessing,
     canInAnyGroup,
     canShowGroup,
     showGroup,

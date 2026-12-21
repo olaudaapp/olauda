@@ -40,5 +40,12 @@ pub fn group_router() -> OpenApiRouter<AppState> {
                     .layer(DefaultBodyLimit::max(DRAFT_BODY_LIMIT)),
             ),
         )
+        .routes(
+            routes!(replace_group_avatar).layer(
+                ServiceBuilder::new()
+                    .layer(rate_limit::uploads())
+                    .layer(DefaultBodyLimit::max(UPLOAD_BODY_LIMIT)),
+            ),
+        )
         .routes(routes!(revert_attachment_rotation).layer(rate_limit::uploads()))
 }

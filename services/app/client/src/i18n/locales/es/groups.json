@@ -123,6 +123,9 @@
         "none": "Sin especificar"
       }
     },
+    "ai_processing": {
+      "description": "Google Gemini procesa los archivos y textos que agregan los miembros, si ellos lo permiten. Si está desactivado, no se envía nada a Google Gemini. Los miembros pueden seguir subiendo archivos, pero no usar funciones de IA."
+    },
     "dalton": {
       "label": "Dalton",
       "description": "Agrega Dalton como tipo de trabajo y permite incluir Dalton en el horario como una materia. Las materias se pueden marcar como materias Dalton.",
@@ -361,6 +364,7 @@
     "save_name": "No se pudo guardar el nombre del grupo.",
     "save_type": "No se pudo cambiar el tipo de grupo.",
     "save_dalton": "No se pudo cambiar la configuración de Dalton.",
+    "save_ai_processing": "No se pudo cambiar la configuración del procesamiento con IA.",
     "save_holiday_region": "No se pudo cambiar la ubicación.",
     "load_holiday_regions": "No se pudieron cargar las ubicaciones.",
     "save_picture": "No se pudo guardar la imagen del grupo.",

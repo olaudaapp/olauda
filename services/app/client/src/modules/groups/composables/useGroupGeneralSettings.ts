@@ -11,7 +11,10 @@ import { useGroups } from './useGroups';
 import type { GroupType, HolidayRegion } from '@/modules/groups/types';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
-/** The group's name, picture, type, Dalton setting and state, and deleting it. */
+/**
+ * The group's name, picture, type, Dalton and AI processing settings and
+ * state, and deleting it.
+ */
 export function useGroupGeneralSettings() {
   const groupId = useGroupPageId();
   const { t } = useI18n();
@@ -36,11 +39,15 @@ export function useGroupGeneralSettings() {
         ),
       onSuccess: (_, patch) => {
         // Turning Dalton off deletes its lessons on the server, and another
-        // state brings other holidays.
-        const topics: GroupTopic[] =
-          patch.daltonEnabled === undefined && patch.holidayRegion === undefined
-            ? ['settings']
-            : ['settings', 'schedule'];
+        // state brings other holidays. Tasks say whether a solution can be
+        // generated for them.
+        const topics: GroupTopic[] = ['settings'];
+        if (
+          patch.daltonEnabled !== undefined ||
+          patch.holidayRegion !== undefined
+        )
+          topics.push('schedule');
+        if (patch.aiProcessing !== undefined) topics.push('tasks');
         return Promise.all([
           checkAuthStatus(),
           ...topics.map((topic) =>
@@ -61,11 +68,13 @@ export function useGroupGeneralSettings() {
     avatarId: settingsSave(),
     groupType: settingsSave(),
     daltonEnabled: settingsSave(),
+    aiProcessing: settingsSave(),
     holidayRegion: settingsSave(),
   };
   const savingGroupName = saves.name.isPending;
   const savingGroupType = saves.groupType.isPending;
   const savingDaltonEnabled = saves.daltonEnabled.isPending;
+  const savingAiProcessing = saves.aiProcessing.isPending;
   const savingHolidayRegion = saves.holidayRegion.isPending;
 
   /** Whether the change was saved; a failure is reported with `errorText`. */
@@ -124,6 +133,14 @@ export function useGroupGeneralSettings() {
     );
   }
 
+  function saveAiProcessing(aiProcessing: boolean): Promise<boolean> {
+    return saveSettings(
+      'aiProcessing',
+      aiProcessing,
+      t('groups.errors.save_ai_processing'),
+    );
+  }
+
   function saveHolidayRegion(region: HolidayRegion | null): Promise<boolean> {
     return saveSettings(
       'holidayRegion',
@@ -160,6 +177,8 @@ export function useGroupGeneralSettings() {
     saveGroupType,
     savingDaltonEnabled,
     saveDaltonEnabled,
+    savingAiProcessing,
+    saveAiProcessing,
     savingHolidayRegion,
     saveHolidayRegion,
     deleteGroup,

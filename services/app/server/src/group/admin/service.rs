@@ -111,6 +111,7 @@ pub struct GroupSettingsChanges<'a> {
     pub avatar_id: Option<Option<Uuid>>,
     pub group_type: Option<GroupType>,
     pub dalton_enabled: Option<bool>,
+    pub ai_processing: Option<bool>,
     /// `Some(None)` forgets where the group is.
     pub holiday_region: Option<Option<HolidayRegion>>,
 }
@@ -710,6 +711,7 @@ impl GroupAdminService {
             avatar_id,
             group_type,
             dalton_enabled,
+            ai_processing,
             holiday_region,
         } = changes;
 
@@ -732,7 +734,8 @@ impl GroupAdminService {
                    holiday_subdivision = CASE WHEN $4 THEN $6 ELSE holiday_subdivision END,
                    holiday_group = CASE WHEN $4 THEN $7 ELSE holiday_group END,
                    name = COALESCE($8, name),
-                   avatar_id = CASE WHEN $9 THEN $10 ELSE avatar_id END
+                   avatar_id = CASE WHEN $9 THEN $10 ELSE avatar_id END,
+                   ai_processing = COALESCE($11, ai_processing)
                WHERE id = $1"#,
             tenant_id,
             dalton_enabled,
@@ -744,6 +747,7 @@ impl GroupAdminService {
             name.map(DisplayName::as_str),
             avatar_id.is_some(),
             avatar_id.flatten(),
+            ai_processing,
         )
         .execute(&mut *tx)
         .await?;
@@ -771,6 +775,7 @@ impl GroupAdminService {
                 "avatarId": avatar_id,
                 "groupType": group_type,
                 "daltonEnabled": dalton_enabled,
+                "aiProcessing": ai_processing,
                 "holidayRegion": holiday_region
                     .as_ref()
                     .map(|region| region.as_ref().map(HolidayRegionDto::from)),
@@ -783,7 +788,9 @@ impl GroupAdminService {
         // region gives it other holidays.
         let schedule_changed =
             (dalton_enabled.is_some() || holiday_region.is_some()).then_some(GroupTopic::Schedule);
-        let notices = [Some(GroupTopic::Settings), schedule_changed]
+        // Tasks say whether a solution can be generated for them.
+        let tasks_changed = ai_processing.is_some().then_some(GroupTopic::Tasks);
+        let notices = [Some(GroupTopic::Settings), schedule_changed, tasks_changed]
             .into_iter()
             .flatten()
             .map(|topic| Notice::group(tenant_id, topic))

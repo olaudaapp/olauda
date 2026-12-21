@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS \"avatar_public_id?\",\n                      g.permissions, g.group_type AS \"group_type: GroupType\", g.dalton_enabled,\n                      g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,\n                      ur.role_id, ur.done_course_setup, ur.personalized, ur.notifications,\n                      g.banned_at IS NOT NULL AS \"banned!\",\n                      EXISTS (SELECT 1 FROM group_mutes m\n                              WHERE m.tenant_id = g.id AND m.user_id = ur.user_id) AS \"muted!\",\n                      EXISTS (SELECT 1 FROM courses c\n                              JOIN subjects s ON s.id = c.subject_id\n                              WHERE s.tenant_id = g.id AND s.category <> 'core')\n                          AS \"offers_course_choice!\"\n               FROM user_roles ur\n               JOIN groups g ON g.id = ur.tenant_id\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               WHERE ur.user_id = $1\n               ORDER BY ur.assigned_at",
+  "query": "SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS \"avatar_public_id?\",\n                      g.permissions, g.group_type AS \"group_type: GroupType\", g.dalton_enabled,\n                      g.ai_processing, g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,\n                      ur.role_id, ur.done_course_setup, ur.personalized, ur.notifications,\n                      g.banned_at IS NOT NULL AS \"banned!\",\n                      EXISTS (SELECT 1 FROM group_mutes m\n                              WHERE m.tenant_id = g.id AND m.user_id = ur.user_id) AS \"muted!\",\n                      EXISTS (SELECT 1 FROM courses c\n                              JOIN subjects s ON s.id = c.subject_id\n                              WHERE s.tenant_id = g.id AND s.category <> 'core')\n                          AS \"offers_course_choice!\"\n               FROM user_roles ur\n               JOIN groups g ON g.id = ur.tenant_id\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               WHERE ur.user_id = $1\n               ORDER BY ur.assigned_at",
   "describe": {
     "columns": [
       {
@@ -93,6 +93,17 @@
       },
       {
         "ordinal": 8,
+        "name": "ai_processing",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "ai_processing"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
         "name": "holiday_country",
         "type_info": "Text",
         "origin": {
@@ -103,7 +114,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "holiday_subdivision",
         "type_info": "Text",
         "origin": {
@@ -114,7 +125,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "holiday_group",
         "type_info": "Text",
         "origin": {
@@ -125,7 +136,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "time_zone",
         "type_info": "Text",
         "origin": {
@@ -136,7 +147,7 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "role_id",
         "type_info": "Int4",
         "origin": {
@@ -147,7 +158,7 @@
         }
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "done_course_setup",
         "type_info": "Bool",
         "origin": {
@@ -158,7 +169,7 @@
         }
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "personalized",
         "type_info": "Bool",
         "origin": {
@@ -169,7 +180,7 @@
         }
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "notifications",
         "type_info": "Bool",
         "origin": {
@@ -180,19 +191,19 @@
         }
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "banned!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "muted!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 18,
+        "ordinal": 19,
         "name": "offers_course_choice!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -204,6 +215,7 @@
       ]
     },
     "nullable": [
+      false,
       false,
       false,
       false,
@@ -225,5 +237,5 @@
       null
     ]
   },
-  "hash": "9c013f96569980f6fb468ab47e72dcec622ef1b8022dcd98340d30b12e3781eb"
+  "hash": "36b93b17e378c04f8dd74f6922b216f93a64cb6dcd2efb5b2c4e3a1ce4357fd9"
 }

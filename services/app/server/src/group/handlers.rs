@@ -384,8 +384,8 @@ pub async fn remove_member(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// The group's profile (name, picture) and configuration (type, Dalton, region) need
-/// separate permissions.
+/// The group's profile (name, picture) and configuration (type, Dalton, AI
+/// processing, region) need separate permissions.
 #[utoipa::path(
     patch,
     path = "/admin/settings",
@@ -405,8 +405,10 @@ pub async fn update_group_settings(
         .transpose()?;
 
     let edits_profile = name.is_some() || dto.avatar_id.is_some();
-    let edits_configuration =
-        dto.group_type.is_some() || dto.dalton_enabled.is_some() || dto.holiday_region.is_some();
+    let edits_configuration = dto.group_type.is_some()
+        || dto.dalton_enabled.is_some()
+        || dto.ai_processing.is_some()
+        || dto.holiday_region.is_some();
     if !edits_profile && !edits_configuration {
         return Err(AppError::bad_request("Nothing to change."));
     }
@@ -435,6 +437,7 @@ pub async fn update_group_settings(
                 avatar_id: dto.avatar_id,
                 group_type: dto.group_type,
                 dalton_enabled: dto.dalton_enabled,
+                ai_processing: dto.ai_processing,
                 holiday_region,
             },
         )

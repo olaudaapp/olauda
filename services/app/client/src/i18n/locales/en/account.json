@@ -179,7 +179,7 @@
   },
   "ai_processing": {
     "title": "AI Processing",
-    "description": "Google Gemini processes files and text you add. Without it, you can’t upload files or use AI features.",
+    "description": "Google Gemini processes files and text you add to groups with AI processing. Without it, you can’t upload files or use AI features there.",
     "label": "Allow Processing by Google Gemini"
   },
   "danger_zone": "Deleting your account is permanent and can’t be undone.",

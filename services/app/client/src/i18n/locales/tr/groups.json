@@ -123,6 +123,9 @@
         "none": "Belirtilmedi"
       }
     },
+    "ai_processing": {
+      "description": "Google Gemini, üyelerin eklediği dosya ve metinleri, kendileri izin verdiyse işler. Bu kapalıyken Google Gemini’ye hiçbir şey gönderilmez. Üyeler yine dosya yükleyebilir ama yapay zeka özelliklerini kullanamaz."
+    },
     "dalton": {
       "label": "Dalton",
       "description": "Ödev türlerine Dalton’u ekler ve Dalton’u ders programına bir ders gibi eklemeni sağlar. Dersler Dalton dersi olarak işaretlenebilir.",
@@ -361,6 +364,7 @@
     "save_name": "Grup adı kaydedilemedi.",
     "save_type": "Grup türü değiştirilemedi.",
     "save_dalton": "Dalton ayarı değiştirilemedi.",
+    "save_ai_processing": "Yapay zeka ile işleme ayarı değiştirilemedi.",
     "save_holiday_region": "Konum değiştirilemedi.",
     "load_holiday_regions": "Konumlar yüklenemedi.",
     "save_picture": "Grup resmi kaydedilemedi.",

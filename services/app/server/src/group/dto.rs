@@ -44,6 +44,9 @@ pub struct GroupSummaryDto {
     pub permissions: GroupPermissions,
     pub group_type: GroupType,
     pub dalton_enabled: bool,
+    /// Whether Google Gemini may process what members who allow it add. Without
+    /// it, files are stored as they are and no AI feature works in the group.
+    pub ai_processing: bool,
     /// Where the group's school is, which decides its holidays; unknown if unset.
     pub holiday_region: Option<HolidayRegionDto>,
     /// IANA name of the zone where the group's days begin and end, such as when
@@ -196,6 +199,7 @@ pub struct UpdateGroupSettingsDto {
     pub avatar_id: Option<Option<Uuid>>,
     pub group_type: Option<GroupType>,
     pub dalton_enabled: Option<bool>,
+    pub ai_processing: Option<bool>,
     /// `null` forgets where the group is, so its schedule shows no holidays.
     #[serde(default, deserialize_with = "patch::nullable")]
     #[schema(value_type = Option<HolidayRegionDto>)]

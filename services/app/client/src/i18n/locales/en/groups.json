@@ -123,6 +123,9 @@
         "none": "Not specified"
       }
     },
+    "ai_processing": {
+      "description": "Google Gemini processes files and text members add, if they allow it for themselves. When this is off, nothing is sent to Google Gemini. Members can still upload files, but AI features aren’t available."
+    },
     "dalton": {
       "label": "Dalton",
       "description": "Adds Dalton as a type for assignments and lets you schedule Dalton like a subject. Subjects can be marked as Dalton subjects.",
@@ -361,6 +364,7 @@
     "save_name": "Couldn’t save the group name.",
     "save_type": "Couldn’t change the group type.",
     "save_dalton": "Couldn’t change the Dalton setting.",
+    "save_ai_processing": "Couldn’t change the AI processing setting.",
     "save_holiday_region": "Couldn’t change the location.",
     "load_holiday_regions": "Couldn’t load the locations.",
     "save_picture": "Couldn’t save the group picture.",

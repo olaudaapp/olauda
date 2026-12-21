@@ -71,6 +71,8 @@ impl TaskAttachment {
 
 #[derive(Debug, Clone)]
 pub struct TaskContext {
+    /// Whether the group lets Gemini process its content.
+    pub ai_processing: bool,
     pub category: ItemCategory,
     pub item_type: Option<ItemType>,
     pub title: String,
@@ -99,7 +101,8 @@ pub async fn load_task_context(
     item_id: Uuid,
 ) -> sqlx::Result<Option<TaskContext>> {
     let row = sqlx::query!(
-        r#"SELECT i.category AS "category: ItemCategory",
+        r#"SELECT g.ai_processing,
+                  i.category AS "category: ItemCategory",
                   i.type AS "item_type: ItemType",
                   i.title,
                   COALESCE(s.name, i.custom_subject) AS "subject_name!",
@@ -107,6 +110,7 @@ pub async fn load_task_context(
                   COALESCE(i.description, '') AS "description!",
                   COALESCE(i.editor_note, '') AS "editor_note!"
            FROM items i
+           JOIN groups g ON g.id = i.tenant_id
            LEFT JOIN subjects s ON s.id = i.subject_id
            LEFT JOIN courses c ON c.id = i.course_id
            WHERE i.id = $1 AND i.tenant_id = $2"#,
@@ -148,6 +152,7 @@ pub async fn load_task_context(
         .collect();
 
     Ok(Some(TaskContext {
+        ai_processing: row.ai_processing,
         category: row.category,
         item_type: row.item_type,
         title: row.title,
@@ -367,6 +372,11 @@ async fn check_and_store(
         return Ok(());
     };
 
+    // The group may have turned AI processing off while the check waited.
+    if !ctx.ai_processing {
+        return Ok(());
+    }
+
     // Exams never get scanned or offered an automated solution.
     if ctx.category != ItemCategory::Assignment {
         return Ok(());
@@ -457,6 +467,7 @@ mod tests {
 
     fn task_with(attachments: Vec<TaskAttachment>) -> TaskContext {
         TaskContext {
+            ai_processing: true,
             category: ItemCategory::Assignment,
             item_type: None,
             title: "Task".to_owned(),

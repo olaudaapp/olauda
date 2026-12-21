@@ -90,6 +90,7 @@ struct Membership {
     permissions: Value,
     group_type: GroupType,
     dalton_enabled: bool,
+    ai_processing: bool,
     holiday_country: Option<String>,
     holiday_subdivision: Option<String>,
     holiday_group: Option<String>,
@@ -233,6 +234,7 @@ impl GroupService {
                     permissions,
                     group_type: g.group_type,
                     dalton_enabled: g.dalton_enabled,
+                    ai_processing: g.ai_processing,
                     holiday_region: HolidayRegion::from_stored(
                         g.holiday_country,
                         g.holiday_subdivision,
@@ -263,7 +265,7 @@ impl GroupService {
             Membership,
             r#"SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS "avatar_public_id?",
                       g.permissions, g.group_type AS "group_type: GroupType", g.dalton_enabled,
-                      g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
+                      g.ai_processing, g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
                       ur.role_id, ur.done_course_setup, ur.personalized, ur.notifications,
                       g.banned_at IS NOT NULL AS "banned!",
                       EXISTS (SELECT 1 FROM group_mutes m
@@ -290,7 +292,7 @@ impl GroupService {
             r#"SELECT g.name AS "name!", g.schedule_config AS "schedule_config!",
                       avatar.public_id AS "avatar_public_id?",
                       g.group_type AS "group_type!: GroupType", g.dalton_enabled AS "dalton_enabled!",
-                      g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
+                      g.ai_processing AS "ai_processing!", g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
                       g.banned_at IS NOT NULL AS "banned!",
                       COALESCE(ur.done_course_setup, false) AS "done_course_setup!",
                       COALESCE(ur.personalized, true) AS "personalized!",
@@ -323,6 +325,7 @@ impl GroupService {
             permissions: tc.group_permissions.clone(),
             group_type: g.group_type,
             dalton_enabled: g.dalton_enabled,
+            ai_processing: g.ai_processing,
             holiday_region: HolidayRegion::from_stored(
                 g.holiday_country,
                 g.holiday_subdivision,

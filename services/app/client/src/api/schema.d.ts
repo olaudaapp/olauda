@@ -352,8 +352,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * The group's profile (name, picture) and configuration (type, Dalton, region) need
-         *     separate permissions.
+         * The group's profile (name, picture) and configuration (type, Dalton, AI
+         *     processing, region) need separate permissions.
          */
         patch: operations["update_group_settings"];
         trace?: never;
@@ -2309,6 +2309,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/uploads/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stores a new picture for an existing group, whose settings decide whether
+         *     it is screened; it is set by sending its id along with the group's settings.
+         */
+        post: operations["replace_group_avatar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/items/uploads/{id}/revert-rotation": {
         parameters: {
             query?: never;
@@ -3373,6 +3395,11 @@ export interface components {
             permissions: components["schemas"]["GroupPermissions"];
             groupType: components["schemas"]["GroupType"];
             daltonEnabled: boolean;
+            /**
+             * @description Whether Google Gemini may process what members who allow it add. Without
+             *     it, files are stored as they are and no AI feature works in the group.
+             */
+            aiProcessing: boolean;
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
             /**
              * @description IANA name of the zone where the group's days begin and end, such as when
@@ -4619,6 +4646,7 @@ export interface components {
             avatarId?: string | null;
             groupType?: components["schemas"]["GroupType"] | null;
             daltonEnabled?: boolean | null;
+            aiProcessing?: boolean | null;
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
         };
         UpdateItemDto: {
@@ -10015,6 +10043,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FileDraftUploadDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    replace_group_avatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadForm"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupAvatarUploadDto"];
                 };
             };
             /** @description The request failed */

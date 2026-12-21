@@ -217,7 +217,7 @@ impl ItemsService {
                       i.due_time_kind, i.due_slot, i.due_time_mins,
                       i.due_latest_date, i.individual_in_lessons, i.length_mins,
                       i.created_by as "created_by?: Uuid", COALESCE(i.editor_note, '') AS "editor_note!",
-                      i.solvable,
+                      i.solvable AND g.ai_processing AS "solvable!",
                       (
                           SELECT sol.solution FROM item_solutions sol
                           WHERE sol.item_id = i.id
@@ -398,7 +398,7 @@ impl ItemsService {
                       i.due_time_kind, i.due_slot, i.due_time_mins,
                       i.due_latest_date, i.individual_in_lessons, i.length_mins,
                       i.created_by AS "created_by?: Uuid", COALESCE(i.editor_note, '') AS "editor_note!",
-                      i.solvable,
+                      i.solvable AND g.ai_processing AS "solvable!",
                       (
                           SELECT sol.solution FROM item_solutions sol
                           WHERE sol.item_id = i.id
@@ -422,6 +422,7 @@ impl ItemsService {
                LEFT JOIN courses c ON c.id = i.course_id
                LEFT JOIN users u ON u.id = i.created_by
                LEFT JOIN users me ON me.id = $3
+               JOIN groups g ON g.id = i.tenant_id
                WHERE i.id = $1 AND i.tenant_id = $2"#,
             id,
             tenant_id,
@@ -609,7 +610,7 @@ impl ItemsService {
             .fetch_optional(&self.db)
             .await?;
 
-            // Without the member's permission, only the exact check runs.
+            // Where Gemini may not process the task, only the exact check runs.
             let duplicate_id = if actor.ai_processing_allowed && self.gemini.classifier_configured()
             {
                 let candidate_rows = sqlx::query!(

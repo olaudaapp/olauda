@@ -165,7 +165,7 @@ pub async fn update_item_note(
             id,
             tc.user.user_id,
             note.as_ref(),
-            tc.ai_processing_allowed,
+            tc.ai_processing.is_allowed(),
         )
         .await?;
 
@@ -194,7 +194,7 @@ pub async fn add_attachment(
             id,
             tc.user.user_id,
             tc.is_superadmin,
-            tc.ai_processing_allowed,
+            tc.ai_processing.is_allowed(),
             dto.asset_id,
         )
         .await?;
@@ -275,7 +275,7 @@ pub async fn generate_item_solution(
     Path(IdPath { id }): Path<IdPath>,
 ) -> AppResult<Response> {
     tc.ensure_not_muted()?;
-    tc.require_ai_processing()?;
+    tc.ai_processing.require()?;
 
     ItemsService::from_state(&s)
         .stream_solution(

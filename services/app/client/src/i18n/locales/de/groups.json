@@ -123,6 +123,9 @@
         "none": "Keine Angabe"
       }
     },
+    "ai_processing": {
+      "description": "Google Gemini verarbeitet Dateien und Texte, die Mitglieder hinzufügen, wenn sie es für sich erlauben. Ist dies ausgeschaltet, wird nichts an Google Gemini gesendet. Mitglieder können weiterhin Dateien hochladen, aber keine KI-Funktionen nutzen."
+    },
     "dalton": {
       "label": "Dalton",
       "description": "Fügt Dalton als Typ für Aufträge hinzu und lässt sich wie ein Fach in den Stundenplan eintragen. Fächer können als Daltonfächer markiert werden.",
@@ -361,6 +364,7 @@
     "save_name": "Der Gruppenname konnte nicht gespeichert werden.",
     "save_type": "Der Gruppentyp konnte nicht geändert werden.",
     "save_dalton": "Die Dalton-Einstellung konnte nicht geändert werden.",
+    "save_ai_processing": "Die Einstellung zur KI-Verarbeitung konnte nicht geändert werden.",
     "save_holiday_region": "Der Ort konnte nicht geändert werden.",
     "load_holiday_regions": "Die Orte konnten nicht geladen werden.",
     "save_picture": "Das Gruppenbild konnte nicht gespeichert werden.",
