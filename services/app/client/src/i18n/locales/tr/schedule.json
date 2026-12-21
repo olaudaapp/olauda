@@ -81,6 +81,10 @@
     },
     "search": "Ders, kurs veya derslik",
     "empty_filtered": "Eşleşen değişiklik yok",
+    "filters": {
+      "title": "Filtre",
+      "title_active": "Filtre (açık)"
+    },
     "range": {
       "label": "Tarih",
       "options": {

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useNow } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { CalendarDays } from '@lucide/vue';
+import { CalendarDays, ListFilter } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroupScheduleChanges } from '@/modules/groups/composables/useGroupScheduleChanges';
@@ -102,6 +102,9 @@ const DAYS_PER_PAGE = 10;
 const limit = ref(DAYS_PER_PAGE);
 watch([range, kind, search], () => (limit.value = DAYS_PER_PAGE));
 
+const showFilters = ref(false);
+const filtered = computed(() => range.value !== 'all' || kind.value !== 'all');
+
 function resetFilters() {
   range.value = 'all';
   kind.value = 'all';
@@ -138,30 +141,58 @@ const editing = computed(() =>
       {{ t('schedule.changes.empty') }}
     </BaseEmptyState>
     <template v-else>
-      <div class="flex flex-col gap-3 md:flex-row">
+      <div class="flex items-center gap-2">
         <BaseSearchInput
           id="schedule-change-search"
           v-model="search"
-          class="min-w-0"
+          class="min-w-0 flex-1"
           :placeholder="t('schedule.changes.search')"
         />
-        <div class="grid grid-cols-2 gap-2 md:shrink-0 md:w-1/2">
-          <BaseSelect
-            v-model="range"
-            :options="ranges"
-            classes="w-full! [&>span.truncate]:whitespace-normal [&>span.truncate]:text-left h-full"
-            :name="t('schedule.changes.range.label')"
-            :title="t('schedule.changes.range.label')"
+        <BaseTooltip
+          :content="t('schedule.changes.filters.title')"
+          placement="bottom"
+        >
+          <!-- A tooltip never opens on touch, so an active filter shows on the
+             button itself. -->
+          <BaseButton
+            :variant="filtered ? 'action' : 'ghost'"
+            :surface="!filtered"
+            :icon="ListFilter"
+            :aria-label="
+              filtered
+                ? t('schedule.changes.filters.title_active')
+                : t('schedule.changes.filters.title')
+            "
+            @click="showFilters = true"
           />
-          <BaseSelect
-            v-model="kind"
-            :options="kinds"
-            classes="w-full! [&>span.truncate]:whitespace-normal [&>span.truncate]:text-left h-full"
-            :name="t('schedule.changes.kind.label')"
-            :title="t('schedule.changes.kind.label')"
-          />
-        </div>
+        </BaseTooltip>
       </div>
+      <BaseModal :open="showFilters" sheet @cancel="showFilters = false">
+        <template #title>{{ t('schedule.changes.filters.title') }}</template>
+        <template #content>
+          <div class="flex flex-col -mx-4">
+            <BaseList
+              v-model="range"
+              select
+              :options="ranges"
+              :title="t('schedule.changes.range.label')"
+            >
+              <template #label>{{
+                t('schedule.changes.range.label')
+              }}</template>
+            </BaseList>
+            <BaseList
+              v-model="kind"
+              select
+              :options="kinds"
+              :title="t('schedule.changes.kind.label')"
+              :separator="false"
+            >
+              <template #label>{{ t('schedule.changes.kind.label') }}</template>
+            </BaseList>
+          </div>
+        </template>
+      </BaseModal>
       <BaseEmptyState
         v-if="!days.length"
         :icon="CalendarDays"

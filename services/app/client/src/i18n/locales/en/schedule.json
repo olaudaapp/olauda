@@ -81,6 +81,10 @@
     },
     "search": "Subject, course, or room",
     "empty_filtered": "No Matching Changes",
+    "filters": {
+      "title": "Filter",
+      "title_active": "Filter (On)"
+    },
     "range": {
       "label": "Date",
       "options": {

@@ -81,6 +81,10 @@
     },
     "search": "Fach, Kurs oder Raum",
     "empty_filtered": "Keine passenden Planänderungen",
+    "filters": {
+      "title": "Filter",
+      "title_active": "Filter (an)"
+    },
     "range": {
       "label": "Zeitraum",
       "options": {

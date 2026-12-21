@@ -344,6 +344,7 @@
     "new_invite_link": "Yeni davet bağlantısı",
     "invite_another_member": "Başka bir üye davet et",
     "share_link": "Bağlantıyı paylaş",
+    "show_qr_code": "QR kodunu göster",
     "revoke": "İptal et"
   },
   "errors": {

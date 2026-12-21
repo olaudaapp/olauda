@@ -344,6 +344,7 @@
     "new_invite_link": "Nuevo enlace de invitación",
     "invite_another_member": "Invitar a otro miembro",
     "share_link": "Compartir enlace",
+    "show_qr_code": "Mostrar código QR",
     "revoke": "Revocar"
   },
   "errors": {

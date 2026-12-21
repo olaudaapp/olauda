@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { Check, Copy, Share } from '@lucide/vue';
+import { computed } from 'vue';
+import { Copy, QrCode, Share } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
-import { useTimeoutFn } from '@vueuse/core';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
-import { useToast } from '@/common/composables/useToast';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
+import { useShareLink } from '@/common/composables/useShareLink';
 import { inviteRoute, type InviteStatus } from '@/modules/groups/utils/invites';
 import { groupMemberRoute } from '@/modules/groups/utils/routes';
 import type { GroupInviteLog } from '@/modules/groups/types';
@@ -21,7 +20,6 @@ defineEmits<{ revoke: [] }>();
 const { t, locale } = useI18n();
 const groupId = useGroupPageId();
 const inviteModal = useInviteModal();
-const toast = useToast();
 const { absoluteUrl } = useAbsoluteUrl();
 const token = computed(() =>
   props.status === 'active' ? props.invite.token : null,
@@ -49,28 +47,17 @@ const dateTime = computed(
       timeStyle: 'short',
     }),
 );
-const copied = ref(false);
-const { start: resetCopied } = useTimeoutFn(
-  () => (copied.value = false),
-  3000,
-  { immediate: false },
+// Shares like the invite dialog does: the share sheet where there is one, the
+// clipboard everywhere else.
+const { canShare, shareLink } = useShareLink();
+const shareLabel = computed(() =>
+  canShare ? t('groups.actions.share_link') : t('common.actions.copy_link'),
 );
-
-async function copyLink() {
-  if (!token.value) return;
-  try {
-    await navigator.clipboard.writeText(url.value);
-    copied.value = true;
-    resetCopied();
-  } catch {
-    toast.error(t('common.errors.copy_link'));
-  }
-}
 </script>
 
 <template>
   <div
-    class="@container flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+    class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
   >
     <div
       class="min-w-0 flex flex-col gap-1 text-sm text-on-ghost-muted wrap-anywhere"
@@ -128,25 +115,23 @@ async function copyLink() {
       </div>
     </div>
     <div v-if="token" class="flex flex-wrap items-center gap-2 sm:justify-end">
-      <BaseButton
-        surface
-        class="max-sm:px-3!"
-        :icon="copied ? Check : Copy"
-        :aria-label="
-          copied ? t('common.success.copy_link') : t('common.actions.copy_link')
-        "
-        @click="copyLink"
+      <BaseTooltip
+        :content="t('groups.actions.show_qr_code')"
+        placement="bottom"
       >
-        <span class="hidden @xs:inline">{{
-          t('common.actions.copy_link')
-        }}</span>
-      </BaseButton>
-      <BaseTooltip :content="t('groups.actions.share_link')" placement="bottom">
         <BaseButton
           surface
-          :icon="Share"
-          :aria-label="t('groups.actions.share_link')"
+          :icon="QrCode"
+          :aria-label="t('groups.actions.show_qr_code')"
           @click="inviteModal.open({ groupId, token })"
+        />
+      </BaseTooltip>
+      <BaseTooltip :content="shareLabel" placement="bottom">
+        <BaseButton
+          surface
+          :icon="canShare ? Share : Copy"
+          :aria-label="shareLabel"
+          @click="shareLink(url)"
         />
       </BaseTooltip>
       <BaseButton

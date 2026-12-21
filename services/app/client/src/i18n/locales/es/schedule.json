@@ -81,6 +81,10 @@
     },
     "search": "Materia, curso o salón",
     "empty_filtered": "Ningún cambio coincide",
+    "filters": {
+      "title": "Filtro",
+      "title_active": "Filtro (activo)"
+    },
     "range": {
       "label": "Fecha",
       "options": {

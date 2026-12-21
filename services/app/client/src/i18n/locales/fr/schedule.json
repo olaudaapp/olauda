@@ -81,6 +81,10 @@
     },
     "search": "Matière, cours ou salle",
     "empty_filtered": "Aucun changement correspondant",
+    "filters": {
+      "title": "Filtre",
+      "title_active": "Filtre (actif)"
+    },
     "range": {
       "label": "Date",
       "options": {
