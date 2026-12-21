@@ -1,218 +1,136 @@
 <script setup lang="ts">
-import { UserRoundPlus, Copy, Check, Undo2 } from '@lucide/vue';
+import { computed, ref, watch } from 'vue';
+import { useNow } from '@vueuse/core';
+import { UserRoundPlus } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
-import { formatDate } from '@/common/utils/formatDate';
-import { ref } from 'vue';
 import { useInvite } from '@/modules/groups/composables/useInvite';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import { useToast } from '@/common/composables/useToast';
-import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
-import { inviteRoute } from '@/modules/groups/utils/invites';
-import { groupMemberRoute } from '@/modules/groups/utils/routes';
-import type { GroupInviteLog } from '@/modules/groups/types';
+import { inviteStatus, inviteStatuses } from '@/modules/groups/utils/invites';
 import { useGroupInvites } from '@/modules/groups/composables/useGroupInvites';
+import GroupSettingsMembersInvite from './GroupSettingsMembersInvite.vue';
 
-const { invites, loadingInvites: loading, revokeInvite } = useGroupInvites();
-
+const {
+  invites,
+  loadingInvites,
+  invitesLoadFailed,
+  loadInvites,
+  revokeInvite,
+  revokingId,
+} = useGroupInvites();
 const { t } = useI18n();
+const { checkPermission } = useGroups();
 const { createInvite } = useInvite();
 const groupId = useGroupPageId();
 const inviteModal = useInviteModal();
 const toast = useToast();
-const { absoluteUrl } = useAbsoluteUrl();
 
-const loadingInvite = ref(false);
-const copiedId = ref<string | null>(null);
+const creating = ref(false);
+const now = useNow({ interval: 60_000 });
+const status = ref('all');
+const rows = computed(() =>
+  invites.value.map((invite) => ({
+    invite,
+    status: inviteStatus(invite, now.value),
+  })),
+);
+const options = computed(() => [
+  {
+    value: 'all',
+    label: t('groups.invites.all'),
+    hint: String(rows.value.length),
+  },
+  ...inviteStatuses.map((value) => ({
+    value,
+    label: t(`groups.invites.status.${value}`),
+    hint: String(rows.value.filter((row) => row.status === value).length),
+  })),
+]);
+const filtered = computed(() =>
+  rows.value.filter(
+    (row) => status.value === 'all' || row.status === status.value,
+  ),
+);
+const PAGE_SIZE = 20;
+const limit = ref(PAGE_SIZE);
+watch(status, () => (limit.value = PAGE_SIZE));
 
 async function inviteMember() {
-  loadingInvite.value = true;
+  creating.value = true;
   try {
     const res = await createInvite(groupId);
     if (res.ok) {
-      inviteModal.open({ groupId: groupId, token: res.token });
+      status.value = 'all';
+      inviteModal.open({ groupId, token: res.token });
     } else {
       toast.error(res.error);
     }
   } finally {
-    loadingInvite.value = false;
+    creating.value = false;
   }
-}
-
-async function copyLink(inviteId: string, token: string) {
-  try {
-    await navigator.clipboard.writeText(getInviteUrl(token));
-    copiedId.value = inviteId;
-    setTimeout(() => {
-      if (copiedId.value === inviteId) {
-        copiedId.value = null;
-      }
-    }, 3000);
-  } catch {
-    toast.error(t('common.errors.copy_link'));
-  }
-}
-
-function isInviteActive(
-  invite: GroupInviteLog,
-): invite is GroupInviteLog & { token: string } {
-  return (
-    invite.token !== null &&
-    invite.usedAt === null &&
-    invite.revokedAt === null &&
-    new Date(invite.expiresAt) > new Date()
-  );
-}
-
-function getBadgeClass(invite: GroupInviteLog): string {
-  if (invite.usedAt !== null) {
-    return 'text-accent';
-  }
-  if (invite.revokedAt !== null) {
-    return 'text-danger';
-  }
-  if (new Date(invite.expiresAt) <= new Date()) {
-    return 'text-on-ghost-subtle';
-  }
-  return 'text-success';
-}
-
-function getBadgeLabel(invite: GroupInviteLog): string {
-  if (invite.usedAt !== null) return t('groups.invites.status.used');
-  if (invite.revokedAt !== null) return t('groups.invites.status.revoked');
-  if (new Date(invite.expiresAt) <= new Date())
-    return t('groups.invites.status.expired');
-  return t('groups.invites.status.active');
-}
-
-function getInviteUrl(token: string): string {
-  return absoluteUrl(inviteRoute(token));
 }
 </script>
 
 <template>
-  <div class="flex flex-1 flex-col">
-    <div class="flex items-center justify-between gap-4 mb-4">
+  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <BaseSelect
+        v-if="invites.length"
+        v-model="status"
+        :options="options"
+        :name="t('groups.invites.status_filter')"
+        :title="t('groups.invites.status_filter')"
+        class="min-w-0 grow sm:grow-0 sm:w-52"
+        classes="w-full!"
+      />
       <BaseButton
-        type="button"
+        v-if="checkPermission('invite_members')"
         variant="action"
-        :loading="loadingInvite"
+        :loading="creating"
         :icon="UserRoundPlus"
-        class="gap-2"
+        class="max-sm:w-full!"
         @click="inviteMember"
       >
         {{ t('groups.actions.new_invite_link') }}
       </BaseButton>
     </div>
 
-    <div
-      v-if="loading && invites.length === 0"
-      class="flex justify-center p-8 bg-surface border border-ghost-border rounded-xl"
-    >
+    <div v-if="loadingInvites" class="flex justify-center p-8">
       <BaseSpinner />
     </div>
+    <BaseLoadError v-else-if="invitesLoadFailed" @retry="loadInvites">
+      {{ t('groups.errors.load_invites') }}
+    </BaseLoadError>
     <BaseEmptyState
-      v-else-if="invites.length === 0"
+      v-else-if="!filtered.length"
       class="flex-1"
       :icon="UserRoundPlus"
     >
       {{ t('groups.invites.empty') }}
     </BaseEmptyState>
-    <BaseTableWrapper v-else>
-      <table>
-        <thead>
-          <tr>
-            <th>{{ t('groups.invites.columns.link') }}</th>
-            <th>
-              {{ t('groups.invites.columns.status') }}
-            </th>
-            <th>{{ t('groups.invites.columns.created_by') }}</th>
-            <th>{{ t('groups.invites.columns.created') }}</th>
-            <th>
-              {{ t('groups.invites.columns.expires') }}
-            </th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="invite in invites" :key="invite.id">
-            <td v-if="isInviteActive(invite)" class="truncate select-all">
-              {{ getInviteUrl(invite.token) }}
-            </td>
-            <td v-else class="truncate text-on-ghost-subtle">—</td>
-            <td :class="getBadgeClass(invite)" class="text-sm font-bold">
-              {{ getBadgeLabel(invite) }}
-            </td>
-            <td>
-              {{ invite.createdByName || t('groups.invites.system') }}
-            </td>
-            <td>
-              {{ formatDate(invite.createdAt) }}
-            </td>
-            <td>
-              <template v-if="invite.usedAt"
-                >{{ t('groups.invites.used_by') }}
-                <strong>
-                  <BaseLink
-                    v-if="invite.usedBy && invite.usedByName"
-                    :to="groupMemberRoute(groupId, invite.usedBy)"
-                    >{{ invite.usedByName }}</BaseLink
-                  >
-                  <template v-else>{{
-                    invite.usedByName || t('common.unknown')
-                  }}</template>
-                </strong>
-                ({{ formatDate(invite.usedAt) }})
-              </template>
-              <template v-else-if="invite.revokedAt"
-                >{{ t('groups.invites.revoked_by') }}
-                <strong>
-                  <BaseLink
-                    v-if="invite.revokedBy && invite.revokedByName"
-                    :to="groupMemberRoute(groupId, invite.revokedBy)"
-                    >{{ invite.revokedByName }}</BaseLink
-                  >
-                  <template v-else>{{
-                    invite.revokedByName || t('common.unknown')
-                  }}</template>
-                </strong>
-                ({{ formatDate(invite.revokedAt) }})
-              </template>
-              <template v-else>
-                {{ formatDate(invite.expiresAt) }}
-              </template>
-            </td>
-
-            <td class="py-0! px-2! min-w-0! space-x-2">
-              <BaseTooltip
-                v-if="isInviteActive(invite)"
-                :content="t('common.actions.copy_link')"
-                placement="bottom"
-              >
-                <BaseButton
-                  variant="ghost"
-                  size="sm"
-                  :icon="copiedId === invite.id ? Check : Copy"
-                  @click="copyLink(invite.id, invite.token)"
-                />
-              </BaseTooltip>
-
-              <BaseTooltip
-                v-if="isInviteActive(invite)"
-                :content="t('groups.actions.revoke')"
-                placement="bottom"
-              >
-                <BaseButton
-                  variant="ghost"
-                  size="sm"
-                  :icon="Undo2"
-                  @click="revokeInvite(invite.id)"
-                />
-              </BaseTooltip>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </BaseTableWrapper>
+    <ul v-else>
+      <li
+        v-for="({ invite, status: state }, index) in filtered.slice(0, limit)"
+        :key="invite.id"
+      >
+        <div v-if="index" class="separator"></div>
+        <GroupSettingsMembersInvite
+          :invite="invite"
+          :status="state"
+          :revoking="revokingId === invite.id"
+          @revoke="revokeInvite(invite.id)"
+        />
+      </li>
+    </ul>
+    <BaseButton
+      v-if="filtered.length > limit"
+      class="mx-auto mt-4"
+      surface
+      @click="limit += PAGE_SIZE"
+    >
+      {{ t('common.actions.load_more') }}
+    </BaseButton>
   </div>
 </template>

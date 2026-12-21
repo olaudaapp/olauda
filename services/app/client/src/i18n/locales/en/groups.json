@@ -202,26 +202,27 @@
     "title": "Invite Links",
     "empty": "No invite links",
     "system": "System",
-    "used_by": "Used by",
-    "revoked_by": "Revoked by",
     "status": {
       "active": "Active",
       "used": "Used",
       "revoked": "Revoked",
       "expired": "Expired"
     },
-    "columns": {
-      "link": "Link",
-      "status": "Status",
-      "created_by": "Created By",
-      "created": "Created",
-      "expires": "Expires"
-    },
     "share": {
       "title": "Invite Members",
       "description": "Share this link so someone can join. Each link works once and expires after 7 days.",
       "qr_code": "QR code of the invite link"
-    }
+    },
+    "all": "All links",
+    "status_filter": "Status",
+    "created_by": "Created by",
+    "expires": "Expires {date}",
+    "confirm_revoke": {
+      "title": "Revoke Invite Link?",
+      "description": "No one can join with this link anymore."
+    },
+    "used_by": "Used by",
+    "revoked_by": "Revoked by"
   },
   "permissions": {
     "title": "Permissions",

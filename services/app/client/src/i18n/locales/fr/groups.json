@@ -202,26 +202,27 @@
     "title": "Liens d’invitation",
     "empty": "Aucun lien d’invitation",
     "system": "Système",
-    "used_by": "Utilisé par",
-    "revoked_by": "Révoqué par",
     "status": {
       "active": "Actif",
       "used": "Utilisé",
       "revoked": "Révoqué",
       "expired": "Expiré"
     },
-    "columns": {
-      "link": "Lien",
-      "status": "Statut",
-      "created_by": "Créé par",
-      "created": "Créé",
-      "expires": "Expire"
-    },
     "share": {
       "title": "Inviter des membres",
       "description": "Partage ce lien pour permettre à quelqu’un de rejoindre le groupe. Chaque lien fonctionne une seule fois et expire après 7 jours.",
       "qr_code": "Code QR du lien d’invitation"
-    }
+    },
+    "all": "Tous les liens",
+    "status_filter": "Statut",
+    "created_by": "Créé par",
+    "expires": "Expire le {date}",
+    "confirm_revoke": {
+      "title": "Révoquer le lien d’invitation ?",
+      "description": "Ce lien ne permet plus de rejoindre le groupe."
+    },
+    "used_by": "Utilisé par",
+    "revoked_by": "Révoqué par"
   },
   "permissions": {
     "title": "Autorisations",

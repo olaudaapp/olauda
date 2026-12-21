@@ -75,15 +75,30 @@
     "all_subject_courses": "All courses of the subject",
     "all_courses": "All courses",
     "specific_course": "One course",
-    "columns": {
-      "date": "Date",
-      "lesson": "Lesson",
-      "course": "Course",
-      "change": "Change"
-    },
     "confirm_delete": {
       "title": "Delete Schedule Change?",
       "description": "The lesson shows as originally planned again."
+    },
+    "search": "Subject, course, or room",
+    "empty_filtered": "No Matching Changes",
+    "range": {
+      "label": "Date",
+      "options": {
+        "all": "All dates",
+        "upcoming": "From today",
+        "week": "This week",
+        "past": "Past"
+      }
+    },
+    "kind": {
+      "label": "Change",
+      "options": {
+        "all": "All types",
+        "cancelled": "Cancellations",
+        "time": "Time changes",
+        "room": "Room changes",
+        "subject": "Subject changes"
+      }
     }
   },
   "calendar_feed": {

@@ -202,26 +202,27 @@
     "title": "Davet bağlantıları",
     "empty": "Davet bağlantısı yok",
     "system": "Sistem",
-    "used_by": "Kullanan",
-    "revoked_by": "İptal eden",
     "status": {
       "active": "Aktif",
       "used": "Kullanıldı",
       "revoked": "İptal edildi",
       "expired": "Süresi doldu"
     },
-    "columns": {
-      "link": "Bağlantı",
-      "status": "Durum",
-      "created_by": "Oluşturan",
-      "created": "Oluşturuldu",
-      "expires": "Bitiş"
-    },
     "share": {
       "title": "Üye davet et",
       "description": "Birinin katılabilmesi için bu bağlantıyı paylaş. Her bağlantı bir kez çalışır ve 7 gün sonra süresi dolar.",
       "qr_code": "Davet bağlantısının QR kodu"
-    }
+    },
+    "all": "Tüm bağlantılar",
+    "status_filter": "Durum",
+    "created_by": "Oluşturan",
+    "expires": "Bitiş tarihi {date}",
+    "confirm_revoke": {
+      "title": "Davet bağlantısı iptal edilsin mi?",
+      "description": "Artık kimse bu bağlantıyla gruba katılamaz."
+    },
+    "used_by": "Kullanan",
+    "revoked_by": "İptal eden"
   },
   "permissions": {
     "title": "İzinler",

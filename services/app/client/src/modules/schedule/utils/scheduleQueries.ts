@@ -27,30 +27,27 @@ export const scheduleKeys = {
   calendarFeed: (groupId: string) => groupKeys.topic(groupId, 'calendarFeed'),
 };
 
-export const scheduleQuery = (groupId: string) =>
+export const scheduleQuery = (groupId: string, wholeTimetable = false) =>
   queryOptions({
-    queryKey: scheduleKeys.lessons(groupId),
+    queryKey: wholeTimetable
+      ? scheduleKeys.timetable(groupId)
+      : scheduleKeys.lessons(groupId),
     queryFn: ({ signal }) =>
       unwrap(
-        api.GET('/groups/{group_id}/schedule', {
-          params: { path: { group_id: groupId } },
-          signal,
-        }),
+        api.GET(
+          wholeTimetable
+            ? '/groups/{group_id}/admin/schedule'
+            : '/groups/{group_id}/schedule',
+          {
+            params: { path: { group_id: groupId } },
+            signal,
+          },
+        ),
       ),
   });
 
 /** The whole timetable without personalization, which every member may read. */
-export const timetableQuery = (groupId: string) =>
-  queryOptions({
-    queryKey: scheduleKeys.timetable(groupId),
-    queryFn: ({ signal }) =>
-      unwrap(
-        api.GET('/groups/{group_id}/admin/schedule', {
-          params: { path: { group_id: groupId } },
-          signal,
-        }),
-      ),
-  });
+export const timetableQuery = (groupId: string) => scheduleQuery(groupId, true);
 
 export const substitutionsQuery = (groupId: string, weeks: WeekRange) =>
   queryOptions({

@@ -31,10 +31,12 @@ const groupId = useGroupPageId();
 // Followed only while the page is shown, not as it leaves for another route.
 const date = ref(String(route.params.date));
 const lessonId = ref(String(route.params.lessonId));
+const fromChanges = ref(route.query.from === 'changes');
 onBeforeRouteUpdate((to) => {
   if (props.embedded || !to.params.lessonId) return;
   date.value = String(to.params.date);
   lessonId.value = String(to.params.lessonId);
+  fromChanges.value = to.query.from === 'changes';
 });
 
 const {
@@ -54,7 +56,7 @@ const {
   scheduledDayHeading,
   existingChange,
   changesLoaded,
-} = useScheduleLesson(date, lessonId);
+} = useScheduleLesson(date, lessonId, fromChanges);
 
 function goToSchedule() {
   void router.push({
@@ -69,7 +71,7 @@ function goToSchedule() {
  * left. A lesson opened from a link has nothing of this app behind it.
  */
 function leave() {
-  if (props.embedded) goToSchedule();
+  if (props.embedded && !fromChanges.value) goToSchedule();
   else if (router.options.history.state.back) router.back();
   else goToSchedule();
 }
@@ -77,9 +79,10 @@ function leave() {
 // A change can move the lesson to another day, which its URL then follows.
 watch(lessonDate, (actualDate) => {
   if (actualDate && actualDate !== date.value) {
-    void router.replace(
-      scheduleLessonRoute(groupId, actualDate, lessonId.value),
-    );
+    void router.replace({
+      ...scheduleLessonRoute(groupId, actualDate, lessonId.value),
+      query: route.query,
+    });
   }
 });
 

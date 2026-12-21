@@ -1,4 +1,9 @@
-import type { Lesson, Substitution } from '@/modules/schedule/types';
+import type {
+  Lesson,
+  ScheduleSubject,
+  Substitution,
+} from '@/modules/schedule/types';
+import { findLessonSubject } from './lesson';
 
 const isSet = <T>(value: T | null | undefined | ''): value is T =>
   value !== null && value !== undefined && value !== '';
@@ -16,6 +21,23 @@ function applySubstitution(original: Lesson, sub: Substitution): Lesson {
     merged.isSubstitutedSubject = true;
   }
   return merged;
+}
+
+/** The affected course, even when the viewer chose a different one. */
+export function changedGroupLesson(
+  original: Lesson,
+  change: Substitution,
+  subjects: readonly ScheduleSubject[],
+): Lesson {
+  const changed = applySubstitution(original, change);
+  if (change.courseId && !original.courseId) {
+    const subject = findLessonSubject(original, subjects);
+    changed.courseId = change.courseId;
+    changed.courseName = subject?.courses?.find(
+      (course) => course.id === change.courseId,
+    )?.name;
+  }
+  return changed;
 }
 
 /*

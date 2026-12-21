@@ -202,26 +202,27 @@
     "title": "Einladungslinks",
     "empty": "Keine Einladungslinks",
     "system": "System",
-    "used_by": "Verwendet von",
-    "revoked_by": "Widerrufen von",
     "status": {
       "active": "Aktiv",
       "used": "Verwendet",
       "revoked": "Widerrufen",
       "expired": "Abgelaufen"
     },
-    "columns": {
-      "link": "Link",
-      "status": "Status",
-      "created_by": "Erstellt von",
-      "created": "Erstellt",
-      "expires": "Läuft ab"
-    },
     "share": {
       "title": "Mitglieder einladen",
       "description": "Teile diesen Link, damit jemand beitreten kann. Jeder Link funktioniert einmal und läuft nach 7 Tagen ab.",
       "qr_code": "QR-Code des Einladungslinks"
-    }
+    },
+    "all": "Alle Links",
+    "status_filter": "Status",
+    "created_by": "Erstellt von",
+    "expires": "Läuft ab am {date}",
+    "confirm_revoke": {
+      "title": "Einladungslink widerrufen?",
+      "description": "Über diesen Link kann niemand mehr beitreten."
+    },
+    "used_by": "Verwendet von",
+    "revoked_by": "Widerrufen von"
   },
   "permissions": {
     "title": "Berechtigungen",

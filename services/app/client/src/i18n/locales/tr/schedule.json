@@ -75,15 +75,30 @@
     "all_subject_courses": "Dersin tüm kursları",
     "all_courses": "Tüm kurslar",
     "specific_course": "Tek kurs",
-    "columns": {
-      "date": "Tarih",
-      "lesson": "Ders saati",
-      "course": "Kurs",
-      "change": "Değişiklik"
-    },
     "confirm_delete": {
       "title": "Program değişikliği silinsin mi?",
       "description": "Ders saati yeniden başlangıçta planlandığı gibi görünür."
+    },
+    "search": "Ders, kurs veya derslik",
+    "empty_filtered": "Eşleşen değişiklik yok",
+    "range": {
+      "label": "Tarih",
+      "options": {
+        "all": "Tüm tarihler",
+        "upcoming": "Bugünden itibaren",
+        "week": "Bu hafta",
+        "past": "Geçmiş"
+      }
+    },
+    "kind": {
+      "label": "Değişiklik",
+      "options": {
+        "all": "Tüm türler",
+        "cancelled": "İptaller",
+        "time": "Saat değişiklikleri",
+        "room": "Derslik değişiklikleri",
+        "subject": "Ders değişiklikleri"
+      }
     }
   },
   "calendar_feed": {

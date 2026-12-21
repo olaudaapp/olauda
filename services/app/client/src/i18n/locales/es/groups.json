@@ -202,26 +202,27 @@
     "title": "Enlaces de invitación",
     "empty": "Sin enlaces de invitación",
     "system": "Sistema",
-    "used_by": "Usado por",
-    "revoked_by": "Revocado por",
     "status": {
       "active": "Activo",
       "used": "Usado",
       "revoked": "Revocado",
       "expired": "Expirado"
     },
-    "columns": {
-      "link": "Enlace",
-      "status": "Estado",
-      "created_by": "Creado por",
-      "created": "Creado",
-      "expires": "Expira"
-    },
     "share": {
       "title": "Invitar miembros",
       "description": "Comparte este enlace para que alguien pueda unirse. Cada enlace funciona una sola vez y expira a los 7 días.",
       "qr_code": "Código QR del enlace de invitación"
-    }
+    },
+    "all": "Todos los enlaces",
+    "status_filter": "Estado",
+    "created_by": "Creado por",
+    "expires": "Expira el {date}",
+    "confirm_revoke": {
+      "title": "¿Revocar enlace de invitación?",
+      "description": "Nadie más puede unirse con este enlace."
+    },
+    "used_by": "Usado por",
+    "revoked_by": "Revocado por"
   },
   "permissions": {
     "title": "Permisos",

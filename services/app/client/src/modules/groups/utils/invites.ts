@@ -1,4 +1,16 @@
 import type { RouteLocationNamedRaw } from 'vue-router';
+import type { GroupInviteLog } from '@/modules/groups/types';
+
+export const inviteStatuses = ['active', 'used', 'revoked', 'expired'] as const;
+export type InviteStatus = (typeof inviteStatuses)[number];
+
+export function inviteStatus(invite: GroupInviteLog, now: Date): InviteStatus {
+  if (invite.usedAt) return 'used';
+  if (invite.revokedAt) return 'revoked';
+  if (!invite.token || Date.parse(invite.expiresAt) <= now.getTime())
+    return 'expired';
+  return 'active';
+}
 
 export function inviteRoute(token: string): RouteLocationNamedRaw {
   return { name: 'group-invite', params: { token } };

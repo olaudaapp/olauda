@@ -57,7 +57,8 @@ export function useGroupScheduleChanges() {
 
   return {
     changes,
-    loadingChanges: query.isFetching,
+    loadingChanges: query.isPending,
+    changesLoadFailed: query.isLoadingError,
     loadChanges: () => void query.refetch(),
     deleteChange,
   };

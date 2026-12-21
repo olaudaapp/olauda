@@ -69,7 +69,10 @@ const NO_SUBSTITUTIONS: readonly Substitution[] = [];
  */
 export function useSchedule(
   shownWeek?: Ref<number>,
-  { includeDeadlines = false }: { includeDeadlines?: boolean } = {},
+  {
+    includeDeadlines = false,
+    wholeTimetable,
+  }: { includeDeadlines?: boolean; wholeTimetable?: Ref<boolean> } = {},
 ) {
   const { locale, t } = useI18n();
   const userStore = useUserStore();
@@ -121,7 +124,9 @@ export function useSchedule(
       (error) => apiErrorMessage(error, t(fallbackKey)),
     );
 
-  const scheduleResult = useQuery(scheduleQuery(groupId));
+  const scheduleResult = useQuery(
+    computed(() => scheduleQuery(groupId, wholeTimetable?.value)),
+  );
   // Without its subjects, the schedule still shows its lessons as they are.
   const subjectsResult = useQuery(subjectsQuery(groupId));
 
@@ -603,6 +608,7 @@ export function useSchedule(
     formatWeekMonth,
     formatDayInitials,
     lessons,
+    subjects: subjectsResult.data,
     substitutionsOf,
     substitutionsLoadedFor,
     substitutionsFailedFor,

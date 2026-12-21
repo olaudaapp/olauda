@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
 import { useToast } from '@/common/composables/useToast';
+import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
 import { useGroupPageId } from './useGroupPageId';
 import { useGroups } from './useGroups';
@@ -18,6 +19,7 @@ export function useGroupInvites() {
   const groupId = useGroupPageId();
   const { t } = useI18n();
   const toast = useToast();
+  const confirm = useConfirmModal();
   const queryClient = useQueryClient();
   const { checkPermission } = useGroups();
 
@@ -49,9 +51,24 @@ export function useGroupInvites() {
       }),
   });
 
+  async function revokeInvite(id: string) {
+    const confirmed = await confirm.ask({
+      title: t('groups.invites.confirm_revoke.title'),
+      content: t('groups.invites.confirm_revoke.description'),
+      submitText: t('groups.actions.revoke'),
+      danger: true,
+    });
+    if (confirmed) revoke.mutate(id);
+  }
+
   return {
     invites,
     loadingInvites: computed(() => canModerate.value && query.isPending.value),
-    revokeInvite: (id: string) => revoke.mutate(id),
+    invitesLoadFailed: query.isLoadingError,
+    loadInvites: () => void query.refetch(),
+    revokingId: computed(() =>
+      revoke.isPending.value ? revoke.variables.value : null,
+    ),
+    revokeInvite,
   };
 }

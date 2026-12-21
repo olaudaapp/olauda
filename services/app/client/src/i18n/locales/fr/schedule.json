@@ -75,15 +75,30 @@
     "all_subject_courses": "Tous les cours de la matière",
     "all_courses": "Tous les cours",
     "specific_course": "Un seul cours",
-    "columns": {
-      "date": "Date",
-      "lesson": "Heure de cours",
-      "course": "Cours",
-      "change": "Changement"
-    },
     "confirm_delete": {
       "title": "Supprimer le changement d’horaire ?",
       "description": "L’heure de cours s’affiche de nouveau comme prévu initialement."
+    },
+    "search": "Matière, cours ou salle",
+    "empty_filtered": "Aucun changement correspondant",
+    "range": {
+      "label": "Date",
+      "options": {
+        "all": "Toutes les dates",
+        "upcoming": "Dès aujourd’hui",
+        "week": "Cette semaine",
+        "past": "Passés"
+      }
+    },
+    "kind": {
+      "label": "Changement",
+      "options": {
+        "all": "Tous les types",
+        "cancelled": "Annulations",
+        "time": "Changements d’heure",
+        "room": "Changements de salle",
+        "subject": "Changements de matière"
+      }
     }
   },
   "calendar_feed": {

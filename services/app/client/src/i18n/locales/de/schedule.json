@@ -75,15 +75,30 @@
     "all_subject_courses": "Alle Kurse des Fachs",
     "all_courses": "Alle Kurse",
     "specific_course": "Ein Kurs",
-    "columns": {
-      "date": "Datum",
-      "lesson": "Stunde",
-      "course": "Kurs",
-      "change": "Änderung"
-    },
     "confirm_delete": {
       "title": "Planänderung löschen?",
       "description": "Die Stunde wird wieder wie ursprünglich geplant angezeigt."
+    },
+    "search": "Fach, Kurs oder Raum",
+    "empty_filtered": "Keine passenden Planänderungen",
+    "range": {
+      "label": "Zeitraum",
+      "options": {
+        "all": "Alle Tage",
+        "upcoming": "Ab heute",
+        "week": "Diese Woche",
+        "past": "Vergangen"
+      }
+    },
+    "kind": {
+      "label": "Planänderung",
+      "options": {
+        "all": "Alle Arten",
+        "cancelled": "Ausfälle",
+        "time": "Verschiebungen",
+        "room": "Raumwechsel",
+        "subject": "Fachwechsel"
+      }
     }
   },
   "calendar_feed": {

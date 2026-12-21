@@ -1,178 +1,222 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useNow } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { Trash2 } from '@lucide/vue';
+import { CalendarDays } from '@lucide/vue';
 import { useGroups } from '@/modules/groups/composables/useGroups';
+import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroupScheduleChanges } from '@/modules/groups/composables/useGroupScheduleChanges';
 import { useGroupScheduleAdmin } from '@/modules/groups/composables/useGroupScheduleAdmin';
-import { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
-import type { ScheduleSubstitution } from '@/modules/groups/types';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
-import type { Lesson } from '@/modules/schedule/types';
-import {
-  findLessonSubject,
-  lessonDisplayName,
-} from '@/modules/schedule/utils/lesson';
-import { addDays, parseIsoDate } from '@/modules/schedule/utils/weekday';
+import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
 import {
   courseLabel,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
+import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
+import { useQuery } from '@tanstack/vue-query';
+import { rankByQuery } from '@/common/utils/searchRank';
+import {
+  changeKinds,
+  changeRanges,
+  scheduleChangeDays,
+  scheduleChangeRows,
+} from '@/modules/groups/utils/scheduleChangeDays';
+import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
+import GroupSettingsScheduleChange from './GroupSettingsScheduleChange.vue';
 
 const i18n = useI18n();
 const { t, locale } = i18n;
 const te = i18n.te.bind(i18n);
-
-const { changes, loadingChanges, deleteChange } = useGroupScheduleChanges();
-// The weekly schedule names the lesson each change is for.
-const { lessons } = useGroupScheduleAdmin();
+const {
+  changes,
+  loadingChanges,
+  changesLoadFailed,
+  loadChanges,
+  deleteChange,
+} = useGroupScheduleChanges();
+const { lessons, loadingLessons, lessonsLoadFailed, loadLessons } =
+  useGroupScheduleAdmin();
 const { checkPermission } = useGroups();
-const { subjects } = useSubjectAdmin();
-const { formatDayName } = useScheduleDisplay();
-
-const canManageScheduleChanges = computed(() =>
-  checkPermission('manage_schedule_changes'),
+const { data: subjects } = useQuery(subjectsQuery(useGroupPageId()));
+const { getDisplayName } = useScheduleDisplay();
+const canManage = computed(() => checkPermission('manage_schedule_changes'));
+const now = useNow({ interval: 60_000 });
+const today = computed(() => isoDate(now.value));
+const dateFormat = computed(
+  () =>
+    new Intl.DateTimeFormat(locale.value, {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }),
+);
+const range = ref('all');
+const kind = ref('all');
+const search = ref('');
+const ranges = computed(() =>
+  changeRanges.map((value) => ({
+    value,
+    label: t(`schedule.changes.range.options.${value}`),
+  })),
+);
+const kinds = computed(() =>
+  changeKinds.map((value) => ({
+    value,
+    label: t(`schedule.changes.kind.options.${value}`),
+  })),
 );
 
-const lessonsById = computed(
-  () => new Map(lessons.value.map((lesson) => [lesson.id, lesson])),
-);
-
-function changedCourseName(courseId?: string | null): string {
-  if (!courseId) return t('schedule.changes.all_courses');
-  for (const subject of subjects.value) {
-    const course = subject.courses?.find(({ id }) => id === courseId);
-    if (course) return courseLabel(course.name, t, te);
-  }
-  return t('schedule.changes.specific_course');
-}
-
-const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat(locale.value, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }).format(date);
-
-const lessonName = (lesson: Lesson) =>
-  lessonDisplayName(
-    {
-      ...lesson,
-      subjectName:
-        lesson.subjectName ?? findLessonSubject(lesson, subjects.value)?.name,
-    },
-    t,
-    te,
-  ) || t('common.unknown');
-
-/** What the change does to its lesson, one entry per changed detail. */
-function changeSummary(change: ScheduleSubstitution): string[] {
-  if (change.cancelled) return [];
-  const label = (key: string, value: string | number) => `${t(key)}: ${value}`;
-  return [
-    change.subject &&
-      label(
-        'schedule.changes.fields.subject',
-        subjectLabel(change.subject, t, te),
-      ),
-    change.room && label('schedule.changes.fields.room', change.room),
-    change.day &&
-      label('schedule.changes.fields.day', formatDayName(Number(change.day))),
-    change.slot && label('schedule.changes.fields.slot', change.slot),
-    change.duration &&
-      label('schedule.changes.fields.duration', change.duration),
-  ].filter((detail): detail is string => !!detail);
-}
-
-/*
- * A change names its lesson by id and its week by the Monday, so each row
- * spells out the date the lesson falls on and which lesson it is. Past weeks
- * pile up, so the latest dates come first.
- */
 const rows = computed(() =>
-  changes.value
-    .map((change) => {
-      const lesson = lessonsById.value.get(change.lessonId);
-      const date = addDays(
-        parseIsoDate(change.weekStart),
-        (lesson?.day ?? 1) - 1,
-      );
+  scheduleChangeRows(changes.value, lessons.value, subjects.value ?? []).map(
+    (row) => {
+      const { lesson, original, change } = row;
       return {
-        change,
-        date,
-        slot: lesson?.slot ?? 0,
-        dateLabel: formatDate(date),
-        lessonLabel: lesson
-          ? `${lessonName(lesson)}, ${t('schedule.period', { slot: lesson.slot })}`
-          : t('common.unknown'),
-        courseLabel: changedCourseName(change.courseId),
-        summary: changeSummary(change),
+        ...row,
+        subject: original ? getDisplayName(original) : t('common.unknown'),
+        newSubject: change.subject ? subjectLabel(change.subject, t, te) : '',
+        course: lesson?.courseName
+          ? courseLabel(lesson.courseName, t, te)
+          : lesson?.courseId || change.courseId
+            ? t('schedule.changes.specific_course')
+            : t('schedule.changes.all_courses'),
       };
-    })
-    .sort((a, b) => b.date.getTime() - a.date.getTime() || a.slot - b.slot),
+    },
+  ),
+);
+const days = computed(() => {
+  const matches = rankByQuery(rows.value, search.value, (row) =>
+    [
+      row.subject,
+      row.newSubject,
+      row.course,
+      row.original?.room,
+      row.change.room,
+    ].map((text) => ({ text: text ?? '', weight: 1 })),
+  );
+  return scheduleChangeDays(matches, range.value, kind.value, today.value);
+});
+
+const DAYS_PER_PAGE = 10;
+const limit = ref(DAYS_PER_PAGE);
+watch([range, kind, search], () => (limit.value = DAYS_PER_PAGE));
+
+function resetFilters() {
+  range.value = 'all';
+  kind.value = 'all';
+  search.value = '';
+}
+
+const editingId = ref<string | null>(null);
+const editing = computed(() =>
+  editingId.value
+    ? rows.value.find((row) => row.change.id === editingId.value)
+    : undefined,
 );
 </script>
 
 <template>
-  <div>
-    <BasePageHeader>
-      {{ t('schedule.changes.title') }}
-    </BasePageHeader>
-
+  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col">
     <div
-      v-if="changes.length === 0 && !loadingChanges"
-      class="text-center p-8 text-on-ghost-muted text-base"
+      v-if="loadingChanges || loadingLessons"
+      class="flex justify-center p-8"
+    >
+      <BaseSpinner />
+    </div>
+    <BaseLoadError v-else-if="changesLoadFailed" @retry="loadChanges">
+      {{ t('schedule.errors.load_changes') }}
+    </BaseLoadError>
+    <BaseLoadError v-else-if="lessonsLoadFailed" @retry="loadLessons">
+      {{ t('schedule.errors.load') }}
+    </BaseLoadError>
+    <BaseEmptyState
+      v-else-if="!changes.length"
+      :icon="CalendarDays"
+      class="flex-1"
     >
       {{ t('schedule.changes.empty') }}
-    </div>
-    <BaseTableWrapper v-else>
-      <table>
-        <thead>
-          <tr>
-            <th>{{ t('schedule.changes.columns.date') }}</th>
-            <th>{{ t('schedule.changes.columns.lesson') }}</th>
-            <th>{{ t('schedule.changes.columns.course') }}</th>
-            <th>{{ t('schedule.changes.columns.change') }}</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="{
-              change,
-              dateLabel,
-              lessonLabel,
-              courseLabel: course,
-              summary,
-            } in rows"
-            :key="change.id"
-          >
-            <td class="whitespace-nowrap">{{ dateLabel }}</td>
-            <td>{{ lessonLabel }}</td>
-            <td>{{ course }}</td>
-            <td>
-              <span v-if="change.cancelled" class="text-danger">
-                {{ t('schedule.changes.fields.cancelled') }}
-              </span>
-              <span v-else>{{ summary.join(', ') }}</span>
-            </td>
-            <td class="py-0! px-2! min-w-0!">
-              <BaseTooltip
-                :content="t('common.actions.delete')"
-                placement="bottom"
-              >
-                <BaseButton
-                  :disabled="!canManageScheduleChanges"
-                  variant="ghost"
-                  size="sm"
-                  :icon="Trash2"
-                  @click="deleteChange(change.id)"
-                />
-              </BaseTooltip>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </BaseTableWrapper>
+    </BaseEmptyState>
+    <template v-else>
+      <div class="flex flex-col gap-3 md:flex-row">
+        <BaseSearchInput
+          id="schedule-change-search"
+          v-model="search"
+          class="min-w-0"
+          :placeholder="t('schedule.changes.search')"
+        />
+        <div class="grid grid-cols-2 gap-2 md:shrink-0 md:w-1/2">
+          <BaseSelect
+            v-model="range"
+            :options="ranges"
+            classes="w-full! [&>span.truncate]:whitespace-normal [&>span.truncate]:text-left h-full"
+            :name="t('schedule.changes.range.label')"
+            :title="t('schedule.changes.range.label')"
+          />
+          <BaseSelect
+            v-model="kind"
+            :options="kinds"
+            classes="w-full! [&>span.truncate]:whitespace-normal [&>span.truncate]:text-left h-full"
+            :name="t('schedule.changes.kind.label')"
+            :title="t('schedule.changes.kind.label')"
+          />
+        </div>
+      </div>
+      <BaseEmptyState
+        v-if="!days.length"
+        :icon="CalendarDays"
+        class="flex-1"
+        :primary-action="resetFilters"
+      >
+        {{ t('schedule.changes.empty_filtered') }}
+        <template #primary-action-label>{{
+          t('tasks.actions.reset_filters')
+        }}</template>
+      </BaseEmptyState>
+      <section
+        v-for="[date, entries] in days.slice(0, limit)"
+        :key="date"
+        class="mt-6"
+      >
+        <h3 class="text-sm! font-medium! text-on-ghost-muted!">
+          <time :datetime="date">{{
+            dateFormat.format(parseIsoDate(date))
+          }}</time>
+        </h3>
+        <ul>
+          <li v-for="(row, index) in entries" :key="row.change.id">
+            <div v-if="index" class="separator"></div>
+            <GroupSettingsScheduleChange
+              :date="date"
+              :original="row.original"
+              :change="row.change"
+              :subject="row.subject"
+              :new-subject="row.newSubject"
+              :course="row.course"
+              :can-manage="canManage"
+              @edit="editingId = row.change.id"
+              @delete="deleteChange(row.change.id)"
+            />
+          </li>
+        </ul>
+      </section>
+      <BaseButton
+        v-if="days.length > limit"
+        class="mx-auto mt-4"
+        surface
+        @click="limit += DAYS_PER_PAGE"
+      >
+        {{ t('common.actions.load_more') }}
+      </BaseButton>
+      <ScheduleChangeModal
+        v-if="canManage"
+        :lesson="editing?.original ?? null"
+        :change="editing?.change ?? null"
+        :week-start="editing?.change.weekStart ?? ''"
+        :day-label="editing ? dateFormat.format(editing.originalDate) : ''"
+        @close="editingId = null"
+        @saved="editingId = null"
+      />
+    </template>
   </div>
 </template>

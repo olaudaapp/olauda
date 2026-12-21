@@ -75,15 +75,30 @@
     "all_subject_courses": "Todos los cursos de la materia",
     "all_courses": "Todos los cursos",
     "specific_course": "Un curso",
-    "columns": {
-      "date": "Fecha",
-      "lesson": "Clase",
-      "course": "Curso",
-      "change": "Cambio"
-    },
     "confirm_delete": {
       "title": "¿Eliminar cambio de horario?",
       "description": "La clase vuelve a mostrarse según lo previsto originalmente."
+    },
+    "search": "Materia, curso o salón",
+    "empty_filtered": "Ningún cambio coincide",
+    "range": {
+      "label": "Fecha",
+      "options": {
+        "all": "Todas las fechas",
+        "upcoming": "Desde hoy",
+        "week": "Esta semana",
+        "past": "Anteriores"
+      }
+    },
+    "kind": {
+      "label": "Cambio",
+      "options": {
+        "all": "Todos los tipos",
+        "cancelled": "Cancelaciones",
+        "time": "Cambios de hora",
+        "room": "Cambios de salón",
+        "subject": "Cambios de materia"
+      }
     }
   },
   "calendar_feed": {

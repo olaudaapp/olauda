@@ -1,5 +1,6 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 import type { Lesson } from '@/modules/schedule/types';
+import { changedGroupLesson } from '@/modules/schedule/utils/substitutions';
 import {
   formatMinuteRange,
   lessonMinutes,
@@ -20,13 +21,16 @@ import { useScheduleLessonChange } from './useScheduleLessonChange';
 export function useScheduleLesson(
   date: MaybeRefOrGetter<string>,
   lessonId: MaybeRefOrGetter<string>,
+  fromChanges: MaybeRefOrGetter<boolean>,
 ) {
   // Weeks count from this one, as the schedule counts them.
   const firstMonday = mondayOf(new Date());
   const schoolDay = computed(() => schoolDayOfDate(firstMonday, toValue(date)));
   const week = computed(() => schoolDay.value?.week ?? 0);
 
-  const schedule = useSchedule(week);
+  const schedule = useSchedule(week, {
+    wholeTimetable: computed(() => toValue(fromChanges)),
+  });
   const {
     days,
     scheduleConfig,
@@ -61,6 +65,22 @@ export function useScheduleLesson(
   // turns a lesson for a whole subject into the copy for their own course.
   const lesson = computed((): Lesson | null => {
     const id = toValue(lessonId);
+    // A group change can target a course the reader left out of their timetable.
+    if (toValue(fromChanges) && schoolDay.value && !loading.value) {
+      const original = schedule.lessons.value.find(
+        (candidate) => candidate.id === id,
+      );
+      if (!original) return null;
+      const change = schedule
+        .substitutionsOf(week.value)
+        .find((sub) => sub.lessonId === id);
+      if (!change) return original;
+      return changedGroupLesson(
+        original,
+        change,
+        schedule.subjects.value ?? [],
+      );
+    }
     const sameLesson = weekLessons.value.filter(
       (candidate) => (candidate._originalId ?? candidate.id) === id,
     );
