@@ -5,17 +5,16 @@ const localePath = useLocalePath();
 </script>
 
 <template>
-  <section class="hero inverse relative isolate flex items-center overflow-hidden">
+  <section class="hero inverse relative isolate grid items-center overflow-hidden">
     <div class="backdrop absolute inset-0 -z-10">
-      <picture>
-        <source
-          media="(max-width: 47.99rem), (max-aspect-ratio: 1/1)"
-          srcset="/images/campus-mobile.webp"
-        />
-        <img src="/images/hero-poster.webp" fetchpriority="high" alt="" class="object-cover" />
-      </picture>
-      <!-- The source's media query keeps phones and reduced motion from downloading the video;
-           the poster frame beneath shows until it plays. -->
+      <img
+        src="/images/hero-bin.webp"
+        fetchpriority="high"
+        alt=""
+        class="absolute inset-0 size-full max-w-none object-cover"
+      />
+      <!-- The poster frame beneath shows until the video plays; the source's media query keeps
+           reduced motion from downloading the video. -->
       <video
         autoplay
         muted
@@ -26,22 +25,18 @@ const localePath = useLocalePath();
         class="absolute inset-0 size-full object-cover"
       >
         <source
-          src="/videos/hero.mp4"
+          src="/videos/hero-bin.mp4"
           type="video/mp4"
-          media="(min-width: 48rem) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference)"
+          media="(prefers-reduced-motion: no-preference)"
         />
       </video>
     </div>
     <div class="page">
-      <!-- Both texts are rendered so server rendering needs no screen size; CSS shows the one
-           written for the scene on screen. -->
-      <h1 class="text-hero whitespace-pre-line">
-        <HomeHeroTitle class="basket-copy" :text="t('home.hero.title_video')" />
-        <span class="campus-copy">{{ t('home.hero.title') }}</span>
+      <h1 class="text-hero">
+        <HomeHeroTitle class="title" :text="t('home.hero.title')" />
       </h1>
       <p class="max-w-[25em] text-lede leading-[1.5] tracking-[-0.015em]">
-        <span class="basket-copy">{{ t('home.hero.description_video') }}</span>
-        <span class="campus-copy">{{ t('home.hero.description') }}</span>
+        {{ t('home.hero.description') }}
       </p>
       <div class="actions flex flex-wrap items-center gap-x-8 gap-y-4">
         <a :href="app.register" class="cta">
@@ -62,18 +57,13 @@ const localePath = useLocalePath();
   min-height: 100svh;
   padding-block: calc(var(--spacing-header) + 4rem) 8rem;
 }
-picture,
-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-}
+/*
+ * One square video serves every screen. The bin stands in its lower right corner, so wide screens
+ * crop the wall above it and tall screens the wall beside it.
+ */
 img,
 video {
-  /* Keeps the basket in frame when narrow screens crop the sides. */
-  object-position: 80% 50%;
+  object-position: right bottom;
 }
 .backdrop::after {
   content: '';
@@ -96,17 +86,15 @@ p {
   margin-block: clamp(1.4rem, 3.5svh, 2.25rem) clamp(1.7rem, 4.1svh, 2.5rem);
 }
 /*
- * The text wraps before it reaches the basket. The video covers the hero (16:9, positioned at
- * 80%) and the basket's left edge sits at 60.7% of its width, so the edge lands at
- * 80% × hero − 20% × video width. The hero's height is taken as 100svh, its minimum.
+ * The text wraps before it reaches the bin. On wide screens the video is as wide as the hero, and
+ * the bin's left edge sits at 62% of its width.
  */
 @media not ((max-aspect-ratio: 1/1) or (max-width: 47.99rem)) {
   .page {
-    --video-width: max(100cqw, 100svh * 16 / 9);
-    --basket-left: calc(80cqw - 0.2 * var(--video-width));
+    --bin-left: 62cqw;
     --text-left: calc(max(0px, (100cqw - var(--container-page)) / 2) + var(--spacing-gutter));
-    --basket-gap: 3rem;
-    --text-max-width: calc(var(--basket-left) - var(--basket-gap) - var(--text-left));
+    --bin-gap: 3rem;
+    --text-max-width: calc(var(--bin-left) - var(--bin-gap) - var(--text-left));
   }
   h1,
   .actions {
@@ -115,33 +103,29 @@ p {
   p {
     max-width: min(26em, var(--text-max-width));
   }
-  .hero .campus-copy {
-    display: none;
-  }
 }
+/*
+ * The text stands above the bin, whose rim sits at 63% of the video's height. The rows keep that
+ * ratio when a longer text makes the hero taller than the screen, since the video grows with it.
+ */
 @media (max-aspect-ratio: 1/1), (max-width: 47.99rem) {
   .hero {
+    grid-template-rows: 61fr 39fr;
     align-items: flex-start;
-    padding-block: max(15svh, 6.25rem) max(41svh, 16rem);
+    padding-block: 0;
   }
-  img {
-    height: 123%;
-    transform: scaleX(-1);
-    object-position: 46% top;
-  }
-  video,
-  .hero .basket-copy {
-    display: none;
+  .page {
+    padding-top: max(13svh, 5.5rem);
   }
   .backdrop::after {
     background: linear-gradient(165deg, #101010b8, #10101092 44%, #10101005 73%);
   }
-  h1 {
-    font-size: min(11.55vw, 5rem);
+  .hero .title {
+    --fit-max-size: min(10svh, 6.65rem);
   }
   p {
     max-width: 26em;
-    margin-block: 1.5rem;
+    margin-block: clamp(1rem, 2.8svh, 1.5rem);
   }
 }
 @media (max-width: 39.99rem) {

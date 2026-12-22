@@ -44,10 +44,8 @@
   },
   "home": {
     "hero": {
-      "title": "Ein Planer für\neure Klasse.",
-      "description": "Teilt Stundenpläne, Abgabetermine und Mitschriften kostenlos. Wähle deine Kurse und sieh, was für dich ansteht.",
-      "title_video": "Papier war\ngestern",
-      "description_video": "Arbeitsblätter, Prüfungen und Stundenplan kostenlos organisieren und mit deiner Klasse teilen.",
+      "title": "Papier war\ngestern",
+      "description": "Arbeitsblätter, Prüfungen und Stundenplan kostenlos organisieren und mit deiner Klasse teilen.",
       "free_note": "Für immer kostenlos. Ohne Werbung oder Abo."
     },
     "overview": {

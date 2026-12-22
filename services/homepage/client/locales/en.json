@@ -44,10 +44,8 @@
   },
   "home": {
     "hero": {
-      "title": "A shared planner\nfor your class.",
-      "description": "Share schedules, deadlines, and notes for free. Each classmate sees just the courses they take.",
-      "title_video": "Paper is\nhistory",
-      "description_video": "Organize worksheets, exams, and your schedule for free and share them with your class.",
+      "title": "Paper is\nhistory",
+      "description": "Organize worksheets, exams, and your schedule for free and share them with your class.",
       "free_note": "Free forever. No ads or paid plans."
     },
     "overview": {

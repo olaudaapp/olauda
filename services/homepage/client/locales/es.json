@@ -44,10 +44,8 @@
   },
   "home": {
     "hero": {
-      "title": "Una agenda para\ntoda tu clase.",
-      "description": "Compartan horarios, fechas de entrega y apuntes gratis. Cada estudiante ve solo los cursos que lleva.",
-      "title_video": "El papel ya\nes historia",
-      "description_video": "Organiza tus hojas de trabajo, exámenes y horario gratis y compártelos con tu clase.",
+      "title": "El papel ya\nes historia",
+      "description": "Organiza tus hojas de trabajo, exámenes y horario gratis y compártelos con tu clase.",
       "free_note": "Gratis para siempre. Sin publicidad ni suscripción."
     },
     "overview": {

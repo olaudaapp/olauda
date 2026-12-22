@@ -44,10 +44,8 @@
   },
   "home": {
     "hero": {
-      "title": "Sınıfın için\nortak planlayıcı.",
-      "description": "Ders programını, teslim tarihlerini ve notlarını ücretsiz paylaş. Herkes yalnızca kendi seçtiği dersleri görür.",
-      "title_video": "Kâğıt artık\ngeçmişte kaldı",
-      "description_video": "Çalışma kâğıtlarını, sınavlarını ve ders programını ücretsiz düzenle ve sınıfınla paylaş.",
+      "title": "Kâğıt artık\ngeçmişte kaldı",
+      "description": "Çalışma kâğıtlarını, sınavlarını ve ders programını ücretsiz düzenle ve sınıfınla paylaş.",
       "free_note": "Her zaman ücretsiz. Reklam veya abonelik yok."
     },
     "overview": {
