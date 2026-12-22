@@ -2,8 +2,9 @@
 //! and `gemini-helium` via the Interactions API).
 //!
 //! The classifier and text generation each have a key of their own:
-//! `GEMINI_API_KEY` (free tier) for the classifier, `GEMINI_GENERATION_API_KEY`
-//! (paid) for text generation. Without a key, callers check
+//! `GEMINI_API_KEY` for the classifier, `GEMINI_GENERATION_API_KEY` for text
+//! generation. Production sets the paid key for both; the free tier is for
+//! development only. Without a key, callers check
 //! [`Gemini::classifier_configured`] or [`Gemini::generation_configured`] and
 //! fall back to local behavior rather than failing core operations.
 

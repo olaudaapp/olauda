@@ -23,8 +23,9 @@ pub struct Config {
     pub cloudinary_api_secret: String,
     /// Without it the superadmin's email overview stays empty.
     pub resend_api_key: String,
-    /// Optional, free tier: the classifier, for media checks, duplicate
-    /// detection, announcement suggestions and whether a task can be solved.
+    /// Optional: the classifier, for media checks, duplicate detection,
+    /// announcement suggestions and whether a task can be solved. The paid key
+    /// in production; the free tier is for development only.
     pub gemini_api_key: String,
     /// Optional, paid: text generation, for solving tasks and importing
     /// timetables from an image. Falls back to `gemini_api_key` when unset.
