@@ -4,11 +4,17 @@
  * in place of the API, framed with a headline (`frame.mjs`).
  *
  *   pnpm store:screenshots [locale,…]   Google Play phone
- *   pnpm store:app-store [locale,…]     App Store iPhone and iPad
+ *   pnpm store:app-store [locale,…]     App Store iPhone, iPhone Duo and iPad
+ *
+ * The App Store's show the iOS app (`iosApp.mjs`) in Apple's product bezels.
+ * Those and SF Pro come from Apple's design resources and stay out of git:
+ * put the PNGs named in `frame.mjs`, SF-Pro.ttf and SF-Pro-Italic.ttf into
+ * `store/apple/`.
  *
  * Needs Playwright with Chromium where Node finds it (for example
  * `npm i -g playwright && npx playwright install chromium`); it is no
- * dependency of the app. Set PLAYWRIGHT_CHANNEL=chrome to use installed Chrome.
+ * dependency of the app. Set PLAYWRIGHT_CHANNEL=chrome (or msedge) to use the
+ * installed browser.
  */
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -25,7 +31,20 @@ import {
   readLocale,
   respond,
 } from './demoClass.mjs';
-import { APP_STORE, CAPTIONS, PLAY_PHONE, frameHtml } from './frame.mjs';
+import {
+  APP_STORE,
+  CAPTIONS,
+  PLAY_PHONE,
+  frameHtml,
+  productFrameHtml,
+} from './frame.mjs';
+import {
+  AUTH_URL,
+  drawSystemChrome,
+  hostIosApp,
+  trackLikeIos,
+  webKitStyles,
+} from './iosApp.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 
@@ -71,7 +90,7 @@ const SETTLE_MS = 1200;
 
 const isApiRequest = (url) => new URL(url).pathname.startsWith('/api/');
 
-async function answerApi(route, locale, compactDemo) {
+async function answerApi(route, locale, demo) {
   const request = route.request();
   const url = new URL(request.url());
   const path = url.pathname.slice('/api'.length);
@@ -88,7 +107,7 @@ async function answerApi(route, locale, compactDemo) {
     path,
     url.searchParams,
     locale,
-    compactDemo,
+    demo,
   );
   if (!answer)
     return route.fulfill({ status: 404, json: { error: 'not in the demo' } });
@@ -112,8 +131,6 @@ function countdownTaglineStart(locale) {
  */
 async function screenGeometry(page) {
   const measured = await page.evaluate(() => {
-    // The tablet layout has a sidebar instead of the floating tab bar.
-    if (document.querySelector('aside.sidebar')) return null;
     const wrapper = document.querySelector('[class*="z-(--z-tab-bar)"]');
     const capsule = [...wrapper.querySelectorAll('.rounded-full')]
       .map((element) => element.getBoundingClientRect())
@@ -130,7 +147,6 @@ async function screenGeometry(page) {
       picturesTop: Math.min(...pictures.map((rect) => rect.top)),
     };
   });
-  if (!measured) return { cornerRadius: 24, topInset: 0 };
   if (Math.abs(measured.side - measured.bottom) > 0.5) {
     throw new Error(
       `The tab bar is ${measured.side}px from the sides but ${measured.bottom}px from the bottom`,
@@ -169,11 +185,16 @@ async function captureApp(browser, baseUrl, locale, device, framePage) {
     },
     {
       pick: (HOLIDAY_COUNTDOWN_TAGLINE + 0.5) / taglineCount,
-      css: DEVICE_SAFE_AREA_CSS,
+      css: device.isIos ? '' : DEVICE_SAFE_AREA_CSS,
     },
   );
+  if (device.isIos) await hostIosApp(page, device);
+  let screenName;
   await page.route(isApiRequest, (route) =>
-    answerApi(route, locale, device.compactDemo),
+    answerApi(route, locale, {
+      compactDemo: device.compactDemo,
+      compactHome: device.compactHome && screenName === 'home',
+    }),
   );
   await page.route(
     (url) => new URL(url).pathname === GROUP_PICTURE_URL,
@@ -187,18 +208,11 @@ async function captureApp(browser, baseUrl, locale, device, framePage) {
   const dir = new URL(`${device.directory}/${locale}/`, OUT);
   await mkdir(dir, { recursive: true });
   for (const [index, screen] of SCREENS.entries()) {
-    await page.clock.setFixedTime(new Date(screen.time ?? NOW));
+    screenName = screen.name;
+    const time = screen.time ?? NOW;
+    await page.clock.setFixedTime(new Date(time));
     await page.goto(baseUrl + screen.path);
     await page.waitForLoadState('networkidle');
-    // Keep all five weekdays in view on the tablet.
-    if (device.expandSidebar && screen.name !== 'schedule') {
-      const label = readLocale(locale, 'shell').sidebar.actions.expand;
-      await page
-        .locator('aside.sidebar')
-        .getByText(label, { exact: true })
-        .click();
-      await page.mouse.move(0, 0);
-    }
     await page.waitForTimeout(SETTLE_MS);
     if (screen.name === 'home') {
       await page
@@ -214,9 +228,13 @@ async function captureApp(browser, baseUrl, locale, device, framePage) {
       const bar = document.querySelector('[class*="z-(--z-loading)"]');
       return !bar || getComputedStyle(bar).opacity === '0';
     });
+    if (device.isIos) {
+      await trackLikeIos(page);
+      await drawSystemChrome(page, device, locale, time);
+    }
     const capture = {
       image: await page.screenshot(),
-      ...(await screenGeometry(page)),
+      ...(device.isIos ? null : await screenGeometry(page)),
     };
     const file = new URL(`${index + 1}-${screen.name}.png`, dir);
     const headline = CAPTIONS[screen.name][locale];
@@ -227,24 +245,21 @@ async function captureApp(browser, baseUrl, locale, device, framePage) {
 }
 
 async function frame(page, headline, screen, device) {
-  await page.setContent(frameHtml(headline, screen, device));
-  await page.evaluate(async () => {
+  const html = device.isIos ? productFrameHtml : frameHtml;
+  await page.setContent(html(headline, screen, device));
+  await page.evaluate(async (lines) => {
     await document.fonts.ready;
-    await document.querySelector('img').decode();
+    await Promise.all([...document.images].map((image) => image.decode()));
     const text = document.querySelector('h1 span');
-    if (
-      text.offsetHeight >
-      Math.ceil(2 * parseFloat(getComputedStyle(text).lineHeight))
-    ) {
-      throw new Error(`Headline exceeds two lines: ${text.textContent}`);
+    const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+    if (text.offsetHeight > Math.ceil(lines * lineHeight)) {
+      throw new Error(`Headline exceeds ${lines} lines: ${text.textContent}`);
     }
-    if (
-      document.querySelector('.bezel').getBoundingClientRect().bottom >
-      innerHeight
-    ) {
+    const device = document.querySelector('.bezel').getBoundingClientRect();
+    if (device.bottom > innerHeight || device.left < 0) {
       throw new Error('The device extends past the frame');
     }
-  });
+  }, device.headline.lines ?? 2);
   return page.screenshot();
 }
 
@@ -264,8 +279,12 @@ async function main() {
     );
   }
   process.env.VITE_API_URL = '/api';
+  process.env.VITE_AUTH_URL = AUTH_URL;
   const server = await createServer({
     root: CLIENT_ROOT,
+    // Of its own, so a running development server keeps its cache.
+    cacheDir: 'node_modules/.vite-store-screenshots',
+    ...(values['app-store'] && { mode: 'ios', plugins: [webKitStyles()] }),
     server: { host: '127.0.0.1', port: 5190, hmr: false },
     logLevel: 'warn',
   });

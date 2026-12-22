@@ -1,7 +1,7 @@
 /*
  * A made-up class the store screenshots show, answered in place of the API:
  * a week of lessons with three schedule changes, seven tasks (one with a saved
- * solution), and the Christmas break ahead. Everything is set on Thursday,
+ * solution), notes from class, and the Christmas break ahead. Everything is set on Thursday,
  * 10 December 2026, at 10:12 in Berlin (`NOW`), or in the break before the
  * third lesson (`BREAK_NOW`).
  */
@@ -194,15 +194,15 @@ const TASKS = [
     solution: true,
     dueTime: { kind: 'lesson' },
     de: [
-      'Quadratische Funktionen, Nr. 3',
+      'Quadratische Funktionen, Nr.\u00a03',
       'Gegeben ist f(x) = x² − 6x + 5.\na) Bringe f in Scheitelpunktform und gib den Scheitelpunkt an.\nb) Berechne die Nullstellen von f.',
     ],
     en: [
-      'Quadratic functions, no. 3',
+      'Quadratic functions, no.\u00a03',
       'Given f(x) = x² − 6x + 5.\na) Write f in vertex form and state the vertex.\nb) Find the zeros of f.',
     ],
     es: [
-      'Funciones cuadráticas, n.º 3',
+      'Funciones cuadráticas, n.º\u00a03',
       'Dada f(x) = x² − 6x + 5.\na) Escribe f en forma de vértice e indica el vértice.\nb) Calcula las raíces de f.',
     ],
     fr: [
@@ -210,7 +210,7 @@ const TASKS = [
       `Soit f(x) = x² − 6x + 5.\na) Écris f sous forme canonique et donne son sommet.\nb) Calcule les racines de f.`,
     ],
     tr: [
-      'İkinci dereceden fonksiyonlar, soru 3',
+      'İkinci dereceden fonksiyonlar, soru\u00a03',
       'f(x) = x² − 6x + 5 veriliyor.\na) f’yi tepe noktası biçiminde yaz ve tepe noktasını belirt.\nb) f’nin köklerini bul.',
     ],
   },
@@ -225,10 +225,7 @@ const TASKS = [
       'Declaration of the Rights of Man',
       'Use the scheme from the workbook.',
     ],
-    es: [
-      'Declaración de los Derechos del Hombre',
-      'Según el esquema del cuaderno.',
-    ],
+    es: ['Los Derechos del Hombre de 1789', 'Según el esquema del cuaderno.'],
     fr: ['Déclaration des droits de l’homme', 'Selon la méthode du cahier.'],
     tr: ['İnsan Hakları Bildirgesi', 'Defterdeki şemaya göre.'],
   },
@@ -305,6 +302,58 @@ const TASKS = [
   },
 ];
 
+// Taken in lessons of this week, the latest first.
+const NOTES = [
+  {
+    n: 1,
+    subject: 'biology',
+    day: 10,
+    slot: 1,
+    de: ['Ablauf der Meiose', 'Zellteilung'],
+    en: ['Stages of meiosis', 'Cell division'],
+    es: ['Fases de la meiosis', 'División celular'],
+    fr: ['Les étapes de la méiose', 'Division cellulaire'],
+    tr: ['Mayozun evreleri', 'Hücre bölünmesi'],
+  },
+  {
+    n: 2,
+    subject: 'biology',
+    day: 7,
+    slot: 5,
+    de: ['Mendelsche Regeln', 'Vererbung'],
+    en: ['Mendel’s laws', 'Heredity'],
+    es: ['Leyes de Mendel', 'Herencia'],
+    fr: ['Les lois de Mendel', 'Hérédité'],
+    tr: ['Mendel yasaları', 'Kalıtım'],
+  },
+];
+
+function note(n, locale) {
+  const [title, topic] = n[locale];
+  const date = `2026-12-${String(n.day).padStart(2, '0')}`;
+  return {
+    id: id(2000 + n.n),
+    title,
+    topic,
+    subjectId: SUBJECT_IDS[n.subject],
+    courseId: null,
+    subjectName: subjectName(n.subject, locale),
+    courseName: null,
+    courseType: null,
+    takesCourse: true,
+    excerpt: '',
+    attachmentCount: 0,
+    cover: null,
+    // Monday is the 7th.
+    lessonId: lessonId(lessonIndex(n.day - 6, n.slot)),
+    lessonDate: date,
+    createdBy: null,
+    createdByName: null,
+    createdAt: `${date}T13:00:00Z`,
+    updatedAt: `${date}T13:00:00Z`,
+  };
+}
+
 const CHECKED = [id(1002)];
 const PINNED = [id(1005)];
 
@@ -380,7 +429,7 @@ function group(locale) {
       startTime: '08:00',
       totalSlots: 8,
       lessonDurationMins: 45,
-      breaks: { 2: 20, 4: 15, 6: 10 },
+      breaks: { 2: 20, 4: 15 },
       dayBreaks: {},
     },
     avatarUrl: GROUP_PICTURE_URL,
@@ -465,7 +514,13 @@ function me(locale) {
 }
 
 /** The answer to an API request, or undefined for one the screenshots do not need. */
-export function respond(method, path, query, locale, compactDemo = false) {
+export function respond(
+  method,
+  path,
+  query,
+  locale,
+  { compactDemo = false, compactHome = false } = {},
+) {
   const g = `/groups/${GROUP}`;
   // Leave the last rows clear of the phone's floating action buttons.
   const tasks = compactDemo ? TASKS.slice(0, 6) : TASKS;
@@ -494,10 +549,17 @@ export function respond(method, path, query, locale, compactDemo = false) {
       lessons: lessons(locale),
       hiddenByCourses: 0,
     }),
-    [`GET ${g}/schedule/subs`]: () => substitutions(locale, compactDemo),
+    [`GET ${g}/schedule/subs`]: () => {
+      const changes = substitutions(locale, compactDemo);
+      // iPhones have room for one.
+      return compactHome ? changes.slice(0, 1) : changes;
+    },
     [`GET ${g}/schedule/subjects`]: () => subjects(locale),
     [`GET ${g}/schedule/holidays`]: () => HOLIDAYS,
-    [`GET ${g}/notes`]: () => ({ notes: [], hiddenByCourses: 0 }),
+    [`GET ${g}/notes`]: () => ({
+      notes: NOTES.map((n) => note(n, locale)),
+      hiddenByCourses: 0,
+    }),
     [`GET ${g}/members`]: () => [],
     [`GET ${g}/items`]: () => ({
       items:
