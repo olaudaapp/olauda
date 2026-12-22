@@ -32,7 +32,7 @@
         {
           "title": "Aufruf von Website und App",
           "paragraphs": [
-            "Wenn du die Website oder die App aufrufst, verarbeitet unser Server deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse und die Kennung deines Browsers (User-Agent). Ohne diese Daten können wir die Seiten nicht ausliefern und Angriffe nicht abwehren.",
+            "Wenn du die Website oder die App aufrufst, verarbeitet unser Server deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse und die Kennung deines Browsers (User-Agent). Ohne diese Daten können wir die Seiten nicht ausliefern und Angriffe nicht abwehren. Die Webserver der App und der Anmeldeseiten schreiben diese Daten und die verweisende Seite außerdem in ein Protokoll. Unsere Serverprotokolle bewahren wir bis zu 28 Tage auf.",
             "Damit niemand Passwörter und Zwei-Faktor-Codes durchprobieren oder über uns massenhaft E-Mails verschicken kann, begrenzen wir die Zahl der Anfragen pro IP-Adresse, bei IPv6 pro Netz (/64-Präfix). Die Zähler dafür liegen nur im Arbeitsspeicher und verfallen nach kurzer Zeit.",
             "Server und Datenbank betreibt für uns die Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, in Rechenzentren in Deutschland. Hetzner verarbeitet die Daten in unserem Auftrag.",
             "Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren und funktionierenden Angebot (Art. 6 Abs. 1 lit. f DSGVO)."
@@ -44,6 +44,7 @@
             "Die Apps für iOS und Android zeigen dasselbe Olauda wie app.olauda.com und verbinden sich mit denselben Servern. Alles in dieser Datenschutzerklärung gilt auch für sie.",
             "Du erhältst die Apps aus dem App Store der Apple Distribution International Ltd. (Hollyhill Industrial Estate, Hollyhill, Cork, Irland) oder aus Google Play der Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland). Was diese beim Herunterladen und Aktualisieren einer App verarbeiten, regeln ihre eigenen Datenschutzerklärungen; dafür sind sie verantwortlich, nicht wir. Von ihnen erhalten wir nur zusammengefasste Statistiken, etwa die Zahl der Downloads, und je nach Einstellung deines Geräts Absturzberichte ohne deinen Namen und deine E-Mail-Adresse.",
             "Angemeldet wirst du in den Apps im Anmeldefenster deines Geräts auf den Anmeldeseiten von Olauda. Die App bewahrt deine Anmeldung danach im Schlüsselbund (iOS) bzw. im Keystore (Android) deines Geräts auf, bis du dich abmeldest; den kurzlebigen Zugang zu Olauda hält sie nur im Arbeitsspeicher. Sprache und Farbschema speichert sie wie die Web-App auf dem Gerät.",
+            "Auf iPhone und iPad nimmt die App die offenen Aufgaben und die Notizen deiner Gruppen in die Suche des Geräts (Spotlight) auf, damit du sie dort findest. Dieses Verzeichnis bleibt auf deinem Gerät. Die App entfernt die Einträge, wenn du die Gruppe verlässt oder dich abmeldest; nicht erneuerte Einträge verfallen nach 30 Tagen.",
             "Bei jeder Verbindung übermitteln die Apps, auf welcher Plattform sie laufen (iOS oder Android), und ihre Version, damit Olauda erkennt, wenn eine App zu alt ist und aktualisiert werden muss.",
             "Die Apps enthalten keine Werbung, kein Tracking und keine Analysewerkzeuge von Dritten. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
           ]
@@ -51,8 +52,8 @@
         {
           "title": "Push-Benachrichtigungen",
           "paragraphs": [
-            "Die Apps für iOS und Android können dir Benachrichtigungen schicken: zu neuen Ankündigungen deiner Gruppen und von Olauda und zu Änderungen im Stundenplan deiner Kurse, etwa wenn eine Stunde verlegt wird oder ausfällt. Ob du Benachrichtigungen erhältst, entscheidest du in den Einstellungen deines Geräts; die App fragt dich danach, wenn du dich angemeldet hast. Die Web-App verschickt keine Benachrichtigungen.",
-            "Zugestellt werden sie auf Android über Firebase Cloud Messaging der Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland) und auf iOS über den Apple Push Notification service der Apple Inc. (USA). Der jeweilige Dienst erhält dafür die Kennung, die er deiner App-Installation zugeteilt hat, den Zeitpunkt und den verschlüsselten Inhalt der Benachrichtigung. Dabei können Daten an die Google LLC in den USA übermittelt werden, die unter dem EU-US Data Privacy Framework zertifiziert ist, und an die Apple Inc. in den USA.",
+            "Die Apps für iOS und Android können dir Benachrichtigungen schicken: zu neuen Ankündigungen deiner Gruppen und von Olauda und zu Änderungen im Stundenplan deiner Kurse, etwa wenn eine Stunde verlegt wird oder ausfällt. Die App fragt dich nach der Anmeldung um Erlaubnis. Du kannst sie jederzeit in den Einstellungen deines Geräts ändern und in den Kontoeinstellungen Planänderungen, Ankündigungen oder einzelne Gruppen ausschalten. Die Web-App verschickt keine Benachrichtigungen.",
+            "Zugestellt werden sie auf Android über Firebase Cloud Messaging der Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irland) und auf iOS über den Apple Push Notification service der Apple Inc. (USA). Der jeweilige Dienst erhält dafür die Kennung, die er deiner App-Installation zugeteilt hat, den Zeitpunkt und den verschlüsselten Inhalt der Benachrichtigung. Dabei können Daten an die Google LLC in den USA übermittelt werden, die unter dem EU-US Data Privacy Framework zertifiziert ist (Art. 45 DSGVO), und an die Apple Inc. in den USA. Apple stützt seine Übermittlungen auf die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO).",
             "Den Inhalt verschlüsselt unser Server mit einem Schlüssel, den die App auf deinem Gerät erzeugt; Google und Apple können ihn nicht lesen. Erst dein Gerät entschlüsselt ihn und zeigt ihn je nach deinen Einstellungen auch auf dem Sperrbildschirm. Kann ein iPhone oder iPad eine Benachrichtigung nicht entschlüsseln, zeigt es nur „Olauda“.",
             "Kennung und Schlüssel speichern wir verschlüsselt zu deiner Anmeldung und löschen sie, wenn du dich abmeldest, deine Anmeldung endet oder die App 30 Tage lang nicht geöffnet wurde. Die App bewahrt den Schlüssel im Schlüsselbund (iOS) bzw. Keystore (Android) deines Geräts auf. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
           ]
@@ -60,10 +61,10 @@
         {
           "title": "Dein Konto",
           "paragraphs": [
-            "Olauda richtet sich an Personen ab 16 Jahren. Bei der Anmeldung bestätigst du, dass du mindestens 16 Jahre alt bist. Für ein Konto brauchen wir deine E-Mail-Adresse und ein Passwort. Das Passwort speichern wir nur als Hash (Argon2), nie im Klartext. Außerdem speichern wir zu deinem Konto:"
+            "Olauda richtet sich an Personen ab 16 Jahren. Bei der Registrierung bestätigst du, dass du mindestens 16 Jahre alt bist. Für ein Konto brauchen wir deine E-Mail-Adresse und ein Passwort. Das Passwort speichern wir nur als Hash (Argon2), nie im Klartext. Außerdem speichern wir zu deinem Konto:"
           ],
           "items": [
-            "deine Einstellungen (Sprache, Farbschema, Personalisierung) und deine Kurswahl,",
+            "deine Einstellungen (Sprache, Farbschema, Personalisierung, Mitteilungen, KI-Verarbeitung) und deine Kurswahl,",
             "den Zeitpunkt der Registrierung und der letzten Anmeldung,",
             "ob die Zwei-Faktor-Authentifizierung aktiv ist, das dafür nötige Geheimnis (verschlüsselt) und deine Wiederherstellungscodes (nur als Hash), jeweils mit dem Zeitpunkt, zu dem sie erstellt und verwendet wurden,",
             "deine Passkeys: ihren öffentlichen Schlüssel, ihre Kennung und ihren Namen sowie wann sie hinzugefügt und zuletzt verwendet wurden. Der private Schlüssel verlässt dein Gerät nie,",
@@ -79,8 +80,11 @@
           "paragraphs": [
             "In Gruppen verarbeiten wir die Inhalte, die du und andere Mitglieder anlegen: Aufgaben, Klausuren und Notizen mit Beschreibungen, Bildern und Dateien, Ankündigungen sowie Stundenplan und Vertretungen. Dazu speichern wir deine Mitgliedschaft und deine Rolle.",
             "Andere Mitglieder sehen dich nur unter einem zufällig erzeugten Namen, nicht unter deiner E-Mail-Adresse. Sie sehen aber alles, was du in der Gruppe veröffentlichst.",
+            "Bei Einladungslinks speichern wir, wer sie wann erstellt, verwendet oder widerrufen hat.",
+            "Wer eine Gruppe verwaltet, kann Mitglieder stummschalten oder sperren, und wir können Konten und Gruppen sperren, die gegen die Nutzungsbedingungen verstoßen. Wir speichern, wer seit wann stummgeschaltet oder gesperrt ist.",
+            "Nach einer Stunde kann Olauda dich fragen, ob sie Hausaufgaben aufgab. Deine Antwort speichern wir. Aus den Antworten aller Mitglieder ermittelt Olauda für die Gruppe, ob es Hausaufgaben gab. Deine Antwort zählt dabei etwas mehr oder weniger, je nachdem, wie oft deine früheren Antworten zutrafen und welche Rolle du in der Gruppe hast. Andere Auswirkungen hat das nicht, und du kannst es in den Kontoeinstellungen zurücksetzen.",
             "Wenn du die Ferienregion einer Gruppe einstellst, schlagen wir dir eine vor. Dazu ermitteln wir aus deiner IP-Adresse mit einer Datenbank auf unserem eigenen Server dein ungefähres Land und Bundesland; die IP-Adresse geben wir dafür nicht weiter, und das Ergebnis speichern wir nicht. Ferien und Feiertage der gewählten Region laden wir von der OpenHolidays API (openholidaysapi.org) und übermitteln ihr dabei nur die Region, keine Daten über dich.",
-            "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
+            "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO), bei Stummschaltungen und Sperren unser berechtigtes Interesse an einem sicheren Dienst (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
         },
         {
@@ -94,17 +98,19 @@
         {
           "title": "Bilder und Dateien",
           "paragraphs": [
-            "Bilder und Dateien, die du an Aufgaben und Notizen anhängst, und Gruppenbilder speichern wir bei der Cloudinary Inc. (USA). Beim Hochladen prüft zuerst unser Server Art und Größe der Datei, dann wird ihr Inhalt automatisch geprüft (siehe „KI-Funktionen“); erst danach geht sie an Cloudinary. Jede Datei ist über eine zufällig erzeugte Adresse abrufbar; wer diese Adresse kennt, kann die Datei öffnen. Dateien, die nicht mehr verwendet werden, etwa weil die Aufgabe oder Notiz gelöscht oder das Gruppenbild ersetzt wurde, löschen wir automatisch, spätestens nach etwa einem Tag. Damit Word-, PowerPoint- und Excel-Dateien in der App angezeigt werden können, wandelt unser Server sie in PDF um; die Umwandlung läuft auf unseren eigenen Servern bei Hetzner, und das PDF speichern wir zusammen mit dem Original bei Cloudinary.",
-            "Cloudinary verarbeitet die Daten in unserem Auftrag. Die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework, unter dem Cloudinary zertifiziert ist (Art. 45 DSGVO)."
+            "Bilder und Dateien, die du an Aufgaben und Notizen anhängst, und Gruppenbilder speichern wir bei der Cloudinary Inc. (USA). Beim Hochladen prüft zuerst unser Server Art und Größe der Datei. In Gruppen mit KI-Verarbeitung wird danach ihr Inhalt automatisch geprüft (siehe „KI-Funktionen“). Erst dann geht sie an Cloudinary. Jede Datei ist über eine zufällig erzeugte Adresse abrufbar; wer diese Adresse kennt, kann die Datei öffnen. Dateien, die nicht mehr verwendet werden, etwa weil die Aufgabe oder Notiz gelöscht oder das Gruppenbild ersetzt wurde, löschen wir automatisch, spätestens nach etwa einem Tag. Damit Word-, PowerPoint- und Excel-Dateien in der App angezeigt werden können, wandelt unser Server sie in PDF um; die Umwandlung läuft auf unseren eigenen Servern bei Hetzner, und das PDF speichern wir zusammen mit dem Original bei Cloudinary.",
+            "Öffnest du ein Bild oder eine Datei, lädt dein Gerät sie direkt von Cloudinary. Cloudinary erhält dabei deine IP-Adresse und deine Browserkennung.",
+            "Cloudinary verarbeitet die Daten in unserem Auftrag. Die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework, unter dem Cloudinary zertifiziert ist (Art. 45 DSGVO). Rechtsgrundlage für das Speichern der Dateien ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
           ]
         },
         {
           "title": "KI-Funktionen (Google Gemini)",
           "paragraphs": [
-            "Einige Funktionen von Olauda nutzen Gemini, ein KI-Modell von Google. Dafür übermitteln wir die jeweils nötigen Inhalte an die Gemini API von Google:"
+            "Einige Funktionen von Olauda nutzen Gemini, ein KI-Modell von Google. Sie arbeiten nur in Gruppen, deren Einstellungen KI-Verarbeitung erlauben, und erst, nachdem du die Verarbeitung durch Google Gemini erlaubt hast. Diese Erlaubnis kannst du jederzeit in den Kontoeinstellungen widerrufen; ohne sie kannst du in diesen Gruppen keine Dateien hochladen und keine KI-Funktionen nutzen. In Gruppen ohne KI-Verarbeitung geht nichts an Gemini, und hochgeladene Dateien speichern wir ohne die automatische Prüfung.",
+            "Für diese Funktionen übermitteln wir die jeweils nötigen Inhalte an die Gemini API von Google:"
           ],
           "items": [
-            "Hochgeladene Bilder und PDFs, die Vorschau hochgeladener Word-, PowerPoint- und Excel-Dateien sowie Gruppenbilder werden vor dem Speichern automatisch geprüft: ob sie gegen die Nutzungsbedingungen verstoßen, ob ein Foto gedreht werden muss, ob es lesbar ist und ob es mit Schule zu tun hat.",
+            "Hochgeladene Bilder und PDFs, die Vorschau hochgeladener Word-, PowerPoint- und Excel-Dateien sowie Gruppenbilder werden vor dem Speichern automatisch geprüft: ob sie gegen die Nutzungsbedingungen verstoßen, ob ein Foto gedreht werden muss, ob es lesbar ist und ob es mit Schule zu tun hat. Das Bild, das du beim Erstellen einer Gruppe wählst, wird immer geprüft.",
             "Wird eine Aufgabe angelegt, gehen Fach, Kurs, Titel und Beschreibung zusammen mit denselben Angaben der in Frage kommenden Aufgaben der Gruppe an Gemini, um doppelt eingetragene Aufgaben zu erkennen.",
             "Wird eine Aufgabe angelegt oder geändert, gehen Fach, Kurs, Art, Titel, Beschreibung, Notiz, die Namen der Anhänge und die angehängten Bilder und Dateien an Gemini, um festzustellen, ob sich die Aufgabe automatisch lösen lässt.",
             "Auf Wunsch eines Gruppenmitglieds erstellt Gemini aus diesen Angaben eine Lösung für die Aufgabe. Die Lösung wird mit der Aufgabe gespeichert und ist für alle Mitglieder der Gruppe sichtbar.",
@@ -114,9 +120,10 @@
           ],
           "outro": [
             "Deinen Namen, deine E-Mail-Adresse und deine IP-Adresse übermitteln wir dabei nicht. Enthält ein Text, Bild oder Dokument selbst personenbezogene Daten, etwa einen Namen auf einem Arbeitsblatt, werden diese mit übermittelt.",
-            "Google verarbeitet die Daten in unserem Auftrag. Dabei können Daten an die Google LLC in den USA übermittelt werden, die unter dem EU-US Data Privacy Framework zertifiziert ist (Art. 45 DSGVO).",
+            "Die Funktionen nutzen auch Inhalte, die andere Mitglieder in der Gruppe angelegt haben. Text, den du in einer Aufgabe geschrieben hast, kann deshalb an Gemini gehen, wenn ein anderes Mitglied, das die Verarbeitung erlaubt hat, eine ähnliche Aufgabe anlegt, deine Aufgabe bearbeitet oder eine Lösung dafür anfordert, auch wenn du selbst die Verarbeitung nicht erlaubt hast.",
+            "Google verarbeitet die Daten in unserem Auftrag. Google verwendet sie nicht, um seine Produkte zu verbessern, und speichert sie nur für begrenzte Zeit, um Missbrauch zu erkennen. Dabei können Daten an die Google LLC in den USA übermittelt werden, die unter dem EU-US Data Privacy Framework zertifiziert ist (Art. 45 DSGVO).",
             "Stuft die automatische Prüfung einen hochgeladenen Inhalt mit hoher Wahrscheinlichkeit als unzulässig ein, wird er nicht gespeichert und du bekommst einen Hinweis. In Grenzfällen wird er gespeichert und uns zur Prüfung gemeldet (siehe „Meldungen“). Wenn du meinst, dass ein Upload zu Unrecht abgelehnt wurde, schreib uns an contact{'@'}olauda.com.",
-            "Rechtsgrundlage für die Prüfung hochgeladener Inhalte auf Verstöße ist unser berechtigtes Interesse an einem sicheren Dienst (Art. 6 Abs. 1 lit. f DSGVO), für die übrigen Funktionen die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO)."
+            "Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du mit der Erlaubnis zur Verarbeitung durch Google Gemini erteilst. Widerrufst du sie, bleibt die bis dahin erfolgte Verarbeitung rechtmäßig. Für die Prüfung hochgeladener Inhalte auf Verstöße und für Inhalte anderer Mitglieder, die dabei mitverarbeitet werden, ist Rechtsgrundlage unser berechtigtes Interesse an einem sicheren Dienst und funktionierenden KI-Funktionen (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
         },
         {
@@ -132,8 +139,8 @@
         {
           "title": "Datenbank-Sicherungen",
           "paragraphs": [
-            "Jeden Tag erstellen wir eine Sicherung der Datenbank. Sie enthält die Kontodaten und die Inhalte aus Gruppen, aber nicht die Bilder und Dateien, die bei Cloudinary liegen. Wir verschlüsseln die Sicherung, bevor sie unseren Server verlässt.",
-            "Die Sicherungen speichern wir bei der Backblaze, Inc. (USA) in einem Rechenzentrum in der EU (Amsterdam). Backblaze verarbeitet die Daten in unserem Auftrag.",
+            "Jeden Tag erstellen wir eine Sicherung unserer Datenbanken. Die Sicherungen enthalten die Kontodaten, die Inhalte aus Gruppen und die Besuchsstatistik der Website (siehe „Reichweitenmessung“), aber nicht die Bilder und Dateien, die bei Cloudinary liegen. Wir verschlüsseln jede Sicherung, bevor sie unseren Server verlässt.",
+            "Die Sicherungen speichern wir bei der Backblaze, Inc. (USA) in einem Rechenzentrum in der EU (Amsterdam). Backblaze verarbeitet die Daten in unserem Auftrag und ist unter dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO).",
             "Wir bewahren jede Sicherung 28 Tage auf. Danach behält der Speicher sie noch einmal 28 Tage als ältere Version, bevor sie endgültig gelöscht wird. Daten, die wir aus dem Dienst entfernt haben, zum Beispiel nach der Löschung deines Kontos, können so bis zu acht Wochen in Sicherungen enthalten sein.",
             "Rechtsgrundlage ist unser berechtigtes Interesse daran, den Dienst nach einem Ausfall wiederherstellen zu können (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
@@ -141,7 +148,14 @@
         {
           "title": "E-Mail-Versand",
           "paragraphs": [
-            "E-Mails verschicken wir über die Resend, Inc. (USA). Resend erhält dafür deine E-Mail-Adresse und den Inhalt der jeweiligen E-Mail. Resend verarbeitet die Daten in unserem Auftrag und ist unter dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO)."
+            "E-Mails verschicken wir über die Resend, Inc. (USA). Resend erhält dafür deine E-Mail-Adresse und den Inhalt der jeweiligen E-Mail. Resend verarbeitet die Daten in unserem Auftrag und ist unter dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO). Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO), bei Sicherheitshinweisen auch unser berechtigtes Interesse am Schutz der Konten (Art. 6 Abs. 1 lit. f DSGVO)."
+          ]
+        },
+        {
+          "title": "E-Mails an uns",
+          "paragraphs": [
+            "Wenn du uns eine E-Mail schreibst, verarbeiten wir deine E-Mail-Adresse, deine Nachricht und was du uns darin sonst mitteilst, um dir zu antworten. E-Mails an contact{'@'}olauda.com nimmt die Cloudflare, Inc. (USA) entgegen und leitet sie in unserem Auftrag an unser Postfach weiter. Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO).",
+            "Wir bewahren E-Mails auf, bis dein Anliegen erledigt ist und keine Rückfragen mehr zu erwarten sind. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags, wenn es um dein Konto geht (Art. 6 Abs. 1 lit. b DSGVO), sonst unser berechtigtes Interesse daran, dein Anliegen zu beantworten (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
         },
         {
@@ -156,7 +170,7 @@
           "title": "Anmeldung mit Apple",
           "paragraphs": [
             "Du kannst dich mit deinem Apple-Konto registrieren und anmelden. Dazu leiten wir dich zu Apple weiter (Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Irland). Apple übermittelt uns eine Kennung deines Apple-Kontos, deine E-Mail-Adresse und ob sie bestätigt ist. Wählst du bei Apple „E-Mail-Adresse verbergen“, erhalten wir nur eine Adresse von Apple, die unsere E-Mails an dich weiterleitet. Deinen Namen und weitere Daten fragen wir nicht ab.",
-            "Was Apple bei der Anmeldung verarbeitet, regelt Apples eigene Datenschutzerklärung. Dabei können Daten an die Apple Inc. in den USA übermittelt werden.",
+            "Was Apple bei der Anmeldung verarbeitet, regelt Apples eigene Datenschutzerklärung. Dabei können Daten an die Apple Inc. in den USA übermittelt werden; Apple stützt seine Übermittlungen auf die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO).",
             "Die Anmeldung mit Apple ist freiwillig; du kannst dich genauso mit E-Mail-Adresse und Passwort registrieren. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO."
           ]
         },
@@ -165,7 +179,8 @@
           "paragraphs": ["Zum Schutz deines Kontos und des Dienstes speichern wir:"],
           "items": [
             "für jede Anmeldung (Sitzung) IP-Adresse, Browserkennung und Zeitpunkte. In den Kontoeinstellungen zeigen wir dir daraus deine angemeldeten Geräte mit ungefährem Ort. Den Ort ermitteln wir mit einer Datenbank auf unserem eigenen Server, die IP-Adresse geben wir dafür nicht weiter;",
-            "ein Sicherheitsprotokoll mit IP-Adresse und Browserkennung: Anmeldungen, fehlgeschlagene Anmeldeversuche und Abmeldungen, Änderungen an Passwort, Passkeys, Zwei-Faktor-Authentifizierung und den Verknüpfungen mit Google und Apple, den Export und die Löschung deines Kontos, das Erstellen und Löschen von Gruppen, Einladungen, Änderungen an Mitgliedschaften, Rollen und Gruppenrechten das Verbinden und Trennen von KI-Assistenten sowie alle Aktionen von Admins."
+            "ein Sicherheitsprotokoll mit IP-Adresse und Browserkennung: Anmeldungen, fehlgeschlagene Anmeldeversuche und Abmeldungen, Änderungen an Passwort, Passkeys, Zwei-Faktor-Authentifizierung und den Verknüpfungen mit Google und Apple, den Export und die Löschung deines Kontos, das Erstellen und Löschen von Gruppen, Einladungen, Änderungen an Mitgliedschaften, Rollen und Gruppenrechten, das Verbinden und Trennen von KI-Assistenten sowie alle Aktionen von Admins.",
+            "Einträge im Sicherheitsprotokoll können auch Namen enthalten, etwa den eines Passkeys, eines KI-Assistenten oder einer Gruppe. Löschen wir ein Konto, enthält der Eintrag dazu dessen E-Mail-Adresse."
           ],
           "outro": [
             "So erkennen und verhindern wir Missbrauch und unbefugte Zugriffe. Rechtsgrundlage ist unser berechtigtes Interesse an der Sicherheit des Dienstes (Art. 6 Abs. 1 lit. f DSGVO).",
@@ -175,23 +190,24 @@
         {
           "title": "Aktivitätsprotokoll",
           "paragraphs": [
-            "Wir protokollieren, welche Aktionen in deinem Konto stattfinden, zum Beispiel das Öffnen der App (mit Browserkennung), das Anlegen oder Bearbeiten von Aufgaben und Notizen, das Abhaken von Aufgaben und Änderungen an Einstellungen. Gespeichert werden dabei nur Art, Zeitpunkt und Kennungen der betroffenen Einträge, keine Inhalte.",
-            "Wir nutzen das Protokoll, um Fehler und Missbrauch aufzuklären und um zu sehen, wie viele Personen den Dienst nutzen. Einsehen können es nur wir als Betreiber. Rechtsgrundlage ist unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO)."
+            "Wir protokollieren, welche Aktionen in deinem Konto stattfinden, zum Beispiel das Öffnen der App, das Anlegen oder Bearbeiten von Aufgaben und Notizen, das Abhaken von Aufgaben und Änderungen an Einstellungen. Gespeichert werden Art, Zeitpunkt und Kennungen der betroffenen Einträge. Beim Öffnen der App speichern wir außerdem Browserkennung, Gerätetyp, Browser und Plattform (Web, iOS oder Android). Änderst du Einstellungen, speichern wir, was du geändert hast, und benennst du eine Gruppe oder einen Kurs um, den neuen Namen. Den Inhalt von Aufgaben, Notizen und Ankündigungen speichern wir in diesem Protokoll nicht.",
+            "Wir nutzen das Protokoll, um Fehler und Missbrauch aufzuklären und um zu sehen, wie viele Personen den Dienst nutzen und auf welchen Geräten. Einsehen können es nur wir als Betreiber. Rechtsgrundlage ist unser berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
         },
         {
           "title": "Meldungen",
           "paragraphs": [
-            "Wenn du eine Aufgabe oder Notiz meldest, speichern wir den gemeldeten Inhalt, deine Begründung, deine E-Mail-Adresse und die E-Mail-Adresse der Person, die den Inhalt erstellt hat. So können wir die Meldung prüfen und bei Bedarf nachfragen. Meldet die automatische Prüfung einen hochgeladenen Inhalt (siehe „KI-Funktionen“), speichern wir den Inhalt und die E-Mail-Adresse der Person, die ihn hochgeladen hat. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Dienst (Art. 6 Abs. 1 lit. f DSGVO)."
+            "Wenn du eine Aufgabe oder Notiz meldest, speichern wir den gemeldeten Inhalt, die Kategorie und die Begründung, die du angibst, deine E-Mail-Adresse und die E-Mail-Adresse der Person, die den Inhalt erstellt hat. So können wir die Meldung prüfen und bei Bedarf nachfragen. Meldet die automatische Prüfung einen hochgeladenen Inhalt (siehe „KI-Funktionen“), speichern wir den Inhalt, für wie wahrscheinlich die Prüfung einen Verstoß hält, und die E-Mail-Adresse der Person, die ihn hochgeladen hat. Außerdem speichern wir, was wir wann entschieden haben. Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Dienst (Art. 6 Abs. 1 lit. f DSGVO)."
           ]
         },
         {
           "title": "Reichweitenmessung",
           "paragraphs": [
-            "Um zu verstehen, welche Seiten genutzt werden, zählen wir Besuche dieser Website mit Umami, einer Open-Source-Software, die wir selbst auf unseren Servern bei Hetzner in Deutschland betreiben. Die Daten gehen an niemanden sonst. In der App messen wir die Nutzung nicht.",
-            "Erfasst werden die aufgerufene Seite und ihr Titel, die verweisende Seite, Browser, Betriebssystem, Gerätetyp, Bildschirmgröße, Sprache sowie Land, Region und Stadt.",
-            "Umami setzt keine Cookies und verfolgt dich nicht über andere Websites hinweg. Deine IP-Adresse wird nicht gespeichert: Umami verwendet sie nur, um den ungefähren Ort zu bestimmen und die Aufrufe eines Besuchs zusammenzufassen. Wir sehen nur zusammengefasste Statistiken.",
-            "Rechtsgrundlage ist unser berechtigtes Interesse daran, unser Angebot zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Du kannst dem jederzeit widersprechen."
+            "Um zu verstehen, welche Seiten genutzt werden, zählen wir Besuche dieser Website mit Umami, einer Open-Source-Software, die wir selbst auf unseren Servern bei Hetzner in Deutschland betreiben. Abgesehen von den verschlüsselten Sicherungen (siehe „Datenbank-Sicherungen“) gehen die Daten an niemanden sonst.",
+            "Erfasst werden die aufgerufene Seite, ihr Titel und die Parameter in ihrer Adresse, die verweisende Seite, Browser, Betriebssystem, Gerätetyp, Bildschirmgröße, Sprache sowie Land, Region und Stadt.",
+            "Umami setzt keine Cookies, verfolgt dich nicht über andere Websites hinweg und speichert deine IP-Adresse nicht. Aus der IP-Adresse bestimmt es den ungefähren Ort und berechnet zusammen mit der Browserkennung eine Kennung, die jeden Monat wechselt. Daran erkennt Umami mehrere Besuche desselben Browsers innerhalb eines Monats. Wer du bist, erfahren wir aus der Statistik nicht.",
+            "Die Statistik bewahren wir ohne festes Enddatum auf, solange wir sie brauchen, um die Entwicklung der Website-Nutzung zu vergleichen.",
+            "Rechtsgrundlage ist unser berechtigtes Interesse daran, unser Angebot zu verbessern (Art. 6 Abs. 1 lit. f DSGVO). Du kannst dem jederzeit widersprechen: Setze im lokalen Speicher deines Browsers für olauda.com den Eintrag umami.disabled auf 1, dann zählt Umami Besuche mit diesem Browser nicht mehr. Wenn du dabei Hilfe brauchst, schreib uns."
           ]
         },
         {
@@ -201,8 +217,9 @@
           ],
           "items": [
             "App und Anmeldung: __Host-session (deine Sitzung in der Web-App, 7 Tage, verlängert sich bei Nutzung), __Host-login (eine laufende Anmeldung, 30 Minuten), __Host-auth_session (deine Anmeldung auf den Anmeldeseiten von Olauda, 12 Stunden), __Host-mfa_pending (5 Minuten, während der Zwei-Faktor-Abfrage), __Host-oauth_state und __Host-oauth_pending (10 bzw. 15 Minuten, während der Anmeldung mit Google oder Apple), __Host-account_action (30 Minuten, während du eine Sicherheitseinstellung änderst).",
-            "App, lokaler Speicher im Browser: Sprache, Farbschema, Zeitpunkt der letzten Sitzungsverlängerung und, bis du angemeldet bist, ein geöffneter Einladungslink (höchstens 24 Stunden).",
-            "Apps für iOS und Android: deine Anmeldung und, wenn du Benachrichtigungen erlaubst, der Schlüssel für ihre Verschlüsselung im Schlüsselbund (iOS) bzw. Keystore (Android), bis du dich abmeldest; Sprache und Farbschema wie in der Web-App.",
+            "App, lokaler Speicher im Browser: Sprache, Farbschema, Zeitpunkt der letzten Sitzungsverlängerung, ausgeblendete Hinweise und, bis du angemeldet bist, ein geöffneter Einladungslink (höchstens 24 Stunden).",
+            "Anmeldeseiten und App, bis du den Tab schließt: zu welcher Seite du nach der Anmeldung oder nach dem Ändern einer Sicherheitseinstellung zurückkehrst.",
+            "Apps für iOS und Android: deine Anmeldung und, wenn du Benachrichtigungen erlaubst, der Schlüssel für ihre Verschlüsselung im Schlüsselbund (iOS) bzw. Keystore (Android), bis du dich abmeldest; auf iPhone und iPad, welche Gruppen in der Suche des Geräts enthalten sind; Sprache, Farbschema und ausgeblendete Hinweise wie in der Web-App.",
             "Website: i18n_locale (Sprache, 1 Jahr)."
           ]
         },
@@ -217,10 +234,14 @@
             "Den Link eines Kalender-Abos speichern wir, bis du ihn erneuerst oder löschst, die Gruppe verlässt oder dein Konto löschst.",
             "Ein KI-Assistent bleibt verbunden, bis du ihn trennst oder er Olauda 7 Tage lang nicht nutzt. Die Anmeldung eines Assistenten, den niemand verbindet, löschen wir nach einem Tag.",
             "Das Aktivitätsprotokoll löschen wir nach 28 Tagen, das Sicherheitsprotokoll nach 90 Tagen. Angriffe auf ein Konto fallen oft erst Wochen später auf, deshalb bewahren wir es länger auf.",
+            "Serverprotokolle bewahren wir bis zu 28 Tage auf.",
             "Datenbank-Sicherungen bewahren wir insgesamt acht Wochen auf: 28 Tage als aktuelle Sicherung und weitere 28 Tage als ältere Version.",
             "Aufgaben und Klausuren in Gruppen löschen wir automatisch 90 Tage nach ihrem Datum.",
             "Stundenplanänderungen wie Vertretungen und Ausfälle löschen wir automatisch 90 Tage nach dem Tag, für den sie gelten.",
-            "Meldungen speichern wir, bis wir sie bearbeitet haben.",
+            "Deine Antworten zu Hausaufgaben löschen wir ein Jahr nach der Stunde.",
+            "Angaben zu Einladungslinks löschen wir 28 Tage, nachdem der Link verwendet oder widerrufen wurde oder abgelaufen ist.",
+            "Stummschaltungen und Sperren speichern wir, bis sie aufgehoben werden oder das Konto oder die Gruppe gelöscht wird.",
+            "Meldungen löschen wir 90 Tage, nachdem wir über sie entschieden haben.",
             "Alle anderen Inhalte in Gruppen bleiben gespeichert, bis du, die Gruppenadmins oder wir sie löschen oder die Gruppe gelöscht wird."
           ]
         },
@@ -229,7 +250,7 @@
           "paragraphs": [
             "Du kannst dein Konto jederzeit in den Kontoeinstellungen löschen. Wenn du Eigentümer einer Gruppe bist, musst du sie vorher übertragen oder löschen.",
             "Beim Löschen entfernen wir sofort deine Kontodaten, Sitzungen, Gruppenmitgliedschaften, die Verknüpfungen mit Google und Apple und dein Aktivitätsprotokoll. Kopien davon in den Datenbank-Sicherungen löschen wir mit deren Ablauf nach acht Wochen.",
-            "Aufgaben, Notizen und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Einträge im Sicherheitsprotokoll löschen wir nach Ablauf ihrer Frist von 90 Tagen, Meldungen nach ihrer Bearbeitung."
+            "Aufgaben, Notizen und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Einträge im Sicherheitsprotokoll löschen wir nach Ablauf ihrer Frist von 90 Tagen, Meldungen 90 Tage, nachdem wir über sie entschieden haben."
           ]
         },
         {
@@ -241,13 +262,21 @@
             "Löschung deiner Daten (Art. 17 DSGVO),",
             "Einschränkung der Verarbeitung (Art. 18 DSGVO),",
             "Datenübertragbarkeit (Art. 20 DSGVO),",
+            "jederzeitigen Widerruf einer erteilten Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO),",
             "Widerspruch gegen Verarbeitungen, die auf unserem berechtigten Interesse beruhen (Art. 21 DSGVO)."
           ],
           "outro": [
-            "Eine Kopie aller Daten zu deinem Konto kannst du jederzeit selbst in den Kontoeinstellungen unter „Konto“ als ZIP-Datei herunterladen. Sie enthält deine Daten in einem maschinenlesbaren Format (JSON) und die Angaben nach Art. 15 DSGVO.",
+            "Eine Kopie der Daten zu deinem Konto kannst du jederzeit selbst in den Kontoeinstellungen unter „Konto“ als ZIP-Datei herunterladen. Sie enthält deine Daten in einem maschinenlesbaren Format (JSON) und die Angaben nach Art. 15 DSGVO. Es fehlen darin nur Zugangsgeheimnisse, etwa der Hash deines Passworts, und Angaben über andere Personen.",
             "Für alle anderen Anliegen schreib uns an contact{'@'}olauda.com.",
             "Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Für uns zuständig ist die Berliner Beauftragte für Datenschutz und Informationsfreiheit, Alt-Moabit 59–61, 10555 Berlin.",
-            "Außer der automatischen Prüfung hochgeladener Inhalte (siehe „KI-Funktionen“) findet keine automatisierte Entscheidungsfindung statt, und es findet kein Profiling statt."
+            "Außer der automatischen Prüfung hochgeladener Inhalte (siehe „KI-Funktionen“) treffen wir keine automatisierten Entscheidungen, die dir gegenüber rechtliche Wirkung haben oder dich ähnlich erheblich beeinträchtigen (Art. 22 DSGVO)."
+          ]
+        },
+        {
+          "title": "Dein Widerspruchsrecht",
+          "paragraphs": [
+            "Du hast das Recht, aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit gegen die Verarbeitung deiner Daten Widerspruch einzulegen, die auf unserem berechtigten Interesse beruht (Art. 6 Abs. 1 lit. f und Art. 21 DSGVO). Wir verarbeiten die Daten dann nicht mehr, es sei denn, wir können zwingende schutzwürdige Gründe nachweisen, die deine Interessen, Rechte und Freiheiten überwiegen, oder die Verarbeitung dient der Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen.",
+            "Eine E-Mail an contact{'@'}olauda.com genügt. Wie du die Zählung deiner Besuche selbst ausschaltest, steht unter „Reichweitenmessung“."
           ]
         },
         {
@@ -335,7 +364,7 @@
         "items": [
           "Aufgaben, Notizen und Ankündigungen, die du in Gruppen erstellt hast, bleiben für die Gruppe erhalten, sind aber nicht mehr deinem Konto zugeordnet. Aufgaben und Klausuren löschen wir automatisch 90 Tage nach ihrem Datum; alles andere bleibt, bis die Gruppenadmins es löschen oder die Gruppe gelöscht wird.",
           "Einträge im Sicherheitsprotokoll, etwa Anmeldungen und die Löschung selbst, löschen wir nach 90 Tagen.",
-          "Meldungen von Inhalten speichern wir, bis wir sie bearbeitet haben.",
+          "Meldungen von Inhalten löschen wir 90 Tage, nachdem wir über sie entschieden haben.",
           "Kopien in den verschlüsselten Datenbank-Sicherungen löschen wir mit deren Ablauf, nach höchstens acht Wochen."
         ]
       },

@@ -32,7 +32,7 @@
         {
           "title": "Visiting the website and app",
           "paragraphs": [
-            "When you open the website or the app, our server processes your IP address, the date and time, the requested address and your browser identifier (user agent). Without this data we cannot deliver the pages or fend off attacks.",
+            "When you open the website or the app, our server processes your IP address, the date and time, the requested address and your browser identifier (user agent). Without this data we cannot deliver the pages or fend off attacks. The web servers of the app and the sign-in pages also write this data and the referring page to a log. We keep our server logs for up to 28 days.",
             "So that nobody can guess passwords and two-factor codes or use us to send mass emails, we limit the number of requests per IP address, and per network (/64 prefix) for IPv6. The counters for this are kept in memory only and expire after a short time.",
             "Our servers and database are operated for us by Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany, in data centres in Germany. Hetzner processes the data on our behalf.",
             "The legal basis is our legitimate interest in a secure and working service (Art. 6(1)(f) GDPR)."
@@ -44,17 +44,18 @@
             "The apps for iOS and Android show the same Olauda as app.olauda.com and connect to the same servers. Everything in this policy applies to them as well.",
             "You get the apps from the App Store of Apple Distribution International Ltd. (Hollyhill Industrial Estate, Hollyhill, Cork, Ireland) or from Google Play of Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland). What they process when you download and update an app is governed by their own privacy policies; they are responsible for it, not us. From them we receive only aggregated statistics, such as the number of downloads, and, depending on the settings of your device, crash reports without your name or email address.",
             "You sign in to the apps in your device’s sign-in window on Olauda’s sign-in pages. The app then keeps your sign-in in the Keychain (iOS) or the Keystore (Android) of your device until you sign out; it holds the short-lived access to Olauda in memory only. Language and colour scheme are stored on the device as in the web app.",
+            "On iPhone and iPad, the app adds the open tasks and the notes of your groups to the device’s search (Spotlight), so that you can find them there. This index stays on your device. The app removes the entries when you leave the group or sign out; entries that are not renewed expire after 30 days.",
             "With every connection the apps send which platform they run on (iOS or Android) and their version, so that Olauda can tell when an app is too old and needs an update.",
-            "The apps contain no advertising, no tracking and no analytics from third parties. The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR)."
+            "The apps contain no advertising, no tracking and no analytics from third parties. The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR)."
           ]
         },
         {
           "title": "Push notifications",
           "paragraphs": [
-            "The apps for iOS and Android can send you notifications: about new announcements in your groups and from Olauda, and about changes to the schedule of your courses, for example when a lesson is moved or cancelled. You decide in your device’s settings whether you receive notifications; the app asks you after you sign in. The web app does not send notifications.",
-            "They are delivered via Firebase Cloud Messaging of Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland) on Android and via the Apple Push Notification service of Apple Inc. (USA) on iOS. For this, the service receives the identifier it assigned to your app installation, the time and the encrypted content of the notification. Data may be transferred to Google LLC in the USA, which is certified under the EU-U.S. Data Privacy Framework, and to Apple Inc. in the USA.",
+            "The apps for iOS and Android can send you notifications: about new announcements in your groups and from Olauda, and about changes to the schedule of your courses, for example when a lesson is moved or cancelled. The app asks you for permission after you sign in. You can change it in your device’s settings at any time, and turn off schedule changes, announcements or individual groups in your account settings. The web app does not send notifications.",
+            "They are delivered via Firebase Cloud Messaging of Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland) on Android and via the Apple Push Notification service of Apple Inc. (USA) on iOS. For this, the service receives the identifier it assigned to your app installation, the time and the encrypted content of the notification. Data may be transferred to Google LLC in the USA, which is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR), and to Apple Inc. in the USA. Apple bases its transfers on the European Commission’s Standard Contractual Clauses (Art. 46(2)(c) GDPR).",
             "Our server encrypts the content with a key the app creates on your device, so Google and Apple cannot read it. Only your device decrypts it and, depending on your settings, also shows it on the lock screen. If an iPhone or iPad cannot decrypt a notification, it only shows “Olauda”.",
-            "We store the identifier and the key encrypted with your sign-in and delete them when you sign out, your sign-in ends or the app has not been opened for 30 days. The app keeps the key in the Keychain (iOS) or the Keystore (Android) of your device. The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR)."
+            "We store the identifier and the key encrypted with your sign-in and delete them when you sign out, your sign-in ends or the app has not been opened for 30 days. The app keeps the key in the Keychain (iOS) or the Keystore (Android) of your device. The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR)."
           ]
         },
         {
@@ -63,7 +64,7 @@
             "Olauda is for people aged 16 and over. When you sign up, you confirm that you are at least 16 years old. To create an account we need your email address and a password. We only store a hash of your password (Argon2), never the password itself. We also store for your account:"
           ],
           "items": [
-            "your settings (language, colour scheme, personalisation) and your course selection,",
+            "your settings (language, colour scheme, personalisation, notifications, AI processing) and your course selection,",
             "when you registered and when you last signed in,",
             "whether two-factor authentication is enabled, the secret it needs (encrypted) and your recovery codes (as a hash only), each with when they were created and used,",
             "your passkeys: their public key, identifier and name, and when they were added and last used. The private key never leaves your device,",
@@ -71,7 +72,7 @@
           ],
           "outro": [
             "We only send you emails your account needs: the confirmation code after registration, codes to reset or set your password, and security notices whenever the protection of your account changes, for example when your password is changed, two-factor authentication is turned on or off, or a passkey, Google account or Apple Account is added or removed. We do not send newsletters or ads.",
-            "We cannot create an account without an email address. The legal basis is the performance of our terms of use (Art. 6(1)(b) GDPR)."
+            "We cannot create an account without an email address. The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR)."
           ]
         },
         {
@@ -79,8 +80,11 @@
           "paragraphs": [
             "In groups we process the content you and other members create: tasks, exams and notes with descriptions, images and files, announcements, and timetables and substitutions. We also store your membership and your role.",
             "Other members only see you under a randomly generated name, not your email address. They do see everything you post in the group.",
+            "For invite links, we store who created, used or revoked them and when.",
+            "Whoever manages a group can mute or ban members, and we can ban accounts and groups that violate our Terms of Service. We store who is muted or banned and since when.",
+            "After a lesson, Olauda can ask you whether it gave homework. We store your answer. From the answers of all members, Olauda works out for the group whether there was homework. Your answer counts a little more or less depending on how often your earlier answers were right and which role you have in the group. This has no other effect, and you can reset it in your account settings.",
             "When you set a group’s holiday region, we suggest one. To do so, we determine your approximate country and state from your IP address with a database on our own server; we do not pass your IP address on for this and do not store the result. We load the holidays of the chosen region from the OpenHolidays API (openholidaysapi.org) and send it only the region, no data about you.",
-            "The legal basis is the performance of our terms of use (Art. 6(1)(b) GDPR)."
+            "The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR); for mutes and bans it is our legitimate interest in a safe service (Art. 6(1)(f) GDPR)."
           ]
         },
         {
@@ -88,23 +92,25 @@
           "paragraphs": [
             "You can subscribe to your schedule of a group in a calendar app, such as Google Calendar or Apple Calendar. For this, we create a personal link for you. The calendar contains your lessons with subject, time, room and changes such as substitutions and cancellations, from four weeks before to twelve weeks after today, and the group’s holidays.",
             "The link works without signing in: anyone who knows it can read your schedule, so do not share it. You can renew it in the app at any time, after which the old link stops working, or delete it. It stops working as soon as you leave the group or delete your account. We store the link encrypted so that we can show it to you again.",
-            "Your calendar app fetches the calendar from our server regularly and stores it. What its provider processes is governed by its own privacy policy; it is responsible for that, not us. The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR)."
+            "Your calendar app fetches the calendar from our server regularly and stores it. What its provider processes is governed by its own privacy policy; it is responsible for that, not us. The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR)."
           ]
         },
         {
           "title": "Images and files",
           "paragraphs": [
-            "Images and files you attach to tasks and notes, and group pictures, are stored with Cloudinary Inc. (USA). When you upload a file, our server first checks its type and size, then its content is checked automatically (see \"AI features\"); only then is it passed on to Cloudinary. Each file can be opened via a randomly generated address; anyone who knows that address can open the file. Files that are no longer used, for example because the task or note was deleted or the group picture replaced, are deleted automatically, within about a day. So that Word, PowerPoint and Excel files can be displayed in the app, our server converts them to PDF; the conversion runs on our own servers at Hetzner, and the PDF is stored with Cloudinary alongside the original.",
-            "Cloudinary processes the data on our behalf. The transfer to the USA is based on the European Commission's adequacy decision for the EU-U.S. Data Privacy Framework, under which Cloudinary is certified (Art. 45 GDPR)."
+            "Images and files you attach to tasks and notes, and group pictures, are stored with Cloudinary Inc. (USA). When you upload a file, our server first checks its type and size. In groups with AI processing, its content is then checked automatically (see \"AI features\"). Only after that is it passed on to Cloudinary. Each file can be opened via a randomly generated address; anyone who knows that address can open the file. Files that are no longer used, for example because the task or note was deleted or the group picture replaced, are deleted automatically, within about a day. So that Word, PowerPoint and Excel files can be displayed in the app, our server converts them to PDF; the conversion runs on our own servers at Hetzner, and the PDF is stored with Cloudinary alongside the original.",
+            "When you open an image or file, your device loads it directly from Cloudinary. Cloudinary receives your IP address and your browser identifier for this.",
+            "Cloudinary processes the data on our behalf. The transfer to the USA is based on the European Commission's adequacy decision for the EU-U.S. Data Privacy Framework, under which Cloudinary is certified (Art. 45 GDPR). The legal basis for storing the files is the performance of our Terms of Service (Art. 6(1)(b) GDPR)."
           ]
         },
         {
           "title": "AI features (Google Gemini)",
           "paragraphs": [
-            "Some features of Olauda use Gemini, an AI model by Google. For them, we send the content each one needs to Google's Gemini API:"
+            "Some features of Olauda use Gemini, an AI model by Google. They work only in groups whose settings allow AI processing, and only after you have allowed processing by Google Gemini. You can withdraw this permission in your account settings at any time; without it, you cannot upload files or use AI features in these groups. In groups without AI processing, nothing is sent to Gemini, and uploaded files are stored without the automatic check.",
+            "For these features, we send the content each one needs to Google's Gemini API:"
           ],
           "items": [
-            "Uploaded images and PDFs, the preview of uploaded Word, PowerPoint and Excel files, and group pictures are checked automatically before they are stored: whether they violate the terms of use, whether a photo needs to be rotated, whether it is legible and whether it relates to school.",
+            "Uploaded images and PDFs, the preview of uploaded Word, PowerPoint and Excel files, and group pictures are checked automatically before they are stored: whether they violate the Terms of Service, whether a photo needs to be rotated, whether it is legible and whether it relates to school. The picture you choose when creating a group is always checked.",
             "When a task is created, its subject, course, title and description are sent to Gemini together with the same details of the group's tasks that could match, to detect tasks entered twice.",
             "When a task is created or changed, its subject, course, type, title, description, note, the names of its attachments and the attached images and files are sent to Gemini to determine whether the task can be solved automatically.",
             "At a group member's request, Gemini writes a solution to the task from these details. The solution is stored with the task and is visible to all members of the group.",
@@ -114,9 +120,10 @@
           ],
           "outro": [
             "We do not send your name, your email address or your IP address. If a text, image or document itself contains personal data, for example a name on a worksheet, that data is sent along with it.",
-            "Google processes the data on our behalf. Data may be transferred to Google LLC in the USA, which is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR).",
+            "The features also use content other members have added to the group. Text you wrote in a task can therefore be sent to Gemini when another member who has allowed processing creates a similar task, edits your task or requests a solution for it, even if you have not allowed processing yourself.",
+            "Google processes the data on our behalf. Google does not use it to improve its products and stores it only for a limited time to detect misuse. Data may be transferred to Google LLC in the USA, which is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR).",
             "If the automatic check finds an uploaded item very likely to be inadmissible, it is not stored and you are notified. In borderline cases it is stored and reported to us for review (see \"Reports\"). If you think an upload was rejected wrongly, email us at contact{'@'}olauda.com.",
-            "The legal basis for checking uploaded content for violations is our legitimate interest in a safe service (Art. 6(1)(f) GDPR); for the other features it is the performance of the user agreement (Art. 6(1)(b) GDPR)."
+            "The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by allowing processing by Google Gemini. If you withdraw it, processing that has already taken place remains lawful. For checking uploads for violations, and for content of other members that is processed along with yours, the legal basis is our legitimate interest in a safe service and working AI features (Art. 6(1)(f) GDPR)."
           ]
         },
         {
@@ -126,14 +133,14 @@
             "After that, the assistant can read in your groups on your behalf and with your permissions: groups, members under their randomly generated names, subjects and your courses, tasks and notes with their attachments, schedules, holidays and announcements. If you allow it to make changes, it can also create and edit tasks and notes, check off, pin and archive tasks, mark announcements as read and choose your courses. It cannot delete anything, upload files or change your account or how you sign in.",
             "What the assistant retrieves goes to its provider, for Claude for example Anthropic PBC (USA), which processes it under its own terms and privacy policy. This includes content other members created in your groups, as you see it in the app. You choose the provider yourself; it is responsible for its own processing, not us. Depending on the provider, data may be transferred to countries outside the EU.",
             "We store the connection like a sign-in (see \"Sign-ins and security\"), with the IP address and program identifier the assistant uses. Connecting and disconnecting it appears in the security log. In your account settings you can see your connected assistants and disconnect them at any time.",
-            "The legal basis is the performance of the user agreement (Art. 6(1)(b) GDPR), since you set up the connection yourself."
+            "The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR), since you set up the connection yourself."
           ]
         },
         {
           "title": "Database backups",
           "paragraphs": [
-            "Every day we make a backup of the database. It contains account data and group content, but not the images and files stored with Cloudinary. We encrypt the backup before it leaves our server.",
-            "We store the backups with Backblaze, Inc. (USA) in a data centre in the EU (Amsterdam). Backblaze processes the data on our behalf.",
+            "Every day we make a backup of our databases. The backups contain account data, group content and the website’s visit statistics (see \"Audience measurement\"), but not the images and files stored with Cloudinary. We encrypt each backup before it leaves our server.",
+            "We store the backups with Backblaze, Inc. (USA) in a data centre in the EU (Amsterdam). Backblaze processes the data on our behalf and is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR).",
             "We keep each backup for 28 days. After that, the storage keeps it for another 28 days as a prior version before it is deleted for good. Data we have removed from the service, for example after you delete your account, can therefore remain in backups for up to eight weeks.",
             "The legal basis is our legitimate interest in being able to restore the service after a failure (Art. 6(1)(f) GDPR)."
           ]
@@ -141,7 +148,14 @@
         {
           "title": "Sending emails",
           "paragraphs": [
-            "We send emails via Resend, Inc. (USA). Resend receives your email address and the content of the email. Resend processes the data on our behalf and is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR)."
+            "We send emails via Resend, Inc. (USA). Resend receives your email address and the content of the email. Resend processes the data on our behalf and is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR). The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR) and, for security notices, our legitimate interest in protecting accounts (Art. 6(1)(f) GDPR)."
+          ]
+        },
+        {
+          "title": "Emails to us",
+          "paragraphs": [
+            "When you email us, we process your email address, your message and anything else you tell us in it so that we can reply. Emails to contact{'@'}olauda.com are received by Cloudflare, Inc. (USA), which forwards them to our mailbox on our behalf. Cloudflare is certified under the EU-U.S. Data Privacy Framework (Art. 45 GDPR).",
+            "We keep emails until your request is settled and no further questions are to be expected. The legal basis is the performance of our Terms of Service if your request concerns your account (Art. 6(1)(b) GDPR), otherwise our legitimate interest in answering it (Art. 6(1)(f) GDPR)."
           ]
         },
         {
@@ -156,7 +170,7 @@
           "title": "Sign in with Apple",
           "paragraphs": [
             "You can register and sign in with your Apple Account. We then redirect you to Apple (Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Ireland). Apple sends us an ID for your Apple Account, your email address and whether it is verified. If you choose “Hide My Email” at Apple, we only receive an address from Apple that forwards our emails to you. We do not request your name or any other data.",
-            "What Apple processes during sign-in is governed by Apple’s own privacy policy. Data may be transferred to Apple Inc. in the USA.",
+            "What Apple processes during sign-in is governed by Apple’s own privacy policy. Data may be transferred to Apple Inc. in the USA; Apple bases its transfers on the European Commission’s Standard Contractual Clauses (Art. 46(2)(c) GDPR).",
             "Signing in with Apple is optional; you can just as well register with an email address and password. The legal basis is Art. 6(1)(b) GDPR."
           ]
         },
@@ -165,7 +179,8 @@
           "paragraphs": ["To protect your account and the service, we store:"],
           "items": [
             "for each sign-in (session) the IP address, browser identifier and timestamps. In your account settings we use this to show your signed-in devices with an approximate location. We determine the location with a database on our own server and do not pass your IP address on for this;",
-            "a security log with IP address and browser identifier: sign-ins, failed sign-in attempts and sign-outs, changes to your password, passkeys, two-factor authentication and the links to Google and Apple, the export and deletion of your account, the creation and deletion of groups, invites, changes to memberships, roles and group permissions, connecting and disconnecting AI assistants, and every action by admins."
+            "a security log with IP address and browser identifier: sign-ins, failed sign-in attempts and sign-outs, changes to your password, passkeys, two-factor authentication and the links to Google and Apple, the export and deletion of your account, the creation and deletion of groups, invites, changes to memberships, roles and group permissions, connecting and disconnecting AI assistants, and every action by admins.",
+            "Entries in the security log can also contain names, for example of a passkey, an AI assistant or a group. If we delete an account, the entry about it contains the account’s email address."
           ],
           "outro": [
             "This lets us detect and prevent abuse and unauthorised access. The legal basis is our legitimate interest in the security of the service (Art. 6(1)(f) GDPR).",
@@ -175,23 +190,24 @@
         {
           "title": "Activity log",
           "paragraphs": [
-            "We log which actions happen in your account, for example opening the app (with browser identifier), creating or editing tasks and notes, checking off tasks, and changes to settings. We only store the type, time and IDs of the affected entries, not their content.",
-            "We use the log to investigate errors and abuse and to see how many people use the service. Only we as operators can view it. The legal basis is our legitimate interest (Art. 6(1)(f) GDPR)."
+            "We log which actions happen in your account, for example opening the app, creating or editing tasks and notes, checking off tasks, and changes to settings. We store the type, the time and the IDs of the affected entries. When you open the app, we also store the browser identifier, device type, browser and platform (web, iOS or Android). When you change settings, we store what you changed, and when you rename a group or course, the new name. We do not store the content of tasks, notes and announcements in this log.",
+            "We use the log to investigate errors and abuse and to see how many people use the service and on which devices. Only we as operators can view it. The legal basis is our legitimate interest (Art. 6(1)(f) GDPR)."
           ]
         },
         {
           "title": "Reports",
           "paragraphs": [
-            "When you report a task or note, we store the reported content, your reason, your email address and the email address of the person who created the content. This lets us review the report and follow up if needed. When the automatic check reports an uploaded item (see \"AI features\"), we store the item and the email address of the person who uploaded it. The legal basis is our legitimate interest in a safe service (Art. 6(1)(f) GDPR)."
+            "When you report a task or note, we store the reported content, the category and reason you give, your email address and the email address of the person who created the content. This lets us review the report and follow up if needed. When the automatic check reports an uploaded item (see \"AI features\"), we store the item, how likely the check considers a violation, and the email address of the person who uploaded it. We also store what we decided and when. The legal basis is our legitimate interest in a safe service (Art. 6(1)(f) GDPR)."
           ]
         },
         {
           "title": "Audience measurement",
           "paragraphs": [
-            "To understand which pages are used, we count visits to this website with Umami, open-source software we run ourselves on our servers at Hetzner in Germany. The data goes to no one else. We do not measure usage in the app.",
-            "Umami records the page visited and its title, the referring page, browser, operating system, device type, screen size, language, and country, region and city.",
-            "Umami does not set cookies or track you across other websites. Your IP address is not stored: Umami uses it only to determine your approximate location and to group the pages of one visit. We only see aggregated statistics.",
-            "The legal basis is our legitimate interest in improving our service (Art. 6(1)(f) GDPR). You can object at any time."
+            "To understand which pages are used, we count visits to this website with Umami, open-source software we run ourselves on our servers at Hetzner in Germany. The data goes to no one else, apart from the encrypted backups (see \"Database backups\").",
+            "Umami records the page visited, its title and the parameters in its address, the referring page, browser, operating system, device type, screen size, language, and country, region and city.",
+            "Umami does not set cookies or track you across other websites, and it does not store your IP address. It uses the IP address to determine your approximate location and, together with your browser identifier, to calculate an ID that changes every month. With this ID, Umami recognises several visits from the same browser within a month. The statistics do not tell us who you are.",
+            "We keep the statistics without a fixed end date, for as long as we need them to compare how use of the website develops.",
+            "The legal basis is our legitimate interest in improving our service (Art. 6(1)(f) GDPR). You can object at any time: set the entry umami.disabled to 1 in your browser’s local storage for olauda.com, and Umami no longer counts visits from this browser. If you need help with this, email us."
           ]
         },
         {
@@ -201,8 +217,9 @@
           ],
           "items": [
             "App and sign-in: __Host-session (your session in the web app, 7 days, renewed while you use it), __Host-login (a sign-in in progress, 30 minutes), __Host-auth_session (your sign-in on Olauda’s sign-in pages, 12 hours), __Host-mfa_pending (5 minutes, during the two-factor prompt), __Host-oauth_state and __Host-oauth_pending (10 and 15 minutes, during sign-in with Google or Apple), __Host-account_action (30 minutes, while you change a security setting).",
-            "App, local browser storage: language, colour scheme, time of the last session renewal and, until you are signed in, an opened invite link (at most 24 hours).",
-            "Apps for iOS and Android: your sign-in and, if you allow notifications, the key that encrypts them in the Keychain (iOS) or Keystore (Android) until you sign out; language and colour scheme as in the web app.",
+            "App, local browser storage: language, colour scheme, time of the last session renewal, notices you have hidden and, until you are signed in, an opened invite link (at most 24 hours).",
+            "Sign-in pages and app, until you close the tab: which page you return to after signing in or changing a security setting.",
+            "Apps for iOS and Android: your sign-in and, if you allow notifications, the key that encrypts them in the Keychain (iOS) or Keystore (Android) until you sign out; on iPhone and iPad, which groups are included in the device’s search; language, colour scheme and hidden notices as in the web app.",
             "Website: i18n_locale (language, 1 year)."
           ]
         },
@@ -217,10 +234,14 @@
             "We keep the link of a calendar subscription until you renew or delete it, leave the group or delete your account.",
             "An AI assistant stays connected until you disconnect it or it does not use Olauda for 7 days. We delete the registration of an assistant nobody connects after one day.",
             "We delete the activity log after 28 days and the security log after 90 days. Attacks on an account are often noticed only weeks later, so we keep it longer.",
+            "We keep server logs for up to 28 days.",
             "We keep database backups for eight weeks in total: 28 days as the current backup and another 28 days as a prior version.",
             "We delete tasks and exams in groups automatically 90 days after their due date.",
             "We delete schedule changes such as substitutions and cancellations automatically 90 days after the day they apply to.",
-            "We keep reports until we have handled them.",
+            "We delete your answers about homework one year after the lesson.",
+            "We delete details of invite links 28 days after the link was used, was revoked or expired.",
+            "We keep mutes and bans until they are lifted or the account or group is deleted.",
+            "We delete reports 90 days after we have decided on them.",
             "All other group content is kept until you, the group admins or we delete it, or the group is deleted."
           ]
         },
@@ -229,7 +250,7 @@
           "paragraphs": [
             "You can delete your account at any time in your account settings. If you own a group, you need to transfer or delete it first.",
             "On deletion we immediately remove your account data, sessions, group memberships, your links to Google and Apple and your activity log. Copies in the database backups are deleted when those backups expire after eight weeks.",
-            "Tasks, notes and announcements you created in groups remain available to the group but are no longer linked to your account. Security log entries are deleted once their 90-day period ends, reports once they have been handled."
+            "Tasks, notes and announcements you created in groups remain available to the group but are no longer linked to your account. Security log entries are deleted once their 90-day period ends, reports 90 days after we have decided on them."
           ]
         },
         {
@@ -241,13 +262,21 @@
             "erasure of your data (Art. 17 GDPR),",
             "restriction of processing (Art. 18 GDPR),",
             "data portability (Art. 20 GDPR),",
+            "withdraw consent you have given at any time, with effect for the future (Art. 7(3) GDPR),",
             "object to processing based on our legitimate interest (Art. 21 GDPR)."
           ],
           "outro": [
-            "You can download a copy of all data for your account yourself at any time in your account settings under \"Account\" as a ZIP file. It contains your data in a machine-readable format (JSON) and the information required by Art. 15 GDPR.",
+            "You can download a copy of the data for your account yourself at any time in your account settings under \"Account\" as a ZIP file. It contains your data in a machine-readable format (JSON) and the information required by Art. 15 GDPR. It leaves out only access secrets, such as the hash of your password, and information about other people.",
             "For anything else, email us at contact{'@'}olauda.com.",
             "You also have the right to lodge a complaint with a data protection supervisory authority (Art. 77 GDPR). The authority responsible for us is the Berlin Commissioner for Data Protection and Freedom of Information (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59–61, 10555 Berlin, Germany.",
-            "Apart from the automatic check of uploaded content (see \"AI features\"), we do not use automated decision-making, and we do not use profiling."
+            "Apart from the automatic check of uploaded content (see \"AI features\"), we do not make automated decisions that have legal effects on you or affect you in a similarly significant way (Art. 22 GDPR)."
+          ]
+        },
+        {
+          "title": "Your right to object",
+          "paragraphs": [
+            "You have the right to object at any time, on grounds relating to your particular situation, to the processing of your data that is based on our legitimate interest (Art. 6(1)(f) and Art. 21 GDPR). We then stop processing the data unless we can demonstrate compelling legitimate grounds that override your interests, rights and freedoms, or the processing serves to establish, exercise or defend legal claims.",
+            "An email to contact{'@'}olauda.com is enough. How to switch off the counting of your visits yourself is described under \"Audience measurement\"."
           ]
         },
         {
@@ -335,7 +364,7 @@
         "items": [
           "Tasks, notes and announcements you created in groups remain available to the group but are no longer linked to your account. Tasks and exams are deleted automatically 90 days after their date; everything else stays until the group’s admins delete it or the group is deleted.",
           "Entries in the security log, such as sign-ins and the deletion itself, are deleted after 90 days.",
-          "Reports of content are kept until they have been handled.",
+          "Reports of content are deleted 90 days after we have decided on them.",
           "Copies in the encrypted database backups are deleted when those backups expire, after at most eight weeks."
         ]
       },

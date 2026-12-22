@@ -32,7 +32,7 @@
         {
           "title": "Visitas al sitio y a la aplicación",
           "paragraphs": [
-            "Al abrir el sitio o la aplicación, el servidor procesa tu dirección IP, la fecha y hora, la dirección solicitada y el identificador de tu navegador (agente de usuario). Son necesarios para ofrecer las páginas y prevenir ataques.",
+            "Al abrir el sitio o la aplicación, el servidor procesa tu dirección IP, la fecha y hora, la dirección solicitada y el identificador de tu navegador (agente de usuario). Son necesarios para ofrecer las páginas y prevenir ataques. Los servidores web de la aplicación y de las páginas de inicio de sesión también guardan estos datos y la página de origen en un registro. Los registros de los servidores se conservan hasta 28 días.",
             "Para evitar intentos de adivinar contraseñas y códigos de dos factores o el envío masivo de correos, se limita el número de solicitudes por dirección IP y, en IPv6, por red (prefijo /64). Los contadores solo se mantienen en memoria y expiran al poco tiempo.",
             "Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Alemania, opera los servidores y la base de datos en centros de datos alemanes y trata los datos por cuenta de Olauda.",
             "La base jurídica es el interés legítimo en un servicio seguro y operativo (art. 6.1.f del RGPD)."
@@ -44,6 +44,7 @@
             "Las aplicaciones para iOS y Android muestran el mismo servicio que app.olauda.com y se conectan a los mismos servidores. Esta política también se aplica íntegramente a ellas.",
             "Puedes descargarlas del App Store de Apple Distribution International Ltd. (Hollyhill Industrial Estate, Hollyhill, Cork, Irlanda) o de Google Play de Google Ireland Limited (Gordon House, Barrow Street, Dublín 4, Irlanda). Cada proveedor es responsable del tratamiento durante la descarga y las actualizaciones según su propia política de privacidad. Olauda solo recibe estadísticas agregadas, como el número de descargas, y, según los ajustes del dispositivo, informes de cierres inesperados sin tu nombre ni correo.",
             "Inicias sesión en las páginas de Olauda desde la ventana de inicio de sesión del dispositivo. Hasta que cierres sesión, la app guarda el acceso en el llavero de iOS o Keystore de Android. El acceso de corta duración se mantiene solo en memoria. El idioma y el tema de color se guardan en el dispositivo como en la aplicación web.",
+            "En iPhone y iPad, la app agrega las tareas pendientes y los apuntes de tus grupos a la búsqueda del dispositivo (Spotlight) para que puedas encontrarlos ahí. Este índice permanece en tu dispositivo. La app quita las entradas cuando sales del grupo o cierras sesión, y las que no se renuevan caducan a los 30 días.",
             "En cada conexión se envían la plataforma (iOS o Android) y la versión para detectar cuándo hace falta actualizar la app.",
             "Las aplicaciones no incluyen publicidad, seguimiento ni análisis de terceros. La base jurídica es la ejecución del contrato de uso (art. 6.1.b del RGPD)."
           ]
@@ -51,8 +52,8 @@
         {
           "title": "Notificaciones push",
           "paragraphs": [
-            "Las aplicaciones para iOS y Android pueden enviarte notificaciones sobre nuevos anuncios de tus grupos y de Olauda, y sobre cambios en el horario de tus cursos, por ejemplo cuando una clase se mueve o se cancela. Tú decides en los ajustes del dispositivo si las recibes; la app te lo pregunta después de que inicias sesión. La aplicación web no envía notificaciones.",
-            "En Android se entregan mediante Firebase Cloud Messaging de Google Ireland Limited (Gordon House, Barrow Street, Dublín 4, Irlanda) y en iOS mediante el Apple Push Notification service de Apple Inc. (EE. UU.). Para ello, el servicio recibe el identificador que asignó a tu instalación de la app, la hora y el contenido cifrado de la notificación. Puede haber transferencias a Google LLC en EE. UU., certificada en el Marco de Privacidad de Datos UE-EE. UU., y a Apple Inc. en EE. UU.",
+            "Las aplicaciones para iOS y Android pueden enviarte notificaciones sobre nuevos anuncios de tus grupos y de Olauda, y sobre cambios en el horario de tus cursos, por ejemplo cuando una clase se mueve o se cancela. La app te pide permiso después de que inicias sesión. Puedes cambiarlo cuando quieras en los ajustes del dispositivo y desactivar los cambios de horario, los anuncios o grupos concretos en la configuración de tu cuenta. La aplicación web no envía notificaciones.",
+            "En Android se entregan mediante Firebase Cloud Messaging de Google Ireland Limited (Gordon House, Barrow Street, Dublín 4, Irlanda) y en iOS mediante el Apple Push Notification service de Apple Inc. (EE. UU.). Para ello, el servicio recibe el identificador que asignó a tu instalación de la app, la hora y el contenido cifrado de la notificación. Puede haber transferencias a Google LLC en EE. UU., certificada en el Marco de Privacidad de Datos UE-EE. UU. (art. 45 del RGPD), y a Apple Inc. en EE. UU. Apple basa sus transferencias en las cláusulas contractuales tipo de la Comisión Europea (art. 46.2.c del RGPD).",
             "El servidor de Olauda cifra el contenido con una clave que la app crea en tu dispositivo, así que Google y Apple no pueden leerlo. Solo tu dispositivo lo descifra y, según tus ajustes, también lo muestra en la pantalla de bloqueo. Si un iPhone o iPad no puede descifrar una notificación, solo muestra “Olauda”.",
             "El identificador y la clave se guardan cifrados junto con tu sesión y se eliminan cuando cierras sesión, cuando tu sesión termina o si la app no se abre durante 30 días. La app guarda la clave en el llavero de iOS o Keystore de Android. La base jurídica es la ejecución del contrato de uso (art. 6.1.b del RGPD)."
           ]
@@ -63,7 +64,7 @@
             "Olauda es para personas de 16 años o más. Al registrarte confirmas que cumples ese requisito. Para crear una cuenta se necesita tu correo y una contraseña. Solo se guarda el hash de la contraseña (Argon2), nunca la contraseña. También se guardan los siguientes datos."
           ],
           "items": [
-            "Tus ajustes de idioma, tema de color y personalización y tus cursos elegidos.",
+            "Tus ajustes de idioma, tema de color, personalización, notificaciones y procesamiento con IA y tus cursos elegidos.",
             "La fecha de registro y de tu último inicio de sesión.",
             "Si activaste la autenticación de dos factores, su secreto cifrado y tus códigos de recuperación (solo el hash), con sus fechas de creación y uso.",
             "La clave pública, identificador y nombre de tus llaves de acceso, cuándo las agregaste y su último uso. La clave privada permanece en tu dispositivo.",
@@ -79,8 +80,11 @@
           "paragraphs": [
             "Se tratan las tareas, exámenes y apuntes con sus descripciones, imágenes y archivos, los anuncios, horarios y reemplazos que tú y los demás crean en los grupos. También se guardan tu pertenencia al grupo y tu rol.",
             "Los demás miembros ven un nombre generado al azar y todo lo que publicas en el grupo. Tu correo permanece privado.",
+            "De los enlaces de invitación se guarda quién los creó, usó o revocó y cuándo.",
+            "Quien administra un grupo puede silenciar o bloquear a miembros. Olauda puede bloquear cuentas y grupos que infrinjan las condiciones de uso. Se guarda quién está silenciado o bloqueado y desde cuándo.",
+            "Después de una clase, Olauda puede preguntarte si hubo deberes. Tu respuesta se guarda. Con las respuestas de todos los miembros, Olauda determina para el grupo si los hubo. La tuya cuenta un poco más o menos según cuántas veces acertaron tus respuestas anteriores y según tu rol en el grupo. No tiene ningún otro efecto y puedes restablecerlo en la configuración de tu cuenta.",
             "Cuando configuras la región de vacaciones de un grupo, se te sugiere una. Para ello se calculan tu país y región aproximados a partir de tu dirección IP con una base de datos propia en el servidor, sin compartir tu IP para ese fin y sin guardar el resultado. Las vacaciones y feriados de la región elegida se obtienen de la OpenHolidays API (openholidaysapi.org), a la que solo se envía la región, ningún dato sobre ti.",
-            "La base jurídica es la ejecución de las condiciones de uso (art. 6.1.b del RGPD)."
+            "La base jurídica es la ejecución de las condiciones de uso (art. 6.1.b del RGPD). Para los silenciamientos y bloqueos es el interés legítimo en un servicio seguro (art. 6.1.f del RGPD)."
           ]
         },
         {
@@ -94,17 +98,19 @@
         {
           "title": "Imágenes y archivos",
           "paragraphs": [
-            "Las imágenes y archivos adjuntos a tareas y apuntes y las imágenes de grupo se guardan en Cloudinary Inc. (EE. UU.). Antes de enviarlos a Cloudinary, el servidor verifica el tipo y el tamaño y se revisa el contenido automáticamente (ver “Funciones de IA”). Cada archivo tiene una dirección aleatoria. Cualquiera que la conozca puede abrirlo. Los archivos sin uso, por ejemplo tras eliminar una tarea o apunte o reemplazar una imagen de grupo, se eliminan automáticamente en aproximadamente un día. Para visualizar archivos de Word, PowerPoint y Excel, los servidores propios en Hetzner los convierten a PDF. Cloudinary almacena el PDF y el original.",
-            "Cloudinary trata los datos por cuenta de Olauda. La transferencia a EE. UU. se basa en la decisión de adecuación de la Comisión Europea para el Marco de Privacidad de Datos UE-EE. UU., en el que Cloudinary está certificado (art. 45 del RGPD)."
+            "Las imágenes y archivos adjuntos a tareas y apuntes y las imágenes de grupo se guardan en Cloudinary Inc. (EE. UU.). Al subir un archivo, el servidor verifica primero el tipo y el tamaño. En los grupos con procesamiento con IA, después se revisa el contenido automáticamente (ver “Funciones de IA”). Solo entonces se envía a Cloudinary. Cada archivo tiene una dirección aleatoria. Cualquiera que la conozca puede abrirlo. Los archivos sin uso, por ejemplo tras eliminar una tarea o apunte o reemplazar una imagen de grupo, se eliminan automáticamente en aproximadamente un día. Para visualizar archivos de Word, PowerPoint y Excel, los servidores propios en Hetzner los convierten a PDF. Cloudinary almacena el PDF y el original.",
+            "Cuando abres una imagen o un archivo, tu dispositivo lo carga directamente desde Cloudinary, que recibe para ello tu dirección IP y el identificador de tu navegador.",
+            "Cloudinary trata los datos por cuenta de Olauda. La transferencia a EE. UU. se basa en la decisión de adecuación de la Comisión Europea para el Marco de Privacidad de Datos UE-EE. UU., en el que Cloudinary está certificado (art. 45 del RGPD). La base jurídica para guardar los archivos es la ejecución de las condiciones de uso (art. 6.1.b del RGPD)."
           ]
         },
         {
           "title": "Funciones de IA (Google Gemini)",
           "paragraphs": [
-            "Algunas funciones usan Gemini, un modelo de IA de Google. Se envía a la API de Gemini el contenido necesario para cada función."
+            "Algunas funciones usan Gemini, un modelo de IA de Google. Solo funcionan en los grupos cuya configuración permite el procesamiento con IA y después de que tú permites el procesamiento por Google Gemini. Puedes retirar este permiso cuando quieras en la configuración de tu cuenta. Sin él, no puedes subir archivos ni usar funciones de IA en esos grupos. En los grupos sin procesamiento con IA no se envía nada a Gemini y los archivos subidos se guardan sin la revisión automática.",
+            "Para estas funciones se envía a la API de Gemini de Google el contenido necesario en cada caso."
           ],
           "items": [
-            "Antes de guardar las imágenes, PDF, vistas previas de documentos de Word, PowerPoint y Excel e imágenes de grupo, se comprueba automáticamente si infringen las condiciones de uso, si hace falta girar una foto, si son legibles y si guardan relación con el colegio.",
+            "Antes de guardar las imágenes, PDF, vistas previas de documentos de Word, PowerPoint y Excel e imágenes de grupo, se comprueba automáticamente si infringen las condiciones de uso, si hace falta girar una foto, si son legibles y si guardan relación con el colegio. La imagen que eliges al crear un grupo siempre se revisa.",
             "Para detectar duplicados, al crear una tarea se envían su materia, curso, título y descripción junto con los mismos datos de las posibles coincidencias del grupo.",
             "Al crear o modificar una tarea se envían materia, curso, tipo, título, descripción, observación, nombres de adjuntos, imágenes y archivos adjuntos para determinar si puede resolverse automáticamente.",
             "A petición de un miembro, Gemini redacta una solución con estos datos. Se guarda junto a la tarea y todo el grupo puede verla.",
@@ -114,9 +120,10 @@
           ],
           "outro": [
             "No se envían tu nombre, correo ni dirección IP. Los datos personales que aparezcan en textos, imágenes o documentos, como un nombre en una ficha, sí se transmiten con el contenido.",
-            "Google trata los datos por cuenta de Olauda. Pueden transferirse a Google LLC en EE. UU., certificada en el Marco de Privacidad de Datos UE-EE. UU. (art. 45 del RGPD).",
+            "Las funciones también usan contenido que otros miembros agregaron al grupo. Por eso, el texto que escribiste en una tarea puede enviarse a Gemini cuando otro miembro que permitió el procesamiento crea una tarea similar, edita la tuya o pide una solución para ella, aunque tú no lo hayas permitido.",
+            "Google trata los datos por cuenta de Olauda. No los utiliza para mejorar sus productos y solo los guarda por tiempo limitado para detectar usos indebidos. Pueden transferirse a Google LLC en EE. UU., certificada en el Marco de Privacidad de Datos UE-EE. UU. (art. 45 del RGPD).",
             "Si la revisión detecta una infracción muy probable, el archivo no se guarda y recibes una notificación. En casos dudosos se guarda y se reporta para revisión (ver “Reportes”). Si crees que el rechazo fue incorrecto, escribe a contact{'@'}olauda.com.",
-            "La revisión de infracciones se basa en el interés legítimo en un servicio seguro (art. 6.1.f del RGPD). Las demás funciones se basan en la ejecución del contrato de uso (art. 6.1.b del RGPD)."
+            "La base jurídica es tu consentimiento (art. 6.1.a del RGPD), que das al permitir el procesamiento por Google Gemini. Si lo retiras, el tratamiento ya realizado sigue siendo lícito. Para la revisión de infracciones y para el contenido de otros miembros que se trata junto con el tuyo, la base es el interés legítimo en un servicio seguro y en que las funciones de IA funcionen (art. 6.1.f del RGPD)."
           ]
         },
         {
@@ -132,8 +139,8 @@
         {
           "title": "Copias de seguridad",
           "paragraphs": [
-            "Cada día se genera una copia de la base de datos con datos de cuentas y contenido de grupos, excepto los archivos e imágenes guardados en Cloudinary. Se cifra antes de salir del servidor.",
-            "Backblaze, Inc. (EE. UU.) almacena las copias en un centro de datos de la UE (Ámsterdam) y trata los datos por cuenta de Olauda.",
+            "Cada día se genera una copia de las bases de datos. Las copias contienen datos de cuentas, contenido de grupos y las estadísticas de visitas del sitio (ver “Medición de audiencia”), pero no los archivos e imágenes guardados en Cloudinary. Cada copia se cifra antes de salir del servidor.",
+            "Backblaze, Inc. (EE. UU.) almacena las copias en un centro de datos de la UE (Ámsterdam) y trata los datos por cuenta de Olauda. Está certificada en el Marco de Privacidad de Datos UE-EE. UU. (art. 45 del RGPD).",
             "Cada copia se conserva 28 días y otros 28 días como versión anterior antes de su eliminación definitiva. Los datos eliminados del servicio, por ejemplo al eliminar tu cuenta, pueden permanecer en las copias hasta ocho semanas.",
             "La base jurídica es el interés legítimo en recuperar el servicio tras una interrupción (art. 6.1.f del RGPD)."
           ]
@@ -141,7 +148,14 @@
         {
           "title": "Envío de correos",
           "paragraphs": [
-            "Resend, Inc. (EE. UU.) recibe tu dirección y el contenido del correo para enviarlo por cuenta de Olauda. Resend está certificado en el Marco de Privacidad de Datos UE-EE. UU. (art. 45 del RGPD)."
+            "Resend, Inc. (EE. UU.) recibe tu dirección y el contenido del correo para enviarlo por cuenta de Olauda. Resend está certificado en el Marco de Privacidad de Datos UE-EE. UU. (art. 45 del RGPD). La base jurídica es la ejecución de las condiciones de uso (art. 6.1.b del RGPD) y, para los avisos de seguridad, también el interés legítimo en proteger las cuentas (art. 6.1.f del RGPD)."
+          ]
+        },
+        {
+          "title": "Correos que envías a Olauda",
+          "paragraphs": [
+            "Si envías un correo, se tratan tu dirección, tu mensaje y lo que cuentes en él para poder responderte. Los correos a contact{'@'}olauda.com los recibe Cloudflare, Inc. (EE. UU.), que los reenvía al buzón de Olauda por cuenta de esta. Cloudflare está certificada en el Marco de Privacidad de Datos UE-EE. UU. (art. 45 del RGPD).",
+            "Los correos se conservan hasta que tu consulta queda resuelta y no se esperan más preguntas. La base jurídica es la ejecución de las condiciones de uso si se trata de tu cuenta (art. 6.1.b del RGPD) y, en los demás casos, el interés legítimo en responder (art. 6.1.f del RGPD)."
           ]
         },
         {
@@ -156,7 +170,7 @@
           "title": "Iniciar sesión con Apple",
           "paragraphs": [
             "Si te registras o inicias sesión con tu cuenta de Apple, se te redirige a Apple (Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, Irlanda). Apple envía el identificador de tu cuenta, tu correo y si está verificado. Si eliges “Ocultar mi correo”, solo se recibe una dirección de Apple que reenvía los mensajes. No se pide tu nombre ni otros datos.",
-            "El tratamiento durante el inicio de sesión se rige por la política de Apple. Puede haber transferencias a Apple Inc. en EE. UU.",
+            "El tratamiento durante el inicio de sesión se rige por la política de Apple. Puede haber transferencias a Apple Inc. en EE. UU. Apple las basa en las cláusulas contractuales tipo de la Comisión Europea (art. 46.2.c del RGPD).",
             "Es opcional. También puedes registrarte con correo y contraseña. La base jurídica es el art. 6.1.b del RGPD."
           ]
         },
@@ -165,7 +179,8 @@
           "paragraphs": ["Para proteger tu cuenta y el servicio se guardan los siguientes datos."],
           "items": [
             "En cada sesión, la dirección IP, el identificador del navegador y las marcas de tiempo. Esto permite mostrar los dispositivos conectados con su ubicación aproximada en la configuración de tu cuenta. Se calcula con una base de datos propia en el servidor sin compartir tu IP para ese fin.",
-            "Un registro de seguridad con IP e identificador del navegador que incluye inicios de sesión, intentos fallidos y cierres de sesión, cambios de contraseña, llaves de acceso, autenticación de dos factores y conexiones con Google y Apple, exportación y eliminación de la cuenta, creación y eliminación de grupos, invitaciones, cambios de miembros, roles y permisos, conexión y desconexión de asistentes de IA y todas las acciones de administradores."
+            "Un registro de seguridad con IP e identificador del navegador que incluye inicios de sesión, intentos fallidos y cierres de sesión, cambios de contraseña, llaves de acceso, autenticación de dos factores y conexiones con Google y Apple, exportación y eliminación de la cuenta, creación y eliminación de grupos, invitaciones, cambios de miembros, roles y permisos, conexión y desconexión de asistentes de IA y todas las acciones de administradores.",
+            "Las entradas del registro de seguridad también pueden contener nombres, por ejemplo de una llave de acceso, un asistente de IA o un grupo. Si Olauda elimina una cuenta, la entrada correspondiente contiene su dirección de correo."
           ],
           "outro": [
             "Esto permite detectar y prevenir abusos y accesos no autorizados. La base jurídica es el interés legítimo en la seguridad del servicio (art. 6.1.f del RGPD).",
@@ -175,23 +190,24 @@
         {
           "title": "Registro de actividad",
           "paragraphs": [
-            "Se registran acciones como abrir la app (con el identificador del navegador), crear o editar tareas y apuntes, completar tareas y cambiar ajustes. Solo se guardan el tipo, la hora y los identificadores de las entradas afectadas, sin su contenido.",
-            "Solo los operadores ven el registro para investigar problemas y abusos y conocer el número de usuarios del servicio. La base jurídica es el interés legítimo (art. 6.1.f del RGPD)."
+            "Se registran acciones como abrir la app, crear o editar tareas y apuntes, completar tareas y cambiar ajustes. Se guardan el tipo, la hora y los identificadores de las entradas afectadas. Al abrir la app, también se guardan el identificador del navegador, el tipo de dispositivo, el navegador y la plataforma (web, iOS o Android). Si cambias ajustes, se guarda qué cambiaste y, si renombras un grupo o un curso, el nombre nuevo. El contenido de tareas, apuntes y anuncios no se guarda en este registro.",
+            "Solo los operadores ven el registro para investigar problemas y abusos y conocer cuántas personas usan el servicio y en qué dispositivos. La base jurídica es el interés legítimo (art. 6.1.f del RGPD)."
           ]
         },
         {
           "title": "Reportes",
           "paragraphs": [
-            "Si reportas una tarea o un apunte, se guardan el contenido, el motivo, tu correo y el de su autor para revisar el reporte y contactar a los involucrados si hace falta. Si la revisión automática reporta un archivo (ver “Funciones de IA”), se guarda junto al correo de quien lo subió. La base jurídica es el interés legítimo en un servicio seguro (art. 6.1.f del RGPD)."
+            "Si reportas una tarea o un apunte, se guardan el contenido, la categoría y el motivo que indicas, tu correo y el de su autor para revisar el reporte y contactar a los involucrados si hace falta. Si la revisión automática reporta un archivo (ver “Funciones de IA”), se guardan el archivo, la probabilidad de infracción que calculó la revisión y el correo de quien lo subió. También se guarda qué se decidió y cuándo. La base jurídica es el interés legítimo en un servicio seguro (art. 6.1.f del RGPD)."
           ]
         },
         {
           "title": "Medición de audiencia",
           "paragraphs": [
-            "Para saber qué páginas se usan, Olauda cuenta las visitas al sitio con Umami, software de código abierto alojado en sus propios servidores de Hetzner en Alemania. Los datos no se comparten. No se mide el uso dentro de la app con Umami.",
-            "Umami registra página visitada, título, página de origen, navegador, sistema operativo, tipo de dispositivo, tamaño de pantalla, idioma, país, región y ciudad.",
-            "Umami no usa cookies ni te sigue en otros sitios. Utiliza la IP solo para estimar la ubicación y agrupar las páginas de una visita, sin guardarla. Solo se muestran estadísticas agregadas.",
-            "La base jurídica es el interés legítimo en mejorar el servicio (art. 6.1.f del RGPD). Puedes oponerte cuando quieras."
+            "Para saber qué páginas se usan, Olauda cuenta las visitas al sitio con Umami, software de código abierto alojado en sus propios servidores de Hetzner en Alemania. Salvo las copias de seguridad cifradas (ver “Copias de seguridad”), los datos no se comparten.",
+            "Umami registra la página visitada, su título y los parámetros de su dirección, la página de origen, navegador, sistema operativo, tipo de dispositivo, tamaño de pantalla, idioma, país, región y ciudad.",
+            "Umami no usa cookies, no te sigue en otros sitios y no guarda tu dirección IP. Con la IP estima la ubicación y, junto con el identificador del navegador, calcula un código que cambia cada mes. Con él reconoce varias visitas del mismo navegador dentro de un mes. Las estadísticas no revelan quién eres.",
+            "Las estadísticas se conservan sin fecha fija de eliminación, mientras hagan falta para comparar la evolución del uso del sitio.",
+            "La base jurídica es el interés legítimo en mejorar el servicio (art. 6.1.f del RGPD). Puedes oponerte cuando quieras. En el almacenamiento local de tu navegador para olauda.com, asigna el valor 1 a la entrada umami.disabled y Umami dejará de contar las visitas de ese navegador. Si necesitas ayuda, escribe un correo."
           ]
         },
         {
@@ -201,8 +217,9 @@
           ],
           "items": [
             "Aplicación e inicio de sesión. __Host-session (sesión web, 7 días renovables durante el uso), __Host-login (inicio en curso, 30 minutos), __Host-auth_session (sesión en las páginas de acceso, 12 horas), __Host-mfa_pending (segundo factor, 5 minutos), __Host-oauth_state y __Host-oauth_pending (Google o Apple, 10 y 15 minutos) y __Host-account_action (cambio de ajustes de seguridad, 30 minutos).",
-            "El navegador guarda localmente el idioma, tema de color, hora de la última renovación de sesión y, hasta que inicies sesión, el enlace de invitación abierto (máximo 24 horas).",
-            "En iOS y Android se guardan la sesión y, si permites notificaciones, la clave que las cifra en el llavero de iOS o Keystore de Android hasta que cierres sesión, además del idioma y el tema como en la web.",
+            "El navegador guarda localmente el idioma, tema de color, hora de la última renovación de sesión, los avisos que ocultaste y, hasta que inicies sesión, el enlace de invitación abierto (máximo 24 horas).",
+            "Las páginas de inicio de sesión y la aplicación recuerdan, hasta que cierres la pestaña, a qué página vuelves tras iniciar sesión o cambiar un ajuste de seguridad.",
+            "En iOS y Android se guardan la sesión y, si permites notificaciones, la clave que las cifra en el llavero de iOS o Keystore de Android hasta que cierres sesión. En iPhone y iPad también se guarda qué grupos están incluidos en la búsqueda del dispositivo. El idioma, el tema y los avisos ocultos se guardan como en la web.",
             "El sitio usa i18n_locale (idioma, 1 año)."
           ]
         },
@@ -217,10 +234,14 @@
             "El enlace de una suscripción al calendario se conserva hasta que lo renuevas o eliminas, sales del grupo o eliminas tu cuenta.",
             "Un asistente permanece conectado hasta que lo desconectes o pase 7 días sin usar Olauda. El registro de un asistente que nadie conecta se elimina tras un día.",
             "El registro de actividad se elimina a los 28 días y el de seguridad a los 90 días, ya que los ataques pueden tardar semanas en detectarse.",
+            "Los registros de los servidores se conservan hasta 28 días.",
             "Las copias de seguridad duran ocho semanas, 28 días como copia actual y 28 como versión anterior.",
             "Las tareas y los exámenes se eliminan automáticamente 90 días después de su fecha.",
             "Los cambios de horario, incluidos reemplazos y cancelaciones, se eliminan automáticamente 90 días después del día al que corresponden.",
-            "Los reportes se conservan hasta que se atienden.",
+            "Tus respuestas sobre los deberes se eliminan un año después de la clase.",
+            "Los datos de los enlaces de invitación se eliminan 28 días después de que el enlace se usa, se revoca o expira.",
+            "Los silenciamientos y bloqueos se conservan hasta que se levantan o se elimina la cuenta o el grupo.",
+            "Los reportes se eliminan 90 días después de que se decide sobre ellos.",
             "El resto del contenido del grupo se conserva hasta que tú, los administradores u Olauda lo eliminen o se elimine el grupo."
           ]
         },
@@ -229,7 +250,7 @@
           "paragraphs": [
             "Puedes eliminarla cuando quieras en la configuración de tu cuenta. Si eres propietario de un grupo, primero transfiérelo o elimínalo.",
             "Los datos de cuenta, las sesiones, la pertenencia a grupos, las conexiones con Google y Apple y el registro de actividad se eliminan de inmediato. Las copias expiran a las ocho semanas.",
-            "El grupo conserva las tareas, apuntes y anuncios que creaste, desvinculados de tu cuenta. Las entradas de seguridad se eliminan al terminar su plazo de 90 días y los reportes al atenderlos."
+            "El grupo conserva las tareas, apuntes y anuncios que creaste, desvinculados de tu cuenta. Las entradas de seguridad se eliminan al terminar su plazo de 90 días y los reportes 90 días después de que se decide sobre ellos."
           ]
         },
         {
@@ -241,13 +262,21 @@
             "Eliminar tus datos (art. 17).",
             "Limitar el tratamiento (art. 18).",
             "Solicitar la portabilidad de tus datos (art. 20).",
+            "Retirar en cualquier momento un consentimiento, con efecto para el futuro (art. 7.3).",
             "Oponerte al tratamiento basado en el interés legítimo (art. 21)."
           ],
           "outro": [
-            "Puedes descargar una copia de todos tus datos en cualquier momento en “Cuenta” dentro de la configuración de la cuenta. El ZIP contiene tus datos en formato legible por máquina (JSON) y la información del art. 15 del RGPD.",
+            "Puedes descargar una copia de los datos de tu cuenta en cualquier momento en “Cuenta” dentro de la configuración de la cuenta. El ZIP contiene tus datos en formato legible por máquina (JSON) y la información del art. 15 del RGPD. Solo omite secretos de acceso, como el hash de tu contraseña, e información sobre otras personas.",
             "Para cualquier otra consulta escribe a contact{'@'}olauda.com.",
             "Puedes presentar una reclamación ante una autoridad de protección de datos (art. 77 del RGPD). La competente es la comisionada de Berlín para la protección de datos y la libertad de información (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59–61, 10555 Berlín, Alemania.",
-            "Salvo la revisión automática de archivos (ver “Funciones de IA”), no se toman decisiones automatizadas ni se elaboran perfiles."
+            "Salvo la revisión automática de archivos (ver “Funciones de IA”), no se toman decisiones automatizadas que tengan efectos jurídicos para ti o te afecten de modo similar (art. 22 del RGPD)."
+          ]
+        },
+        {
+          "title": "Tu derecho de oposición",
+          "paragraphs": [
+            "Tienes derecho a oponerte en cualquier momento, por motivos relacionados con tu situación particular, al tratamiento de tus datos basado en el interés legítimo (art. 6.1.f y art. 21 del RGPD). En ese caso, los datos dejan de tratarse, salvo que se acrediten motivos legítimos imperiosos que prevalezcan sobre tus intereses, derechos y libertades, o que el tratamiento sirva para formular, ejercer o defender reclamaciones.",
+            "Basta con un correo a contact{'@'}olauda.com. En “Medición de audiencia” se explica cómo desactivar tú mismo el conteo de tus visitas."
           ]
         },
         {
@@ -335,7 +364,7 @@
         "items": [
           "El grupo conserva tus tareas, apuntes y anuncios sin vincularlos a tu cuenta. Las tareas y exámenes se eliminan automáticamente 90 días después de su fecha. Lo demás permanece hasta que los administradores lo eliminen o se elimine el grupo.",
           "Los eventos de seguridad, como el inicio de sesión y la propia eliminación, se borran a los 90 días.",
-          "Los reportes se conservan hasta que se atienden.",
+          "Los reportes de contenido se eliminan 90 días después de que se decide sobre ellos.",
           "Las copias cifradas de la base de datos expiran en un máximo de ocho semanas."
         ]
       },

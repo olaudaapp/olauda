@@ -32,7 +32,7 @@
         {
           "title": "Site ve uygulama ziyaretleri",
           "paragraphs": [
-            "Siteyi veya uygulamayı açtığında sunucu IP adresini, tarih ve saati, istenen adresi ve tarayıcı tanımlayıcını (user agent) işler. Sayfaları sunmak ve saldırıları önlemek için bu veriler gerekir.",
+            "Siteyi veya uygulamayı açtığında sunucu IP adresini, tarih ve saati, istenen adresi ve tarayıcı tanımlayıcını (user agent) işler. Sayfaları sunmak ve saldırıları önlemek için bu veriler gerekir. Uygulamanın ve oturum açma sayfalarının web sunucuları bu verileri ve yönlendiren sayfayı ayrıca bir günlüğe yazar. Sunucu günlükleri en fazla 28 gün saklanır.",
             "Şifrelerin ve iki faktörlü doğrulama kodlarının tahmin edilmesini veya toplu e-posta gönderilmesini önlemek için IP adresi başına, IPv6 içinse ağ başına (/64 ön eki) istek sayısı sınırlanır. Sayaçlar yalnızca bellekte tutulur ve kısa sürede silinir.",
             "Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Almanya, sunucuları ve veri tabanını Almanya’daki veri merkezlerinde işletir. Verileri Olauda adına işler.",
             "Hukuki dayanak, güvenli ve çalışan bir hizmet sunmaya yönelik meşru menfaattir (GDPR md. 6/1-f)."
@@ -44,6 +44,7 @@
             "iOS ve Android uygulamaları app.olauda.com ile aynı hizmeti sunar ve aynı sunuculara bağlanır. Bu politika bu uygulamalar için de bütünüyle geçerlidir.",
             "Uygulamaları Apple Distribution International Ltd. (Hollyhill Industrial Estate, Hollyhill, Cork, İrlanda) tarafından sunulan App Store’dan veya Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, İrlanda) tarafından sunulan Google Play’den indirebilirsin. İndirme ve güncelleme sırasında işlenen verilerden sağlayıcılar kendi gizlilik politikaları uyarınca sorumludur. Olauda yalnızca indirme sayısı gibi toplu istatistikleri ve cihaz ayarlarına bağlı olarak adını veya e-posta adresini içermeyen çökme raporlarını alır.",
             "Cihazının oturum açma penceresinde Olauda’nın sayfalarından oturum açarsın. Uygulama sen çıkış yapana kadar oturum bilgilerini cihazın Anahtar Zinciri’nde (iOS) veya Keystore’da (Android) saklar. Kısa süreli erişim yalnızca bellekte tutulur. Dil ve renk teması web uygulamasındaki gibi cihazda saklanır.",
+            "iPhone ve iPad’de uygulama, gruplarındaki bekleyen görevleri ve notları cihazın aramasına (Spotlight) ekler; böylece onları orada bulabilirsin. Bu dizin cihazında kalır. Gruptan ayrıldığında veya çıkış yaptığında uygulama kayıtları kaldırır, yenilenmeyen kayıtların süresi 30 gün sonra dolar.",
             "Uygulama her bağlantıda platformunu (iOS veya Android) ve sürümünü gönderir. Böylece Olauda güncelleme gerekip gerekmediğini belirler.",
             "Uygulamalarda reklam, izleme veya üçüncü taraf analizi yoktur. Hukuki dayanak kullanıcı sözleşmesinin ifasıdır (GDPR md. 6/1-b)."
           ]
@@ -51,8 +52,8 @@
         {
           "title": "Anlık bildirimler",
           "paragraphs": [
-            "iOS ve Android uygulamaları sana gruplarındaki ve Olauda’daki yeni duyurular ile derslerinin programındaki değişiklikler için bildirim gönderebilir; örneğin bir ders taşındığında veya iptal edildiğinde. Bildirim alıp almayacağına cihazının ayarlarından sen karar verirsin; uygulama oturum açtıktan sonra bunu sorar. Web uygulaması bildirim göndermez.",
-            "Bildirimler Android’de Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, İrlanda) tarafından sunulan Firebase Cloud Messaging, iOS’ta ise Apple Inc. (ABD) tarafından sunulan Apple Push Notification service üzerinden iletilir. Bunun için ilgili hizmet, uygulama kurulumuna atadığı kimliği, bildirimin zamanını ve şifrelenmiş içeriğini alır. Veriler AB-ABD Veri Gizliliği Çerçevesi kapsamında sertifikalı Google LLC’ye (ABD) ve ABD’deki Apple Inc. şirketine aktarılabilir.",
+            "iOS ve Android uygulamaları sana gruplarındaki ve Olauda’daki yeni duyurular ile derslerinin programındaki değişiklikler için bildirim gönderebilir; örneğin bir ders taşındığında veya iptal edildiğinde. Uygulama oturum açtıktan sonra senden izin ister. İzni istediğin zaman cihazının ayarlarından değiştirebilir, hesap ayarlarından program değişikliklerini, duyuruları veya tek tek grupları kapatabilirsin. Web uygulaması bildirim göndermez.",
+            "Bildirimler Android’de Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, İrlanda) tarafından sunulan Firebase Cloud Messaging, iOS’ta ise Apple Inc. (ABD) tarafından sunulan Apple Push Notification service üzerinden iletilir. Bunun için ilgili hizmet, uygulama kurulumuna atadığı kimliği, bildirimin zamanını ve şifrelenmiş içeriğini alır. Veriler AB-ABD Veri Gizliliği Çerçevesi kapsamında sertifikalı Google LLC’ye (ABD, GDPR md. 45) ve ABD’deki Apple Inc. şirketine aktarılabilir. Apple aktarımlarını Avrupa Komisyonunun standart sözleşme maddelerine dayandırır (GDPR md. 46/2-c).",
             "Olauda’nın sunucusu içeriği, uygulamanın cihazında oluşturduğu bir anahtarla şifreler; bu yüzden Google ve Apple içeriği okuyamaz. İçeriği yalnızca cihazın çözer ve ayarlarına bağlı olarak kilit ekranında da gösterir. Bir iPhone veya iPad bildirimi çözemezse yalnızca “Olauda” gösterir.",
             "Kimlik ve anahtar oturumunla birlikte şifrelenmiş olarak saklanır. Çıkış yaptığında, oturumun sona erdiğinde veya uygulama 30 gün boyunca açılmadığında silinir. Uygulama anahtarı cihazının Anahtar Zinciri’nde (iOS) veya Keystore’da (Android) saklar. Hukuki dayanak kullanıcı sözleşmesinin ifasıdır (GDPR md. 6/1-b)."
           ]
@@ -63,7 +64,7 @@
             "Olauda 16 yaş ve üstü kişiler içindir. Kaydolurken en az 16 yaşında olduğunu doğrularsın. Hesap oluşturmak için e-posta adresin ve şifren gerekir. Şifrenin yalnızca özeti (Argon2) saklanır. Hesabın için aşağıdaki bilgiler de kaydedilir."
           ],
           "items": [
-            "Dil, renk teması ve kişiselleştirme ayarların ile kurs seçimlerin.",
+            "Dil, renk teması, kişiselleştirme, bildirim ve yapay zeka ile işleme ayarların ile kurs seçimlerin.",
             "Kayıt ve son oturum açma zamanların.",
             "İki faktörlü kimlik doğrulamanın açık olup olmadığı, gerekli gizli anahtar (şifrelenmiş) ve kurtarma kodların (yalnızca özetleri) ile oluşturulma ve kullanım zamanları.",
             "Geçiş anahtarlarının açık anahtarı, kimliği, adı, eklenme ve son kullanım zamanları. Özel anahtar cihazında kalır.",
@@ -79,8 +80,11 @@
           "paragraphs": [
             "Gruplarda senin ve diğer üyelerin oluşturduğu görevler, sınavlar ve notlar açıklama, görsel ve dosyalarıyla birlikte işlenir. Duyurular, ders programları ve öğretmen değişiklikleri de işlenir. Üyeliğin ve rolün kaydedilir.",
             "Diğer üyeler seni rastgele oluşturulan bir adla görür. E-posta adresini göremezler ancak grupta paylaştığın her şeyi görürler.",
+            "Davet bağlantılarını kimin ne zaman oluşturduğu, kullandığı veya iptal ettiği kaydedilir.",
+            "Bir grubu yönetenler üyeleri sessize alabilir veya yasaklayabilir. Olauda, kullanım koşullarını ihlal eden hesapları ve grupları yasaklayabilir. Kimin ne zamandan beri sessize alındığı veya yasaklandığı kaydedilir.",
+            "Bir ders saatinden sonra Olauda sana ev ödevi verilip verilmediğini sorabilir. Yanıtın kaydedilir. Olauda tüm üyelerin yanıtlarından grup için ödev verilip verilmediğini belirler. Yanıtın, önceki yanıtlarının ne sıklıkla doğru çıktığına ve gruptaki rolüne göre biraz daha fazla veya az ağırlık taşır. Bunun başka bir etkisi yoktur ve bunu hesap ayarlarından sıfırlayabilirsin.",
             "Bir grubun tatil bölgesini ayarlarken sana bir bölge önerilir. Bunun için IP adresinden yaklaşık ülken ve bölgen, Olauda’nın kendi sunucusundaki bir veri tabanıyla belirlenir. IP adresin bu amaçla paylaşılmaz ve sonuç saklanmaz. Seçilen bölgenin tatilleri OpenHolidays API’den (openholidaysapi.org) alınır; bu API’ye yalnızca bölge gönderilir, seninle ilgili hiçbir veri gönderilmez.",
-            "Hukuki dayanak kullanım koşullarının ifasıdır (GDPR md. 6/1-b)."
+            "Hukuki dayanak kullanım koşullarının ifasıdır (GDPR md. 6/1-b). Sessize alma ve yasaklamalarda dayanak, güvenli bir hizmet sunmaya yönelik meşru menfaattir (GDPR md. 6/1-f)."
           ]
         },
         {
@@ -94,17 +98,19 @@
         {
           "title": "Görseller ve dosyalar",
           "paragraphs": [
-            "Görevlere ve notlara eklediğin görsel ve dosyalar ile grup resimleri Cloudinary Inc. (ABD) tarafından saklanır. Cloudinary’ye aktarılmadan önce sunucu dosya türünü ve boyutunu kontrol eder, ardından içerik otomatik olarak incelenir (“Yapay zeka özellikleri” bölümüne bak). Her dosyanın rastgele oluşturulmuş adresini bilen herkes dosyayı açabilir. Örneğin görev veya not silindiğinde ya da grup resmi değiştirildiğinde kullanılmayan dosyalar yaklaşık bir gün içinde otomatik olarak silinir. Word, PowerPoint ve Excel dosyalarını uygulamada göstermek için Olauda’nın Hetzner’deki sunucuları bunları PDF’ye dönüştürür. PDF ve özgün dosya Cloudinary’de saklanır.",
-            "Cloudinary verileri Olauda adına işler. ABD’ye aktarım, Cloudinary’nin sertifikalı olduğu AB-ABD Veri Gizliliği Çerçevesi için Avrupa Komisyonunun verdiği yeterlilik kararına dayanır (GDPR md. 45)."
+            "Görevlere ve notlara eklediğin görsel ve dosyalar ile grup resimleri Cloudinary Inc. (ABD) tarafından saklanır. Bir dosya yüklediğinde sunucu önce türünü ve boyutunu kontrol eder. Yapay zeka ile işlemenin açık olduğu gruplarda içerik ardından otomatik olarak incelenir (“Yapay zeka özellikleri” bölümüne bak). Dosya ancak bundan sonra Cloudinary’ye aktarılır. Her dosyanın rastgele oluşturulmuş adresini bilen herkes dosyayı açabilir. Örneğin görev veya not silindiğinde ya da grup resmi değiştirildiğinde kullanılmayan dosyalar yaklaşık bir gün içinde otomatik olarak silinir. Word, PowerPoint ve Excel dosyalarını uygulamada göstermek için Olauda’nın Hetzner’deki sunucuları bunları PDF’ye dönüştürür. PDF ve özgün dosya Cloudinary’de saklanır.",
+            "Bir görseli veya dosyayı açtığında cihazın onu doğrudan Cloudinary’den yükler. Cloudinary bunun için IP adresini ve tarayıcı tanımlayıcını alır.",
+            "Cloudinary verileri Olauda adına işler. ABD’ye aktarım, Cloudinary’nin sertifikalı olduğu AB-ABD Veri Gizliliği Çerçevesi için Avrupa Komisyonunun verdiği yeterlilik kararına dayanır (GDPR md. 45). Dosyaların saklanmasının hukuki dayanağı kullanım koşullarının ifasıdır (GDPR md. 6/1-b)."
           ]
         },
         {
           "title": "Yapay zeka özellikleri (Google Gemini)",
           "paragraphs": [
-            "Bazı özellikler Google’ın Gemini adlı yapay zeka modelini kullanır. Her özellik için gereken içerik Google’ın Gemini API’sine gönderilir."
+            "Bazı özellikler Google’ın Gemini adlı yapay zeka modelini kullanır. Bunlar yalnızca ayarları yapay zeka ile işlemeye izin veren gruplarda ve sen Google Gemini ile işlenmesine izin verdikten sonra çalışır. Bu izni istediğin zaman hesap ayarlarından geri alabilirsin. İzin vermezsen bu gruplarda dosya yükleyemez ve yapay zeka özelliklerini kullanamazsın. Yapay zeka ile işlemenin kapalı olduğu gruplarda Gemini’ye hiçbir şey gönderilmez ve yüklenen dosyalar otomatik kontrol yapılmadan saklanır.",
+            "Bu özellikler için her birinin gerektirdiği içerik Google’ın Gemini API’sine gönderilir."
           ],
           "items": [
-            "Yüklenen görseller ve PDF’ler, Word, PowerPoint ve Excel önizlemeleri ve grup resimleri kaydedilmeden önce otomatik olarak kontrol edilir. Kullanım koşullarına aykırılık, fotoğrafın döndürülmesi gerekip gerekmediği, okunaklılık ve okulla ilgisi incelenir.",
+            "Yüklenen görseller ve PDF’ler, Word, PowerPoint ve Excel önizlemeleri ve grup resimleri kaydedilmeden önce otomatik olarak kontrol edilir. Kullanım koşullarına aykırılık, fotoğrafın döndürülmesi gerekip gerekmediği, okunaklılık ve okulla ilgisi incelenir. Grup oluştururken seçtiğin resim her zaman kontrol edilir.",
             "Aynı görevin iki kez girilmesini önlemek için yeni görevin dersi, kursu, başlığı ve açıklaması ile gruptaki olası eşleşmelerin aynı bilgileri Gemini’ye iletilir.",
             "Bir görev oluşturulduğunda veya değiştirildiğinde otomatik çözümün mümkün olup olmadığını değerlendirmek için dersi, kursu, türü, başlığı, açıklaması, ek açıklaması, eklerin adları, görseller ve dosyalar Gemini’ye gönderilir.",
             "Bir üye isterse Gemini bu bilgilerden bir çözüm yazar. Çözüm görevle birlikte kaydedilir ve tüm grup üyelerine görünür.",
@@ -114,9 +120,10 @@
           ],
           "outro": [
             "Adın, e-posta adresin veya IP adresin iletilmez. Metin, görsel ya da belgede kişisel veriler varsa, örneğin çalışma kâğıdına yazılmış bir ad, içerikle birlikte iletilir.",
-            "Google verileri Olauda adına işler. Veriler AB-ABD Veri Gizliliği Çerçevesi kapsamında sertifikalı Google LLC’ye (ABD) aktarılabilir (GDPR md. 45).",
+            "Bu özellikler diğer üyelerin gruba eklediği içerikleri de kullanır. Bu nedenle bir göreve yazdığın metin, işlemeye izin vermiş başka bir üye benzer bir görev oluşturduğunda, görevini düzenlediğinde veya onun için çözüm istediğinde, sen izin vermemiş olsan bile Gemini’ye gönderilebilir.",
+            "Google verileri Olauda adına işler. Bunları ürünlerini geliştirmek için kullanmaz ve yalnızca kötüye kullanımı tespit etmek için sınırlı bir süre saklar. Veriler AB-ABD Veri Gizliliği Çerçevesi kapsamında sertifikalı Google LLC’ye (ABD) aktarılabilir (GDPR md. 45).",
             "Otomatik kontrol içeriğin kurallara aykırı olma ihtimalini çok yüksek bulursa içerik saklanmaz ve sana bildirilir. Şüpheli durumlarda saklanıp incelemeye gönderilir (“Şikâyetler” bölümüne bak). Yanlışlıkla reddedildiğini düşünüyorsan contact{'@'}olauda.com adresine yaz.",
-            "İhlal kontrolünün hukuki dayanağı güvenli hizmet sunmaya yönelik meşru menfaattir (GDPR md. 6/1-f). Diğer özellikler kullanıcı sözleşmesinin ifasına dayanır (GDPR md. 6/1-b)."
+            "Hukuki dayanak, Google Gemini ile işlenmesine izin vererek verdiğin rızadır (GDPR md. 6/1-a). Rızanı geri alırsan o ana kadar yapılan işleme hukuka uygun kalır. Yüklemelerin ihlal açısından kontrolü ve seninkilerle birlikte işlenen diğer üyelerin içerikleri için dayanak, güvenli bir hizmete ve çalışan yapay zeka özelliklerine yönelik meşru menfaattir (GDPR md. 6/1-f)."
           ]
         },
         {
@@ -132,8 +139,8 @@
         {
           "title": "Veri tabanı yedekleri",
           "paragraphs": [
-            "Her gün hesap verilerini ve grup içeriğini kapsayan bir yedek alınır. Cloudinary’deki görsel ve dosyalar buna dahil değildir. Yedek sunucudan çıkmadan önce şifrelenir.",
-            "Yedekler Backblaze, Inc. (ABD) tarafından AB’deki bir veri merkezinde (Amsterdam) tutulur. Backblaze verileri Olauda adına işler.",
+            "Her gün veri tabanlarının yedeği alınır. Yedekler hesap verilerini, grup içeriğini ve sitenin ziyaret istatistiklerini (“Ziyaret ölçümü” bölümüne bak) kapsar. Cloudinary’deki görsel ve dosyalar buna dahil değildir. Her yedek sunucudan çıkmadan önce şifrelenir.",
+            "Yedekler Backblaze, Inc. (ABD) tarafından AB’deki bir veri merkezinde (Amsterdam) tutulur. Backblaze verileri Olauda adına işler ve AB-ABD Veri Gizliliği Çerçevesi kapsamında sertifikalıdır (GDPR md. 45).",
             "Her yedek 28 gün saklanır ve önceki sürüm olarak 28 gün daha tutulduktan sonra kalıcı olarak silinir. Hesabını silmen gibi durumlarda hizmetten kaldırılan veriler yedeklerde sekiz haftaya kadar kalabilir.",
             "Hukuki dayanak kesintiden sonra hizmeti geri yükleyebilmeye yönelik meşru menfaattir (GDPR md. 6/1-f)."
           ]
@@ -141,7 +148,14 @@
         {
           "title": "E-posta gönderimi",
           "paragraphs": [
-            "E-postalar Resend, Inc. (ABD) aracılığıyla gönderilir. Resend e-posta adresini ve ileti içeriğini alır, verileri Olauda adına işler ve AB-ABD Veri Gizliliği Çerçevesi kapsamında sertifikalıdır (GDPR md. 45)."
+            "E-postalar Resend, Inc. (ABD) aracılığıyla gönderilir. Resend e-posta adresini ve ileti içeriğini alır, verileri Olauda adına işler ve AB-ABD Veri Gizliliği Çerçevesi kapsamında sertifikalıdır (GDPR md. 45). Hukuki dayanak kullanım koşullarının ifası (GDPR md. 6/1-b), güvenlik bildirimlerinde ayrıca hesapların korunmasına yönelik meşru menfaattir (GDPR md. 6/1-f)."
+          ]
+        },
+        {
+          "title": "Olauda’ya gönderilen e-postalar",
+          "paragraphs": [
+            "E-posta gönderdiğinde sana yanıt verebilmek için e-posta adresin, iletin ve içinde paylaştıkların işlenir. contact{'@'}olauda.com adresine gelen e-postaları Cloudflare, Inc. (ABD) alır ve Olauda adına posta kutusuna iletir. Cloudflare AB-ABD Veri Gizliliği Çerçevesi kapsamında sertifikalıdır (GDPR md. 45).",
+            "E-postalar, talebin sonuçlanana ve başka soru beklenmeyene kadar saklanır. Hukuki dayanak, talebin hesabınla ilgiliyse kullanım koşullarının ifası (GDPR md. 6/1-b), değilse ona yanıt vermeye yönelik meşru menfaattir (GDPR md. 6/1-f)."
           ]
         },
         {
@@ -156,7 +170,7 @@
           "title": "Apple ile oturum açma",
           "paragraphs": [
             "Apple hesabınla kaydolmak veya oturum açmak istersen Apple’a (Apple Distribution International Ltd., Hollyhill Industrial Estate, Hollyhill, Cork, İrlanda) yönlendirilirsin. Apple hesap kimliğini, e-posta adresini ve doğrulama durumunu iletir. “E-postamı Gizle” seçeneğini seçersen yalnızca e-postaları sana ileten bir Apple adresi alınır. Adın veya başka bir veri istenmez.",
-            "Oturum açarken Apple’ın işlediği veriler kendi gizlilik politikasına tabidir. Veriler ABD’deki Apple Inc. şirketine aktarılabilir.",
+            "Oturum açarken Apple’ın işlediği veriler kendi gizlilik politikasına tabidir. Veriler ABD’deki Apple Inc. şirketine aktarılabilir. Apple aktarımlarını Avrupa Komisyonunun standart sözleşme maddelerine dayandırır (GDPR md. 46/2-c).",
             "Apple ile oturum açmak isteğe bağlıdır. E-posta adresi ve şifreyle de kaydolabilirsin. Hukuki dayanak GDPR md. 6/1-b’dir."
           ]
         },
@@ -165,7 +179,8 @@
           "paragraphs": ["Hesabını ve hizmeti korumak için aşağıdaki veriler saklanır."],
           "items": [
             "Her oturum için IP adresi, tarayıcı tanımlayıcısı ve zaman damgaları kaydedilir. Bu sayede hesap ayarlarında oturum açtığın cihazlar ve yaklaşık konumları gösterilir. Konum kendi sunucusundaki veri tabanıyla belirlenir. Olauda bu amaçla IP adresini paylaşmaz.",
-            "IP adresi ve tarayıcı tanımlayıcısını içeren güvenlik günlüğünde oturum açma, başarısız giriş denemeleri ve çıkışlar, şifre, geçiş anahtarı, iki faktörlü doğrulama, Google ve Apple bağlantısı değişiklikleri, hesabı dışa aktarma ve silme, grup oluşturma ve silme, davetler, üyelik, rol ve grup izinlerindeki değişiklikler, yapay zeka asistanı bağlama ve bağlantısını kesme ile tüm yönetici işlemleri yer alır."
+            "IP adresi ve tarayıcı tanımlayıcısını içeren güvenlik günlüğünde oturum açma, başarısız giriş denemeleri ve çıkışlar, şifre, geçiş anahtarı, iki faktörlü doğrulama, Google ve Apple bağlantısı değişiklikleri, hesabı dışa aktarma ve silme, grup oluşturma ve silme, davetler, üyelik, rol ve grup izinlerindeki değişiklikler, yapay zeka asistanı bağlama ve bağlantısını kesme ile tüm yönetici işlemleri yer alır.",
+            "Güvenlik günlüğü kayıtları bir geçiş anahtarının, yapay zeka asistanının veya grubun adı gibi adlar da içerebilir. Olauda bir hesabı silerse ilgili kayıt hesabın e-posta adresini içerir."
           ],
           "outro": [
             "Bu kayıtlar kötüye kullanımı ve izinsiz erişimi tespit edip önlemeyi sağlar. Hukuki dayanak hizmet güvenliğine yönelik meşru menfaattir (GDPR md. 6/1-f).",
@@ -175,23 +190,24 @@
         {
           "title": "Etkinlik günlüğü",
           "paragraphs": [
-            "Uygulamayı açma (tarayıcı tanımlayıcısıyla), görev ve not oluşturma veya düzenleme, görevleri işaretleme ve ayar değişiklikleri gibi hesap işlemleri kaydedilir. Yalnızca işlem türü, zamanı ve ilgili kayıtların kimlikleri saklanır. İçerik saklanmaz.",
-            "Yalnızca işletmeciler bu günlüğü inceleyebilir. Amaç aksaklıkları ve kötüye kullanımı araştırmak ve hizmeti kaç kişinin kullandığını öğrenmektir. Hukuki dayanak meşru menfaattir (GDPR md. 6/1-f)."
+            "Uygulamayı açma, görev ve not oluşturma veya düzenleme, görevleri işaretleme ve ayar değişiklikleri gibi hesap işlemleri kaydedilir. İşlem türü, zamanı ve ilgili kayıtların kimlikleri saklanır. Uygulamayı açtığında tarayıcı tanımlayıcısı, cihaz türü, tarayıcı ve platform (web, iOS veya Android) da kaydedilir. Ayarları değiştirdiğinde neyi değiştirdiğin, bir grubu veya kursu yeniden adlandırdığında yeni adı saklanır. Görevlerin, notların ve duyuruların içeriği bu günlüğe yazılmaz.",
+            "Yalnızca işletmeciler bu günlüğü inceleyebilir. Amaç aksaklıkları ve kötüye kullanımı araştırmak ve hizmeti kaç kişinin hangi cihazlarda kullandığını öğrenmektir. Hukuki dayanak meşru menfaattir (GDPR md. 6/1-f)."
           ]
         },
         {
           "title": "Şikâyetler",
           "paragraphs": [
-            "Bir görevi veya notu bildirdiğinde inceleme ve gerekirse iletişim için içerik, gerekçen, senin ve içeriği oluşturan kişinin e-posta adresleri saklanır. Otomatik kontrol bir yüklemeyi bildirirse (“Yapay zeka özellikleri” bölümüne bak) içerik ve yükleyen kişinin e-posta adresi saklanır. Hukuki dayanak güvenli bir hizmet sunmaya yönelik meşru menfaattir (GDPR md. 6/1-f)."
+            "Bir görevi veya notu bildirdiğinde inceleme ve gerekirse iletişim için içerik, belirttiğin kategori ve gerekçe, senin ve içeriği oluşturan kişinin e-posta adresleri saklanır. Otomatik kontrol bir yüklemeyi bildirirse (“Yapay zeka özellikleri” bölümüne bak) içerik, kontrolün hesapladığı ihlal olasılığı ve yükleyen kişinin e-posta adresi saklanır. Verilen karar ve zamanı da kaydedilir. Hukuki dayanak güvenli bir hizmet sunmaya yönelik meşru menfaattir (GDPR md. 6/1-f)."
           ]
         },
         {
           "title": "Ziyaret ölçümü",
           "paragraphs": [
-            "Hangi sayfaların kullanıldığını anlamak için Olauda site ziyaretlerini Almanya’da Hetzner’deki kendi sunucularında çalıştırdığı açık kaynaklı Umami ile sayar. Veriler başka kimseye aktarılmaz. Uygulamada bu ölçüm yapılmaz.",
-            "Umami ziyaret edilen sayfayı ve başlığını, yönlendiren sayfayı, tarayıcıyı, işletim sistemini, cihaz türünü, ekran boyutunu, dili, ülkeyi, bölgeyi ve şehri kaydeder.",
-            "Umami çerez kullanmaz veya seni başka sitelerde izlemez. IP adresin saklanmaz. Yalnızca yaklaşık konumu belirlemek ve aynı ziyarete ait sayfaları gruplamak için kullanılır. Sadece toplu istatistikler görünür.",
-            "Hukuki dayanak hizmeti iyileştirmeye yönelik meşru menfaattir (GDPR md. 6/1-f). İstediğin zaman itiraz edebilirsin."
+            "Hangi sayfaların kullanıldığını anlamak için Olauda site ziyaretlerini Almanya’da Hetzner’deki kendi sunucularında çalıştırdığı açık kaynaklı Umami ile sayar. Şifreli yedekler dışında (“Veri tabanı yedekleri” bölümüne bak) veriler başka kimseye aktarılmaz.",
+            "Umami ziyaret edilen sayfayı, başlığını ve adresindeki parametreleri, yönlendiren sayfayı, tarayıcıyı, işletim sistemini, cihaz türünü, ekran boyutunu, dili, ülkeyi, bölgeyi ve şehri kaydeder.",
+            "Umami çerez kullanmaz, seni başka sitelerde izlemez ve IP adresini saklamaz. IP adresinden yaklaşık konumu belirler ve tarayıcı tanımlayıcısıyla birlikte her ay değişen bir kimlik hesaplar. Bu kimlikle aynı tarayıcının bir ay içindeki birden fazla ziyaretini tanır. İstatistikler kim olduğunu göstermez.",
+            "İstatistikler, site kullanımının gelişimini karşılaştırmak için gerekli oldukları sürece, sabit bir silme tarihi olmadan saklanır.",
+            "Hukuki dayanak hizmeti iyileştirmeye yönelik meşru menfaattir (GDPR md. 6/1-f). İstediğin zaman itiraz edebilirsin. Tarayıcının olauda.com için yerel depolama alanında umami.disabled kaydının değerini 1 yaptığında Umami bu tarayıcının ziyaretlerini artık saymaz. Yardıma ihtiyacın olursa e-posta gönder."
           ]
         },
         {
@@ -201,8 +217,9 @@
           ],
           "items": [
             "Uygulama ve oturum açma için __Host-session (web oturumu, kullanırken yenilenen 7 gün), __Host-login (devam eden giriş, 30 dakika), __Host-auth_session (oturum açma sayfalarındaki oturum, 12 saat), __Host-mfa_pending (ikinci faktör, 5 dakika), __Host-oauth_state ve __Host-oauth_pending (Google veya Apple ile giriş, 10 ve 15 dakika) ve __Host-account_action (güvenlik ayarı değişikliği, 30 dakika) kullanılır.",
-            "Tarayıcı dil, renk teması, oturumun son yenilenme zamanı ve oturum açana kadar açtığın davet bağlantısını (en fazla 24 saat) yerel olarak saklar.",
-            "iOS ve Android uygulamalarında oturum bilgilerin ve bildirimlere izin verdiysen onları şifreleyen anahtar, çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. Dil ve renk teması web uygulamasındaki gibi saklanır.",
+            "Tarayıcı dil, renk teması, oturumun son yenilenme zamanı, gizlediğin uyarılar ve oturum açana kadar açtığın davet bağlantısını (en fazla 24 saat) yerel olarak saklar.",
+            "Oturum açma sayfaları ve uygulama, oturum açtıktan veya bir güvenlik ayarını değiştirdikten sonra hangi sayfaya döneceğini sekmeyi kapatana kadar hatırlar.",
+            "iOS ve Android uygulamalarında oturum bilgilerin ve bildirimlere izin verdiysen onları şifreleyen anahtar, çıkış yapana kadar Anahtar Zinciri’nde veya Keystore’da tutulur. iPhone ve iPad’de hangi grupların cihaz aramasında yer aldığı da saklanır. Dil, renk teması ve gizlenen uyarılar web uygulamasındaki gibi saklanır.",
             "Sitede i18n_locale (dil, 1 yıl) kullanılır."
           ]
         },
@@ -217,10 +234,14 @@
             "Takvim aboneliğinin bağlantısı, sen onu yenileyene veya silene, gruptan ayrılana ya da hesabını silene kadar saklanır.",
             "Asistan sen bağlantıyı kesene veya 7 gün boyunca Olauda’yı kullanmayana kadar bağlı kalır. Kimsenin bağlamadığı asistanın kaydı bir gün sonra silinir.",
             "Etkinlik günlüğü 28, güvenlik günlüğü 90 gün sonra silinir. Hesaba yönelik saldırılar bazen haftalar sonra fark edilir.",
+            "Sunucu günlükleri en fazla 28 gün saklanır.",
             "Yedekler 28 gün güncel yedek ve 28 gün önceki sürüm olarak toplam sekiz hafta saklanır.",
             "Gruplardaki görev ve sınavlar tarihlerinden 90 gün sonra otomatik olarak silinir.",
             "Öğretmen değişiklikleri ve iptaller gibi program değişiklikleri ilgili günden 90 gün sonra otomatik olarak silinir.",
-            "Şikâyetler sonuçlandırılana kadar saklanır.",
+            "Ev ödevi sorularına verdiğin yanıtlar ders saatinden bir yıl sonra silinir.",
+            "Davet bağlantılarına ait bilgiler, bağlantı kullanıldıktan, iptal edildikten veya süresi dolduktan 28 gün sonra silinir.",
+            "Sessize alma ve yasaklama kayıtları, bunlar kaldırılana veya hesap ya da grup silinene kadar saklanır.",
+            "Şikâyetler, haklarında karar verildikten 90 gün sonra silinir.",
             "Diğer grup içerikleri sen, grup yöneticileri veya Olauda silene kadar ya da grup silinene kadar saklanır."
           ]
         },
@@ -229,7 +250,7 @@
           "paragraphs": [
             "Hesabını istediğin zaman hesap ayarlarından silebilirsin. Bir grubun sahibiysen önce grubu devretmen veya silmen gerekir.",
             "Hesap verilerin, oturumların, grup üyeliklerin, Google ve Apple bağlantıların ve etkinlik günlüğün hemen silinir. Yedeklerdeki kopyalar sekiz hafta sonra yedeklerin süresi dolduğunda silinir.",
-            "Oluşturduğun görevler, notlar ve duyurular grupta kalır ancak hesabınla bağlantıları kaldırılır. Güvenlik kayıtları 90 günlük süreleri dolunca, şikâyetler sonuçlandırılınca silinir."
+            "Oluşturduğun görevler, notlar ve duyurular grupta kalır ancak hesabınla bağlantıları kaldırılır. Güvenlik kayıtları 90 günlük süreleri dolunca, şikâyetler haklarında karar verildikten 90 gün sonra silinir."
           ]
         },
         {
@@ -241,13 +262,21 @@
             "Verilerini sildirme (md. 17).",
             "İşlemeyi kısıtlama (md. 18).",
             "Veri taşınabilirliği (md. 20).",
+            "Verdiğin rızayı ileriye dönük olarak istediğin zaman geri alma (md. 7/3).",
             "Meşru menfaate dayalı işlemeye itiraz etme (md. 21)."
           ],
           "outro": [
-            "Hesap ayarlarında “Hesap” bölümünden tüm hesap verilerinin bir kopyasını istediğin zaman ZIP olarak indirebilirsin. Dosya, makine tarafından okunabilen JSON biçimindeki verilerini ve GDPR md. 15 gereğince sunulması gereken bilgileri içerir.",
+            "Hesap ayarlarında “Hesap” bölümünden hesap verilerinin bir kopyasını istediğin zaman ZIP olarak indirebilirsin. Dosya, makine tarafından okunabilen JSON biçimindeki verilerini ve GDPR md. 15 gereğince sunulması gereken bilgileri içerir. Yalnızca şifrenin özeti gibi erişim sırları ve başka kişiler hakkındaki bilgiler yer almaz.",
             "Diğer konular için contact{'@'}olauda.com adresine yaz.",
             "Bir veri koruma denetim makamına şikâyette bulunma hakkın da vardır (GDPR md. 77). Yetkili makam Berlin Veri Koruma ve Bilgi Edinme Özgürlüğü Komiseri’dir (Berliner Beauftragte für Datenschutz und Informationsfreiheit), Alt-Moabit 59–61, 10555 Berlin, Almanya.",
-            "Yüklenen içeriğin otomatik kontrolü dışında (“Yapay zeka özellikleri” bölümüne bak) otomatik karar verme uygulanmaz ve profil oluşturulmaz."
+            "Yüklenen içeriğin otomatik kontrolü dışında (“Yapay zeka özellikleri” bölümüne bak) senin için hukuki sonuç doğuran veya seni benzer şekilde etkileyen otomatik kararlar verilmez (GDPR md. 22)."
+          ]
+        },
+        {
+          "title": "İtiraz hakkın",
+          "paragraphs": [
+            "Verilerinin meşru menfaate dayalı olarak işlenmesine, kendi özel durumundan kaynaklanan nedenlerle istediğin zaman itiraz etme hakkın vardır (GDPR md. 6/1-f ve md. 21). Bu durumda, menfaatlerine, haklarına ve özgürlüklerine ağır basan zorlayıcı meşru nedenler kanıtlanmadıkça veya işleme hukuki taleplerin ileri sürülmesi, kullanılması ya da savunulması için gerekli olmadıkça veriler artık işlenmez.",
+            "contact{'@'}olauda.com adresine bir e-posta yeterlidir. Ziyaretlerinin sayılmasını kendin nasıl kapatabileceğin “Ziyaret ölçümü” bölümünde açıklanır."
           ]
         },
         {
@@ -335,7 +364,7 @@
         "items": [
           "Oluşturduğun görevler, notlar ve duyurular hesabınla bağlantıları kaldırılarak grupta kalır. Görevler ve sınavlar tarihlerinden 90 gün sonra otomatik olarak silinir. Diğer içerikler yöneticiler silene veya grup silinene kadar kalır.",
           "Oturum açma ve hesap silme dahil güvenlik kayıtları 90 gün sonra silinir.",
-          "İçerik şikâyetleri sonuçlandırılana kadar saklanır.",
+          "İçerik şikâyetleri, haklarında karar verildikten 90 gün sonra silinir.",
           "Şifreli veri tabanı yedeklerindeki kopyalar en geç sekiz hafta içinde silinir."
         ]
       },
