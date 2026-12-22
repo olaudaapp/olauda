@@ -1,59 +1,69 @@
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { lessonMinutes } from './slotTimes';
-import { daysSinceMonday } from './weekday';
+import { addDays, DAYS_PER_WEEK } from './weekday';
 
-const MINUTES_PER_DAY = 24 * 60;
-
-interface TimedLesson {
-  lesson: Lesson;
-  /** Minutes since Monday midnight. */
-  start: number;
-  takesPlaceForMember: boolean;
+/** A week's lessons with its changes applied, holidays left out. */
+export interface LessonWeek {
+  week: number;
+  monday: Date;
+  lessons: readonly Lesson[];
 }
 
-function minutesIntoWeek(date: Date): number {
-  return (
-    daysSinceMonday(date) * MINUTES_PER_DAY +
-    date.getHours() * 60 +
-    date.getMinutes()
-  );
+export interface UpcomingLesson {
+  lesson: Lesson;
+  week: number;
+  /** Midnight of the day the lesson takes place on. */
+  date: Date;
+}
+
+interface TimedLesson extends UpcomingLesson {
+  start: Date;
+  takesPlaceForMember: boolean;
 }
 
 /** Earlier first; of parallel lessons, one of the member's own courses first. */
 function compareTimedLessons(a: TimedLesson, b: TimedLesson): number {
-  if (a.start !== b.start) return a.start - b.start;
-  return Number(b.takesPlaceForMember) - Number(a.takesPlaceForMember);
+  return (
+    a.start.getTime() - b.start.getTime() ||
+    Number(b.takesPlaceForMember) - Number(a.takesPlaceForMember)
+  );
 }
 
 /**
- * The next lesson to start after `now` that is not cancelled. Past the week's
- * last lesson, the schedule repeats, so the week's first lesson is next.
+ * The next lesson to start after `now` that is not cancelled. Null when none
+ * does within the next seven days: that far off, nobody needs it yet.
  */
 export function findUpcomingLesson(
-  lessons: readonly Lesson[],
+  weeks: readonly LessonWeek[],
   config: ScheduleConfig,
   takenCourseIds: ReadonlySet<string>,
   now: Date,
-): Lesson | null {
-  const timed = lessons
-    .filter((lesson) => !lesson.cancelled)
-    .map((lesson): TimedLesson => ({
-      lesson,
-      start:
-        (lesson.day - 1) * MINUTES_PER_DAY +
-        lessonMinutes(config, lesson).start,
-      takesPlaceForMember:
-        !!lesson.courseId && takenCourseIds.has(lesson.courseId),
-    }));
+): UpcomingLesson | null {
+  const tooFarOff = addDays(now, DAYS_PER_WEEK);
+  tooFarOff.setHours(0, 0, 0, 0);
 
-  const nowInWeek = minutesIntoWeek(now);
-  const laterThisWeek = timed.filter(({ start }) => start > nowInWeek);
-  const candidates = laterThisWeek.length ? laterThisWeek : timed;
+  const [next] = weeks
+    .flatMap(({ week, monday, lessons }) =>
+      lessons
+        .filter((lesson) => !lesson.cancelled)
+        .map((lesson): TimedLesson => {
+          const date = addDays(monday, lesson.day - 1);
+          const start = new Date(date);
+          start.setMinutes(lessonMinutes(config, lesson).start);
+          return {
+            lesson,
+            week,
+            date,
+            start,
+            takesPlaceForMember:
+              !!lesson.courseId && takenCourseIds.has(lesson.courseId),
+          };
+        }),
+    )
+    .filter(({ start, date }) => start > now && date < tooFarOff)
+    .sort(compareTimedLessons);
 
-  const next = candidates.reduce<TimedLesson | null>(
-    (best, candidate) =>
-      !best || compareTimedLessons(candidate, best) < 0 ? candidate : best,
-    null,
-  );
-  return next?.lesson ?? null;
+  return next
+    ? { lesson: next.lesson, week: next.week, date: next.date }
+    : null;
 }

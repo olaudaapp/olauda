@@ -20,7 +20,7 @@ withDefaults(
 <template>
   <span
     data-day-circle
-    class="relative isolate flex size-10 items-center justify-center rounded-full text-lg tabular-nums transition-[scale] duration-150 ease-out group-active:scale-90 group-focus-visible:ring-2 group-has-focus-visible:ring-2 group-focus-visible:ring-focus group-has-focus-visible:ring-focus motion-reduce:transition-none"
+    class="relative isolate flex size-10 items-center justify-center rounded-full text-lg tabular-nums transition-[scale] duration-150 ease-out group-active:scale-90 group-focus-visible:focus-outline group-has-focus-visible:focus-outline motion-reduce:transition-none"
   >
     <!-- Grows in on a settling curve but shrinks away quickly, so a tap answers at once without the outgoing circle lingering. -->
     <span

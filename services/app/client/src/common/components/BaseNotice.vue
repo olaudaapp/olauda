@@ -42,7 +42,7 @@ const { t } = useI18n();
           <button
             v-if="dismissible"
             type="button"
-            class="relative shrink-0 rounded-full cursor-pointer text-on-ghost-muted hover:text-on-ghost transition-hover outline-none focus-visible:ring-2 focus-visible:ring-focus touch-target after:min-w-12 after:min-h-12"
+            class="relative shrink-0 rounded-full cursor-pointer text-on-ghost-muted hover:text-on-ghost transition-hover touch-target after:min-w-12 after:min-h-12"
             :aria-label="t('common.actions.hide_notice')"
             :title="t('common.actions.hide_notice')"
             @click="emit('dismiss')"

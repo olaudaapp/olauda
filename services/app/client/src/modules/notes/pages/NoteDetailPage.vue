@@ -232,7 +232,7 @@ onMounted(() => {
           <RouterLink
             v-if="shelf"
             :to="noteShelfRoute(groupId, shelf.key)"
-            class="self-start rounded-md text-on-ghost-muted outline-none hover:text-on-ghost focus-visible:shadow-focus-ring"
+            class="self-start rounded-md text-on-ghost-muted hover:text-on-ghost"
           >
             {{
               [shelfTitle(shelf), shelfSubtitle(shelf)]

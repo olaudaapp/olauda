@@ -40,7 +40,7 @@ defineExpose({
     ref="buttonEl"
     type="button"
     :disabled="disabled"
-    class="flex justify-between items-center w-full text-left border-0 py-2 gap-4 cursor-pointer transition-hover user-select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent! press:scale-98"
+    class="flex justify-between items-center w-full text-left border-0 py-2 gap-4 cursor-pointer transition-hover user-select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent! press:scale-98 focus-visible:-outline-offset-2"
     :class="[
       danger
         ? 'text-danger hover:bg-danger-hover active:bg-danger-hover'

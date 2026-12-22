@@ -106,6 +106,8 @@ const periodLabel = (lesson: Lesson) => {
       {{ time }}
     </span>
 
+    <!-- The cell clips what reaches past a card, so the card draws its focus
+         outline inside. -->
     <ScheduleLessonItem
       v-for="(lesson, index) in group"
       :key="index"

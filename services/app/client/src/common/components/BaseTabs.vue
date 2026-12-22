@@ -1084,7 +1084,7 @@ onBeforeUnmount(() => {
     <BaseGlass v-if="isTabBar && surface" />
     <div
       ref="barRef"
-      class="relative isolate flex max-w-full overflow-x-auto overflow-y-hidden rounded-full border scrollbar-hide select-none [-webkit-touch-callout:none] has-focus-visible:ring-2 has-focus-visible:ring-focus"
+      class="relative isolate flex max-w-full overflow-x-auto overflow-y-hidden rounded-full border scrollbar-hide select-none [-webkit-touch-callout:none] has-focus-visible:focus-outline"
       :class="[
         isTabBar
           ? 'border-transparent p-1 sm:h-10'

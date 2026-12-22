@@ -31,7 +31,7 @@ const groupTypeOptions = computed(() =>
       <label
         v-for="option in groupTypeOptions"
         :key="option.value"
-        class="relative flex flex-col gap-0.5 rounded-2xl border bg-surface p-4 pr-10 select-none transition-[border-color,background-color,box-shadow,opacity] duration-200 ease-out has-[:focus-visible]:shadow-focus-ring"
+        class="relative flex flex-col gap-0.5 rounded-2xl border bg-surface p-4 pr-10 select-none transition-[border-color,background-color,box-shadow,opacity] duration-200 ease-out has-focus-visible:focus-outline"
         :class="[
           groupType === option.value
             ? 'checkbox-checked border-action ring-1 ring-action'

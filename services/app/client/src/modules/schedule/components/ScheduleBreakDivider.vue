@@ -72,8 +72,7 @@ const rightLineClass = computed(() => {
     class="group/divider flex min-w-0 items-center gap-2 text-xs whitespace-nowrap tabular-nums transition-colors duration-300"
     :class="[
       textClass,
-      (to || isToggleButton) &&
-        'rounded-md py-1 -my-1 outline-none focus-visible:shadow-focus-ring cursor-pointer',
+      (to || isToggleButton) && 'rounded-md py-1 -my-1 cursor-pointer',
     ]"
     :style="{ gridColumn, gridRow }"
     @click="isToggleButton && emit('toggle')"

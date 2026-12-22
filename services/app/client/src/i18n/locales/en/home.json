@@ -2,8 +2,7 @@
   "title": "Home",
   "description": "Today at a glance",
   "schedule": {
-    "next_lesson": "Next Lesson",
-    "no_more_lessons": "No more lessons this week."
+    "next_lesson": "Next Lesson"
   },
   "tasks": {
     "empty": {

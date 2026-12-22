@@ -46,7 +46,7 @@ const { t } = useI18n();
       v-if="row.gridRow === nowLabel?.gridRow && nowLabel.toggleable"
       type="button"
       :aria-label="t('schedule.actions.toggle_time_display')"
-      class="rounded-full px-0.5 min-w-11 text-center text-xs tabular-nums ring-2 transition-colors duration-300 cursor-pointer outline-none focus-visible:shadow-focus-ring touch-target after:min-w-11 after:min-h-11"
+      class="rounded-full px-0.5 min-w-11 text-center text-xs tabular-nums ring-2 transition-colors duration-300 cursor-pointer touch-target after:min-w-11 after:min-h-11"
       :class="
         nowLabel.text !== null
           ? 'bg-accent ring-accent text-on-accent font-semibold'

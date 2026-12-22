@@ -2,8 +2,7 @@
   "title": "Start",
   "description": "Der Tag auf einen Blick",
   "schedule": {
-    "next_lesson": "Nächste Stunde",
-    "no_more_lessons": "Diese Woche keine weiteren Stunden."
+    "next_lesson": "Nächste Stunde"
   },
   "tasks": {
     "empty": {

@@ -85,7 +85,7 @@ const scheduleRoute = computed(() => {
           <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
           <RouterLink
             :to="scheduleLessonRoute(groupId, dateOf(change), change.id)"
-            class="flex max-sm:flex-col sm:items-center sm:justify-between sm:gap-3 rounded-none md:rounded-xl px-4 py-3 text-on-ghost outline-none transition-[background-color,scale] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring press:scale-99"
+            class="flex max-sm:flex-col sm:items-center sm:justify-between sm:gap-3 rounded-none md:rounded-xl px-4 py-3 text-on-ghost transition-[background-color,scale] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover press:scale-99"
           >
             <span class="min-w-0 text-base text-on-ghost font-medium">
               {{ periodLabel(change) }}

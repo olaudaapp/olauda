@@ -119,7 +119,6 @@ onClickOutside(
     <BaseButton
       ref="wrapperRef"
       :disabled="disabled"
-      class="outline-none"
       :class="[
         form
           ? 'transition-focus ' +
@@ -149,7 +148,10 @@ onClickOutside(
         :option="selectedOption"
         :size="20"
       />
-      <span class="truncate">
+      <span
+        class="truncate"
+        :class="{ 'text-on-ghost-subtle': !selectedOption }"
+      >
         {{ selectedOption?.label || t('common.select.placeholder') }}
         <span v-if="selectedOption?.hint" class="text-on-ghost-muted">{{
           selectedOption.hint

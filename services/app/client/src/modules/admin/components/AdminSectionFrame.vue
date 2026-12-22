@@ -58,7 +58,7 @@ const countClass = (section: AdminSection) =>
             <RouterLink
               :to="{ name: section.name }"
               :aria-current="isCurrent(section) ? 'page' : undefined"
-              class="flex h-9 items-center gap-3 rounded-full px-3 text-sm text-on-ghost-muted outline-none transition-hover hover:bg-ghost-hover hover:text-on-ghost focus-visible:ring-2 focus-visible:ring-focus aria-[current=page]:bg-ghost-hover aria-[current=page]:font-medium aria-[current=page]:text-on-ghost"
+              class="flex h-9 items-center gap-3 rounded-full px-3 text-sm text-on-ghost-muted transition-hover hover:bg-ghost-hover hover:text-on-ghost aria-[current=page]:bg-ghost-hover aria-[current=page]:font-medium aria-[current=page]:text-on-ghost"
             >
               <component
                 :is="section.icon"

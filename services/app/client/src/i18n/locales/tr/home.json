@@ -2,8 +2,7 @@
   "title": "Ana sayfa",
   "description": "Bugüne bir bakış",
   "schedule": {
-    "next_lesson": "Sonraki ders saati",
-    "no_more_lessons": "Bu hafta başka ders saati yok."
+    "next_lesson": "Sonraki ders saati"
   },
   "tasks": {
     "empty": {

@@ -172,7 +172,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
 
     <div
       ref="card"
-      class="item-card group/task relative bg-canvas border-ghost-border p-1 cursor-default touch-pan-y outline-2 transition-[outline-color,background-color,scale] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:has-[.item-card-link:hover]:bg-ghost-hover has-[.item-card-link:active]:bg-ghost-hover has-[.item-card-link:focus-visible]:shadow-focus-ring press:has-[.item-card-link:active]:scale-99"
+      class="item-card group/task relative bg-canvas border-ghost-border p-1 cursor-default touch-pan-y outline-2 transition-[outline-color,background-color,scale] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:has-[.item-card-link:hover]:bg-ghost-hover has-[.item-card-link:active]:bg-ghost-hover has-[.item-card-link:focus-visible]:focus-outline press:has-[.item-card-link:active]:scale-99"
       :class="[
         { 'bg-ghost-hover!': selected },
         isDragOver ? 'outline-accent' : 'outline-transparent',

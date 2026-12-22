@@ -2,8 +2,7 @@
   "title": "Inicio",
   "description": "El día de un vistazo",
   "schedule": {
-    "next_lesson": "Siguiente clase",
-    "no_more_lessons": "No hay más clases esta semana."
+    "next_lesson": "Siguiente clase"
   },
   "tasks": {
     "empty": {

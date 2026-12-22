@@ -25,7 +25,7 @@ const day = computed(() => formatDay(lessonDay(props), 'long'));
     class="flex w-fit max-w-full items-center gap-1 text-on-ghost"
     :class="
       lessonId &&
-      'relative touch-target after:min-h-11 rounded-sm outline-none hover:underline focus-visible:shadow-focus-ring'
+      'relative touch-target after:min-h-11 rounded-sm hover:underline'
     "
   >
     <i18n-t

@@ -2,8 +2,7 @@
   "title": "Accueil",
   "description": "La journée en un coup d’œil",
   "schedule": {
-    "next_lesson": "Prochaine heure de cours",
-    "no_more_lessons": "Plus aucune heure de cours cette semaine."
+    "next_lesson": "Prochaine heure de cours"
   },
   "tasks": {
     "empty": {

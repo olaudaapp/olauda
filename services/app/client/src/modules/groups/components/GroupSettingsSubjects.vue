@@ -377,23 +377,6 @@ async function handleDeleteCourse(courseId: string) {
   <div class="flex flex-1 flex-col">
     <!-- List View -->
     <div v-if="!subTabId" class="flex flex-1 flex-col">
-      <BasePageHeader>
-        <template #action>
-          <BaseTooltip
-            v-if="canEditSubjects"
-            :content="t('common.actions.add')"
-            placement="bottom"
-          >
-            <BaseButton
-              variant="action"
-              :icon="Plus"
-              :icon-classes="PLUS_ICON_CLASSES.md"
-              @click="openCreateModal"
-            />
-          </BaseTooltip>
-        </template>
-      </BasePageHeader>
-
       <div class="flex max-w-200 flex-col mx-auto mb-4 max-md:-mx-6 md:w-full">
         <BaseList
           :checked="daltonInput"
@@ -421,17 +404,35 @@ async function handleDeleteCourse(courseId: string) {
         v-else-if="subjects.length === 0"
         class="flex-1"
         :icon="Library"
+        :primary-action="canEditSubjects ? openCreateModal : undefined"
       >
         {{ t('courses.subject_list.empty') }}
+        <template #primary-action-label>
+          {{ t('courses.subject.new') }}
+        </template>
       </BaseEmptyState>
 
       <template v-else>
-        <div class="w-full max-w-200 mx-auto mb-4">
+        <div class="flex items-center gap-2 w-full max-w-200 mx-auto mb-4">
           <BaseSearchInput
             id="group-subject-search"
             v-model="searchQuery"
+            class="min-w-0 flex-1"
             :placeholder="t('courses.subject_list.search')"
           />
+          <BaseTooltip
+            v-if="canEditSubjects"
+            :content="t('courses.subject.new')"
+            placement="bottom"
+          >
+            <BaseButton
+              variant="action"
+              :icon="Plus"
+              :icon-classes="PLUS_ICON_CLASSES.md"
+              :aria-label="t('courses.subject.new')"
+              @click="openCreateModal"
+            />
+          </BaseTooltip>
         </div>
 
         <BaseEmptyState

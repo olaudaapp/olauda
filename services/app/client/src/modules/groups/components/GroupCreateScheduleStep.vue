@@ -127,7 +127,7 @@ async function onDrop(event: DragEvent) {
     <button
       type="button"
       :disabled="busy"
-      class="group relative flex flex-col gap-3 w-full rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow,transform] duration-200 ease-out outline-none focus-visible:shadow-focus-ring"
+      class="group relative flex flex-col gap-3 w-full rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow,transform] duration-200 ease-out"
       :class="[
         dragActive
           ? 'border-action bg-action/12 ring-1 ring-action'
@@ -197,7 +197,7 @@ async function onDrop(event: DragEvent) {
     <button
       type="button"
       :disabled="busy"
-      class="group flex items-center justify-between gap-3 w-full rounded-2xl border border-ghost-border bg-surface p-4 text-left transition-[border-color,background-color] duration-200 ease-out hover:bg-surface-highlight outline-none focus-visible:shadow-focus-ring disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+      class="group flex items-center justify-between gap-3 w-full rounded-2xl border border-ghost-border bg-surface p-4 text-left transition-[border-color,background-color] duration-200 ease-out hover:bg-surface-highlight disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
       @click="emit('openEditor')"
     >
       <div class="flex items-center gap-3 min-w-0">

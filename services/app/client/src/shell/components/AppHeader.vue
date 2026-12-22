@@ -252,7 +252,7 @@ defineExpose({ groupButton: groupButtonRef });
             class="shrink-0"
           />
 
-          <span class="logo-text leading-8 truncate min-w-0">
+          <span class="logo-text font-display leading-8 truncate min-w-0">
             {{ title ?? groupName }}
             <span v-if="title" class="sr-only">{{ groupName }}</span>
           </span>
@@ -405,6 +405,13 @@ defineExpose({ groupButton: groupButtonRef });
   font-size: var(--text-2xl);
   font-weight: 700;
   transition: opacity 0.2s ease;
+}
+
+/* Tracked like the h2 it matches in size; SF Pro tracks itself. */
+@supports not (font: -apple-system-body) {
+  .logo-text {
+    letter-spacing: -0.02em;
+  }
 }
 
 @media (max-width: 384px) {

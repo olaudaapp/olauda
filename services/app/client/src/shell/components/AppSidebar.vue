@@ -61,7 +61,7 @@ function toggleExpanded() {
     :data-expanded="isExpanded || undefined"
   >
     <div
-      class="flex flex-col gap-4 flex-1 min-h-0 -mx-2.5 px-2.5 overflow-y-auto overflow-x-hidden scrollbar-hide"
+      class="flex flex-col gap-4 flex-1 min-h-0 -mx-2.5 px-2.5 -my-1 py-1 overflow-y-auto overflow-x-hidden scrollbar-hide"
     >
       <AppSidebarButton
         :label="

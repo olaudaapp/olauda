@@ -327,6 +327,13 @@
     --color-shadow-heavy: oklch(0 0 0 / 40%);
   }
 
+  /* Text fields opt out: they mark focus with their border, however it came. */
+  :focus-visible {
+    @apply focus-outline;
+    /* Scrolled into view by Tab, the outline comes along whole. */
+    scroll-margin: --spacing(1);
+  }
+
   ::-webkit-scrollbar {
     width: 6px;
   }
@@ -586,14 +593,12 @@ button {
     scale: 1;
     transition:
       border-color 240ms ease-out,
-      box-shadow var(--duration-focus) var(--ease-focus),
       scale 480ms var(--ease-checkbox-spring);
   }
   .checkbox-pressed .checkbox-box {
     scale: 0.84;
     transition:
       border-color 240ms ease-out,
-      box-shadow var(--duration-focus) var(--ease-focus),
       scale 100ms cubic-bezier(0.2, 0, 0, 1);
   }
 
@@ -875,6 +880,14 @@ button {
   transform: scale(1.1);
   filter: blur(12px);
   -webkit-filter: blur(12px);
+}
+
+/* The one keyboard focus mark. Focusable elements get it by themselves; what
+   stands in for a visually hidden or stretched control applies it through a
+   variant such as `peer-focus-visible:`. */
+@utility focus-outline {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 @utility touch-target {

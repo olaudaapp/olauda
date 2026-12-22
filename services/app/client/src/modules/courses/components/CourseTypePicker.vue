@@ -46,7 +46,7 @@ function select(type: CourseType) {
         <label
           v-for="type in SELECTABLE_COURSE_TYPES"
           :key="type"
-          class="relative flex h-9 items-center justify-center rounded-full text-sm font-medium select-none transition-hover touch-target after:min-h-12 after:min-w-12 has-focus-visible:ring-2 has-focus-visible:ring-focus"
+          class="relative flex h-9 items-center justify-center rounded-full text-sm font-medium select-none transition-hover touch-target after:min-h-12 after:min-w-12 has-focus-visible:focus-outline"
           :class="[
             courseType === type
               ? ['bg-action text-on-action', !disabled && 'cursor-default']

@@ -108,7 +108,7 @@ async function deleteAvatar() {
         <button
           v-if="canEditSettings"
           type="button"
-          class="group relative block rounded-full cursor-pointer outline-none transition-focus focus-visible:shadow-focus-ring disabled:cursor-not-allowed"
+          class="group relative block rounded-full cursor-pointer disabled:cursor-not-allowed"
           :aria-label="t('groups.actions.change_picture')"
           aria-haspopup="menu"
           :aria-expanded="isMenuOpen"

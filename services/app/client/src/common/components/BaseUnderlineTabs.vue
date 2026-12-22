@@ -95,7 +95,7 @@ useResizeObserver(listRef, () => updateIndicator(false));
   <nav :aria-label="label" class="border-b border-ghost-border">
     <ul
       ref="list"
-      class="relative -mb-px flex gap-6 overflow-x-auto scrollbar-hide"
+      class="relative -mx-1 -mb-px flex gap-6 overflow-x-auto px-1 scrollbar-hide"
     >
       <li v-for="item in items" :key="item.id" class="flex shrink-0">
         <RouterLink
@@ -111,10 +111,9 @@ useResizeObserver(listRef, () => updateIndicator(false));
             :stroke-width="1.8"
             aria-hidden="true"
           />
-          <span
-            class="rounded-md group-focus-visible:ring-2 group-focus-visible:ring-focus"
-            >{{ item.label }}</span
-          >
+          <span class="rounded-md group-focus-visible:focus-outline">{{
+            item.label
+          }}</span>
         </RouterLink>
       </li>
       <li

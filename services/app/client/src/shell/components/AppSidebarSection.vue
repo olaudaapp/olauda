@@ -37,7 +37,7 @@ watch(hasActivePage, (active) => {
         type="button"
         :aria-expanded="open"
         :aria-controls="listId"
-        class="group/header relative flex min-h-9 min-w-10 w-full items-center rounded-full px-2.5 py-2 text-on-ghost bg-transparent transition-hover cursor-pointer outline-none touch-target after:min-w-[calc(100%+24px)] press:scale-98"
+        class="group/header relative flex min-h-9 min-w-10 w-full items-center rounded-full px-2.5 py-2 text-on-ghost bg-transparent transition-hover cursor-pointer touch-target after:min-w-[calc(100%+24px)] press:scale-98"
         @click="open = !open"
       >
         <span

@@ -30,7 +30,7 @@ const { t } = useI18n();
       v-if="isNow"
       type="button"
       :aria-label="t('schedule.actions.toggle_time_display')"
-      class="rounded-md px-1.5 py-0.5 text-xs tabular-nums text-accent font-medium transition-colors duration-300 cursor-pointer outline-none focus-visible:shadow-focus-ring touch-target after:min-w-11 after:min-h-11"
+      class="rounded-md px-1.5 py-0.5 text-xs tabular-nums text-accent font-medium transition-colors duration-300 cursor-pointer touch-target after:min-w-11 after:min-h-11"
       @click="emit('toggle-time')"
     >
       {{ detail }}

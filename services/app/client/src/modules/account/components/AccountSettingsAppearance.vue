@@ -37,7 +37,7 @@ function selectTheme(theme: ThemeMode) {
         <label
           v-for="option in themeOptions"
           :key="option.value"
-          class="group flex flex-1 flex-col items-center gap-2.5 mx-1.5 max-w-30 md:max-w-42 cursor-pointer"
+          class="group flex flex-1 flex-col items-center gap-2.5 mx-1.5 max-w-30 md:max-w-42 cursor-pointer rounded-xl has-focus-visible:focus-outline has-focus-visible:outline-offset-8"
         >
           <input
             type="radio"
@@ -49,7 +49,7 @@ function selectTheme(theme: ThemeMode) {
           />
           <AccountThemePreview
             :theme="option.value"
-            class="w-full outline-2 outline-offset-2 outline-transparent transition-[outline-color,box-shadow] duration-(--duration-focus) ease-(--ease-focus) group-hover:outline-ghost-border peer-checked:outline-accent peer-focus-visible:shadow-focus-ring"
+            class="w-full outline-2 outline-offset-2 outline-transparent transition-[outline-color] duration-(--duration-focus) ease-(--ease-focus) group-hover:outline-ghost-border peer-checked:outline-accent"
           />
           <span
             class="text-sm font-medium text-on-ghost-muted transition-colors duration-(--duration-focus) ease-(--ease-focus) peer-checked:text-on-ghost"

@@ -232,7 +232,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
       ref="triggerRef"
       :disabled="disabled"
       variant="input"
-      class="outline-none transition-focus"
+      class="transition-focus"
       :class="isOpen ? 'border-focus! shadow-focus-ring!' : ''"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
@@ -347,7 +347,7 @@ const onGridKeydown = (e: KeyboardEvent) => {
                       @click="select(d.key)"
                     >
                       <span
-                        class="grid size-10 place-items-center rounded-full text-sm tabular-nums transition-hover group-focus-visible:ring-2 group-focus-visible:ring-focus"
+                        class="grid size-10 place-items-center rounded-full text-sm tabular-nums transition-hover group-focus-visible:focus-outline"
                         :class="
                           d.key === model
                             ? [

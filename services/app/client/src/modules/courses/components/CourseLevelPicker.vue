@@ -128,7 +128,7 @@ function sectionTitle(category: SubjectCategory) {
               <button
                 v-if="cell"
                 type="button"
-                class="relative flex h-9 items-center justify-center rounded-full text-sm font-medium outline-none transition-hover touch-target after:min-h-12 after:min-w-12 focus-visible:ring-2 focus-visible:ring-focus"
+                class="relative flex h-9 items-center justify-center rounded-full text-sm font-medium transition-hover touch-target after:min-h-12 after:min-w-12"
                 :class="[
                   cell.kind === 'toggle' && 'col-span-2',
                   levels[subject.id] === cell.level

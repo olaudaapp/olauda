@@ -587,8 +587,6 @@ export function useSchedule(
     scheduleConfig,
     scheduleOfWeek,
     effectiveLessons: computed(() => schoolWeekSchedule.value.effectiveLessons),
-    groupedLessons: computed(() => schoolWeekSchedule.value.groupedLessons),
-    dayLayouts: computed(() => schoolWeekSchedule.value.dayLayouts),
     schoolWeekSubstitutionsFailed: computed(() =>
       substitutionsFailedFor(schoolWeek.value),
     ),
