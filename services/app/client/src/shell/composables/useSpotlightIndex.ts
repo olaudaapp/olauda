@@ -68,9 +68,9 @@ export function useSpotlightIndex(): void {
   const account = useUserStore();
   const { isAuthReady, isLoggedIn } = useSession();
   const { userGroups, timeZoneOf } = useGroups();
-  const plugin = import('@/shell/utils/nativeSpotlight').then(
-    (module) => module.spotlight,
-  );
+  // The module, not the plugin in it: a promise resolved with the plugin would
+  // take it for a promise, as Capacitor answers any property with a method.
+  const native = import('@/shell/utils/nativeSpotlight');
   const pending = new Map<string, ReturnType<typeof setTimeout>>();
 
   function taskItem(groupId: string, task: ItemDto): SpotlightItem {
@@ -132,7 +132,7 @@ export function useSpotlightIndex(): void {
         pending.delete(id);
         if (!isLoggedIn.value) return;
         remember(groupId);
-        void plugin.then((spotlight) =>
+        void native.then(({ spotlight }) =>
           spotlight.replace({ group: groupId, kind, items: items() }),
         );
       }, WRITE_DELAY_MS),
@@ -165,7 +165,7 @@ export function useSpotlightIndex(): void {
       const record = readRecord();
       if (!record || record.userId === userId) return;
       writeRecord(null);
-      void plugin.then((spotlight) => spotlight.clear());
+      void native.then(({ spotlight }) => spotlight.clear());
     },
     { immediate: true },
   );
@@ -184,7 +184,9 @@ export function useSpotlightIndex(): void {
         userId: record.userId,
         groups: record.groups.filter((group) => !gone.includes(group)),
       });
-      void plugin.then((spotlight) => spotlight.removeGroups({ groups: gone }));
+      void native.then(({ spotlight }) =>
+        spotlight.removeGroups({ groups: gone }),
+      );
     },
     { immediate: true },
   );
