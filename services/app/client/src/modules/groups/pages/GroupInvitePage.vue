@@ -8,6 +8,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
 import { useLoadErrorToast } from '@/common/composables/useLoadErrorToast';
+import { haptic } from '@/common/utils/haptics';
 import { apiErrorMessage } from '@/api/errors';
 import { AlertCircle } from '@lucide/vue';
 import {
@@ -78,6 +79,7 @@ async function handleJoin() {
     } else if (res.alreadyMember) {
       await openExistingGroup(res.groupId);
     } else {
+      haptic('success');
       clearPendingInvite();
       // The router sends a member who still has courses to pick to the setup.
       await router.push({

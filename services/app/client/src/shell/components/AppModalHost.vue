@@ -2,6 +2,7 @@
 import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
+import { haptic } from '@/common/utils/haptics';
 import { storeToRefs } from 'pinia';
 import { useAnnouncementFormModal } from '@/modules/announcements/stores/useAnnouncementFormModal';
 import { useAnnouncementListModal } from '@/modules/announcements/stores/useAnnouncementListModal';
@@ -126,6 +127,7 @@ onUnmounted(() => setAiConsentHandler(null));
 // A new entry is confirmed only when the form was opened away from the list
 // that shows it; edits change what is already on screen.
 function onTaskFormSuccess() {
+  haptic('success');
   const payload = taskForm.payload;
   if (payload && !payload.item && payload.confirm) {
     toast(t('tasks.success.create'));
@@ -134,6 +136,7 @@ function onTaskFormSuccess() {
 }
 
 function onNoteFormSuccess() {
+  haptic('success');
   const payload = noteForm.payload;
   if (payload && !payload.note && payload.confirm) {
     toast(t('notes.success.create'));
@@ -142,6 +145,7 @@ function onNoteFormSuccess() {
 }
 
 function onAnnouncementFormSuccess() {
+  haptic('success');
   if (announcementForm.payload?.confirm) {
     toast(t('announcements.success.publish'));
   }

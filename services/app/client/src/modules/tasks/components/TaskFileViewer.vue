@@ -10,15 +10,14 @@ import {
 import { useWindowSize } from '@vueuse/core';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { useI18n } from 'vue-i18n';
-import { X, Ellipsis, ChevronLeft, ChevronRight, Download } from '@lucide/vue';
+import { X, Ellipsis, ChevronLeft, ChevronRight, Share } from '@lucide/vue';
 import type { StoredFile } from '@/api/files';
+import { opensFilesNatively } from '@/common/utils/nativeFiles';
+import TaskFileDownload from '@/modules/tasks/components/TaskFileDownload.vue';
 import TaskFileThumbnail from '@/modules/tasks/components/TaskFileThumbnail.vue';
 import TaskFileViewerPdf from '@/modules/tasks/components/TaskFileViewerPdf.vue';
-import {
-  downloadUrl,
-  isZoomable,
-  readablePdf,
-} from '@/modules/tasks/utils/taskFiles';
+import { isZoomable, readablePdf } from '@/modules/tasks/utils/taskFiles';
+import { useNativeFile } from '@/modules/tasks/composables/useNativeFile';
 import { useFileViewerControls } from '@/modules/tasks/composables/useFileViewerControls';
 import { useFileViewerDismiss } from '@/modules/tasks/composables/useFileViewerDismiss';
 import { useFileViewerGestures } from '@/modules/tasks/composables/useFileViewerGestures';
@@ -204,6 +203,16 @@ function cancel() {
   emit('cancel');
 }
 
+const { loading: isSharing, share } = useNativeFile();
+
+async function shareCurrent(event: MouseEvent) {
+  const file = props.files[currentIndex.value];
+  if (!file) return;
+  await share(file, event.currentTarget as Element | null);
+  // The button loses the focus while it loads, and the arrow keys with it.
+  focusOverlay();
+}
+
 function openMenu(event: MouseEvent) {
   props.menu?.(event, currentIndex.value);
 }
@@ -339,7 +348,7 @@ onBeforeUnmount(() => {
                 <TaskFileViewerPdf
                   v-if="readablePdf(files[index])"
                   :pdf="readablePdf(files[index])!"
-                  :download-url="downloadUrl(files[index])"
+                  :file="files[index]"
                   @tap="onContentClick"
                 />
                 <!-- Until the conversion is done, or if it failed, the
@@ -355,15 +364,12 @@ onBeforeUnmount(() => {
                   <p class="text-sm">
                     {{ conversionStatus(files[index]) }}
                   </p>
-                  <a
-                    :href="downloadUrl(files[index])"
-                    download
-                    class="relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-on-ghost no-underline hover-overlay transition-hover press:scale-95"
+                  <TaskFileDownload
+                    :file="files[index]"
+                    class="bg-transparent text-on-ghost hover-overlay transition-hover press:scale-95"
                   >
                     <BaseGlass class="-z-2" />
-                    <Download :size="18" />
-                    {{ t('common.actions.download') }}
-                  </a>
+                  </TaskFileDownload>
                 </div>
                 <div
                   v-else-if="frameSize(index)"
@@ -436,12 +442,29 @@ onBeforeUnmount(() => {
               <BaseButton variant="glass" :icon="X" @click.stop="cancel" />
             </div>
 
-            <div v-if="menu" class="pointer-events-auto" data-viewer-control>
-              <BaseButton
-                variant="glass"
-                :icon="Ellipsis"
-                @click.stop="openMenu"
-              />
+            <div class="flex gap-2">
+              <!-- The share sheet also saves the file and prints it. -->
+              <div
+                v-if="opensFilesNatively"
+                class="pointer-events-auto"
+                data-viewer-control
+              >
+                <BaseButton
+                  variant="glass"
+                  :icon="Share"
+                  :loading="isSharing"
+                  :aria-label="t('common.actions.share')"
+                  @click.stop="shareCurrent"
+                />
+              </div>
+
+              <div v-if="menu" class="pointer-events-auto" data-viewer-control>
+                <BaseButton
+                  variant="glass"
+                  :icon="Ellipsis"
+                  @click.stop="openMenu"
+                />
+              </div>
             </div>
           </div>
 

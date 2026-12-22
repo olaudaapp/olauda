@@ -9,6 +9,7 @@ import type {
   ItemSubjectDto,
   UpdateNoteDto,
 } from '@/api/schema';
+import { haptic } from '@/common/utils/haptics';
 import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCourses';
 import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
 import {
@@ -484,7 +485,10 @@ export function useNoteForm(
     if (filesUploading.value) return;
     submitError.value = '';
     const fields = validate();
-    if (!fields) return;
+    if (!fields) {
+      haptic('error');
+      return;
+    }
 
     submitting.value = true;
     try {

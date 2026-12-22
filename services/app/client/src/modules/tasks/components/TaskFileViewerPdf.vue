@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Download } from '@lucide/vue';
-import type { StoredPdf } from '@/api/files';
+import type { StoredFile, StoredPdf } from '@/api/files';
+import TaskFileDownload from './TaskFileDownload.vue';
 
 const props = defineProps<{
   pdf: StoredPdf;
   /** The file as it was uploaded, which for a document is not the PDF. */
-  downloadUrl: string;
+  file: StoredFile;
 }>();
 
 // The pages keep their touches to themselves, so a tap on them is passed on
@@ -36,7 +36,9 @@ const pageAspect = computed(() =>
     @touchend.stop
     @touchcancel.stop
   >
-    <div class="flex flex-col items-center gap-3 py-12">
+    <div
+      class="flex flex-col items-center gap-3 pt-12 pb-[calc(max(--spacing(4),env(safe-area-inset-bottom))+--spacing(12))]"
+    >
       <img
         v-for="(url, index) in pdf.pageUrls"
         :key="url"
@@ -55,15 +57,10 @@ const pageAspect = computed(() =>
         {{ t('tasks.files.pages_omitted', pdf.pageUrls.length) }}
       </p>
 
-      <a
-        :href="downloadUrl"
-        download
-        class="flex items-center gap-2 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold text-white no-underline backdrop-blur-xs transition-hover hover:bg-black/40 active:bg-black/40 press:scale-95"
-        @click.stop
-      >
-        <Download :size="18" />
-        {{ t('common.actions.download') }}
-      </a>
+      <TaskFileDownload
+        :file="file"
+        class="bg-black/60 text-white backdrop-blur-xs transition-hover hover:bg-black/40 active:bg-black/40 press:scale-95"
+      />
     </div>
   </div>
 </template>

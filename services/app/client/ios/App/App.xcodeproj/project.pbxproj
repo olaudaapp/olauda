@@ -12,6 +12,9 @@
 		A1D5E30172FF0000100A0C001 /* DocumentScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30182FF0000100A0C001 /* DocumentScanner.swift */; };
 		A1D5E30052FF0000100A0C001 /* SpotlightPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */; };
 		A1D5E31052FF0000100A0C001 /* SheetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E31062FF0000100A0C001 /* SheetPlugin.swift */; };
+		A1D5E32012FF0000100A0C001 /* FilesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E32022FF0000100A0C001 /* FilesPlugin.swift */; };
+		A1D5E32032FF0000100A0C001 /* ExternalLinkPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E32042FF0000100A0C001 /* ExternalLinkPlugin.swift */; };
+		A1D5E32052FF0000100A0C001 /* TopController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E32062FF0000100A0C001 /* TopController.swift */; };
 		A1D5E30072FF0000100A0C001 /* AppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E30082FF0000100A0C001 /* AppIntents.swift */; };
 		A1D5E30092FF0000100A0C001 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E300A2FF0000100A0C001 /* Localizable.strings */; };
 		A1D5E30102FF0000100A0C001 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E30112FF0000100A0C001 /* AppShortcuts.strings */; };
@@ -88,6 +91,9 @@
 		A1D5E30182FF0000100A0C001 /* DocumentScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentScanner.swift; sourceTree = "<group>"; };
 		A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotlightPlugin.swift; sourceTree = "<group>"; };
 		A1D5E31062FF0000100A0C001 /* SheetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetPlugin.swift; sourceTree = "<group>"; };
+		A1D5E32022FF0000100A0C001 /* FilesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesPlugin.swift; sourceTree = "<group>"; };
+		A1D5E32042FF0000100A0C001 /* ExternalLinkPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalLinkPlugin.swift; sourceTree = "<group>"; };
+		A1D5E32062FF0000100A0C001 /* TopController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopController.swift; sourceTree = "<group>"; };
 		A1D5E30082FF0000100A0C001 /* AppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntents.swift; sourceTree = "<group>"; };
 		A1D5E300B2FF0000100A0C001 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A1D5E300C2FF0000100A0C001 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -215,6 +221,9 @@
 				A1D5E30182FF0000100A0C001 /* DocumentScanner.swift */,
 				A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */,
 				A1D5E31062FF0000100A0C001 /* SheetPlugin.swift */,
+				A1D5E32022FF0000100A0C001 /* FilesPlugin.swift */,
+				A1D5E32042FF0000100A0C001 /* ExternalLinkPlugin.swift */,
+				A1D5E32062FF0000100A0C001 /* TopController.swift */,
 				A1D5E30082FF0000100A0C001 /* AppIntents.swift */,
 				A1D5E300A2FF0000100A0C001 /* Localizable.strings */,
 				A1D5E30112FF0000100A0C001 /* AppShortcuts.strings */,
@@ -387,6 +396,9 @@
 				A1D5E30172FF0000100A0C001 /* DocumentScanner.swift in Sources */,
 				A1D5E30052FF0000100A0C001 /* SpotlightPlugin.swift in Sources */,
 				A1D5E31052FF0000100A0C001 /* SheetPlugin.swift in Sources */,
+				A1D5E32012FF0000100A0C001 /* FilesPlugin.swift in Sources */,
+				A1D5E32032FF0000100A0C001 /* ExternalLinkPlugin.swift in Sources */,
+				A1D5E32052FF0000100A0C001 /* TopController.swift in Sources */,
 				A1D5E30072FF0000100A0C001 /* AppIntents.swift in Sources */,
 				AA42F6000000000000000011 /* PushKey.swift in Sources */,
 			);

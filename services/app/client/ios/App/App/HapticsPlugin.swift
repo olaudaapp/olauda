@@ -18,6 +18,7 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
     // Kept rather than made per call: a generator only plays without delay
     // while it is prepared, which it stays for a few seconds.
     private var selection: UISelectionFeedbackGenerator?
+    private var notification: UINotificationFeedbackGenerator?
     private var impacts: [UIImpactFeedbackGenerator.FeedbackStyle: UIImpactFeedbackGenerator] = [:]
 
     /// Wakes the Taptic Engine when a gesture that may call for `feedback`
@@ -31,6 +32,8 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
                 self.selectionGenerator().prepare()
             case let .impact(style):
                 self.impactGenerator(style).prepare()
+            case .notification:
+                self.notificationGenerator().prepare()
             }
         }
     }
@@ -49,6 +52,9 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
                 let generator = self.impactGenerator(style)
                 generator.impactOccurred()
                 generator.prepare()
+            case let .notification(type):
+                // Ends what the user did, so no next step to prepare for.
+                self.notificationGenerator().notificationOccurred(type)
             }
         }
     }
@@ -67,6 +73,19 @@ public class HapticsPlugin: CAPPlugin, CAPBridgedPlugin {
             generator = UISelectionFeedbackGenerator()
         }
         selection = generator
+        return generator
+    }
+
+    private func notificationGenerator() -> UINotificationFeedbackGenerator {
+        if let generator = notification { return generator }
+
+        let generator: UINotificationFeedbackGenerator
+        if #available(iOS 17.5, *), let view = bridge?.webView {
+            generator = UINotificationFeedbackGenerator(view: view)
+        } else {
+            generator = UINotificationFeedbackGenerator()
+        }
+        notification = generator
         return generator
     }
 
@@ -93,6 +112,8 @@ private enum Feedback: String {
     case thresholdDeactivate
     case longPress
     case dragStart
+    case success
+    case error
 
     init?(of call: CAPPluginCall) {
         self.init(rawValue: call.getString("feedback") ?? "")
@@ -100,8 +121,9 @@ private enum Feedback: String {
 
     /// The UIKit feedback that plays it: the picker's tick for a step between
     /// choices, a light tap for a switch snapping over or a swipe drawing
-    /// back, and a firmer one where something takes hold, as a swipe passing
-    /// its point or an item a held finger lifts.
+    /// back, a firmer one where something takes hold, as a swipe passing its
+    /// point or an item a held finger lifts, and the system's own rhythms for
+    /// how something the user sent off ended.
     var haptic: Haptic {
         switch self {
         case .selection:
@@ -110,6 +132,10 @@ private enum Feedback: String {
             return .impact(.light)
         case .thresholdActivate, .longPress, .dragStart:
             return .impact(.medium)
+        case .success:
+            return .notification(.success)
+        case .error:
+            return .notification(.error)
         }
     }
 }
@@ -117,4 +143,5 @@ private enum Feedback: String {
 private enum Haptic {
     case selection
     case impact(UIImpactFeedbackGenerator.FeedbackStyle)
+    case notification(UINotificationFeedbackGenerator.FeedbackType)
 }

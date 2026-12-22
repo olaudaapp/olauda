@@ -135,7 +135,7 @@
       "uploaded_by": "Uploaded By"
     },
     "page": "Page {page}",
-    "pages_omitted": "Only the first page is shown. Download the file to see the rest. | Only the first {count} pages are shown. Download the file to see the rest."
+    "pages_omitted": "Only the first page is shown. The rest is in the file. | Only the first {count} pages are shown. The rest is in the file."
   },
   "confirm_duplicate": {
     "title": "Task Already Exists?",
@@ -236,6 +236,7 @@
     "upload_files_partial": "Only {uploaded} of {total} files were uploaded.",
     "upload_files_partial_quota": "Only {uploaded} of {total} files were uploaded. Upload the rest later.",
     "delete_file": "Couldn’t delete the file.",
+    "open_file": "Couldn’t open the file.",
     "title_missing": "Enter a title.",
     "title_too_long": "The title can have at most {max} characters.",
     "description_too_long": "The description can have at most {max} characters.",

@@ -135,7 +135,7 @@
       "uploaded_by": "Subido por"
     },
     "page": "Página {page}",
-    "pages_omitted": "Solo se muestra la primera página. Descarga el archivo para ver el resto. | Solo se muestran las primeras {count} páginas. Descarga el archivo para ver el resto."
+    "pages_omitted": "Solo se muestra la primera página. El resto está en el archivo. | Solo se muestran las primeras {count} páginas. El resto está en el archivo."
   },
   "confirm_duplicate": {
     "title": "¿La tarea ya existe?",
@@ -236,6 +236,7 @@
     "upload_files_partial": "Solo se pudo subir una parte de los archivos ({uploaded} de {total}).",
     "upload_files_partial_quota": "Solo se pudo subir una parte de los archivos ({uploaded} de {total}). Sube el resto más tarde.",
     "delete_file": "No se pudo eliminar el archivo.",
+    "open_file": "No se pudo abrir el archivo.",
     "title_missing": "Ingresa un título.",
     "title_too_long": "El título puede tener como máximo {max} caracteres.",
     "description_too_long": "La descripción puede tener como máximo {max} caracteres.",

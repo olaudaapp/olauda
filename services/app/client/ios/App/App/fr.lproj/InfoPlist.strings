@@ -1,6 +1,9 @@
 /* Why the camera is needed: file pickers in the web view offer taking a photo. */
 "NSCameraUsageDescription" = "Olauda utilise l’appareil photo pour les tâches, les notes, l’emploi du temps et la photo du groupe.";
 
+/* The share sheet’s “Save Image” for a file of a task or note. */
+"NSPhotoLibraryAddUsageDescription" = "Olauda enregistre dans tes photos les images que tu choisis.";
+
 /* The Home Screen icon's quick actions (Info.plist). */
 "New Task" = "Nouvelle tâche";
 "New Note" = "Nouvelle note";

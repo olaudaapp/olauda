@@ -29,7 +29,7 @@ export function useLoadErrorToast(
     (failed) => {
       if (!failed || reported) return;
       reported = true;
-      toast.error(message(load.error.value));
+      toast.error(message(load.error.value), { silent: true });
     },
     { immediate: true },
   );

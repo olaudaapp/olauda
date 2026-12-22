@@ -1,4 +1,5 @@
 import { reactive, readonly, ref } from 'vue';
+import { haptic } from '@/common/utils/haptics';
 
 /** An error stands out; every other toast is regular. */
 export type ToastType = 'regular' | 'error';
@@ -27,6 +28,8 @@ interface ToastOptions {
   duration?: number;
   progress?: ToastProgress;
   action?: ToastAction;
+  /** An error the user did nothing to cause, which is shown but not felt. */
+  silent?: boolean;
 }
 
 type ToastPatch = Partial<Omit<Toast, 'id'>>;
@@ -105,7 +108,10 @@ function add(message: string, options: ToastOptions): number {
     duration = defaultDurationFor(message),
     progress,
     action,
+    silent = false,
   } = options;
+
+  if (type === 'error' && !silent) haptic('error');
 
   state.toasts.push({
     id,
@@ -164,14 +170,18 @@ function progress(
       update(id, {
         progress: { current: Math.min(current(), next), total: next },
       }),
-    settle: (settledMessage, settledOptions = {}) =>
+    settle: (settledMessage, settledOptions = {}) => {
+      if (settledOptions.type === 'error' && !settledOptions.silent) {
+        haptic('error');
+      }
       update(id, {
         message: settledMessage,
         progress: undefined,
         type: settledOptions.type ?? 'regular',
         duration: settledOptions.duration ?? defaultDurationFor(settledMessage),
         action: settledOptions.action,
-      }),
+      });
+    },
     dismiss: () => dismiss(id),
   };
 }

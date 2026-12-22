@@ -7,6 +7,7 @@ import type { GroupAvatarUpload } from '@/api/files';
 import type { ImportedScheduleDto } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+import { haptic } from '@/common/utils/haptics';
 import { useDetectedHolidayRegion } from '@/modules/groups/composables/useDetectedHolidayRegion';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { groupScheduleSettingsRoute } from '@/modules/groups/utils/routes';
@@ -163,6 +164,7 @@ async function handleSubmit() {
     );
 
     if (res.ok) {
+      haptic('success');
       createdGroupId.value = res.groupId;
       goToStep(3);
     } else {

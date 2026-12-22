@@ -1,5 +1,8 @@
 <script setup lang="ts">
-withDefaults(
+import { watch } from 'vue';
+import { haptic } from '@/common/utils/haptics';
+
+const props = withDefaults(
   defineProps<{
     error?: string;
     /** Grow the fields into spare height, pushing the error to the bottom. */
@@ -7,6 +10,14 @@ withDefaults(
   }>(),
   {
     error: '',
+  },
+);
+
+// Forms clear the error as they submit, so a second refusal is felt as well.
+watch(
+  () => props.error,
+  (error) => {
+    if (error) haptic('error');
   },
 );
 

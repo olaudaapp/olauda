@@ -135,7 +135,7 @@
       "uploaded_by": "Importé par"
     },
     "page": "Page {page}",
-    "pages_omitted": "Seule la première page est affichée. Télécharge le fichier pour voir la suite. | Seules les {count} premières pages sont affichées. Télécharge le fichier pour voir la suite."
+    "pages_omitted": "Seule la première page est affichée. La suite est dans le fichier. | Seules les {count} premières pages sont affichées. La suite est dans le fichier."
   },
   "confirm_duplicate": {
     "title": "Tâche déjà existante ?",
@@ -236,6 +236,7 @@
     "upload_files_partial": "Seule une partie des fichiers a été importée ({uploaded} sur {total}).",
     "upload_files_partial_quota": "Seule une partie des fichiers a été importée ({uploaded} sur {total}). Importe le reste plus tard.",
     "delete_file": "Impossible de supprimer le fichier.",
+    "open_file": "Impossible d’ouvrir le fichier.",
     "title_missing": "Entre un titre.",
     "title_too_long": "Le titre peut contenir au maximum {max} caractères.",
     "description_too_long": "La description peut contenir au maximum {max} caractères.",

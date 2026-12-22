@@ -7,6 +7,7 @@ import { apiErrorMessage } from '@/api/errors';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useShareLink } from '@/common/composables/useShareLink';
 import { useToast } from '@/common/composables/useToast';
+import { haptic } from '@/common/utils/haptics';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import type { Task } from '@/modules/tasks/types';
 import { taskRoute } from '@/modules/tasks/utils/routes';
@@ -93,6 +94,7 @@ export function useTaskActions(groupId: string) {
 
     try {
       await report.mutateAsync({ itemId: task.id, category, reason });
+      haptic('success');
       toast(t('tasks.success.report'));
     } catch (e) {
       toast.error(apiErrorMessage(e, t('tasks.errors.report')));

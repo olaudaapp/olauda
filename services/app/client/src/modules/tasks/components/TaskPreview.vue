@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import type { StoredFile } from '@/api/files';
+import { opensFilesNatively } from '@/common/utils/nativeFiles';
+import { useNativeFile } from '@/modules/tasks/composables/useNativeFile';
 import { downloadUrl } from '@/modules/tasks/utils/taskFiles';
 import TaskFileThumbnail from './TaskFileThumbnail.vue';
 import TaskDescription from './TaskDescription.vue';
@@ -18,6 +20,14 @@ defineSlots<{
 }>();
 
 const { t } = useI18n();
+const { open } = useNativeFile();
+
+/** The iOS app shows the file over the page instead of following the link. */
+function openNatively(event: MouseEvent, file: StoredFile) {
+  if (!opensFilesNatively) return;
+  event.preventDefault();
+  void open(file);
+}
 </script>
 
 <!-- A task shown in full for reference outside the task pages, such as in
@@ -63,6 +73,7 @@ const { t } = useI18n();
           target="_blank"
           rel="noopener noreferrer"
           class="block aspect-square overflow-hidden rounded-sm bg-black/[0.12]"
+          @click="openNatively($event, file)"
         >
           <img
             v-if="file.kind === 'image'"

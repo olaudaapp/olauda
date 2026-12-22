@@ -19,7 +19,11 @@ export type HapticFeedback =
   /** A held finger opened a menu. */
   | 'longPress'
   /** A held finger picked something up to drag it. */
-  | 'dragStart';
+  | 'dragStart'
+  /** Something the user sent off was taken: a task created, a report sent. */
+  | 'success'
+  /** Something the user asked for could not be done. */
+  | 'error';
 
 interface HapticsPlugin {
   prepare(options: { feedback: HapticFeedback }): void;
@@ -41,12 +45,16 @@ if (isNativeApp) {
 /** Browsers know only vibrations of a length, and most ignore them. */
 const WEB_VIBRATION_MS = 10;
 
+/** Told apart by their rhythm, which a browser's one short buzz has not. */
+const NATIVE_ONLY: ReadonlySet<HapticFeedback> = new Set(['success', 'error']);
+
 /** Plays `feedback` where the device can. */
 export function haptic(feedback: HapticFeedback) {
   if (isNativeApp) {
     nativeHaptics?.perform({ feedback });
     return;
   }
+  if (NATIVE_ONLY.has(feedback)) return;
 
   try {
     navigator.vibrate?.(WEB_VIBRATION_MS);

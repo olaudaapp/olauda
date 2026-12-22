@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { Home, ListTodo, CalendarDays, NotebookText } from '@lucide/vue';
 import type { NavItem } from '@/common/components/BaseTabs.vue';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
+import { reselectTab } from './useTabReselect';
 
 /** A tab of the group's tab bar; its id is the name of the route it opens. */
 export interface GroupTab extends NavItem {
@@ -66,9 +67,15 @@ export function useGroupTabs() {
   /**
    * Opens tab `name` in the group shown last, and resolves whether it did.
    * Another tab opens at its top, like a native tab bar. Tapping the current
-   * tab, e.g. from an opened task, leaves the page to restore its own place.
+   * tab from a page inside it, e.g. an opened task, goes back to the tab's own
+   * page, which restores its place; tapping it there returns that page to its
+   * start.
    */
   function openTab(name: string): Promise<boolean> {
+    if (route.name === name) {
+      reselectTab(name);
+      return Promise.resolve(true);
+    }
     const isSwitchingTab = routeTab.value !== name;
     let opened = Promise.resolve(false);
     // Pages outside a group have no :groupId to inherit, so tabs pass it explicitly.

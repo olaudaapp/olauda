@@ -84,6 +84,10 @@ import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeMod
 import ScheduleLessonMenu from '@/modules/schedule/components/ScheduleLessonMenu.vue';
 import ScheduleCalendarModal from '@/modules/schedule/components/ScheduleCalendarModal.vue';
 import AppPageActions from '@/shell/components/AppPageActions.vue';
+import {
+  scrollPageToTop,
+  useTabReselect,
+} from '@/shell/composables/useTabReselect';
 
 // Pages run on past Friday into the following weeks, and back before Monday.
 const dayPager = useSchedulePager();
@@ -193,6 +197,13 @@ async function showToday() {
   await monthRange.include(month);
   monthRange.scrollToMonth(month, 'smooth');
 }
+
+// One movement per tap: a day scrolled down returns to its top first, and
+// today comes with the next tap.
+useTabReselect('group-schedule', () => {
+  if (!showsMonths.value && window.scrollY > 0) scrollPageToTop();
+  else void showToday();
+});
 
 const selectedDate = computed(() => isoDate(dateOfPage(selectedPage.value)));
 const lessonId = computed(() =>

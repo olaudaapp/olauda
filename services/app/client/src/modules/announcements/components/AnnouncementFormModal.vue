@@ -6,6 +6,7 @@ import api, { unwrap } from '@/api/client';
 import { useI18n } from 'vue-i18n';
 import { apiErrorMessage } from '@/api/errors';
 import type { CreateAnnouncementDto } from '@/api/schema';
+import { haptic } from '@/common/utils/haptics';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import GroupSelect from '@/modules/groups/components/GroupSelect.vue';
 import { ANNOUNCEMENT_MAX_CHARS } from '@/modules/announcements/types';
@@ -104,6 +105,7 @@ async function submit() {
   const trimmed = annContent.value.trim();
   if (!trimmed) {
     contentError.value = t('announcements.errors.text_missing');
+    haptic('error');
     return;
   }
 

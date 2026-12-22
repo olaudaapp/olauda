@@ -135,7 +135,7 @@
       "uploaded_by": "Yükleyen"
     },
     "page": "Sayfa {page}",
-    "pages_omitted": "Yalnızca ilk sayfa gösteriliyor. Kalanını görmek için dosyayı indir. | Yalnızca ilk {count} sayfa gösteriliyor. Kalanını görmek için dosyayı indir."
+    "pages_omitted": "Yalnızca ilk sayfa gösteriliyor. Kalanı dosyada. | Yalnızca ilk {count} sayfa gösteriliyor. Kalanı dosyada."
   },
   "confirm_duplicate": {
     "title": "Görev zaten var mı?",
@@ -236,6 +236,7 @@
     "upload_files_partial": "{total} dosyadan yalnızca {uploaded} tanesi yüklendi.",
     "upload_files_partial_quota": "{total} dosyadan yalnızca {uploaded} tanesi yüklendi. Kalanını daha sonra yükle.",
     "delete_file": "Dosya silinemedi.",
+    "open_file": "Dosya açılamadı.",
     "title_missing": "Bir başlık gir.",
     "title_too_long": "Başlık en fazla {max} karakter olabilir.",
     "description_too_long": "Açıklama en fazla {max} karakter olabilir.",

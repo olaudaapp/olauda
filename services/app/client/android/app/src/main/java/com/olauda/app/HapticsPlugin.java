@@ -38,6 +38,8 @@ public class HapticsPlugin extends Plugin {
             case "thresholdDeactivate" -> HapticFeedbackConstantsCompat.GESTURE_THRESHOLD_DEACTIVATE;
             case "longPress" -> HapticFeedbackConstantsCompat.LONG_PRESS;
             case "dragStart" -> HapticFeedbackConstantsCompat.DRAG_START;
+            case "success" -> HapticFeedbackConstantsCompat.CONFIRM;
+            case "error" -> HapticFeedbackConstantsCompat.REJECT;
             default -> HapticFeedbackConstantsCompat.NO_HAPTICS;
         };
     }

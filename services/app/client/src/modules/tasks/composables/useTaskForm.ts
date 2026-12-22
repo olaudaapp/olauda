@@ -47,6 +47,7 @@ import {
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
 import { ApiError, apiErrorCode, apiErrorMessage } from '@/api/errors';
+import { haptic } from '@/common/utils/haptics';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
@@ -618,6 +619,7 @@ export function useTaskForm(
     }
 
     if (hasValidationErrors || !subject) {
+      haptic('error');
       submitting.value = false;
       return;
     }

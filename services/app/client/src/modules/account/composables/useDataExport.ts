@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import api, { unwrap } from '@/api/client';
 import { apiErrorMessage, isReauthDeclined } from '@/api/errors';
 import { useToast } from '@/common/composables/useToast';
+import { opensFilesNatively, shareBlob } from '@/common/utils/nativeFiles';
 
 // Mirrors the server's name; Content-Disposition is not exposed cross-origin.
 function exportFileName(): string {
@@ -20,12 +21,16 @@ function saveFile(blob: Blob, fileName: string) {
   setTimeout(() => URL.revokeObjectURL(url));
 }
 
-/** Requests and triggers a browser download of the user's export archive. */
+/**
+ * Requests the user's export archive and saves it: as a download, or in the
+ * iOS app wherever the share sheet puts it.
+ */
 export async function downloadDataExportArchive(): Promise<void> {
   const archive = await unwrap(
     api.GET('/user/data-export', { parseAs: 'blob' }),
   );
-  saveFile(archive, exportFileName());
+  if (opensFilesNatively) await shareBlob(archive, exportFileName());
+  else saveFile(archive, exportFileName());
 }
 
 /** Downloads everything stored about the user (Art. 15 and 20 GDPR). */

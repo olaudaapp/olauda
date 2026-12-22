@@ -48,6 +48,9 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Olauda uses the camera for photos in tasks, notes, the schedule, and a group’s picture.</string>
+	<!-- "Save Image" in the share sheet (FilesPlugin.swift) needs this. -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Olauda saves the images you choose to your photos.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

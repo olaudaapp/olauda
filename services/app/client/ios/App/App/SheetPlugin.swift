@@ -83,16 +83,6 @@ public class SheetPlugin: CAPPlugin, CAPBridgedPlugin {
         host.present(navigation, animated: true)
     }
 
-    /// The controller on top, which the shell's own controller may have
-    /// presented something above.
-    private func topController() -> UIViewController? {
-        var top = bridge?.viewController?.view.window?.rootViewController
-        while let next = top?.presentedViewController, !next.isBeingDismissed {
-            top = next
-        }
-        return top
-    }
-
     private func close() {
         guard let controller = presented else { return }
         finish()

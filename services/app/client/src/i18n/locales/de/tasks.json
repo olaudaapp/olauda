@@ -135,7 +135,7 @@
       "uploaded_by": "Hochgeladen von"
     },
     "page": "Seite {page}",
-    "pages_omitted": "Nur die erste Seite wird angezeigt. Lade die Datei herunter, um den Rest zu sehen. | Nur die ersten {count} Seiten werden angezeigt. Lade die Datei herunter, um den Rest zu sehen."
+    "pages_omitted": "Nur die erste Seite wird angezeigt. Der Rest steht in der Datei. | Nur die ersten {count} Seiten werden angezeigt. Der Rest steht in der Datei."
   },
   "confirm_duplicate": {
     "title": "Aufgabe schon vorhanden?",
@@ -236,6 +236,7 @@
     "upload_files_partial": "Nur {uploaded} von {total} Dateien wurden hochgeladen.",
     "upload_files_partial_quota": "Nur {uploaded} von {total} Dateien wurden hochgeladen. Lade den Rest später hoch.",
     "delete_file": "Die Datei konnte nicht gelöscht werden.",
+    "open_file": "Die Datei konnte nicht geöffnet werden.",
     "title_missing": "Gib einen Titel ein.",
     "title_too_long": "Der Titel darf höchstens {max} Zeichen lang sein.",
     "description_too_long": "Die Beschreibung darf höchstens {max} Zeichen lang sein.",

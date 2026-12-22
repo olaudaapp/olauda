@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useToast } from './useToast';
 
+const haptic = vi.hoisted(() => vi.fn());
+vi.mock('@/common/utils/haptics', () => ({ haptic }));
+
 const toast = useToast();
 
 function clearToasts() {
@@ -72,5 +75,17 @@ describe('useToast', () => {
 
     vi.advanceTimersByTime(1000);
     expect(toast.toasts).toHaveLength(0);
+  });
+
+  it('lets the user feel an error of something they did, and nothing else', () => {
+    haptic.mockClear();
+    toast('Copied');
+    toast.error('Not loaded', { silent: true });
+    toast.progress('Uploading', 2).settle('Uploaded');
+    expect(haptic).not.toHaveBeenCalled();
+
+    toast.error('Not saved');
+    toast.progress('Uploading', 2).settle('Failed', { type: 'error' });
+    expect(haptic.mock.calls).toEqual([['error'], ['error']]);
   });
 });

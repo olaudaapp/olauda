@@ -7,6 +7,7 @@ import { apiErrorMessage } from '@/api/errors';
 import { useAbsoluteUrl } from '@/common/composables/useAbsoluteUrl';
 import { useShareLink } from '@/common/composables/useShareLink';
 import { useToast } from '@/common/composables/useToast';
+import { haptic } from '@/common/utils/haptics';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { noteRoute } from '@/modules/notes/utils/routes';
 import { noteKeys, removeCachedNote } from '@/modules/notes/utils/noteQueries';
@@ -89,6 +90,7 @@ export function useNoteActions(groupId: string) {
 
     try {
       await report.mutateAsync({ noteId, category, reason });
+      haptic('success');
       toast(t('notes.success.report'));
     } catch (e) {
       toast.error(apiErrorMessage(e, t('notes.errors.report')));
