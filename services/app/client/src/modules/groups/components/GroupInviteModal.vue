@@ -96,7 +96,7 @@ async function inviteAnotherPerson() {
     <template #title>{{ t('groups.invites.share.title') }}</template>
 
     <template #content>
-      <p class="text-on-ghost-muted mx-2! mt-0!">
+      <p class="text-on-ghost-muted mx-2 mt-0">
         {{ t('groups.invites.share.description') }}
       </p>
 

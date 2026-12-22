@@ -101,7 +101,7 @@ async function deactivate() {
           </span>
         </div>
       </div>
-      <p class="text-sm/relaxed text-on-ghost-muted m-0! font-sans">
+      <p class="text-sm/relaxed text-on-ghost-muted m-0 font-sans">
         {{ t('account.two_factor.description') }}
       </p>
 
@@ -130,7 +130,7 @@ async function deactivate() {
             :size="20"
             class="flex-shrink-0 my-auto"
           />
-          <p class="m-0! text-sm/[1.4] text-on-ghost">
+          <p class="m-0 text-sm/[1.4] text-on-ghost">
             {{
               t(
                 'account.recovery_codes.remaining',

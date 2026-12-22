@@ -209,7 +209,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
     v-else-if="subTab === 'connected-accounts'"
     class="flex flex-col gap-2 max-w-160"
   >
-    <p class="text-sm/relaxed text-on-ghost-muted m-0!">
+    <p class="text-sm/relaxed text-on-ghost-muted m-0">
       {{ t('account.connected_accounts.description') }}
     </p>
     <AccountSettingsSecurityConnections />

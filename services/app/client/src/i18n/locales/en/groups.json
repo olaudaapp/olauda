@@ -230,10 +230,7 @@
   "permissions": {
     "title": "Permissions",
     "owner_only": "Only the owner can change permissions.",
-    "help": {
-      "title": "About Permissions",
-      "description": "Choose the lowest role that can do each thing. Higher roles can always do the same."
-    },
+    "description": "Choose the lowest role that can do each thing. Higher roles can always do the same.",
     "categories": {
       "general": "Group Settings",
       "content": "Content",

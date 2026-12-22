@@ -114,8 +114,8 @@ async function confirmDeleteGroup() {
     </div>
 
     <section class="flex flex-col">
-      <h3 class="mb-2!">{{ t('account.ai_processing.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted mt-0!">
+      <h3 class="mb-2">{{ t('account.ai_processing.title') }}</h3>
+      <p class="text-sm/relaxed text-on-ghost-muted mt-0">
         {{ t('groups.settings.ai_processing.description') }}
       </p>
       <div class="flex flex-col max-md:-mx-6">
@@ -134,10 +134,10 @@ async function confirmDeleteGroup() {
     </section>
 
     <div v-if="hasOwnerRights">
-      <h3 class="text-danger! mb-2!">
+      <h3 class="text-danger mb-2">
         {{ t('common.danger_zone') }}
       </h3>
-      <p class="mt-0!">
+      <p class="text-sm/relaxed mt-0">
         {{ t('groups.settings.danger_zone') }}
       </p>
 

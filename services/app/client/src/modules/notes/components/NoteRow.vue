@@ -57,10 +57,10 @@ const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
     class="grid grid-flow-col grid-cols-[minmax(0,1fr)] auto-cols-auto items-start gap-3 rounded-none md:rounded-xl px-4 md:px-3 py-3 md:pt-2 text-on-ghost outline-none transition-[background-color,scale] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover focus-visible:shadow-focus-ring press:scale-99"
   >
     <div class="flex min-w-0 flex-col">
-      <h3 class="truncate text-lg/6!" :title="note.title">{{ note.title }}</h3>
+      <h3 class="truncate text-lg/6" :title="note.title">{{ note.title }}</h3>
       <div
         v-if="day || courseTag || note.topic"
-        class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-on-ghost-muted"
+        class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-on-ghost-muted"
       >
         <template v-if="day">
           <span>{{ day }}</span>

@@ -12,7 +12,7 @@ const { resetSuggestions, resetting } = useSuggestionsReset();
       <h3>{{ t('account.settings.home.suggestions.title') }}</h3>
 
       <div class="flex flex-col gap-3 max-w-160">
-        <p class="text-sm/relaxed text-on-ghost-muted m-0!">
+        <p class="text-sm/relaxed text-on-ghost-muted m-0">
           {{ t('account.settings.home.suggestions.reset.description') }}
         </p>
         <div>

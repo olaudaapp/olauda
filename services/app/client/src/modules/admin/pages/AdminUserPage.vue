@@ -200,7 +200,7 @@ watchEffect(() => {
           >
             {{ t('admin.users.actions.delete') }}
           </BaseButton>
-          <p v-if="ownsGroup" class="m-0! text-sm text-on-ghost-muted">
+          <p v-if="ownsGroup" class="m-0 text-sm text-on-ghost-muted">
             {{ t('admin.users.details.owns_group') }}
           </p>
         </div>

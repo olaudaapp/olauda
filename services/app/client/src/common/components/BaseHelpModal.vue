@@ -44,7 +44,7 @@ const { webOpen } = useNativePresentation(
     <BaseModal :open="webOpen" sheet @cancel="emit('close')">
       <template #title>{{ title }}</template>
       <template #content>
-        <div class="leading-[1.6] [&_b]:text-inherit! [&_strong]:text-inherit!">
+        <div class="leading-[1.6] [&_b]:text-inherit [&_strong]:text-inherit">
           <!-- eslint-disable vue/no-v-html -- bundled translation markup, not user input -->
           <p v-if="description" v-html="description"></p>
           <template v-for="section in sections" :key="section.title">

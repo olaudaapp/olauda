@@ -102,7 +102,7 @@ function usageLabel(passkey: Passkey): string {
 
 <template>
   <div class="flex flex-col gap-4">
-    <p class="text-sm/relaxed text-on-ghost-muted m-0!">
+    <p class="text-sm/relaxed text-on-ghost-muted m-0">
       {{ t('account.passkeys.description') }}
     </p>
 
@@ -128,7 +128,7 @@ function usageLabel(passkey: Passkey): string {
     <template v-else>
       <p
         v-if="passkeys.length === 0"
-        class="text-sm text-on-ghost-muted text-center m-0! py-2"
+        class="text-sm text-on-ghost-muted text-center m-0 py-2"
       >
         {{ t('account.passkeys.empty') }}
       </p>

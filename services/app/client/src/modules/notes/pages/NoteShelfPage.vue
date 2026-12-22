@@ -195,7 +195,7 @@ onActivated(() => {
                 {{ shelfSubtitle(shelf) }}
               </span>
             </div>
-            <p class="m-0! text-on-ghost-muted">
+            <p class="m-0 text-on-ghost-muted">
               {{ t('notes.count', shelf.notes.length) }}
               <template v-if="shelfCourses.length > 1">
                 · {{ shelfCourses.join(', ') }}

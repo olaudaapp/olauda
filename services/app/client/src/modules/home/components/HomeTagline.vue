@@ -119,7 +119,7 @@ watch(
 </script>
 
 <template>
-  <p class="text-base font-sans m-0! min-h-6">
+  <p class="text-base font-sans m-0 min-h-6">
     <span class="text-on-ghost font-bold mr-2">{{
       new Date().toLocaleDateString(locale, {
         weekday: 'long',

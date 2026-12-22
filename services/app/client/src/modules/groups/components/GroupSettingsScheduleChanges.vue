@@ -209,7 +209,7 @@ const editing = computed(() =>
         :key="date"
         class="mt-6"
       >
-        <h3 class="text-sm! font-medium! text-on-ghost-muted!">
+        <h3 class="text-sm font-medium text-on-ghost-muted">
           <time :datetime="date">{{
             dateFormat.format(parseIsoDate(date))
           }}</time>

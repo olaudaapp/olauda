@@ -54,7 +54,7 @@ async function confirmRemovePassword() {
         </span>
       </div>
     </div>
-    <p class="text-sm/relaxed text-on-ghost-muted m-0! font-sans">
+    <p class="text-sm/relaxed text-on-ghost-muted m-0 font-sans">
       {{
         hasPassword
           ? t('account.password.description')
@@ -77,7 +77,7 @@ async function confirmRemovePassword() {
     </BaseButton>
 
     <template v-if="hasPassword && canRemovePassword">
-      <p class="text-sm/relaxed text-on-ghost-muted m-0! font-sans">
+      <p class="text-sm/relaxed text-on-ghost-muted m-0 font-sans">
         {{ t('account.password.remove.description') }}
       </p>
       <BaseButton

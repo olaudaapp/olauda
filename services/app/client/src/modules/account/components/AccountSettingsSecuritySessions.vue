@@ -99,7 +99,7 @@ async function logoutAllOtherSessions() {
 
 <template>
   <div class="flex flex-col gap-4">
-    <p class="text-sm/relaxed text-on-ghost-muted m-0!">
+    <p class="text-sm/relaxed text-on-ghost-muted m-0">
       {{ t('account.sessions.description') }}
     </p>
 
@@ -124,7 +124,7 @@ async function logoutAllOtherSessions() {
 
     <template v-else>
       <section v-if="currentSession" class="flex flex-col gap-1">
-        <h3 class="text-sm! font-semibold text-on-ghost-muted m-0!">
+        <h3 class="text-sm font-semibold text-on-ghost-muted m-0">
           {{ t('account.sessions.this_device') }}
         </h3>
         <AccountSessionRow :session="currentSession" />
@@ -132,7 +132,7 @@ async function logoutAllOtherSessions() {
 
       <section v-if="otherSessions.length > 0" class="flex flex-col gap-1">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm! font-semibold text-on-ghost-muted m-0!">
+          <h3 class="text-sm font-semibold text-on-ghost-muted m-0">
             {{ t('account.sessions.other_devices') }}
           </h3>
           <BaseButton

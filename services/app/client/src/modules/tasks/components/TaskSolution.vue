@@ -270,7 +270,7 @@ function onLayerReset(el: Element) {
                 >
                   <h3
                     v-if="block.type === 'heading'"
-                    class="mt-1 text-lg! font-bold text-on-ghost first:mt-0"
+                    class="mt-1 text-lg font-bold text-on-ghost first:mt-0"
                     :class="revealClass()"
                     :style="{ animationDelay: revealDelay(order) }"
                   >
@@ -440,7 +440,7 @@ function onLayerReset(el: Element) {
 
               <p
                 v-if="phase === 'revealed'"
-                class="solution-reveal-item m-0! text-xs text-on-ghost-subtle!"
+                class="solution-reveal-item m-0 text-xs text-on-ghost-subtle"
                 :style="{
                   animationDelay: revealDelay(renderedLayout.noticeOrder),
                 }"

@@ -143,14 +143,13 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
 
 <template>
   <div>
-    <BasePageHeader>
-      <template #info>
-        <BaseInfoButton
-          :title="t('groups.permissions.help.title')"
-          :description="t('groups.permissions.help.description')"
-        />
-      </template>
-    </BasePageHeader>
+    <p class="mt-0 mb-6">
+      {{
+        canManage
+          ? t('groups.permissions.description')
+          : t('groups.permissions.owner_only')
+      }}
+    </p>
 
     <div v-if="loading" class="flex flex-col justify-center items-center py-10">
       <BaseSpinner size="32px" />
@@ -165,10 +164,6 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
         class="absolute inset-0 bg-canvas/30 rounded-xl flex items-center justify-center z-10"
       >
         <BaseSpinner size="24px" />
-      </div>
-
-      <div v-if="!canManage" class="text-xs">
-        {{ t('groups.permissions.owner_only') }}
       </div>
 
       <section

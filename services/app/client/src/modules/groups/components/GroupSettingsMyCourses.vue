@@ -159,7 +159,7 @@ async function confirmResetCourses() {
       <div
         class="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between"
       >
-        <p class="text-base/relaxed text-on-ghost-muted m-0!">
+        <p class="text-base/relaxed text-on-ghost-muted m-0">
           {{ t('courses.my_courses.description') }}
         </p>
         <BaseButton

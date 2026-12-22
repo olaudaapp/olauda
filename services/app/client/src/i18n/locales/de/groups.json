@@ -230,10 +230,7 @@
   "permissions": {
     "title": "Berechtigungen",
     "owner_only": "Nur der Besitzer kann Berechtigungen ändern.",
-    "help": {
-      "title": "Über Berechtigungen",
-      "description": "Wähle für alles die niedrigste Rolle, die es darf. Höhere Rollen dürfen immer dasselbe."
-    },
+    "description": "Wähle für alles die niedrigste Rolle, die es darf. Höhere Rollen dürfen immer dasselbe.",
     "categories": {
       "general": "Gruppeneinstellungen",
       "content": "Inhalte",

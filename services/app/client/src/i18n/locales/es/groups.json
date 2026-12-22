@@ -230,10 +230,7 @@
   "permissions": {
     "title": "Permisos",
     "owner_only": "Solo el propietario puede cambiar los permisos.",
-    "help": {
-      "title": "Acerca de los permisos",
-      "description": "Elige el rol más bajo que puede hacer cada acción. Los roles superiores siempre pueden hacer lo mismo."
-    },
+    "description": "Elige el rol más bajo que puede hacer cada acción. Los roles superiores siempre pueden hacer lo mismo.",
     "categories": {
       "general": "Configuración del grupo",
       "content": "Contenido",

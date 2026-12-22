@@ -14,7 +14,7 @@ const TASK_COUNT = 3;
 
 <template>
   <div class="p-4">
-    <HomeTagline :schedule="schedule" class="mb-8!" />
+    <HomeTagline :schedule="schedule" class="mb-8" />
 
     <HomeHomeworkQuestion class="mb-4" />
 

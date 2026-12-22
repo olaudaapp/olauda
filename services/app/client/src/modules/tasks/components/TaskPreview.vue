@@ -27,7 +27,7 @@ const { t } = useI18n();
   <article class="flex flex-col cursor-default">
     <header class="flex flex-col gap-1 mb-3">
       <h3
-        class="min-w-0 text-lg/6! overflow-hidden text-ellipsis whitespace-nowrap -my-0.75!"
+        class="min-w-0 text-lg/6 overflow-hidden text-ellipsis whitespace-nowrap -my-0.75"
         :title="title"
       >
         {{ title }}

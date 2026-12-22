@@ -23,8 +23,8 @@ async function open(choice: 'sign-in' | 'sign-up'): Promise<void> {
 <template>
   <div v-if="isNativeApp" class="flex w-full max-w-105 flex-col gap-2">
     <div class="text-center mb-8">
-      <h1 class="text-center!">{{ t('auth.sign_in.title') }}</h1>
-      <p class="text-sm text-on-ghost-muted mt-1!">
+      <h1 class="text-center">{{ t('auth.sign_in.title') }}</h1>
+      <p class="text-sm text-on-ghost-muted mt-1">
         {{ t('auth.sign_in.description') }}
       </p>
     </div>

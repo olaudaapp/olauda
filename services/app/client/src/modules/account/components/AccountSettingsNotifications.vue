@@ -42,7 +42,7 @@ const { setGroupNotifications } = useGroupNotifications();
 
     <section v-if="userGroups.length > 0" class="flex flex-col gap-2">
       <h3>{{ t('account.settings.notifications.groups.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted m-0!">
+      <p class="text-sm/relaxed text-on-ghost-muted m-0">
         {{ t('account.settings.notifications.groups.description') }}
       </p>
 

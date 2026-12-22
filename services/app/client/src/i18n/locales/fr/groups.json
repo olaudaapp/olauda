@@ -230,10 +230,7 @@
   "permissions": {
     "title": "Autorisations",
     "owner_only": "Seul le propriétaire peut modifier les autorisations.",
-    "help": {
-      "title": "À propos des autorisations",
-      "description": "Choisis le rôle le plus bas autorisé pour chaque action. Les rôles supérieurs peuvent toujours faire la même chose."
-    },
+    "description": "Choisis le rôle le plus bas autorisé pour chaque action. Les rôles supérieurs peuvent toujours faire la même chose.",
     "categories": {
       "general": "Paramètres du groupe",
       "content": "Contenu",

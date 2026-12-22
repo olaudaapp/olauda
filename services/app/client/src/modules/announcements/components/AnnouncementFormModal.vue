@@ -217,7 +217,7 @@ async function publishAnyway() {
     </template>
 
     <template #content>
-      <p class="mt-0! mb-2!">
+      <p class="mt-0 mb-2">
         {{
           pendingSuggestion === 'schedule_change'
             ? t('announcements.suggestions.schedule_change')

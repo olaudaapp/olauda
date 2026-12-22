@@ -129,7 +129,7 @@ async function deleteLink() {
     <template #title>{{ t('schedule.calendar_feed.title') }}</template>
 
     <template #content>
-      <p class="text-on-ghost-muted mx-2! mt-0!">
+      <p class="text-on-ghost-muted mx-2 mt-0">
         {{ t('schedule.calendar_feed.description') }}
       </p>
 
@@ -193,14 +193,14 @@ async function deleteLink() {
 
       <p
         v-if="feedUrl && !googleSubscribes"
-        class="text-sm/relaxed text-on-ghost-muted mx-2! mt-6! mb-0!"
+        class="text-sm/relaxed text-on-ghost-muted mx-2 mt-6 mb-0"
       >
         {{ t('schedule.calendar_feed.google_on_computer') }}
       </p>
 
       <p
         v-if="feedUrl"
-        class="text-sm/relaxed text-on-ghost-muted mx-2! mt-6! mb-0!"
+        class="text-sm/relaxed text-on-ghost-muted mx-2 mt-6 mb-0"
       >
         {{ t('schedule.calendar_feed.privacy') }}
       </p>

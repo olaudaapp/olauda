@@ -26,7 +26,7 @@ const actionButtonClass = computed(() =>
     <h3 v-if="$slots.default">
       <slot></slot>
     </h3>
-    <p v-if="$slots.message" class="mt-1! mb-0! max-w-96">
+    <p v-if="$slots.message" class="mt-1 mb-0 max-w-96">
       <slot name="message"></slot>
     </p>
     <!-- flex-1 buttons share a line until their labels no longer fit; wrap-reverse

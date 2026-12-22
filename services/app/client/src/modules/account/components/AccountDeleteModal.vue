@@ -46,7 +46,7 @@ watch(
     </template>
 
     <template #content>
-      <i18n-t keypath="account.delete.description" tag="p" class="m-0!">
+      <i18n-t keypath="account.delete.description" tag="p" class="m-0">
         <template #email>
           <strong>{{ email }}</strong>
         </template>

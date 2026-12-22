@@ -141,11 +141,11 @@ function handleLater() {
   >
     <div class="flex flex-col flex-1 justify-center gap-12">
       <div>
-        <h1 class="text-center! animate-enter">
+        <h1 class="text-center animate-enter">
           {{ t('groups.join.title') }}
         </h1>
         <p
-          class="text-center m-0! animate-enter"
+          class="text-center m-0 animate-enter"
           :style="{
             '--enter-delay': entranceDelay(DESCRIPTION_ENTRANCE_ORDER),
           }"
@@ -223,7 +223,7 @@ function handleLater() {
           {{ t('groups.join.invalid.title') }}
         </h2>
         <p
-          class="mt-0! max-w-sm animate-enter"
+          class="mt-0 max-w-sm animate-enter"
           :style="{
             '--enter-delay': entranceDelay(DETAIL_SUBTITLE_ENTRANCE_ORDER),
           }"

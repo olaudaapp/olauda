@@ -230,10 +230,7 @@
   "permissions": {
     "title": "İzinler",
     "owner_only": "İzinleri yalnızca sahip değiştirebilir.",
-    "help": {
-      "title": "İzinler hakkında",
-      "description": "Her işlem için bunu yapabilecek en düşük rolü seç. Daha yüksek roller her zaman aynı işlemleri yapabilir."
-    },
+    "description": "Her işlem için bunu yapabilecek en düşük rolü seç. Daha yüksek roller her zaman aynı işlemleri yapabilir.",
     "categories": {
       "general": "Grup ayarları",
       "content": "İçerik",

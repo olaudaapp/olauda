@@ -195,7 +195,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
           <div class="flex flex-col gap-1 flex-1 min-w-0">
             <div class="flex items-center gap-2">
               <h3
-                class="flex-1 min-w-0 text-lg/6! overflow-hidden text-ellipsis whitespace-nowrap -my-0.75!"
+                class="flex-1 min-w-0 text-lg/6 overflow-hidden text-ellipsis whitespace-nowrap -my-0.75"
                 :title="item.title"
               >
                 <RouterLink

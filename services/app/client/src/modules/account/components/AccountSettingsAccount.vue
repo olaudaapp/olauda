@@ -24,8 +24,8 @@ const aiProcessing = useAiProcessing();
     </section>
 
     <section class="flex flex-col max-w-160">
-      <h3 class="mb-2!">{{ t('account.data_export.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted mt-0!">
+      <h3 class="mb-2">{{ t('account.data_export.title') }}</h3>
+      <p class="text-sm/relaxed text-on-ghost-muted mt-0">
         {{ t('account.data_export.description') }}
       </p>
       <div>
@@ -41,8 +41,8 @@ const aiProcessing = useAiProcessing();
     </section>
 
     <section class="flex flex-col max-w-160">
-      <h3 class="mb-2!">{{ t('account.ai_processing.title') }}</h3>
-      <p class="text-sm/relaxed text-on-ghost-muted mt-0!">
+      <h3 class="mb-2">{{ t('account.ai_processing.title') }}</h3>
+      <p class="text-sm/relaxed text-on-ghost-muted mt-0">
         {{ t('account.ai_processing.description') }}
       </p>
       <div class="flex flex-col max-md:-mx-6">
@@ -61,10 +61,10 @@ const aiProcessing = useAiProcessing();
     </section>
 
     <section class="flex flex-col max-w-160">
-      <h3 class="text-danger! mb-2!">
+      <h3 class="text-danger mb-2">
         {{ t('common.danger_zone') }}
       </h3>
-      <p class="mt-0!">
+      <p class="text-sm/relaxed mt-0">
         {{ t('account.danger_zone') }}
       </p>
       <div>

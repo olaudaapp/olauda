@@ -17,13 +17,17 @@ const isModalOpen = ref(false);
 </script>
 
 <template>
-  <div class="flex items-center" :title="props.title">
-    <div
-      class="relative flex items-center justify-center cursor-pointer text-on-ghost-muted transition-colors duration-100 hover:text-on-ghost touch-target after:min-w-12 after:min-h-12"
+  <div class="flex items-center">
+    <button
+      type="button"
+      class="relative shrink-0 rounded-full cursor-pointer text-on-ghost-muted hover:text-on-ghost transition-hover touch-target after:min-w-12 after:min-h-12"
+      :aria-label="props.title"
+      :title="props.title"
+      aria-haspopup="dialog"
       @click="isModalOpen = true"
     >
-      <Info :size="props.iconSize" />
-    </div>
+      <Info :size="props.iconSize" aria-hidden="true" />
+    </button>
   </div>
 
   <BaseHelpModal

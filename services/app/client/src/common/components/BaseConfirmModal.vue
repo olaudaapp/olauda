@@ -33,7 +33,7 @@ defineProps<{
     <template #title>{{ title }}</template>
 
     <template #content>
-      <p class="m-0!"><slot></slot></p>
+      <p class="m-0"><slot></slot></p>
     </template>
 
     <template #action-text>{{

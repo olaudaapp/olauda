@@ -513,61 +513,64 @@ button {
   touch-action: manipulation;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  color: var(--color-on-ghost);
-  font-family: var(--font-display), sans-serif;
-  font-weight: bold;
-  text-align: left;
-  margin: 0;
-}
+/* In the base layer, so utilities on these elements win without `!`. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-on-ghost);
+    font-family: var(--font-display), sans-serif;
+    font-weight: bold;
+    text-align: left;
+    margin: 0;
+  }
 
-h1 {
-  font-size: 2rem;
-}
-h2 {
-  font-size: 1.5rem;
-}
-h3 {
-  font-size: 1.25rem;
-}
-h4 {
-  font-size: 1.125rem;
-}
-h5 {
-  font-size: 1rem;
-}
-
-/* SF Pro tracks itself per optical size, so manual tracking is only for
-   Satoshi. Mirrors the -apple-system font swap above. */
-@supports not (font: -apple-system-body) {
   h1 {
-    letter-spacing: -0.03em;
+    font-size: 2rem;
   }
   h2 {
-    letter-spacing: -0.02em;
+    font-size: 1.5rem;
   }
   h3 {
-    letter-spacing: -0.01em;
+    font-size: 1.25rem;
+  }
+  h4 {
+    font-size: 1.125rem;
   }
   h5 {
-    letter-spacing: 0.02em;
+    font-size: 1rem;
   }
-}
 
-strong,
-b {
-  color: var(--color-on-ghost);
-}
+  /* SF Pro tracks itself per optical size, so manual tracking is only for
+     Satoshi. Mirrors the -apple-system font swap above. */
+  @supports not (font: -apple-system-body) {
+    h1 {
+      letter-spacing: -0.03em;
+    }
+    h2 {
+      letter-spacing: -0.02em;
+    }
+    h3 {
+      letter-spacing: -0.01em;
+    }
+    h5 {
+      letter-spacing: 0.02em;
+    }
+  }
 
-p {
-  color: var(--color-on-ghost-muted);
-  font-size: var(--text-base);
-  margin: 1em 0;
+  strong,
+  b {
+    color: var(--color-on-ghost);
+  }
+
+  p {
+    color: var(--color-on-ghost-muted);
+    font-size: var(--text-base);
+    margin: 1em 0;
+  }
 }
 
 @layer utilities {

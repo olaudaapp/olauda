@@ -92,15 +92,6 @@ const groupId = useGroupPageId();
       </BaseList>
     </div>
 
-    <BasePageHeader>
-      <template #info>
-        <BaseInfoButton
-          :title="t('groups.members.help.title')"
-          :sections="tm('groups.members.help.sections') as HelpSection[]"
-        />
-      </template>
-    </BasePageHeader>
-
     <div v-if="loading && members.length === 0" class="flex justify-center p-8">
       <BaseSpinner />
     </div>
@@ -121,9 +112,14 @@ const groupId = useGroupPageId();
         />
       </div>
 
-      <p class="text-on-ghost-muted text-sm mt-0! mb-2!">
-        {{ memberCountLabel }}
-      </p>
+      <div class="flex items-center gap-1.5 mb-2">
+        <p class="text-on-ghost-muted text-sm m-0">{{ memberCountLabel }}</p>
+        <BaseInfoButton
+          :icon-size="16"
+          :title="t('groups.members.help.title')"
+          :sections="tm('groups.members.help.sections') as HelpSection[]"
+        />
+      </div>
 
       <BaseEmptyState
         v-if="filteredMembers.length === 0"

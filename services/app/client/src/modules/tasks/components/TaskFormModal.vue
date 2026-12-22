@@ -358,7 +358,7 @@ const lengthValue = computed({
     </template>
 
     <template #content>
-      <p class="mt-0! mb-4!">
+      <p class="mt-0 mb-4">
         {{ doubleTaskConfirmMessage }}
       </p>
 

@@ -29,7 +29,7 @@ function remove() {
     <template #title>{{ t('groups.members.confirm_remove.title') }}</template>
 
     <template #content>
-      <i18n-t keypath="groups.members.remove_hint" tag="p" class="m-0!">
+      <i18n-t keypath="groups.members.remove_hint" tag="p" class="m-0">
         <template #name>
           <strong>{{ name }}</strong>
         </template>

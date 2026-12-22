@@ -49,7 +49,7 @@ const countClass = (section: AdminSection) =>
         <p
           v-if="group.label"
           :id="labelId(group)"
-          class="m-0! px-3 text-sm font-medium text-on-ghost-muted"
+          class="m-0 px-3 text-sm font-medium text-on-ghost-muted"
         >
           {{ group.label }}
         </p>
@@ -86,7 +86,7 @@ const countClass = (section: AdminSection) =>
           <p
             v-if="group.label"
             :id="labelId(group)"
-            class="mt-0! mb-1! text-sm font-medium text-on-ghost-muted max-md:px-2"
+            class="mt-0 mb-1 text-sm font-medium text-on-ghost-muted max-md:px-2"
           >
             {{ group.label }}
           </p>
