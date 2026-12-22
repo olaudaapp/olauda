@@ -3808,7 +3808,8 @@
           "sessions",
           "events",
           "passwordResets",
-          "emailVerifications"
+          "emailVerifications",
+          "connectedAgents"
         ],
         "properties": {
           "hasPassword": {
@@ -3898,6 +3899,13 @@
             "items": {
               "$ref": "#/components/schemas/EmailVerification"
             }
+          },
+          "connectedAgents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectedAgentDto"
+            },
+            "description": "The AI assistants connected to the account."
           }
         }
       },

@@ -16,8 +16,10 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 /// What a report snapshot may reveal. The snapshot also names the content's
-/// author and other members' uploads, which belong to someone else.
-const REPORTED_TASK_FIELDS: &[&str] = &[
+/// author and other members' uploads, which belong to someone else. Notes and
+/// files use the same fields: a note's text is its description, a file's name
+/// its title.
+const REPORTED_CONTENT_FIELDS: &[&str] = &[
     "itemId",
     "itemCategory",
     "itemType",
@@ -98,7 +100,8 @@ impl DataExportService {
             Membership,
             r#"SELECT g.id AS group_id, g.name AS group_name, r.name AS role,
                       g.owner_id = ur.user_id AS "is_owner!",
-                      ur.done_course_setup, ur.personalized, ur.assigned_at AS joined_at
+                      ur.done_course_setup, ur.personalized, ur.notifications,
+                      ur.assigned_at AS joined_at
                FROM user_roles ur
                JOIN groups g ON g.id = ur.tenant_id
                JOIN roles r ON r.id = ur.role_id
@@ -158,6 +161,18 @@ impl DataExportService {
                JOIN groups g ON g.id = i.tenant_id
                WHERE $1 IN (i.created_by, i.used_by, i.revoked_by)
                ORDER BY i.created_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
+        let calendar_subscriptions = sqlx::query_as!(
+            CalendarSubscription,
+            r#"SELECT f.tenant_id AS group_id, g.name AS group_name, f.created_at
+               FROM calendar_feeds f
+               JOIN groups g ON g.id = f.tenant_id
+               WHERE f.user_id = $1
+               ORDER BY f.created_at"#,
             user_id
         )
         .fetch_all(&mut *tx)
@@ -268,6 +283,17 @@ impl DataExportService {
         .fetch_all(&mut *tx)
         .await?;
 
+        let edited_tasks = sqlx::query_as!(
+            TaskEdit,
+            r#"SELECT item_id AS task_id, edited_at
+               FROM item_editors
+               WHERE user_id = $1
+               ORDER BY edited_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+
         let read_announcements = sqlx::query_as!(
             AnnouncementRead,
             r#"SELECT announcement_id, read_at
@@ -306,7 +332,8 @@ impl DataExportService {
         .await?;
 
         let filed_reports = sqlx::query!(
-            r#"SELECT report_type, category, reason, reporter_email, reported_at, details
+            r#"SELECT report_type, category, reason, reporter_email, reported_at, status,
+                      decided_at, details
                FROM reports
                WHERE reporter_id = $1
                ORDER BY reported_at"#,
@@ -322,13 +349,16 @@ impl DataExportService {
             reason: r.reason,
             reporter_email: r.reporter_email,
             reported_at: r.reported_at,
+            status: r.status,
+            decided_at: r.decided_at,
         })
         .collect();
 
-        // Task snapshots name their author by email only. Containment, so
+        // Snapshots name the content's author by email only. Containment, so
         // the GIN index on `details` finds them.
         let reports_about_you = sqlx::query!(
-            r#"SELECT report_type, reported_at, details
+            r#"SELECT report_type, automatic, screening_score, reported_at, status, decided_at,
+                      details
                FROM reports
                WHERE details @> jsonb_build_object('creatorEmail', $1::text)
                ORDER BY reported_at"#,
@@ -340,9 +370,24 @@ impl DataExportService {
         .map(|r| ReportAboutYou {
             reported_content: reported_content(&r.report_type, r.details),
             kind: r.report_type,
+            automatic: r.automatic,
+            screening_score: r.screening_score,
             reported_at: r.reported_at,
+            status: r.status,
+            decided_at: r.decided_at,
         })
         .collect();
+
+        let push_devices = sqlx::query_as!(
+            PushDevice,
+            r#"SELECT session_id, renewed_at
+               FROM push_devices
+               WHERE user_id = $1
+               ORDER BY renewed_at"#,
+            user_id
+        )
+        .fetch_all(&mut *tx)
+        .await?;
 
         // Where someone else acted on the account, such as an admin, the
         // address and browser are theirs and stay out.
@@ -390,6 +435,7 @@ impl DataExportService {
                 bans,
                 mutes,
                 invites,
+                calendar_subscriptions,
             },
             content: ContentExport {
                 tasks,
@@ -400,6 +446,7 @@ impl DataExportService {
             },
             interactions: InteractionsExport {
                 task_states,
+                edited_tasks,
                 read_announcements,
                 read_system_announcements,
                 homework_answers,
@@ -412,6 +459,8 @@ impl DataExportService {
                 passkeys: credentials.passkeys,
                 recovery_codes: credentials.recovery_codes,
                 sessions: credentials.sessions,
+                connected_assistants: credentials.connected_agents,
+                push_devices,
                 // Sign-in's events first, then those of the API, each in order.
                 events: credentials
                     .events
@@ -442,7 +491,7 @@ impl DataExportService {
 
 fn reported_content(report_type: &str, details: Value) -> Value {
     let allowed = match report_type {
-        "task" => REPORTED_TASK_FIELDS,
+        "task" | "note" | "media" => REPORTED_CONTENT_FIELDS,
         _ => &[],
     };
 
@@ -472,6 +521,18 @@ mod tests {
         assert_eq!(
             reported_content("task", details),
             json!({ "itemId": "i", "itemTitle": "Mathe" })
+        );
+    }
+
+    #[test]
+    fn note_and_file_snapshots_keep_their_content() {
+        let note = json!({ "itemTitle": "Photosynthesis", "itemDescription": "Light reaction" });
+        assert_eq!(reported_content("note", note.clone()), note);
+
+        let file = json!({ "itemTitle": "board.jpg", "creatorEmail": "author@example.com" });
+        assert_eq!(
+            reported_content("media", file),
+            json!({ "itemTitle": "board.jpg" })
         );
     }
 

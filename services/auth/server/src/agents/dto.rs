@@ -74,7 +74,7 @@ pub struct ConsentOutcomeDto {
 }
 
 /// An AI assistant connected to the account.
-#[derive(Debug, Serialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ConnectedAgentDto {
     pub client_id: String,

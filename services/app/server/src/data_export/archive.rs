@@ -144,6 +144,7 @@ mod tests {
                 bans: vec![],
                 mutes: vec![],
                 invites: vec![],
+                calendar_subscriptions: vec![],
             },
             content: ContentExport {
                 tasks: vec![],
@@ -154,6 +155,7 @@ mod tests {
             },
             interactions: InteractionsExport {
                 task_states: vec![],
+                edited_tasks: vec![],
                 read_announcements: vec![],
                 read_system_announcements: vec![],
                 homework_answers: vec![],
@@ -166,6 +168,8 @@ mod tests {
                 passkeys: vec![],
                 recovery_codes: vec![],
                 sessions: vec![],
+                connected_assistants: vec![],
+                push_devices: vec![],
                 events: vec![],
                 password_resets: vec![],
                 email_verifications: vec![],

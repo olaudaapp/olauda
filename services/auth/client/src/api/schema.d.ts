@@ -1709,6 +1709,8 @@ export interface components {
             events: components["schemas"]["SecurityEventEntry"][];
             passwordResets: components["schemas"]["PasswordReset"][];
             emailVerifications: components["schemas"]["EmailVerification"][];
+            /** @description The AI assistants connected to the account. */
+            connectedAgents: components["schemas"]["ConnectedAgentDto"][];
         };
         DatabaseBackupDto: {
             /**

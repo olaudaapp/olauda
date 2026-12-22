@@ -131,7 +131,7 @@ pub struct AccountActionLinkDto {
 }
 
 /// An AI assistant connected to the account.
-#[derive(Debug, Serialize, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ConnectedAgentDto {
     pub client_id: String,

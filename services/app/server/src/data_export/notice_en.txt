@@ -24,24 +24,27 @@ account            Your account: email address, whether a password and
                    two-factor authentication are set up, settings (language,
                    theme, personalization), sign-up and last sign-in, and the
                    randomly generated name other members see you as.
-linkedAccounts     Sign-in services linked to your account (e.g. Google) with
+linkedAccounts     Sign-in services linked to your account (Google, Apple) with
                    your account ID and email address at that service.
 groups             Your group memberships and roles, your course selection,
-                   bans and mutes in groups and invite links you created,
-                   used or revoked.
+                   bans and mutes in groups, invite links you created, used or
+                   revoked, and for which groups you have a calendar
+                   subscription.
 content            What you created yourself: tasks and exams, notes, uploaded
                    files and group pictures, and announcements.
-interactions       Tasks you checked off, pinned, archived or kept,
-                   announcements you have read, and your answers when asked
-                   whether a lesson gave homework.
+interactions       Tasks you checked off, pinned, archived or kept, tasks you
+                   edited, announcements you have read, and your answers when
+                   asked whether a lesson gave homework.
 reports            Reports you filed and reports about content you created.
 security           Your passkeys, when your recovery codes were created and
                    used, your sessions (signed-in devices) with IP addresses
-                   and browser identifiers, security events with IP address
-                   and browser identifier (e.g. sign-ins and failed sign-in
-                   attempts, changes to your password, passkeys and two-factor
-                   authentication, creating a group, accepting an invite),
-                   requested password reset codes and confirmation codes.
+                   and browser identifiers, your connected AI assistants, the
+                   devices registered for notifications, security events with
+                   IP address and browser identifier (e.g. sign-ins and failed
+                   sign-in attempts, changes to your password, passkeys and
+                   two-factor authentication, creating a group, accepting an
+                   invite), requested password reset codes and confirmation
+                   codes.
 activityLog        Your account's activity log.
 
 Uploaded files are listed under content.files with a link to the original
@@ -53,13 +56,20 @@ once the task or note they are attached to is deleted.
 ---------------------------
 
 - Account, settings, linked sign-in services, groups, course selection and all
-  content: providing the service under our terms of use
+  content: providing the service under our Terms of Service
   (Art. 6(1)(b) GDPR).
 - Sessions, security events, failed sign-in attempts and emailed codes:
   protecting your account and the service against abuse and unauthorized
   access (Art. 6(1)(b) and (f) GDPR).
 - Activity log: investigating errors and abuse and measuring how many people
   use the service (Art. 6(1)(f) GDPR).
+- Notifications, calendar subscriptions and connected AI assistants: providing
+  these features, which you set up yourself (Art. 6(1)(b) GDPR).
+- AI features with Google Gemini: your consent, which you can withdraw in your
+  account settings at any time (Art. 6(1)(a) GDPR). Checking uploads for
+  violations and processing other members' content along with yours: our
+  legitimate interest in a safe service and working AI features (Art. 6(1)(f)
+  GDPR).
 - Reports: reviewing reported content (Art. 6(1)(f) GDPR).
 - Answers to whether a lesson gave homework: suggestions in your groups. An
   answer counts slightly more the more often your earlier answers were right;
@@ -69,16 +79,24 @@ once the task or note they are attached to is deleted.
 3. Recipients
 -------------
 
-- Members of your groups see the content you publish there, your role and
-  your randomly generated name, but not your email address.
-- Hetzner Online GmbH (Germany) runs our servers and database on our behalf.
-- Cloudinary Inc. (USA) stores uploaded images and files on our behalf.
+- Members of your groups see the content you publish there, your role and your
+  randomly generated name, but not your email address.
+- Hetzner Online GmbH (Germany) runs our servers and databases on our behalf.
+- Cloudinary Inc. (USA) stores uploaded images and files on our behalf. It also
+  receives your IP address and browser identifier when you open them.
+- Google (Ireland and USA) processes content for the AI features with Gemini on
+  our behalf, if your group uses them.
+- Backblaze, Inc. (USA) stores our encrypted database backups in the EU on our
+  behalf.
 - Resend, Inc. (USA) sends emails about your account on our behalf.
-- Google receives the data required for signing in with Google and processes
-  it as an independent controller.
-- Microsoft receives your IP address, browser identifier and the file's
-  address when you open an Office file preview, and processes them as an
-  independent controller.
+- Cloudflare, Inc. (USA) forwards emails you send to contact@olauda.com to us
+  on our behalf.
+- Google and Apple deliver notifications to the apps. They receive the
+  identifier of your app installation and the encrypted content.
+- Google and Apple receive the data required for signing in with Google or
+  Apple and process it as independent controllers.
+- The provider of an AI assistant or calendar app you connect receives what you
+  let it access and processes it as an independent controller.
 
 We do not sell data or share it for advertising.
 
@@ -86,10 +104,11 @@ We do not sell data or share it for advertising.
 4. Transfers to third countries
 -------------------------------
 
-Cloudinary and Resend are based in the USA. Transfers rely on the European
-Commission's adequacy decision for the EU-US Data Privacy Framework, under
-which both companies are certified (Art. 45 GDPR). The same applies to Google
-and Microsoft where they transfer data to the USA.
+Cloudinary, Google, Backblaze, Resend and Cloudflare are based in the USA or
+may transfer data there. Transfers rely on the European Commission's adequacy
+decision for the EU-US Data Privacy Framework, under which these companies are
+certified (Art. 45 GDPR). Apple bases its transfers on the European
+Commission's Standard Contractual Clauses (Art. 46(2)(c) GDPR).
 
 
 5. Retention
@@ -101,10 +120,20 @@ and Microsoft where they transfer data to the USA.
 - Activity log: 28 days.
 - Security events: 90 days, even if you delete your account before then.
 - Tasks and exams in groups: 90 days after their due date.
-- Password reset codes: 30 minutes; unconfirmed sign-ups with their
-  confirmation codes: 2 days.
-- Reports: until we have reviewed them.
+- Password reset codes: valid for 30 minutes, deleted after 24 hours;
+  unconfirmed sign-ups with their confirmation codes: 2 days.
+- Reports: 90 days after we have decided on them.
 - Answers to whether a lesson gave homework: one year after the lesson.
+- Details of invite links: 28 days after the link was used, was revoked or
+  expired.
+- Calendar subscriptions: until you delete them, leave the group or delete your
+  account.
+- Devices registered for notifications: until you sign out or the app has not
+  been opened for 30 days.
+- Connected AI assistants: until you disconnect them or they have not used
+  Olauda for 7 days.
+- Bans and mutes: until they are lifted or the account or group is deleted.
+- Encrypted database backups: up to eight weeks.
 - All other group content: until you, the group admins or we delete it, or the
   group is deleted.
 
@@ -116,7 +145,7 @@ groups stay available to the group but are no longer linked to your account.
 ---------------------
 
 The data comes from you and from your use of the service. If you sign in with
-Google, we received your Google account ID and email address from Google.
+Google or Apple, we received your account ID and email address from them.
 Roles, bans and mutes in groups and remarks on your tasks may come from the
 admins or moderators of your groups.
 
@@ -124,26 +153,31 @@ admins or moderators of your groups.
 7. Automated decision-making
 ----------------------------
 
-No automated decision-making, including profiling (Art. 22 GDPR), takes
-place.
+In groups that use AI processing, uploaded files are checked automatically. A
+file that is very likely to violate the Terms of Service is not stored; if you
+think this was wrong, email us. Apart from that, we make no automated
+decisions, including profiling, that have legal effects on you or affect you
+in a similarly significant way (Art. 22 GDPR).
 
 
 8. What this export deliberately leaves out
 -------------------------------------------
 
 - Access secrets: your password hash, your two-factor secret, your recovery
-  codes, session tokens, invite tokens and password reset codes. They would put your account at risk
-  if the file fell into the wrong hands. Whether they exist is stated in
-  data.json (e.g. hasPassword, mfaEnabled).
+  codes, session tokens, invite tokens, password reset codes, the links of your
+  calendar subscriptions and the identifiers and keys for notifications. They
+  would put your account at risk if the file fell into the wrong hands. Whether
+  they exist is stated in data.json (e.g. hasPassword, mfaEnabled).
 - Information about other people: who reported your content and why, who used
   your invites, banned or muted you or changed your role, including that
-  person's IP address and browser identifier, and who created other content. This protects
-  their rights (Art. 15(4) GDPR, Section 29(1) sentence 2 BDSG).
+  person's IP address and browser identifier, and who created other content.
+  This protects their rights (Art. 15(4) GDPR, Section 29(1) sentence 2 BDSG).
 - Data not linked to your account: technical access data recorded when the
   website and app are loaded, and the aggregated statistics of the website's
   audience measurement (Umami).
-- Data in your browser: language, theme and similar settings in your device's
-  local storage. You can view and clear these in your browser.
+- Data on your device: language, theme and similar settings in local storage
+  and, on iPhone and iPad, the entries in the device's search. You can view and
+  clear these on your device.
 
 
 9. Your rights
@@ -151,8 +185,9 @@ place.
 
 You have the right to rectification (Art. 16 GDPR), erasure (Art. 17 GDPR),
 restriction of processing (Art. 18 GDPR) and to object to processing based on
-our legitimate interests (Art. 21 GDPR). You can delete your account yourself
-at any time in your account settings. For anything else, email us at
+our legitimate interests (Art. 21 GDPR). You can withdraw consent at any time
+with effect for the future (Art. 7(3) GDPR). You can delete your account
+yourself at any time in your account settings. For anything else, email us at
 contact@olauda.com.
 
 You also have the right to lodge a complaint with a data protection

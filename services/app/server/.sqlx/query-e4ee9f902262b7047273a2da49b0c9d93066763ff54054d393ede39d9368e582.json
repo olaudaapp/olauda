@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT g.id AS group_id, g.name AS group_name, r.name AS role,\n                      g.owner_id = ur.user_id AS \"is_owner!\",\n                      ur.done_course_setup, ur.personalized, ur.assigned_at AS joined_at\n               FROM user_roles ur\n               JOIN groups g ON g.id = ur.tenant_id\n               JOIN roles r ON r.id = ur.role_id\n               WHERE ur.user_id = $1\n               ORDER BY ur.assigned_at",
+  "query": "SELECT g.id AS group_id, g.name AS group_name, r.name AS role,\n                      g.owner_id = ur.user_id AS \"is_owner!\",\n                      ur.done_course_setup, ur.personalized, ur.notifications,\n                      ur.assigned_at AS joined_at\n               FROM user_roles ur\n               JOIN groups g ON g.id = ur.tenant_id\n               JOIN roles r ON r.id = ur.role_id\n               WHERE ur.user_id = $1\n               ORDER BY ur.assigned_at",
   "describe": {
     "columns": [
       {
@@ -66,6 +66,17 @@
       },
       {
         "ordinal": 6,
+        "name": "notifications",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "user_roles",
+            "name": "notifications"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
         "name": "joined_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -88,8 +99,9 @@
       null,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "508e9c24966ae36feb7a21675d8460b0708f35a1a49b8101521bfc07c14053bf"
+  "hash": "e4ee9f902262b7047273a2da49b0c9d93066763ff54054d393ede39d9368e582"
 }

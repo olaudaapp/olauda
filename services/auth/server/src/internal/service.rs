@@ -1,4 +1,5 @@
 use crate::{
+    agents::service::AgentService,
     auth::{
         security_notice,
         token::{ACCOUNT_DELETED, ADMIN_REVOKE, TokenService},
@@ -337,6 +338,11 @@ impl InternalService {
 
         tx.commit().await?;
 
+        let connected_agents = AgentService::from_state(&self.state)
+            .list_connected(user_id)
+            .await?
+            .agents;
+
         Ok(CredentialsExport {
             has_password: account.has_password,
             mfa_enabled: account.mfa_enabled,
@@ -354,6 +360,7 @@ impl InternalService {
             events,
             password_resets,
             email_verifications,
+            connected_agents,
         })
     }
 }

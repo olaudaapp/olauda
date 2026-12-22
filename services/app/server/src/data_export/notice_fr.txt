@@ -26,30 +26,33 @@ account            Ton compte : adresse e-mail, si un mot de passe et
                    paramètres (langue, thème, personnalisation), inscription
                    et dernière connexion, ainsi que le nom généré
                    aléatoirement sous lequel les autres membres te voient.
-linkedAccounts     Services de connexion associés à ton compte (par exemple
-                   Google), avec ton identifiant de compte et ton adresse
-                   e-mail chez ce service.
+linkedAccounts     Services de connexion associés à ton compte (Google, Apple),
+                   avec ton identifiant de compte et ton adresse e-mail chez ce
+                   service.
 groups             Tes adhésions à des groupes et tes rôles, ta sélection de
                    cours, les blocages et mises en sourdine dans les groupes,
-                   ainsi que les liens d’invitation que tu as créés, utilisés
-                   ou révoqués.
+                   les liens d’invitation que tu as créés, utilisés ou
+                   révoqués, et les groupes pour lesquels tu as un abonnement
+                   au calendrier.
 content            Ce que tu as créé toi-même : tâches et examens, notes,
                    fichiers et photos de groupe importés, et annonces.
 interactions       Tâches que tu as cochées, épinglées, archivées ou
-                   conservées, annonces que tu as lues et tes réponses à la
-                   question de savoir s’il y avait des devoirs à la maison
-                   pendant une heure de cours.
+                   conservées, tâches que tu as modifiées, annonces que tu as
+                   lues et tes réponses à la question de savoir s’il y avait
+                   des devoirs à la maison pendant une heure de cours.
 reports            Signalements que tu as envoyés et signalements concernant
                    des contenus que tu as créés.
 security           Tes clés d’accès, quand tes codes de récupération ont été
                    créés et utilisés, tes sessions (appareils connectés) avec
-                   adresses IP et identifiants de navigateur, les événements
-                   de sécurité avec adresse IP et identifiant de navigateur
-                   (par exemple connexions et tentatives de connexion
-                   infructueuses, modifications du mot de passe, des clés d’accès
-                   et de l’authentification à deux facteurs, création d’un
-                   groupe, acceptation d’une invitation), codes demandés pour
-                   réinitialiser le mot de passe et codes de confirmation.
+                   adresses IP et identifiants de navigateur, tes assistants IA
+                   connectés, les appareils enregistrés pour les notifications,
+                   les événements de sécurité avec adresse IP et identifiant de
+                   navigateur (par exemple connexions et tentatives de
+                   connexion infructueuses, modifications du mot de passe, des
+                   clés d’accès et de l’authentification à deux facteurs,
+                   création d’un groupe, acceptation d’une invitation), codes
+                   demandés pour réinitialiser le mot de passe et codes de
+                   confirmation.
 activityLog        Le journal d’activité de ton compte.
 
 Les fichiers importés figurent sous content.files avec un lien vers le fichier
@@ -69,6 +72,15 @@ joints est supprimée.
   abus et les accès non autorisés (art. 6, par. 1, points b et f du RGPD).
 - Journal d’activité : analyse des erreurs et des abus et mesure du nombre de
   personnes utilisant le service (art. 6, par. 1, point f du RGPD).
+- Notifications, abonnements au calendrier et assistants IA connectés :
+  fourniture de ces fonctions, que tu configures toi-même (art. 6, par. 1,
+  point b du RGPD).
+- Fonctions d’IA avec Google Gemini : ton consentement, que tu peux retirer à
+  tout moment dans les paramètres de ton compte (art. 6, par. 1, point a du
+  RGPD). Vérification des infractions dans les fichiers importés et contenus
+  d’autres membres traités avec les tiens : intérêt légitime à assurer un
+  service sûr et des fonctions d’IA opérationnelles (art. 6, par. 1, point f du
+  RGPD).
 - Signalements : examen des contenus signalés (art. 6, par. 1, point f du
   RGPD).
 - Réponses à la question sur les devoirs à la maison : suggestions dans tes
@@ -80,19 +92,28 @@ joints est supprimée.
 3. Destinataires
 ----------------
 
-- Les membres de tes groupes voient les contenus que tu y publies, ton rôle
-  et ton nom généré aléatoirement, mais pas ton adresse e-mail.
-- Hetzner Online GmbH (Allemagne) exploite les serveurs et la base de données
+- Les membres de tes groupes voient les contenus que tu y publies, ton rôle et
+  ton nom généré aléatoirement, mais pas ton adresse e-mail.
+- Hetzner Online GmbH (Allemagne) exploite les serveurs et les bases de données
   pour le compte d’Olauda.
 - Cloudinary Inc. (États-Unis) stocke les images et fichiers importés pour le
-  compte d’Olauda.
+  compte d’Olauda. Quand tu les ouvres, Cloudinary reçoit aussi ton adresse IP
+  et l’identifiant de ton navigateur.
+- Google (Irlande et États-Unis) traite des contenus pour les fonctions d’IA
+  avec Gemini pour le compte d’Olauda, si ton groupe les utilise.
+- Backblaze, Inc. (États-Unis) stocke dans l’UE les sauvegardes chiffrées des
+  bases de données pour le compte d’Olauda.
 - Resend, Inc. (États-Unis) envoie les e-mails concernant ton compte pour le
   compte d’Olauda.
-- Google reçoit les données nécessaires à la connexion avec Google et les
-  traite en tant que responsable de traitement indépendant.
-- Microsoft reçoit ton adresse IP, l’identifiant de ton navigateur et
-  l’adresse du fichier lorsque tu ouvres l’aperçu d’un fichier Office, et les
-  traite en tant que responsable de traitement indépendant.
+- Cloudflare, Inc. (États-Unis) transfère pour le compte d’Olauda les e-mails
+  que tu envoies à contact@olauda.com.
+- Google et Apple acheminent les notifications vers les applications. Ils
+  reçoivent l’identifiant de ton installation et le contenu chiffré.
+- Google et Apple reçoivent les données nécessaires à la connexion avec Google
+  ou Apple et les traitent en tant que responsables de traitement indépendants.
+- Le fournisseur d’un assistant IA ou d’une application de calendrier que tu
+  connectes reçoit ce à quoi tu lui donnes accès et le traite en tant que
+  responsable de traitement indépendant.
 
 Aucune donnée n’est vendue ni partagée à des fins publicitaires.
 
@@ -100,11 +121,12 @@ Aucune donnée n’est vendue ni partagée à des fins publicitaires.
 4. Transferts vers des pays tiers
 ---------------------------------
 
-Cloudinary et Resend sont basés aux États-Unis. Les transferts reposent sur la
-décision d’adéquation de la Commission européenne relative au cadre de
-protection des données UE–États-Unis, dans lequel les deux entreprises sont
-certifiées (art. 45 du RGPD). Il en va de même pour Google et Microsoft
-lorsqu’ils transfèrent des données vers les États-Unis.
+Cloudinary, Google, Backblaze, Resend et Cloudflare sont basés aux États-Unis
+ou peuvent y transférer des données. Les transferts reposent sur la décision
+d’adéquation de la Commission européenne relative au cadre de protection des
+données UE–États-Unis, dans lequel ces entreprises sont certifiées (art. 45 du
+RGPD). Apple fonde ses transferts sur les clauses contractuelles types de la
+Commission européenne (art. 46, par. 2, point c du RGPD).
 
 
 5. Durée de conservation
@@ -116,11 +138,23 @@ lorsqu’ils transfèrent des données vers les États-Unis.
 - Journal d’activité : 28 jours.
 - Événements de sécurité : 90 jours, même si tu supprimes ton compte avant.
 - Tâches et examens dans les groupes : 90 jours après leur date limite.
-- Codes de réinitialisation du mot de passe : 30 minutes ; inscriptions non
-  confirmées avec leurs codes de confirmation : 2 jours.
-- Signalements : jusqu’à ce qu’ils aient été examinés.
+- Codes de réinitialisation du mot de passe : valables 30 minutes, supprimés
+  après 24 heures ; inscriptions non confirmées avec leurs codes de
+  confirmation : 2 jours.
+- Signalements : 90 jours après la décision prise à leur sujet.
 - Réponses à la question sur les devoirs à la maison : un an après l’heure de
   cours.
+- Données des liens d’invitation : 28 jours après l’utilisation, la révocation
+  ou l’expiration du lien.
+- Abonnements au calendrier : jusqu’à ce que tu les supprimes, quittes le
+  groupe ou supprimes ton compte.
+- Appareils enregistrés pour les notifications : jusqu’à ta déconnexion ou
+  après 30 jours sans ouverture de l’application.
+- Assistants IA connectés : jusqu’à leur déconnexion ou après 7 jours sans
+  utiliser Olauda.
+- Blocages et mises en sourdine : jusqu’à leur levée ou jusqu’à la suppression
+  du compte ou du groupe.
+- Sauvegardes chiffrées des bases de données : jusqu’à huit semaines.
 - Tous les autres contenus de groupe : jusqu’à ce que toi, les admins du
   groupe ou Olauda les supprimiez, ou que le groupe soit supprimé.
 
@@ -133,28 +167,33 @@ ton compte.
 ----------------------
 
 Les données proviennent de toi et de ton utilisation du service. Si tu te
-connectes avec Google, ton identifiant de compte Google et ton adresse e-mail
-proviennent de Google. Les rôles, blocages et mises en sourdine dans les
-groupes ainsi que les remarques sur tes tâches peuvent provenir des admins ou
-modérateurs de tes groupes.
+connectes avec Google ou Apple, ton identifiant de compte et ton adresse
+e-mail proviennent de ce service. Les rôles, blocages et mises en sourdine
+dans les groupes ainsi que les remarques sur tes tâches peuvent provenir des
+admins ou modérateurs de tes groupes.
 
 
 7. Prise de décision automatisée
 --------------------------------
 
-Aucune prise de décision automatisée, y compris le profilage (art. 22 du
-RGPD), n’a lieu.
+Dans les groupes avec traitement par l’IA, les fichiers importés sont vérifiés
+automatiquement. Un fichier qui enfreint très probablement les conditions
+d’utilisation n’est pas enregistré ; si tu penses que c’est une erreur, envoie
+un e-mail. En dehors de cela, aucune décision automatisée, y compris le
+profilage, produisant des effets juridiques à ton égard ou t’affectant de
+manière similaire n’est prise (art. 22 du RGPD).
 
 
 8. Ce que cet export exclut volontairement
 ------------------------------------------
 
-- Secrets d’accès : l’empreinte de ton mot de passe, ton secret
+- Secrets d’accès : l’empreinte de ton mot de passe, ton secret
   d’authentification à deux facteurs, tes codes de récupération, les jetons de
-  session, les jetons d’invitation et les codes de réinitialisation du mot de
-  passe. Ils mettraient ton compte en danger si le fichier tombait entre de
-  mauvaises mains. Leur existence est indiquée dans data.json (par exemple
-  hasPassword, mfaEnabled).
+  session, les jetons d’invitation, les codes de réinitialisation du mot de
+  passe, les liens de tes abonnements au calendrier et les identifiants et clés
+  des notifications. Ils mettraient ton compte en danger si le fichier tombait
+  entre de mauvaises mains. Leur existence est indiquée dans data.json (par
+  exemple hasPassword, mfaEnabled).
 - Informations sur d’autres personnes : qui a signalé ton contenu et pourquoi,
   qui a utilisé tes invitations, t’a bloqué ou mis en sourdine, ou qui a changé
   ton rôle, y compris l’adresse IP et l’identifiant de navigateur de cette
@@ -163,19 +202,21 @@ RGPD), n’a lieu.
 - Données non liées à ton compte : données techniques d’accès enregistrées lors
   du chargement du site web et de l’application, ainsi que les statistiques
   agrégées de mesure d’audience du site (Umami).
-- Données dans ton navigateur : langue, thème et paramètres similaires dans le
-  stockage local de ton appareil. Tu peux les consulter et les effacer dans
-  ton navigateur.
+- Données sur ton appareil : langue, thème et paramètres similaires dans le
+  stockage local et, sur iPhone et iPad, les entrées dans la recherche de
+  l’appareil. Tu peux les consulter et les effacer sur ton appareil.
 
 
 9. Tes droits
 -------------
 
-Tu disposes d’un droit de rectification (art. 16 du RGPD), d’effacement
-(art. 17 du RGPD), de limitation du traitement (art. 18 du RGPD) et d’un droit
+Tu disposes d’un droit de rectification (art. 16 du RGPD), d’effacement (art.
+17 du RGPD), de limitation du traitement (art. 18 du RGPD) et d’un droit
 d’opposition aux traitements fondés sur un intérêt légitime (art. 21 du RGPD).
-Tu peux supprimer ton compte toi-même à tout moment dans les paramètres de ton
-compte. Pour toute autre demande, écris à contact@olauda.com.
+Tu peux retirer un consentement à tout moment, avec effet pour l’avenir (art.
+7, par. 3 du RGPD). Tu peux supprimer ton compte toi-même à tout moment dans
+les paramètres de ton compte. Pour toute autre demande, écris à
+contact@olauda.com.
 
 Tu as aussi le droit d’introduire une réclamation auprès d’une autorité de
 contrôle de la protection des données (art. 77 du RGPD). L’autorité compétente

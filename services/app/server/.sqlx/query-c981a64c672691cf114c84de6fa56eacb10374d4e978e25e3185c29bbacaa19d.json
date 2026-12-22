@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT session_id, renewed_at\n               FROM push_devices\n               WHERE user_id = $1\n               ORDER BY renewed_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "session_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "push_devices",
+            "name": "session_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "renewed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "push_devices",
+            "name": "renewed_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "c981a64c672691cf114c84de6fa56eacb10374d4e978e25e3185c29bbacaa19d"
+}

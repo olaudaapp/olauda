@@ -25,27 +25,29 @@ account            Hesabın: e-posta adresi, bir şifrenin ve iki faktörlü
                    kimlik doğrulamanın kurulu olup olmadığı, ayarlar (dil,
                    tema, kişiselleştirme), kayıt ve son oturum açma tarihleri
                    ile diğer üyelerin seni gördüğü rastgele oluşturulan ad.
-linkedAccounts     Hesabına bağlı oturum açma hizmetleri (örneğin Google),
-                   bu hizmetteki hesap kimliğin ve e-posta adresinle birlikte.
+linkedAccounts     Hesabına bağlı oturum açma hizmetleri (Google, Apple), bu
+                   hizmetteki hesap kimliğin ve e-posta adresinle birlikte.
 groups             Grup üyeliklerin ve rollerin, kurs seçimin, gruplardaki
-                   yasaklar ve sessize almalar ile oluşturduğun, kullandığın
-                   veya iptal ettiğin davet bağlantıları.
+                   yasaklar ve sessize almalar, oluşturduğun, kullandığın veya
+                   iptal ettiğin davet bağlantıları ve hangi gruplar için
+                   takvim aboneliğin olduğu.
 content            Kendi oluşturdukların: ödevler ve sınavlar, notlar,
                    yüklenen dosyalar, grup resimleri ve duyurular.
 interactions       İşaretlediğin, sabitlediğin, arşivlediğin veya koruduğun
-                   görevler, okuduğun duyurular ve bir ders saatinde ev ödevi
-                   verilip verilmediği sorusuna verdiğin yanıtlar.
+                   görevler, düzenlediğin görevler, okuduğun duyurular ve bir
+                   ders saatinde ev ödevi verilip verilmediği sorusuna verdiğin
+                   yanıtlar.
 reports            Gönderdiğin bildirimler ve oluşturduğun içerikler
                    hakkındaki bildirimler.
 security           Geçiş anahtarların, kurtarma kodlarının ne zaman
                    oluşturulduğu ve kullanıldığı, IP adresleri ve tarayıcı
                    tanımlayıcılarıyla oturumların (oturum açılmış cihazlar),
-                   IP adresi ve tarayıcı tanımlayıcısıyla güvenlik olayları
-                   (örneğin oturum açmalar ve başarısız oturum açma
-                   denemeleri, şifre, geçiş anahtarları ve iki faktörlü
-                   kimlik doğrulama değişiklikleri, grup oluşturma, davet
-                   kabul etme), istenen şifre sıfırlama kodları ve onay
-                   kodları.
+                   bağlı yapay zeka asistanların, bildirimler için kayıtlı
+                   cihazlar, IP adresi ve tarayıcı tanımlayıcısıyla güvenlik
+                   olayları (örneğin oturum açmalar ve başarısız oturum açma
+                   denemeleri, şifre, geçiş anahtarları ve iki faktörlü kimlik
+                   doğrulama değişiklikleri, grup oluşturma, davet kabul etme),
+                   istenen şifre sıfırlama kodları ve onay kodları.
 activityLog        Hesabının etkinlik günlüğü.
 
 Yüklenen dosyalar, orijinal dosyaya giden bir bağlantıyla birlikte
@@ -64,6 +66,13 @@ dosyalar, bağlı oldukları görev veya not silindiğinde otomatik olarak silin
   erişime karşı korunması (GDPR Madde 6(1)(b) ve (f)).
 - Etkinlik günlüğü: hataların ve kötüye kullanımın incelenmesi ile hizmeti kaç
   kişinin kullandığının ölçülmesi (GDPR Madde 6(1)(f)).
+- Bildirimler, takvim abonelikleri ve bağlı yapay zeka asistanları: kendi
+  kurduğun bu özelliklerin sunulması (GDPR Madde 6(1)(b)).
+- Google Gemini ile yapay zeka özellikleri: istediğin zaman hesap ayarlarından
+  geri alabileceğin rızan (GDPR Madde 6(1)(a)). Yüklemelerin ihlal açısından
+  kontrolü ve seninkilerle birlikte işlenen diğer üyelerin içerikleri: güvenli
+  bir hizmete ve çalışan yapay zeka özelliklerine yönelik meşru menfaat (GDPR
+  Madde 6(1)(f)).
 - Bildirimler: bildirilen içeriklerin incelenmesi (GDPR Madde 6(1)(f)).
 - Bir ders saatinde ev ödevi verilip verilmediğine ilişkin yanıtlar:
   gruplarındaki öneriler. Önceki yanıtların ne kadar sık doğru çıktıysa bir
@@ -76,15 +85,24 @@ dosyalar, bağlı oldukları görev veya not silindiğinde otomatik olarak silin
 
 - Gruplarının üyeleri orada yayınladığın içerikleri, rolünü ve rastgele
   oluşturulan adını görür, ancak e-posta adresini görmez.
-- Hetzner Online GmbH (Almanya) sunucuları ve veritabanını Olauda adına
+- Hetzner Online GmbH (Almanya) sunucuları ve veritabanlarını Olauda adına
   işletir.
 - Cloudinary Inc. (ABD) yüklenen resimleri ve dosyaları Olauda adına saklar.
+  Bunları açtığında IP adresini ve tarayıcı tanımlayıcını da alır.
+- Google (İrlanda ve ABD), grubun kullanıyorsa Gemini ile yapay zeka
+  özellikleri için içerikleri Olauda adına işler.
+- Backblaze, Inc. (ABD) şifreli veritabanı yedeklerini AB’de Olauda adına
+  saklar.
 - Resend, Inc. (ABD) hesabınla ilgili e-postaları Olauda adına gönderir.
-- Google, Google ile oturum açmak için gerekli verileri alır ve bunları
-  bağımsız veri sorumlusu olarak işler.
-- Microsoft, bir Office dosyası önizlemesi açtığında IP adresini, tarayıcı
-  tanımlayıcını ve dosyanın adresini alır ve bunları bağımsız veri sorumlusu
-  olarak işler.
+- Cloudflare, Inc. (ABD) contact@olauda.com adresine gönderdiğin e-postaları
+  Olauda adına iletir.
+- Google ve Apple bildirimleri uygulamalara iletir. Uygulama kurulumunun
+  kimliğini ve şifrelenmiş içeriği alırlar.
+- Google ve Apple, Google veya Apple ile oturum açmak için gerekli verileri
+  alır ve bunları bağımsız veri sorumlusu olarak işler.
+- Bağladığın yapay zeka asistanının veya takvim uygulamasının sağlayıcısı,
+  erişim verdiğin verileri alır ve bunları bağımsız veri sorumlusu olarak
+  işler.
 
 Veriler satılmaz ve reklam amacıyla paylaşılmaz.
 
@@ -92,10 +110,11 @@ Veriler satılmaz ve reklam amacıyla paylaşılmaz.
 4. Üçüncü ülkelere aktarımlar
 -----------------------------
 
-Cloudinary ve Resend ABD merkezlidir. Aktarımlar, her iki şirketin de
-sertifikalı olduğu AB-ABD Veri Gizliliği Çerçevesi için Avrupa Komisyonu’nun
-yeterlilik kararına dayanır (GDPR Madde 45). Aynı durum, ABD’ye veri
-aktardıkları ölçüde Google ve Microsoft için de geçerlidir.
+Cloudinary, Google, Backblaze, Resend ve Cloudflare ABD merkezlidir veya oraya
+veri aktarabilir. Aktarımlar, bu şirketlerin sertifikalı olduğu AB-ABD Veri
+Gizliliği Çerçevesi için Avrupa Komisyonu’nun yeterlilik kararına dayanır
+(GDPR Madde 45). Apple aktarımlarını Avrupa Komisyonu’nun standart sözleşme
+maddelerine dayandırır (GDPR Madde 46(2)(c)).
 
 
 5. Saklama süresi
@@ -106,11 +125,21 @@ aktardıkları ölçüde Google ve Microsoft için de geçerlidir.
 - Etkinlik günlüğü: 28 gün.
 - Güvenlik olayları: hesabını daha önce silsen bile 90 gün.
 - Gruplardaki ödevler ve sınavlar: teslim tarihlerinden 90 gün sonra.
-- Şifre sıfırlama kodları: 30 dakika; onay kodlarıyla birlikte onaylanmamış
-  kayıtlar: 2 gün.
-- Bildirimler: incelenene kadar.
+- Şifre sıfırlama kodları: 30 dakika geçerlidir, 24 saat sonra silinir; onay
+  kodlarıyla birlikte onaylanmamış kayıtlar: 2 gün.
+- İçerik bildirimleri: haklarında karar verildikten 90 gün sonra.
 - Bir ders saatinde ev ödevi verilip verilmediğine ilişkin yanıtlar: ders
   saatinden bir yıl sonra.
+- Davet bağlantılarına ait bilgiler: bağlantı kullanıldıktan, iptal edildikten
+  veya süresi dolduktan 28 gün sonra.
+- Takvim abonelikleri: sen silene, gruptan ayrılana veya hesabını silene kadar.
+- Bildirimler için kayıtlı cihazlar: sen çıkış yapana veya uygulama 30 gün
+  boyunca açılmayana kadar.
+- Bağlı yapay zeka asistanları: sen bağlantıyı kesene veya Olauda’yı 7 gün
+  boyunca kullanmayana kadar.
+- Yasaklar ve sessize almalar: kaldırılana veya hesap ya da grup silinene
+  kadar.
+- Şifreli veritabanı yedekleri: en fazla sekiz hafta.
 - Diğer tüm grup içerikleri: sen, grup yöneticileri veya Olauda silene ya da
   grup silinene kadar.
 
@@ -121,8 +150,8 @@ için erişilebilir kalır ancak artık hesabınla ilişkilendirilmez.
 6. Verilerin kaynağı
 --------------------
 
-Veriler senden ve hizmeti kullanımından gelir. Google ile oturum açarsan
-Google hesap kimliğin ve e-posta adresin Google’dan alınır. Gruplardaki
+Veriler senden ve hizmeti kullanımından gelir. Google veya Apple ile oturum
+açarsan hesap kimliğin ve e-posta adresin bu hizmetten alınır. Gruplardaki
 roller, yasaklar ve sessize almalar ile görevlerindeki ek açıklamalar
 gruplarının yöneticilerinden veya moderatörlerinden gelebilir.
 
@@ -130,15 +159,20 @@ gruplarının yöneticilerinden veya moderatörlerinden gelebilir.
 7. Otomatik karar verme
 -----------------------
 
-Profil oluşturma dahil otomatik karar verme (GDPR Madde 22) yapılmaz.
+Yapay zeka ile işlemenin açık olduğu gruplarda yüklenen dosyalar otomatik
+olarak kontrol edilir. Kullanım koşullarını çok büyük olasılıkla ihlal eden
+bir dosya saklanmaz; bunun yanlış olduğunu düşünüyorsan e-posta gönder. Bunun
+dışında, senin için hukuki sonuç doğuran veya seni benzer şekilde etkileyen,
+profil oluşturma dahil otomatik kararlar verilmez (GDPR Madde 22).
 
 
 8. Bu dışa aktarmanın bilinçli olarak içermediği veriler
 --------------------------------------------------------
 
 - Erişim sırları: şifre özetin, iki faktörlü kimlik doğrulama sırrın, kurtarma
-  kodların, oturum belirteçleri, davet belirteçleri ve şifre sıfırlama
-  kodları. Dosya yanlış ellere geçerse bunlar hesabını riske atar. Mevcut
+  kodların, oturum belirteçleri, davet belirteçleri, şifre sıfırlama kodları,
+  takvim aboneliklerinin bağlantıları ve bildirimlerin kimlikleri ile
+  anahtarları. Dosya yanlış ellere geçerse bunlar hesabını riske atar. Mevcut
   olup olmadıkları data.json dosyasında belirtilir (örneğin hasPassword,
   mfaEnabled).
 - Başka kişiler hakkındaki bilgiler: içeriğini kimin ve hangi nedenle
@@ -149,18 +183,20 @@ Profil oluşturma dahil otomatik karar verme (GDPR Madde 22) yapılmaz.
 - Hesabınla ilişkilendirilmeyen veriler: web sitesi ve uygulama yüklendiğinde
   kaydedilen teknik erişim verileri ile web sitesinin ziyaret ölçümüne
   (Umami) ait toplulaştırılmış istatistikler.
-- Tarayıcındaki veriler: cihazının yerel depolama alanındaki dil, tema ve
-  benzeri ayarlar. Bunları tarayıcında görüntüleyebilir ve temizleyebilirsin.
+- Cihazındaki veriler: yerel depolama alanındaki dil, tema ve benzeri ayarlar
+  ile iPhone ve iPad’de cihaz aramasındaki kayıtlar. Bunları cihazında
+  görüntüleyebilir ve temizleyebilirsin.
 
 
 9. Hakların
 -----------
 
-Düzeltme (GDPR Madde 16), silme (GDPR Madde 17), işlemenin kısıtlanması
-(GDPR Madde 18) ve meşru menfaatlere dayalı işlemeye itiraz etme
-(GDPR Madde 21) haklarına sahipsin. Hesabını istediğin zaman hesap
-ayarlarından kendin silebilirsin. Diğer tüm konular için contact@olauda.com
-adresine e-posta gönderebilirsin.
+Düzeltme (GDPR Madde 16), silme (GDPR Madde 17), işlemenin kısıtlanması (GDPR
+Madde 18) ve meşru menfaatlere dayalı işlemeye itiraz etme (GDPR Madde 21)
+haklarına sahipsin. Verdiğin rızayı ileriye dönük olarak istediğin zaman geri
+alabilirsin (GDPR Madde 7(3)). Hesabını istediğin zaman hesap ayarlarından
+kendin silebilirsin. Diğer tüm konular için contact@olauda.com adresine
+e-posta gönderebilirsin.
 
 Ayrıca bir veri koruma denetim makamına şikayette bulunma hakkına sahipsin
 (GDPR Madde 77). Yetkili makam Berlin Veri Koruma ve Bilgi Özgürlüğü

@@ -26,26 +26,30 @@ account            Dein Konto: E-Mail-Adresse, ob ein Passwort und die
                    Einstellungen (Sprache, Farbschema, Personalisierung),
                    Registrierung, letzte Anmeldung sowie der zufällig erzeugte
                    Name, unter dem dich andere Mitglieder sehen.
-linkedAccounts     Mit deinem Konto verknüpfte Anmeldedienste (z. B. Google)
+linkedAccounts     Mit deinem Konto verknüpfte Anmeldedienste (Google, Apple)
                    mit der Konto-ID und E-Mail-Adresse bei diesem Dienst.
 groups             Deine Gruppenmitgliedschaften und Rollen, deine Kurswahl,
-                   Sperren und Stummschaltungen in Gruppen und Einladungs-
-                   links, die du erstellt, genutzt oder widerrufen hast.
+                   Sperren und Stummschaltungen in Gruppen, Einladungslinks,
+                   die du erstellt, genutzt oder widerrufen hast, und für
+                   welche Gruppen du ein Kalender-Abo hast.
 content            Was du selbst angelegt hast: Aufgaben und Klausuren,
                    Notizen, hochgeladene Dateien und Gruppenbilder und
                    Ankündigungen.
 interactions       Aufgaben, die du abgehakt, angeheftet, archiviert oder
-                   behalten hast, gelesene Ankündigungen und deine Antworten
-                   auf die Frage, ob eine Stunde Hausaufgaben aufgab.
+                   behalten hast, Aufgaben, die du bearbeitet hast, gelesene
+                   Ankündigungen und deine Antworten auf die Frage, ob eine
+                   Stunde Hausaufgaben aufgab.
 reports            Meldungen, die du abgegeben hast, und Meldungen zu Inhalten,
                    die du erstellt hast.
 security           Deine Passkeys, wann deine Wiederherstellungscodes erstellt
                    und benutzt wurden, deine Sitzungen (angemeldete Geräte) mit
-                   IP-Adressen und Browserkennung, Sicherheitsereignisse mit
-                   IP-Adresse und Browserkennung (z. B. Anmeldungen und
-                   fehlgeschlagene Anmeldeversuche, Änderungen an Passwort,
-                   Passkeys und Zwei-Faktor-Authentifizierung, Erstellen einer
-                   Gruppe, Annehmen einer Einladung), angeforderte Codes zum
+                   IP-Adressen und Browserkennung, deine verbundenen
+                   KI-Assistenten, die für Benachrichtigungen registrierten
+                   Geräte, Sicherheitsereignisse mit IP-Adresse und
+                   Browserkennung (z. B. Anmeldungen und fehlgeschlagene
+                   Anmeldeversuche, Änderungen an Passwort, Passkeys und
+                   Zwei-Faktor-Authentifizierung, Erstellen einer Gruppe,
+                   Annehmen einer Einladung), angeforderte Codes zum
                    Zurücksetzen des Passworts und Bestätigungscodes.
 activityLog        Das Aktivitätsprotokoll deines Kontos.
 
@@ -66,6 +70,14 @@ sie hängen.
   Missbrauch und unbefugtem Zugriff (Art. 6 Abs. 1 lit. b und f DSGVO).
 - Aktivitätsprotokoll: Aufklärung von Fehlern und Missbrauch und Ermittlung,
   wie viele Personen den Dienst nutzen (Art. 6 Abs. 1 lit. f DSGVO).
+- Benachrichtigungen, Kalender-Abos und verbundene KI-Assistenten:
+  Bereitstellung dieser Funktionen, die du selbst einrichtest (Art. 6 Abs. 1
+  lit. b DSGVO).
+- KI-Funktionen mit Google Gemini: deine Einwilligung, die du jederzeit in den
+  Kontoeinstellungen widerrufen kannst (Art. 6 Abs. 1 lit. a DSGVO). Prüfung
+  hochgeladener Inhalte auf Verstöße und mitverarbeitete Inhalte anderer
+  Mitglieder: unser berechtigtes Interesse an einem sicheren Dienst und
+  funktionierenden KI-Funktionen (Art. 6 Abs. 1 lit. f DSGVO).
 - Meldungen: Prüfung gemeldeter Inhalte (Art. 6 Abs. 1 lit. f DSGVO).
 - Antworten auf die Frage nach Hausaufgaben: Vorschläge in deinen Gruppen.
   Eine Antwort zählt etwas mehr, je öfter deine früheren Antworten zutrafen;
@@ -78,16 +90,25 @@ sie hängen.
 
 - Mitglieder deiner Gruppen sehen die Inhalte, die du dort veröffentlichst,
   deine Rolle und deinen zufällig erzeugten Namen, nicht deine E-Mail-Adresse.
-- Hetzner Online GmbH (Deutschland) betreibt Server und Datenbank in unserem
+- Hetzner Online GmbH (Deutschland) betreibt Server und Datenbanken in unserem
   Auftrag.
 - Cloudinary Inc. (USA) speichert hochgeladene Bilder und Dateien in unserem
-  Auftrag.
+  Auftrag. Öffnest du sie, erhält Cloudinary auch deine IP-Adresse und
+  Browserkennung.
+- Google (Irland und USA) verarbeitet Inhalte für die KI-Funktionen mit Gemini
+  in unserem Auftrag, wenn deine Gruppe sie nutzt.
+- Backblaze, Inc. (USA) speichert unsere verschlüsselten Datenbank-Sicherungen
+  in der EU in unserem Auftrag.
 - Resend, Inc. (USA) verschickt E-Mails zu deinem Konto in unserem Auftrag.
-- Google erhält bei der Anmeldung mit Google die dafür nötigen Daten und
-  verarbeitet sie in eigener Verantwortung.
-- Microsoft erhält beim Öffnen einer Office-Datei in der Vorschau deine
-  IP-Adresse, deine Browserkennung und die Adresse der Datei und verarbeitet
-  sie in eigener Verantwortung.
+- Cloudflare, Inc. (USA) leitet E-Mails, die du an contact@olauda.com schickst,
+  in unserem Auftrag an uns weiter.
+- Google und Apple stellen Benachrichtigungen an die Apps zu. Sie erhalten die
+  Kennung deiner App-Installation und den verschlüsselten Inhalt.
+- Google und Apple erhalten bei der Anmeldung mit Google oder Apple die dafür
+  nötigen Daten und verarbeiten sie in eigener Verantwortung.
+- Der Anbieter eines KI-Assistenten oder einer Kalender-App, die du verbindest,
+  erhält, worauf du ihm Zugriff gibst, und verarbeitet es in eigener
+  Verantwortung.
 
 Wir verkaufen keine Daten und geben sie nicht zu Werbezwecken weiter.
 
@@ -95,10 +116,12 @@ Wir verkaufen keine Daten und geben sie nicht zu Werbezwecken weiter.
 4. Übermittlung in Drittländer
 ------------------------------
 
-Cloudinary und Resend sitzen in den USA. Die Übermittlung stützt sich auf den
+Cloudinary, Google, Backblaze, Resend und Cloudflare sitzen in den USA oder
+können Daten dorthin übermitteln. Die Übermittlung stützt sich auf den
 Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework,
-unter dem beide Unternehmen zertifiziert sind (Art. 45 DSGVO). Dasselbe gilt
-für Google und Microsoft, soweit sie Daten in die USA übermitteln.
+unter dem diese Unternehmen zertifiziert sind (Art. 45 DSGVO). Apple stützt
+seine Übermittlungen auf die Standardvertragsklauseln der EU-Kommission (Art.
+46 Abs. 2 lit. c DSGVO).
 
 
 5. Speicherdauer
@@ -109,10 +132,21 @@ für Google und Microsoft, soweit sie Daten in die USA übermitteln.
 - Aktivitätsprotokoll: 28 Tage.
 - Sicherheitsereignisse: 90 Tage, auch wenn du dein Konto vorher löschst.
 - Aufgaben und Klausuren in Gruppen: 90 Tage nach dem Fälligkeitsdatum.
-- Codes zum Zurücksetzen des Passworts: 30 Minuten; unbestätigte
-  Registrierungen mit ihren Bestätigungscodes: 2 Tage.
-- Meldungen: bis wir sie bearbeitet haben.
+- Codes zum Zurücksetzen des Passworts: 30 Minuten gültig, nach 24 Stunden
+  gelöscht; unbestätigte Registrierungen mit ihren Bestätigungscodes: 2 Tage.
+- Meldungen: 90 Tage, nachdem wir über sie entschieden haben.
 - Antworten auf die Frage nach Hausaufgaben: ein Jahr nach der Stunde.
+- Angaben zu Einladungslinks: 28 Tage, nachdem der Link verwendet oder
+  widerrufen wurde oder abgelaufen ist.
+- Kalender-Abos: bis du sie löschst, die Gruppe verlässt oder dein Konto
+  löschst.
+- Für Benachrichtigungen registrierte Geräte: bis du dich abmeldest oder die
+  App 30 Tage lang nicht geöffnet wurde.
+- Verbundene KI-Assistenten: bis du sie trennst oder sie Olauda 7 Tage lang
+  nicht nutzen.
+- Sperren und Stummschaltungen: bis sie aufgehoben werden oder das Konto oder
+  die Gruppe gelöscht wird.
+- Verschlüsselte Datenbank-Sicherungen: bis zu acht Wochen.
 - Alle anderen Inhalte in Gruppen: bis du, die Gruppenadmins oder wir sie
   löschen oder die Gruppe gelöscht wird.
 
@@ -125,8 +159,8 @@ Konto zugeordnet.
 ---------------------
 
 Die Daten stammen von dir selbst und aus deiner Nutzung des Dienstes. Bei der
-Anmeldung mit Google haben wir deine Google-Konto-ID und E-Mail-Adresse von
-Google erhalten. Rollen, Sperren und Stummschaltungen in Gruppen und
+Anmeldung mit Google oder Apple haben wir deine Konto-ID und E-Mail-Adresse
+von dort erhalten. Rollen, Sperren und Stummschaltungen in Gruppen und
 Anmerkungen an deinen Aufgaben können von den Admins oder Moderatoren deiner
 Gruppen stammen.
 
@@ -134,8 +168,12 @@ Gruppen stammen.
 7. Automatisierte Entscheidungen
 --------------------------------
 
-Eine automatisierte Entscheidungsfindung einschließlich Profiling
-(Art. 22 DSGVO) findet nicht statt.
+In Gruppen mit KI-Verarbeitung werden hochgeladene Dateien automatisch
+geprüft. Eine Datei, die sehr wahrscheinlich gegen die Nutzungsbedingungen
+verstößt, wird nicht gespeichert; hältst du das für falsch, schreib uns.
+Darüber hinaus treffen wir keine automatisierten Entscheidungen einschließlich
+Profiling, die dir gegenüber rechtliche Wirkung haben oder dich ähnlich
+erheblich beeinträchtigen (Art. 22 DSGVO).
 
 
 8. Was dieser Export bewusst nicht enthält
@@ -143,9 +181,11 @@ Eine automatisierte Entscheidungsfindung einschließlich Profiling
 
 - Zugangsgeheimnisse: den Hash deines Passworts, das Geheimnis der
   Zwei-Faktor-Authentifizierung, deine Wiederherstellungscodes, Sitzungs-Token,
-  Einladungs-Token sowie Codes zum Zurücksetzen des Passworts. Sie würden die Sicherheit deines Kontos
-  gefährden, wenn die Datei in falsche Hände gerät. Ob sie vorhanden sind,
-  steht in data.json (z. B. hasPassword, mfaEnabled).
+  Einladungs-Token, Codes zum Zurücksetzen des Passworts, die Links deiner
+  Kalender-Abos sowie Kennungen und Schlüssel für Benachrichtigungen. Sie
+  würden die Sicherheit deines Kontos gefährden, wenn die Datei in falsche
+  Hände gerät. Ob sie vorhanden sind, steht in data.json (z. B. hasPassword,
+  mfaEnabled).
 - Angaben über andere Personen: wer einen Inhalt von dir gemeldet hat und mit
   welcher Begründung, wer deine Einladungen genutzt, dich gesperrt oder
   stummgeschaltet oder deine Rolle geändert hat, samt IP-Adresse und
@@ -155,9 +195,9 @@ Eine automatisierte Entscheidungsfindung einschließlich Profiling
 - Daten, die nicht deinem Konto zugeordnet sind: technische Zugriffsdaten
   beim Aufruf von Website und App sowie die zusammengefassten Statistiken
   der Reichweitenmessung auf der Website (Umami).
-- Daten in deinem Browser: Sprache, Farbschema und ähnliche Einstellungen im
-  lokalen Speicher deines Geräts. Diese kannst du in deinem Browser selbst
-  einsehen und löschen.
+- Daten auf deinem Gerät: Sprache, Farbschema und ähnliche Einstellungen im
+  lokalen Speicher und auf iPhone und iPad die Einträge in der Suche des
+  Geräts. Diese kannst du auf deinem Gerät selbst einsehen und löschen.
 
 
 9. Deine Rechte
@@ -165,9 +205,10 @@ Eine automatisierte Entscheidungsfindung einschließlich Profiling
 
 Du hast das Recht auf Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO),
 Einschränkung der Verarbeitung (Art. 18 DSGVO) und Widerspruch gegen
-Verarbeitungen, die auf unserem berechtigten Interesse beruhen
-(Art. 21 DSGVO). Dein Konto kannst du jederzeit selbst in den Konto-
-einstellungen löschen. Für alles andere schreib uns an
+Verarbeitungen, die auf unserem berechtigten Interesse beruhen (Art. 21
+DSGVO). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft
+widerrufen (Art. 7 Abs. 3 DSGVO). Dein Konto kannst du jederzeit selbst in den
+Kontoeinstellungen löschen. Für alles andere schreib uns an
 contact@olauda.com.
 
 Du hast außerdem das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu

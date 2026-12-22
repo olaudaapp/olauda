@@ -6,6 +6,7 @@ pub use crate::identity::service_api::{
     EmailVerification, LinkedAccount, PasskeyRecord, PasswordReset, RecoveryCodeRecord,
     SecurityEventEntry, Session,
 };
+pub use crate::security_settings::dto::ConnectedAgentDto;
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::Serialize;
 use serde_json::Value;
@@ -21,7 +22,7 @@ use uuid::Uuid;
 pub struct DataArchive(Vec<u8>);
 
 pub const FORMAT: &str = "olauda/data-export";
-pub const FORMAT_VERSION: u32 = 4;
+pub const FORMAT_VERSION: u32 = 5;
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -80,6 +81,7 @@ pub struct GroupsExport {
     pub bans: Vec<GroupBan>,
     pub mutes: Vec<GroupMute>,
     pub invites: Vec<GroupInvite>,
+    pub calendar_subscriptions: Vec<CalendarSubscription>,
 }
 
 #[derive(Debug, Serialize)]
@@ -91,6 +93,8 @@ pub struct Membership {
     pub is_owner: bool,
     pub done_course_setup: bool,
     pub personalized: bool,
+    /// Whether the group may send the user notifications.
+    pub notifications: bool,
     pub joined_at: DateTime<Utc>,
 }
 
@@ -135,6 +139,16 @@ pub struct GroupInvite {
     pub expires_at: DateTime<Utc>,
     pub used_at: Option<DateTime<Utc>>,
     pub revoked_at: Option<DateTime<Utc>>,
+}
+
+/// The link itself opens the schedule without signing in, so it stays out
+/// like every other access secret.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CalendarSubscription {
+    pub group_id: Uuid,
+    pub group_name: String,
+    pub created_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Serialize)]
@@ -222,6 +236,7 @@ pub struct SystemAnnouncement {
 #[serde(rename_all = "camelCase")]
 pub struct InteractionsExport {
     pub task_states: Vec<TaskState>,
+    pub edited_tasks: Vec<TaskEdit>,
     pub read_announcements: Vec<AnnouncementRead>,
     pub read_system_announcements: Vec<AnnouncementRead>,
     pub homework_answers: Vec<HomeworkAnswerEntry>,
@@ -234,6 +249,14 @@ pub struct TaskState {
     pub task_id: Uuid,
     pub state: String,
     pub at: DateTime<Utc>,
+}
+
+/// When the user last edited a task, their own or another member's.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskEdit {
+    pub task_id: Uuid,
+    pub edited_at: DateTime<Utc>,
 }
 
 /// What the user answered when asked whether a lesson gave homework:
@@ -273,6 +296,9 @@ pub struct FiledReport {
     pub reason: Option<String>,
     pub reporter_email: Option<String>,
     pub reported_at: DateTime<Utc>,
+    /// `open`, `upheld` or `dismissed`.
+    pub status: String,
+    pub decided_at: Option<DateTime<Utc>>,
     pub reported_content: Value,
 }
 
@@ -283,7 +309,14 @@ pub struct FiledReport {
 pub struct ReportAboutYou {
     #[serde(rename = "type")]
     pub kind: String,
+    /// Filed by the automatic check of uploads, not by a member.
+    pub automatic: bool,
+    /// How likely that check found the file to break the rules, 0 to 1.
+    pub screening_score: Option<f32>,
     pub reported_at: DateTime<Utc>,
+    /// `open`, `upheld` or `dismissed`.
+    pub status: String,
+    pub decided_at: Option<DateTime<Utc>>,
     pub reported_content: Value,
 }
 
@@ -293,9 +326,21 @@ pub struct SecurityExport {
     pub passkeys: Vec<PasskeyRecord>,
     pub recovery_codes: Vec<RecoveryCodeRecord>,
     pub sessions: Vec<Session>,
+    pub connected_assistants: Vec<ConnectedAgentDto>,
+    pub push_devices: Vec<PushDevice>,
     pub events: Vec<SecurityEventEntry>,
     pub password_resets: Vec<PasswordReset>,
     pub email_verifications: Vec<EmailVerification>,
+}
+
+/// An app installation registered for notifications. Its address and key let
+/// others send it notifications, so they stay out.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PushDevice {
+    /// The session the app is signed in with.
+    pub session_id: Uuid,
+    pub renewed_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Serialize)]

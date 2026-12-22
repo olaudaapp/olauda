@@ -8,7 +8,10 @@
 //! user's address and browser in `X-Forwarded-For` and `User-Agent`, so the
 //! authorization server logs and limits the user, not the API.
 
-use crate::common::{locale::Locale, theme::Theme};
+use crate::{
+    agents::dto::ConnectedAgentDto,
+    common::{locale::Locale, theme::Theme},
+};
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -112,6 +115,8 @@ pub struct CredentialsExport {
     pub events: Vec<SecurityEventEntry>,
     pub password_resets: Vec<PasswordReset>,
     pub email_verifications: Vec<EmailVerification>,
+    /// The AI assistants connected to the account.
+    pub connected_agents: Vec<ConnectedAgentDto>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
