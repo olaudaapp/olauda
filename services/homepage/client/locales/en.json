@@ -165,11 +165,6 @@
     "title": "Page Unavailable",
     "link": "Back to Homepage"
   },
-  "cookie": {
-    "text": "This site uses essential cookies for your preferences. Umami counts visits without cookies.",
-    "dismiss": "Got It",
-    "link": "Privacy Policy"
-  },
   "stores": {
     "app-store": {
       "badge": "Download on the App Store"

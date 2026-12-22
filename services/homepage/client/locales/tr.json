@@ -165,11 +165,6 @@
     "title": "Sayfaya ulaşılamıyor",
     "link": "Ana sayfaya dön"
   },
-  "cookie": {
-    "text": "Bu site tercihlerin için gerekli çerezleri kullanır. Umami ziyaretleri çerez olmadan sayar.",
-    "dismiss": "Tamam",
-    "link": "Gizlilik politikası"
-  },
   "stores": {
     "app-store": {
       "badge": "App Store’dan indir"

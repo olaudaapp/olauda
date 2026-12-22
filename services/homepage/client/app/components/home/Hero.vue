@@ -42,7 +42,7 @@ const localePath = useLocalePath();
         <a :href="app.register" class="cta">
           {{ t('common.create_account') }}
         </a>
-        <NuxtLink :to="localePath('features')" class="text-link">
+        <NuxtLink :to="localePath('features')" class="text-link touch-target relative">
           {{ t('home.features') }}
         </NuxtLink>
       </div>
@@ -130,21 +130,16 @@ p {
 }
 @media (max-width: 39.99rem) {
   .actions {
-    gap: 1rem;
+    column-gap: 1.5rem;
   }
   p {
     font-size: 1rem;
   }
   .actions a {
-    font-size: 0.9rem;
-    gap: 0.6rem;
+    font-size: 0.9375rem;
   }
   .cta {
     min-height: 3.125rem;
-    padding-inline: 1.125rem;
-  }
-  .text-link {
-    display: none;
   }
 }
 </style>

@@ -165,11 +165,6 @@
     "title": "Page indisponible",
     "link": "Retour à l’accueil"
   },
-  "cookie": {
-    "text": "Ce site utilise des cookies nécessaires pour tes préférences. Umami compte les visites sans cookies.",
-    "dismiss": "Compris",
-    "link": "Politique de confidentialité"
-  },
   "stores": {
     "app-store": {
       "badge": "Télécharger dans l’App Store"

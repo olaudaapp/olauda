@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com, the app at app.olauda.com and the apps for iOS and Android. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: December 16, 2026"
+            "Last updated: December 22, 2026"
           ]
         },
         {
@@ -203,7 +203,7 @@
             "App and sign-in: __Host-session (your session in the web app, 7 days, renewed while you use it), __Host-login (a sign-in in progress, 30 minutes), __Host-auth_session (your sign-in on Olauda’s sign-in pages, 12 hours), __Host-mfa_pending (5 minutes, during the two-factor prompt), __Host-oauth_state and __Host-oauth_pending (10 and 15 minutes, during sign-in with Google or Apple), __Host-account_action (30 minutes, while you change a security setting).",
             "App, local browser storage: language, colour scheme, time of the last session renewal and, until you are signed in, an opened invite link (at most 24 hours).",
             "Apps for iOS and Android: your sign-in and, if you allow notifications, the key that encrypts them in the Keychain (iOS) or Keystore (Android) until you sign out; language and colour scheme as in the web app.",
-            "Website: i18n_locale (language, 1 year), cookie_notice_dismissed (notice closed, 180 days)."
+            "Website: i18n_locale (language, 1 year)."
           ]
         },
         {
