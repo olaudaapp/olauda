@@ -29,6 +29,11 @@ export function isPasskeyDismissed(err: unknown): boolean {
   );
 }
 
+/** Whether a newer ceremony, or leaving the page, ended this one. */
+export function isPasskeyReplaced(err: unknown): boolean {
+  return err instanceof Error && err.name === 'AbortError';
+}
+
 export function passkeyErrorMessage(err: unknown, fallbackKey: string): string {
   const { t } = i18n.global;
 

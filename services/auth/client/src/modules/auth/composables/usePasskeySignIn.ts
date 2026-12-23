@@ -2,7 +2,6 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   WebAuthnAbortService,
   browserSupportsWebAuthn,
-  browserSupportsWebAuthnAutofill,
   sendSignal,
   startAuthentication,
   type AuthenticationResponseJSON,
@@ -11,8 +10,10 @@ import api, { unwrap } from '@/api/client';
 import { ApiError, apiErrorCode } from '@/api/errors';
 import type { PasskeyChallengeDto } from '@/api/schema';
 import { useToast } from '@/common/composables/useToast';
+import { supportsPasskeyAutofill } from '@/modules/auth/utils/passkeyAutofill';
 import {
   isPasskeyDismissed,
+  isPasskeyReplaced,
   passkeyErrorMessage,
 } from '@/modules/auth/utils/passkeyErrors';
 import { requestOptions } from '@/modules/auth/utils/passkeyOptions';
@@ -92,7 +93,7 @@ export function usePasskeySignIn(onSignedIn: () => void | Promise<void>) {
    */
   async function offerPasskeyAutofill(): Promise<void> {
     clearRenewTimer();
-    if (!active || !(await browserSupportsWebAuthnAutofill())) return;
+    if (!active || !(await supportsPasskeyAutofill())) return;
 
     let challenge: PasskeyChallengeDto;
     try {
@@ -118,7 +119,10 @@ export function usePasskeySignIn(onSignedIn: () => void | Promise<void>) {
       await verify(challenge, credential);
     } catch (err: unknown) {
       // A newer request (renewal or the button) aborts this one and takes over.
-      if (isPasskeyDismissed(err)) return;
+      if (isPasskeyReplaced(err)) return;
+      // Whoever closed the browser's prompt must not get it again from the
+      // renewal; the button stays for signing in with a passkey after all.
+      clearRenewTimer();
       reportFailure(err);
       // Only a refusal by the server is worth another round; a browser that
       // failed the ceremony itself would just fail again.

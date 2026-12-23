@@ -2,7 +2,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { WebAuthnError } from '@simplewebauthn/browser';
 import { ApiError } from '@/api/errors';
 import i18n, { initialLocaleReady } from '@/i18n';
-import { isPasskeyDismissed, passkeyErrorMessage } from './passkeyErrors';
+import {
+  isPasskeyDismissed,
+  isPasskeyReplaced,
+  passkeyErrorMessage,
+} from './passkeyErrors';
 
 const FALLBACK = 'auth.errors.sign_in_with_passkey';
 const { t } = i18n.global;
@@ -37,6 +41,19 @@ describe('isPasskeyDismissed', () => {
       isPasskeyDismissed(browserError('SecurityError', 'ERROR_INVALID_RP_ID')),
     ).toBe(false);
     expect(isPasskeyDismissed(apiError(401, {}))).toBe(false);
+  });
+});
+
+describe('isPasskeyReplaced', () => {
+  it('tells a replaced ceremony from a dialog the user closed', () => {
+    expect(
+      isPasskeyReplaced(browserError('AbortError', 'ERROR_CEREMONY_ABORTED')),
+    ).toBe(true);
+    expect(
+      isPasskeyReplaced(
+        browserError('NotAllowedError', 'ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY'),
+      ),
+    ).toBe(false);
   });
 });
 
