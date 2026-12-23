@@ -6,6 +6,8 @@ import { ChevronRight } from '@lucide/vue';
 import { dailyActivityQuery } from '@/modules/admin/utils/adminQueries';
 import { localMidnight } from '@/modules/admin/utils/emailActivity';
 import type { DailyMetric } from '@/modules/admin/types';
+import AdminChartCard from './AdminChartCard.vue';
+import AdminChartGrid from './AdminChartGrid.vue';
 import AdminTimeSeriesChart, {
   type SeriesSummary,
 } from './AdminTimeSeriesChart.vue';
@@ -49,7 +51,10 @@ const charts = computed(() =>
 </script>
 
 <template>
-  <section v-if="days.length" class="flex flex-col gap-3">
+  <section
+    v-if="query.isPending.value || days.length"
+    class="flex flex-col gap-3"
+  >
     <header class="flex items-baseline justify-between gap-2">
       <h3>{{ t('admin.charts.last_28_days') }}</h3>
       <RouterLink
@@ -61,18 +66,31 @@ const charts = computed(() =>
       </RouterLink>
     </header>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <AdminTimeSeriesChart
-        v-for="chart in charts"
-        :key="chart.key"
-        :title="chart.title"
-        :series="chart.series"
-        :start="timestamps[0] ?? 0"
-        :end="timestamps.at(-1) ?? 0"
-        :format="formatCount"
-        daily
-        whole
-        :summary="chart.summary"
-      />
+      <template v-for="chart in charts" :key="chart.key">
+        <!-- An empty chart of the same build holds the height until the days
+             arrive. -->
+        <AdminChartCard
+          v-if="query.isPending.value"
+          :title="chart.title"
+          summary="–"
+          aria-busy="true"
+        >
+          <AdminChartGrid :ticks="[]" :top="1" :format="formatCount">
+            <template #axis><div class="h-4"></div></template>
+          </AdminChartGrid>
+        </AdminChartCard>
+        <AdminTimeSeriesChart
+          v-else
+          :title="chart.title"
+          :series="chart.series"
+          :start="timestamps[0] ?? 0"
+          :end="timestamps.at(-1) ?? 0"
+          :format="formatCount"
+          daily
+          whole
+          :summary="chart.summary"
+        />
+      </template>
     </div>
   </section>
 </template>

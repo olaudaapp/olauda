@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  computed,
   onActivated,
   onBeforeUnmount,
   onDeactivated,
@@ -14,6 +15,11 @@ const props = defineProps<{
   /** A change starts the new detail at the top without moving the list. */
   detailKey?: string;
   /**
+   * The list is still loading what the detail will show: its half is held, so
+   * the list does not move once the detail arrives.
+   */
+  pendingDetail?: boolean;
+  /**
    * The pane that takes half the screen at most and never more than
    * `max-w-160`; the other one takes all the rest. With the list beside the
    * screen's start edge and the detail beside its end, both stay glued there.
@@ -22,6 +28,8 @@ const props = defineProps<{
   /** The detail can hide the list to take the whole width (see BaseDetailHeader). */
   expandable?: boolean;
 }>();
+
+const hasDetail = computed(() => !!props.detailKey || props.pendingDetail);
 
 const pane = useTemplateRef('pane');
 const { isDetailScrolled } = useSplitDetailScroll();
@@ -74,7 +82,7 @@ if (props.expandable) {
         v-show="!isListHidden"
         class="flex min-w-0 flex-col overflow-x-clip"
         :class="
-          narrowPane === 'list' && detailKey
+          narrowPane === 'list' && hasDetail
             ? 'w-1/2 max-w-160 flex-none items-end'
             : 'flex-1'
         "
@@ -83,7 +91,7 @@ if (props.expandable) {
           class="flex flex-1 flex-col"
           :class="{
             'w-[min(50cqw,--spacing(160))]':
-              expandable && narrowPane === 'list' && detailKey,
+              expandable && narrowPane === 'list' && hasDetail,
           }"
         >
           <slot />
@@ -94,7 +102,7 @@ if (props.expandable) {
          scrolls on under the header and the tab bar instead of ending at
          their edges. The negative margins keep the row as tall as before. -->
     <div
-      v-if="detailKey"
+      v-if="hasDetail"
       ref="pane"
       :key="detailKey"
       class="sticky top-0 -mt-(--header-height) -mb-(--tab-bar-height) flex h-dvh min-w-0 scroll-pt-(--header-height) scroll-pb-(--tab-bar-height) flex-col self-start overflow-x-hidden overflow-y-auto overscroll-contain border-ghost-border xl:px-3"
@@ -109,7 +117,7 @@ if (props.expandable) {
       <div
         class="flex flex-1 flex-col pt-(--header-height) pb-(--tab-bar-height)"
       >
-        <slot name="detail" />
+        <slot v-if="detailKey" name="detail" />
       </div>
     </div>
   </div>

@@ -66,6 +66,30 @@ function apiPreconnect(): Plugin {
   };
 }
 
+// Fetches the two fonts most text is set in alongside the bundle, so text is not
+// drawn in a fallback first and then wrapped anew. `pre` lets the build rewrite
+// the paths to the files it emits.
+function fontPreload(): Plugin {
+  return {
+    name: 'font-preload',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: () =>
+        ['Inter-Latin', 'Satoshi-Latin'].map((font) => ({
+          tag: 'link',
+          attrs: {
+            rel: 'preload',
+            href: `/src/assets/fonts/${font}.woff2`,
+            as: 'font',
+            type: 'font/woff2',
+            crossorigin: '',
+          },
+          injectTo: 'head',
+        })),
+    },
+  };
+}
+
 const BUILT_IN_SUBJECTS_ID = 'virtual:built-in-subjects';
 const RESOLVED_BUILT_IN_SUBJECTS_ID = `\0${BUILT_IN_SUBJECTS_ID}`;
 const SUPPORTED_LOCALES = ['de', 'en', 'es', 'fr', 'tr'] as const;
@@ -197,6 +221,8 @@ export default defineConfig(({ command, mode }) => ({
   plugins: [
     apiPreconnect(),
     themeInitScript(),
+    // The iOS app is set in the system font and would never use them.
+    ...(mode !== 'ios' ? [fontPreload()] : []),
     builtInSubjects(),
     // nginx serves the .br and .gz copies; the native apps load the files
     // from the device, and Android refuses x.js beside x.js.gz.

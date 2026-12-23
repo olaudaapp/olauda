@@ -6,6 +6,7 @@ import { provideHeaderOverlay } from '@/shell/composables/useHeaderOverlay';
 import { providePageActions } from '@/shell/composables/usePageActions';
 import { provideHeaderNotice } from '@/shell/composables/useHeaderNotice';
 import AppHeader from '@/shell/components/AppHeader.vue';
+import AppSidebarPlaceholder from '@/shell/components/AppSidebarPlaceholder.vue';
 import AnnouncementBanner from '@/modules/announcements/components/AnnouncementBanner.vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { storeToRefs } from 'pinia';
@@ -17,9 +18,11 @@ import { useI18n } from 'vue-i18n';
 
 // Desktop uses the sidebar and narrow screens use the bottom tab bar;
 // splitting them keeps either viewport from downloading the other's chrome.
-const AppSidebar = defineAsyncComponent(
-  () => import('@/shell/components/AppSidebar.vue'),
-);
+const AppSidebar = defineAsyncComponent({
+  loader: () => import('@/shell/components/AppSidebar.vue'),
+  loadingComponent: AppSidebarPlaceholder,
+  delay: 0,
+});
 const AppTabBar = defineAsyncComponent(
   () => import('@/shell/components/AppTabBar.vue'),
 );

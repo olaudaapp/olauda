@@ -15,35 +15,42 @@ useLoadErrorToast(query, (error) =>
   apiErrorMessage(error, t('admin.errors.load_stats')),
 );
 
+// The tiles are there before their numbers, so nothing below them moves.
 const tiles = computed(() => {
   const stats = query.data.value;
-  if (!stats) return [];
   return [
     {
       key: 'users',
       to: { name: 'admin-users' },
-      value: stats.userCount,
-      increase: stats.newUsersThisWeek,
+      trend: stats && {
+        value: stats.userCount,
+        increase: stats.newUsersThisWeek,
+      },
     },
     {
       key: 'groups',
       to: { name: 'admin-groups' },
-      value: stats.groupCount,
-      increase: stats.newGroupsThisWeek,
+      trend: stats && {
+        value: stats.groupCount,
+        increase: stats.newGroupsThisWeek,
+      },
     },
   ];
 });
 </script>
 
 <template>
-  <div v-if="tiles.length" class="grid grid-cols-2 gap-4">
+  <div class="grid grid-cols-2 gap-4">
     <AdminOverviewTile
       v-for="tile in tiles"
       :key="tile.key"
       :label="t(`admin.overview.stats.${tile.key}`)"
       :to="tile.to"
     >
-      <AdminStatTrend :value="tile.value" :increase="tile.increase" />
+      <AdminStatTrend v-if="tile.trend" v-bind="tile.trend" />
+      <span v-else class="text-3xl font-bold leading-none text-on-ghost-muted"
+        >–</span
+      >
     </AdminOverviewTile>
   </div>
 </template>

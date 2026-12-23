@@ -231,14 +231,15 @@ const {
 );
 
 /**
- * Blank until the tasks have loaded, rather than claiming there are none,
- * and in a group without any task yet; then the exams if any, and the open
- * assignments, even none.
+ * A blank line until the tasks have loaded, which holds its place rather than
+ * claiming there are none, and nothing in a group without any task yet; then
+ * the exams if any, and the open assignments, even none.
  */
 const openTasksOf = (day: number, week: number) => {
   const date = isoDate(dateOfPage(pageOf(week, days.indexOf(day))));
   const counts = openTasksOn(date);
-  if (!counts || !groupHasTasks.value) return [];
+  if (!counts) return ['\u00a0'];
+  if (!groupHasTasks.value) return [];
   const assignments = t('tasks.open_count', counts.assignments);
   return counts.exams > 0
     ? [t('tasks.exam_count', counts.exams), assignments]

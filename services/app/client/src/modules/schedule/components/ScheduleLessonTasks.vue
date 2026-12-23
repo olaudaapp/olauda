@@ -114,7 +114,8 @@ function collapseLeavingRow(el: Element, done: () => void) {
   else collapseHeight(el as HTMLElement, done);
 }
 
-const SKELETON_COUNT = 2;
+// As tall as one card and as the line saying there is none, the usual results.
+const SKELETON_COUNT = 1;
 
 const {
   isEntering: isCardEntering,
@@ -196,7 +197,7 @@ const {
 
         <p
           v-else-if="!loading && lessonTasks.length === 0"
-          class="py-6 text-center text-on-ghost-muted"
+          class="m-0 py-6 text-center text-on-ghost-muted"
         >
           {{
             lesson.isDalton

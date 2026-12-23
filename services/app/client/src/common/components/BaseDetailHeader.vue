@@ -62,9 +62,11 @@ const listToggleLabel = computed(() =>
        shown once scrolled, sparing the backdrop filters when there is nothing
        underneath. Only the buttons take pointer events, leaving the gap
        between them interactive for scrolled content. -->
+  <!-- A button tall even while it has none, as in a split view while the
+       detail loads, so what follows stays put once they arrive. -->
   <div
     ref="root"
-    class="pointer-events-none sticky top-(--header-height) z-(--z-docked) mb-3 flex items-center justify-between gap-2 pt-1"
+    class="pointer-events-none sticky top-(--header-height) z-(--z-docked) mb-3 flex min-h-11 items-center justify-between gap-2 pt-1"
   >
     <BaseScrollFade
       v-show="isScrolled"

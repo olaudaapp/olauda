@@ -211,7 +211,12 @@ onActivated(() => {
 </script>
 
 <template>
-  <BaseSplitView :detail-key="detailKey" narrow-pane="list" expandable>
+  <BaseSplitView
+    :detail-key="detailKey"
+    :pending-detail="split && !view && library.loading.value"
+    narrow-pane="list"
+    expandable
+  >
     <NoteDetailPage v-if="linkedId && !linkedShelf" :key="linkedId" />
     <div v-else class="flex flex-1 flex-col px-4 pt-0 pb-4">
       <div class="mx-auto flex w-full max-w-192 flex-1 flex-col">

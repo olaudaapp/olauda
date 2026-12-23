@@ -209,6 +209,10 @@ onActivated(() => {
 });
 
 const showSkeleton = computed(() => loading.value && initialLoad.value);
+// Shown while loading too, so the list does not move down once it arrives.
+const showFilterControls = computed(
+  () => showSkeleton.value || showFilters.value,
+);
 // Enough rows to fill the tallest screens; the ones that don't fit wrap out
 // of view.
 const SKELETON_COUNT = 30;
@@ -256,9 +260,14 @@ onDeactivated(settleCardEntrance);
 </script>
 
 <template>
-  <BaseSplitView :detail-key="detailKey" narrow-pane="list" expandable>
+  <BaseSplitView
+    :detail-key="detailKey"
+    :pending-detail="split && showSkeleton"
+    narrow-pane="list"
+    expandable
+  >
     <div class="flex flex-1 flex-col p-4">
-      <AppPageActions v-if="showFilters && !split" v-slot="{ size }">
+      <AppPageActions v-if="showFilterControls && !split" v-slot="{ size }">
         <!-- Docked there is no room for the label, and a tooltip never opens on
            a touch device, so the active state has to read from the button
            itself: an action-coloured pill fills it while a filter is on. -->
@@ -279,7 +288,7 @@ onDeactivated(settleCardEntrance);
       </AppPageActions>
 
       <TaskQuickFilters
-        v-if="showFilters"
+        v-if="showFilterControls"
         v-model:category="selectedCategory"
         v-model:type="selectedType"
         v-model:archived="showOldEntries"

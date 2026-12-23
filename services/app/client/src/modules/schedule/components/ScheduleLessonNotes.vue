@@ -99,7 +99,7 @@ function addNote() {
         </template>
       </div>
 
-      <p v-else class="py-6 text-center text-on-ghost-muted">
+      <p v-else class="m-0 py-6 text-center text-on-ghost-muted">
         {{ t('schedule.lesson.no_notes') }}
       </p>
 
