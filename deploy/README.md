@@ -341,9 +341,12 @@ App Link. Either way Android checks the build's signature against
   superadmins set, and always the newest one it was built with. Never set a
   version by hand.
 - The bot's commit starts no other workflow, but it is on `main`: pull before
-  the next push (`git pull --rebase`). The API, which reads the newest
-  version from `services/app/client/package.json`, picks it up with its next
-  deployment.
+  the next push (`git pull --rebase --autostash`). The API, which reads the
+  newest version from `services/app/client/package.json`, picks it up with its
+  next deployment.
+- GitHub sometimes has no Mac left for an iOS job and gives up on it after 15
+  minutes. **Retry Native Apps** (`native-apps-retry.yaml`) then starts the job
+  again, up to twice; a build that really failed is not repeated.
 - The variables `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` and
   `ANDROID_DEBUG_CERT_SHA256` (see [GitHub](#github)) let the app's domain
   vouch for the apps. They are baked into the app client's image, so they
