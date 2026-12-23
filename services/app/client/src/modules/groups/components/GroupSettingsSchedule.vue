@@ -1,39 +1,97 @@
 <script setup lang="ts">
-import { computed, markRaw, type Component } from 'vue';
+import { computed, markRaw, ref, watch, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
+import { useQuery } from '@tanstack/vue-query';
 import { ArrowLeftRight, Clock, Table } from '@lucide/vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { useGroups } from '@/modules/groups/composables/useGroups';
 import {
   groupScheduleSettingsRoute,
+  groupScheduleSetupRoute,
   type ScheduleSettingsPage,
 } from '@/modules/groups/utils/routes';
+import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState.vue';
+import { timetableQuery } from '@/modules/schedule/utils/scheduleQueries';
+import GroupSettingsScheduleChanges from './GroupSettingsScheduleChanges.vue';
+import GroupSettingsScheduleConfig from './GroupSettingsScheduleConfig.vue';
+import GroupSettingsScheduleLessons from './GroupSettingsScheduleLessons.vue';
 
 const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
 const groupId = useGroupPageId();
+const { checkPermission } = useGroups();
 
 const pages = computed<
-  { id: ScheduleSettingsPage; label: string; icon: Component }[]
+  {
+    id: ScheduleSettingsPage;
+    label: string;
+    icon: Component;
+    content: Component;
+  }[]
 >(() => [
   {
     id: 'lessons',
     label: t('schedule.editor.lessons'),
     icon: markRaw(Table),
+    content: markRaw(GroupSettingsScheduleLessons),
   },
   {
     id: 'setup',
     label: t('schedule.config.title'),
     icon: markRaw(Clock),
+    content: markRaw(GroupSettingsScheduleConfig),
   },
   {
     id: 'changes',
     label: t('schedule.changes.title'),
     icon: markRaw(ArrowLeftRight),
+    content: markRaw(GroupSettingsScheduleChanges),
   },
 ]);
+
+// Its own instance per page, so a pane sliding away keeps showing its page.
+const shownPageId = route.params.subTab;
+const shownPage = computed(() =>
+  pages.value.find(({ id }) => id === shownPageId),
+);
+
+const timetable = useQuery(timetableQuery(groupId));
+
+/**
+ * None of the pages makes sense before the schedule is set up, so they give
+ * way to the setup. Decided once, as the settings open: lessons deleted here
+ * leave the page where it is.
+ */
+const hasSchedule = ref<boolean>();
+watch(
+  [timetable.data, timetable.isFetching, timetable.isLoadingError],
+  ([data, isFetching, isLoadingError]) => {
+    if (hasSchedule.value !== undefined) return;
+    // The pages report a failed load themselves.
+    if (isLoadingError || data?.lessons.length) hasSchedule.value = true;
+    // An empty schedule from the cache may have been set up since.
+    else if (data && !isFetching) hasSchedule.value = false;
+
+    if (hasSchedule.value === false && checkPermission('edit_schedule')) {
+      void router.replace(groupScheduleSetupRoute(groupId));
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
-  <div class="flex w-full max-w-200 flex-col mx-auto">
+  <div v-if="hasSchedule === undefined" class="flex justify-center p-8">
+    <BaseSpinner />
+  </div>
+
+  <ScheduleEmptyState v-else-if="!hasSchedule" class="flex-1" />
+
+  <component :is="shownPage.content" v-else-if="shownPage" />
+
+  <div v-else class="flex w-full max-w-200 flex-col mx-auto">
     <div class="flex flex-col max-md:-mx-6">
       <BaseList
         v-for="(page, index) in pages"

@@ -171,16 +171,23 @@ export function useSubjectAdmin() {
     onSettled: subjectsChanged,
   });
 
-  function createSubject(
+  /** The created subject, or `null` after a failure, which is reported. */
+  async function createSubject(
     name: string,
     category?: SubjectCategory,
     isDalton = false,
-  ): Promise<boolean> {
-    if (!name.trim()) return Promise.resolve(false);
-    return settle(
-      subjectCreation.mutateAsync({ name: name.trim(), category, isDalton }),
-      (err) => failureMessage(err, 'courses.errors.create_subject'),
-    );
+  ): Promise<AdminSubject | null> {
+    if (!name.trim()) return null;
+    try {
+      return await subjectCreation.mutateAsync({
+        name: name.trim(),
+        category,
+        isDalton,
+      });
+    } catch (err) {
+      toastError(failureMessage(err, 'courses.errors.create_subject'));
+      return null;
+    }
   }
 
   function updateSubject(id: string, updates: UpdateSubjectDto) {
@@ -258,6 +265,7 @@ export function useSubjectAdmin() {
 
   return {
     subjects,
+    canEditSubjects: editable,
     loading: computed(() => query.value.isPending.value),
     saving,
     loadSubjects: () => void query.value.refetch(),

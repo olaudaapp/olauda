@@ -46,6 +46,7 @@
   "yes": "Evet",
   "no": "Hayır",
   "just_now": "Az önce",
+  "step_of_total": "Adım {current} / {total}",
   "search": {
     "empty": {
       "title": "“{query}” için sonuç yok",

@@ -5,7 +5,39 @@
   "empty": {
     "title": "Aún no hay horario",
     "description": "Configura el horario para ver tus clases, cambios de horario y tareas por día.",
+    "description_photo": "Configúralo con una foto de tu horario o ingrésalo a mano.",
     "description_read_only": "Las clases, cambios de horario y tareas aparecen aquí después de configurar un horario."
+  },
+  "setup": {
+    "title": "Configurar horario",
+    "description": "Basta una foto de tu horario. También puedes ingresar todo a mano.",
+    "description_new_group": "El grupo está listo. Para su horario basta una foto, o ingresa todo a mano.",
+    "recommended": "Recomendado",
+    "photo": {
+      "title": "Importar desde foto",
+      "description": "La IA crea las materias, horas, descansos y clases a partir de una foto o captura del horario."
+    },
+    "manual": {
+      "title": "Configurar manualmente",
+      "description": "Define las horas y luego agrega clase por clase."
+    },
+    "analyzing": {
+      "title": "Leyendo horario",
+      "description": "Configurando materias, horas y clases a partir de la imagen."
+    },
+    "times": "Define cuándo empieza la escuela, cuánto dura una clase y cuándo hay descansos. Puedes cambiarlo después.",
+    "lessons": {
+      "title": "Agregar clases",
+      "description": "Selecciona un espacio vacío para agregar una clase. Selecciona una hora para cambiarla."
+    },
+    "review": {
+      "title": "Revisar clases",
+      "description": "Compara el horario con el original y corrige lo que no coincida antes de guardarlo."
+    },
+    "confirm_replace": {
+      "title": "¿Reemplazar horario más reciente?",
+      "description": "Mientras tanto, otra persona configuró el horario. Al guardar, se reemplaza por el tuyo."
+    }
   },
   "period": "Hora {slot}",
   "double_period": "Horas {first}/{last}",
@@ -122,11 +154,17 @@
   "editor": {
     "title": "Editor",
     "lessons": "Clases",
+    "lesson": "Clase",
     "selected": "Selección: {count}",
     "new_lesson": "Nueva clase",
     "edit_lesson": "Editar clase",
+    "no_selection": "Selecciona un espacio vacío para agregar una clase, o una clase para cambiarla.",
     "fields": {
-      "subject": "Materia",
+      "subject": {
+        "label": "Materia",
+        "new": "Nueva",
+        "hint": "La materia se agrega al grupo al guardar."
+      },
       "course": {
         "label": "Curso",
         "hint": "Sin curso, la clase se aplica a todo el grupo.",
@@ -140,11 +178,11 @@
     },
     "no_subjects": {
       "title": "Aún no hay materias",
-      "description": "Configura las materias del grupo para agregar clases."
+      "description": "Alguien que pueda editar las materias del grupo tiene que agregarlas primero."
     }
   },
   "config": {
-    "title": "Configuración",
+    "title": "Horas y descansos",
     "description": "Establece la hora de inicio, la duración de las clases y los descansos.",
     "start_time": "Hora de inicio",
     "periods_per_day": "Horas por día",
@@ -171,13 +209,13 @@
     "add_note": "Agregar apunte",
     "back_to_schedule": "Volver al horario",
     "set_up": "Configurar horario",
-    "set_up_subjects": "Configurar materias",
-    "add_lesson": "Agregar clase",
-    "save_lesson": "Guardar clase",
+    "add_parallel_lesson": "Agregar clase paralela",
     "delete_lesson": "Eliminar clase",
+    "delete_lessons": "Eliminar clases",
     "save_changes": "Guardar cambios",
     "undo": "Deshacer",
     "redo": "Rehacer",
+    "edit_times": "Cambiar horas",
     "add_break": "Agregar descanso",
     "remove_break": "Quitar descanso",
     "move_break": "Mover el descanso tras la hora {slot}",

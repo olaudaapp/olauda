@@ -152,7 +152,7 @@ const isVisible = computed(() => {
         })
       "
     >
-      {{ t('home.schedule.next_lesson') }}
+      {{ hasSchedule ? t('home.schedule.next_lesson') : t('schedule.title') }}
       <span
         v-if="upcomingLessonPreview?.dayName"
         class="font-medium text-on-ghost-muted"

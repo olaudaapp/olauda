@@ -5,7 +5,39 @@
   "empty": {
     "title": "No Schedule Yet",
     "description": "Set up the schedule to see your lessons, schedule changes, and tasks by day.",
+    "description_photo": "Set it up from a photo of your timetable or enter it yourself.",
     "description_read_only": "Lessons, schedule changes, and tasks show up here after a schedule is set up."
+  },
+  "setup": {
+    "title": "Set Up Schedule",
+    "description": "A photo of your timetable is enough. You can also enter everything yourself.",
+    "description_new_group": "The group is ready. A photo of your timetable is enough to set up its schedule, or enter everything yourself.",
+    "recommended": "Recommended",
+    "photo": {
+      "title": "Import from Photo",
+      "description": "AI creates the subjects, times, breaks, and lessons from a photo or screenshot of the timetable."
+    },
+    "manual": {
+      "title": "Set Up Manually",
+      "description": "Set the times, then add lesson by lesson."
+    },
+    "analyzing": {
+      "title": "Reading Timetable",
+      "description": "Setting up subjects, times, and lessons from the image."
+    },
+    "times": "Set when school starts, how long a lesson lasts, and when there are breaks. You can change this later.",
+    "lessons": {
+      "title": "Add Lessons",
+      "description": "Select an empty field to add a lesson. Select a time to change it."
+    },
+    "review": {
+      "title": "Check Lessons",
+      "description": "Compare the schedule with your timetable and correct what doesn’t match before you save it."
+    },
+    "confirm_replace": {
+      "title": "Replace Newer Schedule?",
+      "description": "Someone else has set up the schedule in the meantime. Saving replaces it with yours."
+    }
   },
   "period": "Period {slot}",
   "double_period": "Periods {first}/{last}",
@@ -122,11 +154,17 @@
   "editor": {
     "title": "Editor",
     "lessons": "Lessons",
+    "lesson": "Lesson",
     "selected": "{count} selected",
     "new_lesson": "New Lesson",
     "edit_lesson": "Edit Lesson",
+    "no_selection": "Select an empty field to add a lesson, or a lesson to change it.",
     "fields": {
-      "subject": "Subject",
+      "subject": {
+        "label": "Subject",
+        "new": "New",
+        "hint": "The subject is added to the group when you save."
+      },
       "course": {
         "label": "Course",
         "hint": "Without a course, the lesson applies to the whole group.",
@@ -140,11 +178,11 @@
     },
     "no_subjects": {
       "title": "No Subjects Yet",
-      "description": "Set up the group’s subjects to add lessons."
+      "description": "Someone who can edit the group’s subjects has to add them first."
     }
   },
   "config": {
-    "title": "Setup",
+    "title": "Times and Breaks",
     "description": "Set the start time, lesson length, and breaks.",
     "start_time": "Start Time",
     "periods_per_day": "Periods per Day",
@@ -171,13 +209,13 @@
     "add_note": "Add Note",
     "back_to_schedule": "Back to Schedule",
     "set_up": "Set Up Schedule",
-    "set_up_subjects": "Set Up Subjects",
-    "add_lesson": "Add Lesson",
-    "save_lesson": "Save Lesson",
+    "add_parallel_lesson": "Add Parallel Lesson",
     "delete_lesson": "Delete Lesson",
+    "delete_lessons": "Delete Lessons",
     "save_changes": "Save Changes",
     "undo": "Undo",
     "redo": "Redo",
+    "edit_times": "Change Times",
     "add_break": "Add Break",
     "remove_break": "Remove Break",
     "move_break": "Move Break After Period {slot}",

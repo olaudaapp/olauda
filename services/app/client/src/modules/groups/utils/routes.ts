@@ -42,6 +42,21 @@ export function groupScheduleSettingsRoute(
 }
 
 /**
+ * The guided setup of a group without a schedule. Right after the group was
+ * `created`, it can be skipped.
+ */
+export function groupScheduleSetupRoute(
+  groupId: string,
+  { created = false } = {},
+): RouteLocationNamedRaw {
+  return {
+    name: 'group-schedule-setup',
+    params: { groupId },
+    query: created ? { created: 'true' } : {},
+  };
+}
+
+/**
  * Where switching to another group leads. A group page opens the same page of
  * the other group, so a settings tab keeps its tab. A page inside a
  * navigation entry, such as an opened task, opens that entry's page instead:

@@ -208,6 +208,17 @@ const routes: RouteRecordRaw[] = [
             ],
           },
           {
+            path: 'schedule/setup',
+            name: 'group-schedule-setup',
+            component: () =>
+              import('@/modules/groups/pages/GroupScheduleSetupPage.vue'),
+            meta: {
+              title: 'schedule.setup.title',
+              fullWidth: true,
+              navItem: 'group-schedule',
+            },
+          },
+          {
             path: 'notes',
             component: () => import('@/modules/notes/pages/NoteLayout.vue'),
             meta: {

@@ -5,7 +5,39 @@
   "empty": {
     "title": "Henüz ders programı yok",
     "description": "Ders saatlerini, program değişikliklerini ve görevleri güne göre görmek için ders programını kur.",
+    "description_photo": "Ders programının bir fotoğrafıyla kur veya kendin gir.",
     "description_read_only": "Bir ders programı kurulduktan sonra ders saatleri, program değişiklikleri ve görevler burada görünür."
+  },
+  "setup": {
+    "title": "Ders programını kur",
+    "description": "Ders programının bir fotoğrafı yeterli. Her şeyi kendin de girebilirsin.",
+    "description_new_group": "Grup hazır. Ders programı için bir fotoğraf yeterli veya her şeyi kendin gir.",
+    "recommended": "Önerilen",
+    "photo": {
+      "title": "Fotoğraftan içe aktar",
+      "description": "Yapay zeka, ders programının bir fotoğrafından veya ekran görüntüsünden dersleri, saatleri, teneffüsleri ve ders saatlerini oluşturur."
+    },
+    "manual": {
+      "title": "Elle kur",
+      "description": "Saatleri belirle, ardından ders saatlerini tek tek ekle."
+    },
+    "analyzing": {
+      "title": "Ders programı okunuyor",
+      "description": "Görselden dersler, saatler ve ders saatleri oluşturuluyor."
+    },
+    "times": "Okulun ne zaman başladığını, bir ders saatinin ne kadar sürdüğünü ve teneffüslerin ne zaman olduğunu belirle. Bunu daha sonra değiştirebilirsin.",
+    "lessons": {
+      "title": "Ders saatlerini ekle",
+      "description": "Ders saati eklemek için boş bir alan seç. Bir saati değiştirmek için onu seç."
+    },
+    "review": {
+      "title": "Ders saatlerini kontrol et",
+      "description": "Ders programını aslıyla karşılaştır ve kaydetmeden önce uymayan yerleri düzelt."
+    },
+    "confirm_replace": {
+      "title": "Daha yeni ders programı değiştirilsin mi?",
+      "description": "Bu sırada başka biri ders programını kurdu. Kaydettiğinde onun yerine seninki geçer."
+    }
   },
   "period": "{slot}. ders saati",
   "double_period": "{first}./{last}. ders saati",
@@ -122,11 +154,17 @@
   "editor": {
     "title": "Düzenleyici",
     "lessons": "Ders saatleri",
+    "lesson": "Ders saati",
     "selected": "{count} seçili",
     "new_lesson": "Yeni ders saati",
     "edit_lesson": "Ders saatini düzenle",
+    "no_selection": "Ders saati eklemek için boş bir alan, değiştirmek için bir ders saati seç.",
     "fields": {
-      "subject": "Ders",
+      "subject": {
+        "label": "Ders",
+        "new": "Yeni",
+        "hint": "Ders, kaydettiğinde gruba eklenir."
+      },
       "course": {
         "label": "Kurs",
         "hint": "Kurs olmadan ders saati tüm grup için geçerli olur.",
@@ -140,11 +178,11 @@
     },
     "no_subjects": {
       "title": "Henüz ders yok",
-      "description": "Ders saati eklemek için grubun derslerini kur."
+      "description": "Grubun derslerini düzenleyebilen birinin önce dersleri eklemesi gerekiyor."
     }
   },
   "config": {
-    "title": "Kurulum",
+    "title": "Saatler ve teneffüsler",
     "description": "Başlangıç saatini, ders saati süresini ve teneffüsleri belirle.",
     "start_time": "Başlangıç saati",
     "periods_per_day": "Günlük ders saati",
@@ -171,13 +209,13 @@
     "add_note": "Not ekle",
     "back_to_schedule": "Ders programına dön",
     "set_up": "Ders programını kur",
-    "set_up_subjects": "Dersleri kur",
-    "add_lesson": "Ders saati ekle",
-    "save_lesson": "Ders saatini kaydet",
+    "add_parallel_lesson": "Paralel ders saati ekle",
     "delete_lesson": "Ders saatini sil",
+    "delete_lessons": "Ders saatlerini sil",
     "save_changes": "Değişiklikleri kaydet",
     "undo": "Geri al",
     "redo": "Yinele",
+    "edit_times": "Saatleri değiştir",
     "add_break": "Teneffüs ekle",
     "remove_break": "Teneffüsü kaldır",
     "move_break": "{slot}. ders saatinden sonraki teneffüsü taşı",

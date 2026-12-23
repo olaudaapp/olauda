@@ -44,6 +44,10 @@ const props = withDefaults(
     daySubheading?: (day: number, week: number) => readonly string[];
     currentPage?: number | null;
     clickableDays?: boolean;
+    /** Lets a time be selected, where the times themselves can be edited. */
+    clickableTimes?: boolean;
+    /** Lets the week's days get narrower than usual, beside another pane. */
+    narrowDays?: boolean;
     bleedClass?: string;
     bottomBleedClass?: string;
     /** Keeps the day headings or phone picker visible while the schedule scrolls. */
@@ -62,6 +66,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'select-day', day: number, event: MouseEvent): void;
+  (e: 'select-time'): void;
   (e: 'toggle-now-time'): void;
 }>();
 
@@ -128,7 +133,9 @@ function onDayClick(day: number, event: MouseEvent) {
         :rows="panel.layout.rows"
         :labelled-rows="labelledRows?.(day, week)"
         :now-label="nowLabel?.(day, week)"
+        :clickable="clickableTimes"
         @toggle-now-time="emit('toggle-now-time')"
+        @select="emit('select-time')"
       />
 
       <ScheduleDayHeader
@@ -178,10 +185,20 @@ function onDayClick(day: number, event: MouseEvent) {
     >
       <div class="min-w-fit" :class="{ 'min-h-full': !isWeekEmpty }">
         <div
-          class="grid grid-cols-[2.5rem_repeat(5,minmax(9rem,1fr))] gap-2 items-stretch w-full"
+          class="grid gap-2 items-stretch w-full"
+          :class="
+            narrowDays
+              ? 'grid-cols-[2.5rem_repeat(5,minmax(6rem,1fr))]'
+              : 'grid-cols-[2.5rem_repeat(5,minmax(9rem,1fr))]'
+          "
           :style="isWeekEmpty ? undefined : layout.gridStyle"
         >
-          <ScheduleStartTimeColumn v-if="!isWeekEmpty" :rows="layout.rows" />
+          <ScheduleStartTimeColumn
+            v-if="!isWeekEmpty"
+            :rows="layout.rows"
+            :clickable="clickableTimes"
+            @select="emit('select-time')"
+          />
           <div
             v-if="stickyHeader"
             aria-hidden="true"

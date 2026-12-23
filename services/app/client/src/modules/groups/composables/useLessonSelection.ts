@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from 'vue';
+import { ref, type Ref } from 'vue';
 import type { Lesson } from '@/modules/schedule/types';
 import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
 
@@ -9,14 +9,6 @@ export function useLessonSelection(lessons: Ref<Lesson[]>) {
   const selectedLessonIds = ref<string[]>([]);
   /** Where a Shift-click range starts. */
   const anchorLessonId = ref<string | null>(null);
-
-  const singleSelectedLesson = computed(() =>
-    selectedLessonIds.value.length === 1
-      ? (lessons.value.find(
-          (lesson) => lesson.id === selectedLessonIds.value[0],
-        ) ?? null)
-      : null,
-  );
 
   function deselectAll() {
     selectedLessonIds.value = [];
@@ -106,7 +98,6 @@ export function useLessonSelection(lessons: Ref<Lesson[]>) {
 
   return {
     selectedLessonIds,
-    singleSelectedLesson,
     deselectAll,
     selectOnly,
     selectByClick,

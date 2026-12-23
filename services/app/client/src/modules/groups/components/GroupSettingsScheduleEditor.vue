@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useMediaQuery } from '@vueuse/core';
+import { computed, watch } from 'vue';
 import { Plus } from '@lucide/vue';
 import type {
   Lesson,
@@ -36,12 +35,17 @@ const props = defineProps<{
   lessons: Lesson[];
   subjects?: ScheduleSubject[];
   scheduleConfig?: ScheduleConfig;
-  initialDay?: number;
-  inModal?: boolean;
   selectedLessonIds?: ReadonlySet<string>;
+  /** The empty field a lesson is being added in. */
+  activeField?: { day: number; slot: number } | null;
+  /** The schedule shares the screen with a panel, so its days may get narrower. */
+  besidePanel?: boolean;
   isEditable?: boolean;
   individualCourses?: boolean;
 }>();
+
+/** The day a phone shows; today at first, unless one is given. */
+const shownDay = defineModel<number>('day');
 
 const activeScheduleConfig = computed(
   () => props.scheduleConfig ?? displayScheduleConfig.value,
@@ -50,8 +54,9 @@ const activeScheduleConfig = computed(
 const emit = defineEmits<{
   (e: 'select-lesson', lesson: Lesson, event?: MouseEvent): void;
   (e: 'select-day', day: number, event?: MouseEvent): void;
+  (e: 'select-time'): void;
   (e: 'add-lesson', payload: { day: number; slot: number }): void;
-  (e: 'contextmenu-lesson', lesson: Lesson, event: UIEvent): void;
+  (e: 'contextmenu-lesson', lesson: Lesson, event: MouseEvent): void;
 }>();
 
 const layout = computed(() =>
@@ -134,10 +139,13 @@ const coveredSlots = computed(() => {
   return set;
 });
 
+/** The periods a lesson can be added in; none while the schedule is only shown. */
 const emptyRowsOf = (day: number, dayLayout: ScheduleLayout) =>
-  lessonRowsOf(dayLayout).filter(
-    (row) => !coveredSlots.value.has(`${day}-${row.slot}`),
-  );
+  props.isEditable
+    ? lessonRowsOf(dayLayout).filter(
+        (row) => !coveredSlots.value.has(`${day}-${row.slot}`),
+      )
+    : [];
 
 // Adds another lesson to a slot that is already taken, which in an Abitur
 // group is how a second course of the same hour gets scheduled.
@@ -147,31 +155,30 @@ const onAddToGroup = (group: Lesson[]) => {
   emit('add-lesson', { day: first.day, slot: first.slot });
 };
 
-// The week needs 50rem plus the modal's inner and outer gutters.
-const narrowModal = useMediaQuery('(width < 55rem)');
+const isActiveField = (day: number, slot: number) =>
+  props.activeField?.day === day && props.activeField.slot === slot;
+
 const dayPager = useSchedulePager(days.length);
-const initialIndex =
-  props.initialDay === undefined
+const { showPage, selectedPage } = dayPager;
+const firstIndex =
+  shownDay.value === undefined
     ? daysSinceMonday(new Date())
-    : days.indexOf(props.initialDay);
-dayPager.showPage(
-  initialIndex >= 0 && initialIndex < days.length ? initialIndex : 0,
-);
+    : days.indexOf(shownDay.value);
+showPage(firstIndex >= 0 && firstIndex < days.length ? firstIndex : 0);
+watch(selectedPage, (page) => (shownDay.value = days[page]));
 </script>
 
 <template>
   <ScheduleGrid
     :pager="dayPager"
-    :single-day="inModal && narrowModal"
-    :sticky-header="inModal"
     :layout="layout"
     :day-layout="dayLayoutOf"
     :clickable-days="isEditable"
-    :bleed-class="inModal ? '-mx-4 px-4' : '-mx-6 px-6'"
-    :class="{
-      '[&_[data-day-circle]]:text-sm [&_[data-day-picker]]:bg-canvas': inModal,
-    }"
+    :clickable-times="isEditable"
+    :narrow-days="besidePanel"
+    bleed-class="-mx-6 px-6"
     @select-day="(day, event) => emit('select-day', day, event)"
+    @select-time="emit('select-time')"
   >
     <template #default="{ day, column, layout: dayLayout }">
       <ScheduleLessonGroup
@@ -192,12 +199,23 @@ dayPager.showPage(
         @add-lesson="onAddToGroup(group)"
       />
 
-      <template v-if="isEditable">
+      <!-- The fields appear in place as editing starts, and go as it ends. -->
+      <TransitionGroup
+        enter-from-class="opacity-0"
+        leave-to-class="opacity-0"
+        enter-active-class="duration-(--duration-split-list)!"
+        leave-active-class="duration-200! pointer-events-none"
+      >
         <button
           v-for="row in emptyRowsOf(day, dayLayout)"
           :key="`empty-${row.slot}`"
           type="button"
-          class="min-h-13.5 border border-dashed border-ghost-border hover:border-action/50 hover:bg-action/5 rounded-md max-xs:rounded-lg transition-all flex items-center justify-center group cursor-pointer"
+          class="min-h-13.5 border border-dashed hover:border-action/50 hover:bg-action/5 rounded-md max-xs:rounded-lg transition-all flex items-center justify-center group cursor-pointer"
+          :class="
+            isActiveField(day, row.slot)
+              ? 'border-action bg-action/10'
+              : 'border-ghost-border'
+          "
           :style="{ gridColumn: column, gridRow: row.gridRow }"
           @click.stop="emit('add-lesson', { day, slot: row.slot })"
         >
@@ -206,7 +224,7 @@ dayPager.showPage(
             :size="20"
           />
         </button>
-      </template>
+      </TransitionGroup>
     </template>
   </ScheduleGrid>
 </template>

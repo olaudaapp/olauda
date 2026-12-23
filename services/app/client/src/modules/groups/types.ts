@@ -14,6 +14,7 @@ import type {
   SubjectDto,
   SubstitutionDto,
 } from '@/api/schema';
+import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 
 export type MemberRole = ApiMemberRole;
 
@@ -26,6 +27,15 @@ export type GroupMember = GroupMemberDto;
 export type UserGroup = GroupSummaryDto;
 
 export type ScheduleSubstitution = SubstitutionDto;
+
+/** A group's schedule as it is edited and saved, lessons and times together. */
+export interface ScheduleDraft {
+  lessons: Lesson[];
+  config: ScheduleConfig;
+}
+
+/** The lesson of a draft being edited, or where a new one goes. */
+export type LessonFormTarget = Pick<Lesson, 'day' | 'slot'> & Partial<Lesson>;
 
 export type AdminCourse = CourseDto;
 

@@ -5,7 +5,39 @@
   "empty": {
     "title": "Noch kein Stundenplan",
     "description": "Richte den Stundenplan ein, um deine Stunden, Planänderungen und Aufgaben nach Tag zu sehen.",
+    "description_photo": "Richte ihn mit einem Foto deines Stundenplans ein oder gib ihn selbst ein.",
     "description_read_only": "Stunden, Planänderungen und Aufgaben erscheinen hier, sobald ein Stundenplan eingerichtet ist."
+  },
+  "setup": {
+    "title": "Stundenplan einrichten",
+    "description": "Ein Foto deines Stundenplans reicht. Du kannst auch alles selbst eingeben.",
+    "description_new_group": "Die Gruppe ist bereit. Für den Stundenplan reicht ein Foto, oder du gibst alles selbst ein.",
+    "recommended": "Empfohlen",
+    "photo": {
+      "title": "Aus Foto importieren",
+      "description": "KI legt aus einem Foto oder Screenshot des Stundenplans Fächer, Zeiten, Pausen und Stunden an."
+    },
+    "manual": {
+      "title": "Manuell einrichten",
+      "description": "Lege die Zeiten fest und füge dann Stunde für Stunde hinzu."
+    },
+    "analyzing": {
+      "title": "Stundenplan wird gelesen",
+      "description": "Fächer, Zeiten und Stunden werden aus dem Bild übernommen."
+    },
+    "times": "Lege fest, wann die Schule beginnt, wie lange eine Stunde dauert und wann Pausen sind. Du kannst das später ändern.",
+    "lessons": {
+      "title": "Stunden hinzufügen",
+      "description": "Wähle ein leeres Feld aus, um eine Stunde hinzuzufügen. Wähle eine Uhrzeit aus, um sie zu ändern."
+    },
+    "review": {
+      "title": "Stunden prüfen",
+      "description": "Vergleiche den Stundenplan mit deiner Vorlage und korrigiere vor dem Speichern, was nicht stimmt."
+    },
+    "confirm_replace": {
+      "title": "Neueren Stundenplan ersetzen?",
+      "description": "In der Zwischenzeit hat jemand anderes den Stundenplan eingerichtet. Beim Speichern wird er durch deinen ersetzt."
+    }
   },
   "period": "{slot}. Stunde",
   "double_period": "{first}./{last}. Stunde",
@@ -122,11 +154,17 @@
   "editor": {
     "title": "Editor",
     "lessons": "Stunden",
+    "lesson": "Stunde",
     "selected": "{count} ausgewählt",
     "new_lesson": "Neue Stunde",
     "edit_lesson": "Stunde bearbeiten",
+    "no_selection": "Wähle ein leeres Feld aus, um eine Stunde hinzuzufügen, oder eine Stunde, um sie zu ändern.",
     "fields": {
-      "subject": "Fach",
+      "subject": {
+        "label": "Fach",
+        "new": "Neu",
+        "hint": "Das Fach wird beim Speichern zur Gruppe hinzugefügt."
+      },
       "course": {
         "label": "Kurs",
         "hint": "Ohne Kurs gilt die Stunde für die ganze Gruppe.",
@@ -140,11 +178,11 @@
     },
     "no_subjects": {
       "title": "Noch keine Fächer",
-      "description": "Richte die Fächer der Gruppe ein, um Stunden hinzuzufügen."
+      "description": "Jemand mit der Berechtigung, Fächer zu bearbeiten, muss sie zuerst anlegen."
     }
   },
   "config": {
-    "title": "Einrichtung",
+    "title": "Zeiten und Pausen",
     "description": "Lege Unterrichtsbeginn, Stundenlänge und Pausen fest.",
     "start_time": "Unterrichtsbeginn",
     "periods_per_day": "Stunden pro Tag",
@@ -171,13 +209,13 @@
     "add_note": "Notiz hinzufügen",
     "back_to_schedule": "Zum Stundenplan",
     "set_up": "Stundenplan einrichten",
-    "set_up_subjects": "Fächer einrichten",
-    "add_lesson": "Stunde hinzufügen",
-    "save_lesson": "Stunde speichern",
+    "add_parallel_lesson": "Parallele Stunde hinzufügen",
     "delete_lesson": "Stunde löschen",
+    "delete_lessons": "Stunden löschen",
     "save_changes": "Änderungen speichern",
     "undo": "Rückgängig",
     "redo": "Wiederholen",
+    "edit_times": "Zeiten ändern",
     "add_break": "Pause hinzufügen",
     "remove_break": "Pause entfernen",
     "move_break": "Pause nach der {slot}. Stunde verschieben",

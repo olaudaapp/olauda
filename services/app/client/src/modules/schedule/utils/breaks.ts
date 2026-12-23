@@ -47,6 +47,13 @@ export function withTidyBreaks(config: ScheduleConfig): ScheduleConfig {
   return withBreaksOn(config, null, config.breaks);
 }
 
+/** Whether both make every day run at the same times. */
+export function sameTimes(a: ScheduleConfig, b: ScheduleConfig): boolean {
+  return (
+    JSON.stringify(withTidyBreaks(a)) === JSON.stringify(withTidyBreaks(b))
+  );
+}
+
 /**
  * Sets the breaks of one day, or with `null` everyone's. A day whose breaks
  * end up the same as everyone's follows them again, so changing everyone's

@@ -23,9 +23,6 @@ import GroupSettingsMembersBanned from '@/modules/groups/components/GroupSetting
 import GroupSettingsMembersInvites from '@/modules/groups/components/GroupSettingsMembersInvites.vue';
 import GroupSettingsPermissions from '@/modules/groups/components/GroupSettingsPermissions.vue';
 import GroupSettingsSchedule from '@/modules/groups/components/GroupSettingsSchedule.vue';
-import GroupSettingsScheduleLessons from '@/modules/groups/components/GroupSettingsScheduleLessons.vue';
-import GroupSettingsScheduleConfig from '@/modules/groups/components/GroupSettingsScheduleConfig.vue';
-import GroupSettingsScheduleChanges from '@/modules/groups/components/GroupSettingsScheduleChanges.vue';
 import GroupSettingsAnnouncements from '@/modules/groups/components/GroupSettingsAnnouncements.vue';
 import GroupSettingsSubjects from '@/modules/groups/components/GroupSettingsSubjects.vue';
 import GroupSettingsGeneral from '@/modules/groups/components/GroupSettingsGeneral.vue';
@@ -82,6 +79,11 @@ const activeTab = computed<string>({
     }
   },
 });
+
+/** The schedule's lessons share the page with the panel they are edited in. */
+const isEditingLessons = computed(
+  () => route.params.tab === 'schedule' && route.params.subTab === 'lessons',
+);
 
 const { hasOwnerRights } = useGroupSettingsAccess();
 
@@ -234,7 +236,10 @@ useHeaderOverlay(() =>
 
     <template v-else>
       <div class="flex flex-1 flex-col p-6 pt-4 md:py-8">
-        <div class="flex w-full max-w-250 flex-1 flex-col mx-auto">
+        <div
+          class="flex w-full flex-1 flex-col mx-auto"
+          :class="isEditingLessons ? 'max-w-350' : 'max-w-250'"
+        >
           <GroupSettingsMyCourses v-if="activeTab === 'courses'" />
 
           <GroupSettingsMembers
@@ -258,27 +263,7 @@ useHeaderOverlay(() =>
             "
           />
 
-          <GroupSettingsSchedule
-            v-if="activeTab === 'schedule' && !route.params.subTab"
-          />
-
-          <GroupSettingsScheduleLessons
-            v-else-if="
-              activeTab === 'schedule' && route.params.subTab === 'lessons'
-            "
-          />
-
-          <GroupSettingsScheduleConfig
-            v-else-if="
-              activeTab === 'schedule' && route.params.subTab === 'setup'
-            "
-          />
-
-          <GroupSettingsScheduleChanges
-            v-else-if="
-              activeTab === 'schedule' && route.params.subTab === 'changes'
-            "
-          />
+          <GroupSettingsSchedule v-if="activeTab === 'schedule'" />
 
           <GroupSettingsAnnouncements v-if="activeTab === 'announcements'" />
 

@@ -1,30 +1,27 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ImagePlus, MapPin } from '@lucide/vue';
 import type { GroupAvatarUpload } from '@/api/files';
-import type { ImportedScheduleDto } from '@/api/schema';
 import { apiErrorMessage } from '@/api/errors';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { haptic } from '@/common/utils/haptics';
 import { useDetectedHolidayRegion } from '@/modules/groups/composables/useDetectedHolidayRegion';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { groupScheduleSettingsRoute } from '@/modules/groups/utils/routes';
+import { groupScheduleSetupRoute } from '@/modules/groups/utils/routes';
 import {
   GROUP_NAME_MAX_LENGTH,
   type GroupType,
   type HolidayRegion,
 } from '@/modules/groups/types';
 import GroupAvatarMenu from './GroupAvatarMenu.vue';
-import GroupCreateSchedulePreview from './GroupCreateSchedulePreview.vue';
-import GroupCreateScheduleStep from './GroupCreateScheduleStep.vue';
 import GroupHolidayRegionPicker from './GroupHolidayRegionPicker.vue';
 import GroupTypeRadioGroup from './GroupTypeRadioGroup.vue';
 
-type CreationStep = 1 | 2 | 3;
+type CreationStep = 1 | 2;
 
-const TOTAL_STEPS = 3;
+const TOTAL_STEPS = 2;
 
 const { t } = useI18n();
 
@@ -48,8 +45,6 @@ const groupName = ref('');
 const groupType = ref<GroupType>('regular');
 const daltonEnabled = ref(false);
 const holidayRegion = ref<HolidayRegion | null>(null);
-const createdGroupId = ref<string | null>(null);
-const savedSchedule = shallowRef<ImportedScheduleDto | null>(null);
 
 const submitting = ref(false);
 const errorMsg = ref('');
@@ -82,13 +77,11 @@ function updateHolidayRegion(value: HolidayRegion | null) {
 
 const isNameValid = computed(() => groupName.value.trim().length > 0);
 
-const stepTitle = computed(() => {
-  if (step.value === 1) return t('groups.create.title');
-  if (step.value === 2) return t('groups.create.region_step.title');
-  if (savedSchedule.value)
-    return t('groups.create.schedule_step.summary.title');
-  return t('groups.create.schedule_step.title');
-});
+const stepTitle = computed(() =>
+  step.value === 1
+    ? t('groups.create.title')
+    : t('groups.create.region_step.title'),
+);
 
 const primaryActionText = computed(() =>
   step.value === 1 ? t('common.actions.continue') : t('common.actions.create'),
@@ -111,8 +104,6 @@ function resetFlow() {
   groupType.value = 'regular';
   daltonEnabled.value = false;
   holidayRegion.value = null;
-  createdGroupId.value = null;
-  savedSchedule.value = null;
   avatar.value = null;
   isMenuOpen.value = false;
   submitting.value = false;
@@ -149,7 +140,7 @@ async function handleSubmit() {
     return;
   }
 
-  if (step.value !== 2 || !isNameValid.value || submitting.value) return;
+  if (!isNameValid.value || submitting.value) return;
 
   submitting.value = true;
   errorMsg.value = '';
@@ -165,8 +156,11 @@ async function handleSubmit() {
 
     if (res.ok) {
       haptic('success');
-      createdGroupId.value = res.groupId;
-      goToStep(3);
+      emit('cancel');
+      // The schedule is set up on pages of its own.
+      await router.push(
+        groupScheduleSetupRoute(res.groupId, { created: true }),
+      );
     } else {
       errorMsg.value = res.error;
     }
@@ -176,75 +170,31 @@ async function handleSubmit() {
     submitting.value = false;
   }
 }
-
-async function openCreatedGroup() {
-  const id = createdGroupId.value;
-  emit('cancel');
-  if (id) {
-    await router.push({
-      name: 'group-home',
-      params: { groupId: id },
-    });
-  }
-}
-
-async function openCreatedGroupSettings(tab: 'schedule' | 'subjects') {
-  const id = createdGroupId.value;
-  emit('cancel');
-  if (id) {
-    await router.push(
-      tab === 'schedule'
-        ? groupScheduleSettingsRoute(id, 'lessons')
-        : { name: 'group-admin', params: { groupId: id, tab } },
-    );
-  }
-}
-
-function handleDismiss() {
-  if (createdGroupId.value) {
-    void openCreatedGroup();
-    return;
-  }
-  emit('cancel');
-}
 </script>
 
 <template>
   <BaseModal
     :open="open"
-    :class="{
-      'max-w-7xl! max-h-[min(56rem,calc(100dvh-2rem))]!': savedSchedule,
-    }"
-    :submit="step < 3 ? handleSubmit : undefined"
+    :submit="handleSubmit"
     :loading="submitting"
     :error="errorMsg"
     :requirement="step === 1 ? isNameValid : !submitting"
-    :cancel="step === 1 ? handleDismiss : undefined"
-    @cancel="handleDismiss"
+    :cancel="step === 1 ? () => emit('cancel') : undefined"
+    @cancel="emit('cancel')"
   >
     <template #title>
       <span aria-live="polite">{{ stepTitle }}</span>
     </template>
 
     <template #content>
-      <div
-        v-if="!savedSchedule"
-        class="flex items-center gap-1.5 mb-2"
-        role="progressbar"
-        :aria-valuenow="step"
-        aria-valuemin="1"
-        :aria-valuemax="TOTAL_STEPS"
-        :aria-label="
-          t('groups.create.progress', { current: step, total: TOTAL_STEPS })
+      <BaseStepProgress
+        class="mb-2"
+        :current="step"
+        :total="TOTAL_STEPS"
+        :label="
+          t('common.step_of_total', { current: step, total: TOTAL_STEPS })
         "
-      >
-        <span
-          v-for="index in TOTAL_STEPS"
-          :key="index"
-          class="h-1 flex-1 rounded-full transition-colors duration-300 ease-out"
-          :class="index <= step ? 'bg-action' : 'bg-ghost-border'"
-        />
-      </div>
+      />
 
       <Transition
         :name="
@@ -320,7 +270,7 @@ function handleDismiss() {
         </div>
 
         <!-- Step 2: Location (auto-detected) & Options -->
-        <div v-else-if="step === 2" key="step-2" class="flex flex-col gap-5">
+        <div v-else key="step-2" class="flex flex-col gap-5">
           <div class="flex flex-col gap-3">
             <p class="m-0 text-sm text-on-ghost-muted leading-relaxed">
               {{ t('groups.create.region_step.description') }}
@@ -366,23 +316,6 @@ function handleDismiss() {
               class="shrink-0 mt-0.5"
             />
           </div>
-        </div>
-
-        <!-- Step 3: Optional Schedule Setup -->
-        <div v-else-if="createdGroupId" key="step-3">
-          <GroupCreateSchedulePreview
-            v-if="savedSchedule"
-            :schedule="savedSchedule"
-            @open-group="openCreatedGroup"
-            @open-settings="openCreatedGroupSettings"
-          />
-          <GroupCreateScheduleStep
-            v-else
-            :group-id="createdGroupId"
-            @saved="savedSchedule = $event"
-            @open-group="openCreatedGroup"
-            @open-editor="openCreatedGroupSettings('schedule')"
-          />
         </div>
       </Transition>
     </template>

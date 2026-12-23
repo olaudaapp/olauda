@@ -1,38 +1,18 @@
 import type { ImportedScheduleDto } from '@/api/schema';
-import {
-  lessonLastSlot,
-  lessonSubjectName,
-} from '@/modules/schedule/utils/lesson';
+import type { ScheduleDraft } from '@/modules/groups/types';
 import { scheduleConfigOrDefault } from '@/modules/schedule/utils/slotTimes';
 
-export function importedTimetable({
+/** An imported schedule, to be checked before it is saved. */
+export function importedDraft({
   lessons,
-  createdSubjects,
   scheduleConfig,
-}: Pick<
-  ImportedScheduleDto,
-  'lessons' | 'createdSubjects' | 'scheduleConfig'
->) {
-  // Retrying an import can reuse subjects created on the first attempt.
-  const subjects = new Set(createdSubjects);
-  for (const lesson of lessons) {
-    const name = lessonSubjectName(lesson);
-    if (name) subjects.add(name);
-  }
-
+}: Pick<ImportedScheduleDto, 'lessons' | 'scheduleConfig'>): ScheduleDraft {
   return {
-    subjects: [...subjects],
-    // The import precedes the save, so it has no server lesson IDs.
+    // The import precedes the save, so its lessons have no server ids yet.
     lessons: lessons.map((lesson, index) => ({
       ...lesson,
       id: `import-${index}`,
     })),
-    firstDay: lessons.length
-      ? Math.min(...lessons.map(({ day }) => day))
-      : undefined,
-    config: {
-      ...scheduleConfigOrDefault(scheduleConfig),
-      totalSlots: Math.max(0, ...lessons.map(lessonLastSlot)),
-    },
+    config: scheduleConfigOrDefault(scheduleConfig),
   };
 }

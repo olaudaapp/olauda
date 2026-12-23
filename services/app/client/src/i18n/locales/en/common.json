@@ -46,6 +46,7 @@
   "yes": "Yes",
   "no": "No",
   "just_now": "Just now",
+  "step_of_total": "Step {current} of {total}",
   "search": {
     "empty": {
       "title": "No Results for “{query}”",

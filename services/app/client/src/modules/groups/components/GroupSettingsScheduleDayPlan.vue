@@ -202,7 +202,7 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
             />
           </BaseInlineReveal>
           <span
-            class="text-base text-on-ghost"
+            class="text-base text-on-ghost whitespace-nowrap"
             :aria-live="editable ? 'polite' : undefined"
           >
             {{ t('schedule.minutes', { minutes: row.minutes }) }}

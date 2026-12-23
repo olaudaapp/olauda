@@ -28,6 +28,8 @@ const isLockedOut = computed(
 );
 
 const isOnTab = computed(() => {
+  // Its own steps are all there is to do there.
+  if (route.name === 'group-schedule-setup') return false;
   const current = route.meta.navItem ?? route.name;
   return typeof current === 'string' && GROUP_TABS.has(current);
 });

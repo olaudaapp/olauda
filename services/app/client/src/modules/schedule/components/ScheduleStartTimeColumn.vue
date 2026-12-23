@@ -8,6 +8,8 @@ withDefaults(
     /** Rows left out keep their space but show no label. */
     labelledRows?: ReadonlySet<number>;
     nowLabel?: ScheduleNowLabel | null;
+    /** Every label opens the times to edit them; never with a toggleable now label. */
+    clickable?: boolean;
   }>(),
   {
     nowLabel: null,
@@ -16,6 +18,7 @@ withDefaults(
 
 const emit = defineEmits<{
   (e: 'toggle-now-time'): void;
+  (e: 'select'): void;
 }>();
 
 const { t } = useI18n();
@@ -25,18 +28,28 @@ const { t } = useI18n();
   A row joined to the previous one reaches back over the grid's row gap and
   into the previous row, so its track shrinks and the cell spanning both rows
   ends up shorter than two separate lessons.
+
+  Clickable, the rows stay out of the tab order: a stop per time would only slow
+  the keyboard down, and the editor's toolbar opens the same dialog.
 -->
 <template>
-  <div
+  <component
+    :is="clickable ? 'button' : 'div'"
     v-for="row in rows"
     :key="row.gridRow"
+    :type="clickable ? 'button' : undefined"
+    :tabindex="clickable ? -1 : undefined"
+    :title="clickable ? t('schedule.actions.edit_times') : undefined"
     class="flex flex-col justify-center items-center bg-transparent text-sm text-on-ghost-muted h-full whitespace-nowrap [grid-column:1]"
     :class="{
       'min-h-14.5': row.kind === 'lesson',
       '-mt-4': row.kind === 'lesson' && row.joinsPrevious,
       invisible: labelledRows && !labelledRows.has(row.gridRow),
+      'rounded-lg cursor-pointer transition-hover hover:bg-ghost-hover':
+        clickable,
     }"
     :style="{ gridRow: row.gridRow }"
+    @click="clickable && emit('select')"
   >
     <span v-if="row.kind === 'lesson'" class="font-bold text-lg text-on-ghost">
       {{ row.slot }}
@@ -71,5 +84,5 @@ const { t } = useI18n();
           : row.startTime
       }}
     </span>
-  </div>
+  </component>
 </template>

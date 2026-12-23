@@ -5,7 +5,39 @@
   "empty": {
     "title": "Aucun emploi du temps pour le moment",
     "description": "Configure l’emploi du temps pour voir tes heures de cours, changements d’horaire et tâches par jour.",
+    "description_photo": "Configure-le avec une photo de ton emploi du temps ou entre-le toi-même.",
     "description_read_only": "Les heures de cours, changements d’horaire et tâches apparaissent ici après la configuration d’un emploi du temps."
+  },
+  "setup": {
+    "title": "Configurer l’emploi du temps",
+    "description": "Une photo de ton emploi du temps suffit. Tu peux aussi tout entrer toi-même.",
+    "description_new_group": "Le groupe est prêt. Une photo suffit pour son emploi du temps, ou entre tout toi-même.",
+    "recommended": "Recommandé",
+    "photo": {
+      "title": "Importer depuis une photo",
+      "description": "L’IA crée les matières, horaires, pauses et heures de cours à partir d’une photo ou d’une capture de l’emploi du temps."
+    },
+    "manual": {
+      "title": "Configurer manuellement",
+      "description": "Définis les horaires, puis ajoute les heures de cours une par une."
+    },
+    "analyzing": {
+      "title": "Lecture de l’emploi du temps",
+      "description": "Création des matières, horaires et heures de cours depuis l’image."
+    },
+    "times": "Définis quand l’école commence, combien de temps dure une heure de cours et quand ont lieu les pauses. Tu peux modifier cela plus tard.",
+    "lessons": {
+      "title": "Ajouter des heures de cours",
+      "description": "Sélectionne une case vide pour ajouter une heure de cours. Sélectionne un horaire pour le modifier."
+    },
+    "review": {
+      "title": "Vérifier les heures de cours",
+      "description": "Compare l’emploi du temps avec l’original et corrige ce qui ne correspond pas avant de l’enregistrer."
+    },
+    "confirm_replace": {
+      "title": "Remplacer l’emploi du temps plus récent ?",
+      "description": "Entre-temps, quelqu’un d’autre a configuré l’emploi du temps. L’enregistrement le remplace par le tien."
+    }
   },
   "period": "Heure {slot}",
   "double_period": "Heures {first}/{last}",
@@ -122,11 +154,17 @@
   "editor": {
     "title": "Éditeur",
     "lessons": "Heures de cours",
+    "lesson": "Heure de cours",
     "selected": "Sélection : {count}",
     "new_lesson": "Nouvelle heure de cours",
     "edit_lesson": "Modifier l’heure de cours",
+    "no_selection": "Sélectionne une case vide pour ajouter une heure de cours, ou une heure de cours pour la modifier.",
     "fields": {
-      "subject": "Matière",
+      "subject": {
+        "label": "Matière",
+        "new": "Nouvelle",
+        "hint": "La matière est ajoutée au groupe à l’enregistrement."
+      },
       "course": {
         "label": "Cours",
         "hint": "Sans cours, l’heure de cours s’applique à tout le groupe.",
@@ -140,11 +178,11 @@
     },
     "no_subjects": {
       "title": "Aucune matière pour le moment",
-      "description": "Configure les matières du groupe pour ajouter des heures de cours."
+      "description": "Une personne qui peut modifier les matières du groupe doit d’abord les ajouter."
     }
   },
   "config": {
-    "title": "Configuration",
+    "title": "Horaires et pauses",
     "description": "Définis l’heure de début, la durée d’une heure de cours et les pauses.",
     "start_time": "Heure de début",
     "periods_per_day": "Heures par jour",
@@ -171,13 +209,13 @@
     "add_note": "Ajouter une note",
     "back_to_schedule": "Retour à l’emploi du temps",
     "set_up": "Configurer l’emploi du temps",
-    "set_up_subjects": "Configurer les matières",
-    "add_lesson": "Ajouter une heure de cours",
-    "save_lesson": "Enregistrer l’heure de cours",
+    "add_parallel_lesson": "Ajouter une heure en parallèle",
     "delete_lesson": "Supprimer l’heure de cours",
+    "delete_lessons": "Supprimer les heures de cours",
     "save_changes": "Enregistrer les modifications",
     "undo": "Annuler",
     "redo": "Rétablir",
+    "edit_times": "Modifier les horaires",
     "add_break": "Ajouter une pause",
     "remove_break": "Retirer la pause",
     "move_break": "Déplacer la pause située après l’heure {slot}",

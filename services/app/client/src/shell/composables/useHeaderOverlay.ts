@@ -17,27 +17,29 @@ export interface HeaderOverlay {
 
 type HeaderOverlayGetter = () => HeaderOverlay;
 
-const HEADER_OVERLAY: InjectionKey<ShallowRef<HeaderOverlayGetter | null>> =
-  Symbol('headerOverlay');
+/** Everyone showing an overlay, the one in AppHeader last. */
+const HEADER_OVERLAYS: InjectionKey<ShallowRef<HeaderOverlayGetter[]>> =
+  Symbol('headerOverlays');
 
 /** Lets the layout's pages take over its AppHeader. */
 export function provideHeaderOverlay() {
-  const owner = shallowRef<HeaderOverlayGetter | null>(null);
-  provide(HEADER_OVERLAY, owner);
-  return computed(() => owner.value?.());
+  const overlays = shallowRef<HeaderOverlayGetter[]>([]);
+  provide(HEADER_OVERLAYS, overlays);
+  return computed(() => overlays.value.at(-1)?.());
 }
 
-/** Shows the page as an overlay in AppHeader for as long as it is mounted. */
+/**
+ * Shows the page as an overlay in AppHeader for as long as it is mounted. A
+ * page opened over it takes the header over and gives it back once closed.
+ */
 export function useHeaderOverlay(overlay: HeaderOverlayGetter) {
-  const owner = inject(HEADER_OVERLAY);
-  if (!owner) {
+  const overlays = inject(HEADER_OVERLAYS);
+  if (!overlays) {
     throw new Error('useHeaderOverlay needs a layout that provides AppHeader');
   }
-  owner.value = overlay;
+  overlays.value = [...overlays.value, overlay];
   useBackButton(true);
-  // The next page may already have claimed the header by the time this one
-  // unmounts.
   onScopeDispose(() => {
-    if (owner.value === overlay) owner.value = null;
+    overlays.value = overlays.value.filter((other) => other !== overlay);
   });
 }
