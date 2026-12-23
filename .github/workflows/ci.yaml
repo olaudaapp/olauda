@@ -1,19 +1,25 @@
 name: CI
 
-# Pushes to main are checked by the deploy workflows, which call this one and
-# deploy only once it passes; a change to this file or to the deployment
-# checks itself.
+# Pushes to main are checked by the workflows that release something, which
+# call this one with the parts they release; a change to this file or to the
+# deployment checks itself, with every part, as pull requests do.
 on:
   pull_request:
   push:
     branches: ["main"]
     paths:
       - '.github/workflows/ci.yaml'
+      - '.github/actions/**'
       - 'deploy/**'
       - 'services/app/db/backup/**'
       - 'services/auth/db/backup/**'
       - 'services/analytics/db/backup/**'
   workflow_call:
+    inputs:
+      parts:
+        description: The jobs of this file to run, as a JSON list such as `["app-server", "app-client"]`.
+        required: true
+        type: string
 
 # A called run sees its caller's context, so only pull requests share a group:
 # a newer push to one supersedes its previous run, while every run that gates a
@@ -25,12 +31,19 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Failing tests still name their file and line; leaving out the rest of the
+  # debug info compiles faster and keeps the caches small.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+
 jobs:
   # The Compose stacks, the server's scripts and the backup scripts.
   deploy:
+    if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'deploy') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Compose files are valid
         run: |
@@ -56,20 +69,25 @@ jobs:
         run: shellcheck services/app/db/backup/backup.sh services/auth/db/backup/backup.sh services/analytics/db/backup/backup.sh deploy/host/olauda deploy/host/bootstrap.sh services/app/client/nginx/render-app-links.sh services/app/client/nginx/render-security-headers.sh
 
   app-server:
+    if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'app-server') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: services/app/server
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
 
+      # Saved from main only: a pull request's cache serves no other run, and
+      # would push main's out of the repository's 10 GB.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: services/app/server
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Format
         run: cargo fmt --check
@@ -86,12 +104,14 @@ jobs:
         run: cargo test --locked
 
   auth-server:
+    if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'auth-server') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: services/auth/server
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -100,6 +120,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: services/auth/server
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Format
         run: cargo fmt --check
@@ -115,12 +136,14 @@ jobs:
         run: cargo test --locked
 
   geoip-server:
+    if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'geoip-server') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: services/geoip/server
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -129,6 +152,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: services/geoip/server
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Format
         run: cargo fmt --check
@@ -139,60 +163,60 @@ jobs:
       - name: Test
         run: cargo test --locked
 
+  # Two halves side by side, as this is the largest client.
   app-client:
+    if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'app-client') }}
+    name: app-client (${{ matrix.checks }})
+    strategy:
+      fail-fast: false
+      matrix:
+        checks: [style, types and tests]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/app/client
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: ./.github/actions/setup-client
         with:
-          package_json_file: services/app/client/package.json
+          directory: services/app/client
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: services/app/client/pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: API types match services/app/server/openapi.json and services/auth/server/openapi.json
-        run: pnpm api:check
-
+      # One worker per core of the runner.
       - name: Lint
-        run: pnpm exec eslint "src/**/*.{ts,vue}"
+        if: matrix.checks == 'style'
+        run: pnpm exec eslint --concurrency 4 "src/**/*.{ts,vue}"
 
       - name: Format
+        if: matrix.checks == 'style'
         run: pnpm exec prettier --check "src/**/*.{ts,vue,css}"
 
+      - name: API types match services/app/server/openapi.json and services/auth/server/openapi.json
+        if: matrix.checks == 'types and tests'
+        run: pnpm api:check
+
       - name: Typecheck
+        if: matrix.checks == 'types and tests'
         run: pnpm typecheck
 
       - name: Test
+        if: matrix.checks == 'types and tests'
         run: pnpm test
 
   auth-client:
+    if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'auth-client') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/auth/client
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: ./.github/actions/setup-client
         with:
-          package_json_file: services/auth/client/package.json
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: services/auth/client/pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
+          directory: services/auth/client
 
       - name: API types match services/auth/server/openapi.json
         run: pnpm api:check
@@ -210,30 +234,24 @@ jobs:
         run: pnpm test
 
   homepage-client:
+    if: ${{ !inputs.parts || contains(fromJSON(inputs.parts || '[]'), 'homepage-client') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: services/homepage/client
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: ./.github/actions/setup-client
         with:
-          package_json_file: services/homepage/client/package.json
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: services/homepage/client/pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
+          directory: services/homepage/client
 
       # Prettier runs as an ESLint rule here.
       - name: Lint
         run: pnpm exec eslint "app/**/*.{ts,vue}" "server/**/*.ts"
 
-      # The same build the image runs, so a page that fails to render or a
-      # missing import fails here rather than in the deployment.
+      # The same build the image runs, so a pull request with a page that
+      # fails to render or a missing import fails before it is merged.
       - name: Build
         run: pnpm build

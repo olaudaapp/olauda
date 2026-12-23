@@ -78,6 +78,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 60s
+      start_interval: 1s
 
   client:
     image: ghcr.io/olaudaapp/olauda-app-client:${APP_CLIENT_IMAGE_TAG:?}
@@ -94,6 +95,10 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+      # Asked every second while it starts, so a deployment, which waits for
+      # the first answer, does not wait out an interval.
+      start_period: 10s
+      start_interval: 1s
 
 networks:
   default:

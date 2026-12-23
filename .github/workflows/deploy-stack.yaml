@@ -37,15 +37,17 @@ jobs:
       # The server pulls the images with this run's token, so it keeps no
       # registry credentials of its own.
       packages: read
-    # Deployments of a stack run one after another; a waiting one never
-    # cancels a running one, so no stack is left half deployed.
+    # Deployments of a stack run one after another. None cancels a running
+    # one, so no stack is left half deployed, nor a waiting one, which may
+    # carry an image the next push did not build.
     concurrency:
       group: deploy-stack-${{ inputs.stack }}
       cancel-in-progress: false
+      queue: max
     timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Deploy over SSH
         env:

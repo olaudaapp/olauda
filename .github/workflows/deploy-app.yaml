@@ -9,6 +9,10 @@ on:
     paths:
       - "services/app/server/**"
       - "services/app/client/**"
+      # Only the native apps (native-apps.yaml) and their stores use these.
+      - "!services/app/client/android/**"
+      - "!services/app/client/ios/**"
+      - "!services/app/client/store/**"
       - "services/app/db/migrations/**"
       - "services/app/.dockerignore"
       - "deploy/app/**"
@@ -32,16 +36,16 @@ jobs:
       server: ${{ inputs.build || steps.filter.outputs.server == 'true' }}
       client: ${{ inputs.build || steps.filter.outputs.client == 'true' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: filter
         if: github.event_name == 'push'
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             # The API embeds its migrations and the newest app version from
             # the app's package.json.
             server: ["services/app/server/**", "services/app/db/migrations/**", "services/app/client/package.json", "services/app/.dockerignore"]
-            client: ["services/app/client/**"]
+            client: ["services/app/client/*", "services/app/client/!(android|ios|store)/**"]
 
   ci:
     needs: changes
@@ -49,9 +53,15 @@ jobs:
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
+    # Always both sides: the API's tests read the app's translations, and the
+    # app's types come from the API's openapi.json. `deploy` checks the
+    # scripts in the app client's image.
+    with:
+      parts: '["app-server", "app-client", "deploy"]'
 
+  # The images are built beside the checks; only the deployment waits for both.
   build-server:
-    needs: [changes, ci]
+    needs: changes
     if: needs.changes.outputs.server == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:
@@ -63,7 +73,7 @@ jobs:
       dockerfile: ./services/app/server/Dockerfile
 
   build-client:
-    needs: [changes, ci]
+    needs: changes
     if: needs.changes.outputs.client == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:
@@ -82,8 +92,8 @@ jobs:
         ANDROID_DEBUG_CERT_SHA256=${{ vars.ANDROID_DEBUG_CERT_SHA256 }}
 
   deploy:
-    needs: [build-server, build-client]
-    # Skipped builds are fine; a failed one stops the deployment.
+    needs: [ci, build-server, build-client]
+    # Skipped checks and builds are fine; a failed one stops the deployment.
     if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/deploy-stack.yaml
     permissions:

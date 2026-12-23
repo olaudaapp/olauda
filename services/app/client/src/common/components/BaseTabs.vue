@@ -260,8 +260,6 @@ const props = withDefaults(
     surface?: boolean;
   }>(),
   {
-    items: () => [],
-    activeId: '',
     variant: 'segmented',
     surface: true,
   },

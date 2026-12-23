@@ -36,12 +36,14 @@ along.
 ## How a deployment works
 
 1. A push to `main` changes files a stack depends on.
-2. The stack's workflow runs CI where there is code to check, then builds the
-   changed images (`build-image.yaml`) and tags each one `sha-<commit>`.
-   Tags never move, so a deployment always names exactly the builds it runs.
-3. `deploy-stack.yaml` connects to the server as `deploy` and sends the
-   stack's directory along with the new tags. The key may run nothing but
-   `olauda deploy` (`host/olauda`).
+2. The stack's workflow checks the stack's code (`ci.yaml`, only the parts
+   the stack is made of) and beside that builds the changed images
+   (`build-image.yaml`), each tagged `sha-<commit>`. Tags never move, so a
+   deployment always names exactly the builds it runs. An image whose checks
+   fail stays in the registry unused.
+3. Once checks and builds have both passed, `deploy-stack.yaml` connects to
+   the server as `deploy` and sends the stack's directory along with the new
+   tags. The key may run nothing but `olauda deploy` (`host/olauda`).
 4. On the server, `olauda deploy` puts the files in
    `/srv/olauda/<stack>/`, records the tags in `images.env`, pulls the images
    with the workflow's own short-lived token and runs `docker compose up
@@ -298,22 +300,24 @@ session remotely.
 
 ### Building the apps
 
-**Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps when it
-is started by hand (Actions → Native Apps → Run workflow), never on a push: its
-iOS job runs on macOS, whose minutes count tenfold against the Actions
-allowance. Start it for every build meant for the stores or testers, at least
-every three weeks (see below). Each platform gets two builds of the same
-bundle, talking to the same servers:
+**Native Apps** (`.github/workflows/native-apps.yaml`) builds both apps for
+every push to `main` that changes them, once the app client's checks have
+passed, so testers always have the current one. A newer push cancels a build
+still running. It can also be started by hand (Actions → Native Apps → Run
+workflow). Each platform gets two builds of the same bundle, talking to the
+same servers:
 
 | | Store build | Debug build |
 |---|---|---|
 | App id | `com.olauda.app` | `com.olauda.app.debug`, installs beside the store app |
 | Name on the device | Olauda | Olauda Debug |
 | Sign-ins and account actions return on | `https://app.olauda.com/app/callback` | `https://app.olauda.com/app/debug/callback` |
-| Android | Signed App Bundle (`olauda-android-release`), for the Play Store | APK (`olauda-android-debug`), installed directly, web view debuggable |
+| Android | Signed App Bundle (`olauda-android-release`), uploaded to the Play Store's internal testing | APK (`olauda-android-debug`), installed directly, web view debuggable |
 | iOS | Uploaded to TestFlight, app "Olauda" | Uploaded to TestFlight, app "Olauda Debug", web view inspectable in Safari |
 
-The Android files are the run's artifacts (Actions → the run → Artifacts).
+The Android files are also the run's artifacts (Actions → the run →
+Artifacts); until the Play Store's service account is set up (see
+[Android](#android)), the App Bundle is only there.
 The iOS builds appear in TestFlight a few minutes after the run; until the
 signing below is set up, iOS is only compiled for the simulator, unsigned.
 A sign-in or an account action returns into an app only once the app's
@@ -333,11 +337,11 @@ App Link. Either way Android checks the build's signature against
   and `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in the iOS project;
   Android derives its version name and code from `package.json` (2026.1024.3
   is code 26102403). The version is what the app sends as `X-Client-Version`.
-  The API serves a version for 30 days after it was built, and always the
-  newest one it was built with, so upload a build to the stores at least
-  every three weeks. Never set a version by hand. A debug build ages the
-  same way: install a new one at least monthly.
-- The bot's commit starts no other workflow; the API, which reads the newest
+  The API serves every version from the platform's minimum on, which
+  superadmins set, and always the newest one it was built with. Never set a
+  version by hand.
+- The bot's commit starts no other workflow, but it is on `main`: pull before
+  the next push (`git pull --rebase`). The API, which reads the newest
   version from `services/app/client/package.json`, picks it up with its next
   deployment.
 - The variables `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` and
@@ -365,6 +369,24 @@ App Link. Either way Android checks the build's signature against
   Play's app signing re-signs what is uploaded with its own key; its
   fingerprint is in Play Console → Test and release → App integrity → App
   signing. Both fingerprints go into `ANDROID_CERT_SHA256`.
+- Uploading to the Play Store's internal testing needs a service account.
+  Until it is set up, the run says so and the App Bundle is uploaded by hand:
+
+  1. In Play Console, upload the first App Bundle by hand (Test and release →
+     Testing → Internal testing → Create new release) if the app has none
+     yet, as the API cannot create an app's first release. Add the testers on
+     the same page's Testers tab, and open its link on their phones.
+  2. In a Google Cloud project, enable the Google Play Android Developer API
+     and create a service account without any role. Create a JSON key for it.
+  3. In Play Console → Users and permissions, invite the service account's
+     address with access to "Olauda" only and the permission to release to
+     testing tracks.
+  4. The content of the JSON file goes into the repository secret
+     `PLAY_SERVICE_ACCOUNT_JSON`. Delete the local file afterwards.
+  5. While Play Console still calls the app a draft (it was never released),
+     Google takes draft releases only: set the variable
+     `PLAY_RELEASE_STATUS` to `draft` and start each release in Play Console,
+     then delete the variable once the app is out of draft.
 - The team's debug key signs every debug build, so each one is vouched for
   and installs over the last. It uses the conventional debug passwords; the
   file is what stays secret:
@@ -431,9 +453,10 @@ needed.
    `APPLE_DEVELOPMENT_CERTIFICATE_PASSWORD` (the export password, a random
    one such as `openssl rand -base64 24`). Delete the local files afterwards,
    and revoke the old certificate once a run has used the new one.
-6. In TestFlight, add the developers as internal testers of both apps. They
-   install the TestFlight app and get every build. Internal builds need no
-   review and stay installable for 90 days.
+6. In TestFlight, add the developers as internal testers of both apps, in a
+   group with automatic distribution. They install the TestFlight app and
+   get every build. Internal builds need no review and stay installable for
+   90 days.
 
 To inspect the debug build's web view: Settings → Apps → Safari → Advanced
 → Web Inspector on the device, then Safari on a Mac → Develop.

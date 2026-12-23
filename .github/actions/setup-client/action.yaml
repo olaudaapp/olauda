@@ -1,0 +1,22 @@
+name: Set Up Client
+description: Installs pnpm, Node and the dependencies of one of the clients.
+inputs:
+  directory:
+    description: The client's directory, such as `services/app/client`.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v5
+      with:
+        package_json_file: ${{ inputs.directory }}/package.json
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: pnpm
+        cache-dependency-path: ${{ inputs.directory }}/pnpm-lock.yaml
+
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+      working-directory: ${{ inputs.directory }}

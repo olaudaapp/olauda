@@ -31,15 +31,18 @@ jobs:
     outputs:
       server: ${{ inputs.build || steps.filter.outputs.server == 'true' }}
       client: ${{ inputs.build || steps.filter.outputs.client == 'true' }}
+      contract: ${{ inputs.build || steps.filter.outputs.contract == 'true' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: filter
         if: github.event_name == 'push'
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             server: ["services/auth/server/**", "services/auth/db/migrations/**", "services/auth/.dockerignore"]
             client: ["services/auth/client/**"]
+            # What the app copies and is tested against.
+            contract: ["services/auth/server/openapi.json", "services/auth/server/asyncapi.json"]
 
   ci:
     needs: changes
@@ -47,9 +50,16 @@ jobs:
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
+    # A changed contract must still fit the app's copies of it.
+    with:
+      parts: >-
+        ${{ needs.changes.outputs.contract == 'true'
+        && '["auth-server", "auth-client", "app-server", "app-client"]'
+        || '["auth-server", "auth-client"]' }}
 
+  # The images are built beside the checks; only the deployment waits for both.
   build-server:
-    needs: [changes, ci]
+    needs: changes
     if: needs.changes.outputs.server == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:
@@ -61,7 +71,7 @@ jobs:
       dockerfile: ./services/auth/server/Dockerfile
 
   build-client:
-    needs: [changes, ci]
+    needs: changes
     if: needs.changes.outputs.client == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:
@@ -76,8 +86,8 @@ jobs:
         VITE_HOMEPAGE_URL=${{ vars.VITE_HOMEPAGE_URL }}
 
   deploy:
-    needs: [build-server, build-client]
-    # Skipped builds are fine; a failed one stops the deployment.
+    needs: [ci, build-server, build-client]
+    # Skipped checks and builds are fine; a failed one stops the deployment.
     if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/deploy-stack.yaml
     permissions:

@@ -7,15 +7,28 @@ name: Native Apps
 # platform yields a store build (com.olauda.app) and a debug build
 # (com.olauda.app.debug) that installs beside it and signs in on its own
 # link. Android: a debug APK to install directly, signed with the team's
-# debug key, and a signed App Bundle for the Play Store. iOS: both builds
+# debug key, and a signed App Bundle, uploaded to the Play Store's internal
+# testing once its service account is set up. iOS: both builds
 # uploaded to TestFlight once the App Store Connect API key is set up, and
 # until then a simulator build without signing, which shows the project
 # compiles. What to set up: deploy/README.md, "Native apps".
 #
-# Started by hand only (Actions → Native Apps → Run workflow), when a build
-# is meant for the stores or testers: the iOS job runs on macOS, whose
-# minutes count tenfold against the Actions allowance.
+# Runs for every push to main that changes the apps, so testers always have
+# the current one, and by hand (Actions → Native Apps → Run workflow). A
+# newer push supersedes a build still running: only the newest is of use.
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - "services/app/client/**"
+      # Only the web app's image and the store pages use these.
+      - "!services/app/client/Dockerfile"
+      - "!services/app/client/.dockerignore"
+      - "!services/app/client/nginx/**"
+      - "!services/app/client/store/**"
+      - "!services/app/client/scripts/store-screenshots/**"
+      - "!services/app/client/**/*.test.ts"
+      - ".github/workflows/native-apps.yaml"
   workflow_dispatch:
 
 concurrency:
@@ -34,20 +47,30 @@ env:
   VITE_HOMEPAGE_URL: ${{ vars.VITE_HOMEPAGE_URL }}
 
 jobs:
+  # Nothing that fails its checks gets a version or reaches a tester.
+  ci:
+    uses: ./.github/workflows/ci.yaml
+    permissions:
+      contents: read
+    with:
+      parts: '["app-client"]'
+
   # Pushed with the workflow's own token, which starts no other workflow; the
   # API learns the new version with its next deployment.
   version:
+    needs: ci
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: write
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -74,33 +97,27 @@ jobs:
   android:
     needs: version
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       HAS_UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 != '' }}
+      HAS_PLAY_ACCESS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     defaults:
       run:
         working-directory: services/app/client
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.version.outputs.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: ./.github/actions/setup-client
         with:
-          package_json_file: services/app/client/package.json
+          directory: services/app/client
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: services/app/client/pnpm-lock.yaml
-
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
           cache: gradle
-
-      - run: pnpm install --frozen-lockfile
 
       - name: Build the web app and copy it into the project
         run: pnpm build:android
@@ -132,7 +149,7 @@ jobs:
           ./gradlew assembleDebug
           rm -f "$RUNNER_TEMP/debug.jks"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: olauda-android-debug
           path: services/app/client/android/app/build/outputs/apk/debug/app-debug.apk
@@ -154,14 +171,39 @@ jobs:
           ANDROID_KEYSTORE_PATH="$keystore" ./gradlew bundleRelease
           rm -f "$keystore"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.bundle.outcome == 'success'
         with:
           name: olauda-android-release
           path: services/app/client/android/app/build/outputs/bundle/release/app-release.aab
 
+      # Pinned to a commit, as it is handed the key to the store. A Play app
+      # that was never released takes drafts only: PLAY_RELEASE_STATUS=draft
+      # until then (deploy/README.md, "Android").
+      - name: Upload to the Play Store's internal testing
+        if: steps.bundle.outcome == 'success' && env.HAS_PLAY_ACCESS == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.olauda.app
+          releaseFiles: services/app/client/android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+
+      - name: Say that the Play Store was left out
+        if: env.HAS_PLAY_ACCESS != 'true'
+        run: echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is not set; the App Bundle is only an artifact of this run (deploy/README.md, Android)."
+
+  # The store app and the debug build are archived side by side.
   ios:
     needs: version
+    name: ios (${{ matrix.configuration }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Release is the store app, Debug the debug build.
+        configuration: [Release, Debug]
+    timeout-minutes: 40
     # The image of the current Xcode: App Store Connect takes builds only
     # from Apple's newest SDK after a grace period (ITMS-90725), and
     # macos-latest keeps the previous Xcode for months.
@@ -172,27 +214,19 @@ jobs:
       run:
         working-directory: services/app/client
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.version.outputs.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: ./.github/actions/setup-client
         with:
-          package_json_file: services/app/client/package.json
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: services/app/client/pnpm-lock.yaml
-
-      - run: pnpm install --frozen-lockfile
+          directory: services/app/client
 
       - name: Build the web app and copy it into the project
         run: pnpm build:ios
 
       - name: Compile for the simulator, unsigned
-        if: env.HAS_SIGNING != 'true'
+        if: env.HAS_SIGNING != 'true' && matrix.configuration == 'Debug'
         working-directory: services/app/client/ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
@@ -230,12 +264,12 @@ jobs:
 
       # Xcode signs in the cloud with the API key (-allowProvisioningUpdates):
       # it registers the app ids and creates the profiles; the store
-      # certificate is the cloud-managed one. Release is the store app, Debug
-      # the debug build; ExportOptions.plist uploads each to its app in
-      # TestFlight.
-      - name: Archive both builds and upload them to TestFlight
+      # certificate is the cloud-managed one. ExportOptions.plist uploads each
+      # build to its app in TestFlight.
+      - name: Archive the build and upload it to TestFlight
         if: env.HAS_SIGNING == 'true'
         env:
+          CONFIGURATION: ${{ matrix.configuration }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
           APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
@@ -249,15 +283,13 @@ jobs:
             -authenticationKeyPath "$key"
             -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID"
             -authenticationKeyIssuerID "$APP_STORE_CONNECT_API_ISSUER_ID")
-          for configuration in Release Debug; do
-            archive="$RUNNER_TEMP/$configuration.xcarchive"
-            xcodebuild archive -project App.xcodeproj -scheme App \
-              -configuration "$configuration" -destination 'generic/platform=iOS' \
-              -archivePath "$archive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" "${signing[@]}"
-            xcodebuild -exportArchive -archivePath "$archive" \
-              -exportOptionsPlist ../ExportOptions.plist \
-              -exportPath "$RUNNER_TEMP/$configuration" "${signing[@]}"
-          done
+          archive="$RUNNER_TEMP/$CONFIGURATION.xcarchive"
+          xcodebuild archive -project App.xcodeproj -scheme App \
+            -configuration "$CONFIGURATION" -destination 'generic/platform=iOS' \
+            -archivePath "$archive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" "${signing[@]}"
+          xcodebuild -exportArchive -archivePath "$archive" \
+            -exportOptionsPlist ../ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/$CONFIGURATION" "${signing[@]}"
 
       - name: Remove the signing keychain
         if: always() && env.SIGNING_KEYCHAIN != ''

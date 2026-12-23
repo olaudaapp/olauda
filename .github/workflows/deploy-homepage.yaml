@@ -27,10 +27,10 @@ jobs:
     outputs:
       client: ${{ inputs.build || steps.filter.outputs.client == 'true' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: filter
         if: github.event_name == 'push'
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             client: ["services/homepage/client/**"]
@@ -41,9 +41,12 @@ jobs:
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
+    with:
+      parts: '["homepage-client"]'
 
+  # Beside the checks; only the deployment waits for both.
   build-client:
-    needs: [changes, ci]
+    needs: changes
     if: needs.changes.outputs.client == 'true'
     uses: ./.github/workflows/build-image.yaml
     permissions:
@@ -54,8 +57,8 @@ jobs:
       context: ./services/homepage/client
 
   deploy:
-    needs: [build-client]
-    # Skipped builds are fine; a failed one stops the deployment.
+    needs: [ci, build-client]
+    # Skipped checks and builds are fine; a failed one stops the deployment.
     if: ${{ !failure() && !cancelled() }}
     uses: ./.github/workflows/deploy-stack.yaml
     permissions:
