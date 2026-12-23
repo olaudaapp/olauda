@@ -41,8 +41,9 @@ jobs:
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
+    # `deploy` checks the stack's Compose file.
     with:
-      parts: '["homepage-client"]'
+      parts: '["homepage-client", "deploy"]'
 
   # Beside the checks; only the deployment waits for both.
   build-client:

@@ -50,12 +50,13 @@ jobs:
     uses: ./.github/workflows/ci.yaml
     permissions:
       contents: read
-    # A changed contract must still fit the app's copies of it.
+    # A changed contract must still fit the app's copies of it. `deploy` checks
+    # the stack's Compose file.
     with:
       parts: >-
         ${{ needs.changes.outputs.contract == 'true'
-        && '["auth-server", "auth-client", "app-server", "app-client"]'
-        || '["auth-server", "auth-client"]' }}
+        && '["auth-server", "auth-client", "app-server", "app-client", "deploy"]'
+        || '["auth-server", "auth-client", "deploy"]' }}
 
   # The images are built beside the checks; only the deployment waits for both.
   build-server:
