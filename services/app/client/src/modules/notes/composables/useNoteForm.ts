@@ -252,26 +252,23 @@ export function useNoteForm(
     })),
   );
 
-  /** The topics already used on the shelf the note goes to. */
+  /** The topics already used in the course the note goes to. */
   const topicSuggestions = computed(() => {
-    const shelfKey =
+    const subject = selectedSubject.value;
+    const courseNotes =
       subjectSel.value === OTHER_SUBJECT
-        ? library.shelfKeyFor({
+        ? library.shelfFor({
             subjectId: null,
             subjectName: subjectOther.value,
+            courseId: null,
           })
-        : selectedSubject.value &&
-          library.shelfKeyFor({
-            subjectId: selectedSubject.value.id,
-            subjectName: selectedSubject.value.name,
+        : subject &&
+          library.shelfFor({
+            subjectId: subject.id,
+            subjectName: subject.name,
             courseId: courseSel.value || null,
-            courseType:
-              selectedSubject.value.courses.find(
-                ({ id }) => id === courseSel.value,
-              )?.courseType ?? null,
           });
-    const shelf = shelfKey ? library.findShelf(shelfKey) : undefined;
-    return topicsOf(shelf?.notes ?? []).slice(0, SUGGESTED_TOPICS);
+    return topicsOf(courseNotes?.notes ?? []).slice(0, SUGGESTED_TOPICS);
   });
 
   const isTopicChosen = (suggestion: string) =>

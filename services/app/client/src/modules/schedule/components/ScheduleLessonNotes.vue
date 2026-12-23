@@ -27,7 +27,7 @@ const { t } = useI18n();
 const groupId = useGroupPageId();
 const library = useNoteLibrary(groupId);
 const { canCreate } = useNotePermissions(groupId);
-const { shelfTitle, shelfSubtitle } = useShelfLabels();
+const { shelfName } = useShelfLabels();
 const noteFormModal = useNoteFormModal();
 
 /** Notes name the lesson as the weekly schedule holds it. */
@@ -43,7 +43,7 @@ const lessonNotes = computed(() =>
 const subjectId = computed(() => lessonSubjectId(props.lesson));
 
 /** Earlier lessons of the course, for picking up where this one started. */
-const shelf = computed(() =>
+const courseNotes = computed(() =>
   subjectId.value
     ? library.shelfFor({
         subjectId: subjectId.value,
@@ -53,7 +53,7 @@ const shelf = computed(() =>
     : undefined,
 );
 const hasEarlierNotes = computed(
-  () => (shelf.value?.notes.length ?? 0) > lessonNotes.value.length,
+  () => (courseNotes.value?.notes.length ?? 0) > lessonNotes.value.length,
 );
 
 function addNote() {
@@ -104,15 +104,13 @@ function addNote() {
       </p>
 
       <BaseLink
-        v-if="shelf && hasEarlierNotes"
-        :to="noteShelfRoute(groupId, shelf.key)"
+        v-if="courseNotes && hasEarlierNotes"
+        :to="noteShelfRoute(groupId, courseNotes)"
         class="self-start"
       >
         {{
           t('notes.actions.show_course_notes', {
-            course: [shelfTitle(shelf), shelfSubtitle(shelf)]
-              .filter(Boolean)
-              .join(' '),
+            course: shelfName(courseNotes),
           })
         }}
       </BaseLink>

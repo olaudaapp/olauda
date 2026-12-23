@@ -17,37 +17,31 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const library = useNoteLibrary(() => props.groupId);
-const { shelfTitle, shelfSubtitle } = useShelfLabels();
+const { shelfName } = useShelfLabels();
 
-const shelf = computed(() =>
+const view = computed(() =>
   library.shelfFor({
     subjectId: props.subjectId,
     subjectName: props.subjectName,
     courseId: props.courseId,
   }),
 );
-const shown = computed(() => shelf.value?.notes.slice(0, props.limit) ?? []);
+const shown = computed(() => view.value?.notes.slice(0, props.limit) ?? []);
 </script>
 
 <!-- What the class wrote down for the course, such as what an exam covers. -->
 <template>
-  <section v-if="shelf && shown.length" class="flex flex-col">
+  <section v-if="view && shown.length" class="flex flex-col">
     <div class="mb-2 flex items-center justify-between gap-2">
       <h3>
-        {{
-          t('notes.course_notes.title', {
-            course: [shelfTitle(shelf), shelfSubtitle(shelf)]
-              .filter(Boolean)
-              .join(' '),
-          })
-        }}
+        {{ t('notes.course_notes.title', { course: shelfName(view) }) }}
       </h3>
       <BaseLink
-        v-if="shelf.notes.length > shown.length"
-        :to="noteShelfRoute(groupId, shelf.key)"
+        v-if="view.notes.length > shown.length"
+        :to="noteShelfRoute(groupId, view)"
         class="shrink-0"
       >
-        {{ t('notes.actions.show_all_count', shelf.notes.length) }}
+        {{ t('notes.actions.show_all_count', view.notes.length) }}
       </BaseLink>
     </div>
     <div class="flex flex-col max-md:-mx-4">

@@ -35,6 +35,9 @@
     "label": "Thèmes",
     "all": "Tous"
   },
+  "courses": {
+    "all": "Tous les cours"
+  },
   "lesson": {
     "none": "Aucune heure de cours",
     "from": "Heure de cours du {day}"
@@ -73,6 +76,7 @@
     "create": "Nouvelle note",
     "show_all": "Afficher toutes les notes",
     "show_all_count": "Tout afficher ({count})",
+    "show_all_courses": "Afficher tous les cours",
     "show_course_notes": "Toutes les notes pour {course}",
     "report_note": "Signaler la note"
   },

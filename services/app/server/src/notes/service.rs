@@ -119,10 +119,11 @@ impl NotesService {
         user_id: Uuid,
         personalized: bool,
     ) -> AppResult<NoteListDto> {
-        // A note for one course reaches its members, and in an Abitur group
-        // everyone taking a course of the same level: the GK courses of a
-        // subject cover the same ground, so they share their notes. A note for
-        // the whole subject reaches everybody taking any of its courses.
+        // A note for one course is for its members: another course of the
+        // subject has its own teacher and order of topics, also at the same
+        // level. A note for the whole subject is for everybody taking any of
+        // its courses. An Abitur group's courses of one level do cover the same
+        // ground, so a member can still look into the others at theirs.
         let mut rows = sqlx::query!(
             r#"SELECT n.id, n.title, n.topic, n.subject_id, n.course_id,
                       COALESCE(s.name, n.custom_subject) AS "subject_name!",
@@ -137,16 +138,21 @@ impl NotesService {
                           OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = n.subject_id)
                           OR EXISTS (
                               SELECT 1 FROM user_courses uc
+                              WHERE uc.user_id = $2
+                                AND uc.subject_id = n.subject_id
+                                AND (n.course_id IS NULL OR uc.course_id = n.course_id)
+                          )
+                      ) AS "takes_course!",
+                      (
+                          g.group_type = 'abitur'
+                          AND EXISTS (
+                              SELECT 1 FROM user_courses uc
                               JOIN courses taken ON taken.id = uc.course_id
                               WHERE uc.user_id = $2
                                 AND uc.subject_id = n.subject_id
-                                AND (
-                                    n.course_id IS NULL
-                                    OR uc.course_id = n.course_id
-                                    OR (g.group_type = 'abitur' AND taken.course_type = c.course_type)
-                                )
+                                AND taken.course_type = c.course_type
                           )
-                      ) AS "takes_course!"
+                      ) AS "takes_level!"
                FROM notes n
                JOIN groups g ON g.id = n.tenant_id
                LEFT JOIN subjects s ON s.id = n.subject_id
@@ -165,7 +171,7 @@ impl NotesService {
         // notes the member's course selection hid.
         let row_count = rows.len();
         if personalized {
-            rows.retain(|row| row.takes_course);
+            rows.retain(|row| row.takes_course || row.takes_level);
         }
         let hidden_by_courses = row_count - rows.len();
 
@@ -215,30 +221,24 @@ impl NotesService {
     ) -> AppResult<NoteDto> {
         let row = sqlx::query_as!(
             NoteRow,
-            r#"SELECT n.id, n.title, n.topic, n.subject_id, n.course_id,
+            r#"SELECT n.id AS "id!", n.title AS "title!", n.topic, n.subject_id, n.course_id,
                       COALESCE(s.name, n.custom_subject) AS "subject_name!",
                       c.name AS "course_name?", c.course_type AS "course_type?: CourseType",
-                      n.content, n.lesson_id, n.lesson_date,
+                      n.content AS "content!", n.lesson_id, n.lesson_date,
                       n.created_by AS "created_by?: Uuid", u.email AS "creator_email?: String",
-                      n.created_at, n.updated_at,
+                      n.created_at AS "created_at!", n.updated_at AS "updated_at!",
                       (
                           n.subject_id IS NULL
                           OR s.category = 'core'
                           OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = n.subject_id)
                           OR EXISTS (
                               SELECT 1 FROM user_courses uc
-                              JOIN courses taken ON taken.id = uc.course_id
                               WHERE uc.user_id = $3
                                 AND uc.subject_id = n.subject_id
-                                AND (
-                                    n.course_id IS NULL
-                                    OR uc.course_id = n.course_id
-                                    OR (g.group_type = 'abitur' AND taken.course_type = c.course_type)
-                                )
+                                AND (n.course_id IS NULL OR uc.course_id = n.course_id)
                           )
                       ) AS "takes_course!"
                FROM notes n
-               JOIN groups g ON g.id = n.tenant_id
                LEFT JOIN subjects s ON s.id = n.subject_id
                LEFT JOIN courses c ON c.id = n.course_id
                LEFT JOIN users u ON u.id = n.created_by

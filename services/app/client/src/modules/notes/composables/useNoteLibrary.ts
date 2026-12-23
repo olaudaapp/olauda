@@ -7,9 +7,8 @@ import type { NoteSummary } from '@/modules/notes/types';
 import { noteListQuery } from '@/modules/notes/utils/noteQueries';
 import {
   buildShelves,
+  openShelfOfCourse,
   shelfKeyOf,
-  shelfPrefill,
-  type NoteShelf,
   type ShelfAddress,
   type ShelfContext,
 } from '@/modules/notes/utils/shelves';
@@ -59,15 +58,18 @@ export function useNoteLibrary(groupId: MaybeRefOrGetter<string>) {
   /** Nothing to show, as loading the notes failed. */
   const loadError = computed(() => query.isLoadingError.value);
 
-  const shelfKeyFor = (address: ShelfAddress) =>
-    shelfKeyOf(address, context.value);
-
   const findShelf = (key: string) =>
     shelves.value.find((shelf) => shelf.key === key);
 
+  /** The shelf a note sits on, open on the note's course. */
+  function shelfOf(address: ShelfAddress) {
+    const shelf = findShelf(shelfKeyOf(address, context.value));
+    return shelf && openShelfOfCourse(shelf, address.courseId);
+  }
+
   /**
-   * The shelf of a subject and course, such as a task's or a lesson's. For
-   * the whole subject, that of the member's own course of it.
+   * The shelf of a subject and course, such as a task's or a lesson's, open on
+   * that course. For the whole subject, on the member's own course of it.
    */
   function shelfFor(subject: {
     subjectId: string | null;
@@ -82,22 +84,14 @@ export function useNoteLibrary(groupId: MaybeRefOrGetter<string>) {
       : offered?.courses.find(({ id }) =>
           context.value.enrolledCourseIds.has(id),
         );
-    return findShelf(
-      shelfKeyOf(
-        {
-          subjectId: subject.subjectId,
-          subjectName: subject.subjectName,
-          courseId: course?.id ?? subject.courseId,
-          courseName: course?.name ?? null,
-          courseType: course?.courseType ?? null,
-        },
-        context.value,
-      ),
-    );
+    return shelfOf({
+      subjectId: subject.subjectId,
+      subjectName: subject.subjectName,
+      courseId: course?.id ?? subject.courseId,
+      courseName: course?.name ?? null,
+      courseType: course?.courseType ?? null,
+    });
   }
-
-  /** What a new note for the shelf starts out with. */
-  const prefillFor = (shelf: NoteShelf) => shelfPrefill(shelf, context.value);
 
   async function reload(): Promise<void> {
     await query.refetch();
@@ -111,9 +105,8 @@ export function useNoteLibrary(groupId: MaybeRefOrGetter<string>) {
     loading,
     loadError,
     reload,
-    shelfKeyFor,
     findShelf,
+    shelfOf,
     shelfFor,
-    prefillFor,
   };
 }

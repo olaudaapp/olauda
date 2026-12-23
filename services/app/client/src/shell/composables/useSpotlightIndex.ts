@@ -5,7 +5,10 @@ import type { ItemDto, ItemListDto, NoteListDto } from '@/api/schema';
 import { queryClient } from '@/api/queryClient';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSession } from '@/modules/auth/composables/useSession';
-import { subjectLabel } from '@/modules/courses/utils/subjectLabels';
+import {
+  formatSubjectDisplay,
+  subjectLabel,
+} from '@/modules/courses/utils/subjectLabels';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { noteKeys } from '@/modules/notes/utils/noteQueries';
 import { formatDueDate } from '@/modules/tasks/utils/dueDate';
@@ -103,7 +106,9 @@ export function useSpotlightIndex(): void {
       }).fullPath,
       title: note.title,
       description: spotlightDescription([
-        subjectLabel(note.subjectName, t, te),
+        note.takesCourse
+          ? subjectLabel(note.subjectName, t, te)
+          : formatSubjectDisplay(note.subjectName, note.courseName, t, te),
         note.topic,
       ]),
     };

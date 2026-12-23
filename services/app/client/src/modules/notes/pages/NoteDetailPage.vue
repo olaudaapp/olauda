@@ -8,7 +8,6 @@ import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { formatDate } from '@/common/utils/formatDate';
 import { menuAnchor, type MenuAnchor } from '@/common/utils/menuAnchor';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { groupMemberRoute } from '@/modules/groups/utils/routes';
 import TaskDescription from '@/modules/tasks/components/TaskDescription.vue';
@@ -34,9 +33,7 @@ import type { Note, NoteMenuAction } from '@/modules/notes/types';
 import { noteLibraryRoute, noteShelfRoute } from '@/modules/notes/utils/routes';
 
 const props = defineProps<{ embeddedId?: string }>();
-const i18n = useI18n();
-const t = i18n.t.bind(i18n);
-const te = i18n.te.bind(i18n);
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
@@ -64,20 +61,10 @@ const {
 } = useNoteActions(groupId);
 const files = useNoteFiles(useNoteFileUpload(groupId), permissions);
 const library = useNoteLibrary(groupId);
-const { shelfTitle, shelfSubtitle } = useShelfLabels();
+const { shelfName } = useShelfLabels();
 const noteFormModal = useNoteFormModal();
 
-const shelf = computed(() => {
-  if (!note.value) return undefined;
-  return library.findShelf(library.shelfKeyFor(note.value));
-});
-
-/** The note's own course where its shelf gathers several. */
-const courseName = computed(() =>
-  note.value?.courseName && note.value.courseType
-    ? courseLabel(note.value.courseName, t, te)
-    : null,
-);
+const shelf = computed(() => note.value && library.shelfOf(note.value));
 
 function goToLibrary() {
   void router.push(noteLibraryRoute(groupId));
@@ -231,15 +218,10 @@ onMounted(() => {
           <!-- The shelf the note sits on, one step up from here. -->
           <RouterLink
             v-if="shelf"
-            :to="noteShelfRoute(groupId, shelf.key)"
+            :to="noteShelfRoute(groupId, shelf)"
             class="self-start rounded-md text-on-ghost-muted hover:text-on-ghost"
           >
-            {{
-              [shelfTitle(shelf), shelfSubtitle(shelf)]
-                .filter(Boolean)
-                .join(' ')
-            }}
-            <template v-if="courseName"> · {{ courseName }}</template>
+            {{ shelfName(shelf) }}
           </RouterLink>
           <h2 class="min-w-0 break-words [overflow-wrap:anywhere]">
             {{ note.title }}

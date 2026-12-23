@@ -5,7 +5,11 @@ import {
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
 import type { CourseType } from '@/modules/courses/types';
-import type { NoteShelf } from '@/modules/notes/utils/shelves';
+import type {
+  NoteShelf,
+  ShelfCourse,
+  ShelfView,
+} from '@/modules/notes/utils/shelves';
 
 const LEVEL_ORDER: readonly (CourseType | null)[] = [null, 'gk', 'lk', 'zk'];
 
@@ -18,36 +22,42 @@ export function useShelfLabels() {
   const shelfTitle = (shelf: Pick<NoteShelf, 'subjectName'>) =>
     subjectLabel(shelf.subjectName, t, te);
 
-  /**
-   * The course or level below the subject, if the shelf is narrowed to one.
-   * For a course the member takes, its level (GK/LK/ZK) is omitted — they take
-   * at most one course per subject and know which one it is from the subject
-   * alone.
-   */
-  const shelfSubtitle = (
-    shelf: Pick<NoteShelf, 'courseName' | 'courseType' | 'isOwn'>,
-  ): string | null => {
-    if (shelf.courseType) {
-      return shelf.isOwn
-        ? null
-        : (courseTypeHint(shelf.courseType, t, te) ?? null);
-    }
-    return shelf.courseName ? courseLabel(shelf.courseName, t, te) : null;
-  };
+  const shelfLevel = (shelf: Pick<NoteShelf, 'level'>) =>
+    courseTypeHint(shelf.level, t, te);
 
-  /** Alphabetical like a library, the levels of a subject from GK up. */
+  const shelfCourseName = (course: Pick<ShelfCourse, 'name'>) =>
+    courseLabel(course.name, t, te);
+
+  /** The whole name of what is on screen, such as "German GK Mr. Miller". */
+  const shelfName = ({ shelf, course }: ShelfView) =>
+    [shelfTitle(shelf), shelfLevel(shelf), course && shelfCourseName(course)]
+      .filter(Boolean)
+      .join(' ');
+
+  /**
+   * Alphabetical like a library, the levels of a subject from GK up, and on
+   * each shelf the member's own course before the others.
+   */
   function sortShelves(shelves: readonly NoteShelf[]): NoteShelf[] {
     const collator = new Intl.Collator(i18n.locale.value, {
       sensitivity: 'base',
       numeric: true,
     });
-    return shelves.toSorted(
-      (a, b) =>
-        collator.compare(shelfTitle(a), shelfTitle(b)) ||
-        LEVEL_ORDER.indexOf(a.courseType) - LEVEL_ORDER.indexOf(b.courseType) ||
-        collator.compare(shelfSubtitle(a) ?? '', shelfSubtitle(b) ?? ''),
-    );
+    const byCourse = (a: ShelfCourse, b: ShelfCourse) =>
+      Number(b.isOwn) - Number(a.isOwn) ||
+      collator.compare(shelfCourseName(a), shelfCourseName(b));
+    const firstCourseName = ({ courses: [course] }: NoteShelf) =>
+      course ? shelfCourseName(course) : '';
+
+    return shelves
+      .map((shelf) => ({ ...shelf, courses: shelf.courses.toSorted(byCourse) }))
+      .sort(
+        (a, b) =>
+          collator.compare(shelfTitle(a), shelfTitle(b)) ||
+          LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level) ||
+          collator.compare(firstCourseName(a), firstCourseName(b)),
+      );
   }
 
-  return { shelfTitle, shelfSubtitle, sortShelves };
+  return { shelfTitle, shelfLevel, shelfCourseName, shelfName, sortShelves };
 }

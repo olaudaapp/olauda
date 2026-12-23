@@ -3868,8 +3868,8 @@ export interface components {
             /** @description The latest lesson first. */
             notes: components["schemas"]["NoteSummaryDto"][];
             /**
-             * @description How many notes a personalized list left out because they belong to
-             *     courses the member does not take.
+             * @description How many notes a personalized list left out because of the courses the
+             *     member takes.
              */
             hiddenByCourses: number;
         };
@@ -3891,8 +3891,8 @@ export interface components {
             courseName?: string | null;
             courseType?: components["schemas"]["CourseType"] | null;
             /**
-             * @description Whether the member takes the note's course, or in an Abitur group a
-             *     course of the same level.
+             * @description Whether the member takes the note's course, or any course of its
+             *     subject when it names none.
              */
             takesCourse: boolean;
             /** @description The start of the text. */
@@ -6541,7 +6541,10 @@ export interface operations {
     get_notes: {
         parameters: {
             query?: {
-                /** @description Leaves out notes of courses the member does not take. */
+                /**
+                 * @description Leaves out notes of courses the member does not take. In an Abitur group,
+                 *     those of the other courses of a level they take stay in.
+                 */
                 personalized?: boolean;
             };
             header?: never;

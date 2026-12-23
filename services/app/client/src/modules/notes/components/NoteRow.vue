@@ -18,6 +18,8 @@ const props = defineProps<{
   /** Names the day, for lists that are not of one lesson. */
   showDay?: boolean;
   showSubject?: boolean;
+  /** Names the course, for lists of several courses of one subject. */
+  showCourse?: boolean;
 }>();
 
 const i18n = useI18n();
@@ -34,17 +36,14 @@ const isOwnCourse = computed(
     ),
 );
 
-/*
- * An Abitur shelf gathers the courses of a level, so each note tells which
- * of them it came from; one from the member's own course stands out.
- */
-const courseTag = computed(() =>
-  props.showSubject
-    ? formatSubjectDisplay(props.note.subjectName, props.note.courseName, t, te)
-    : props.note.courseName && props.note.courseType
-      ? courseLabel(props.note.courseName, t, te)
-      : null,
-);
+/** One from the member's own course stands out. */
+const courseTag = computed(() => {
+  const { subjectName, courseName } = props.note;
+  if (props.showSubject) {
+    return formatSubjectDisplay(subjectName, courseName, t, te);
+  }
+  return props.showCourse && courseName ? courseLabel(courseName, t, te) : null;
+});
 
 const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
 </script>
@@ -66,9 +65,10 @@ const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
           <span>{{ day }}</span>
           <span v-if="courseTag || note.topic" aria-hidden="true">•</span>
         </template>
-        <span v-if="courseTag" :class="isOwnCourse ? 'text-accent' : ''">
-          {{ courseTag }}
-        </span>
+        <template v-if="courseTag">
+          <span :class="isOwnCourse ? 'text-accent' : ''">{{ courseTag }}</span>
+          <span v-if="note.topic" aria-hidden="true">•</span>
+        </template>
         <span v-if="note.topic" class="min-w-0 truncate">{{ note.topic }}</span>
       </div>
     </div>

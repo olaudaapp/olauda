@@ -111,7 +111,12 @@ impl Tools<'_> {
             .notes
             .into_iter()
             .filter(|note| args.subject_id.is_none_or(|id| note.subject_id == Some(id)))
-            .filter(|note| args.course_id.is_none_or(|id| note.course_id == Some(id)))
+            // The list also holds the other courses of the member's level, which
+            // only answer when asked for.
+            .filter(|note| match args.course_id {
+                Some(id) => note.course_id == Some(id),
+                None => note.takes_course,
+            })
             .filter(|note| {
                 topic.as_deref().is_none_or(|wanted| {
                     note.topic.as_deref().map(str::to_lowercase).as_deref() == Some(wanted)

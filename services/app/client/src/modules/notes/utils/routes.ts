@@ -1,15 +1,32 @@
-import type { RouteLocationNamedRaw } from 'vue-router';
+import type { RouteLocation, RouteLocationNamedRaw } from 'vue-router';
+import { openShelf, type ShelfView } from './shelves';
+
+/** Stands for every course of a shelf in its link. */
+const ALL_COURSES = 'all';
 
 export function noteLibraryRoute(groupId: string): RouteLocationNamedRaw {
   return { name: 'group-notes', params: { groupId } };
 }
 
-/** The notes of one course, or in an Abitur group of one course level. */
+/** A shelf of the library; its link names the course unless it opens with it. */
 export function noteShelfRoute(
   groupId: string,
-  shelfKey: string,
+  { shelf, course }: ShelfView,
 ): RouteLocationNamedRaw {
-  return { name: 'group-note-shelf', params: { groupId, shelfKey } };
+  const opensWithIt = openShelf(shelf).course?.id === course?.id;
+  return {
+    name: 'group-note-shelf',
+    params: { groupId, shelfKey: shelf.key },
+    query: opensWithIt ? {} : { course: course?.id ?? ALL_COURSES },
+  };
+}
+
+/** The course a shelf's link names: null for all, undefined for none. */
+export function shelfCourseOfRoute({
+  query,
+}: Pick<RouteLocation, 'query'>): string | null | undefined {
+  if (typeof query.course !== 'string') return undefined;
+  return query.course === ALL_COURSES ? null : query.course;
 }
 
 export function noteRoute(

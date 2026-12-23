@@ -35,6 +35,9 @@
     "label": "Themen",
     "all": "Alle"
   },
+  "courses": {
+    "all": "Alle Kurse"
+  },
   "lesson": {
     "none": "Keine Stunde",
     "from": "Stunde am {day}"
@@ -73,6 +76,7 @@
     "create": "Neue Notiz",
     "show_all": "Alle Notizen anzeigen",
     "show_all_count": "Alle anzeigen ({count})",
+    "show_all_courses": "Alle Kurse anzeigen",
     "show_course_notes": "Alle Notizen zu {course}",
     "report_note": "Notiz melden"
   },

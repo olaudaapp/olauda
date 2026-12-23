@@ -1,11 +1,11 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT n.id, n.title, n.topic, n.subject_id, n.course_id,\n                      COALESCE(s.name, n.custom_subject) AS \"subject_name!\",\n                      c.name AS \"course_name?\", c.course_type AS \"course_type?: CourseType\",\n                      n.content, n.lesson_id, n.lesson_date,\n                      n.created_by AS \"created_by?: Uuid\", u.email AS \"creator_email?: String\",\n                      n.created_at, n.updated_at,\n                      (\n                          n.subject_id IS NULL\n                          OR s.category = 'core'\n                          OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = n.subject_id)\n                          OR EXISTS (\n                              SELECT 1 FROM user_courses uc\n                              JOIN courses taken ON taken.id = uc.course_id\n                              WHERE uc.user_id = $3\n                                AND uc.subject_id = n.subject_id\n                                AND (\n                                    n.course_id IS NULL\n                                    OR uc.course_id = n.course_id\n                                    OR (g.group_type = 'abitur' AND taken.course_type = c.course_type)\n                                )\n                          )\n                      ) AS \"takes_course!\"\n               FROM notes n\n               JOIN groups g ON g.id = n.tenant_id\n               LEFT JOIN subjects s ON s.id = n.subject_id\n               LEFT JOIN courses c ON c.id = n.course_id\n               LEFT JOIN users u ON u.id = n.created_by\n               WHERE n.id = $1 AND n.tenant_id = $2",
+  "query": "SELECT n.id AS \"id!\", n.title AS \"title!\", n.topic, n.subject_id, n.course_id,\n                      COALESCE(s.name, n.custom_subject) AS \"subject_name!\",\n                      c.name AS \"course_name?\", c.course_type AS \"course_type?: CourseType\",\n                      n.content AS \"content!\", n.lesson_id, n.lesson_date,\n                      n.created_by AS \"created_by?: Uuid\", u.email AS \"creator_email?: String\",\n                      n.created_at AS \"created_at!\", n.updated_at AS \"updated_at!\",\n                      (\n                          n.subject_id IS NULL\n                          OR s.category = 'core'\n                          OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = n.subject_id)\n                          OR EXISTS (\n                              SELECT 1 FROM user_courses uc\n                              WHERE uc.user_id = $3\n                                AND uc.subject_id = n.subject_id\n                                AND (n.course_id IS NULL OR uc.course_id = n.course_id)\n                          )\n                      ) AS \"takes_course!\"\n               FROM notes n\n               LEFT JOIN subjects s ON s.id = n.subject_id\n               LEFT JOIN courses c ON c.id = n.course_id\n               LEFT JOIN users u ON u.id = n.created_by\n               WHERE n.id = $1 AND n.tenant_id = $2",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "id",
+        "name": "id!",
         "type_info": "Uuid",
         "origin": {
           "Table": {
@@ -16,7 +16,7 @@
       },
       {
         "ordinal": 1,
-        "name": "title",
+        "name": "title!",
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -88,7 +88,7 @@
       },
       {
         "ordinal": 8,
-        "name": "content",
+        "name": "content!",
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -143,7 +143,7 @@
       },
       {
         "ordinal": 13,
-        "name": "created_at",
+        "name": "created_at!",
         "type_info": "Timestamptz",
         "origin": {
           "Table": {
@@ -154,7 +154,7 @@
       },
       {
         "ordinal": 14,
-        "name": "updated_at",
+        "name": "updated_at!",
         "type_info": "Timestamptz",
         "origin": {
           "Table": {
@@ -178,23 +178,23 @@
       ]
     },
     "nullable": [
-      false,
-      false,
+      true,
+      true,
       true,
       true,
       true,
       null,
       true,
       true,
-      false,
       true,
       true,
       true,
       true,
-      false,
-      false,
+      true,
+      true,
+      true,
       null
     ]
   },
-  "hash": "134117fc8691c92df4dba891a9bcc533ef27a33e979fe3830803bd0abc129bde"
+  "hash": "b125bec55f1d82aba9058d945fd8837fa9a54f1664e530b1d27b719161fc2ccf"
 }

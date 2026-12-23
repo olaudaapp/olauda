@@ -35,6 +35,9 @@
     "label": "Topics",
     "all": "All"
   },
+  "courses": {
+    "all": "All courses"
+  },
   "lesson": {
     "none": "No lesson",
     "from": "Lesson on {day}"
@@ -73,6 +76,7 @@
     "create": "New Note",
     "show_all": "Show All Notes",
     "show_all_count": "Show All ({count})",
+    "show_all_courses": "Show All Courses",
     "show_course_notes": "All Notes for {course}",
     "report_note": "Report Note"
   },

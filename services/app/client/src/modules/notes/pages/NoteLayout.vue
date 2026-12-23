@@ -7,6 +7,8 @@ import { useGroupCreateContext } from '@/modules/groups/composables/useGroupCrea
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { NotePrefill } from '@/modules/notes/types';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
+import { shelfCourseOfRoute } from '@/modules/notes/utils/routes';
+import { openShelf, shelfPrefill } from '@/modules/notes/utils/shelves';
 
 const split = useSplitView();
 const route = useRoute();
@@ -14,14 +16,16 @@ const groupId = useGroupPageId();
 const library = useNoteLibrary(groupId);
 
 /*
- * A note added from a shelf belongs on it, and one added while reading a
- * note most likely continues it: same course, same topic. From the library
- * itself, the form picks the lesson that is on.
+ * A note added from a shelf belongs to the course shown there, and one added
+ * while reading a note most likely continues it: same course, same topic.
+ * From the library itself, the form picks the lesson that is on.
  */
 const prefill = computed<NotePrefill>(() => {
   if (route.name === 'group-note-shelf') {
     const shelf = library.findShelf(String(route.params.shelfKey));
-    return shelf ? library.prefillFor(shelf) : {};
+    return shelf
+      ? shelfPrefill(openShelf(shelf, shelfCourseOfRoute(route)))
+      : {};
   }
   if (route.name === 'group-note') {
     const note = library.notes.value.find(

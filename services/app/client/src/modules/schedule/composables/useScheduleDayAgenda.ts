@@ -19,7 +19,12 @@ export function useScheduleDayAgenda(
   );
 
   const library = useNoteLibrary(groupId);
-  const { notes } = library;
+  /** The library also holds the other courses of the member's levels. */
+  const notes = computed(() =>
+    isPersonalized.value
+      ? library.notes.value.filter(({ takesCourse }) => takesCourse)
+      : library.notes.value,
+  );
   const { timeZoneOf } = useGroups();
   const archive = useQuery(
     computed(() => ({

@@ -16,6 +16,7 @@ import { groupAnnouncementsQuery } from '@/modules/announcements/utils/announcem
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import {
   courseOptionLabel,
+  formatSubjectDisplay,
   subjectLabel,
 } from '@/modules/courses/utils/subjectLabels';
 import { useGroupMemberRoles } from '@/modules/groups/composables/useGroupMemberRoles';
@@ -151,13 +152,15 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
   });
 
   // A note is found by its topic and the start of its text, too, which the
-  // description carries.
+  // description carries. One of another course says whose it is.
   const noteItem = (note: NoteSummary): SearchItem => ({
     id: `note-${note.id}`,
     label: note.title,
     parent: t('notes.library.title'),
     description: [
-      subjectLabel(note.subjectName, t, te),
+      note.takesCourse
+        ? subjectLabel(note.subjectName, t, te)
+        : formatSubjectDisplay(note.subjectName, note.courseName, t, te),
       note.topic,
       note.excerpt.replace(/\s+/g, ' ').slice(0, 80),
     ]

@@ -2,10 +2,11 @@ import type { Subject } from '@/modules/courses/stores/useSubjectStore';
 import {
   courseSelectionFor,
   subjectNeedsCourseChoice,
+  usesCourseTypes,
   type CourseType,
 } from '@/modules/courses/types';
 import type { GroupType } from '@/modules/groups/types';
-import type { NoteSummary } from '@/modules/notes/types';
+import type { NotePrefill, NoteSummary } from '@/modules/notes/types';
 
 /** Where in the library a note belongs. */
 export type ShelfAddress = Pick<
@@ -13,24 +14,44 @@ export type ShelfAddress = Pick<
   'subjectId' | 'subjectName' | 'courseId' | 'courseName' | 'courseType'
 >;
 
+export interface ShelfCourse {
+  id: string;
+  name: string;
+  /** The member takes it. */
+  isOwn: boolean;
+}
+
 /**
- * The notes of one subject that belong together: in a regular group those of
- * one course, since its courses (such as the electives of a subject) cover
- * different ground; in an Abitur group those of one level, since its GK
- * courses of a subject cover the same ground and share their notes.
+ * The notes of one subject that a card of the library stands for: in a regular
+ * group those of one course, since its courses (such as the electives of a
+ * subject) cover different ground; in an Abitur group those of one level,
+ * since its GK courses of a subject do cover the same ground. Each of them has
+ * its own teacher and order of topics though, so they are read one course at a
+ * time ({@link ShelfView}).
  */
 export interface NoteShelf {
   key: string;
   subjectId: string | null;
   /** A `courses.subjects.*` key or the name typed in. */
   subjectName: string;
-  /** The course a regular group's shelf holds the notes of. */
-  courseId: string | null;
-  courseName: string | null;
-  /** The level an Abitur group's shelf holds the notes of. */
-  courseType: CourseType | null;
-  /** The member takes the shelf's course, or a course of its level. */
+  /** The level of the shelf's courses, in an Abitur group. */
+  level: CourseType | null;
+  /**
+   * The courses with notes on the shelf, and the member's own even without.
+   * None where the whole subject shares its notes.
+   */
+  courses: ShelfCourse[];
+  /** The member takes a course of the shelf, or its whole subject. */
   isOwn: boolean;
+  /** The notes of every course, the latest lesson first. */
+  notes: NoteSummary[];
+}
+
+/** A shelf as it is read. */
+export interface ShelfView {
+  shelf: NoteShelf;
+  /** The course whose notes show, or null for those of the whole shelf. */
+  course: ShelfCourse | null;
   /** The latest lesson first. */
   notes: NoteSummary[];
 }
@@ -41,6 +62,8 @@ export interface ShelfContext {
   /** The courses the member takes in the group. */
   enrolledCourseIds: ReadonlySet<string>;
 }
+
+type ShelfKeyContext = Pick<ShelfContext, 'groupType' | 'subjects'>;
 
 const CUSTOM_PREFIX = 'custom:';
 
@@ -54,47 +77,47 @@ function splitsByCourse(subject: Subject | undefined): boolean {
   return subjectNeedsCourseChoice(subject.category, subject.courses.length);
 }
 
-/** What below its subject a shelf is narrowed to, if anything. */
-function shelfLevel(
-  address: ShelfAddress,
-  { groupType, subjects }: Pick<ShelfContext, 'groupType' | 'subjects'>,
+/** The course that tells a note apart from others of its subject, if any. */
+function distinctCourseId(
+  { subjectId, courseId }: ShelfAddress,
+  subjects: readonly Subject[],
 ): string | null {
-  if (!address.courseId) return null;
-  const subject = subjects.find(({ id }) => id === address.subjectId);
-  if (!splitsByCourse(subject)) return null;
-  // A course without a level, as after switching the group type, keeps
-  // its notes to itself.
-  return groupType === 'abitur'
-    ? (address.courseType ?? address.courseId)
-    : address.courseId;
+  if (!courseId) return null;
+  const subject = subjects.find(({ id }) => id === subjectId);
+  return splitsByCourse(subject) ? courseId : null;
 }
 
 /** Stable, so a shelf keeps its link while notes come and go. */
 export function shelfKeyOf(
   address: ShelfAddress,
-  context: Pick<ShelfContext, 'groupType' | 'subjects'>,
+  { groupType, subjects }: ShelfKeyContext,
 ): string {
   if (!address.subjectId) {
     return `${CUSTOM_PREFIX}${address.subjectName.trim().toLowerCase()}`;
   }
-  const level = shelfLevel(address, context);
-  return level ? `${address.subjectId}:${level}` : address.subjectId;
+  const courseId = distinctCourseId(address, subjects);
+  if (!courseId) return address.subjectId;
+  // A course without a level, as after switching the group type, keeps
+  // its notes to itself.
+  const section = usesCourseTypes(groupType)
+    ? (address.courseType ?? courseId)
+    : courseId;
+  return `${address.subjectId}:${section}`;
 }
 
 function emptyShelf(
   address: ShelfAddress,
-  context: Pick<ShelfContext, 'groupType' | 'subjects'>,
+  { groupType, subjects }: ShelfKeyContext,
 ): NoteShelf {
-  const level = shelfLevel(address, context);
-  const subject = context.subjects.find(({ id }) => id === address.subjectId);
-  const isAbitur = context.groupType === 'abitur';
+  const hasLevel =
+    usesCourseTypes(groupType) && !!distinctCourseId(address, subjects);
+  const subject = subjects.find(({ id }) => id === address.subjectId);
   return {
-    key: shelfKeyOf(address, context),
+    key: shelfKeyOf(address, { groupType, subjects }),
     subjectId: address.subjectId ?? null,
     subjectName: subject?.name ?? address.subjectName,
-    courseId: level && !isAbitur ? (address.courseId ?? null) : null,
-    courseName: level && !isAbitur ? (address.courseName ?? null) : null,
-    courseType: level && isAbitur ? (address.courseType ?? null) : null,
+    level: hasLevel ? (address.courseType ?? null) : null,
+    courses: [],
     isOwn: false,
     notes: [],
   };
@@ -104,7 +127,7 @@ function emptyShelf(
 export function ownShelfAddresses({
   subjects,
   enrolledCourseIds,
-}: ShelfContext): ShelfAddress[] {
+}: Pick<ShelfContext, 'subjects' | 'enrolledCourseIds'>): ShelfAddress[] {
   return subjects.flatMap((subject): ShelfAddress[] => {
     const whole: ShelfAddress = {
       subjectId: subject.id,
@@ -139,30 +162,81 @@ export function buildShelves(
   context: ShelfContext,
 ): NoteShelf[] {
   const shelves = new Map<string, NoteShelf>();
-  const shelfFor = (address: ShelfAddress) => {
+  /** The shelf at the address, with the address's course on it. */
+  const shelfAt = (address: ShelfAddress) => {
     const key = shelfKeyOf(address, context);
     let shelf = shelves.get(key);
     if (!shelf) {
       shelf = emptyShelf(address, context);
       shelves.set(key, shelf);
     }
+    const courseId = distinctCourseId(address, context.subjects);
+    if (courseId && !shelf.courses.some(({ id }) => id === courseId)) {
+      shelf.courses.push({
+        id: courseId,
+        name: address.courseName ?? '',
+        isOwn: context.enrolledCourseIds.has(courseId),
+      });
+    }
     return shelf;
   };
 
   for (const address of ownShelfAddresses(context)) {
-    shelfFor(address).isOwn = true;
+    shelfAt(address).isOwn = true;
   }
   for (const note of notes) {
-    const shelf = shelfFor(note);
+    const shelf = shelfAt(note);
     shelf.notes.push(note);
     if (note.takesCourse) shelf.isOwn = true;
   }
   return [...shelves.values()];
 }
 
-/** When a note was last added to the shelf, as an ISO timestamp. */
+function viewShelf(shelf: NoteShelf, course: ShelfCourse | null): ShelfView {
+  return {
+    shelf,
+    course,
+    notes: course
+      ? shelf.notes.filter(({ courseId }) => courseId === course.id)
+      : shelf.notes,
+  };
+}
+
+/**
+ * The shelf as it opens: on the course asked for, or with null on all of them.
+ * Without a course it knows, on the member's own, and for a member who takes
+ * none of them on all.
+ */
+export function openShelf(
+  shelf: NoteShelf,
+  courseId?: string | null,
+): ShelfView {
+  const { courses } = shelf;
+  if (courses.length === 1) return viewShelf(shelf, courses[0]!);
+  if (courseId === null) return viewShelf(shelf, null);
+  const course =
+    courses.find(({ id }) => id === courseId) ??
+    courses.find(({ isOwn }) => isOwn) ??
+    null;
+  return viewShelf(shelf, course);
+}
+
+/**
+ * The notes of exactly the course on the shelf, or undefined while it has
+ * none there. A shelf not told apart by course shows all of its notes.
+ */
+export function openShelfOfCourse(
+  shelf: NoteShelf,
+  courseId: string | null | undefined,
+): ShelfView | undefined {
+  if (shelf.courses.length === 0) return viewShelf(shelf, null);
+  const course = shelf.courses.find(({ id }) => id === courseId);
+  return course && viewShelf(shelf, course);
+}
+
+/** When a note was last added to what the shelf opens on, in ISO format. */
 function latestNoteAt(shelf: NoteShelf): string {
-  return shelf.notes.reduce(
+  return openShelf(shelf).notes.reduce(
     (latest, { createdAt }) => (createdAt > latest ? createdAt : latest),
     '',
   );
@@ -191,19 +265,6 @@ export function promoteShelf(
   const featured = shelves[index];
   if (!featured) return [...shelves];
   return [featured, ...shelves.slice(0, index), ...shelves.slice(index + 1)];
-}
-
-/** The courses of a shelf's notes, for an Abitur shelf that gathers several. */
-export function coursesOnShelf(
-  shelf: NoteShelf,
-): { id: string; name: string }[] {
-  const courses = new Map<string, string>();
-  for (const note of shelf.notes) {
-    if (note.courseId && note.courseName) {
-      courses.set(note.courseId, note.courseName);
-    }
-  }
-  return [...courses].map(([id, name]) => ({ id, name }));
 }
 
 /**
@@ -272,24 +333,15 @@ export function notesByMonth(notes: readonly NoteSummary[]): NoteMonth[] {
 }
 
 /**
- * What a new note for the shelf starts out with: its subject, and the course
- * the member writes for, which in an Abitur shelf is their own course of its
- * level if they take one.
+ * What a new note for the shelf starts out with: the course on screen, or the
+ * member's own where all of them are.
  */
-export function shelfPrefill(
-  shelf: NoteShelf,
-  { subjects, enrolledCourseIds }: ShelfContext,
-): { subjectId?: string; courseId?: string } {
-  if (!shelf.subjectId) return {};
-  if (shelf.courseId) {
-    return { subjectId: shelf.subjectId, courseId: shelf.courseId };
-  }
-  if (!shelf.courseType) return { subjectId: shelf.subjectId };
-
-  const atLevel = (
-    subjects.find(({ id }) => id === shelf.subjectId)?.courses ?? []
-  ).filter(({ courseType }) => courseType === shelf.courseType);
-  const course =
-    atLevel.find(({ id }) => enrolledCourseIds.has(id)) ?? atLevel[0];
-  return { subjectId: shelf.subjectId, courseId: course?.id };
+export function shelfPrefill({
+  shelf,
+  course,
+}: ShelfView): Pick<NotePrefill, 'subjectId' | 'courseId'> {
+  return {
+    subjectId: shelf.subjectId ?? undefined,
+    courseId: (course ?? shelf.courses.find(({ isOwn }) => isOwn))?.id,
+  };
 }

@@ -45,15 +45,15 @@ export function useExamToStudyFor(groupId: MaybeRefOrGetter<string>) {
         ),
   );
 
-  const shelf = computed(() => {
+  const shelfKey = computed(() => {
     if (!exam.value) return undefined;
     const { subjectId, subjectName, courseId } = exam.value;
     return library.shelfFor({
       subjectId: subjectId ?? null,
       subjectName,
       courseId: courseId ?? null,
-    });
+    })?.shelf.key;
   });
 
-  return { exam, shelf };
+  return { exam, shelfKey };
 }

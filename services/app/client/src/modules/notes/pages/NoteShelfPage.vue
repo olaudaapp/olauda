@@ -2,19 +2,24 @@
 import { computed, defineAsyncComponent, onActivated, ref, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { courseLabel } from '@/modules/courses/utils/subjectLabels';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import NoteRow from '@/modules/notes/components/NoteRow.vue';
+import NoteShelfCourseMenu from '@/modules/notes/components/NoteShelfCourseMenu.vue';
 import { useNoteLibrary } from '@/modules/notes/composables/useNoteLibrary';
 import { useNotePermissions } from '@/modules/notes/composables/useNotePermissions';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 import { useNoteFormModal } from '@/modules/notes/stores/useNoteFormModal';
 import { useSplitView } from '@/common/composables/useViewport';
-import { noteLibraryRoute, noteShelfRoute } from '@/modules/notes/utils/routes';
 import {
-  coursesOnShelf,
+  noteLibraryRoute,
+  noteShelfRoute,
+  shelfCourseOfRoute,
+} from '@/modules/notes/utils/routes';
+import {
   hasTopic,
   notesByMonth,
+  openShelf,
+  shelfPrefill,
   topicsOf,
 } from '@/modules/notes/utils/shelves';
 
@@ -24,13 +29,12 @@ const NoteDetailPage = defineAsyncComponent(
 const split = useSplitView();
 const i18n = useI18n();
 const t = i18n.t.bind(i18n);
-const te = i18n.te.bind(i18n);
 const route = useRoute();
 const router = useRouter();
 const groupId = useGroupPageId();
 const library = useNoteLibrary(groupId);
 const { canCreate } = useNotePermissions(groupId);
-const { shelfTitle, shelfSubtitle } = useShelfLabels();
+const { shelfTitle, shelfLevel, shelfCourseName, shelfName } = useShelfLabels();
 const noteFormModal = useNoteFormModal();
 
 // Kept alive behind an opened note, the page follows the route only while
@@ -43,16 +47,28 @@ const linkedId = computed(() =>
 const linkedShelf = computed(() => {
   if (!linkedId.value) return undefined;
   const note = library.notes.value.find((note) => note.id === linkedId.value);
-  return note ? library.shelfKeyFor(note) : undefined;
+  return note && library.shelfOf(note);
 });
-const shelfKey = ref(linkedShelf.value ?? String(route.params.shelfKey));
+const shelfKey = ref(
+  linkedShelf.value?.shelf.key ?? String(route.params.shelfKey),
+);
+/** Null for all of the shelf's courses, undefined for the one it opens with. */
+const courseId = ref(
+  linkedShelf.value ? linkedShelf.value.course?.id : shelfCourseOfRoute(route),
+);
 const topicFilter = ref<string | null>(null);
 
-const shelf = computed(() => library.findShelf(shelfKey.value));
-const topics = computed(() => topicsOf(shelf.value?.notes ?? []));
+const view = computed(() => {
+  const shelf = library.findShelf(shelfKey.value);
+  return shelf && openShelf(shelf, courseId.value);
+});
+const showsAllCourses = computed(
+  () => !!view.value?.shelf.courses.length && !view.value.course,
+);
+const topics = computed(() => topicsOf(view.value?.notes ?? []));
 
 const shownNotes = computed(() => {
-  const notes = shelf.value?.notes ?? [];
+  const notes = view.value?.notes ?? [];
   const topic = topicFilter.value;
   return topic ? notes.filter((note) => hasTopic(note, topic)) : notes;
 });
@@ -68,13 +84,6 @@ const detailKey = computed(() => {
 
 const months = computed(() => notesByMonth(shownNotes.value));
 
-/** An Abitur shelf gathers the courses of a level, which it names. */
-const shelfCourses = computed(() =>
-  shelf.value?.courseType
-    ? coursesOnShelf(shelf.value).map(({ name }) => courseLabel(name, t, te))
-    : [],
-);
-
 // A topic whose last note was deleted or moved leaves nothing to filter by.
 watch(topics, (current) => {
   const topic = topicFilter.value;
@@ -83,13 +92,21 @@ watch(topics, (current) => {
   }
 });
 
+const showsLinkedNote = () =>
+  shownNotes.value.some((note) => note.id === linkedId.value);
+
 function chooseTopic(topic: string | null) {
   topicFilter.value = topic;
-  if (
-    linkedId.value &&
-    !shownNotes.value.some((note) => note.id === linkedId.value)
-  ) {
-    void router.replace(noteShelfRoute(groupId, shelfKey.value));
+  if (linkedId.value && !showsLinkedNote() && view.value) {
+    void router.replace(noteShelfRoute(groupId, view.value));
+  }
+}
+
+/** The link follows the course, except while it is that of an opened note. */
+function chooseCourse(course: string | null) {
+  showShelf(shelfKey.value, course);
+  if (view.value && !(linkedId.value && showsLinkedNote())) {
+    void router.replace(noteShelfRoute(groupId, view.value));
   }
 }
 
@@ -101,12 +118,13 @@ const monthFormat = computed(
     }),
 );
 
+// Every navigation titles the document after its route first, also the one that
+// only changes the course.
 watch(
-  [shelf, () => route.name],
+  [view, () => route.fullPath],
   ([shown]) => {
     if (shown && route.name === 'group-note-shelf') {
-      const subtitle = shelfSubtitle(shown);
-      document.title = `${[shelfTitle(shown), subtitle].filter(Boolean).join(' ')} | Olauda`;
+      document.title = `${shelfName(shown)} | Olauda`;
     }
   },
   { immediate: true },
@@ -124,53 +142,70 @@ function leave() {
 }
 
 function openCreateForm() {
-  if (!shelf.value) return;
+  if (!view.value) return;
   noteFormModal.openNew(groupId, {
     local: true,
     prefill: {
-      ...library.prefillFor(shelf.value),
+      ...shelfPrefill(view.value),
       topic: topicFilter.value ?? undefined,
     },
   });
 }
 
-// Returning from a note restores where the list was; another shelf opens at
-// its top, with every topic.
+// Returning from a note restores where the list was; another shelf or course
+// opens at its top, with every topic.
 let scrollTop = 0;
 onBeforeRouteLeave(() => {
   scrollTop = window.scrollY;
 });
 watch(
-  [linkedShelf, () => route.params.shelfKey, linkedId],
-  ([linked, key, id], [previous, , previousId]) => {
+  [
+    linkedShelf,
+    () => route.params.shelfKey,
+    () => route.query.course,
+    linkedId,
+  ],
+  ([linked, key, , id], [previous, , , previousId]) => {
     if (!split.value) return;
     if (linked || key) {
-      showShelf(String(linked ?? key));
-      if (
-        linked &&
-        !shownNotes.value.some((note) => note.id === linkedId.value)
-      )
-        topicFilter.value = null;
+      followRoute();
     } else if (previous && id === previousId) {
       // Deleting the selected note leaves its shelf open.
       void router.replace(
-        library.findShelf(previous)
-          ? noteShelfRoute(groupId, previous)
+        view.value
+          ? noteShelfRoute(groupId, view.value)
           : noteLibraryRoute(groupId),
       );
     }
   },
 );
 
-function showShelf(key: string) {
-  if (key !== shelfKey.value) {
-    shelfKey.value = key;
+function followRoute() {
+  const linked = linkedShelf.value;
+  if (!linked) {
+    showShelf(String(route.params.shelfKey), shelfCourseOfRoute(route));
+    return;
+  }
+  // A note opened from the list of all courses leaves that list as it is.
+  const isListed =
+    linked.shelf.key === shelfKey.value &&
+    view.value?.notes.some((note) => note.id === linkedId.value);
+  if (!isListed) showShelf(linked.shelf.key, linked.course?.id);
+  else if (!showsLinkedNote()) topicFilter.value = null;
+}
+
+function showShelf(key: string, course: string | null | undefined) {
+  const previous = view.value;
+  const isOtherShelf = key !== shelfKey.value;
+  shelfKey.value = key;
+  courseId.value = course;
+  if (isOtherShelf || view.value?.course?.id !== previous?.course?.id) {
     topicFilter.value = null;
     scrollTop = 0;
   }
 }
 onActivated(() => {
-  showShelf(linkedShelf.value ?? String(route.params.shelfKey));
+  followRoute();
   window.scrollTo({ top: scrollTop, behavior: 'instant' });
 });
 </script>
@@ -182,24 +217,23 @@ onActivated(() => {
       <div class="mx-auto flex w-full max-w-192 flex-1 flex-col">
         <BaseDetailHeader @back="leave" />
 
-        <template v-if="shelf">
+        <template v-if="view">
           <header class="mb-4 flex flex-col gap-1 px-1">
             <div class="flex flex-wrap items-baseline gap-x-3">
               <h1 class="min-w-0 break-words [overflow-wrap:anywhere]">
-                {{ shelfTitle(shelf) }}
+                {{ shelfTitle(view.shelf) }} {{ shelfLevel(view.shelf) }}
               </h1>
-              <span
-                v-if="shelfSubtitle(shelf)"
-                class="text-xl text-on-ghost-muted"
-              >
-                {{ shelfSubtitle(shelf) }}
+              <NoteShelfCourseMenu
+                v-if="view.shelf.courses.length > 1"
+                :view="view"
+                @choose="chooseCourse"
+              />
+              <span v-else-if="view.course" class="text-xl text-on-ghost-muted">
+                {{ shelfCourseName(view.course) }}
               </span>
             </div>
             <p class="m-0 text-on-ghost-muted">
-              {{ t('notes.count', shelf.notes.length) }}
-              <template v-if="shelfCourses.length > 1">
-                · {{ shelfCourses.join(', ') }}
-              </template>
+              {{ t('notes.count', view.notes.length) }}
             </p>
           </header>
 
@@ -251,6 +285,7 @@ onActivated(() => {
                     :note="note"
                     :group-id="groupId"
                     show-day
+                    :show-course="showsAllCourses"
                   />
                 </template>
               </div>
@@ -261,6 +296,9 @@ onActivated(() => {
             v-else
             class="flex-1"
             :primary-action="canCreate ? openCreateForm : undefined"
+            :secondary-action="
+              view.shelf.notes.length ? () => chooseCourse(null) : undefined
+            "
           >
             {{ t('notes.empty.title') }}
             <template #message>{{
@@ -268,6 +306,9 @@ onActivated(() => {
             }}</template>
             <template #primary-action-label>{{
               t('notes.actions.create')
+            }}</template>
+            <template #secondary-action-label>{{
+              t('notes.actions.show_all_courses')
             }}</template>
           </BaseEmptyState>
         </template>

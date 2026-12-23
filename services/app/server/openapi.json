@@ -2100,7 +2100,7 @@
           {
             "name": "personalized",
             "in": "query",
-            "description": "Leaves out notes of courses the member does not take.",
+            "description": "Leaves out notes of courses the member does not take. In an Abitur group,\nthose of the other courses of a level they take stay in.",
             "required": false,
             "schema": {
               "type": "boolean"
@@ -10761,7 +10761,7 @@
           },
           "hiddenByCourses": {
             "type": "integer",
-            "description": "How many notes a personalized list left out because they belong to\ncourses the member does not take.",
+            "description": "How many notes a personalized list left out because of the courses the\nmember takes.",
             "minimum": 0
           }
         }
@@ -10822,7 +10822,7 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CourseType",
-                "description": "The course's level in an Abitur group, whose courses of one level\nshare their notes."
+                "description": "The course's level in an Abitur group."
               },
               {
                 "type": "null"
@@ -10831,7 +10831,7 @@
           },
           "takesCourse": {
             "type": "boolean",
-            "description": "Whether the member takes the note's course, or in an Abitur group a\ncourse of the same level."
+            "description": "Whether the member takes the note's course, or any course of its\nsubject when it names none."
           },
           "excerpt": {
             "type": "string",

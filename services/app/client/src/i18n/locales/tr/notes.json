@@ -35,6 +35,9 @@
     "label": "Konular",
     "all": "Tümü"
   },
+  "courses": {
+    "all": "Tüm kurslar"
+  },
   "lesson": {
     "none": "Ders saati yok",
     "from": "{day} tarihli ders saati"
@@ -73,6 +76,7 @@
     "create": "Yeni not",
     "show_all": "Tüm notları göster",
     "show_all_count": "Tümünü göster ({count})",
+    "show_all_courses": "Tüm kursları göster",
     "show_course_notes": "{course} için tüm notlar",
     "report_note": "Notu bildir"
   },

@@ -74,7 +74,8 @@ pub struct ReportNoteDto {
 #[serde(rename_all = "camelCase")]
 #[into_params(parameter_in = Query)]
 pub struct NotesQuery {
-    /// Leaves out notes of courses the member does not take.
+    /// Leaves out notes of courses the member does not take. In an Abitur group,
+    /// those of the other courses of a level they take stay in.
     #[serde(default)]
     pub personalized: bool,
 }
@@ -92,11 +93,10 @@ pub struct NoteSummaryDto {
     /// A `courses.subjects.*` key or the name the group owner typed.
     pub subject_name: String,
     pub course_name: Option<String>,
-    /// The course's level in an Abitur group, whose courses of one level
-    /// share their notes.
+    /// The course's level in an Abitur group.
     pub course_type: Option<CourseType>,
-    /// Whether the member takes the note's course, or in an Abitur group a
-    /// course of the same level.
+    /// Whether the member takes the note's course, or any course of its
+    /// subject when it names none.
     pub takes_course: bool,
     /// The start of the text.
     pub excerpt: String,
@@ -118,8 +118,8 @@ pub struct NoteSummaryDto {
 pub struct NoteListDto {
     /// The latest lesson first.
     pub notes: Vec<NoteSummaryDto>,
-    /// How many notes a personalized list left out because they belong to
-    /// courses the member does not take.
+    /// How many notes a personalized list left out because of the courses the
+    /// member takes.
     pub hidden_by_courses: usize,
 }
 

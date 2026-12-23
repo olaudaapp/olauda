@@ -3,10 +3,11 @@ import type { Subject } from '@/modules/courses/stores/useSubjectStore';
 import type { NoteSummary } from '@/modules/notes/types';
 import {
   buildShelves,
-  coursesOnShelf,
   hasTopic,
   noteDay,
   notesByMonth,
+  openShelf,
+  openShelfOfCourse,
   ownShelfAddresses,
   promoteShelf,
   shelfKeyOf,
@@ -81,23 +82,46 @@ const regular = (enrolled: string[] = []): ShelfContext => ({
   enrolledCourseIds: new Set(enrolled),
 });
 
+const fromGk1 = note({
+  subjectId: 'german',
+  courseId: 'gk1',
+  courseName: 'GK 1',
+  courseType: 'gk',
+});
+const fromGk2 = note({
+  subjectId: 'german',
+  courseId: 'gk2',
+  courseName: 'GK 2',
+  courseType: 'gk',
+  takesCourse: false,
+});
+const fromLk1 = note({
+  subjectId: 'german',
+  courseId: 'lk1',
+  courseName: 'LK 1',
+  courseType: 'lk',
+  takesCourse: false,
+});
+
+/** The German GK shelf, holding a note of each of its two courses. */
+const gkShelf = (enrolled: string[] = []) =>
+  buildShelves([fromGk2, fromGk1], abitur(enrolled)).find(
+    ({ key }) => key === 'german:gk',
+  )!;
+
 describe('shelfKeyOf', () => {
   it('gathers the courses of one level in an Abitur group', () => {
-    const gk1 = note({
-      subjectId: 'german',
-      courseId: 'gk1',
-      courseType: 'gk',
-    });
-    const gk2 = note({
-      subjectId: 'german',
-      courseId: 'gk2',
-      courseType: 'gk',
-    });
-    const lk = note({ subjectId: 'german', courseId: 'lk1', courseType: 'lk' });
+    const keyOf = (courseId: string, courseType: 'gk' | 'lk') =>
+      shelfKeyOf(note({ subjectId: 'german', courseId, courseType }), abitur());
 
-    expect(shelfKeyOf(gk1, abitur())).toBe('german:gk');
-    expect(shelfKeyOf(gk2, abitur())).toBe(shelfKeyOf(gk1, abitur()));
-    expect(shelfKeyOf(lk, abitur())).toBe('german:lk');
+    expect(keyOf('gk1', 'gk')).toBe('german:gk');
+    expect(keyOf('gk2', 'gk')).toBe('german:gk');
+    expect(keyOf('lk1', 'lk')).toBe('german:lk');
+  });
+
+  it('keeps an Abitur course without a level to itself', () => {
+    const unlevelled = note({ subjectId: 'german', courseId: 'gk1' });
+    expect(shelfKeyOf(unlevelled, abitur())).toBe('german:gk1');
   });
 
   it('keeps the courses of a regular group apart', () => {
@@ -128,7 +152,7 @@ describe('shelfKeyOf', () => {
 });
 
 describe('ownShelfAddresses', () => {
-  it('offers the level of each course the member takes', () => {
+  it('offers the level of the Abitur course the member takes', () => {
     const keys = ownShelfAddresses(abitur(['gk2'])).map((address) =>
       shelfKeyOf(address, abitur()),
     );
@@ -154,22 +178,36 @@ describe('buildShelves', () => {
   it('shows the member’s own shelves even while they are empty', () => {
     const shelves = buildShelves([], abitur(['lk1']));
     expect(shelves).toMatchObject([
-      { key: 'german:lk', courseType: 'lk', isOwn: true, notes: [] },
+      {
+        key: 'german:lk',
+        level: 'lk',
+        courses: [{ id: 'lk1', name: 'LK 1', isOwn: true }],
+        isOwn: true,
+        notes: [],
+      },
     ]);
   });
 
-  it('shares an Abitur shelf between the courses of a level', () => {
-    const fromGk2 = note({
-      subjectId: 'german',
-      courseId: 'gk2',
-      courseName: 'GK 2',
-      courseType: 'gk',
-    });
-    const [shelf] = buildShelves([fromGk2], abitur(['gk1']));
+  it('puts the courses of a level on one shelf, marking the member’s', () => {
+    const shelves = buildShelves([fromGk2, fromLk1], abitur(['gk1']));
 
-    expect(shelf).toMatchObject({ key: 'german:gk', isOwn: true });
-    expect(shelf?.notes).toEqual([fromGk2]);
-    expect(coursesOnShelf(shelf!)).toEqual([{ id: 'gk2', name: 'GK 2' }]);
+    expect(shelves).toMatchObject([
+      {
+        key: 'german:gk',
+        isOwn: true,
+        courses: [
+          { id: 'gk1', isOwn: true },
+          { id: 'gk2', isOwn: false },
+        ],
+        notes: [fromGk2],
+      },
+      {
+        key: 'german:lk',
+        isOwn: false,
+        courses: [{ id: 'lk1', isOwn: false }],
+        notes: [fromLk1],
+      },
+    ]);
   });
 
   it('marks shelves of other courses as not the member’s', () => {
@@ -183,10 +221,10 @@ describe('buildShelves', () => {
 
     expect(
       shelves.find((shelf) => shelf.key === 'religion:protestant'),
-    ).toMatchObject({ isOwn: false, courseName: 'Evangelisch' });
+    ).toMatchObject({ isOwn: false, courses: [{ name: 'Evangelisch' }] });
     expect(
       shelves.find((shelf) => shelf.key === 'religion:ethics'),
-    ).toMatchObject({ isOwn: true, courseName: 'Ethik' });
+    ).toMatchObject({ isOwn: true, courses: [{ name: 'Ethik' }] });
   });
 
   it('keeps the order the notes came in', () => {
@@ -213,6 +251,79 @@ describe('sortShelvesByRecency', () => {
     expect(
       sortShelvesByRecency(shelves).map(({ subjectName }) => subjectName),
     ).toEqual(['biology', 'art', 'chemistry', 'math']);
+  });
+
+  it('goes by the notes of the member’s own course', () => {
+    const shelves = buildShelves(
+      [
+        { ...fromGk2, createdAt: '2026-11-05T10:00:00Z' },
+        { ...fromGk1, createdAt: '2026-11-01T10:00:00Z' },
+        note({ subjectName: 'biology', createdAt: '2026-11-03T10:00:00Z' }),
+      ],
+      abitur(['gk1']),
+    );
+    expect(
+      sortShelvesByRecency(shelves).map(({ subjectName }) => subjectName),
+    ).toEqual(['biology', 'german']);
+  });
+});
+
+describe('openShelf', () => {
+  it('opens on the member’s own course', () => {
+    expect(openShelf(gkShelf(['gk1']))).toMatchObject({
+      course: { id: 'gk1' },
+      notes: [fromGk1],
+    });
+  });
+
+  it('opens on the member’s own course even without notes', () => {
+    const shelf = buildShelves([fromGk2], abitur(['gk1']))[0]!;
+    expect(openShelf(shelf)).toMatchObject({
+      course: { id: 'gk1' },
+      notes: [],
+    });
+  });
+
+  it('opens on every course for a member who takes none of them', () => {
+    expect(openShelf(gkShelf())).toMatchObject({
+      course: null,
+      notes: [fromGk2, fromGk1],
+    });
+  });
+
+  it('shows the course asked for, or all of them', () => {
+    const shelf = gkShelf(['gk1']);
+    expect(openShelf(shelf, 'gk2').notes).toEqual([fromGk2]);
+    expect(openShelf(shelf, null).notes).toEqual([fromGk2, fromGk1]);
+  });
+
+  it('falls back to how it opens when the course asked for is gone', () => {
+    expect(openShelf(gkShelf(['gk1']), 'gone').course?.id).toBe('gk1');
+  });
+
+  it('names the only course there is, also when asked for all', () => {
+    const shelf = buildShelves([fromLk1], abitur())[0]!;
+    expect(openShelf(shelf).course?.id).toBe('lk1');
+    expect(openShelf(shelf, null).course?.id).toBe('lk1');
+  });
+});
+
+describe('openShelfOfCourse', () => {
+  it('never stands in another course for one without notes', () => {
+    const shelf = buildShelves([fromGk1], abitur(['gk1']))[0]!;
+    expect(openShelfOfCourse(shelf, 'gk1')?.notes).toEqual([fromGk1]);
+    expect(openShelfOfCourse(shelf, 'gk2')).toBeUndefined();
+  });
+
+  it('shows all notes of a subject not told apart by course', () => {
+    const shelf = buildShelves(
+      [note({ subjectId: 'choir', courseId: 'choir-1' })],
+      regular(),
+    ).find(({ key }) => key === 'choir')!;
+    expect(openShelfOfCourse(shelf, 'choir-1')).toMatchObject({
+      course: null,
+      notes: shelf.notes,
+    });
   });
 });
 
@@ -290,32 +401,26 @@ describe('notesByMonth', () => {
 });
 
 describe('shelfPrefill', () => {
-  it('starts an Abitur note in the member’s own course of the level', () => {
-    const [shelf] = buildShelves([], abitur(['gk2']));
-    expect(shelfPrefill(shelf!, abitur(['gk2']))).toEqual({
+  it('starts a note in the course on screen, also one of another teacher', () => {
+    expect(shelfPrefill(openShelf(gkShelf(['gk1']), 'gk2'))).toEqual({
       subjectId: 'german',
       courseId: 'gk2',
     });
   });
 
-  it('falls back to the first course of the level', () => {
-    const gk = note({ subjectId: 'german', courseId: 'gk2', courseType: 'gk' });
-    const [shelf] = buildShelves([gk], abitur());
-    expect(shelfPrefill(shelf!, abitur())).toEqual({
+  it('starts a note in the member’s own course while all are on screen', () => {
+    expect(shelfPrefill(openShelf(gkShelf(['gk1']), null))).toEqual({
       subjectId: 'german',
       courseId: 'gk1',
     });
   });
 
-  it('starts a regular note in the shelf’s course or its subject', () => {
-    const shelves = buildShelves([], regular(['ethics']));
-    const ethics = shelves.find(({ key }) => key === 'religion:ethics')!;
-    const math = shelves.find(({ key }) => key === 'math')!;
+  it('leaves the course open for a member who takes none of them', () => {
+    expect(shelfPrefill(openShelf(gkShelf()))).toEqual({ subjectId: 'german' });
+  });
 
-    expect(shelfPrefill(ethics, regular())).toEqual({
-      subjectId: 'religion',
-      courseId: 'ethics',
-    });
-    expect(shelfPrefill(math, regular())).toEqual({ subjectId: 'math' });
+  it('starts a note for the whole subject without a course', () => {
+    const math = buildShelves([], regular()).find(({ key }) => key === 'math')!;
+    expect(shelfPrefill(openShelf(math))).toEqual({ subjectId: 'math' });
   });
 });

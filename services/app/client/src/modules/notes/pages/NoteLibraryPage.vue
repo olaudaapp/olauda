@@ -21,14 +21,14 @@ const SKELETON_SHELVES = 6;
 const { t } = useI18n();
 const groupId = useGroupPageId();
 const library = useNoteLibrary(groupId);
-const { exam: studyExam, shelf: studyShelf } = useExamToStudyFor(groupId);
+const { exam: studyExam, shelfKey: studyShelfKey } = useExamToStudyFor(groupId);
 const { canCreate } = useNotePermissions(groupId);
 const noteFormModal = useNoteFormModal();
 
 const { shelves, loading, loadError, personalized, hiddenByCourses } = library;
 
 const shelvesByRecency = computed(() =>
-  promoteShelf(sortShelvesByRecency(shelves.value), studyShelf.value?.key),
+  promoteShelf(sortShelvesByRecency(shelves.value), studyShelfKey.value),
 );
 const ownShelves = computed(() =>
   shelvesByRecency.value.filter(({ isOwn }) => isOwn),
@@ -129,9 +129,7 @@ onActivated(() => {
               :key="shelf.key"
               :shelf="shelf"
               :group-id="groupId"
-              :study-exam="
-                shelf.key === studyShelf?.key ? studyExam : undefined
-              "
+              :study-exam="shelf.key === studyShelfKey ? studyExam : undefined"
             />
           </div>
         </section>
@@ -152,9 +150,7 @@ onActivated(() => {
               :key="shelf.key"
               :shelf="shelf"
               :group-id="groupId"
-              :study-exam="
-                shelf.key === studyShelf?.key ? studyExam : undefined
-              "
+              :study-exam="shelf.key === studyShelfKey ? studyExam : undefined"
             />
           </div>
         </section>

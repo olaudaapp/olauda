@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { StudyExam } from '@/modules/notes/utils/examToStudyFor';
-import type { NoteShelf } from '@/modules/notes/utils/shelves';
+import { openShelf, type NoteShelf } from '@/modules/notes/utils/shelves';
 import { noteShelfRoute } from '@/modules/notes/utils/routes';
 import { useNoteDay } from '@/modules/notes/composables/useNoteDay';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
@@ -15,20 +15,17 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-const { shelfTitle, shelfSubtitle } = useShelfLabels();
+const { shelfTitle, shelfLevel, shelfCourseName } = useShelfLabels();
 const { formatNoteDay } = useNoteDay();
 
-const latest = computed(() => props.shelf.notes[0]);
-
-/* A level is short enough to follow the subject; a course name gets a line. */
-const subtitle = computed(() => shelfSubtitle(props.shelf));
-const level = computed(() => (props.shelf.courseType ? subtitle.value : null));
-const course = computed(() => (props.shelf.courseType ? null : subtitle.value));
+/** What the card opens, so it counts the notes the member finds there. */
+const view = computed(() => openShelf(props.shelf));
+const latest = computed(() => view.value.notes[0]);
 </script>
 
 <template>
   <RouterLink
-    :to="noteShelfRoute(groupId, shelf.key)"
+    :to="noteShelfRoute(groupId, view)"
     class="relative flex flex-col justify-between rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost transition-hover duration-(--duration-hover) ease-(--ease-hover) hover-overlay press:scale-98"
     :class="studyExam ? 'col-span-full gap-2' : ''"
   >
@@ -37,12 +34,12 @@ const course = computed(() => (props.shelf.courseType ? null : subtitle.value));
         <span class="min-w-0 truncate font-semibold">
           {{ shelfTitle(shelf) }}
         </span>
-        <span v-if="level" class="shrink-0 text-on-ghost-muted">
-          {{ level }}
+        <span v-if="shelf.level" class="shrink-0 text-on-ghost-muted">
+          {{ shelfLevel(shelf) }}
         </span>
       </div>
-      <div v-if="course" class="truncate text-base text-on-ghost-muted">
-        {{ course }}
+      <div v-if="view.course" class="truncate text-base text-on-ghost-muted">
+        {{ shelfCourseName(view.course) }}
       </div>
       <div
         v-if="studyExam"
@@ -60,7 +57,7 @@ const course = computed(() => (props.shelf.courseType ? null : subtitle.value));
       class="flex items-baseline justify-between gap-2 text-sm text-on-ghost-muted"
     >
       <span class="shrink-0 tabular-nums">
-        {{ t('notes.count', shelf.notes.length) }}
+        {{ t('notes.count', view.notes.length) }}
       </span>
       <span v-if="latest" class="min-w-0 truncate">
         {{ formatNoteDay(latest, 'short') }}

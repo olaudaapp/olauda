@@ -35,6 +35,9 @@
     "label": "Temas",
     "all": "Todos"
   },
+  "courses": {
+    "all": "Todos los cursos"
+  },
   "lesson": {
     "none": "Sin clase",
     "from": "Clase del {day}"
@@ -73,6 +76,7 @@
     "create": "Nuevo apunte",
     "show_all": "Mostrar todos los apuntes",
     "show_all_count": "Mostrar todos ({count})",
+    "show_all_courses": "Mostrar todos los cursos",
     "show_course_notes": "Todos los apuntes de {course}",
     "report_note": "Reportar apunte"
   },

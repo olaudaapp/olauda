@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT n.id, n.title, n.topic, n.subject_id, n.course_id,\n                      COALESCE(s.name, n.custom_subject) AS \"subject_name!\",\n                      c.name AS \"course_name?\", c.course_type AS \"course_type?: CourseType\",\n                      left(n.content, $3) AS \"excerpt!\",\n                      (SELECT count(*) FROM note_attachments na WHERE na.note_id = n.id) AS \"attachment_count!\",\n                      n.lesson_id, n.lesson_date, n.created_by AS \"created_by?: Uuid\",\n                      n.created_at, n.updated_at,\n                      (\n                          n.subject_id IS NULL\n                          OR s.category = 'core'\n                          OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = n.subject_id)\n                          OR EXISTS (\n                              SELECT 1 FROM user_courses uc\n                              JOIN courses taken ON taken.id = uc.course_id\n                              WHERE uc.user_id = $2\n                                AND uc.subject_id = n.subject_id\n                                AND (\n                                    n.course_id IS NULL\n                                    OR uc.course_id = n.course_id\n                                    OR (g.group_type = 'abitur' AND taken.course_type = c.course_type)\n                                )\n                          )\n                      ) AS \"takes_course!\"\n               FROM notes n\n               JOIN groups g ON g.id = n.tenant_id\n               LEFT JOIN subjects s ON s.id = n.subject_id\n               LEFT JOIN courses c ON c.id = n.course_id\n               WHERE n.tenant_id = $1\n               ORDER BY COALESCE(n.lesson_date, (n.created_at AT TIME ZONE g.time_zone)::date) DESC,\n                        n.created_at DESC",
+  "query": "SELECT n.id, n.title, n.topic, n.subject_id, n.course_id,\n                      COALESCE(s.name, n.custom_subject) AS \"subject_name!\",\n                      c.name AS \"course_name?\", c.course_type AS \"course_type?: CourseType\",\n                      left(n.content, $3) AS \"excerpt!\",\n                      (SELECT count(*) FROM note_attachments na WHERE na.note_id = n.id) AS \"attachment_count!\",\n                      n.lesson_id, n.lesson_date, n.created_by AS \"created_by?: Uuid\",\n                      n.created_at, n.updated_at,\n                      (\n                          n.subject_id IS NULL\n                          OR s.category = 'core'\n                          OR NOT EXISTS (SELECT 1 FROM courses sc WHERE sc.subject_id = n.subject_id)\n                          OR EXISTS (\n                              SELECT 1 FROM user_courses uc\n                              WHERE uc.user_id = $2\n                                AND uc.subject_id = n.subject_id\n                                AND (n.course_id IS NULL OR uc.course_id = n.course_id)\n                          )\n                      ) AS \"takes_course!\",\n                      (\n                          g.group_type = 'abitur'\n                          AND EXISTS (\n                              SELECT 1 FROM user_courses uc\n                              JOIN courses taken ON taken.id = uc.course_id\n                              WHERE uc.user_id = $2\n                                AND uc.subject_id = n.subject_id\n                                AND taken.course_type = c.course_type\n                          )\n                      ) AS \"takes_level!\"\n               FROM notes n\n               JOIN groups g ON g.id = n.tenant_id\n               LEFT JOIN subjects s ON s.id = n.subject_id\n               LEFT JOIN courses c ON c.id = n.course_id\n               WHERE n.tenant_id = $1\n               ORDER BY COALESCE(n.lesson_date, (n.created_at AT TIME ZONE g.time_zone)::date) DESC,\n                        n.created_at DESC",
   "describe": {
     "columns": [
       {
@@ -158,6 +158,12 @@
         "name": "takes_course!",
         "type_info": "Bool",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "takes_level!",
+        "type_info": "Bool",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -183,8 +189,9 @@
       true,
       false,
       false,
+      null,
       null
     ]
   },
-  "hash": "e09340af6490241915c7f10a0f5371c7b262491f6f2e0ec9a6e82bed6ff58624"
+  "hash": "2766941827231c4be69310653a2901b19a6124faeb6f5644aaa7b4796270110c"
 }
