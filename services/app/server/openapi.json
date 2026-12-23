@@ -9637,7 +9637,7 @@
       },
       "HolidayGroupDto": {
         "type": "object",
-        "description": "Places sharing school holidays across subdivisions, such as a Dutch region.",
+        "description": "Schools sharing holidays: a region's across subdivisions, such as a Dutch\none, or those of one type within a subdivision.",
         "required": [
           "code",
           "name"
@@ -9688,6 +9688,7 @@
         "required": [
           "code",
           "name",
+          "groups",
           "children"
         ],
         "properties": {
@@ -9707,6 +9708,13 @@
                 "type": "null"
               }
             ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The codes of the country's groups that have schools here."
           },
           "children": {
             "type": "array",

@@ -65,6 +65,8 @@ pub struct HolidaySubdivisionDto {
     pub name: LocalizedNameDto,
     /// What kind of place it is, such as a canton or a town.
     pub category: Option<LocalizedNameDto>,
+    /// The codes of the country's groups that have schools here.
+    pub groups: Vec<String>,
     #[schema(no_recursion)]
     pub children: Vec<HolidaySubdivisionDto>,
 }
@@ -75,12 +77,14 @@ impl From<&Subdivision> for HolidaySubdivisionDto {
             code: subdivision.code.clone(),
             name: (&subdivision.name).into(),
             category: subdivision.category.as_ref().map(Into::into),
+            groups: subdivision.groups.clone(),
             children: subdivision.children.iter().map(Into::into).collect(),
         }
     }
 }
 
-/// Places sharing school holidays across subdivisions, such as a Dutch region.
+/// Schools sharing holidays: a region's across subdivisions, such as a Dutch
+/// one, or those of one type within a subdivision.
 #[derive(Debug, Serialize, ToSchema)]
 pub struct HolidayGroupDto {
     pub code: String,

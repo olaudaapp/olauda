@@ -3458,7 +3458,10 @@ export interface components {
             endDate: string;
             name: components["schemas"]["LocalizedNameDto"];
         };
-        /** @description Places sharing school holidays across subdivisions, such as a Dutch region. */
+        /**
+         * @description Schools sharing holidays: a region's across subdivisions, such as a Dutch
+         *     one, or those of one type within a subdivision.
+         */
         HolidayGroupDto: {
             code: string;
             name: components["schemas"]["LocalizedNameDto"];
@@ -3479,6 +3482,8 @@ export interface components {
             code: string;
             name: components["schemas"]["LocalizedNameDto"];
             category?: components["schemas"]["LocalizedNameDto"] | null;
+            /** @description The codes of the country's groups that have schools here. */
+            groups: string[];
             children: components["schemas"]["HolidaySubdivisionDto"][];
         };
         HomePreferencesDto: {

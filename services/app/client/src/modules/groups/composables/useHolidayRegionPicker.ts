@@ -10,7 +10,10 @@ import {
   holidayAreasQuery,
   holidayCountriesQuery,
 } from '@/modules/groups/utils/holidayRegionQueries';
-import { subdivisionLevels } from '@/modules/groups/utils/holidayRegions';
+import {
+  selectableGroups,
+  subdivisionLevels,
+} from '@/modules/groups/utils/holidayRegions';
 
 /** A select's value for "not specified", which no code ever is. */
 const UNSPECIFIED = '';
@@ -22,7 +25,8 @@ interface Option {
 
 /**
  * Picks where a group's school is: a country, then as many levels of its
- * subdivisions as it has and the region it shares school holidays with.
+ * subdivisions as it has and the region or school type it shares school
+ * holidays with.
  */
 export function useHolidayRegionPicker(region: Ref<HolidayRegion | null>) {
   const { t, locale } = useI18n();
@@ -60,9 +64,20 @@ export function useHolidayRegionPicker(region: Ref<HolidayRegion | null>) {
     sortedOptions(countries.data.value ?? []),
   );
 
+  const groupsOf = (subdivision: string | null) =>
+    areas.data.value ? selectableGroups(areas.data.value, subdivision) : [];
+
   const groupOptions = computed(() => {
-    const groups = areas.data.value?.groups ?? [];
+    const groups = groupsOf(region.value?.subdivision ?? null);
     return groups.length > 0 ? sortedOptions(groups) : [];
+  });
+
+  /** A group saved for another subdivision counts as none. */
+  const pickedGroup = computed(() => {
+    const group = region.value?.group ?? UNSPECIFIED;
+    return groupOptions.value.some(({ value }) => value === group)
+      ? group
+      : UNSPECIFIED;
   });
 
   // English labels are names, so OpenHolidays' "federal state" gets capitals.
@@ -112,7 +127,13 @@ export function useHolidayRegionPicker(region: Ref<HolidayRegion | null>) {
       code === UNSPECIFIED
         ? (levels.value[depth - 1]?.picked?.code ?? null)
         : code;
-    region.value = { ...region.value, subdivision };
+    const { group } = region.value;
+    const keepsGroup = groupsOf(subdivision).some(({ code }) => code === group);
+    region.value = {
+      ...region.value,
+      subdivision,
+      group: keepsGroup ? group : null,
+    };
   }
 
   return {
@@ -122,6 +143,7 @@ export function useHolidayRegionPicker(region: Ref<HolidayRegion | null>) {
       () => country.value !== null && areas.isPending.value,
     ),
     groupOptions,
+    pickedGroup,
     subdivisionSelects,
     pickCountry,
     pickGroup,

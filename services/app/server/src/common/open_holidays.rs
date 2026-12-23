@@ -38,11 +38,14 @@ pub struct Subdivision {
     pub name: LocalizedName,
     /// What kind of place it is, such as a canton or a town.
     pub category: Option<LocalizedName>,
+    /// The codes of the groups whose holidays can apply here.
+    pub groups: Vec<String>,
     pub children: Vec<Subdivision>,
 }
 
-/// Places that share school holidays across subdivisions, such as a Dutch
-/// region or a Belgian language community.
+/// Schools that share holidays: those of a region across subdivisions, such
+/// as a Dutch region or a Belgian language community, or those of one type
+/// within a subdivision, such as the vocational schools of a canton.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HolidayGroup {
     pub code: String,
@@ -92,28 +95,60 @@ impl HolidayRegion {
 }
 
 impl Areas {
-    /// The region, if the country has its subdivision and group.
+    /// The region, if the country has its subdivision and group. A group from
+    /// elsewhere in the country is left out: older apps offer every group for
+    /// every subdivision.
     pub fn region(
         &self,
         country: &str,
         subdivision: Option<&str>,
         group: Option<&str>,
     ) -> Option<HolidayRegion> {
-        let knows_subdivision =
-            subdivision.is_none_or(|code| contains_subdivision(&self.subdivisions, code));
-        let knows_group = group.is_none_or(|code| self.groups.iter().any(|g| g.code == code));
-        (knows_subdivision && knows_group).then(|| HolidayRegion {
+        let place = match subdivision {
+            Some(code) => Some(find_subdivision(&self.subdivisions, code)?),
+            None => None,
+        };
+        if group.is_some_and(|code| self.groups.iter().all(|g| g.code != code)) {
+            return None;
+        }
+        let group = group.filter(|&code| place.is_none_or(|place| place.has_group(code)));
+        Some(HolidayRegion {
             country: country.to_owned(),
             subdivision: subdivision.map(str::to_owned),
             group: group.map(str::to_owned),
         })
     }
+
+    /// The groups whose holidays reach the region: the one picked, or every
+    /// group of its subdivision while none is picked or the picked one is
+    /// from elsewhere.
+    pub fn groups_of<'a>(&'a self, region: &'a HolidayRegion) -> Vec<&'a str> {
+        let place = region
+            .subdivision()
+            .and_then(|code| find_subdivision(&self.subdivisions, code));
+        match (region.group(), place) {
+            (Some(group), None) => vec![group],
+            (Some(group), Some(place)) if place.has_group(group) => vec![group],
+            (_, Some(place)) => place.groups.iter().map(String::as_str).collect(),
+            (None, None) => Vec::new(),
+        }
+    }
 }
 
-fn contains_subdivision(subdivisions: &[Subdivision], code: &str) -> bool {
-    subdivisions
-        .iter()
-        .any(|s| s.code == code || contains_subdivision(&s.children, code))
+impl Subdivision {
+    fn has_group(&self, code: &str) -> bool {
+        self.groups.iter().any(|group| group == code)
+    }
+}
+
+fn find_subdivision<'a>(subdivisions: &'a [Subdivision], code: &str) -> Option<&'a Subdivision> {
+    subdivisions.iter().find_map(|subdivision| {
+        if subdivision.code == code {
+            Some(subdivision)
+        } else {
+            find_subdivision(&subdivision.children, code)
+        }
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, utoipa::ToSchema)]
@@ -140,22 +175,29 @@ pub struct Holiday {
 }
 
 impl Holiday {
-    /// Whether the holiday reaches the region. One for a subdivision applies
-    /// to the places inside it too; one for places inside the region applies
-    /// to all of it, unless it is a single town's.
-    pub fn applies_to(&self, region: &HolidayRegion) -> bool {
+    /// Whether the holiday reaches the region with these groups, see
+    /// `Areas::groups_of`. One for a subdivision applies to the places inside
+    /// it too; one for places inside the region applies to all of it, unless
+    /// it is a single town's. One for groups applies only to them.
+    pub fn applies_to(&self, region: &HolidayRegion, groups: &[&str]) -> bool {
         if self.nationwide || (self.subdivisions.is_empty() && self.groups.is_empty()) {
             return true;
         }
-        let in_group = region
-            .group()
-            .is_some_and(|group| self.groups.iter().any(|g| g == group));
         let in_subdivision = region.subdivision().is_some_and(|own| {
             self.subdivisions
                 .iter()
                 .any(|code| is_within(own, code) || (!self.local && is_within(code, own)))
         });
-        in_group || in_subdivision
+        if self.groups.is_empty() {
+            return in_subdivision;
+        }
+        // OpenHolidays lists the places of only one of the groups that share a
+        // holiday, so then the places say nothing about the others.
+        let places_narrow_it = self.groups.len() == 1
+            && !self.subdivisions.is_empty()
+            && region.subdivision().is_some();
+        self.groups.iter().any(|g| groups.contains(&g.as_str()))
+            && (in_subdivision || !places_narrow_it)
     }
 }
 
@@ -210,7 +252,16 @@ struct ApiSubdivision {
 }
 
 impl ApiSubdivision {
-    fn into_subdivision(self) -> Option<Subdivision> {
+    /// A place no group names has the groups of the place around it.
+    fn into_subdivision(self, all: &[ApiGroup], around: &[String]) -> Option<Subdivision> {
+        let mut groups: Vec<String> = all
+            .iter()
+            .filter(|group| group.reaches(&self.code))
+            .map(|group| group.code.clone())
+            .collect();
+        if groups.is_empty() {
+            groups = around.to_vec();
+        }
         Some(Subdivision {
             name: localized(&self.name)?,
             category: localized(&self.category),
@@ -218,8 +269,9 @@ impl ApiSubdivision {
             children: self
                 .children
                 .into_iter()
-                .filter_map(Self::into_subdivision)
+                .filter_map(|child| child.into_subdivision(all, &groups))
                 .collect(),
+            groups,
         })
     }
 }
@@ -228,6 +280,38 @@ impl ApiSubdivision {
 struct ApiGroup {
     code: String,
     name: Vec<ApiText>,
+    #[serde(default)]
+    subdivisions: Vec<ApiCode>,
+}
+
+impl ApiGroup {
+    /// Whether the group has schools in the place. One that lists no places
+    /// is the whole country's.
+    fn reaches(&self, place: &str) -> bool {
+        self.subdivisions.is_empty()
+            || self
+                .subdivisions
+                .iter()
+                .any(|listed| is_within(&listed.code, place))
+    }
+}
+
+fn areas_from(subdivisions: Vec<ApiSubdivision>, groups: Vec<ApiGroup>) -> Areas {
+    Areas {
+        subdivisions: subdivisions
+            .into_iter()
+            .filter_map(|s| s.into_subdivision(&groups, &[]))
+            .collect(),
+        groups: groups
+            .into_iter()
+            .filter_map(|g| {
+                Some(HolidayGroup {
+                    name: localized(&g.name)?,
+                    code: g.code,
+                })
+            })
+            .collect(),
+    }
 }
 
 #[derive(Deserialize)]
@@ -373,21 +457,7 @@ impl Ask for AreasAsk {
             client.get::<Vec<ApiSubdivision>>("Subdivisions", &query),
             client.get::<Vec<ApiGroup>>("Groups", &query),
         )?;
-        Ok(Areas {
-            subdivisions: subdivisions
-                .into_iter()
-                .filter_map(ApiSubdivision::into_subdivision)
-                .collect(),
-            groups: groups
-                .into_iter()
-                .filter_map(|g| {
-                    Some(HolidayGroup {
-                        name: localized(&g.name)?,
-                        code: g.code,
-                    })
-                })
-                .collect(),
-        })
+        Ok(areas_from(subdivisions, groups))
     }
 }
 
@@ -578,28 +648,125 @@ mod tests {
     #[test]
     fn a_subdivisions_holiday_reaches_the_places_inside_it() {
         let bavaria = holiday(&["DE-BY"], &[], false);
-        assert!(bavaria.applies_to(&region(Some("DE-BY"), None)));
-        assert!(bavaria.applies_to(&region(Some("DE-BY-AU"), None)));
-        assert!(!bavaria.applies_to(&region(Some("DE-BE"), None)));
-        assert!(!bavaria.applies_to(&region(Some("DE-BYX"), None)));
-        assert!(!bavaria.applies_to(&region(None, None)));
+        assert!(bavaria.applies_to(&region(Some("DE-BY"), None), &[]));
+        assert!(bavaria.applies_to(&region(Some("DE-BY-AU"), None), &[]));
+        assert!(!bavaria.applies_to(&region(Some("DE-BE"), None), &[]));
+        assert!(!bavaria.applies_to(&region(Some("DE-BYX"), None), &[]));
+        assert!(!bavaria.applies_to(&region(None, None), &[]));
     }
 
     #[test]
     fn a_holiday_inside_the_region_reaches_it_unless_one_towns() {
-        let towns = holiday(&["NL-UT-UT", "NL-GR-PE"], &["NL-MI"], false);
-        assert!(towns.applies_to(&region(Some("NL-UT"), None)));
-        assert!(towns.applies_to(&region(None, Some("NL-MI"))));
-        assert!(!towns.applies_to(&region(Some("NL-ZH"), Some("NL-NO"))));
+        let district = holiday(&["CH-AG-ZZ"], &[], false);
+        assert!(district.applies_to(&region(Some("CH-AG"), None), &[]));
+        assert!(!district.applies_to(&region(Some("CH-ZH"), None), &[]));
 
         let augsburg = holiday(&["DE-BY-AU"], &[], true);
-        assert!(!augsburg.applies_to(&region(Some("DE-BY"), None)));
-        assert!(augsburg.applies_to(&region(Some("DE-BY-AU"), None)));
+        assert!(!augsburg.applies_to(&region(Some("DE-BY"), None), &[]));
+        assert!(augsburg.applies_to(&region(Some("DE-BY-AU"), None), &[]));
+    }
+
+    /// How OpenHolidays lists Germany's school types and the Dutch regions.
+    fn areas_with_groups() -> Areas {
+        areas_from(
+            serde_json::from_str(
+                r#"[
+                    {"code":"DE-BE","name":[{"language":"DE","text":"Berlin"}]},
+                    {"code":"DE-MV","name":[{"language":"DE","text":"Mecklenburg-Vorpommern"}]},
+                    {"code":"NL-LI","name":[{"language":"NL","text":"Limburg"}]},
+                    {"code":"NL-UT","name":[{"language":"NL","text":"Utrecht"}],"children":[
+                        {"code":"NL-UT-UT","name":[{"language":"NL","text":"Utrecht"}]},
+                        {"code":"NL-UT-EE","name":[{"language":"NL","text":"Eemnes"}]},
+                        {"code":"NL-UT-XX","name":[{"language":"NL","text":"Unlisted"}]}
+                    ]}
+                ]"#,
+            )
+            .unwrap(),
+            serde_json::from_str(
+                r#"[
+                    {"code":"DE-MV-ABS","name":[{"language":"DE","text":"Allgemeinbildende Schulen"}],
+                     "subdivisions":[{"code":"DE-MV"}]},
+                    {"code":"DE-MV-BBS","name":[{"language":"DE","text":"Berufliche Schulen"}],
+                     "subdivisions":[{"code":"DE-MV"}]},
+                    {"code":"NL-MI","name":[{"language":"NL","text":"Midden"}],
+                     "subdivisions":[{"code":"NL-UT"},{"code":"NL-UT-UT"}]},
+                    {"code":"NL-NO","name":[{"language":"NL","text":"Noord"}],
+                     "subdivisions":[{"code":"NL-UT"},{"code":"NL-UT-EE"}]},
+                    {"code":"NL-ZU","name":[{"language":"NL","text":"Zuid"}],
+                     "subdivisions":[{"code":"NL-LI"}]}
+                ]"#,
+            )
+            .unwrap(),
+        )
+    }
+
+    fn reaches(holiday: &Holiday, subdivision: Option<&str>, group: Option<&str>) -> bool {
+        let region = region(subdivision, group);
+        holiday.applies_to(&region, &areas_with_groups().groups_of(&region))
+    }
+
+    #[test]
+    fn a_school_types_holiday_stays_in_its_own_subdivision() {
+        let general = holiday(&["DE-MV"], &["DE-MV-ABS"], false);
+        let vocational = holiday(&["DE-MV"], &["DE-MV-BBS"], false);
+        let berlin = holiday(&["DE-BE"], &[], false);
+
+        assert!(!reaches(&general, Some("DE-BE"), Some("DE-MV-ABS")));
+        assert!(reaches(&berlin, Some("DE-BE"), Some("DE-MV-ABS")));
+
+        assert!(reaches(&general, Some("DE-MV"), Some("DE-MV-ABS")));
+        assert!(!reaches(&vocational, Some("DE-MV"), Some("DE-MV-ABS")));
+        assert!(reaches(&vocational, Some("DE-MV"), None));
+    }
+
+    #[test]
+    fn a_place_has_only_its_own_groups_holidays() {
+        let central = holiday(&["NL-UT", "NL-UT-UT"], &["NL-MI"], false);
+        let north = holiday(&["NL-UT", "NL-UT-EE"], &["NL-NO"], false);
+
+        assert!(reaches(&central, Some("NL-UT-UT"), None));
+        assert!(!reaches(&north, Some("NL-UT-UT"), None));
+        assert!(reaches(&north, Some("NL-UT"), None));
+        assert!(!reaches(&north, Some("NL-UT"), Some("NL-MI")));
+        assert!(reaches(&central, None, Some("NL-MI")));
+        assert!(reaches(&north, Some("NL-UT-XX"), None));
+    }
+
+    #[test]
+    fn a_holiday_groups_share_reaches_each_of_them() {
+        let christmas = holiday(&["NL-UT", "NL-UT-EE"], &["NL-NO", "NL-ZU"], false);
+        assert!(reaches(&christmas, Some("NL-LI"), None));
+        assert!(reaches(&christmas, Some("NL-LI"), Some("NL-ZU")));
+        assert!(!reaches(&christmas, Some("NL-UT-UT"), None));
+    }
+
+    #[test]
+    fn a_districts_holiday_stays_there_within_its_group() {
+        let moesa = holiday(&["CH-GR-MS"], &["CH-GR-VS"], false);
+        let groups = ["CH-GR-VS"];
+        assert!(moesa.applies_to(&region(Some("CH-GR-MS"), Some("CH-GR-VS")), &groups));
+        assert!(!moesa.applies_to(&region(Some("CH-GR-ML"), Some("CH-GR-VS")), &groups));
+    }
+
+    #[test]
+    fn a_region_leaves_out_a_group_from_elsewhere() {
+        let areas = areas_with_groups();
+        let group_of = |subdivision, group| {
+            areas
+                .region("DE", subdivision, Some(group))
+                .map(|region| region.group().map(str::to_owned))
+        };
+        assert_eq!(group_of(Some("DE-BE"), "DE-MV-ABS"), Some(None));
+        assert_eq!(
+            group_of(Some("DE-MV"), "DE-MV-ABS"),
+            Some(Some("DE-MV-ABS".to_owned()))
+        );
+        assert_eq!(group_of(None, "NL-MI"), Some(Some("NL-MI".to_owned())));
     }
 
     #[test]
     fn a_holiday_listing_no_place_reaches_the_whole_country() {
-        assert!(holiday(&[], &[], false).applies_to(&region(None, None)));
+        assert!(holiday(&[], &[], false).applies_to(&region(None, None), &[]));
     }
 
     #[test]
@@ -609,10 +776,12 @@ mod tests {
                 code: "CH-AG".to_owned(),
                 name: name("Aargau"),
                 category: Some(name("Kanton")),
+                groups: Vec::new(),
                 children: vec![Subdivision {
                     code: "CH-AG-ZZ".to_owned(),
                     name: name("Zurzach"),
                     category: None,
+                    groups: Vec::new(),
                     children: Vec::new(),
                 }],
             }],

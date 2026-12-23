@@ -1,5 +1,7 @@
 import type {
+  HolidayAreasDto,
   HolidayCountryDto,
+  HolidayGroupDto,
   HolidaySubdivisionDto,
   LocalizedNameDto,
 } from '@/api/schema';
@@ -43,6 +45,23 @@ export function subdivisionLevels(
     }
   });
   return levels;
+}
+
+/**
+ * The groups to choose from: those of the picked subdivision. Without one,
+ * only those that say where a school is by themselves, such as a Dutch
+ * region; a school type of a single state needs that state picked first.
+ */
+export function selectableGroups(
+  { subdivisions, groups }: HolidayAreasDto,
+  picked: string | null,
+): HolidayGroupDto[] {
+  const place = picked ? subdivisionPath(subdivisions, picked).at(-1) : null;
+  if (place) return groups.filter(({ code }) => place.groups.includes(code));
+  return groups.filter(
+    ({ code }) =>
+      subdivisions.filter((top) => top.groups.includes(code)).length !== 1,
+  );
 }
 
 export const isSameHolidayRegion = (

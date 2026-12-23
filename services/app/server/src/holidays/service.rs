@@ -143,14 +143,15 @@ impl HolidayService {
             return Ok(Vec::new());
         };
 
-        let holidays = self
-            .open_holidays
-            .holidays_of_year(region.country(), year)
-            .await?;
+        let (areas, holidays) = tokio::try_join!(
+            self.open_holidays.areas(region.country()),
+            self.open_holidays.holidays_of_year(region.country(), year),
+        )?;
+        let groups = areas.groups_of(&region);
 
         Ok(holidays
             .iter()
-            .filter(|holiday| holiday.applies_to(&region))
+            .filter(|holiday| holiday.applies_to(&region, &groups))
             .map(|holiday| HolidayDto {
                 kind: holiday.kind,
                 start_date: holiday.start_date,
@@ -263,16 +264,19 @@ mod tests {
                     code: "DE-NW".to_owned(),
                     name: loc_name("Nordrhein-Westfalen", "North Rhine-Westphalia"),
                     category: None,
+                    groups: Vec::new(),
                     children: Vec::new(),
                 },
                 Subdivision {
                     code: "DE-BY".to_owned(),
                     name: loc_name("Bayern", "Bavaria"),
                     category: None,
+                    groups: Vec::new(),
                     children: vec![Subdivision {
                         code: "DE-BY-AU".to_owned(),
                         name: loc_name("Augsburg", "Augsburg"),
                         category: None,
+                        groups: Vec::new(),
                         children: Vec::new(),
                     }],
                 },

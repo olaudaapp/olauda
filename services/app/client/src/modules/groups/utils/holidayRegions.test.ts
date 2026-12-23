@@ -3,6 +3,7 @@ import type { HolidaySubdivisionDto } from '@/api/schema';
 import {
   holidayRegionName,
   isSameHolidayRegion,
+  selectableGroups,
   subdivisionLevels,
   subdivisionPath,
 } from './holidayRegions';
@@ -10,10 +11,12 @@ import {
 const place = (
   code: string,
   children: HolidaySubdivisionDto[] = [],
+  groups: string[] = [],
 ): HolidaySubdivisionDto => ({
   code,
   name: { de: code, en: code, es: code, fr: code, tr: code },
   category: null,
+  groups,
   children,
 });
 
@@ -55,6 +58,41 @@ describe('subdivision levels', () => {
 
   it('are none for a country without subdivisions', () => {
     expect(subdivisionLevels([], null)).toEqual([]);
+  });
+});
+
+describe('selectable groups', () => {
+  const group = (code: string) => ({ code, name: place(code).name });
+  const codes = (
+    subdivisions: HolidaySubdivisionDto[],
+    groups: string[],
+    picked: string | null,
+  ) =>
+    selectableGroups({ subdivisions, groups: groups.map(group) }, picked).map(
+      ({ code }) => code,
+    );
+
+  it('offer a school type only in its own state', () => {
+    const types = ['DE-MV-ABS', 'DE-MV-BBS'];
+    const states = [place('DE-BE'), place('DE-MV', [], types)];
+    expect(codes(states, types, 'DE-BE')).toEqual([]);
+    expect(codes(states, types, 'DE-MV')).toEqual(types);
+    expect(codes(states, types, null)).toEqual([]);
+  });
+
+  it('offer a region across provinces before one is picked', () => {
+    const regions = ['NL-MI', 'NL-NO'];
+    const town = place('NL-UT-UT', [], ['NL-MI']);
+    const provinces = [
+      place('NL-UT', [town], regions),
+      place('NL-GE', [], regions),
+    ];
+    expect(codes(provinces, regions, null)).toEqual(regions);
+    expect(codes(provinces, regions, 'NL-UT-UT')).toEqual(['NL-MI']);
+  });
+
+  it('offer every group of a country without subdivisions', () => {
+    expect(codes([], ['BE-FR', 'BE-NL'], null)).toEqual(['BE-FR', 'BE-NL']);
   });
 });
 

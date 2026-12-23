@@ -20,6 +20,7 @@ const {
   loadingCountries,
   loadingAreas,
   groupOptions,
+  pickedGroup,
   subdivisionSelects,
   pickCountry,
   pickGroup,
@@ -48,7 +49,7 @@ const fields = computed(() => [
         {
           key: 'group',
           label: t('groups.settings.region.fields.group'),
-          value: region.value?.group ?? '',
+          value: pickedGroup.value,
           options: groupOptions.value,
           loading: loadingAreas.value,
           pick: pickGroup,
