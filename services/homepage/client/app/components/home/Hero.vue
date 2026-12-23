@@ -8,7 +8,7 @@ const localePath = useLocalePath();
   <section class="hero inverse relative isolate grid items-center overflow-hidden">
     <div class="backdrop absolute inset-0 -z-10">
       <img
-        src="/images/hero-bin.webp"
+        src="/images/hero-bin-2.webp"
         fetchpriority="high"
         alt=""
         class="absolute inset-0 size-full max-w-none object-cover"
@@ -25,7 +25,7 @@ const localePath = useLocalePath();
         class="absolute inset-0 size-full object-cover"
       >
         <source
-          src="/videos/hero-bin.mp4"
+          src="/videos/hero-bin-2.mp4"
           type="video/mp4"
           media="(prefers-reduced-motion: no-preference)"
         />
