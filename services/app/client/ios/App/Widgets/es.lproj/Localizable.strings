@@ -2,7 +2,7 @@
 "Schedule" = "Horario";
 "Upcoming Tasks" = "Próximas tareas";
 "Days until the next break or the first day back." = "Días hasta las próximas vacaciones o la vuelta a clases.";
-"Your current and upcoming lessons and rooms." = "Tus clases actuales y próximas con sus aulas.";
+"Your lessons and rooms, with quick actions in larger widgets." = "Tus clases y aulas, con acciones rápidas en los widgets más grandes.";
 "Open assignments and exams by date." = "Trabajos y exámenes pendientes por fecha.";
 "No Holiday Dates" = "Sin fechas de vacaciones";
 "No Upcoming Lessons" = "Sin próximas clases";
@@ -24,3 +24,6 @@
 "New Task" = "Nueva tarea";
 "Scan" = "Escanear";
 "New Note" = "Nuevo apunte";
+"Group" = "Grupo";
+"Last Opened" = "Último abierto";
+"Exam tomorrow: Biology" = "Examen mañana: Biología";

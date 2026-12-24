@@ -7,6 +7,7 @@
   "open_count": "Sin trabajos pendientes | {count} trabajo pendiente | {count} trabajos pendientes",
   "open_count_short": "{count} por hacer",
   "exam_count": "Examen | {count} exámenes",
+  "exam_starts_in": "Examen hoy: {subject} | Examen mañana: {subject} | Examen en {count} días: {subject}",
   "categories": {
     "assignment": "Trabajo",
     "exam": "Examen"

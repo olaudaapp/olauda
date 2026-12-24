@@ -62,13 +62,17 @@ final class WidgetViews {
             optional(view, R.id.detail, height >= 100 ? frame.optString("detail") : "");
             return view;
         }
-        if (rows == null || rows.length() == 0) {
+        JSONObject holidays = needsApp ? null : frame.optJSONObject("holidays");
+        if (holidays != null || rows == null || rows.length() == 0) {
+            JSONObject note = needsApp ? null : frame.optJSONObject("note");
             RemoteViews view = panel(R.layout.widget_focus, path);
             view.setTextViewText(R.id.heading, context.getString(kind.title));
             view.setTextViewText(R.id.title, needsApp ? context.getString(R.string.widget_open)
+                : holidays != null ? holidays.optString("title")
                 : frame.optString("heading", context.getString(kind.empty)));
             // A launcher can reapply this layout over the last signed-in view.
-            optional(view, R.id.detail, "");
+            optional(view, R.id.detail, holidays != null ? holidays.optString("detail")
+                : note != null ? note.optString("text") : "");
             optional(view, R.id.time, "");
             view.setTextViewTextSize(R.id.title, TypedValue.COMPLEX_UNIT_SP, 16);
             return view;

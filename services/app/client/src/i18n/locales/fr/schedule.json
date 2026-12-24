@@ -69,6 +69,7 @@
   "holiday_date": "{date}, {holiday}",
   "holiday_starts_in": "Début demain | Début dans {count} jours",
   "school_starts_in": "La rentrée est demain | Rentrée dans {count} jours",
+  "holidays_start_in": "Les vacances commencent demain | Vacances dans {count} jours",
   "day": {
     "empty": "Aucune tâche ni note",
     "no_lessons": "Pas de cours"

@@ -16,6 +16,13 @@ enum AppAction: String {
     case openNotes = "open-notes"
 }
 
+/// Runs a button of the small quick actions widget (WidgetActionIntent).
+@MainActor
+func performWidgetAction(_ action: String, groupId: String?) {
+    guard let action = AppAction(rawValue: action) else { return }
+    AppActionsPlugin.perform(action, groupId: groupId)
+}
+
 /// Hands the web app what the system asks for from outside it: an `action`,
 /// or a page to `open` for a tapped Spotlight result (SpotlightPlugin). One
 /// that arrives before the web app listens, such as the one that launched the
@@ -48,8 +55,11 @@ public class AppActionsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    static func perform(_ action: AppAction) {
-        send("action", ["kind": action.rawValue])
+    /// `groupId` is the group a widget is set to.
+    static func perform(_ action: AppAction, groupId: String? = nil) {
+        var data = ["kind": action.rawValue]
+        data["groupId"] = groupId
+        send("action", data)
     }
 
     /// Runs a quick action of the Home Screen icon; false for one this

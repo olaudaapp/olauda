@@ -7,6 +7,7 @@
   "open_count": "Keine offenen Aufträge | {count} offener Auftrag | {count} offene Aufträge",
   "open_count_short": "{count} offen",
   "exam_count": "Prüfung | {count} Prüfungen",
+  "exam_starts_in": "Heute Prüfung: {subject} | Morgen Prüfung: {subject} | Prüfung in {count} Tagen: {subject}",
   "categories": {
     "assignment": "Auftrag",
     "exam": "Prüfung"

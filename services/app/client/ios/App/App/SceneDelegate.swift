@@ -45,10 +45,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             guard url.scheme == Bundle.main.bundleIdentifier, url.host == "widget",
                   let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { continue }
             let path = components.percentEncodedPath
+            let groupId = components.queryItems?.first { $0.name == "group" }?.value
             switch path {
-            case "/new-task": AppActionsPlugin.perform(.newTask)
-            case "/scan-documents": AppActionsPlugin.perform(.scanDocuments)
-            case "/new-note": AppActionsPlugin.perform(.newNote)
+            case "/new-task": AppActionsPlugin.perform(.newTask, groupId: groupId)
+            case "/scan-documents": AppActionsPlugin.perform(.scanDocuments, groupId: groupId)
+            case "/new-note": AppActionsPlugin.perform(.newNote, groupId: groupId)
             default:
                 guard path.hasPrefix("/groups/") else { continue }
                 AppActionsPlugin.open(path + (components.percentEncodedQuery.map { "?" + $0 } ?? ""))

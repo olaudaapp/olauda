@@ -48,3 +48,9 @@
 "share.unreadable" = "Impossible de lire les fichiers.";
 
 "share.done" = "Terminé";
+
+/* Widget settings: which group a widget shows (WidgetGroups.swift) */
+"Group" = "Groupe";
+
+/* Widget settings: the group open last instead of a certain one */
+"Last Opened" = "Dernier ouvert";

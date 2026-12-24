@@ -10,6 +10,7 @@ import { useSession } from '@/modules/auth/composables/useSession';
 import { subjectsQuery } from '@/modules/courses/utils/courseQueries';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { UserGroup } from '@/modules/groups/types';
+import { isExamOfMember } from '@/modules/home/utils/exams';
 import { personalLessons } from '@/modules/schedule/utils/personalLessons';
 import {
   holidaysQuery,
@@ -39,37 +40,45 @@ import {
 
 type Kind = 'holidays' | 'schedule' | 'tasks';
 
+interface WidgetTarget {
+  kind: Kind;
+  groupId: string;
+}
+
 const widgets = registerPlugin<{
-  configure(options: { scope: string }): Promise<{ kinds: Kind[] }>;
-  update(options: {
-    scope: string;
-    kind: Kind;
-    timeline: string;
-  }): Promise<void>;
+  /**
+   * Whose widgets these are and the groups they may show. Returns the timelines
+   * the installed ones need. Without an account, everything saved is deleted.
+   */
+  configure(options: {
+    account: string;
+    /** The group a widget shows until the user chooses one for it. */
+    currentGroupId: string | null;
+    groups: { id: string; name: string }[];
+  }): Promise<{ widgets: WidgetTarget[] }>;
+  update(
+    options: WidgetTarget & { account: string; timeline: string },
+  ): Promise<void>;
 }>('Widgets');
 
 /** Only installed widgets observe queries. Reuse the app's cache and live updates. */
 export function useWidgets(router: Router) {
-  const account = useUserStore();
+  const user = useUserStore();
   const { isAuthReady, isApiUnreachable, isLoggedIn } = useSession();
   const { contextGroupId, userGroups } = useGroups();
-  const group = computed(() =>
-    userGroups.value.find(
-      (g) =>
-        g.id === contextGroupId.value &&
-        !g.banned &&
-        g.courseSetup !== 'pending',
+  const groups = computed(() =>
+    userGroups.value.filter(
+      (group) => !group.banned && group.courseSetup !== 'pending',
     ),
   );
-  const scope = computed(() => {
+  const account = computed(() => {
     if (!isAuthReady.value || isApiUnreachable.value) return undefined;
-    if (!isLoggedIn.value || !group.value) return '';
-    return account.user ? account.user.id + '/' + group.value.id : undefined;
+    return isLoggedIn.value ? user.user?.id : '';
   });
-  const kinds = ref<Kind[]>([]);
+  const targets = ref<WidgetTarget[]>([]);
   const now = ref(new Date());
   useIntervalFn(() => {
-    if (kinds.value.length) now.value = new Date();
+    if (targets.value.length) now.value = new Date();
   }, 60_000);
   const resume = ref(0);
   useEventListener(document, 'visibilitychange', () => {
@@ -78,90 +87,137 @@ export function useWidgets(router: Router) {
       resume.value++;
     }
   });
+  const currentGroupId = computed(
+    () =>
+      groups.value.find((group) => group.id === contextGroupId.value)?.id ??
+      null,
+  );
   watch(
-    [scope, resume],
-    async ([owner], _, onCleanup) => {
+    [account, groups, currentGroupId, resume],
+    async ([owner, shown, current], _, onCleanup) => {
       if (owner === undefined) return;
       let cancelled = false;
       onCleanup(() => {
         cancelled = true;
       });
       const result = await widgets
-        .configure({ scope: owner })
+        .configure({
+          account: owner,
+          currentGroupId: owner ? current : null,
+          groups: owner ? shown.map(({ id, name }) => ({ id, name })) : [],
+        })
         .catch(() => null);
-      if (!cancelled && result && kinds.value.join() !== result.kinds.join())
-        kinds.value = result.kinds;
+      if (
+        !cancelled &&
+        result &&
+        JSON.stringify(targets.value) !== JSON.stringify(result.widgets)
+      )
+        targets.value = result.widgets;
     },
     { immediate: true },
   );
 
-  const today = computed(
-    () => group.value && schoolDayOf(now.value, group.value.timeZone),
+  /** The groups' own days, as one text so a new minute alone changes nothing. */
+  const days = computed(() =>
+    groups.value.map((group) => schoolDayOf(now.value, group.timeZone)).join(),
   );
   watch(
-    [scope, kinds, group, today, i18n.global.locale],
-    ([owner, installed, current, date, locale], _, onCleanup) => {
-      if (!owner || !installed.length || !current || !date) return;
+    // Android keeps only the current group, so going back to one saves it again.
+    [account, targets, groups, days, i18n.global.locale, currentGroupId],
+    ([owner, wanted, shown, , locale], _, onCleanup) => {
+      if (!owner || !wanted.length) return;
       const observers = effectScope();
       onCleanup(() => observers.stop());
-      const context: WidgetContext = {
-        groupId: current.id,
-        timeZone: current.timeZone,
-        today: date,
-        schoolDays: current.schoolDays,
-        locale,
-        clockLocale: navigator.language,
-        path: (route) => router.resolve(route).fullPath,
-        t: i18n.global.t.bind(i18n.global),
-        te: i18n.global.te.bind(i18n.global),
-      };
-      const publish = (kind: Kind, build: () => WidgetTimeline | undefined) => {
-        watch(
-          () => JSON.stringify(build()),
-          (timeline) => {
-            if (timeline && scope.value === owner) {
+      for (const group of shown) {
+        const kinds = wanted
+          .filter(({ groupId }) => groupId === group.id)
+          .map(({ kind }) => kind);
+        if (!kinds.length) continue;
+        const context: WidgetContext = {
+          groupId: group.id,
+          timeZone: group.timeZone,
+          today: schoolDayOf(now.value, group.timeZone),
+          schoolDays: group.schoolDays,
+          locale,
+          clockLocale: navigator.language,
+          path: (route) => router.resolve(route).fullPath,
+          t: (key, values = {}, plural = 1) =>
+            i18n.global.t(key, values, plural),
+          te: (key) => i18n.global.te(key),
+        };
+        const publish = (
+          kind: Kind,
+          build: () => WidgetTimeline | undefined,
+        ) => {
+          watch(
+            () => JSON.stringify(build()),
+            (timeline) => {
+              if (!timeline || account.value !== owner) return;
               void widgets
-                .update({ scope: owner, kind, timeline })
+                .update({ account: owner, groupId: group.id, kind, timeline })
                 .catch(() => undefined);
-            }
-          },
-          { immediate: true },
-        );
-      };
-      observers.run(() => {
-        if (installed.includes('tasks')) {
-          const list = useQuery(
-            taskListQuery(current.id, {
-              archived: false,
-              hideChecked: false,
-              personalized: current.personalized,
-            }),
-            queryClient,
+            },
+            { immediate: true },
           );
-          const checks = useQuery(taskChecksQuery(), queryClient);
-          publish('tasks', () => {
-            if (!list.data.value || !checks.data.value) return;
-            return taskTimeline(
-              context,
-              list.data.value.items,
-              new Set(checks.data.value.itemIds),
-            );
-          });
-        }
-        if (installed.includes('holidays') || installed.includes('schedule')) {
-          observeSchedule(context, current, installed, publish);
-        }
-      });
+        };
+        observers.run(() => observeGroup(context, group, kinds, publish));
+      }
     },
     { immediate: true },
   );
 }
 
+type Publish = (kind: Kind, build: () => WidgetTimeline | undefined) => void;
+
+function observeGroup(
+  context: WidgetContext,
+  group: UserGroup,
+  kinds: readonly Kind[],
+  publish: Publish,
+) {
+  const showsTasks = kinds.includes('tasks');
+  const showsSchedule = kinds.includes('schedule');
+  const tasks =
+    showsTasks || showsSchedule ? useOpenGroupTasks(group) : undefined;
+  if (tasks && showsTasks) {
+    publish(
+      'tasks',
+      () => tasks.open.value && taskTimeline(context, tasks.open.value),
+    );
+  }
+  if (showsSchedule || kinds.includes('holidays')) {
+    observeSchedule(context, group, kinds, publish, tasks);
+  }
+}
+
+/** The group's tasks the member has not checked off. */
+function useOpenGroupTasks(group: UserGroup) {
+  const list = useQuery(
+    taskListQuery(group.id, {
+      archived: false,
+      hideChecked: false,
+      personalized: group.personalized,
+    }),
+    queryClient,
+  );
+  const checks = useQuery(taskChecksQuery(), queryClient);
+  const open = computed(() => {
+    if (!list.data.value || !checks.data.value) return undefined;
+    const checked = new Set(checks.data.value.itemIds);
+    return list.data.value.items.filter((task) => !checked.has(task.id));
+  });
+  const isLoading = computed(
+    () => list.isLoading.value || checks.isLoading.value,
+  );
+  return { open, isLoading };
+}
+
 function observeSchedule(
   context: WidgetContext,
   group: UserGroup,
-  installed: Kind[],
-  publish: (kind: Kind, build: () => WidgetTimeline | undefined) => void,
+  kinds: readonly Kind[],
+  publish: Publish,
+  tasks: ReturnType<typeof useOpenGroupTasks> | undefined,
 ) {
   const { id } = group;
   const account = useUserStore();
@@ -169,10 +225,8 @@ function observeSchedule(
   const monday = mondayOf(today);
   const next = addDays(monday, DAYS_PER_WEEK);
   const year = today.getFullYear();
-  const years = [year];
-  const crossesNewYear =
-    addDays(next, DAYS_PER_WEEK - 1).getFullYear() !== year;
-  if (installed.includes('holidays') || crossesNewYear) years.push(year + 1);
+  // The next holidays, or school after them, may lie in the next year.
+  const years = [year, year + 1];
   const holidays = useQueries(
     {
       queries: years.map((year) => holidaysQuery(id, year)),
@@ -182,14 +236,14 @@ function observeSchedule(
   const known = computed(() =>
     holidays.value.flatMap((result) => result.data ?? []),
   );
-  if (installed.includes('holidays')) {
+  if (kinds.includes('holidays')) {
     publish('holidays', () =>
       holidays.value.some((result) => !result.data)
         ? undefined
         : holidayTimeline(context, known.value, !!group.holidayRegion),
     );
   }
-  if (!installed.includes('schedule')) return;
+  if (!kinds.includes('schedule')) return;
   const schedule = useQuery(scheduleQuery(id), queryClient);
   const subjects = useQuery(subjectsQuery(id), queryClient);
   const mondays = [isoDate(monday), isoDate(next)];
@@ -205,10 +259,10 @@ function observeSchedule(
     if (
       !schedule.data.value ||
       !subjects.data.value ||
-      holidays.value.some(
-        (result, index) => !result.data && (index === 0 || crossesNewYear),
-      ) ||
-      changes.value.some((result) => !result.data)
+      holidays.value.some((result) => !result.data) ||
+      changes.value.some((result) => !result.data) ||
+      // Lessons show without the tasks if those can't be loaded.
+      tasks?.isLoading.value
     )
       return;
     const hasCourseSelection = group.courseSetup === 'done';
@@ -234,6 +288,7 @@ function observeSchedule(
       scheduleConfigOrDefault(group.scheduleConfig),
       weeks,
       known.value,
+      tasks?.open.value?.filter(isExamOfMember),
     );
   });
 }

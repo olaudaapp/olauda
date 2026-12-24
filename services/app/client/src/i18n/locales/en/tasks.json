@@ -7,6 +7,7 @@
   "open_count": "No open assignments | {count} open assignment | {count} open assignments",
   "open_count_short": "{count} open",
   "exam_count": "Exam | {count} exams",
+  "exam_starts_in": "Exam today: {subject} | Exam tomorrow: {subject} | Exam in {count} days: {subject}",
   "categories": {
     "assignment": "Assignment",
     "exam": "Exam"

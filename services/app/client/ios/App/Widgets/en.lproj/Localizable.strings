@@ -2,7 +2,7 @@
 "Schedule" = "Schedule";
 "Upcoming Tasks" = "Upcoming Tasks";
 "Days until the next break or the first day back." = "Days until the next break or the first day back.";
-"Your current and upcoming lessons and rooms." = "Your current and upcoming lessons and rooms.";
+"Your lessons and rooms, with quick actions in larger widgets." = "Your lessons and rooms, with quick actions in larger widgets.";
 "Open assignments and exams by date." = "Open assignments and exams by date.";
 "No Holiday Dates" = "No Holiday Dates";
 "No Upcoming Lessons" = "No Upcoming Lessons";
@@ -24,3 +24,6 @@
 "New Task" = "New Task";
 "Scan" = "Scan";
 "New Note" = "New Note";
+"Group" = "Group";
+"Last Opened" = "Last Opened";
+"Exam tomorrow: Biology" = "Exam tomorrow: Biology";

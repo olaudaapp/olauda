@@ -7,6 +7,7 @@
   "open_count": "Bekleyen ödev yok | {count} bekleyen ödev | {count} bekleyen ödev",
   "open_count_short": "{count} bekleyen",
   "exam_count": "Sınav | {count} sınav",
+  "exam_starts_in": "Bugün sınav: {subject} | Yarın sınav: {subject} | {count} gün sonra sınav: {subject}",
   "categories": {
     "assignment": "Ödev",
     "exam": "Sınav"

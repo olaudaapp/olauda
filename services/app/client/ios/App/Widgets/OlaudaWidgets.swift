@@ -1,13 +1,15 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 
 @main
 struct OlaudaWidgets: WidgetBundle {
     var body: some Widget {
-        HolidaysWidget()
+        // The first one is what the app's icon turns into on the Home Screen, in the sizes it has.
         ScheduleWidget()
         TasksWidget()
         QuickActionsWidget()
+        HolidaysWidget()
     }
 }
 
@@ -25,7 +27,7 @@ enum SchoolWidgetKind: String {
     var description: LocalizedStringKey {
         switch self {
         case .holidays: return "Days until the next break or the first day back."
-        case .schedule: return "Your current and upcoming lessons and rooms."
+        case .schedule: return "Your lessons and rooms, with quick actions in larger widgets."
         case .tasks: return "Open assignments and exams by date."
         }
     }
@@ -44,22 +46,49 @@ private struct HolidaysWidget: Widget {
     var body: some WidgetConfiguration { SchoolWidgetKind.holidays.configuration }
 }
 
-private struct ScheduleWidget: Widget {
-    var body: some WidgetConfiguration { SchoolWidgetKind.schedule.configuration }
-}
-
 private struct TasksWidget: Widget {
     var body: some WidgetConfiguration { SchoolWidgetKind.tasks.configuration }
 }
 
-private extension SchoolWidgetKind {
-    var configuration: some WidgetConfiguration {
-        StaticConfiguration(kind: rawValue, provider: SchoolProvider(kind: self)) { entry in
-            SchoolWidgetView(entry: entry)
+private struct ScheduleWidget: Widget {
+    private let kind = SchoolWidgetKind.schedule
+
+    var body: some WidgetConfiguration {
+        if #available(iOS 17.0, *) {
+            return AppIntentConfiguration(
+                kind: kind.rawValue, intent: ScheduleWidgetIntent.self, provider: ChosenSchoolProvider(kind: kind)
+            ) { SchoolWidgetView(entry: $0) }
+                .configurationDisplayName(kind.title)
+                .description(kind.description)
+                .supportedFamilies(kind.families)
+        } else {
+            return StaticConfiguration(kind: kind.rawValue, provider: SchoolProvider(kind: kind)) { SchoolWidgetView(entry: $0) }
+                .configurationDisplayName(kind.title)
+                .description(kind.description)
+                .supportedFamilies(kind.families)
         }
-        .configurationDisplayName(title)
-        .description(description)
-        .supportedFamilies(self == .holidays ? [.systemSmall] : [.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+private extension SchoolWidgetKind {
+    var families: [WidgetFamily] {
+        self == .holidays ? [.systemSmall] : [.systemSmall, .systemMedium, .systemLarge]
+    }
+
+    var configuration: some WidgetConfiguration {
+        if #available(iOS 17.0, *) {
+            return AppIntentConfiguration(
+                kind: rawValue, intent: GroupWidgetIntent.self, provider: ChosenSchoolProvider(kind: self)
+            ) { SchoolWidgetView(entry: $0) }
+                .configurationDisplayName(title)
+                .description(description)
+                .supportedFamilies(families)
+        } else {
+            return StaticConfiguration(kind: rawValue, provider: SchoolProvider(kind: self)) { SchoolWidgetView(entry: $0) }
+                .configurationDisplayName(title)
+                .description(description)
+                .supportedFamilies(families)
+        }
     }
 }
 
@@ -67,8 +96,24 @@ struct SchoolRow: Decodable {
     let title: String
     let detail: String
     let label: String
+    /// A lesson's start alone, for where its whole time leaves no room.
+    var start: String? = nil
     let path: String
     var active: Bool? = nil
+}
+
+struct SchoolNote: Decodable {
+    let text: String
+    let path: String
+}
+
+struct SchoolHolidays: Decodable {
+    let title: String
+    let detail: String
+    /// The countdown to the first day back, shown large where there is room.
+    let days: Int
+    let back: String
+    let date: String
 }
 
 struct SchoolFrame: Decodable {
@@ -78,6 +123,10 @@ struct SchoolFrame: Decodable {
     var rows: [SchoolRow]? = nil
     var days: Int? = nil
     var detail: String? = nil
+    /// Holidays under way or about to start, in place of the lessons after them.
+    var holidays: SchoolHolidays? = nil
+    /// What is worth knowing ahead, such as an exam tomorrow.
+    var note: SchoolNote? = nil
     var expired: Bool? = nil
 }
 
@@ -85,6 +134,9 @@ struct SchoolEntry: TimelineEntry {
     let date: Date
     let kind: SchoolWidgetKind
     let frame: SchoolFrame?
+    /// The group chosen for the widget, for its quick actions.
+    let groupId: String?
+    let showsActions: Bool
 }
 
 private struct Schedule: Decodable {
@@ -95,27 +147,74 @@ private struct Schedule: Decodable {
 private struct SchoolProvider: TimelineProvider {
     let kind: SchoolWidgetKind
 
+    private var source: SchoolSource { SchoolSource(kind: kind, groupId: nil, showsActions: kind == .schedule) }
+
     func placeholder(in context: Context) -> SchoolEntry {
-        sample()
+        source.sample()
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SchoolEntry) -> Void) {
-        completion(context.isPreview ? sample() : timeline().entries[0])
+        completion(context.isPreview ? source.sample() : source.timeline().entries[0])
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SchoolEntry>) -> Void) {
-        completion(timeline())
+        completion(source.timeline())
+    }
+}
+
+@available(iOS 17.0, *)
+private protocol SchoolIntent: WidgetConfigurationIntent {
+    var group: WidgetGroup? { get }
+    var showsActions: Bool { get }
+}
+
+@available(iOS 17.0, *)
+extension ScheduleWidgetIntent: SchoolIntent {}
+
+@available(iOS 17.0, *)
+extension GroupWidgetIntent: SchoolIntent {
+    var showsActions: Bool { false }
+}
+
+@available(iOS 17.0, *)
+private struct ChosenSchoolProvider<Intent: SchoolIntent>: AppIntentTimelineProvider {
+    let kind: SchoolWidgetKind
+
+    func placeholder(in context: Context) -> SchoolEntry {
+        SchoolSource(kind: kind, groupId: nil, showsActions: kind == .schedule).sample()
     }
 
-    private func timeline() -> Timeline<SchoolEntry> {
+    func snapshot(for configuration: Intent, in context: Context) async -> SchoolEntry {
+        context.isPreview ? source(configuration).sample() : source(configuration).timeline().entries[0]
+    }
+
+    func timeline(for configuration: Intent, in context: Context) async -> Timeline<SchoolEntry> {
+        source(configuration).timeline()
+    }
+
+    private func source(_ configuration: Intent) -> SchoolSource {
+        SchoolSource(kind: kind, groupId: configuration.group?.chosenId, showsActions: configuration.showsActions)
+    }
+}
+
+/// Reads what the app saved for the widget's group.
+private struct SchoolSource {
+    let kind: SchoolWidgetKind
+    let groupId: String?
+    let showsActions: Bool
+
+    private func entry(_ frame: SchoolFrame?, at date: Date) -> SchoolEntry {
+        SchoolEntry(date: date, kind: kind, frame: frame, groupId: groupId, showsActions: showsActions)
+    }
+
+    func timeline() -> Timeline<SchoolEntry> {
         let now = Date()
-        let empty = SchoolEntry(date: now, kind: kind, frame: nil)
-        guard let group = Bundle.main.object(forInfoDictionaryKey: "ShareGroup") as? String,
-              let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
-              let data = try? Data(contentsOf: container.appendingPathComponent("Library/Caches/Widgets/" + kind.rawValue)),
+        guard let group = groupId ?? WidgetStorage.groups()?.current,
+              let file = WidgetStorage.timelineFile(kind: kind.rawValue, group: group),
+              let data = try? Data(contentsOf: file),
               let schedule = try? JSONDecoder().decode(Schedule.self, from: data),
               let zone = TimeZone(identifier: schedule.timeZone) else {
-            return Timeline(entries: [empty], policy: .never)
+            return Timeline(entries: [entry(nil, at: now)], policy: .never)
         }
 
         let clock = DateFormatter()
@@ -124,17 +223,17 @@ private struct SchoolProvider: TimelineProvider {
         clock.dateFormat = "yyyy-MM-dd'T'HH:mm"
         let current = clock.string(from: now)
         let frame = schedule.entries.last { $0.at <= current }
-        var entries = [SchoolEntry(date: now, kind: kind, frame: frame)]
+        var entries = [entry(frame, at: now)]
         // WidgetKit can render the next day of transitions without waking the app.
         for change in schedule.entries where change.at > current {
             if entries.count == 32 { return Timeline(entries: entries, policy: .atEnd) }
             guard let date = clock.date(from: change.at) else { continue }
-            entries.append(SchoolEntry(date: date, kind: kind, frame: change))
+            entries.append(entry(change, at: date))
         }
         return Timeline(entries: entries, policy: .never)
     }
 
-    private func sample() -> SchoolEntry {
+    func sample() -> SchoolEntry {
         let today = String(localized: "Today")
         let tomorrow = String(localized: "Tomorrow")
         let math = String(localized: "Mathematics")
@@ -149,10 +248,11 @@ private struct SchoolProvider: TimelineProvider {
                 .formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         case .schedule:
             frame.heading = today
+            frame.note = SchoolNote(text: String(localized: "Exam tomorrow: Biology"), path: "")
             frame.rows = [
-                SchoolRow(title: math, detail: "A 104", label: "9:00–9:45", path: "", active: true),
-                SchoolRow(title: biology, detail: "B 208", label: "10:00–10:45", path: ""),
-                SchoolRow(title: english, detail: "A 104", label: "11:00–11:45", path: "")
+                SchoolRow(title: math, detail: "A 104", label: "9:00–9:45", start: "9:00", path: "", active: true),
+                SchoolRow(title: biology, detail: "B 208", label: "10:00–10:45", start: "10:00", path: ""),
+                SchoolRow(title: english, detail: "A 104", label: "11:00–11:45", start: "11:00", path: "")
             ]
         case .tasks:
             frame.rows = [
@@ -160,6 +260,6 @@ private struct SchoolProvider: TimelineProvider {
                 SchoolRow(title: String(localized: "Lab Report"), detail: biology, label: tomorrow, path: "")
             ]
         }
-        return SchoolEntry(date: Date(), kind: kind, frame: frame)
+        return entry(frame, at: Date())
     }
 }

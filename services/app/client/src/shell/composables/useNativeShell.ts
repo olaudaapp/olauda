@@ -34,8 +34,8 @@ export function useNativeShell(): void {
   const { runAction, openPath, receiveFiles } = useNativeActions();
   void import('@/shell/utils/nativeActions').then(
     ({ appActions, isNativeAction, readNativeFiles }) => {
-      void appActions.addListener('action', ({ kind }) => {
-        if (isNativeAction(kind)) void runAction(kind);
+      void appActions.addListener('action', ({ kind, groupId }) => {
+        if (isNativeAction(kind)) void runAction(kind, groupId);
       });
       void appActions.addListener(
         'share',

@@ -18,14 +18,16 @@ export function useGroupAction() {
 
   function targetGroupId(
     permission?: PermissionKey | PermissionKey[],
+    preferredGroupId = contextGroupId.value,
   ): string | null {
-    if (!permission) return contextGroupId.value;
+    if (!permission) return preferredGroupId;
     const grants = (groupId: string | null) =>
       !!findGroup(groupId)?.effectivePermissions.some((key) =>
         Array.isArray(permission)
           ? permission.includes(key)
           : key === permission,
       );
+    if (grants(preferredGroupId)) return preferredGroupId;
     if (grants(contextGroupId.value)) return contextGroupId.value;
     return userGroups.value.find((group) => grants(group.id))?.id ?? null;
   }
@@ -40,8 +42,10 @@ export function useGroupAction() {
   const withGroup = (
     action: (groupId: string) => void,
     permission?: PermissionKey | PermissionKey[],
+    /** Goes ahead of the group on screen, such as the one a widget is set to. */
+    preferredGroupId?: string,
   ) => {
-    const groupId = targetGroupId(permission);
+    const groupId = targetGroupId(permission, preferredGroupId);
     if (groupId) {
       action(groupId);
     } else {

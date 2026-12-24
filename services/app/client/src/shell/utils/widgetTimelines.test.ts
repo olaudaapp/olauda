@@ -15,7 +15,7 @@ const context: WidgetContext = {
   today: '2026-03-27',
   schoolDays: DEFAULT_SCHOOL_DAYS,
   locale: 'en',
-  t: (key) => key,
+  t: (key, values) => (values ? `${key} ${JSON.stringify(values)}` : key),
   te: () => false,
   path: (route) => JSON.stringify(route),
 };
@@ -165,7 +165,7 @@ describe('schedule timeline', () => {
     expect(entries.at(-1)?.expired).toBe(true);
   });
 
-  it('follows the group’s school days, a Saturday included', () => {
+  it('follows the groupâ€™s school days, a Saturday included', () => {
     const { entries } = scheduleTimeline(
       { ...context, schoolDays: [1, 6] },
       [lesson, { ...lesson, id: 'art', day: 6 }],
@@ -195,29 +195,138 @@ describe('schedule timeline', () => {
   });
 });
 
+describe('schedule around holidays', () => {
+  const weeks = [
+    { monday: '2026-03-23', changes: [] },
+    { monday: '2026-03-30', changes: [] },
+  ];
+  const timeline = (
+    today: string,
+    lessons: Lesson[],
+    exams?: Parameters<typeof scheduleTimeline>[5],
+    holidays = [holiday],
+  ) =>
+    scheduleTimeline(
+      { ...context, today },
+      lessons,
+      { ...DEFAULT_SCHEDULE_CONFIG, startTime: '08:00' },
+      weeks,
+      holidays,
+      exams,
+    ).entries;
+  const at = (entries: ReturnType<typeof timeline>, time: string) =>
+    entries.findLast((entry) => entry.at <= time);
+
+  it('names them from the last lesson on instead of showing no lessons', () => {
+    const entries = timeline('2026-03-27', [lesson]);
+    expect(at(entries, '2026-03-27T08:00')).toMatchObject({
+      rows: [{ active: true }],
+      note: { text: 'schedule.holidays_start_in {"count":3}' },
+    });
+    expect(at(entries, '2026-03-27T08:00')?.holidays).toBeUndefined();
+    expect(at(entries, '2026-03-27T12:00')).toMatchObject({
+      holidays: {
+        title: 'Spring Break',
+        detail: 'schedule.school_starts_in {"count":10}',
+        days: 10,
+        back: 'schedule.back_to_school',
+        date: 'Mon, Apr 6',
+      },
+    });
+    expect(at(entries, '2026-04-02T12:00')?.holidays?.detail).toContain(
+      '"count":4',
+    );
+  });
+
+  it('counts down past the weeks it knows, until school starts', () => {
+    const entries = timeline(
+      '2026-03-27',
+      [lesson],
+      [],
+      [{ ...holiday, endDate: '2026-05-01' }],
+    );
+    expect(at(entries, '2026-05-03T12:00')?.holidays?.detail).toContain(
+      '"count":1}',
+    );
+    expect(entries.at(-1)).toMatchObject({
+      at: '2026-05-04T00:00',
+      expired: true,
+    });
+  });
+
+  it('shows the lessons again on the evening before school', () => {
+    const entries = timeline(
+      '2026-03-27',
+      [{ ...lesson, day: 3 }],
+      [],
+      [{ ...holiday, endDate: '2026-03-31' }],
+    );
+    const before = at(entries, '2026-03-30T12:00');
+    expect(before?.holidays?.title).toBe('Spring Break');
+    expect(before?.rows).toBeUndefined();
+    const evening = at(entries, '2026-03-31T18:00');
+    expect(evening?.holidays).toBeUndefined();
+    expect(evening?.heading).toBe('tasks.sections.tomorrow');
+    expect(evening?.rows?.[0]?.start).toBe('8:00 AM');
+  });
+
+  it('puts a close exam ahead of the holidays, and drops it once it is over', () => {
+    const exam = {
+      id: 'exam',
+      subjectName: 'Biology',
+      dueDate: '2026-03-27T07:00:00Z',
+    };
+    const entries = timeline(
+      '2026-03-26',
+      [lesson],
+      [exam, { ...exam, id: 'far', dueDate: '2026-04-20T07:00:00Z' }],
+    );
+    expect(at(entries, '2026-03-26T12:00')?.note).toMatchObject({
+      text: 'tasks.exam_starts_in {"count":1,"subject":"Biology"}',
+      path: expect.stringContaining('"taskId":"exam"'),
+    });
+    expect(at(entries, '2026-03-27T08:00')?.note?.text).toContain('"count":0');
+    expect(at(entries, '2026-03-27T12:00')?.note).toBeUndefined();
+  });
+
+  it('names a single day off and stays quiet about holidays far away', () => {
+    const dayOff = {
+      ...holiday,
+      kind: 'public' as const,
+      startDate: '2026-03-27',
+      endDate: '2026-03-27',
+    };
+    const far = { ...holiday, startDate: '2026-07-01', endDate: '2026-08-01' };
+    const entries = timeline(
+      '2026-03-26',
+      [{ ...lesson, day: 1 }],
+      [],
+      [dayOff, far],
+    );
+    expect(at(entries, '2026-03-26T12:00')?.note).toBeUndefined();
+    expect(at(entries, '2026-03-27T12:00')?.note?.text).toBe('Spring Break');
+    expect(at(entries, '2026-03-27T12:00')?.rows).toHaveLength(1);
+  });
+});
+
 describe('upcoming tasks', () => {
-  it('uses the school day, removes checks and keeps an individual date range until it closes', () => {
+  it('uses the school day and keeps an individual date range until it closes', () => {
     const task = {
       id: 'a',
       title: 'Read',
       subjectName: 'Literature',
       dueDate: '2026-03-26T23:30:00Z',
     };
-    const { entries } = taskTimeline(
-      context,
-      [
-        {
-          ...task,
-          id: 'b',
-          dueDate: '2026-03-28T07:00:00Z',
-          individualDates: { latestDate: '2026-03-29', inLessons: true },
-        },
-        task,
-        { ...task, id: 'c' },
-        { ...task, id: 'old', dueDate: '2026-03-26T13:00:00Z' },
-      ],
-      new Set(['c']),
-    );
+    const { entries } = taskTimeline(context, [
+      {
+        ...task,
+        id: 'b',
+        dueDate: '2026-03-28T07:00:00Z',
+        individualDates: { latestDate: '2026-03-29', inLessons: true },
+      },
+      task,
+      { ...task, id: 'old', dueDate: '2026-03-26T13:00:00Z' },
+    ]);
     expect(entries[0]?.rows).toHaveLength(2);
     expect(entries[0]?.rows?.[0]).toMatchObject({
       title: 'Read',

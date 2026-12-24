@@ -33,7 +33,8 @@ interface AppActionsPlugin {
   scanDocuments(): Promise<{ files: PickedFile[] }>;
   addListener(
     event: 'action',
-    listener: (action: { kind: string }) => void,
+    /** `groupId` is the group the widget is set to, if the user chose one. */
+    listener: (action: { kind: string; groupId?: string }) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
     event: 'share',

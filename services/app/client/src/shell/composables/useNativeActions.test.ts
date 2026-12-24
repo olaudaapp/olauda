@@ -77,6 +77,21 @@ it('opens an editor in a permitted group and keeps unfinished work on a second t
   });
 });
 
+it('goes to the group a widget is set to while it allows the action', async () => {
+  groups.value = [
+    group,
+    { ...group, id: 'club' },
+    { id: 'readonly', effectivePermissions: [] },
+  ];
+  const { runAction } = scope.run(useNativeActions)!;
+  const task = useTaskFormModal();
+  await runAction('new-task', 'club');
+  expect(task.payload?.groupId).toBe('club');
+  task.close();
+  await runAction('new-task', 'readonly');
+  expect(task.payload?.groupId).toBe('class');
+});
+
 it('takes a single PDF from Scan to the group’s file review', async () => {
   expect(isNativeAction('scan-documents')).toBe(true);
   scan.mockResolvedValueOnce({

@@ -15,23 +15,31 @@ public class WidgetsPlugin extends Plugin {
         return context.getSharedPreferences("widgets", Context.MODE_PRIVATE);
     }
 
+    /** Whose data the widgets hold; empty while there is none to show. */
+    private static String scope(PluginCall call, String group) {
+        String account = call.getString("account", "");
+        return account.isEmpty() || group == null ? "" : account + "/" + group;
+    }
+
     @PluginMethod
     public void configure(PluginCall call) {
         Context context = getContext();
-        String scope = call.getString("scope", "");
+        // Every widget shows the group open last.
+        String group = call.getString("currentGroupId");
+        String scope = scope(call, group);
         SchoolWidget.worker.execute(() -> {
             SharedPreferences storage = storage(context);
             boolean changed = !scope.equals(storage.getString("scope", ""));
             if (changed) storage.edit().clear().putString("scope", scope).apply();
-            JSArray kinds = new JSArray();
+            JSArray widgets = new JSArray();
             for (SchoolWidget.Kind kind : SchoolWidget.Kind.values()) {
                 int[] ids = kind.ids(context);
                 if (ids.length == 0) continue;
-                kinds.put(kind.key);
+                if (!scope.isEmpty()) widgets.put(new JSObject().put("kind", kind.key).put("groupId", group));
                 if (changed) kind.refresh(context, ids);
             }
             JSObject result = new JSObject();
-            result.put("kinds", kinds);
+            result.put("widgets", widgets);
             call.resolve(result);
         });
     }
@@ -39,7 +47,7 @@ public class WidgetsPlugin extends Plugin {
     @PluginMethod
     public void update(PluginCall call) {
         Context context = getContext();
-        String scope = call.getString("scope", "");
+        String scope = scope(call, call.getString("groupId"));
         String key = call.getString("kind");
         String timeline = call.getString("timeline");
         SchoolWidget.worker.execute(() -> {

@@ -7,7 +7,11 @@ import { useWidgets } from './useWidgets';
 
 const bridge = vi.hoisted(() => ({
   configure:
-    vi.fn<(options: { scope: string }) => Promise<{ kinds: string[] }>>(),
+    vi.fn<
+      (options: {
+        account: string;
+      }) => Promise<{ widgets: { kind: string; groupId: string }[] }>
+    >(),
   update: vi
     .fn<(options: { timeline: string }) => Promise<void>>()
     .mockResolvedValue(undefined),
@@ -15,7 +19,19 @@ const bridge = vi.hoisted(() => ({
 const signedIn = ref(true);
 const current = ref('class');
 const groups = ref([
-  { id: 'class', timeZone: 'Europe/Berlin', personalized: true },
+  {
+    id: 'class',
+    name: '10b',
+    timeZone: 'Europe/Berlin',
+    personalized: true,
+  },
+  {
+    id: 'club',
+    name: 'Chess',
+    timeZone: 'Europe/Berlin',
+    personalized: false,
+  },
+  { id: 'gone', name: 'Gone', timeZone: 'Europe/Berlin', banned: true },
 ]);
 vi.mock('@capacitor/core', () => ({ registerPlugin: () => bridge }));
 vi.mock('@/i18n', () => ({
@@ -56,9 +72,11 @@ afterEach(() => {
   queryClient.clear();
 });
 
-it('limits the native cache to installed widgets and stops writes on losing membership', async () => {
+it('saves only what the installed widgets’ groups need and stops writes on losing membership', async () => {
   vi.stubGlobal('document', new EventTarget());
-  bridge.configure.mockResolvedValue({ kinds: ['tasks'] });
+  bridge.configure.mockResolvedValue({
+    widgets: [{ kind: 'tasks', groupId: 'class' }],
+  });
   queryClient.setQueryData(
     taskKeys.list('class', {
       archived: false,
@@ -83,7 +101,8 @@ it('limits the native cache to installed widgets and stops writes on losing memb
     scope.run(() => useWidgets(router));
     await vi.waitFor(() => expect(bridge.update).toHaveBeenCalledTimes(1));
     expect(bridge.update).toHaveBeenLastCalledWith({
-      scope: 'member/class',
+      account: 'member',
+      groupId: 'class',
       kind: 'tasks',
       timeline: expect.stringContaining('/groups/class/tasks/one'),
     });
@@ -91,6 +110,14 @@ it('limits the native cache to installed widgets and stops writes on losing memb
       'private details',
     );
     expect(queryClient.getQueryCache().getAll()).toHaveLength(2);
+    expect(bridge.configure).toHaveBeenLastCalledWith({
+      account: 'member',
+      currentGroupId: 'class',
+      groups: [
+        { id: 'class', name: '10b' },
+        { id: 'club', name: 'Chess' },
+      ],
+    });
 
     queryClient.setQueryData(taskKeys.checks(), { itemIds: ['one'] });
     await vi.waitFor(() => expect(bridge.update).toHaveBeenCalledTimes(2));
@@ -100,7 +127,11 @@ it('limits the native cache to installed widgets and stops writes on losing memb
 
     groups.value = [];
     await nextTick();
-    expect(bridge.configure).toHaveBeenLastCalledWith({ scope: '' });
+    expect(bridge.configure).toHaveBeenLastCalledWith({
+      account: 'member',
+      currentGroupId: null,
+      groups: [],
+    });
     queryClient.setQueryData(taskKeys.checks(), { itemIds: [] });
     await nextTick();
     expect(bridge.update).toHaveBeenCalledTimes(2);

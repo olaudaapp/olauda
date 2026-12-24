@@ -7,6 +7,7 @@
   "open_count": "Aucun devoir à faire | {count} devoir à faire | {count} devoirs à faire",
   "open_count_short": "{count} à faire",
   "exam_count": "Examen | {count} examens",
+  "exam_starts_in": "Examen aujourd’hui : {subject} | Examen demain : {subject} | Examen dans {count} jours : {subject}",
   "categories": {
     "assignment": "Devoir",
     "exam": "Examen"

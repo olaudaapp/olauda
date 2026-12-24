@@ -48,3 +48,9 @@
 "share.unreadable" = "Dosyalar okunamadı.";
 
 "share.done" = "Bitti";
+
+/* Widget settings: which group a widget shows (WidgetGroups.swift) */
+"Group" = "Grup";
+
+/* Widget settings: the group open last instead of a certain one */
+"Last Opened" = "Son açılan";

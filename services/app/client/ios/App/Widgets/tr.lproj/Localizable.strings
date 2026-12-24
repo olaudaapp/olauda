@@ -2,7 +2,7 @@
 "Schedule" = "Ders programı";
 "Upcoming Tasks" = "Yaklaşan görevler";
 "Days until the next break or the first day back." = "Bir sonraki tatile veya okulun başlamasına kalan günler.";
-"Your current and upcoming lessons and rooms." = "Şu anki ve sıradaki derslerin ve dersliklerin.";
+"Your lessons and rooms, with quick actions in larger widgets." = "Derslerin ve dersliklerin, büyük widget’larda hızlı işlemlerle.";
 "Open assignments and exams by date." = "Tarihe göre bekleyen ödevler ve sınavlar.";
 "No Holiday Dates" = "Tatil tarihi yok";
 "No Upcoming Lessons" = "Yaklaşan ders yok";
@@ -24,3 +24,6 @@
 "New Task" = "Yeni görev";
 "Scan" = "Tara";
 "New Note" = "Yeni not";
+"Group" = "Grup";
+"Last Opened" = "Son açılan";
+"Exam tomorrow: Biology" = "Yarın sınav: Biyoloji";
