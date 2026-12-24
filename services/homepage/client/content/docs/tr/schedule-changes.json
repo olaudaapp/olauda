@@ -1,0 +1,34 @@
+[
+  {
+    "id": "add",
+    "title": "Değişiklik ekle",
+    "blocks": [
+      {
+        "steps": [
+          "Ders saatini, değiştiği günde ders programında aç.",
+          "**Program değişikliği ekle** seçeneğini seç.",
+          "**İptal edildi** ayarını aç veya neyin farklı olduğunu seç: ders, derslik, saat, süre veya gün.",
+          "**Kaydet** seçeneğini seç."
+        ]
+      },
+      "Değişiklik yalnızca o ders saati için geçerlidir. Sonraki hafta her şey planlandığı gibi devam eder.",
+      {
+        "note": "Grubun [başka türlü belirlemediyse](permissions) moderatörler ve üst roller değişiklik ekleyebilir. Abitur gruplarında bir ders saati iptal edilebilir veya başka bir dersliğe alınabilir ama taşınamaz."
+      }
+    ]
+  },
+  {
+    "id": "see",
+    "title": "Nerede görünür",
+    "blocks": [
+      "O dersi alan herkes değişikliği ders programında, ana sayfada ve [abone olunan takvimde](calendar) görür. iPhone, iPad ve Android uygulamaları sana [bildirim](preferences#notifications) de gönderebilir."
+    ]
+  },
+  {
+    "id": "undo",
+    "title": "Değişikliği geri al",
+    "blocks": [
+      "**Grup ayarları → Ders programı → Program değişiklikleri** sayfasını aç ve değişikliği sil. Ders saati yeniden ilk planlandığı gibi görünür."
+    ]
+  }
+]

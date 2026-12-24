@@ -1,0 +1,38 @@
+[
+  {
+    "id": "days",
+    "title": "Muévete entre días",
+    "blocks": [
+      "El horario se abre en el día de hoy, o en el siguiente día de clases si las tuyas ya terminaron. En el celular, desliza para ver otros días; con el mouse, usa las flechas para cambiar de semana. **Hoy** te lleva de vuelta.",
+      "Para ver más adelante, selecciona :calendar-range: **Mostrar meses** y elige un día."
+    ]
+  },
+  {
+    "id": "contents",
+    "title": "Qué ves",
+    "blocks": [
+      {
+        "list": [
+          "Tus clases con sus salones y una línea en la hora actual.",
+          "Los cambios, justo donde corresponden: clases canceladas y nuevos salones, materias u horas.",
+          "Las horas libres y cuánto duran.",
+          "Los feriados y las vacaciones escolares de la región de tu grupo."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lesson",
+    "title": "Abre una clase",
+    "blocks": [
+      "Selecciona una clase para ver las tareas que se entregan en ella y sus apuntes. Desde ahí también puedes agregar una tarea o un apunte, con la materia y la fecha ya completas."
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Solo tus clases",
+    "blocks": [
+      "Si tu grupo tiene cursos, el horario muestra solo los tuyos. [Muestra todos los cursos](courses#filter) para ver las clases de todos."
+    ]
+  }
+]

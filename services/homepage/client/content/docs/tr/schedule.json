@@ -1,0 +1,38 @@
+[
+  {
+    "id": "days",
+    "title": "Günler arasında geçiş yap",
+    "blocks": [
+      "Ders programı bugünle açılır, derslerin bittiyse bir sonraki okul günüyle. Telefonda diğer günler için kaydır; fareyle haftayı değiştirmek için okları kullan. **Bugün** seni bugüne getirir.",
+      "Daha ileriye bakmak için :calendar-range: **Ayları göster** seçeneğini, ardından bir gün seç."
+    ]
+  },
+  {
+    "id": "contents",
+    "title": "Ne görürsün",
+    "blocks": [
+      {
+        "list": [
+          "Derslikleriyle birlikte ders saatlerin ve şu anki saatte bir çizgi.",
+          "Tam yerinde değişiklikler: iptal edilen dersler ve yeni derslikler, dersler veya saatler.",
+          "Boş saatler ve ne kadar sürdükleri.",
+          "Grubunun bölgesindeki resmî tatiller ve okul tatilleri."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lesson",
+    "title": "Bir ders saatini aç",
+    "blocks": [
+      "O derste teslim edilecek görevleri ve o dersin notlarını görmek için ders saatini seç. Oradan görev veya not da ekleyebilirsin; ders ve tarih hazır gelir."
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Yalnızca senin derslerin",
+    "blocks": [
+      "Grubunda kurslar varsa program yalnızca seninkileri gösterir. Herkesin derslerini görmek için [tüm kursları göster](courses#filter)."
+    ]
+  }
+]

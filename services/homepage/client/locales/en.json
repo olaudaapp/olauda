@@ -7,6 +7,7 @@
   "nav": {
     "primary": "Main Navigation",
     "features": "Features",
+    "docs": "Help",
     "about": "About",
     "contact": "Contact",
     "language": "Language",
@@ -30,6 +31,10 @@
     "contact": {
       "description": "Contact Olauda or check service status.",
       "title": "Contact — Olauda"
+    },
+    "docs": {
+      "description": "How to set up your group, schedule, tasks, and notes in Olauda, step by step.",
+      "title": "Help — Olauda"
     },
     "docs_ai_assistants": {
       "description": "Connect your AI assistant to Olauda and choose what it can do.",

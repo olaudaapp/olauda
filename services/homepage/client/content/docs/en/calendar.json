@@ -1,0 +1,30 @@
+[
+  {
+    "id": "subscribe",
+    "title": "Subscribe to your schedule",
+    "blocks": [
+      {
+        "steps": [
+          "Open the schedule and select :calendar-sync: **Calendar Subscription**.",
+          "Select **Create Link**.",
+          "Select **Add to Calendar** or **Add to Google Calendar**. For another app, copy the link and subscribe to it there."
+        ]
+      },
+      "Your calendar then shows your lessons, schedule changes, and holidays, and updates by itself. How often it does that is up to the calendar app."
+    ]
+  },
+  {
+    "id": "google",
+    "title": "Google Calendar on a phone",
+    "blocks": [
+      "Google Calendar can subscribe to a calendar only on a computer. Open Olauda there, or send yourself the link with **Share Link**. After that, turn on syncing for the new calendar in the settings of the Google Calendar app on your phone."
+    ]
+  },
+  {
+    "id": "link",
+    "title": "Keep the link to yourself",
+    "blocks": [
+      "Anyone with the link can see your schedule. If someone has it who shouldn’t, select **Reset Link** and subscribe again with the new one. **Delete Link** ends the subscription."
+    ]
+  }
+]

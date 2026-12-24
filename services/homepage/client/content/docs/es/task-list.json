@@ -1,0 +1,40 @@
+[
+  {
+    "id": "marks",
+    "title": "Completa, fija y archiva",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Marcar como completada",
+            "text": "Selecciona el círculo junto a la tarea cuando la termines."
+          },
+          {
+            "term": "Fijar",
+            "text": "Mantiene una tarea importante al inicio de tu lista."
+          },
+          {
+            "term": "Archivar",
+            "text": "Saca una tarea de tu lista sin eliminarla."
+          }
+        ]
+      },
+      "Las dos últimas están en el menú :ellipsis:. En el celular también puedes deslizar una tarea hacia un lado. Nada de esto cambia lo que ven los demás."
+    ]
+  },
+  {
+    "id": "archive",
+    "title": "Encuentra las tareas archivadas",
+    "blocks": [
+      "Las tareas pasan al archivo después de su fecha, y las completadas el mismo día de la entrega. Las fijadas permanecen. Selecciona :filter: **Filtro** y activa **Archivo** para verlas. Con **Desarchivar** recuperas una.",
+      "Para archivar las completadas de inmediato o nunca, cambia **Archivar tareas completadas** en **Configuración de la cuenta → Tareas**."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Filtra la lista",
+    "blocks": [
+      "Selecciona :filter: **Filtro** para ver solo trabajos o exámenes, un tipo o una materia. Si parece que falta una tarea, revisa si hay un filtro activo o si es de un curso que no llevas."
+    ]
+  }
+]

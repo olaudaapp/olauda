@@ -1,0 +1,54 @@
+[
+  {
+    "id": "photo",
+    "title": "Aus einem Foto importieren",
+    "blocks": [
+      {
+        "steps": [
+          "Öffne den Stundenplan und wähle **Stundenplan einrichten**.",
+          "Wähle **Aus Foto importieren** und dann ein Foto oder einen Screenshot deines Stundenplans.",
+          "Vergleiche das Ergebnis mit deinem Stundenplan und korrigiere, was nicht stimmt.",
+          "Wähle **Speichern**."
+        ]
+      },
+      "Fächer, Zeiten, Pausen und Stunden werden aus dem Bild erstellt. Am besten klappt es mit einem scharfen, geraden Foto des ganzen Stundenplans.",
+      {
+        "note": "Du brauchst die Berechtigung, den Stundenplan zu bearbeiten. In einer neuen Gruppe haben sie Admins. Der Import braucht außerdem die [KI-Verarbeitung](ai-features#control)."
+      }
+    ]
+  },
+  {
+    "id": "manual",
+    "title": "Selbst eingeben",
+    "blocks": [
+      {
+        "steps": [
+          "Wähle **Manuell einrichten**.",
+          "Leg fest, wann die Schule beginnt, wie lange eine Stunde dauert und wann Pausen sind.",
+          "Wähle ein leeres Feld aus, um eine Stunde mit Fach und Raum hinzuzufügen. Wiederhole das für die ganze Woche.",
+          "Wähle **Speichern**."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Später ändern",
+    "blocks": [
+      "Öffne **Gruppeneinstellungen → Stundenplan**:",
+      {
+        "terms": [
+          {
+            "term": "Stunden",
+            "text": "Stunden hinzufügen, bearbeiten und löschen. Die Gruppe sieht den neuen Stundenplan, sobald du speicherst."
+          },
+          {
+            "term": "Zeiten und Pausen",
+            "text": "Schulbeginn, Stundenlänge und Pausen ändern. Jeder Tag kann eigene Pausen haben."
+          }
+        ]
+      },
+      "Ist nur ein einzelner Tag anders, füge stattdessen eine [Planänderung](schedule-changes) hinzu."
+    ]
+  }
+]

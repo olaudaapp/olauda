@@ -1,0 +1,39 @@
+[
+  {
+    "id": "add",
+    "title": "Notiz hinzufügen",
+    "blocks": [
+      {
+        "steps": [
+          "Wähle :plus: und dann **Neue Notiz**.",
+          "Füge Fotos der Tafel oder andere [Dateien](files) hinzu, schreib einen Text oder beides.",
+          "Gib einen Titel ein und wähle das Fach und die Stunde, aus der die Notiz stammt.",
+          "Gib ein Thema wie „Analysis“ an, damit die Notizen einer Einheit zusammenbleiben.",
+          "Wähle **Erstellen**."
+        ]
+      },
+      "Alle, die den Kurs haben, können die Notiz lesen."
+    ]
+  },
+  {
+    "id": "find",
+    "title": "Notizen finden",
+    "blocks": [
+      "Unter **Notizen** hat jeder Kurs eine eigene Seite, die neueste Stunde steht oben. Wähle ein Thema, um nur dessen Notizen zu sehen. Hast du eine Stunde verpasst, öffne sie im Stundenplan: Dort stehen ihre Notizen."
+    ]
+  },
+  {
+    "id": "study",
+    "title": "Für eine Prüfung lernen",
+    "blocks": [
+      "In der Woche vor einer Klausur oder einem Test weist dich **Notizen** auf die Notizen des Kurses hin."
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Notiz bearbeiten oder löschen",
+    "blocks": [
+      "Nur wer eine Notiz geschrieben hat, kann sie bearbeiten und ihr Dateien hinzufügen. Löschen können sie auch Moderatoren."
+    ]
+  }
+]

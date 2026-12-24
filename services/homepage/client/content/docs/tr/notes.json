@@ -1,0 +1,39 @@
+[
+  {
+    "id": "add",
+    "title": "Not ekle",
+    "blocks": [
+      {
+        "steps": [
+          ":plus: düğmesini, ardından **Yeni not** seçeneğini seç.",
+          "Tahta fotoğrafları veya başka [dosyalar](files) ekle, metin yaz ya da ikisini de yap.",
+          "Bir başlık gir ve notun ait olduğu dersi ve ders saatini seç.",
+          "Bir ünitenin notları bir arada kalsın diye “Analiz” gibi bir konu gir.",
+          "**Oluştur** seçeneğini seç."
+        ]
+      },
+      "Kursu alan herkes notu okuyabilir."
+    ]
+  },
+  {
+    "id": "find",
+    "title": "Not bul",
+    "blocks": [
+      "**Notlar** altında her kursun kendi sayfası vardır, en son ders saati en üsttedir. Yalnızca bir konunun notlarını görmek için o konuyu seç. Bir dersi kaçırdıysan onu ders programında aç: notları orada."
+    ]
+  },
+  {
+    "id": "study",
+    "title": "Sınava çalış",
+    "blocks": [
+      "Yazılı sınav veya testten önceki hafta **Notlar** seni o kursun notlarına yönlendirir."
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Notu düzenle veya sil",
+    "blocks": [
+      "Bir notu yalnızca yazan kişi düzenleyebilir ve ona dosya ekleyebilir. Moderatörler de notu silebilir."
+    ]
+  }
+]

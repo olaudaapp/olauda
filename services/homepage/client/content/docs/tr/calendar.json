@@ -1,0 +1,30 @@
+[
+  {
+    "id": "subscribe",
+    "title": "Ders programına abone ol",
+    "blocks": [
+      {
+        "steps": [
+          "Ders programını aç ve :calendar-sync: **Takvim aboneliği** seçeneğini seç.",
+          "**Bağlantı oluştur** seçeneğini seç.",
+          "**Takvime ekle** veya **Google Takvim’e ekle** seçeneğini seç. Başka bir uygulama için bağlantıyı kopyala ve orada abone ol."
+        ]
+      },
+      "Takvimin artık ders saatlerini, program değişikliklerini ve tatilleri gösterir ve kendiliğinden güncellenir. Ne sıklıkta güncelleneceğini takvim uygulaması belirler."
+    ]
+  },
+  {
+    "id": "google",
+    "title": "Telefonda Google Takvim",
+    "blocks": [
+      "Google Takvim bir takvime yalnızca bilgisayarda abone olabilir. Olauda’yı orada aç veya bağlantıyı **Bağlantıyı paylaş** ile kendine gönder. Ardından telefonundaki Google Takvim uygulamasının ayarlarında yeni takvim için senkronizasyonu aç."
+    ]
+  },
+  {
+    "id": "link",
+    "title": "Bağlantıyı kendine sakla",
+    "blocks": [
+      "Bağlantıya sahip olan herkes ders programını görebilir. Bağlantı yanlış birinin eline geçtiyse **Bağlantıyı sıfırla** seçeneğini seç ve yenisiyle tekrar abone ol. **Bağlantıyı sil** aboneliği sona erdirir."
+    ]
+  }
+]

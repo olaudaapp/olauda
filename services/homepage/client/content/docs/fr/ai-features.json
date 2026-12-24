@@ -1,0 +1,44 @@
+[
+  {
+    "id": "drafts",
+    "title": "Créer des tâches et des notes à partir de fichiers",
+    "blocks": [
+      "Ajoute une fiche ou une photo du tableau à une nouvelle tâche ou note. Olauda la lit et propose un titre, la matière, une date et d’autres détails. Vérifie-les avant d’enregistrer. Jusqu’à 12 fichiers sont lus à la fois."
+    ]
+  },
+  {
+    "id": "schedule",
+    "title": "Importer un emploi du temps",
+    "blocks": [
+      "Une photo suffit pour [configurer tout l’emploi du temps](schedule-setup)."
+    ]
+  },
+  {
+    "id": "solutions",
+    "title": "Voir une solution",
+    "blocks": [
+      "Si un devoir et ses fichiers contiennent tout ce qu’il faut pour le résoudre, **Afficher la solution** apparaît dans la tâche. Sous **Paramètres du compte → Tâches**, tu choisis le niveau de détail des solutions.",
+      "L’IA se trompe parfois. Sers-toi d’une solution pour vérifier ton propre travail, sans t’y fier entièrement."
+    ]
+  },
+  {
+    "id": "control",
+    "title": "Décider si l’IA est utilisée",
+    "blocks": [
+      "Les fonctions d’IA reposent sur Google Gemini, qui traite les fichiers et les textes nécessaires. Deux réglages en décident :",
+      {
+        "terms": [
+          {
+            "term": "Pour toi",
+            "text": "**Autoriser le traitement par Google Gemini** sous **Paramètres du compte → Compte**. Sans cela, tu ne peux ni importer de fichiers ni utiliser les fonctions d’IA dans les groupes avec traitement par l’IA."
+          },
+          {
+            "term": "Pour le groupe",
+            "text": "Le même réglage pour les admins sous **Paramètres du groupe → Général**. S’il est désactivé, rien n’est envoyé à Google Gemini. Tout le monde peut encore importer des fichiers, mais il n’y a pas de fonctions d’IA."
+          }
+        ]
+      },
+      "Olauda te demande ton accord avant de traiter tes fichiers pour la première fois."
+    ]
+  }
+]

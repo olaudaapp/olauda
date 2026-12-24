@@ -1,0 +1,104 @@
+[
+  {
+    "id": "places",
+    "title": "Die vier Hauptseiten",
+    "blocks": [
+      "Auf dem Handy findest du sie in der Leiste unten, auf größeren Bildschirmen in der Seitenleiste.",
+      {
+        "terms": [
+          {
+            "term": "Start",
+            "text": "Deine nächste Stunde, deine nächsten Aufgaben und Planänderungen."
+          },
+          {
+            "term": "Aufgaben",
+            "text": "Aufträge und Prüfungen, nach Datum sortiert."
+          },
+          {
+            "term": "Stundenplan",
+            "text": "Deine Stunden und was sich diese Woche ändert."
+          },
+          {
+            "term": "Notizen",
+            "text": "Was im Unterricht drankam, nach Kurs sortiert."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "menus",
+    "title": "Tasten und Menüs",
+    "blocks": [
+      {
+        "list": [
+          "Mit :plus: fügst du eine Aufgabe, eine Notiz oder eine Ankündigung hinzu.",
+          "Der Name der Gruppe oben öffnet das Gruppenmenü. Dort lädst du Mitglieder ein, wechselst die Gruppe und öffnest die **Gruppeneinstellungen**.",
+          "Dein Profilbild öffnet das Kontomenü mit **Kontoeinstellungen**, Design und Abmelden.",
+          ":ellipsis: zeigt, was du mit einer Aufgabe oder Notiz noch tun kannst. In Listen öffnest du dasselbe Menü mit der rechten Maustaste oder indem du den Eintrag gedrückt hältst."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "homework",
+    "title": "Die Frage nach Hausaufgaben",
+    "blocks": [
+      "Der Start fragt manchmal, ob ihr in einem Fach Hausaufgaben aufhabt. Deine Antwort hilft allen, die die Stunde mit dir haben: Wählst du **Ja**, kannst du sie gleich hinzufügen.",
+      "Blendest du die Frage mehrmals hintereinander aus, pausiert sie. Damit sie wieder erscheint, wähle **Vorschläge zurücksetzen** unter **Kontoeinstellungen → Start**."
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Suche",
+    "blocks": [
+      "Wähle :search: **Suchen**, um Aufgaben, Notizen, Ankündigungen, Fächer und Mitglieder deiner Gruppe zu finden, auch archivierte Aufgaben. Von dort öffnest du auch Einstellungen oder legst zum Beispiel eine Notiz an."
+    ]
+  },
+  {
+    "id": "shortcuts",
+    "title": "Tastenkürzel",
+    "blocks": [
+      {
+        "shortcuts": [
+          {
+            "keys": [
+              "mod",
+              "K"
+            ],
+            "text": "Suche öffnen oder schließen"
+          },
+          {
+            "keys": [
+              "alt",
+              "N"
+            ],
+            "text": "Aufgabe hinzufügen"
+          },
+          {
+            "keys": [
+              "alt",
+              "M"
+            ],
+            "text": "Notiz hinzufügen"
+          },
+          {
+            "keys": [
+              "alt",
+              "A"
+            ],
+            "text": "Ankündigung hinzufügen"
+          },
+          {
+            "keys": [
+              "mod",
+              "shift",
+              "D"
+            ],
+            "text": "Seitenleiste ein- oder ausblenden"
+          }
+        ]
+      }
+    ]
+  }
+]

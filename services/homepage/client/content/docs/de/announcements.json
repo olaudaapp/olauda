@@ -1,0 +1,34 @@
+[
+  {
+    "id": "publish",
+    "title": "Ankündigung veröffentlichen",
+    "blocks": [
+      {
+        "steps": [
+          "Wähle :plus: und dann **Neue Ankündigung**.",
+          "Gib deinen Text mit höchstens 160 Zeichen ein.",
+          "Schalte **Wichtig** ein, wenn ihn niemand verpassen sollte.",
+          "Wähle **Hinzufügen**."
+        ]
+      },
+      "Klingt dein Text nach einem Ausfall oder Raumwechsel, schlägt Olauda stattdessen eine [Planänderung](schedule-changes) vor, denn die steht direkt bei der Stunde.",
+      {
+        "note": "Ankündigungen veröffentlichen können Moderatoren und höhere Rollen."
+      }
+    ]
+  },
+  {
+    "id": "read",
+    "title": "Ankündigungen lesen",
+    "blocks": [
+      "Neue Ankündigungen stehen oben auf der Seite, bis du **Verstanden** wählst. Alle findest du im Gruppenmenü unter **Ankündigungen**."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Ankündigung löschen",
+    "blocks": [
+      "Öffne **Gruppeneinstellungen → Ankündigungen** und lösch sie dort. Sie verschwindet für alle."
+    ]
+  }
+]

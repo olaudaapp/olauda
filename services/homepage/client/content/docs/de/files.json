@@ -1,0 +1,38 @@
+[
+  {
+    "id": "add",
+    "title": "Datei hinzufügen",
+    "blocks": [
+      "Füge Dateien beim Erstellen einer Aufgabe oder Notiz hinzu, oder öffne später eine Aufgabe und wähle :paperclip: **Dateien hinzufügen**. Das geht auch bei Aufgaben, die du nicht bearbeiten kannst. So kann jeder ein fehlendes Arbeitsblatt ergänzen.",
+      "Am Computer kannst du Dateien auf die Seite ziehen. Auf iPhone und iPad kannst du auch [Papier scannen](apps#extras)."
+    ]
+  },
+  {
+    "id": "limits",
+    "title": "Was du hochladen kannst",
+    "blocks": [
+      {
+        "list": [
+          "Bilder, PDFs sowie Word-, PowerPoint- und Excel-Dateien.",
+          "Bis zu 5 MB pro Datei. Große Fotos werden für dich verkleinert.",
+          "Bis zu 12 Dateien pro Auftrag, 18 pro Prüfung und 24 pro Notiz.",
+          "Davon bis zu 8 eigene pro Auftrag und 12 pro Prüfung oder Notiz, damit Platz für andere bleibt."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "readable",
+    "title": "Gut lesbare Fotos",
+    "blocks": [
+      "Fotos, die auf der Seite liegen, werden automatisch gedreht. Ist ein Bild schwer lesbar oder passt es nicht zur Aufgabe, weist Olauda dich darauf hin, damit du es ersetzen kannst."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Datei löschen",
+    "blocks": [
+      "Öffne das Menü der Datei mit der rechten Maustaste oder indem du sie gedrückt hältst, und wähle **Löschen**. Löschen kannst du deine eigenen Dateien und alle Dateien deiner eigenen Aufgaben und Notizen. Moderatoren können alle löschen."
+    ]
+  }
+]

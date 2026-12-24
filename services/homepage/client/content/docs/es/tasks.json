@@ -1,0 +1,47 @@
+[
+  {
+    "id": "add",
+    "title": "Agrega una tarea",
+    "blocks": [
+      {
+        "steps": [
+          "Selecciona :plus: y luego **Nueva tarea**.",
+          "Elige trabajo o examen.",
+          "Ingresa un título, la materia y la fecha. El tipo, la descripción y los [archivos](files) son opcionales.",
+          "Selecciona **Crear**."
+        ]
+      },
+      "Ahora ven la tarea todos los que llevan la materia o el curso. Si agregas primero los archivos, Olauda puede [completar los datos por ti](ai-features#drafts)."
+    ]
+  },
+  {
+    "id": "time",
+    "title": "Define la hora exacta",
+    "blocks": [
+      "Una tarea se entrega en la clase de la materia de ese día. También puedes elegir otra hora de clase o una hora exacta, como las 11:59 p. m. para una entrega en línea. En los exámenes puedes agregar también la duración.",
+      "Si cada persona expone o rinde el examen en un día distinto, activa **Fechas individuales** e ingresa la primera y la última fecha."
+    ]
+  },
+  {
+    "id": "duplicates",
+    "title": "Si la tarea ya existe",
+    "blocks": [
+      "Olauda te avisa si ese día ya hay una tarea parecida o un segundo examen escrito. Selecciona **Ver tarea existente** para comparar o **Crear de todas formas** si la tuya es otra."
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Edita o elimina una tarea",
+    "blocks": [
+      "Abre la tarea y selecciona **Editar**. Para eliminarla, elige **Eliminar** en su menú :ellipsis:. La tarea y sus archivos desaparecen para todos.",
+      "Puedes hacerlo con tus propias tareas, y los moderadores con todas. Ellos también pueden agregar una **Observación**, por ejemplo cuando cambió la fecha."
+    ]
+  },
+  {
+    "id": "share",
+    "title": "Comparte o reporta una tarea",
+    "blocks": [
+      "**Compartir** te da un enlace que abre la tarea para otros miembros. Si algo no debería estar en tu grupo, elige **Reportar** en el menú :ellipsis:. Cada reporte se revisa."
+    ]
+  }
+]

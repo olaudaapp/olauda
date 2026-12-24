@@ -1,0 +1,34 @@
+[
+  {
+    "id": "add",
+    "title": "Add a change",
+    "blocks": [
+      {
+        "steps": [
+          "Open the lesson in the schedule on the day it changes.",
+          "Select **Add Schedule Change**.",
+          "Turn on **Canceled**, or choose what’s different: subject, room, period, duration, or day.",
+          "Select **Save**."
+        ]
+      },
+      "The change applies only to that one lesson. The next week goes on as planned.",
+      {
+        "note": "Moderators and higher roles can add changes, unless your group [decided otherwise](permissions). In Abitur groups, a lesson can be canceled or get another room, but can’t be moved."
+      }
+    ]
+  },
+  {
+    "id": "see",
+    "title": "Where it shows up",
+    "blocks": [
+      "Everyone who has the lesson sees the change in the schedule, on Home, and in a [subscribed calendar](calendar). The apps for iPhone, iPad, and Android can also [notify you](preferences#notifications)."
+    ]
+  },
+  {
+    "id": "undo",
+    "title": "Take a change back",
+    "blocks": [
+      "Open **Group Settings → Schedule → Schedule Changes** and delete the change. The lesson shows as originally planned again."
+    ]
+  }
+]

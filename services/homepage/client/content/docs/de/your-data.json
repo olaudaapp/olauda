@@ -1,0 +1,37 @@
+[
+  {
+    "id": "visible",
+    "title": "Was andere sehen",
+    "blocks": [
+      "Mitglieder deiner Gruppen sehen deinen automatisch erzeugten Namen, deine Rolle und was du hinzufügst. Deine E-Mail-Adresse sehen sie nie. Deinen Namen findest du oben in den **Kontoeinstellungen**."
+    ]
+  },
+  {
+    "id": "export",
+    "title": "Kopie deiner Daten laden",
+    "blocks": [
+      "Wähle **Daten exportieren** unter **Kontoeinstellungen → Konto**. Nachdem du bestätigt hast, dass du es bist, werden deine Daten als ZIP-Datei geladen."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Konto löschen",
+    "blocks": [
+      {
+        "steps": [
+          "Gehört dir eine Gruppe, [übertrag sie](members#owner) vorher oder [lösch sie](group-settings#delete).",
+          "Öffne **Kontoeinstellungen → Konto** und wähle **Konto löschen**.",
+          "Bestätige, dass du es bist."
+        ]
+      },
+      "Dein Konto und deine Einstellungen werden endgültig gelöscht. Aufgaben, Notizen und Ankündigungen, die du erstellt hast, bleiben ohne deinen Namen in ihren Gruppen. Sollen sie weg, lösch sie vorher."
+    ]
+  },
+  {
+    "id": "policy",
+    "title": "Wie Olauda mit Daten umgeht",
+    "blocks": [
+      "Was wo und wie lange gespeichert wird, steht in der [Datenschutzerklärung](page:legal-privacy-policy)."
+    ]
+  }
+]

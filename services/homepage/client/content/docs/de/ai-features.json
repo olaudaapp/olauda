@@ -1,0 +1,44 @@
+[
+  {
+    "id": "drafts",
+    "title": "Aus Dateien Aufgaben und Notizen machen",
+    "blocks": [
+      "Füge einer neuen Aufgabe oder Notiz ein Arbeitsblatt oder Tafelbild hinzu. Olauda liest es und schlägt Titel, Fach, Datum und weitere Angaben vor. Prüfe sie, bevor du speicherst. Bis zu 12 Dateien werden auf einmal gelesen."
+    ]
+  },
+  {
+    "id": "schedule",
+    "title": "Stundenplan importieren",
+    "blocks": [
+      "Ein Foto deines Stundenplans genügt, um [den ganzen Plan einzurichten](schedule-setup)."
+    ]
+  },
+  {
+    "id": "solutions",
+    "title": "Lösung ansehen",
+    "blocks": [
+      "Enthält ein Auftrag mit seinen Dateien alles, was zum Lösen nötig ist, erscheint in der Aufgabe **Lösung anzeigen**. Wie ausführlich Lösungen sind, wählst du unter **Kontoeinstellungen → Aufgaben**.",
+      "KI macht Fehler. Nutze eine Lösung, um deine eigene zu überprüfen, und verlass dich nicht auf sie."
+    ]
+  },
+  {
+    "id": "control",
+    "title": "Entscheiden, ob KI genutzt wird",
+    "blocks": [
+      "Hinter den KI-Funktionen steckt Google Gemini, das dafür Dateien und Text verarbeitet. Zwei Einstellungen bestimmen darüber:",
+      {
+        "terms": [
+          {
+            "term": "Für dich",
+            "text": "**Verarbeitung durch Google Gemini erlauben** unter **Kontoeinstellungen → Konto**. Ist das aus, kannst du in Gruppen mit KI-Verarbeitung keine Dateien hochladen und keine KI-Funktionen nutzen."
+          },
+          {
+            "term": "Für die Gruppe",
+            "text": "Dieselbe Einstellung für Admins unter **Gruppeneinstellungen → Allgemein**. Ist sie aus, geht nichts an Google Gemini. Alle können weiter Dateien hochladen, aber es gibt keine KI-Funktionen."
+          }
+        ]
+      },
+      "Olauda fragt dich, bevor deine Dateien zum ersten Mal verarbeitet werden."
+    ]
+  }
+]

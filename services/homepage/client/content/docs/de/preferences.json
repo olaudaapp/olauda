@@ -1,0 +1,36 @@
+[
+  {
+    "id": "language",
+    "title": "Sprache ändern",
+    "blocks": [
+      "Olauda spricht Deutsch, Englisch, Spanisch, Französisch und Türkisch. Im Browser wählst du die Sprache im Kontomenü. Die Apps nutzen die Sprache, die in den Einstellungen deines Geräts für Olauda festgelegt ist."
+    ]
+  },
+  {
+    "id": "theme",
+    "title": "Hell oder dunkel",
+    "blocks": [
+      "Wähle unter **Kontoeinstellungen → Erscheinungsbild** zwischen **Hell** und **Dunkel**. Mit **System** richtet sich Olauda nach deinem Gerät."
+    ]
+  },
+  {
+    "id": "notifications",
+    "title": "Mitteilungen auswählen",
+    "blocks": [
+      "Die Apps für iPhone, iPad und Android können dir Mitteilungen senden. Wähle unter **Kontoeinstellungen → Mitteilungen**, worüber:",
+      {
+        "terms": [
+          {
+            "term": "Planänderungen",
+            "text": "Wenn eine Stunde in deinen Kursen ausfällt, verlegt oder geändert wird."
+          },
+          {
+            "term": "Ankündigungen",
+            "text": "Wenn es in deinen Gruppen oder von Olauda etwas Neues gibt."
+          }
+        ]
+      },
+      "Einzelne Gruppen kannst du dort ausschalten. An Aufgaben erinnert Olauda nicht."
+    ]
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "password",
+    "title": "Şifreni değiştir veya sıfırla",
+    "blocks": [
+      "**Hesap ayarları → Güvenlik → Şifre** altında değiştir. En az 12 karakter olmalı.",
+      "Unuttuysan oturum açarken **Şifreni mi unuttun?** seçeneğini seç. E-postadaki 6 haneli kodu gir ve yeni bir şifre belirle."
+    ]
+  },
+  {
+    "id": "passkeys",
+    "title": "Şifresiz oturum aç",
+    "blocks": [
+      "Geçiş anahtarıyla parmak izin, yüzün veya cihazının PIN’i ile oturum açarsın. Onu kimse tahmin edemez veya seni kandırıp alamaz.",
+      {
+        "steps": [
+          "**Hesap ayarları → Güvenlik → Geçiş anahtarları** sayfasını aç.",
+          "**Geçiş anahtarı ekle** seçeneğini seç ve cihazındaki adımları izle."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "two-factor",
+    "title": "İki faktörlü kimlik doğrulamayı aç",
+    "blocks": [
+      "Bundan sonra şifrene ek olarak telefonundan bir koda ihtiyacın olur.",
+      {
+        "steps": [
+          "**Hesap ayarları → Güvenlik → İki faktörlü kimlik doğrulama** sayfasını aç ve ayarı aç.",
+          "QR kodunu bir kimlik doğrulama uygulamasıyla tara ve gösterdiği 6 haneli kodu gir.",
+          "Kurtarma kodlarını güvenli bir yerde sakla. Yalnızca bir kez gösterilirler."
+        ]
+      },
+      "Telefonunu kaybedersen oturum açarken **Kurtarma kodu kullan** seçeneğini seç. Her kod bir kez kullanılabilir."
+    ]
+  },
+  {
+    "id": "linked",
+    "title": "Google veya Apple ile oturum aç",
+    "blocks": [
+      "Google veya Apple hesabını **Hesap ayarları → Güvenlik → Bağlı hesaplar** altında bağla. E-posta adresi farklı olabilir."
+    ]
+  },
+  {
+    "id": "devices",
+    "title": "Cihazlarını kontrol et",
+    "blocks": [
+      "**Hesap ayarları → Güvenlik → Oturum açtığın cihazlar** hesabını kullanan her cihazı gösterir. Tanımadıklarının oturumunu kapat ve şifreni değiştir."
+    ]
+  }
+]

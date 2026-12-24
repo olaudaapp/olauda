@@ -1,0 +1,47 @@
+[
+  {
+    "id": "add",
+    "title": "Görev ekle",
+    "blocks": [
+      {
+        "steps": [
+          ":plus: düğmesini, ardından **Yeni görev** seçeneğini seç.",
+          "Ödev veya sınav seç.",
+          "Başlığı, dersi ve tarihi gir. Tür, açıklama ve [dosyalar](files) isteğe bağlıdır.",
+          "**Oluştur** seçeneğini seç."
+        ]
+      },
+      "Artık dersi veya kursu alan herkes görevi görür. Önce dosya eklersen Olauda [ayrıntıları senin için doldurabilir](ai-features#drafts)."
+    ]
+  },
+  {
+    "id": "time",
+    "title": "Tam zamanı belirle",
+    "blocks": [
+      "Bir görev, o gün dersin saatinde teslim edilir. Bunun yerine başka bir ders saati veya belirli bir saat seçebilirsin, örneğin internetten teslim için 23:59. Sınavlarda süreyi de ekleyebilirsin.",
+      "Sunumlarda olduğu gibi herkesin günü farklıysa **Bireysel tarihler** ayarını aç ve ilk ve son tarihi gir."
+    ]
+  },
+  {
+    "id": "duplicates",
+    "title": "Görev zaten varsa",
+    "blocks": [
+      "O gün benzer bir görev veya ikinci bir yazılı sınav varsa Olauda sana haber verir. Karşılaştırmak için **Mevcut görevi görüntüle**, seninki farklıysa **Yine de oluştur** seçeneğini seç."
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Görevi düzenle veya sil",
+    "blocks": [
+      "Görevi aç ve **Düzenle** seçeneğini seç. Silmek için :ellipsis: menüsünde **Sil** seçeneğini seç. Görev ve dosyaları herkes için kaldırılır.",
+      "Bunu kendi görevlerinle yapabilirsin, moderatörler ise tüm görevlerle. Onlar bir göreve **Ek açıklama** da ekleyebilir, örneğin tarih değiştiğinde."
+    ]
+  },
+  {
+    "id": "share",
+    "title": "Görevi paylaş veya bildir",
+    "blocks": [
+      "**Paylaş** sana görevi diğer üyeler için açan bir bağlantı verir. Bir şey grubuna uygun değilse :ellipsis: menüsünde **Bildir** seçeneğini seç. Her bildirim incelenir."
+    ]
+  }
+]

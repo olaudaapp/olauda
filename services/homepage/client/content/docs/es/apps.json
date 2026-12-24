@@ -1,0 +1,49 @@
+[
+  {
+    "id": "get",
+    "title": "Descarga la app",
+    "blocks": [
+      {
+        "widget": "stores"
+      },
+      "En el navegador, abre [app.olauda.com](https://app.olauda.com). Inicia sesión con la misma cuenta en todas partes y encontrarás los mismos grupos, tareas y ajustes en cada dispositivo."
+    ]
+  },
+  {
+    "id": "extras",
+    "title": "Qué más pueden hacer las apps",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Notificaciones",
+            "text": "Entérate al instante de los cambios de horario y de los anuncios nuevos. [Elige qué te notifica](preferences#notifications)."
+          },
+          {
+            "term": "Compartir",
+            "text": "Comparte fotos o documentos de otra app con Olauda y elige si serán un trabajo, un examen o un apunte."
+          },
+          {
+            "term": "Acciones rápidas",
+            "text": "Mantén presionado el ícono de la app en la pantalla de inicio para agregar una tarea o un apunte."
+          },
+          {
+            "term": "Siri, Atajos y Spotlight",
+            "text": "En iPhone y iPad, pídele a Siri que abra tu horario, o encuentra tareas y apuntes con la búsqueda del sistema."
+          },
+          {
+            "term": "Escáner de documentos",
+            "text": "En iPhone y iPad, **Escanear documentos** convierte una ficha en un PDF nítido."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "update",
+    "title": "Actualiza la app",
+    "blocks": [
+      "Si ves **Actualización necesaria**, esta versión de la app ya no es compatible. Instala la actualización desde la App Store o Google Play. Tus grupos y tareas se mantienen igual."
+    ]
+  }
+]

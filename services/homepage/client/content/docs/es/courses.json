@@ -1,0 +1,48 @@
+[
+  {
+    "id": "choose",
+    "title": "Elige tus cursos",
+    "blocks": [
+      "Olauda te pregunta por tus cursos cuando te unes a un grupo que los tiene. Para cambiarlos, abre **Configuración del grupo → Mis cursos** y selecciona **Cambiar cursos**.",
+      "En un grupo de Abitur, primero eliges tus cursos avanzados y básicos, y luego tus clases en el horario."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Mira todos los cursos",
+    "blocks": [
+      "El horario, las tareas y los apuntes muestran solo tus cursos. Para verlo todo, abre el menú del grupo y pon **Cursos mostrados** en **Todos**."
+    ]
+  },
+  {
+    "id": "subjects",
+    "title": "Agrega una materia",
+    "blocks": [
+      "Abre **Configuración del grupo → Materias** y selecciona :plus: **Nueva materia**. La categoría define quién la lleva:",
+      {
+        "terms": [
+          {
+            "term": "Materia obligatoria",
+            "text": "Todos la llevan juntos, así que no hay nada que elegir."
+          },
+          {
+            "term": "Materia electiva",
+            "text": "Todos llevan uno de sus cursos, por ejemplo Francés o Latín."
+          },
+          {
+            "term": "Materia adicional",
+            "text": "Cada quien puede llevar uno de sus cursos, pero no es obligatorio."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "split",
+    "title": "Divide una materia en cursos",
+    "blocks": [
+      "Abre la materia y agrega un curso para cada parte, por ejemplo “Francés 1” y “Francés 2”. En un grupo de Abitur, también eliges si es un curso básico (GK) o avanzado (LK).",
+      "Luego asigna su curso a las clases del horario. Una clase sin curso vale para todo el grupo."
+    ]
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "profile",
+    "title": "Name and picture",
+    "blocks": [
+      "Open **Group Settings** in the group menu. Select the picture at the top to change it, or **Edit** next to the name to rename the group. Without a picture, the group shows its initials."
+    ]
+  },
+  {
+    "id": "region",
+    "title": "Region and holidays",
+    "blocks": [
+      "Under **Group Settings → General → Region**, choose where your school is. The schedule then leaves out the public and school holidays there. If you choose only a country, it knows only the nationwide holidays."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Group type",
+    "blocks": [
+      "You can change the type later under **Group Settings → General → Group Type**. Existing subjects and lessons stay as they are until you edit them, so check them afterward."
+    ]
+  },
+  {
+    "id": "dalton",
+    "title": "Dalton",
+    "blocks": [
+      "Turn on **Dalton** under **Group Settings → Subjects**. You can then schedule Dalton like a subject and choose it as a type for assignments. If you turn it off, all Dalton lessons disappear from the schedule; tasks are kept."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Delete the group",
+    "blocks": [
+      "Only the owner can delete the group, under **Group Settings → General**. All tasks, notes, announcements, and the schedule are permanently deleted for every member. This can’t be undone."
+    ]
+  }
+]

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "get",
+    "title": "Uygulamayı indir",
+    "blocks": [
+      {
+        "widget": "stores"
+      },
+      "Tarayıcıda [app.olauda.com](https://app.olauda.com) adresini aç. Her yerde aynı hesapla oturum açarsan her cihazda aynı grupları, görevleri ve ayarları bulursun."
+    ]
+  },
+  {
+    "id": "extras",
+    "title": "Uygulamaların ek özellikleri",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Bildirimler",
+            "text": "Program değişikliklerini ve yeni duyuruları hemen öğren. [Neyin bildirileceğini seç](preferences#notifications)."
+          },
+          {
+            "term": "Paylaşma",
+            "text": "Başka bir uygulamadaki fotoğraf veya belgeleri Olauda ile paylaş ve bunların ödev mi, sınav mı, not mu olacağını seç."
+          },
+          {
+            "term": "Hızlı işlemler",
+            "text": "Görev veya not eklemek için ana ekrandaki uygulama simgesine dokunup basılı tut."
+          },
+          {
+            "term": "Siri, Kestirmeler ve Spotlight",
+            "text": "iPhone ve iPad’de Siri’den ders programını açmasını iste veya sistemin aramasıyla görev ve not bul."
+          },
+          {
+            "term": "Belge tarayıcı",
+            "text": "iPhone ve iPad’de **Belgeleri tara** bir çalışma kağıdını temiz bir PDF’e dönüştürür."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "update",
+    "title": "Uygulamayı güncelle",
+    "blocks": [
+      "**Güncelleme gerekli** yazısını görüyorsan uygulamanın bu sürümü artık desteklenmiyor demektir. Güncellemeyi App Store’dan veya Google Play’den yükle. Grupların ve görevlerin olduğu gibi kalır."
+    ]
+  }
+]

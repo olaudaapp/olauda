@@ -1,0 +1,44 @@
+[
+  {
+    "id": "drafts",
+    "title": "Turn files into tasks and notes",
+    "blocks": [
+      "Add a worksheet or a photo of the board to a new task or note. Olauda reads it and suggests a title, the subject, a date, and other details. Check them before you save. It reads up to 12 files at a time."
+    ]
+  },
+  {
+    "id": "schedule",
+    "title": "Import a schedule",
+    "blocks": [
+      "A photo of your timetable is enough to [set up the whole schedule](schedule-setup)."
+    ]
+  },
+  {
+    "id": "solutions",
+    "title": "See a solution",
+    "blocks": [
+      "If an assignment and its files contain everything needed to solve it, **Show Solution** appears in the task. Under **Account Settings → Tasks**, you can choose how detailed solutions are.",
+      "AI makes mistakes. Use a solution to check your own work, and don’t rely on it."
+    ]
+  },
+  {
+    "id": "control",
+    "title": "Decide whether AI is used",
+    "blocks": [
+      "AI features are powered by Google Gemini, which processes the files and text for them. Two settings control this:",
+      {
+        "terms": [
+          {
+            "term": "For you",
+            "text": "**Allow Processing by Google Gemini** under **Account Settings → Account**. If it’s off, you can’t upload files or use AI features in groups that use AI processing."
+          },
+          {
+            "term": "For the group",
+            "text": "The same setting for admins under **Group Settings → General**. If it’s off, nothing goes to Google Gemini. Everyone can still upload files, but there are no AI features."
+          }
+        ]
+      },
+      "Olauda asks you before your files are processed for the first time."
+    ]
+  }
+]

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "marks",
+    "title": "Cocher, épingler et archiver",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Cocher",
+            "text": "Sélectionne le cercle à côté d’une tâche quand tu l’as finie."
+          },
+          {
+            "term": "Épingler",
+            "text": "Garde une tâche importante en haut de ta liste."
+          },
+          {
+            "term": "Archiver",
+            "text": "Retire une tâche de ta liste sans la supprimer."
+          }
+        ]
+      },
+      "Les deux dernières actions sont dans le menu :ellipsis:. Sur un téléphone, tu peux aussi faire glisser une tâche sur le côté. Rien ne change pour les autres."
+    ]
+  },
+  {
+    "id": "archive",
+    "title": "Retrouver les tâches archivées",
+    "blocks": [
+      "Les tâches passent dans les archives après leur date, et les tâches terminées dès le jour prévu. Les tâches épinglées restent. Sélectionne :filter: **Filtre** et active **Archives** pour les voir. **Désarchiver** en fait revenir une.",
+      "Pour archiver les tâches terminées tout de suite ou jamais, change **Archiver les tâches terminées** sous **Paramètres du compte → Tâches**."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Filtrer la liste",
+    "blocks": [
+      "Sélectionne :filter: **Filtre** pour ne voir que les devoirs ou les examens, un type ou une matière. Si une tâche semble manquer, vérifie si un filtre est actif ou si elle appartient à un cours que tu ne suis pas."
+    ]
+  }
+]

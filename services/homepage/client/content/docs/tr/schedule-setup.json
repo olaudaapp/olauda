@@ -1,0 +1,54 @@
+[
+  {
+    "id": "photo",
+    "title": "Fotoğraftan içe aktar",
+    "blocks": [
+      {
+        "steps": [
+          "Ders programını aç ve **Ders programını kur** seçeneğini seç.",
+          "**Fotoğraftan içe aktar** seçeneğini seç ve ders programının bir fotoğrafını veya ekran görüntüsünü seç.",
+          "Sonucu ders programınla karşılaştır ve uymayan yerleri düzelt.",
+          "**Kaydet** seçeneğini seç."
+        ]
+      },
+      "Dersler, saatler, teneffüsler ve ders saatleri görselden oluşturulur. En iyi sonucu tüm programın net ve düz bir fotoğrafı verir.",
+      {
+        "note": "Ders programını düzenleme iznine ihtiyacın var. Yeni bir grupta bu izin yöneticilerdedir. İçe aktarma ayrıca [yapay zeka ile işlemeyi](ai-features#control) gerektirir."
+      }
+    ]
+  },
+  {
+    "id": "manual",
+    "title": "Kendin gir",
+    "blocks": [
+      {
+        "steps": [
+          "**Elle kur** seçeneğini seç.",
+          "Okulun ne zaman başladığını, bir ders saatinin ne kadar sürdüğünü ve teneffüslerin ne zaman olduğunu belirle.",
+          "Dersi ve dersliğiyle bir ders saati eklemek için boş bir alan seç. Bunu tüm hafta için tekrarla.",
+          "**Kaydet** seçeneğini seç."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Daha sonra değiştir",
+    "blocks": [
+      "**Grup ayarları → Ders programı** sayfasını aç:",
+      {
+        "terms": [
+          {
+            "term": "Ders saatleri",
+            "text": "Ders saatlerini ekle, düzenle ve sil. Grup yeni programı sen kaydedince görür."
+          },
+          {
+            "term": "Saatler ve teneffüsler",
+            "text": "Başlangıç saatini, ders süresini ve teneffüsleri değiştir. Her günün kendi teneffüsleri olabilir."
+          }
+        ]
+      },
+      "Yalnızca tek bir gün farklıysa bunun yerine [program değişikliği](schedule-changes) ekle."
+    ]
+  }
+]

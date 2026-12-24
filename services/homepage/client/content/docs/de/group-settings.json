@@ -1,0 +1,37 @@
+[
+  {
+    "id": "profile",
+    "title": "Name und Bild",
+    "blocks": [
+      "Öffne die **Gruppeneinstellungen** im Gruppenmenü. Wähle oben das Bild aus, um es zu ändern, oder **Bearbeiten** neben dem Namen, um die Gruppe umzubenennen. Ohne Bild zeigt die Gruppe ihre Initialen."
+    ]
+  },
+  {
+    "id": "region",
+    "title": "Region und Ferien",
+    "blocks": [
+      "Wähle unter **Gruppeneinstellungen → Allgemein → Region**, wo deine Schule ist. Der Stundenplan lässt dann die Feiertage und Schulferien dort aus. Gibst du nur ein Land an, kennt er nur die landesweiten Feiertage."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Gruppentyp",
+    "blocks": [
+      "Den Typ kannst du später unter **Gruppeneinstellungen → Allgemein → Gruppentyp** ändern. Vorhandene Fächer und Stunden bleiben, bis du sie bearbeitest. Sieh sie dir danach also noch einmal an."
+    ]
+  },
+  {
+    "id": "dalton",
+    "title": "Dalton",
+    "blocks": [
+      "Schalte **Dalton** unter **Gruppeneinstellungen → Fächer** ein. Dann kannst du Dalton wie ein Fach in den Stundenplan setzen und als Typ für Aufträge wählen. Schaltest du es aus, verschwinden alle Daltonstunden aus dem Stundenplan. Aufgaben bleiben erhalten."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Gruppe löschen",
+    "blocks": [
+      "Das kann nur, wem die Gruppe gehört, unter **Gruppeneinstellungen → Allgemein**. Alle Aufgaben, Notizen, Ankündigungen und der Stundenplan werden für alle Mitglieder endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+    ]
+  }
+]

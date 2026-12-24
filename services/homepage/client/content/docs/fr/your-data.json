@@ -1,0 +1,37 @@
+[
+  {
+    "id": "visible",
+    "title": "Ce que voient les autres",
+    "blocks": [
+      "Les membres de tes groupes voient ton nom généré, ton rôle et ce que tu ajoutes. Ils ne voient jamais ton adresse e-mail. Ton nom figure en haut des **Paramètres du compte**."
+    ]
+  },
+  {
+    "id": "export",
+    "title": "Obtenir une copie de tes données",
+    "blocks": [
+      "Sélectionne **Exporter les données** sous **Paramètres du compte → Compte**. Une fois ton identité confirmée, tes données sont téléchargées dans un fichier ZIP."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Supprimer ton compte",
+    "blocks": [
+      {
+        "steps": [
+          "Si un groupe est à toi, commence par [le transférer](members#owner) ou [le supprimer](group-settings#delete).",
+          "Ouvre **Paramètres du compte → Compte** et sélectionne **Supprimer le compte**.",
+          "Confirme que c’est bien toi."
+        ]
+      },
+      "Ton compte et tes réglages sont définitivement supprimés. Les tâches, notes et annonces que tu as créées restent dans leurs groupes sans ton nom. Supprime-les avant si tu ne veux pas les laisser."
+    ]
+  },
+  {
+    "id": "policy",
+    "title": "Comment Olauda traite les données",
+    "blocks": [
+      "La [Politique de confidentialité](page:legal-privacy-policy) indique ce qui est enregistré, où et pendant combien de temps."
+    ]
+  }
+]

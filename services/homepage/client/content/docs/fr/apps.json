@@ -1,0 +1,49 @@
+[
+  {
+    "id": "get",
+    "title": "Télécharger l’appli",
+    "blocks": [
+      {
+        "widget": "stores"
+      },
+      "Dans le navigateur, ouvre [app.olauda.com](https://app.olauda.com). Connecte-toi partout avec le même compte pour retrouver les mêmes groupes, tâches et réglages sur chaque appareil."
+    ]
+  },
+  {
+    "id": "extras",
+    "title": "Ce que les applis font en plus",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Notifications",
+            "text": "Apprends tout de suite les changements d’horaire et les nouvelles annonces. [Choisis ce qui te notifie](preferences#notifications)."
+          },
+          {
+            "term": "Partage",
+            "text": "Partage des photos ou des documents d’une autre appli avec Olauda, puis choisis d’en faire un devoir, un examen ou une note."
+          },
+          {
+            "term": "Actions rapides",
+            "text": "Maintiens le doigt sur l’icône de l’appli sur l’écran d’accueil pour ajouter une tâche ou une note."
+          },
+          {
+            "term": "Siri, Raccourcis et Spotlight",
+            "text": "Sur iPhone et iPad, demande à Siri d’ouvrir ton emploi du temps, ou retrouve tes tâches et notes avec la recherche du système."
+          },
+          {
+            "term": "Scanner de documents",
+            "text": "Sur iPhone et iPad, **Scanner des documents** transforme une fiche en un PDF bien net."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "update",
+    "title": "Mettre l’appli à jour",
+    "blocks": [
+      "Si tu vois **Mise à jour requise**, cette version de l’appli n’est plus prise en charge. Installe la mise à jour depuis l’App Store ou Google Play. Tes groupes et tes tâches restent inchangés."
+    ]
+  }
+]

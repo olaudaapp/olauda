@@ -1,0 +1,57 @@
+[
+  {
+    "id": "invite",
+    "title": "Arkadaşlarını davet et",
+    "blocks": [
+      {
+        "steps": [
+          "Grup menüsünü aç ve **Üye davet et** seçeneğini seç.",
+          "Bağlantıyı paylaş veya QR kodunu tarat.",
+          "Bir sonraki kişi için **Başka bir üye davet et** seçeneğini seç."
+        ]
+      },
+      "Her bağlantıyla bir kişi katılabilir ve bağlantı 7 gün sonra geçerliliğini yitirir."
+    ]
+  },
+  {
+    "id": "links",
+    "title": "Davet bağlantılarını kontrol et",
+    "blocks": [
+      "**Grup ayarları → Üyeler → Davet bağlantıları** hangi bağlantıların hâlâ etkin olduğunu ve diğerlerini kimin kullandığını gösterir. Etkin bir bağlantıyı durdurmak için **İptal et** seçeneğini seç. Grubun başka türlü belirlemediyse bu sayfayı yöneticiler görür."
+    ]
+  },
+  {
+    "id": "roles",
+    "title": "Rol değiştir",
+    "blocks": [
+      {
+        "steps": [
+          "**Grup ayarları → Üyeler** sayfasını aç ve üyeyi seç.",
+          "Yeni rolü seç."
+        ]
+      },
+      "Rolü seninkinden düşük olan üyeleri yönetebilirsin. Her rolün neler yapabildiğini [Roller ve izinler](permissions) anlatır."
+    ]
+  },
+  {
+    "id": "mute",
+    "title": "Birini sessize al",
+    "blocks": [
+      "Üyenin sayfasında **Sessize al** ayarını aç. Üye her şeyi okumaya devam eder ama bir şey ekleyemez, değiştiremez, yükleyemez ve kimseyi davet edemez. Gruptan ayrılıp yeniden katılmak bunu kaldırmaz."
+    ]
+  },
+  {
+    "id": "remove",
+    "title": "Birini kaldır veya yasakla",
+    "blocks": [
+      "Kaldırılan üyeler davet bağlantısıyla geri gelebilir. Birinin dönmesini istemiyorsan **Kaldır ve yasakla** seçeneğini seç. Yasağı daha sonra **Yasaklı üyeler** altında kaldırabilirsin."
+    ]
+  },
+  {
+    "id": "owner",
+    "title": "Grubu devret",
+    "blocks": [
+      "Her grubun tek bir sahibi vardır. Grubu devretmek için üye listesinde yeni sahibin sayfasını aç ve rol olarak **Sahip** seç. Sen yönetici olursun."
+    ]
+  }
+]

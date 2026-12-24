@@ -1,0 +1,38 @@
+[
+  {
+    "id": "add",
+    "title": "Agrega un archivo",
+    "blocks": [
+      "Agrega archivos al crear una tarea o un apunte, o abre una tarea más tarde y selecciona :paperclip: **Agregar archivos**. También funciona con tareas que no puedes editar, así cualquiera puede agregar una ficha que falta.",
+      "En la computadora puedes arrastrar archivos a la página. En iPhone y iPad también puedes [escanear papel](apps#extras)."
+    ]
+  },
+  {
+    "id": "limits",
+    "title": "Qué puedes subir",
+    "blocks": [
+      {
+        "list": [
+          "Imágenes, PDF y archivos de Word, PowerPoint y Excel.",
+          "Hasta 5 MB por archivo. Las fotos grandes se reducen por ti.",
+          "Hasta 12 archivos por trabajo, 18 por examen y 24 por apunte.",
+          "De ellos, hasta 8 tuyos por trabajo y 12 por examen o apunte, para que quede espacio para los demás."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "readable",
+    "title": "Fotos fáciles de leer",
+    "blocks": [
+      "Las fotos de costado se enderezan solas. Si una imagen es difícil de leer o no parece ser de la tarea, Olauda te avisa para que puedas reemplazarla."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Elimina un archivo",
+    "blocks": [
+      "Haz clic derecho en el archivo o mantenlo presionado, y elige **Eliminar**. Puedes eliminar los archivos que agregaste y todos los de tus propias tareas y apuntes. Los moderadores pueden eliminar cualquiera."
+    ]
+  }
+]

@@ -1,0 +1,48 @@
+[
+  {
+    "id": "choose",
+    "title": "Choose your courses",
+    "blocks": [
+      "Olauda asks for your courses when you join a group that has them. To change them, open **Group Settings → My Courses** and select **Change Courses**.",
+      "In an Abitur group, you first choose your advanced and basic courses and then your lessons in the schedule."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "See all courses",
+    "blocks": [
+      "Your schedule, tasks, and notes show only your courses. To see everything, open the group menu and set **Displayed Courses** to **All**."
+    ]
+  },
+  {
+    "id": "subjects",
+    "title": "Add a subject",
+    "blocks": [
+      "Open **Group Settings → Subjects** and select :plus: **New Subject**. The category decides who has it:",
+      {
+        "terms": [
+          {
+            "term": "Core subject",
+            "text": "Everyone has it together, so there’s nothing to choose."
+          },
+          {
+            "term": "Elective subject",
+            "text": "Everyone takes one of its courses, such as French or Latin."
+          },
+          {
+            "term": "Extra subject",
+            "text": "Everyone can take one of its courses, but doesn’t have to."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "split",
+    "title": "Split a subject into courses",
+    "blocks": [
+      "Open the subject and add a course for each part, such as “French 1” and “French 2”. In an Abitur group, you also choose whether it’s a basic course (GK) or an advanced course (LK).",
+      "Then give the lessons in the schedule their course. A lesson without a course applies to the whole group."
+    ]
+  }
+]

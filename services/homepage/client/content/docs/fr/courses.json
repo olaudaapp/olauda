@@ -1,0 +1,48 @@
+[
+  {
+    "id": "choose",
+    "title": "Choisir tes cours",
+    "blocks": [
+      "Olauda te demande tes cours quand tu rejoins un groupe qui en a. Pour les modifier, ouvre **Paramètres du groupe → Mes cours** et sélectionne **Modifier les cours**.",
+      "Dans un groupe Abitur, tu choisis d’abord tes cours avancés et de base, puis tes heures dans l’emploi du temps."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Voir tous les cours",
+    "blocks": [
+      "Ton emploi du temps, tes tâches et tes notes ne montrent que tes cours. Pour tout voir, ouvre le menu du groupe et règle **Cours affichés** sur **Tous**."
+    ]
+  },
+  {
+    "id": "subjects",
+    "title": "Ajouter une matière",
+    "blocks": [
+      "Ouvre **Paramètres du groupe → Matières** et sélectionne :plus: **Nouvelle matière**. La catégorie détermine qui suit la matière :",
+      {
+        "terms": [
+          {
+            "term": "Matière obligatoire",
+            "text": "Tout le monde la suit ensemble, il n’y a donc rien à choisir."
+          },
+          {
+            "term": "Matière à option",
+            "text": "Tout le monde suit l’un de ses cours, comme l’espagnol ou le latin."
+          },
+          {
+            "term": "Matière complémentaire",
+            "text": "Chacun peut suivre l’un de ses cours, sans obligation."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "split",
+    "title": "Répartir une matière en cours",
+    "blocks": [
+      "Ouvre la matière et ajoute un cours pour chaque partie, par exemple « Espagnol 1 » et « Espagnol 2 ». Dans un groupe Abitur, tu choisis aussi s’il s’agit d’un cours de base (GK) ou d’un cours avancé (LK).",
+      "Attribue ensuite leur cours aux heures de l’emploi du temps. Une heure sans cours concerne tout le groupe."
+    ]
+  }
+]

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "places",
+    "title": "Dört ana sayfa",
+    "blocks": [
+      "Telefonda alttaki çubukta, daha büyük ekranlarda kenar çubuğunda yer alırlar.",
+      {
+        "terms": [
+          {
+            "term": "Ana sayfa",
+            "text": "Sıradaki ders saatin, sıradaki görevlerin ve program değişiklikleri."
+          },
+          {
+            "term": "Görevler",
+            "text": "Tarihe göre sıralanmış ödevler ve sınavlar."
+          },
+          {
+            "term": "Ders programı",
+            "text": "Ders saatlerin ve bu hafta değişenler."
+          },
+          {
+            "term": "Notlar",
+            "text": "Derste işlenenler, kursa göre sıralı."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "menus",
+    "title": "Düğmeler ve menüler",
+    "blocks": [
+      {
+        "list": [
+          ":plus: görev, not veya duyuru ekler.",
+          "Üstteki grup adı grup menüsünü açar. Oradan üye davet edebilir, grup değiştirebilir ve **Grup ayarları** sayfasını açabilirsin.",
+          "Profil resmin hesap menüsünü açar: **Hesap ayarları**, tema ve oturumu kapatma orada.",
+          ":ellipsis: bir görev veya notla başka neler yapabileceğini gösterir. Listelerde aynı menü için üzerine sağ tıkla veya dokunup basılı tut."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "homework",
+    "title": "Ev ödevi sorusu",
+    "blocks": [
+      "Ana sayfa bazen bir derste ev ödevi verilip verilmediğini sorar. Yanıtın, o dersi seninle alan herkese yardımcı olur: **Evet** seçeneğini seçersen ödevi hemen ekleyebilirsin.",
+      "Soruyu art arda birkaç kez gizlersen bir süre sorulmaz. Yeniden görmek için **Hesap ayarları → Ana sayfa** altında **Önerileri sıfırla** seçeneğini seç."
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Arama",
+    "blocks": [
+      "Grubunun görevlerini, notlarını, duyurularını, derslerini ve üyelerini bulmak için :search: **Ara** seçeneğini seç. Arşivlenmiş görevler de bulunur. Arama ayrıca ayarları açar ve not eklemek gibi işlemleri başlatır."
+    ]
+  },
+  {
+    "id": "shortcuts",
+    "title": "Klavye kısayolları",
+    "blocks": [
+      {
+        "shortcuts": [
+          {
+            "keys": [
+              "mod",
+              "K"
+            ],
+            "text": "Aramayı aç veya kapat"
+          },
+          {
+            "keys": [
+              "alt",
+              "N"
+            ],
+            "text": "Görev ekle"
+          },
+          {
+            "keys": [
+              "alt",
+              "M"
+            ],
+            "text": "Not ekle"
+          },
+          {
+            "keys": [
+              "alt",
+              "A"
+            ],
+            "text": "Duyuru ekle"
+          },
+          {
+            "keys": [
+              "mod",
+              "shift",
+              "D"
+            ],
+            "text": "Kenar çubuğunu göster veya gizle"
+          }
+        ]
+      }
+    ]
+  }
+]

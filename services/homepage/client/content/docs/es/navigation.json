@@ -1,0 +1,104 @@
+[
+  {
+    "id": "places",
+    "title": "Las cuatro páginas principales",
+    "blocks": [
+      "En el celular están en la barra inferior. En pantallas más grandes están en la barra lateral.",
+      {
+        "terms": [
+          {
+            "term": "Inicio",
+            "text": "Tu próxima clase, tus próximas tareas y los cambios de horario."
+          },
+          {
+            "term": "Tareas",
+            "text": "Trabajos y exámenes, ordenados por fecha."
+          },
+          {
+            "term": "Horario",
+            "text": "Tus clases y lo que cambia esta semana."
+          },
+          {
+            "term": "Apuntes",
+            "text": "Lo que se vio en clase, ordenado por curso."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "menus",
+    "title": "Botones y menús",
+    "blocks": [
+      {
+        "list": [
+          ":plus: agrega una tarea, un apunte o un anuncio.",
+          "El nombre del grupo, arriba, abre el menú del grupo. Ahí puedes invitar miembros, cambiar de grupo y abrir la **Configuración del grupo**.",
+          "Tu foto de perfil abre el menú de la cuenta con la **Configuración de la cuenta**, el tema y la opción de cerrar sesión.",
+          ":ellipsis: muestra qué más puedes hacer con una tarea o un apunte. En las listas, haz clic derecho o mantén presionado para abrir el mismo menú."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "homework",
+    "title": "La pregunta sobre los deberes",
+    "blocks": [
+      "A veces, el inicio pregunta si dejaron deberes en una materia. Tu respuesta ayuda a todos los que llevan esa clase contigo: si eliges **Sí**, puedes agregarlos de inmediato.",
+      "Si ocultas la pregunta varias veces seguidas, se pausa. Para volver a verla, selecciona **Restablecer sugerencias** en **Configuración de la cuenta → Inicio**."
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Búsqueda",
+    "blocks": [
+      "Selecciona :search: **Buscar** para encontrar las tareas, apuntes, anuncios, materias y miembros de tu grupo, incluso las tareas archivadas. También abre la configuración e inicia acciones, como agregar un apunte."
+    ]
+  },
+  {
+    "id": "shortcuts",
+    "title": "Atajos de teclado",
+    "blocks": [
+      {
+        "shortcuts": [
+          {
+            "keys": [
+              "mod",
+              "K"
+            ],
+            "text": "Abrir o cerrar la búsqueda"
+          },
+          {
+            "keys": [
+              "alt",
+              "N"
+            ],
+            "text": "Agregar una tarea"
+          },
+          {
+            "keys": [
+              "alt",
+              "M"
+            ],
+            "text": "Agregar un apunte"
+          },
+          {
+            "keys": [
+              "alt",
+              "A"
+            ],
+            "text": "Agregar un anuncio"
+          },
+          {
+            "keys": [
+              "mod",
+              "shift",
+              "D"
+            ],
+            "text": "Mostrar u ocultar la barra lateral"
+          }
+        ]
+      }
+    ]
+  }
+]

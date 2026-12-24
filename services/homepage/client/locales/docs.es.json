@@ -100,6 +100,146 @@
         "title": "Ayuda",
         "body": "¿Algo no funciona? Escribe a {email}."
       }
+    },
+    "title": "Ayuda",
+    "heading": "¿Qué quieres hacer?",
+    "on_this_page": "En esta página",
+    "contact": "¿Falta algo o no funciona? Escribe a {email}.",
+    "search": {
+      "label": "Buscar en la ayuda",
+      "clear": "Borrar búsqueda",
+      "results": "Resultados de la búsqueda",
+      "count": "Sin resultados | {count} resultado | {count} resultados",
+      "empty": "Sin resultados. Prueba con otra palabra."
+    },
+    "icons": {
+      "plus": "Agregar",
+      "ellipsis": "Más"
+    },
+    "topics": {
+      "start": "Primeros pasos",
+      "groups": "Grupos",
+      "schedule": "Horario y cursos",
+      "tasks": "Tareas y apuntes",
+      "ai": "IA",
+      "account": "Tu cuenta"
+    },
+    "articles": {
+      "get-started": {
+        "title": "Empezar",
+        "description": "Crea tu cuenta, únete a un grupo o crea uno y planifica tu primera semana.",
+        "keywords": "registrarse cuenta comenzar inicio nuevo tutorial guía crear"
+      },
+      "navigation": {
+        "title": "Orientarse en la app",
+        "description": "Dónde está cada cosa, qué muestra el inicio y cómo llegar más rápido con la búsqueda.",
+        "keywords": "página principal menú barra lateral atajos teclado sugerencias pregunta deberes"
+      },
+      "apps": {
+        "title": "Olauda en tus dispositivos",
+        "description": "Usa Olauda en el navegador, en iPhone y iPad y en Android.",
+        "keywords": "descargar instalar app store google play iphone ipad android celular siri spotlight escanear compartir actualizar"
+      },
+      "groups": {
+        "title": "Crear un grupo o unirse a uno",
+        "description": "Crea un grupo para tu salón o promoción, únete con un enlace de invitación y cambia entre grupos.",
+        "keywords": "clase salón promoción grupo nuevo enlace invitación código qr salir cambiar abitur tipo"
+      },
+      "members": {
+        "title": "Invitar y gestionar miembros",
+        "description": "Suma a tus compañeros, asigna roles e interviene cuando haga falta.",
+        "keywords": "invitar enlace código qr rol silenciar bloquear quitar expulsar propietario transferir"
+      },
+      "permissions": {
+        "title": "Roles y permisos",
+        "description": "Qué pueden hacer propietarios, admins, moderadores y miembros, y cómo cambiarlo.",
+        "keywords": "propietario admin moderador miembro derechos permitir rol no puedo falta botón"
+      },
+      "group-settings": {
+        "title": "Cambiar la configuración del grupo",
+        "description": "Nombre, imagen, tipo, región y Dalton, y cómo eliminar un grupo.",
+        "keywords": "configuración ajustes renombrar imagen nombre región feriados vacaciones dalton eliminar tipo"
+      },
+      "schedule": {
+        "title": "Consultar tu horario",
+        "description": "Tus clases, horas libres, feriados y cambios, día por día o mes por mes.",
+        "keywords": "clases hoy semana mes hora libre feriado vacaciones ahora calendario"
+      },
+      "schedule-setup": {
+        "title": "Configurar el horario",
+        "description": "Crea el horario del grupo con una foto o ingrésalo a mano.",
+        "keywords": "horario importar foto captura crear clases descansos horas recreo timbre"
+      },
+      "schedule-changes": {
+        "title": "Agregar cambios de horario",
+        "description": "Registra cancelaciones y cambios de salón una sola vez para que todos se enteren.",
+        "keywords": "cancelada cancelación clase reemplazo cambio salón profesor enfermo mover"
+      },
+      "courses": {
+        "title": "Materias y cursos",
+        "description": "Elige lo que llevas, mira solo lo que te corresponde y organiza las materias de tu grupo.",
+        "keywords": "electivo mis cursos filtro gk lk zk avanzado básico latín francés materia agregar"
+      },
+      "calendar": {
+        "title": "Ver las clases en tu calendario",
+        "description": "Suscríbete a tu horario en Calendario de Apple, Google Calendar u otra app de calendario.",
+        "keywords": "suscribir ical ics webcal google apple outlook sincronizar enlace exportar"
+      },
+      "tasks": {
+        "title": "Agregar y editar tareas",
+        "description": "Comparte deberes y exámenes con tu grupo para que nadie tenga que preguntar.",
+        "keywords": "deberes trabajo examen prueba crear entrega fecha plazo editar eliminar compartir reportar duplicada observación"
+      },
+      "task-list": {
+        "title": "Organizar tus tareas",
+        "description": "Completa, fija, archiva y filtra tareas. Solo cambia tu propia lista.",
+        "keywords": "completada marcar fijar archivo filtro terminada oculta falta desapareció"
+      },
+      "notes": {
+        "title": "Tomar y encontrar apuntes",
+        "description": "Reúnan fotos de la pizarra y resúmenes por curso, y encuéntrenlos antes del examen.",
+        "keywords": "pizarra foto resumen tema estudiar examen clase perdida enfermo"
+      },
+      "files": {
+        "title": "Agregar archivos",
+        "description": "Adjunta fichas, fotos de la pizarra y soluciones a tareas y apuntes.",
+        "keywords": "subir foto pdf word powerpoint excel imagen adjunto tamaño límite escanear muy grande"
+      },
+      "announcements": {
+        "title": "Publicar anuncios",
+        "description": "Dile algo a todo el grupo y asegúrate de que nadie se lo pierda.",
+        "keywords": "mensaje noticia informar todos importante aviso"
+      },
+      "ai-features": {
+        "title": "Usar la IA integrada",
+        "description": "Convierte fotos en tareas, apuntes y horarios, y decide si se usa la IA.",
+        "keywords": "gemini inteligencia artificial solución automático completar desactivar privacidad consentimiento"
+      },
+      "ai-assistants": {
+        "title": "Conectar un asistente de IA",
+        "description": "Deja que un asistente como Claude responda preguntas sobre tu semana y agregue tareas por ti.",
+        "keywords": "claude mcp conector chatgpt asistente servidor url"
+      },
+      "security": {
+        "title": "Iniciar sesión de forma segura",
+        "description": "Cambia tu contraseña, usa llaves de acceso y autenticación de dos factores, y revisa tus dispositivos.",
+        "keywords": "contraseña olvidé restablecer llave de acceso passkey 2fa código recuperación google apple dispositivos cerrar sesión hackeada"
+      },
+      "preferences": {
+        "title": "Idioma, tema y notificaciones",
+        "description": "Deja Olauda como te gusta y decide qué te notifica.",
+        "keywords": "modo oscuro claro apariencia alemán inglés español francés turco push alerta recordatorio ajustes"
+      },
+      "your-data": {
+        "title": "Tus datos y tu cuenta",
+        "description": "Qué ven los demás de ti, cómo obtener una copia de tus datos y cómo eliminar tu cuenta.",
+        "keywords": "privacidad exportar descargar eliminar borrar cuenta nombre seudónimo correo visible"
+      },
+      "troubleshooting": {
+        "title": "Si algo no funciona",
+        "description": "Respuestas rápidas cuando algo falta, no se puede hacer o no carga.",
+        "keywords": "problema error falla ayuda no funciona falta bloqueado código correo spam sin conexión soporte"
+      }
     }
   }
 }

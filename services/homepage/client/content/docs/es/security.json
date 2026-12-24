@@ -1,0 +1,52 @@
+[
+  {
+    "id": "password",
+    "title": "Cambia o restablece tu contraseña",
+    "blocks": [
+      "Cámbiala en **Configuración de la cuenta → Seguridad → Contraseña**. Debe tener al menos 12 caracteres.",
+      "Si la olvidaste, selecciona **¿Olvidaste tu contraseña?** al iniciar sesión. Ingresa el código de 6 dígitos del correo y elige una contraseña nueva."
+    ]
+  },
+  {
+    "id": "passkeys",
+    "title": "Inicia sesión sin contraseña",
+    "blocks": [
+      "Con una llave de acceso entras con tu huella, tu rostro o el PIN de tu dispositivo. Nadie puede adivinarla ni engañarte para que la entregues.",
+      {
+        "steps": [
+          "Abre **Configuración de la cuenta → Seguridad → Llaves de acceso**.",
+          "Selecciona **Agregar llave de acceso** y sigue los pasos en tu dispositivo."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "two-factor",
+    "title": "Activa la autenticación de dos factores",
+    "blocks": [
+      "Además de tu contraseña, necesitarás un código de tu celular.",
+      {
+        "steps": [
+          "Abre **Configuración de la cuenta → Seguridad → Autenticación de dos factores** y actívala.",
+          "Escanea el código QR con una app de autenticación e ingresa el código de 6 dígitos que muestra.",
+          "Guarda los códigos de recuperación en un lugar seguro. Se muestran una sola vez."
+        ]
+      },
+      "Si pierdes tu celular, selecciona **Usar un código de recuperación** al iniciar sesión. Cada código sirve una vez."
+    ]
+  },
+  {
+    "id": "linked",
+    "title": "Inicia sesión con Google o Apple",
+    "blocks": [
+      "Vincula tu cuenta de Google o Apple en **Configuración de la cuenta → Seguridad → Cuentas vinculadas**. Puede tener otro correo."
+    ]
+  },
+  {
+    "id": "devices",
+    "title": "Revisa tus dispositivos",
+    "blocks": [
+      "**Configuración de la cuenta → Seguridad → Dónde tienes sesión iniciada** muestra cada dispositivo que usa tu cuenta. Cierra la sesión de los que no reconozcas y cambia tu contraseña."
+    ]
+  }
+]

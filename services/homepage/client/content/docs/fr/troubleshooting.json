@@ -1,0 +1,86 @@
+[
+  {
+    "id": "access",
+    "title": "Se connecter et rejoindre",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Le code n’est pas arrivé.",
+            "text": "Regarde dans tes spams et vérifie l’adresse. Sélectionne ensuite **Renvoyer le code**."
+          },
+          {
+            "term": "Le lien d’invitation ne marche pas.",
+            "text": "Chaque lien fonctionne une fois et pendant 7 jours. Demandes-en un nouveau."
+          },
+          {
+            "term": "Le téléphone avec l’appli d’authentification est perdu.",
+            "text": "Connecte-toi avec un [code de récupération](security#two-factor). S’il ne t’en reste plus, écris à l’assistance Olauda."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missing",
+    "title": "Il manque quelque chose",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Une heure de cours, une tâche ou une note n’apparaît pas.",
+            "text": "Tu ne vois que tes cours. Vérifie [ceux que tu as choisis](courses#choose) ou [affiche-les tous](courses#filter)."
+          },
+          {
+            "term": "Une tâche a disparu.",
+            "text": "Elle est sans doute dans les [archives](task-list#archive)."
+          },
+          {
+            "term": "Un bouton n’est pas là.",
+            "text": "Ton rôle ne le permet peut-être pas. Consulte [Rôles et autorisations](permissions)."
+          },
+          {
+            "term": "Tu ne peux rien modifier.",
+            "text": "Tu es peut-être en sourdine dans ce groupe. Demande à un modérateur."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "files",
+    "title": "Fichiers et IA",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Impossible d’importer un fichier.",
+            "text": "Vérifie son [type et sa taille](files#limits). Dans les groupes avec traitement par l’IA, tu dois aussi [l’autoriser pour toi](ai-features#control)."
+          },
+          {
+            "term": "Les fonctions d’IA manquent.",
+            "text": "Ton groupe a peut-être désactivé le traitement par l’IA."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "connection",
+    "title": "Connexion et notifications",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Olauda ne répond pas.",
+            "text": "Vérifie ta connexion et l’[état du service](https://status.olauda.com). Tu restes connecté."
+          },
+          {
+            "term": "Aucune notification n’arrive.",
+            "text": "Elles ne viennent que des applis. Vérifie [ton choix dans Olauda](preferences#notifications) et si ton appareil autorise ses notifications."
+          }
+        ]
+      }
+    ]
+  }
+]

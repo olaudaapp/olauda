@@ -100,6 +100,146 @@
         "title": "Help",
         "body": "Something not working? Write to {email}."
       }
+    },
+    "title": "Help",
+    "heading": "What do you want to do?",
+    "on_this_page": "On this page",
+    "contact": "Something missing or not working? Write to {email}.",
+    "search": {
+      "label": "Search Help",
+      "clear": "Clear search",
+      "results": "Search results",
+      "count": "No results | {count} result | {count} results",
+      "empty": "No results. Try another word."
+    },
+    "icons": {
+      "plus": "Add",
+      "ellipsis": "More"
+    },
+    "topics": {
+      "start": "First steps",
+      "groups": "Groups",
+      "schedule": "Schedule and courses",
+      "tasks": "Tasks and notes",
+      "ai": "AI",
+      "account": "Your account"
+    },
+    "articles": {
+      "get-started": {
+        "title": "Get started",
+        "description": "Create your account, join or start a group, and plan your first week.",
+        "keywords": "sign up register account begin new beginner tutorial"
+      },
+      "navigation": {
+        "title": "Find your way around",
+        "description": "Where everything is, what Home shows, and how search gets you there faster.",
+        "keywords": "home page menu sidebar tab bar shortcuts keyboard hotkeys suggestions homework question"
+      },
+      "apps": {
+        "title": "Olauda on your devices",
+        "description": "Use Olauda in the browser, on iPhone and iPad, and on Android.",
+        "keywords": "download install app store google play iphone ipad android mobile phone siri spotlight scan share widget update"
+      },
+      "groups": {
+        "title": "Create or join a group",
+        "description": "Start a group for your class or year, join one with an invite link, and switch between them.",
+        "keywords": "class year new group invite link qr code leave switch abitur type"
+      },
+      "members": {
+        "title": "Invite and manage members",
+        "description": "Bring your classmates in, give them roles, and step in when something goes wrong.",
+        "keywords": "invite link qr code role mute ban remove kick owner transfer"
+      },
+      "permissions": {
+        "title": "Roles and permissions",
+        "description": "What owners, admins, moderators, and members can do, and how to change it.",
+        "keywords": "owner admin moderator member rights allowed role can't button missing"
+      },
+      "group-settings": {
+        "title": "Change group settings",
+        "description": "Name, picture, type, region, and Dalton, and how to delete a group.",
+        "keywords": "rename picture name region holidays dalton delete group type"
+      },
+      "schedule": {
+        "title": "Read your schedule",
+        "description": "See your lessons, free periods, holidays, and changes, day by day or month by month.",
+        "keywords": "timetable lessons today week month free period holidays now"
+      },
+      "schedule-setup": {
+        "title": "Set up the schedule",
+        "description": "Create the group’s schedule from a photo of your timetable, or enter it yourself.",
+        "keywords": "timetable import photo screenshot create lessons breaks times periods bell"
+      },
+      "schedule-changes": {
+        "title": "Add schedule changes",
+        "description": "Enter cancellations and room changes once, so everyone knows.",
+        "keywords": "canceled cancelled lesson substitution room change moved drop out teacher sick"
+      },
+      "courses": {
+        "title": "Subjects and courses",
+        "description": "Choose what you take, see only what concerns you, and set up your group’s subjects.",
+        "keywords": "electives personalized filter my courses gk lk zk advanced basic latin french subject add"
+      },
+      "calendar": {
+        "title": "See lessons in your calendar",
+        "description": "Subscribe to your schedule in Apple Calendar, Google Calendar, or another calendar app.",
+        "keywords": "subscribe ical ics webcal google apple outlook sync feed link export"
+      },
+      "tasks": {
+        "title": "Add and edit tasks",
+        "description": "Share homework and exams with your group, so no one has to ask what’s due.",
+        "keywords": "homework assignment exam test add create due date deadline edit delete share report duplicate remark"
+      },
+      "task-list": {
+        "title": "Keep track of your tasks",
+        "description": "Check off, pin, archive, and filter tasks. Only your own list changes.",
+        "keywords": "done complete check off pin archive filter overdue finished hidden missing task"
+      },
+      "notes": {
+        "title": "Take and find notes",
+        "description": "Collect board photos and summaries by course, and find them again before the exam.",
+        "keywords": "class notes board photo summary topic study exam learn missed lesson sick"
+      },
+      "files": {
+        "title": "Add files",
+        "description": "Attach worksheets, board photos, and solutions to tasks and notes.",
+        "keywords": "upload photo pdf word powerpoint excel image attachment size limit scan too large"
+      },
+      "announcements": {
+        "title": "Publish announcements",
+        "description": "Tell the whole group something, and make sure nobody misses it.",
+        "keywords": "message news inform everyone important notify"
+      },
+      "ai-features": {
+        "title": "Use the built-in AI",
+        "description": "Turn photos into tasks, notes, and schedules, and decide whether AI is used at all.",
+        "keywords": "gemini artificial intelligence solution automatic fill in turn off privacy consent"
+      },
+      "ai-assistants": {
+        "title": "Connect an AI assistant",
+        "description": "Let an assistant such as Claude answer questions about your week and add tasks for you.",
+        "keywords": "claude mcp connector chatgpt assistant server url"
+      },
+      "security": {
+        "title": "Sign in securely",
+        "description": "Change your password, use passkeys and two-factor authentication, and check your devices.",
+        "keywords": "password forgot reset passkey 2fa authenticator code recovery google apple devices sign out hacked login"
+      },
+      "preferences": {
+        "title": "Language, theme, and notifications",
+        "description": "Make Olauda look the way you like and decide what notifies you.",
+        "keywords": "dark mode light appearance german english spanish french turkish push alert notification reminder settings"
+      },
+      "your-data": {
+        "title": "Your data and account",
+        "description": "What others see of you, how to get a copy of your data, and how to delete your account.",
+        "keywords": "privacy gdpr export download delete account name pseudonym alias email visible"
+      },
+      "troubleshooting": {
+        "title": "If something isn’t working",
+        "description": "Quick answers when something is missing, blocked, or doesn’t load.",
+        "keywords": "problem error bug broken help not working missing blocked can't code email spam offline support"
+      }
     }
   }
 }

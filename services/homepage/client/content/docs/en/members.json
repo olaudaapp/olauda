@@ -1,0 +1,57 @@
+[
+  {
+    "id": "invite",
+    "title": "Invite classmates",
+    "blocks": [
+      {
+        "steps": [
+          "Open the group menu and select **Invite Members**.",
+          "Share the link, or let your classmate scan the QR code.",
+          "For the next person, select **Invite Another Member**."
+        ]
+      },
+      "Every link lets one person in and expires after 7 days."
+    ]
+  },
+  {
+    "id": "links",
+    "title": "Check invite links",
+    "blocks": [
+      "**Group Settings → Members → Invite Links** shows which links are still active and who used the others. Select **Revoke** to stop an active link from working. Admins see this page, unless your group decided otherwise."
+    ]
+  },
+  {
+    "id": "roles",
+    "title": "Change a role",
+    "blocks": [
+      {
+        "steps": [
+          "Open **Group Settings → Members** and select the member.",
+          "Choose the new role."
+        ]
+      },
+      "You can manage members whose role is below yours. [Roles and permissions](permissions) explains what each role can do."
+    ]
+  },
+  {
+    "id": "mute",
+    "title": "Mute someone",
+    "blocks": [
+      "Turn on **Mute** on the member’s page. They can still read everything but can’t add, change, or upload anything or invite others. Leaving and rejoining doesn’t lift the mute."
+    ]
+  },
+  {
+    "id": "remove",
+    "title": "Remove or ban someone",
+    "blocks": [
+      "Removed members can rejoin with an invite link. To keep someone out, choose **Remove and Ban**. You can unban them later under **Banned Members**."
+    ]
+  },
+  {
+    "id": "owner",
+    "title": "Transfer ownership",
+    "blocks": [
+      "A group has exactly one owner. To hand it over, open the new owner’s page in the member list and choose **Owner** as their role. You become an admin."
+    ]
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "add",
+    "title": "Agrega un cambio",
+    "blocks": [
+      {
+        "steps": [
+          "Abre la clase en el horario, en el día en que cambia.",
+          "Selecciona **Agregar cambio de horario**.",
+          "Activa **Cancelada** o elige qué es diferente: materia, salón, hora, duración o día.",
+          "Selecciona **Guardar**."
+        ]
+      },
+      "El cambio se aplica solo a esa clase. La semana siguiente todo sigue como estaba previsto.",
+      {
+        "note": "Pueden agregar cambios los moderadores y los roles superiores, a menos que tu grupo [haya decidido otra cosa](permissions). En los grupos de Abitur, una clase se puede cancelar o cambiar de salón, pero no mover."
+      }
+    ]
+  },
+  {
+    "id": "see",
+    "title": "Dónde aparece",
+    "blocks": [
+      "Todos los que llevan la clase ven el cambio en el horario, en el inicio y en el [calendario suscrito](calendar). Las apps para iPhone, iPad y Android también pueden [notificarte](preferences#notifications)."
+    ]
+  },
+  {
+    "id": "undo",
+    "title": "Deshaz un cambio",
+    "blocks": [
+      "Abre **Configuración del grupo → Horario → Cambios de horario** y elimina el cambio. La clase vuelve a aparecer como estaba prevista."
+    ]
+  }
+]

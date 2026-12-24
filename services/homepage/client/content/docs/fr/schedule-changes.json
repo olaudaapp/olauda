@@ -1,0 +1,34 @@
+[
+  {
+    "id": "add",
+    "title": "Ajouter un changement",
+    "blocks": [
+      {
+        "steps": [
+          "Ouvre l’heure de cours dans l’emploi du temps, le jour où elle change.",
+          "Sélectionne **Ajouter un changement d’horaire**.",
+          "Active **Annulé** ou choisis ce qui est différent : matière, salle, heure, durée ou jour.",
+          "Sélectionne **Enregistrer**."
+        ]
+      },
+      "Le changement ne concerne que ce cours-là. La semaine suivante se déroule comme prévu.",
+      {
+        "note": "Les modérateurs et les rôles supérieurs peuvent ajouter des changements, sauf si ton groupe [en a décidé autrement](permissions). Dans un groupe Abitur, un cours peut être annulé ou changer de salle, mais pas être déplacé."
+      }
+    ]
+  },
+  {
+    "id": "see",
+    "title": "Où il apparaît",
+    "blocks": [
+      "Tous ceux qui ont ce cours voient le changement dans l’emploi du temps, sur l’accueil et dans le [calendrier abonné](calendar). Les applis pour iPhone, iPad et Android peuvent aussi [te notifier](preferences#notifications)."
+    ]
+  },
+  {
+    "id": "undo",
+    "title": "Annuler un changement",
+    "blocks": [
+      "Ouvre **Paramètres du groupe → Emploi du temps → Changements d’horaire** et supprime le changement. Le cours s’affiche de nouveau comme prévu au départ."
+    ]
+  }
+]

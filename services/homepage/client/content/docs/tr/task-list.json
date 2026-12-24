@@ -1,0 +1,40 @@
+[
+  {
+    "id": "marks",
+    "title": "İşaretle, sabitle ve arşivle",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "İşaretle",
+            "text": "Bitirdiğinde görevin yanındaki daireyi seç."
+          },
+          {
+            "term": "Sabitle",
+            "text": "Önemli bir görevi listenin başında tutar."
+          },
+          {
+            "term": "Arşivle",
+            "text": "Bir görevi silmeden listenden çıkarır."
+          }
+        ]
+      },
+      "Son ikisi :ellipsis: menüsündedir. Telefonda görevi yana da kaydırabilirsin. Bunların hiçbiri diğerlerinin gördüğünü değiştirmez."
+    ]
+  },
+  {
+    "id": "archive",
+    "title": "Arşivlenen görevleri bul",
+    "blocks": [
+      "Görevler tarihleri geçince, tamamlananlar ise belirtilen günde arşive taşınır. Sabitlenenler kalır. Görmek için :filter: **Filtrele** seçeneğini seç ve **Arşiv** filtresini aç. Bir görevi geri getirmek için **Arşivden çıkar** seçeneğini seç.",
+      "Tamamlananların hemen arşivlenmesi veya hiç arşivlenmemesi için **Hesap ayarları → Görevler** altında **Tamamlanan görevleri arşivle** ayarını değiştir."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Listeyi filtrele",
+    "blocks": [
+      "Yalnızca ödevleri veya sınavları, tek bir türü veya dersi görmek için :filter: **Filtrele** seçeneğini seç. Bir görev eksik görünüyorsa bir filtrenin açık olup olmadığına veya görevin almadığın bir kursa ait olup olmadığına bak."
+    ]
+  }
+]

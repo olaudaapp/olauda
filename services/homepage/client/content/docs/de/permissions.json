@@ -1,0 +1,44 @@
+[
+  {
+    "id": "roles",
+    "title": "Die vier Rollen",
+    "blocks": [
+      "Höhere Rollen dürfen immer alles, was die niedrigeren dürfen. So startet jede neue Gruppe:",
+      {
+        "terms": [
+          {
+            "term": "Mitglied",
+            "text": "Fügt Aufgaben, Notizen und Dateien hinzu und lädt andere ein."
+          },
+          {
+            "term": "Moderator",
+            "text": "Fügt Planänderungen, Ankündigungen und Anmerkungen hinzu, bearbeitet fremde Aufgaben, löscht fremde Inhalte, schaltet Mitglieder stumm und ändert Name und Bild der Gruppe."
+          },
+          {
+            "term": "Admin",
+            "text": "Bearbeitet Fächer, Kurse und den Stundenplan, entfernt und sperrt Mitglieder, verwaltet Einladungslinks und ändert Typ, Region und KI-Verarbeitung der Gruppe."
+          },
+          {
+            "term": "Besitzer",
+            "text": "Legt die Berechtigungen fest und kann die Gruppe löschen. Diese Rolle gibt es nur einmal."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "change",
+    "title": "Berechtigungen ändern",
+    "blocks": [
+      "Gehört dir die Gruppe, öffne **Gruppeneinstellungen → Berechtigungen** und wähle für jeden Punkt die niedrigste Rolle, die ihn darf. So kannst du zum Beispiel alle Planänderungen hinzufügen lassen oder das Einladen den Moderatoren vorbehalten.",
+      "Manches braucht immer mindestens die Rolle Moderator, etwa den Stundenplan zu bearbeiten oder Ankündigungen zu veröffentlichen."
+    ]
+  },
+  {
+    "id": "own",
+    "title": "Was du selbst hinzugefügt hast",
+    "blocks": [
+      "Eigene Aufgaben und Notizen kannst du immer bearbeiten und löschen, außer du bist stummgeschaltet. Eine Notiz kann nur bearbeiten, wer sie geschrieben hat."
+    ]
+  }
+]

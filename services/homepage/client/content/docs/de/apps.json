@@ -1,0 +1,49 @@
+[
+  {
+    "id": "get",
+    "title": "App laden",
+    "blocks": [
+      {
+        "widget": "stores"
+      },
+      "Im Browser öffnest du [app.olauda.com](https://app.olauda.com). Melde dich überall mit demselben Konto an, dann findest du auf jedem Gerät dieselben Gruppen, Aufgaben und Einstellungen."
+    ]
+  },
+  {
+    "id": "extras",
+    "title": "Was die Apps zusätzlich können",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Mitteilungen",
+            "text": "Erfahre sofort von Planänderungen und neuen Ankündigungen. [Wähle aus, was dir gemeldet wird](preferences#notifications)."
+          },
+          {
+            "term": "Teilen",
+            "text": "Teile Fotos oder Dokumente aus einer anderen App mit Olauda und entscheide, ob daraus ein Auftrag, eine Prüfung oder eine Notiz wird."
+          },
+          {
+            "term": "Schnellaktionen",
+            "text": "Halte das App-Symbol auf dem Startbildschirm gedrückt, um eine Aufgabe oder Notiz hinzuzufügen."
+          },
+          {
+            "term": "Siri, Kurzbefehle und Spotlight",
+            "text": "Auf iPhone und iPad öffnet Siri deinen Stundenplan, und die Suche des Systems findet Aufgaben und Notizen."
+          },
+          {
+            "term": "Dokumentenscanner",
+            "text": "Auf iPhone und iPad macht **Dokumente scannen** aus einem Arbeitsblatt ein sauberes PDF."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "update",
+    "title": "App aktualisieren",
+    "blocks": [
+      "Siehst du **Update erforderlich**, wird diese Version der App nicht mehr unterstützt. Lade das Update im App Store oder bei Google Play. Deine Gruppen und Aufgaben bleiben, wie sie sind."
+    ]
+  }
+]

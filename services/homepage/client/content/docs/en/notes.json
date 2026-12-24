@@ -1,0 +1,39 @@
+[
+  {
+    "id": "add",
+    "title": "Add a note",
+    "blocks": [
+      {
+        "steps": [
+          "Select :plus: and then **New Note**.",
+          "Add photos of the board or other [files](files), write a text, or do both.",
+          "Enter a title and choose the subject and the lesson the note is from.",
+          "Enter a topic, such as “Analysis”, to keep the notes of one unit together.",
+          "Select **Create**."
+        ]
+      },
+      "Everyone who has the course can read the note."
+    ]
+  },
+  {
+    "id": "find",
+    "title": "Find notes",
+    "blocks": [
+      "Under **Notes**, every course has its own page with the latest lesson first. Choose a topic to see only its notes. If you missed a lesson, open it in the schedule: its notes are right there."
+    ]
+  },
+  {
+    "id": "study",
+    "title": "Study for an exam",
+    "blocks": [
+      "In the week before a written exam or test, **Notes** points you to the notes of that course."
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Edit or delete a note",
+    "blocks": [
+      "Only the person who wrote a note can edit it and add files to it. They and moderators can delete it."
+    ]
+  }
+]

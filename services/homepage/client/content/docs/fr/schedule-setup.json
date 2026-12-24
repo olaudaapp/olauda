@@ -1,0 +1,54 @@
+[
+  {
+    "id": "photo",
+    "title": "Importer depuis une photo",
+    "blocks": [
+      {
+        "steps": [
+          "Ouvre l’emploi du temps et sélectionne **Configurer l’emploi du temps**.",
+          "Choisis **Importer depuis une photo** et sélectionne une photo ou une capture de ton emploi du temps.",
+          "Compare le résultat avec l’original et corrige ce qui ne correspond pas.",
+          "Sélectionne **Enregistrer**."
+        ]
+      },
+      "Les matières, les horaires, les pauses et les heures de cours sont créés à partir de l’image. Une photo nette et droite de tout l’emploi du temps donne le meilleur résultat.",
+      {
+        "note": "Il te faut l’autorisation de modifier l’emploi du temps. Dans un nouveau groupe, les admins l’ont. L’importation demande aussi le [traitement par l’IA](ai-features#control)."
+      }
+    ]
+  },
+  {
+    "id": "manual",
+    "title": "L’entrer toi-même",
+    "blocks": [
+      {
+        "steps": [
+          "Choisis **Configurer manuellement**.",
+          "Indique quand l’école commence, combien de temps dure une heure de cours et quand ont lieu les pauses.",
+          "Sélectionne une case vide pour ajouter une heure de cours avec sa matière et sa salle. Fais de même pour toute la semaine.",
+          "Sélectionne **Enregistrer**."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Le modifier plus tard",
+    "blocks": [
+      "Ouvre **Paramètres du groupe → Emploi du temps** :",
+      {
+        "terms": [
+          {
+            "term": "Heures de cours",
+            "text": "Ajoute, modifie et supprime des heures de cours. Le groupe voit le nouvel emploi du temps dès que tu enregistres."
+          },
+          {
+            "term": "Horaires et pauses",
+            "text": "Change l’heure de début, la durée des cours et les pauses. Chaque jour peut avoir ses propres pauses."
+          }
+        ]
+      },
+      "Si un seul jour est différent, ajoute plutôt un [changement d’horaire](schedule-changes)."
+    ]
+  }
+]

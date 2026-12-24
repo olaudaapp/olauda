@@ -1,0 +1,38 @@
+[
+  {
+    "id": "add",
+    "title": "Add a file",
+    "blocks": [
+      "Add files while you create a task or note, or open a task later and select :paperclip: **Add Files**. This also works for tasks you can’t edit, so anyone can add a missing worksheet.",
+      "On a computer, you can drag files onto the page. On iPhone and iPad, you can also [scan paper](apps#extras)."
+    ]
+  },
+  {
+    "id": "limits",
+    "title": "What you can upload",
+    "blocks": [
+      {
+        "list": [
+          "Images, PDFs, and Word, PowerPoint, and Excel files.",
+          "Up to 5 MB per file. Large photos are made smaller for you.",
+          "Up to 12 files per assignment, 18 per exam, and 24 per note.",
+          "Of these, up to 8 of your own per assignment and 12 per exam or note, so there’s room for others."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "readable",
+    "title": "Keep photos readable",
+    "blocks": [
+      "Photos on their side are turned upright automatically. If a picture is hard to read or doesn’t seem to belong to the task, Olauda tells you, so you can replace it."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Delete a file",
+    "blocks": [
+      "Right-click the file, or touch and hold it, and choose **Delete**. You can delete files you added and every file of your own tasks and notes. Moderators can delete all files."
+    ]
+  }
+]

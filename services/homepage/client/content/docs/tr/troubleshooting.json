@@ -1,0 +1,86 @@
+[
+  {
+    "id": "access",
+    "title": "Oturum açma ve katılma",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Kod gelmedi.",
+            "text": "Spam klasörüne ve adresin doğru olup olmadığına bak. Ardından **Kodu yeniden gönder** seçeneğini seç."
+          },
+          {
+            "term": "Davet bağlantısı çalışmıyor.",
+            "text": "Her bağlantı bir kez ve 7 gün boyunca kullanılabilir. Yenisini iste."
+          },
+          {
+            "term": "Kimlik doğrulama uygulamasının olduğu telefon kayıp.",
+            "text": "Bir [kurtarma koduyla](security#two-factor) oturum aç. Hiç kodun kalmadıysa Olauda desteğine yaz."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missing",
+    "title": "Bir şey eksik",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Bir ders saati, görev veya not görünmüyor.",
+            "text": "Yalnızca kendi kurslarını görürsün. [Hangilerini seçtiğine](courses#choose) bak veya [hepsini göster](courses#filter)."
+          },
+          {
+            "term": "Bir görev kayboldu.",
+            "text": "Büyük ihtimalle [arşivdedir](task-list#archive)."
+          },
+          {
+            "term": "Bir düğme yok.",
+            "text": "Rolün buna izin vermiyor olabilir. [Roller ve izinler](permissions) sayfasına bak."
+          },
+          {
+            "term": "Hiçbir şeyi değiştiremiyorsun.",
+            "text": "Bu grupta sessize alınmış olabilirsin. Bir moderatöre sor."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "files",
+    "title": "Dosyalar ve yapay zeka",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Bir dosya yüklenemiyor.",
+            "text": "[Türüne ve boyutuna](files#limits) bak. Yapay zeka ile işleyen gruplarda buna [kendi hesabında da izin vermen](ai-features#control) gerekir."
+          },
+          {
+            "term": "Yapay zeka özellikleri yok.",
+            "text": "Grubun yapay zeka ile işlemeyi kapatmış olabilir."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "connection",
+    "title": "Bağlantı ve bildirimler",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Olauda yanıt vermiyor.",
+            "text": "Bağlantını ve [hizmet durumunu](https://status.olauda.com) kontrol et. Oturumun açık kalır."
+          },
+          {
+            "term": "Bildirim gelmiyor.",
+            "text": "Bildirimler yalnızca uygulamalardan gelir. [Olauda’daki seçimine](preferences#notifications) ve cihazının Olauda bildirimlerine izin verip vermediğine bak."
+          }
+        ]
+      }
+    ]
+  }
+]

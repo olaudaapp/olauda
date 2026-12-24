@@ -1,0 +1,40 @@
+[
+  {
+    "id": "marks",
+    "title": "Abhaken, anheften und archivieren",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Abhaken",
+            "text": "Wähle den Kreis neben einer Aufgabe, wenn du fertig bist."
+          },
+          {
+            "term": "Anheften",
+            "text": "Hält eine wichtige Aufgabe oben in deiner Liste."
+          },
+          {
+            "term": "Archivieren",
+            "text": "Nimmt eine Aufgabe aus deiner Liste, ohne sie zu löschen."
+          }
+        ]
+      },
+      "Die beiden letzten findest du im Menü :ellipsis:. Auf dem Handy kannst du eine Aufgabe auch zur Seite wischen. Für andere ändert sich dadurch nichts."
+    ]
+  },
+  {
+    "id": "archive",
+    "title": "Archivierte Aufgaben finden",
+    "blocks": [
+      "Aufgaben wandern nach ihrem Datum ins Archiv, erledigte schon am angegebenen Tag. Angeheftete bleiben. Wähle :filter: **Filter** und schalte **Archiv** ein, um sie zu sehen. Mit **Wiederherstellen** holst du eine zurück.",
+      "Sollen erledigte Aufgaben sofort oder nie ins Archiv, ändere **Erledigte Aufgaben archivieren** unter **Kontoeinstellungen → Aufgaben**."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Liste filtern",
+    "blocks": [
+      "Wähle :filter: **Filter**, um nur Aufträge oder Prüfungen, einen Typ oder ein Fach zu sehen. Fehlt eine Aufgabe, sieh nach, ob ein Filter eingeschaltet ist oder ob sie zu einem Kurs gehört, den du nicht belegst."
+    ]
+  }
+]

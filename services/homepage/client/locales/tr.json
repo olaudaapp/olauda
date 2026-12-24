@@ -7,6 +7,7 @@
   "nav": {
     "primary": "Ana menü",
     "features": "Özellikler",
+    "docs": "Yardım",
     "about": "Hakkında",
     "contact": "İletişim",
     "language": "Dil",
@@ -30,6 +31,10 @@
     "contact": {
       "description": "Olauda’ya ulaş veya hizmet durumunu kontrol et.",
       "title": "İletişim — Olauda"
+    },
+    "docs": {
+      "description": "Olauda’da grubunu, ders programını, görevlerini ve notlarını adım adım nasıl düzenlersin.",
+      "title": "Yardım — Olauda"
     },
     "docs_ai_assistants": {
       "description": "Yapay zeka asistanını Olauda’ya bağla ve izinlerini seç.",

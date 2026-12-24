@@ -1,0 +1,34 @@
+[
+  {
+    "id": "publish",
+    "title": "Publier une annonce",
+    "blocks": [
+      {
+        "steps": [
+          "Sélectionne :plus:, puis **Nouvelle annonce**.",
+          "Entre ton texte, de 160 caractères au maximum.",
+          "Active **Important** si personne ne doit la manquer.",
+          "Sélectionne **Ajouter**."
+        ]
+      },
+      "Si ton texte ressemble à une annulation ou à un changement de salle, Olauda propose plutôt un [changement d’horaire](schedule-changes), car il s’affiche directement sur le cours.",
+      {
+        "note": "Les modérateurs et les rôles supérieurs peuvent publier des annonces."
+      }
+    ]
+  },
+  {
+    "id": "read",
+    "title": "Lire les annonces",
+    "blocks": [
+      "Les nouvelles annonces s’affichent en haut de la page jusqu’à ce que tu sélectionnes **Compris**. Tu les retrouves toutes sous **Annonces** dans le menu du groupe."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Supprimer une annonce",
+    "blocks": [
+      "Ouvre **Paramètres du groupe → Annonces** et supprime-la. Elle disparaît pour tout le monde."
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "subscribe",
+    "title": "Stundenplan abonnieren",
+    "blocks": [
+      {
+        "steps": [
+          "Öffne den Stundenplan und wähle :calendar-sync: **Kalender-Abo**.",
+          "Wähle **Link erstellen**.",
+          "Wähle **Zum Kalender hinzufügen** oder **Zu Google Kalender hinzufügen**. Für eine andere App kopierst du den Link und abonnierst ihn dort."
+        ]
+      },
+      "Dein Kalender zeigt dann deine Stunden, Planänderungen und Ferien und hält sich selbst aktuell. Wie oft er das tut, bestimmt die Kalender-App."
+    ]
+  },
+  {
+    "id": "google",
+    "title": "Google Kalender auf dem Handy",
+    "blocks": [
+      "Google Kalender kann Kalender nur am Computer abonnieren. Öffne Olauda dort oder schick dir den Link mit **Link teilen**. Schalte danach auf dem Handy in den Einstellungen der Google-Kalender-App die Synchronisierung für den neuen Kalender ein."
+    ]
+  },
+  {
+    "id": "link",
+    "title": "Link für dich behalten",
+    "blocks": [
+      "Wer den Link hat, kann deinen Stundenplan sehen. Hat ihn jemand, der ihn nicht haben sollte, wähle **Link zurücksetzen** und abonniere den neuen. **Link löschen** beendet das Abo."
+    ]
+  }
+]

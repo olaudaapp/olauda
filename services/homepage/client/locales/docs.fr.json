@@ -100,6 +100,146 @@
         "title": "Aide",
         "body": "Un problème ? Écris à {email}."
       }
+    },
+    "title": "Aide",
+    "heading": "Que veux-tu faire ?",
+    "on_this_page": "Sur cette page",
+    "contact": "Il manque quelque chose ou ça ne marche pas ? Écris à {email}.",
+    "search": {
+      "label": "Rechercher dans l’aide",
+      "clear": "Effacer la recherche",
+      "results": "Résultats de recherche",
+      "count": "Aucun résultat | {count} résultat | {count} résultats",
+      "empty": "Aucun résultat. Essaie un autre mot."
+    },
+    "icons": {
+      "plus": "Ajouter",
+      "ellipsis": "Plus"
+    },
+    "topics": {
+      "start": "Premiers pas",
+      "groups": "Groupes",
+      "schedule": "Emploi du temps et cours",
+      "tasks": "Tâches et notes",
+      "ai": "IA",
+      "account": "Ton compte"
+    },
+    "articles": {
+      "get-started": {
+        "title": "Bien démarrer",
+        "description": "Crée ton compte, rejoins un groupe ou crée-en un, et planifie ta première semaine.",
+        "keywords": "inscription compte commencer débuter nouveau tutoriel guide créer"
+      },
+      "navigation": {
+        "title": "Se repérer dans l’appli",
+        "description": "Où tout se trouve, ce que montre l’accueil et comment aller plus vite avec la recherche.",
+        "keywords": "page d'accueil menu barre latérale raccourcis clavier suggestions question devoirs"
+      },
+      "apps": {
+        "title": "Olauda sur tes appareils",
+        "description": "Utilise Olauda dans le navigateur, sur iPhone et iPad, et sur Android.",
+        "keywords": "télécharger installer app store google play iphone ipad android téléphone siri spotlight scanner partager mise à jour appli"
+      },
+      "groups": {
+        "title": "Créer ou rejoindre un groupe",
+        "description": "Crée un groupe pour ta classe ou ta promotion, rejoins-en un avec un lien d’invitation et passe de l’un à l’autre.",
+        "keywords": "classe promotion nouveau groupe lien invitation code qr quitter changer abitur type"
+      },
+      "members": {
+        "title": "Inviter et gérer les membres",
+        "description": "Fais venir tes camarades, attribue des rôles et interviens si besoin.",
+        "keywords": "inviter lien code qr rôle sourdine bloquer retirer exclure propriétaire transférer"
+      },
+      "permissions": {
+        "title": "Rôles et autorisations",
+        "description": "Ce que peuvent faire propriétaires, admins, modérateurs et membres, et comment le changer.",
+        "keywords": "propriétaire admin modérateur membre droits permission rôle impossible bouton manque"
+      },
+      "group-settings": {
+        "title": "Modifier les paramètres du groupe",
+        "description": "Nom, photo, type, région et Dalton, et comment supprimer un groupe.",
+        "keywords": "paramètres renommer photo nom région vacances jours fériés dalton supprimer type"
+      },
+      "schedule": {
+        "title": "Consulter ton emploi du temps",
+        "description": "Tes cours, heures libres, vacances et changements, jour par jour ou mois par mois.",
+        "keywords": "horaire cours aujourd'hui semaine mois heure libre permanence vacances férié maintenant"
+      },
+      "schedule-setup": {
+        "title": "Configurer l’emploi du temps",
+        "description": "Crée l’emploi du temps du groupe à partir d’une photo ou entre-le toi-même.",
+        "keywords": "emploi du temps importer photo capture créer heures pauses horaires récréation sonnerie"
+      },
+      "schedule-changes": {
+        "title": "Ajouter des changements d’horaire",
+        "description": "Note une fois les annulations et les changements de salle pour que tout le monde soit au courant.",
+        "keywords": "annulé annulation cours remplacement changement salle prof absent malade déplacé"
+      },
+      "courses": {
+        "title": "Matières et cours",
+        "description": "Choisis ce que tu suis, ne vois que ce qui te concerne et organise les matières de ton groupe.",
+        "keywords": "option mes cours filtre gk lk zk avancé base latin espagnol matière ajouter"
+      },
+      "calendar": {
+        "title": "Voir tes cours dans ton calendrier",
+        "description": "Abonne-toi à ton emploi du temps dans Calendrier d’Apple, Google Agenda ou une autre appli de calendrier.",
+        "keywords": "abonnement ical ics webcal google agenda apple outlook synchroniser lien exporter"
+      },
+      "tasks": {
+        "title": "Ajouter et modifier des tâches",
+        "description": "Partage les devoirs et les examens avec ton groupe pour que personne n’ait à demander.",
+        "keywords": "devoir devoirs examen contrôle créer date limite échéance modifier supprimer partager signaler doublon remarque"
+      },
+      "task-list": {
+        "title": "Suivre tes tâches",
+        "description": "Coche, épingle, archive et filtre les tâches. Seule ta propre liste change.",
+        "keywords": "terminée cocher épingler archives filtre finie masquée manque disparue"
+      },
+      "notes": {
+        "title": "Prendre et retrouver des notes",
+        "description": "Rassemblez les photos du tableau et les résumés par cours, et retrouvez-les avant l’examen.",
+        "keywords": "tableau photo résumé fiche thème réviser examen cours manqué absent malade"
+      },
+      "files": {
+        "title": "Ajouter des fichiers",
+        "description": "Joins des fiches, des photos du tableau et des corrigés aux tâches et aux notes.",
+        "keywords": "importer envoyer photo pdf word powerpoint excel image pièce jointe taille limite scanner trop gros"
+      },
+      "announcements": {
+        "title": "Publier des annonces",
+        "description": "Dis quelque chose à tout le groupe et assure-toi que personne ne le manque.",
+        "keywords": "message nouvelle informer tous important info"
+      },
+      "ai-features": {
+        "title": "Utiliser l’IA intégrée",
+        "description": "Transforme des photos en tâches, en notes et en emplois du temps, et décide si l’IA est utilisée.",
+        "keywords": "gemini intelligence artificielle solution corrigé automatique remplir désactiver confidentialité accord"
+      },
+      "ai-assistants": {
+        "title": "Connecter un assistant IA",
+        "description": "Laisse un assistant comme Claude répondre à tes questions sur ta semaine et ajouter des tâches pour toi.",
+        "keywords": "claude mcp connecteur chatgpt assistant serveur url"
+      },
+      "security": {
+        "title": "Se connecter en toute sécurité",
+        "description": "Change ton mot de passe, utilise les clés d’accès et l’authentification à deux facteurs, et vérifie tes appareils.",
+        "keywords": "mot de passe oublié réinitialiser clé accès passkey 2fa code récupération google apple appareils déconnexion piraté"
+      },
+      "preferences": {
+        "title": "Langue, thème et notifications",
+        "description": "Règle Olauda à ton goût et décide de ce qui te notifie.",
+        "keywords": "mode sombre clair apparence allemand anglais espagnol français turc push alerte rappel réglages"
+      },
+      "your-data": {
+        "title": "Tes données et ton compte",
+        "description": "Ce que les autres voient de toi, comment obtenir une copie de tes données et comment supprimer ton compte.",
+        "keywords": "confidentialité rgpd exporter télécharger supprimer compte nom pseudonyme e-mail visible"
+      },
+      "troubleshooting": {
+        "title": "Si quelque chose ne marche pas",
+        "description": "Des réponses rapides quand quelque chose manque, est bloqué ou ne se charge pas.",
+        "keywords": "problème erreur bug panne aide marche pas manque bloqué code e-mail spam hors ligne assistance"
+      }
     }
   }
 }

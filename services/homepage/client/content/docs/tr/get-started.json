@@ -1,0 +1,50 @@
+[
+  {
+    "id": "account",
+    "title": "Hesabını oluştur",
+    "blocks": [
+      {
+        "steps": [
+          "[app.olauda.com](https://app.olauda.com) adresini veya [Olauda uygulamasını](apps) aç ve **Kaydol** seçeneğini seç.",
+          "E-posta adresini ve en az 12 karakterlik bir şifre gir. Google veya Apple ile de kaydolabilirsin.",
+          "E-posta adresini kullandıysan oraya gönderilen 6 haneli kodu gir."
+        ]
+      },
+      "Olauda ücretsizdir ve 16 yaş ve üzeri öğrenciler içindir. Diğerleri otomatik oluşturulan bir ad görür, e-posta adresini asla görmez."
+    ]
+  },
+  {
+    "id": "group",
+    "title": "Bir gruba katıl veya grup kur",
+    "blocks": [
+      "Olauda’da her şey bir gruba aittir: sınıfına, dönemine veya bir çalışma grubuna.",
+      {
+        "list": [
+          "Sınıfının zaten bir grubu varsa bir üyeden davet bağlantısı iste. Bağlantıyı aç ve **Gruba katıl** seçeneğini seç.",
+          "İlk kişi sensen **Yeni grup** seçeneğini seç ve gruba bir ad ver."
+        ]
+      },
+      "Ayrıntılar: [Grup kur veya gruba katıl](groups)."
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Kurslarını seç",
+    "blocks": [
+      "Bazı gruplarda dersler kurslara ayrılır. Öyleyse Olauda, katılırken hangilerini aldığını sorar ve sonra yalnızca senin ders saatlerini, görevlerini ve notlarını gösterir. [Kurslarını](courses#choose) istediğin zaman değiştirebilirsin."
+    ]
+  },
+  {
+    "id": "first-week",
+    "title": "İlk haftanı planla",
+    "blocks": [
+      {
+        "list": [
+          "Grubunda henüz yoksa bir fotoğraftan [ders programını kur](schedule-setup).",
+          "Bir sonraki ödev veya sınav için [görev ekle](tasks).",
+          "Her şeyi birlikte takip etmek için [arkadaşlarını davet et](members)."
+        ]
+      }
+    ]
+  }
+]

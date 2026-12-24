@@ -13,6 +13,10 @@ const overlay = computed(() => {
   const name = routeBaseName(route);
   return name === 'index' || name === 'features';
 });
+const docsArticle = useDocsArticle();
+
+/** A help article counts as its own page and as part of the help. */
+const isCurrent = (item: (typeof nav)[number]) => item.key === 'docs' && !!docsArticle.value;
 
 watch(
   () => route.fullPath,
@@ -50,6 +54,7 @@ function closeMenu() {
           :key="item.key"
           :to="localePath(item.route)"
           class="nav-link"
+          :class="{ active: isCurrent(item) }"
           active-class="active"
         >
           {{ t(`nav.${item.key}`) }}

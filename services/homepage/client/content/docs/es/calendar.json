@@ -1,0 +1,30 @@
+[
+  {
+    "id": "subscribe",
+    "title": "Suscríbete a tu horario",
+    "blocks": [
+      {
+        "steps": [
+          "Abre el horario y selecciona :calendar-sync: **Suscripción de calendario**.",
+          "Selecciona **Crear enlace**.",
+          "Selecciona **Agregar al calendario** o **Agregar a Google Calendar**. Para otra app, copia el enlace y suscríbete ahí."
+        ]
+      },
+      "Tu calendario muestra entonces tus clases, los cambios de horario y los feriados, y se actualiza solo. La frecuencia depende de la app de calendario."
+    ]
+  },
+  {
+    "id": "google",
+    "title": "Google Calendar en el celular",
+    "blocks": [
+      "Google Calendar solo puede suscribirse a un calendario desde una computadora. Abre Olauda ahí o envíate el enlace con **Compartir enlace**. Después, activa la sincronización del nuevo calendario en la configuración de la app de Google Calendar en tu celular."
+    ]
+  },
+  {
+    "id": "link",
+    "title": "Guarda el enlace para ti",
+    "blocks": [
+      "Quien tenga el enlace puede ver tu horario. Si lo tiene alguien que no debería, selecciona **Restablecer enlace** y suscríbete de nuevo con el nuevo. **Eliminar enlace** termina la suscripción."
+    ]
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "password",
+    "title": "Change or reset your password",
+    "blocks": [
+      "Change it under **Account Settings → Security → Password**. It needs at least 12 characters.",
+      "If you forgot it, select **Forgot Password?** when you sign in. Enter the 6-digit code from the email and choose a new password."
+    ]
+  },
+  {
+    "id": "passkeys",
+    "title": "Sign in without a password",
+    "blocks": [
+      "A passkey lets you sign in with your fingerprint, your face, or your device’s PIN. Nobody can guess it or trick you into giving it away.",
+      {
+        "steps": [
+          "Open **Account Settings → Security → Passkeys**.",
+          "Select **Add Passkey** and follow the steps on your device."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "two-factor",
+    "title": "Turn on two-factor authentication",
+    "blocks": [
+      "You then need a code from your phone in addition to your password.",
+      {
+        "steps": [
+          "Open **Account Settings → Security → Two-Factor Authentication** and turn it on.",
+          "Scan the QR code with an authenticator app and enter the 6-digit code it shows.",
+          "Save the recovery codes somewhere safe. They’re shown only once."
+        ]
+      },
+      "If you lose your phone, select **Use a Recovery Code** when you sign in. Each code works once."
+    ]
+  },
+  {
+    "id": "linked",
+    "title": "Sign in with Google or Apple",
+    "blocks": [
+      "Link your Google or Apple account under **Account Settings → Security → Linked Accounts**. Its email address can be a different one."
+    ]
+  },
+  {
+    "id": "devices",
+    "title": "Check your devices",
+    "blocks": [
+      "**Account Settings → Security → Where You’re Signed In** lists every device that uses your account. Sign out any you don’t recognize and change your password."
+    ]
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "visible",
+    "title": "What others see",
+    "blocks": [
+      "Members of your groups see your generated name, your role, and what you add. They never see your email address. Your name is at the top of **Account Settings**."
+    ]
+  },
+  {
+    "id": "export",
+    "title": "Get a copy of your data",
+    "blocks": [
+      "Select **Export Data** under **Account Settings → Account**. After you confirm it’s you, your data is downloaded as a ZIP file."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Delete your account",
+    "blocks": [
+      {
+        "steps": [
+          "If you own a group, [transfer it](members#owner) or [delete it](group-settings#delete) first.",
+          "Open **Account Settings → Account** and select **Delete Account**.",
+          "Confirm it’s you."
+        ]
+      },
+      "Your account and your settings are permanently deleted. Tasks, notes, and announcements you created stay in their groups without your name. Delete them first if you want them gone."
+    ]
+  },
+  {
+    "id": "policy",
+    "title": "How Olauda handles data",
+    "blocks": [
+      "The [Privacy Policy](page:legal-privacy-policy) says what is stored, where, and for how long."
+    ]
+  }
+]

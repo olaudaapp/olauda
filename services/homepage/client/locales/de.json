@@ -7,6 +7,7 @@
   "nav": {
     "primary": "Hauptnavigation",
     "features": "Funktionen",
+    "docs": "Hilfe",
     "about": "Über uns",
     "contact": "Kontakt",
     "language": "Sprache",
@@ -30,6 +31,10 @@
     "contact": {
       "description": "Olauda kontaktieren oder den Systemstatus prüfen.",
       "title": "Kontakt — Olauda"
+    },
+    "docs": {
+      "description": "So richtest du Gruppe, Stundenplan, Aufgaben und Notizen in Olauda ein, Schritt für Schritt.",
+      "title": "Hilfe — Olauda"
     },
     "docs_ai_assistants": {
       "description": "Verbinde deinen KI-Assistenten mit Olauda und bestimme, was er darf.",

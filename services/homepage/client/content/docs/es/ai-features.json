@@ -1,0 +1,44 @@
+[
+  {
+    "id": "drafts",
+    "title": "Convierte archivos en tareas y apuntes",
+    "blocks": [
+      "Agrega una ficha o una foto de la pizarra a una nueva tarea o un nuevo apunte. Olauda la lee y sugiere un título, la materia, una fecha y otros datos. Revísalos antes de guardar. Lee hasta 12 archivos a la vez."
+    ]
+  },
+  {
+    "id": "schedule",
+    "title": "Importa un horario",
+    "blocks": [
+      "Basta una foto para [configurar todo el horario](schedule-setup)."
+    ]
+  },
+  {
+    "id": "solutions",
+    "title": "Mira una solución",
+    "blocks": [
+      "Si un trabajo y sus archivos contienen todo lo necesario para resolverlo, aparece **Mostrar solución** en la tarea. En **Configuración de la cuenta → Tareas** puedes elegir qué tan detalladas son las soluciones.",
+      "La IA se equivoca. Usa una solución para comprobar tu propio trabajo y no confíes solo en ella."
+    ]
+  },
+  {
+    "id": "control",
+    "title": "Decide si se usa la IA",
+    "blocks": [
+      "Las funciones de IA usan Google Gemini, que procesa los archivos y textos necesarios. Dos ajustes lo controlan:",
+      {
+        "terms": [
+          {
+            "term": "Para ti",
+            "text": "**Permitir el procesamiento por Google Gemini** en **Configuración de la cuenta → Cuenta**. Si está desactivado, no puedes subir archivos ni usar funciones de IA en los grupos con procesamiento con IA."
+          },
+          {
+            "term": "Para el grupo",
+            "text": "El mismo ajuste para los admins en **Configuración del grupo → General**. Si está desactivado, no se envía nada a Google Gemini. Todos pueden seguir subiendo archivos, pero no hay funciones de IA."
+          }
+        ]
+      },
+      "Olauda te pregunta antes de procesar tus archivos por primera vez."
+    ]
+  }
+]

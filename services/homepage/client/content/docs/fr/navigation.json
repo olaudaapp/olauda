@@ -1,0 +1,104 @@
+[
+  {
+    "id": "places",
+    "title": "Les quatre pages principales",
+    "blocks": [
+      "Sur un téléphone, elles sont dans la barre en bas. Sur un écran plus grand, elles sont dans la barre latérale.",
+      {
+        "terms": [
+          {
+            "term": "Accueil",
+            "text": "Ta prochaine heure de cours, tes prochaines tâches et les changements d’horaire."
+          },
+          {
+            "term": "Tâches",
+            "text": "Les devoirs et les examens, classés par date."
+          },
+          {
+            "term": "Emploi du temps",
+            "text": "Tes heures de cours et ce qui change cette semaine."
+          },
+          {
+            "term": "Notes",
+            "text": "Ce qui a été vu en classe, classé par cours."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "menus",
+    "title": "Boutons et menus",
+    "blocks": [
+      {
+        "list": [
+          ":plus: ajoute une tâche, une note ou une annonce.",
+          "Le nom du groupe, en haut, ouvre le menu du groupe. Tu peux y inviter des membres, changer de groupe et ouvrir les **Paramètres du groupe**.",
+          "Ta photo de profil ouvre le menu du compte avec les **Paramètres du compte**, le thème et la déconnexion.",
+          ":ellipsis: montre ce que tu peux faire d’autre avec une tâche ou une note. Dans les listes, fais un clic droit ou maintiens le doigt dessus pour ouvrir le même menu."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "homework",
+    "title": "La question sur les devoirs",
+    "blocks": [
+      "L’accueil demande parfois s’il y a des devoirs à la maison dans une matière. Ta réponse aide tous ceux qui ont ce cours avec toi : si tu choisis **Oui**, tu peux les ajouter tout de suite.",
+      "Si tu masques la question plusieurs fois de suite, elle se met en pause. Pour la revoir, sélectionne **Réinitialiser les suggestions** sous **Paramètres du compte → Accueil**."
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Recherche",
+    "blocks": [
+      "Sélectionne :search: **Rechercher** pour trouver les tâches, notes, annonces, matières et membres de ton groupe, y compris les tâches archivées. La recherche ouvre aussi des réglages et lance des actions, comme ajouter une note."
+    ]
+  },
+  {
+    "id": "shortcuts",
+    "title": "Raccourcis clavier",
+    "blocks": [
+      {
+        "shortcuts": [
+          {
+            "keys": [
+              "mod",
+              "K"
+            ],
+            "text": "Ouvrir ou fermer la recherche"
+          },
+          {
+            "keys": [
+              "alt",
+              "N"
+            ],
+            "text": "Ajouter une tâche"
+          },
+          {
+            "keys": [
+              "alt",
+              "M"
+            ],
+            "text": "Ajouter une note"
+          },
+          {
+            "keys": [
+              "alt",
+              "A"
+            ],
+            "text": "Ajouter une annonce"
+          },
+          {
+            "keys": [
+              "mod",
+              "shift",
+              "D"
+            ],
+            "text": "Afficher ou masquer la barre latérale"
+          }
+        ]
+      }
+    ]
+  }
+]

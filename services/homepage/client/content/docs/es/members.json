@@ -1,0 +1,57 @@
+[
+  {
+    "id": "invite",
+    "title": "Invita a tus compañeros",
+    "blocks": [
+      {
+        "steps": [
+          "Abre el menú del grupo y selecciona **Invitar miembros**.",
+          "Comparte el enlace o deja que escaneen el código QR.",
+          "Para la siguiente persona, selecciona **Invitar a otro miembro**."
+        ]
+      },
+      "Cada enlace permite el ingreso de una persona y vence a los 7 días."
+    ]
+  },
+  {
+    "id": "links",
+    "title": "Revisa los enlaces de invitación",
+    "blocks": [
+      "**Configuración del grupo → Miembros → Enlaces de invitación** muestra qué enlaces siguen activos y quién usó los demás. Selecciona **Revocar** para que un enlace activo deje de funcionar. Esta página la ven los admins, a menos que tu grupo haya decidido otra cosa."
+    ]
+  },
+  {
+    "id": "roles",
+    "title": "Cambia un rol",
+    "blocks": [
+      {
+        "steps": [
+          "Abre **Configuración del grupo → Miembros** y selecciona al miembro.",
+          "Elige el nuevo rol."
+        ]
+      },
+      "Puedes gestionar a los miembros con un rol inferior al tuyo. [Roles y permisos](permissions) explica qué puede hacer cada uno."
+    ]
+  },
+  {
+    "id": "mute",
+    "title": "Silencia a alguien",
+    "blocks": [
+      "Activa **Silenciar** en la página del miembro. Podrá seguir leyendo todo, pero no agregar, cambiar ni subir nada, ni invitar a otros. Salir del grupo y volver a unirse no lo anula."
+    ]
+  },
+  {
+    "id": "remove",
+    "title": "Quita o bloquea a alguien",
+    "blocks": [
+      "Los miembros que quitas pueden volver con un enlace de invitación. Para que alguien no regrese, elige **Quitar y bloquear**. Puedes desbloquearlo después en **Miembros bloqueados**."
+    ]
+  },
+  {
+    "id": "owner",
+    "title": "Transfiere el grupo",
+    "blocks": [
+      "Un grupo tiene exactamente un propietario. Para cederlo, abre la página de la otra persona en la lista de miembros y elige **Propietario** como rol. Tú pasas a ser admin."
+    ]
+  }
+]

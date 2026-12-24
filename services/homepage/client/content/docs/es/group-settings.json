@@ -1,0 +1,37 @@
+[
+  {
+    "id": "profile",
+    "title": "Nombre e imagen",
+    "blocks": [
+      "Abre la **Configuración del grupo** en el menú del grupo. Selecciona la imagen de arriba para cambiarla, o **Editar** junto al nombre para cambiarlo. Sin imagen, el grupo muestra sus iniciales."
+    ]
+  },
+  {
+    "id": "region",
+    "title": "Región y feriados",
+    "blocks": [
+      "En **Configuración del grupo → General → Región**, elige dónde está tu colegio. El horario omite entonces los feriados y las vacaciones escolares de ese lugar. Si eliges solo un país, conoce únicamente los feriados nacionales."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Tipo de grupo",
+    "blocks": [
+      "Puedes cambiar el tipo después en **Configuración del grupo → General → Tipo de grupo**. Las materias y clases existentes se mantienen hasta que las edites, así que revísalas después."
+    ]
+  },
+  {
+    "id": "dalton",
+    "title": "Dalton",
+    "blocks": [
+      "Activa **Dalton** en **Configuración del grupo → Materias**. Así puedes poner Dalton en el horario como una materia y elegirlo como tipo de trabajo. Si lo desactivas, todas las clases Dalton desaparecen del horario; las tareas se conservan."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Elimina el grupo",
+    "blocks": [
+      "Solo el propietario puede eliminar el grupo, en **Configuración del grupo → General**. Todas las tareas, los apuntes, los anuncios y el horario se eliminan de forma permanente para todos los miembros. No se puede deshacer."
+    ]
+  }
+]

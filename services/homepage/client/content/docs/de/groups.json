@@ -1,0 +1,63 @@
+[
+  {
+    "id": "join",
+    "title": "Gruppe beitreten",
+    "blocks": [
+      {
+        "steps": [
+          "Frag ein Mitglied nach einem Einladungslink oder scanne dessen QR-Code.",
+          "Öffne den Link und melde dich an. Hast du noch kein Konto, registriere dich.",
+          "Wähle **Gruppe beitreten**."
+        ]
+      },
+      "Jeder Link gilt einmal und 7 Tage lang. Funktioniert deiner nicht mehr, frag nach einem neuen."
+    ]
+  },
+  {
+    "id": "create",
+    "title": "Gruppe erstellen",
+    "blocks": [
+      {
+        "steps": [
+          "Wähle **Neue Gruppe** im Gruppenmenü oder auf der Seite **Gruppen**.",
+          "Gib einen Namen ein und wähle den Gruppentyp. Ein Bild ist optional.",
+          "Prüfe die Region, denn der Stundenplan lässt ihre Ferien und Feiertage aus. Schalte **Daltonunterricht** ein, wenn es an deiner Schule Daltonstunden gibt.",
+          "Wähle **Erstellen**."
+        ]
+      },
+      "Danach kannst du [den Stundenplan einrichten](schedule-setup), sofort oder später. Die Gruppe gehört dir, also entscheidest du, wer was darf."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Welcher Typ passt",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Standard",
+            "text": "Für eine Klasse, die die meisten Stunden gemeinsam hat. Einzelne Fächer lassen sich trotzdem in Kurse aufteilen, etwa Französisch und Latein."
+          },
+          {
+            "term": "Abitur",
+            "text": "Für einen ganzen Jahrgang der Oberstufe, in dem alle einen eigenen Stundenplan aus Grund- und Leistungskursen haben."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "switch",
+    "title": "Gruppe wechseln",
+    "blocks": [
+      "Du kannst in mehreren Gruppen sein. Öffne das Gruppenmenü und wähle **Gruppe wechseln**, um alle zu sehen."
+    ]
+  },
+  {
+    "id": "leave",
+    "title": "Gruppe verlassen",
+    "blocks": [
+      "Öffne das Gruppenmenü und wähle **Gruppe verlassen**. Um zurückzukommen, brauchst du einen neuen Einladungslink. Gehört dir die Gruppe, [übertrag sie](members#owner) vorher oder [lösch sie](group-settings#delete)."
+    ]
+  }
+]

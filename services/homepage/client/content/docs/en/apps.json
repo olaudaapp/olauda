@@ -1,0 +1,49 @@
+[
+  {
+    "id": "get",
+    "title": "Get the app",
+    "blocks": [
+      {
+        "widget": "stores"
+      },
+      "In the browser, open [app.olauda.com](https://app.olauda.com). Sign in with the same account everywhere, and you’ll find the same groups, tasks, and settings on every device."
+    ]
+  },
+  {
+    "id": "extras",
+    "title": "What else the apps can do",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Notifications",
+            "text": "Find out about schedule changes and new announcements right away. [Choose what notifies you](preferences#notifications)."
+          },
+          {
+            "term": "Sharing",
+            "text": "Share photos or documents from another app to Olauda and choose whether they become an assignment, an exam, or a note."
+          },
+          {
+            "term": "Quick actions",
+            "text": "Touch and hold the app’s icon on the Home Screen to add a task or a note."
+          },
+          {
+            "term": "Siri, Shortcuts, and Spotlight",
+            "text": "On iPhone and iPad, ask Siri to open your schedule, or find tasks and notes with the system’s search."
+          },
+          {
+            "term": "Document scanner",
+            "text": "On iPhone and iPad, **Scan Documents** turns a worksheet into a clean PDF."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "update",
+    "title": "Update the app",
+    "blocks": [
+      "If you see **Update Required**, this version of the app is no longer supported. Install the update from the App Store or Google Play. Your groups and tasks stay as they are."
+    ]
+  }
+]

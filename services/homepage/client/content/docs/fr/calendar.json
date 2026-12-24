@@ -1,0 +1,30 @@
+[
+  {
+    "id": "subscribe",
+    "title": "T’abonner à ton emploi du temps",
+    "blocks": [
+      {
+        "steps": [
+          "Ouvre l’emploi du temps et sélectionne :calendar-sync: **Abonnement au calendrier**.",
+          "Sélectionne **Créer le lien**.",
+          "Sélectionne **Ajouter au calendrier** ou **Ajouter à Google Agenda**. Pour une autre appli, copie le lien et abonne-toi depuis celle-ci."
+        ]
+      },
+      "Ton calendrier affiche alors tes cours, les changements d’horaire et les vacances, et se met à jour tout seul. La fréquence dépend de l’appli de calendrier."
+    ]
+  },
+  {
+    "id": "google",
+    "title": "Google Agenda sur un téléphone",
+    "blocks": [
+      "Google Agenda ne peut s’abonner à un calendrier que sur un ordinateur. Ouvre Olauda sur l’ordinateur ou envoie-toi le lien avec **Partager le lien**. Active ensuite la synchronisation du nouveau calendrier dans les paramètres de l’appli Google Agenda sur ton téléphone."
+    ]
+  },
+  {
+    "id": "link",
+    "title": "Garder le lien pour toi",
+    "blocks": [
+      "Toute personne qui a le lien peut voir ton emploi du temps. Si quelqu’un l’a alors qu’il ne devrait pas, sélectionne **Réinitialiser le lien** et abonne-toi de nouveau avec le nouveau. **Supprimer le lien** met fin à l’abonnement."
+    ]
+  }
+]

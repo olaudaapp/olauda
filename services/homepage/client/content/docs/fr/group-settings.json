@@ -1,0 +1,37 @@
+[
+  {
+    "id": "profile",
+    "title": "Nom et photo",
+    "blocks": [
+      "Ouvre les **Paramètres du groupe** dans le menu du groupe. Sélectionne la photo en haut pour la changer, ou **Modifier** à côté du nom pour renommer le groupe. Sans photo, le groupe affiche ses initiales."
+    ]
+  },
+  {
+    "id": "region",
+    "title": "Région et vacances",
+    "blocks": [
+      "Sous **Paramètres du groupe → Général → Région**, choisis où se trouve ton école. L’emploi du temps tient alors compte des jours fériés et des vacances scolaires de cet endroit. Si tu ne choisis qu’un pays, il ne connaît que les jours fériés nationaux."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Type de groupe",
+    "blocks": [
+      "Tu peux changer le type plus tard sous **Paramètres du groupe → Général → Type de groupe**. Les matières et les heures de cours existantes restent telles quelles jusqu’à ce que tu les modifies. Vérifie-les donc ensuite."
+    ]
+  },
+  {
+    "id": "dalton",
+    "title": "Dalton",
+    "blocks": [
+      "Active **Dalton** sous **Paramètres du groupe → Matières**. Tu peux alors placer Dalton dans l’emploi du temps comme une matière et le choisir comme type de devoir. Si tu le désactives, toutes les heures Dalton disparaissent de l’emploi du temps ; les tâches sont conservées."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Supprimer le groupe",
+    "blocks": [
+      "Seul le propriétaire peut supprimer le groupe, sous **Paramètres du groupe → Général**. Les tâches, les notes, les annonces et l’emploi du temps sont définitivement supprimés pour tous les membres. C’est irréversible."
+    ]
+  }
+]

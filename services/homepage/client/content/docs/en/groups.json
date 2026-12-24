@@ -1,0 +1,63 @@
+[
+  {
+    "id": "join",
+    "title": "Join a group",
+    "blocks": [
+      {
+        "steps": [
+          "Ask a member for an invite link, or scan its QR code.",
+          "Open the link and sign in, or sign up if you’re new.",
+          "Select **Join Group**."
+        ]
+      },
+      "Each link works once and expires after 7 days. If yours doesn’t work anymore, ask for a new one."
+    ]
+  },
+  {
+    "id": "create",
+    "title": "Create a group",
+    "blocks": [
+      {
+        "steps": [
+          "Select **New Group** in the group menu or on the page **Groups**.",
+          "Enter a name and choose the group type. A picture is optional.",
+          "Check the region, since the schedule leaves out its holidays. Turn on **Dalton Lessons** if your school has Dalton lessons.",
+          "Select **Create**."
+        ]
+      },
+      "You can [set up the schedule](schedule-setup) right after that or do it later. The group is yours, so you decide who may do what in it."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Which type fits",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Standard",
+            "text": "For a class that has most lessons together. Single subjects can still be split into courses, such as French and Latin."
+          },
+          {
+            "term": "Abitur",
+            "text": "For a whole year in the German upper school, where everyone has a schedule of their own made up of basic and advanced courses."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "switch",
+    "title": "Switch groups",
+    "blocks": [
+      "You can be in several groups. Open the group menu and select **Switch Group** to see them all."
+    ]
+  },
+  {
+    "id": "leave",
+    "title": "Leave a group",
+    "blocks": [
+      "Open the group menu and select **Leave Group**. To come back, you need a new invite link. If you own the group, first [transfer ownership](members#owner) or [delete the group](group-settings#delete)."
+    ]
+  }
+]

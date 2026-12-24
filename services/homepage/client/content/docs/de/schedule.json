@@ -1,0 +1,38 @@
+[
+  {
+    "id": "days",
+    "title": "Zwischen Tagen wechseln",
+    "blocks": [
+      "Der Stundenplan öffnet sich beim heutigen Tag oder, wenn deine Stunden vorbei sind, beim nächsten Schultag. Auf dem Handy wischst du zu anderen Tagen, mit der Maus wechselst du über die Pfeile die Woche. **Heute** bringt dich zurück.",
+      "Für einen Blick weiter voraus wähle :calendar-range: **Monate anzeigen** und dann einen Tag."
+    ]
+  },
+  {
+    "id": "contents",
+    "title": "Was du siehst",
+    "blocks": [
+      {
+        "list": [
+          "Deine Stunden mit ihren Räumen und eine Linie bei der aktuellen Uhrzeit.",
+          "Änderungen direkt dort, wo sie gelten: Ausfälle und neue Räume, Fächer oder Zeiten.",
+          "Freistunden und wie lange sie dauern.",
+          "Feiertage und Schulferien in der Region deiner Gruppe."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lesson",
+    "title": "Stunde öffnen",
+    "blocks": [
+      "Wähle eine Stunde aus, um die Aufgaben für diese Stunde und die Notizen daraus zu sehen. Du kannst dort auch eine Aufgabe oder Notiz hinzufügen. Fach und Datum sind dann schon eingetragen."
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Nur deine Stunden",
+    "blocks": [
+      "Hat deine Gruppe Kurse, zeigt der Stundenplan nur deine. [Zeig alle Kurse an](courses#filter), um die Stunden aller zu sehen."
+    ]
+  }
+]

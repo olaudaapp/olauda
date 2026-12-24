@@ -1,0 +1,47 @@
+[
+  {
+    "id": "add",
+    "title": "Ajouter une tâche",
+    "blocks": [
+      {
+        "steps": [
+          "Sélectionne :plus:, puis **Nouvelle tâche**.",
+          "Choisis devoir ou examen.",
+          "Entre un titre, la matière et la date. Le type, la description et les [fichiers](files) sont facultatifs.",
+          "Sélectionne **Créer**."
+        ]
+      },
+      "Tous ceux qui ont la matière ou le cours voient maintenant la tâche. Si tu ajoutes d’abord des fichiers, Olauda peut [remplir les détails pour toi](ai-features#drafts)."
+    ]
+  },
+  {
+    "id": "time",
+    "title": "Définir l’heure exacte",
+    "blocks": [
+      "Une tâche est à rendre pendant le cours de la matière ce jour-là. Tu peux choisir une autre heure de cours ou une heure précise, comme 23:59 pour un travail à rendre en ligne. Pour les examens, tu peux aussi indiquer la durée.",
+      "Si chacun passe un jour différent, par exemple pour des exposés, active **Dates individuelles** et entre la première et la dernière date."
+    ]
+  },
+  {
+    "id": "duplicates",
+    "title": "Si la tâche existe déjà",
+    "blocks": [
+      "Olauda te prévient si une tâche semblable ou un deuxième examen écrit est déjà prévu ce jour-là. Sélectionne **Voir la tâche existante** pour comparer, ou **Créer quand même** si la tienne est différente."
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Modifier ou supprimer une tâche",
+    "blocks": [
+      "Ouvre la tâche et sélectionne **Modifier**. Pour la supprimer, choisis **Supprimer** dans son menu :ellipsis:. La tâche et ses fichiers disparaissent alors pour tout le monde.",
+      "Tu peux le faire avec tes propres tâches, et les modérateurs avec toutes. Ils peuvent aussi ajouter une **Remarque**, par exemple si la date a changé."
+    ]
+  },
+  {
+    "id": "share",
+    "title": "Partager ou signaler une tâche",
+    "blocks": [
+      "**Partager** te donne un lien qui ouvre la tâche pour les autres membres. Si quelque chose n’a pas sa place dans ton groupe, choisis **Signaler** dans le menu :ellipsis:. Chaque signalement est examiné."
+    ]
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "roles",
+    "title": "Dört rol",
+    "blocks": [
+      "Üst roller, alt rollerin yapabildiği her şeyi yapabilir. Her yeni grup şöyle başlar:",
+      {
+        "terms": [
+          {
+            "term": "Üye",
+            "text": "Görev, not ve dosya ekler, başkalarını davet eder."
+          },
+          {
+            "term": "Moderatör",
+            "text": "Program değişikliği, duyuru ve ek açıklama ekler, başkalarının görevlerini düzenler, başkalarının içeriğini siler, üyeleri sessize alır ve grubun adını ve resmini değiştirir."
+          },
+          {
+            "term": "Yönetici",
+            "text": "Dersleri, kursları ve ders programını düzenler, üyeleri kaldırır ve yasaklar, davet bağlantılarını yönetir ve grubun türünü, bölgesini ve yapay zeka ile işleme ayarını değiştirir."
+          },
+          {
+            "term": "Sahip",
+            "text": "İzinleri belirler ve grubu silebilir. Yalnızca bir kişidir."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "change",
+    "title": "İzinleri değiştir",
+    "blocks": [
+      "Grup seninse **Grup ayarları → İzinler** sayfasını aç ve her işlem için onu yapabilecek en düşük rolü seç. Örneğin herkesin program değişikliği eklemesine izin verebilir veya davet etmeyi moderatörlere bırakabilirsin.",
+      "Ders programını düzenlemek veya duyuru yayınlamak gibi bazı işlemler her zaman en az moderatör rolü gerektirir."
+    ]
+  },
+  {
+    "id": "own",
+    "title": "Kendi eklediklerin",
+    "blocks": [
+      "Sessize alınmadıysan kendi görevlerini ve notlarını her zaman düzenleyebilir ve silebilirsin. Bir notu yalnızca yazan kişi düzenleyebilir."
+    ]
+  }
+]

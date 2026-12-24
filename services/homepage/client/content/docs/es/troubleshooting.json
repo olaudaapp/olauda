@@ -1,0 +1,86 @@
+[
+  {
+    "id": "access",
+    "title": "Iniciar sesión y unirse",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "El código no llegó.",
+            "text": "Revisa la carpeta de spam y que la dirección sea correcta. Luego selecciona **Reenviar código**."
+          },
+          {
+            "term": "El enlace de invitación no funciona.",
+            "text": "Cada enlace sirve una vez y durante 7 días. Pide uno nuevo."
+          },
+          {
+            "term": "Perdiste el celular con la app de autenticación.",
+            "text": "Inicia sesión con un [código de recuperación](security#two-factor). Si no te queda ninguno, escribe al soporte de Olauda."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missing",
+    "title": "Falta algo",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "No aparece una clase, una tarea o un apunte.",
+            "text": "Ves solo tus cursos. Revisa [cuáles elegiste](courses#choose) o [muéstralos todos](courses#filter)."
+          },
+          {
+            "term": "Desapareció una tarea.",
+            "text": "Es probable que esté en el [archivo](task-list#archive)."
+          },
+          {
+            "term": "Falta un botón.",
+            "text": "Quizá tu rol no lo permite. Consulta [Roles y permisos](permissions)."
+          },
+          {
+            "term": "No puedes cambiar nada.",
+            "text": "Quizá te silenciaron en este grupo. Pregunta a un moderador."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "files",
+    "title": "Archivos e IA",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "No se puede subir un archivo.",
+            "text": "Revisa su [tipo y tamaño](files#limits). En los grupos con procesamiento con IA, también debes [permitirlo en tu cuenta](ai-features#control)."
+          },
+          {
+            "term": "Faltan las funciones de IA.",
+            "text": "Quizá tu grupo desactivó el procesamiento con IA."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "connection",
+    "title": "Conexión y notificaciones",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Olauda no responde.",
+            "text": "Revisa tu conexión y el [estado del servicio](https://status.olauda.com). Tu sesión sigue abierta."
+          },
+          {
+            "term": "No llegan notificaciones.",
+            "text": "Solo llegan desde las apps. Revisa [lo que elegiste en Olauda](preferences#notifications) y si tu dispositivo permite sus notificaciones."
+          }
+        ]
+      }
+    ]
+  }
+]

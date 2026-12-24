@@ -1,0 +1,54 @@
+[
+  {
+    "id": "photo",
+    "title": "Importa desde una foto",
+    "blocks": [
+      {
+        "steps": [
+          "Abre el horario y selecciona **Configurar horario**.",
+          "Elige **Importar desde foto** y selecciona una foto o captura de tu horario.",
+          "Compara el resultado con tu horario y corrige lo que no coincida.",
+          "Selecciona **Guardar**."
+        ]
+      },
+      "Las materias, las horas, los descansos y las clases se crean a partir de la imagen. Funciona mejor con una foto nítida y derecha de todo el horario.",
+      {
+        "note": "Necesitas permiso para editar el horario. En un grupo nuevo lo tienen los admins. La importación también requiere el [procesamiento con IA](ai-features#control)."
+      }
+    ]
+  },
+  {
+    "id": "manual",
+    "title": "Ingrésalo a mano",
+    "blocks": [
+      {
+        "steps": [
+          "Elige **Configurar manualmente**.",
+          "Indica a qué hora empiezan las clases, cuánto duran y cuándo hay descansos.",
+          "Selecciona un campo vacío para agregar una clase con su materia y salón. Repítelo para toda la semana.",
+          "Selecciona **Guardar**."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Cámbialo después",
+    "blocks": [
+      "Abre **Configuración del grupo → Horario**:",
+      {
+        "terms": [
+          {
+            "term": "Clases",
+            "text": "Agrega, edita y elimina clases. El grupo ve el nuevo horario cuando guardas."
+          },
+          {
+            "term": "Horas y descansos",
+            "text": "Cambia la hora de inicio, la duración de las clases y los descansos. Cada día puede tener sus propios descansos."
+          }
+        ]
+      },
+      "Si solo cambia un día en particular, agrega un [cambio de horario](schedule-changes)."
+    ]
+  }
+]

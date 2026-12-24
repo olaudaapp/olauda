@@ -1,0 +1,36 @@
+[
+  {
+    "id": "language",
+    "title": "Dili değiştir",
+    "blocks": [
+      "Olauda Almanca, Fransızca, İngilizce, İspanyolca ve Türkçe kullanılabilir. Tarayıcıda dili hesap menüsünden seç. Uygulamalar, cihazının ayarlarında Olauda için belirlenen dili kullanır."
+    ]
+  },
+  {
+    "id": "theme",
+    "title": "Açık veya koyu",
+    "blocks": [
+      "**Hesap ayarları → Görünüm** altında **Açık**, **Koyu** veya cihazına uyması için **Sistem** seç."
+    ]
+  },
+  {
+    "id": "notifications",
+    "title": "Bildirimlerini seç",
+    "blocks": [
+      "iPhone, iPad ve Android uygulamaları sana bildirim gönderebilir. **Hesap ayarları → Bildirimler** altında hangi konularda istediğini seç:",
+      {
+        "terms": [
+          {
+            "term": "Program değişiklikleri",
+            "text": "Kurslarından birinde ders saati iptal edildiğinde, taşındığında veya değiştiğinde."
+          },
+          {
+            "term": "Duyurular",
+            "text": "Gruplarında veya Olauda’dan yeni bir duyuru olduğunda."
+          }
+        ]
+      },
+      "Orada tek tek grupları da kapatabilirsin. Olauda görevler için hatırlatma göndermez."
+    ]
+  }
+]

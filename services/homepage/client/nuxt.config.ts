@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import { STORE_LISTINGS } from './app/utils/appStores';
+import { DOCS_ARTICLES, docsRouteName } from './app/utils/docs';
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-04-05',
@@ -13,6 +14,15 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
+
+  hooks: {
+    // Every help article gets the help's layout, so no page has to name it.
+    'pages:extend'(pages) {
+      for (const page of pages) {
+        if (page.name?.startsWith('docs-')) page.meta = { ...page.meta, layout: 'docs' };
+      }
+    },
+  },
 
   site: {
     url: 'https://olauda.com',
@@ -88,6 +98,13 @@ export default defineNuxtConfig({
         fr: '/contact',
         tr: '/iletisim',
       },
+      docs: {
+        en: '/docs',
+        de: '/docs',
+        es: '/docs',
+        fr: '/docs',
+        tr: '/docs',
+      },
       'docs-ai-assistants': {
         en: '/docs/ai-assistants',
         de: '/docs/ki-assistenten',
@@ -95,6 +112,13 @@ export default defineNuxtConfig({
         fr: '/docs/assistants-ia',
         tr: '/docs/yapay-zeka-asistanlari',
       },
+      ...Object.fromEntries(
+        DOCS_ARTICLES.flatMap(({ id, slugs }) => {
+          if (!slugs) return [];
+          const paths = Object.entries(slugs).map(([locale, slug]) => [locale, `/docs/${slug}`]);
+          return [[docsRouteName(id), Object.fromEntries(paths)]];
+        }),
+      ),
       'legal-imprint': {
         en: '/legal/imprint',
         de: '/legal/impressum',

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "account",
+    "title": "Konto erstellen",
+    "blocks": [
+      {
+        "steps": [
+          "Öffne [app.olauda.com](https://app.olauda.com) oder die [Olauda-App](apps) und wähle **Registrieren**.",
+          "Gib deine E-Mail-Adresse und ein Passwort mit mindestens 12 Zeichen ein. Du kannst dich auch mit Google oder Apple registrieren.",
+          "Bei der Registrierung mit E-Mail-Adresse gibst du noch den 6-stelligen Code ein, der dorthin gesendet wurde."
+        ]
+      },
+      "Olauda ist kostenlos und für Schülerinnen und Schüler ab 16 Jahren gemacht. Andere sehen einen automatisch erzeugten Namen, nie deine E-Mail-Adresse."
+    ]
+  },
+  {
+    "id": "group",
+    "title": "Gruppe beitreten oder gründen",
+    "blocks": [
+      "In Olauda gehört alles zu einer Gruppe: deiner Klasse, deinem Jahrgang oder einer Lerngruppe.",
+      {
+        "list": [
+          "Hat deine Klasse schon eine, frag ein Mitglied nach einem Einladungslink. Öffne ihn und wähle **Gruppe beitreten**.",
+          "Bist du die erste Person, wähle **Neue Gruppe** und gib der Gruppe einen Namen."
+        ]
+      },
+      "Mehr dazu unter [Gruppe erstellen oder beitreten](groups)."
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Kurse auswählen",
+    "blocks": [
+      "In manchen Gruppen sind Fächer in Kurse aufgeteilt. Dann fragt Olauda beim Beitritt, welche du belegst, und zeigt dir nur deine Stunden, Aufgaben und Notizen. Du kannst [deine Kurse](courses#choose) jederzeit ändern."
+    ]
+  },
+  {
+    "id": "first-week",
+    "title": "Erste Woche planen",
+    "blocks": [
+      {
+        "list": [
+          "[Richte den Stundenplan ein](schedule-setup), falls deine Gruppe noch keinen hat. Ein Foto davon genügt.",
+          "[Füge eine Aufgabe hinzu](tasks), etwa die nächste Hausaufgabe oder Klausur.",
+          "[Lade deine Klasse ein](members), damit ihr gemeinsam den Überblick behaltet."
+        ]
+      }
+    ]
+  }
+]

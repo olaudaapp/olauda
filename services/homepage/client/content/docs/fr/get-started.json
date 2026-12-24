@@ -1,0 +1,50 @@
+[
+  {
+    "id": "account",
+    "title": "Créer ton compte",
+    "blocks": [
+      {
+        "steps": [
+          "Ouvre [app.olauda.com](https://app.olauda.com) ou l’[appli Olauda](apps) et sélectionne **S’inscrire**.",
+          "Entre ton adresse e-mail et un mot de passe d’au moins 12 caractères. Tu peux aussi t’inscrire avec Google ou Apple.",
+          "Si tu as utilisé ton adresse e-mail, entre le code à 6 chiffres reçu."
+        ]
+      },
+      "Olauda est gratuit et destiné aux élèves à partir de 16 ans. Les autres voient un nom généré, jamais ton adresse e-mail."
+    ]
+  },
+  {
+    "id": "group",
+    "title": "Rejoindre ou créer un groupe",
+    "blocks": [
+      "Dans Olauda, tout appartient à un groupe : ta classe, ta promotion ou un groupe de travail.",
+      {
+        "list": [
+          "Si ta classe en a déjà un, demande un lien d’invitation à un membre. Ouvre-le et sélectionne **Rejoindre le groupe**.",
+          "Si personne n’en a encore créé, sélectionne **Nouveau groupe** et donne un nom au groupe."
+        ]
+      },
+      "Pour en savoir plus : [Créer ou rejoindre un groupe](groups)."
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Choisir tes cours",
+    "blocks": [
+      "Certains groupes répartissent leurs matières en cours. Dans ce cas, Olauda te demande lesquels tu suis quand tu rejoins le groupe, puis n’affiche que tes heures de cours, tes tâches et tes notes. Tu peux [modifier tes cours](courses#choose) à tout moment."
+    ]
+  },
+  {
+    "id": "first-week",
+    "title": "Planifier ta première semaine",
+    "blocks": [
+      {
+        "list": [
+          "[Configure l’emploi du temps](schedule-setup) à partir d’une photo, si ton groupe n’en a pas encore.",
+          "[Ajoute une tâche](tasks) pour le prochain devoir ou examen.",
+          "[Invite tes camarades](members) pour vous organiser ensemble."
+        ]
+      }
+    ]
+  }
+]

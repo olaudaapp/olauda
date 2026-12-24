@@ -1,0 +1,48 @@
+[
+  {
+    "id": "choose",
+    "title": "Kurslarını seç",
+    "blocks": [
+      "Kursları olan bir gruba katıldığında Olauda hangilerini aldığını sorar. Değiştirmek için **Grup ayarları → Kurslarım** sayfasını aç ve **Kursları değiştir** seçeneğini seç.",
+      "Abitur grubunda önce ileri ve temel kurslarını, ardından programdaki ders saatlerini seçersin."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Tüm kursları gör",
+    "blocks": [
+      "Ders programın, görevlerin ve notların yalnızca senin kurslarını gösterir. Her şeyi görmek için grup menüsünü aç ve **Gösterilen kurslar** ayarını **Tümü** yap."
+    ]
+  },
+  {
+    "id": "subjects",
+    "title": "Ders ekle",
+    "blocks": [
+      "**Grup ayarları → Dersler** sayfasını aç ve :plus: **Yeni ders** seçeneğini seç. Dersi kimin alacağını kategori belirler:",
+      {
+        "terms": [
+          {
+            "term": "Zorunlu ders",
+            "text": "Herkes birlikte alır, yani seçilecek bir şey yoktur."
+          },
+          {
+            "term": "Seçmeli ders",
+            "text": "Herkes kurslardan birini alır, örneğin Fransızca veya Latince."
+          },
+          {
+            "term": "Ek ders",
+            "text": "İsteyen kurslardan birini alabilir, zorunlu değildir."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "split",
+    "title": "Bir dersi kurslara ayır",
+    "blocks": [
+      "Dersi aç ve her bölüm için bir kurs ekle, örneğin “Fransızca 1” ve “Fransızca 2”. Abitur grubunda bunun temel kurs (GK) mu, ileri kurs (LK) mu olduğunu da seçersin.",
+      "Ardından programdaki ders saatlerine kurslarını ver. Kursu olmayan bir ders saati tüm grup için geçerlidir."
+    ]
+  }
+]

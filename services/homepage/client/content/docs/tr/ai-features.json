@@ -1,0 +1,44 @@
+[
+  {
+    "id": "drafts",
+    "title": "Dosyalardan görev ve not oluştur",
+    "blocks": [
+      "Yeni bir göreve veya nota çalışma kağıdı ya da tahta fotoğrafı ekle. Olauda onu okur ve başlık, ders, tarih ve başka ayrıntılar önerir. Kaydetmeden önce bunları kontrol et. Tek seferde en fazla 12 dosya okunur."
+    ]
+  },
+  {
+    "id": "schedule",
+    "title": "Ders programını içe aktar",
+    "blocks": [
+      "[Tüm programı kurmak](schedule-setup) için bir fotoğraf yeterli."
+    ]
+  },
+  {
+    "id": "solutions",
+    "title": "Çözüme bak",
+    "blocks": [
+      "Bir ödev ve dosyaları çözüm için gereken her şeyi içeriyorsa görevde **Çözümü göster** görünür. Çözümlerin ne kadar ayrıntılı olacağını **Hesap ayarları → Görevler** altında seçebilirsin.",
+      "Yapay zeka yanılabilir. Çözümü kendi çalışmanı kontrol etmek için kullan ve yalnızca ona güvenme."
+    ]
+  },
+  {
+    "id": "control",
+    "title": "Yapay zekanın kullanılıp kullanılmayacağına karar ver",
+    "blocks": [
+      "Yapay zeka özellikleri, gerekli dosya ve metinleri işleyen Google Gemini ile çalışır. Bunu iki ayar belirler:",
+      {
+        "terms": [
+          {
+            "term": "Senin için",
+            "text": "**Hesap ayarları → Hesap** altında **Google Gemini ile işlenmesine izin ver**. Kapalıysa yapay zeka ile işleyen gruplarda dosya yükleyemez ve yapay zeka özelliklerini kullanamazsın."
+          },
+          {
+            "term": "Grup için",
+            "text": "Yöneticiler için aynı ayar **Grup ayarları → Genel** altındadır. Kapalıysa Google Gemini’a hiçbir şey gönderilmez. Herkes dosya yüklemeye devam edebilir ama yapay zeka özellikleri olmaz."
+          }
+        ]
+      },
+      "Dosyaların ilk kez işlenmeden önce Olauda sana sorar."
+    ]
+  }
+]

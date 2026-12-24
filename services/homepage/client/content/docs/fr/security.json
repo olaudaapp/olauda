@@ -1,0 +1,52 @@
+[
+  {
+    "id": "password",
+    "title": "Changer ou réinitialiser ton mot de passe",
+    "blocks": [
+      "Change-le sous **Paramètres du compte → Sécurité → Mot de passe**. Il doit contenir au moins 12 caractères.",
+      "Si tu l’as oublié, sélectionne **Mot de passe oublié ?** au moment de te connecter. Entre le code à 6 chiffres reçu par e-mail et choisis un nouveau mot de passe."
+    ]
+  },
+  {
+    "id": "passkeys",
+    "title": "Se connecter sans mot de passe",
+    "blocks": [
+      "Avec une clé d’accès, tu te connectes avec ton empreinte, ton visage ou le code de ton appareil. Personne ne peut la deviner ni te la soutirer.",
+      {
+        "steps": [
+          "Ouvre **Paramètres du compte → Sécurité → Clés d’accès**.",
+          "Sélectionne **Ajouter une clé d’accès** et suis les étapes sur ton appareil."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "two-factor",
+    "title": "Activer l’authentification à deux facteurs",
+    "blocks": [
+      "En plus de ton mot de passe, il te faut alors un code de ton téléphone.",
+      {
+        "steps": [
+          "Ouvre **Paramètres du compte → Sécurité → Authentification à deux facteurs** et active-la.",
+          "Scanne le code QR avec une appli d’authentification et entre le code à 6 chiffres qu’elle affiche.",
+          "Garde les codes de récupération en lieu sûr. Ils ne s’affichent qu’une fois."
+        ]
+      },
+      "Si tu perds ton téléphone, sélectionne **Utiliser un code de récupération** au moment de te connecter. Chaque code fonctionne une fois."
+    ]
+  },
+  {
+    "id": "linked",
+    "title": "Se connecter avec Google ou Apple",
+    "blocks": [
+      "Associe ton compte Google ou Apple sous **Paramètres du compte → Sécurité → Comptes associés**. Il peut avoir une autre adresse e-mail."
+    ]
+  },
+  {
+    "id": "devices",
+    "title": "Vérifier tes appareils",
+    "blocks": [
+      "**Paramètres du compte → Sécurité → Où tu es connecté** montre chaque appareil qui utilise ton compte. Déconnecte ceux que tu ne reconnais pas et change ton mot de passe."
+    ]
+  }
+]

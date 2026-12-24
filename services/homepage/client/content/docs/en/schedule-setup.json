@@ -1,0 +1,54 @@
+[
+  {
+    "id": "photo",
+    "title": "Import from a photo",
+    "blocks": [
+      {
+        "steps": [
+          "Open the schedule and select **Set Up Schedule**.",
+          "Choose **Import from Photo** and select a photo or screenshot of the timetable.",
+          "Compare the result with your timetable and correct what doesn’t match.",
+          "Select **Save**."
+        ]
+      },
+      "Subjects, times, breaks, and lessons are created from the picture. A sharp, straight photo of the whole timetable works best.",
+      {
+        "note": "You need permission to edit the schedule, which admins have in a new group. The import also needs [AI processing](ai-features#control)."
+      }
+    ]
+  },
+  {
+    "id": "manual",
+    "title": "Enter it yourself",
+    "blocks": [
+      {
+        "steps": [
+          "Choose **Set Up Manually**.",
+          "Set when school starts, how long a lesson lasts, and when there are breaks.",
+          "Select an empty field to add a lesson with its subject and room. Repeat this for the whole week.",
+          "Select **Save**."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Change it later",
+    "blocks": [
+      "Open **Group Settings → Schedule**:",
+      {
+        "terms": [
+          {
+            "term": "Lessons",
+            "text": "Add, edit, and delete lessons. The group sees the new schedule after you save."
+          },
+          {
+            "term": "Times and Breaks",
+            "text": "Change the start time, the lesson length, and the breaks. Each day can have breaks of its own."
+          }
+        ]
+      },
+      "If only a single day is different, add a [schedule change](schedule-changes) instead."
+    ]
+  }
+]

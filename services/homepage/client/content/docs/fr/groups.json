@@ -1,0 +1,63 @@
+[
+  {
+    "id": "join",
+    "title": "Rejoindre un groupe",
+    "blocks": [
+      {
+        "steps": [
+          "Demande un lien d’invitation à un membre ou scanne son code QR.",
+          "Ouvre le lien et connecte-toi, ou inscris-toi si tu n’as pas encore de compte.",
+          "Sélectionne **Rejoindre le groupe**."
+        ]
+      },
+      "Chaque lien fonctionne une seule fois et expire après 7 jours. Si le tien ne marche plus, demandes-en un nouveau."
+    ]
+  },
+  {
+    "id": "create",
+    "title": "Créer un groupe",
+    "blocks": [
+      {
+        "steps": [
+          "Sélectionne **Nouveau groupe** dans le menu du groupe ou sur la page **Groupes**.",
+          "Entre un nom et choisis le type de groupe. La photo est facultative.",
+          "Vérifie la région, car l’emploi du temps tient compte de ses vacances et jours fériés. Active **Heures Dalton** si ton école propose des heures Dalton.",
+          "Sélectionne **Créer**."
+        ]
+      },
+      "Tu peux ensuite [configurer l’emploi du temps](schedule-setup), tout de suite ou plus tard. Le groupe est à toi : c’est toi qui décides qui peut y faire quoi."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Quel type choisir",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Standard",
+            "text": "Pour une classe qui suit la plupart des cours ensemble. Certaines matières peuvent quand même être réparties en cours, comme l’espagnol et le latin."
+          },
+          {
+            "term": "Abitur",
+            "text": "Pour toute une promotion du lycée allemand, où chacun a son propre emploi du temps fait de cours de base et de cours avancés."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "switch",
+    "title": "Changer de groupe",
+    "blocks": [
+      "Tu peux faire partie de plusieurs groupes. Ouvre le menu du groupe et sélectionne **Changer de groupe** pour tous les voir."
+    ]
+  },
+  {
+    "id": "leave",
+    "title": "Quitter un groupe",
+    "blocks": [
+      "Ouvre le menu du groupe et sélectionne **Quitter le groupe**. Pour revenir, il te faut un nouveau lien d’invitation. Si le groupe est à toi, commence par [le transférer](members#owner) ou [le supprimer](group-settings#delete)."
+    ]
+  }
+]

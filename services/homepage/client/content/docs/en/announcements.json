@@ -1,0 +1,34 @@
+[
+  {
+    "id": "publish",
+    "title": "Publish an announcement",
+    "blocks": [
+      {
+        "steps": [
+          "Select :plus: and then **New Announcement**.",
+          "Enter your text, with up to 160 characters.",
+          "Turn on **Important** if nobody should miss it.",
+          "Select **Add**."
+        ]
+      },
+      "If your text sounds like a cancellation or a room change, Olauda suggests a [schedule change](schedule-changes) instead, since it shows up right at the lesson.",
+      {
+        "note": "Moderators and higher roles can publish announcements."
+      }
+    ]
+  },
+  {
+    "id": "read",
+    "title": "Read announcements",
+    "blocks": [
+      "New announcements appear at the top of the page until you select **Got It**. You find all of them under **Announcements** in the group menu."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Delete an announcement",
+    "blocks": [
+      "Open **Group Settings → Announcements** and delete it there. It disappears for everyone."
+    ]
+  }
+]

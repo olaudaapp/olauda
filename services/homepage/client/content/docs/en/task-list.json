@@ -1,0 +1,40 @@
+[
+  {
+    "id": "marks",
+    "title": "Check off, pin, and archive",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Check off",
+            "text": "Select the circle next to a task when you’re done."
+          },
+          {
+            "term": "Pin",
+            "text": "Keeps an important task at the top of your list."
+          },
+          {
+            "term": "Archive",
+            "text": "Takes a task out of your list without deleting it."
+          }
+        ]
+      },
+      "You find both in the :ellipsis: menu. On a phone, you can also swipe a task to the side. None of this changes what others see."
+    ]
+  },
+  {
+    "id": "archive",
+    "title": "Find archived tasks",
+    "blocks": [
+      "Tasks move to the archive after their date, and completed ones on the day they’re due. Pinned tasks stay. Select :filter: **Filter** and turn on **Archive** to see them, and choose **Unarchive** to bring one back.",
+      "To move completed tasks right away or never, change **Archive Completed Tasks** under **Account Settings → Tasks**."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Filter the list",
+    "blocks": [
+      "Select :filter: **Filter** to show only assignments or exams, one type, or one subject. If a task seems to be missing, check whether a filter is on or the task belongs to a course you don’t take."
+    ]
+  }
+]

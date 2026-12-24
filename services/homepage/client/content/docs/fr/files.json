@@ -1,0 +1,38 @@
+[
+  {
+    "id": "add",
+    "title": "Ajouter un fichier",
+    "blocks": [
+      "Ajoute des fichiers en créant une tâche ou une note, ou ouvre une tâche plus tard et sélectionne :paperclip: **Ajouter des fichiers**. Cela marche aussi pour les tâches que tu ne peux pas modifier : tout le monde peut ajouter une fiche qui manque.",
+      "Sur un ordinateur, tu peux faire glisser des fichiers sur la page. Sur iPhone et iPad, tu peux aussi [scanner du papier](apps#extras)."
+    ]
+  },
+  {
+    "id": "limits",
+    "title": "Ce que tu peux importer",
+    "blocks": [
+      {
+        "list": [
+          "Des images, des PDF et des fichiers Word, PowerPoint et Excel.",
+          "Jusqu’à 5 Mo par fichier. Les grandes photos sont réduites pour toi.",
+          "Jusqu’à 12 fichiers par devoir, 18 par examen et 24 par note.",
+          "Dont jusqu’à 8 de toi par devoir et 12 par examen ou note, pour laisser de la place aux autres."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "readable",
+    "title": "Des photos lisibles",
+    "blocks": [
+      "Les photos couchées sont redressées automatiquement. Si une image est difficile à lire ou ne semble pas correspondre à la tâche, Olauda te le dit pour que tu puisses la remplacer."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Supprimer un fichier",
+    "blocks": [
+      "Fais un clic droit sur le fichier, ou maintiens le doigt dessus, et choisis **Supprimer**. Tu peux supprimer les fichiers que tu as ajoutés et tous ceux de tes propres tâches et notes. Les modérateurs peuvent tous les supprimer."
+    ]
+  }
+]

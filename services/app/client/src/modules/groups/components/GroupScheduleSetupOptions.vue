@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarDays, ChevronRight, ImageUp, Sparkles } from '@lucide/vue';
+import { CalendarDays, ChevronRight, ImageUp } from '@lucide/vue';
 import type { ImportedScheduleDto } from '@/api/schema';
 import { useScheduleImageImport } from '@/modules/groups/composables/useScheduleImageImport';
 
@@ -112,9 +112,8 @@ async function onDrop(event: DragEvent) {
                   {{ t('schedule.setup.photo.title') }}
                 </span>
                 <span
-                  class="inline-flex items-center gap-1 rounded-full bg-action/15 px-2 py-0.5 text-[11px] font-semibold text-action"
+                  class="rounded-full bg-action/15 px-2 py-0.5 text-[11px] font-semibold text-action"
                 >
-                  <Sparkles :size="11" aria-hidden="true" />
                   {{ t('schedule.setup.recommended') }}
                 </span>
               </div>

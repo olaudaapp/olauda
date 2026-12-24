@@ -1,0 +1,86 @@
+[
+  {
+    "id": "access",
+    "title": "Signing in and joining",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "The code hasn’t arrived.",
+            "text": "Check your spam folder and whether the address is right. Then select **Resend Code**."
+          },
+          {
+            "term": "The invite link doesn’t work.",
+            "text": "Each link works once and for 7 days. Ask for a new one."
+          },
+          {
+            "term": "The phone with the authenticator app is gone.",
+            "text": "Sign in with a [recovery code](security#two-factor). If you have none left, write to Olauda support."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missing",
+    "title": "Something is missing",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "A lesson, task, or note isn’t there.",
+            "text": "You see only your courses. Check [which ones you chose](courses#choose), or [show all of them](courses#filter)."
+          },
+          {
+            "term": "A task disappeared.",
+            "text": "It’s probably in the [archive](task-list#archive)."
+          },
+          {
+            "term": "A button isn’t there.",
+            "text": "Your role may not allow it. See [Roles and permissions](permissions)."
+          },
+          {
+            "term": "You can’t change anything.",
+            "text": "You may be muted in this group. Ask a moderator."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "files",
+    "title": "Files and AI",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "A file can’t be uploaded.",
+            "text": "Check its [type and size](files#limits). In groups with AI processing, you also have to [allow it for yourself](ai-features#control)."
+          },
+          {
+            "term": "AI features are missing.",
+            "text": "Your group may have turned off AI processing."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "connection",
+    "title": "Connection and notifications",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Olauda isn’t responding.",
+            "text": "Check your connection and the [service status](https://status.olauda.com). You stay signed in."
+          },
+          {
+            "term": "No notifications arrive.",
+            "text": "They come only from the apps. Check [your choice in Olauda](preferences#notifications) and whether your device allows notifications from it."
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,39 @@
+[
+  {
+    "id": "add",
+    "title": "Ajouter une note",
+    "blocks": [
+      {
+        "steps": [
+          "Sélectionne :plus:, puis **Nouvelle note**.",
+          "Ajoute des photos du tableau ou d’autres [fichiers](files), écris un texte, ou fais les deux.",
+          "Entre un titre et choisis la matière et l’heure de cours d’où vient la note.",
+          "Entre un thème, comme « Analyse », pour garder ensemble les notes d’un même chapitre.",
+          "Sélectionne **Créer**."
+        ]
+      },
+      "Tous ceux qui suivent le cours peuvent lire la note."
+    ]
+  },
+  {
+    "id": "find",
+    "title": "Retrouver des notes",
+    "blocks": [
+      "Sous **Notes**, chaque cours a sa propre page, avec la dernière heure de cours en premier. Choisis un thème pour ne voir que ses notes. Si tu as manqué un cours, ouvre-le dans l’emploi du temps : ses notes s’y trouvent."
+    ]
+  },
+  {
+    "id": "study",
+    "title": "Réviser pour un examen",
+    "blocks": [
+      "Dans la semaine qui précède un examen écrit ou un contrôle, **Notes** te signale les notes de ce cours."
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Modifier ou supprimer une note",
+    "blocks": [
+      "Seule la personne qui a écrit une note peut la modifier et y ajouter des fichiers. Les modérateurs peuvent aussi la supprimer."
+    ]
+  }
+]

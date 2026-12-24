@@ -1,0 +1,47 @@
+[
+  {
+    "id": "add",
+    "title": "Aufgabe hinzufügen",
+    "blocks": [
+      {
+        "steps": [
+          "Wähle :plus: und dann **Neue Aufgabe**.",
+          "Wähle Auftrag oder Prüfung.",
+          "Gib Titel, Fach und Datum ein. Typ, Beschreibung und [Dateien](files) sind optional.",
+          "Wähle **Erstellen**."
+        ]
+      },
+      "Jetzt sehen alle die Aufgabe, die das Fach oder den Kurs haben. Fügst du zuerst Dateien hinzu, kann Olauda [die Angaben für dich ausfüllen](ai-features#drafts)."
+    ]
+  },
+  {
+    "id": "time",
+    "title": "Genaue Zeit festlegen",
+    "blocks": [
+      "Eine Aufgabe gilt für die Stunde des Fachs an diesem Tag. Du kannst stattdessen eine andere Stunde oder eine Uhrzeit wählen, etwa 23:59 Uhr für eine Abgabe im Netz. Bei Prüfungen kannst du auch die Dauer angeben.",
+      "Sind alle an verschiedenen Tagen dran, etwa bei Präsentationen, schalte **Individuelle Termine** ein und gib das früheste und das späteste Datum an."
+    ]
+  },
+  {
+    "id": "duplicates",
+    "title": "Wenn es die Aufgabe schon gibt",
+    "blocks": [
+      "Olauda weist dich darauf hin, wenn an dem Tag schon eine ähnliche Aufgabe oder eine zweite Klausur eingetragen ist. Wähle **Vorhandene anzeigen** zum Vergleichen oder **Trotzdem erstellen**, wenn deine eine andere ist."
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Aufgabe bearbeiten oder löschen",
+    "blocks": [
+      "Öffne die Aufgabe und wähle **Bearbeiten**. Zum Löschen wählst du **Löschen** im Menü :ellipsis:. Die Aufgabe und ihre Dateien sind dann für alle weg.",
+      "Das geht bei deinen eigenen Aufgaben, Moderatoren können es bei allen. Sie können auch eine **Anmerkung** hinzufügen, zum Beispiel wenn das Datum verschoben wurde."
+    ]
+  },
+  {
+    "id": "share",
+    "title": "Aufgabe teilen oder melden",
+    "blocks": [
+      "**Teilen** gibt dir einen Link, der die Aufgabe für andere Mitglieder öffnet. Gehört etwas nicht in deine Gruppe, wähle **Melden** im Menü :ellipsis:. Jede Meldung wird geprüft."
+    ]
+  }
+]

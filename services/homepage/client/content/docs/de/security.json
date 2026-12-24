@@ -1,0 +1,52 @@
+[
+  {
+    "id": "password",
+    "title": "Passwort ändern oder zurücksetzen",
+    "blocks": [
+      "Ändern kannst du es unter **Kontoeinstellungen → Sicherheit → Passwort**. Es braucht mindestens 12 Zeichen.",
+      "Hast du es vergessen, wähle beim Anmelden **Passwort vergessen?**. Gib den 6-stelligen Code aus der E-Mail ein und wähle ein neues Passwort."
+    ]
+  },
+  {
+    "id": "passkeys",
+    "title": "Ohne Passwort anmelden",
+    "blocks": [
+      "Mit einem Passkey meldest du dich per Fingerabdruck, Gesicht oder Geräte-PIN an. Niemand kann ihn erraten oder dir entlocken.",
+      {
+        "steps": [
+          "Öffne **Kontoeinstellungen → Sicherheit → Passkeys**.",
+          "Wähle **Passkey hinzufügen** und folge den Schritten auf deinem Gerät."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "two-factor",
+    "title": "Zwei-Faktor-Authentifizierung einschalten",
+    "blocks": [
+      "Dann brauchst du beim Anmelden zusätzlich zum Passwort einen Code von deinem Handy.",
+      {
+        "steps": [
+          "Öffne **Kontoeinstellungen → Sicherheit → Zwei-Faktor-Authentifizierung** und schalte sie ein.",
+          "Scanne den QR-Code mit einer Authenticator-App und gib den 6-stelligen Code ein, den sie anzeigt.",
+          "Bewahre die Wiederherstellungscodes sicher auf. Sie werden nur einmal angezeigt."
+        ]
+      },
+      "Hast du dein Handy verloren, wähle beim Anmelden **Wiederherstellungscode verwenden**. Jeder Code gilt einmal."
+    ]
+  },
+  {
+    "id": "linked",
+    "title": "Mit Google oder Apple anmelden",
+    "blocks": [
+      "Verknüpfe dein Google- oder Apple-Konto unter **Kontoeinstellungen → Sicherheit → Verknüpfte Konten**. Es darf eine andere E-Mail-Adresse haben."
+    ]
+  },
+  {
+    "id": "devices",
+    "title": "Geräte prüfen",
+    "blocks": [
+      "**Kontoeinstellungen → Sicherheit → Wo du angemeldet bist** zeigt jedes Gerät, das dein Konto nutzt. Melde ab, was du nicht kennst, und ändere dein Passwort."
+    ]
+  }
+]

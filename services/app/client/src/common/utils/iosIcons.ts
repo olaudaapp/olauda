@@ -143,7 +143,6 @@ export const ShieldBan = symbol('xmark.shield');
 export const ShieldCheck = symbol('checkmark.shield');
 export const ShieldOff = symbol('shield.slash');
 export const Smartphone = symbol('iphone');
-export const Sparkles = symbol('sparkles');
 export const Star = symbol('star');
 export const Sun = symbol('sun.max');
 export const SunMoon = symbol('circle.lefthalf.filled');

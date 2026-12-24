@@ -1,0 +1,44 @@
+[
+  {
+    "id": "roles",
+    "title": "Les quatre rôles",
+    "blocks": [
+      "Un rôle supérieur peut toujours faire ce que peuvent les rôles inférieurs. Voici comment commence chaque nouveau groupe :",
+      {
+        "terms": [
+          {
+            "term": "Membre",
+            "text": "Ajoute des tâches, des notes et des fichiers, et invite d’autres personnes."
+          },
+          {
+            "term": "Modérateur",
+            "text": "Ajoute des changements d’horaire, des annonces et des remarques, modifie les tâches des autres, supprime le contenu des autres, met des membres en sourdine et change le nom et la photo du groupe."
+          },
+          {
+            "term": "Admin",
+            "text": "Modifie les matières, les cours et l’emploi du temps, retire et bloque des membres, gère les liens d’invitation et change le type, la région et le traitement par l’IA du groupe."
+          },
+          {
+            "term": "Propriétaire",
+            "text": "Fixe les autorisations et peut supprimer le groupe. Il n’y en a qu’un."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "change",
+    "title": "Modifier les autorisations",
+    "blocks": [
+      "Si le groupe est à toi, ouvre **Paramètres du groupe → Autorisations** et choisis pour chaque point le rôle le plus bas qui y a droit. Tu peux par exemple laisser tout le monde ajouter des changements d’horaire, ou réserver les invitations aux modérateurs.",
+      "Certaines choses demandent toujours au moins le rôle de modérateur, comme modifier l’emploi du temps ou publier des annonces."
+    ]
+  },
+  {
+    "id": "own",
+    "title": "Ce que tu as ajouté",
+    "blocks": [
+      "Tu peux toujours modifier et supprimer tes propres tâches et notes, sauf si tu es en sourdine. Seule la personne qui a écrit une note peut la modifier."
+    ]
+  }
+]

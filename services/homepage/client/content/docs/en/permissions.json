@@ -1,0 +1,44 @@
+[
+  {
+    "id": "roles",
+    "title": "The four roles",
+    "blocks": [
+      "Higher roles can always do what the lower ones can. This is how every new group starts:",
+      {
+        "terms": [
+          {
+            "term": "Member",
+            "text": "Adds tasks, notes, and files, and invites others."
+          },
+          {
+            "term": "Moderator",
+            "text": "Adds schedule changes, announcements, and remarks, edits others’ tasks, deletes others’ content, mutes members, and changes the group’s name and picture."
+          },
+          {
+            "term": "Admin",
+            "text": "Edits subjects, courses, and the schedule, removes and bans members, manages invite links, and changes the group’s type, region, and AI processing."
+          },
+          {
+            "term": "Owner",
+            "text": "Decides on permissions and can delete the group. There’s only one."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "change",
+    "title": "Change permissions",
+    "blocks": [
+      "As the owner, open **Group Settings → Permissions** and choose the lowest role that can do each thing. You could let everyone add schedule changes, for example, or leave inviting to moderators.",
+      "Some things always need at least a moderator, such as editing the schedule or publishing announcements."
+    ]
+  },
+  {
+    "id": "own",
+    "title": "What you added yourself",
+    "blocks": [
+      "You can always edit and delete your own tasks and notes, unless you’re muted. A note can only be edited by the person who wrote it."
+    ]
+  }
+]

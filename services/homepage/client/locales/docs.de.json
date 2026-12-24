@@ -100,6 +100,146 @@
         "title": "Hilfe",
         "body": "Klappt etwas nicht? Schreib an {email}."
       }
+    },
+    "title": "Hilfe",
+    "heading": "Was möchtest du tun?",
+    "on_this_page": "Auf dieser Seite",
+    "contact": "Fehlt etwas oder klappt etwas nicht? Schreib an {email}.",
+    "search": {
+      "label": "Hilfe durchsuchen",
+      "clear": "Suche leeren",
+      "results": "Suchergebnisse",
+      "count": "Keine Ergebnisse | {count} Ergebnis | {count} Ergebnisse",
+      "empty": "Keine Ergebnisse. Versuch es mit einem anderen Wort."
+    },
+    "icons": {
+      "plus": "Hinzufügen",
+      "ellipsis": "Mehr"
+    },
+    "topics": {
+      "start": "Erste Schritte",
+      "groups": "Gruppen",
+      "schedule": "Stundenplan und Kurse",
+      "tasks": "Aufgaben und Notizen",
+      "ai": "KI",
+      "account": "Dein Konto"
+    },
+    "articles": {
+      "get-started": {
+        "title": "Loslegen",
+        "description": "Konto erstellen, einer Gruppe beitreten oder eine gründen und die erste Woche planen.",
+        "keywords": "registrieren anmelden konto anfangen beginnen neu anleitung einstieg"
+      },
+      "navigation": {
+        "title": "Zurechtfinden",
+        "description": "Wo du was findest, was der Start zeigt und wie du mit der Suche schneller ans Ziel kommst.",
+        "keywords": "startseite menü seitenleiste tableiste tastenkürzel tastatur shortcuts vorschläge hausaufgaben frage"
+      },
+      "apps": {
+        "title": "Olauda auf deinen Geräten",
+        "description": "Olauda im Browser, auf iPhone und iPad und auf Android.",
+        "keywords": "herunterladen installieren app store google play iphone ipad android handy siri spotlight scannen teilen aktualisieren update"
+      },
+      "groups": {
+        "title": "Gruppe erstellen oder beitreten",
+        "description": "Gründe eine Gruppe für Klasse oder Jahrgang, tritt mit einem Einladungslink bei und wechsle zwischen Gruppen.",
+        "keywords": "klasse jahrgang neue gruppe einladungslink qr-code verlassen wechseln abitur gruppentyp beitreten"
+      },
+      "members": {
+        "title": "Mitglieder einladen und verwalten",
+        "description": "Hol deine Klasse dazu, vergib Rollen und greif ein, wenn etwas schiefläuft.",
+        "keywords": "einladen lade einladung link qr-code rolle stummschalten sperren entfernen rauswerfen besitzer übertragen"
+      },
+      "permissions": {
+        "title": "Rollen und Berechtigungen",
+        "description": "Was Besitzer, Admins, Moderatoren und Mitglieder dürfen und wie du das änderst.",
+        "keywords": "besitzer admin moderator mitglied rechte darf nicht rolle erlaubnis taste fehlt"
+      },
+      "group-settings": {
+        "title": "Gruppe anpassen",
+        "description": "Name, Bild, Typ, Region und Dalton ändern oder die Gruppe löschen.",
+        "keywords": "gruppeneinstellungen umbenennen bild name region ferien feiertage dalton löschen gruppentyp"
+      },
+      "schedule": {
+        "title": "Stundenplan lesen",
+        "description": "Stunden, Freistunden, Ferien und Änderungen, Tag für Tag oder nach Monaten.",
+        "keywords": "stundenplan stunden heute woche monat freistunde ferien feiertag jetzt zeitplan"
+      },
+      "schedule-setup": {
+        "title": "Stundenplan einrichten",
+        "description": "Erstelle den Stundenplan der Gruppe aus einem Foto oder gib ihn selbst ein.",
+        "keywords": "stundenplan importieren foto screenshot erstellen stunden pausen zeiten anlegen klingel"
+      },
+      "schedule-changes": {
+        "title": "Planänderungen hinzufügen",
+        "description": "Trag Ausfälle und Raumwechsel einmal ein, damit alle Bescheid wissen.",
+        "keywords": "ausfall fällt aus entfall vertretung raumwechsel raum verlegt stunde krank lehrer"
+      },
+      "courses": {
+        "title": "Fächer und Kurse",
+        "description": "Wähl aus, was du belegst, sieh nur, was dich betrifft, und richte die Fächer deiner Gruppe ein.",
+        "keywords": "wahlfach meine kurse filter gk lk zk leistungskurs grundkurs latein französisch fach hinzufügen"
+      },
+      "calendar": {
+        "title": "Stunden im Kalender sehen",
+        "description": "Abonniere deinen Stundenplan in Apple Kalender, Google Kalender oder einer anderen Kalender-App.",
+        "keywords": "abonnieren ical ics webcal google apple outlook synchronisieren link export kalenderabo"
+      },
+      "tasks": {
+        "title": "Aufgaben hinzufügen und bearbeiten",
+        "description": "Teile Hausaufgaben und Prüfungen mit deiner Gruppe, damit niemand nachfragen muss.",
+        "keywords": "hausaufgabe hausaufgaben auftrag prüfung klausur test erstellen eintragen abgabedatum frist bearbeiten löschen teilen melden doppelt anmerkung"
+      },
+      "task-list": {
+        "title": "Aufgaben im Blick behalten",
+        "description": "Aufgaben abhaken, anheften, archivieren und filtern. Dabei ändert sich nur deine eigene Liste.",
+        "keywords": "erledigt abhaken anheften archiv filter fertig versteckt fehlt weg verschwunden"
+      },
+      "notes": {
+        "title": "Notizen machen und finden",
+        "description": "Sammelt Tafelbilder und Zusammenfassungen nach Kurs und findet sie vor der Klausur wieder.",
+        "keywords": "mitschrift tafelbild foto zusammenfassung thema lernen klausur unterricht verpasst krank stunde"
+      },
+      "files": {
+        "title": "Dateien hinzufügen",
+        "description": "Häng Arbeitsblätter, Tafelbilder und Lösungen an Aufgaben und Notizen an.",
+        "keywords": "hochladen foto pdf word powerpoint excel bild anhang größe limit scannen zu groß arbeitsblatt"
+      },
+      "announcements": {
+        "title": "Ankündigungen veröffentlichen",
+        "description": "Sag der ganzen Gruppe etwas und sorg dafür, dass es niemand verpasst.",
+        "keywords": "nachricht mitteilung info alle informieren wichtig neuigkeit"
+      },
+      "ai-features": {
+        "title": "Eingebaute KI nutzen",
+        "description": "Mach aus Fotos Aufgaben, Notizen und Stundenpläne und entscheide, ob KI überhaupt genutzt wird.",
+        "keywords": "gemini künstliche intelligenz lösung automatisch ausfüllen ausschalten datenschutz einwilligung"
+      },
+      "ai-assistants": {
+        "title": "KI-Assistenten verbinden",
+        "description": "Lass einen Assistenten wie Claude Fragen zu deiner Woche beantworten und Aufgaben für dich hinzufügen.",
+        "keywords": "claude mcp connector chatgpt assistent server url"
+      },
+      "security": {
+        "title": "Sicher anmelden",
+        "description": "Passwort ändern, Passkeys und Zwei-Faktor-Authentifizierung nutzen und Geräte prüfen.",
+        "keywords": "passwort vergessen zurücksetzen passkey 2fa authenticator code wiederherstellung google apple geräte abmelden gehackt login"
+      },
+      "preferences": {
+        "title": "Sprache, Design und Mitteilungen",
+        "description": "Stell Olauda so ein, wie es dir gefällt, und entscheide, was dir gemeldet wird.",
+        "keywords": "dunkelmodus dark mode hell dunkel aussehen deutsch englisch spanisch französisch türkisch push benachrichtigung erinnerung einstellungen"
+      },
+      "your-data": {
+        "title": "Deine Daten und dein Konto",
+        "description": "Was andere von dir sehen, wie du eine Kopie deiner Daten bekommst und wie du dein Konto löschst.",
+        "keywords": "datenschutz dsgvo export herunterladen löschen konto name pseudonym e-mail sichtbar"
+      },
+      "troubleshooting": {
+        "title": "Wenn etwas nicht klappt",
+        "description": "Schnelle Antworten, wenn etwas fehlt, nicht geht oder nicht lädt.",
+        "keywords": "problem fehler kaputt hilfe geht nicht funktioniert nicht fehlt gesperrt code e-mail spam offline support"
+      }
     }
   }
 }

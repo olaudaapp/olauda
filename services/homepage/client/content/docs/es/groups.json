@@ -1,0 +1,63 @@
+[
+  {
+    "id": "join",
+    "title": "Únete a un grupo",
+    "blocks": [
+      {
+        "steps": [
+          "Pide un enlace de invitación a un miembro o escanea su código QR.",
+          "Abre el enlace e inicia sesión, o regístrate si aún no tienes cuenta.",
+          "Selecciona **Unirse al grupo**."
+        ]
+      },
+      "Cada enlace sirve una sola vez y vence a los 7 días. Si el tuyo ya no funciona, pide uno nuevo."
+    ]
+  },
+  {
+    "id": "create",
+    "title": "Crea un grupo",
+    "blocks": [
+      {
+        "steps": [
+          "Selecciona **Nuevo grupo** en el menú del grupo o en la página **Grupos**.",
+          "Ingresa un nombre y elige el tipo de grupo. La imagen es opcional.",
+          "Revisa la región, porque el horario omite sus feriados y vacaciones. Activa **Clases Dalton** si tu colegio tiene clases Dalton.",
+          "Selecciona **Crear**."
+        ]
+      },
+      "Después puedes [configurar el horario](schedule-setup), en ese momento o más tarde. El grupo es tuyo, así que tú decides quién puede hacer qué."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Qué tipo conviene",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Estándar",
+            "text": "Para un salón que lleva juntos la mayoría de las clases. Aun así, algunas materias se pueden dividir en cursos, como Francés y Latín."
+          },
+          {
+            "term": "Abitur",
+            "text": "Para toda una promoción del bachillerato alemán, donde cada persona tiene su propio horario de cursos básicos y avanzados."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "switch",
+    "title": "Cambia de grupo",
+    "blocks": [
+      "Puedes estar en varios grupos. Abre el menú del grupo y selecciona **Cambiar de grupo** para verlos todos."
+    ]
+  },
+  {
+    "id": "leave",
+    "title": "Sal de un grupo",
+    "blocks": [
+      "Abre el menú del grupo y selecciona **Salir del grupo**. Para volver, necesitas un nuevo enlace de invitación. Si el grupo es tuyo, primero [transfiérelo](members#owner) o [elimínalo](group-settings#delete)."
+    ]
+  }
+]

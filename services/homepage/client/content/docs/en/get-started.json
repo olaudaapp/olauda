@@ -1,0 +1,50 @@
+[
+  {
+    "id": "account",
+    "title": "Create your account",
+    "blocks": [
+      {
+        "steps": [
+          "Open [app.olauda.com](https://app.olauda.com) or the [Olauda app](apps) and select **Sign Up**.",
+          "Enter your email address and a password with at least 12 characters. You can also sign up with Google or Apple.",
+          "If you used your email address, enter the 6-digit code sent to it."
+        ]
+      },
+      "Olauda is free and made for students aged 16 and over. Classmates see a generated name, never your email address."
+    ]
+  },
+  {
+    "id": "group",
+    "title": "Join or start a group",
+    "blocks": [
+      "Everything in Olauda belongs to a group: your class, your year, or a study group.",
+      {
+        "list": [
+          "If your class already has one, ask a member for an invite link. Open it and select **Join Group**.",
+          "If you’re the first, select **New Group** and give the group a name."
+        ]
+      },
+      "Read more in [Create or join a group](groups)."
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Choose your courses",
+    "blocks": [
+      "Some groups split their subjects into courses. If yours does, Olauda asks which ones you take when you join and then shows only your lessons, tasks, and notes. You can [change your courses](courses#choose) at any time."
+    ]
+  },
+  {
+    "id": "first-week",
+    "title": "Plan your first week",
+    "blocks": [
+      {
+        "list": [
+          "[Set up the schedule](schedule-setup) from a photo of your timetable, if your group doesn’t have one yet.",
+          "[Add a task](tasks) for the next homework or exam.",
+          "[Invite your classmates](members), so you keep track of everything together."
+        ]
+      }
+    ]
+  }
+]

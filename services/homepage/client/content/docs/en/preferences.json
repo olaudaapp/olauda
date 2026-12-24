@@ -1,0 +1,36 @@
+[
+  {
+    "id": "language",
+    "title": "Change the language",
+    "blocks": [
+      "Olauda speaks German, English, Spanish, French, and Turkish. In the browser, choose the language in the account menu. The apps use the language set for Olauda in your device’s settings."
+    ]
+  },
+  {
+    "id": "theme",
+    "title": "Light or dark",
+    "blocks": [
+      "Under **Account Settings → Appearance**, choose **Light**, **Dark**, or **System** to match your device."
+    ]
+  },
+  {
+    "id": "notifications",
+    "title": "Choose your notifications",
+    "blocks": [
+      "The apps for iPhone, iPad, and Android can notify you. Under **Account Settings → Notifications**, choose what about:",
+      {
+        "terms": [
+          {
+            "term": "Schedule Changes",
+            "text": "When a lesson in your courses is canceled, moved, or changed."
+          },
+          {
+            "term": "Announcements",
+            "text": "When something new is announced in your groups or by Olauda."
+          }
+        ]
+      },
+      "You can turn off single groups there. Olauda doesn’t send reminders for tasks."
+    ]
+  }
+]

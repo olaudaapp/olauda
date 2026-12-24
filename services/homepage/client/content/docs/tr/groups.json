@@ -1,0 +1,63 @@
+[
+  {
+    "id": "join",
+    "title": "Bir gruba katıl",
+    "blocks": [
+      {
+        "steps": [
+          "Bir üyeden davet bağlantısı iste veya QR kodunu tara.",
+          "Bağlantıyı aç ve oturum aç. Hesabın yoksa kaydol.",
+          "**Gruba katıl** seçeneğini seç."
+        ]
+      },
+      "Her bağlantı bir kez kullanılabilir ve 7 gün sonra geçerliliğini yitirir. Seninki artık çalışmıyorsa yenisini iste."
+    ]
+  },
+  {
+    "id": "create",
+    "title": "Grup kur",
+    "blocks": [
+      {
+        "steps": [
+          "Grup menüsünde veya **Gruplar** sayfasında **Yeni grup** seçeneğini seç.",
+          "Bir ad gir ve grup türünü seç. Resim isteğe bağlıdır.",
+          "Bölgeyi kontrol et, çünkü ders programı oradaki tatilleri dikkate alır. Okulunda Dalton saatleri varsa **Dalton ders saatleri** seçeneğini aç.",
+          "**Oluştur** seçeneğini seç."
+        ]
+      },
+      "Ardından [ders programını kurabilirsin](schedule-setup), hemen veya daha sonra. Grup senin olduğu için kimin ne yapabileceğine sen karar verirsin."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Hangi tür uygun",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Standart",
+            "text": "Derslerin çoğunu birlikte gören bir sınıf için. Tek tek dersler yine de kurslara ayrılabilir, örneğin Fransızca ve Latince."
+          },
+          {
+            "term": "Abitur",
+            "text": "Alman lisesinin son sınıflarında, herkesin temel ve ileri kurslardan oluşan kendi programının olduğu tüm bir dönem için."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "switch",
+    "title": "Grup değiştir",
+    "blocks": [
+      "Birden fazla grupta olabilirsin. Hepsini görmek için grup menüsünü aç ve **Grup değiştir** seçeneğini seç."
+    ]
+  },
+  {
+    "id": "leave",
+    "title": "Gruptan ayrıl",
+    "blocks": [
+      "Grup menüsünü aç ve **Gruptan ayrıl** seçeneğini seç. Geri dönmek için yeni bir davet bağlantısına ihtiyacın olur. Grup seninse önce [grubu devret](members#owner) veya [sil](group-settings#delete)."
+    ]
+  }
+]

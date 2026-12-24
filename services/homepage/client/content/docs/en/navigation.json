@@ -1,0 +1,104 @@
+[
+  {
+    "id": "places",
+    "title": "The four main pages",
+    "blocks": [
+      "On a phone, they’re in the bar at the bottom. On a larger screen, they’re in the sidebar.",
+      {
+        "terms": [
+          {
+            "term": "Home",
+            "text": "Your next lesson, your next tasks, and schedule changes."
+          },
+          {
+            "term": "Tasks",
+            "text": "Assignments and exams, sorted by date."
+          },
+          {
+            "term": "Schedule",
+            "text": "Your lessons and what changes this week."
+          },
+          {
+            "term": "Notes",
+            "text": "What was covered in class, sorted by course."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "menus",
+    "title": "Buttons and menus",
+    "blocks": [
+      {
+        "list": [
+          ":plus: adds a task, a note, or an announcement.",
+          "The group’s name at the top opens the group menu. Invite members, switch groups, and open **Group Settings** there.",
+          "Your profile picture opens the account menu with **Account Settings**, the theme, and signing out.",
+          ":ellipsis: shows what else you can do with a task or note. In lists, right-click it, or touch and hold it, for the same menu."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "homework",
+    "title": "The question about homework",
+    "blocks": [
+      "Home sometimes asks whether you got homework in a subject. Your answer helps everyone who has the lesson with you: if you choose **Yes**, you can add it right away.",
+      "If you hide the question several times in a row, it pauses. To see it again, select **Reset Suggestions** under **Account Settings → Home**."
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Search",
+    "blocks": [
+      "Select :search: **Search** to find the tasks, notes, announcements, subjects, and members of your group, including archived tasks. It also opens settings and starts actions, such as adding a note."
+    ]
+  },
+  {
+    "id": "shortcuts",
+    "title": "Keyboard shortcuts",
+    "blocks": [
+      {
+        "shortcuts": [
+          {
+            "keys": [
+              "mod",
+              "K"
+            ],
+            "text": "Open or close search"
+          },
+          {
+            "keys": [
+              "alt",
+              "N"
+            ],
+            "text": "Add a task"
+          },
+          {
+            "keys": [
+              "alt",
+              "M"
+            ],
+            "text": "Add a note"
+          },
+          {
+            "keys": [
+              "alt",
+              "A"
+            ],
+            "text": "Add an announcement"
+          },
+          {
+            "keys": [
+              "mod",
+              "shift",
+              "D"
+            ],
+            "text": "Show or hide the sidebar"
+          }
+        ]
+      }
+    ]
+  }
+]

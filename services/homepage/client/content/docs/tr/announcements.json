@@ -1,0 +1,34 @@
+[
+  {
+    "id": "publish",
+    "title": "Bir duyuru yayınla",
+    "blocks": [
+      {
+        "steps": [
+          ":plus: düğmesini, ardından **Yeni duyuru** seçeneğini seç.",
+          "En fazla 160 karakterlik metnini gir.",
+          "Kimsenin kaçırmaması gerekiyorsa **Önemli** ayarını aç.",
+          "**Ekle** seçeneğini seç."
+        ]
+      },
+      "Metnin bir iptal veya derslik değişikliği gibi görünüyorsa Olauda bunun yerine [program değişikliği](schedule-changes) önerir, çünkü o doğrudan ders saatinde görünür.",
+      {
+        "note": "Moderatörler ve üst roller duyuru yayınlayabilir."
+      }
+    ]
+  },
+  {
+    "id": "read",
+    "title": "Duyuruları oku",
+    "blocks": [
+      "Yeni duyurular, sen **Anladım** seçeneğini seçene kadar sayfanın üstünde görünür. Hepsini grup menüsünde **Duyurular** altında bulursun."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Bir duyuruyu sil",
+    "blocks": [
+      "**Grup ayarları → Duyurular** sayfasını aç ve duyuruyu orada sil. Herkes için kaybolur."
+    ]
+  }
+]

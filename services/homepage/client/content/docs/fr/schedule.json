@@ -1,0 +1,38 @@
+[
+  {
+    "id": "days",
+    "title": "Passer d’un jour à l’autre",
+    "blocks": [
+      "L’emploi du temps s’ouvre sur aujourd’hui, ou sur le prochain jour d’école si tes cours sont finis. Sur un téléphone, balaie l’écran pour voir d’autres jours ; avec une souris, utilise les flèches pour changer de semaine. **Aujourd’hui** te ramène au présent.",
+      "Pour voir plus loin, sélectionne :calendar-range: **Afficher les mois** et choisis un jour."
+    ]
+  },
+  {
+    "id": "contents",
+    "title": "Ce que tu vois",
+    "blocks": [
+      {
+        "list": [
+          "Tes heures de cours avec leurs salles, et une ligne à l’heure actuelle.",
+          "Les changements, là où ils s’appliquent : cours annulés et nouvelles salles, matières ou heures.",
+          "Les heures libres et leur durée.",
+          "Les jours fériés et les vacances scolaires de la région de ton groupe."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lesson",
+    "title": "Ouvrir une heure de cours",
+    "blocks": [
+      "Sélectionne une heure de cours pour voir les tâches à rendre et les notes prises ce jour-là. Tu peux aussi y ajouter une tâche ou une note, avec la matière et la date déjà remplies."
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Seulement tes cours",
+    "blocks": [
+      "Si ton groupe a des cours, l’emploi du temps ne montre que les tiens. [Affiche tous les cours](courses#filter) pour voir ceux de tout le monde."
+    ]
+  }
+]

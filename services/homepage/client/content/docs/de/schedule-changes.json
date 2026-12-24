@@ -1,0 +1,34 @@
+[
+  {
+    "id": "add",
+    "title": "Änderung hinzufügen",
+    "blocks": [
+      {
+        "steps": [
+          "Öffne die Stunde im Stundenplan an dem Tag, an dem sie sich ändert.",
+          "Wähle **Planänderung eintragen**.",
+          "Schalte **Fällt aus** ein oder wähle, was anders ist: Fach, Raum, Stunde, Dauer oder Tag.",
+          "Wähle **Speichern**."
+        ]
+      },
+      "Die Änderung gilt nur für diese eine Stunde. In der nächsten Woche geht es wie geplant weiter.",
+      {
+        "note": "Planänderungen hinzufügen können Moderatoren und höhere Rollen, außer deine Gruppe hat es [anders festgelegt](permissions). In Abiturgruppen kann eine Stunde ausfallen oder in einen anderen Raum wechseln, aber nicht verlegt werden."
+      }
+    ]
+  },
+  {
+    "id": "see",
+    "title": "Wo sie erscheint",
+    "blocks": [
+      "Alle, die die Stunde haben, sehen die Änderung im Stundenplan, auf dem Start und im [abonnierten Kalender](calendar). Die Apps für iPhone, iPad und Android können sie dir auch [melden](preferences#notifications)."
+    ]
+  },
+  {
+    "id": "undo",
+    "title": "Änderung zurücknehmen",
+    "blocks": [
+      "Öffne **Gruppeneinstellungen → Stundenplan → Planänderungen** und lösch die Änderung. Die Stunde erscheint wieder wie ursprünglich geplant."
+    ]
+  }
+]

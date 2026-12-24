@@ -1,0 +1,36 @@
+[
+  {
+    "id": "language",
+    "title": "Changer la langue",
+    "blocks": [
+      "Olauda existe en allemand, anglais, espagnol, français et turc. Dans le navigateur, choisis la langue dans le menu du compte. Les applis utilisent la langue définie pour Olauda dans les réglages de ton appareil."
+    ]
+  },
+  {
+    "id": "theme",
+    "title": "Clair ou sombre",
+    "blocks": [
+      "Sous **Paramètres du compte → Apparence**, choisis **Clair**, **Sombre** ou **Système** pour suivre ton appareil."
+    ]
+  },
+  {
+    "id": "notifications",
+    "title": "Choisir tes notifications",
+    "blocks": [
+      "Les applis pour iPhone, iPad et Android peuvent te notifier. Sous **Paramètres du compte → Notifications**, choisis à quel sujet :",
+      {
+        "terms": [
+          {
+            "term": "Changements d’horaire",
+            "text": "Quand une heure de cours que tu suis est annulée, déplacée ou modifiée."
+          },
+          {
+            "term": "Annonces",
+            "text": "Quand il y a du nouveau dans tes groupes ou de la part d’Olauda."
+          }
+        ]
+      },
+      "Tu peux aussi y désactiver certains groupes. Olauda n’envoie pas de rappels pour les tâches."
+    ]
+  }
+]

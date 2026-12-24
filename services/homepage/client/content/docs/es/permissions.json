@@ -1,0 +1,44 @@
+[
+  {
+    "id": "roles",
+    "title": "Los cuatro roles",
+    "blocks": [
+      "Los roles superiores siempre pueden hacer lo mismo que los inferiores. Así empieza todo grupo nuevo:",
+      {
+        "terms": [
+          {
+            "term": "Miembro",
+            "text": "Agrega tareas, apuntes y archivos, e invita a otros."
+          },
+          {
+            "term": "Moderador",
+            "text": "Agrega cambios de horario, anuncios y observaciones, edita tareas de otros, elimina contenido de otros, silencia miembros y cambia el nombre y la imagen del grupo."
+          },
+          {
+            "term": "Admin",
+            "text": "Edita materias, cursos y el horario, quita y bloquea miembros, gestiona los enlaces de invitación y cambia el tipo, la región y el procesamiento con IA del grupo."
+          },
+          {
+            "term": "Propietario",
+            "text": "Decide los permisos y puede eliminar el grupo. Solo hay uno."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "change",
+    "title": "Cambia los permisos",
+    "blocks": [
+      "Si el grupo es tuyo, abre **Configuración del grupo → Permisos** y elige el rol más bajo que puede hacer cada cosa. Por ejemplo, puedes permitir que todos agreguen cambios de horario o dejar las invitaciones a los moderadores.",
+      "Algunas cosas siempre requieren al menos el rol de moderador, como editar el horario o publicar anuncios."
+    ]
+  },
+  {
+    "id": "own",
+    "title": "Lo que agregaste tú",
+    "blocks": [
+      "Siempre puedes editar y eliminar tus propias tareas y apuntes, a menos que te hayan silenciado. Un apunte solo lo puede editar quien lo escribió."
+    ]
+  }
+]

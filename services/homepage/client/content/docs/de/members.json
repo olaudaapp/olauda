@@ -1,0 +1,57 @@
+[
+  {
+    "id": "invite",
+    "title": "Mitglieder einladen",
+    "blocks": [
+      {
+        "steps": [
+          "Öffne das Gruppenmenü und wähle **Mitglieder einladen**.",
+          "Teile den Link oder lass den QR-Code scannen.",
+          "Für die nächste Person wählst du **Weiteres Mitglied einladen**."
+        ]
+      },
+      "Jeder Link lässt eine Person hinein und läuft nach 7 Tagen ab."
+    ]
+  },
+  {
+    "id": "links",
+    "title": "Einladungslinks prüfen",
+    "blocks": [
+      "**Gruppeneinstellungen → Mitglieder → Einladungslinks** zeigt, welche Links noch aktiv sind und wer die anderen benutzt hat. Mit **Widerrufen** machst du einen aktiven Link ungültig. Diese Seite sehen Admins, außer deine Gruppe hat es anders festgelegt."
+    ]
+  },
+  {
+    "id": "roles",
+    "title": "Rolle ändern",
+    "blocks": [
+      {
+        "steps": [
+          "Öffne **Gruppeneinstellungen → Mitglieder** und wähle das Mitglied aus.",
+          "Wähle die neue Rolle."
+        ]
+      },
+      "Du kannst Mitglieder verwalten, deren Rolle unter deiner liegt. Was jede Rolle darf, steht unter [Rollen und Berechtigungen](permissions)."
+    ]
+  },
+  {
+    "id": "mute",
+    "title": "Jemanden stummschalten",
+    "blocks": [
+      "Schalte auf der Seite des Mitglieds **Stummschalten** ein. Die Person kann weiter alles lesen, aber nichts mehr hinzufügen, ändern oder hochladen und niemanden einladen. Auch Verlassen und neu Beitreten hebt das nicht auf."
+    ]
+  },
+  {
+    "id": "remove",
+    "title": "Jemanden entfernen oder sperren",
+    "blocks": [
+      "Entfernte Mitglieder können mit einem Einladungslink zurückkommen. Soll jemand draußen bleiben, wähle **Entfernen und sperren**. Entsperren kannst du die Person später unter **Gesperrte Mitglieder**."
+    ]
+  },
+  {
+    "id": "owner",
+    "title": "Gruppe übertragen",
+    "blocks": [
+      "Jede Gruppe gehört genau einer Person. Um sie abzugeben, öffne in der Mitgliederliste die Seite der neuen Person und wähle als Rolle **Besitzer**. Du wirst dann Admin."
+    ]
+  }
+]

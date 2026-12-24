@@ -1,0 +1,86 @@
+[
+  {
+    "id": "access",
+    "title": "Anmelden und beitreten",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Der Code ist nicht angekommen.",
+            "text": "Sieh im Spam-Ordner nach und prüfe, ob die Adresse stimmt. Wähle dann **Code erneut senden**."
+          },
+          {
+            "term": "Der Einladungslink funktioniert nicht.",
+            "text": "Jeder Link gilt einmal und 7 Tage lang. Frag nach einem neuen."
+          },
+          {
+            "term": "Das Handy mit der Authenticator-App ist weg.",
+            "text": "Melde dich mit einem [Wiederherstellungscode](security#two-factor) an. Hast du keinen mehr, schreib dem Olauda-Support."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "missing",
+    "title": "Etwas fehlt",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Eine Stunde, Aufgabe oder Notiz ist nicht da.",
+            "text": "Du siehst nur deine Kurse. Prüfe, [welche du ausgewählt hast](courses#choose), oder [zeig alle an](courses#filter)."
+          },
+          {
+            "term": "Eine Aufgabe ist verschwunden.",
+            "text": "Wahrscheinlich ist sie im [Archiv](task-list#archive)."
+          },
+          {
+            "term": "Eine Taste fehlt.",
+            "text": "Vielleicht erlaubt deine Rolle das nicht. Sieh unter [Rollen und Berechtigungen](permissions) nach."
+          },
+          {
+            "term": "Du kannst nichts ändern.",
+            "text": "Vielleicht bist du in dieser Gruppe stummgeschaltet. Frag die Moderatoren."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "files",
+    "title": "Dateien und KI",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Eine Datei lässt sich nicht hochladen.",
+            "text": "Prüfe [Art und Größe](files#limits). In Gruppen mit KI-Verarbeitung musst du sie auch [für dich erlauben](ai-features#control)."
+          },
+          {
+            "term": "KI-Funktionen fehlen.",
+            "text": "Vielleicht hat deine Gruppe die KI-Verarbeitung ausgeschaltet."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "connection",
+    "title": "Verbindung und Mitteilungen",
+    "blocks": [
+      {
+        "terms": [
+          {
+            "term": "Olauda reagiert nicht.",
+            "text": "Prüfe deine Verbindung und den [Status von Olauda](https://status.olauda.com). Du bleibst angemeldet."
+          },
+          {
+            "term": "Es kommen keine Mitteilungen.",
+            "text": "Sie kommen nur aus den Apps. Prüfe [deine Auswahl in Olauda](preferences#notifications) und ob dein Gerät Mitteilungen von Olauda erlaubt."
+          }
+        ]
+      }
+    ]
+  }
+]

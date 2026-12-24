@@ -1,0 +1,37 @@
+[
+  {
+    "id": "visible",
+    "title": "Diğerleri ne görür",
+    "blocks": [
+      "Gruplarının üyeleri otomatik oluşturulan adını, rolünü ve eklediklerini görür. E-posta adresini asla görmezler. Adın **Hesap ayarları** sayfasının üstündedir."
+    ]
+  },
+  {
+    "id": "export",
+    "title": "Verilerinin kopyasını al",
+    "blocks": [
+      "**Hesap ayarları → Hesap** altında **Verileri dışa aktar** seçeneğini seç. Kimliğini doğruladıktan sonra verilerin ZIP dosyası olarak indirilir."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Hesabını sil",
+    "blocks": [
+      {
+        "steps": [
+          "Bir grup seninse önce onu [devret](members#owner) veya [sil](group-settings#delete).",
+          "**Hesap ayarları → Hesap** sayfasını aç ve **Hesabı sil** seçeneğini seç.",
+          "Kimliğini doğrula."
+        ]
+      },
+      "Hesabın ve ayarların kalıcı olarak silinir. Oluşturduğun görevler, notlar ve duyurular adın olmadan gruplarında kalır. Kalmalarını istemiyorsan önce onları sil."
+    ]
+  },
+  {
+    "id": "policy",
+    "title": "Olauda verileri nasıl kullanır",
+    "blocks": [
+      "Neyin nerede ve ne kadar süre saklandığını [Gizlilik politikası](page:legal-privacy-policy) açıklar."
+    ]
+  }
+]

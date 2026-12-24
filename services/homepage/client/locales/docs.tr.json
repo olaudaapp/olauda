@@ -100,6 +100,146 @@
         "title": "Yardım",
         "body": "Bir şey çalışmıyor mu? {email} adresine yaz."
       }
+    },
+    "title": "Yardım",
+    "heading": "Ne yapmak istiyorsun?",
+    "on_this_page": "Bu sayfada",
+    "contact": "Eksik bir şey mi var, yoksa bir şey mi çalışmıyor? {email} adresine yaz.",
+    "search": {
+      "label": "Yardımda ara",
+      "clear": "Aramayı temizle",
+      "results": "Arama sonuçları",
+      "count": "Sonuç yok | {count} sonuç | {count} sonuç",
+      "empty": "Sonuç yok. Başka bir kelime dene."
+    },
+    "icons": {
+      "plus": "Ekle",
+      "ellipsis": "Daha fazla"
+    },
+    "topics": {
+      "start": "İlk adımlar",
+      "groups": "Gruplar",
+      "schedule": "Ders programı ve kurslar",
+      "tasks": "Görevler ve notlar",
+      "ai": "Yapay zeka",
+      "account": "Hesabın"
+    },
+    "articles": {
+      "get-started": {
+        "title": "Başlarken",
+        "description": "Hesabını oluştur, bir gruba katıl veya yeni bir grup kur ve ilk haftanı planla.",
+        "keywords": "kaydol üye ol hesap başla yeni rehber oluştur"
+      },
+      "navigation": {
+        "title": "Uygulamayı tanı",
+        "description": "Ne nerede, ana sayfa neyi gösterir ve aramayla nasıl daha hızlı ilerlersin.",
+        "keywords": "ana sayfa menü kenar çubuğu klavye kısayol öneriler ödev sorusu"
+      },
+      "apps": {
+        "title": "Cihazlarında Olauda",
+        "description": "Olauda’yı tarayıcıda, iPhone ve iPad’de ve Android’de kullan.",
+        "keywords": "indir yükle app store google play iphone ipad android telefon siri spotlight tara paylaş güncelle"
+      },
+      "groups": {
+        "title": "Grup kur veya gruba katıl",
+        "description": "Sınıfın veya dönemin için grup kur, davet bağlantısıyla katıl ve gruplar arasında geçiş yap.",
+        "keywords": "sınıf dönem yeni grup davet bağlantısı qr kod ayrıl değiştir abitur tür"
+      },
+      "members": {
+        "title": "Üyeleri davet et ve yönet",
+        "description": "Arkadaşlarını gruba al, rol ver ve gerektiğinde müdahale et.",
+        "keywords": "davet bağlantı qr kod rol sessize al yasakla kaldır çıkar sahip devret"
+      },
+      "permissions": {
+        "title": "Roller ve izinler",
+        "description": "Sahip, yönetici, moderatör ve üyelerin neler yapabildiği ve bunun nasıl değiştirileceği.",
+        "keywords": "sahip yönetici moderatör üye yetki izin rol yapamıyorum düğme yok"
+      },
+      "group-settings": {
+        "title": "Grup ayarlarını değiştir",
+        "description": "Ad, resim, tür, bölge ve Dalton, bir de grubu silme.",
+        "keywords": "ayarlar yeniden adlandır resim ad bölge tatil dalton sil tür"
+      },
+      "schedule": {
+        "title": "Ders programına bak",
+        "description": "Ders saatlerin, boş saatler, tatiller ve değişiklikler, gün gün veya ay ay.",
+        "keywords": "program dersler bugün hafta ay boş saat tatil şimdi takvim"
+      },
+      "schedule-setup": {
+        "title": "Ders programını kur",
+        "description": "Grubun ders programını bir fotoğraftan oluştur veya kendin gir.",
+        "keywords": "ders programı içe aktar fotoğraf ekran görüntüsü oluştur ders saati teneffüs saat zil"
+      },
+      "schedule-changes": {
+        "title": "Program değişikliği ekle",
+        "description": "İptalleri ve derslik değişikliklerini bir kez gir, herkesin haberi olsun.",
+        "keywords": "iptal ders boş yerine derslik değişikliği öğretmen hasta taşındı"
+      },
+      "courses": {
+        "title": "Dersler ve kurslar",
+        "description": "Aldıklarını seç, yalnızca seni ilgilendireni gör ve grubunun derslerini düzenle.",
+        "keywords": "seçmeli kurslarım filtre gk lk zk ileri temel latince fransızca ders ekle"
+      },
+      "calendar": {
+        "title": "Derslerini takviminde gör",
+        "description": "Ders programına Apple Takvim’de, Google Takvim’de veya başka bir takvim uygulamasında abone ol.",
+        "keywords": "abone ol ical ics webcal google apple outlook eşitle bağlantı dışa aktar"
+      },
+      "tasks": {
+        "title": "Görev ekle ve düzenle",
+        "description": "Ödevleri ve sınavları grubunla paylaş, kimse sormak zorunda kalmasın.",
+        "keywords": "ev ödevi ödev sınav test oluştur teslim tarihi süre düzenle sil paylaş bildir aynı ek açıklama"
+      },
+      "task-list": {
+        "title": "Görevlerini takip et",
+        "description": "Görevleri işaretle, sabitle, arşivle ve filtrele. Yalnızca kendi listen değişir.",
+        "keywords": "tamamlandı işaretle sabitle arşiv filtre bitti gizli eksik kayboldu"
+      },
+      "notes": {
+        "title": "Not tut ve bul",
+        "description": "Tahta fotoğraflarını ve özetleri kursa göre toplayın, sınavdan önce kolayca bulun.",
+        "keywords": "tahta fotoğraf özet konu çalış sınav ders kaçırdım hasta"
+      },
+      "files": {
+        "title": "Dosya ekle",
+        "description": "Görevlere ve notlara çalışma kağıdı, tahta fotoğrafı ve çözüm ekle.",
+        "keywords": "yükle fotoğraf pdf word powerpoint excel resim ek boyut sınır tara çok büyük"
+      },
+      "announcements": {
+        "title": "Duyuru yayınla",
+        "description": "Tüm gruba bir şey söyle ve kimsenin kaçırmamasını sağla.",
+        "keywords": "mesaj haber herkese bilgi önemli duyur"
+      },
+      "ai-features": {
+        "title": "Yerleşik yapay zekayı kullan",
+        "description": "Fotoğrafları göreve, nota ve ders programına dönüştür ve yapay zekanın kullanılıp kullanılmayacağına karar ver.",
+        "keywords": "gemini yapay zeka çözüm otomatik doldur kapat gizlilik izin onay"
+      },
+      "ai-assistants": {
+        "title": "Yapay zeka asistanı bağla",
+        "description": "Claude gibi bir asistan haftanla ilgili sorularını yanıtlasın ve senin için görev eklesin.",
+        "keywords": "claude mcp bağlayıcı chatgpt asistan sunucu url"
+      },
+      "security": {
+        "title": "Güvenle oturum aç",
+        "description": "Şifreni değiştir, geçiş anahtarı ve iki faktörlü kimlik doğrulama kullan ve cihazlarını kontrol et.",
+        "keywords": "şifre unuttum sıfırla geçiş anahtarı passkey 2fa kod kurtarma google apple cihazlar oturumu kapat çalındı parola"
+      },
+      "preferences": {
+        "title": "Dil, tema ve bildirimler",
+        "description": "Olauda’yı istediğin gibi ayarla ve neyin bildirileceğine karar ver.",
+        "keywords": "karanlık mod koyu açık görünüm almanca ingilizce ispanyolca fransızca türkçe bildirim hatırlatma ayarlar"
+      },
+      "your-data": {
+        "title": "Verilerin ve hesabın",
+        "description": "Diğerlerinin senden ne gördüğü, verilerinin kopyasını nasıl alacağın ve hesabını nasıl sileceğin.",
+        "keywords": "gizlilik dışa aktar indir sil hesap ad takma ad e-posta görünür kvkk"
+      },
+      "troubleshooting": {
+        "title": "Bir şey çalışmıyorsa",
+        "description": "Bir şey eksikse, yapılamıyorsa veya yüklenmiyorsa kısa yanıtlar.",
+        "keywords": "sorun hata bozuk yardım çalışmıyor eksik engellendi kod e-posta spam çevrimdışı destek"
+      }
     }
   }
 }

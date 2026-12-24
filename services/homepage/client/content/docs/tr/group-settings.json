@@ -1,0 +1,37 @@
+[
+  {
+    "id": "profile",
+    "title": "Ad ve resim",
+    "blocks": [
+      "Grup menüsünde **Grup ayarları** sayfasını aç. Değiştirmek için üstteki resmi seç; grubun adını değiştirmek için adın yanındaki **Düzenle** seçeneğini seç. Resim yoksa grubun baş harfleri görünür."
+    ]
+  },
+  {
+    "id": "region",
+    "title": "Bölge ve tatiller",
+    "blocks": [
+      "**Grup ayarları → Genel → Bölge** altında okulunun nerede olduğunu seç. Ders programı oradaki resmî tatilleri ve okul tatillerini dikkate alır. Yalnızca ülke seçersen sadece ülke genelindeki tatiller bilinir."
+    ]
+  },
+  {
+    "id": "type",
+    "title": "Grup türü",
+    "blocks": [
+      "Türü daha sonra **Grup ayarları → Genel → Grup türü** altında değiştirebilirsin. Mevcut dersler ve ders saatleri sen düzenleyene kadar olduğu gibi kalır, bu yüzden ardından onları gözden geçir."
+    ]
+  },
+  {
+    "id": "dalton",
+    "title": "Dalton",
+    "blocks": [
+      "**Grup ayarları → Dersler** altında **Dalton** ayarını aç. Böylece Dalton’u bir ders gibi programa ekleyebilir ve ödev türü olarak seçebilirsin. Kapatırsan tüm Dalton saatleri programdan kaldırılır, görevler kalır."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Grubu sil",
+    "blocks": [
+      "Grubu yalnızca sahibi, **Grup ayarları → Genel** altında silebilir. Tüm görevler, notlar, duyurular ve ders programı her üye için kalıcı olarak silinir. Bu işlem geri alınamaz."
+    ]
+  }
+]

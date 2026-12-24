@@ -1,0 +1,48 @@
+[
+  {
+    "id": "choose",
+    "title": "Deine Kurse auswählen",
+    "blocks": [
+      "Olauda fragt dich nach deinen Kursen, wenn du einer Gruppe mit Kursen beitrittst. Um sie zu ändern, öffne **Gruppeneinstellungen → Meine Kurse** und wähle **Kurse ändern**.",
+      "In einer Abiturgruppe wählst du erst deine Leistungs- und Grundkurse und dann deine Stunden im Stundenplan."
+    ]
+  },
+  {
+    "id": "filter",
+    "title": "Alle Kurse sehen",
+    "blocks": [
+      "Stundenplan, Aufgaben und Notizen zeigen nur deine Kurse. Um alles zu sehen, öffne das Gruppenmenü und stelle **Angezeigte Kurse** auf **Alle**."
+    ]
+  },
+  {
+    "id": "subjects",
+    "title": "Fach hinzufügen",
+    "blocks": [
+      "Öffne **Gruppeneinstellungen → Fächer** und wähle :plus: **Neues Fach**. Die Kategorie legt fest, wer das Fach hat:",
+      {
+        "terms": [
+          {
+            "term": "Pflichtfach",
+            "text": "Alle haben es gemeinsam, es gibt also nichts auszuwählen."
+          },
+          {
+            "term": "Wahlfach",
+            "text": "Alle belegen einen der Kurse, etwa Französisch oder Latein."
+          },
+          {
+            "term": "Zusatzfach",
+            "text": "Alle können einen der Kurse belegen, müssen aber nicht."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "split",
+    "title": "Fach in Kurse aufteilen",
+    "blocks": [
+      "Öffne das Fach und füge für jeden Teil einen Kurs hinzu, etwa „Französisch 1“ und „Französisch 2“. In einer Abiturgruppe wählst du auch, ob es ein Grundkurs (GK) oder Leistungskurs (LK) ist.",
+      "Gib danach den Stunden im Stundenplan ihren Kurs. Eine Stunde ohne Kurs gilt für die ganze Gruppe."
+    ]
+  }
+]

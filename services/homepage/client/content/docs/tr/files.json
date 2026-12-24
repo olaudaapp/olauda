@@ -1,0 +1,38 @@
+[
+  {
+    "id": "add",
+    "title": "Bir dosya ekle",
+    "blocks": [
+      "Görev veya not oluştururken dosya ekle ya da daha sonra bir görevi açıp :paperclip: **Dosya ekle** seçeneğini seç. Bu, düzenleyemediğin görevlerde de çalışır; böylece eksik bir çalışma kağıdını herkes ekleyebilir.",
+      "Bilgisayarda dosyaları sayfanın üzerine sürükleyebilirsin. iPhone ve iPad’de [kağıt da tarayabilirsin](apps#extras)."
+    ]
+  },
+  {
+    "id": "limits",
+    "title": "Neler yükleyebilirsin",
+    "blocks": [
+      {
+        "list": [
+          "Resimler, PDF’ler ve Word, PowerPoint ve Excel dosyaları.",
+          "Dosya başına en fazla 5 MB. Büyük fotoğraflar senin için küçültülür.",
+          "Ödev başına en fazla 12, sınav başına 18 ve not başına 24 dosya.",
+          "Bunlardan senin ekleyebildiklerin ödev başına en fazla 8, sınav veya not başına 12; böylece diğerlerine de yer kalır."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "readable",
+    "title": "Okunaklı fotoğraflar",
+    "blocks": [
+      "Yan duran fotoğraflar otomatik olarak düzeltilir. Bir resim zor okunuyorsa veya görevle ilgili görünmüyorsa Olauda sana söyler, böylece onu değiştirebilirsin."
+    ]
+  },
+  {
+    "id": "delete",
+    "title": "Dosya sil",
+    "blocks": [
+      "Dosyaya sağ tıkla veya dokunup basılı tut ve **Sil** seçeneğini seç. Kendi eklediğin dosyaları ve kendi görev ve notlarındaki tüm dosyaları silebilirsin. Moderatörler hepsini silebilir."
+    ]
+  }
+]

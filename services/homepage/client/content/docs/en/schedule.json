@@ -1,0 +1,38 @@
+[
+  {
+    "id": "days",
+    "title": "Move between days",
+    "blocks": [
+      "The schedule opens on today, or on the next school day once your lessons are over. Swipe to other days on a phone; with a mouse, use the arrows to change weeks. **Today** brings you back.",
+      "To look further ahead, select :calendar-range: **Show Months** and choose a day."
+    ]
+  },
+  {
+    "id": "contents",
+    "title": "What you see",
+    "blocks": [
+      {
+        "list": [
+          "Your lessons with their rooms, and a line at the current time.",
+          "Changes, right where they apply: canceled lessons and new rooms, subjects, or times.",
+          "Free periods and how long they last.",
+          "Public and school holidays in your group’s region."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lesson",
+    "title": "Open a lesson",
+    "blocks": [
+      "Select a lesson to see the tasks due in it and the notes from it. You can also add a task or a note from there, with the subject and the date already filled in."
+    ]
+  },
+  {
+    "id": "courses",
+    "title": "Only your lessons",
+    "blocks": [
+      "If your group has courses, the schedule shows only yours. [Show all courses](courses#filter) to see everyone’s lessons."
+    ]
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "add",
+    "title": "Add a task",
+    "blocks": [
+      {
+        "steps": [
+          "Select :plus: and then **New Task**.",
+          "Choose assignment or exam.",
+          "Enter a title, the subject, and the date. A type, a description, and [files](files) are optional.",
+          "Select **Create**."
+        ]
+      },
+      "Everyone who has the subject or course now sees the task. If you add files first, Olauda can [fill in the details for you](ai-features#drafts)."
+    ]
+  },
+  {
+    "id": "time",
+    "title": "Set the exact time",
+    "blocks": [
+      "A task is due in the subject’s lesson on that day. You can choose another period or a time instead, such as 11:59 PM for an online submission. For exams, you can also add how long they last.",
+      "If everyone presents or is tested on a different day, turn on **Individual Dates** and enter the earliest and the latest date."
+    ]
+  },
+  {
+    "id": "duplicates",
+    "title": "If the task already exists",
+    "blocks": [
+      "Olauda tells you when a similar task or a second written exam is already on that day. Select **View Existing** to compare them, or **Create Anyway** if yours is a different one."
+    ]
+  },
+  {
+    "id": "edit",
+    "title": "Edit or delete a task",
+    "blocks": [
+      "Open the task and select **Edit**. To delete it, choose **Delete** in its :ellipsis: menu. The task and its files are then gone for everyone.",
+      "You can do this with your own tasks, and moderators can with all of them. They can also add a **Remark** to a task, for example when the date was moved."
+    ]
+  },
+  {
+    "id": "share",
+    "title": "Share or report a task",
+    "blocks": [
+      "**Share** gives you a link that opens the task for other members. If something doesn’t belong in your group, choose **Report** in the :ellipsis: menu. Every report is reviewed."
+    ]
+  }
+]
