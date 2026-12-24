@@ -34,6 +34,7 @@ declare module 'vue' {
     BaseSelect: typeof import('./src/common/components/BaseSelect.vue')['default']
     BaseSheet: typeof import('./src/common/components/BaseSheet.vue')['default']
     BaseSpinner: typeof import('./src/common/components/BaseSpinner.vue')['default']
+    BaseSwitchRow: typeof import('./src/common/components/BaseSwitchRow.vue')['default']
     BaseToast: typeof import('./src/common/components/BaseToast.vue')['default']
     BaseToastItem: typeof import('./src/common/components/BaseToastItem.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
