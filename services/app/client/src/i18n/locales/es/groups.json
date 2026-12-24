@@ -105,7 +105,7 @@
         "description": "Todas las clases Dalton se quitan del horario y ya no se puede elegir Dalton como tipo. Las tareas Dalton y materias Dalton existentes se conservan."
       }
     },
-    "danger_zone": "Eliminar el grupo es permanente y no se puede deshacer. Todas sus tareas, su horario y sus anuncios se eliminan para todos los miembros."
+    "danger_zone": "Eliminar el grupo es permanente y no se puede deshacer. Todas sus tareas, sus apuntes y su horario se eliminan para todos los miembros."
   },
   "members": {
     "title": "Miembros",

@@ -105,7 +105,7 @@
         "description": "Tüm Dalton ders saatleri ders programından kaldırılır ve Dalton artık tür olarak seçilemez. Mevcut Dalton görevleri ve Dalton dersleri korunur."
       }
     },
-    "danger_zone": "Grubu silmek kalıcıdır ve geri alınamaz. Tüm görevler, ders programı ve duyurular her üye için silinecek."
+    "danger_zone": "Grubu silmek kalıcıdır ve geri alınamaz. Tüm görevler, notlar ve ders programı her üye için silinecek."
   },
   "members": {
     "title": "Üyeler",

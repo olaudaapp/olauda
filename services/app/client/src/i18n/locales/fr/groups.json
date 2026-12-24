@@ -105,7 +105,7 @@
         "description": "Toutes les heures Dalton sont retirées de l’emploi du temps et Dalton ne peut plus être choisi comme type. Les tâches Dalton et les matières Dalton existantes sont conservées."
       }
     },
-    "danger_zone": "La suppression du groupe est définitive et irréversible. Toutes ses tâches, son emploi du temps et ses annonces sont supprimés pour chaque membre."
+    "danger_zone": "La suppression du groupe est définitive et irréversible. Toutes ses tâches, ses notes et son emploi du temps sont supprimés pour chaque membre."
   },
   "members": {
     "title": "Membres",

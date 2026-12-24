@@ -105,7 +105,7 @@
         "description": "All Dalton lessons are removed from the schedule, and Dalton can’t be chosen as a type anymore. Existing Dalton tasks and Dalton subjects are kept."
       }
     },
-    "danger_zone": "Deleting the group is permanent and can’t be undone. All its tasks, schedule, and announcements are deleted for every member."
+    "danger_zone": "Deleting the group is permanent and can’t be undone. All its tasks, notes, and schedule are deleted for every member."
   },
   "members": {
     "title": "Members",

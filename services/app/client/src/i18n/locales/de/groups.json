@@ -105,7 +105,7 @@
         "description": "Alle Daltonstunden werden aus dem Stundenplan entfernt, und Dalton kann nicht mehr als Typ gewählt werden. Bestehende Daltonaufgaben und Daltonfächer bleiben erhalten."
       }
     },
-    "danger_zone": "Das Löschen der Gruppe ist endgültig und kann nicht rückgängig gemacht werden. Alle Aufgaben, der Stundenplan und alle Ankündigungen werden für alle Mitglieder gelöscht."
+    "danger_zone": "Das Löschen der Gruppe ist endgültig und kann nicht rückgängig gemacht werden. Alle Aufgaben, Notizen und der Stundenplan werden für alle Mitglieder gelöscht."
   },
   "members": {
     "title": "Mitglieder",
