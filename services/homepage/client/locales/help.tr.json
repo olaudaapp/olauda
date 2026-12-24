@@ -1,0 +1,260 @@
+{
+  "help": {
+    "assistants": {
+      "title": "Yapay zeka asistanları",
+      "lede": "Olauda’yı Claude gibi bir yapay zeka asistanına bağla. Asistan sınıfının haftasıyla ilgili soruları yanıtlayabilir ve izin verirsen görevleri, notları ve program değişikliklerini güncel tutabilir.",
+      "toc_label": "Bu sayfada",
+      "connect": {
+        "title": "Asistan bağla",
+        "body": "Olauda, Claude gibi oturum açmayı destekleyen uzak MCP bağlayıcılarıyla çalışan asistanlarla uyumludur. MCP (Model Context Protocol), asistanları diğer uygulamalara bağlayan açık bir standarttır.",
+        "server_url": "Sunucu adresi",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı",
+        "steps": {
+          "add": "Asistanında Olauda’yı bağlayıcılar listesinden ekle. Listede yoksa sunucu adresiyle özel bir bağlayıcı ekle.",
+          "sign_in": "Asistan istediğinde Olauda’da oturum aç.",
+          "consent": "Asistanın değişiklik yapıp yapamayacağını seç ve bağlantıyı kur. “Değişikliklere izin ver” kapalıysa asistan yalnızca okuyabilir."
+        },
+        "settings_hint": "Sunucu adresi uygulamada Hesap ayarları → Güvenlik → Yapay zeka asistanları bölümünde de yer alır."
+      },
+      "ask": {
+        "title": "Neler isteyebilirsin",
+        "examples": {
+          "due": "Cumadan önce ne teslim etmeliyim?",
+          "cancelled": "Yarın hangi dersler iptal?",
+          "notes": "Geçen hafta biyolojide ne işlendi?",
+          "search": "Fotosentezi hangi notta yazdık?",
+          "add_task": "42. sayfadaki çalışma kâğıdını pazartesiye matematik ödevi olarak ekle.",
+          "check_off": "İngilizce kompozisyonumu tamamlandı olarak işaretle.",
+          "change_lesson": "Yarın matematik iptal. Bunu ders programına ekle."
+        }
+      },
+      "tools": {
+        "title": "Asistanın yapabildikleri",
+        "body": "Asistan bağlantı kurulduğunda bu araçlarla verileri okuyabilir. Değişiklik yapabilmesi için “Değişikliklere izin ver” seçeneğini aç.",
+        "read": "Okuma",
+        "change": "“Değişikliklere izin ver” açıkken düzenleme",
+        "topics": {
+          "all_groups": "Tüm gruplarında",
+          "tasks": "Görevler",
+          "notes": "Notlar",
+          "schedule": "Ders programı",
+          "groups": "Gruplar"
+        },
+        "items": {
+          "list_groups": "Grupların ve her birindeki rolün.",
+          "list_members": "Gruptaki üyelerin takma adları ve rolleri. E-posta adresleri görünmez.",
+          "list_subjects": "Grubun dersleri ve ilgili kurslar.",
+          "list_my_courses": "Grupta aldığın kurslar.",
+          "list_tasks": "Derse, tarihe veya yalnızca bekleyenlere göre filtrelenebilen güncel ya da arşivlenmiş görevler ve hangilerini tamamladığın, sabitlediğin veya arşivlediğin.",
+          "get_task": "Dosyalarıyla birlikte bir görevin tamamı.",
+          "list_notes": "En yeni ders saati başta olacak şekilde ders, kurs veya konuya göre filtrelenebilen notlar.",
+          "get_note": "Dosyalarıyla birlikte bir notun tamamı.",
+          "get_schedule": "Haftalık ders programı ve gelecek haftaların değişiklikleri.",
+          "get_day": "Bir veya birkaç günün ders saatleri, değişiklikleri, iptalleri, tatilleri ve teslim edilecek görevleri.",
+          "list_holidays": "Yılın resmî tatilleri ve okul tatilleri.",
+          "list_announcements": "Grubun duyuruları ve bunları okuyup okumadığın.",
+          "get_agenda": "Tüm gruplarında bir gün veya en fazla bir hafta için seni bekleyenler: ders saatleri, tatiller, bekleyen ve geciken görevler ve okunmamış duyurular.",
+          "search": "Görevleri, notları ve duyuruları içerdikleri kelimelere göre bir grupta veya tüm gruplarında bulur.",
+          "create_task": "Tüm grup için görev ekler.",
+          "update_task": "Görevin başlığını, türünü, dersini, açıklamasını, tarihini veya saatini ya da sınavın süresini değiştirir.",
+          "set_task_completed": "Görevi senin için tamamlandı olarak işaretler veya yeniden açar.",
+          "set_task_pinned": "Listende görevi sabitler veya sabitlemeyi kaldırır.",
+          "set_task_archived": "Listendeki görevi arşivler veya geri getirir.",
+          "create_note": "Tüm grup için not ekler.",
+          "update_note": "Notun başlığını, dersini, konusunu, metnini veya ders saatini değiştirir.",
+          "mark_announcements_read": "Duyuruları senin için okundu olarak işaretler.",
+          "set_my_courses": "Aldığın kursları seçer.",
+          "change_lesson": "Bir ders saatini bir haftalığına iptal eder, aynı hafta içinde taşır veya dersliğini herkes için değiştirir ve bunu geri alabilir. Yalnızca program değişikliklerini yönetebiliyorsan. Abitur gruplarında ders saatleri taşınamaz."
+        }
+      },
+      "limits": {
+        "title": "Asistanın yapamadıkları",
+        "items": {
+          "deletes": "Görev, not, grup veya dosya silemez. Bir program değişikliğini geri alabilir, böylece ders saati yeniden planlandığı gibi olur.",
+          "reach": "Dosya yükleyemez, hesabını, oturum açma yöntemini veya diğer üyelerin ayarlarını değiştiremez.",
+          "member": "Üyesi olduğun gruplarda senin adına ve senin izinlerinle işlem yapar. Yalnızca uygulamada görebildiklerini görür.",
+          "courses": "Almadığın kursların görev ve notlarını atlar.",
+          "emails": "Diğer üyelerin yalnızca takma adlarını görür. E-posta adreslerini göremez.",
+          "pace": "Grubun yanlışlıkla çok sayıda değişiklikle dolmaması için kısa sürede yapabileceği işlem sayısı sınırlıdır."
+        }
+      },
+      "privacy": {
+        "title": "Verilerin",
+        "provider": "Asistanın Olauda’dan okuduğu veriler sağlayıcısına, örneğin Claude için Anthropic’e gider ve sağlayıcının gizlilik politikasına göre işlenir. Yalnızca sınıfının verileri konusunda güvendiğin asistanları bağla.",
+        "records": "Olauda diğer güvenlik olayları gibi asistan bağlantısının kurulduğu ve kesildiği zamanı kaydeder. Ayrıntılar için {link} bölümüne bak.",
+        "link": "Gizlilik politikası"
+      },
+      "disconnect": {
+        "title": "Bağlantıyı kes",
+        "body": "Bağlı asistanlar uygulamada Hesap ayarları → Güvenlik → Yapay zeka asistanları bölümünde görünür. “Bağlantıyı kes” seçeneği erişimi hemen sonlandırır. Daha sonra tekrar bağlayabilirsin.",
+        "hint": "Olauda’yı yalnızca asistandan kaldırmak erişimi açık bırakabilir. Bağlantıyı Olauda’da da kes."
+      },
+      "troubleshooting": {
+        "title": "Sorun giderme",
+        "items": {
+          "read_only": {
+            "problem": "Asistan bağlantının salt okunur olduğunu söylüyor.",
+            "solution": "Asistanında Olauda’yı yeniden bağla ve “Değişikliklere izin ver” seçeneğini aç."
+          },
+          "too_many": {
+            "problem": "Asistan çok fazla değişiklik yapıldığını söylüyor.",
+            "solution": "Belirtilen süre kadar bekle ve tekrar dene."
+          },
+          "expired": {
+            "problem": "Olauda yeniden oturum açmanı istiyor veya bağlantının süresi doldu.",
+            "solution": "Asistanında Olauda’yı tekrar bağla. Grupların ve verilerin aynı kalır."
+          },
+          "tools": {
+            "problem": "Araçlar eksik veya güncel değil.",
+            "solution": "Asistanlar bağlantı anındaki araç listesini saklar. Asistanında Olauda bağlantısını kesip yeniden kur."
+          }
+        }
+      },
+      "help": {
+        "title": "Yardım",
+        "body": "Bir şey çalışmıyor mu? {email} adresine yaz."
+      }
+    },
+    "title": "Yardım",
+    "heading": "Ne yapmak istiyorsun?",
+    "on_this_page": "Bu sayfada",
+    "contact": "Eksik bir şey mi var, yoksa bir şey mi çalışmıyor? {email} adresine yaz.",
+    "search": {
+      "label": "Yardımda ara",
+      "clear": "Aramayı temizle",
+      "results": "Arama sonuçları",
+      "count": "Sonuç yok | {count} sonuç | {count} sonuç",
+      "empty": "Sonuç yok. Başka bir kelime dene."
+    },
+    "icons": {
+      "plus": "Ekle",
+      "ellipsis": "Daha fazla"
+    },
+    "topics": {
+      "start": "İlk adımlar",
+      "groups": "Gruplar",
+      "schedule": "Ders programı ve kurslar",
+      "tasks": "Görevler ve notlar",
+      "ai": "Yapay zeka",
+      "account": "Hesabın"
+    },
+    "articles": {
+      "get-started": {
+        "title": "Başlarken",
+        "description": "Hesabını oluştur, bir gruba katıl veya yeni bir grup kur ve ilk haftanı planla.",
+        "keywords": "kaydol üye ol hesap başla yeni rehber oluştur"
+      },
+      "navigation": {
+        "title": "Uygulamayı tanı",
+        "description": "Ne nerede, ana sayfa neyi gösterir ve aramayla nasıl daha hızlı ilerlersin.",
+        "keywords": "ana sayfa menü kenar çubuğu klavye kısayol öneriler ödev sorusu"
+      },
+      "apps": {
+        "title": "Cihazlarında Olauda",
+        "description": "Olauda’yı tarayıcıda, iPhone ve iPad’de ve Android’de kullan.",
+        "keywords": "indir yükle app store google play iphone ipad android telefon siri spotlight tara paylaş güncelle"
+      },
+      "groups": {
+        "title": "Grup kur veya gruba katıl",
+        "description": "Sınıfın veya dönemin için grup kur, davet bağlantısıyla katıl ve gruplar arasında geçiş yap.",
+        "keywords": "sınıf dönem yeni grup davet bağlantısı qr kod ayrıl değiştir abitur tür"
+      },
+      "members": {
+        "title": "Üyeleri davet et ve yönet",
+        "description": "Arkadaşlarını gruba al, rol ver ve gerektiğinde müdahale et.",
+        "keywords": "davet bağlantı qr kod rol sessize al yasakla kaldır çıkar sahip devret"
+      },
+      "permissions": {
+        "title": "Roller ve izinler",
+        "description": "Sahip, yönetici, moderatör ve üyelerin neler yapabildiği ve bunun nasıl değiştirileceği.",
+        "keywords": "sahip yönetici moderatör üye yetki izin rol yapamıyorum düğme yok"
+      },
+      "group-settings": {
+        "title": "Grup ayarlarını değiştir",
+        "description": "Ad, resim, tür, bölge ve Dalton, bir de grubu silme.",
+        "keywords": "ayarlar yeniden adlandır resim ad bölge tatil dalton sil tür"
+      },
+      "schedule": {
+        "title": "Ders programına bak",
+        "description": "Ders saatlerin, boş saatler, tatiller ve değişiklikler, gün gün veya ay ay.",
+        "keywords": "program dersler bugün hafta ay boş saat tatil şimdi takvim"
+      },
+      "schedule-setup": {
+        "title": "Ders programını kur",
+        "description": "Grubun ders programını bir fotoğraftan oluştur veya kendin gir.",
+        "keywords": "ders programı içe aktar fotoğraf ekran görüntüsü oluştur ders saati teneffüs saat zil"
+      },
+      "schedule-changes": {
+        "title": "Program değişikliği ekle",
+        "description": "İptalleri ve derslik değişikliklerini bir kez gir, herkesin haberi olsun.",
+        "keywords": "iptal ders boş yerine derslik değişikliği öğretmen hasta taşındı"
+      },
+      "courses": {
+        "title": "Dersler ve kurslar",
+        "description": "Aldıklarını seç, yalnızca seni ilgilendireni gör ve grubunun derslerini düzenle.",
+        "keywords": "seçmeli kurslarım filtre gk lk zk ileri temel latince fransızca ders ekle"
+      },
+      "calendar": {
+        "title": "Derslerini takviminde gör",
+        "description": "Ders programına Apple Takvim’de, Google Takvim’de veya başka bir takvim uygulamasında abone ol.",
+        "keywords": "abone ol ical ics webcal google apple outlook eşitle bağlantı dışa aktar"
+      },
+      "tasks": {
+        "title": "Görev ekle ve düzenle",
+        "description": "Ödevleri ve sınavları grubunla paylaş, kimse sormak zorunda kalmasın.",
+        "keywords": "ev ödevi ödev sınav test oluştur teslim tarihi süre düzenle sil paylaş bildir aynı ek açıklama"
+      },
+      "task-list": {
+        "title": "Görevlerini takip et",
+        "description": "Görevleri işaretle, sabitle, arşivle ve filtrele. Yalnızca kendi listen değişir.",
+        "keywords": "tamamlandı işaretle sabitle arşiv filtre bitti gizli eksik kayboldu"
+      },
+      "notes": {
+        "title": "Not tut ve bul",
+        "description": "Tahta fotoğraflarını ve özetleri kursa göre toplayın, sınavdan önce kolayca bulun.",
+        "keywords": "tahta fotoğraf özet konu çalış sınav ders kaçırdım hasta"
+      },
+      "files": {
+        "title": "Dosya ekle",
+        "description": "Görevlere ve notlara çalışma kağıdı, tahta fotoğrafı ve çözüm ekle.",
+        "keywords": "yükle fotoğraf pdf word powerpoint excel resim ek boyut sınır tara çok büyük"
+      },
+      "announcements": {
+        "title": "Duyuru yayınla",
+        "description": "Tüm gruba bir şey söyle ve kimsenin kaçırmamasını sağla.",
+        "keywords": "mesaj haber herkese bilgi önemli duyur"
+      },
+      "ai-features": {
+        "title": "Yerleşik yapay zekayı kullan",
+        "description": "Fotoğrafları göreve, nota ve ders programına dönüştür ve yapay zekanın kullanılıp kullanılmayacağına karar ver.",
+        "keywords": "gemini yapay zeka çözüm otomatik doldur kapat gizlilik izin onay"
+      },
+      "ai-assistants": {
+        "title": "Yapay zeka asistanı bağla",
+        "description": "Claude gibi bir asistan haftanla ilgili sorularını yanıtlasın ve senin için görev eklesin.",
+        "keywords": "claude mcp bağlayıcı chatgpt asistan sunucu url"
+      },
+      "security": {
+        "title": "Güvenle oturum aç",
+        "description": "Şifreni değiştir, geçiş anahtarı ve iki faktörlü kimlik doğrulama kullan ve cihazlarını kontrol et.",
+        "keywords": "şifre unuttum sıfırla geçiş anahtarı passkey 2fa kod kurtarma google apple cihazlar oturumu kapat çalındı parola"
+      },
+      "preferences": {
+        "title": "Dil, tema ve bildirimler",
+        "description": "Olauda’yı istediğin gibi ayarla ve neyin bildirileceğine karar ver.",
+        "keywords": "karanlık mod koyu açık görünüm almanca ingilizce ispanyolca fransızca türkçe bildirim hatırlatma ayarlar"
+      },
+      "your-data": {
+        "title": "Verilerin ve hesabın",
+        "description": "Diğerlerinin senden ne gördüğü, verilerinin kopyasını nasıl alacağın ve hesabını nasıl sileceğin.",
+        "keywords": "gizlilik dışa aktar indir sil hesap ad takma ad e-posta görünür kvkk"
+      },
+      "troubleshooting": {
+        "title": "Bir şey çalışmıyorsa",
+        "description": "Bir şey eksikse, yapılamıyorsa veya yüklenmiyorsa kısa yanıtlar.",
+        "keywords": "sorun hata bozuk yardım çalışmıyor eksik engellendi kod e-posta spam çevrimdışı destek"
+      }
+    }
+  }
+}

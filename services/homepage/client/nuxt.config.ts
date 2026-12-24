@@ -1,6 +1,34 @@
 import tailwindcss from '@tailwindcss/vite';
 import { STORE_LISTINGS } from './app/utils/appStores';
-import { DOCS_ARTICLES, docsRouteName } from './app/utils/docs';
+import { HELP_ARTICLES, HELP_PATHS, helpRouteName, type HelpLocale } from './app/utils/help';
+
+const LOCALES = Object.keys(HELP_PATHS) as HelpLocale[];
+
+const AI_ASSISTANTS_SLUGS: Record<HelpLocale, string> = {
+  en: 'ai-assistants',
+  de: 'ki-assistenten',
+  es: 'asistentes-de-ia',
+  fr: 'assistants-ia',
+  tr: 'yapay-zeka-asistanlari',
+};
+
+const helpPaths = (slugs: Record<HelpLocale, string>) =>
+  Object.fromEntries(
+    LOCALES.map((locale) => [locale, `${HELP_PATHS[locale]}/${slugs[locale]}`]),
+  ) as Record<HelpLocale, string>;
+
+/** The help used to be at /docs; links to the AI assistants page there are already out. */
+const formerHelpRedirects = Object.fromEntries(
+  LOCALES.flatMap((locale) => {
+    const prefix = locale === 'en' ? '' : `/${locale}`;
+    const slug = AI_ASSISTANTS_SLUGS[locale];
+    const help = `${prefix}${HELP_PATHS[locale]}`;
+    return [
+      [`${prefix}/docs`, { redirect: { to: help, statusCode: 301 as const } }],
+      [`${prefix}/docs/${slug}`, { redirect: { to: `${help}/${slug}`, statusCode: 301 as const } }],
+    ];
+  }),
+);
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-04-05',
@@ -19,7 +47,7 @@ export default defineNuxtConfig({
     // Every help article gets the help's layout, so no page has to name it.
     'pages:extend'(pages) {
       for (const page of pages) {
-        if (page.name?.startsWith('docs-')) page.meta = { ...page.meta, layout: 'docs' };
+        if (page.name?.startsWith('help-')) page.meta = { ...page.meta, layout: 'help' };
       }
     },
   },
@@ -39,31 +67,31 @@ export default defineNuxtConfig({
         code: 'en',
         language: 'en-US',
         name: 'English',
-        files: ['en.json', 'legal.en.json', 'docs.en.json'],
+        files: ['en.json', 'legal.en.json', 'help.en.json'],
       },
       {
         code: 'de',
         language: 'de-DE',
         name: 'Deutsch',
-        files: ['de.json', 'legal.de.json', 'docs.de.json'],
+        files: ['de.json', 'legal.de.json', 'help.de.json'],
       },
       {
         code: 'es',
         language: 'es-PE',
         name: 'Español',
-        files: ['es.json', 'legal.es.json', 'docs.es.json'],
+        files: ['es.json', 'legal.es.json', 'help.es.json'],
       },
       {
         code: 'fr',
         language: 'fr-FR',
         name: 'Français',
-        files: ['fr.json', 'legal.fr.json', 'docs.fr.json'],
+        files: ['fr.json', 'legal.fr.json', 'help.fr.json'],
       },
       {
         code: 'tr',
         language: 'tr-TR',
         name: 'Türkçe',
-        files: ['tr.json', 'legal.tr.json', 'docs.tr.json'],
+        files: ['tr.json', 'legal.tr.json', 'help.tr.json'],
       },
     ],
     strategy: 'prefix_except_default',
@@ -98,26 +126,12 @@ export default defineNuxtConfig({
         fr: '/contact',
         tr: '/iletisim',
       },
-      docs: {
-        en: '/docs',
-        de: '/docs',
-        es: '/docs',
-        fr: '/docs',
-        tr: '/docs',
-      },
-      'docs-ai-assistants': {
-        en: '/docs/ai-assistants',
-        de: '/docs/ki-assistenten',
-        es: '/docs/asistentes-de-ia',
-        fr: '/docs/assistants-ia',
-        tr: '/docs/yapay-zeka-asistanlari',
-      },
+      help: HELP_PATHS,
+      'help-ai-assistants': helpPaths(AI_ASSISTANTS_SLUGS),
       ...Object.fromEntries(
-        DOCS_ARTICLES.flatMap(({ id, slugs }) => {
-          if (!slugs) return [];
-          const paths = Object.entries(slugs).map(([locale, slug]) => [locale, `/docs/${slug}`]);
-          return [[docsRouteName(id), Object.fromEntries(paths)]];
-        }),
+        HELP_ARTICLES.flatMap(({ id, slugs }) =>
+          slugs ? [[helpRouteName(id), helpPaths(slugs)]] : [],
+        ),
       ),
       'legal-imprint': {
         en: '/legal/imprint',
@@ -279,6 +293,7 @@ export default defineNuxtConfig({
   routeRules: {
     '/product': { redirect: { to: '/features', statusCode: 301 } },
     '/de/produkt': { redirect: { to: '/de/funktionen', statusCode: 301 } },
+    ...formerHelpRedirects,
     '/fonts/**': {
       headers: { 'cache-control': 'public, max-age=31536000, immutable' },
     },

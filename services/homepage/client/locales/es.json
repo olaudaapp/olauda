@@ -7,7 +7,7 @@
   "nav": {
     "primary": "Navegación principal",
     "features": "Funciones",
-    "docs": "Ayuda",
+    "help": "Ayuda",
     "about": "Acerca de",
     "contact": "Contacto",
     "language": "Idioma",
@@ -32,11 +32,11 @@
       "description": "Contacta a Olauda o consulta el estado del servicio.",
       "title": "Contacto — Olauda"
     },
-    "docs": {
+    "help": {
       "description": "Cómo organizar tu grupo, horario, tareas y apuntes en Olauda, paso a paso.",
       "title": "Ayuda — Olauda"
     },
-    "docs_ai_assistants": {
+    "help_ai_assistants": {
       "description": "Conecta tu asistente de IA a Olauda y elige qué puede hacer.",
       "title": "Asistentes de IA — Olauda"
     },

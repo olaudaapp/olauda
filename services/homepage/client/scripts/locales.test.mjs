@@ -24,7 +24,7 @@ function compareTranslations(source, translation, path) {
   }
 }
 
-for (const namespace of ['', 'docs.', 'legal.']) {
+for (const namespace of ['', 'help.', 'legal.']) {
   test(`${namespace}en.json has complete translations in all four other languages`, async () => {
     const source = await readMessages(namespace, 'en');
     for (const language of ['de', 'es', 'fr', 'tr']) {

@@ -27,7 +27,7 @@ const legal = [
             <NuxtLink v-for="item in nav" :key="item.key" :to="localePath(item.route)">
               {{ t(`nav.${item.key}`) }}
             </NuxtLink>
-            <NuxtLink :to="localePath('docs-ai-assistants')">{{
+            <NuxtLink :to="localePath('help-ai-assistants')">{{
               t('footer.ai_assistants')
             }}</NuxtLink>
           </nav>

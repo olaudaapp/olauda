@@ -59,7 +59,7 @@ const sections = [
           </p>
           <NuxtLink
             v-if="id === 'assistant'"
-            :to="localePath('docs-ai-assistants')"
+            :to="localePath('help-ai-assistants')"
             class="text-link mt-4"
           >
             {{ t('features.assistant') }}<ArrowRight :size="17" aria-hidden="true" />

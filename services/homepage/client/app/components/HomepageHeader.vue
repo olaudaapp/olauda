@@ -13,10 +13,10 @@ const overlay = computed(() => {
   const name = routeBaseName(route);
   return name === 'index' || name === 'features';
 });
-const docsArticle = useDocsArticle();
+const helpArticle = useHelpArticle();
 
 /** A help article counts as its own page and as part of the help. */
-const isCurrent = (item: (typeof nav)[number]) => item.key === 'docs' && !!docsArticle.value;
+const isCurrent = (item: (typeof nav)[number]) => item.key === 'help' && !!helpArticle.value;
 
 watch(
   () => route.fullPath,
