@@ -37,14 +37,10 @@ const { t } = useI18n();
 
 const groupId = useGroupPageId();
 
-// Returning to a settings page would bounce between the two pages' back buttons.
-const { leave: leaveSettings, canReturn } = useReturnRoute(
-  () => ({
-    name: 'group-home',
-    params: { groupId },
-  }),
-  ['group-admin', 'account-settings'],
-);
+const { leave: leaveSettings, canReturn } = useReturnRoute({
+  name: 'group-home',
+  params: { groupId },
+});
 
 // A detail opened from another page, such as a member opened from a task,
 // steps back to that page rather than into the settings around it.

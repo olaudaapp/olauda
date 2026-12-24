@@ -36,11 +36,7 @@ const { t } = useI18n();
 const { user } = storeToRefs(useUserStore());
 const deleteAccountModal = useDeleteAccountModal();
 const { homeRoute } = useGroups();
-// Returning to a settings page would bounce between the two pages' back buttons.
-const { leave: leaveSettings } = useReturnRoute(homeRoute, [
-  'account-settings',
-  'group-admin',
-]);
+const { leave: leaveSettings } = useReturnRoute(homeRoute);
 
 // General holds only the language, which the native apps take from the device.
 const navItems = computed<NavListItem[]>(() => [
