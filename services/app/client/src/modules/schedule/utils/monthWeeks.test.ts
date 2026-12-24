@@ -5,13 +5,13 @@ import {
   monthRowOf,
   schoolWeeksOf,
 } from './monthWeeks';
-import { isoDate } from './weekday';
+import { DEFAULT_SCHOOL_DAYS, isoDate } from './weekday';
 
 const october2026 = monthIndexOf(new Date(2026, 9, 21));
 
 /** Each row's school days of the month, by their day of the month. */
-const daysInMonthOf = (month: number) =>
-  schoolWeeksOf(month).map((week) =>
+const daysInMonthOf = (month: number, schoolDays = DEFAULT_SCHOOL_DAYS) =>
+  schoolWeeksOf(month, schoolDays).map((week) =>
     week.days.filter((day) => day.inMonth).map((day) => day.date.getDate()),
   );
 
@@ -23,7 +23,7 @@ describe('month weeks', () => {
     expect(monthIndexOf(new Date(2027, 0, 31))).toBe(october2026 + 3);
   });
 
-  it('lays out a month in rows from Monday to Friday', () => {
+  it('lays out a month in rows of its school days', () => {
     expect(daysInMonthOf(october2026)).toEqual([
       [1, 2],
       [5, 6, 7, 8, 9],
@@ -31,10 +31,17 @@ describe('month weeks', () => {
       [19, 20, 21, 22, 23],
       [26, 27, 28, 29, 30],
     ]);
+    expect(daysInMonthOf(october2026, [1, 2, 6])).toEqual([
+      [3],
+      [5, 6, 10],
+      [12, 13, 17],
+      [19, 20, 24],
+      [26, 27, 31],
+    ]);
   });
 
   it('keeps the days of a week shared with the month before, marked', () => {
-    const [firstWeek] = schoolWeeksOf(october2026);
+    const [firstWeek] = schoolWeeksOf(october2026, DEFAULT_SCHOOL_DAYS);
     expect(firstWeek?.monday).toBe('2026-09-28');
     expect(firstWeek?.days.map((day) => [day.iso, day.inMonth])).toEqual([
       ['2026-09-28', false],
@@ -51,7 +58,8 @@ describe('month weeks', () => {
     expect(daysInMonthOf(august2026)[0]).toEqual([3, 4, 5, 6, 7]);
     expect(daysInMonthOf(august2026).at(-1)).toEqual([31]);
     // November 2026 starts on a Sunday.
-    expect(schoolWeeksOf(october2026 + 1)[0]?.monday).toBe('2026-11-02');
+    const [firstWeek] = schoolWeeksOf(october2026 + 1, DEFAULT_SCHOOL_DAYS);
+    expect(firstWeek?.monday).toBe('2026-11-02');
   });
 
   it('finds the row of a day in its own month', () => {

@@ -10,6 +10,7 @@ use crate::{
         open_holidays::HolidayRegion,
         permission::{GroupPermissions, Standing},
         role::{MemberRole, Role},
+        school_week::SchoolDays,
     },
     error::{AppError, AppResult},
     group::{
@@ -86,6 +87,7 @@ struct Membership {
     name: String,
     owner_id: Uuid,
     schedule_config: Value,
+    school_days: Vec<i32>,
     avatar_public_id: Option<String>,
     permissions: Value,
     group_type: GroupType,
@@ -228,6 +230,7 @@ impl GroupService {
                     owner_id: g.owner_id,
                     role,
                     schedule_config: ScheduleConfigDto::from_stored(g.schedule_config),
+                    school_days: SchoolDays::from_stored(g.school_days),
                     avatar_url: g
                         .avatar_public_id
                         .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),
@@ -263,7 +266,7 @@ impl GroupService {
     async fn memberships(&self, user_id: Uuid) -> AppResult<Vec<Membership>> {
         Ok(sqlx::query_as!(
             Membership,
-            r#"SELECT g.id, g.name, g.owner_id, g.schedule_config, avatar.public_id AS "avatar_public_id?",
+            r#"SELECT g.id, g.name, g.owner_id, g.schedule_config, g.school_days, avatar.public_id AS "avatar_public_id?",
                       g.permissions, g.group_type AS "group_type: GroupType", g.dalton_enabled,
                       g.ai_processing, g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
                       ur.role_id, ur.done_course_setup, ur.personalized, ur.notifications,
@@ -290,6 +293,7 @@ impl GroupService {
     pub async fn get_group(&self, tc: &TenantContext) -> AppResult<GroupSummaryDto> {
         let g = sqlx::query!(
             r#"SELECT g.name AS "name!", g.schedule_config AS "schedule_config!",
+                      g.school_days AS "school_days!",
                       avatar.public_id AS "avatar_public_id?",
                       g.group_type AS "group_type!: GroupType", g.dalton_enabled AS "dalton_enabled!",
                       g.ai_processing AS "ai_processing!", g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,
@@ -319,6 +323,7 @@ impl GroupService {
             owner_id: tc.group_owner_id,
             role: tc.tenant_role,
             schedule_config: ScheduleConfigDto::from_stored(g.schedule_config),
+            school_days: SchoolDays::from_stored(g.school_days),
             avatar_url: g
                 .avatar_public_id
                 .map(|id| self.cloudinary.image_url(&id, Delivery::Image)),

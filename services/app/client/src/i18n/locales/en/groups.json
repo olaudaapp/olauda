@@ -242,7 +242,7 @@
       },
       "manage_schedule_changes": {
         "label": "Schedule Changes",
-        "description": "Add and delete schedule changes"
+        "description": "Add and delete schedule changes and days off"
       },
       "manage_announcements": {
         "label": "Announcements",
@@ -333,6 +333,7 @@
     "save_dalton": "Couldn’t change the Dalton setting.",
     "save_ai_processing": "Couldn’t change the AI processing setting.",
     "save_holiday_region": "Couldn’t change the location.",
+    "save_school_days": "Couldn’t change the school days.",
     "load_holiday_regions": "Couldn’t load the locations.",
     "save_picture": "Couldn’t save the group picture.",
     "delete_picture": "Couldn’t remove the group picture.",

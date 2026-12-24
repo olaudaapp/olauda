@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT g.name AS \"name!\", g.schedule_config AS \"schedule_config!\",\n                      avatar.public_id AS \"avatar_public_id?\",\n                      g.group_type AS \"group_type!: GroupType\", g.dalton_enabled AS \"dalton_enabled!\",\n                      g.ai_processing AS \"ai_processing!\", g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,\n                      g.banned_at IS NOT NULL AS \"banned!\",\n                      COALESCE(ur.done_course_setup, false) AS \"done_course_setup!\",\n                      COALESCE(ur.personalized, true) AS \"personalized!\",\n                      COALESCE(ur.notifications, true) AS \"notifications!\",\n                      ur.user_id IS NOT NULL AND EXISTS (\n                          SELECT 1 FROM courses c\n                          JOIN subjects s ON s.id = c.subject_id\n                          WHERE s.tenant_id = g.id AND s.category <> 'core'\n                      ) AS \"offers_course_choice!\"\n               FROM groups g\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               LEFT JOIN user_roles ur ON ur.tenant_id = g.id AND ur.user_id = $2\n               WHERE g.id = $1",
+  "query": "SELECT g.name AS \"name!\", g.schedule_config AS \"schedule_config!\",\n                      g.school_days AS \"school_days!\",\n                      avatar.public_id AS \"avatar_public_id?\",\n                      g.group_type AS \"group_type!: GroupType\", g.dalton_enabled AS \"dalton_enabled!\",\n                      g.ai_processing AS \"ai_processing!\", g.holiday_country, g.holiday_subdivision, g.holiday_group, g.time_zone,\n                      g.banned_at IS NOT NULL AS \"banned!\",\n                      COALESCE(ur.done_course_setup, false) AS \"done_course_setup!\",\n                      COALESCE(ur.personalized, true) AS \"personalized!\",\n                      COALESCE(ur.notifications, true) AS \"notifications!\",\n                      ur.user_id IS NOT NULL AND EXISTS (\n                          SELECT 1 FROM courses c\n                          JOIN subjects s ON s.id = c.subject_id\n                          WHERE s.tenant_id = g.id AND s.category <> 'core'\n                      ) AS \"offers_course_choice!\"\n               FROM groups g\n               LEFT JOIN assets avatar ON avatar.id = g.avatar_id\n               LEFT JOIN user_roles ur ON ur.tenant_id = g.id AND ur.user_id = $2\n               WHERE g.id = $1",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,17 @@
       },
       {
         "ordinal": 2,
+        "name": "school_days!",
+        "type_info": "Int4Array",
+        "origin": {
+          "Table": {
+            "table": "groups",
+            "name": "school_days"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "avatar_public_id?",
         "type_info": "Text",
         "origin": {
@@ -37,7 +48,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "group_type!: GroupType",
         "type_info": "Text",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "dalton_enabled!",
         "type_info": "Bool",
         "origin": {
@@ -59,7 +70,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "ai_processing!",
         "type_info": "Bool",
         "origin": {
@@ -70,7 +81,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "holiday_country",
         "type_info": "Text",
         "origin": {
@@ -81,7 +92,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "holiday_subdivision",
         "type_info": "Text",
         "origin": {
@@ -92,7 +103,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "holiday_group",
         "type_info": "Text",
         "origin": {
@@ -103,7 +114,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "time_zone",
         "type_info": "Text",
         "origin": {
@@ -114,31 +125,31 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "banned!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "done_course_setup!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "personalized!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "notifications!",
         "type_info": "Bool",
         "origin": "Expression"
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "offers_course_choice!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -151,6 +162,7 @@
       ]
     },
     "nullable": [
+      false,
       false,
       false,
       true,
@@ -168,5 +180,5 @@
       null
     ]
   },
-  "hash": "0bbf78f16727c2f18b6429bbaaead9e76433b382e674f1fce1280b87180a0240"
+  "hash": "fa7ede3333841b91d6f93b151232f930496f66a69614e8b6153de989321998eb"
 }

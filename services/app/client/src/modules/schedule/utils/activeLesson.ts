@@ -22,7 +22,6 @@ interface TimeBlock {
  */
 export function activeOrNextGroupKeyAt(
   groups: readonly LessonGroup[],
-  days: readonly number[],
   config: ScheduleConfig,
   now: Date,
 ): string | null {
@@ -35,8 +34,6 @@ export function activeOrNextGroupKeyAt(
     .map(({ key, lessons }): TimeBlock | null => {
       const first = lessons[0];
       if (!first) return null;
-      const dayIndex = days.indexOf(first.day);
-      if (dayIndex === -1) return null;
 
       const { firstSlot, lastSlot } = lessonsSlotRange(lessons);
       const { start, end } = slotRangeMinutes(
@@ -45,7 +42,7 @@ export function activeOrNextGroupKeyAt(
         firstSlot,
         lastSlot,
       );
-      const dayStart = dayIndex * MINUTES_PER_DAY;
+      const dayStart = (first.day - 1) * MINUTES_PER_DAY;
       return { key, start: dayStart + start, end: dayStart + end };
     })
     .filter((block): block is TimeBlock => block !== null);

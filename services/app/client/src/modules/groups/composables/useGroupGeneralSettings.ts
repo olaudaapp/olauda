@@ -12,8 +12,8 @@ import type { GroupType, HolidayRegion } from '@/modules/groups/types';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
 /**
- * The group's name, picture, type, Dalton and AI processing settings and
- * state, and deleting it.
+ * The group's name, picture, type, Dalton and AI processing settings, state
+ * and school days, and deleting it.
  */
 export function useGroupGeneralSettings() {
   const groupId = useGroupPageId();
@@ -38,12 +38,13 @@ export function useGroupGeneralSettings() {
           }),
         ),
       onSuccess: (_, patch) => {
-        // Turning Dalton off deletes its lessons on the server, and another
-        // state brings other holidays. Tasks say whether a solution can be
-        // generated for them.
+        // Turning Dalton off deletes its lessons on the server, a school day
+        // turned off hides its lessons, and another state brings other
+        // holidays. Tasks say whether a solution can be generated for them.
         const topics: GroupTopic[] = ['settings'];
         if (
           patch.daltonEnabled !== undefined ||
+          patch.schoolDays !== undefined ||
           patch.holidayRegion !== undefined
         )
           topics.push('schedule');
@@ -69,6 +70,7 @@ export function useGroupGeneralSettings() {
     groupType: settingsSave(),
     daltonEnabled: settingsSave(),
     aiProcessing: settingsSave(),
+    schoolDays: settingsSave(),
     holidayRegion: settingsSave(),
   };
   const savingGroupName = saves.name.isPending;
@@ -149,6 +151,10 @@ export function useGroupGeneralSettings() {
     );
   }
 
+  /** Rejects if the days were not saved, which is up to the caller to report. */
+  const saveSchoolDays = (schoolDays: number[]) =>
+    saves.schoolDays.mutateAsync({ schoolDays });
+
   async function deleteGroup(): Promise<boolean> {
     try {
       await unwrap(
@@ -181,6 +187,7 @@ export function useGroupGeneralSettings() {
     saveAiProcessing,
     savingHolidayRegion,
     saveHolidayRegion,
+    saveSchoolDays,
     deleteGroup,
   };
 }

@@ -31,13 +31,13 @@ import {
   slotsJoinedToNext,
 } from '@/modules/schedule/utils/layout';
 import {
-  addDays,
-  daysSinceMonday,
   isoDate,
   mondayOf,
+  weekdayOf,
   weeksBetween,
 } from '@/modules/schedule/utils/weekday';
 import {
+  dateOfDay,
   dateOfPage as dateOfPageFrom,
   pageOf,
   pageOfDate as pageOfDateFrom,
@@ -81,6 +81,7 @@ export function useSchedule(
     scheduleConfig,
     schedulesCoursesIndividually,
     formatDayName,
+    formatDayInitials,
     getDisplayName,
   } = useScheduleDisplay();
   const groupId = useGroupPageId();
@@ -151,14 +152,22 @@ export function useSchedule(
   const weekStartOf = (week: number) => weekStartFrom(firstMonday, week);
   const weekKeyOf = (week: number) => isoDate(weekStartOf(week));
   const dateOf = (day: number, week: number) =>
-    addDays(weekStartOf(week), days.indexOf(day));
+    dateOfDay(firstMonday, week, day);
 
   const todayWeek = computed(() =>
     weeksBetween(firstMonday, mondayOf(now.value)),
   );
 
-  const dateOfPage = (page: number) => dateOfPageFrom(firstMonday, page);
-  const pageOfDate = (date: Date) => pageOfDateFrom(firstMonday, date);
+  /** `schoolDays` are those the page was counted in, the group's by default. */
+  const dateOfPage = (page: number, schoolDays = days.value) =>
+    dateOfPageFrom(firstMonday, page, schoolDays);
+  const pageOfDate = (date: Date) =>
+    pageOfDateFrom(firstMonday, date, days.value);
+  const pageOfDay = (day: number, week: number) =>
+    pageOf(week, days.value.indexOf(day), days.value);
+
+  const firstDayOf = (week: number) => dateOf(days.value[0]!, week);
+  const lastDayOf = (week: number) => dateOf(days.value.at(-1)!, week);
 
   const formatDayDate = (day: number, week: number): string =>
     new Intl.DateTimeFormat(locale.value, { day: 'numeric' }).format(
@@ -174,17 +183,13 @@ export function useSchedule(
 
   // A week running into the next month names both, shortened to stay on one line.
   const formatWeekMonth = (week: number): Intl.DateTimeRangeFormatPart[] => {
-    const start = weekStartOf(week);
-    const end = addDays(start, days.length - 1);
+    const start = firstDayOf(week);
+    const end = lastDayOf(week);
     return new Intl.DateTimeFormat(locale.value, {
       month: start.getMonth() === end.getMonth() ? 'long' : 'short',
       year: 'numeric',
     }).formatRangeToParts(start, end);
   };
-
-  // Locales abbreviate weekdays to different lengths, some with a dot; two letters keep tabs even.
-  const formatDayInitials = (day: number): string =>
-    formatDayName(day, 'short').slice(0, 2);
 
   /*
    * Each week's changes are a query of their own, so a week swiped to loads
@@ -258,23 +263,17 @@ export function useSchedule(
   }
 
   /*
-   * Holidays come per calendar year, for the years the needed weeks touch.
+   * Days off come per calendar year, for the years the needed weeks touch.
    * Those of today's weeks are part of loading the timetable, so it never
    * shows lessons that a holiday takes away a moment later.
    */
-  const hasHolidayRegion = computed(() => !!findGroup(groupId)?.holidayRegion);
-  const yearsOfWeek = (week: number) => {
-    const monday = weekStartOf(week);
-    return [
-      monday.getFullYear(),
-      addDays(monday, days.length - 1).getFullYear(),
-    ];
-  };
-  const neededHolidayYears = computed(() =>
-    hasHolidayRegion.value
-      ? [...new Set(neededWeeks.value.flatMap(yearsOfWeek))]
-      : [],
-  );
+  const yearsOfWeek = (week: number) => [
+    firstDayOf(week).getFullYear(),
+    lastDayOf(week).getFullYear(),
+  ];
+  const neededHolidayYears = computed(() => [
+    ...new Set(neededWeeks.value.flatMap(yearsOfWeek)),
+  ]);
 
   const holidayResults = useQueries({
     queries: () =>
@@ -298,7 +297,7 @@ export function useSchedule(
   const holidaysOfWeek = useWeekCache(
     (week): ReadonlyMap<number, Holiday> =>
       new Map(
-        days.flatMap((day) => {
+        days.value.flatMap((day) => {
           const holiday = holidayOn(
             knownHolidays.value,
             isoDate(dateOf(day, week)),
@@ -370,11 +369,14 @@ export function useSchedule(
 
   const scheduleOfWeek = useWeekCache((week) => {
     const holidays = holidaysOfWeek(week);
-    // A holiday leaves its day as if the timetable had no lessons on it.
+    // A holiday leaves its day as if the timetable had no lessons on it, and
+    // a change can have moved a lesson to a day that has no school anymore.
     const effectiveLessons = withSubstitutions(
       expandedLessons.value,
       substitutionsOf(week),
-    ).filter((lesson) => !holidays.has(lesson.day));
+    ).filter(
+      (lesson) => days.value.includes(lesson.day) && !holidays.has(lesson.day),
+    );
     const groupedLessons = groupOverlappingLessons(effectiveLessons);
     /** The last slot of each day that shows a lesson at all. */
     const lastShownSlotByDay = lastSlotByDayOf(effectiveLessons);
@@ -386,7 +388,7 @@ export function useSchedule(
     );
 
     const freeRunsByDay = new Map(
-      days.map((day) => {
+      days.value.map((day) => {
         const lastAttendedSlot = lastAttendedSlotByDay.get(day);
         const runs =
           isPersonalized.value && lastAttendedSlot !== undefined
@@ -415,7 +417,7 @@ export function useSchedule(
      * the free time starts.
      */
     const breaksInFreeTimeByDay = new Map(
-      days.map((day) => [
+      days.value.map((day) => [
         day,
         new Set(
           freeRunsOfDay(day).flatMap(({ firstSlot, lastSlot }) =>
@@ -429,7 +431,7 @@ export function useSchedule(
     );
 
     const dayEndMinutesByDay = new Map<number, number | null>(
-      days.map((day) => {
+      days.value.map((day) => {
         const lastSlot = lastAttendedSlotByDay.get(day);
         return [
           day,
@@ -441,7 +443,7 @@ export function useSchedule(
     );
 
     const deadlinesByDay = new Map<number, readonly ScheduleDeadline[]>(
-      days.map((day) => [
+      days.value.map((day) => [
         day,
         holidays.has(day)
           ? []
@@ -452,7 +454,7 @@ export function useSchedule(
       ]),
     );
     const deadlineMinutesByDay = new Map<number, readonly number[]>(
-      days.map((day) => [
+      days.value.map((day) => [
         day,
         (deadlinesByDay.get(day) ?? []).map(({ minutes }) => minutes),
       ]),
@@ -492,10 +494,10 @@ export function useSchedule(
       /** Filtered, the slots without a lesson before the day's last one. */
       freeRunsOfDay,
       /** The whole week side by side, sharing its rows. */
-      weekLayout: buildLayout(days),
+      weekLayout: buildLayout(days.value),
       /** Each day on its own, as a phone shows it. */
       dayLayouts: new Map(
-        days.map((day) => [
+        days.value.map((day) => [
           day,
           buildLayout(
             [day],
@@ -531,14 +533,15 @@ export function useSchedule(
 
   /** Today's page, unless today is no school day. */
   const todayPage = computed(() => {
-    const dayIndex = daysSinceMonday(now.value);
-    return dayIndex < days.length ? pageOf(todayWeek.value, dayIndex) : null;
+    const today = weekdayOf(now.value);
+    return days.value.includes(today)
+      ? pageOfDay(today, todayWeek.value)
+      : null;
   });
 
   const isSchoolDayOver = computed(() => {
-    const dayIndex = daysSinceMonday(now.value);
-    const day = days[dayIndex];
-    if (day === undefined) return false;
+    const day = weekdayOf(now.value);
+    if (!days.value.includes(day)) return false;
     const todaySchedule = scheduleOfWeek(todayWeek.value);
     const lessonsToday = todaySchedule.effectiveLessons.filter(
       (l) => l.day === day,
@@ -557,20 +560,17 @@ export function useSchedule(
   });
 
   /** The next school day once today's lessons are over or the week is. */
-  const defaultPage = computed(() => {
-    const dayIndex = daysSinceMonday(now.value);
-    if (dayIndex >= days.length) return pageOf(todayWeek.value + 1, 0);
-    return pageOf(todayWeek.value, dayIndex + (isSchoolDayOver.value ? 1 : 0));
-  });
+  const defaultPage = computed(
+    () => pageOfDate(now.value) + (isSchoolDayOver.value ? 1 : 0),
+  );
 
   /** The week a glance at the schedule is about, the next one at its end. */
-  const schoolWeek = computed(() => weekOfPage(defaultPage.value));
+  const schoolWeek = computed(() => weekOfPage(defaultPage.value, days.value));
   const schoolWeekSchedule = computed(() => scheduleOfWeek(schoolWeek.value));
 
   const activeOrNextGroupKey = computed(() =>
     activeOrNextGroupKeyAt(
       scheduleOfWeek(todayWeek.value).groupedLessons,
-      days,
       scheduleConfig.value,
       now.value,
     ),
@@ -594,10 +594,14 @@ export function useSchedule(
     minutesToday,
     todayWeek,
     todayPage,
+    schoolWeek,
     activeOrNextGroupKey,
     defaultPage,
+    dateOf,
     dateOfPage,
     pageOfDate,
+    pageOfDay,
+    weekStartOf,
     weekKeyOf,
     getDisplayName,
     formatDayName,

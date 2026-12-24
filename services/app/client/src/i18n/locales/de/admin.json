@@ -421,7 +421,10 @@
       "changes": "Änderungen",
       "permissions": "Berechtigungen",
       "codeSent": "Code gesendet",
-      "reportId": "Meldung"
+      "reportId": "Meldung",
+      "schoolDays": "Schultage",
+      "startDate": "Erster Tag",
+      "endDate": "Letzter Tag"
     },
     "activity": {
       "page": {
@@ -500,6 +503,15 @@
         "sub": {
           "create": "Stundenplanänderung angelegt",
           "update": "Stundenplanänderung bearbeitet"
+        },
+        "day_off": {
+          "create": "Freien Tag angelegt",
+          "update": "Freien Tag bearbeitet",
+          "delete": "Freien Tag gelöscht"
+        },
+        "holiday": {
+          "turn_on": "Feiertag oder Ferien eingeschaltet",
+          "turn_off": "Feiertag oder Ferien ausgeschaltet"
         }
       }
     },

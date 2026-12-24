@@ -242,7 +242,7 @@
       },
       "manage_schedule_changes": {
         "label": "Planänderungen",
-        "description": "Planänderungen hinzufügen und löschen"
+        "description": "Planänderungen und freie Tage hinzufügen und löschen"
       },
       "manage_announcements": {
         "label": "Ankündigungen",
@@ -333,6 +333,7 @@
     "save_dalton": "Die Dalton-Einstellung konnte nicht geändert werden.",
     "save_ai_processing": "Die Einstellung zur KI-Verarbeitung konnte nicht geändert werden.",
     "save_holiday_region": "Der Ort konnte nicht geändert werden.",
+    "save_school_days": "Die Schultage konnten nicht geändert werden.",
     "load_holiday_regions": "Die Orte konnten nicht geladen werden.",
     "save_picture": "Das Gruppenbild konnte nicht gespeichert werden.",
     "delete_picture": "Das Gruppenbild konnte nicht entfernt werden.",

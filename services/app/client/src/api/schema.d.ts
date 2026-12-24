@@ -352,8 +352,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * The group's profile (name, picture) and configuration (type, Dalton, AI
-         *     processing, region) need separate permissions.
+         * The group's profile (name, picture), configuration (type, Dalton, AI
+         *     processing, region) and school days need separate permissions.
          */
         patch: operations["update_group_settings"];
         trace?: never;
@@ -518,9 +518,71 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** The public and school holidays where the group's school is. */
+        /**
+         * The group's days off: the public and school holidays where its school is,
+         *     without those it turned off, and the ones it added.
+         */
         get: operations["get_group_holidays"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/admin/schedule/days-off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * What the group's days off are made of. Readable by every member, like
+         *     `/schedule/holidays`.
+         */
+        get: operations["get_days_off"];
+        put?: never;
+        post: operations["add_day_off"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/admin/schedule/days-off/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_day_off"];
+        post?: never;
+        delete: operations["delete_day_off"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/groups/{group_id}/admin/schedule/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Turns a holiday of the group's region on or off. */
+        put: operations["set_holiday"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3046,6 +3108,22 @@ export interface components {
             app: components["schemas"]["DatabaseStatsDto"];
             auth: components["schemas"]["DatabaseStatsDto"];
         };
+        /** @description A day or run of days off the group added, both dates included. */
+        DayOffDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+        };
+        /** @description What a group's days off are made of, from today to the end of next year. */
+        DaysOffDto: {
+            added: components["schemas"]["DayOffDto"][];
+            /** @description Every holiday of the group's region, those it turned off included. */
+            holidays: components["schemas"]["RegionHolidayDto"][];
+        };
         /**
          * @description The holiday region inferred from the caller's location; `None` when
          *     GeoIP is unavailable or the country is not in OpenHolidays.
@@ -3390,6 +3468,11 @@ export interface components {
             ownerId: string;
             role: components["schemas"]["Role"];
             scheduleConfig: components["schemas"]["ScheduleConfigDto"];
+            /**
+             * @description The weekdays the group has school on, from 1 for Monday to 7 for
+             *     Sunday, in order.
+             */
+            schoolDays: components["schemas"]["SchoolDays"];
             avatarUrl?: string | null;
             /** @description Resolved against the defaults, so clients never need to know them. */
             permissions: components["schemas"]["GroupPermissions"];
@@ -3447,16 +3530,22 @@ export interface components {
             name: components["schemas"]["LocalizedNameDto"];
         };
         /**
-         * @description A day or run of days without school in the group's region, both dates
-         *     included. It may begin in the year before the one asked for or end after it.
+         * @description A day or run of days the group has no school on, both dates included. It
+         *     may begin in the year before the one asked for or end after it.
          */
         HolidayDto: {
+            /**
+             * @description A day off the group added is `school`: apps from before groups could
+             *     add any know no other kind.
+             */
             kind: components["schemas"]["HolidayKind"];
             /** Format: date */
             startDate: string;
             /** Format: date */
             endDate: string;
             name: components["schemas"]["LocalizedNameDto"];
+            /** @description The group added the day off itself, rather than its region having it. */
+            addedByGroup: boolean;
         };
         /**
          * @description Schools sharing holidays: a region's across subdivisions, such as a Dutch
@@ -3736,7 +3825,7 @@ export interface components {
             id: string;
             /**
              * Format: int32
-             * @description 1 for Monday to 5 for Friday.
+             * @description 1 for Monday to 7 for Sunday.
              */
             day: number;
             /** Format: int32 */
@@ -4033,12 +4122,24 @@ export interface components {
             /** @description Base64-encoded AES-256 key generated by this installation. */
             key: string;
         };
+        /** @description A holiday of the group's region, named by its kind and days. */
+        RegionHolidayDto: {
+            kind: components["schemas"]["HolidayKind"];
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            name: components["schemas"]["LocalizedNameDto"];
+            /** @description Whether the group has it off. While turned off, its lessons take place. */
+            applies: boolean;
+        };
         RenamePasskeyDto: {
             name: string;
         };
         ReplaceScheduleDto: {
             lessons: components["schemas"]["ScheduleLessonDto"][];
             scheduleConfig: components["schemas"]["ScheduleConfigDto"];
+            schoolDays?: components["schemas"]["SchoolDays"] | null;
         };
         /**
          * @description What a superadmin does about a report. Deleting the content and banning
@@ -4175,6 +4276,16 @@ export interface components {
             jsonrpc: string;
             id?: components["schemas"]["RpcId"] | null;
         };
+        SaveDayOffDto: {
+            name: string;
+            /** Format: date */
+            startDate: string;
+            /**
+             * Format: date
+             * @description The same as `startDate` for a single day.
+             */
+            endDate: string;
+        };
         /** @description The body for both posting and rescheduling an announcement. */
         SaveSystemAnnouncementDto: {
             content: string;
@@ -4262,6 +4373,11 @@ export interface components {
             room?: string | null;
             cancelled?: boolean | null;
         };
+        /**
+         * @description The weekdays a group has school on, each once and from Monday on. There is
+         *     always at least one.
+         */
+        SchoolDays: number[];
         /** @description Authenticator app (TOTP) and passkeys, each on its own or both. */
         SecondFactorBreakdown: {
             /** Format: int64 */
@@ -4350,6 +4466,15 @@ export interface components {
              * @description The session the request was made in.
              */
             currentFamilyId: string;
+        };
+        /** @description Turns a holiday of the group's region on or off. */
+        SetHolidayDto: {
+            kind: components["schemas"]["HolidayKind"];
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            applies: boolean;
         };
         SignInMethods: {
             password: boolean;
@@ -4652,6 +4777,7 @@ export interface components {
             groupType?: components["schemas"]["GroupType"] | null;
             daltonEnabled?: boolean | null;
             aiProcessing?: boolean | null;
+            schoolDays?: components["schemas"]["SchoolDays"] | null;
             holidayRegion?: components["schemas"]["HolidayRegionDto"] | null;
         };
         UpdateItemDto: {
@@ -4905,6 +5031,8 @@ export type DataArchive = components['schemas']['DataArchive'];
 export type DatabaseBackupDto = components['schemas']['DatabaseBackupDto'];
 export type DatabaseStatsDto = components['schemas']['DatabaseStatsDto'];
 export type DatabasesDto = components['schemas']['DatabasesDto'];
+export type DayOffDto = components['schemas']['DayOffDto'];
+export type DaysOffDto = components['schemas']['DaysOffDto'];
 export type DetectedHolidayRegionDto = components['schemas']['DetectedHolidayRegionDto'];
 export type DetectedScheduleConfigDto = components['schemas']['DetectedScheduleConfigDto'];
 export type DeviceKind = components['schemas']['DeviceKind'];
@@ -4994,6 +5122,7 @@ export type PreferencesDto = components['schemas']['PreferencesDto'];
 export type ProtectedResourceDto = components['schemas']['ProtectedResourceDto'];
 export type PushPlatform = components['schemas']['PushPlatform'];
 export type PushRegistration = components['schemas']['PushRegistration'];
+export type RegionHolidayDto = components['schemas']['RegionHolidayDto'];
 export type RenamePasskeyDto = components['schemas']['RenamePasskeyDto'];
 export type ReplaceScheduleDto = components['schemas']['ReplaceScheduleDto'];
 export type ReportAction = components['schemas']['ReportAction'];
@@ -5012,12 +5141,14 @@ export type RpcId = components['schemas']['RpcId'];
 export type RpcOutcome = components['schemas']['RpcOutcome'];
 export type RpcRequest = components['schemas']['RpcRequest'];
 export type RpcResponse = components['schemas']['RpcResponse'];
+export type SaveDayOffDto = components['schemas']['SaveDayOffDto'];
 export type SaveSystemAnnouncementDto = components['schemas']['SaveSystemAnnouncementDto'];
 export type ScheduleConfigDto = components['schemas']['ScheduleConfigDto'];
 export type ScheduleDto = components['schemas']['ScheduleDto'];
 export type ScheduleLessonDto = components['schemas']['ScheduleLessonDto'];
 export type SchedulePreferencesDto = components['schemas']['SchedulePreferencesDto'];
 export type ScheduleSubDto = components['schemas']['ScheduleSubDto'];
+export type SchoolDays = components['schemas']['SchoolDays'];
 export type SecondFactorBreakdown = components['schemas']['SecondFactorBreakdown'];
 export type SecurityAnomaliesDto = components['schemas']['SecurityAnomaliesDto'];
 export type ServerCapabilities = components['schemas']['ServerCapabilities'];
@@ -5025,6 +5156,7 @@ export type ServerInfo = components['schemas']['ServerInfo'];
 export type ServerMetricsDto = components['schemas']['ServerMetricsDto'];
 export type SessionInfo = components['schemas']['SessionInfo'];
 export type SessionListDto = components['schemas']['SessionListDto'];
+export type SetHolidayDto = components['schemas']['SetHolidayDto'];
 export type SignInMethods = components['schemas']['SignInMethods'];
 export type SlowQueryDto = components['schemas']['SlowQueryDto'];
 export type SolutionLength = components['schemas']['SolutionLength'];
@@ -6217,6 +6349,169 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HolidayDto"][];
                 };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_days_off: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaysOffDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    add_day_off: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDayOffDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayOffDto"];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    update_day_off: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDayOffDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_day_off: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    set_holiday: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetHolidayDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The request failed */
             default: {

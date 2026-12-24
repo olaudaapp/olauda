@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM schedules\n               WHERE tenant_id = $1 AND NOT (id = ANY($2)) AND day = ANY($3)\n               RETURNING lesson_push_courses(tenant_id, subject_id, course_id) AS \"courses?\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "courses?",
+        "type_info": "UuidArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "fd8c05c84d1821c94df86287cfbc6f894051a2f90f8b9d5dca840662943dc0f3"
+}

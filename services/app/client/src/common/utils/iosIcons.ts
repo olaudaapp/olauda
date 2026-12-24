@@ -1,4 +1,7 @@
-import { createLucideIcon } from 'lucide-original';
+import {
+  CalendarOff as LucideCalendarOff,
+  createLucideIcon,
+} from 'lucide-original';
 import paths from '@/assets/sfSymbols.json';
 
 // Unmapped icons, including new imports, keep their Lucide implementation.
@@ -49,6 +52,10 @@ export const BookUser = withTabVariant(
 export const Building2 = symbol('building.2');
 // The tab keeps the calendar grid without the circle around the system fill.
 export const CalendarDays = withTabVariant('calendar', 'calendar.tab.fill');
+// Lucide's drawing on the page, the system's own in its buttons and menus.
+export const CalendarOff = Object.assign(LucideCalendarOff, {
+  sfSymbol: 'calendar.badge.minus',
+});
 export const CalendarPlus = symbol('calendar.badge.plus');
 export const CalendarRange = symbol('calendar');
 export const CalendarSync = symbol('calendar.badge.clock');

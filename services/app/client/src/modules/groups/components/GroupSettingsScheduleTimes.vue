@@ -21,6 +21,8 @@ const props = withDefaults(
     /** The times being edited, shown while `editable`; otherwise the saved ones. */
     times: ReturnType<typeof useScheduleConfigForm>;
     editable?: boolean;
+    /** The weekdays breaks can be set for; the group's school days by default. */
+    schoolDays?: readonly number[];
     /** The fewest periods a day can have, so none with a lesson drops out. */
     minSlots?: number;
   }>(),
@@ -28,7 +30,8 @@ const props = withDefaults(
 );
 
 const { t, locale } = useI18n();
-const { days, scheduleConfig, formatDayName } = useScheduleDisplay();
+const { days: groupDays, scheduleConfig, formatDayName } = useScheduleDisplay();
+const days = computed(() => props.schoolDays ?? groupDays.value);
 
 const {
   form,
@@ -138,8 +141,10 @@ function breaksHint(config: ScheduleConfig, day: number | null) {
       ? t('schedule.config.day_has_own_breaks', { day: formatDayName(day) })
       : t('schedule.config.day_follows_standard', { day: formatDayName(day) });
   }
-  const everyonesDays = days.filter((ownDay) => !config.dayBreaks[ownDay]);
-  if (everyonesDays.length === days.length)
+  const everyonesDays = days.value.filter(
+    (ownDay) => !config.dayBreaks[ownDay],
+  );
+  if (everyonesDays.length === days.value.length)
     return t('schedule.config.every_day');
   if (everyonesDays.length === 0) return t('schedule.config.no_day');
   return t('schedule.config.only_days', {
@@ -150,7 +155,7 @@ function breaksHint(config: ScheduleConfig, day: number | null) {
 }
 
 const editTabs = computed(() =>
-  dayTabsOf(days, daysWithOwnBreaks.value, 'short'),
+  dayTabsOf(days.value, daysWithOwnBreaks.value, 'short'),
 );
 const planTitle = computed(() =>
   t(props.editable ? 'schedule.config.breaks' : 'schedule.config.day_plan'),
@@ -161,7 +166,7 @@ const shownTimes = computed(() =>
 const editHint = computed(() => breaksHint(draftConfig.value, shownDay.value));
 
 const savedDaysWithOwnBreaks = computed(() =>
-  days.filter((day) => scheduleConfig.value.dayBreaks[day]),
+  days.value.filter((day) => scheduleConfig.value.dayBreaks[day]),
 );
 const savedShownDayChoice = ref<number | null>(null);
 /** The day picked to look at, unless its own breaks have since gone. */

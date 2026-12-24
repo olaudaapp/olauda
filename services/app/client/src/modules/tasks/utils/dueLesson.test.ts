@@ -539,6 +539,7 @@ describe('the lesson calendar of a new task', () => {
       fr: 'Vacances',
       tr: 'Tatil',
     },
+    addedByGroup: false,
   });
 
   it('finds the period of the subject’s first lesson that day to take place', () => {

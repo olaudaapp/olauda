@@ -1,5 +1,8 @@
-use super::dto::{
-    DetectedHolidayRegionDto, HolidayAreasDto, HolidayCountryDto, HolidayDto, HolidayRegionDto,
+use super::{
+    days_off::{HolidayKey, first_day_of, last_day_of},
+    dto::{
+        DetectedHolidayRegionDto, HolidayAreasDto, HolidayCountryDto, HolidayDto, HolidayRegionDto,
+    },
 };
 use crate::{
     common::{
@@ -14,7 +17,7 @@ use std::net::IpAddr;
 use uuid::Uuid;
 
 pub struct HolidayService {
-    db: PgPool,
+    pub(super) db: PgPool,
     open_holidays: OpenHolidays,
     geoip: GeoIpClient,
 }
@@ -124,9 +127,33 @@ impl HolidayService {
         }
     }
 
-    /// The holidays of the group's region touching the year; none while the
-    /// group has not said where it is.
+    /// The group's days off touching the year. The ones it added come first,
+    /// so its own name for a day goes ahead of a holiday's.
     pub async fn group_holidays(&self, tenant_id: Uuid, year: i32) -> AppResult<Vec<HolidayDto>> {
+        let (added, ignored, holidays) = tokio::try_join!(
+            self.added_days_off(tenant_id, first_day_of(year)?, last_day_of(year)?),
+            self.ignored_holidays(tenant_id),
+            self.region_holidays(tenant_id, year),
+        )?;
+
+        Ok(added
+            .into_iter()
+            .map(HolidayDto::from)
+            .chain(
+                holidays
+                    .into_iter()
+                    .filter(|holiday| !ignored.contains(&HolidayKey::from(holiday))),
+            )
+            .collect())
+    }
+
+    /// The holidays of the group's region touching the year, those it turned
+    /// off included; none while the group has not said where it is.
+    pub(super) async fn region_holidays(
+        &self,
+        tenant_id: Uuid,
+        year: i32,
+    ) -> AppResult<Vec<HolidayDto>> {
         let stored = sqlx::query!(
             r#"SELECT holiday_country, holiday_subdivision, holiday_group
                FROM groups WHERE id = $1"#,
@@ -157,6 +184,7 @@ impl HolidayService {
                 start_date: holiday.start_date,
                 end_date: holiday.end_date,
                 name: (&holiday.name).into(),
+                added_by_group: false,
             })
             .collect())
     }

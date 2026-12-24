@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SCHEDULE_CONFIG } from '@/modules/schedule/utils/slotTimes';
-import { taglineSchedule } from './taglines';
+import { isSchoolMorning, taglineSchedule } from './taglines';
 
 const monday = new Date(2024, 0, 1, 6);
 const first = { day: 1, slot: 1 };
@@ -58,7 +58,7 @@ describe('schedule taglines', () => {
     [1, 4, null],
     [1, 5, 8],
     [1, 8, null],
-    [6, 6, null],
+    [6, 6, 8],
   ] as const)(
     'checks the morning window on day %i at %i',
     (day, hour, expected) => {
@@ -71,4 +71,11 @@ describe('schedule taglines', () => {
       ).toBe(expected);
     },
   );
+
+  it('greets the morning of a school day only', () => {
+    const saturday = new Date(2024, 0, 6, 6);
+    expect(isSchoolMorning(monday, [1, 2, 3, 4, 5])).toBe(true);
+    expect(isSchoolMorning(saturday, [1, 2, 3, 4, 5])).toBe(false);
+    expect(isSchoolMorning(saturday, [1, 2, 6])).toBe(true);
+  });
 });

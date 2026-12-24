@@ -10,7 +10,6 @@ const config: ScheduleConfig = {
   breaks: {},
   dayBreaks: {},
 };
-const days = [1, 2, 3, 4, 5];
 
 function group(key: string, day: number, slot: number): LessonGroup {
   return {
@@ -30,26 +29,20 @@ describe('activeOrNextGroupKeyAt', () => {
   const groups = [group('first', 1, 1), group('late', 1, 8)];
 
   it('picks the lesson running now', () => {
-    expect(activeOrNextGroupKeyAt(groups, days, config, at(1, '08:10'))).toBe(
+    expect(activeOrNextGroupKeyAt(groups, config, at(1, '08:10'))).toBe(
       'first',
     );
   });
 
   it('picks the next lesson right after one ended', () => {
-    expect(activeOrNextGroupKeyAt(groups, days, config, at(1, '08:50'))).toBe(
-      'late',
-    );
+    expect(activeOrNextGroupKeyAt(groups, config, at(1, '08:50'))).toBe('late');
   });
 
   it('picks nothing while the next lesson is still far off', () => {
-    expect(
-      activeOrNextGroupKeyAt(groups, days, config, at(1, '10:00')),
-    ).toBeNull();
+    expect(activeOrNextGroupKeyAt(groups, config, at(1, '10:00'))).toBeNull();
   });
 
   it('picks nothing once the week has no lesson left', () => {
-    expect(
-      activeOrNextGroupKeyAt(groups, days, config, at(5, '18:00')),
-    ).toBeNull();
+    expect(activeOrNextGroupKeyAt(groups, config, at(5, '18:00'))).toBeNull();
   });
 });

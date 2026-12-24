@@ -23,7 +23,7 @@ pub struct ScheduleSubsQuery {
 #[serde(rename_all = "camelCase")]
 pub struct LessonDto {
     pub id: Uuid,
-    /// 1 for Monday to 5 for Friday.
+    /// 1 for Monday to 7 for Sunday.
     pub day: i32,
     pub slot: i32,
     /// How many slots the lesson spans.

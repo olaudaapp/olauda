@@ -12,7 +12,7 @@ import { useHolidayLabel } from '@/modules/schedule/composables/useHolidayLabel'
 import { lessonsSlotRange } from '@/modules/schedule/utils/lesson';
 import { lessonRowsOf } from '@/modules/schedule/utils/layout';
 import { findUpcomingLesson } from '@/modules/schedule/utils/upcomingLesson';
-import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
+import { dayOfPage } from '@/modules/schedule/utils/schedulePages';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
 import type { Lesson } from '@/modules/schedule/types';
@@ -41,10 +41,11 @@ const {
   scheduleConfig,
   scheduleOfWeek,
   todayWeek,
+  schoolWeek,
   days,
   now,
   defaultPage,
-  dateOfPage,
+  weekStartOf,
   holidayOf,
   formatDayName,
   getDisplayName,
@@ -52,13 +53,10 @@ const {
 
 const { holidayLabel } = useHolidayLabel(now, days);
 
-const schoolWeek = computed(() => weekOfPage(defaultPage.value));
-
 /** The holiday on the day the schedule opens on, as the schedule shows it. */
 const shownHoliday = computed(() => {
-  const day = days[defaultPage.value - pageOf(schoolWeek.value, 0)];
-  const holiday =
-    day === undefined ? undefined : holidayOf(day, schoolWeek.value);
+  const day = dayOfPage(defaultPage.value, days.value);
+  const holiday = holidayOf(day, schoolWeek.value);
   return holiday ? holidayLabel(holiday) : null;
 });
 
@@ -70,7 +68,7 @@ const upcoming = computed(() =>
   findUpcomingLesson(
     [todayWeek.value, todayWeek.value + 1].map((week) => ({
       week,
-      monday: dateOfPage(pageOf(week, 0)),
+      monday: weekStartOf(week),
       lessons: scheduleOfWeek(week).effectiveLessons,
     })),
     scheduleConfig.value,

@@ -10,6 +10,7 @@ import type { OpenTaskCounts } from '@/modules/tasks/composables/useOpenTaskCoun
 const props = defineProps<{
   /** The months rendered, in order; the page scrolls through them. */
   months: readonly number[];
+  /** The group's weekdays with school, one column each. */
   days: readonly number[];
   today: string;
   selectedDate?: string;
@@ -74,7 +75,7 @@ const isScrolled = computed(() => scrollY.value > 0);
       <div
         data-month-weekdays
         aria-hidden="true"
-        class="top-(--header-height) z-(--z-docked) grid h-(--month-weekdays-height) grid-cols-5 bg-canvas px-4 pb-1"
+        class="top-(--header-height) z-(--z-docked) grid h-(--month-weekdays-height) auto-cols-fr grid-flow-col bg-canvas px-4 pb-1"
         :class="
           stage
             ? 'absolute inset-x-0'
@@ -114,6 +115,7 @@ const isScrolled = computed(() => scrollY.value > 0);
           v-for="month in months"
           :key="month"
           :month="month"
+          :days="days"
           :today="today"
           :selected-date="selectedDate"
           :holidays="holidays"

@@ -24,7 +24,7 @@
       "title": "Reading Timetable",
       "description": "Setting up subjects, times, and lessons from the image."
     },
-    "times": "Set when school starts, how long a lesson lasts, and when there are breaks. You can change this later.",
+    "times": "Set which days have school, when it starts, how long a lesson lasts, and when there are breaks. You can change this later.",
     "lessons": {
       "title": "Add Lessons",
       "description": "Select an empty field to add a lesson. Select a time to change it."
@@ -136,6 +136,37 @@
       }
     }
   },
+  "school_days": {
+    "title": "School Days",
+    "description": "The schedule shows these days. Lessons on a day you turn off are kept and show up again when you turn it back on."
+  },
+  "days_off": {
+    "title": "Days Off",
+    "new": "New Day Off",
+    "edit": "Edit Day Off",
+    "no_school": "No school",
+    "added": {
+      "title": "Added Days",
+      "empty": "Days without school that aren’t holidays show up here, for example a study day."
+    },
+    "holidays": {
+      "title": "Holidays",
+      "description": "On holidays you turn off, the schedule shows the usual lessons.",
+      "empty": "The public and school holidays of your region show up here after the group’s region is set."
+    },
+    "fields": {
+      "name": {
+        "label": "Name",
+        "placeholder": "Study day"
+      },
+      "first_day": "First Day",
+      "last_day": "Last Day"
+    },
+    "confirm_delete": {
+      "title": "Delete Day Off?",
+      "description": "The schedule shows the lessons on these days again."
+    }
+  },
   "calendar_feed": {
     "title": "Calendar Subscription",
     "description": "Add your lessons to your calendar app, with schedule changes and holidays. The calendar updates by itself.",
@@ -204,6 +235,8 @@
     "show_months": "Show Months",
     "add_change": "Add Schedule Change",
     "edit_change": "Edit Schedule Change",
+    "edit_days_off": "Edit Days Off",
+    "set_region": "Set Region",
     "add_task": "Add Task",
     "add_note": "Add Note",
     "back_to_schedule": "Back to Schedule",
@@ -238,9 +271,13 @@
     "load": "Couldn’t load the schedule.",
     "load_changes": "Couldn’t load the schedule changes.",
     "load_holidays": "Couldn’t load the holidays.",
+    "load_days_off": "Couldn’t load the days off.",
     "save": "Couldn’t save the schedule. No changes were applied.",
     "save_change": "Couldn’t save the change.",
     "delete_change": "Couldn’t delete the change.",
+    "save_day_off": "Couldn’t save the day off.",
+    "delete_day_off": "Couldn’t delete the day off.",
+    "change_holiday": "Couldn’t change the holiday.",
     "import_image": "Couldn’t read the schedule from the image.",
     "import_unsupported": "Select an image of the schedule.",
     "import_unavailable": "Importing a schedule from an image isn’t available right now.",

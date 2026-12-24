@@ -421,7 +421,10 @@
       "changes": "Modifications",
       "permissions": "Autorisations",
       "codeSent": "Code envoyé",
-      "reportId": "Signalement"
+      "reportId": "Signalement",
+      "schoolDays": "Jours de cours",
+      "startDate": "Premier jour",
+      "endDate": "Dernier jour"
     },
     "activity": {
       "page": {
@@ -500,6 +503,15 @@
         "sub": {
           "create": "A ajouté un changement d’horaire",
           "update": "A modifié un changement d’horaire"
+        },
+        "day_off": {
+          "create": "A ajouté un jour de congé",
+          "update": "A modifié un jour de congé",
+          "delete": "A supprimé un jour de congé"
+        },
+        "holiday": {
+          "turn_on": "A activé un jour férié ou des vacances",
+          "turn_off": "A désactivé un jour férié ou des vacances"
         }
       }
     },

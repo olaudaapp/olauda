@@ -421,7 +421,10 @@
       "changes": "Değişiklikler",
       "permissions": "İzinler",
       "codeSent": "Kod gönderildi",
-      "reportId": "İçerik bildirimi"
+      "reportId": "İçerik bildirimi",
+      "schoolDays": "Okul günleri",
+      "startDate": "İlk gün",
+      "endDate": "Son gün"
     },
     "activity": {
       "page": {
@@ -500,6 +503,15 @@
         "sub": {
           "create": "Program değişikliği eklendi",
           "update": "Program değişikliği düzenlendi"
+        },
+        "day_off": {
+          "create": "Tatil günü eklendi",
+          "update": "Tatil günü düzenlendi",
+          "delete": "Tatil günü silindi"
+        },
+        "holiday": {
+          "turn_on": "Tatil açıldı",
+          "turn_off": "Tatil kapatıldı"
         }
       }
     },

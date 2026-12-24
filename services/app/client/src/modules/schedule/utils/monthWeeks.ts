@@ -1,4 +1,4 @@
-import { SCHOOL_DAYS, addDays, isoDate, mondayOf } from './weekday';
+import { addDays, isoDate, mondayOf } from './weekday';
 
 /*
  * The month view counts months from year 0, so months add, compare and key a
@@ -21,7 +21,7 @@ export interface MonthDay {
   inMonth: boolean;
 }
 
-/** One row of the month view, Monday to Friday. */
+/** One row of the month view, a week's school days. */
 export interface MonthWeek {
   /** The week's Monday as YYYY-MM-DD, which names the row within its month. */
   monday: string;
@@ -39,7 +39,10 @@ export interface MonthRow {
  * before or after keeps all its days, those outside the month marked, so it
  * lines up with the same week in the other month.
  */
-export function schoolWeeksOf(month: number): MonthWeek[] {
+export function schoolWeeksOf(
+  month: number,
+  schoolDays: readonly number[],
+): MonthWeek[] {
   const nextMonth = firstDayOfMonth(month + 1);
   const weeks: MonthWeek[] = [];
   for (
@@ -47,8 +50,8 @@ export function schoolWeeksOf(month: number): MonthWeek[] {
     monday < nextMonth;
     monday = addDays(monday, 7)
   ) {
-    const days = SCHOOL_DAYS.map((_, dayIndex) => {
-      const date = addDays(monday, dayIndex);
+    const days = schoolDays.map((day) => {
+      const date = addDays(monday, day - 1);
       return {
         date,
         iso: isoDate(date),

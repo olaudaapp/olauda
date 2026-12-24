@@ -55,17 +55,22 @@ export function useGroupScheduleAdmin() {
   );
 
   const save = useMutation({
-    mutationFn: (body: { lessons: Lesson[]; config: ScheduleConfig }) =>
+    mutationFn: (body: {
+      lessons: Lesson[];
+      config: ScheduleConfig;
+      schoolDays?: readonly number[];
+    }) =>
       unwrap(
         api.PUT('/groups/{group_id}/admin/schedule', {
           params: { path: { group_id: groupId } },
           body: {
             lessons: body.lessons.map(scheduleLessonPayload),
             scheduleConfig: scheduleConfigPayload(body.config),
+            ...(body.schoolDays ? { schoolDays: [...body.schoolDays] } : {}),
           },
         }),
       ),
-    // The session's group list carries the layout of the school day.
+    // The session's group list carries the school days and their layout.
     onSuccess: () =>
       Promise.all([
         checkAuthStatus(),
@@ -75,12 +80,14 @@ export function useGroupScheduleAdmin() {
       ]),
   });
 
+  /** Saves the whole schedule; the group keeps its school days without any given. */
   async function saveScheduleBatch(
     updatedLessons: Lesson[],
     config: ScheduleConfig,
+    schoolDays?: readonly number[],
   ): Promise<boolean> {
     try {
-      await save.mutateAsync({ lessons: updatedLessons, config });
+      await save.mutateAsync({ lessons: updatedLessons, config, schoolDays });
       return true;
     } catch (error) {
       toast.error(apiErrorMessage(error, t('schedule.errors.save')));

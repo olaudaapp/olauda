@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE groups\n               SET schedule_config = $1, school_days = COALESCE($3, school_days)\n               WHERE id = $2\n               RETURNING new.school_days AS \"school_days!\",\n                         (old.schedule_config, old.school_days)\n                         IS DISTINCT FROM (new.schedule_config, new.school_days) AS \"changed!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "school_days!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "changed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Jsonb",
+        "Uuid",
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "e2cad769e0ccc0ad0d0def22cf8c53910b1d22d90dffd1f927fd30a909a0c9a6"
+}

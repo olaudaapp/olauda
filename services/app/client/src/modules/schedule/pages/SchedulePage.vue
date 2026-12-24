@@ -8,7 +8,7 @@ import {
   useTemplateRef,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CalendarRange, CalendarSync } from '@lucide/vue';
+import { CalendarOff, CalendarRange, CalendarSync } from '@lucide/vue';
 import {
   onBeforeRouteLeave,
   useRoute,
@@ -21,8 +21,10 @@ import { useInputMode } from '@/common/composables/useInputMode';
 import { useDismissibleNotice } from '@/modules/account/composables/useDismissibleNotice';
 import { useScheduleDayAgenda } from '@/modules/schedule/composables/useScheduleDayAgenda';
 import { useSchedule } from '@/modules/schedule/composables/useSchedule';
+import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { useScheduleLessonMenu } from '@/modules/schedule/composables/useScheduleLessonMenu';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
+import { groupScheduleSettingsRoute } from '@/modules/groups/utils/routes';
 import { usePageSettings } from '@/modules/account/composables/usePageSettings';
 import { useSchedulePager } from '@/modules/schedule/composables/useSchedulePager';
 import { useScheduleMonthRange } from '@/modules/schedule/composables/useScheduleMonthRange';
@@ -62,7 +64,7 @@ import {
 import { useHolidayLabel } from '@/modules/schedule/composables/useHolidayLabel';
 
 import { isoDate, parseIsoDate } from '@/modules/schedule/utils/weekday';
-import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
+import { dayOfPage, weekOfPage } from '@/modules/schedule/utils/schedulePages';
 import {
   monthIndexOf,
   monthRowOf,
@@ -89,11 +91,13 @@ import {
   useTabReselect,
 } from '@/shell/composables/useTabReselect';
 
-// Pages run on past Friday into the following weeks, and back before Monday.
+// Pages run on past the last school day into the following weeks, and back
+// before the first.
 const dayPager = useSchedulePager();
 const { hasPaged, selectedPage, goToPage, showPage, skipToPage } = dayPager;
 
-const shownWeek = computed(() => weekOfPage(selectedPage.value));
+const { days } = useScheduleDisplay();
+const shownWeek = computed(() => weekOfPage(selectedPage.value, days.value));
 
 const schedule = useSchedule(shownWeek, { includeDeadlines: true });
 const {
@@ -102,7 +106,6 @@ const {
   lessons: scheduleLessons,
   loadingLessons,
   lessonsLoadError,
-  days,
   scheduleConfig,
   scheduleOfWeek,
   now,
@@ -112,8 +115,10 @@ const {
   activeOrNextGroupKey,
   getDisplayName,
   defaultPage,
+  dateOf,
   dateOfPage,
   pageOfDate,
+  pageOfDay,
   formatDayDate,
   formatDayHeading,
   formatWeekMonth,
@@ -236,7 +241,7 @@ const {
  * the exams if any, and the open assignments, even none.
  */
 const openTasksOf = (day: number, week: number) => {
-  const date = isoDate(dateOfPage(pageOf(week, days.indexOf(day))));
+  const date = isoDate(dateOf(day, week));
   const counts = openTasksOn(date);
   if (!counts) return ['\u00a0'];
   if (!groupHasTasks.value) return [];
@@ -257,6 +262,11 @@ const linkedPage = pageOfQueryDate(route.params.date ?? route.query.date);
 
 if (linkedPage === null) showPage(defaultPage.value);
 else skipToPage(linkedPage);
+
+// Pages count school days, so other ones number them anew; the date stays.
+watch(days, (_, countedIn) => {
+  showPage(pageOfDate(dateOfPage(selectedPage.value, countedIn)));
+});
 
 const queryDate = computed(() =>
   showsMonths.value || selectedPage.value === defaultPage.value
@@ -301,7 +311,7 @@ watch(loadingLessons, (loading) => {
 
 /** The days stay selected as the weeks change. */
 const shiftWeek = (weeks: -1 | 1) =>
-  skipToPage(selectedPage.value + weeks * days.length);
+  skipToPage(selectedPage.value + weeks * days.value.length);
 
 type BreakRow = Extract<ScheduleRow, { kind: 'break' }>;
 type DeadlineRow = Extract<ScheduleRow, { kind: 'deadline' }>;
@@ -493,7 +503,10 @@ const dayLayoutOf = (day: number, week: number) =>
 const dayRowsOf = useWeekCache(
   (week) =>
     new Map(
-      days.map((day) => [day, rowsOfDay(dayLayoutOf(day, week), day, week, 2)]),
+      days.value.map((day) => [
+        day,
+        rowsOfDay(dayLayoutOf(day, week), day, week, 2),
+      ]),
     ),
 );
 
@@ -529,8 +542,7 @@ const todayMarker = computed(() => {
     return null;
   }
   const week = todayWeek.value;
-  const day = days[page - pageOf(week, 0)];
-  if (day === undefined) return null;
+  const day = dayOfPage(page, days.value);
   const layout = dayLayoutOf(day, week);
   const cells: RowSpan[] = [
     ...lessonGroupsOf(day, week).map(({ lessons }) => {
@@ -550,9 +562,7 @@ const todayMarker = computed(() => {
 });
 
 const markerOf = (day: number, week: number) =>
-  pageOf(week, days.indexOf(day)) === todayPage.value
-    ? todayMarker.value
-    : null;
+  pageOfDay(day, week) === todayPage.value ? todayMarker.value : null;
 
 const isNowIn = (span: RowSpan, marker: NowMarker | null) =>
   marker?.firstRow === span.firstRow && marker.lastRow === span.lastRow;
@@ -627,7 +637,7 @@ const shownDivider = (
 ) => {
   const isNow =
     marker?.firstRow === divider.gridRow && marker.lastRow === divider.gridRow;
-  const date = isoDate(dateOfPage(pageOf(week, days.indexOf(day))));
+  const date = isoDate(dateOf(day, week));
 
   if (kind === 'deadline' && deadline) {
     return {
@@ -702,7 +712,7 @@ const isActiveGroup = (key: string, week: number) =>
 
 /** A lesson opens on the date it takes place in the week it is shown in. */
 const lessonRouteIn = (week: number) => (lesson: Lesson) => {
-  const date = dateOfPage(pageOf(week, days.indexOf(lesson.day)));
+  const date = dateOf(lesson.day, week);
   return scheduleLessonRoute(groupId, isoDate(date), lesson.id);
 };
 
@@ -721,9 +731,14 @@ const {
   closeChange,
 } = useScheduleLessonMenu(schedule);
 
-const selectedDay = computed(
-  () => days[selectedPage.value - pageOf(shownWeek.value, 0)]!,
+/** Where days off are added and holidays turned off, for who may do so. */
+const daysOffRoute = computed(() =>
+  canManageScheduleChanges.value
+    ? groupScheduleSettingsRoute(groupId, 'days-off')
+    : undefined,
 );
+
+const selectedDay = computed(() => dayOfPage(selectedPage.value, days.value));
 const emptyDay = (day: number, week: number) =>
   split.value &&
   !loadingLessons.value &&
@@ -750,7 +765,7 @@ const lessonsWithNotes = computed(
     ),
 );
 const lessonHasNotesIn = (week: number) => (lesson: Lesson) => {
-  const date = dateOfPage(pageOf(week, days.indexOf(lesson.day)));
+  const date = dateOf(lesson.day, week);
   return lessonsWithNotes.value.has(
     `${lesson._originalId ?? lesson.id}@${isoDate(date)}`,
   );
@@ -828,6 +843,19 @@ const isEmptyScheduleDay = (day: number, week: number) =>
             :aria-label="t('schedule.actions.show_months')"
             :icon="CalendarRange"
             @click="openMonths"
+          />
+        </BaseTooltip>
+        <BaseTooltip
+          v-if="showsMonths && daysOffRoute"
+          :content="t('schedule.days_off.title')"
+          placement="top"
+        >
+          <BaseButton
+            variant="glass"
+            :size="size"
+            :aria-label="t('schedule.days_off.title')"
+            :icon="CalendarOff"
+            @click="router.push(daysOffRoute)"
           />
         </BaseTooltip>
         <BaseButton variant="glass" :size="size" @click="showToday">
@@ -940,6 +968,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
               :key="label.name"
               grid-column="1 / -1"
               v-bind="label"
+              :manage-route="daysOffRoute"
             />
 
             <BaseEmptyState

@@ -503,6 +503,7 @@ mod tests {
                 fr: name(),
                 tr: name(),
             },
+            added_by_group: false,
         }
     }
 

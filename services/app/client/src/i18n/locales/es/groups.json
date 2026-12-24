@@ -242,7 +242,7 @@
       },
       "manage_schedule_changes": {
         "label": "Cambios de horario",
-        "description": "Agregar y eliminar cambios de horario"
+        "description": "Agregar y eliminar cambios de horario y días libres"
       },
       "manage_announcements": {
         "label": "Anuncios",
@@ -333,6 +333,7 @@
     "save_dalton": "No se pudo cambiar la configuración de Dalton.",
     "save_ai_processing": "No se pudo cambiar la configuración del procesamiento con IA.",
     "save_holiday_region": "No se pudo cambiar la ubicación.",
+    "save_school_days": "No se pudieron cambiar los días de clases.",
     "load_holiday_regions": "No se pudieron cargar las ubicaciones.",
     "save_picture": "No se pudo guardar la imagen del grupo.",
     "delete_picture": "No se pudo quitar la imagen del grupo.",

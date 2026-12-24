@@ -1,6 +1,8 @@
-//! Public and school holidays from OpenHolidays: the places a group can say
-//! its school is in, and the days its schedule leaves out there.
+//! The days a group's schedule leaves out: the public and school holidays
+//! from OpenHolidays where the group says its school is, without those it
+//! turned off, and the days off it added itself.
 
+mod days_off;
 pub mod dto;
 pub mod handlers;
 pub mod routes;

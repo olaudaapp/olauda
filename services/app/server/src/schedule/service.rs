@@ -23,8 +23,8 @@ impl ScheduleService {
         Self { db: s.db.clone() }
     }
 
-    /// The group's timetable; for a member who personalized it, without the
-    /// lessons of courses they do not take.
+    /// The group's timetable on its school days; for a member who personalized
+    /// it, without the lessons of courses they do not take.
     pub async fn get_schedule(
         &self,
         tenant_id: Uuid,
@@ -36,9 +36,10 @@ impl ScheduleService {
                       sub.id AS "subject_id?", sub.name AS "subject_name?",
                       c.name AS "course_name?"
                FROM schedules s
+               JOIN groups g ON g.id = s.tenant_id
                LEFT JOIN subjects sub ON sub.id = s.subject_id
                LEFT JOIN courses c ON c.id = s.course_id
-               WHERE s.tenant_id = $1"#,
+               WHERE s.tenant_id = $1 AND s.day = ANY(g.school_days)"#,
             tenant_id
         )
         .fetch_all(&self.db)

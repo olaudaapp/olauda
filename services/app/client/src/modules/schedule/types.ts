@@ -1,5 +1,10 @@
 import type { StyleValue } from 'vue';
-import type { HolidayDto, LessonDto, SubstitutionDto } from '@/api/schema';
+import type {
+  DayOffDto,
+  HolidayDto,
+  LessonDto,
+  SubstitutionDto,
+} from '@/api/schema';
 
 /** A lesson as the server sends it, plus what the client works out for it. */
 export interface Lesson extends LessonDto {
@@ -17,8 +22,14 @@ export interface Lesson extends LessonDto {
   courseCount?: number;
 }
 
-/** A day or run of days without school in the group's state, both ends included. */
+/**
+ * A day or run of days the group has no school on, both ends included: a
+ * holiday of its region, or a day off it added itself.
+ */
 export type Holiday = HolidayDto;
+
+/** A day off the group added, as it is edited. */
+export type DayOff = DayOffDto;
 
 /** Lessons of the same day whose slots overlap share one cell, earliest first. */
 export interface LessonGroup {

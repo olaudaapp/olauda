@@ -18,6 +18,8 @@ const props = withDefaults(
     /** The schedule pages through dates; setup screens show a single weekly template. */
     pager: SchedulePager;
     singleDay?: boolean;
+    /** The weekdays shown; the group's school days by default. */
+    days?: readonly number[];
     /** The shown week side by side, sharing its rows. */
     layout: ScheduleLayout;
     /** A day on its own, as a phone shows it; the week's rows by default. */
@@ -82,14 +84,25 @@ defineSlots<{
   empty?(): unknown;
 }>();
 
-const { days, formatDayName } = useScheduleDisplay();
+const { days: groupDays, formatDayName } = useScheduleDisplay();
+const shownDays = computed(() => props.days ?? groupDays.value);
 const isPhone = useIsPhoneViewport();
 const { y: scrollY } = useWindowScroll();
 const isScrolled = computed(() => scrollY.value > 0);
 
 const isEmpty = (day: number, week: number) =>
   props.empty?.(day, week) ?? false;
-const isWeekEmpty = computed(() => days.every((day) => isEmpty(day, 0)));
+const isWeekEmpty = computed(() =>
+  shownDays.value.every((day) => isEmpty(day, 0)),
+);
+
+/** The times, then a column per day, which gets no narrower than its lessons need. */
+const weekGridStyle = computed(() => [
+  {
+    gridTemplateColumns: `2.5rem repeat(${shownDays.value.length}, minmax(${props.narrowDays ? '6rem' : '9rem'}, 1fr))`,
+  },
+  isWeekEmpty.value ? undefined : props.layout.gridStyle,
+]);
 
 const tabLabelOf = (day: number, week: number) =>
   props.tabLabel?.(day, week) ?? formatDayName(day, 'short');
@@ -117,7 +130,7 @@ function onDayClick(day: number, event: MouseEvent) {
   <ScheduleDayTrack
     v-if="singleDay || isPhone"
     :pager="pager"
-    :days="days"
+    :days="shownDays"
     :tab-label="tabLabelOf"
     :tab-caption="tabCaption"
     :tab-aria-label="dayHeading"
@@ -184,15 +197,7 @@ function onDayClick(day: number, event: MouseEvent) {
       :class="{ 'flex-1': !isWeekEmpty, 'overflow-visible!': stickyHeader }"
     >
       <div class="min-w-fit" :class="{ 'min-h-full': !isWeekEmpty }">
-        <div
-          class="grid gap-2 items-stretch w-full"
-          :class="
-            narrowDays
-              ? 'grid-cols-[2.5rem_repeat(5,minmax(6rem,1fr))]'
-              : 'grid-cols-[2.5rem_repeat(5,minmax(9rem,1fr))]'
-          "
-          :style="isWeekEmpty ? undefined : layout.gridStyle"
-        >
+        <div class="grid gap-2 items-stretch w-full" :style="weekGridStyle">
           <ScheduleStartTimeColumn
             v-if="!isWeekEmpty"
             :rows="layout.rows"
@@ -204,7 +209,7 @@ function onDayClick(day: number, event: MouseEvent) {
             aria-hidden="true"
             class="sticky top-(--header-height) z-3 col-span-full row-start-1 bg-canvas"
           />
-          <template v-for="(day, dayIndex) in days" :key="day">
+          <template v-for="(day, dayIndex) in shownDays" :key="day">
             <ScheduleDayHeader
               :class="{ 'sticky top-(--header-height) z-3': stickyHeader }"
               :grid-column="dayIndex + 2"

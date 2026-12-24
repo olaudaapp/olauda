@@ -4,14 +4,14 @@ import { useI18n } from 'vue-i18n';
 import { useSchoolHolidayCountdown } from '@/modules/schedule/composables/useSchoolHolidayCountdown';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import {
-  isWeekdayMorning,
+  isSchoolMorning,
   taglineSchedule,
 } from '@/modules/home/utils/taglines';
 
 const { schedule } = defineProps<{
   schedule: ReturnType<typeof useSchedule>;
 }>();
-const { now, todayWeek, scheduleConfig, loadingLessons, loadingSubs } =
+const { days, now, todayWeek, scheduleConfig, loadingLessons, loadingSubs } =
   schedule;
 
 const i18n = useI18n();
@@ -60,10 +60,10 @@ const displayQuote = computed(() => {
     const hour = week.value?.earlyHour;
     return hour ? i18n.t('home.taglines_early_start', { hour }) : '';
   }
-  const days = daysToHolidays.value;
-  return days === null
+  const daysLeft = daysToHolidays.value;
+  return daysLeft === null
     ? i18n.t(selectedKey.value)
-    : i18n.t(selectedKey.value, days);
+    : i18n.t(selectedKey.value, daysLeft);
 });
 
 // v-for over a string iterates UTF-16 code units, which splits emoji into
@@ -90,7 +90,7 @@ function pickTagline() {
   if (week.value?.longestDay) keys.push('home.taglines_longest_day');
   if (week.value?.earlyHour) keys.push('home.taglines_early_start');
 
-  if (isWeekdayMorning(now.value)) {
+  if (isSchoolMorning(now.value, days.value)) {
     const morningQuotes = i18n.tm('home.taglines_weekday_morning');
     for (let index = 0; index < (morningQuotes?.length ?? 0); index++) {
       keys.push(`home.taglines_weekday_morning.${index}`);
@@ -107,7 +107,7 @@ function pickTagline() {
 }
 
 watch(
-  [ready, displayQuote, () => isWeekdayMorning(now.value)],
+  [ready, displayQuote, () => isSchoolMorning(now.value, days.value)],
   ([settled, quote, morning]) => {
     const morningEnded =
       !morning &&

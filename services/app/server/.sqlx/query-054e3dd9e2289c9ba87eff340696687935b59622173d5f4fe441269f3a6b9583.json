@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kind AS \"kind: HolidayKind\", start_date, end_date\n               FROM ignored_holidays WHERE tenant_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind: HolidayKind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ignored_holidays",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "start_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "ignored_holidays",
+            "name": "start_date"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "end_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "ignored_holidays",
+            "name": "end_date"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "054e3dd9e2289c9ba87eff340696687935b59622173d5f4fe441269f3a6b9583"
+}

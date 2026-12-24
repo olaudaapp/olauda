@@ -1,11 +1,15 @@
 import { computed, ref } from 'vue';
 import { cloneFnJSON, useManualRefHistory } from '@vueuse/core';
 import type { ScheduleDraft } from '@/modules/groups/types';
-import { sameLesson } from '@/modules/groups/utils/draftLessons';
+import {
+  sameLesson,
+  withLessonDays,
+} from '@/modules/groups/utils/draftLessons';
 import type { Lesson, ScheduleConfig } from '@/modules/schedule/types';
 import { sameTimes } from '@/modules/schedule/utils/breaks';
 import { lessonLastSlot } from '@/modules/schedule/utils/lesson';
 import { scheduleConfigOrDefault } from '@/modules/schedule/utils/slotTimes';
+import { DEFAULT_SCHOOL_DAYS } from '@/modules/schedule/utils/weekday';
 
 const MAX_UNDO_STEPS = 50;
 
@@ -21,6 +25,7 @@ export function useScheduleDraft() {
   const draft = ref<ScheduleDraft>({
     lessons: [],
     config: scheduleConfigOrDefault(null),
+    schoolDays: DEFAULT_SCHOOL_DAYS,
   });
   const history = useManualRefHistory(draft, {
     clone: true,
@@ -31,6 +36,10 @@ export function useScheduleDraft() {
 
   const lessons = computed(() => draft.value.lessons);
   const config = computed(() => draft.value.config);
+  /** The days picked, and every other one a lesson is on, such as from an import. */
+  const schoolDays = computed(() =>
+    withLessonDays(draft.value.schoolDays, draft.value.lessons),
+  );
   /** The last period a lesson fills, which the day cannot end before. */
   const lastUsedSlot = computed(() =>
     Math.max(1, ...lessons.value.map(lessonLastSlot)),
@@ -79,6 +88,9 @@ export function useScheduleDraft() {
     if (!sameTimes(changed, config.value)) edit({ config: changed });
   }
 
+  const editSchoolDays = (changed: readonly number[]) =>
+    edit({ schoolDays: changed });
+
   /** Starts over from a schedule, with nothing to undo. */
   function load(schedule: ScheduleDraft) {
     hasOpenEdit.value = false;
@@ -90,6 +102,7 @@ export function useScheduleDraft() {
   return {
     lessons,
     config,
+    schoolDays,
     lastUsedSlot,
     canUndo: computed(() => hasOpenEdit.value || history.canUndo.value),
     canRedo: computed(() => !hasOpenEdit.value && history.canRedo.value),
@@ -102,9 +115,12 @@ export function useScheduleDraft() {
       history.redo();
     },
     load,
-    replace: (schedule: ScheduleDraft) => change(cloneFnJSON(schedule)),
+    /** Replaces what is given in one step; the rest stays. */
+    replace: (schedule: Partial<ScheduleDraft>) =>
+      change(cloneFnJSON(schedule)),
     editLesson,
     editConfig,
+    editSchoolDays,
     finishEdit,
     deleteLessons: (ids: ReadonlySet<string>) =>
       change({ lessons: lessons.value.filter(({ id }) => !ids.has(id)) }),

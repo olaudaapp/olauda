@@ -57,3 +57,12 @@ export function withSubjectIds(
     return subject ? { ...lesson, subjectId: subject.id } : lesson;
   });
 }
+
+/** The school days with every other weekday a lesson is on, in order. */
+export function withLessonDays(
+  schoolDays: readonly number[],
+  lessons: readonly Pick<Lesson, 'day'>[],
+): number[] {
+  const days = new Set([...schoolDays, ...lessons.map(({ day }) => day)]);
+  return [...days].sort((a, b) => a - b);
+}

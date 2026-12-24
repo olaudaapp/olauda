@@ -3,7 +3,7 @@ import { computed, markRaw, ref, watch, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useQuery } from '@tanstack/vue-query';
-import { ArrowLeftRight, Clock, Table } from '@lucide/vue';
+import { ArrowLeftRight, CalendarOff, Clock, Table } from '@lucide/vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import {
@@ -15,7 +15,9 @@ import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState
 import { timetableQuery } from '@/modules/schedule/utils/scheduleQueries';
 import GroupSettingsScheduleChanges from './GroupSettingsScheduleChanges.vue';
 import GroupSettingsScheduleConfig from './GroupSettingsScheduleConfig.vue';
+import GroupSettingsScheduleDaysOff from './GroupSettingsScheduleDaysOff.vue';
 import GroupSettingsScheduleLessons from './GroupSettingsScheduleLessons.vue';
+import GroupSettingsScheduleSchoolDays from './GroupSettingsScheduleSchoolDays.vue';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -49,6 +51,12 @@ const pages = computed<
     icon: markRaw(ArrowLeftRight),
     content: markRaw(GroupSettingsScheduleChanges),
   },
+  {
+    id: 'days-off',
+    label: t('schedule.days_off.title'),
+    icon: markRaw(CalendarOff),
+    content: markRaw(GroupSettingsScheduleDaysOff),
+  },
 ]);
 
 // Its own instance per page, so a pane sliding away keeps showing its page.
@@ -59,12 +67,15 @@ const shownPage = computed(() =>
 
 const timetable = useQuery(timetableQuery(groupId));
 
+/** The months show days off with or without lessons between them. */
+const needsSchedule = shownPageId !== 'days-off';
+
 /**
- * None of the pages makes sense before the schedule is set up, so they give
- * way to the setup. Decided once, as the settings open: lessons deleted here
- * leave the page where it is.
+ * No other page makes sense before the schedule is set up, so they give way to
+ * the setup. Decided once, as the settings open: lessons deleted here leave
+ * the page where it is.
  */
-const hasSchedule = ref<boolean>();
+const hasSchedule = ref<boolean | undefined>(needsSchedule ? undefined : true);
 watch(
   [timetable.data, timetable.isFetching, timetable.isLoadingError],
   ([data, isFetching, isLoadingError]) => {
@@ -105,5 +116,7 @@ watch(
         <template #label>{{ page.label }}</template>
       </BaseList>
     </div>
+
+    <GroupSettingsScheduleSchoolDays class="mt-8" />
   </div>
 </template>

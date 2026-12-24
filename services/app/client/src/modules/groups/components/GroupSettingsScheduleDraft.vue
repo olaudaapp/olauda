@@ -59,7 +59,7 @@ const groupId = useGroupPageId();
 const { usesAiProcessing } = useGroups();
 const { schedulesCoursesIndividually, getDisplayName } = useScheduleDisplay();
 const { subjects } = props.subjectAdmin;
-const { lessons, config, canUndo, canRedo } = props.draft;
+const { lessons, config, schoolDays, canUndo, canRedo } = props.draft;
 
 const { selectedLessonIds, deselectAll, selectOnly, selectByClick, selectDay } =
   useLessonSelection(lessons);
@@ -330,8 +330,10 @@ useEventListener('click', ({ target }: MouseEvent) => {
       </p>
       <GroupSettingsScheduleEditor
         v-else
+        :key="schoolDays.join()"
         v-model:day="shownDay"
         :lessons="lessons"
+        :days="schoolDays"
         :subjects="subjects"
         :schedule-config="config"
         :is-editable="editing"

@@ -24,7 +24,7 @@
       "title": "Ders programı okunuyor",
       "description": "Görselden dersler, saatler ve ders saatleri oluşturuluyor."
     },
-    "times": "Okulun ne zaman başladığını, bir ders saatinin ne kadar sürdüğünü ve teneffüslerin ne zaman olduğunu belirle. Bunu daha sonra değiştirebilirsin.",
+    "times": "Hangi günlerde okul olduğunu, okulun ne zaman başladığını, bir ders saatinin ne kadar sürdüğünü ve teneffüslerin ne zaman olduğunu belirle. Bunu daha sonra değiştirebilirsin.",
     "lessons": {
       "title": "Ders saatlerini ekle",
       "description": "Ders saati eklemek için boş bir alan seç. Bir saati değiştirmek için onu seç."
@@ -136,6 +136,37 @@
       }
     }
   },
+  "school_days": {
+    "title": "Okul günleri",
+    "description": "Ders programı bu günleri gösterir. Kapattığın bir günün ders saatleri korunur ve günü yeniden açtığında tekrar görünür."
+  },
+  "days_off": {
+    "title": "Tatil günleri",
+    "new": "Yeni tatil günü",
+    "edit": "Tatil gününü düzenle",
+    "no_school": "Okul yok",
+    "added": {
+      "title": "Eklenen günler",
+      "empty": "Resmi tatil veya okul tatili olmayan okulsuz günler burada görünür, örneğin bir seminer günü."
+    },
+    "holidays": {
+      "title": "Resmi tatiller ve okul tatilleri",
+      "description": "Kapattığın tatillerde ders programı her zamanki ders saatlerini gösterir.",
+      "empty": "Bölgenin resmi tatilleri ve okul tatilleri, grubun bölgesi belirlendikten sonra burada görünür."
+    },
+    "fields": {
+      "name": {
+        "label": "Ad",
+        "placeholder": "Seminer günü"
+      },
+      "first_day": "İlk gün",
+      "last_day": "Son gün"
+    },
+    "confirm_delete": {
+      "title": "Tatil günü silinsin mi?",
+      "description": "Ders programı bu günlerin ders saatlerini yeniden gösterir."
+    }
+  },
   "calendar_feed": {
     "title": "Takvim aboneliği",
     "description": "Ders saatlerini program değişiklikleri ve tatillerle birlikte takvim uygulamana ekle. Takvim kendiliğinden güncellenir.",
@@ -204,6 +235,8 @@
     "show_months": "Ayları göster",
     "add_change": "Program değişikliği ekle",
     "edit_change": "Program değişikliğini düzenle",
+    "edit_days_off": "Tatil günlerini düzenle",
+    "set_region": "Bölge belirle",
     "add_task": "Görev ekle",
     "add_note": "Not ekle",
     "back_to_schedule": "Ders programına dön",
@@ -238,9 +271,13 @@
     "load": "Ders programı yüklenemedi.",
     "load_changes": "Program değişiklikleri yüklenemedi.",
     "load_holidays": "Tatiller yüklenemedi.",
+    "load_days_off": "Tatil günleri yüklenemedi.",
     "save": "Ders programı kaydedilemedi. Hiçbir değişiklik uygulanmadı.",
     "save_change": "Değişiklik kaydedilemedi.",
     "delete_change": "Değişiklik silinemedi.",
+    "save_day_off": "Tatil günü kaydedilemedi.",
+    "delete_day_off": "Tatil günü silinemedi.",
+    "change_holiday": "Tatil değiştirilemedi.",
     "import_image": "Görseldeki ders programı okunamadı.",
     "import_unsupported": "Ders programının bir görselini seç.",
     "import_unavailable": "Görselden içe aktarma şu anda kullanılamıyor.",

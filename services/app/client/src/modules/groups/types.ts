@@ -28,10 +28,12 @@ export type UserGroup = GroupSummaryDto;
 
 export type ScheduleSubstitution = SubstitutionDto;
 
-/** A group's schedule as it is edited and saved, lessons and times together. */
+/** A group's schedule as it is edited and saved: lessons, times and days together. */
 export interface ScheduleDraft {
   lessons: Lesson[];
   config: ScheduleConfig;
+  /** The weekdays with school, numbered from Monday = 1. */
+  schoolDays: readonly number[];
 }
 
 /** The lesson of a draft being edited, or where a new one goes. */

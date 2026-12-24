@@ -227,6 +227,7 @@ mod tests {
                 fr: "Vacances".to_owned(),
                 tr: "Tatil".to_owned(),
             },
+            added_by_group: false,
         }
     }
 

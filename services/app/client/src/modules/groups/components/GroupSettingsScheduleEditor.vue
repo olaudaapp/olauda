@@ -13,7 +13,7 @@ import {
   buildScheduleLayout,
   lessonRowsOf,
 } from '@/modules/schedule/utils/layout';
-import { daysSinceMonday } from '@/modules/schedule/utils/weekday';
+import { weekdayOf } from '@/modules/schedule/utils/weekday';
 import {
   groupOverlappingLessons,
   lessonGroupsByDay,
@@ -25,14 +25,13 @@ import {
 import ScheduleGrid from '@/modules/schedule/components/ScheduleGrid.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
 
-const {
-  days,
-  scheduleConfig: displayScheduleConfig,
-  getDisplayName,
-} = useScheduleDisplay();
+const { scheduleConfig: displayScheduleConfig, getDisplayName } =
+  useScheduleDisplay();
 
 const props = defineProps<{
   lessons: Lesson[];
+  /** The weekdays shown. They stay the same: other ones need a schedule of their own. */
+  days: readonly number[];
   subjects?: ScheduleSubject[];
   scheduleConfig?: ScheduleConfig;
   selectedLessonIds?: ReadonlySet<string>;
@@ -60,13 +59,13 @@ const emit = defineEmits<{
 }>();
 
 const layout = computed(() =>
-  buildScheduleLayout(activeScheduleConfig.value, days),
+  buildScheduleLayout(activeScheduleConfig.value, props.days),
 );
 
 const dayLayouts = computed(
   () =>
     new Map(
-      days.map((day) => [
+      props.days.map((day) => [
         day,
         buildScheduleLayout(activeScheduleConfig.value, [day]),
       ]),
@@ -158,19 +157,17 @@ const onAddToGroup = (group: Lesson[]) => {
 const isActiveField = (day: number, slot: number) =>
   props.activeField?.day === day && props.activeField.slot === slot;
 
-const dayPager = useSchedulePager(days.length);
+const dayPager = useSchedulePager(props.days.length);
 const { showPage, selectedPage } = dayPager;
-const firstIndex =
-  shownDay.value === undefined
-    ? daysSinceMonday(new Date())
-    : days.indexOf(shownDay.value);
-showPage(firstIndex >= 0 && firstIndex < days.length ? firstIndex : 0);
-watch(selectedPage, (page) => (shownDay.value = days[page]));
+const firstIndex = props.days.indexOf(shownDay.value ?? weekdayOf(new Date()));
+showPage(Math.max(firstIndex, 0));
+watch(selectedPage, (page) => (shownDay.value = props.days[page]));
 </script>
 
 <template>
   <ScheduleGrid
     :pager="dayPager"
+    :days="days"
     :layout="layout"
     :day-layout="dayLayoutOf"
     :clickable-days="isEditable"

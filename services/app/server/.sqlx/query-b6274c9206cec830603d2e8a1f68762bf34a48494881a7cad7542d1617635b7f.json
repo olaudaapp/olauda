@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ignored_holidays (tenant_id, kind, start_date, end_date)\n                   VALUES ($1, $2, $3, $4)\n                   ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b6274c9206cec830603d2e8a1f68762bf34a48494881a7cad7542d1617635b7f"
+}

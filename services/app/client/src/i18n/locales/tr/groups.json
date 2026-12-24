@@ -242,7 +242,7 @@
       },
       "manage_schedule_changes": {
         "label": "Program değişiklikleri",
-        "description": "Program değişiklikleri ekleme ve silme"
+        "description": "Program değişiklikleri ve tatil günleri ekleme ve silme"
       },
       "manage_announcements": {
         "label": "Duyurular",
@@ -333,6 +333,7 @@
     "save_dalton": "Dalton ayarı değiştirilemedi.",
     "save_ai_processing": "Yapay zeka ile işleme ayarı değiştirilemedi.",
     "save_holiday_region": "Konum değiştirilemedi.",
+    "save_school_days": "Okul günleri değiştirilemedi.",
     "load_holiday_regions": "Konumlar yüklenemedi.",
     "save_picture": "Grup resmi kaydedilemedi.",
     "delete_picture": "Grup resmi kaldırılamadı.",

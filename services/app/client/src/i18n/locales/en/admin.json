@@ -421,7 +421,10 @@
       "changes": "Changes",
       "permissions": "Permissions",
       "codeSent": "Code Sent",
-      "reportId": "Report"
+      "reportId": "Report",
+      "schoolDays": "School Days",
+      "startDate": "First Day",
+      "endDate": "Last Day"
     },
     "activity": {
       "page": {
@@ -500,6 +503,15 @@
         "sub": {
           "create": "Added a schedule change",
           "update": "Edited a schedule change"
+        },
+        "day_off": {
+          "create": "Added a day off",
+          "update": "Edited a day off",
+          "delete": "Deleted a day off"
+        },
+        "holiday": {
+          "turn_on": "Turned on a holiday",
+          "turn_off": "Turned off a holiday"
         }
       }
     },

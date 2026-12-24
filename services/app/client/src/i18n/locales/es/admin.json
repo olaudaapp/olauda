@@ -421,7 +421,10 @@
       "changes": "Cambios",
       "permissions": "Permisos",
       "codeSent": "Código enviado",
-      "reportId": "Reporte"
+      "reportId": "Reporte",
+      "schoolDays": "Días de clases",
+      "startDate": "Primer día",
+      "endDate": "Último día"
     },
     "activity": {
       "page": {
@@ -500,6 +503,15 @@
         "sub": {
           "create": "Agregó un cambio de horario",
           "update": "Editó un cambio de horario"
+        },
+        "day_off": {
+          "create": "Agregó un día libre",
+          "update": "Editó un día libre",
+          "delete": "Eliminó un día libre"
+        },
+        "holiday": {
+          "turn_on": "Activó un feriado o unas vacaciones",
+          "turn_off": "Desactivó un feriado o unas vacaciones"
         }
       }
     },

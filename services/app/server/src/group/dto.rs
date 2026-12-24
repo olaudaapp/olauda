@@ -13,7 +13,7 @@ use crate::common::{
     patch,
     permission::{GroupPermissions, Permission},
     role::{MemberRole, Role},
-    school_week::WeekStart,
+    school_week::{SchoolDays, WeekStart},
 };
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -39,6 +39,9 @@ pub struct GroupSummaryDto {
     pub owner_id: Uuid,
     pub role: Role,
     pub schedule_config: ScheduleConfigDto,
+    /// The weekdays the group has school on, from 1 for Monday to 7 for
+    /// Sunday, in order.
+    pub school_days: SchoolDays,
     pub avatar_url: Option<String>,
     /// Resolved against the defaults, so clients never need to know them.
     pub permissions: GroupPermissions,
@@ -200,6 +203,9 @@ pub struct UpdateGroupSettingsDto {
     pub group_type: Option<GroupType>,
     pub dalton_enabled: Option<bool>,
     pub ai_processing: Option<bool>,
+    /// The weekdays the group has school on. Lessons on a day left out are
+    /// kept, unseen, until it is a school day again.
+    pub school_days: Option<SchoolDays>,
     /// `null` forgets where the group is, so its schedule shows no holidays.
     #[serde(default, deserialize_with = "patch::nullable")]
     #[schema(value_type = Option<HolidayRegionDto>)]
@@ -211,6 +217,8 @@ pub struct UpdateGroupSettingsDto {
 pub struct ReplaceScheduleDto {
     pub lessons: Vec<ScheduleLessonDto>,
     pub schedule_config: ScheduleConfigDto,
+    /// Left out, the group keeps its school days.
+    pub school_days: Option<SchoolDays>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

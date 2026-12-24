@@ -7,6 +7,7 @@ use crate::common::{
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
+use uuid::Uuid;
 
 /// A name in each language the app speaks; a place without one keeps its own.
 #[derive(Debug, Serialize, ToSchema)]
@@ -19,6 +20,17 @@ pub struct LocalizedNameDto {
 }
 
 impl LocalizedNameDto {
+    /// A name someone typed, which reads the same in every language.
+    pub fn untranslated(name: &str) -> Self {
+        Self {
+            de: name.to_owned(),
+            en: name.to_owned(),
+            es: name.to_owned(),
+            fr: name.to_owned(),
+            tr: name.to_owned(),
+        }
+    }
+
     pub fn in_locale(&self, locale: Locale) -> &str {
         match locale {
             Locale::De => &self.de,
@@ -141,13 +153,67 @@ pub struct HolidaysQuery {
     pub year: i32,
 }
 
-/// A day or run of days without school in the group's region, both dates
-/// included. It may begin in the year before the one asked for or end after it.
+/// A day or run of days the group has no school on, both dates included. It
+/// may begin in the year before the one asked for or end after it.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct HolidayDto {
+    /// A day off the group added is `school`: apps from before groups could
+    /// add any know no other kind.
     pub kind: HolidayKind,
     pub start_date: NaiveDate,
     pub end_date: NaiveDate,
     pub name: LocalizedNameDto,
+    /// The group added the day off itself, rather than its region having it.
+    pub added_by_group: bool,
+}
+
+/// What a group's days off are made of, from today to the end of next year.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DaysOffDto {
+    pub added: Vec<DayOffDto>,
+    /// Every holiday of the group's region, those it turned off included.
+    pub holidays: Vec<RegionHolidayDto>,
+}
+
+/// A day or run of days off the group added, both dates included.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DayOffDto {
+    pub id: Uuid,
+    pub name: String,
+    pub start_date: NaiveDate,
+    pub end_date: NaiveDate,
+}
+
+/// A holiday of the group's region, named by its kind and days.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RegionHolidayDto {
+    pub kind: HolidayKind,
+    pub start_date: NaiveDate,
+    pub end_date: NaiveDate,
+    pub name: LocalizedNameDto,
+    /// Whether the group has it off. While turned off, its lessons take place.
+    pub applies: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SaveDayOffDto {
+    pub name: String,
+    pub start_date: NaiveDate,
+    /// The same as `startDate` for a single day.
+    pub end_date: NaiveDate,
+}
+
+/// Turns a holiday of the group's region on or off.
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SetHolidayDto {
+    pub kind: HolidayKind,
+    pub start_date: NaiveDate,
+    pub end_date: NaiveDate,
+    pub applies: bool,
 }

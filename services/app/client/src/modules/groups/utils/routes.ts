@@ -29,7 +29,7 @@ export function groupSubjectRoute(
 }
 
 /** The pages of the schedule's settings, named by the route's `subTab`. */
-export type ScheduleSettingsPage = 'lessons' | 'setup' | 'changes';
+export type ScheduleSettingsPage = 'lessons' | 'setup' | 'changes' | 'days-off';
 
 export function groupScheduleSettingsRoute(
   groupId: string,

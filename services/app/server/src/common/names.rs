@@ -4,6 +4,7 @@ pub const GROUP_NAME_MAX_CHARS: usize = 100;
 pub const SUBJECT_NAME_MAX_CHARS: usize = 60;
 pub const COURSE_NAME_MAX_CHARS: usize = 60;
 pub const CUSTOM_SUBJECT_MAX_CHARS: usize = 100;
+pub const DAY_OFF_NAME_MAX_CHARS: usize = 60;
 
 /// A name people type in and others read: trimmed, never empty, bounded in
 /// length and free of control characters such as line breaks.

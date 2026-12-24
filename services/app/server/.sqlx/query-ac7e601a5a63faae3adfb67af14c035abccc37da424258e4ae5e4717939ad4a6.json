@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM ignored_holidays\n                   WHERE tenant_id = $1 AND kind = $2 AND start_date = $3 AND end_date = $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ac7e601a5a63faae3adfb67af14c035abccc37da424258e4ae5e4717939ad4a6"
+}

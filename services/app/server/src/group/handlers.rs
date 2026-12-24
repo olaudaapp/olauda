@@ -384,8 +384,8 @@ pub async fn remove_member(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// The group's profile (name, picture) and configuration (type, Dalton, AI
-/// processing, region) need separate permissions.
+/// The group's profile (name, picture), configuration (type, Dalton, AI
+/// processing, region) and school days need separate permissions.
 #[utoipa::path(
     patch,
     path = "/admin/settings",
@@ -409,7 +409,8 @@ pub async fn update_group_settings(
         || dto.dalton_enabled.is_some()
         || dto.ai_processing.is_some()
         || dto.holiday_region.is_some();
-    if !edits_profile && !edits_configuration {
+    let edits_schedule = dto.school_days.is_some();
+    if !edits_profile && !edits_configuration && !edits_schedule {
         return Err(AppError::bad_request("Nothing to change."));
     }
 
@@ -418,6 +419,9 @@ pub async fn update_group_settings(
     }
     if edits_configuration {
         require_permission!(tc, Permission::EditGroupConfiguration);
+    }
+    if edits_schedule {
+        require_permission!(tc, Permission::EditSchedule);
     }
 
     let holiday_region = match &dto.holiday_region {
@@ -438,6 +442,7 @@ pub async fn update_group_settings(
                 group_type: dto.group_type,
                 dalton_enabled: dto.dalton_enabled,
                 ai_processing: dto.ai_processing,
+                school_days: dto.school_days,
                 holiday_region,
             },
         )

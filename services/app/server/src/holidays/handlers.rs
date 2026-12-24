@@ -1,6 +1,7 @@
 use super::{
     dto::{
-        DetectedHolidayRegionDto, HolidayAreasDto, HolidayCountryDto, HolidayDto, HolidaysQuery,
+        DayOffDto, DaysOffDto, DetectedHolidayRegionDto, HolidayAreasDto, HolidayCountryDto,
+        HolidayDto, HolidaysQuery, SaveDayOffDto, SetHolidayDto,
     },
     service::HolidayService,
 };
@@ -8,13 +9,17 @@ use crate::{
     common::{
         client::ClientInfo,
         extractors::{AuthUser, TenantContext},
+        path_params::IdPath,
+        permission::Permission,
     },
     error::{AppError, AppResult},
+    require_permission,
     state::AppState,
 };
 use axum::{
     Json,
     extract::{Path, Query, State},
+    http::StatusCode,
 };
 use chrono::{Datelike, Utc};
 
@@ -71,7 +76,8 @@ pub async fn detect_region(
     ))
 }
 
-/// The public and school holidays where the group's school is.
+/// The group's days off: the public and school holidays where its school is,
+/// without those it turned off, and the ones it added.
 #[utoipa::path(
     get,
     path = "/schedule/holidays",
@@ -95,4 +101,110 @@ pub async fn get_group_holidays(
             .group_holidays(tc.tenant_id, query.year)
             .await?,
     ))
+}
+
+/// What the group's days off are made of. Readable by every member, like
+/// `/schedule/holidays`.
+#[utoipa::path(
+    get,
+    path = "/admin/schedule/days-off",
+    tag = "holidays",
+    responses((status = 200, body = DaysOffDto)),
+)]
+pub async fn get_days_off(
+    State(s): State<AppState>,
+    tc: TenantContext,
+) -> AppResult<Json<DaysOffDto>> {
+    Ok(Json(
+        HolidayService::from_state(&s)
+            .days_off(tc.tenant_id)
+            .await?,
+    ))
+}
+
+#[utoipa::path(
+    post,
+    path = "/admin/schedule/days-off",
+    tag = "holidays",
+    request_body = SaveDayOffDto,
+    responses((status = 201, body = DayOffDto)),
+)]
+pub async fn add_day_off(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Json(dto): Json<SaveDayOffDto>,
+) -> AppResult<(StatusCode, Json<DayOffDto>)> {
+    require_permission!(tc, Permission::ManageScheduleChanges);
+
+    let day_off = HolidayService::from_state(&s)
+        .add_day_off(tc.tenant_id, tc.user.user_id, &dto)
+        .await?;
+
+    Ok((StatusCode::CREATED, Json(day_off)))
+}
+
+#[utoipa::path(
+    put,
+    path = "/admin/schedule/days-off/{id}",
+    tag = "holidays",
+    params(IdPath),
+    request_body = SaveDayOffDto,
+    responses((status = 204)),
+)]
+pub async fn update_day_off(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Path(IdPath { id }): Path<IdPath>,
+    Json(dto): Json<SaveDayOffDto>,
+) -> AppResult<StatusCode> {
+    require_permission!(tc, Permission::ManageScheduleChanges);
+
+    HolidayService::from_state(&s)
+        .update_day_off(tc.tenant_id, tc.user.user_id, id, &dto)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/admin/schedule/days-off/{id}",
+    tag = "holidays",
+    params(IdPath),
+    responses((status = 204)),
+)]
+pub async fn delete_day_off(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Path(IdPath { id }): Path<IdPath>,
+) -> AppResult<StatusCode> {
+    require_permission!(tc, Permission::ManageScheduleChanges);
+
+    HolidayService::from_state(&s)
+        .delete_day_off(tc.tenant_id, tc.user.user_id, id)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Turns a holiday of the group's region on or off.
+#[utoipa::path(
+    put,
+    path = "/admin/schedule/holidays",
+    tag = "holidays",
+    request_body = SetHolidayDto,
+    responses((status = 204)),
+)]
+pub async fn set_holiday(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    Json(dto): Json<SetHolidayDto>,
+) -> AppResult<StatusCode> {
+    require_permission!(tc, Permission::ManageScheduleChanges);
+
+    HolidayService::from_state(&s)
+        .set_holiday(tc.tenant_id, tc.user.user_id, &dto)
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
 }

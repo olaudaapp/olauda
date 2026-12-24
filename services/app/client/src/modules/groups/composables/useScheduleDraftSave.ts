@@ -42,6 +42,7 @@ export function useScheduleDraftSave(
         (await saveSchedule(
           withSubjectIds(draft.lessons.value, known),
           draft.config.value,
+          draft.schoolDays.value,
         ))
       );
     } finally {

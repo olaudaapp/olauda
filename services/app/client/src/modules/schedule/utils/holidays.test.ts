@@ -5,9 +5,10 @@ import {
   holidayCountdown,
   holidayOn,
   monthHolidaysOf,
+  takesSchool,
 } from './holidays';
 import { monthIndexOf, schoolWeeksOf } from './monthWeeks';
-import { SCHOOL_DAYS } from './weekday';
+import { DEFAULT_SCHOOL_DAYS } from './weekday';
 
 const autumn: Holiday = {
   kind: 'school',
@@ -20,6 +21,7 @@ const autumn: Holiday = {
     fr: 'Vacances d’automne',
     tr: 'Sonbahar Tatili',
   },
+  addedByGroup: false,
 };
 const allSaints: Holiday = {
   kind: 'public',
@@ -32,6 +34,7 @@ const allSaints: Holiday = {
     fr: 'Toussaint',
     tr: 'Azizler Günü',
   },
+  addedByGroup: false,
 };
 const unity: Holiday = {
   kind: 'public',
@@ -44,6 +47,21 @@ const unity: Holiday = {
     fr: 'Jour de l’Unité allemande',
     tr: 'Alman Birliği Günü',
   },
+  addedByGroup: false,
+};
+
+const studyDay: Holiday = {
+  kind: 'school',
+  startDate: '2026-11-13',
+  endDate: '2026-11-13',
+  name: {
+    de: 'Studientag',
+    en: 'Studientag',
+    es: 'Studientag',
+    fr: 'Studientag',
+    tr: 'Studientag',
+  },
+  addedByGroup: true,
 };
 
 describe('the holiday of a date', () => {
@@ -67,14 +85,43 @@ describe('the holiday of a date', () => {
     expect(holidayOn([newYear, christmas], '2027-01-01')).toBe(christmas);
     expect(holidayOn([allSaints, unity], '2026-10-03')).toBe(unity);
   });
+
+  it('is the day off the group added, whatever else falls on it', () => {
+    const trip = {
+      ...studyDay,
+      startDate: '2026-11-04',
+      endDate: '2026-11-04',
+    };
+    expect(holidayOn([autumn, trip], '2026-11-04')).toBe(trip);
+    expect(holidayOn([autumn, trip], '2026-11-05')).toBe(autumn);
+  });
+});
+
+describe('whether a holiday takes school', () => {
+  it('depends on the weekdays with school it covers', () => {
+    // Day of German Unity 2026 is a Saturday.
+    expect(takesSchool(unity, DEFAULT_SCHOOL_DAYS)).toBe(false);
+    expect(takesSchool(unity, [1, 2, 6])).toBe(true);
+    expect(takesSchool(autumn, DEFAULT_SCHOOL_DAYS)).toBe(true);
+    // From a Monday to a Friday.
+    expect(takesSchool(autumn, [6])).toBe(false);
+    expect(takesSchool({ ...autumn, endDate: '2026-11-15' }, [7])).toBe(true);
+  });
 });
 
 describe('the days off of a month', () => {
-  /** Each day off by date, with its start/end edge and whether it starts a row run. */
-  const daysOffOf = (date: Date, holidays: readonly Holiday[]) =>
-    [...monthHolidaysOf(schoolWeeksOf(monthIndexOf(date)), holidays)].map(
-      ([iso, { start, end, startsRowRun }]) => [iso, start, end, startsRowRun],
-    );
+  /** Each day off by date, with its start/end edge and whether it carries the holiday's name. */
+  const daysOffOf = (
+    date: Date,
+    holidays: readonly Holiday[],
+    schoolDays = DEFAULT_SCHOOL_DAYS,
+  ) =>
+    [
+      ...monthHolidaysOf(
+        schoolWeeksOf(monthIndexOf(date), schoolDays),
+        holidays,
+      ),
+    ].map(([iso, { start, end, isNamed }]) => [iso, start, end, isNamed]);
 
   it('join next to each other in a row, whichever holidays they fall on', () => {
     const publicMonday: Holiday = {
@@ -106,7 +153,7 @@ describe('the days off of a month', () => {
       ['2026-11-05', 'join', 'join', false],
       ['2026-11-06', 'join', 'round', false],
       ['2026-11-16', 'round', 'join', true],
-      ['2026-11-17', 'join', 'join', false],
+      ['2026-11-17', 'join', 'join', true],
       ['2026-11-18', 'join', 'round', false],
       ['2026-11-20', 'round', 'round', true],
     ]);
@@ -123,6 +170,34 @@ describe('the days off of a month', () => {
       ['2026-11-06', 'join', 'cutoff', false],
       ['2026-11-09', 'cutoff', 'join', true],
       ['2026-11-10', 'join', 'round', false],
+    ]);
+  });
+
+  it('each carry their own name side by side', () => {
+    const publicThursday: Holiday = {
+      ...unity,
+      startDate: '2026-11-12',
+      endDate: '2026-11-12',
+    };
+    expect(daysOffOf(new Date(2026, 10), [studyDay, publicThursday])).toEqual([
+      ['2026-11-12', 'round', 'join', true],
+      ['2026-11-13', 'join', 'round', true],
+    ]);
+  });
+
+  it('join and cut off along whichever weekdays have school', () => {
+    const longWeekend: Holiday = {
+      ...autumn,
+      startDate: '2026-11-13',
+      endDate: '2026-11-17',
+    };
+    // No school on Mondays, but on Saturdays.
+    expect(
+      daysOffOf(new Date(2026, 10), [longWeekend], [2, 3, 4, 5, 6]),
+    ).toEqual([
+      ['2026-11-13', 'round', 'join', true],
+      ['2026-11-14', 'join', 'cutoff', false],
+      ['2026-11-17', 'cutoff', 'round', true],
     ]);
   });
 
@@ -159,6 +234,13 @@ describe('days until the school holidays', () => {
     );
   });
 
+  it('pass over a single day off the group added, but not its own holidays', () => {
+    const ownBreak = { ...studyDay, endDate: '2026-11-20' };
+    const today = new Date(2026, 10, 10);
+    expect(daysUntilSchoolHolidays([studyDay], today)).toBeNull();
+    expect(daysUntilSchoolHolidays([ownBreak], today)).toBe(3);
+  });
+
   it('are unknown without school holidays ahead', () => {
     expect(
       daysUntilSchoolHolidays([unity, autumn], new Date(2026, 10, 3)),
@@ -168,7 +250,7 @@ describe('days until the school holidays', () => {
 
 describe('the countdown of school holidays', () => {
   const countdown = (holiday: Holiday, today: Date) =>
-    holidayCountdown(holiday, today, SCHOOL_DAYS);
+    holidayCountdown(holiday, today, DEFAULT_SCHOOL_DAYS);
 
   it('counts to their start before they begin', () => {
     expect(countdown(autumn, new Date(2026, 9, 20, 15))).toEqual({

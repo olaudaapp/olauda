@@ -24,7 +24,7 @@
       "title": "Stundenplan wird gelesen",
       "description": "Fächer, Zeiten und Stunden werden aus dem Bild übernommen."
     },
-    "times": "Lege fest, wann die Schule beginnt, wie lange eine Stunde dauert und wann Pausen sind. Du kannst das später ändern.",
+    "times": "Lege fest, an welchen Tagen Schule ist, wann sie beginnt, wie lange eine Stunde dauert und wann Pausen sind. Du kannst das später ändern.",
     "lessons": {
       "title": "Stunden hinzufügen",
       "description": "Wähle ein leeres Feld aus, um eine Stunde hinzuzufügen. Wähle eine Uhrzeit aus, um sie zu ändern."
@@ -136,6 +136,37 @@
       }
     }
   },
+  "school_days": {
+    "title": "Schultage",
+    "description": "Der Stundenplan zeigt diese Tage. Stunden an einem Tag, den du ausschaltest, bleiben erhalten und erscheinen wieder, wenn du ihn einschaltest."
+  },
+  "days_off": {
+    "title": "Freie Tage",
+    "new": "Neuer freier Tag",
+    "edit": "Freien Tag bearbeiten",
+    "no_school": "Schulfrei",
+    "added": {
+      "title": "Hinzugefügte Tage",
+      "empty": "Freie Tage, die weder Feiertage noch Ferien sind, erscheinen hier, etwa ein Studientag."
+    },
+    "holidays": {
+      "title": "Feiertage und Ferien",
+      "description": "An Feiertagen und in Ferien, die du ausschaltest, zeigt der Stundenplan die üblichen Stunden.",
+      "empty": "Die Feiertage und Schulferien deiner Region erscheinen hier, nachdem die Region der Gruppe festgelegt wurde."
+    },
+    "fields": {
+      "name": {
+        "label": "Name",
+        "placeholder": "Studientag"
+      },
+      "first_day": "Erster Tag",
+      "last_day": "Letzter Tag"
+    },
+    "confirm_delete": {
+      "title": "Freien Tag löschen?",
+      "description": "Der Stundenplan zeigt an diesen Tagen wieder die Stunden."
+    }
+  },
   "calendar_feed": {
     "title": "Kalender-Abo",
     "description": "Füge deine Stunden mit Planänderungen und Ferien deiner Kalender-App hinzu. Der Kalender aktualisiert sich von selbst.",
@@ -204,6 +235,8 @@
     "show_months": "Monate anzeigen",
     "add_change": "Planänderung eintragen",
     "edit_change": "Planänderung bearbeiten",
+    "edit_days_off": "Freie Tage bearbeiten",
+    "set_region": "Region festlegen",
     "add_task": "Aufgabe hinzufügen",
     "add_note": "Notiz hinzufügen",
     "back_to_schedule": "Zum Stundenplan",
@@ -238,9 +271,13 @@
     "load": "Der Stundenplan konnte nicht geladen werden.",
     "load_changes": "Die Planänderungen konnten nicht geladen werden.",
     "load_holidays": "Die Ferien konnten nicht geladen werden.",
+    "load_days_off": "Die freien Tage konnten nicht geladen werden.",
     "save": "Der Stundenplan konnte nicht gespeichert werden. Es wurden keine Änderungen übernommen.",
     "save_change": "Die Änderung konnte nicht gespeichert werden.",
     "delete_change": "Die Änderung konnte nicht gelöscht werden.",
+    "save_day_off": "Der freie Tag konnte nicht gespeichert werden.",
+    "delete_day_off": "Der freie Tag konnte nicht gelöscht werden.",
+    "change_holiday": "Der Feiertag oder die Ferien konnten nicht geändert werden.",
     "import_image": "Der Stundenplan konnte nicht aus dem Bild gelesen werden.",
     "import_unsupported": "Wähle ein Bild des Stundenplans aus.",
     "import_unavailable": "Das Importieren aus einem Bild ist gerade nicht verfügbar.",

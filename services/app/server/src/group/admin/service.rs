@@ -8,6 +8,7 @@ use crate::{
         open_holidays::HolidayRegion,
         permission::{GroupPermissions, Permission},
         role::{MemberRole, Role},
+        school_week::{SchoolDays, is_weekday},
         wakeup::Wakeup,
     },
     error::{AppError, AppResult},
@@ -34,6 +35,7 @@ use uuid::Uuid;
 
 const SUBJECT_NAME_TAKEN: &str = "A subject with this name already exists.";
 const COURSE_NAME_TAKEN: &str = "A course with this name already exists.";
+const LESSON_OUTSIDE_WEEK: &str = "Every lesson must fit within the configured school week.";
 
 /// Lessons split into one array per column, so the whole schedule is written
 /// with a single `UNNEST` statement instead of one round-trip per lesson.
@@ -112,6 +114,7 @@ pub struct GroupSettingsChanges<'a> {
     pub group_type: Option<GroupType>,
     pub dalton_enabled: Option<bool>,
     pub ai_processing: Option<bool>,
+    pub school_days: Option<SchoolDays>,
     /// `Some(None)` forgets where the group is.
     pub holiday_region: Option<Option<HolidayRegion>>,
 }
@@ -170,7 +173,7 @@ fn validate_schedule_sub(dto: ScheduleSubDto) -> AppResult<ScheduleSubDto> {
         ..dto
     };
 
-    if dto.day.is_some_and(|day| !(1..=5).contains(&day))
+    if dto.day.is_some_and(|day| !is_weekday(day))
         || dto.slot.is_some_and(|slot| slot < 1)
         || dto.duration.is_some_and(|duration| duration < 1)
         || unfit_schedule_text(dto.subject.as_deref())
@@ -197,7 +200,7 @@ fn validate_schedule_sub(dto: ScheduleSubDto) -> AppResult<ScheduleSubDto> {
 }
 
 /// Every break, on every day, follows one of the configured slots and lasts
-/// between 1 and 180 minutes; only school days can have breaks of their own.
+/// between 1 and 180 minutes; only weekdays can have breaks of their own.
 fn validate_breaks(config: &ScheduleConfigDto) -> AppResult<()> {
     let invalid = |breaks: &BTreeMap<i32, i32>| {
         breaks.iter().any(|(slot, duration)| {
@@ -209,7 +212,7 @@ fn validate_breaks(config: &ScheduleConfigDto) -> AppResult<()> {
         || config
             .day_breaks
             .iter()
-            .any(|(day, breaks)| !(1..=5).contains(day) || invalid(breaks))
+            .any(|(day, breaks)| !is_weekday(*day) || invalid(breaks))
     {
         return Err(AppError::bad_request(
             "Breaks must belong to a valid slot and last between 1 and 180 minutes.",
@@ -712,6 +715,7 @@ impl GroupAdminService {
             group_type,
             dalton_enabled,
             ai_processing,
+            school_days,
             holiday_region,
         } = changes;
 
@@ -735,7 +739,8 @@ impl GroupAdminService {
                    holiday_group = CASE WHEN $4 THEN $7 ELSE holiday_group END,
                    name = COALESCE($8, name),
                    avatar_id = CASE WHEN $9 THEN $10 ELSE avatar_id END,
-                   ai_processing = COALESCE($11, ai_processing)
+                   ai_processing = COALESCE($11, ai_processing),
+                   school_days = COALESCE($12, school_days)
                WHERE id = $1"#,
             tenant_id,
             dalton_enabled,
@@ -748,6 +753,7 @@ impl GroupAdminService {
             avatar_id.is_some(),
             avatar_id.flatten(),
             ai_processing,
+            school_days.as_ref().map(SchoolDays::as_slice),
         )
         .execute(&mut *tx)
         .await?;
@@ -776,6 +782,7 @@ impl GroupAdminService {
                 "groupType": group_type,
                 "daltonEnabled": dalton_enabled,
                 "aiProcessing": ai_processing,
+                "schoolDays": school_days,
                 "holidayRegion": holiday_region
                     .as_ref()
                     .map(|region| region.as_ref().map(HolidayRegionDto::from)),
@@ -784,10 +791,12 @@ impl GroupAdminService {
         .execute(&mut *tx)
         .await?;
 
-        // Disabling Dalton takes its lessons out of the schedule, and another
-        // region gives it other holidays.
+        // Disabling Dalton takes its lessons out of the schedule, as other
+        // school days do with theirs, and another region gives it other
+        // holidays.
         let schedule_changed =
-            (dalton_enabled.is_some() || holiday_region.is_some()).then_some(GroupTopic::Schedule);
+            (dalton_enabled.is_some() || school_days.is_some() || holiday_region.is_some())
+                .then_some(GroupTopic::Schedule);
         // Tasks say whether a solution can be generated for them.
         let tasks_changed = ai_processing.is_some().then_some(GroupTopic::Tasks);
         let notices = [Some(GroupTopic::Settings), schedule_changed, tasks_changed]
@@ -1117,25 +1126,17 @@ impl GroupAdminService {
         let mut has_dalton = false;
 
         for lesson in &dto.lessons {
-            if !(1..=5).contains(&lesson.day) || lesson.slot < 1 || lesson.duration < 1 {
-                return Err(AppError::bad_request(
-                    "Every lesson must fit within the configured school week.",
-                ));
+            if lesson.slot < 1 || lesson.duration < 1 {
+                return Err(AppError::bad_request(LESSON_OUTSIDE_WEEK));
             }
 
             let end_slot = lesson
                 .slot
                 .checked_add(lesson.duration - 1)
-                .ok_or_else(|| {
-                    AppError::bad_request(
-                        "Every lesson must fit within the configured school week.",
-                    )
-                })?;
+                .ok_or_else(|| AppError::bad_request(LESSON_OUTSIDE_WEEK))?;
 
             if end_slot > dto.schedule_config.total_slots {
-                return Err(AppError::bad_request(
-                    "Every lesson must fit within the configured school week.",
-                ));
+                return Err(AppError::bad_request(LESSON_OUTSIDE_WEEK));
             }
 
             if unfit_schedule_text(lesson.room.as_deref()) {
@@ -1189,23 +1190,35 @@ impl GroupAdminService {
 
         let mut tx = self.db.begin().await?;
 
-        let config_changed = sqlx::query_scalar!(
-            r#"UPDATE groups SET schedule_config = $1 WHERE id = $2
-               RETURNING old.schedule_config IS DISTINCT FROM new.schedule_config AS "changed!""#,
+        let week = sqlx::query!(
+            r#"UPDATE groups
+               SET schedule_config = $1, school_days = COALESCE($3, school_days)
+               WHERE id = $2
+               RETURNING new.school_days AS "school_days!",
+                         (old.schedule_config, old.school_days)
+                         IS DISTINCT FROM (new.schedule_config, new.school_days) AS "changed!""#,
             schedule_config,
-            tenant_id
+            tenant_id,
+            dto.school_days.as_ref().map(SchoolDays::as_slice)
         )
         .fetch_one(&mut *tx)
         .await?;
+        let school_days = SchoolDays::from_stored(week.school_days);
+        if !lessons.days.iter().all(|day| school_days.contains(*day)) {
+            return Err(AppError::bad_request(LESSON_OUTSIDE_WEEK));
+        }
 
         // Lessons are synced instead of deleted and re-created: substitutions
         // cascade from their lesson, so only lessons that really left the
-        // schedule may take theirs with them.
+        // schedule may take theirs with them. Those on other days were never
+        // part of what was edited and stay for when their day is back.
         let removed = sqlx::query_scalar!(
-            r#"DELETE FROM schedules WHERE tenant_id = $1 AND NOT (id = ANY($2))
+            r#"DELETE FROM schedules
+               WHERE tenant_id = $1 AND NOT (id = ANY($2)) AND day = ANY($3)
                RETURNING lesson_push_courses(tenant_id, subject_id, course_id) AS "courses?""#,
             tenant_id,
-            &lessons.ids
+            &lessons.ids,
+            school_days.as_slice()
         )
         .fetch_all(&mut *tx)
         .await?;
@@ -1253,7 +1266,7 @@ impl GroupAdminService {
                     .into_iter()
                     .flat_map(|lesson| [lesson.previous, lesson.current]),
             )
-            .chain(config_changed.then_some(None));
+            .chain(week.changed.then_some(None));
         crate::push::schedule(&mut tx, tenant_id, user_id, affected).await?;
 
         sqlx::query!(
@@ -1812,18 +1825,18 @@ mod tests {
     }
 
     #[test]
-    fn only_school_days_have_breaks_of_their_own() {
-        assert!(validate_breaks(&config(&[(2, 20)], &[(3, &[(1, 20)]), (5, &[])])).is_ok());
-        assert!(validate_breaks(&config(&[], &[(6, &[(2, 20)])])).is_err());
+    fn only_weekdays_have_breaks_of_their_own() {
+        assert!(validate_breaks(&config(&[(2, 20)], &[(3, &[(1, 20)]), (6, &[])])).is_ok());
+        assert!(validate_breaks(&config(&[], &[(8, &[(2, 20)])])).is_err());
         assert!(validate_breaks(&config(&[], &[(0, &[(2, 20)])])).is_err());
         assert!(validate_breaks(&config(&[], &[(3, &[(7, 20)])])).is_err());
     }
 
     #[test]
-    fn substitutions_stay_within_the_school_week() {
-        assert!(validate_schedule_sub(sub(Some(5), None)).is_ok());
+    fn substitutions_stay_within_the_week() {
+        assert!(validate_schedule_sub(sub(Some(7), None)).is_ok());
         assert!(validate_schedule_sub(sub(None, None)).is_ok());
-        assert!(validate_schedule_sub(sub(Some(6), None)).is_err());
+        assert!(validate_schedule_sub(sub(Some(8), None)).is_err());
         assert!(validate_schedule_sub(sub(Some(0), None)).is_err());
     }
 

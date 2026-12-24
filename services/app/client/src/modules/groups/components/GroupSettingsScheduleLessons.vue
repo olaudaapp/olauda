@@ -18,7 +18,7 @@ import GroupSettingsScheduleDraftPages from './GroupSettingsScheduleDraftPages.v
 const { t } = useI18n();
 const groupId = useGroupPageId();
 const { checkPermission, usesAiProcessing } = useGroups();
-const { scheduleConfig } = useScheduleDisplay();
+const { days, scheduleConfig } = useScheduleDisplay();
 const { lessons, loadingLessons, lessonsLoaded, saveScheduleBatch } =
   useGroupScheduleAdmin();
 const subjectAdmin = useSubjectAdmin();
@@ -40,9 +40,13 @@ const shownDay = ref<number>();
 /** What is on screen: the saved schedule, until editing changes it. */
 const draft = useScheduleDraft();
 const showSaved = () =>
-  draft.load({ lessons: lessons.value, config: scheduleConfig.value });
+  draft.load({
+    lessons: lessons.value,
+    config: scheduleConfig.value,
+    schoolDays: days.value,
+  });
 watch(
-  [lessons, scheduleConfig],
+  [lessons, scheduleConfig, days],
   () => {
     if (!isEditing.value) showSaved();
   },

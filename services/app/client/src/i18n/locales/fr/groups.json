@@ -242,7 +242,7 @@
       },
       "manage_schedule_changes": {
         "label": "Changements d’horaire",
-        "description": "Ajouter et supprimer des changements d’horaire"
+        "description": "Ajouter et supprimer des changements d’horaire et des jours de congé"
       },
       "manage_announcements": {
         "label": "Annonces",
@@ -333,6 +333,7 @@
     "save_dalton": "Impossible de modifier le paramètre Dalton.",
     "save_ai_processing": "Impossible de modifier le paramètre de traitement par l’IA.",
     "save_holiday_region": "Impossible de modifier le lieu.",
+    "save_school_days": "Impossible de modifier les jours de cours.",
     "load_holiday_regions": "Impossible de charger les lieux.",
     "save_picture": "Impossible d’enregistrer la photo du groupe.",
     "delete_picture": "Impossible de retirer la photo du groupe.",

@@ -5,7 +5,6 @@ import { ChevronRight } from '@lucide/vue';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import type { useSchedule } from '@/modules/schedule/composables/useSchedule';
 import { lessonLastSlot, lessonSpan } from '@/modules/schedule/utils/lesson';
-import { pageOf, weekOfPage } from '@/modules/schedule/utils/schedulePages';
 import { upcomingChanges } from '@/modules/schedule/utils/scheduleChanges';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 import { scheduleLessonRoute } from '@/modules/schedule/utils/routes';
@@ -20,30 +19,27 @@ const groupId = useGroupPageId();
 
 const {
   effectiveLessons,
-  days,
   now,
   scheduleConfig,
-  defaultPage,
-  dateOfPage,
+  schoolWeek,
+  weekStartOf,
+  dateOf: dateOfDay,
   getDisplayName,
   formatDayName,
 } = props.schedule;
-
-/** The week a glance at the schedule is about, whose lessons are listed. */
-const schoolWeek = computed(() => weekOfPage(defaultPage.value));
 
 /** Earliest first, so the first one is where the schedule opens. */
 const changes = computed(() =>
   upcomingChanges(
     effectiveLessons.value,
     scheduleConfig.value,
-    dateOfPage(pageOf(schoolWeek.value, 0)),
+    weekStartOf(schoolWeek.value),
     now.value,
   ),
 );
 
 const dateOf = (lesson: Lesson) =>
-  isoDate(dateOfPage(pageOf(schoolWeek.value, days.indexOf(lesson.day))));
+  isoDate(dateOfDay(lesson.day, schoolWeek.value));
 
 const periodLabel = (lesson: Lesson) => {
   const span = lessonSpan(lesson);

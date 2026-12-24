@@ -8,9 +8,11 @@ import {
   House,
   ListTodo,
   CalendarDays,
+  CalendarOff,
   NotebookText,
   ScanEye,
 } from './iosIcons';
+import { sfSymbolOf } from './nativeMenu';
 import { tabIcon } from './tabIcon';
 
 describe('iOS icons', () => {
@@ -28,6 +30,13 @@ describe('iOS icons', () => {
     expect(svg).toMatch(/class="[^"]*\btab\b/);
     expect(svg).toContain(paths['house.tab.fill']);
     expect(svg).toContain('fill="currentColor"');
+  });
+
+  it('names a system symbol for an icon that keeps its Lucide drawing', async () => {
+    expect(sfSymbolOf(CalendarOff)).toBe('calendar.badge.minus');
+    expect(await renderToString(h(CalendarOff))).toContain(
+      'viewBox="0 0 24 24"',
+    );
   });
 
   it('draws Home as the Home tab everywhere, never the plain house', async () => {

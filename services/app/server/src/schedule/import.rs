@@ -12,6 +12,7 @@ use crate::{
         gemini::{Gemini, GeminiError, HELIUM_MODEL, InputContent},
         group_type::{CourseType, GroupType, SubjectCategory, resolve_course_type},
         names::{COURSE_NAME_MAX_CHARS, DisplayName, SUBJECT_NAME_MAX_CHARS},
+        school_week::is_weekday,
     },
     error::{AppError, AppResult, ErrorCode},
     group::dto::ScheduleConfigDto,
@@ -491,7 +492,7 @@ pub fn finalize(
         if lessons.len() >= MAX_IMPORTED_LESSONS {
             break;
         }
-        if !(1..=5).contains(&entry.day) || !(1..=MAX_SLOT).contains(&entry.slot) {
+        if !is_weekday(entry.day) || !(1..=MAX_SLOT).contains(&entry.slot) {
             continue;
         }
         let max_duration = MAX_SLOT - entry.slot + 1;
@@ -668,7 +669,7 @@ fn resolve_schedule_config(
     if let Some(raw_day_breaks) = raw_cfg.and_then(|c| c.day_breaks.as_ref()) {
         let mut parsed_days = BTreeMap::new();
         for entry in raw_day_breaks {
-            if !(1..=5).contains(&entry.day) {
+            if !is_weekday(entry.day) {
                 continue;
             }
             let day_map = sanitize_break_list(&entry.breaks, total_slots);
@@ -736,7 +737,7 @@ fn filter_day_breaks_for_slots(
 ) -> BTreeMap<i32, BTreeMap<i32, i32>> {
     day_breaks
         .iter()
-        .filter(|&(&day, _)| (1..=5).contains(&day))
+        .filter(|&(&day, _)| is_weekday(day))
         .map(|(&day, breaks)| (day, filter_breaks_for_slots(breaks, total_slots)))
         .collect()
 }
@@ -826,7 +827,7 @@ fn build_prompt(
          (1) any missing subjects and courses shown in the timetable, \
          (2) the daily time grid (start time, lesson length, breaks, and max periods per day) \
          if decipherable from printed times or period rows, and \
-         (3) every weekly lesson (Monday to Friday)."
+         (3) every weekly lesson, on every weekday the timetable shows."
     );
 
     let _ = writeln!(out, "\n## 1. Subjects and Courses");
@@ -921,13 +922,13 @@ fn build_prompt(
     );
     let _ = writeln!(
         out,
-        "- `day_breaks`: set to `null` unless specific weekdays (1=Mon..5=Fri) visibly have different breaks than the standard schedule."
+        "- `day_breaks`: set to `null` unless specific weekdays (1=Mon..7=Sun) visibly have different breaks than the standard schedule."
     );
 
     let _ = writeln!(out, "\n## 3. Lessons");
     let _ = writeln!(
         out,
-        "- `day`: 1 = Monday, 2 = Tuesday, 3 = Wednesday, 4 = Thursday, 5 = Friday. Ignore weekend columns."
+        "- `day`: 1 = Monday, 2 = Tuesday, 3 = Wednesday, 4 = Thursday, 5 = Friday, 6 = Saturday, 7 = Sunday."
     );
     let _ = writeln!(out, "- `slot`: 1-based starting period (1 to {MAX_SLOT}).");
     let _ = writeln!(
@@ -1057,7 +1058,7 @@ fn response_schema() -> serde_json::Value {
                         "items": {
                             "type": "object",
                             "properties": {
-                                "day": { "type": "integer", "minimum": 1, "maximum": 5 },
+                                "day": { "type": "integer", "minimum": 1, "maximum": 7 },
                                 "breaks": {
                                     "type": "array",
                                     "items": break_schema
@@ -1073,7 +1074,7 @@ fn response_schema() -> serde_json::Value {
                 "items": {
                     "type": "object",
                     "properties": {
-                        "day": { "type": "integer", "minimum": 1, "maximum": 5 },
+                        "day": { "type": "integer", "minimum": 1, "maximum": 7 },
                         "slot": { "type": "integer", "minimum": 1, "maximum": 15 },
                         "duration": { "type": "integer", "minimum": 1, "maximum": 15 },
                         "room": { "type": ["string", "null"] },

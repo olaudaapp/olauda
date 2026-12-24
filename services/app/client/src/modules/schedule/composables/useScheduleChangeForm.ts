@@ -116,7 +116,7 @@ export function useScheduleChangeForm(
 
   // The lesson's own day stands for "no change", so picking it again sends none.
   const dayOptions = computed(() =>
-    days.map((day) =>
+    days.value.map((day) =>
       day === lesson.value?.day
         ? {
             label: `${t('schedule.changes.no_change')} (${formatDayName(day)})`,

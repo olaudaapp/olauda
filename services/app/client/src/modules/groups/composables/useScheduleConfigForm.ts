@@ -6,7 +6,7 @@ import {
   withBreaksOn,
   withTidyBreaks,
 } from '@/modules/schedule/utils/breaks';
-import { SCHOOL_DAYS } from '@/modules/schedule/utils/weekday';
+import { WEEKDAYS } from '@/modules/schedule/utils/weekday';
 
 export const MAX_SLOTS = 15;
 const DEFAULT_BREAK_MINS = 15;
@@ -42,7 +42,7 @@ export function useScheduleConfigForm(saved: Ref<ScheduleConfig>) {
   const draftConfig = computed(() => withTidyBreaks(form.value));
 
   const daysWithOwnBreaks = computed(() =>
-    SCHOOL_DAYS.filter((day) => draftConfig.value.dayBreaks[day]),
+    WEEKDAYS.filter((day) => draftConfig.value.dayBreaks[day]),
   );
 
   const shownBreaks = computed(() =>

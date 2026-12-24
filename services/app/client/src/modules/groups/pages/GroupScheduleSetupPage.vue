@@ -20,8 +20,9 @@ import { useSubjectAdmin } from '@/modules/groups/composables/useSubjectAdmin';
 import { importedDraft } from '@/modules/groups/utils/importedSchedule';
 import { useScheduleDisplay } from '@/modules/schedule/composables/useScheduleDisplay';
 import { sameTimes } from '@/modules/schedule/utils/breaks';
-import { SCHOOL_DAYS } from '@/modules/schedule/utils/weekday';
+import { withLessonDays } from '@/modules/groups/utils/draftLessons';
 import GroupScheduleSetupOptions from '@/modules/groups/components/GroupScheduleSetupOptions.vue';
+import GroupSchoolDaysPicker from '@/modules/groups/components/GroupSchoolDaysPicker.vue';
 import GroupSettingsScheduleDraft from '@/modules/groups/components/GroupSettingsScheduleDraft.vue';
 import GroupSettingsScheduleDraftPages from '@/modules/groups/components/GroupSettingsScheduleDraftPages.vue';
 import GroupSettingsScheduleTimes from '@/modules/groups/components/GroupSettingsScheduleTimes.vue';
@@ -34,7 +35,7 @@ const router = useRouter();
 const confirmModal = useConfirmModal();
 const groupId = useGroupPageId();
 const { checkPermission, usesAiProcessing } = useGroups();
-const { scheduleConfig } = useScheduleDisplay();
+const { days: groupDays, scheduleConfig } = useScheduleDisplay();
 const {
   lessons: savedLessons,
   lessonsLoaded,
@@ -83,12 +84,21 @@ const progress = computed(() => {
   };
 });
 
-/** Lessons and times stay a draft until the last step saves them together. */
+/** Lessons, times and days stay a draft until the last step saves them together. */
 const draft = useScheduleDraft();
-draft.load({ lessons: [], config: scheduleConfig.value });
+draft.load({
+  lessons: [],
+  config: scheduleConfig.value,
+  schoolDays: groupDays.value,
+});
 const times = useScheduleConfigForm(draft.config);
 // Times changed among the lessons or read from a photo show in their step too.
 watch(draft.config, times.reset);
+/** The days as their step shows them, which follow the draft like the times. */
+const schoolDays = ref<readonly number[]>(draft.schoolDays.value);
+watch(draft.schoolDays, (days) => (schoolDays.value = days));
+const sameDays = (a: readonly number[], b: readonly number[]) =>
+  a.join() === b.join();
 /** The import being checked, which can have left out subjects it did not know. */
 const imported = shallowRef<ImportedScheduleDto | null>(null);
 const unmatchedSubjects = computed(
@@ -100,6 +110,7 @@ const hasUnsavedDraft = computed(
     !isSaved.value &&
     (draft.lessons.value.length > 0 ||
       draft.canUndo.value ||
+      !sameDays(schoolDays.value, groupDays.value) ||
       !sameTimes(times.draftConfig.value, scheduleConfig.value)),
 );
 
@@ -146,21 +157,32 @@ const goBack = () => (step.value === firstStep ? leave() : closeStep());
 useHeaderOverlay(() => ({ title: t('schedule.setup.title'), back: goBack }));
 
 function reviewImport(schedule: ImportedScheduleDto) {
-  draft.load(importedDraft(schedule));
+  draft.load({
+    ...importedDraft(schedule),
+    schoolDays: draft.schoolDays.value,
+  });
   imported.value = schedule;
   void openStep('lessons');
 }
 
-/** The chosen times are where the lessons start from, not a step to undo. */
+/** The chosen times and days are where the lessons start from, not a step to undo. */
 function enterLessons() {
   const config = times.draftConfig.value;
-  if (!sameTimes(config, draft.config.value)) {
-    draft.load({ lessons: draft.lessons.value, config });
+  if (
+    !sameTimes(config, draft.config.value) ||
+    !sameDays(schoolDays.value, draft.schoolDays.value)
+  ) {
+    draft.load({
+      lessons: draft.lessons.value,
+      config,
+      schoolDays: schoolDays.value,
+    });
   }
   void openStep('lessons');
 }
 
-const shownDay = ref(SCHOOL_DAYS[0]);
+/** The timetable reads as a week, so a phone starts it whatever today is. */
+const shownDay = ref(draft.schoolDays.value[0]);
 const { saving, save: saveDraft } = useScheduleDraftSave(
   draft,
   subjectAdmin,
@@ -231,8 +253,18 @@ async function save() {
         <p class="m-0 mt-1 mb-6 text-on-ghost-muted">
           {{ t('schedule.setup.times') }}
         </p>
+        <span class="mb-3 text-sm font-medium text-on-ghost">{{
+          t('schedule.school_days.title')
+        }}</span>
+        <GroupSchoolDaysPicker
+          v-model="schoolDays"
+          :kept="withLessonDays([], draft.lessons.value)"
+          :label="t('schedule.school_days.title')"
+          class="mb-4"
+        />
         <GroupSettingsScheduleTimes
           :times="times"
+          :school-days="schoolDays"
           :min-slots="draft.lastUsedSlot.value"
           editable
         />

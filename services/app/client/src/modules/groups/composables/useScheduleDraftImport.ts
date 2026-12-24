@@ -2,7 +2,6 @@ import type { MaybeRefOrGetter } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
-import type { ScheduleDraft } from '@/modules/groups/types';
 import { importedDraft } from '@/modules/groups/utils/importedSchedule';
 import { useScheduleImageImport } from './useScheduleImageImport';
 
@@ -16,7 +15,7 @@ export function useScheduleDraftImport(groupId: MaybeRefOrGetter<string>) {
   /** The picked image's schedule, or `null` when there is none to go on with. */
   async function importDraft(
     replacesLessons: boolean,
-  ): Promise<ScheduleDraft | null> {
+  ): Promise<ReturnType<typeof importedDraft> | null> {
     if (replacesLessons) {
       const confirmed = await confirmModal.ask({
         title: t('schedule.import.confirm_replace.title'),

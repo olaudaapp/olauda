@@ -884,7 +884,7 @@
         "tags": [
           "groups"
         ],
-        "summary": "The group's profile (name, picture) and configuration (type, Dalton, AI\nprocessing, region) need separate permissions.",
+        "summary": "The group's profile (name, picture), configuration (type, Dalton, AI\nprocessing, region) and school days need separate permissions.",
         "operationId": "update_group_settings",
         "requestBody": {
           "content": {
@@ -1554,7 +1554,7 @@
         "tags": [
           "holidays"
         ],
-        "summary": "The public and school holidays where the group's school is.",
+        "summary": "The group's days off: the public and school holidays where its school is,\nwithout those it turned off, and the ones it added.",
         "operationId": "get_group_holidays",
         "parameters": [
           {
@@ -1580,6 +1580,218 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/admin/schedule/days-off": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "holidays"
+        ],
+        "summary": "What the group's days off are made of. Readable by every member, like\n`/schedule/holidays`.",
+        "operationId": "get_days_off",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DaysOffDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "holidays"
+        ],
+        "operationId": "add_day_off",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDayOffDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayOffDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/admin/schedule/days-off/{id}": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "holidays"
+        ],
+        "operationId": "update_day_off",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDayOffDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "holidays"
+        ],
+        "operationId": "delete_day_off",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/groups/{group_id}/admin/schedule/holidays": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "holidays"
+        ],
+        "summary": "Turns a holiday of the group's region on or off.",
+        "operationId": "set_holiday",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHolidayDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "default": {
             "description": "The request failed",
@@ -8323,6 +8535,56 @@
           }
         }
       },
+      "DayOffDto": {
+        "type": "object",
+        "description": "A day or run of days off the group added, both dates included.",
+        "required": [
+          "id",
+          "name",
+          "startDate",
+          "endDate"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "DaysOffDto": {
+        "type": "object",
+        "description": "What a group's days off are made of, from today to the end of next year.",
+        "required": [
+          "added",
+          "holidays"
+        ],
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayOffDto"
+            }
+          },
+          "holidays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegionHolidayDto"
+            },
+            "description": "Every holiday of the group's region, those it turned off included."
+          }
+        }
+      },
       "DetectedHolidayRegionDto": {
         "type": "object",
         "description": "The holiday region inferred from the caller's location; `None` when\nGeoIP is unavailable or the country is not in OpenHolidays.",
@@ -9438,6 +9700,7 @@
           "ownerId",
           "role",
           "scheduleConfig",
+          "schoolDays",
           "permissions",
           "groupType",
           "daltonEnabled",
@@ -9467,6 +9730,10 @@
           },
           "scheduleConfig": {
             "$ref": "#/components/schemas/ScheduleConfigDto"
+          },
+          "schoolDays": {
+            "$ref": "#/components/schemas/SchoolDays",
+            "description": "The weekdays the group has school on, from 1 for Monday to 7 for\nSunday, in order."
           },
           "avatarUrl": {
             "type": [
@@ -9611,16 +9878,18 @@
       },
       "HolidayDto": {
         "type": "object",
-        "description": "A day or run of days without school in the group's region, both dates\nincluded. It may begin in the year before the one asked for or end after it.",
+        "description": "A day or run of days the group has no school on, both dates included. It\nmay begin in the year before the one asked for or end after it.",
         "required": [
           "kind",
           "startDate",
           "endDate",
-          "name"
+          "name",
+          "addedByGroup"
         ],
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/HolidayKind"
+            "$ref": "#/components/schemas/HolidayKind",
+            "description": "A day off the group added is `school`: apps from before groups could\nadd any know no other kind."
           },
           "startDate": {
             "type": "string",
@@ -9632,6 +9901,10 @@
           },
           "name": {
             "$ref": "#/components/schemas/LocalizedNameDto"
+          },
+          "addedByGroup": {
+            "type": "boolean",
+            "description": "The group added the day off itself, rather than its region having it."
           }
         }
       },
@@ -10375,7 +10648,7 @@
           "day": {
             "type": "integer",
             "format": "int32",
-            "description": "1 for Monday to 5 for Friday."
+            "description": "1 for Monday to 7 for Sunday."
           },
           "slot": {
             "type": "integer",
@@ -11210,6 +11483,37 @@
           }
         }
       },
+      "RegionHolidayDto": {
+        "type": "object",
+        "description": "A holiday of the group's region, named by its kind and days.",
+        "required": [
+          "kind",
+          "startDate",
+          "endDate",
+          "name",
+          "applies"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/HolidayKind"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "name": {
+            "$ref": "#/components/schemas/LocalizedNameDto"
+          },
+          "applies": {
+            "type": "boolean",
+            "description": "Whether the group has it off. While turned off, its lessons take place."
+          }
+        }
+      },
       "RenamePasskeyDto": {
         "type": "object",
         "required": [
@@ -11236,6 +11540,17 @@
           },
           "scheduleConfig": {
             "$ref": "#/components/schemas/ScheduleConfigDto"
+          },
+          "schoolDays": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolDays",
+                "description": "Left out, the group keeps its school days."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -11680,6 +11995,28 @@
           }
         ]
       },
+      "SaveDayOffDto": {
+        "type": "object",
+        "required": [
+          "name",
+          "startDate",
+          "endDate"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The same as `startDate` for a single day."
+          }
+        }
+      },
       "SaveSystemAnnouncementDto": {
         "type": "object",
         "description": "The body for both posting and rescheduling an announcement.",
@@ -11934,6 +12271,14 @@
           }
         }
       },
+      "SchoolDays": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "description": "The weekdays a group has school on, each once and from Monday on. There is\nalways at least one."
+      },
       "SecondFactorBreakdown": {
         "type": "object",
         "description": "Authenticator app (TOTP) and passkeys, each on its own or both.",
@@ -12166,6 +12511,32 @@
             "type": "string",
             "format": "uuid",
             "description": "The session the request was made in."
+          }
+        }
+      },
+      "SetHolidayDto": {
+        "type": "object",
+        "description": "Turns a holiday of the group's region on or off.",
+        "required": [
+          "kind",
+          "startDate",
+          "endDate",
+          "applies"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/HolidayKind"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "applies": {
+            "type": "boolean"
           }
         }
       },
@@ -12978,6 +13349,17 @@
             "type": [
               "boolean",
               "null"
+            ]
+          },
+          "schoolDays": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SchoolDays",
+                "description": "The weekdays the group has school on. Lessons on a day left out are\nkept, unseen, until it is a school day again."
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "holidayRegion": {

@@ -2,9 +2,9 @@ import type { Holiday } from '@/modules/schedule/types';
 import {
   addDays,
   DAYS_PER_WEEK,
-  daysSinceMonday,
   isoDate,
   parseIsoDate,
+  weekdayOf,
 } from '@/modules/schedule/utils/weekday';
 import type { MonthDay, MonthWeek } from './monthWeeks';
 
@@ -13,18 +13,35 @@ const covers = (holiday: Holiday, date: string) =>
   holiday.startDate <= date && date <= holiday.endDate;
 
 /**
- * The holiday a YYYY-MM-DD date falls on. School holidays win over a public
- * holiday inside them, so their days read as one run.
+ * The holiday a YYYY-MM-DD date falls on. A day off the group added goes ahead
+ * of what its region has, and school holidays win over a public holiday inside
+ * them, so their days read as one run.
  */
 export function holidayOn(
   holidays: readonly Holiday[],
   date: string,
 ): Holiday | undefined {
+  const onDate = holidays.filter((holiday) => covers(holiday, date));
   return (
-    holidays.find(
-      (holiday) => holiday.kind === 'school' && covers(holiday, date),
-    ) ?? holidays.find((holiday) => covers(holiday, date))
+    onDate.find((holiday) => holiday.addedByGroup) ??
+    onDate.find((holiday) => holiday.kind === 'school') ??
+    onDate[0]
   );
+}
+
+/** Whether the holiday takes any school, rather than lying on days without it. */
+export function takesSchool(
+  { startDate, endDate }: Pick<Holiday, 'startDate' | 'endDate'>,
+  schoolDays: readonly number[],
+): boolean {
+  let day = parseIsoDate(startDate);
+  // After a week, every weekday has had its turn.
+  for (let count = 0; count < DAYS_PER_WEEK; count++) {
+    if (isoDate(day) > endDate) return false;
+    if (schoolDays.includes(weekdayOf(day))) return true;
+    day = addDays(day, 1);
+  }
+  return false;
 }
 
 const MS_PER_DAY = 86_400_000;
@@ -36,6 +53,17 @@ const daysBetween = (from: string, to: string) =>
     (parseIsoDate(to).getTime() - parseIsoDate(from).getTime()) / MS_PER_DAY,
   );
 
+/** School holidays at least a week long count down; shorter ones don't. */
+const COUNTDOWN_MIN_DAYS = 5;
+
+const dayCountOf = (holiday: Holiday) =>
+  daysBetween(holiday.startDate, holiday.endDate) + 1;
+
+/** Whether they are what a school calls its holidays, unlike a study day the group added. */
+const isSchoolHolidays = (holiday: Holiday) =>
+  holiday.kind === 'school' &&
+  (!holiday.addedByGroup || dayCountOf(holiday) >= COUNTDOWN_MIN_DAYS);
+
 /** Days from today until the next school holidays begin; null if none are known. */
 export function daysUntilSchoolHolidays(
   holidays: readonly Holiday[],
@@ -44,15 +72,12 @@ export function daysUntilSchoolHolidays(
   const todayIso = isoDate(today);
   const nextStart = holidays
     .filter(
-      (holiday) => holiday.kind === 'school' && holiday.startDate > todayIso,
+      (holiday) => isSchoolHolidays(holiday) && holiday.startDate > todayIso,
     )
     .map((holiday) => holiday.startDate)
     .sort()[0];
   return nextStart === undefined ? null : daysBetween(todayIso, nextStart);
 }
-
-/** School holidays at least a week long count down; shorter ones don't. */
-const COUNTDOWN_MIN_DAYS = 5;
 
 /** Days until school holidays begin, or once they have, until school starts. */
 export interface HolidayCountdown {
@@ -64,7 +89,7 @@ export interface HolidayCountdown {
 function schoolDayAfter(date: string, schoolDays: readonly number[]): Date {
   let day = addDays(parseIsoDate(date), 1);
   for (let skipped = 0; skipped < DAYS_PER_WEEK; skipped++) {
-    if (schoolDays.includes(daysSinceMonday(day) + 1)) break;
+    if (schoolDays.includes(weekdayOf(day))) break;
     day = addDays(day, 1);
   }
   return day;
@@ -80,8 +105,9 @@ export function holidayCountdown(
   today: Date,
   schoolDays: readonly number[],
 ): HolidayCountdown | null {
-  const dayCount = daysBetween(holiday.startDate, holiday.endDate) + 1;
-  if (holiday.kind !== 'school' || dayCount < COUNTDOWN_MIN_DAYS) return null;
+  if (holiday.kind !== 'school' || dayCountOf(holiday) < COUNTDOWN_MIN_DAYS) {
+    return null;
+  }
   const todayIso = isoDate(today);
   if (todayIso < holiday.startDate) {
     return {
@@ -97,13 +123,13 @@ export function holidayCountdown(
 /** How a day off's band meets one side of its cell in the month view. */
 export type HolidayBandEdge = 'round' | 'join' | 'cutoff' | 'fade';
 
-/** A day off in the month view, how its band meets both sides, and whether it starts a visible run in its row. */
+/** A day off in the month view and how its band meets both sides. */
 export interface MonthHoliday {
   holiday: Holiday;
   start: HolidayBandEdge;
   end: HolidayBandEdge;
-  /** First visible day off of a connected group in its row, which carries the label. */
-  startsRowRun: boolean;
+  /** The holiday's first visible day in its row, which carries its name. */
+  isNamed: boolean;
 }
 
 /**
@@ -119,6 +145,9 @@ export function monthHolidaysOf(
   const byDate = new Map<string, MonthHoliday>();
   weeks.forEach(({ days }) => {
     const holidayOfDay = days.map((day) => holidayOn(holidays, day.iso));
+    // The school days right before and after the row's own.
+    const lastOfPreviousWeek = addDays(days.at(-1)!.date, -DAYS_PER_WEEK);
+    const firstOfNextWeek = addDays(days[0]!.date, DAYS_PER_WEEK);
     const edgeFor = (
       neighbor: MonthDay | undefined,
       neighborHoliday: Holiday | undefined,
@@ -138,13 +167,9 @@ export function monthHolidaysOf(
       const next = days[index + 1];
       byDate.set(day.iso, {
         holiday,
-        start: edgeFor(
-          previous,
-          holidayOfDay[index - 1],
-          addDays(day.date, -3),
-        ),
-        end: edgeFor(next, holidayOfDay[index + 1], addDays(day.date, 3)),
-        startsRowRun: !(previous?.inMonth && holidayOfDay[index - 1]),
+        start: edgeFor(previous, holidayOfDay[index - 1], lastOfPreviousWeek),
+        end: edgeFor(next, holidayOfDay[index + 1], firstOfNextWeek),
+        isNamed: !(previous?.inMonth && holidayOfDay[index - 1] === holiday),
       });
     });
   });

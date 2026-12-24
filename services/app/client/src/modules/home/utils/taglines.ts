@@ -3,7 +3,7 @@ import {
   lessonMinutes,
   type MinuteRange,
 } from '@/modules/schedule/utils/slotTimes';
-import { SCHOOL_DAYS } from '@/modules/schedule/utils/weekday';
+import { weekdayOf } from '@/modules/schedule/utils/weekday';
 import { minutesSinceMidnight } from '@/common/utils/timeOfDay';
 
 type TaglineLesson = Pick<
@@ -13,13 +13,10 @@ type TaglineLesson = Pick<
   duration?: number | null;
 };
 
-export function isWeekdayMorning(now: Date) {
-  return (
-    SCHOOL_DAYS.includes(now.getDay()) &&
-    now.getHours() >= 5 &&
-    now.getHours() < 8
-  );
-}
+const isEarlyMorning = (now: Date) => now.getHours() >= 5 && now.getHours() < 8;
+
+export const isSchoolMorning = (now: Date, schoolDays: readonly number[]) =>
+  schoolDays.includes(weekdayOf(now)) && isEarlyMorning(now);
 
 export function taglineSchedule(
   lessons: readonly TaglineLesson[],
@@ -39,10 +36,9 @@ export function taglineSchedule(
 
   let longestDay: number | null = null;
   let longestMinutes = 0;
-  for (const day of SCHOOL_DAYS) {
-    const span = spans.get(day);
-    if (span && span.end - span.start > longestMinutes) {
-      longestMinutes = span.end - span.start;
+  for (const [day, { start, end }] of [...spans].sort(([a], [b]) => a - b)) {
+    if (end - start > longestMinutes) {
+      longestMinutes = end - start;
       longestDay = day;
     }
   }
@@ -50,8 +46,8 @@ export function taglineSchedule(
   const start = minutesSinceMidnight(config.startTime);
   const hour = Math.round(start / 60);
   const earlyHour =
-    isWeekdayMorning(now) &&
-    spans.get(now.getDay())?.start === start &&
+    isEarlyMorning(now) &&
+    spans.get(weekdayOf(now))?.start === start &&
     hour >= 7 &&
     hour <= 9
       ? hour

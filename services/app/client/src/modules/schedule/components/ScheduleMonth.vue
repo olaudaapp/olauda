@@ -15,6 +15,8 @@ import {
 
 const props = defineProps<{
   month: number;
+  /** The group's weekdays with school, one column each. */
+  days: readonly number[];
   today: string;
   selectedDate?: string;
   /** The holidays known around the month, which may run into it. */
@@ -31,7 +33,7 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n();
 
-const weeks = computed(() => schoolWeeksOf(props.month));
+const weeks = computed(() => schoolWeeksOf(props.month, props.days));
 const holidaysByDate = computed(() =>
   monthHolidaysOf(weeks.value, props.holidays),
 );
@@ -66,12 +68,12 @@ function taskLabelsOf(iso: string) {
 }
 
 /**
- * Visible labels below a date: the holiday's name on the first day of each
- * connected holiday band in a row, followed by its exams and open assignments.
+ * Visible labels below a date: the holiday's name on its first day in a row,
+ * followed by its exams and open assignments.
  */
 function dayLabelsOf(iso: string) {
   const holiday = holidaysByDate.value.get(iso);
-  const labels = holiday?.startsRowRun
+  const labels = holiday?.isNamed
     ? [localizedName(holiday.holiday.name, locale.value)]
     : [];
   return [...labels, ...taskLabelsOf(iso)];
@@ -172,7 +174,7 @@ const isFilled = (day: MonthDay, monday: string) =>
       :key="week.monday"
       data-month-block
       :data-month-row="week.monday"
-      class="grid grid-cols-5 py-2 select-none transition-colors ease-out not-first-of-type:border-t motion-reduce:transition-none"
+      class="grid auto-cols-fr grid-flow-col py-2 select-none transition-colors ease-out not-first-of-type:border-t motion-reduce:transition-none"
       :class="[
         pickedIn(week.monday) === null
           ? 'border-ghost-border duration-300 delay-150'

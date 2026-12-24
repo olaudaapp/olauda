@@ -168,13 +168,13 @@ impl Tool {
             }
             Self::GetNote => "One class note in full: its whole text and its files with links.",
             Self::GetSchedule => {
-                "The group's weekly schedule: when periods start and end, each lesson by weekday (1 = Monday) and period, and the changes of the next weeks."
+                "The group's weekly schedule: when periods start and end, which weekdays have school, each lesson by weekday (1 = Monday) and period, and the changes of the next weeks."
             }
             Self::GetDay => {
                 "Everything on one day or several days in a row: the lessons with that week's changes applied (cancelled ones marked) and their times, holidays, and the tasks due."
             }
             Self::ListHolidays => {
-                "The public and school holidays where the group's school is, for a year."
+                "The group's days off for a year: the public and school holidays where its school is, except those it has school on, and the days off it added itself."
             }
             Self::ListAnnouncements => {
                 "The group's announcements, newest first, with whether the user has read each."

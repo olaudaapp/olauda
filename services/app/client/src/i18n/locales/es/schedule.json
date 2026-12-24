@@ -24,7 +24,7 @@
       "title": "Leyendo horario",
       "description": "Configurando materias, horas y clases a partir de la imagen."
     },
-    "times": "Define cuándo empieza la escuela, cuánto dura una clase y cuándo hay descansos. Puedes cambiarlo después.",
+    "times": "Define qué días hay clases, cuándo empieza la escuela, cuánto dura una clase y cuándo hay descansos. Puedes cambiarlo después.",
     "lessons": {
       "title": "Agregar clases",
       "description": "Selecciona un espacio vacío para agregar una clase. Selecciona una hora para cambiarla."
@@ -136,6 +136,37 @@
       }
     }
   },
+  "school_days": {
+    "title": "Días de clases",
+    "description": "El horario muestra estos días. Las clases de un día que desactivas se conservan y vuelven a aparecer cuando lo activas."
+  },
+  "days_off": {
+    "title": "Días libres",
+    "new": "Nuevo día libre",
+    "edit": "Editar día libre",
+    "no_school": "Sin clases",
+    "added": {
+      "title": "Días agregados",
+      "empty": "Los días sin clases que no son feriados ni vacaciones aparecen aquí, por ejemplo una jornada pedagógica."
+    },
+    "holidays": {
+      "title": "Feriados y vacaciones",
+      "description": "En los feriados y las vacaciones que desactivas, el horario muestra las clases habituales.",
+      "empty": "Los feriados y las vacaciones escolares de tu región aparecen aquí después de definir la región del grupo."
+    },
+    "fields": {
+      "name": {
+        "label": "Nombre",
+        "placeholder": "Jornada pedagógica"
+      },
+      "first_day": "Primer día",
+      "last_day": "Último día"
+    },
+    "confirm_delete": {
+      "title": "¿Eliminar día libre?",
+      "description": "El horario vuelve a mostrar las clases de esos días."
+    }
+  },
   "calendar_feed": {
     "title": "Suscripción de calendario",
     "description": "Agrega tus clases a tu app de calendario, con los cambios de horario y las vacaciones. El calendario se actualiza solo.",
@@ -204,6 +235,8 @@
     "show_months": "Mostrar meses",
     "add_change": "Agregar cambio de horario",
     "edit_change": "Editar cambio de horario",
+    "edit_days_off": "Editar días libres",
+    "set_region": "Definir región",
     "add_task": "Agregar tarea",
     "add_note": "Agregar apunte",
     "back_to_schedule": "Volver al horario",
@@ -238,9 +271,13 @@
     "load": "No se pudo cargar el horario.",
     "load_changes": "No se pudieron cargar los cambios de horario.",
     "load_holidays": "No se pudieron cargar las vacaciones.",
+    "load_days_off": "No se pudieron cargar los días libres.",
     "save": "No se pudo guardar el horario. No se aplicó ningún cambio.",
     "save_change": "No se pudo guardar el cambio.",
     "delete_change": "No se pudo eliminar el cambio.",
+    "save_day_off": "No se pudo guardar el día libre.",
+    "delete_day_off": "No se pudo eliminar el día libre.",
+    "change_holiday": "No se pudo cambiar el feriado o las vacaciones.",
     "import_image": "No se pudo leer el horario de la imagen.",
     "import_unsupported": "Selecciona una imagen del horario.",
     "import_unavailable": "La importación desde una imagen no está disponible en este momento.",

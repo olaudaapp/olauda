@@ -16,7 +16,6 @@ import {
   lessonNotePrefill,
   lessonTaskPrefill,
 } from '@/modules/schedule/utils/lessonPrefill';
-import { pageOf } from '@/modules/schedule/utils/schedulePages';
 import { isoDate } from '@/modules/schedule/utils/weekday';
 import type { useSchedule } from './useSchedule';
 import { useScheduleLessonChange } from './useScheduleLessonChange';
@@ -24,8 +23,7 @@ import { useScheduleLessonChange } from './useScheduleLessonChange';
 type ScheduleOfLessonMenu = Pick<
   ReturnType<typeof useSchedule>,
   | 'lessons'
-  | 'days'
-  | 'dateOfPage'
+  | 'dateOf'
   | 'getDisplayName'
   | 'substitutionsOf'
   | 'substitutionsLoadedFor'
@@ -109,11 +107,7 @@ export function useScheduleLessonMenu(schedule: ScheduleOfLessonMenu) {
     closeLessonMenu();
     if (!target) return;
 
-    const date = isoDate(
-      schedule.dateOfPage(
-        pageOf(target.week, schedule.days.indexOf(target.lesson.day)),
-      ),
-    );
+    const date = isoDate(schedule.dateOf(target.lesson.day, target.week));
 
     if (action === 'addTask') {
       if (!canCreateTask.value) return;

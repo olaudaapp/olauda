@@ -4,6 +4,7 @@
 use super::{GroupArgs, Tools, tasks::AgentTask};
 use crate::{
     agents::subject_names::SubjectNames,
+    common::{open_holidays::HolidayKind, school_week::SchoolDays},
     error::{AppError, AppResult},
     group::{dto::ScheduleConfigDto, service::GroupService},
     holidays::{dto::HolidayDto, handlers::HOLIDAY_YEARS_AROUND_NOW, service::HolidayService},
@@ -47,6 +48,8 @@ struct AgentSchedule {
     first_period_starts: String,
     period_minutes: i32,
     periods_per_day: i32,
+    /// The weekdays with school, from 1 for Monday to 7 for Sunday.
+    school_weekdays: SchoolDays,
     lessons: Vec<AgentLesson>,
     changes: Vec<AgentScheduleChange>,
 }
@@ -55,7 +58,7 @@ struct AgentSchedule {
 #[serde(rename_all = "camelCase")]
 struct AgentLesson {
     id: Uuid,
-    /// 1 for Monday to 5 for Friday.
+    /// 1 for Monday to 7 for Sunday.
     weekday: i32,
     period: i32,
     /// How many periods it lasts.
@@ -120,7 +123,9 @@ struct AgentDayLesson {
 struct AgentHoliday {
     name: String,
     /// `public` or `school`.
-    kind: crate::common::open_holidays::HolidayKind,
+    kind: HolidayKind,
+    /// The group added the day off itself, such as a study day.
+    added_by_group: bool,
     first_day: NaiveDate,
     last_day: NaiveDate,
 }
@@ -190,6 +195,7 @@ impl Tools<'_> {
             first_period_starts: config.start_time,
             period_minutes: config.lesson_duration_mins,
             periods_per_day: config.total_slots,
+            school_weekdays: summary.school_days,
         })
     }
 
@@ -292,6 +298,7 @@ impl Tools<'_> {
             .map(|holiday| AgentHoliday {
                 name: holiday.name.in_locale(locale).to_owned(),
                 kind: holiday.kind,
+                added_by_group: holiday.added_by_group,
                 first_day: holiday.start_date,
                 last_day: holiday.end_date,
             })

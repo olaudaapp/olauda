@@ -24,7 +24,7 @@
       "title": "Lecture de l’emploi du temps",
       "description": "Création des matières, horaires et heures de cours depuis l’image."
     },
-    "times": "Définis quand l’école commence, combien de temps dure une heure de cours et quand ont lieu les pauses. Tu peux modifier cela plus tard.",
+    "times": "Définis quels jours il y a cours, quand l’école commence, combien de temps dure une heure de cours et quand ont lieu les pauses. Tu peux modifier cela plus tard.",
     "lessons": {
       "title": "Ajouter des heures de cours",
       "description": "Sélectionne une case vide pour ajouter une heure de cours. Sélectionne un horaire pour le modifier."
@@ -136,6 +136,37 @@
       }
     }
   },
+  "school_days": {
+    "title": "Jours de cours",
+    "description": "L’emploi du temps affiche ces jours. Les heures de cours d’un jour que tu désactives sont conservées et réapparaissent quand tu le réactives."
+  },
+  "days_off": {
+    "title": "Jours de congé",
+    "new": "Nouveau jour de congé",
+    "edit": "Modifier le jour de congé",
+    "no_school": "Pas de cours",
+    "added": {
+      "title": "Jours ajoutés",
+      "empty": "Les jours sans cours qui ne sont ni fériés ni pendant les vacances apparaissent ici, par exemple une journée pédagogique."
+    },
+    "holidays": {
+      "title": "Jours fériés et vacances",
+      "description": "Pour les jours fériés et les vacances que tu désactives, l’emploi du temps affiche les heures de cours habituelles.",
+      "empty": "Les jours fériés et les vacances scolaires de ta région apparaissent ici une fois la région du groupe définie."
+    },
+    "fields": {
+      "name": {
+        "label": "Nom",
+        "placeholder": "Journée pédagogique"
+      },
+      "first_day": "Premier jour",
+      "last_day": "Dernier jour"
+    },
+    "confirm_delete": {
+      "title": "Supprimer le jour de congé ?",
+      "description": "L’emploi du temps affiche de nouveau les heures de cours de ces jours."
+    }
+  },
   "calendar_feed": {
     "title": "Abonnement au calendrier",
     "description": "Ajoute tes heures de cours à ton app de calendrier, avec les changements d’horaire et les vacances. Le calendrier se met à jour tout seul.",
@@ -204,6 +235,8 @@
     "show_months": "Afficher les mois",
     "add_change": "Ajouter un changement d’horaire",
     "edit_change": "Modifier le changement d’horaire",
+    "edit_days_off": "Modifier les jours de congé",
+    "set_region": "Définir la région",
     "add_task": "Ajouter une tâche",
     "add_note": "Ajouter une note",
     "back_to_schedule": "Retour à l’emploi du temps",
@@ -238,9 +271,13 @@
     "load": "Impossible de charger l’emploi du temps.",
     "load_changes": "Impossible de charger les changements d’horaire.",
     "load_holidays": "Impossible de charger les vacances.",
+    "load_days_off": "Impossible de charger les jours de congé.",
     "save": "Impossible d’enregistrer l’emploi du temps. Aucune modification n’a été appliquée.",
     "save_change": "Impossible d’enregistrer le changement.",
     "delete_change": "Impossible de supprimer le changement.",
+    "save_day_off": "Impossible d’enregistrer le jour de congé.",
+    "delete_day_off": "Impossible de supprimer le jour de congé.",
+    "change_holiday": "Impossible de modifier le jour férié ou les vacances.",
     "import_image": "Impossible de lire l’emploi du temps depuis l’image.",
     "import_unsupported": "Sélectionne une image de l’emploi du temps.",
     "import_unavailable": "L’import depuis une image n’est pas disponible pour le moment.",

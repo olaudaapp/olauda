@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT s.id, s.day, s.slot, s.duration, s.room, s.course_id, s.is_dalton,\n                      sub.id AS \"subject_id?\", sub.name AS \"subject_name?\",\n                      c.name AS \"course_name?\"\n               FROM schedules s\n               LEFT JOIN subjects sub ON sub.id = s.subject_id\n               LEFT JOIN courses c ON c.id = s.course_id\n               WHERE s.tenant_id = $1",
+  "query": "SELECT s.id, s.day, s.slot, s.duration, s.room, s.course_id, s.is_dalton,\n                      sub.id AS \"subject_id?\", sub.name AS \"subject_name?\",\n                      c.name AS \"course_name?\"\n               FROM schedules s\n               JOIN groups g ON g.id = s.tenant_id\n               LEFT JOIN subjects sub ON sub.id = s.subject_id\n               LEFT JOIN courses c ON c.id = s.course_id\n               WHERE s.tenant_id = $1 AND s.day = ANY(g.school_days)",
   "describe": {
     "columns": [
       {
@@ -132,5 +132,5 @@
       true
     ]
   },
-  "hash": "cdffa9a33bd1965279d3fe6ea0f3110f7f39a4c522474b6495b7ff37f36479d2"
+  "hash": "4863fea9340755a4ebaf7df1019e570a3f668b70fe92e44cdadcb5b577e84016"
 }

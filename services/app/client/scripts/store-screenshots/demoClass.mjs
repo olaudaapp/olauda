@@ -432,6 +432,7 @@ function group(locale) {
       breaks: { 2: 20, 4: 15 },
       dayBreaks: {},
     },
+    schoolDays: [1, 2, 3, 4, 5],
     avatarUrl: GROUP_PICTURE_URL,
     permissions: ALL_ROLES_USER,
     groupType: 'regular',
@@ -459,6 +460,7 @@ const HOLIDAYS = [
       fr: 'Vacances de Noël',
       tr: 'Noel tatili',
     },
+    addedByGroup: false,
   },
   {
     kind: 'public',
@@ -471,6 +473,7 @@ const HOLIDAYS = [
       fr: 'Noël',
       tr: 'Noel',
     },
+    addedByGroup: false,
   },
 ];
 

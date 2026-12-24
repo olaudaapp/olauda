@@ -23,6 +23,9 @@ export const scheduleKeys = {
   /** Under the schedule, which reloads when the group's state changes. */
   holidaysOf: (groupId: string, year: number) =>
     [...scheduleKeys.all(groupId), 'holidays', year] as const,
+  /** What the group's days off are made of, to change them. */
+  daysOff: (groupId: string) =>
+    [...scheduleKeys.all(groupId), 'days-off'] as const,
   /** The member's own calendar feed, under its own live update topic. */
   calendarFeed: (groupId: string) => groupKeys.topic(groupId, 'calendarFeed'),
 };
@@ -62,12 +65,13 @@ export const substitutionsQuery = (groupId: string, weeks: WeekRange) =>
   });
 
 /*
- * The server refreshes holidays once a day, and another location reloads
- * them through the schedule's live update, so they stay fresh that long.
+ * The server refreshes holidays once a day, and another location or a changed
+ * day off reloads them through the schedule's live update, so they stay fresh
+ * that long.
  */
 const HOLIDAYS_STALE_MS = 24 * 60 * 60 * 1000;
 
-/** The holidays touching the year, including runs from or into its neighbours. */
+/** The days off touching the year, including runs from or into its neighbours. */
 export const holidaysQuery = (groupId: string, year: number) =>
   queryOptions({
     queryKey: scheduleKeys.holidaysOf(groupId, year),
@@ -79,6 +83,19 @@ export const holidaysQuery = (groupId: string, year: number) =>
         }),
       ),
     staleTime: HOLIDAYS_STALE_MS,
+  });
+
+/** The days off the group added and its region's holidays, from today to the end of next year. */
+export const daysOffQuery = (groupId: string) =>
+  queryOptions({
+    queryKey: scheduleKeys.daysOff(groupId),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET('/groups/{group_id}/admin/schedule/days-off', {
+          params: { path: { group_id: groupId } },
+          signal,
+        }),
+      ),
   });
 
 export const calendarFeedQuery = (groupId: string) =>

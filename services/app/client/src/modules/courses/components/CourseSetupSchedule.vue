@@ -37,11 +37,13 @@ const SETTLED: ReadonlySet<CourseState> = new Set([
 const isPhone = useIsPhoneViewport();
 const { days, getDisplayName } = useScheduleDisplay();
 
-const layout = computed(() => buildScheduleLayout(props.config, days));
+const layout = computed(() => buildScheduleLayout(props.config, days.value));
 
 const dayLayouts = computed(
   () =>
-    new Map(days.map((day) => [day, buildScheduleLayout(props.config, [day])])),
+    new Map(
+      days.value.map((day) => [day, buildScheduleLayout(props.config, [day])]),
+    ),
 );
 
 const dayLayoutOf = (day: number) => dayLayouts.value.get(day) ?? layout.value;
@@ -71,8 +73,8 @@ const isToggleable = (lesson: Lesson) =>
 const isUnselectable = (lesson: Lesson) =>
   !isToggleable(lesson) && !isSettled(lesson);
 
-// The choice reads as a week, so a phone starts on Monday whatever today is.
-const dayPager = useSchedulePager(days.length);
+// The choice reads as a week, so a phone starts it whatever today is.
+const dayPager = useSchedulePager(days.value.length);
 
 let autoAdvanceTimer: ReturnType<typeof setTimeout> | null = null;
 const cancelAutoAdvance = () => {
@@ -94,7 +96,7 @@ async function toggle(lesson: Lesson) {
   await nextTick();
   const currentPage = dayPager.selectedPage.value;
   const nextPage = nextOpenDayIndex(
-    days,
+    days.value,
     currentPage,
     props.lessons,
     props.states,

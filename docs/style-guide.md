@@ -105,6 +105,8 @@ One term per concept, in every language.
 | subject, course | Fach, Kurs | materia, curso | ders, kurs | matière, cours | |
 | lesson, period | Stunde | clase, hora | ders saati | heure de cours, heure | Keep distinct from subject (`ders`) and course (`cours`). |
 | schedule, schedule change | Stundenplan, Planänderung | horario, cambio de horario | ders programı, program değişikliği | emploi du temps, changement d’horaire | Short tab labels: Plan / Horario / Program / Horaire. |
+| school day | Schultag | día de clases | okul günü | jour de cours | A weekday the group has school on. |
+| day off, holiday | freier Tag, Feiertag or Ferien | día libre, feriado or vacaciones | tatil günü, resmi tatil or okul tatili | jour de congé, jour férié or vacances | A day off is one the group adds itself; holidays come with its region. Together, “Days Off”. |
 | announcement | Ankündigung | anuncio | duyuru | annonce | Never “Info” / “aviso” / “bilgi” / “info”. |
 | invite link | Einladungslink | enlace de invitación | davet bağlantısı | lien d’invitation | |
 | file | Datei | archivo | dosya | fichier | Not “image” when any file type works. |

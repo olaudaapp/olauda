@@ -6,11 +6,9 @@ import {
   lessonMinutes,
 } from '@/modules/schedule/utils/slotTimes';
 import { isoDate, mondayOf } from '@/modules/schedule/utils/weekday';
-import {
-  pageOf,
-  schoolDayOfDate,
-} from '@/modules/schedule/utils/schedulePages';
+import { schoolDayOfDate } from '@/modules/schedule/utils/schedulePages';
 import { useSchedule } from './useSchedule';
+import { useScheduleDisplay } from './useScheduleDisplay';
 import { useScheduleLessonChange } from './useScheduleLessonChange';
 
 /**
@@ -25,21 +23,23 @@ export function useScheduleLesson(
 ) {
   // Weeks count from this one, as the schedule counts them.
   const firstMonday = mondayOf(new Date());
-  const schoolDay = computed(() => schoolDayOfDate(firstMonday, toValue(date)));
+  const { days } = useScheduleDisplay();
+  const schoolDay = computed(() =>
+    schoolDayOfDate(firstMonday, toValue(date), days.value),
+  );
   const week = computed(() => schoolDay.value?.week ?? 0);
 
   const schedule = useSchedule(week, {
     wholeTimetable: computed(() => toValue(fromChanges)),
   });
   const {
-    days,
     scheduleConfig,
     loadingLessons,
     lessonsLoadError,
     scheduleOfWeek,
     substitutionsLoadedFor,
     substitutionsFailedFor,
-    dateOfPage,
+    dateOf,
     formatDayHeading,
     getDisplayName,
     retrySchedule,
@@ -94,9 +94,7 @@ export function useScheduleLesson(
 
   const lessonDate = computed(() => {
     if (!lesson.value) return null;
-    return isoDate(
-      dateOfPage(pageOf(week.value, days.indexOf(lesson.value.day))),
-    );
+    return isoDate(dateOf(lesson.value.day, week.value));
   });
 
   const dayLessons = computed(() =>
