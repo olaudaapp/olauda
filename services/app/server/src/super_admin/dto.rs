@@ -495,35 +495,6 @@ pub struct ServerMetricsDto {
     pub memory_total_bytes: Option<i64>,
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_range_yields_the_same_number_of_whole_second_steps() {
-        for range in [
-            MetricsRange::Hour,
-            MetricsRange::Day,
-            MetricsRange::Week,
-            MetricsRange::FourWeeks,
-        ] {
-            let step = range.step();
-            assert_eq!(step.subsec_nanos(), 0, "{range:?}");
-            assert_eq!(range.span().as_secs() / step.as_secs(), 240, "{range:?}");
-        }
-    }
-
-    #[test]
-    fn parses_ranges_from_their_short_names() {
-        let parse = |raw: &str| serde_json::from_str::<MetricsRange>(&format!("\"{raw}\"")).ok();
-
-        assert_eq!(parse("1h"), Some(MetricsRange::Hour));
-        assert_eq!(parse("28d"), Some(MetricsRange::FourWeeks));
-        assert_eq!(parse("30d"), None);
-        assert_eq!(parse("90d"), None);
-    }
-}
-
 /// How far back the security page looks for failed sign-ins.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, ToSchema)]
 pub enum AnomalyRange {
@@ -587,4 +558,33 @@ pub struct BlockNetworkDto {
 pub struct DatabasesDto {
     pub app: DatabaseStatsDto,
     pub auth: DatabaseStatsDto,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_range_yields_the_same_number_of_whole_second_steps() {
+        for range in [
+            MetricsRange::Hour,
+            MetricsRange::Day,
+            MetricsRange::Week,
+            MetricsRange::FourWeeks,
+        ] {
+            let step = range.step();
+            assert_eq!(step.subsec_nanos(), 0, "{range:?}");
+            assert_eq!(range.span().as_secs() / step.as_secs(), 240, "{range:?}");
+        }
+    }
+
+    #[test]
+    fn parses_ranges_from_their_short_names() {
+        let parse = |raw: &str| serde_json::from_str::<MetricsRange>(&format!("\"{raw}\"")).ok();
+
+        assert_eq!(parse("1h"), Some(MetricsRange::Hour));
+        assert_eq!(parse("28d"), Some(MetricsRange::FourWeeks));
+        assert_eq!(parse("30d"), None);
+        assert_eq!(parse("90d"), None);
+    }
 }
