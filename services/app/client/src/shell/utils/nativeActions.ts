@@ -3,14 +3,17 @@ import {
   registerPlugin,
   type PluginListenerHandle,
 } from '@capacitor/core';
+import { useToast } from '@/common/composables/useToast';
+import i18n from '@/i18n';
 
 /**
  * What the system asks the app to do from outside it: a quick action of the
- * app's icon, and on iOS an App Shortcut or Siri.
+ * app's icon or widget, and on iOS an App Shortcut or Siri.
  */
 export type NativeAction =
   | 'new-task'
   | 'new-note'
+  | 'scan-documents'
   | 'upload-files'
   | 'open-schedule'
   | 'open-tasks'
@@ -26,7 +29,7 @@ interface PickedFile {
 interface AppActionsPlugin {
   /** The system's file pickers, which need no selection in the page first. */
   pickFiles(): Promise<{ files: PickedFile[] }>;
-  /** VisionKit's document camera (iOS): the scanned pages as one PDF. */
+  /** The document camera returns the scanned pages as one PDF. */
   scanDocuments(): Promise<{ files: PickedFile[] }>;
   addListener(
     event: 'action',
@@ -36,7 +39,7 @@ interface AppActionsPlugin {
     event: 'share',
     listener: (event: { files: PickedFile[] }) => void,
   ): Promise<PluginListenerHandle>;
-  /** A tapped Spotlight result (iOS): the path of its page. */
+  /** The page of a tapped widget or Spotlight result. */
   addListener(
     event: 'open',
     listener: (target: { path: string }) => void,
@@ -54,6 +57,7 @@ export const appActions = registerPlugin<AppActionsPlugin>('AppActions');
 const NATIVE_ACTIONS: readonly string[] = [
   'new-task',
   'new-note',
+  'scan-documents',
   'upload-files',
   'open-schedule',
   'open-tasks',
@@ -74,10 +78,15 @@ export async function pickNativeFiles(): Promise<File[]> {
   return files.length ? readNativeFiles(files) : [];
 }
 
-/** Lets the user scan pages with the system's document camera (iOS). */
+/** Cancelling returns no pages. An unavailable camera should explain why nothing opened. */
 export async function scanNativeDocuments(): Promise<File[]> {
-  const { files } = await appActions.scanDocuments();
-  return files.length ? readNativeFiles(files) : [];
+  try {
+    const { files } = await appActions.scanDocuments();
+    return files.length ? await readNativeFiles(files) : [];
+  } catch {
+    useToast().error(i18n.global.t('tasks.errors.scan_documents'));
+    return [];
+  }
 }
 
 export async function readNativeFiles(files: PickedFile[]): Promise<File[]> {

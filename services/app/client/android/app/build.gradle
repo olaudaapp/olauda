@@ -80,6 +80,7 @@ repositories {
 
 dependencies {
     implementation "com.google.firebase:firebase-messaging:25.0.1"
+    implementation "com.google.android.gms:play-services-mlkit-document-scanner:16.0.0"
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     // Auth Tabs for signing in (AuthSessionPlugin.java).

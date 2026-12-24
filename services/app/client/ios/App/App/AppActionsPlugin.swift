@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 enum AppAction: String {
     case newTask = "new-task"
     case newNote = "new-note"
+    case scanDocuments = "scan-documents"
     case uploadFiles = "upload-files"
     case openSchedule = "open-schedule"
     case openTasks = "open-tasks"
@@ -67,8 +68,12 @@ public class AppActionsPlugin: CAPPlugin, CAPBridgedPlugin {
         guard activity.activityType == CSSearchableItemActionType,
               let path = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String
         else { return false }
-        send("open", ["path": path])
+        open(path)
         return true
+    }
+
+    static func open(_ path: String) {
+        send("open", ["path": path])
     }
 
     private static func send(_ event: String, _ data: [String: Any]) {
@@ -123,14 +128,18 @@ public class AppActionsPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func scanDocuments(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            guard DocumentScanner.isSupported, let presenter = self.bridge?.viewController else {
-                call.resolve(["files": []])
+            guard self.scanner == nil, DocumentScanner.isSupported, let presenter = self.bridge?.viewController else {
+                call.reject("Scanner unavailable")
                 return
             }
-            let scanner = DocumentScanner(presenter: presenter) { [weak self] file in
+            let scanner = DocumentScanner(presenter: presenter) { [weak self] result in
                 self?.scanner = nil
-                let files = file.map { [["path": $0.url.absoluteString, "name": $0.name, "type": $0.mimeType]] }
-                call.resolve(["files": files ?? []])
+                switch result {
+                case .scanned(let file):
+                    call.resolve(["files": [["path": file.url.absoluteString, "name": file.name, "type": file.mimeType]]])
+                case .cancelled: call.resolve(["files": []])
+                case .failed: call.reject("Cannot scan document")
+                }
             }
             self.scanner = scanner
             scanner.start()

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_actions">Schnellaktionen</string>
+    <string name="widget_actions_description">Eine Aufgabe erstellen, Dokumente scannen oder eine Notiz anfangen.</string>
+    <string name="widget_scan">Scannen</string>
+    <string name="scan_file_name">Scan</string>
+    <string name="widget_holidays">Schulferien</string>
+    <string name="widget_schedule">Stundenplan</string>
+    <string name="widget_tasks">Anstehende Aufgaben</string>
+    <string name="widget_holidays_description">Tage bis zu den nächsten Ferien oder bis zum Schulbeginn.</string>
+    <string name="widget_schedule_description">Deine laufende und die nächsten Stunden mit Räumen.</string>
+    <string name="widget_tasks_description">Offene Aufträge und Prüfungen nach Datum.</string>
+    <string name="widget_holidays_empty">Keine Ferientermine</string>
+    <string name="widget_schedule_empty">Keine anstehenden Stunden</string>
+    <string name="widget_tasks_empty">Keine anstehenden Aufgaben</string>
+    <string name="widget_open">Olauda öffnen</string>
+    <string name="widget_day">Tag</string>
+    <string name="widget_days">Tage</string>
+    <string name="widget_now">Jetzt</string>
+    <string name="widget_today">Heute</string>
+    <string name="widget_tomorrow">Morgen</string>
+    <string name="widget_math">Mathematik</string>
+    <string name="widget_biology">Biologie</string>
+    <string name="widget_english">Englisch</string>
+    <string name="widget_summer">Sommerferien</string>
+    <string name="widget_equations">Gleichungen</string>
+    <string name="widget_report">Versuchsprotokoll</string>
+</resources>

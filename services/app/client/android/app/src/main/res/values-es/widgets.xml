@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_actions">Acciones rápidas</string>
+    <string name="widget_actions_description">Crea una tarea, escanea documentos o empieza un apunte.</string>
+    <string name="widget_scan">Escanear</string>
+    <string name="scan_file_name">Escaneo</string>
+    <string name="widget_holidays">Vacaciones escolares</string>
+    <string name="widget_schedule">Horario</string>
+    <string name="widget_tasks">Próximas tareas</string>
+    <string name="widget_holidays_description">Días hasta las próximas vacaciones o la vuelta a clases.</string>
+    <string name="widget_schedule_description">Tus clases actuales y próximas con sus aulas.</string>
+    <string name="widget_tasks_description">Trabajos y exámenes pendientes por fecha.</string>
+    <string name="widget_holidays_empty">Sin fechas de vacaciones</string>
+    <string name="widget_schedule_empty">Sin próximas clases</string>
+    <string name="widget_tasks_empty">Sin próximas tareas</string>
+    <string name="widget_open">Abrir Olauda</string>
+    <string name="widget_day">día</string>
+    <string name="widget_days">días</string>
+    <string name="widget_now">Ahora</string>
+    <string name="widget_today">Hoy</string>
+    <string name="widget_tomorrow">Mañana</string>
+    <string name="widget_math">Matemática</string>
+    <string name="widget_biology">Biología</string>
+    <string name="widget_english">Inglés</string>
+    <string name="widget_summer">Vacaciones de verano</string>
+    <string name="widget_equations">Ecuaciones</string>
+    <string name="widget_report">Informe de laboratorio</string>
+</resources>

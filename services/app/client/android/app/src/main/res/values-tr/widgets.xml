@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_actions">Hızlı işlemler</string>
+    <string name="widget_actions_description">Görev oluştur, belgeleri tara veya not yaz.</string>
+    <string name="widget_scan">Tara</string>
+    <string name="scan_file_name">Tarama</string>
+    <string name="widget_holidays">Okul tatilleri</string>
+    <string name="widget_schedule">Ders programı</string>
+    <string name="widget_tasks">Yaklaşan görevler</string>
+    <string name="widget_holidays_description">Bir sonraki tatile veya okulun başlamasına kalan günler.</string>
+    <string name="widget_schedule_description">Şu anki ve sıradaki derslerin ve dersliklerin.</string>
+    <string name="widget_tasks_description">Tarihe göre bekleyen ödevler ve sınavlar.</string>
+    <string name="widget_holidays_empty">Tatil tarihi yok</string>
+    <string name="widget_schedule_empty">Yaklaşan ders yok</string>
+    <string name="widget_tasks_empty">Yaklaşan görev yok</string>
+    <string name="widget_open">Olauda’yı aç</string>
+    <string name="widget_day">gün</string>
+    <string name="widget_days">gün</string>
+    <string name="widget_now">Şimdi</string>
+    <string name="widget_today">Bugün</string>
+    <string name="widget_tomorrow">Yarın</string>
+    <string name="widget_math">Matematik</string>
+    <string name="widget_biology">Biyoloji</string>
+    <string name="widget_english">İngilizce</string>
+    <string name="widget_summer">Yaz tatili</string>
+    <string name="widget_equations">Denklemler</string>
+    <string name="widget_report">Deney raporu</string>
+</resources>

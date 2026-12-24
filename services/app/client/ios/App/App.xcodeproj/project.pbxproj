@@ -22,8 +22,10 @@
 		AA42F6000000000000000010 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000001; };
 		AA42F6000000000000000011 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000002; };
 		AA42F6000000000000000012 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000002; };
+		CC42F6000000000000000013 = {isa = PBXBuildFile; fileRef = CC42F6000000000000000003; };
 		BB42F6000000000000000013 = {isa = PBXBuildFile; fileRef = BB42F6000000000000000003; };
 		AA42F6000000000000000013 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000003; };
+		CC42F6000000000000000014 = {isa = PBXBuildFile; fileRef = CC42F6000000000000000006; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BB42F6000000000000000014 = {isa = PBXBuildFile; fileRef = BB42F6000000000000000006; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AA42F6000000000000000014 = {isa = PBXBuildFile; fileRef = AA42F6000000000000000006; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
@@ -48,7 +50,11 @@
 		A1D5E10F2FF0000100A0C001 /* SwipeBackWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D5E1102FF0000100A0C001 /* SwipeBackWebView.swift */; };
 		A1D5E0072FF0000100A0C001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E0082FF0000100A0C001 /* PrivacyInfo.xcprivacy */; };
 		A1D5E0092FF0000100A0C001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1D5E00A2FF0000100A0C001 /* InfoPlist.strings */; };
+		CC42F6000000000000000015 = {isa = PBXBuildFile; fileRef = CC42F6000000000000000030 /* Localizable.strings */; };
 		BB42F6000000000000000015 = {isa = PBXBuildFile; fileRef = A1D5E300A2FF0000100A0C001 /* Localizable.strings */; };
+		CC42F6000000000000000011 /* WidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC42F6000000000000000001 /* WidgetsPlugin.swift */; };
+		CC42F6000000000000000012 /* SchoolWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC42F6000000000000000002 /* SchoolWidgetView.swift */; };
+		CC42F6000000000000000048 /* QuickActionsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC42F6000000000000000047 /* QuickActionsWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -57,18 +63,26 @@
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
-			files = (BB42F6000000000000000014 /* Share.appex */, AA42F6000000000000000014 /* PushService.appex */, );
+			files = (CC42F6000000000000000014 /* Widgets.appex */, BB42F6000000000000000014 /* Share.appex */, AA42F6000000000000000014 /* PushService.appex */, );
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		CC42F6000000000000000022 = {isa = PBXTargetDependency; target = CC42F6000000000000000024; targetProxy = CC42F6000000000000000023; };
 		BB42F6000000000000000022 = {isa = PBXTargetDependency; target = BB42F6000000000000000024; targetProxy = BB42F6000000000000000023; };
 		AA42F6000000000000000022 = {isa = PBXTargetDependency; target = AA42F6000000000000000024; targetProxy = AA42F6000000000000000023; };
 /* End PBXTargetDependency section */
 
 /* Begin PBXContainerItemProxy section */
+		CC42F6000000000000000023 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F;
+			proxyType = 1;
+			remoteGlobalIDString = CC42F6000000000000000024;
+			remoteInfo = Widgets;
+		};
 		BB42F6000000000000000023 = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 504EC2FC1FED79650016851F;
@@ -108,12 +122,16 @@
 		A1D5E2022FF0000100A0C001 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		AA42F6000000000000000001 /* EncryptedPushPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedPushPlugin.swift; sourceTree = "<group>"; };
 		AA42F6000000000000000002 /* PushKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushKey.swift; sourceTree = "<group>"; };
+		CC42F6000000000000000003 /* OlaudaWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OlaudaWidgets.swift; sourceTree = "<group>"; };
 		BB42F6000000000000000003 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		AA42F6000000000000000003 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		CC42F6000000000000000004 /* Widgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
 		BB42F6000000000000000004 /* Share.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Share.entitlements; sourceTree = "<group>"; };
 		AA42F6000000000000000004 /* PushService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PushService.entitlements; sourceTree = "<group>"; };
+		CC42F6000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BB42F6000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA42F6000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CC42F6000000000000000006 /* Widgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = Widgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB42F6000000000000000006 /* Share.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = Share.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA42F6000000000000000006 /* PushService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = PushService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -144,6 +162,14 @@
 		A1D5E00D2FF0000100A0C001 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1D5E00E2FF0000100A0C001 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1D5E00F2FF0000100A0C001 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		CC42F6000000000000000001 /* WidgetsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsPlugin.swift; sourceTree = "<group>"; };
+		CC42F6000000000000000002 /* SchoolWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchoolWidgetView.swift; sourceTree = "<group>"; };
+		CC42F6000000000000000047 /* QuickActionsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickActionsWidget.swift; sourceTree = "<group>"; };
+		CC42F6000000000000000031 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		CC42F6000000000000000032 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		CC42F6000000000000000033 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		CC42F6000000000000000034 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		CC42F6000000000000000035 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,6 +184,19 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		CC42F6000000000000000020 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				CC42F6000000000000000003 /* OlaudaWidgets.swift */,
+				CC42F6000000000000000002 /* SchoolWidgetView.swift */,
+				CC42F6000000000000000047 /* QuickActionsWidget.swift */,
+				CC42F6000000000000000030 /* Localizable.strings */,
+				CC42F6000000000000000004 /* Widgets.entitlements */,
+				CC42F6000000000000000005 /* Info.plist */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
 		BB42F6000000000000000020 /* Share */ = {
 			isa = PBXGroup;
 			children = (
@@ -185,6 +224,7 @@
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				AA42F6000000000000000020 /* PushService */,
+				CC42F6000000000000000020 /* Widgets */,
 				BB42F6000000000000000020 /* Share */,
 				504EC3051FED79650016851F /* Products */,
 			);
@@ -195,6 +235,7 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				AA42F6000000000000000006 /* PushService.appex */,
+				CC42F6000000000000000006 /* Widgets.appex */,
 				BB42F6000000000000000006 /* Share.appex */,
 			);
 			name = Products;
@@ -220,6 +261,7 @@
 				A1D5E30042FF0000100A0C001 /* FilePicker.swift */,
 				A1D5E30182FF0000100A0C001 /* DocumentScanner.swift */,
 				A1D5E30062FF0000100A0C001 /* SpotlightPlugin.swift */,
+				CC42F6000000000000000001 /* WidgetsPlugin.swift */,
 				A1D5E31062FF0000100A0C001 /* SheetPlugin.swift */,
 				A1D5E32022FF0000100A0C001 /* FilesPlugin.swift */,
 				A1D5E32042FF0000100A0C001 /* ExternalLinkPlugin.swift */,
@@ -258,6 +300,7 @@
 			);
 			dependencies = (
 				AA42F6000000000000000022 /* PushService */,
+				CC42F6000000000000000022 /* Widgets */,
 				BB42F6000000000000000022 /* Share */,
 			);
 			name = App;
@@ -267,6 +310,17 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		CC42F6000000000000000024 /* Widgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CC42F6000000000000000025;
+			buildPhases = (CC42F6000000000000000026 /* Sources */, CC42F6000000000000000029 /* Resources */, );
+			buildRules = ();
+			dependencies = ();
+			name = Widgets;
+			productName = Widgets;
+			productReference = CC42F6000000000000000006;
+			productType = "com.apple.product-type.app-extension";
 		};
 		BB42F6000000000000000024 /* Share */ = {
 			isa = PBXNativeTarget;
@@ -328,6 +382,7 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				AA42F6000000000000000024 /* PushService */,
+				CC42F6000000000000000024 /* Widgets */,
 				BB42F6000000000000000024 /* Share */,
 			);
 		};
@@ -352,6 +407,12 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CC42F6000000000000000029 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (CC42F6000000000000000015 /* Localizable.strings */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BB42F6000000000000000029 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -361,6 +422,12 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		CC42F6000000000000000026 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (CC42F6000000000000000013 /* OlaudaWidgets.swift */, CC42F6000000000000000012 /* SchoolWidgetView.swift */, CC42F6000000000000000048 /* QuickActionsWidget.swift */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BB42F6000000000000000026 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -395,6 +462,7 @@
 				A1D5E30032FF0000100A0C001 /* FilePicker.swift in Sources */,
 				A1D5E30172FF0000100A0C001 /* DocumentScanner.swift in Sources */,
 				A1D5E30052FF0000100A0C001 /* SpotlightPlugin.swift in Sources */,
+				CC42F6000000000000000011 /* WidgetsPlugin.swift in Sources */,
 				A1D5E31052FF0000100A0C001 /* SheetPlugin.swift in Sources */,
 				A1D5E32012FF0000100A0C001 /* FilesPlugin.swift in Sources */,
 				A1D5E32032FF0000100A0C001 /* ExternalLinkPlugin.swift in Sources */,
@@ -459,9 +527,41 @@
 			name = LaunchScreen.storyboard;
 			sourceTree = "<group>";
 		};
+		CC42F6000000000000000030 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				CC42F6000000000000000031 /* en */,
+				CC42F6000000000000000032 /* de */,
+				CC42F6000000000000000033 /* es */,
+				CC42F6000000000000000034 /* fr */,
+				CC42F6000000000000000035 /* tr */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		CC42F6000000000000000028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 26122400;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 2026.1224.0;
+				APP_SCHEME = com.olauda.app;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_SCHEME).Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SHARE_GROUP = group.com.olauda.app.share;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		BB42F6000000000000000028 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -499,6 +599,26 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
+		};
+		CC42F6000000000000000027 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 26122400;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 2026.1224.0;
+				APP_SCHEME = com.olauda.app.debug;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_SCHEME).Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SHARE_GROUP = group.com.olauda.app.debug.share;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		BB42F6000000000000000027 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -700,6 +820,12 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		CC42F6000000000000000025 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (CC42F6000000000000000027 /* Debug */, CC42F6000000000000000028 /* Release */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		BB42F6000000000000000025 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (BB42F6000000000000000027 /* Debug */, BB42F6000000000000000028 /* Release */, );

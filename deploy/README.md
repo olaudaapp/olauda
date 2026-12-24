@@ -274,6 +274,9 @@ Enable either provider independently in the app stack and restart the API.
   app IDs. Allow automatic signing for both notification service extensions
   (each app ID plus `.PushService`) and the matching shared Keychain groups
   (each app ID plus `.pushkeys`).
+  The Share and Widgets extensions use the same App Group as their app.
+  Associate `com.olauda.app.Widgets` with `group.com.olauda.app.share` and
+  `com.olauda.app.debug.Widgets` with `group.com.olauda.app.debug.share`.
   Set `APNS_TEAM_ID`, `APNS_KEY_ID` and `APNS_KEY_BASE64` (single-line base64
   of the APNs signing key in .p8 format). Use production APNs for both
   TestFlight builds and the store. Set `APNS_SANDBOX=true` only on a separate

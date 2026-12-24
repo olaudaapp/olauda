@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's own neutrals (src/assets/css/style.css). -->
+<resources>
+    <color name="widget_surface">#282828</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_secondary">#CCCCCC</color>
+    <color name="widget_action">#1CFFFFFF</color>
+    <color name="widget_rail">#38FFFFFF</color>
+</resources>

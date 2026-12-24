@@ -273,15 +273,24 @@ const queryDate = computed(() =>
     ? undefined
     : selectedDate.value,
 );
-// A shared lesson, a moved lesson or browser history can select another day.
+// A widget can open a specific day while this schedule is already on screen.
 watch(
   () => route.fullPath,
   () => {
-    if (!split.value || route.meta.navItem !== 'group-schedule') return;
-    if (showsMonths.value) return;
-    const target =
-      pageOfQueryDate(route.params.date ?? route.query.date) ??
-      defaultPage.value;
+    if (
+      route.meta.navItem !== 'group-schedule' ||
+      route.params.groupId !== groupId
+    )
+      return;
+    if (!split.value && (route.name !== 'group-schedule' || !route.query.date))
+      return;
+    const linked = pageOfQueryDate(route.params.date ?? route.query.date);
+    if (showsMonths.value) {
+      if (linked === null || isZooming.value) return;
+      zoom.view.value = 'day';
+      scrollPageToTop();
+    }
+    const target = linked ?? defaultPage.value;
     if (target !== selectedPage.value) skipToPage(target);
   },
 );

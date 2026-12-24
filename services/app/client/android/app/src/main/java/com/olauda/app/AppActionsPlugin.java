@@ -8,6 +8,12 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.IntentSenderRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning;
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -21,6 +27,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -35,7 +42,7 @@ import java.util.concurrent.Executors;
  */
 @CapacitorPlugin(name = "AppActions")
 public class AppActionsPlugin extends Plugin {
-    private static final String ACTION_PREFIX = "com.olauda.app.action.";
+    static final String ACTION_PREFIX = "com.olauda.app.action.";
 
     /** What the web app's picker accepts (src/modules/tasks/utils/acceptedFiles.ts). */
     private static final String[] PICKABLE_TYPES = {
@@ -47,9 +54,13 @@ public class AppActionsPlugin extends Plugin {
     };
 
     private final ExecutorService copying = Executors.newSingleThreadExecutor();
+    private ActivityResultLauncher<IntentSenderRequest> scanner;
+    private PluginCall scanning;
 
     @Override
     public void load() {
+        scanner = bridge.registerForActivityResult(
+            new ActivityResultContracts.StartIntentSenderForResult(), this::scanned);
         performAction(getActivity().getIntent());
     }
 
@@ -76,6 +87,14 @@ public class AppActionsPlugin extends Plugin {
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         String kind = action.substring(ACTION_PREFIX.length()).toLowerCase(Locale.ROOT).replace('_', '-');
         JSObject data = new JSObject();
+        if ("widget".equals(kind)) {
+            String path = intent.getStringExtra("path");
+            if (path != null && path.startsWith("/groups/")) {
+                data.put("path", path);
+                notifyListeners("open", data, true);
+            }
+            return;
+        }
         data.put("kind", kind);
         notifyListeners("action", data, true);
     }
@@ -107,6 +126,59 @@ public class AppActionsPlugin extends Plugin {
             File folder = new File(getContext().getCacheDir(), "share-" + UUID.randomUUID());
             JSObject result = keep(uris.size() <= 12 ? uris : new ArrayList<>(), folder);
             getActivity().runOnUiThread(() -> notifyListeners("share", result, true));
+        });
+    }
+
+    @PluginMethod
+    public void scanDocuments(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (scanning != null) {
+                call.reject("Scanner already open");
+                return;
+            }
+            scanning = call;
+            GmsDocumentScannerOptions options = new GmsDocumentScannerOptions.Builder()
+                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
+                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+                .build();
+            GmsDocumentScanning.getClient(options).getStartScanIntent(getActivity())
+                .addOnSuccessListener(sender -> {
+                    if (getActivity().isDestroyed() || getActivity().isFinishing()) {
+                        scanning = null;
+                        call.reject("Activity closed");
+                        return;
+                    }
+                    scanner.launch(new IntentSenderRequest.Builder(sender).build());
+                })
+                .addOnFailureListener(error -> {
+                    scanning = null;
+                    call.reject("Scanner unavailable", error);
+                });
+        });
+    }
+
+    private void scanned(ActivityResult result) {
+        PluginCall call = scanning;
+        scanning = null;
+        if (call == null) return;
+        if (result.getResultCode() == Activity.RESULT_CANCELED) {
+            JSObject cancelled = new JSObject();
+            cancelled.put("files", new JSArray());
+            call.resolve(cancelled);
+            return;
+        }
+        GmsDocumentScanningResult scan = GmsDocumentScanningResult.fromActivityResultIntent(result.getData());
+        if (scan == null || scan.getPdf() == null) {
+            call.reject("Missing scanned pages");
+            return;
+        }
+        Uri pdf = scan.getPdf().getUri();
+        copying.execute(() -> {
+            File root = new File(getContext().getCacheDir(), "scanned");
+            deleteRecursively(root);
+            JSObject resultFiles = keep(Collections.singletonList(pdf), root, true);
+            if (resultFiles.optJSONArray("files").length() == 0) call.reject("Cannot read scanned pages");
+            else call.resolve(resultFiles);
         });
     }
 
@@ -146,12 +218,16 @@ public class AppActionsPlugin extends Plugin {
     }
 
     private JSObject keep(List<Uri> uris, File root) {
+        return keep(uris, root, false);
+    }
+
+    private JSObject keep(List<Uri> uris, File root, boolean scannedPdf) {
         ContentResolver resolver = getContext().getContentResolver();
         JSArray files = new JSArray();
         for (Uri uri : uris) {
             File folder = new File(root, UUID.randomUUID().toString());
             if (!folder.mkdirs()) continue;
-            String name = displayName(resolver, uri);
+            String name = scannedPdf ? getContext().getString(R.string.scan_file_name) + ".pdf" : displayName(resolver, uri);
             if (name.isEmpty() || name.equals(".") || name.equals("..")) continue;
             File target = new File(folder, name);
             try (InputStream in = resolver.openInputStream(uri); OutputStream out = new FileOutputStream(target)) {
@@ -171,7 +247,7 @@ public class AppActionsPlugin extends Plugin {
             }
             String type;
             try {
-                type = resolver.getType(uri);
+                type = scannedPdf ? "application/pdf" : resolver.getType(uri);
             } catch (RuntimeException ignored) {
                 type = null;
             }

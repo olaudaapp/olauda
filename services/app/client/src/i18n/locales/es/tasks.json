@@ -249,6 +249,7 @@
     "date_too_late": "La fecha está demasiado lejos en el futuro.",
     "latest_date_too_early": "La fecha más tardía no puede ser anterior a la más temprana.",
     "file_too_large": "“{name}” es demasiado grande. Los archivos pueden pesar como máximo {max} MB. No se subió nada.",
+    "scan_documents": "No se pudo escanear el documento.",
     "file_unsupported": "Este tipo de archivo no se puede subir. Usa imágenes, PDF o archivos de Word, PowerPoint o Excel.",
     "upload_unavailable": "Un archivo ya no está disponible. Agrégalo de nuevo.",
     "own_quota_reached": "Ya agregaste el máximo de {max} archivos a esta tarea.",

@@ -10,6 +10,7 @@ import type {
   UpdateNoteDto,
 } from '@/api/schema';
 import { haptic } from '@/common/utils/haptics';
+import { focusWithKeyboard } from '@/common/utils/nativeKeyboard';
 import { useEnrolledCourses } from '@/modules/courses/composables/useEnrolledCourses';
 import { useGroupSubjects } from '@/modules/courses/composables/useGroupSubjects';
 import {
@@ -564,6 +565,7 @@ export function useNoteForm(
   const titleInputRef = ref<{ focus: () => void } | null>(null);
   onMounted(() => {
     if (prefill.sharedFiles) void addFiles(prefill.sharedFiles);
+    else if (prefill.focusTitle) focusWithKeyboard(titleInputRef.value);
     else if (initial) titleInputRef.value?.focus();
   });
 

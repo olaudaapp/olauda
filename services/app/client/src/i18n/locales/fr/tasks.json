@@ -249,6 +249,7 @@
     "date_too_late": "La date est trop loin dans le futur.",
     "latest_date_too_early": "La date au plus tard ne peut pas être antérieure à la date au plus tôt.",
     "file_too_large": "« {name} » est trop volumineux. Les fichiers peuvent faire au maximum {max} Mo. Rien n’a été importé.",
+    "scan_documents": "Impossible de numériser le document.",
     "file_unsupported": "Ce type de fichier ne peut pas être importé. Utilise des images, des PDF ou des fichiers Word, PowerPoint ou Excel.",
     "upload_unavailable": "Un fichier n’est plus disponible. Ajoute-le de nouveau.",
     "own_quota_reached": "Tu as déjà ajouté le maximum de {max} fichiers à cette tâche.",

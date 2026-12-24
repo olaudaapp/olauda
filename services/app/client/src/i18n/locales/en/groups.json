@@ -82,6 +82,7 @@
       }
     },
     "region": {
+      "missing": "No Region Set",
       "title": "Region",
       "description": "The schedule leaves out the public and school holidays where the group’s school is. A country alone has only its nationwide holidays.",
       "fields": {

@@ -61,6 +61,7 @@
     "submission": "Échéance travail à rendre · {subject}",
     "preparation": "Échéance préparation · {subject}"
   },
+  "back_to_school": "Rentrée",
   "holiday_kinds": {
     "public": "Jour férié",
     "school": "Vacances scolaires"

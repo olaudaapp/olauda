@@ -61,6 +61,7 @@
     "submission": "Deadline: {subject} (Abgabe)",
     "preparation": "Deadline: {subject} (Vorbereitung)"
   },
+  "back_to_school": "Schulbeginn",
   "holiday_kinds": {
     "public": "Feiertag",
     "school": "Schulferien"

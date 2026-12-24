@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools" tools:ignore="UseCompoundDrawables"
+    style="@style/WidgetPanel" android:orientation="horizontal"
+    android:padding="0dp" android:paddingStart="8dp" android:paddingEnd="8dp">
+    <LinearLayout android:id="@+id/action_task" style="@style/WidgetAction"
+        android:contentDescription="@string/shortcut_new_task">
+        <ImageView style="@style/WidgetActionIcon"
+            android:src="@drawable/widget_action_task" android:contentDescription="@null" />
+        <TextView style="@style/WidgetText.Action" android:id="@+id/label_task"
+            android:text="@string/shortcut_new_task" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/action_scan" style="@style/WidgetAction"
+        android:contentDescription="@string/widget_scan">
+        <ImageView style="@style/WidgetActionIcon"
+            android:src="@drawable/widget_action_scan" android:contentDescription="@null" />
+        <TextView style="@style/WidgetText.Action" android:id="@+id/label_scan"
+            android:text="@string/widget_scan" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/action_note" style="@style/WidgetAction"
+        android:contentDescription="@string/shortcut_new_note">
+        <ImageView style="@style/WidgetActionIcon"
+            android:src="@drawable/widget_action_note" android:contentDescription="@null" />
+        <TextView style="@style/WidgetText.Action" android:id="@+id/label_note"
+            android:text="@string/shortcut_new_note" />
+    </LinearLayout>
+</LinearLayout>

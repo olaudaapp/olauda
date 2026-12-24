@@ -82,6 +82,7 @@
       }
     },
     "region": {
+      "missing": "Aucune région choisie",
       "title": "Région",
       "description": "L’emploi du temps exclut les jours fériés et les vacances scolaires du lieu de l’établissement du groupe. Un pays seul n’inclut que ses jours fériés nationaux.",
       "fields": {

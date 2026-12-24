@@ -47,7 +47,7 @@ export function takesSchool(
 const MS_PER_DAY = 86_400_000;
 
 /** Days from one YYYY-MM-DD date to another. */
-const daysBetween = (from: string, to: string) =>
+export const daysBetween = (from: string, to: string) =>
   // Rounded, as a daylight saving shift makes one day an hour short or long.
   Math.round(
     (parseIsoDate(to).getTime() - parseIsoDate(from).getTime()) / MS_PER_DAY,
@@ -60,7 +60,7 @@ const dayCountOf = (holiday: Holiday) =>
   daysBetween(holiday.startDate, holiday.endDate) + 1;
 
 /** Whether they are what a school calls its holidays, unlike a study day the group added. */
-const isSchoolHolidays = (holiday: Holiday) =>
+export const isSchoolHolidays = (holiday: Holiday) =>
   holiday.kind === 'school' &&
   (!holiday.addedByGroup || dayCountOf(holiday) >= COUNTDOWN_MIN_DAYS);
 

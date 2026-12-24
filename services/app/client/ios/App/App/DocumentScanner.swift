@@ -6,6 +6,12 @@ import VisionKit
 /// become one PDF, written into a folder of its own in the temporary directory,
 /// which the web view reads it from; the next scan clears the last one's.
 final class DocumentScanner: NSObject {
+    enum Outcome {
+        case scanned(FilePicker.Picked)
+        case cancelled
+        case failed
+    }
+
     static var isSupported: Bool { VNDocumentCameraViewController.isSupported }
 
     /// A4's width in points: pages keep their shape, at a size PDF viewers
@@ -15,10 +21,10 @@ final class DocumentScanner: NSObject {
         .appendingPathComponent("scanned", isDirectory: true)
 
     private let presenter: UIViewController
-    private let completion: (FilePicker.Picked?) -> Void
+    private let completion: (Outcome) -> Void
     private var finished = false
 
-    init(presenter: UIViewController, completion: @escaping (FilePicker.Picked?) -> Void) {
+    init(presenter: UIViewController, completion: @escaping (Outcome) -> Void) {
         self.presenter = presenter
         self.completion = completion
     }
@@ -32,10 +38,10 @@ final class DocumentScanner: NSObject {
         top.present(camera, animated: true)
     }
 
-    private func finish(_ file: FilePicker.Picked?) {
+    private func finish(_ outcome: Outcome) {
         guard !finished else { return }
         finished = true
-        completion(file)
+        completion(outcome)
     }
 
     private static func writePDF(of scan: VNDocumentCameraScan) -> FilePicker.Picked? {
@@ -78,13 +84,13 @@ extension DocumentScanner: VNDocumentCameraViewControllerDelegate {
         controller.dismiss(animated: true)
         DispatchQueue.global(qos: .userInitiated).async {
             let file = Self.writePDF(of: scan)
-            DispatchQueue.main.async { self.finish(file) }
+            DispatchQueue.main.async { self.finish(file.map(Outcome.scanned) ?? .failed) }
         }
     }
 
     func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
         controller.dismiss(animated: true)
-        finish(nil)
+        finish(.cancelled)
     }
 
     func documentCameraViewController(
@@ -92,6 +98,6 @@ extension DocumentScanner: VNDocumentCameraViewControllerDelegate {
         didFailWithError error: Error
     ) {
         controller.dismiss(animated: true)
-        finish(nil)
+        finish(.failed)
     }
 }

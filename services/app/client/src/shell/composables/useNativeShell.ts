@@ -1,5 +1,5 @@
 import { useUserStore } from '@/modules/account/stores/useUserStore';
-import { computed, ref, watch } from 'vue';
+import { computed, effectScope, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { clientPlatform, isNativeApp } from '@/api/platform';
 import {
@@ -19,13 +19,17 @@ import { useSpotlightIndex } from '@/shell/composables/useSpotlightIndex';
  * have it, which previews the home screen during the gesture (predictive
  * back). Taps on notifications, which
  * open what they are about, and what the system asks for from outside the
- * app: quick actions, App Shortcuts and Siri, and Spotlight on iOS.
+ * app: widgets, quick actions, App Shortcuts and Siri, and Spotlight on iOS.
  */
 export function useNativeShell(): void {
   if (!isNativeApp) return;
   const route = useRoute();
   const router = useRouter();
   const account = useUserStore();
+  const widgetScope = effectScope();
+  void import('./useWidgets').then(({ useWidgets }) => {
+    if (widgetScope.active) widgetScope.run(() => useWidgets(router));
+  });
   const { openPushTarget } = usePushTargets();
   const { runAction, openPath, receiveFiles } = useNativeActions();
   void import('@/shell/utils/nativeActions').then(

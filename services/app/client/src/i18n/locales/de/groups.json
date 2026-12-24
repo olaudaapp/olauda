@@ -82,6 +82,7 @@
       }
     },
     "region": {
+      "missing": "Keine Region ausgewählt",
       "title": "Region",
       "description": "Der Stundenplan lässt die Feiertage und Schulferien am Ort der Schule frei. Ein Land allein hat nur seine landesweiten Feiertage.",
       "fields": {

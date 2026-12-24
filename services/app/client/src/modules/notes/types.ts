@@ -19,6 +19,7 @@ export interface NoteLesson {
  */
 export interface NotePrefill {
   title?: string;
+  focusTitle?: boolean;
   subjectId?: string;
   courseId?: string;
   topic?: string;

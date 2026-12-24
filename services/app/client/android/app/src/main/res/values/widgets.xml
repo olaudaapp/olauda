@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_actions">Quick Actions</string>
+    <string name="widget_actions_description">Create a task, scan documents, or start a note.</string>
+    <string name="widget_scan">Scan</string>
+    <string name="scan_file_name">Scan</string>
+    <string name="widget_holidays">School Holidays</string>
+    <string name="widget_schedule">Schedule</string>
+    <string name="widget_tasks">Upcoming Tasks</string>
+    <string name="widget_holidays_description">Days until the next break or the first day back.</string>
+    <string name="widget_schedule_description">Your current and upcoming lessons and rooms.</string>
+    <string name="widget_tasks_description">Open assignments and exams by date.</string>
+    <string name="widget_holidays_empty">No Holiday Dates</string>
+    <string name="widget_schedule_empty">No Upcoming Lessons</string>
+    <string name="widget_tasks_empty">No Upcoming Tasks</string>
+    <string name="widget_open">Open Olauda</string>
+    <string name="widget_day">day</string>
+    <string name="widget_days">days</string>
+    <string name="widget_now">Now</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_tomorrow">Tomorrow</string>
+    <string name="widget_math">Mathematics</string>
+    <string name="widget_biology">Biology</string>
+    <string name="widget_english">English</string>
+    <string name="widget_summer">Summer Break</string>
+    <string name="widget_equations">Equations</string>
+    <string name="widget_report">Lab Report</string>
+    <string name="widget_sample_days" translatable="false">12</string>
+    <string name="widget_sample_math" translatable="false">9:00–9:45</string>
+    <string name="widget_sample_biology" translatable="false">10:00–10:45</string>
+    <string name="widget_sample_english" translatable="false">11:00–11:45</string>
+</resources>

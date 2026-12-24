@@ -249,6 +249,7 @@
     "date_too_late": "The date is too far in the future.",
     "latest_date_too_early": "The latest date can’t be before the earliest.",
     "file_too_large": "“{name}” is too large. Files can be at most {max} MB. Nothing was uploaded.",
+    "scan_documents": "Couldn’t scan the document.",
     "file_unsupported": "This kind of file can’t be uploaded. Use images, PDFs, or Word, PowerPoint, or Excel files.",
     "upload_unavailable": "A file is no longer available. Add it again.",
     "own_quota_reached": "You’ve already added the maximum of {max} files to this task.",

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_actions">Actions rapides</string>
+    <string name="widget_actions_description">Crée une tâche, numérise des documents ou commence une note.</string>
+    <string name="widget_scan">Numériser</string>
+    <string name="scan_file_name">Numérisation</string>
+    <string name="widget_holidays">Vacances scolaires</string>
+    <string name="widget_schedule">Emploi du temps</string>
+    <string name="widget_tasks">Tâches à venir</string>
+    <string name="widget_holidays_description">Jours avant les prochaines vacances ou la rentrée.</string>
+    <string name="widget_schedule_description">Ton cours actuel et les suivants avec les salles.</string>
+    <string name="widget_tasks_description">Devoirs et examens à faire par date.</string>
+    <string name="widget_holidays_empty">Aucune date de vacances</string>
+    <string name="widget_schedule_empty">Aucun cours à venir</string>
+    <string name="widget_tasks_empty">Aucune tâche à venir</string>
+    <string name="widget_open">Ouvrir Olauda</string>
+    <string name="widget_day">jour</string>
+    <string name="widget_days">jours</string>
+    <string name="widget_now">En ce moment</string>
+    <string name="widget_today">Aujourd’hui</string>
+    <string name="widget_tomorrow">Demain</string>
+    <string name="widget_math">Mathématiques</string>
+    <string name="widget_biology">Biologie</string>
+    <string name="widget_english">Anglais</string>
+    <string name="widget_summer">Vacances d’été</string>
+    <string name="widget_equations">Équations</string>
+    <string name="widget_report">Compte rendu de TP</string>
+</resources>

@@ -82,6 +82,7 @@
       }
     },
     "region": {
+      "missing": "Bölge seçilmedi",
       "title": "Bölge",
       "description": "Ders programı, grubun okulunun bulunduğu yerdeki resmi tatilleri ve okul tatillerini boş bırakır. Tek başına bir ülke yalnızca ülke genelindeki resmi tatilleri içerir.",
       "fields": {

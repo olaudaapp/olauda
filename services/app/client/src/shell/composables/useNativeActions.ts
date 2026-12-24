@@ -1,4 +1,4 @@
-import { watch, shallowRef } from 'vue';
+import { computed, watch, shallowRef } from 'vue';
 import { useGroupUploadModal } from '@/modules/groups/stores/useGroupUploadModal';
 import { useRouter, type RouteRecordName } from 'vue-router';
 import { useGroupAction } from '@/modules/groups/composables/useGroupAction';
@@ -17,7 +17,7 @@ const OPENED_PAGES: Partial<Record<NativeAction, RouteRecordName>> = {
 
 /**
  * Runs what the system asks of the native apps from outside them: the quick
- * actions of the app's icon, App Shortcuts and Siri, and tapped Spotlight
+ * actions of the app's icon and widgets, App Shortcuts and Siri, and tapped Spotlight
  * results. Like the app's own shortcuts, an action goes to the group the user
  * had open last, or the first one that allows it. Signed out, the app shows
  * the sign-in and does nothing else.
@@ -34,6 +34,9 @@ export function useNativeActions() {
   const review = useGroupUploadModal();
   const pending = shallowRef<Array<() => Promise<File[]>>>([]);
   const reading = shallowRef(false);
+  const draftOpen = computed(
+    () => review.isOpen || taskFormModal.isOpen || noteFormModal.isOpen,
+  );
 
   function receiveFiles(pick: () => Promise<File[]>) {
     pending.value = [...pending.value, pick];
@@ -44,9 +47,7 @@ export function useNativeActions() {
     () =>
       isLoggedIn.value &&
       !reading.value &&
-      !review.isOpen &&
-      !taskFormModal.isOpen &&
-      !noteFormModal.isOpen &&
+      !draftOpen.value &&
       pending.value[0],
     async (pick) => {
       if (!pick) return;
@@ -79,13 +80,29 @@ export function useNativeActions() {
       await router.push(groupPageRoute(page)).catch(() => undefined);
       return;
     }
-    if (action === 'new-task') {
-      withGroup((groupId) => taskFormModal.openNew(groupId), 'create_items');
-    } else if (action === 'new-note') {
-      withGroup((groupId) => noteFormModal.openNew(groupId), 'create_notes');
-    } else if (action === 'upload-files') {
+    if (action === 'upload-files') {
       const { pickNativeFiles } = await import('@/shell/utils/nativeActions');
       receiveFiles(pickNativeFiles);
+      return;
+    }
+    // A second tap from the home screen must never replace unsaved work.
+    if (reading.value || draftOpen.value) return;
+    if (action === 'scan-documents') {
+      const { scanNativeDocuments } =
+        await import('@/shell/utils/nativeActions');
+      receiveFiles(scanNativeDocuments);
+    } else if (action === 'new-task') {
+      withGroup(
+        (groupId) =>
+          taskFormModal.openNew(groupId, { prefill: { focusTitle: true } }),
+        'create_items',
+      );
+    } else if (action === 'new-note') {
+      withGroup(
+        (groupId) =>
+          noteFormModal.openNew(groupId, { prefill: { focusTitle: true } }),
+        'create_notes',
+      );
     }
   }
 

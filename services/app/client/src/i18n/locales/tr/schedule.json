@@ -61,6 +61,7 @@
     "submission": "{subject} teslim son tarihi",
     "preparation": "{subject} hazırlık son tarihi"
   },
+  "back_to_school": "Okul başlangıcı",
   "holiday_kinds": {
     "public": "Resmi tatil",
     "school": "Okul tatili"

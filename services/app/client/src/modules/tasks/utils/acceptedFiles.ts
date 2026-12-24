@@ -1,4 +1,4 @@
-import { clientPlatform } from '@/api/platform';
+import { isNativeApp } from '@/api/platform';
 
 const OFFICE_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -38,11 +38,7 @@ export function chooseFiles(): Promise<File[]> {
   });
 }
 
-/**
- * Scanning pages of a worksheet takes VisionKit's document camera, which only
- * the iOS app has. The system's file picker already offers taking a photo.
- */
-export const canScanDocuments = clientPlatform === 'ios';
+export const canScanDocuments = isNativeApp;
 
 /** Opens the document camera; resolves to the scanned pages as one PDF. */
 export async function scanDocuments(): Promise<File[]> {

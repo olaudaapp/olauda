@@ -13,6 +13,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        openWidgets(connectionOptions.urlContexts)
 
         if let response = connectionOptions.notificationResponse {
             EncryptedPushPlugin.launched(by: response)
@@ -34,7 +35,25 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        openWidgets(URLContexts)
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+    }
+
+    private func openWidgets(_ contexts: Set<UIOpenURLContext>) {
+        for context in contexts {
+            let url = context.url
+            guard url.scheme == Bundle.main.bundleIdentifier, url.host == "widget",
+                  let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { continue }
+            let path = components.percentEncodedPath
+            switch path {
+            case "/new-task": AppActionsPlugin.perform(.newTask)
+            case "/scan-documents": AppActionsPlugin.perform(.scanDocuments)
+            case "/new-note": AppActionsPlugin.perform(.newNote)
+            default:
+                guard path.hasPrefix("/groups/") else { continue }
+                AppActionsPlugin.open(path + (components.percentEncodedQuery.map { "?" + $0 } ?? ""))
+            }
+        }
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {

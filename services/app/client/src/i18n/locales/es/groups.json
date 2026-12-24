@@ -82,6 +82,7 @@
       }
     },
     "region": {
+      "missing": "Sin región seleccionada",
       "title": "Región",
       "description": "El horario deja libres los feriados y las vacaciones escolares del lugar donde está el colegio del grupo. Un país por sí solo incluye solo sus feriados nacionales.",
       "fields": {

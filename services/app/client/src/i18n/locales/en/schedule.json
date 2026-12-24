@@ -61,6 +61,7 @@
     "submission": "{subject} submission deadline",
     "preparation": "{subject} preparation deadline"
   },
+  "back_to_school": "Back to School",
   "holiday_kinds": {
     "public": "Public holiday",
     "school": "School holidays"

@@ -48,6 +48,7 @@ import {
 } from '@/modules/courses/utils/subjectLabels';
 import { ApiError, apiErrorCode, apiErrorMessage } from '@/api/errors';
 import { haptic } from '@/common/utils/haptics';
+import { focusWithKeyboard } from '@/common/utils/nativeKeyboard';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
@@ -741,6 +742,7 @@ export function useTaskForm(
 
   onMounted(() => {
     if (prefill.sharedFiles) void addFiles(prefill.sharedFiles);
+    else if (prefill.focusTitle) focusWithKeyboard(titleInputRef.value);
     else if (initial) titleInputRef.value?.focus();
   });
 

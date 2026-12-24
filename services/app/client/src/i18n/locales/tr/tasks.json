@@ -249,6 +249,7 @@
     "date_too_late": "Tarih çok ileride.",
     "latest_date_too_early": "En geç tarih, en erken tarihten önce olamaz.",
     "file_too_large": "“{name}” çok büyük. Dosyalar en fazla {max} MB olabilir. Hiçbir şey yüklenmedi.",
+    "scan_documents": "Belge taranamadı.",
     "file_unsupported": "Bu dosya türü yüklenemez. Resim, PDF veya Word, PowerPoint ya da Excel dosyaları kullan.",
     "upload_unavailable": "Bir dosya artık kullanılamıyor. Tekrar ekle.",
     "own_quota_reached": "Bu göreve en fazla {max} dosya ekleme sınırına zaten ulaştın.",

@@ -249,6 +249,7 @@
     "date_too_late": "Das Datum liegt zu weit in der Zukunft.",
     "latest_date_too_early": "Das späteste Datum kann nicht vor dem frühesten liegen.",
     "file_too_large": "„{name}“ ist zu groß. Dateien dürfen höchstens {max} MB groß sein. Es wurde nichts hochgeladen.",
+    "scan_documents": "Das Dokument konnte nicht gescannt werden.",
     "file_unsupported": "Diese Art von Datei kann nicht hochgeladen werden. Nutze Bilder, PDFs oder Word-, PowerPoint- oder Excel-Dateien.",
     "upload_unavailable": "Eine Datei ist nicht mehr verfügbar. Füge sie erneut hinzu.",
     "own_quota_reached": "Du hast dieser Aufgabe schon die maximale Anzahl von {max} Dateien hinzugefügt.",

@@ -32,9 +32,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
-	<!-- Only for the share extension to bring the app up after it saved the
-	     shared files (Share/ShareViewController.swift); the web app ignores
-	     the link itself (src/shell/utils/appLinks.ts). -->
+	<!-- The share extension brings the app up after saving files. Widgets
+	     use the same per-build scheme with the host "widget". -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

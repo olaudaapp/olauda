@@ -61,6 +61,7 @@
     "submission": "Fecha límite de entrega de {subject}",
     "preparation": "Fecha límite de preparación de {subject}"
   },
+  "back_to_school": "Vuelta a clases",
   "holiday_kinds": {
     "public": "Feriado",
     "school": "Vacaciones escolares"

@@ -24,6 +24,7 @@ export interface TaskPrefill extends Pick<
   'dueTime' | 'lengthMins' | 'individualDates'
 > {
   title?: string;
+  focusTitle?: boolean;
   sharedFiles?: File[];
   type?: TaskType;
   subjectId?: string;
