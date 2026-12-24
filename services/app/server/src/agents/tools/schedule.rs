@@ -1,7 +1,10 @@
 //! The group's week: its schedule with the changes of a week, the times of
 //! its periods, its holidays, and what is due on a day.
 
-use super::{GroupArgs, Tools, tasks::AgentTask};
+use super::{
+    GroupArgs, Tools,
+    tasks::{AgentTask, TaskFilter},
+};
 use crate::{
     agents::subject_names::SubjectNames,
     common::{open_holidays::HolidayKind, school_week::SchoolDays},
@@ -25,17 +28,18 @@ const SCHEDULE_CHANGE_WEEKS: u64 = 3;
 const MAX_DAYS: u8 = 14;
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GetDayArgs {
     pub group_id: Uuid,
     /// The first day, `YYYY-MM-DD`; today when left out.
     pub date: Option<NaiveDate>,
-    /// How many days from there, 1 to 14; one when left out.
+    /// How many days from there; one when left out.
+    #[schema(minimum = 1, maximum = 14)]
     pub days: Option<u8>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ListHolidaysArgs {
     pub group_id: Uuid,
     /// This year when left out.
@@ -79,16 +83,40 @@ struct AgentScheduleChange {
     cancelled: bool,
     weekday: Option<i32>,
     period: Option<i32>,
+    periods: Option<i32>,
     subject: Option<String>,
     room: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct AgentDays {
+pub(super) struct AgentDays {
     days: Vec<AgentDay>,
     /// The holidays could not be looked up just now; a day may be one anyway.
     holidays_unknown: bool,
+}
+
+impl AgentDays {
+    /// Adds each task to the day it is due, earliest first. An exam taken in
+    /// turns is listed once, on the first of its days among these.
+    pub(super) fn list_due(&mut self, mut tasks: Vec<AgentTask>) {
+        tasks.sort_by_key(|task| task.due_date);
+        for task in tasks {
+            if let Some(day) = self
+                .days
+                .iter_mut()
+                .find(|day| task.due_date <= day.date && day.date <= task.last_due_date())
+                && !day.tasks_due.iter().any(|due| due.id == task.id)
+            {
+                day.tasks_due.push(task);
+            }
+        }
+    }
+}
+
+/// The last of `day_count` days in a row, at least one.
+pub(super) fn last_of(first: NaiveDate, day_count: u8) -> NaiveDate {
+    first + Days::new(u64::from(day_count.max(1)) - 1)
 }
 
 #[derive(Debug, Serialize)]
@@ -106,6 +134,7 @@ struct AgentDay {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct AgentDayLesson {
+    lesson_id: Uuid,
     period: i32,
     periods: i32,
     starts: Option<String>,
@@ -188,6 +217,7 @@ impl Tools<'_> {
                     cancelled: sub.cancelled,
                     weekday: sub.day,
                     period: sub.slot,
+                    periods: sub.duration,
                     subject: sub.subject.as_deref().map(|s| names.subject(s)),
                     room: sub.room,
                 })
@@ -199,7 +229,7 @@ impl Tools<'_> {
         })
     }
 
-    pub(super) async fn get_day(&self, args: GetDayArgs) -> AppResult<impl Serialize> {
+    pub(super) async fn get_day(&self, args: GetDayArgs) -> AppResult<AgentDays> {
         let group = self.group(args.group_id).await?;
         let day_count = args.days.unwrap_or(1);
         if !(1..=MAX_DAYS).contains(&day_count) {
@@ -209,34 +239,51 @@ impl Tools<'_> {
             Some(date) => date,
             None => self.today(group.tenant_id).await?,
         };
-        let last = first + Days::new(u64::from(day_count) - 1);
+        let last = last_of(first, day_count);
+        let due_then = |archived| TaskFilter {
+            archived,
+            due_from: Some(first),
+            due_until: Some(last),
+            ..TaskFilter::default()
+        };
 
-        let groups = GroupService::from_state(self.state);
+        let summary = GroupService::from_state(self.state)
+            .get_group(&group)
+            .await?;
+        let (mut days, current, archived) = tokio::try_join!(
+            self.days_of(group.tenant_id, &summary.schedule_config, first, day_count),
+            self.tasks_of(group.tenant_id, due_then(false)),
+            self.tasks_of(group.tenant_id, due_then(true)),
+        )?;
+        days.list_due(current.into_iter().chain(archived).collect());
+        Ok(days)
+    }
+
+    /// The group's lessons and holidays on some days in a row, for tasks to
+    /// be added to.
+    pub(super) async fn days_of(
+        &self,
+        group_id: Uuid,
+        config: &ScheduleConfigDto,
+        first: NaiveDate,
+        day_count: u8,
+    ) -> AppResult<AgentDays> {
+        let last = last_of(first, day_count);
         let schedules = ScheduleService::from_state(self.state);
-        let (summary, schedule, subs, names, locale, current, archived) = tokio::try_join!(
-            groups.get_group(&group),
-            schedules.member_timetable(group.tenant_id, self.user_id()),
-            schedules.get_subs(
-                group.tenant_id,
-                weeks_between(monday_of(first), monday_of(last))
-            ),
+        let (schedule, subs, names, locale) = tokio::try_join!(
+            schedules.member_timetable(group_id, self.user_id()),
+            schedules.get_subs(group_id, weeks_between(monday_of(first), monday_of(last))),
             self.subject_names(),
             self.locale(),
-            self.tasks_of(group.tenant_id, false, None, None),
-            self.tasks_of(group.tenant_id, true, None, None),
         )?;
-        let (holidays, holidays_unknown) =
-            match self.holidays_between(group.tenant_id, first, last).await {
-                Ok(holidays) => (holidays, false),
-                Err(error) => {
-                    tracing::warn!("Holidays not looked up for an assistant: {error}");
-                    (Vec::new(), true)
-                }
-            };
-
-        let config = summary.schedule_config;
-        let mut tasks: Vec<AgentTask> = current.into_iter().chain(archived).collect();
-        tasks.sort_by_key(|task| task.due_date);
+        let (holidays, holidays_unknown) = match self.holidays_between(group_id, first, last).await
+        {
+            Ok(holidays) => (holidays, false),
+            Err(error) => {
+                tracing::warn!("Holidays not looked up for an assistant: {error}");
+                (Vec::new(), true)
+            }
+        };
 
         let days = first
             .iter_days()
@@ -251,7 +298,7 @@ impl Tools<'_> {
                 } else {
                     lessons_on(date, &schedule.lessons, &subs)
                         .into_iter()
-                        .map(|lesson| day_lesson(&config, lesson, names))
+                        .map(|lesson| day_lesson(config, lesson, names))
                         .collect()
                 };
                 AgentDay {
@@ -262,16 +309,7 @@ impl Tools<'_> {
                     tasks_due: Vec::new(),
                 }
             })
-            .collect::<Vec<_>>();
-
-        let mut days = days;
-        for task in tasks {
-            if let Some(day) = days.iter_mut().find(|day| day.date == task.due_date)
-                && !day.tasks_due.iter().any(|due| due.id == task.id)
-            {
-                day.tasks_due.push(task);
-            }
-        }
+            .collect();
 
         Ok(AgentDays {
             days,
@@ -328,6 +366,7 @@ fn day_lesson(
 ) -> AgentDayLesson {
     let (starts, ends) = lesson_times(config, lesson.weekday, lesson.period, lesson.periods);
     AgentDayLesson {
+        lesson_id: lesson.lesson.id,
         period: lesson.period,
         periods: lesson.periods,
         starts,

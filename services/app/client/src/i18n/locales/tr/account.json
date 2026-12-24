@@ -141,7 +141,7 @@
   },
   "ai_assistants": {
     "title": "Yapay zeka asistanları",
-    "description": "Claude gibi asistanlar gruplarını, görevlerini, notlarını, ders programlarını ve duyurularını okuyabilir; izin verirsen görev ve not ekleyip düzenleyebilir ve görevleri işaretleyebilir. Bir asistan bağlamak için Olauda’yı asistanda bu bağlantıyla bağlayıcı olarak ekle.",
+    "description": "Claude gibi asistanlar gruplarını, görevlerini, notlarını, ders programlarını ve duyurularını okuyabilir; izin verirsen görev ve not ekleyip düzenleyebilir, görevleri işaretleyebilir ve program değişikliği ekleyebilir. Bir asistan bağlamak için Olauda’yı asistanda bu bağlantıyla bağlayıcı olarak ekle.",
     "connector_link": "Bağlayıcı adresi",
     "access": {
       "read": "Okuyabilir",

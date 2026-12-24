@@ -141,7 +141,7 @@
   },
   "ai_assistants": {
     "title": "Asistentes de IA",
-    "description": "Asistentes como Claude pueden leer tus grupos, tareas, apuntes, horarios y anuncios y, si lo permites, agregar y editar tareas y apuntes y marcar tareas como completadas. Para conectar uno, agrega Olauda en el asistente como conector con este enlace.",
+    "description": "Asistentes como Claude pueden leer tus grupos, tareas, apuntes, horarios y anuncios y, si lo permites, agregar y editar tareas y apuntes, marcar tareas como completadas y agregar cambios de horario. Para conectar uno, agrega Olauda en el asistente como conector con este enlace.",
     "connector_link": "Enlace del conector",
     "access": {
       "read": "Puede leer",

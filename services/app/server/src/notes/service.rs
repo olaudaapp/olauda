@@ -19,6 +19,7 @@ use crate::{
 use chrono::{DateTime, NaiveDate, Utc};
 use serde_json::json;
 use sqlx::PgPool;
+use std::collections::HashMap;
 use uuid::Uuid;
 
 pub(crate) const TITLE_MAX_CHARS: usize = 80;
@@ -110,6 +111,29 @@ impl NotesService {
             conversions: s.conversions.clone(),
             asset_sweep: s.asset_sweep.clone(),
         }
+    }
+
+    /// The full texts of the group's notes that hold at least one of the
+    /// lowercase `words`, which lists leave out.
+    pub async fn texts_containing(
+        &self,
+        tenant_id: Uuid,
+        words: &[String],
+    ) -> AppResult<HashMap<Uuid, String>> {
+        let rows = sqlx::query!(
+            r#"SELECT n.id, n.content
+               FROM notes n
+               WHERE n.tenant_id = $1
+                 AND EXISTS (
+                     SELECT 1 FROM unnest($2::text[]) AS word
+                     WHERE position(word IN lower(n.content)) > 0
+                 )"#,
+            tenant_id,
+            words
+        )
+        .fetch_all(&self.db)
+        .await?;
+        Ok(rows.into_iter().map(|row| (row.id, row.content)).collect())
     }
 
     /// The group's notes, the latest lesson first.

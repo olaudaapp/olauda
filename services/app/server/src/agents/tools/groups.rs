@@ -3,10 +3,10 @@
 
 use super::{Done, GroupArgs, Tools};
 use crate::{
-    announcements::service::AnnouncementService,
+    announcements::{dto::AnnouncementDto, service::AnnouncementService},
     common::role::{MemberRole, Role},
     error::{AppError, AppResult},
-    group::{member_policy::Caller, service::GroupService},
+    group::{dto::GroupSummaryDto, member_policy::Caller, service::GroupService},
     schedule::service::ScheduleService,
     user::service::UserService,
 };
@@ -24,7 +24,7 @@ const MAX_ANNOUNCEMENTS_MARKED: usize = 500;
 pub struct NoArgs {}
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MarkAnnouncementsReadArgs {
     pub group_id: Uuid,
     /// Every announcement of the group when left out.
@@ -32,7 +32,7 @@ pub struct MarkAnnouncementsReadArgs {
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SetMyCoursesArgs {
     pub group_id: Uuid,
     /// One course per subject; replaces the whole selection in this group.
@@ -41,7 +41,7 @@ pub struct SetMyCoursesArgs {
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CourseChoice {
     pub subject_id: Uuid,
     pub course_id: Uuid,
@@ -102,12 +102,24 @@ struct AgentMyCourse {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct AgentAnnouncement {
+pub(super) struct AgentAnnouncement {
     id: Uuid,
     content: String,
     important: bool,
-    read: bool,
+    pub(super) read: bool,
     created_at: DateTime<Utc>,
+}
+
+impl From<AnnouncementDto> for AgentAnnouncement {
+    fn from(announcement: AnnouncementDto) -> Self {
+        Self {
+            id: announcement.id,
+            content: announcement.content,
+            important: announcement.important,
+            read: announcement.read,
+            created_at: announcement.created_at,
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -117,14 +129,21 @@ struct Marked {
 }
 
 impl Tools<'_> {
-    pub(super) async fn list_groups(&self) -> AppResult<impl Serialize> {
-        let status = GroupService::from_state(self.state)
+    /// The groups the user is a member of and can open.
+    pub(super) async fn open_groups(&self) -> AppResult<Vec<GroupSummaryDto>> {
+        let mut groups = GroupService::from_state(self.state)
             .get_status(Some(self.user_id()))
-            .await?;
-        Ok(status
-            .groups
+            .await?
+            .groups;
+        groups.retain(|group| !group.banned);
+        Ok(groups)
+    }
+
+    pub(super) async fn list_groups(&self) -> AppResult<impl Serialize> {
+        Ok(self
+            .open_groups()
+            .await?
             .into_iter()
-            .filter(|group| !group.banned)
             .map(|group| AgentGroup {
                 id: group.id,
                 name: group.name,
@@ -231,19 +250,19 @@ impl Tools<'_> {
 
     pub(super) async fn list_announcements(&self, args: GroupArgs) -> AppResult<impl Serialize> {
         let group = self.group(args.group_id).await?;
-        let announcements = AnnouncementService::from_state(self.state)
-            .list(group.tenant_id, self.user_id())
-            .await?;
-        Ok(announcements
+        self.announcements_of(group.tenant_id).await
+    }
+
+    pub(super) async fn announcements_of(
+        &self,
+        group_id: Uuid,
+    ) -> AppResult<Vec<AgentAnnouncement>> {
+        Ok(AnnouncementService::from_state(self.state)
+            .list(group_id, self.user_id())
+            .await?
             .into_iter()
-            .map(|announcement| AgentAnnouncement {
-                id: announcement.id,
-                content: announcement.content,
-                important: announcement.important,
-                read: announcement.read,
-                created_at: announcement.created_at,
-            })
-            .collect::<Vec<_>>())
+            .map(AgentAnnouncement::from)
+            .collect())
     }
 
     pub(super) async fn mark_announcements_read(

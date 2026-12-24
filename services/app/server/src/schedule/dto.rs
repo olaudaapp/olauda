@@ -56,7 +56,7 @@ pub struct CalendarFeedDto {
 }
 
 /// A change to one week: a lesson cancelled, moved or added.
-#[derive(Debug, Serialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SubstitutionDto {
     pub id: Uuid,

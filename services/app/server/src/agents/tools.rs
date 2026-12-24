@@ -3,12 +3,15 @@
 //! Each runs through the same services and permission checks as the app, in
 //! the group's context as the member the user is. Reading needs no more than
 //! a connection; every change needs the user's consent to changes and is
-//! counted against the assistant's budget. Nothing deletes, and nothing
-//! reaches the account or another member's state.
+//! counted against the assistant's budget. Nothing deletes what someone
+//! wrote, and nothing reaches the account or another member's state.
 
+mod agenda;
 mod groups;
+mod lesson_change;
 mod notes;
 mod schedule;
+mod search;
 mod tasks;
 
 use super::{caller::AgentCaller, limits::RetryAfter, subject_names::SubjectNames};
@@ -19,7 +22,7 @@ use crate::{
         locale::Locale,
     },
     error::{AppError, AppResult},
-    items::attachments::AttachmentDto,
+    items::{attachments::AttachmentDto, dto::ItemSubjectDto},
     state::AppState,
 };
 use chrono::{DateTime, NaiveDate, Utc};
@@ -36,10 +39,13 @@ use validator::Validate;
 pub const INSTRUCTIONS: &str = "Olauda organizes a school class or study group: its tasks \
 (assignments and exams, optionally of a type such as homework, Dalton, test or presentation), \
 its class notes, its weekly schedule and its announcements. \
-Start with list_groups to find the group the user means; every other tool takes its id. For \
-what is on a day or week, get_day has lessons with their changes, holidays and the tasks due. \
+Start with get_agenda for what is ahead of the user, or with search to find something by its \
+words; both cover all of the user's groups. Otherwise start with list_groups to find the group \
+the user means; every other tool takes its id. For what is on a day or week in one group, \
+get_day has lessons with their changes, holidays and the tasks due. \
 Dates are days in the group's time zone. Subject names are in the user's language. You act as \
-the user, with their permissions in each group.";
+the user, with their permissions in each group. Nothing can be deleted here, so correct a \
+mistake with update_task or update_note.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tool {
@@ -55,6 +61,8 @@ pub enum Tool {
     GetDay,
     ListHolidays,
     ListAnnouncements,
+    GetAgenda,
+    Search,
     CreateTask,
     UpdateTask,
     SetTaskCompleted,
@@ -64,10 +72,11 @@ pub enum Tool {
     UpdateNote,
     MarkAnnouncementsRead,
     SetMyCourses,
+    ChangeLesson,
 }
 
 impl Tool {
-    pub const ALL: [Self; 21] = [
+    pub const ALL: [Self; 24] = [
         Self::ListGroups,
         Self::ListMembers,
         Self::ListSubjects,
@@ -80,6 +89,8 @@ impl Tool {
         Self::GetDay,
         Self::ListHolidays,
         Self::ListAnnouncements,
+        Self::GetAgenda,
+        Self::Search,
         Self::CreateTask,
         Self::UpdateTask,
         Self::SetTaskCompleted,
@@ -89,6 +100,7 @@ impl Tool {
         Self::UpdateNote,
         Self::MarkAnnouncementsRead,
         Self::SetMyCourses,
+        Self::ChangeLesson,
     ];
 
     pub const fn name(self) -> &'static str {
@@ -105,6 +117,8 @@ impl Tool {
             Self::GetDay => "get_day",
             Self::ListHolidays => "list_holidays",
             Self::ListAnnouncements => "list_announcements",
+            Self::GetAgenda => "get_agenda",
+            Self::Search => "search",
             Self::CreateTask => "create_task",
             Self::UpdateTask => "update_task",
             Self::SetTaskCompleted => "set_task_completed",
@@ -114,6 +128,7 @@ impl Tool {
             Self::UpdateNote => "update_note",
             Self::MarkAnnouncementsRead => "mark_announcements_read",
             Self::SetMyCourses => "set_my_courses",
+            Self::ChangeLesson => "change_lesson",
         }
     }
 
@@ -131,6 +146,8 @@ impl Tool {
             Self::GetDay => "Get Day",
             Self::ListHolidays => "List Holidays",
             Self::ListAnnouncements => "List Announcements",
+            Self::GetAgenda => "Get Agenda",
+            Self::Search => "Search",
             Self::CreateTask => "Create Task",
             Self::UpdateTask => "Update Task",
             Self::SetTaskCompleted => "Check Off Task",
@@ -140,6 +157,7 @@ impl Tool {
             Self::UpdateNote => "Update Note",
             Self::MarkAnnouncementsRead => "Mark Announcements Read",
             Self::SetMyCourses => "Choose My Courses",
+            Self::ChangeLesson => "Change Lesson",
         }
     }
 
@@ -158,7 +176,7 @@ impl Tool {
                 "The courses the user takes in the group, one per subject at most, and whether they have chosen them yet."
             }
             Self::ListTasks => {
-                "The group's current tasks (or its archive), ordered by date, with whether the user has completed, pinned or archived each. Leaves out tasks of courses the user doesn't take."
+                "The group's current tasks, earliest due first (or its archive, latest first), with whether the user has completed, pinned or archived each. Can be narrowed to a subject, a range of due dates, or what the user still has to do. An exam the students take in turns has individualDates: it runs from dueDate to latestDate, and which of these days is the user's isn't known. Leaves out tasks of courses the user doesn't take."
             }
             Self::GetTask => {
                 "One task in full: its description, the moderators' remark, and its files with links."
@@ -171,7 +189,7 @@ impl Tool {
                 "The group's weekly schedule: when periods start and end, which weekdays have school, each lesson by weekday (1 = Monday) and period, and the changes of the next weeks."
             }
             Self::GetDay => {
-                "Everything on one day or several days in a row: the lessons with that week's changes applied (cancelled ones marked) and their times, holidays, and the tasks due."
+                "Everything on one day or several days in a row: the lessons with that week's changes applied (cancelled ones marked) and their times, holidays, and the tasks due. An exam the students take in turns over several days is listed once, on the first of its days shown."
             }
             Self::ListHolidays => {
                 "The group's days off for a year: the public and school holidays where its school is, except those it has school on, and the days off it added itself."
@@ -179,11 +197,17 @@ impl Tool {
             Self::ListAnnouncements => {
                 "The group's announcements, newest first, with whether the user has read each."
             }
+            Self::GetAgenda => {
+                "What is ahead of the user in all of their groups, for one day or up to a week: lessons with their changes, holidays, the tasks still to do, assignments overdue, and unread announcements."
+            }
+            Self::Search => {
+                "Finds tasks (the archive included), class notes and announcements by the words in them, in one group or all of the user's. Notes are searched in full. get_task and get_note have the whole of what was found. Leaves out courses the user doesn't take."
+            }
             Self::CreateTask => {
                 "Adds a task to the group for everyone in it, due on the given day. Use list_subjects for the subject. Optionally set a type that belongs to the category. Refused when a duplicate exists for the subject on that day (same type for assignments, any exam for exams), unless allowDuplicate is set. A written exam is also refused when another one on that day could fall on the same students, since a student writes at most one a day, unless allowExamConflict is set."
             }
             Self::UpdateTask => {
-                "Changes the title, type, description or date of a task. Only the fields given change."
+                "Changes a task: its title, type, subject, description, date or timing. Only the fields given change."
             }
             Self::SetTaskCompleted => {
                 "Checks a task off for the user, or marks it open again. Only the user's own state changes."
@@ -195,16 +219,19 @@ impl Tool {
                 "Moves a task into the user's archive, or back into their list. Only the user's own list changes."
             }
             Self::CreateNote => {
-                "Adds a class note to the group for everyone in it, such as what was covered in a lesson. Use list_subjects for the subject and get_schedule for the lesson. The text is Markdown."
+                "Adds a class note to the group for everyone in it, such as what was covered in a lesson. Use list_subjects for the subject and get_day for the lesson. The text is Markdown."
             }
             Self::UpdateNote => {
-                "Changes the title, topic or text of a note. Only the fields given change; the text is replaced as a whole."
+                "Changes a note: its title, subject, topic, text or lesson. Only the fields given change; the text is replaced as a whole."
             }
             Self::MarkAnnouncementsRead => {
                 "Marks announcements as read for the user. Without ids, every announcement of the group."
             }
             Self::SetMyCourses => {
                 "Replaces which courses the user takes in the group: one course per subject, from list_subjects. Subjects left out are taken without a course choice."
+            }
+            Self::ChangeLesson => {
+                "Cancels a lesson for one week, moves it within that week or changes its room; asScheduled takes that back. Everyone who has the lesson sees it and may be notified, so use it only for what the user clearly asks for. Use get_day for the lesson. Not every member may change lessons."
             }
         }
     }
@@ -223,7 +250,14 @@ impl Tool {
                 | Self::UpdateNote
                 | Self::MarkAnnouncementsRead
                 | Self::SetMyCourses
+                | Self::ChangeLesson
         )
+    }
+
+    /// Whether it can undo what others rely on, so the assistant's client
+    /// asks the user first.
+    pub const fn destructive(self) -> bool {
+        matches!(self, Self::ChangeLesson)
     }
 
     /// Calling it again with the same arguments changes nothing more.
@@ -254,6 +288,9 @@ impl Tool {
             Self::UpdateNote => notes::UpdateNoteArgs::schema(),
             Self::MarkAnnouncementsRead => groups::MarkAnnouncementsReadArgs::schema(),
             Self::SetMyCourses => groups::SetMyCoursesArgs::schema(),
+            Self::GetAgenda => agenda::GetAgendaArgs::schema(),
+            Self::Search => search::SearchArgs::schema(),
+            Self::ChangeLesson => lesson_change::ChangeLessonArgs::schema(),
         }
     }
 
@@ -293,6 +330,18 @@ impl ToolFailure {
             Self::Refused(AppError::Internal(_) | AppError::Database(_)) => {
                 "Olauda couldn't do this right now. Try again later.".to_owned()
             }
+            Self::Refused(AppError::Validation(fields)) => format!(
+                "Empty or too long: {}. The tool's schema gives the limits.",
+                fields.join(", ")
+            ),
+            Self::Refused(error @ AppError::DuplicateItem(task)) => format!(
+                "{error} It is \"{}\", taskId {}. Set allowDuplicate only if the user wants both.",
+                task.title, task.id
+            ),
+            Self::Refused(error @ AppError::ExamConflict(exam)) => format!(
+                "{error} It is \"{}\", taskId {}. Set allowExamConflict only if the user wants both.",
+                exam.title, exam.id
+            ),
             Self::Refused(error) => error.to_string(),
         }
     }
@@ -340,6 +389,8 @@ pub async fn call(
         Tool::GetDay => to_text(&tools.get_day(parse(arguments)?).await?),
         Tool::ListHolidays => to_text(&tools.list_holidays(parse(arguments)?).await?),
         Tool::ListAnnouncements => to_text(&tools.list_announcements(parse(arguments)?).await?),
+        Tool::GetAgenda => to_text(&tools.get_agenda(parse(arguments)?).await?),
+        Tool::Search => to_text(&tools.search(parse(arguments)?).await?),
         Tool::CreateTask => to_text(&tools.create_task(parse(arguments)?).await?),
         Tool::UpdateTask => to_text(&tools.update_task(parse(arguments)?).await?),
         Tool::SetTaskCompleted => to_text(&tools.set_task_completed(parse(arguments)?).await?),
@@ -351,6 +402,7 @@ pub async fn call(
             to_text(&tools.mark_announcements_read(parse(arguments)?).await?)
         }
         Tool::SetMyCourses => to_text(&tools.set_my_courses(parse(arguments)?).await?),
+        Tool::ChangeLesson => to_text(&tools.change_lesson(parse(arguments)?).await?),
     }
 }
 
@@ -366,7 +418,7 @@ fn to_text<T: Serialize>(value: &T) -> Result<String, ToolFailure> {
 }
 
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GroupArgs {
     pub group_id: Uuid,
 }
@@ -487,6 +539,21 @@ impl Tools<'_> {
     }
 }
 
+/// The subject a change moves a task or note to, if it moves it at all.
+fn moved_to(
+    subject_id: Option<Uuid>,
+    course_id: Option<Uuid>,
+) -> AppResult<Option<ItemSubjectDto>> {
+    match (subject_id, course_id) {
+        (Some(subject_id), course_id) => Ok(Some(ItemSubjectDto::Group {
+            subject_id,
+            course_id,
+        })),
+        (None, None) => Ok(None),
+        (None, Some(_)) => Err(AppError::bad_request("Give courseId with its subjectId.")),
+    }
+}
+
 fn validated<T: Validate>(dto: &T) -> AppResult<()> {
     dto.validate().map_err(|e| {
         AppError::Validation(e.field_errors().keys().map(ToString::to_string).collect())
@@ -525,22 +592,11 @@ mod tests {
 
     #[test]
     fn only_the_changing_tools_need_consent_to_changes() {
-        let reading: Vec<&str> = Tool::ALL
-            .into_iter()
-            .filter(|tool| !tool.changes())
-            .map(Tool::name)
-            .collect();
-        assert!(
-            reading
-                .iter()
-                .all(|name| name.starts_with("list_") || name.starts_with("get_"))
-        );
-        assert!(
-            Tool::ALL
-                .into_iter()
-                .filter(|tool| tool.changes())
-                .all(|tool| !tool.name().starts_with("list_") && !tool.name().starts_with("get_"))
-        );
+        for tool in Tool::ALL {
+            let name = tool.name();
+            let reads = name.starts_with("list_") || name.starts_with("get_") || name == "search";
+            assert_eq!(tool.changes(), !reads, "{name}");
+        }
     }
 
     /// MCP clients read the schemas on their own, without the OpenAPI
@@ -556,6 +612,51 @@ mod tests {
                 tool.name()
             );
         }
+    }
+
+    /// An argument the tool does not know would otherwise be dropped in
+    /// silence, and the assistant would report a change that never happened.
+    #[test]
+    fn unknown_arguments_are_refused() {
+        for tool in Tool::ALL {
+            // It takes no arguments, and some clients make one up for such a
+            // tool.
+            if tool == Tool::ListGroups {
+                continue;
+            }
+            let schema = serde_json::to_value(tool.input_schema()).unwrap();
+            assert_eq!(schema["additionalProperties"], false, "{}", tool.name());
+        }
+
+        let misspelled = RawValue::from_string(
+            r#"{"groupId":"00000000-0000-0000-0000-000000000001",
+                "taskId":"00000000-0000-0000-0000-000000000002",
+                "due_date":"2026-11-23"}"#
+                .to_owned(),
+        )
+        .unwrap();
+        let refused = parse::<tasks::UpdateTaskArgs>(Some(&misspelled)).unwrap_err();
+        assert!(refused.explain().contains("due_date"));
+    }
+
+    #[test]
+    fn a_failed_validation_names_its_fields() {
+        let refused = ToolFailure::Refused(AppError::Validation(vec!["title".to_owned()]));
+        assert!(refused.explain().contains("title"));
+    }
+
+    #[test]
+    fn a_course_moves_a_task_only_with_its_subject() {
+        let id = Uuid::from_u128(1);
+        assert!(matches!(moved_to(None, None), Ok(None)));
+        assert!(matches!(
+            moved_to(Some(id), None),
+            Ok(Some(ItemSubjectDto::Group {
+                course_id: None,
+                ..
+            }))
+        ));
+        assert!(moved_to(None, Some(id)).is_err());
     }
 
     #[test]

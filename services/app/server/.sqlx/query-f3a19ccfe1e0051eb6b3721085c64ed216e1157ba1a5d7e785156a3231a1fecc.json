@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT n.id, n.content\n               FROM notes n\n               WHERE n.tenant_id = $1\n                 AND EXISTS (\n                     SELECT 1 FROM unnest($2::text[]) AS word\n                     WHERE position(word IN lower(n.content)) > 0\n                 )",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "notes",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "content",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notes",
+            "name": "content"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "f3a19ccfe1e0051eb6b3721085c64ed216e1157ba1a5d7e785156a3231a1fecc"
+}

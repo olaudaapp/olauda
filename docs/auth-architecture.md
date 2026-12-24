@@ -220,8 +220,10 @@ prescribes, so an assistant needs nothing but that address:
    assistant with a code right away: it parks the request and shows the auth
    client's consent page (`/consent`), after the sign-in if the browser has
    none. The page shows the name the assistant chose together with the host
-   its codes go to, which it cannot make up, and the account. Reading is what
-   connecting means; changes are a box the user ticks, offered only when the
+   its codes go to, which it cannot make up, and the account. A known
+   assistant's logo appears only when that host is its own site, never for its
+   name, an app's scheme or a loopback address. Reading is what connecting
+   means; changes are a switch the user turns on, offered only when the
    assistant asked for them. Declining answers `access_denied`.
 4. The consent is stored (`agent_grants`: user, client, redirect URI, `may_write`), and the
    code is issued. The code is not tied to the browser's AS session, so
@@ -244,20 +246,28 @@ assistant has to be connected again.
 other route pins the audience `https://api.olauda.com` and refuses it. The
 endpoint serves MCP's Streamable HTTP transport without server-sent streams
 (`GET` answers `405`): one JSON-RPC request per `POST`, answered with one JSON
-response. The tools (`services/app/server/src/agents/tools.rs` and
-`tools/`) are a fixed list. Reading: the user's groups, their members (by
-pseudonym), subjects and the user's courses; tasks, one task with its files;
-class notes, one note in full; the schedule with its period times, a day or
-up to two weeks with that week's changes applied, holidays and the tasks due;
-holidays; announcements. With `groups:write`: creating and editing tasks and
-notes, checking off, pinning and archiving tasks for the user, marking
-announcements read and choosing the user's courses. Subjects are named in the
-user's language (`agents::subject_names`, held to the app's translations by a
-test). Nothing deletes, nothing uploads files, nothing reaches the account,
-the security settings or other members, and the assistant acts in each group
-as the member the user is, never with a superadmin's reach, through the same
-services and permission checks as the app. A connection for reading only is
-not shown the changing tools.
+response. The tools (`services/app/server/src/agents/tools.rs` and `tools/`)
+are a fixed list. Reading: the user's groups, their members (by pseudonym),
+subjects and the user's courses; tasks, one task with its files; class notes,
+one note in full; the schedule with its period times, a day or up to two weeks
+with that week's changes applied, holidays and the tasks due; holidays;
+announcements; across all groups, what is ahead of the user (`get_agenda`) and
+a search of tasks, notes and announcements. With `groups:write`: creating and
+editing tasks (with their timing) and notes, checking off, pinning and
+archiving tasks for the user, marking announcements read, choosing the user's
+courses, and changing a lesson for one week (`change_lesson`) where the member
+may manage schedule changes. Such a change reaches everyone who has the lesson,
+so it is marked destructive for the assistant's client to ask first, and it is
+refused where it would replace a change made for other courses. Taking one back
+puts the lesson back as scheduled. Subjects are named in the user's language
+(`agents::subject_names`, held to the app's translations by a test). Nothing
+deletes tasks, notes or announcements, nothing uploads files, nothing reaches
+the account, the security settings or other members, and the assistant acts in
+each group as the member the user is, never with a superadmin's reach, through
+the same services and permission checks as the app. A connection for reading
+only is not shown the changing tools. Arguments a tool does not know are
+refused, never ignored, so an assistant cannot report a change that did not
+happen.
 
 **Limits.** Beyond the user's permissions, the API paces each assistant per
 user, since assistants share their makers' servers and addresses: 60 requests

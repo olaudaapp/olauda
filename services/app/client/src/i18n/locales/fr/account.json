@@ -141,7 +141,7 @@
   },
   "ai_assistants": {
     "title": "Assistants IA",
-    "description": "Les assistants comme Claude peuvent lire tes groupes, tâches, notes, emplois du temps et annonces et, si tu l’autorises, ajouter et modifier des tâches et des notes et cocher des tâches. Pour en connecter un, ajoute Olauda dans l’assistant comme connecteur avec ce lien.",
+    "description": "Les assistants comme Claude peuvent lire tes groupes, tâches, notes, emplois du temps et annonces et, si tu l’autorises, ajouter et modifier des tâches et des notes, cocher des tâches et ajouter des changements d’horaire. Pour en connecter un, ajoute Olauda dans l’assistant comme connecteur avec ce lien.",
     "connector_link": "Lien du connecteur",
     "access": {
       "read": "Peut lire",

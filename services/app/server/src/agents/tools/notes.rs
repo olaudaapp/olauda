@@ -1,6 +1,6 @@
 //! The group's class notes: what was covered in a lesson, kept by course.
 
-use super::{AgentFile, Done, Tools, agent_files, validated};
+use super::{AgentFile, Done, Tools, agent_files, moved_to, validated};
 use crate::{
     common::{content_actor::ContentActor, permission::Permission},
     error::{AppError, AppResult},
@@ -16,7 +16,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ListNotesArgs {
     pub group_id: Uuid,
     pub subject_id: Option<Uuid>,
@@ -26,24 +26,26 @@ pub struct ListNotesArgs {
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NoteArgs {
     pub group_id: Uuid,
     pub note_id: Uuid,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CreateNoteArgs {
     pub group_id: Uuid,
-    /// At most 80 characters.
+    #[schema(min_length = 1, max_length = 80)]
     pub title: String,
     pub subject_id: Uuid,
     /// One of the subject's courses, when the note is for that course only.
     pub course_id: Option<Uuid>,
-    /// A unit or chapter of the course, at most 40 characters.
+    /// A unit or chapter of the course.
+    #[schema(max_length = 40)]
     pub topic: Option<String>,
-    /// Markdown, at most 10,000 characters.
+    /// Markdown.
+    #[schema(max_length = 10000)]
     pub content: Option<String>,
     /// The lesson of the schedule the note was taken in, with `lessonDate`.
     pub lesson_id: Option<Uuid>,
@@ -52,15 +54,31 @@ pub struct CreateNoteArgs {
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UpdateNoteArgs {
     pub group_id: Uuid,
     pub note_id: Uuid,
+    #[schema(nullable = false, min_length = 1, max_length = 80)]
     pub title: Option<String>,
+    /// Moves the note to this subject, for everyone who takes it unless
+    /// `courseId` is given too.
+    #[schema(nullable = false)]
+    pub subject_id: Option<Uuid>,
+    /// One of the subject's courses, always with `subjectId`.
+    #[schema(nullable = false)]
+    pub course_id: Option<Uuid>,
     /// Blank removes the topic.
+    #[schema(nullable = false, max_length = 40)]
     pub topic: Option<String>,
-    /// Replaces the whole text.
+    /// Replaces the whole text. Markdown.
+    #[schema(nullable = false, max_length = 10000)]
     pub content: Option<String>,
+    /// Links the note to this lesson of the schedule, with `lessonDate`.
+    #[schema(nullable = false)]
+    pub lesson_id: Option<Uuid>,
+    /// The day that lesson took place, `YYYY-MM-DD`.
+    #[schema(nullable = false)]
+    pub lesson_date: Option<NaiveDate>,
 }
 
 #[derive(Debug, Serialize)]
@@ -170,15 +188,6 @@ impl Tools<'_> {
     pub(super) async fn create_note(&self, args: CreateNoteArgs) -> AppResult<Done> {
         let group = self.group(args.group_id).await?;
         group.require(Permission::CreateNotes)?;
-        let lesson = match (args.lesson_id, args.lesson_date) {
-            (Some(lesson_id), Some(date)) => Some(NoteLessonDto { lesson_id, date }),
-            (None, None) => None,
-            _ => {
-                return Err(AppError::bad_request(
-                    "Give lessonId and lessonDate together, or neither.",
-                ));
-            }
-        };
         let dto = CreateNoteDto {
             title: args.title,
             subject: ItemSubjectDto::Group {
@@ -187,7 +196,7 @@ impl Tools<'_> {
             },
             topic: args.topic,
             content: args.content,
-            lesson,
+            lesson: lesson_taken_in(args.lesson_id, args.lesson_date)?,
             attachment_ids: Vec::new(),
         };
         validated(&dto)?;
@@ -202,10 +211,10 @@ impl Tools<'_> {
         let group = self.group(args.group_id).await?;
         let dto = UpdateNoteDto {
             title: args.title,
-            subject: None,
+            subject: moved_to(args.subject_id, args.course_id)?,
             topic: args.topic,
             content: args.content,
-            lesson: None,
+            lesson: lesson_taken_in(args.lesson_id, args.lesson_date)?.map(Some),
         };
         validated(&dto)?;
 
@@ -218,5 +227,18 @@ impl Tools<'_> {
             )
             .await?;
         Ok(Done { id: args.note_id })
+    }
+}
+
+fn lesson_taken_in(
+    lesson_id: Option<Uuid>,
+    lesson_date: Option<NaiveDate>,
+) -> AppResult<Option<NoteLessonDto>> {
+    match (lesson_id, lesson_date) {
+        (Some(lesson_id), Some(date)) => Ok(Some(NoteLessonDto { lesson_id, date })),
+        (None, None) => Ok(None),
+        _ => Err(AppError::bad_request(
+            "Give lessonId and lessonDate together, or neither.",
+        )),
     }
 }

@@ -169,7 +169,7 @@ fn describe(tool: Tool) -> ToolDescription {
         annotations: ToolAnnotations {
             title: tool.title(),
             read_only_hint: !tool.changes(),
-            destructive_hint: false,
+            destructive_hint: tool.destructive(),
             idempotent_hint: tool.idempotent(),
             open_world_hint: false,
         },
