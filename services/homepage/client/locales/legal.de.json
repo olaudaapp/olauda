@@ -19,7 +19,7 @@
           "title": "Überblick",
           "paragraphs": [
             "Diese Datenschutzerklärung gilt für die Website olauda.com, die App unter app.olauda.com und die Apps für iOS und Android. Sie erklärt, welche personenbezogenen Daten wir verarbeiten, wofür wir sie brauchen, wie lange wir sie speichern und welche Rechte du hast.",
-            "Stand: 22. Dezember 2026"
+            "Stand: 23. Dezember 2026"
           ]
         },
         {
@@ -130,7 +130,7 @@
           "title": "KI-Assistenten",
           "paragraphs": [
             "Du kannst einen KI-Assistenten wie Claude mit deinem Olauda-Konto verbinden. Der Assistent meldet sich dafür selbst bei Olauda an; wir speichern den Namen, den er dabei angibt, und die Adressen, an die er nach der Anmeldung zurückleitet. Verbunden wird er erst, wenn du auf der Anmeldeseite von Olauda zustimmst.",
-            "Danach kann der Assistent in deinem Namen und mit deinen Rechten in deinen Gruppen lesen: Gruppen, Mitglieder unter ihren zufällig erzeugten Namen, Fächer und deine Kurse, Aufgaben und Notizen mit ihren Anhängen, Stundenpläne, Ferien und Ankündigungen. Erlaubst du ihm Änderungen, kann er auch Aufgaben und Notizen anlegen und bearbeiten, Aufgaben abhaken, anheften und archivieren, Ankündigungen als gelesen markieren und deine Kurse wählen. Löschen, Dateien hochladen und dein Konto oder deine Anmeldung ändern kann er nicht.",
+            "Danach kann der Assistent in deinem Namen und mit deinen Rechten in deinen Gruppen lesen: Gruppen, Mitglieder unter ihren zufällig erzeugten Namen, Fächer und deine Kurse, Aufgaben und Notizen mit ihren Anhängen, Stundenpläne, Ferien und Ankündigungen. Erlaubst du ihm Änderungen, kann er auch Aufgaben und Notizen anlegen und bearbeiten, Aufgaben abhaken, anheften und archivieren, Ankündigungen als gelesen markieren und deine Kurse wählen. Darfst du in einer Gruppe Stundenplanänderungen verwalten, kann er dort außerdem eine Stunde für eine Woche ausfallen lassen, verlegen oder ihren Raum ändern und solche Änderungen wieder zurücknehmen. Aufgaben, Notizen und andere Inhalte löschen, Dateien hochladen und dein Konto oder deine Anmeldung ändern kann er nicht.",
             "Was der Assistent abruft, erhält sein Anbieter, bei Claude etwa die Anthropic PBC (USA), und verarbeitet es nach seinen eigenen Bedingungen und seiner Datenschutzerklärung. Dazu gehören auch Inhalte, die andere Mitglieder in deinen Gruppen angelegt haben, so wie du sie in der App siehst. Den Anbieter wählst du selbst; für seine Verarbeitung ist er selbst verantwortlich, nicht wir. Je nach Anbieter können Daten dabei in Länder außerhalb der EU gelangen.",
             "Die Verbindung speichern wir wie eine Anmeldung (siehe „Anmeldungen und Sicherheit“), mit der IP-Adresse und Programmkennung, mit der sich der Assistent meldet. Das Verbinden und Trennen steht im Sicherheitsprotokoll. In den Kontoeinstellungen siehst du deine verbundenen Assistenten und kannst sie jederzeit trennen.",
             "Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO), da du die Verbindung selbst einrichtest."

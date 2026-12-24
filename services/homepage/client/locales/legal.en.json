@@ -19,7 +19,7 @@
           "title": "Overview",
           "paragraphs": [
             "This privacy policy covers the website olauda.com, the app at app.olauda.com and the apps for iOS and Android. It explains which personal data we process, why we need it, how long we keep it and what rights you have.",
-            "Last updated: December 22, 2026"
+            "Last updated: December 23, 2026"
           ]
         },
         {
@@ -130,7 +130,7 @@
           "title": "AI assistants",
           "paragraphs": [
             "You can connect an AI assistant such as Claude to your Olauda account. The assistant registers with Olauda itself; we store the name it gives and the addresses it returns to after signing in. It is connected only once you agree on Olauda's sign-in page.",
-            "After that, the assistant can read in your groups on your behalf and with your permissions: groups, members under their randomly generated names, subjects and your courses, tasks and notes with their attachments, schedules, holidays and announcements. If you allow it to make changes, it can also create and edit tasks and notes, check off, pin and archive tasks, mark announcements as read and choose your courses. It cannot delete anything, upload files or change your account or how you sign in.",
+            "After that, the assistant can read in your groups on your behalf and with your permissions: groups, members under their randomly generated names, subjects and your courses, tasks and notes with their attachments, schedules, holidays and announcements. If you allow it to make changes, it can also create and edit tasks and notes, check off, pin and archive tasks, mark announcements as read and choose your courses. If you may manage schedule changes in a group, it can also cancel a lesson for a week, move it or change its room, and take such changes back. It cannot delete tasks, notes or other content, upload files or change your account or how you sign in.",
             "What the assistant retrieves goes to its provider, for Claude for example Anthropic PBC (USA), which processes it under its own terms and privacy policy. This includes content other members created in your groups, as you see it in the app. You choose the provider yourself; it is responsible for its own processing, not us. Depending on the provider, data may be transferred to countries outside the EU.",
             "We store the connection like a sign-in (see \"Sign-ins and security\"), with the IP address and program identifier the assistant uses. Connecting and disconnecting it appears in the security log. In your account settings you can see your connected assistants and disconnect them at any time.",
             "The legal basis is the performance of our Terms of Service (Art. 6(1)(b) GDPR), since you set up the connection yourself."

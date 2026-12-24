@@ -19,7 +19,7 @@
           "title": "Kapsam",
           "paragraphs": [
             "Bu politika olauda.com sitesini, app.olauda.com adresindeki uygulamayı ve iOS ile Android uygulamalarını kapsar. Hangi kişisel verilerin neden işlendiğini, ne kadar saklandığını ve haklarını açıklar.",
-            "Son güncelleme 22 Aralık 2026"
+            "Son güncelleme 23 Aralık 2026"
           ]
         },
         {
@@ -130,7 +130,7 @@
           "title": "Yapay zeka asistanları",
           "paragraphs": [
             "Olauda hesabına Claude gibi bir asistan bağlayabilirsin. Asistan kendi kaydını yapar. Bildirdiği ad ve oturum açtıktan sonra döndüğü adresler saklanır. Bağlantı ancak Olauda’nın oturum açma sayfasında onay verdiğinde kurulur.",
-            "Asistan senin adına ve izinlerinle grupları, rastgele takma adlarıyla üyeleri, dersleri ve aldığın kursları, ekleriyle birlikte görev ve notları, ders programlarını, tatilleri ve duyuruları okuyabilir. Değişikliklere izin verirsen görev ve not oluşturup düzenleyebilir, görevleri işaretleyebilir, sabitleyebilir ve arşivleyebilir, duyuruları okundu olarak işaretleyebilir ve kurslarını seçebilir. Hiçbir şeyi silemez, dosya yükleyemez, hesabını veya oturum açma yöntemini değiştiremez.",
+            "Asistan senin adına ve izinlerinle grupları, rastgele takma adlarıyla üyeleri, dersleri ve aldığın kursları, ekleriyle birlikte görev ve notları, ders programlarını, tatilleri ve duyuruları okuyabilir. Değişikliklere izin verirsen görev ve not oluşturup düzenleyebilir, görevleri işaretleyebilir, sabitleyebilir ve arşivleyebilir, duyuruları okundu olarak işaretleyebilir ve kurslarını seçebilir. Bir grubun program değişikliklerini yönetebiliyorsan bir ders saatini bir haftalığına iptal edebilir, taşıyabilir veya dersliğini değiştirebilir ve bu değişiklikleri geri alabilir. Görevleri, notları ve diğer içerikleri silemez, dosya yükleyemez, hesabını veya oturum açma yöntemini değiştiremez.",
             "Asistanın aldığı veriler, uygulamada görebildiğin diğer üyelerin içerikleri dahil, seçtiğin sağlayıcıya gider. Örneğin Claude için bu sağlayıcı Anthropic PBC’dir (ABD). Sağlayıcı kendi koşulları ve gizlilik politikası kapsamında yaptığı işlemlerden kendisi sorumludur. Sağlayıcıya bağlı olarak veriler AB dışındaki ülkelere aktarılabilir.",
             "Bağlantı asistanın IP adresi ve program tanımlayıcısıyla bir oturum gibi kaydedilir (“Oturumlar ve güvenlik” bölümüne bak). Bağlama ve bağlantıyı kesme işlemleri güvenlik günlüğünde görünür. Hesap ayarlarından asistanlarını görebilir ve bağlantılarını istediğin zaman kesebilirsin.",
             "Bağlantıyı sen kurduğun için hukuki dayanak kullanıcı sözleşmesinin ifasıdır (GDPR md. 6/1-b)."

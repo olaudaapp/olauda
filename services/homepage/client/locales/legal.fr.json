@@ -19,7 +19,7 @@
           "title": "Champ d’application",
           "paragraphs": [
             "Cette politique s’applique au site olauda.com, à l’application sur app.olauda.com et aux applications pour iOS et Android. Elle explique quelles données personnelles sont traitées, pourquoi, pendant combien de temps et quels sont tes droits.",
-            "Mise à jour du 22 décembre 2026"
+            "Mise à jour du 23 décembre 2026"
           ]
         },
         {
@@ -130,7 +130,7 @@
           "title": "Assistants IA",
           "paragraphs": [
             "Tu peux connecter un assistant comme Claude à ton compte. L’assistant s’enregistre lui-même auprès d’Olauda qui conserve le nom déclaré et les adresses de retour après connexion. La connexion exige ton accord sur la page de connexion d’Olauda.",
-            "L’assistant peut lire en ton nom et avec tes droits les groupes, les membres sous leurs pseudonymes aléatoires, les matières et tes cours, les tâches et notes avec leurs pièces jointes, les emplois du temps, les vacances, les jours fériés et les annonces. Avec ton autorisation, il peut créer et modifier des tâches et notes, cocher, épingler et archiver des tâches, marquer des annonces comme lues et choisir tes cours. Il ne peut rien supprimer, importer de fichiers ni modifier ton compte ou ton mode de connexion.",
+            "L’assistant peut lire en ton nom et avec tes droits les groupes, les membres sous leurs pseudonymes aléatoires, les matières et tes cours, les tâches et notes avec leurs pièces jointes, les emplois du temps, les vacances, les jours fériés et les annonces. Avec ton autorisation, il peut créer et modifier des tâches et notes, cocher, épingler et archiver des tâches, marquer des annonces comme lues et choisir tes cours. Si tu peux gérer les changements d’horaire d’un groupe, il peut aussi annuler un cours pour une semaine, le déplacer ou changer sa salle, et retirer ces changements. Il ne peut pas supprimer de tâches, de notes ou d’autres contenus, importer de fichiers ni modifier ton compte ou ton mode de connexion.",
             "Les informations consultées, y compris les contenus des autres membres visibles dans l’application, sont envoyées au fournisseur que tu choisis, par exemple Anthropic PBC (États-Unis) pour Claude. Ce fournisseur est responsable de ses traitements selon ses propres conditions et sa politique de confidentialité. Selon le fournisseur, des données peuvent être transférées hors de l’UE.",
             "L’accès est enregistré comme une connexion (voir « Connexions et sécurité ») avec l’adresse IP et l’identifiant du programme de l’assistant. Ses connexions et déconnexions figurent dans le journal de sécurité. Tu peux voir et déconnecter les assistants à tout moment dans les paramètres du compte.",
             "Puisque tu établis la connexion, la base juridique est l’exécution du contrat d’utilisation (art. 6, par. 1, b du RGPD)."

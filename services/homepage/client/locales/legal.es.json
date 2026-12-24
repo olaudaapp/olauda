@@ -19,7 +19,7 @@
           "title": "Alcance",
           "paragraphs": [
             "Esta política cubre olauda.com, la aplicación de app.olauda.com y las aplicaciones para iOS y Android. Explica qué datos personales se tratan, para qué se necesitan, cuánto tiempo se conservan y qué derechos tienes.",
-            "Última actualización del 22 de diciembre de 2026"
+            "Última actualización del 23 de diciembre de 2026"
           ]
         },
         {
@@ -130,7 +130,7 @@
           "title": "Asistentes de IA",
           "paragraphs": [
             "Puedes conectar un asistente como Claude a tu cuenta. El asistente se registra por su cuenta y Olauda guarda el nombre indicado y las direcciones a las que regresa tras iniciar sesión. La conexión requiere tu consentimiento en la página de inicio de sesión de Olauda.",
-            "El asistente puede leer en tu nombre y con tus permisos los grupos, miembros con nombres aleatorios, materias, cursos que llevas, tareas y apuntes con adjuntos, horarios, feriados, vacaciones y anuncios. Si autorizas cambios, puede crear y editar tareas y apuntes, completar, fijar y archivar tareas, marcar anuncios como leídos y elegir cursos. No puede eliminar nada, subir archivos ni modificar tu cuenta o tu inicio de sesión.",
+            "El asistente puede leer en tu nombre y con tus permisos los grupos, miembros con nombres aleatorios, materias, cursos que llevas, tareas y apuntes con adjuntos, horarios, feriados, vacaciones y anuncios. Si autorizas cambios, puede crear y editar tareas y apuntes, completar, fijar y archivar tareas, marcar anuncios como leídos y elegir cursos. Si puedes gestionar los cambios de horario de un grupo, también puede cancelar una clase por una semana, moverla o cambiar su salón, y deshacer esos cambios. No puede eliminar tareas, apuntes ni otros contenidos, subir archivos ni modificar tu cuenta o tu inicio de sesión.",
             "El proveedor que eliges, por ejemplo Anthropic PBC (EE. UU.) para Claude, recibe lo consultado, incluido el contenido de otros miembros que ves en la app. El proveedor es responsable de su tratamiento según sus propias condiciones y política de privacidad. Según el proveedor, los datos pueden transferirse fuera de la UE.",
             "La conexión se guarda como un inicio de sesión (ver “Inicios de sesión y seguridad”) con la dirección IP y el identificador del programa del asistente. Las conexiones y desconexiones aparecen en el registro de seguridad. En la configuración de tu cuenta puedes ver y desconectar los asistentes cuando quieras.",
             "Como tú configuras la conexión, la base jurídica es la ejecución del contrato de uso (art. 6.1.b del RGPD)."
