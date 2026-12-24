@@ -12,7 +12,6 @@
     "title": "Stundenplan einrichten",
     "description": "Ein Foto deines Stundenplans reicht. Du kannst auch alles selbst eingeben.",
     "description_new_group": "Die Gruppe ist bereit. Für den Stundenplan reicht ein Foto, oder du gibst alles selbst ein.",
-    "recommended": "Empfohlen",
     "photo": {
       "title": "Aus Foto importieren",
       "description": "KI legt aus einem Foto oder Screenshot des Stundenplans Fächer, Zeiten, Pausen und Stunden an."

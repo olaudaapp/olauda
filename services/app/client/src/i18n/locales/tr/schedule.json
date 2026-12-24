@@ -12,7 +12,6 @@
     "title": "Ders programını kur",
     "description": "Ders programının bir fotoğrafı yeterli. Her şeyi kendin de girebilirsin.",
     "description_new_group": "Grup hazır. Ders programı için bir fotoğraf yeterli veya her şeyi kendin gir.",
-    "recommended": "Önerilen",
     "photo": {
       "title": "Fotoğraftan içe aktar",
       "description": "Yapay zeka, ders programının bir fotoğrafından veya ekran görüntüsünden dersleri, saatleri, teneffüsleri ve ders saatlerini oluşturur."

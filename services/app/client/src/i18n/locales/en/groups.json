@@ -20,15 +20,13 @@
       "placeholder": "Class 10b"
     },
     "picture": {
-      "label": "Group Picture",
-      "description": "Optional"
+      "label": "Group Picture"
     }
   },
   "create": {
     "title": "New Group",
     "dalton": "Dalton Lessons",
     "region_step": {
-      "title": "Region and Options",
       "description": "The schedule leaves out public and school holidays for this location.",
       "detected": "Selected automatically from your location."
     }
@@ -69,12 +67,10 @@
       "description": "Decides how subjects and the schedule work.",
       "options": {
         "regular": {
-          "label": "Standard group",
           "value": "Standard",
           "description": "Simple subjects and schedule for a single class that shares its lessons"
         },
         "abitur": {
-          "label": "Abitur group",
           "value": "Abitur",
           "description": "Upper school, courses and schedules for a whole year group"
         }

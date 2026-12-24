@@ -12,7 +12,6 @@
     "title": "Configurar horario",
     "description": "Basta una foto de tu horario. También puedes ingresar todo a mano.",
     "description_new_group": "El grupo está listo. Para su horario basta una foto, o ingresa todo a mano.",
-    "recommended": "Recomendado",
     "photo": {
       "title": "Importar desde foto",
       "description": "La IA crea las materias, horas, descansos y clases a partir de una foto o captura del horario."

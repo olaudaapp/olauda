@@ -12,7 +12,6 @@
     "title": "Set Up Schedule",
     "description": "A photo of your timetable is enough. You can also enter everything yourself.",
     "description_new_group": "The group is ready. A photo of your timetable is enough to set up its schedule, or enter everything yourself.",
-    "recommended": "Recommended",
     "photo": {
       "title": "Import from Photo",
       "description": "AI creates the subjects, times, breaks, and lessons from a photo or screenshot of the timetable."

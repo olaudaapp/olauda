@@ -7,9 +7,8 @@ import type { GroupAvatarUpload } from '@/api/files';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
-import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
-import GroupAvatarMenu from './GroupAvatarMenu.vue';
+import GroupAvatarPicker from './GroupAvatarPicker.vue';
 import { GROUP_NAME_MAX_LENGTH } from '@/modules/groups/types';
 
 const confirmModal = useConfirmModal();
@@ -66,11 +65,6 @@ function saveGroupName() {
 }
 
 const savingAvatar = ref(false);
-const isMenuOpen = ref(false);
-
-const { handlers: menuTrigger } = useMenuTrigger(isMenuOpen, () => {
-  isMenuOpen.value = !isMenuOpen.value;
-});
 
 const saveAvatar = (upload: GroupAvatarUpload) =>
   void saveGroupAvatar(upload.id);
@@ -105,54 +99,20 @@ async function deleteAvatar() {
         }"
         :inert="avatarMadeWay"
       >
-        <button
+        <GroupAvatarPicker
           v-if="canEditSettings"
-          type="button"
-          class="group relative block rounded-full cursor-pointer disabled:cursor-not-allowed"
-          :aria-label="t('groups.actions.change_picture')"
-          aria-haspopup="menu"
-          :aria-expanded="isMenuOpen"
-          :disabled="savingAvatar"
-          @pointerdown="menuTrigger.pointerdown"
-          @click.stop="menuTrigger.click"
-        >
-          <BaseAvatar
-            :name="groupName"
-            :picture="activeGroupAvatarUrl"
-            :size="24"
-          />
-          <span
-            class="absolute bottom-0 right-0 flex p-2 rounded-full bg-action text-on-action ring-4 ring-canvas transition-hover group-hover:bg-action-hover group-active:bg-action-hover group-disabled:opacity-50"
-            aria-hidden="true"
-          >
-            <Pencil :size="18" />
-          </span>
-        </button>
-
+          v-model:busy="savingAvatar"
+          :name="groupName"
+          :picture="activeGroupAvatarUrl"
+          :group-id="groupId"
+          :save="saveAvatar"
+          @remove="deleteAvatar"
+        />
         <BaseAvatar
           v-else
           :name="groupName"
           :picture="activeGroupAvatarUrl"
           :size="24"
-        />
-
-        <div
-          v-if="savingAvatar"
-          class="absolute inset-0 bg-zinc-950/70 rounded-full flex items-center justify-center z-20"
-        >
-          <BaseSpinner />
-        </div>
-
-        <GroupAvatarMenu
-          v-if="canEditSettings"
-          v-model:busy="savingAvatar"
-          :open="isMenuOpen"
-          :group-id="groupId"
-          :has-picture="!!activeGroupAvatarUrl"
-          :save="saveAvatar"
-          class="left-0 mt-2 z-30 min-w-45"
-          @close="isMenuOpen = false"
-          @remove="deleteAvatar"
         />
       </div>
 

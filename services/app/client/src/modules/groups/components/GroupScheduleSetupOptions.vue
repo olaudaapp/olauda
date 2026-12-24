@@ -65,106 +65,72 @@ async function onDrop(event: DragEvent) {
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
-    <!-- Recommended primary choice: photo-to-timetable AI setup -->
-    <button
-      type="button"
-      :disabled="importing"
-      class="group relative flex flex-col gap-3 w-full rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow,transform] duration-200 ease-out"
-      :class="[
-        dragActive
-          ? 'border-action bg-action/12 ring-1 ring-action'
-          : 'border-action/35 bg-action/6 hover:bg-action/10 hover:border-action/55',
-        importing ? 'cursor-wait' : 'cursor-pointer',
-      ]"
-      @click="pickAndImport"
-      @dragover="onDragOver"
-      @dragleave="onDragLeave"
-      @drop="onDrop"
-    >
-      <div v-if="importing" class="flex items-center gap-3.5 py-2">
-        <div
-          class="size-11 shrink-0 rounded-xl bg-action/15 text-action flex items-center justify-center"
-        >
-          <BaseSpinner />
-        </div>
-        <div class="min-w-0 flex flex-col gap-0.5">
-          <span class="text-sm font-semibold text-on-ghost">
-            {{ t('schedule.setup.analyzing.title') }}
-          </span>
-          <span class="text-xs text-on-ghost-muted">
-            {{ t('schedule.setup.analyzing.description') }}
-          </span>
-        </div>
-      </div>
-
-      <template v-else>
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div
-              class="size-11 shrink-0 rounded-xl bg-action text-on-action flex items-center justify-center shadow-xs"
-            >
-              <ImageUp :size="20" aria-hidden="true" />
-            </div>
-            <div class="flex flex-col gap-0.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-semibold text-on-ghost">
-                  {{ t('schedule.setup.photo.title') }}
-                </span>
-                <span
-                  class="rounded-full bg-action/15 px-2 py-0.5 text-[11px] font-semibold text-action"
-                >
-                  {{ t('schedule.setup.recommended') }}
-                </span>
-              </div>
-              <span class="text-xs text-on-ghost-muted leading-snug">
-                {{ t('schedule.setup.photo.description') }}
-              </span>
-            </div>
-          </div>
-          <ChevronRight
-            :size="18"
-            class="shrink-0 mt-1 text-action/70 transition-transform duration-200 group-hover:translate-x-0.5"
+  <div class="flex flex-col">
+    <div class="flex flex-col gap-1 -mx-6 md:-ml-3.5">
+      <BaseList
+        :separator="false"
+        :aria-busy="importing"
+        :class="{
+          'bg-ghost-hover outline-2 -outline-offset-2 outline-accent':
+            dragActive,
+        }"
+        @click="pickAndImport"
+        @dragover="onDragOver"
+        @dragleave="onDragLeave"
+        @drop="onDrop"
+      >
+        <template #icon>
+          <BaseSpinner v-if="importing" size="24" class="mr-auto" />
+          <ImageUp
+            v-else
+            :size="24"
+            :stroke-width="1.8"
+            class="mr-auto"
             aria-hidden="true"
           />
-        </div>
-      </template>
-    </button>
+        </template>
+        <template #label>{{
+          importing
+            ? t('schedule.setup.analyzing.title')
+            : t('schedule.setup.photo.title')
+        }}</template>
+        <template #desc>{{
+          importing
+            ? t('schedule.setup.analyzing.description')
+            : t('schedule.setup.photo.description')
+        }}</template>
+        <ChevronRight
+          v-if="!importing"
+          :size="20"
+          class="shrink-0 text-on-ghost-muted"
+          aria-hidden="true"
+        />
+      </BaseList>
 
-    <!-- Alternative choice: entering everything by hand -->
-    <button
-      type="button"
-      :disabled="importing"
-      class="group flex items-center justify-between gap-3 w-full rounded-2xl border border-ghost-border bg-surface p-4 text-left transition-[border-color,background-color] duration-200 ease-out hover:bg-surface-highlight disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-      @click="emit('manual')"
-    >
-      <div class="flex items-center gap-3 min-w-0">
-        <div
-          class="size-11 shrink-0 rounded-xl bg-surface-highlight text-on-ghost flex items-center justify-center"
-        >
-          <CalendarDays :size="20" aria-hidden="true" />
-        </div>
-        <div class="flex flex-col gap-0.5 min-w-0">
-          <span class="text-sm font-semibold text-on-ghost">
-            {{ t('schedule.setup.manual.title') }}
-          </span>
-          <span class="text-xs text-on-ghost-muted leading-snug">
-            {{ t('schedule.setup.manual.description') }}
-          </span>
-        </div>
-      </div>
-      <ChevronRight
-        :size="18"
-        class="shrink-0 text-on-ghost-muted transition-transform duration-200 group-hover:translate-x-0.5"
-        aria-hidden="true"
-      />
-    </button>
+      <BaseList
+        :separator="false"
+        :disabled="importing"
+        @click="emit('manual')"
+      >
+        <template #icon>
+          <CalendarDays
+            :size="24"
+            :stroke-width="1.8"
+            class="mr-auto"
+            aria-hidden="true"
+          />
+        </template>
+        <template #label>{{ t('schedule.setup.manual.title') }}</template>
+        <template #desc>{{ t('schedule.setup.manual.description') }}</template>
+        <ChevronRight
+          :size="20"
+          class="shrink-0 text-on-ghost-muted"
+          aria-hidden="true"
+        />
+      </BaseList>
+    </div>
 
-    <p
-      v-if="importError"
-      role="alert"
-      class="m-0 text-sm text-danger leading-snug"
-    >
+    <p v-if="importError" role="alert" class="m-0 mt-3 text-sm text-danger">
       {{ importError }}
     </p>
   </div>

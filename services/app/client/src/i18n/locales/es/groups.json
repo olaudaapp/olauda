@@ -20,15 +20,13 @@
       "placeholder": "5.º B"
     },
     "picture": {
-      "label": "Imagen del grupo",
-      "description": "Opcional"
+      "label": "Imagen del grupo"
     }
   },
   "create": {
     "title": "Nuevo grupo",
     "dalton": "Clases Dalton",
     "region_step": {
-      "title": "Región y opciones",
       "description": "El horario omite los feriados y vacaciones escolares de esta ubicación.",
       "detected": "Seleccionada automáticamente según tu ubicación."
     }
@@ -69,12 +67,10 @@
       "description": "Decide cómo funcionan las materias y el horario.",
       "options": {
         "regular": {
-          "label": "Grupo estándar",
           "value": "Estándar",
           "description": "Materias y horario simples para una sola sección con clases en común"
         },
         "abitur": {
-          "label": "Grupo de Abitur",
           "value": "Abitur",
           "description": "Bachillerato, cursos y horarios para toda una promoción"
         }

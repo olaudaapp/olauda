@@ -131,7 +131,7 @@ useOverlayLayer(() => props.open, {
           />
 
           <BaseRow class="min-w-0" :class="{ 'mx-auto': headerActions }">
-            <h3 :id="titleId">
+            <h3 :id="titleId" class="min-w-0">
               <slot name="title"></slot>
             </h3>
 

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { ImagePlus, MapPin } from '@lucide/vue';
+import { refDebounced } from '@vueuse/core';
 import type { GroupAvatarUpload } from '@/api/files';
 import { apiErrorMessage } from '@/api/errors';
-import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { haptic } from '@/common/utils/haptics';
+import { prefersReducedMotion, SETTLE_EASING } from '@/common/utils/motion';
 import { useDetectedHolidayRegion } from '@/modules/groups/composables/useDetectedHolidayRegion';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { groupScheduleSetupRoute } from '@/modules/groups/utils/routes';
@@ -15,13 +15,26 @@ import {
   type GroupType,
   type HolidayRegion,
 } from '@/modules/groups/types';
-import GroupAvatarMenu from './GroupAvatarMenu.vue';
+import GroupAvatarPicker from './GroupAvatarPicker.vue';
 import GroupHolidayRegionPicker from './GroupHolidayRegionPicker.vue';
 import GroupTypeRadioGroup from './GroupTypeRadioGroup.vue';
 
-type CreationStep = 1 | 2;
+type CreationStep = 'profile' | 'school';
 
-const TOTAL_STEPS = 2;
+const STEP_TIMING = { duration: 350, easing: SETTLE_EASING };
+/** Keeps a taller step off the buttons as the dialog grows, and nothing else. */
+const CLIP_BELOW = 'inset(-100vh -100vw 0)';
+const SHOWN_STEP_CLASS =
+  'transition-[opacity,translate] delay-75 duration-300 ease-(--ease-settle) motion-reduce:transition-none';
+/**
+ * Gone before the other step fades in. Out of the flow, so it neither takes up
+ * room nor makes the dialog scroll.
+ */
+const AWAY_STEP_CLASS =
+  'absolute inset-0 overflow-y-clip opacity-0 transition-[opacity,translate] duration-100 ease-out motion-reduce:transition-none';
+
+/** The picture's color comes from the name, so it waits for a pause in typing. */
+const AVATAR_NAME_DELAY_MS = 300;
 
 const { t } = useI18n();
 
@@ -38,26 +51,22 @@ const { createGroup } = useGroups();
 
 const groupNameInputRef = ref<{ focus?: () => void } | null>(null);
 
-const step = ref<CreationStep>(1);
-const stepDirection = ref<'forward' | 'backward'>('forward');
+const step = ref<CreationStep>('profile');
 
-const groupName = ref('');
+const groupNameInput = ref('');
+const groupName = computed(() => groupNameInput.value.trim());
+const avatarName = refDebounced(groupName, AVATAR_NAME_DELAY_MS);
 const groupType = ref<GroupType>('regular');
 const daltonEnabled = ref(false);
+const daltonHintId = useId();
 const holidayRegion = ref<HolidayRegion | null>(null);
 
 const submitting = ref(false);
 const errorMsg = ref('');
 
-const savingAvatar = ref(false);
-const isMenuOpen = ref(false);
 // Uploaded right away, and claimed by the group once it is created.
 const avatar = ref<GroupAvatarUpload | null>(null);
 const avatarUrl = computed(() => avatar.value?.url ?? null);
-
-const { handlers: menuTrigger } = useMenuTrigger(isMenuOpen, () => {
-  isMenuOpen.value = !isMenuOpen.value;
-});
 
 const modalOpen = computed(() => props.open);
 const {
@@ -75,17 +84,7 @@ function updateHolidayRegion(value: HolidayRegion | null) {
   markRegionEdited();
 }
 
-const isNameValid = computed(() => groupName.value.trim().length > 0);
-
-const stepTitle = computed(() =>
-  step.value === 1
-    ? t('groups.create.title')
-    : t('groups.create.region_step.title'),
-);
-
-const primaryActionText = computed(() =>
-  step.value === 1 ? t('common.actions.continue') : t('common.actions.create'),
-);
+const isNameValid = computed(() => groupName.value.length > 0);
 
 function clearError() {
   errorMsg.value = '';
@@ -98,14 +97,12 @@ function focusNameInput() {
 }
 
 function resetFlow() {
-  step.value = 1;
-  stepDirection.value = 'forward';
-  groupName.value = '';
+  step.value = 'profile';
+  groupNameInput.value = '';
   groupType.value = 'regular';
   daltonEnabled.value = false;
   holidayRegion.value = null;
   avatar.value = null;
-  isMenuOpen.value = false;
   submitting.value = false;
   errorMsg.value = '';
   resetRegionDetection();
@@ -121,33 +118,71 @@ watch(
   { immediate: true },
 );
 
-function goToStep(next: CreationStep) {
-  stepDirection.value = next >= step.value ? 'forward' : 'backward';
-  errorMsg.value = '';
+const stepsEl = useTemplateRef<HTMLElement>('stepsEl');
+const pickerEl = useTemplateRef<HTMLElement>('pickerEl');
+const titleAvatarEl = useTemplateRef<HTMLElement>('titleAvatarEl');
+
+const shownAvatarEl = () =>
+  step.value === 'profile' ? pickerEl.value : titleAvatarEl.value;
+
+/**
+ * Carries the group over to the next step: its picture shrinks into the title
+ * and grows back out of it, while the dialog takes the step's height.
+ */
+async function animateToStep(next: CreationStep) {
+  const steps = stepsEl.value;
+  const previousHeight = steps?.offsetHeight;
+  const previousAvatar = shownAvatarEl()?.getBoundingClientRect();
   step.value = next;
+  await nextTick();
+
+  steps?.animate(
+    [
+      { height: `${previousHeight}px`, clipPath: CLIP_BELOW },
+      { height: `${steps.offsetHeight}px`, clipPath: CLIP_BELOW },
+    ],
+    STEP_TIMING,
+  );
+
+  const avatarEl = shownAvatarEl();
+  if (!avatarEl || !previousAvatar) return;
+  const { left, top, width } = avatarEl.getBoundingClientRect();
+  avatarEl.animate(
+    {
+      translate: [
+        `${previousAvatar.left - left}px ${previousAvatar.top - top}px`,
+        '0px 0px',
+      ],
+      scale: [previousAvatar.width / width, 1],
+    },
+    STEP_TIMING,
+  );
+}
+
+function goToStep(next: CreationStep) {
+  clearError();
+  if (prefersReducedMotion()) step.value = next;
+  else void animateToStep(next);
 }
 
 function goBack() {
-  if (step.value === 2 && !submitting.value) {
-    goToStep(1);
-  }
+  if (!submitting.value) goToStep('profile');
 }
 
 async function handleSubmit() {
-  if (step.value === 1) {
-    if (!isNameValid.value) return;
-    goToStep(2);
+  if (!isNameValid.value || submitting.value) return;
+
+  if (step.value === 'profile') {
+    goToStep('school');
     return;
   }
 
-  if (!isNameValid.value || submitting.value) return;
-
   submitting.value = true;
-  errorMsg.value = '';
+  clearError();
 
   try {
     const res = await createGroup(
-      groupName.value.trim(),
+      groupName.value,
       avatar.value?.id,
       groupType.value,
       daltonEnabled.value,
@@ -178,202 +213,119 @@ async function handleSubmit() {
     :submit="handleSubmit"
     :loading="submitting"
     :error="errorMsg"
-    :requirement="step === 1 ? isNameValid : !submitting"
-    :cancel="step === 1 ? () => emit('cancel') : undefined"
+    :requirement="isNameValid"
+    :cancel="step === 'school' ? goBack : undefined"
     @cancel="emit('cancel')"
   >
     <template #title>
-      <span aria-live="polite">{{ stepTitle }}</span>
+      <span class="flex min-w-0 items-center gap-2.5" aria-live="polite">
+        <template v-if="step === 'profile'">
+          {{ t('groups.create.title') }}
+        </template>
+        <template v-else>
+          <span ref="titleAvatarEl" class="origin-top-left">
+            <BaseAvatar :name="groupName" :picture="avatarUrl" :size="7" />
+          </span>
+          <span class="min-w-0 truncate">{{ groupName }}</span>
+        </template>
+      </span>
     </template>
 
     <template #content>
-      <BaseStepProgress
-        class="mb-2"
-        :current="step"
-        :total="TOTAL_STEPS"
-        :label="
-          t('common.step_of_total', { current: step, total: TOTAL_STEPS })
-        "
-      />
-
-      <Transition
-        :name="
-          stepDirection === 'forward' ? 'create-step-next' : 'create-step-prev'
-        "
-        mode="out-in"
-      >
-        <!-- Step 1: Identity & Group Type -->
-        <div v-if="step === 1" key="step-1" class="flex flex-col gap-5">
-          <div class="flex flex-col items-center gap-2.5 pt-1">
-            <div class="relative flex-shrink-0">
-              <BaseAvatar
-                v-if="avatarUrl"
+      <!-- Both steps stay mounted, so each keeps its state and slides out and
+           in on its own side. Only the one on screen takes up room. -->
+      <div ref="stepsEl" class="relative pb-2">
+        <div
+          class="flex flex-col gap-6"
+          :class="
+            step === 'profile'
+              ? SHOWN_STEP_CLASS
+              : [AWAY_STEP_CLASS, '-translate-x-6']
+          "
+          :inert="step !== 'profile'"
+        >
+          <div class="flex items-center gap-5 md:gap-6">
+            <div ref="pickerEl" class="origin-top-left">
+              <GroupAvatarPicker
+                :name="avatarName"
                 :picture="avatarUrl"
-                :size="24"
-              ></BaseAvatar>
-              <span
-                v-if="avatarUrl"
-                class="absolute inset-0 hover:bg-[#8886] rounded-full z-10 cursor-pointer touch-target transition-hover"
-                v-on="menuTrigger"
-              ></span>
-
-              <div
-                v-if="!avatarUrl"
-                class="w-24 h-24 relative rounded-full flex items-center justify-center cursor-pointer group bg-surface hover:bg-surface-highlight transition-colors overflow-hidden touch-target"
-                v-on="menuTrigger"
-              >
-                <ImagePlus
-                  class="text-on-ghost-muted group-hover:text-on-ghost transition-colors"
-                  :size="30"
-                />
-
-                <div
-                  v-if="savingAvatar"
-                  class="absolute inset-0 bg-zinc-950/70 flex items-center justify-center z-20"
-                >
-                  <BaseSpinner />
-                </div>
-              </div>
-
-              <GroupAvatarMenu
-                v-model:busy="savingAvatar"
-                :open="isMenuOpen"
-                :has-picture="!!avatarUrl"
                 :save="keepAvatar"
-                class="left-1/2 -translate-x-1/2 mt-2 z-30 min-w-45"
-                @close="isMenuOpen = false"
                 @remove="avatar = null"
               />
             </div>
-            <span class="text-xs text-on-ghost-muted">{{
-              t('groups.fields.picture.description')
-            }}</span>
+            <BaseFormGroup id="group-name" class="min-w-0">
+              <BaseLabel for="group-name">{{
+                t('groups.fields.name.label')
+              }}</BaseLabel>
+              <BaseInput
+                id="group-name"
+                ref="groupNameInputRef"
+                v-model="groupNameInput"
+                required
+                :maxlength="GROUP_NAME_MAX_LENGTH"
+                :placeholder="t('groups.fields.name.placeholder')"
+                autocomplete="off"
+                @input="clearError"
+              />
+            </BaseFormGroup>
           </div>
-
-          <BaseFormGroup id="group-name">
-            <BaseLabel for="group-name" required>{{
-              t('groups.fields.name.label')
-            }}</BaseLabel>
-            <BaseInput
-              id="group-name"
-              ref="groupNameInputRef"
-              v-model="groupName"
-              :maxlength="GROUP_NAME_MAX_LENGTH"
-              :placeholder="t('groups.fields.name.placeholder')"
-              type="text"
-              autocomplete="off"
-              @input="clearError"
-            />
-          </BaseFormGroup>
 
           <GroupTypeRadioGroup v-model="groupType" />
         </div>
 
-        <!-- Step 2: Location (auto-detected) & Options -->
-        <div v-else key="step-2" class="flex flex-col gap-5">
-          <div class="flex flex-col gap-3">
-            <p class="m-0 text-sm text-on-ghost-muted leading-relaxed">
-              {{ t('groups.create.region_step.description') }}
-            </p>
-
-            <GroupHolidayRegionPicker
-              :model-value="holidayRegion"
-              :disabled="submitting"
-              @update:model-value="updateHolidayRegion"
-            />
-
-            <p
-              v-if="regionAutoDetected"
-              class="m-0 flex items-center gap-1.5 text-xs text-on-ghost-muted"
-            >
-              <MapPin
-                :size="13"
-                class="shrink-0 text-action"
-                aria-hidden="true"
+        <div
+          class="flex flex-col gap-6"
+          :class="
+            step === 'school'
+              ? SHOWN_STEP_CLASS
+              : [AWAY_STEP_CLASS, 'translate-x-6']
+          "
+          :inert="step !== 'school'"
+        >
+          <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-4 *:min-w-0 sm:flex-row sm:gap-3">
+              <GroupHolidayRegionPicker
+                :model-value="holidayRegion"
+                :disabled="submitting"
+                @update:model-value="updateHolidayRegion"
               />
-              <span>{{ t('groups.create.region_step.detected') }}</span>
+            </div>
+            <p class="m-0 text-sm text-on-ghost-muted">
+              {{ t('groups.create.region_step.description') }}
+              <template v-if="regionAutoDetected">
+                {{ t('groups.create.region_step.detected') }}
+              </template>
             </p>
           </div>
 
-          <div
-            class="flex items-start justify-between gap-4 rounded-2xl border border-ghost-border bg-surface p-4"
-          >
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <label
-                class="text-sm font-semibold text-on-ghost cursor-pointer"
-                for="group-dalton"
-              >
-                {{ t('groups.create.dalton') }}
-              </label>
-              <span class="text-xs text-on-ghost-muted leading-snug">
-                {{ t('groups.settings.dalton.description') }}
-              </span>
-            </div>
-            <BaseToggle
-              id="group-dalton"
+          <div class="flex flex-col">
+            <BaseSwitchRow
               v-model="daltonEnabled"
+              :label="t('groups.create.dalton')"
               :disabled="submitting"
-              class="shrink-0 mt-0.5"
+              :aria-describedby="daltonHintId"
             />
+            <p :id="daltonHintId" class="m-0 text-sm text-on-ghost-muted">
+              {{ t('groups.settings.dalton.description') }}
+            </p>
           </div>
         </div>
-      </Transition>
+      </div>
     </template>
 
-    <template v-if="step === 2" #secondary-action>
-      <BaseButton
-        type="button"
-        surface
-        variant="ghost"
-        form
-        class="md:mr-auto"
-        :disabled="submitting"
-        @click="goBack"
-      >
-        {{ t('common.actions.back') }}
-      </BaseButton>
+    <template #cancel-text>
+      {{
+        step === 'profile'
+          ? t('common.actions.cancel')
+          : t('common.actions.back')
+      }}
     </template>
-
-    <template #action-text>{{ primaryActionText }}</template>
+    <template #action-text>
+      {{
+        step === 'profile'
+          ? t('common.actions.continue')
+          : t('common.actions.create')
+      }}
+    </template>
   </BaseModal>
 </template>
-
-<style scoped>
-.create-step-next-enter-active,
-.create-step-next-leave-active,
-.create-step-prev-enter-active,
-.create-step-prev-leave-active {
-  transition:
-    opacity 180ms ease-out,
-    transform 220ms var(--ease-settle, cubic-bezier(0.22, 1, 0.36, 1));
-}
-
-.create-step-next-enter-from {
-  opacity: 0;
-  transform: translateX(16px);
-}
-
-.create-step-next-leave-to {
-  opacity: 0;
-  transform: translateX(-12px);
-}
-
-.create-step-prev-enter-from {
-  opacity: 0;
-  transform: translateX(-16px);
-}
-
-.create-step-prev-leave-to {
-  opacity: 0;
-  transform: translateX(12px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .create-step-next-enter-from,
-  .create-step-next-leave-to,
-  .create-step-prev-enter-from,
-  .create-step-prev-leave-to {
-    transform: none;
-  }
-}
-</style>

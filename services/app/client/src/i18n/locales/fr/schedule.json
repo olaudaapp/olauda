@@ -12,7 +12,6 @@
     "title": "Configurer l’emploi du temps",
     "description": "Une photo de ton emploi du temps suffit. Tu peux aussi tout entrer toi-même.",
     "description_new_group": "Le groupe est prêt. Une photo suffit pour son emploi du temps, ou entre tout toi-même.",
-    "recommended": "Recommandé",
     "photo": {
       "title": "Importer depuis une photo",
       "description": "L’IA crée les matières, horaires, pauses et heures de cours à partir d’une photo ou d’une capture de l’emploi du temps."

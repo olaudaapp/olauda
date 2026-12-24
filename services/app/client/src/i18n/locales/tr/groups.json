@@ -20,15 +20,13 @@
       "placeholder": "11-B sınıfı"
     },
     "picture": {
-      "label": "Grup resmi",
-      "description": "Zorunlu değil"
+      "label": "Grup resmi"
     }
   },
   "create": {
     "title": "Yeni grup",
     "dalton": "Dalton ders saatleri",
     "region_step": {
-      "title": "Bölge ve seçenekler",
       "description": "Ders programı bu konumun resmi tatillerini ve okul tatillerini hariç tutar.",
       "detected": "Konumuna göre otomatik olarak seçildi."
     }
@@ -69,12 +67,10 @@
       "description": "Derslerin ve ders programının nasıl çalışacağını belirler.",
       "options": {
         "regular": {
-          "label": "Standart grup",
           "value": "Standart",
           "description": "Birlikte ders gören tek bir sınıf için sade dersler ve ders programı"
         },
         "abitur": {
-          "label": "Abitur grubu",
           "value": "Abitur",
           "description": "Lise son sınıflar, tüm bir dönem için kurslar ve ders programları"
         }
