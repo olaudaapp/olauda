@@ -17,6 +17,7 @@ pub mod file_kind;
 pub mod handlers;
 pub(crate) mod image;
 mod pdf_pages;
+pub mod pdf_worker;
 mod quota;
 pub mod routes;
 mod scan;

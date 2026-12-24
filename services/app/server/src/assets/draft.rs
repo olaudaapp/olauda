@@ -10,8 +10,9 @@
 use super::{
     conversion::MAX_PDF_BYTES,
     dto::{FileDraftDto, FileDraftKind, FileDraftUploadDto, UploadDto},
-    image::{self, Rotation},
-    pdf_pages::{self, FirstPages},
+    image::Rotation,
+    pdf_pages::FirstPages,
+    pdf_worker,
     scan::{self, POLICY_ALLOWED, POLICY_VIOLATIONS, PolicyVerdict},
     service::{AssetService, PreparedFile, PreparedUpload, ReceivedFile},
 };
@@ -283,7 +284,7 @@ impl FileDrafts {
                 ),
                 Some(ModelCopy::Pdf(pdf)) => {
                     let pdf = if pdf.pages > pages_left {
-                        match first_pages(pdf.bytes, pages_left).await {
+                        match pdf_worker::first_pages(&pdf.bytes, pages_left).await {
                             Some(pdf) => pdf,
                             None => continue,
                         }
@@ -315,21 +316,25 @@ impl FileDrafts {
     /// One upload as the model may read it: an office document converted to
     /// PDF, and every PDF cut to its first pages.
     async fn model_copy<'a>(&self, readable: &'a Readable) -> Option<ModelCopy<'a>> {
+        let converted;
         let pdf = match readable {
             Readable::Picture { bytes, mime_type } => {
                 return Some(ModelCopy::Picture { bytes, mime_type });
             }
-            Readable::Pdf(bytes) => bytes.clone(),
+            Readable::Pdf(bytes) => bytes,
             Readable::Office {
                 bytes, extension, ..
-            } => self
-                .converter
-                .convert_to_pdf(bytes.clone(), extension, MAX_PDF_BYTES)
-                .await
-                .inspect_err(|err| tracing::warn!("Converting a draft document failed: {err}"))
-                .ok()?,
+            } => {
+                converted = self
+                    .converter
+                    .convert_to_pdf(bytes.clone(), extension, MAX_PDF_BYTES)
+                    .await
+                    .inspect_err(|err| tracing::warn!("Converting a draft document failed: {err}"))
+                    .ok()?;
+                &converted
+            }
         };
-        first_pages(pdf, MAX_PAGES_PER_FILE)
+        pdf_worker::first_pages(pdf, MAX_PAGES_PER_FILE)
             .await
             .map(ModelCopy::Pdf)
     }
@@ -457,14 +462,6 @@ fn gemini_not_configured() -> AppError {
         code: ErrorCode::GeminiNotConfigured,
         message: "Gemini API key is not configured.",
     }
-}
-
-/// The first `max_pages` pages of a PDF, cut off the executor.
-async fn first_pages(pdf: Vec<u8>, max_pages: usize) -> Option<FirstPages> {
-    image::run_image_work(move || pdf_pages::first_pages(pdf, max_pages))
-        .await
-        .ok()
-        .flatten()
 }
 
 /// A file as the model was shown it, numbered from 1 in this order.

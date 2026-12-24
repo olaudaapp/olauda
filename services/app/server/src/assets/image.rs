@@ -13,7 +13,10 @@ use image::{
     imageops::FilterType as ResizeFilter,
 };
 use std::io::Cursor;
-use tokio::{sync::Semaphore, task::JoinError};
+use tokio::{
+    sync::{Semaphore, SemaphorePermit},
+    task::JoinError,
+};
 
 /// The longest side a stored image may have; larger images are scaled down.
 /// It matches what the browser prepares, so its images pass unscaled.
@@ -22,22 +25,37 @@ pub const MAX_DIMENSION: u32 = 2048;
 /// dimensions is refused before its pixels are inflated.
 const MAX_DECODED_DIMENSION: u32 = 12_000;
 const MAX_DECODE_ALLOC_BYTES: u64 = 256 * 1024 * 1024;
+/// What a phone's 50-megapixel camera takes. Decoders also keep buffers they
+/// do not count against `MAX_DECODE_ALLOC_BYTES`: a progressive JPEG takes
+/// about 11 bytes per pixel, almost four times its decoded size.
+const MAX_DECODED_PIXELS: u64 = 50_000_000;
 const JPEG_QUALITY: u8 = 85;
-/// Each decode may take up to `MAX_DECODE_ALLOC_BYTES` and the pool of
-/// blocking threads is far larger than that budget allows, so image work
-/// waits for one of a few slots instead of adding up until memory runs out.
-const MAX_CONCURRENT_IMAGE_WORK: usize = 2;
-static IMAGE_WORK_SLOTS: Semaphore = Semaphore::const_new(MAX_CONCURRENT_IMAGE_WORK);
+/// One decode may take more than half a gigabyte and the pool of blocking
+/// threads is far larger than that budget allows, so decoding waits for one
+/// of a few slots instead of adding up until memory runs out.
+const MAX_CONCURRENT_DECODES: usize = 2;
+static DECODE_SLOTS: Semaphore = Semaphore::const_new(MAX_CONCURRENT_DECODES);
+
+/// Waits until the server has memory for one more upload to be decoded. The
+/// slot is held until it is dropped.
+pub async fn decode_slot() -> Option<SemaphorePermit<'static>> {
+    // The semaphore is never closed, so the slot is always granted.
+    DECODE_SLOTS.acquire().await.ok()
+}
 
 /// Runs CPU- and memory-heavy image work off the async executor, a few
 /// at a time across the whole server.
 pub async fn run_image_work<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Result<T, JoinError> {
-    // The semaphore is never closed, so the permit is always granted; it is
-    // held until the work has finished.
-    let _slot = IMAGE_WORK_SLOTS.acquire().await;
-    tokio::task::spawn_blocking(work).await
+    let slot = decode_slot().await;
+    // The work goes on when the request that waits for it is dropped, so it
+    // holds the slot itself.
+    tokio::task::spawn_blocking(move || {
+        let _slot = slot;
+        work()
+    })
+    .await
 }
 
 /// How a stored image is encoded: photos as JPEG, images with transparency
@@ -110,24 +128,21 @@ pub struct NormalizedImage {
     pub height: u32,
 }
 
-/// Decodes a JPEG, PNG, WebP or GIF (its first frame), turns it upright as
-/// its metadata says, scales it down to [`MAX_DIMENSION`] and encodes it
-/// anew. `None` if the content is no image of these formats or is broken.
-/// CPU-bound, so callers run this off the async executor.
+/// Decodes a JPEG, PNG, WebP or GIF (its first frame), scales it down to
+/// [`MAX_DIMENSION`], turns it upright as its metadata says and encodes it
+/// anew. `None` if the content is no image of these formats, is broken or
+/// would take too much memory. CPU-bound, so callers run this off the async
+/// executor.
 pub fn normalize(bytes: &[u8]) -> Option<NormalizedImage> {
-    let mut reader = ImageReader::new(Cursor::new(bytes))
-        .with_guessed_format()
-        .ok()?;
-    reader.limits(decode_limits());
-
-    let mut decoder = reader.into_decoder().ok()?;
+    let mut decoder = open_decoder(bytes)?;
     let orientation = decoder.orientation().ok()?;
     let mut image = DynamicImage::from_decoder(decoder).ok()?;
-    image.apply_orientation(orientation);
 
     if image.width() > MAX_DIMENSION || image.height() > MAX_DIMENSION {
         image = image.resize(MAX_DIMENSION, MAX_DIMENSION, ResizeFilter::Lanczos3);
     }
+    // Turning copies the image, which costs far less once it is small.
+    image.apply_orientation(orientation);
 
     encode(&image)
 }
@@ -135,17 +150,36 @@ pub fn normalize(bytes: &[u8]) -> Option<NormalizedImage> {
 /// Rotates an already-normalized image clockwise by `rotation` and re-encodes it.
 /// CPU-bound, so callers run this off the async executor.
 pub fn rotate(bytes: &[u8], rotation: Rotation) -> Option<NormalizedImage> {
-    let mut reader = ImageReader::new(Cursor::new(bytes))
-        .with_guessed_format()
-        .ok()?;
-    reader.limits(decode_limits());
-    let image = reader.decode().ok()?;
+    let image = DynamicImage::from_decoder(open_decoder(bytes)?).ok()?;
     let rotated = match rotation {
         Rotation::Deg90 => image.rotate90(),
         Rotation::Deg180 => image.rotate180(),
         Rotation::Deg270 => image.rotate270(),
     };
     encode(&rotated)
+}
+
+/// Reads the header of an image and refuses one whose pixels would take more
+/// memory than a decode may, before any of them is decoded.
+fn open_decoder(bytes: &[u8]) -> Option<impl ImageDecoder> {
+    let mut reader = ImageReader::new(Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?;
+    reader.limits(decode_limits());
+    let mut decoder = reader.into_decoder().ok()?;
+
+    let (width, height) = decoder.dimensions();
+    if u64::from(width) * u64::from(height) > MAX_DECODED_PIXELS {
+        return None;
+    }
+
+    // Unlike `ImageReader::decode`, `into_decoder` leaves the buffer the
+    // pixels are decoded into out of the limits.
+    let mut limits = decode_limits();
+    limits.reserve(decoder.total_bytes()).ok()?;
+    decoder.set_limits(limits).ok()?;
+
+    Some(decoder)
 }
 
 fn decode_limits() -> Limits {
@@ -263,6 +297,41 @@ mod tests {
     fn dimensions_beyond_the_decode_limit_are_refused() {
         let wide = opaque(MAX_DECODED_DIMENSION + 1, 1);
         assert!(normalize(&encoded(wide, ImageFormat::Png)).is_none());
+    }
+
+    /// A PNG that ends where its pixels would begin, which is all a decoder
+    /// reads before it allocates memory for them.
+    fn png_header(side: u32, bit_depth: u8, color_type: u8) -> Vec<u8> {
+        let mut bytes = b"\x89PNG\r\n\x1a\n".to_vec();
+        let mut header = b"IHDR".to_vec();
+        header.extend(side.to_be_bytes());
+        header.extend(side.to_be_bytes());
+        header.extend([bit_depth, color_type, 0, 0, 0]);
+        for chunk in [header, b"IDAT".to_vec()] {
+            bytes.extend((chunk.len() as u32 - 4).to_be_bytes());
+            bytes.extend(&chunk);
+            bytes.extend(crc32fast::hash(&chunk).to_be_bytes());
+        }
+        bytes
+    }
+
+    const GRAY: u8 = 0;
+    const RGBA: u8 = 6;
+
+    #[test]
+    fn photos_of_a_50_megapixel_camera_are_decoded() {
+        assert!(open_decoder(&png_header(7_000, 8, RGBA)).is_some());
+    }
+
+    #[test]
+    fn more_pixels_than_the_limit_are_refused_before_decoding() {
+        assert!(open_decoder(&png_header(7_100, 8, GRAY)).is_none());
+    }
+
+    #[test]
+    fn deep_pixels_that_take_too_much_memory_are_refused_before_decoding() {
+        assert!(open_decoder(&png_header(5_700, 16, RGBA)).is_some());
+        assert!(open_decoder(&png_header(6_000, 16, RGBA)).is_none());
     }
 
     #[test]

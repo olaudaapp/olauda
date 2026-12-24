@@ -14,7 +14,8 @@ pub struct FirstPages {
 }
 
 /// The first `max_pages` pages of `pdf`, or `None` if it cannot be read
-/// (broken or encrypted). CPU-bound, so callers run this off the executor.
+/// (broken or encrypted). What parsing takes has no bound here, so the server
+/// leaves it to `pdf_worker`.
 pub fn first_pages(pdf: Vec<u8>, max_pages: usize) -> Option<FirstPages> {
     let mut document = Document::load_mem(&pdf).ok()?;
     if document.is_encrypted() {

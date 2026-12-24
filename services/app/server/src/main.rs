@@ -26,6 +26,7 @@ mod system_announcements;
 mod user;
 
 use anyhow::Context;
+use assets::pdf_worker;
 use axum::Router;
 use config::Config;
 use realtime::STREAM_CONTENT_TYPE;
@@ -43,8 +44,16 @@ use tower_http::{
 use tracing::info;
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
 
+fn main() -> anyhow::Result<()> {
+    let mut args = std::env::args().skip(1);
+    if args.next().as_deref() == Some(pdf_worker::COMMAND) {
+        return pdf_worker::run(args.next());
+    }
+    serve()
+}
+
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn serve() -> anyhow::Result<()> {
     tracing_subscriber::registry()
         .with(
             EnvFilter::try_from_default_env()
