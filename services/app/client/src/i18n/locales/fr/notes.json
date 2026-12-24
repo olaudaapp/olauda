@@ -45,7 +45,7 @@
   "course_notes": {
     "title": "Notes pour {course}"
   },
-  "added_by": "Ajoutée par {name} · {date}",
+  "added_by": "Ajoutée par {name}, {date}",
   "empty": {
     "title": "Aucune note",
     "description": "Les notes que tu ajoutes apparaissent ici, classées par cours. Tout le monde dans le groupe les voit.",

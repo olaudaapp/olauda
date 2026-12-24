@@ -234,7 +234,7 @@
       "dismissed": "No hay reportes descartados."
     },
     "reason": "Motivo",
-    "from": "De {email} · {date}",
+    "from": "De {email} el {date}",
     "actions": {
       "dismiss": "Descartar",
       "delete_content": "Eliminar contenido",
@@ -250,7 +250,7 @@
     },
     "description": "Revisar contenido reportado",
     "automatic": "Automático",
-    "automatic_from": "Reporte automático · {date}",
+    "automatic_from": "Reporte automático del {date}",
     "media": "Archivo subido",
     "statuses": {
       "open": "Abiertos",
@@ -259,10 +259,10 @@
     },
     "score": "{score} de riesgo",
     "author_banned": "Bloqueado",
-    "upheld_by": "Confirmado por {email} · {date}",
-    "upheld_on": "Confirmado · {date}",
-    "dismissed_by": "Descartado por {email} · {date}",
-    "dismissed_on": "Descartado · {date}",
+    "upheld_by": "Confirmado por {email} el {date}",
+    "upheld_on": "Confirmado el {date}",
+    "dismissed_by": "Descartado por {email} el {date}",
+    "dismissed_on": "Descartado el {date}",
     "confirm_delete_content": {
       "title": "¿Eliminar contenido?",
       "description": "La tarea, el apunte o el archivo se elimina de forma permanente de su grupo."
@@ -817,7 +817,7 @@
     "platforms_android": "Android",
     "total": "{count}",
     "average": "Promedio: {value}",
-    "share": "{total} · {label}: {share}",
+    "share": "{total} ({label}: {share})",
     "series_summary": {
       "average": "Promedio",
       "total": "Total"

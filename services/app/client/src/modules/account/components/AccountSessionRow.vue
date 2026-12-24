@@ -14,7 +14,7 @@ const props = defineProps<{
 }>();
 
 defineSlots<{
-  /** Follows the location, such as when the session signed in. */
+  /** Beside the location, such as when the session signed in. */
   meta?: () => unknown;
   /** Further details under the device. */
   default?: () => unknown;
@@ -46,9 +46,9 @@ const location = computed(() => sessionLocation(props.session.location, t));
       <span class="text-base font-semibold text-on-ghost truncate">
         {{ t('account.sessions.device', device) }}
       </span>
-      <span class="text-sm text-on-ghost-muted">
-        {{ location }}
-        <template v-if="$slots.meta">• <slot name="meta" /></template>
+      <span class="flex flex-wrap gap-x-3 text-sm text-on-ghost-muted">
+        <span>{{ location }}</span>
+        <span v-if="$slots.meta"><slot name="meta" /></span>
       </span>
       <slot />
     </div>

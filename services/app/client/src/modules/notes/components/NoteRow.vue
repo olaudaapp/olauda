@@ -59,16 +59,12 @@ const day = computed(() => (props.showDay ? formatNoteDay(props.note) : null));
       <h3 class="truncate text-lg/6" :title="note.title">{{ note.title }}</h3>
       <div
         v-if="day || courseTag || note.topic"
-        class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base text-on-ghost-muted"
+        class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-on-ghost-muted"
       >
-        <template v-if="day">
-          <span>{{ day }}</span>
-          <span v-if="courseTag || note.topic" aria-hidden="true">•</span>
-        </template>
-        <template v-if="courseTag">
-          <span :class="isOwnCourse ? 'text-accent' : ''">{{ courseTag }}</span>
-          <span v-if="note.topic" aria-hidden="true">•</span>
-        </template>
+        <span v-if="day">{{ day }}</span>
+        <span v-if="courseTag" :class="{ 'text-accent': isOwnCourse }">
+          {{ courseTag }}
+        </span>
         <span v-if="note.topic" class="min-w-0 truncate">{{ note.topic }}</span>
       </div>
     </div>

@@ -17,7 +17,7 @@ export function spotlightDescription(
   parts: readonly (string | null | undefined)[],
 ): string | undefined {
   const present = parts.map((part) => part?.trim()).filter(Boolean);
-  return present.length > 0 ? present.join(' · ') : undefined;
+  return present.length > 0 ? present.join(', ') : undefined;
 }
 
 /** Groups whose items stay findable although the user left them. */

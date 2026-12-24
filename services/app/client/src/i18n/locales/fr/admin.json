@@ -234,7 +234,7 @@
       "dismissed": "Aucun signalement rejeté."
     },
     "reason": "Motif",
-    "from": "De {email} · {date}",
+    "from": "De {email} le {date}",
     "actions": {
       "dismiss": "Rejeter",
       "delete_content": "Supprimer le contenu",
@@ -250,7 +250,7 @@
     },
     "description": "Examiner le contenu signalé",
     "automatic": "Automatique",
-    "automatic_from": "Signalement automatique · {date}",
+    "automatic_from": "Signalement automatique du {date}",
     "media": "Fichier importé",
     "statuses": {
       "open": "Ouverts",
@@ -259,10 +259,10 @@
     },
     "score": "{score} de risque",
     "author_banned": "Bloqué",
-    "upheld_by": "Confirmé par {email} · {date}",
-    "upheld_on": "Confirmé · {date}",
-    "dismissed_by": "Rejeté par {email} · {date}",
-    "dismissed_on": "Rejeté · {date}",
+    "upheld_by": "Confirmé par {email} le {date}",
+    "upheld_on": "Confirmé le {date}",
+    "dismissed_by": "Rejeté par {email} le {date}",
+    "dismissed_on": "Rejeté le {date}",
     "confirm_delete_content": {
       "title": "Supprimer le contenu ?",
       "description": "La tâche, la note ou le fichier est définitivement supprimé de son groupe."
@@ -817,7 +817,7 @@
     "platforms_android": "Android",
     "total": "{count}",
     "average": "Moyenne : {value}",
-    "share": "{total} · {label} : {share}",
+    "share": "{total} ({label} : {share})",
     "series_summary": {
       "average": "Moyenne",
       "total": "Total"

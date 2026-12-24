@@ -58,7 +58,7 @@ const dueDates = computed(() => {
   <div
     class="@container text-on-ghost-muted flex justify-between gap-x-2 text-base"
   >
-    <span class="min-w-0 truncate">{{ leadingParts.join(' • ') }}</span>
+    <span class="min-w-0 truncate">{{ leadingParts.join(', ') }}</span>
     <!-- The card's own width decides, not the screen's: split view halves it.
          The hidden one is display: none, so screen readers read one date. -->
     <template v-if="!hideDueDate">

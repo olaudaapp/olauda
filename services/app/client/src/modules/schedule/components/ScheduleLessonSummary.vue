@@ -80,10 +80,8 @@ const periodLabel = computed(() => {
         {{ dayHeading }}
       </li>
       <li>
-        <span>
-          {{ time }}
-          <span class="text-on-ghost-muted">· {{ periodLabel }}</span>
-        </span>
+        {{ time }}
+        <span class="ml-2 text-on-ghost-muted">{{ periodLabel }}</span>
       </li>
       <li v-if="lesson.room || roomChanged">
         <span>

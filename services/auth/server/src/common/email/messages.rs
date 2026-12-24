@@ -25,7 +25,7 @@ impl LegalFooter {
                 imprint_url: "https://olauda.com/de/legal/impressum",
                 contact_label: "Kontakt",
                 automated_notice: "Diese E-Mail wurde automatisch versendet. Antworten darauf werden nicht gelesen.",
-                sender: "Olauda · Berlin, Deutschland",
+                sender: "Olauda, Berlin, Deutschland",
             },
             Locale::En => Self {
                 privacy_label: "Privacy Policy",
@@ -34,7 +34,7 @@ impl LegalFooter {
                 imprint_url: "https://olauda.com/legal/imprint",
                 contact_label: "Contact",
                 automated_notice: "This email was sent automatically. Replies to it aren’t read.",
-                sender: "Olauda · Berlin, Germany",
+                sender: "Olauda, Berlin, Germany",
             },
             Locale::Es => Self {
                 privacy_label: "Política de privacidad",
@@ -43,7 +43,7 @@ impl LegalFooter {
                 imprint_url: "https://olauda.com/legal/imprint",
                 contact_label: "Contacto",
                 automated_notice: "Este correo electrónico se envió automáticamente. Las respuestas no se leen.",
-                sender: "Olauda · Berlín, Alemania",
+                sender: "Olauda, Berlín, Alemania",
             },
             Locale::Fr => Self {
                 privacy_label: "Politique de confidentialité",
@@ -52,7 +52,7 @@ impl LegalFooter {
                 imprint_url: "https://olauda.com/legal/imprint",
                 contact_label: "Contact",
                 automated_notice: "Cet e-mail a été envoyé automatiquement. Les réponses à ce message ne sont pas lues.",
-                sender: "Olauda · Berlin, Allemagne",
+                sender: "Olauda, Berlin, Allemagne",
             },
             Locale::Tr => Self {
                 privacy_label: "Gizlilik politikası",
@@ -61,7 +61,7 @@ impl LegalFooter {
                 imprint_url: "https://olauda.com/legal/imprint",
                 contact_label: "İletişim",
                 automated_notice: "Bu e-posta otomatik olarak gönderildi. Buna verilen yanıtlar okunmaz.",
-                sender: "Olauda · Berlin, Almanya",
+                sender: "Olauda, Berlin, Almanya",
             },
         }
     }

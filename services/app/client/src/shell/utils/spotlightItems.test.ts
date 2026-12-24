@@ -7,9 +7,7 @@ import {
 
 describe('spotlightDescription', () => {
   it('joins the parts that are present', () => {
-    expect(spotlightDescription(['Math', null, ' Tue ', ''])).toBe(
-      'Math · Tue',
-    );
+    expect(spotlightDescription(['Math', null, ' Tue ', ''])).toBe('Math, Tue');
   });
 
   it('leaves out a description without parts', () => {

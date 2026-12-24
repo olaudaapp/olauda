@@ -37,6 +37,7 @@ These follow the [Apple Style Guide](https://help.apple.com/applestyleguide/). W
 - Typographic quotes: “ ” in English, Spanish, and Turkish; „ “ in German; « … » in French (non-breaking space U+00A0 inside).
 - French puts a non-breaking space (U+00A0) before "?", ":", and ";" ("Supprimer la tâche ?", "Encore ouvert : {subjects}"), except in URLs and clock times.
 - En dash in ranges (1–10). Ellipsis (…) only for progress (`common.states.*`, e.g. "Saving…", "Guardando…", "Kaydediliyor…", "Enregistrement…"), never "...".
+- No dots (· or •) between details, neither in a text nor in the code that joins them. Say it in words ("Upheld on {date}"), put a comma ("Chemistry, Homework"), or give each detail an element of its own, set apart by space, weight or color. A bullet only marks an item of a list.
 - Abbreviated units only where space is tight (schedule durations, compact timers, admin ranges): English "min", "h", "s" ("5 minutes ago" in running text); German "Min.", "Std.", "s"; Spanish and French "min", "h", "s" (no period); Turkish "dk.", "sa.", "sn.". Spell out units in running text.
 
 ### Capitalization

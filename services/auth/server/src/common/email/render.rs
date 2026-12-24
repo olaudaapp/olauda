@@ -78,7 +78,8 @@ impl LegalFooter {
                 r#"<a class="text-muted" href="{href}" target="_blank" rel="noopener" style="color: #555555; text-decoration: underline;">{label}</a>"#
             )
         };
-        let separator = "&nbsp;&nbsp;&middot;&nbsp;&nbsp;";
+        // Ends in a plain space, so narrow screens wrap between two links.
+        let separator = "&nbsp;&nbsp;&nbsp; ";
         let links = [
             link(self.privacy_label, self.privacy_url),
             link(self.imprint_label, self.imprint_url),
@@ -320,6 +321,7 @@ mod tests {
                     message.preheader,
                     message.heading,
                     footer.automated_notice,
+                    footer.sender,
                 ]
                 .into_iter()
                 .chain(message.paragraphs.iter().copied())
@@ -332,6 +334,7 @@ mod tests {
                         "exclamation mark in: {text}"
                     );
                     assert!(!text.contains('\''), "straight apostrophe in: {text}");
+                    assert!(!text.contains(['·', '•']), "dot between details in: {text}");
                     if locale == Locale::Es && text.contains('?') {
                         assert!(
                             text.contains('¿'),

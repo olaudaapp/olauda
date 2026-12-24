@@ -234,7 +234,7 @@
       "dismissed": "Reddedilen bildirim yok."
     },
     "reason": "Neden",
-    "from": "Gönderen: {email} · {date}",
+    "from": "Gönderen: {email}, {date}",
     "actions": {
       "dismiss": "Reddet",
       "delete_content": "İçeriği sil",
@@ -250,7 +250,7 @@
     },
     "description": "Bildirilen içerikleri incele",
     "automatic": "Otomatik",
-    "automatic_from": "Otomatik bildirim · {date}",
+    "automatic_from": "Otomatik bildirim, {date}",
     "media": "Yüklenen dosya",
     "statuses": {
       "open": "Açık",
@@ -259,10 +259,10 @@
     },
     "score": "{score} risk",
     "author_banned": "Yasaklı",
-    "upheld_by": "{email} onayladı · {date}",
-    "upheld_on": "Onaylandı · {date}",
-    "dismissed_by": "{email} reddetti · {date}",
-    "dismissed_on": "Reddedildi · {date}",
+    "upheld_by": "{email} tarafından {date} tarihinde onaylandı",
+    "upheld_on": "{date} tarihinde onaylandı",
+    "dismissed_by": "{email} tarafından {date} tarihinde reddedildi",
+    "dismissed_on": "{date} tarihinde reddedildi",
     "confirm_delete_content": {
       "title": "İçerik silinsin mi?",
       "description": "Görev, not veya dosya grubundan kalıcı olarak silinecek."
@@ -817,7 +817,7 @@
     "platforms_android": "Android",
     "total": "{count}",
     "average": "Ortalama: {value}",
-    "share": "{total} · {label}: {share}",
+    "share": "{total} ({label}: {share})",
     "series_summary": {
       "average": "Ortalama",
       "total": "Toplam"

@@ -87,7 +87,7 @@ async function handleRemove(passkey: Passkey) {
   if (!result.ok && !result.dismissed) toast.error(result.error);
 }
 
-function usageLabel(passkey: Passkey): string {
+function usageOf(passkey: Passkey): string[] {
   const added = t('account.passkeys.added', {
     date: formatDate(passkey.createdAt),
   });
@@ -96,7 +96,7 @@ function usageLabel(passkey: Passkey): string {
         date: formatDate(passkey.lastUsedAt),
       })
     : t('account.passkeys.never_used');
-  return `${added} · ${used}`;
+  return [added, used];
 }
 </script>
 
@@ -188,8 +188,12 @@ function usageLabel(passkey: Passkey): string {
                 <span class="text-base font-semibold text-on-ghost truncate">
                   {{ passkey.name }}
                 </span>
-                <span class="text-sm text-on-ghost-muted">
-                  {{ usageLabel(passkey) }}
+                <span
+                  class="flex flex-wrap gap-x-3 text-sm text-on-ghost-muted"
+                >
+                  <span v-for="usage in usageOf(passkey)" :key="usage">
+                    {{ usage }}
+                  </span>
                 </span>
               </div>
 

@@ -45,7 +45,7 @@
   "course_notes": {
     "title": "Apuntes de {course}"
   },
-  "added_by": "Agregado por {name} · {date}",
+  "added_by": "Agregado por {name}, {date}",
   "empty": {
     "title": "Sin apuntes",
     "description": "Los apuntes que agregues aparecen aquí, ordenados por curso. Todos en el grupo los ven.",

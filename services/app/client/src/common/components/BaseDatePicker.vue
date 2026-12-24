@@ -246,11 +246,8 @@ const onGridKeydown = (e: KeyboardEvent) => {
       <span class="truncate" :class="{ 'text-on-ghost-subtle': !model }">
         {{ displayLabel }}
       </span>
-      <span
-        v-if="selectedRelativeLabel"
-        class="-ml-1 shrink-0 text-on-ghost-muted"
-      >
-        · {{ selectedRelativeLabel }}
+      <span v-if="selectedRelativeLabel" class="shrink-0 text-on-ghost-muted">
+        {{ selectedRelativeLabel }}
       </span>
     </BaseButton>
 

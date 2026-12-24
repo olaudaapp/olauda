@@ -274,7 +274,7 @@
   "delete": {
     "title": "Delete Group",
     "warning": "Permanently Delete “{name}”?",
-    "affected": "Affected: {members} · {tasks}",
+    "affected": "Affected: {members} and {tasks}",
     "content": "All of the group’s tasks, exams, notes, and announcements are deleted.",
     "schedule": "Subjects, courses, and the schedule, including schedule changes, are removed.",
     "members": "All members lose access to the group right away.",

@@ -55,11 +55,11 @@
   "deadline_left_hours": "{hours} h avant l’échéance",
   "deadline": {
     "default": "Échéance {subject}",
-    "homework": "Échéance devoir à la maison · {subject}",
-    "dalton": "Échéance Dalton · {subject}",
-    "project": "Échéance projet · {subject}",
-    "submission": "Échéance travail à rendre · {subject}",
-    "preparation": "Échéance préparation · {subject}"
+    "homework": "Échéance {subject} (devoir à la maison)",
+    "dalton": "Échéance {subject} (Dalton)",
+    "project": "Échéance {subject} (projet)",
+    "submission": "Échéance {subject} (travail à rendre)",
+    "preparation": "Échéance {subject} (préparation)"
   },
   "back_to_school": "Rentrée",
   "holiday_kinds": {

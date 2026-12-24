@@ -45,7 +45,7 @@
   "course_notes": {
     "title": "{course} notları"
   },
-  "added_by": "Ekleyen: {name} · {date}",
+  "added_by": "Ekleyen: {name}, {date}",
   "empty": {
     "title": "Not yok",
     "description": "Eklediğin notlar burada, kursa göre sıralı görünür. Gruptaki herkes onları görür.",

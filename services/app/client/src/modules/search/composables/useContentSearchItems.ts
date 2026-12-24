@@ -127,7 +127,7 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
           'short',
           timeZoneOf(groupId.value),
         ),
-      ].join(' • '),
+      ].join(', '),
       kind: 'link',
       icon,
       run: () => router.push(taskRoute(groupId.value, task.id)),
@@ -165,7 +165,7 @@ export function useContentSearchItems(searching: Readonly<Ref<boolean>>) {
       note.excerpt.replace(/\s+/g, ' ').slice(0, 80),
     ]
       .filter(Boolean)
-      .join(' • '),
+      .join(', '),
     kind: 'link',
     icon: NotebookText,
     run: () => router.push(noteRoute(groupId.value, note.id)),

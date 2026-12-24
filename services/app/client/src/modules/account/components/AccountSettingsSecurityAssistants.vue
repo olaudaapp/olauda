@@ -73,14 +73,14 @@ async function confirmDisconnect(agent: ConnectedAgentDto) {
   if (isConfirmed) disconnect.mutate(agent);
 }
 
-function details(agent: ConnectedAgentDto): string {
+function detailsOf(agent: ConnectedAgentDto): string[] {
   const access = agent.mayWrite
     ? t('account.ai_assistants.access.write')
     : t('account.ai_assistants.access.read');
   const used = t('account.last_used', {
     date: formatDate(agent.lastUsedAt),
   });
-  return `${agent.redirectHost} · ${access} · ${used}`;
+  return [agent.redirectHost, access, used];
 }
 
 async function copyConnectorUrl() {
@@ -171,8 +171,10 @@ async function copyConnectorUrl() {
             <span class="text-base font-semibold text-on-ghost truncate">
               {{ agent.name }}
             </span>
-            <span class="text-sm text-on-ghost-muted">
-              {{ details(agent) }}
+            <span class="flex flex-wrap gap-x-3 text-sm text-on-ghost-muted">
+              <span v-for="detail in detailsOf(agent)" :key="detail">
+                {{ detail }}
+              </span>
             </span>
           </div>
 

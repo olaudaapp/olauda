@@ -14,53 +14,36 @@ const { getCategoryLabel, getTypeLabel, getSubjectName, fmtDate } =
 
 <template>
   <div
-    class="text-on-ghost-muted text-base flex flex-wrap gap-x-1 items-center"
+    class="text-on-ghost-muted text-base flex flex-wrap gap-x-3 items-center"
   >
     <template v-if="report.automatic">
       <span class="text-accent font-semibold">{{
         t('admin.reports.automatic')
       }}</span>
-      <template v-if="report.screeningScore != null">
-        <span>·</span>
-        <span>{{
-          t('admin.reports.score', {
-            score: formatPercent(report.screeningScore * 100, locale),
-          })
-        }}</span>
-      </template>
-      <span>·</span>
-    </template>
-    <template v-if="report.contentDeleted">
-      <span class="text-danger font-bold">{{
-        t('admin.reports.deleted')
+      <span v-if="report.screeningScore != null">{{
+        t('admin.reports.score', {
+          score: formatPercent(report.screeningScore * 100, locale),
+        })
       }}</span>
-      <span>·</span>
     </template>
-    <template v-if="report.reportType === 'media'">
-      <span>{{ t('admin.reports.media') }}</span>
-    </template>
+    <span v-if="report.contentDeleted" class="text-danger font-bold">{{
+      t('admin.reports.deleted')
+    }}</span>
+    <span v-if="report.reportType === 'media'">{{
+      t('admin.reports.media')
+    }}</span>
     <template v-else-if="report.reportType === 'note'">
       <span>{{ t('admin.reports.note') }}</span>
-      <span>·</span>
       <span>{{ getSubjectName(report.itemSubject, report.itemCourse) }}</span>
     </template>
     <template v-else>
       <span>{{ getCategoryLabel(report.itemCategory) }}</span>
-      <template v-if="report.itemType">
-        <span>·</span>
-        <span>{{ getTypeLabel(report.itemType) }}</span>
-      </template>
-      <span>·</span>
+      <span v-if="report.itemType">{{ getTypeLabel(report.itemType) }}</span>
       <span>{{ getSubjectName(report.itemSubject, report.itemCourse) }}</span>
-      <span>·</span>
       <span>{{ fmtDate(report.itemDueDate) }}</span>
     </template>
-    <template v-if="report.groupName">
-      <span>·</span>
-      <span>{{ report.groupName }}</span>
-    </template>
+    <span v-if="report.groupName">{{ report.groupName }}</span>
     <template v-if="report.creatorEmail">
-      <span>·</span>
       <AdminUserLink :user-id="report.authorId" :email="report.creatorEmail" />
       <span
         v-if="report.authorStanding === 'banned'"

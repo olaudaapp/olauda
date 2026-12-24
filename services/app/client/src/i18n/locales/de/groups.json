@@ -274,7 +274,7 @@
   "delete": {
     "title": "Gruppe löschen",
     "warning": "„{name}“ endgültig löschen?",
-    "affected": "Betroffen: {members} · {tasks}",
+    "affected": "Betroffen: {members} und {tasks}",
     "content": "Alle Aufgaben, Prüfungen, Notizen und Ankündigungen der Gruppe werden gelöscht.",
     "schedule": "Fächer, Kurse und der Stundenplan samt Planänderungen werden entfernt.",
     "members": "Alle Mitglieder verlieren sofort den Zugriff auf die Gruppe.",

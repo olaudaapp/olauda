@@ -274,7 +274,7 @@
   "delete": {
     "title": "Grubu sil",
     "warning": "“{name}” kalıcı olarak silinsin mi?",
-    "affected": "Etkilenen: {members} · {tasks}",
+    "affected": "Etkilenen: {members} ve {tasks}",
     "content": "Grubun tüm görevleri, sınavları, notları ve duyuruları silinecek.",
     "schedule": "Dersler, kurslar ve program değişiklikleri dahil ders programı kaldırılır.",
     "members": "Tüm üyeler gruba erişimini hemen kaybeder.",

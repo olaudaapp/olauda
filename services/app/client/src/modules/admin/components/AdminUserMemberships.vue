@@ -46,11 +46,11 @@ function roleOptions(current: MemberRole, assignable: MemberRole[]) {
           class="block font-semibold truncate hover:underline"
           >{{ m.groupName }}</RouterLink
         >
-        <div class="text-sm text-on-ghost-muted">
-          {{ t('admin.users.details.joined', { date: fmtDate(m.joinedAt) }) }}
-          <template v-if="m.muted">
-            · {{ t('admin.users.details.muted') }}
-          </template>
+        <div class="flex flex-wrap gap-x-3 text-sm text-on-ghost-muted">
+          <span>{{
+            t('admin.users.details.joined', { date: fmtDate(m.joinedAt) })
+          }}</span>
+          <span v-if="m.muted">{{ t('admin.users.details.muted') }}</span>
         </div>
       </div>
       <div class="w-32 shrink-0">

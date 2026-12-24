@@ -234,7 +234,7 @@
       "dismissed": "Keine abgelehnten Meldungen."
     },
     "reason": "Grund",
-    "from": "Von {email} · {date}",
+    "from": "Von {email} am {date}",
     "actions": {
       "dismiss": "Ablehnen",
       "delete_content": "Inhalt löschen",
@@ -250,7 +250,7 @@
     },
     "description": "Gemeldete Inhalte prüfen",
     "automatic": "Automatisch",
-    "automatic_from": "Automatische Meldung · {date}",
+    "automatic_from": "Automatische Meldung vom {date}",
     "media": "Hochgeladene Datei",
     "statuses": {
       "open": "Offen",
@@ -259,10 +259,10 @@
     },
     "score": "{score} Risiko",
     "author_banned": "Gesperrt",
-    "upheld_by": "Bestätigt von {email} · {date}",
-    "upheld_on": "Bestätigt · {date}",
-    "dismissed_by": "Abgelehnt von {email} · {date}",
-    "dismissed_on": "Abgelehnt · {date}",
+    "upheld_by": "Bestätigt von {email} am {date}",
+    "upheld_on": "Bestätigt am {date}",
+    "dismissed_by": "Abgelehnt von {email} am {date}",
+    "dismissed_on": "Abgelehnt am {date}",
     "confirm_delete_content": {
       "title": "Inhalt löschen?",
       "description": "Die Aufgabe, Notiz oder Datei wird endgültig aus ihrer Gruppe gelöscht."
@@ -817,7 +817,7 @@
     "platforms_android": "Android",
     "total": "{count}",
     "average": "Ø {value}",
-    "share": "{total} · {label}: {share}",
+    "share": "{total} ({label}: {share})",
     "series_summary": {
       "average": "Durchschnitt",
       "total": "Gesamt"

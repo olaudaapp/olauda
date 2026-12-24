@@ -274,7 +274,7 @@
   "delete": {
     "title": "Supprimer le groupe",
     "warning": "Supprimer définitivement « {name} » ?",
-    "affected": "Concernés : {members} · {tasks}",
+    "affected": "Concernés : {members} et {tasks}",
     "content": "Toutes les tâches, notes et annonces ainsi que tous les examens du groupe sont supprimés.",
     "schedule": "Les matières, les cours et l’emploi du temps, changements d’horaire compris, sont retirés.",
     "members": "Tous les membres perdent immédiatement l’accès au groupe.",

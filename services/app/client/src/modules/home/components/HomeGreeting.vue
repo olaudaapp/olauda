@@ -76,11 +76,9 @@ onScopeDispose(() => clearTimeout(revealTimer));
 
 <template>
   <div class="flex flex-col gap-1">
-    <p class="m-0 text-base text-on-ghost-muted">
-      {{ date }}
-      <template v-if="holidaysLeft">
-        <span aria-hidden="true">•</span> {{ holidaysLeft }}
-      </template>
+    <p class="m-0 flex flex-wrap gap-x-3 text-base text-on-ghost-muted">
+      <span>{{ date }}</span>
+      <span v-if="holidaysLeft">{{ holidaysLeft }}</span>
     </p>
     <h1 class="min-h-9 text-balance" :class="sizeClass" :aria-label="greeting">
       <!-- Letter by letter for the reveal, so it is read from the label. -->

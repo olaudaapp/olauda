@@ -234,7 +234,7 @@
       "dismissed": "No dismissed reports."
     },
     "reason": "Reason",
-    "from": "From {email} · {date}",
+    "from": "From {email} on {date}",
     "actions": {
       "dismiss": "Dismiss",
       "delete_content": "Delete Content",
@@ -250,7 +250,7 @@
     },
     "description": "Review reported content",
     "automatic": "Automatic",
-    "automatic_from": "Automatic report · {date}",
+    "automatic_from": "Automatic report from {date}",
     "media": "Uploaded file",
     "statuses": {
       "open": "Open",
@@ -259,10 +259,10 @@
     },
     "score": "{score} risk",
     "author_banned": "Banned",
-    "upheld_by": "Upheld by {email} · {date}",
-    "upheld_on": "Upheld · {date}",
-    "dismissed_by": "Dismissed by {email} · {date}",
-    "dismissed_on": "Dismissed · {date}",
+    "upheld_by": "Upheld by {email} on {date}",
+    "upheld_on": "Upheld on {date}",
+    "dismissed_by": "Dismissed by {email} on {date}",
+    "dismissed_on": "Dismissed on {date}",
     "confirm_delete_content": {
       "title": "Delete Content?",
       "description": "The task, note or file is permanently deleted from its group."
@@ -817,7 +817,7 @@
     "platforms_android": "Android",
     "total": "{count}",
     "average": "Average: {value}",
-    "share": "{total} · {label}: {share}",
+    "share": "{total} ({label}: {share})",
     "series_summary": {
       "average": "Average",
       "total": "Total"

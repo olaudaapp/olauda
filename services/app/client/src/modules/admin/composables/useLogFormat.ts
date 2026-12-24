@@ -71,7 +71,9 @@ export function useLogFormat() {
   /** Browser and system, falling back to the raw string when neither is known. */
   function deviceName(userAgent: string): string {
     const { browser, os } = parseUserAgent(userAgent);
-    return [browser, os].filter(Boolean).join(' · ') || userAgent;
+    return browser && os
+      ? t('account.sessions.device', { browser, os })
+      : browser || os || userAgent;
   }
 
   function formatValue(key: string, value: unknown): FieldValue {

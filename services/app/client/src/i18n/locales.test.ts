@@ -231,6 +231,10 @@ describe('locales', () => {
         breaks: (text) => text.replace(/\{'@'\}/g, '').includes("'"),
       },
       {
+        name: 'no dots between details',
+        breaks: (text) => /[·•]/.test(text),
+      },
+      {
         name: 'ellipsis character only for progress',
         breaks: (text, key) =>
           text.includes('...') ||
