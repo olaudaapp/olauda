@@ -155,3 +155,28 @@ export class Spring {
     return [this.to, false];
   }
 }
+
+/** Between two samples the browser moves in a straight line, too short here to tell from the curve. */
+const TIMING_SAMPLE_MS = 16;
+
+/**
+ * The way of a spring from 0 to 1, set off at `velocity`, as the timing of a
+ * Web Animation, which plays on the compositor however busy the page is.
+ */
+export function springTiming(config: SpringConfig, velocity = 0) {
+  const spring = new Spring(config, 0.005);
+  spring.launch(0, velocity, 1, 0);
+
+  const samples: number[] = [];
+  let moving = true;
+  while (moving) {
+    let position: number;
+    [position, moving] = spring.settle(samples.length * TIMING_SAMPLE_MS);
+    samples.push(Math.round(position * 1000) / 1000);
+  }
+
+  return {
+    duration: (samples.length - 1) * TIMING_SAMPLE_MS,
+    easing: `linear(${samples.join(', ')})`,
+  };
+}

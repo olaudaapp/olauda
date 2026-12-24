@@ -155,9 +155,10 @@ useResizeObserver(wholeMessage, measure);
               :style="{ transform: `translateX(${progressPercent - 100}%)` }"
             ></span>
           </span>
-          <span class="shrink-0 text-sm leading-5 tabular-nums">
-            {{ toast.progress.current }}/{{ toast.progress.total }}
-          </span>
+          <BaseNumericText
+            :value="`${toast.progress.current}/${toast.progress.total}`"
+            class="shrink-0 text-sm leading-5"
+          />
         </div>
 
         <!-- The message twice, in the same place: its first line, cut off

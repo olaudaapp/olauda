@@ -499,7 +499,7 @@ onBeforeUnmount(() => {
             @click.stop
           >
             <BaseGlass class="-z-10" />
-            <span>{{ currentIndex + 1 }} / {{ files.length }}</span>
+            <BaseNumericText :value="`${currentIndex + 1} / ${files.length}`" />
           </div>
         </div>
       </Transition>

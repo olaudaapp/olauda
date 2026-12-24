@@ -203,7 +203,10 @@ watch(
         <dd
           class="m-0 flex items-center justify-between h-8.5 gap-2 whitespace-nowrap text-lg font-semibold tabular-nums text-on-ghost"
         >
-          <span :aria-live="editable ? 'polite' : undefined">{{ value }}</span>
+          <BaseNumericText
+            :value="value"
+            :aria-live="editable ? 'polite' : undefined"
+          />
           <BaseInlineReveal :show="editable">
             <BaseStepper
               v-bind="stepper"

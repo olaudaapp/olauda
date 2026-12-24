@@ -150,9 +150,10 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
         <span class="shrink-0 text-lg font-bold text-on-ghost tabular-nums">
           {{ t('schedule.period', { slot: row.slot }) }}
         </span>
-        <span class="text-sm tabular-nums text-on-ghost-muted">{{
-          row.time
-        }}</span>
+        <BaseNumericText
+          :value="row.time"
+          class="text-sm text-on-ghost-muted"
+        />
       </div>
 
       <div
@@ -178,9 +179,10 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
             <span class="text-lg font-bold text-on-ghost">{{
               t('schedule.config.break')
             }}</span>
-            <span class="text-sm tabular-nums text-on-ghost-muted">{{
-              row.time
-            }}</span>
+            <BaseNumericText
+              :value="row.time"
+              class="text-sm text-on-ghost-muted"
+            />
           </span>
         </span>
 
@@ -201,12 +203,11 @@ async function stepBreak(index: number, step: 1 | -1, event: KeyboardEvent) {
               @update:model-value="emit('setMinutes', row.afterSlot, $event)"
             />
           </BaseInlineReveal>
-          <span
-            class="text-base text-on-ghost whitespace-nowrap"
+          <BaseNumericText
+            :value="t('schedule.minutes', { minutes: row.minutes })"
+            class="text-base text-on-ghost"
             :aria-live="editable ? 'polite' : undefined"
-          >
-            {{ t('schedule.minutes', { minutes: row.minutes }) }}
-          </span>
+          />
           <BaseInlineReveal :show="editable" from="right">
             <!-- The padding widens the grip without moving the icon. -->
             <span

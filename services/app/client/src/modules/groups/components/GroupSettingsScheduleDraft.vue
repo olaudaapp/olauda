@@ -313,9 +313,10 @@ useEventListener('click', ({ target }: MouseEvent) => {
               v-if="!hasPanel && pickedCount > 0"
               class="flex items-center gap-2 sm:pl-3"
             >
-              <span class="text-sm font-semibold text-on-ghost">
-                {{ t('schedule.editor.selected', { count: pickedCount }) }}
-              </span>
+              <BaseNumericText
+                :value="t('schedule.editor.selected', { count: pickedCount })"
+                class="text-sm font-semibold text-on-ghost"
+              />
               <BaseButton :icon="Trash2" @click="deleteLessons(selectedIds)">
                 {{ t('common.actions.delete') }}
               </BaseButton>
@@ -375,7 +376,9 @@ useEventListener('click', ({ target }: MouseEvent) => {
           />
           <template v-else-if="pickedCount > 0">
             <h3 class="mb-3">
-              {{ t('schedule.editor.selected', { count: pickedCount }) }}
+              <BaseNumericText
+                :value="t('schedule.editor.selected', { count: pickedCount })"
+              />
             </h3>
             <BaseButton
               class="-ml-3 text-danger!"

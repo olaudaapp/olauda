@@ -250,7 +250,9 @@ defineExpose({
   <div ref="rootEl" class="flex flex-col gap-4">
     <div>
       <h3>{{ place }}</h3>
-      <p class="m-0 text-sm tabular-nums text-on-ghost-muted">{{ time }}</p>
+      <p class="m-0 text-sm text-on-ghost-muted">
+        <BaseNumericText :value="time" />
+      </p>
     </div>
 
     <BaseEmptyState v-if="subjectOptions.length === 0" :icon="Library">
@@ -321,11 +323,11 @@ defineExpose({
           t('schedule.editor.fields.duration')
         }}</span>
         <span class="flex items-center gap-3">
-          <span
-            class="font-semibold tabular-nums text-on-ghost"
+          <BaseNumericText
+            :value="duration"
+            class="font-semibold text-on-ghost"
             aria-live="polite"
-            >{{ duration }}</span
-          >
+          />
           <BaseStepper
             v-model="duration"
             :min="1"

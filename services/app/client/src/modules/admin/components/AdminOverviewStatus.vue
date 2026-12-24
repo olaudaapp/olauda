@@ -158,13 +158,13 @@ const tiles = computed(() => [
       :label="tile.label"
       :to="tile.to"
     >
-      <span
-        class="text-3xl font-bold leading-none tabular-nums"
+      <BaseNumericText
+        :value="tile.value ?? '–'"
+        class="text-3xl font-bold leading-none"
         :class="
           tile.value === null ? 'text-on-ghost-muted' : TONE_CLASSES[tile.tone]
         "
-        >{{ tile.value ?? '–' }}</span
-      >
+      />
       <span
         v-if="tile.share != null"
         class="h-1.5 rounded-full bg-ghost-border overflow-hidden"

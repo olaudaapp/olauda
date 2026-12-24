@@ -46,6 +46,7 @@ declare module 'vue' {
     BaseModal: typeof import('./src/common/components/BaseModal.vue')['default']
     BaseModalCard: typeof import('./src/common/components/BaseModalCard.vue')['default']
     BaseNotice: typeof import('./src/common/components/BaseNotice.vue')['default']
+    BaseNumericText: typeof import('./src/common/components/BaseNumericText.vue')['default']
     BasePageActions: typeof import('./src/common/components/BasePageActions.vue')['default']
     BasePageHeader: typeof import('./src/common/components/BasePageHeader.vue')['default']
     BasePageStack: typeof import('./src/common/components/BasePageStack.vue')['default']

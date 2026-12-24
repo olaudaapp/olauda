@@ -13,9 +13,7 @@ const { t } = useI18n();
 
 <template>
   <div class="flex flex-wrap items-start gap-2">
-    <div class="text-3xl font-bold leading-none tabular-nums">
-      {{ value }}
-    </div>
+    <BaseNumericText :value="value" class="text-3xl font-bold leading-none" />
     <div class="flex items-center text-base/5">
       <ArrowUp
         :class="increase > 0 ? 'text-success' : 'text-on-ghost-muted'"
