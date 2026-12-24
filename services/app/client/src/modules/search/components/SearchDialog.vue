@@ -2,13 +2,14 @@
 import { useTemplateRef, type InputHTMLAttributes } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChevronLeft, Search, X } from '@lucide/vue';
-import { useScrollFade } from '@/common/composables/useScrollFade';
 
 defineProps<{
   label: string;
   placeholder: string;
   inputAttrs: InputHTMLAttributes;
   nested: boolean;
+  /** Shows the short launcher instead of a list of results. */
+  launching: boolean;
 }>();
 
 defineEmits<{ cancel: []; back: [] }>();
@@ -16,7 +17,6 @@ defineEmits<{ cancel: []; back: [] }>();
 const { t } = useI18n();
 const query = defineModel<string>({ required: true });
 const input = useTemplateRef('input');
-const { fadeMask, onScroll } = useScrollFade(useTemplateRef('scroller'));
 
 function focus() {
   input.value?.focus({ preventScroll: true });
@@ -39,22 +39,25 @@ defineExpose({ focus });
     @click.self="$emit('cancel')"
   >
     <div
-      class="relative isolate row-start-2 self-start w-full max-w-144 max-h-full flex flex-col pointer-events-none"
+      class="search-frost relative col-start-1 row-start-2 w-full max-w-144 pointer-events-none"
+      :class="{ 'search-frost-short': launching }"
+      aria-hidden="true"
     >
-      <div
-        v-for="band in 3"
-        :key="band"
-        class="search-frost absolute inset-x-0 bottom-0 -z-10"
-        :style="{ '--band': band - 1 }"
-        aria-hidden="true"
-      >
-        <div v-for="layer in 3" :key="layer" class="search-blur"></div>
-      </div>
+      <div v-for="layer in 4" :key="layer" class="search-blur"></div>
+    </div>
+    <div
+      class="relative col-start-1 row-start-2 w-full max-w-144 h-full flex flex-col pointer-events-none"
+    >
       <div
         class="search-field relative isolate shrink-0 flex items-center h-13 pl-4 pr-3 gap-3 cursor-text pointer-events-auto"
         @click="focus"
       >
-        <BaseGlass clouded :refraction="false" class="search-glass -z-10" />
+        <!-- Looks like BaseGlass, without a backdrop filter of its own: the
+             page behind it is already blurred. -->
+        <div
+          class="search-glass absolute inset-0 -z-10 rounded-full bg-frost shadow-menu inset-shadow-rim"
+          aria-hidden="true"
+        ></div>
         <BaseButton
           v-if="nested"
           :icon="ChevronLeft"
@@ -92,13 +95,20 @@ defineExpose({ focus });
           @click="clearQuery"
         />
       </div>
-      <div
-        ref="scroller"
-        class="search-content min-h-0 mt-2 overflow-y-auto overscroll-contain scrollbar-hide scroll-py-8 pointer-events-auto"
-        :style="{ maskImage: fadeMask }"
-        @scroll="onScroll"
-      >
-        <slot></slot>
+      <div class="search-content relative flex-1 min-h-0">
+        <div
+          class="search-scroller h-full pt-2 pb-20 scroll-pt-4 scroll-pb-20 overflow-y-auto overscroll-contain scrollbar-hide *:pointer-events-auto"
+        >
+          <slot></slot>
+        </div>
+        <template v-if="!launching">
+          <div
+            v-for="layer in 3"
+            :key="layer"
+            class="search-edge-blur"
+            aria-hidden="true"
+          ></div>
+        </template>
       </div>
     </div>
   </div>
@@ -106,84 +116,143 @@ defineExpose({ focus });
 
 <style scoped>
 .search-dialog {
-  --band-height: 12rem;
+  /* The blur growing for a list, and SearchResults uncovering its rows with it. */
+  --search-grow: 520ms cubic-bezier(0.3, 0.1, 0.1, 1);
   /* Center the full results area, keeping the field still for shorter lists. */
-  grid-template-rows: 1fr min(100%, 3 * var(--band-height)) 1fr;
+  grid-template-rows: 1fr min(100%, 36rem) 1fr;
 }
 
-/* Split the maximum panel height into three overlapping bands. Each sees
-   how much of the list reaches it, so they can soften together without
-   resizing a filter or measuring results while the user types. */
+/* Covers the full results area whatever is in it, so typing never changes the
+   blur. Only the launcher is shorter. */
 .search-frost {
-  --fade-width: 4rem;
-  --tint: color-mix(in oklab, var(--color-canvas) 58%, transparent);
-  container-type: size;
-  top: calc(var(--band) * var(--band-height));
+  height: 100%;
+  transition: height var(--search-grow);
+}
+.search-frost-short {
+  height: 11rem;
 }
 
-html.dark .search-frost {
-  --tint: color-mix(in oklab, var(--color-canvas) 38%, transparent);
+/* What the blur animates by. Fading the layers in would be simpler, but every
+   half-transparent layer rounds the page's colors a little, and stacked up
+   that shows as a flicker on flat surfaces. */
+@property --search-blur {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --search-cap {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
 }
 
-.search-blur {
+/* A layer's fade mixes what is behind it with its blur. Unless the two are
+   close, that reads as sharp text with a glow, so the blur builds up in small
+   steps, each starting where the one before is in full effect. Layers cost
+   by their area: keep the fades short rather than leaving out a step. */
+.search-blur,
+.search-edge-blur {
   position: absolute;
-  inset-inline: calc(-1 * var(--spread));
-  top: 0;
-  height: calc(var(--band-height) + var(--spread));
-  --end: calc(100% - var(--fade-width));
+  /* Eased at both ends; a linear fade shows where it starts on bright cards. */
+  --stops:
+    transparent, rgb(0 0 0 / 3%) calc(0.1 * var(--fade)),
+    rgb(0 0 0 / 10%) calc(0.2 * var(--fade)),
+    rgb(0 0 0 / 35%) calc(0.4 * var(--fade)),
+    rgb(0 0 0 / 65%) calc(0.6 * var(--fade)),
+    rgb(0 0 0 / 90%) calc(0.8 * var(--fade)),
+    rgb(0 0 0 / 97%) calc(0.9 * var(--fade)), black var(--fade);
+  backdrop-filter: blur(var(--search-blur));
+}
+.search-blur {
+  inset: calc(-1 * var(--spread));
   mask-image:
-    linear-gradient(
-      to right,
-      transparent,
-      black var(--fade-width) var(--end),
-      transparent
-    ),
-    linear-gradient(
-      transparent,
-      black var(--start, 2rem) var(--end),
-      transparent
-    );
+    linear-gradient(to right, var(--stops)),
+    linear-gradient(to left, var(--stops)),
+    linear-gradient(to bottom, var(--stops)),
+    linear-gradient(to top, var(--stops));
   mask-composite: intersect;
   transition:
-    backdrop-filter 240ms cubic-bezier(0.2, 0.75, 0.3, 1),
-    background-color 200ms ease-out;
+    --search-blur 240ms cubic-bezier(0.2, 0.75, 0.3, 1),
+    --search-cap 240ms cubic-bezier(0.2, 0.75, 0.3, 1),
+    background-color 240ms ease-out;
 }
-
-.search-frost:first-child .search-blur {
-  --start: var(--fade-width);
-  top: calc(-1 * var(--spread));
-  height: calc(var(--band-height) + 2 * var(--spread));
+.search-blur:nth-child(1) {
+  --search-blur: 0.8px;
+  --spread: 11.5rem;
+  --fade: 2rem;
 }
-
-/* Each stronger blur starts inside the previous one's fully filtered area.
-   Only the lightest edge ever blends directly with sharp text. */
-.search-blur:first-child {
-  --spread: 14rem;
-  backdrop-filter: blur(0.8px);
-}
-
 .search-blur:nth-child(2) {
-  --spread: 10rem;
-  backdrop-filter: blur(2.5px);
+  --search-blur: 2px;
+  --spread: 9.5rem;
+  --fade: 3rem;
+}
+.search-blur:nth-child(3) {
+  --search-blur: 5px;
+  --spread: 6.5rem;
+  --fade: 3.5rem;
+}
+.search-blur:nth-child(4) {
+  --search-blur: 16px;
+  --search-cap: 4;
+  --spread: 3rem;
+  --fade: 5rem;
+  background-color: color-mix(in oklab, var(--color-canvas) 58%, transparent);
 }
 
-.search-blur:last-child {
-  --spread: 6rem;
-  backdrop-filter: blur(8px);
-  background-color: var(--tint);
+/* Tinting with the canvas would leave a dark patch on every lighter surface.
+   Brightening fourfold clips whatever is brighter than a quarter, and
+   darkening by as much restores the rest: text and icons sink back, surfaces
+   keep their exact color. */
+html.dark .search-blur:nth-child(4) {
+  backdrop-filter: brightness(var(--search-cap))
+    brightness(calc(1 / var(--search-cap))) blur(var(--search-blur));
+  background-color: transparent;
 }
 
 @supports not (backdrop-filter: blur(1px)) {
-  .search-blur:last-child {
+  .search-frost .search-blur:last-child {
     background-color: var(--color-canvas);
   }
 }
 
-@container (height <= 0px) {
-  .search-frost .search-blur {
-    backdrop-filter: none;
-    background-color: transparent;
-  }
+/* Always there while a list is, so no change in its length moves or switches
+   them; the padding at its end lets the last row scroll clear. Rows pass
+   under the field in a short fade, and at the bottom go out of focus the way
+   the page around the search does. */
+.search-scroller {
+  mask-image:
+    linear-gradient(to bottom, transparent, black 1rem),
+    linear-gradient(
+      to top,
+      transparent,
+      rgb(0 0 0 / 15%) 1rem,
+      rgb(0 0 0 / 85%) 3rem,
+      black 4rem
+    );
+  mask-composite: intersect;
+}
+.search-edge-blur {
+  /* Wider than the list, so a blurred highlight is not cut off at its sides. */
+  inset-inline: -1rem;
+  bottom: 0;
+  height: var(--reach);
+  mask-image: linear-gradient(to bottom, var(--stops));
+  pointer-events: none;
+}
+.search-edge-blur:nth-last-child(3) {
+  --search-blur: 0.8px;
+  --reach: 5rem;
+  --fade: 1.25rem;
+}
+.search-edge-blur:nth-last-child(2) {
+  --search-blur: 2px;
+  --reach: 3.75rem;
+  --fade: 1.25rem;
+}
+.search-edge-blur:nth-last-child(1) {
+  --search-blur: 5px;
+  --reach: 2.5rem;
+  --fade: 2rem;
 }
 
 .search-field {
@@ -202,8 +271,9 @@ html.dark .search-frost {
 }
 
 .search-dialog[inert] {
-  .search-frost .search-blur {
-    backdrop-filter: none;
+  .search-blur {
+    --search-blur: 0px;
+    --search-cap: 1;
     background-color: transparent;
   }
   .search-field,
@@ -224,7 +294,8 @@ html.dark .search-frost {
 
 @starting-style {
   .search-frost .search-blur {
-    backdrop-filter: none;
+    --search-blur: 0px;
+    --search-cap: 1;
     background-color: transparent;
   }
   .search-field,

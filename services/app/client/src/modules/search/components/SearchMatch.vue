@@ -12,7 +12,7 @@ defineProps<{
   <div
     role="option"
     :aria-selected="active"
-    class="flex items-center min-h-12 gap-3 px-3 py-1.5 rounded-xl cursor-pointer transition-[background-color,scale] duration-100 press:scale-99"
+    class="flex items-center min-h-12 gap-3 px-3 py-1.5 rounded-xl search-match cursor-pointer transition-[scale] duration-100 press:scale-99"
     :class="active ? 'bg-ghost-hover' : ''"
   >
     <span class="shrink-0 flex items-center justify-center size-8">
@@ -53,3 +53,18 @@ defineProps<{
     />
   </div>
 </template>
+
+<style scoped>
+/* The highlight itself never fades: scrolling with the arrow keys moves the
+   list at once, and a fading highlight would travel along with its old row. */
+.search-match > * {
+  transition: opacity 140ms ease-out;
+}
+/* Rows a changed query adds ease in, next to the ones that stay. The best
+   match is there at once, or its highlight would blink empty. */
+@starting-style {
+  .search-match[aria-selected='false'] > * {
+    opacity: 0;
+  }
+}
+</style>

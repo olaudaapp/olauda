@@ -108,7 +108,9 @@ useOverlayLayer(() => search.isOpen, {
     :label="view.title"
     :placeholder="view.placeholder"
     :input-attrs="inputAttrs"
-    v-bind="touch ? {} : { nested: isNested, onBack: backToFullList }"
+    v-bind="
+      touch ? {} : { nested: isNested, launching, onBack: backToFullList }
+    "
     @cancel="emit('cancel')"
   >
     <SearchResults

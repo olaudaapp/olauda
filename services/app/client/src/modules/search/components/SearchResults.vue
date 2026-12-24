@@ -40,8 +40,9 @@ function pageSize() {
   const scroller = results.value?.parentElement;
   const row = results.value?.querySelector<HTMLElement>('[role="option"]');
   if (!scroller || !row?.offsetHeight) return 1;
+  const { paddingTop, paddingBottom } = getComputedStyle(scroller);
   const space =
-    scroller.clientHeight - parseFloat(getComputedStyle(scroller).paddingTop);
+    scroller.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
   return Math.max(1, Math.floor(space / row.offsetHeight) - 1);
 }
 
@@ -176,16 +177,28 @@ watch(
   animation: reveal-options 280ms var(--ease-settle);
 }
 
-/* Let the page soften for a frame before drawing text over it. */
+/* Let the page soften for a frame before drawing text over it, then uncover
+   the rows from the top as SearchDialog's blur grows down behind them. */
 .search-options[aria-orientation='vertical'] {
   animation:
     reveal-options 280ms var(--ease-settle),
-    fade-in-results 115ms 24ms ease-out backwards;
+    fade-in-results 115ms 24ms ease-out backwards,
+    uncover-results var(--search-grow);
 }
 
 @keyframes fade-in-results {
   from {
     opacity: 0;
+  }
+}
+
+/* Ends taller than the list ever shows, past the gradient's soft end. */
+@keyframes uncover-results {
+  from {
+    mask: linear-gradient(black 75%, transparent) top / 100% 7rem no-repeat;
+  }
+  to {
+    mask: linear-gradient(black 75%, transparent) top / 100% 45rem no-repeat;
   }
 }
 
