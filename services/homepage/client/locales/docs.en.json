@@ -2,7 +2,7 @@
   "docs": {
     "assistants": {
       "title": "AI Assistants",
-      "lede": "Connect Olauda to an AI assistant such as Claude. It can then answer questions about your class’s week and, if you allow it, keep tasks and notes up to date for you.",
+      "lede": "Connect Olauda to an AI assistant such as Claude. It can then answer questions about your class’s week and, if you allow it, keep tasks, notes, and schedule changes up to date for you.",
       "toc_label": "On this page",
       "connect": {
         "title": "Connect an assistant",
@@ -13,28 +13,40 @@
         "steps": {
           "add": "Add Olauda in your assistant. If the assistant lists Olauda among its connectors, add it from there; otherwise, add a custom connector with the server URL.",
           "sign_in": "Sign in to Olauda when the assistant asks you to.",
-          "consent": "Choose whether the assistant may make changes, then connect. Without “Allow Changes”, it can only read.",
-          "ask": "Ask your assistant about your class, for example:"
+          "consent": "Choose whether the assistant may make changes, then connect. Without “Allow Changes”, it can only read."
         },
+        "settings_hint": "The server URL is also in the app under Account Settings → Security → AI Assistants."
+      },
+      "ask": {
+        "title": "Things to ask",
         "examples": {
           "due": "What’s due before Friday?",
           "cancelled": "Which lessons are cancelled tomorrow?",
           "notes": "What did we cover in Biology last week?",
-          "add_task": "Add the worksheet on page 42 as Math homework, due Monday."
-        },
-        "settings_hint": "The server URL is also in the app under Account Settings → Security → AI Assistants."
+          "search": "Where did we write about photosynthesis?",
+          "add_task": "Add the worksheet on page 42 as Math homework, due Monday.",
+          "check_off": "Check off my English essay.",
+          "change_lesson": "Math is cancelled tomorrow. Add that to the schedule."
+        }
       },
       "tools": {
         "title": "What assistants can do",
         "body": "An assistant works with Olauda through these tools. Reading works as soon as you connect; changes need “Allow Changes”.",
         "read": "Read",
         "change": "Change, with “Allow Changes”",
+        "topics": {
+          "all_groups": "Across all your groups",
+          "tasks": "Tasks",
+          "notes": "Notes",
+          "schedule": "Schedule",
+          "groups": "Groups"
+        },
         "items": {
           "list_groups": "Your groups and your role in each.",
           "list_members": "A group’s members by pseudonym and role, never with their email addresses.",
           "list_subjects": "A group’s subjects and their courses.",
           "list_my_courses": "The courses you take in a group.",
-          "list_tasks": "Current or archived tasks, and whether you’ve checked off, pinned, or archived each.",
+          "list_tasks": "Current or archived tasks, optionally by subject, date, or only open ones, and whether you’ve checked off, pinned, or archived each.",
           "get_task": "One task in full, with its files.",
           "list_notes": "Class notes, the latest lesson first, optionally by subject, course, or topic.",
           "get_note": "One class note in full, with its files.",
@@ -42,21 +54,24 @@
           "get_day": "One or more days: lessons with changes and cancellations, holidays, and the tasks due.",
           "list_holidays": "Public and school holidays for a year.",
           "list_announcements": "A group’s announcements and whether you’ve read them.",
+          "get_agenda": "What’s ahead in all your groups, for one day or up to a week: lessons, holidays, open and overdue tasks, and unread announcements.",
+          "search": "Finds tasks, class notes, and announcements by the words in them, in one group or all of yours.",
           "create_task": "Adds a task for the whole group.",
-          "update_task": "Changes a task’s title, type, description, or date.",
+          "update_task": "Changes a task’s title, type, subject, description, date, or time, or an exam’s length.",
           "set_task_completed": "Checks a task off for you, or opens it again.",
           "set_task_pinned": "Pins a task in your list, or unpins it.",
           "set_task_archived": "Archives a task in your list, or brings it back.",
           "create_note": "Adds a class note for the whole group.",
-          "update_note": "Changes a note’s title, topic, or text.",
+          "update_note": "Changes a note’s title, subject, topic, text, or lesson.",
           "mark_announcements_read": "Marks announcements as read for you.",
-          "set_my_courses": "Chooses which courses you take."
+          "set_my_courses": "Chooses which courses you take.",
+          "change_lesson": "Cancels a lesson for one week, moves it within that week, or changes its room for everyone who has it, and can take that back. Only if you may manage schedule changes. Lessons in Abitur groups can’t be moved."
         }
       },
       "limits": {
         "title": "What assistants can’t do",
         "items": {
-          "deletes": "It never deletes anything: no tasks, notes, groups, or files.",
+          "deletes": "It never deletes tasks, notes, groups, or files. It can take back a schedule change, so the lesson takes place as planned again.",
           "reach": "It can’t upload files or touch your account, its sign-in, or other members’ settings.",
           "member": "It acts as you, in the groups you’re a member of, with the permissions you have there. It sees nothing you couldn’t see in the app.",
           "courses": "It leaves out tasks and notes of courses you don’t take.",

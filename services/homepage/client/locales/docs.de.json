@@ -2,7 +2,7 @@
   "docs": {
     "assistants": {
       "title": "KI-Assistenten",
-      "lede": "Verbinde Olauda mit einem KI-Assistenten wie Claude. Er beantwortet dann Fragen zur Woche deiner Klasse und hält, wenn du es erlaubst, Aufgaben und Notizen für dich aktuell.",
+      "lede": "Verbinde Olauda mit einem KI-Assistenten wie Claude. Er beantwortet dann Fragen zur Woche deiner Klasse und hält, wenn du es erlaubst, Aufgaben, Notizen und Planänderungen für dich aktuell.",
       "toc_label": "Auf dieser Seite",
       "connect": {
         "title": "Assistenten verbinden",
@@ -13,28 +13,40 @@
         "steps": {
           "add": "Füge Olauda in deinem Assistenten hinzu. Steht Olauda dort unter den Connectoren, wähle es da aus; sonst füge einen eigenen Connector mit der Server-URL hinzu.",
           "sign_in": "Melde dich bei Olauda an, wenn der Assistent dich darum bittet.",
-          "consent": "Entscheide, ob der Assistent etwas ändern darf, und verbinde ihn. Ohne „Änderungen erlauben“ kann er nur lesen.",
-          "ask": "Frag deinen Assistenten zu deiner Klasse, zum Beispiel:"
+          "consent": "Entscheide, ob der Assistent etwas ändern darf, und verbinde ihn. Ohne „Änderungen erlauben“ kann er nur lesen."
         },
+        "settings_hint": "Die Server-URL findest du auch in der App unter Kontoeinstellungen → Sicherheit → KI-Assistenten."
+      },
+      "ask": {
+        "title": "Das kannst du fragen",
         "examples": {
           "due": "Was ist bis Freitag fällig?",
           "cancelled": "Welche Stunden fallen morgen aus?",
           "notes": "Was hatten wir letzte Woche in Bio?",
-          "add_task": "Trag das Arbeitsblatt S. 42 als Mathe-Hausaufgabe bis Montag ein."
-        },
-        "settings_hint": "Die Server-URL findest du auch in der App unter Kontoeinstellungen → Sicherheit → KI-Assistenten."
+          "search": "Wo haben wir etwas zur Fotosynthese notiert?",
+          "add_task": "Trag das Arbeitsblatt S. 42 als Mathe-Hausaufgabe bis Montag ein.",
+          "check_off": "Hak meinen Englisch-Aufsatz ab.",
+          "change_lesson": "Mathe fällt morgen aus. Trag das im Stundenplan ein."
+        }
       },
       "tools": {
         "title": "Was Assistenten können",
         "body": "Ein Assistent arbeitet über diese Werkzeuge mit Olauda. Lesen geht, sobald du ihn verbindest; Änderungen brauchen „Änderungen erlauben“.",
         "read": "Lesen",
         "change": "Ändern, mit „Änderungen erlauben“",
+        "topics": {
+          "all_groups": "In allen deinen Gruppen",
+          "tasks": "Aufgaben",
+          "notes": "Notizen",
+          "schedule": "Stundenplan",
+          "groups": "Gruppen"
+        },
         "items": {
           "list_groups": "Deine Gruppen und deine Rolle in jeder.",
           "list_members": "Die Mitglieder einer Gruppe mit Pseudonym und Rolle, nie mit E-Mail-Adresse.",
           "list_subjects": "Die Fächer einer Gruppe und ihre Kurse.",
           "list_my_courses": "Die Kurse, die du in einer Gruppe belegst.",
-          "list_tasks": "Aktuelle oder archivierte Aufgaben und ob du sie abgehakt, angeheftet oder archiviert hast.",
+          "list_tasks": "Aktuelle oder archivierte Aufgaben, auf Wunsch nach Fach, Datum oder nur offene, und ob du sie abgehakt, angeheftet oder archiviert hast.",
           "get_task": "Eine Aufgabe vollständig, mit ihren Dateien.",
           "list_notes": "Notizen aus dem Unterricht, die neueste Stunde zuerst, auf Wunsch nach Fach, Kurs oder Thema.",
           "get_note": "Eine Notiz vollständig, mit ihren Dateien.",
@@ -42,21 +54,24 @@
           "get_day": "Einzelne Tage: Stunden mit Änderungen und Ausfällen, Ferien und fällige Aufgaben.",
           "list_holidays": "Feiertage und Schulferien eines Jahres.",
           "list_announcements": "Die Ankündigungen einer Gruppe und ob du sie gelesen hast.",
+          "get_agenda": "Was in all deinen Gruppen ansteht, für einen Tag oder bis zu eine Woche: Stunden, Ferien, offene und überfällige Aufgaben und ungelesene Ankündigungen.",
+          "search": "Findet Aufgaben, Notizen und Ankündigungen nach den Wörtern darin, in einer Gruppe oder in allen.",
           "create_task": "Legt eine Aufgabe für die ganze Gruppe an.",
-          "update_task": "Ändert Titel, Typ, Beschreibung oder Datum einer Aufgabe.",
+          "update_task": "Ändert Titel, Typ, Fach, Beschreibung, Datum oder Uhrzeit einer Aufgabe oder die Dauer einer Prüfung.",
           "set_task_completed": "Hakt eine Aufgabe für dich ab oder öffnet sie wieder.",
           "set_task_pinned": "Heftet eine Aufgabe in deiner Liste an oder löst sie.",
           "set_task_archived": "Archiviert eine Aufgabe in deiner Liste oder holt sie zurück.",
           "create_note": "Legt eine Notiz für die ganze Gruppe an.",
-          "update_note": "Ändert Titel, Thema oder Text einer Notiz.",
+          "update_note": "Ändert Titel, Fach, Thema, Text oder Stunde einer Notiz.",
           "mark_announcements_read": "Markiert Ankündigungen für dich als gelesen.",
-          "set_my_courses": "Wählt, welche Kurse du belegst."
+          "set_my_courses": "Wählt, welche Kurse du belegst.",
+          "change_lesson": "Lässt eine Stunde für eine Woche ausfallen, verlegt sie innerhalb der Woche oder ändert ihren Raum für alle, die sie haben, und kann das zurücknehmen. Nur, wenn du Planänderungen verwalten darfst. In Abiturgruppen lassen sich Stunden nicht verlegen."
         }
       },
       "limits": {
         "title": "Was Assistenten nicht können",
         "items": {
-          "deletes": "Er löscht nie etwas: keine Aufgaben, Notizen, Gruppen oder Dateien.",
+          "deletes": "Er löscht nie Aufgaben, Notizen, Gruppen oder Dateien. Eine Planänderung kann er zurücknehmen, dann findet die Stunde wieder wie geplant statt.",
           "reach": "Er kann keine Dateien hochladen und weder dein Konto, deine Anmeldung noch die Einstellungen anderer Mitglieder anfassen.",
           "member": "Er handelt als du, in den Gruppen, in denen du Mitglied bist, mit den Rechten, die du dort hast. Er sieht nichts, was du in der App nicht auch sehen könntest.",
           "courses": "Aufgaben und Notizen von Kursen, die du nicht belegst, lässt er aus.",

@@ -2,7 +2,7 @@
   "docs": {
     "assistants": {
       "title": "Asistentes de IA",
-      "lede": "Conecta Olauda a un asistente de IA como Claude para hacerle preguntas sobre la semana de tu clase y, si lo permites, mantener tus tareas y apuntes al día.",
+      "lede": "Conecta Olauda a un asistente de IA como Claude para hacerle preguntas sobre la semana de tu clase y, si lo permites, mantener al día tus tareas, apuntes y cambios de horario.",
       "toc_label": "En esta página",
       "connect": {
         "title": "Conectar un asistente",
@@ -13,28 +13,40 @@
         "steps": {
           "add": "Agrega Olauda desde la lista de conectores del asistente. Si no aparece, crea un conector personalizado con la URL del servidor.",
           "sign_in": "Inicia sesión en Olauda cuando el asistente te lo indique.",
-          "consent": "Elige si el asistente puede hacer cambios y confirma la conexión. Sin “Permitir cambios”, solo puede leer.",
-          "ask": "Hazle preguntas o pídele algo sobre tu clase."
+          "consent": "Elige si el asistente puede hacer cambios y confirma la conexión. Sin “Permitir cambios”, solo puede leer."
         },
+        "settings_hint": "También encontrarás la URL en la app en Configuración de la cuenta → Seguridad → Asistentes de IA."
+      },
+      "ask": {
+        "title": "Qué puedes pedir",
         "examples": {
           "due": "¿Qué debo entregar antes del viernes?",
           "cancelled": "¿Qué clases se cancelaron mañana?",
           "notes": "¿Qué temas se vieron en Biología la semana pasada?",
-          "add_task": "Agrega la ficha de la página 42 como tarea de Matemáticas para el lunes."
-        },
-        "settings_hint": "También encontrarás la URL en la app en Configuración de la cuenta → Seguridad → Asistentes de IA."
+          "search": "¿En qué apunte vimos la fotosíntesis?",
+          "add_task": "Agrega la ficha de la página 42 como tarea de Matemáticas para el lunes.",
+          "check_off": "Marca mi ensayo de Inglés como completado.",
+          "change_lesson": "Mañana se cancela Matemáticas. Agrégalo al horario."
+        }
       },
       "tools": {
         "title": "Qué puede hacer un asistente",
         "body": "Estas herramientas permiten consultar Olauda desde el momento de la conexión. Para editar, activa “Permitir cambios”.",
         "read": "Lectura",
         "change": "Edición con “Permitir cambios”",
+        "topics": {
+          "all_groups": "En todos tus grupos",
+          "tasks": "Tareas",
+          "notes": "Apuntes",
+          "schedule": "Horario",
+          "groups": "Grupos"
+        },
         "items": {
           "list_groups": "Tus grupos y tu rol en cada uno.",
           "list_members": "Miembros de un grupo por seudónimo y rol, sin correos electrónicos.",
           "list_subjects": "Materias del grupo y sus cursos.",
           "list_my_courses": "Cursos que llevas en un grupo.",
-          "list_tasks": "Tareas actuales o archivadas y si las completaste, fijaste o archivaste.",
+          "list_tasks": "Tareas actuales o archivadas, con filtros opcionales por materia, fecha o solo pendientes, y si las completaste, fijaste o archivaste.",
           "get_task": "Una tarea completa con sus archivos.",
           "list_notes": "Apuntes desde la clase más reciente, con filtros opcionales por materia, curso o tema.",
           "get_note": "Un apunte completo con sus archivos.",
@@ -42,21 +54,24 @@
           "get_day": "Clases, cambios, cancelaciones, feriados, vacaciones y entregas de uno o más días.",
           "list_holidays": "Feriados y vacaciones escolares del año.",
           "list_announcements": "Anuncios del grupo y si los leíste.",
+          "get_agenda": "Lo que viene en todos tus grupos, para un día o hasta una semana: clases, feriados, vacaciones, tareas pendientes y atrasadas y anuncios sin leer.",
+          "search": "Busca tareas, apuntes y anuncios por las palabras que contienen, en un grupo o en todos.",
           "create_task": "Agrega una tarea para todo el grupo.",
-          "update_task": "Modifica el título, tipo, descripción o fecha de una tarea.",
+          "update_task": "Modifica el título, tipo, materia, descripción, fecha u hora de una tarea, o la duración de un examen.",
           "set_task_completed": "Marca una tarea como completada o pendiente para ti.",
           "set_task_pinned": "Fija o desfija una tarea de tu lista.",
           "set_task_archived": "Archiva una tarea de tu lista o la restaura.",
           "create_note": "Agrega un apunte para todo el grupo.",
-          "update_note": "Modifica el título, tema o texto de un apunte.",
+          "update_note": "Modifica el título, materia, tema, texto o clase de un apunte.",
           "mark_announcements_read": "Marca anuncios como leídos para ti.",
-          "set_my_courses": "Elige los cursos que llevas."
+          "set_my_courses": "Elige los cursos que llevas.",
+          "change_lesson": "Cancela una clase por una semana, la mueve dentro de esa semana o cambia su salón para todos los que la tienen, y puede deshacerlo. Solo si puedes gestionar los cambios de horario. En los grupos de Abitur, las clases no se pueden mover."
         }
       },
       "limits": {
         "title": "Límites del asistente",
         "items": {
-          "deletes": "No puede eliminar tareas, apuntes, grupos ni archivos.",
+          "deletes": "No puede eliminar tareas, apuntes, grupos ni archivos. Puede deshacer un cambio de horario para que la clase vuelva a lo previsto.",
           "reach": "No puede subir archivos ni modificar tu cuenta, el inicio de sesión ni la configuración de otros miembros.",
           "member": "Actúa en tu nombre en los grupos a los que perteneces, con tus mismos permisos. Solo ve lo que puedes ver en la app.",
           "courses": "Omite tareas y apuntes de cursos que no llevas.",

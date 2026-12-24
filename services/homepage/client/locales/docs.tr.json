@@ -2,7 +2,7 @@
   "docs": {
     "assistants": {
       "title": "Yapay zeka asistanları",
-      "lede": "Olauda’yı Claude gibi bir yapay zeka asistanına bağla. Asistan sınıfının haftasıyla ilgili soruları yanıtlayabilir ve izin verirsen görevlerle notları güncel tutabilir.",
+      "lede": "Olauda’yı Claude gibi bir yapay zeka asistanına bağla. Asistan sınıfının haftasıyla ilgili soruları yanıtlayabilir ve izin verirsen görevleri, notları ve program değişikliklerini güncel tutabilir.",
       "toc_label": "Bu sayfada",
       "connect": {
         "title": "Asistan bağla",
@@ -13,28 +13,40 @@
         "steps": {
           "add": "Asistanında Olauda’yı bağlayıcılar listesinden ekle. Listede yoksa sunucu adresiyle özel bir bağlayıcı ekle.",
           "sign_in": "Asistan istediğinde Olauda’da oturum aç.",
-          "consent": "Asistanın değişiklik yapıp yapamayacağını seç ve bağlantıyı kur. “Değişikliklere izin ver” kapalıysa asistan yalnızca okuyabilir.",
-          "ask": "Asistanına sınıfınla ilgili bir soru sor veya görev ver."
+          "consent": "Asistanın değişiklik yapıp yapamayacağını seç ve bağlantıyı kur. “Değişikliklere izin ver” kapalıysa asistan yalnızca okuyabilir."
         },
+        "settings_hint": "Sunucu adresi uygulamada Hesap ayarları → Güvenlik → Yapay zeka asistanları bölümünde de yer alır."
+      },
+      "ask": {
+        "title": "Neler isteyebilirsin",
         "examples": {
           "due": "Cumadan önce ne teslim etmeliyim?",
           "cancelled": "Yarın hangi dersler iptal?",
           "notes": "Geçen hafta biyolojide ne işlendi?",
-          "add_task": "42. sayfadaki çalışma kâğıdını pazartesiye matematik ödevi olarak ekle."
-        },
-        "settings_hint": "Sunucu adresi uygulamada Hesap ayarları → Güvenlik → Yapay zeka asistanları bölümünde de yer alır."
+          "search": "Fotosentezi hangi notta yazdık?",
+          "add_task": "42. sayfadaki çalışma kâğıdını pazartesiye matematik ödevi olarak ekle.",
+          "check_off": "İngilizce kompozisyonumu tamamlandı olarak işaretle.",
+          "change_lesson": "Yarın matematik iptal. Bunu ders programına ekle."
+        }
       },
       "tools": {
         "title": "Asistanın yapabildikleri",
         "body": "Asistan bağlantı kurulduğunda bu araçlarla verileri okuyabilir. Değişiklik yapabilmesi için “Değişikliklere izin ver” seçeneğini aç.",
         "read": "Okuma",
         "change": "“Değişikliklere izin ver” açıkken düzenleme",
+        "topics": {
+          "all_groups": "Tüm gruplarında",
+          "tasks": "Görevler",
+          "notes": "Notlar",
+          "schedule": "Ders programı",
+          "groups": "Gruplar"
+        },
         "items": {
           "list_groups": "Grupların ve her birindeki rolün.",
           "list_members": "Gruptaki üyelerin takma adları ve rolleri. E-posta adresleri görünmez.",
           "list_subjects": "Grubun dersleri ve ilgili kurslar.",
           "list_my_courses": "Grupta aldığın kurslar.",
-          "list_tasks": "Güncel veya arşivlenmiş görevler ve hangilerini tamamladığın, sabitlediğin veya arşivlediğin.",
+          "list_tasks": "Derse, tarihe veya yalnızca bekleyenlere göre filtrelenebilen güncel ya da arşivlenmiş görevler ve hangilerini tamamladığın, sabitlediğin veya arşivlediğin.",
           "get_task": "Dosyalarıyla birlikte bir görevin tamamı.",
           "list_notes": "En yeni ders saati başta olacak şekilde ders, kurs veya konuya göre filtrelenebilen notlar.",
           "get_note": "Dosyalarıyla birlikte bir notun tamamı.",
@@ -42,21 +54,24 @@
           "get_day": "Bir veya birkaç günün ders saatleri, değişiklikleri, iptalleri, tatilleri ve teslim edilecek görevleri.",
           "list_holidays": "Yılın resmî tatilleri ve okul tatilleri.",
           "list_announcements": "Grubun duyuruları ve bunları okuyup okumadığın.",
+          "get_agenda": "Tüm gruplarında bir gün veya en fazla bir hafta için seni bekleyenler: ders saatleri, tatiller, bekleyen ve geciken görevler ve okunmamış duyurular.",
+          "search": "Görevleri, notları ve duyuruları içerdikleri kelimelere göre bir grupta veya tüm gruplarında bulur.",
           "create_task": "Tüm grup için görev ekler.",
-          "update_task": "Görevin başlığını, türünü, açıklamasını veya tarihini değiştirir.",
+          "update_task": "Görevin başlığını, türünü, dersini, açıklamasını, tarihini veya saatini ya da sınavın süresini değiştirir.",
           "set_task_completed": "Görevi senin için tamamlandı olarak işaretler veya yeniden açar.",
           "set_task_pinned": "Listende görevi sabitler veya sabitlemeyi kaldırır.",
           "set_task_archived": "Listendeki görevi arşivler veya geri getirir.",
           "create_note": "Tüm grup için not ekler.",
-          "update_note": "Notun başlığını, konusunu veya metnini değiştirir.",
+          "update_note": "Notun başlığını, dersini, konusunu, metnini veya ders saatini değiştirir.",
           "mark_announcements_read": "Duyuruları senin için okundu olarak işaretler.",
-          "set_my_courses": "Aldığın kursları seçer."
+          "set_my_courses": "Aldığın kursları seçer.",
+          "change_lesson": "Bir ders saatini bir haftalığına iptal eder, aynı hafta içinde taşır veya dersliğini herkes için değiştirir ve bunu geri alabilir. Yalnızca program değişikliklerini yönetebiliyorsan. Abitur gruplarında ders saatleri taşınamaz."
         }
       },
       "limits": {
         "title": "Asistanın yapamadıkları",
         "items": {
-          "deletes": "Görev, not, grup veya dosya silemez.",
+          "deletes": "Görev, not, grup veya dosya silemez. Bir program değişikliğini geri alabilir, böylece ders saati yeniden planlandığı gibi olur.",
           "reach": "Dosya yükleyemez, hesabını, oturum açma yöntemini veya diğer üyelerin ayarlarını değiştiremez.",
           "member": "Üyesi olduğun gruplarda senin adına ve senin izinlerinle işlem yapar. Yalnızca uygulamada görebildiklerini görür.",
           "courses": "Almadığın kursların görev ve notlarını atlar.",
