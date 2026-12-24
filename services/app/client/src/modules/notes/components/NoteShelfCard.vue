@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n';
 import type { StudyExam } from '@/modules/notes/utils/examToStudyFor';
 import { openShelf, type NoteShelf } from '@/modules/notes/utils/shelves';
 import { noteShelfRoute } from '@/modules/notes/utils/routes';
-import { useNoteDay } from '@/modules/notes/composables/useNoteDay';
 import { useShelfLabels } from '@/modules/notes/composables/useShelfLabels';
 
 const props = defineProps<{
@@ -16,52 +15,55 @@ const props = defineProps<{
 
 const { t } = useI18n();
 const { shelfTitle, shelfLevel, shelfCourseName } = useShelfLabels();
-const { formatNoteDay } = useNoteDay();
 
 /** What the card opens, so it counts the notes the member finds there. */
 const view = computed(() => openShelf(props.shelf));
-const latest = computed(() => view.value.notes[0]);
+
+/** Such as "GK Mr. Miller". The member knows which course they take themselves. */
+const courseName = computed(() => {
+  if (props.shelf.isOwn) return '';
+  const { shelf, course } = view.value;
+  return [shelfLevel(shelf), course && shelfCourseName(course)]
+    .filter(Boolean)
+    .join(' ');
+});
+const noteCount = computed(() => t('notes.count', view.value.notes.length));
+
+/** The exam takes the count's line, on a card wide enough to move it up. */
+const besideTitle = computed(() =>
+  props.studyExam ? noteCount.value : courseName.value,
+);
 </script>
 
 <template>
   <RouterLink
     :to="noteShelfRoute(groupId, view)"
-    class="relative flex flex-col justify-between rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost transition-hover duration-(--duration-hover) ease-(--ease-hover) hover-overlay press:scale-98"
-    :class="studyExam ? 'col-span-full gap-2' : ''"
+    class="relative flex flex-col rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost transition-hover duration-(--duration-hover) ease-(--ease-hover) hover-overlay press:scale-98"
+    :class="{ 'col-span-full': studyExam }"
   >
-    <div class="min-w-0">
-      <div class="flex items-baseline gap-1.5 text-lg/6">
-        <span class="min-w-0 truncate font-semibold">
-          {{ shelfTitle(shelf) }}
-        </span>
-        <span v-if="shelf.level" class="shrink-0 text-on-ghost-muted">
-          {{ shelfLevel(shelf) }}
-        </span>
-      </div>
-      <div v-if="view.course" class="truncate text-base text-on-ghost-muted">
-        {{ shelfCourseName(view.course) }}
-      </div>
-      <div
-        v-if="studyExam"
-        class="mt-1 truncate text-sm text-on-ghost-muted"
-        :title="studyExam.title"
+    <span class="flex items-baseline gap-1.5">
+      <span class="truncate text-lg/6 font-semibold">
+        {{ shelfTitle(shelf) }}
+      </span>
+      <span
+        v-if="besideTitle"
+        class="max-w-1/2 shrink-0 truncate text-base text-on-ghost-muted"
       >
-        <span class="font-medium text-on-ghost">{{
-          t(`notes.study_for.${studyExam.type}`)
-        }}</span>
-        <span v-if="studyExam.title"> · {{ studyExam.title }}</span>
-      </div>
-    </div>
-
-    <div
-      class="flex items-baseline justify-between gap-2 text-sm text-on-ghost-muted"
+        {{ besideTitle }}
+      </span>
+    </span>
+    <span
+      v-if="studyExam"
+      class="flex gap-1.5 text-base text-on-ghost-muted"
+      :title="studyExam.title"
     >
-      <span class="shrink-0 tabular-nums">
-        {{ t('notes.count', view.notes.length) }}
+      <span class="shrink-0 font-medium text-on-ghost">
+        {{ t(`notes.study_for.${studyExam.type}`) }}
       </span>
-      <span v-if="latest" class="min-w-0 truncate">
-        {{ formatNoteDay(latest, 'short') }}
-      </span>
-    </div>
+      <span class="truncate">{{ studyExam.title }}</span>
+    </span>
+    <span v-else class="truncate text-base text-on-ghost-muted">
+      {{ noteCount }}
+    </span>
   </RouterLink>
 </template>

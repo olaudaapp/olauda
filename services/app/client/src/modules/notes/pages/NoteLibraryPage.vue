@@ -84,8 +84,8 @@ onActivated(() => {
           v-for="index in SKELETON_SHELVES"
           :key="index"
           width="full"
-          height="112px"
-          class="rounded-2xl!"
+          height="72px"
+          radius="xl"
         />
       </div>
 

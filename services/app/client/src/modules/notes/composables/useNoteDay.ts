@@ -21,10 +21,8 @@ export function useNoteDay() {
     );
   }
 
-  const formatNoteDay = (
-    note: Pick<NoteSummary, 'lessonDate' | 'createdAt'>,
-    length?: 'short' | 'long',
-  ) => formatDay(noteDay(note), length);
+  const formatNoteDay = (note: Pick<NoteSummary, 'lessonDate' | 'createdAt'>) =>
+    formatDay(noteDay(note));
 
   return { formatDay, formatNoteDay };
 }
