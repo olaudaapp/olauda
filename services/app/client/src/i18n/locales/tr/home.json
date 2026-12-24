@@ -5,6 +5,11 @@
     "next_lesson": "Sonraki ders saati"
   },
   "tasks": {
+    "title_due_today": "Bugün için",
+    "title_due_tomorrow": "Yarın için",
+    "title_due_both_days": "Bugün ve yarın için",
+    "title_after_holidays": "Tatilden sonra",
+    "finished": "Hepsi tamam.",
     "empty": {
       "title": "Yaklaşan görev yok",
       "description": "Yeni görevler ekle ya da dinlen."
@@ -13,6 +18,20 @@
       "title": "Henüz görev yok",
       "description": "Gruptaki herkesin takip edebilmesi için ilk görevini ekle."
     }
+  },
+  "new_tasks": {
+    "title": "Yeni görevler"
+  },
+  "new_notes": {
+    "title": "Yeni notlar"
+  },
+  "exam": {
+    "notes": {
+      "title": "Tekrar edilecek notlar"
+    }
+  },
+  "week": {
+    "title": "Haftanın devamı"
   },
   "suggestions": {
     "homework": {
@@ -34,6 +53,150 @@
   },
   "errors": {
     "answer_homework_question": "Yanıtın kaydedilemedi."
+  },
+  "greetings": {
+    "holidays": [
+      "Tatilde ders mi çalışıyorsun?",
+      "Tatilde olduğunu biliyorsun, değil mi?",
+      "Okul kapalı. Sen değilsin galiba",
+      "Öğretmenlerin de şu an çalışmıyor",
+      "{count} gün kaldı. Hiçbir şey yapmamak için bol bol vakit var",
+      "Bugün kimse yoklama almıyor",
+      "Çalışkan biri tespit edildi",
+      "Bu bekleyebilir. Muhtemelen"
+    ],
+    "holidays_start": [
+      "Bu kadar. Tatil",
+      "Tatile kadar dayandın",
+      "Okul {count} gün sonra başlıyor. Bu sayıyı unut",
+      "Çanta köşeye, tamamdır"
+    ],
+    "holidays_end": [
+      "Alarm neydi, hatırlıyor musun?",
+      "Okula bir uyku kaldı",
+      "Tatil yine kısa sürdü",
+      "Programsız son gün"
+    ],
+    "last_day": [
+      "Tatilden önceki son gün",
+      "Bir gün daha, sonra hiçbir şey",
+      "Bugün kimse yeni konuya başlamaz"
+    ],
+    "exam_eve": [
+      "Yarın {subject} var. Bunu yaparsın",
+      "Sakin bir tekrar, panikle üç tekrardan iyidir",
+      "En az sevdiğinden başla",
+      "Biraz {subject}, sonra dinlen",
+      "Tekrar et, ye, uyu. Bu sırayla"
+    ],
+    "exam_night": [
+      "Kalan en iyi tekrar uyku",
+      "{subject} uykunu alınca daha kolay",
+      "Son bir bakış, sonra ışıklar kapansın",
+      "Kitabı kapat. Zaten aklında"
+    ],
+    "exam_day": [
+      "{subject} sınavında başarılar",
+      "Sandığından fazlasını biliyorsun",
+      "Önce nefes al, sonra soruyu iki kez oku",
+      "Bugün {subject} var. Akşam senin"
+    ],
+    "exam_done": [
+      "{subject} geride kaldı",
+      "Olan oldu. Cevapları karşılaştırma",
+      "Sınav bitti. Güzel bir şey ye",
+      "Nasıl geçtiyse geçti, bitti"
+    ],
+    "morning": [
+      "Günaydın",
+      "Kalktın. İşin yarısı bu",
+      "Anahtar, telefon, ödev",
+      "Kahvaltı da hazırlıktan sayılır",
+      "Time to start your day bruh",
+      "Erken kalkan kuş solucanı kendi yesin"
+    ],
+    "monday": [
+      "Pazartesi. Herkesin başına gelir",
+      "Yeni hafta, aynı çanta",
+      "Yine pazartesi"
+    ],
+    "before_day_off": [
+      "Şimdilik son alarm",
+      "Bir tek bugün, sonra boşsun",
+      "Az kaldı"
+    ],
+    "lesson": [
+      "Dersi dinlemen gerekmiyor mu?",
+      "Telefon sıranın altında mı? Klasik",
+      "Çabuk, kimse bakmadan",
+      "Gözler öne",
+      "Tahta şu tarafta",
+      "Not alıyor gibi görünüyorsun. Güzel"
+    ],
+    "last_lesson": [
+      "Son ders. Dayan",
+      "{time} itibarıyla özgürsün",
+      "Bir zil daha"
+    ],
+    "break": [
+      "{time} saatine kadar teneffüs",
+      "Bir şeyler ye",
+      "Temiz hava bedava",
+      "Başını kaldır. İnsanlar var"
+    ],
+    "free_period": [
+      "{time} saatine kadar boşsun",
+      "Şimdi yap, öğleden sonra senin olsun",
+      "Boş ders. Kullan ya da uyu",
+      "Hediye zaman"
+    ],
+    "dalton": [
+      "Dalton zamanı. Karar senin",
+      "Bir şey seç ve bitir",
+      "Şimdi kimse sana ne yapacağını söylemiyor"
+    ],
+    "afternoon": [
+      "Bugünlük okul bitti",
+      "Önce yemek, sonra ödev",
+      "Şimdi yap, sonra unut",
+      "Nasıl geçti?",
+      "Günün zor kısmı bitti"
+    ],
+    "evening": [
+      "İyi akşamlar",
+      "Çantanı hazırla, sonra bitti",
+      "Şimdiki on dakika sabahı kurtarır",
+      "Bugünlük az kaldı"
+    ],
+    "night": [
+      "Hâlâ uyanık mısın?",
+      "Yatağın seni özledi",
+      "Bunlar sabah da burada",
+      "Sabah sandığından erken geliyor",
+      "Ekran kapalı, gözler kapalı"
+    ],
+    "weekend": [
+      "Hafta sonu geldi",
+      "Hiçbir şey yapmamak da bir plan",
+      "Önce koltuk, sonra bunlar",
+      "Hafta sonu. Görevler bir yere kaçmıyor"
+    ],
+    "week_ahead": [
+      "Hafta sonu yine kısaydı",
+      "Şimdi planla, daha rahat uyu",
+      "Yarın yeni bir hafta başlıyor"
+    ],
+    "day_off": [
+      "Durup dururken bir tatil günü",
+      "Tatil günü sana yakışıyor",
+      "Okul yok, acele yok"
+    ],
+    "welcome_back": [
+      "Tekrar hoş geldin",
+      "Görüşmeyeli uzun zaman oldu",
+      "İşte buradasın",
+      "Her şey bıraktığın yerde"
+    ]
   },
   "taglines": [
     "I miss the old Kanye",
@@ -166,10 +329,6 @@
     "Açıldıktan sonra buzdolabında saklayın",
     "Şu an o eski güzel günleri yaşıyorsun",
     "Yapacak bir şey yok"
-  ],
-  "taglines_weekday_morning": [
-    "Time to start your day bruh",
-    "Erken kalkan kuş solucanı kendi yesin"
   ],
   "taglines_longest_day": "Şimdi %30 daha fazla {day}",
   "taglines_early_start": "Sabah saat {hour} iyi bir fikir diye kim düşündü?"

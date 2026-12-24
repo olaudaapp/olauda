@@ -5,6 +5,11 @@
     "next_lesson": "Siguiente clase"
   },
   "tasks": {
+    "title_due_today": "Para hoy",
+    "title_due_tomorrow": "Para mañana",
+    "title_due_both_days": "Para hoy y mañana",
+    "title_after_holidays": "Después de las vacaciones",
+    "finished": "Todo listo.",
     "empty": {
       "title": "No hay tareas próximas",
       "description": "Agrega nuevas tareas o descansa."
@@ -13,6 +18,20 @@
       "title": "Aún no hay tareas",
       "description": "Agrega tu primera tarea para que todos en el grupo estén al tanto."
     }
+  },
+  "new_tasks": {
+    "title": "Tareas nuevas"
+  },
+  "new_notes": {
+    "title": "Apuntes nuevos"
+  },
+  "exam": {
+    "notes": {
+      "title": "Apuntes para repasar"
+    }
+  },
+  "week": {
+    "title": "Más adelante esta semana"
   },
   "suggestions": {
     "homework": {
@@ -34,6 +53,150 @@
   },
   "errors": {
     "answer_homework_question": "No se pudo guardar tu respuesta."
+  },
+  "greetings": {
+    "holidays": [
+      "¿Estudiando en vacaciones?",
+      "Sabes que son vacaciones, ¿no?",
+      "El colegio descansa. Tú, parece que no",
+      "Tus profesores tampoco están trabajando",
+      "Quedan {count} días. Tiempo de sobra para no hacer nada",
+      "Hoy nadie pasa lista",
+      "Aquí hay alguien muy aplicado",
+      "Esto puede esperar. Probablemente"
+    ],
+    "holidays_start": [
+      "Eso es todo. Vacaciones",
+      "Llegaste a las vacaciones",
+      "Las clases vuelven en {count} días. Olvida ese número",
+      "Mochila al rincón y listo"
+    ],
+    "holidays_end": [
+      "¿Recuerdas la alarma? Ponla",
+      "Una noche más y hay colegio",
+      "Las vacaciones volvieron a ser cortas",
+      "Último día sin horario"
+    ],
+    "last_day": [
+      "Último día antes de las vacaciones",
+      "Un día más y después nada",
+      "Hoy nadie empieza un tema nuevo"
+    ],
+    "exam_eve": [
+      "Mañana toca {subject}. Tú puedes",
+      "Un repaso tranquilo vale más que tres con pánico",
+      "Empieza por lo que menos te gusta",
+      "Un poco de {subject} y a descansar",
+      "Repasar, comer, dormir. En ese orden"
+    ],
+    "exam_night": [
+      "Dormir es el mejor repaso que queda",
+      "Con sueño, {subject} cuesta más",
+      "Un último vistazo y a dormir",
+      "Cierra el libro. Ya lo tienes"
+    ],
+    "exam_day": [
+      "Suerte en {subject}",
+      "Sabes más de lo que crees",
+      "Primero respira, después lee la pregunta dos veces",
+      "Hoy toca {subject}. La noche es tuya"
+    ],
+    "exam_done": [
+      "{subject} ya quedó atrás",
+      "Lo hecho, hecho está. No compares respuestas",
+      "Examen terminado. Come algo rico",
+      "Haya salido como haya salido, ya pasó"
+    ],
+    "morning": [
+      "Buenos días",
+      "Ya estás de pie. Es la mitad del trabajo",
+      "Llaves, celular, deberes",
+      "El desayuno cuenta como preparación",
+      "Time to start your day bruh",
+      "Que el que madruga se quede con el gusano"
+    ],
+    "monday": [
+      "Lunes. Le pasa a cualquiera",
+      "Semana nueva, misma mochila",
+      "Otra vez lunes"
+    ],
+    "before_day_off": [
+      "La última alarma por ahora",
+      "Solo hoy y después descansas",
+      "Ya casi"
+    ],
+    "lesson": [
+      "¿No deberías estar escuchando?",
+      "¿El celular bajo la mesa? Un clásico",
+      "Rápido, antes de que alguien mire",
+      "La vista al frente",
+      "La pizarra está por allá",
+      "Parece que tomas apuntes. Bien"
+    ],
+    "last_lesson": [
+      "Última clase. Aguanta",
+      "Sales a las {time}",
+      "Falta un solo timbre"
+    ],
+    "break": [
+      "Recreo hasta las {time}",
+      "Come algo",
+      "El aire fresco es gratis",
+      "Levanta la vista. Hay gente"
+    ],
+    "free_period": [
+      "Libre hasta las {time}",
+      "Hazlo ahora y la tarde es tuya",
+      "Hora libre. Úsala o duérmela",
+      "Tiempo de regalo"
+    ],
+    "dalton": [
+      "Hora de Dalton. Tú decides",
+      "Elige una cosa y termínala",
+      "Ahora nadie te dice qué hacer"
+    ],
+    "afternoon": [
+      "Se acabó el colegio por hoy",
+      "Primero comer, después los deberes",
+      "Hazlo ahora y olvídalo después",
+      "¿Qué tal estuvo?",
+      "Lo difícil del día ya pasó"
+    ],
+    "evening": [
+      "Buenas noches",
+      "Prepara la mochila y listo",
+      "Diez minutos ahora salvan la mañana",
+      "Ya casi terminas por hoy"
+    ],
+    "night": [
+      "¿Sigues sin dormir?",
+      "Tu cama te extraña",
+      "Esto sigue aquí por la mañana",
+      "La mañana llega antes de lo que crees",
+      "Pantalla apagada, ojos cerrados"
+    ],
+    "weekend": [
+      "Es fin de semana",
+      "No hacer nada también es un plan",
+      "Primero el sofá, después esto",
+      "Fin de semana. Las tareas no se van a ninguna parte"
+    ],
+    "week_ahead": [
+      "El fin de semana fue corto",
+      "Planea ahora y duerme mejor",
+      "Mañana empieza otra semana"
+    ],
+    "day_off": [
+      "Un día libre, así sin más",
+      "Un día libre te sienta bien",
+      "Sin colegio y sin prisa"
+    ],
+    "welcome_back": [
+      "Qué bueno verte de nuevo",
+      "Cuánto tiempo sin verte",
+      "Por fin apareces",
+      "Todo sigue donde lo dejaste"
+    ]
   },
   "taglines": [
     "I miss the old Kanye",
@@ -166,10 +329,6 @@
     "Refrigerar después de abrir",
     "Estás viviendo los buenos tiempos que algún día vas a extrañar",
     "Ya fue"
-  ],
-  "taglines_weekday_morning": [
-    "Time to start your day bruh",
-    "Que el que madruga se quede con el gusano"
   ],
   "taglines_longest_day": "Ahora con un 30 % más de {day}",
   "taglines_early_start": "¿A quién se le ocurrió que empezar a las {hour} de la mañana era buena idea?"

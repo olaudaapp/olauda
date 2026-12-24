@@ -99,6 +99,29 @@ describe('locales', () => {
     expect(mismatches).toEqual([]);
   });
 
+  it('have as many home greetings in every language', () => {
+    const counts = (map: Map<string, unknown>) =>
+      [...map]
+        .filter(([key]) => key.startsWith('home.greetings.'))
+        .map(([key, lines]) => [key, (lines as unknown[]).length]);
+    for (const [language, map] of otherLocales) {
+      expect(counts(map), language).toEqual(counts(enLeaves));
+    }
+  });
+
+  it('keep home greetings calm', () => {
+    const broken = allLocales.flatMap(([language, map]) =>
+      [...map]
+        .filter(([key]) => key.startsWith('home.greetings.'))
+        .flatMap(([key, lines]) =>
+          (lines as string[])
+            .filter((line) => /[!¡'…]|\.$|\.\.\./.test(line))
+            .map((line) => `${language}:${key}: ${line}`),
+        ),
+    );
+    expect(broken).toEqual([]);
+  });
+
   it('define every key the code uses', () => {
     const missing = [...references.keys].filter(
       (key) => !enLeaves.has(key) && !isNode(key),

@@ -26,6 +26,7 @@ import {
   GROUP,
   GROUP_PICTURE_URL,
   LOCALES,
+  MORNING_NOW,
   NOW,
   id,
   readLocale,
@@ -64,7 +65,8 @@ const BROWSER_LOCALE = {
 
 /** Each screen, and when it is shown. */
 const SCREENS = [
-  { name: 'home', path: `/groups/${GROUP}/home` },
+  // Before school, when home shows the whole day.
+  { name: 'home', path: `/groups/${GROUP}/home`, time: MORNING_NOW },
   { name: 'tasks', path: `/groups/${GROUP}/tasks` },
   // In a break, so the marker of the present time sits between two lessons.
   { name: 'schedule', path: `/groups/${GROUP}/schedule`, time: BREAK_NOW },
@@ -81,9 +83,9 @@ const SCREENS = [
 const DEVICE_SAFE_AREA_CSS =
   '[class*="z-(--z-tab-bar)"] { padding-bottom: var(--tab-bar-margin) !important; }';
 
-// The home tagline is picked with Math.random; this one counts down to the
-// holidays, at the same place in every language.
-const HOLIDAY_COUNTDOWN_TAGLINE = 1;
+// The home greeting is picked with Math.random; the lowest number picks the
+// first one written for the morning, in every language.
+const FIRST_GREETING_PICK = 0;
 
 // Lets every request settle and every entrance animation finish.
 const SETTLE_MS = 1200;
@@ -113,14 +115,6 @@ async function answerApi(route, locale, demo) {
     return route.fulfill({ status: 404, json: { error: 'not in the demo' } });
   if (answer.body === null) return route.fulfill({ status: 204 });
   return route.fulfill({ status: 200, json: answer.body });
-}
-
-/** The holiday countdown as the home page shows it, up to its number of days. */
-function countdownTaglineStart(locale) {
-  const plural = readLocale(locale, 'home').taglines[
-    HOLIDAY_COUNTDOWN_TAGLINE
-  ].split('|')[1];
-  return plural.slice(0, plural.indexOf('{count}')).trim();
 }
 
 /**
@@ -173,7 +167,6 @@ async function captureApp(browser, baseUrl, locale, device, framePage) {
     reducedMotion: 'reduce',
   });
   const page = await context.newPage();
-  const taglineCount = readLocale(locale, 'home').taglines.length;
   await page.addInitScript(
     ({ pick, css }) => {
       Math.random = () => pick;
@@ -184,7 +177,7 @@ async function captureApp(browser, baseUrl, locale, device, framePage) {
       });
     },
     {
-      pick: (HOLIDAY_COUNTDOWN_TAGLINE + 0.5) / taglineCount,
+      pick: FIRST_GREETING_PICK,
       css: device.isIos ? '' : DEVICE_SAFE_AREA_CSS,
     },
   );
@@ -216,7 +209,9 @@ async function captureApp(browser, baseUrl, locale, device, framePage) {
     await page.waitForTimeout(SETTLE_MS);
     if (screen.name === 'home') {
       await page
-        .getByText(countdownTaglineStart(locale))
+        .getByRole('heading', {
+          name: readLocale(locale, 'home').greetings.morning[0],
+        })
         .waitFor({ timeout: 2000 });
     }
     if (screen.opensSolution) {

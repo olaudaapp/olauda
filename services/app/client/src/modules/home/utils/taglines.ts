@@ -15,9 +15,6 @@ type TaglineLesson = Pick<
 
 const isEarlyMorning = (now: Date) => now.getHours() >= 5 && now.getHours() < 8;
 
-export const isSchoolMorning = (now: Date, schoolDays: readonly number[]) =>
-  schoolDays.includes(weekdayOf(now)) && isEarlyMorning(now);
-
 export function taglineSchedule(
   lessons: readonly TaglineLesson[],
   config: ScheduleConfig,

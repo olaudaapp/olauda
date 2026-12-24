@@ -2,12 +2,13 @@
  * A made-up class the store screenshots show, answered in place of the API:
  * a week of lessons with three schedule changes, seven tasks (one with a saved
  * solution), notes from class, and the Christmas break ahead. Everything is set on Thursday,
- * 10 December 2026, at 10:12 in Berlin (`NOW`), or in the break before the
- * third lesson (`BREAK_NOW`).
+ * 10 December 2026, at 10:12 in Berlin (`NOW`), in the break before the third
+ * lesson (`BREAK_NOW`), or before school (`MORNING_NOW`).
  */
 import { readFileSync } from 'node:fs';
 
 export const NOW = '2026-12-10T10:12:00+01:00';
+export const MORNING_NOW = '2026-12-10T07:12:00+01:00';
 export const BREAK_NOW = '2026-12-10T09:41:00+01:00';
 
 /** Where the group's picture is asked for; the screenshots answer with `groupPicture.jpg`. */

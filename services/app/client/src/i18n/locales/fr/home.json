@@ -5,6 +5,11 @@
     "next_lesson": "Prochaine heure de cours"
   },
   "tasks": {
+    "title_due_today": "Pour aujourd’hui",
+    "title_due_tomorrow": "Pour demain",
+    "title_due_both_days": "Pour aujourd’hui et demain",
+    "title_after_holidays": "Après les vacances",
+    "finished": "Tout est fait.",
     "empty": {
       "title": "Aucune tâche à venir",
       "description": "Ajoute de nouvelles tâches ou repose-toi."
@@ -13,6 +18,20 @@
       "title": "Aucune tâche pour le moment",
       "description": "Ajoute ta première tâche pour que tout le groupe reste à jour."
     }
+  },
+  "new_tasks": {
+    "title": "Nouvelles tâches"
+  },
+  "new_notes": {
+    "title": "Nouvelles notes"
+  },
+  "exam": {
+    "notes": {
+      "title": "Notes à réviser"
+    }
+  },
+  "week": {
+    "title": "Plus tard cette semaine"
   },
   "suggestions": {
     "homework": {
@@ -34,6 +53,150 @@
   },
   "errors": {
     "answer_homework_question": "Impossible d’enregistrer ta réponse."
+  },
+  "greetings": {
+    "holidays": [
+      "Réviser pendant les vacances ?",
+      "Tu sais que c’est les vacances, non ?",
+      "L’école est fermée. Toi, visiblement pas",
+      "Tes profs ne travaillent pas non plus",
+      "Encore {count} jours. Largement le temps de ne rien faire",
+      "Personne ne fait l’appel aujourd’hui",
+      "Élève modèle repéré",
+      "Ça peut attendre. Probablement"
+    ],
+    "holidays_start": [
+      "C’est fini. Vacances",
+      "Tu as tenu jusqu’aux vacances",
+      "L’école reprend dans {count} jours. Oublie ce chiffre",
+      "Le sac dans un coin, et voilà"
+    ],
+    "holidays_end": [
+      "Tu te souviens du réveil ? Mets-le",
+      "Encore une nuit avant l’école",
+      "Les vacances ont encore été trop courtes",
+      "Dernier jour sans emploi du temps"
+    ],
+    "last_day": [
+      "Dernier jour avant les vacances",
+      "Encore un jour, puis plus rien",
+      "Personne ne commence un nouveau chapitre aujourd’hui"
+    ],
+    "exam_eve": [
+      "Demain, c’est {subject}. Tu vas y arriver",
+      "Une révision au calme vaut mieux que trois en panique",
+      "Commence par ce que tu aimes le moins",
+      "Encore un peu de travail, puis repos",
+      "Réviser, manger, dormir. Dans cet ordre"
+    ],
+    "exam_night": [
+      "Dormir, c’est la meilleure révision qui reste",
+      "{subject}, c’est plus facile après une bonne nuit",
+      "Un dernier coup d’œil, puis au lit",
+      "Ferme le livre. C’est déjà dans ta tête"
+    ],
+    "exam_day": [
+      "Bonne chance en {subject}",
+      "Tu en sais plus que tu ne le crois",
+      "Respire d’abord, puis lis la question deux fois",
+      "Aujourd’hui, c’est {subject}. La soirée est à toi"
+    ],
+    "exam_done": [
+      "{subject}, c’est derrière toi",
+      "Ce qui est fait est fait. Ne compare pas les réponses",
+      "Examen terminé. Mange quelque chose de bon",
+      "Peu importe comment, c’est fini"
+    ],
+    "morning": [
+      "Bonjour",
+      "Tu es debout. C’est déjà la moitié",
+      "Clés, téléphone, devoirs",
+      "Le petit-déjeuner compte comme une préparation",
+      "Time to start your day bruh",
+      "Les lève-tôt peuvent garder leur ver de terre"
+    ],
+    "monday": [
+      "Lundi. Ça arrive à tout le monde",
+      "Nouvelle semaine, même sac",
+      "Encore lundi"
+    ],
+    "before_day_off": [
+      "Dernier réveil pour l’instant",
+      "Plus qu’aujourd’hui, puis repos",
+      "Presque fini"
+    ],
+    "lesson": [
+      "Tu ne devrais pas écouter ?",
+      "Le téléphone sous la table ? Un classique",
+      "Vite, avant que quelqu’un regarde",
+      "Les yeux devant",
+      "Le tableau est par là",
+      "On dirait que tu prends des notes. Bien joué"
+    ],
+    "last_lesson": [
+      "Dernière heure. Tiens bon",
+      "Libre à {time}",
+      "Plus qu’une sonnerie"
+    ],
+    "break": [
+      "Pause jusqu’à {time}",
+      "Mange quelque chose",
+      "L’air frais est gratuit",
+      "Lève les yeux. Il y a des gens"
+    ],
+    "free_period": [
+      "Libre jusqu’à {time}",
+      "Fais-le maintenant et l’après-midi est à toi",
+      "Une heure libre. À remplir ou à dormir",
+      "Du temps offert"
+    ],
+    "dalton": [
+      "C’est l’heure de Dalton. À toi de choisir",
+      "Choisis une chose et termine-la",
+      "Personne ne te dit quoi faire maintenant"
+    ],
+    "afternoon": [
+      "L’école, c’est fini pour aujourd’hui",
+      "D’abord manger, ensuite les devoirs",
+      "Fais-le maintenant, oublie-le après",
+      "C’était comment ?",
+      "Le plus dur de la journée est passé"
+    ],
+    "evening": [
+      "Bonsoir",
+      "Prépare ton sac, et c’est tout",
+      "Dix minutes maintenant sauvent la matinée",
+      "Presque fini pour aujourd’hui"
+    ],
+    "night": [
+      "Toujours debout ?",
+      "Ton lit te réclame",
+      "Ce sera encore là demain matin",
+      "Le matin arrive plus vite que tu ne le crois",
+      "Écran éteint, yeux fermés"
+    ],
+    "weekend": [
+      "C’est le week-end",
+      "Ne rien faire, c’est aussi un plan",
+      "D’abord le canapé, ensuite ça",
+      "C’est le week-end. Les tâches ne vont pas s’envoler"
+    ],
+    "week_ahead": [
+      "Le week-end a encore été court",
+      "Prévois maintenant, dors mieux",
+      "Demain, une nouvelle semaine commence"
+    ],
+    "day_off": [
+      "Un jour de congé, comme ça",
+      "Un jour de congé te va bien",
+      "Pas d’école, pas de stress"
+    ],
+    "welcome_back": [
+      "Bon retour",
+      "Ça faisait longtemps",
+      "Te voilà",
+      "Tout est encore là où tu l’as laissé"
+    ]
   },
   "taglines": [
     "I miss the old Kanye",
@@ -166,10 +329,6 @@
     "À conserver au frais après ouverture",
     "Tu es en plein dans le bon vieux temps",
     "C’est comme ça"
-  ],
-  "taglines_weekday_morning": [
-    "Time to start your day bruh",
-    "Les lève-tôt peuvent garder leur ver de terre"
   ],
   "taglines_longest_day": "Maintenant avec 30 % de {day} en plus",
   "taglines_early_start": "Qui a trouvé que commencer à {hour} h du matin était une bonne idée ?"

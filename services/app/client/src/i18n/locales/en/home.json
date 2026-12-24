@@ -5,6 +5,11 @@
     "next_lesson": "Next Lesson"
   },
   "tasks": {
+    "title_due_today": "Due Today",
+    "title_due_tomorrow": "Due Tomorrow",
+    "title_due_both_days": "Due Today and Tomorrow",
+    "title_after_holidays": "After the Holidays",
+    "finished": "All done.",
     "empty": {
       "title": "No Upcoming Tasks",
       "description": "Add new tasks or get some rest."
@@ -13,6 +18,20 @@
       "title": "No Tasks Yet",
       "description": "Add your first task so everyone in the group can keep track."
     }
+  },
+  "new_tasks": {
+    "title": "New Tasks"
+  },
+  "new_notes": {
+    "title": "New Notes"
+  },
+  "exam": {
+    "notes": {
+      "title": "Notes to Review"
+    }
+  },
+  "week": {
+    "title": "Later This Week"
   },
   "suggestions": {
     "homework": {
@@ -34,6 +53,146 @@
   },
   "errors": {
     "answer_homework_question": "Couldn’t save your answer."
+  },
+  "greetings": {
+    "holidays": [
+      "Studying during the holidays?",
+      "You know it’s the holidays, right?",
+      "School’s out. You’re not",
+      "Your teachers aren’t working either",
+      "{count} days left. Plenty of time for nothing",
+      "Nobody is taking attendance today",
+      "Overachiever spotted",
+      "This can wait. Probably"
+    ],
+    "holidays_start": [
+      "That’s it. Holidays",
+      "You made it to the holidays",
+      "School starts again in {count} days. Forget that number",
+      "Backpack in the corner, done"
+    ],
+    "holidays_end": [
+      "Remember alarms? Set one",
+      "One more sleep until school",
+      "The holidays were short again",
+      "Last day without a schedule"
+    ],
+    "last_day": [
+      "Last day before the holidays",
+      "One more day, then nothing",
+      "Nobody starts a new topic today"
+    ],
+    "exam_eve": [
+      "{subject} is tomorrow. You’ve got this",
+      "One calm review beats three panicked ones",
+      "Start with what you like least",
+      "A little {subject}, then call it a day",
+      "Review, eat, sleep. In that order"
+    ],
+    "exam_night": [
+      "Sleep is the best review left",
+      "{subject} is easier when you’re awake",
+      "One last look, then lights out",
+      "Close the book. It’s in there"
+    ],
+    "exam_day": [
+      "Good luck with {subject}",
+      "You know more than you think",
+      "Breathe first, then read the question twice",
+      "Today is {subject}. Tonight is yours"
+    ],
+    "exam_done": [
+      "{subject} is behind you",
+      "Done is done. Don’t compare answers",
+      "Exam over. Eat something good",
+      "However it went, it’s over"
+    ],
+    "morning": [
+      "Good morning",
+      "You’re up. That’s half of it",
+      "Keys, phone, homework",
+      "Breakfast counts as preparation",
+      "Time to start your day bruh",
+      "The early bird can have the worm"
+    ],
+    "monday": [
+      "Monday. It happens to everyone",
+      "New week, same backpack",
+      "Monday again"
+    ],
+    "before_day_off": [
+      "Last alarm for now",
+      "Just today, then you’re off",
+      "Almost there"
+    ],
+    "lesson": [
+      "Shouldn’t you be listening?",
+      "Phone under the table? Classic",
+      "Quick, before anyone looks",
+      "Eyes to the front",
+      "The board is over there",
+      "Looks like you’re taking notes. Good"
+    ],
+    "last_lesson": ["Last lesson. Hold on", "Free at {time}", "One more bell"],
+    "break": [
+      "Break until {time}",
+      "Eat something",
+      "Fresh air is free",
+      "Look up. People"
+    ],
+    "free_period": [
+      "Free until {time}",
+      "Do it now and the afternoon is yours",
+      "A free period. Use it or nap it",
+      "Bonus time"
+    ],
+    "dalton": [
+      "Dalton time. You decide",
+      "Pick one thing and finish it",
+      "Nobody tells you what to do right now"
+    ],
+    "afternoon": [
+      "School’s done for today",
+      "Food first, then homework",
+      "Do it now, forget it later",
+      "How was it?",
+      "The hard part of the day is over"
+    ],
+    "evening": [
+      "Good evening",
+      "Pack your bag, then you’re done",
+      "Ten minutes now save the morning",
+      "Almost done for today"
+    ],
+    "night": [
+      "Still up?",
+      "Your bed misses you",
+      "This is still here in the morning",
+      "Morning comes earlier than you think",
+      "Screen off, eyes closed"
+    ],
+    "weekend": [
+      "It’s the weekend",
+      "Doing nothing is also a plan",
+      "Sofa first, then this",
+      "Weekend. The tasks aren’t going anywhere"
+    ],
+    "week_ahead": [
+      "That was a short weekend",
+      "Plan it now, sleep better",
+      "A new week starts tomorrow"
+    ],
+    "day_off": [
+      "A day off, just like that",
+      "A day off suits you",
+      "No school, no rush"
+    ],
+    "welcome_back": [
+      "Welcome back",
+      "Long time no see",
+      "There you are",
+      "Everything’s still where you left it"
+    ]
   },
   "taglines": [
     "I miss the old Kanye",
@@ -166,10 +325,6 @@
     "Refrigerate after opening",
     "You’re currently experiencing the good old days",
     "Whatchu gon do?"
-  ],
-  "taglines_weekday_morning": [
-    "Time to start your day bruh",
-    "The early bird can have the worm"
   ],
   "taglines_longest_day": "Now with 30% more {day}",
   "taglines_early_start": "Who decided that {hour} in the morning was a good idea?"

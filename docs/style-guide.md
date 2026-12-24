@@ -8,7 +8,7 @@ Olauda talks to students about their school day. Its text should feel like a cal
 
 1. **Say only what helps.** Every word has to earn its place. If the screen already shows it, don't say it. One sentence beats two; a title beats a sentence.
 2. **Use the user's words, not the system's.** Students know tasks, lessons and groups, not requests, tokens or items. Describe what happens to them, never how the software works.
-3. **Stay calm.** No jokes, no exclamation marks, no "please", no "Are you sure". A neutral, friendly tone ages well and translates well. The home taglines are the one place for personality.
+3. **Stay calm.** No jokes, no exclamation marks, no "please", no "Are you sure". A neutral, friendly tone ages well and translates well. Home’s greetings and taglines are the one place for personality (see [Home greetings](#home-greetings)).
 4. **The interface speaks, not a company.** Olauda never says "we". Write from the user's view or in the passive; name Olauda only when it has to act.
 5. **One thing, one name.** A concept has one term in each language and one key in the code. A reader who learns a word once never has to learn it again.
 6. **Design text, don't patch it.** Before adding a string, look for the key that already means it. Put new text where its concept lives, shaped like its neighbors. If a rule here doesn't fit, change the guide first, then the text, so the next writer finds the answer.
@@ -70,6 +70,18 @@ Messages are the toasts and inline errors that react to something the user did. 
 - **Errors:** for every failed user action and every load that leaves a view empty; none after a cancel (closed dialog, declined confirm, went back on Google). A specific reason only when the user can act on it (wrong code, name taken, locked, too large); the API names it with a `code`. "Couldn’t save the note." / "Die Notiz konnte nicht gespeichert werden." / "No se pudo guardar el apunte." / "Not kaydedilemedi." / "Impossible d’enregistrer la note." Field errors say what to do: "Enter a title." / "Gib einen Titel ein." / "Ingresa un título." / "Bir başlık gir." / "Entre un titre."
 - **Success:** silent; the changed screen confirms it (deleting, saving, toggling, adding, a copy button turning into a check mark). Toast only when the result is out of sight: off screen (copied to the clipboard, reported, email sent, task added from a form opened outside its list) or the action took the user away (password changed, group or account deleted). A past-tense fact: "Link copied." / "Link kopiert." / "Enlace copiado." / "Bağlantı kopyalandı." / "Lien copié." Never "successfully" / "erfolgreich" / "con éxito" / "başarıyla" / "avec succès".
 - **Notices** (info): only something unexpected to know or act on: why the user was redirected, an action to repeat, recovery codes running low.
+
+### Home greetings
+
+The headline on a group’s home page (`home.greetings`) is picked at random from the group that fits the moment, such as a lesson, the evening before an exam or the holidays. It may be witty; everything below it stays calm.
+
+- True in every situation its group covers. No weekday, no “tomorrow” and no “today” unless the group guarantees it.
+- Short enough for two lines on a phone, in sentence case, without a final period or an exclamation mark.
+- On the student’s side: never about grades, laziness or failing, and around an exam it calms down instead of pushing.
+- As many lines in every language, each written for that language instead of translated word for word.
+- Only the values its group has: `{count}` days until school in the holidays, `{time}` when the lesson or break ends, `{subject}` of the exam.
+
+The taglines (`home.taglines`) are quotes and in-jokes that mix in at ordinary moments only.
 
 ### Emails
 
