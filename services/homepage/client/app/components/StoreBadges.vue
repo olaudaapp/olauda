@@ -30,9 +30,9 @@ const badges = computed(() => {
 <template>
   <div class="flex flex-wrap items-center gap-3">
     <a
-      v-for="{ store, url } in badges"
+      v-for="{ store, badgeUrl } in badges"
       :key="store"
-      :href="url"
+      :href="badgeUrl"
       class="inline-flex shrink-0 rounded-lg"
     >
       <img
