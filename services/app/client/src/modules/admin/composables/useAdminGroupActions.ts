@@ -5,12 +5,11 @@ import api, { unwrap } from '@/api/client';
 import { apiErrorMessage } from '@/api/errors';
 import { useToast } from '@/common/composables/useToast';
 import { useConfirmModal } from '@/shell/stores/useConfirmModal';
-import { useInvite } from '@/modules/groups/composables/useInvite';
 import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import type { AdminGroup } from '@/modules/admin/types';
 import { adminKeys } from '@/modules/admin/utils/adminQueries';
 
-export type GroupAction = 'invite' | 'ban' | 'unban' | 'delete';
+export type GroupAction = 'ban' | 'unban' | 'delete';
 
 /** The moderation of one group; banning asks first, deleting asks for its name. */
 export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
@@ -18,28 +17,13 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
   const confirmModal = useConfirmModal();
   const inviteModal = useInviteModal();
   const queryClient = useQueryClient();
-  const { createInvite } = useInvite();
   const { t } = useI18n();
 
-  const inviting = ref(false);
   const deleteModalOpen = ref(false);
 
   /** A link for a superadmin to join with, e.g. to help from inside the group. */
-  async function invite() {
-    const target = group.value;
-    if (!target) return;
-
-    inviting.value = true;
-    try {
-      const res = await createInvite(target.id);
-      if (res.ok) {
-        inviteModal.open({ groupId: target.id, token: res.token });
-      } else {
-        toast.error(res.error);
-      }
-    } finally {
-      inviting.value = false;
-    }
+  function invite() {
+    if (group.value) inviteModal.open({ groupId: group.value.id });
   }
 
   const ban = useMutation({
@@ -91,7 +75,6 @@ export function useAdminGroupActions(group: Readonly<Ref<AdminGroup | null>>) {
   });
 
   const pendingAction = computed<GroupAction | null>(() => {
-    if (inviting.value) return 'invite';
     if (ban.isPending.value) return ban.variables.value?.action ?? null;
     if (deletion.isPending.value) return 'delete';
     return null;

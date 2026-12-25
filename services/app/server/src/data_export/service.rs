@@ -156,7 +156,8 @@ impl DataExportService {
                       i.created_by IS NOT DISTINCT FROM $1 AS "created_by_you!",
                       i.used_by IS NOT DISTINCT FROM $1 AS "used_by_you!",
                       i.revoked_by IS NOT DISTINCT FROM $1 AS "revoked_by_you!",
-                      i.created_at, i.expires_at, i.used_at, i.revoked_at
+                      i.max_uses, i.use_count, i.created_at, i.expires_at, i.used_at,
+                      i.revoked_at
                FROM group_invites i
                JOIN groups g ON g.id = i.tenant_id
                WHERE $1 IN (i.created_by, i.used_by, i.revoked_by)

@@ -813,6 +813,31 @@ pub async fn get_invites(
     ))
 }
 
+/// The group's invite for several people, such as a link for the class chat.
+/// While it opens, everyone asking gets the same one; otherwise a new one is
+/// created. It lets many people in, so it takes the right to remove members
+/// on top of the one to invite them.
+#[utoipa::path(
+    put,
+    path = "/admin/invites/shared",
+    tag = "groups",
+    responses((status = 200, body = GroupInviteDto)),
+)]
+pub async fn ensure_shared_invite(
+    State(s): State<AppState>,
+    tc: TenantContext,
+    client: ClientInfo,
+) -> AppResult<Json<GroupInviteDto>> {
+    require_permission!(tc, Permission::InviteMembers);
+    require_permission!(tc, Permission::ModerateMembers);
+
+    Ok(Json(
+        GroupAdminService::from_state(&s)
+            .ensure_shared_invite(tc.tenant_id, tc.user.user_id, &client)
+            .await?,
+    ))
+}
+
 #[utoipa::path(
     delete,
     path = "/admin/invites/{id}",

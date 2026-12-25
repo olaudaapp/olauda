@@ -173,30 +173,31 @@
     }
   },
   "invites": {
-    "title": "Invite Links",
-    "empty": "No invite links",
-    "system": "System",
-    "status": {
-      "active": "Active",
-      "used": "Used",
-      "revoked": "Revoked",
-      "expired": "Expired"
-    },
     "share": {
       "title": "Invite Members",
-      "description": "Share this link so someone can join. Each link works once and expires after 7 days.",
+      "description": "This link works for one person and expires after 7 days.",
       "qr_code": "QR code of the invite link"
     },
-    "all": "All links",
-    "status_filter": "Status",
-    "created_by": "Created by",
-    "expires": "Expires {date}",
-    "confirm_revoke": {
-      "title": "Revoke Invite Link?",
-      "description": "No one can join with this link anymore."
+    "group_link": {
+      "title": "Group Link",
+      "description": "Anyone who has this link can join, so share it only with your group.",
+      "expires": "Expires {time} or after {max} people"
     },
-    "used_by": "Used by",
-    "revoked_by": "Revoked by"
+    "confirm_group_link": {
+      "title": "Get Group Link?",
+      "description": "Everyone can join with the same link, for example from your group chat. Anyone who has it gets in, so don’t share it with people outside your group. It expires after 7 days."
+    },
+    "joined": "{count} person has joined | {count} people have joined",
+    "active": {
+      "title": "Other Active Links",
+      "description": "Each of these links lets one more person join.",
+      "count": "{count} link | {count} links",
+      "empty": "No other links are active."
+    },
+    "confirm_delete": {
+      "title": "Delete Link? | Delete {count} Links?",
+      "description": "No one can join with this link anymore. | No one can join with these links anymore."
+    }
   },
   "permissions": {
     "title": "Permissions",
@@ -251,7 +252,7 @@
       },
       "moderate_members": {
         "label": "Manage Members",
-        "description": "Remove, ban, and unban members, and view and revoke invite links"
+        "description": "Remove, ban, and unban members, create group links, and view and delete invite links"
       },
       "mute_members": {
         "label": "Mute Members",
@@ -269,7 +270,7 @@
   },
   "confirm_leave": {
     "title": "Leave “{group}”?",
-    "description": "You can only rejoin with a new invite link."
+    "description": "You can only rejoin with an invite link."
   },
   "delete": {
     "title": "Delete Group",
@@ -311,11 +312,12 @@
     "transfer": "Transfer",
     "lower_role": "Lower Role",
     "change_role": "Change Role",
-    "new_invite_link": "New Invite Link",
-    "invite_another_member": "Invite Another Member",
+    "new_link": "New Link",
+    "show_personal_link": "Link for One Person",
     "share_link": "Share Link",
-    "show_qr_code": "Show QR Code",
-    "revoke": "Revoke"
+    "get_group_link": "Get Group Link",
+    "create_link": "Create Link",
+    "delete_link": "Delete Link"
   },
   "errors": {
     "read_files": "Couldn’t read the files. You can fill in the details yourself.",
@@ -323,7 +325,6 @@
     "load_members": "Couldn’t load the members.",
     "load_banned": "Couldn’t load the banned members.",
     "load_invite": "Couldn’t load the invite link.",
-    "load_invites": "Couldn’t load the invite links.",
     "load_permissions": "Couldn’t load the permissions.",
     "create": "Couldn’t create the group.",
     "join": "Couldn’t join the group.",
@@ -349,14 +350,14 @@
     "unban": "Couldn’t lift the ban.",
     "transfer": "Couldn’t transfer ownership.",
     "new_invite_link": "Couldn’t create an invite link.",
-    "revoke": "Couldn’t revoke the invite link.",
+    "delete_invite_link": "Couldn’t delete the invite link.",
     "banned": "You’ve been banned from this group.",
     "muted": "You’re muted in this group.",
     "owner_cannot_leave": "As the owner, you can’t leave the group. Transfer ownership or delete the group."
   },
   "success": {
     "delete": "Group deleted.",
-    "invite_another_member": "New invite link created. The previous one still works."
+    "new_link": "The previous link still works."
   },
   "notices": {
     "already_member": "You’re already a member of this group.",

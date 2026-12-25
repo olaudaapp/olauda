@@ -11,7 +11,6 @@ import { useInviteModal } from '@/modules/groups/stores/useInviteModal';
 import { useToast } from '@/common/composables/useToast';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { type UserGroup } from './useGroups';
-import { useInvite } from './useInvite';
 import { groupKeys } from '@/modules/groups/utils/groupQueries';
 
 /** The per-group actions offered by the header's group menu and the groups list. */
@@ -22,7 +21,6 @@ export function useGroupMenuActions() {
   const inviteModal = useInviteModal();
   const toast = useToast();
   const { user } = storeToRefs(useUserStore());
-  const { createInvite } = useInvite();
   const { checkAuthStatus } = useSession();
   const queryClient = useQueryClient();
 
@@ -32,18 +30,8 @@ export function useGroupMenuActions() {
     return group.effectivePermissions.includes('invite_members');
   }
 
-  async function inviteMember(groupId: string) {
-    pending.value = true;
-    try {
-      const res = await createInvite(groupId);
-      if (res.ok) {
-        inviteModal.open({ groupId: groupId, token: res.token });
-      } else {
-        toast.error(res.error);
-      }
-    } finally {
-      pending.value = false;
-    }
+  function inviteMembers(groupId: string) {
+    inviteModal.open({ groupId });
   }
 
   function openGroupSettings(groupId: string) {
@@ -88,7 +76,7 @@ export function useGroupMenuActions() {
   return {
     pending,
     canInviteMembers,
-    inviteMember,
+    inviteMembers,
     openGroupSettings,
     leaveGroup,
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { timeAgo } from './timeAgo';
+import { timeAgo, timeUntil } from './timeAgo';
 
 const now = new Date('2026-06-15T12:00:00Z');
 const ago = (ms: number) =>
@@ -27,5 +27,21 @@ describe('timeAgo', () => {
   it('counts months and years', () => {
     expect(ago(65 * DAY)).toBe('2 months ago');
     expect(ago(800 * DAY)).toBe('2 years ago');
+  });
+});
+
+describe('timeUntil', () => {
+  const until = (ms: number) =>
+    timeUntil(new Date(now.getTime() + ms), now, 'en');
+
+  it('starts a week out at 7 days', () => {
+    expect(until(7 * DAY - 2000)).toBe('in 7 days');
+    expect(until(6 * DAY + 5 * HOUR)).toBe('in 6 days');
+  });
+
+  it('counts hours and minutes on the last day', () => {
+    expect(until(23 * HOUR + 59 * MINUTE)).toBe('in 23 hours');
+    expect(until(12 * MINUTE)).toBe('in 12 minutes');
+    expect(until(0)).toBe('in 1 minute');
   });
 });

@@ -148,12 +148,13 @@ pub struct InvitePreviewDto {
 #[serde(rename_all = "camelCase")]
 pub struct InviteAcceptedDto {
     pub group_id: Uuid,
-    /// The user was a member before; the invite stays unused.
+    /// The user was a member before, so joining used nothing up.
     pub already_member: bool,
 }
 
 /// An invite as moderators review it. The token is only handed out while the
-/// invite can still be used.
+/// invite can still be used. One for several people says how many joined with
+/// it, but not who.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct GroupInviteDto {
@@ -163,6 +164,11 @@ pub struct GroupInviteDto {
     pub created_by_name: Option<String>,
     pub created_at: DateTime<Utc>,
     pub expires_at: DateTime<Utc>,
+    /// How many people may join with it: one, unless it is the group's shared
+    /// invite.
+    pub max_uses: i32,
+    pub use_count: i32,
+    /// When the last person it admits joined.
     pub used_at: Option<DateTime<Utc>>,
     pub used_by: Option<Uuid>,
     pub used_by_name: Option<String>,

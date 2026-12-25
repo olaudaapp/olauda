@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, token, created_by, created_at, expires_at, used_at, used_by, revoked_at, revoked_by\n               FROM group_invites\n               WHERE tenant_id = $1\n               ORDER BY created_at DESC",
+  "query": "INSERT INTO group_invites (token, tenant_id, created_by, expires_at, max_uses)\n               VALUES ($1, $2, $3, $4, $5)\n               RETURNING id, token, created_by, created_at, expires_at, max_uses, use_count,\n                         used_at, used_by, revoked_at, revoked_by",
   "describe": {
     "columns": [
       {
@@ -60,6 +60,28 @@
       },
       {
         "ordinal": 5,
+        "name": "max_uses",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "group_invites",
+            "name": "max_uses"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "use_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "group_invites",
+            "name": "use_count"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
         "name": "used_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -70,7 +92,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 8,
         "name": "used_by",
         "type_info": "Uuid",
         "origin": {
@@ -81,7 +103,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 9,
         "name": "revoked_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -92,7 +114,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 10,
         "name": "revoked_by",
         "type_info": "Uuid",
         "origin": {
@@ -105,7 +127,11 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid"
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Int4"
       ]
     },
     "nullable": [
@@ -114,11 +140,13 @@
       true,
       false,
       false,
+      false,
+      false,
       true,
       true,
       true,
       true
     ]
   },
-  "hash": "70424acf4b95b2f1e8612ae442423032a7834d411abf28db148efa84c96d95de"
+  "hash": "a947aa639df7463990970f3f1edec63c028339046c9574b46eade43c794ca532"
 }

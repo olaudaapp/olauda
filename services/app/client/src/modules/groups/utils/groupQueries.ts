@@ -46,20 +46,39 @@ export const inviteKeys = {
   preview: (token: string) => [...inviteKeys.all, 'preview', token] as const,
 };
 
+async function loadInvitePreview(
+  token: string,
+  signal: AbortSignal,
+): Promise<InvitePreviewDto | null> {
+  try {
+    return await unwrap(
+      api.GET('/invites/{token}', { params: { path: { token } }, signal }),
+    );
+  } catch (error) {
+    if (apiErrorCode(error) === 'INVALID_INVITE') return null;
+    throw error;
+  }
+}
+
 /** What an invite link leads to, or `null` once it no longer opens. */
 export const invitePreviewQuery = (token: string) =>
   queryOptions({
     queryKey: inviteKeys.preview(token),
-    queryFn: async ({ signal }): Promise<InvitePreviewDto | null> => {
-      try {
-        return await unwrap(
-          api.GET('/invites/{token}', { params: { path: { token } }, signal }),
-        );
-      } catch (error) {
-        if (apiErrorCode(error) === 'INVALID_INVITE') return null;
-        throw error;
-      }
-    },
+    queryFn: ({ signal }) => loadInvitePreview(token, signal),
+  });
+
+/**
+ * The same for a member showing the link to others: it lives with the group's
+ * members, so it reloads as soon as someone joins.
+ */
+export const shownInviteQuery = (groupId: string, token: string) =>
+  queryOptions({
+    queryKey: [
+      ...groupKeys.topic(groupId, 'members'),
+      'shown-invite',
+      token,
+    ] as const,
+    queryFn: ({ signal }) => loadInvitePreview(token, signal),
   });
 
 /** A group the caller may open, such as one a superadmin is not a member of. */

@@ -20,7 +20,6 @@ import type { NavListItem } from '@/common/types';
 import GroupSettingsMembers from '@/modules/groups/components/GroupSettingsMembers.vue';
 import GroupSettingsMembersDetail from '@/modules/groups/components/GroupSettingsMembersDetail.vue';
 import GroupSettingsMembersBanned from '@/modules/groups/components/GroupSettingsMembersBanned.vue';
-import GroupSettingsMembersInvites from '@/modules/groups/components/GroupSettingsMembersInvites.vue';
 import GroupSettingsPermissions from '@/modules/groups/components/GroupSettingsPermissions.vue';
 import GroupSettingsSchedule from '@/modules/groups/components/GroupSettingsSchedule.vue';
 import GroupSettingsAnnouncements from '@/modules/groups/components/GroupSettingsAnnouncements.vue';
@@ -47,7 +46,7 @@ const { leave: leaveSettings, canReturn } = useReturnRoute({
 const enteredAtDetail = !!route.params.subTab;
 const entryPath = route.fullPath;
 
-const MEMBER_SUBPAGES = new Set(['banned', 'invites']);
+const MEMBER_SUBPAGES = new Set(['banned']);
 const memberUserId = computed(() => {
   const subTab = route.params.subTab;
   return route.params.tab === 'members' &&
@@ -135,9 +134,6 @@ const activeTabLabel = computed(() => {
   }
   if (route.params.tab === 'members' && route.params.subTab === 'banned') {
     return t('groups.members.banned.title');
-  }
-  if (route.params.tab === 'members' && route.params.subTab === 'invites') {
-    return t('groups.invites.title');
   }
   if (route.params.tab === 'schedule' && route.params.subTab === 'lessons') {
     return t('schedule.editor.lessons');
@@ -253,12 +249,6 @@ useHeaderOverlay(() =>
           <GroupSettingsMembersBanned
             v-else-if="
               activeTab === 'members' && route.params.subTab === 'banned'
-            "
-          />
-
-          <GroupSettingsMembersInvites
-            v-else-if="
-              activeTab === 'members' && route.params.subTab === 'invites'
             "
           />
 

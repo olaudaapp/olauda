@@ -173,30 +173,31 @@
     }
   },
   "invites": {
-    "title": "Davet bağlantıları",
-    "empty": "Davet bağlantısı yok",
-    "system": "Sistem",
-    "status": {
-      "active": "Aktif",
-      "used": "Kullanıldı",
-      "revoked": "İptal edildi",
-      "expired": "Süresi doldu"
-    },
     "share": {
       "title": "Üye davet et",
-      "description": "Birinin katılabilmesi için bu bağlantıyı paylaş. Her bağlantı bir kez çalışır ve 7 gün sonra süresi dolar.",
+      "description": "Bu bağlantı bir kişi için çalışır ve 7 gün sonra süresi dolar.",
       "qr_code": "Davet bağlantısının QR kodu"
     },
-    "all": "Tüm bağlantılar",
-    "status_filter": "Durum",
-    "created_by": "Oluşturan",
-    "expires": "Bitiş tarihi {date}",
-    "confirm_revoke": {
-      "title": "Davet bağlantısı iptal edilsin mi?",
-      "description": "Artık kimse bu bağlantıyla gruba katılamaz."
+    "group_link": {
+      "title": "Grup bağlantısı",
+      "description": "Bu bağlantıya sahip olan herkes katılabilir. Bu yüzden yalnızca grubunla paylaş.",
+      "expires": "{time} veya {max} kişiden sonra sona erer"
     },
-    "used_by": "Kullanan",
-    "revoked_by": "İptal eden"
+    "confirm_group_link": {
+      "title": "Grup bağlantısı alınsın mı?",
+      "description": "Herkes aynı bağlantıyla katılabilir, örneğin grup sohbetinden. Bağlantıya sahip olan herkes gruba girebilir, bu yüzden grubunun dışındaki kimseyle paylaşma. 7 gün sonra süresi dolar."
+    },
+    "joined": "{count} kişi katıldı | {count} kişi katıldı",
+    "active": {
+      "title": "Diğer aktif bağlantılar",
+      "description": "Bu bağlantıların her biriyle bir kişi daha katılabilir.",
+      "count": "{count} bağlantı | {count} bağlantı",
+      "empty": "Başka aktif bağlantı yok."
+    },
+    "confirm_delete": {
+      "title": "Bağlantı silinsin mi? | {count} bağlantı silinsin mi?",
+      "description": "Artık kimse bu bağlantıyla gruba katılamaz. | Artık kimse bu bağlantılarla gruba katılamaz."
+    }
   },
   "permissions": {
     "title": "İzinler",
@@ -251,7 +252,7 @@
       },
       "moderate_members": {
         "label": "Üyeleri yönet",
-        "description": "Üyeleri kaldırma, yasaklama, yasaklarını kaldırma ve davet bağlantılarını görüntüleyip iptal etme"
+        "description": "Üyeleri kaldırma, yasaklama, yasaklarını kaldırma, grup bağlantısı oluşturma ve davet bağlantılarını görüntüleyip silme"
       },
       "mute_members": {
         "label": "Üyeleri sessize al",
@@ -269,7 +270,7 @@
   },
   "confirm_leave": {
     "title": "“{group}” grubundan ayrılmak istiyor musun?",
-    "description": "Yalnızca yeni bir davet bağlantısıyla yeniden katılabilirsin."
+    "description": "Yalnızca bir davet bağlantısıyla yeniden katılabilirsin."
   },
   "delete": {
     "title": "Grubu sil",
@@ -311,11 +312,12 @@
     "transfer": "Devret",
     "lower_role": "Rolü düşür",
     "change_role": "Rolü değiştir",
-    "new_invite_link": "Yeni davet bağlantısı",
-    "invite_another_member": "Başka bir üye davet et",
+    "new_link": "Yeni bağlantı",
+    "show_personal_link": "Tek kişilik bağlantı",
     "share_link": "Bağlantıyı paylaş",
-    "show_qr_code": "QR kodunu göster",
-    "revoke": "İptal et"
+    "get_group_link": "Grup bağlantısı al",
+    "create_link": "Bağlantı oluştur",
+    "delete_link": "Bağlantıyı sil"
   },
   "errors": {
     "read_files": "Dosyalar okunamadı. Bilgileri kendin girebilirsin.",
@@ -323,7 +325,6 @@
     "load_members": "Üyeler yüklenemedi.",
     "load_banned": "Yasaklı üyeler yüklenemedi.",
     "load_invite": "Davet bağlantısı yüklenemedi.",
-    "load_invites": "Davet bağlantıları yüklenemedi.",
     "load_permissions": "İzinler yüklenemedi.",
     "create": "Grup oluşturulamadı.",
     "join": "Gruba katılınamadı.",
@@ -349,14 +350,14 @@
     "unban": "Yasak kaldırılamadı.",
     "transfer": "Sahiplik devredilemedi.",
     "new_invite_link": "Davet bağlantısı oluşturulamadı.",
-    "revoke": "Davet bağlantısı iptal edilemedi.",
+    "delete_invite_link": "Davet bağlantısı silinemedi.",
     "banned": "Bu gruptan yasaklandın.",
     "muted": "Bu grupta sessize alındın.",
     "owner_cannot_leave": "Sahip olarak gruptan ayrılamazsın. Sahipliği devret veya grubu sil."
   },
   "success": {
     "delete": "Grup silindi.",
-    "invite_another_member": "Yeni davet bağlantısı oluşturuldu. Önceki bağlantı hâlâ çalışıyor."
+    "new_link": "Önceki bağlantı hâlâ çalışıyor."
   },
   "notices": {
     "already_member": "Zaten bu grubun üyesisin.",

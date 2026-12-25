@@ -1,37 +1,59 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  canManageInvites,
   clearPendingInvite,
   consumePendingInvite,
-  inviteStatus,
+  invitesByCreator,
+  isActiveInvite,
+  isGroupLink,
   savePendingInvite,
 } from './invites';
 
 const TOKEN_A = 'a'.repeat(64);
 const TOKEN_B = 'b'.repeat(64);
 
-describe('invite status', () => {
-  const invite = {
-    id: 'invite',
-    token: TOKEN_A,
-    createdAt: '2026-03-01T10:00:00Z',
-    expiresAt: '2026-03-08T10:00:00Z',
-  };
-  const now = new Date(invite.expiresAt);
+describe('invite links', () => {
+  it('are active until they expire or the server withholds the token', () => {
+    const invite = { token: TOKEN_A, expiresAt: '2026-03-08T10:00:00Z' };
+    const expiry = new Date(invite.expiresAt);
 
-  it('only offers actions before expiry and when the token is present', () => {
-    const before = new Date(now.getTime() - 1);
-    expect(inviteStatus(invite, before)).toBe('active');
-    expect(inviteStatus(invite, now)).toBe('expired');
-    expect(inviteStatus({ ...invite, token: null }, before)).toBe('expired');
+    expect(isActiveInvite(invite, new Date(expiry.getTime() - 1))).toBe(true);
+    expect(isActiveInvite(invite, expiry)).toBe(false);
+    expect(isActiveInvite({ ...invite, token: null }, new Date(0))).toBe(false);
   });
 
-  it('retains the outcome after the expiry date', () => {
-    expect(inviteStatus({ ...invite, usedAt: invite.createdAt }, now)).toBe(
-      'used',
-    );
-    expect(inviteStatus({ ...invite, revokedAt: invite.createdAt }, now)).toBe(
-      'revoked',
-    );
+  it('are the group link when they let more than one person in', () => {
+    expect(isGroupLink({ maxUses: 1 })).toBe(false);
+    expect(isGroupLink({ maxUses: 50 })).toBe(true);
+  });
+
+  it('are gathered by who created them', () => {
+    const invite = (id: string, createdBy: string | null) => ({
+      id,
+      createdBy,
+      createdByName: createdBy && `Name of ${createdBy}`,
+      createdAt: '2026-03-01T10:00:00Z',
+      expiresAt: '2026-03-08T10:00:00Z',
+      maxUses: 1,
+      useCount: 0,
+    });
+
+    expect(
+      invitesByCreator([
+        invite('1', 'ada'),
+        invite('2', null),
+        invite('3', 'ada'),
+      ]),
+    ).toEqual([
+      { userId: 'ada', name: 'Name of ada', inviteIds: ['1', '3'] },
+      { userId: null, name: null, inviteIds: ['2'] },
+    ]);
+  });
+
+  it('are managed only by those who can also remove members', () => {
+    expect(canManageInvites(['invite_members', 'moderate_members'])).toBe(true);
+    expect(canManageInvites(['invite_members'])).toBe(false);
+    expect(canManageInvites(['moderate_members'])).toBe(false);
   });
 });
 

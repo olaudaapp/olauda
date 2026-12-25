@@ -29,6 +29,7 @@ pub fn group_router() -> OpenApiRouter<AppState> {
         .routes(routes!(get_banned_users))
         .routes(routes!(revert_ban))
         .routes(routes!(get_invites))
+        .routes(routes!(ensure_shared_invite).layer(rate_limit::content_creation()))
         .routes(routes!(revoke_invite))
         .routes(routes!(change_member_role))
         .routes(routes!(mute_member, unmute_member))

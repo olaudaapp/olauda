@@ -126,7 +126,9 @@ pub struct GroupMute {
 }
 
 /// Invites the user created, used or revoked. Who else used an invite is
-/// another member's data and stays out; the token is a bearer credential.
+/// another member's data and stays out; the token is a bearer credential. An
+/// invite for several people records only how many joined with it, so using
+/// one shows up in the security events alone.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GroupInvite {
@@ -135,6 +137,8 @@ pub struct GroupInvite {
     pub created_by_you: bool,
     pub used_by_you: bool,
     pub revoked_by_you: bool,
+    pub max_uses: i32,
+    pub use_count: i32,
     pub created_at: DateTime<Utc>,
     pub expires_at: DateTime<Utc>,
     pub used_at: Option<DateTime<Utc>>,

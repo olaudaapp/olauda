@@ -173,30 +173,31 @@
     }
   },
   "invites": {
-    "title": "Enlaces de invitación",
-    "empty": "Sin enlaces de invitación",
-    "system": "Sistema",
-    "status": {
-      "active": "Activo",
-      "used": "Usado",
-      "revoked": "Revocado",
-      "expired": "Expirado"
-    },
     "share": {
       "title": "Invitar miembros",
-      "description": "Comparte este enlace para que alguien pueda unirse. Cada enlace funciona una sola vez y expira a los 7 días.",
+      "description": "Este enlace funciona para una persona y expira a los 7 días.",
       "qr_code": "Código QR del enlace de invitación"
     },
-    "all": "Todos los enlaces",
-    "status_filter": "Estado",
-    "created_by": "Creado por",
-    "expires": "Expira el {date}",
-    "confirm_revoke": {
-      "title": "¿Revocar enlace de invitación?",
-      "description": "Nadie más puede unirse con este enlace."
+    "group_link": {
+      "title": "Enlace del grupo",
+      "description": "Quien tenga este enlace puede unirse, así que compártelo solo con tu grupo.",
+      "expires": "Expira {time} o después de {max} personas"
     },
-    "used_by": "Usado por",
-    "revoked_by": "Revocado por"
+    "confirm_group_link": {
+      "title": "¿Obtener enlace del grupo?",
+      "description": "Todos pueden unirse con el mismo enlace, por ejemplo, desde el chat del grupo. Quien lo tenga puede entrar, así que no lo compartas con personas ajenas a tu grupo. Expira a los 7 días."
+    },
+    "joined": "Se unió {count} persona | Se unieron {count} personas",
+    "active": {
+      "title": "Otros enlaces activos",
+      "description": "Cada uno de estos enlaces permite que se una una persona más.",
+      "count": "{count} enlace | {count} enlaces",
+      "empty": "No hay otros enlaces activos."
+    },
+    "confirm_delete": {
+      "title": "¿Eliminar enlace? | ¿Eliminar {count} enlaces?",
+      "description": "Nadie más puede unirse con este enlace. | Nadie más puede unirse con estos enlaces."
+    }
   },
   "permissions": {
     "title": "Permisos",
@@ -251,7 +252,7 @@
       },
       "moderate_members": {
         "label": "Gestionar miembros",
-        "description": "Quitar, bloquear y desbloquear miembros, y ver y revocar enlaces de invitación"
+        "description": "Quitar, bloquear y desbloquear miembros, crear enlaces del grupo, y ver y eliminar enlaces de invitación"
       },
       "mute_members": {
         "label": "Silenciar miembros",
@@ -269,7 +270,7 @@
   },
   "confirm_leave": {
     "title": "¿Salir de “{group}”?",
-    "description": "Solo puedes volver a unirte con un nuevo enlace de invitación."
+    "description": "Solo puedes volver a unirte con un enlace de invitación."
   },
   "delete": {
     "title": "Eliminar grupo",
@@ -311,11 +312,12 @@
     "transfer": "Transferir",
     "lower_role": "Bajar rol",
     "change_role": "Cambiar rol",
-    "new_invite_link": "Nuevo enlace de invitación",
-    "invite_another_member": "Invitar a otro miembro",
+    "new_link": "Nuevo enlace",
+    "show_personal_link": "Enlace para una persona",
     "share_link": "Compartir enlace",
-    "show_qr_code": "Mostrar código QR",
-    "revoke": "Revocar"
+    "get_group_link": "Obtener enlace del grupo",
+    "create_link": "Crear enlace",
+    "delete_link": "Eliminar enlace"
   },
   "errors": {
     "read_files": "No se pudieron leer los archivos. Puedes completar los datos a mano.",
@@ -323,7 +325,6 @@
     "load_members": "No se pudieron cargar los miembros.",
     "load_banned": "No se pudieron cargar los miembros bloqueados.",
     "load_invite": "No se pudo cargar el enlace de invitación.",
-    "load_invites": "No se pudieron cargar los enlaces de invitación.",
     "load_permissions": "No se pudieron cargar los permisos.",
     "create": "No se pudo crear el grupo.",
     "join": "No pudiste unirte al grupo.",
@@ -349,14 +350,14 @@
     "unban": "No se pudo quitar el bloqueo.",
     "transfer": "No se pudo transferir la propiedad.",
     "new_invite_link": "No se pudo crear un enlace de invitación.",
-    "revoke": "No se pudo revocar el enlace de invitación.",
+    "delete_invite_link": "No se pudo eliminar el enlace de invitación.",
     "banned": "Te bloquearon en este grupo.",
     "muted": "Estás silenciado en este grupo.",
     "owner_cannot_leave": "Como propietario, no puedes salir del grupo. Transfiere la propiedad o elimina el grupo."
   },
   "success": {
     "delete": "Grupo eliminado.",
-    "invite_another_member": "Nuevo enlace de invitación creado. El anterior sigue funcionando."
+    "new_link": "El enlace anterior sigue funcionando."
   },
   "notices": {
     "already_member": "Ya eres miembro de este grupo.",

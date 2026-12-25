@@ -103,13 +103,6 @@ const GROUP_SETTINGS_PAGES: GroupSettingsPage[] = [
   { tab: 'members', label: 'groups.members.title', icon: UsersRound },
   {
     tab: 'members',
-    subTab: 'invites',
-    label: 'groups.invites.title',
-    icon: UserRoundPlus,
-    permission: 'moderate_members',
-  },
-  {
-    tab: 'members',
     subTab: 'banned',
     label: 'groups.members.banned.title',
     icon: Ban,
@@ -217,7 +210,7 @@ export function useRootSearchView(
     canInAnyGroup,
   } = useGroups();
   const { withGroup, canStartAction } = useGroupAction();
-  const { inviteMember } = useGroupMenuActions();
+  const { inviteMembers } = useGroupMenuActions();
   const performLogout = useLogout();
   const hasSidebar = useIsSidebarViewport();
   const userStore = useUserStore();
@@ -527,7 +520,7 @@ export function useRootSearchView(
         description: t('search.descriptions.invite'),
         kind: 'action',
         icon: UserRoundPlus,
-        run: () => groupId && inviteMember(groupId),
+        run: () => groupId && inviteMembers(groupId),
         available: !!groupId && checkPermission('invite_members'),
         searchOnly: true,
       },

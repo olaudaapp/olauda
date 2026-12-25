@@ -3,39 +3,15 @@ import { apiErrorCode, apiErrorMessage } from '@/api/errors';
 import { queryClient } from '@/api/queryClient';
 import i18n from '@/i18n';
 import { useSession } from '@/modules/auth/composables/useSession';
-import { groupKeys, inviteKeys } from '@/modules/groups/utils/groupQueries';
-
-type CreateResult = { ok: true; token: string } | { ok: false; error: string };
+import { inviteKeys } from '@/modules/groups/utils/groupQueries';
 
 /** Without an `error`, the link stopped working, which the page shows itself. */
 type AcceptResult =
   | { ok: true; groupId: string; alreadyMember: boolean }
   | { ok: false; error?: string };
 
-/** Creating an invite link, and accepting one someone shared. */
+/** Accepting an invite link someone shared. */
 export function useInvite() {
-  async function createInvite(
-    groupId: string,
-    fallbackError = i18n.global.t('groups.errors.new_invite_link'),
-  ): Promise<CreateResult> {
-    try {
-      const { token } = await unwrap(
-        api.POST('/groups/{group_id}/invites', {
-          params: { path: { group_id: groupId } },
-        }),
-      );
-      void queryClient.invalidateQueries({
-        queryKey: groupKeys.invites(groupId),
-      });
-      return { ok: true, token };
-    } catch (error: unknown) {
-      return {
-        ok: false,
-        error: apiErrorMessage(error, fallbackError),
-      };
-    }
-  }
-
   async function acceptInvite(token: string): Promise<AcceptResult> {
     try {
       const { groupId, alreadyMember } = await unwrap(
@@ -59,5 +35,5 @@ export function useInvite() {
     }
   }
 
-  return { createInvite, acceptInvite };
+  return { acceptInvite };
 }

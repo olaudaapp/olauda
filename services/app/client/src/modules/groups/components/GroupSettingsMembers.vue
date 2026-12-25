@@ -5,6 +5,7 @@ import type { HelpSection } from '@/common/types';
 import { computed, ref } from 'vue';
 import type { GroupMember } from '@/modules/groups/types';
 import { useGroupMembers } from '@/modules/groups/composables/useGroupMembers';
+import { useGroupMenuActions } from '@/modules/groups/composables/useGroupMenuActions';
 import { useGroupMemberRoles } from '@/modules/groups/composables/useGroupMemberRoles';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
 import { useGroups } from '@/modules/groups/composables/useGroups';
@@ -34,7 +35,9 @@ const { roleLabels } = useGroupMemberRoles();
 
 const { checkPermission } = useGroups();
 const userStore = useUserStore();
+const canInviteMembers = computed(() => checkPermission('invite_members'));
 const canModerateMembers = computed(() => checkPermission('moderate_members'));
+const { inviteMembers } = useGroupMenuActions();
 
 const memberCountLabel = computed(() =>
   t('groups.members.count', members.value.length),
@@ -57,26 +60,26 @@ const groupId = useGroupPageId();
 
 <template>
   <div class="flex flex-1 flex-col">
-    <!-- Subpages navigation list above the members list -->
+    <!-- What concerns all members, above the list of them -->
     <div
-      v-if="canModerateMembers"
+      v-if="canInviteMembers || canModerateMembers"
       class="flex max-w-200 flex-col mx-auto mb-6 max-md:-mx-6 md:w-full"
     >
       <BaseList
-        :to="{
-          name: 'group-admin',
-          params: { groupId, tab: 'members', subTab: 'invites' },
-        }"
+        v-if="canInviteMembers"
+        :separator="canModerateMembers"
+        @click="inviteMembers(groupId)"
       >
         <template #icon>
           <UserRoundPlus :size="20" :stroke-width="1.8" />
         </template>
         <template #label>
-          {{ t('groups.invites.title') }}
+          {{ t('groups.actions.invite') }}
         </template>
       </BaseList>
 
       <BaseList
+        v-if="canModerateMembers"
         :separator="false"
         :to="{
           name: 'group-admin',

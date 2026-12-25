@@ -245,6 +245,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/groups/{group_id}/admin/invites/shared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * The group's invite for several people, such as a link for the class chat.
+         *     While it opens, everyone asking gets the same one; otherwise a new one is
+         *     created. It lets many people in, so it takes the right to remove members
+         *     on top of the one to invite them.
+         */
+        put: operations["ensure_shared_invite"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/groups/{group_id}/admin/invites/{id}": {
         parameters: {
             query?: never;
@@ -3388,7 +3412,8 @@ export interface components {
         };
         /**
          * @description An invite as moderators review it. The token is only handed out while the
-         *     invite can still be used.
+         *     invite can still be used. One for several people says how many joined with
+         *     it, but not who.
          */
         GroupInviteDto: {
             /** Format: uuid */
@@ -3401,7 +3426,18 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             expiresAt: string;
-            /** Format: date-time */
+            /**
+             * Format: int32
+             * @description How many people may join with it: one, unless it is the group's shared
+             *     invite.
+             */
+            maxUses: number;
+            /** Format: int32 */
+            useCount: number;
+            /**
+             * Format: date-time
+             * @description When the last person it admits joined.
+             */
             usedAt?: string | null;
             /** Format: uuid */
             usedBy?: string | null;
@@ -3688,7 +3724,7 @@ export interface components {
         InviteAcceptedDto: {
             /** Format: uuid */
             groupId: string;
-            /** @description The user was a member before; the invite stays unused. */
+            /** @description The user was a member before, so joining used nothing up. */
             alreadyMember: boolean;
         };
         InviteCreatedDto: {
@@ -5631,6 +5667,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GroupInviteDto"][];
+                };
+            };
+            /** @description The request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    ensure_shared_invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupInviteDto"];
                 };
             };
             /** @description The request failed */

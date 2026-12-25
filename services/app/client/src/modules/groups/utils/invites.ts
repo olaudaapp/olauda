@@ -1,15 +1,60 @@
 import type { RouteLocationNamedRaw } from 'vue-router';
-import type { GroupInviteLog } from '@/modules/groups/types';
+import type { GroupInviteLog, PermissionKey } from '@/modules/groups/types';
 
-export const inviteStatuses = ['active', 'used', 'revoked', 'expired'] as const;
-export type InviteStatus = (typeof inviteStatuses)[number];
+/** The group's link for everyone, as opposed to one that works once. */
+export function isGroupLink(invite: Pick<GroupInviteLog, 'maxUses'>): boolean {
+  return invite.maxUses > 1;
+}
 
-export function inviteStatus(invite: GroupInviteLog, now: Date): InviteStatus {
-  if (invite.usedAt) return 'used';
-  if (invite.revokedAt) return 'revoked';
-  if (!invite.token || Date.parse(invite.expiresAt) <= now.getTime())
-    return 'expired';
-  return 'active';
+/** Whether a link still lets people in; the server keeps its token to itself after that. */
+export function isActiveInvite(
+  invite: Pick<GroupInviteLog, 'token' | 'expiresAt'>,
+  now: Date,
+): boolean {
+  return !!invite.token && Date.parse(invite.expiresAt) > now.getTime();
+}
+
+export interface InviteCreator {
+  /** `null` stands for everyone whose account is gone. */
+  userId: string | null;
+  name: string | null;
+  inviteIds: string[];
+}
+
+/**
+ * The links for one person look all the same, so who created them is the only
+ * thing to tell them apart by.
+ */
+export function invitesByCreator(
+  invites: readonly GroupInviteLog[],
+): InviteCreator[] {
+  const creators = new Map<string | null, InviteCreator>();
+  for (const { id, createdBy, createdByName } of invites) {
+    const userId = createdBy ?? null;
+    const creator = creators.get(userId);
+    if (creator) creator.inviteIds.push(id);
+    else {
+      creators.set(userId, {
+        userId,
+        name: createdByName ?? null,
+        inviteIds: [id],
+      });
+    }
+  }
+  return [...creators.values()];
+}
+
+/**
+ * Mirrors the server: a link that lets many people in takes the right to
+ * remove them again on top of the one to invite.
+ */
+export function canManageInvites(
+  permissions: readonly PermissionKey[],
+): boolean {
+  return (
+    permissions.includes('invite_members') &&
+    permissions.includes('moderate_members')
+  );
 }
 
 export function inviteRoute(token: string): RouteLocationNamedRaw {

@@ -12,11 +12,17 @@ use crate::{
     state::AppState,
 };
 use chrono::Utc;
+use std::time::Duration;
 use tokio::{
     sync::broadcast::{Receiver, error::RecvError},
     time::Instant,
 };
 use uuid::Uuid;
+
+/// How long changes gather before the preview is read again. A whole class can
+/// have the group's shared link open, and each of them joining would otherwise
+/// make every open page's stream read the preview.
+const GATHER: Duration = Duration::from_secs(1);
 
 /// Tells whoever holds an invite link when its preview changes or the link
 /// stops opening. The preview shows the group's name, picture and size, and
@@ -84,6 +90,18 @@ impl InviteFeed {
     }
 }
 
+impl InviteFeed {
+    /// Waits for the changes that follow the one just received, so a single
+    /// read covers them all.
+    async fn gather_notices(&mut self) {
+        tokio::select! {
+            () = self.state.realtime.closing() => {}
+            () = tokio::time::sleep(GATHER) => {}
+        }
+        self.notices = self.notices.resubscribe();
+    }
+}
+
 impl Feed for InviteFeed {
     async fn next(&mut self) -> Option<Event> {
         if self.ended {
@@ -115,6 +133,7 @@ impl Feed for InviteFeed {
                 Err(RecvError::Closed) => return None,
             }
 
+            self.gather_notices().await;
             match self.reread().await {
                 Ok(Some(event)) => return Some(event),
                 Ok(None) => {}

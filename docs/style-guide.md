@@ -121,7 +121,8 @@ One term per concept, in every language.
 | school day | Schultag | día de clases | okul günü | jour de cours | A weekday the group has school on. |
 | day off, holiday | freier Tag, Feiertag or Ferien | día libre, feriado or vacaciones | tatil günü, resmi tatil or okul tatili | jour de congé, jour férié or vacances | A day off is one the group adds itself; holidays come with its region. Together, “Days Off”. |
 | announcement | Ankündigung | anuncio | duyuru | annonce | Never “Info” / “aviso” / “bilgi” / “info”. |
-| invite link | Einladungslink | enlace de invitación | davet bağlantısı | lien d’invitation | |
+| invite link | Einladungslink | enlace de invitación | davet bağlantısı | lien d’invitation | Works for one person. |
+| group link | Gruppenlink | enlace del grupo | grup bağlantısı | lien de groupe | The one invite link everyone in a group can join with. |
 | file | Datei | archivo | dosya | fichier | Not “image” when any file type works. |
 | due date (assignment), date (exam) | Abgabedatum, Datum | fecha de entrega, fecha | teslim tarihi, tarih | date limite, date | German never says “fällig”. |
 | two-factor authentication | Zwei-Faktor-Authentifizierung | autenticación de dos factores | iki faktörlü kimlik doğrulama | authentification à deux facteurs | |

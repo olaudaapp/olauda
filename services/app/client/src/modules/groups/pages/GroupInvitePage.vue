@@ -54,6 +54,10 @@ const isUnloaded = computed(() => !loading.value && invite.value === undefined);
 watch(
   invite,
   async (current) => {
+    // A link for several people still opens once the user joined with it, and
+    // its live update must not greet them as someone who had been a member.
+    if (joining.value) return;
+
     if (current === null) {
       clearPendingInvite();
     } else if (current?.alreadyMember && current.groupId) {

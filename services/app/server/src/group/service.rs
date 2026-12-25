@@ -32,7 +32,7 @@ use serde_json::{Value, json};
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
-const INVITE_TTL: chrono::TimeDelta = chrono::TimeDelta::days(7);
+pub(crate) const INVITE_TTL: chrono::TimeDelta = chrono::TimeDelta::days(7);
 
 /// Locks the group row for the rest of the transaction. Every change to a
 /// group's membership takes this lock first, so an owner check in one request
@@ -407,6 +407,8 @@ impl GroupService {
         Ok(())
     }
 
+    /// An invite for one person. The one for several is the group's own, see
+    /// `GroupAdminService::ensure_shared_invite`.
     pub async fn create_invite(
         &self,
         tenant_id: Uuid,
@@ -572,11 +574,15 @@ impl GroupService {
 
         let mut tx = self.db.begin().await?;
 
-        // Invites are single-use, so an existing member must not burn the
-        // token. A banned group's invites stay valid but admit nobody until
-        // the ban is lifted.
+        // An existing member must not take up one of the invite's uses. A
+        // banned group's invites stay valid but admit nobody until the ban is
+        // lifted. The updated row stays locked, so a class joining at once
+        // never gets past `max_uses`.
         let invite = sqlx::query!(
-            r#"UPDATE group_invites gi SET used_at = now(), used_by = $2
+            r#"UPDATE group_invites gi
+               SET use_count = gi.use_count + 1,
+                   used_at = CASE WHEN gi.use_count + 1 >= gi.max_uses THEN now() END,
+                   used_by = CASE WHEN gi.max_uses = 1 THEN $2::uuid END
                WHERE gi.token = $1 AND gi.expires_at > now() AND gi.used_at IS NULL AND gi.revoked_at IS NULL
                  AND NOT EXISTS (SELECT 1 FROM groups g WHERE g.id = gi.tenant_id AND g.banned_at IS NOT NULL)
                  AND NOT EXISTS (
@@ -608,7 +614,7 @@ impl GroupService {
         }
 
         // Joining twice keeps the existing membership and its role.
-        sqlx::query!(
+        let joined = sqlx::query!(
             r#"INSERT INTO user_roles (user_id, role_id, tenant_id) VALUES ($1, $2, $3)
                ON CONFLICT (user_id, tenant_id) WHERE tenant_id IS NOT NULL DO NOTHING"#,
             user_id,
@@ -616,7 +622,18 @@ impl GroupService {
             group_id
         )
         .execute(&mut *tx)
-        .await?;
+        .await?
+        .rows_affected();
+
+        // The same user joined in another request while this one waited for
+        // the invite, so this one gives its use back.
+        if joined == 0 {
+            tx.rollback().await?;
+            return Ok(InviteAcceptedDto {
+                group_id,
+                already_member: true,
+            });
+        }
 
         // The token is a bearer credential and stays out of the log.
         SecurityEvent::new(SecurityEventKind::InviteAccepted)

@@ -592,6 +592,48 @@
         }
       }
     },
+    "/groups/{group_id}/admin/invites/shared": {
+      "parameters": [
+        {
+          "name": "group_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "groups"
+        ],
+        "summary": "The group's invite for several people, such as a link for the class chat.\nWhile it opens, everyone asking gets the same one; otherwise a new one is\ncreated. It lets many people in, so it takes the right to remove members\non top of the one to invite them.",
+        "operationId": "ensure_shared_invite",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupInviteDto"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/groups/{group_id}/admin/invites/{id}": {
       "parameters": [
         {
@@ -9475,11 +9517,13 @@
       },
       "GroupInviteDto": {
         "type": "object",
-        "description": "An invite as moderators review it. The token is only handed out while the\ninvite can still be used.",
+        "description": "An invite as moderators review it. The token is only handed out while the\ninvite can still be used. One for several people says how many joined with\nit, but not who.",
         "required": [
           "id",
           "createdAt",
-          "expiresAt"
+          "expiresAt",
+          "maxUses",
+          "useCount"
         ],
         "properties": {
           "id": {
@@ -9513,12 +9557,22 @@
             "type": "string",
             "format": "date-time"
           },
+          "maxUses": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many people may join with it: one, unless it is the group's shared\ninvite."
+          },
+          "useCount": {
+            "type": "integer",
+            "format": "int32"
+          },
           "usedAt": {
             "type": [
               "string",
               "null"
             ],
-            "format": "date-time"
+            "format": "date-time",
+            "description": "When the last person it admits joined."
           },
           "usedBy": {
             "type": [
@@ -10270,7 +10324,7 @@
           },
           "alreadyMember": {
             "type": "boolean",
-            "description": "The user was a member before; the invite stays unused."
+            "description": "The user was a member before, so joining used nothing up."
           }
         }
       },

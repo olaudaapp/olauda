@@ -251,8 +251,8 @@ function onAccountDeleteError(msg: string) {
 
   <GroupInviteModal
     v-if="invite.payload"
+    :key="invite.key"
     :open="invite.isOpen"
-    :token="invite.payload.token"
     :group-id="invite.payload.groupId"
     @cancel="invite.close()"
   />

@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE group_invites gi\n               SET use_count = gi.use_count + 1,\n                   used_at = CASE WHEN gi.use_count + 1 >= gi.max_uses THEN now() END,\n                   used_by = CASE WHEN gi.max_uses = 1 THEN $2::uuid END\n               WHERE gi.token = $1 AND gi.expires_at > now() AND gi.used_at IS NULL AND gi.revoked_at IS NULL\n                 AND NOT EXISTS (SELECT 1 FROM groups g WHERE g.id = gi.tenant_id AND g.banned_at IS NOT NULL)\n                 AND NOT EXISTS (\n                     SELECT 1 FROM user_roles ur WHERE ur.tenant_id = gi.tenant_id AND ur.user_id = $2\n                 )\n               RETURNING gi.id, gi.tenant_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_invites",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "tenant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_invites",
+            "name": "tenant_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "a4c4e88b98b75756555874998d6407570aea41a20a90e8e1ac7f2d3341bf5d44"
+}

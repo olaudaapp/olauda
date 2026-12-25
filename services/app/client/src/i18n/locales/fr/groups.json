@@ -173,30 +173,31 @@
     }
   },
   "invites": {
-    "title": "Liens d’invitation",
-    "empty": "Aucun lien d’invitation",
-    "system": "Système",
-    "status": {
-      "active": "Actif",
-      "used": "Utilisé",
-      "revoked": "Révoqué",
-      "expired": "Expiré"
-    },
     "share": {
       "title": "Inviter des membres",
-      "description": "Partage ce lien pour permettre à quelqu’un de rejoindre le groupe. Chaque lien fonctionne une seule fois et expire après 7 jours.",
+      "description": "Ce lien fonctionne pour une personne et expire après 7 jours.",
       "qr_code": "Code QR du lien d’invitation"
     },
-    "all": "Tous les liens",
-    "status_filter": "Statut",
-    "created_by": "Créé par",
-    "expires": "Expire le {date}",
-    "confirm_revoke": {
-      "title": "Révoquer le lien d’invitation ?",
-      "description": "Ce lien ne permet plus de rejoindre le groupe."
+    "group_link": {
+      "title": "Lien de groupe",
+      "description": "Toute personne qui a ce lien peut rejoindre le groupe. Partage-le uniquement avec ton groupe.",
+      "expires": "Expire {time} ou après {max} personnes"
     },
-    "used_by": "Utilisé par",
-    "revoked_by": "Révoqué par"
+    "confirm_group_link": {
+      "title": "Obtenir un lien de groupe ?",
+      "description": "Tout le monde peut rejoindre le groupe avec le même lien, par exemple depuis le chat du groupe. Toute personne qui l’a peut entrer, alors ne le partage pas en dehors de ton groupe. Il expire après 7 jours."
+    },
+    "joined": "{count} personne a rejoint le groupe | {count} personnes ont rejoint le groupe",
+    "active": {
+      "title": "Autres liens actifs",
+      "description": "Chacun de ces liens permet à une personne de plus de rejoindre le groupe.",
+      "count": "{count} lien | {count} liens",
+      "empty": "Aucun autre lien n’est actif."
+    },
+    "confirm_delete": {
+      "title": "Supprimer le lien ? | Supprimer {count} liens ?",
+      "description": "Ce lien ne permet plus de rejoindre le groupe. | Ces liens ne permettent plus de rejoindre le groupe."
+    }
   },
   "permissions": {
     "title": "Autorisations",
@@ -251,7 +252,7 @@
       },
       "moderate_members": {
         "label": "Gérer les membres",
-        "description": "Retirer, bloquer et débloquer des membres, et consulter et révoquer les liens d’invitation"
+        "description": "Retirer, bloquer et débloquer des membres, créer des liens de groupe, et consulter et supprimer les liens d’invitation"
       },
       "mute_members": {
         "label": "Mettre des membres en sourdine",
@@ -269,7 +270,7 @@
   },
   "confirm_leave": {
     "title": "Quitter « {group} » ?",
-    "description": "Tu ne peux rejoindre le groupe à nouveau qu’avec un nouveau lien d’invitation."
+    "description": "Tu ne peux rejoindre le groupe à nouveau qu’avec un lien d’invitation."
   },
   "delete": {
     "title": "Supprimer le groupe",
@@ -311,11 +312,12 @@
     "transfer": "Transférer",
     "lower_role": "Abaisser le rôle",
     "change_role": "Changer le rôle",
-    "new_invite_link": "Nouveau lien d’invitation",
-    "invite_another_member": "Inviter un autre membre",
+    "new_link": "Nouveau lien",
+    "show_personal_link": "Lien pour une personne",
     "share_link": "Partager le lien",
-    "show_qr_code": "Afficher le code QR",
-    "revoke": "Révoquer"
+    "get_group_link": "Obtenir un lien de groupe",
+    "create_link": "Créer le lien",
+    "delete_link": "Supprimer le lien"
   },
   "errors": {
     "read_files": "Impossible de lire les fichiers. Tu peux remplir les champs toi-même.",
@@ -323,7 +325,6 @@
     "load_members": "Impossible de charger les membres.",
     "load_banned": "Impossible de charger les membres bloqués.",
     "load_invite": "Impossible de charger le lien d’invitation.",
-    "load_invites": "Impossible de charger les liens d’invitation.",
     "load_permissions": "Impossible de charger les autorisations.",
     "create": "Impossible de créer le groupe.",
     "join": "Impossible de rejoindre le groupe.",
@@ -349,14 +350,14 @@
     "unban": "Impossible de lever le blocage.",
     "transfer": "Impossible de transférer la propriété.",
     "new_invite_link": "Impossible de créer un lien d’invitation.",
-    "revoke": "Impossible de révoquer le lien d’invitation.",
+    "delete_invite_link": "Impossible de supprimer le lien d’invitation.",
     "banned": "Tu as été bloqué dans ce groupe.",
     "muted": "Tu es en sourdine dans ce groupe.",
     "owner_cannot_leave": "En tant que propriétaire, tu ne peux pas quitter le groupe. Transfère la propriété ou supprime le groupe."
   },
   "success": {
     "delete": "Groupe supprimé.",
-    "invite_another_member": "Nouveau lien d’invitation créé. Le précédent fonctionne toujours."
+    "new_link": "Le lien précédent fonctionne toujours."
   },
   "notices": {
     "already_member": "Tu es déjà membre de ce groupe.",

@@ -412,6 +412,7 @@
       "sessionId": "Sitzung",
       "inviteId": "Einladung",
       "expiresAt": "Läuft ab",
+      "maxUses": "Maximale Nutzungen",
       "previousRole": "Vorherige Rolle",
       "newRole": "Neue Rolle",
       "previousOwnerId": "Vorheriger Besitzer",

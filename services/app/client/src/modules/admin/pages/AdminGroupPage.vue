@@ -155,7 +155,6 @@ watchEffect(() => {
         <BaseButton
           form
           surface
-          :loading="pendingAction === 'invite'"
           :disabled="pendingAction !== null"
           @click="invite"
         >

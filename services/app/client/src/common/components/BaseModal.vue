@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { X } from '@lucide/vue';
-import { computed, useId, useTemplateRef } from 'vue';
+import { computed, useId, useSlots, useTemplateRef } from 'vue';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { expandFrom, type MorphOrigin } from '@/common/utils/morph';
 
@@ -48,6 +48,8 @@ const props = withDefaults(
   },
 );
 
+const slots = useSlots();
+
 const dismiss = () => emit('cancel');
 // Only the form's cancel button can be given another action; Escape, the
 // backdrop and the close button always just dismiss.
@@ -72,8 +74,8 @@ const showCornerCloseButton = computed(
 const titleRowClasses = computed(() => {
   if (showHeaderActions.value) return 'flex-nowrap! h-7.5 mb-4';
   if (!props.closeButton) return 'items-start h-7.5 mx-4 mb-2 mt-1';
-  // pr-12 reserves the corner close button's width plus gap
-  return 'items-start h-7.5 pr-12 mb-4';
+  // Reserves the width of the corner's buttons plus a gap.
+  return `items-start h-7.5 mb-4 ${slots.corner ? 'pr-22' : 'pr-12'}`;
 });
 
 // Blurs in without fade-scale's scale and blur on the dialog, which its own
@@ -140,12 +142,17 @@ useOverlayLayer(() => props.open, {
         </BaseRow>
 
         <template v-if="showCornerCloseButton" #corner>
-          <BaseButton
-            type="button"
-            variant="ghost"
-            :icon="X"
-            @click="dismiss"
-          />
+          <div class="flex items-center">
+            <!-- What acts on the whole dialog but is rarely needed, such as
+                 a menu; it sits beside the close button. -->
+            <slot name="corner"></slot>
+            <BaseButton
+              type="button"
+              variant="ghost"
+              :icon="X"
+              @click="dismiss"
+            />
+          </div>
         </template>
 
         <BaseForm

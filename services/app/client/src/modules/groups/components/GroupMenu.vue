@@ -23,7 +23,7 @@ const isMobile = useIsMobileViewport();
 const {
   pending,
   canInviteMembers,
-  inviteMember,
+  inviteMembers,
   openGroupSettings,
   leaveGroup,
 } = useGroupMenuActions();
@@ -35,7 +35,7 @@ const menuStyles = useAnchoredMenu(menu, () =>
 
 function invite(group: UserGroup) {
   emit('close');
-  void inviteMember(group.id);
+  inviteMembers(group.id);
 }
 
 function openSettings(group: UserGroup) {
@@ -63,7 +63,6 @@ function leave(group: UserGroup) {
         <BaseMenuButton
           v-if="canInviteMembers(group)"
           :icon="UserRoundPlus"
-          :disabled="pending"
           @click="invite(group)"
         >
           {{ t('groups.actions.invite') }}

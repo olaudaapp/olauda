@@ -173,30 +173,31 @@
     }
   },
   "invites": {
-    "title": "Einladungslinks",
-    "empty": "Keine Einladungslinks",
-    "system": "System",
-    "status": {
-      "active": "Aktiv",
-      "used": "Verwendet",
-      "revoked": "Widerrufen",
-      "expired": "Abgelaufen"
-    },
     "share": {
       "title": "Mitglieder einladen",
-      "description": "Teile diesen Link, damit jemand beitreten kann. Jeder Link funktioniert einmal und läuft nach 7 Tagen ab.",
+      "description": "Dieser Link funktioniert für eine Person und läuft nach 7 Tagen ab.",
       "qr_code": "QR-Code des Einladungslinks"
     },
-    "all": "Alle Links",
-    "status_filter": "Status",
-    "created_by": "Erstellt von",
-    "expires": "Läuft ab am {date}",
-    "confirm_revoke": {
-      "title": "Einladungslink widerrufen?",
-      "description": "Über diesen Link kann niemand mehr beitreten."
+    "group_link": {
+      "title": "Gruppenlink",
+      "description": "Wer diesen Link hat, kann beitreten. Teile ihn deshalb nur mit deiner Gruppe.",
+      "expires": "Läuft {time} oder nach {max} Personen ab"
     },
-    "used_by": "Verwendet von",
-    "revoked_by": "Widerrufen von"
+    "confirm_group_link": {
+      "title": "Gruppenlink erstellen?",
+      "description": "Alle können mit demselben Link beitreten, etwa aus eurem Gruppenchat. Das gilt für jeden, der ihn hat. Teile ihn deshalb mit niemandem außerhalb deiner Gruppe. Er läuft nach 7 Tagen ab."
+    },
+    "joined": "{count} Person ist beigetreten | {count} Personen sind beigetreten",
+    "active": {
+      "title": "Weitere aktive Links",
+      "description": "Mit jedem dieser Links kann noch eine Person beitreten.",
+      "count": "{count} Link | {count} Links",
+      "empty": "Es sind keine weiteren Links aktiv."
+    },
+    "confirm_delete": {
+      "title": "Link löschen? | {count} Links löschen?",
+      "description": "Über diesen Link kann niemand mehr beitreten. | Über diese Links kann niemand mehr beitreten."
+    }
   },
   "permissions": {
     "title": "Berechtigungen",
@@ -251,7 +252,7 @@
       },
       "moderate_members": {
         "label": "Mitglieder verwalten",
-        "description": "Mitglieder entfernen, sperren und entsperren und Einladungslinks einsehen und widerrufen"
+        "description": "Mitglieder entfernen, sperren und entsperren, Gruppenlinks erstellen und Einladungslinks einsehen und löschen"
       },
       "mute_members": {
         "label": "Mitglieder stummschalten",
@@ -269,7 +270,7 @@
   },
   "confirm_leave": {
     "title": "„{group}“ verlassen?",
-    "description": "Du kannst nur mit einem neuen Einladungslink wieder beitreten."
+    "description": "Du kannst nur mit einem Einladungslink wieder beitreten."
   },
   "delete": {
     "title": "Gruppe löschen",
@@ -311,11 +312,12 @@
     "transfer": "Übertragen",
     "lower_role": "Herabsetzen",
     "change_role": "Rolle ändern",
-    "new_invite_link": "Neuer Einladungslink",
-    "invite_another_member": "Weiteres Mitglied einladen",
+    "new_link": "Neuer Link",
+    "show_personal_link": "Link für eine Person",
     "share_link": "Link teilen",
-    "show_qr_code": "QR-Code anzeigen",
-    "revoke": "Widerrufen"
+    "get_group_link": "Gruppenlink erstellen",
+    "create_link": "Link erstellen",
+    "delete_link": "Link löschen"
   },
   "errors": {
     "read_files": "Die Dateien konnten nicht gelesen werden. Du kannst die Angaben selbst eintragen.",
@@ -323,7 +325,6 @@
     "load_members": "Die Mitglieder konnten nicht geladen werden.",
     "load_banned": "Die gesperrten Mitglieder konnten nicht geladen werden.",
     "load_invite": "Der Einladungslink konnte nicht geladen werden.",
-    "load_invites": "Die Einladungslinks konnten nicht geladen werden.",
     "load_permissions": "Die Berechtigungen konnten nicht geladen werden.",
     "create": "Die Gruppe konnte nicht erstellt werden.",
     "join": "Du konntest der Gruppe nicht beitreten.",
@@ -349,14 +350,14 @@
     "unban": "Die Sperre konnte nicht aufgehoben werden.",
     "transfer": "Der Besitz konnte nicht übertragen werden.",
     "new_invite_link": "Der Einladungslink konnte nicht erstellt werden.",
-    "revoke": "Der Einladungslink konnte nicht widerrufen werden.",
+    "delete_invite_link": "Der Einladungslink konnte nicht gelöscht werden.",
     "banned": "Du wurdest aus dieser Gruppe gesperrt.",
     "muted": "Du bist in dieser Gruppe stummgeschaltet.",
     "owner_cannot_leave": "Als Besitzer kannst du die Gruppe nicht verlassen. Übertrage den Besitz oder lösche die Gruppe."
   },
   "success": {
     "delete": "Gruppe gelöscht.",
-    "invite_another_member": "Neuer Einladungslink erstellt. Der vorherige funktioniert weiterhin."
+    "new_link": "Der vorherige Link funktioniert weiterhin."
   },
   "notices": {
     "already_member": "Du bist schon Mitglied dieser Gruppe.",

@@ -412,6 +412,7 @@
       "sessionId": "Oturum",
       "inviteId": "Davet",
       "expiresAt": "Bitiş",
+      "maxUses": "En fazla kullanım",
       "previousRole": "Önceki rol",
       "newRole": "Yeni rol",
       "previousOwnerId": "Önceki sahip",

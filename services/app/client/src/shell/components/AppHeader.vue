@@ -128,7 +128,7 @@ onClickOutside(groupMenuRef, () => {
   if (!isMobile.value) groupMenuOpen.value = false;
 });
 
-const { pending, inviteMember, openGroupSettings, leaveGroup } =
+const { pending, inviteMembers, openGroupSettings, leaveGroup } =
   useGroupMenuActions();
 
 function leaveActiveGroup() {
@@ -147,7 +147,7 @@ function openActiveGroupSettings() {
 
 function inviteToActiveGroup() {
   groupMenuOpen.value = false;
-  if (activeGroupId.value) void inviteMember(activeGroupId.value);
+  if (activeGroupId.value) inviteMembers(activeGroupId.value);
 }
 
 function openAnnouncements() {
@@ -289,7 +289,6 @@ defineExpose({ groupButton: groupButtonRef });
           <BaseMenuButton
             v-if="checkPermission('invite_members')"
             :icon="UserRoundPlus"
-            :disabled="pending"
             @click="inviteToActiveGroup"
           >
             {{ t('groups.actions.invite') }}

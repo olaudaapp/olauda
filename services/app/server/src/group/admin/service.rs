@@ -17,8 +17,9 @@ use crate::{
             BannedMemberDto, GroupInviteDto, ReplaceScheduleDto, ScheduleConfigDto,
             ScheduleLessonDto, ScheduleSubDto,
         },
+        invite_token::InviteToken,
         member_policy::{self, Actor, Caller, Target},
-        service::{lock_group_owner, role_from_db},
+        service::{INVITE_TTL, lock_group_owner, role_from_db},
     },
     holidays::dto::HolidayRegionDto,
     realtime::event::{AccountTopic, AdminTopic, GroupTopic, Notice, publish},
@@ -26,7 +27,7 @@ use crate::{
     security_log::{SecurityEvent, SecurityEventKind},
     state::AppState,
 };
-use chrono::NaiveTime;
+use chrono::{DateTime, NaiveTime, Utc};
 use serde::Serialize;
 use serde_json::json;
 use sqlx::{PgConnection, PgExecutor, PgPool};
@@ -36,6 +37,57 @@ use uuid::Uuid;
 const SUBJECT_NAME_TAKEN: &str = "A subject with this name already exists.";
 const COURSE_NAME_TAKEN: &str = "A course with this name already exists.";
 const LESSON_OUTSIDE_WEEK: &str = "Every lesson must fit within the configured school week.";
+
+/// How many people a group's shared invite admits: room for a class, or for a
+/// whole year in the upper school, while a link that leaks still runs out.
+const fn shared_invite_capacity(group_type: GroupType) -> i32 {
+    match group_type {
+        GroupType::Regular => 50,
+        GroupType::Abitur => 250,
+    }
+}
+
+struct Invite {
+    id: Uuid,
+    token: String,
+    created_by: Option<Uuid>,
+    created_at: DateTime<Utc>,
+    expires_at: DateTime<Utc>,
+    max_uses: i32,
+    use_count: i32,
+    used_at: Option<DateTime<Utc>>,
+    used_by: Option<Uuid>,
+    revoked_at: Option<DateTime<Utc>>,
+    revoked_by: Option<Uuid>,
+}
+
+impl Invite {
+    fn is_open(&self, now: DateTime<Utc>) -> bool {
+        self.used_at.is_none() && self.revoked_at.is_none() && self.expires_at > now
+    }
+
+    fn into_dto(self, now: DateTime<Utc>) -> GroupInviteDto {
+        let name_of = |user: Option<Uuid>| user.map(|uid| generate_user_name(&uid.to_string()));
+
+        GroupInviteDto {
+            id: self.id,
+            // Spent tokens are useless to admins, so they are not handed out again.
+            token: self.is_open(now).then_some(self.token),
+            created_by: self.created_by,
+            created_by_name: name_of(self.created_by),
+            created_at: self.created_at,
+            expires_at: self.expires_at,
+            max_uses: self.max_uses,
+            use_count: self.use_count,
+            used_at: self.used_at,
+            used_by: self.used_by,
+            used_by_name: name_of(self.used_by),
+            revoked_at: self.revoked_at,
+            revoked_by: self.revoked_by,
+            revoked_by_name: name_of(self.revoked_by),
+        }
+    }
+}
 
 /// Lessons split into one array per column, so the whole schedule is written
 /// with a single `UNNEST` statement instead of one round-trip per lesson.
@@ -1639,8 +1691,10 @@ impl GroupAdminService {
     }
 
     pub async fn get_invites(&self, tenant_id: Uuid) -> AppResult<Vec<GroupInviteDto>> {
-        let rows = sqlx::query!(
-            r#"SELECT id, token, created_by, created_at, expires_at, used_at, used_by, revoked_at, revoked_by
+        let invites = sqlx::query_as!(
+            Invite,
+            r#"SELECT id, token, created_by, created_at, expires_at, max_uses, use_count,
+                      used_at, used_by, revoked_at, revoked_by
                FROM group_invites
                WHERE tenant_id = $1
                ORDER BY created_at DESC"#,
@@ -1649,30 +1703,81 @@ impl GroupAdminService {
         .fetch_all(&self.db)
         .await?;
 
-        let now = chrono::Utc::now();
-        let name_of = |user: Option<Uuid>| user.map(|uid| generate_user_name(&uid.to_string()));
+        let now = Utc::now();
+        Ok(invites.into_iter().map(|i| i.into_dto(now)).collect())
+    }
 
-        Ok(rows
-            .into_iter()
-            .map(|r| {
-                // Spent tokens are useless to admins, so they are not handed out again.
-                let is_active = r.used_at.is_none() && r.revoked_at.is_none() && r.expires_at > now;
-                GroupInviteDto {
-                    id: r.id,
-                    token: is_active.then_some(r.token),
-                    created_by: r.created_by,
-                    created_by_name: name_of(r.created_by),
-                    created_at: r.created_at,
-                    expires_at: r.expires_at,
-                    used_at: r.used_at,
-                    used_by: r.used_by,
-                    used_by_name: name_of(r.used_by),
-                    revoked_at: r.revoked_at,
-                    revoked_by: r.revoked_by,
-                    revoked_by_name: name_of(r.revoked_by),
-                }
-            })
-            .collect())
+    /// The group's open invite for several people, created if it has none.
+    /// A group has one at a time, so there is a single link to revoke when it
+    /// spreads further than it should.
+    pub async fn ensure_shared_invite(
+        &self,
+        tenant_id: Uuid,
+        user_id: Uuid,
+        client: &ClientInfo,
+    ) -> AppResult<GroupInviteDto> {
+        let mut tx = self.db.begin().await?;
+
+        // Two moderators asking at once must end up with the same invite.
+        let group_type = sqlx::query_scalar!(
+            r#"SELECT group_type AS "group_type: GroupType" FROM groups
+               WHERE id = $1 FOR NO KEY UPDATE"#,
+            tenant_id
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| AppError::not_found("Group not found."))?;
+
+        let open_invite = sqlx::query_as!(
+            Invite,
+            r#"SELECT id, token, created_by, created_at, expires_at, max_uses, use_count,
+                      used_at, used_by, revoked_at, revoked_by
+               FROM group_invites
+               WHERE tenant_id = $1 AND max_uses > 1
+                 AND expires_at > now() AND used_at IS NULL AND revoked_at IS NULL
+               ORDER BY created_at DESC
+               LIMIT 1"#,
+            tenant_id
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+
+        if let Some(invite) = open_invite {
+            return Ok(invite.into_dto(Utc::now()));
+        }
+
+        let token = InviteToken::generate();
+        let invite = sqlx::query_as!(
+            Invite,
+            r#"INSERT INTO group_invites (token, tenant_id, created_by, expires_at, max_uses)
+               VALUES ($1, $2, $3, $4, $5)
+               RETURNING id, token, created_by, created_at, expires_at, max_uses, use_count,
+                         used_at, used_by, revoked_at, revoked_by"#,
+            token.as_str(),
+            tenant_id,
+            user_id,
+            Utc::now() + INVITE_TTL,
+            shared_invite_capacity(group_type)
+        )
+        .fetch_one(&mut *tx)
+        .await?;
+
+        SecurityEvent::new(SecurityEventKind::InviteCreated)
+            .actor(user_id)
+            .tenant(tenant_id)
+            .client(client)
+            .metadata(json!({
+                "inviteId": invite.id,
+                "expiresAt": invite.expires_at,
+                "maxUses": invite.max_uses,
+            }))
+            .record(&mut *tx)
+            .await?;
+
+        publish(&mut *tx, [Notice::group(tenant_id, GroupTopic::Members)]).await?;
+        tx.commit().await?;
+
+        Ok(invite.into_dto(Utc::now()))
     }
 
     pub async fn revoke_invite(
@@ -1784,6 +1889,46 @@ mod tests {
         assert!(validate_dalton_lesson(true, id, None).is_err());
         assert!(validate_dalton_lesson(true, None, id).is_err());
         assert!(validate_dalton_lesson(false, id, id).is_ok());
+    }
+
+    fn shared_invite(now: DateTime<Utc>) -> Invite {
+        Invite {
+            id: Uuid::nil(),
+            token: "secret".to_owned(),
+            created_by: None,
+            created_at: now,
+            expires_at: now + INVITE_TTL,
+            max_uses: 50,
+            use_count: 12,
+            used_at: None,
+            used_by: None,
+            revoked_at: None,
+            revoked_by: None,
+        }
+    }
+
+    #[test]
+    fn a_shared_invite_hands_out_its_token_until_it_no_longer_opens() {
+        let now = Utc::now();
+        let used_up = Invite {
+            use_count: 50,
+            used_at: Some(now),
+            ..shared_invite(now)
+        };
+        let revoked = Invite {
+            revoked_at: Some(now),
+            ..shared_invite(now)
+        };
+
+        assert!(shared_invite(now).into_dto(now).token.is_some());
+        assert!(used_up.into_dto(now).token.is_none());
+        assert!(revoked.into_dto(now).token.is_none());
+        assert!(
+            shared_invite(now)
+                .into_dto(now + INVITE_TTL)
+                .token
+                .is_none()
+        );
     }
 
     fn sub(day: Option<i32>, room: Option<&str>) -> ScheduleSubDto {

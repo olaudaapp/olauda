@@ -31,3 +31,17 @@ export function timeAgo(
   if (months < 12) return counted.format(-months, 'month');
   return counted.format(-Math.floor(days / 365), 'year');
 }
+
+/**
+ * How long it is until `date`: "in 6 days", "in 5 hours". Days are rounded, so
+ * something that lasts a week starts out at 7 days.
+ */
+export function timeUntil(date: Date, now: Date, locale: string): string {
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'always' });
+  const minutes = Math.ceil((date.getTime() - now.getTime()) / MS_IN_MINUTE);
+  if (minutes < 60) return format.format(Math.max(minutes, 1), 'minute');
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return format.format(hours, 'hour');
+  return format.format(Math.round(minutes / (24 * 60)), 'day');
+}
