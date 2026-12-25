@@ -17,7 +17,7 @@ const emit = defineEmits<{
 const props = withDefaults(
   defineProps<{
     open: boolean;
-    submit?: () => void;
+    submit?: () => void | Promise<void>;
     cancel?: () => void;
     danger?: boolean;
     error?: string;

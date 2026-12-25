@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, nextTick, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
+import { focusFirstInvalidField } from '@/common/utils/invalidField';
 
 const { t } = useI18n();
 
@@ -9,9 +10,9 @@ defineEmits<{
   cancel: [];
 }>();
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
-    submit: () => void;
+    submit: () => void | Promise<void>;
     cancel?: () => void;
     danger?: boolean;
     error?: string;
@@ -33,10 +34,19 @@ const isMobile = useIsMobileViewport();
 const actions = computed(() =>
   isMobile.value ? [...DESKTOP_ORDER].reverse() : DESKTOP_ORDER,
 );
+
+const form = useTemplateRef('form');
+
+async function onSubmit() {
+  await props.submit();
+  await nextTick();
+  // An error of the form as a whole is not about any one field.
+  if (form.value && !props.error) focusFirstInvalidField(form.value);
+}
 </script>
 
 <template>
-  <form novalidate @submit.prevent="submit">
+  <form ref="form" novalidate @submit.prevent="onSubmit">
     <BaseFormContent :error="error" :class="margin ? 'mx-4' : ''">
       <slot name="content"></slot>
     </BaseFormContent>

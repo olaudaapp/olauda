@@ -22,7 +22,7 @@ provideFormField(() => ({ id: props.id, hasError: !!props.error }));
 </script>
 
 <template>
-  <div class="flex flex-col w-full">
+  <div class="flex flex-col w-full" :data-invalid="error ? '' : undefined">
     <div>
       <slot></slot>
     </div>
