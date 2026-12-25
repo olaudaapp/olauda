@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import i18n, { initialLocaleReady } from '@/i18n';
+import { useToast } from '@/common/composables/useToast';
 import {
   appSignInStart,
   authorizationRequest,
@@ -106,7 +107,11 @@ router.beforeEach((to) => {
   return false;
 });
 
-router.afterEach((to) => {
+router.afterEach((to, from) => {
+  if (from.matched.length > 0 && to.path !== from.path) {
+    useToast().expireErrors();
+  }
+
   const titleKey = to.meta.title;
   if (!titleKey) {
     document.title = 'Olauda';

@@ -50,7 +50,14 @@ interface ToastInternal extends Toast {
 
 let _nextId = 1;
 
-const defaultDurationFor = (message: string) => 2500 + message.length * 50;
+/** Stays until the user closes it or its cause is gone. */
+const UNTIL_DISMISSED = 0;
+
+/** Five seconds to notice a message, and the time to read it. */
+const readingTimeOf = (message: string) => 5000 + message.length * 50;
+
+const defaultDurationFor = (type: ToastType, message: string) =>
+  type === 'error' ? UNTIL_DISMISSED : readingTimeOf(message);
 
 const state = reactive<{ toasts: ToastInternal[] }>({
   toasts: [],
@@ -101,17 +108,28 @@ function updateTimers() {
   }
 }
 
+/** An error that happens again replaces the last one instead of piling up. */
+function dismissRepeated(message: string) {
+  const repeated = state.toasts.find(
+    (toast) => toast.type === 'error' && toast.message === message,
+  );
+  if (repeated) dismiss(repeated.id);
+}
+
 function add(message: string, options: ToastOptions): number {
   const id = _nextId++;
   const {
     type = 'regular',
-    duration = defaultDurationFor(message),
+    duration = defaultDurationFor(type, message),
     progress,
     action,
     silent = false,
   } = options;
 
-  if (type === 'error' && !silent) haptic('error');
+  if (type === 'error') {
+    if (!silent) haptic('error');
+    dismissRepeated(message);
+  }
 
   state.toasts.push({
     id,
@@ -171,14 +189,16 @@ function progress(
         progress: { current: Math.min(current(), next), total: next },
       }),
     settle: (settledMessage, settledOptions = {}) => {
-      if (settledOptions.type === 'error' && !settledOptions.silent) {
+      const type = settledOptions.type ?? 'regular';
+      if (type === 'error' && !settledOptions.silent) {
         haptic('error');
       }
       update(id, {
         message: settledMessage,
         progress: undefined,
-        type: settledOptions.type ?? 'regular',
-        duration: settledOptions.duration ?? defaultDurationFor(settledMessage),
+        type,
+        duration:
+          settledOptions.duration ?? defaultDurationFor(type, settledMessage),
         action: settledOptions.action,
       });
     },
@@ -193,6 +213,18 @@ function dismiss(id: number): void {
   clearTimeout(state.toasts[index]?.timerId);
   state.toasts.splice(index, 1);
   updateTimers();
+}
+
+/**
+ * Lets errors go after the time it takes to read them, for when the user has
+ * left the page they are about.
+ */
+function expireErrors(): void {
+  for (const toast of [...state.toasts]) {
+    if (toast.type === 'error' && toast.duration === UNTIL_DISMISSED) {
+      update(toast.id, { duration: readingTimeOf(toast.message) });
+    }
+  }
 }
 
 type Opts = Omit<ToastOptions, 'type'>;
@@ -219,6 +251,7 @@ const toast = Object.assign(adderOf('regular'), {
   error,
   progress,
   dismiss,
+  expireErrors,
   toasts,
   setIsHovered,
 });

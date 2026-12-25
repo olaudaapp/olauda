@@ -697,8 +697,11 @@ router.onError((error, to) => {
   if (isChunkLoadError(error)) reloadOnNewBuild(to.fullPath);
 });
 
-router.afterEach((to, _from, failure) => {
+router.afterEach((to, from, failure) => {
   if (!failure) {
+    // The app's first page has none before it, so an error found on the way
+    // there is about that page.
+    if (from.matched.length > 0 && to.path !== from.path) toast.expireErrors();
     const groupId = to.params.groupId;
     showGroup(typeof groupId === 'string' ? groupId : null);
   }

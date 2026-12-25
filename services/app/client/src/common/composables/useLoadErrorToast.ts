@@ -12,24 +12,25 @@ interface LoadState {
  * Tells the user once that a view stayed empty because its data failed to
  * load. Background refetches of data still on screen stay silent, and a
  * failure that persists is not repeated on every refetch, only after the
- * data loaded again in between.
+ * data loaded again in between, which also takes the message away.
  */
 export function useLoadErrorToast(
   load: LoadState,
   message: (error: unknown) => string,
 ): void {
   const toast = useToast();
-  let reported = false;
+  let reportedId: number | undefined;
 
   watch(load.isSuccess, (loaded) => {
-    if (loaded) reported = false;
+    if (!loaded || reportedId === undefined) return;
+    toast.dismiss(reportedId);
+    reportedId = undefined;
   });
   watch(
     load.isLoadingError,
     (failed) => {
-      if (!failed || reported) return;
-      reported = true;
-      toast.error(message(load.error.value), { silent: true });
+      if (!failed || reportedId !== undefined) return;
+      reportedId = toast.error(message(load.error.value), { silent: true });
     },
     { immediate: true },
   );

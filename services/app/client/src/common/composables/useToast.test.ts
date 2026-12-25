@@ -77,6 +77,32 @@ describe('useToast', () => {
     expect(toast.toasts).toHaveLength(0);
   });
 
+  it('keeps an error until it is dismissed', () => {
+    const id = toast.error('Not saved');
+    vi.advanceTimersByTime(60 * 60 * 1000);
+    expect(toast.toasts.map((t) => t.id)).toEqual([id]);
+  });
+
+  it('gives errors time to be read once their page is left', () => {
+    toast.error('Not saved');
+    toast.expireErrors();
+    vi.advanceTimersByTime(5000);
+    expect(toast.toasts).toHaveLength(1);
+    vi.advanceTimersByTime(1000);
+    expect(toast.toasts).toHaveLength(0);
+  });
+
+  it('shows an error that repeats once', () => {
+    toast.error('Not saved');
+    toast.error('Not deleted');
+    const id = toast.error('Not saved');
+    expect(toast.toasts.map((t) => t.message)).toEqual([
+      'Not deleted',
+      'Not saved',
+    ]);
+    expect(toast.toasts.at(-1)?.id).toBe(id);
+  });
+
   it('lets the user feel an error of something they did, and nothing else', () => {
     haptic.mockClear();
     toast('Copied');
