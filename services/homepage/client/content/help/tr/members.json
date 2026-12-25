@@ -7,17 +7,17 @@
         "steps": [
           "Grup menüsünü aç ve **Üye davet et** seçeneğini seç.",
           "Bağlantıyı paylaş veya QR kodunu tarat.",
-          "Bir sonraki kişi için **Başka bir üye davet et** seçeneğini seç."
+          "Bir sonraki kişi için **Yeni bağlantı** seçeneğini seç."
         ]
       },
-      "Her bağlantıyla bir kişi katılabilir ve bağlantı 7 gün sonra geçerliliğini yitirir."
+      "Bu bağlantıyla bir kişi katılabilir ve bağlantı 7 gün sonra geçerliliğini yitirir. Bütün sınıfı tek bağlantıyla davet etmek için **Grup bağlantısı al** seçeneğini seç. Bu bağlantı 7 gün boyunca en fazla 50 kişi, Abitur gruplarında 250 kişi için çalışır. Grubun başka türlü belirlemediyse bu düğmeyi yöneticiler görür."
     ]
   },
   {
     "id": "links",
     "title": "Davet bağlantılarını kontrol et",
     "blocks": [
-      "**Grup ayarları → Üyeler → Davet bağlantıları** hangi bağlantıların hâlâ etkin olduğunu ve diğerlerini kimin kullandığını gösterir. Etkin bir bağlantıyı durdurmak için **İptal et** seçeneğini seç. Grubun başka türlü belirlemediyse bu sayfayı yöneticiler görür."
+      "Davet penceresinin menüsündeki **Diğer aktif bağlantılar** hâlâ çalışan bağlantıları gösterir. Sildiğin bağlantı artık çalışmaz. Grup bağlantısını durdurmak için aynı menüde **Bağlantıyı sil** seçeneğini seç. Grubun başka türlü belirlemediyse bu menüyü yöneticiler görür."
     ]
   },
   {

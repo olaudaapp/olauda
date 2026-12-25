@@ -7,17 +7,17 @@
         "steps": [
           "Abre el menú del grupo y selecciona **Invitar miembros**.",
           "Comparte el enlace o deja que escaneen el código QR.",
-          "Para la siguiente persona, selecciona **Invitar a otro miembro**."
+          "Para la siguiente persona, selecciona **Nuevo enlace**."
         ]
       },
-      "Cada enlace permite el ingreso de una persona y vence a los 7 días."
+      "Este enlace permite el ingreso de una persona y vence a los 7 días. Para invitar a toda la clase con un solo enlace, selecciona **Obtener enlace del grupo**. Sirve durante 7 días para un máximo de 50 personas, o 250 en un grupo de Abitur. Este botón lo ven los admins, a menos que tu grupo haya decidido otra cosa."
     ]
   },
   {
     "id": "links",
     "title": "Revisa los enlaces de invitación",
     "blocks": [
-      "**Configuración del grupo → Miembros → Enlaces de invitación** muestra qué enlaces siguen activos y quién usó los demás. Selecciona **Revocar** para que un enlace activo deje de funcionar. Esta página la ven los admins, a menos que tu grupo haya decidido otra cosa."
+      "**Otros enlaces activos**, en el menú de la ventana de invitación, muestra los enlaces que todavía funcionan. Si eliminas uno, deja de funcionar. Para detener el enlace del grupo, selecciona **Eliminar enlace** en el mismo menú. Este menú lo ven los admins, a menos que tu grupo haya decidido otra cosa."
     ]
   },
   {

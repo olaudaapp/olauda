@@ -7,17 +7,17 @@
         "steps": [
           "Ouvre le menu du groupe et sélectionne **Inviter des membres**.",
           "Partage le lien ou fais scanner le code QR.",
-          "Pour la personne suivante, sélectionne **Inviter un autre membre**."
+          "Pour la personne suivante, sélectionne **Nouveau lien**."
         ]
       },
-      "Chaque lien fait entrer une personne et expire après 7 jours."
+      "Ce lien fait entrer une personne et expire après 7 jours. Pour inviter toute la classe avec un seul lien, sélectionne **Obtenir un lien de groupe**. Il fonctionne pendant 7 jours pour 50 personnes au maximum, ou 250 dans un groupe Abitur. Ce bouton est visible par les admins, sauf si ton groupe en a décidé autrement."
     ]
   },
   {
     "id": "links",
     "title": "Vérifier les liens d’invitation",
     "blocks": [
-      "**Paramètres du groupe → Membres → Liens d’invitation** montre quels liens sont encore actifs et qui a utilisé les autres. Sélectionne **Révoquer** pour qu’un lien actif ne fonctionne plus. Cette page est visible par les admins, sauf si ton groupe en a décidé autrement."
+      "**Autres liens actifs**, dans le menu de la fenêtre d’invitation, montre les liens qui fonctionnent encore. Si tu en supprimes un, il ne fonctionne plus. Pour arrêter le lien de groupe, sélectionne **Supprimer le lien** dans le même menu. Ce menu est visible par les admins, sauf si ton groupe en a décidé autrement."
     ]
   },
   {

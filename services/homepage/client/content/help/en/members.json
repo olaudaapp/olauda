@@ -7,17 +7,17 @@
         "steps": [
           "Open the group menu and select **Invite Members**.",
           "Share the link, or let your classmate scan the QR code.",
-          "For the next person, select **Invite Another Member**."
+          "For the next person, select **New Link**."
         ]
       },
-      "Every link lets one person in and expires after 7 days."
+      "This link lets one person in and expires after 7 days. To invite the whole class with one link, select **Get Group Link**. It works for 7 days and lets up to 50 people in, or 250 in an Abitur group. Admins see this button, unless your group decided otherwise."
     ]
   },
   {
     "id": "links",
     "title": "Check invite links",
     "blocks": [
-      "**Group Settings → Members → Invite Links** shows which links are still active and who used the others. Select **Revoke** to stop an active link from working. Admins see this page, unless your group decided otherwise."
+      "**Other Active Links** in the menu of the invite window lists the links that still work. Delete one to stop it from working. To stop the group link, select **Delete Link** in the same menu. Admins see this menu, unless your group decided otherwise."
     ]
   },
   {

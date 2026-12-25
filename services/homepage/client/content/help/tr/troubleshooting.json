@@ -11,7 +11,7 @@
           },
           {
             "term": "Davet bağlantısı çalışmıyor.",
-            "text": "Her bağlantı bir kez ve 7 gün boyunca kullanılabilir. Yenisini iste."
+            "text": "7 günden eski olabilir veya daha önce kullanılmış olabilir. Yenisini iste."
           },
           {
             "term": "Kimlik doğrulama uygulamasının olduğu telefon kayıp.",

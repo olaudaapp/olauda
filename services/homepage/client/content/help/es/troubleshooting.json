@@ -11,7 +11,7 @@
           },
           {
             "term": "El enlace de invitación no funciona.",
-            "text": "Cada enlace sirve una vez y durante 7 días. Pide uno nuevo."
+            "text": "Quizás tiene más de 7 días o ya se usó. Pide uno nuevo."
           },
           {
             "term": "Perdiste el celular con la app de autenticación.",

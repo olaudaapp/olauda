@@ -11,7 +11,7 @@
           },
           {
             "term": "The invite link doesn’t work.",
-            "text": "Each link works once and for 7 days. Ask for a new one."
+            "text": "It may be older than 7 days or already used. Ask for a new one."
           },
           {
             "term": "The phone with the authenticator app is gone.",

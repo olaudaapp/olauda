@@ -11,7 +11,7 @@
           },
           {
             "term": "Le lien d’invitation ne marche pas.",
-            "text": "Chaque lien fonctionne une fois et pendant 7 jours. Demandes-en un nouveau."
+            "text": "Il a peut-être plus de 7 jours ou a déjà servi. Demandes-en un nouveau."
           },
           {
             "term": "Le téléphone avec l’appli d’authentification est perdu.",

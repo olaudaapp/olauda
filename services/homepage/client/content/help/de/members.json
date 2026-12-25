@@ -7,17 +7,17 @@
         "steps": [
           "Öffne das Gruppenmenü und wähle **Mitglieder einladen**.",
           "Teile den Link oder lass den QR-Code scannen.",
-          "Für die nächste Person wählst du **Weiteres Mitglied einladen**."
+          "Für die nächste Person wählst du **Neuer Link**."
         ]
       },
-      "Jeder Link lässt eine Person hinein und läuft nach 7 Tagen ab."
+      "Dieser Link lässt eine Person hinein und läuft nach 7 Tagen ab. Willst du die ganze Klasse mit einem Link einladen, wähle **Gruppenlink erstellen**. Er gilt 7 Tage lang für bis zu 50 Personen, in einer Abiturgruppe für 250. Das können Admins, außer deine Gruppe hat es anders festgelegt."
     ]
   },
   {
     "id": "links",
     "title": "Einladungslinks prüfen",
     "blocks": [
-      "**Gruppeneinstellungen → Mitglieder → Einladungslinks** zeigt, welche Links noch aktiv sind und wer die anderen benutzt hat. Mit **Widerrufen** machst du einen aktiven Link ungültig. Diese Seite sehen Admins, außer deine Gruppe hat es anders festgelegt."
+      "**Weitere aktive Links** im Menü des Einladungsfensters zeigt, welche Links noch funktionieren. Löschst du einen, funktioniert er nicht mehr. Den Gruppenlink beendest du im selben Menü mit **Link löschen**. Dieses Menü sehen Admins, außer deine Gruppe hat es anders festgelegt."
     ]
   },
   {
