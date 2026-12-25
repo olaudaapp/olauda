@@ -53,6 +53,17 @@
       "description": "Arbeitsblätter, Prüfungen und Stundenplan kostenlos organisieren und mit deiner Klasse teilen.",
       "free_note": "Für immer kostenlos. Ohne Werbung oder Abo."
     },
+    "sheet": {
+      "title": "Diesen Zettel brauchst\ndu noch genau einmal.",
+      "description": "Mach ein Foto davon und prüfe, was Olauda gelesen hat. Danach sieht jeder nur die eigenen Stunden, mit jeder Raumänderung, von der der Zettel nie erfährt.",
+      "image": "Ein ausgedruckter, gefalteter und abgenutzter Stundenplan der 10b, auf dem ein Sprachkurs mit Kugelschreiber eingekreist ist",
+      "subjects": {
+        "biology": "Biologie",
+        "language": "Deutsch",
+        "math": "Mathe",
+        "chemistry": "Chemie"
+      }
+    },
     "overview": {
       "title": "Was ihr teilen könnt",
       "schedule": {
@@ -68,9 +79,24 @@
         "body": "Eine Stunde verpasst? Öffne die Stunde und sieh dir die Mitschriften und Tafelbilder aus deinem Kurs an. Vom Klausurtermin kommst du direkt zum Lernstoff."
       }
     },
+    "answers": {
+      "title": "Bevor du fragst",
+      "school": {
+        "question": "Muss die Schule mitmachen?",
+        "answer": "Nein."
+      },
+      "cost": {
+        "question": "Was kostet es?",
+        "answer": "Nichts."
+      },
+      "email": {
+        "question": "Wer aus der Klasse sieht deine E-Mail-Adresse?",
+        "answer": "Niemand."
+      }
+    },
     "closing": {
-      "title": "Lade deine Klasse ein",
-      "description": "Erstelle eine Gruppe und schick deiner Klasse den Einladungslink. Deine Schule muss sich dafür nicht anmelden. Olauda ist kostenlos, ohne Werbung und ohne Abo."
+      "title": "Irgendwer muss anfangen.",
+      "description": "Erstelle eine Gruppe und schick einen Link. Der reicht für die ganze Klasse."
     },
     "features": "Alle Funktionen"
   },

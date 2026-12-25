@@ -46,5 +46,6 @@ useSeoMetaWithI18n({
       height="1440"
     />
   </div>
+  <HomeAnswers />
   <HomeClosing />
 </template>

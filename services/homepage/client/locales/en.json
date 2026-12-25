@@ -53,6 +53,17 @@
       "description": "Organize worksheets, exams, and your schedule for free and share them with your class.",
       "free_note": "Free forever. No ads or paid plans."
     },
+    "sheet": {
+      "title": "You need this sheet\none last time.",
+      "description": "Take a photo of it and check what Olauda read. From then on, everyone sees their own lessons, with every room change the sheet will never hear about.",
+      "image": "A printed timetable of class 10b, folded and worn, with one language course ringed in pen",
+      "subjects": {
+        "biology": "Biology",
+        "language": "English",
+        "math": "Math",
+        "chemistry": "Chemistry"
+      }
+    },
     "overview": {
       "title": "What you can share",
       "schedule": {
@@ -68,9 +79,24 @@
         "body": "Missed a lecture? Open the lesson to find your classmates’ notes and photos of the board. When an exam comes up, go straight from the date to your study material."
       }
     },
+    "answers": {
+      "title": "Before you ask",
+      "school": {
+        "question": "Does your school have to sign up?",
+        "answer": "No."
+      },
+      "cost": {
+        "question": "What does it cost?",
+        "answer": "Nothing."
+      },
+      "email": {
+        "question": "Who in your class sees your email address?",
+        "answer": "Nobody."
+      }
+    },
     "closing": {
-      "title": "Invite your classmates",
-      "description": "Create a group and send your classmates an invite link. You can start without your school signing up. Olauda is free, with no ads or subscriptions."
+      "title": "Someone has to go first.",
+      "description": "Create a group and send one link. That’s enough for the whole class."
     },
     "features": "Explore features"
   },

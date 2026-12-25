@@ -68,6 +68,7 @@ const sections = [
       </div>
     </div>
   </div>
+  <HomeAnswers />
   <HomeClosing />
 </template>
 <style scoped>

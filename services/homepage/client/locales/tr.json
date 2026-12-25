@@ -10,7 +10,7 @@
     "help": "Yardım",
     "about": "Hakkında",
     "contact": "İletişim",
-    "language": "Dil",
+    "language": "Dil",
     "open_menu": "Menüyü aç",
     "close_menu": "Menüyü kapat",
     "skip_to_content": "İçeriğe geç"
@@ -53,6 +53,17 @@
       "description": "Çalışma kâğıtlarını, sınavlarını ve ders programını ücretsiz düzenle ve sınıfınla paylaş.",
       "free_note": "Her zaman ücretsiz. Reklam veya abonelik yok."
     },
+    "sheet": {
+      "title": "Bu kâğıda son bir kez\nihtiyacın var.",
+      "description": "Fotoğrafını çek ve Olauda’nın okuduklarını kontrol et. Sonrasında herkes yalnızca kendi derslerini görür, kâğıdın asla haberdar olmayacağı derslik değişiklikleriyle birlikte.",
+      "image": "10/B sınıfının katlanmış, yıpranmış, basılı ders programı; bir dil kursu tükenmez kalemle daire içine alınmış",
+      "subjects": {
+        "biology": "Biyoloji",
+        "language": "Türkçe",
+        "math": "Matematik",
+        "chemistry": "Kimya"
+      }
+    },
     "overview": {
       "title": "Neler paylaşabilirsin?",
       "schedule": {
@@ -68,9 +79,24 @@
         "body": "Dersi mi kaçırdın? O derse gidip arkadaşlarının paylaştığı notlara ve tahta fotoğraflarına bak. Sınav tarihinden doğrudan çalışma materyallerine ulaşabilirsin."
       }
     },
+    "answers": {
+      "title": "Sen sormadan",
+      "school": {
+        "question": "Okulunun kaydolması gerekiyor mu?",
+        "answer": "Hayır."
+      },
+      "cost": {
+        "question": "Ücreti var mı?",
+        "answer": "Yok."
+      },
+      "email": {
+        "question": "Sınıfında e-posta adresini kim görüyor?",
+        "answer": "Kimse."
+      }
+    },
     "closing": {
-      "title": "Sınıfını davet et",
-      "description": "Bir grup oluştur ve davet bağlantısını sınıfınla paylaş. Okulunun kaydolması gerekmez. Olauda ücretsizdir, reklam veya abonelik yoktur."
+      "title": "Birinin başlaması gerek.",
+      "description": "Bir grup oluştur ve tek bir bağlantı gönder. Bütün sınıf için yeter."
     },
     "features": "Özellikleri keşfet"
   },

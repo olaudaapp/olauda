@@ -102,7 +102,7 @@ defineProps<{
     var(--fit-size-lines) + var(--fit-one-line) * (var(--fit-size-line) - var(--fit-size-lines))
   );
   letter-spacing: var(--text-hero--letter-spacing);
-  white-space: normal;
+  white-space: var(--fit-white-space, normal);
   text-wrap: balance;
 }
 .fit-measure {

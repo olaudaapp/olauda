@@ -10,7 +10,7 @@
     "help": "Aide",
     "about": "À propos",
     "contact": "Contact",
-    "language": "Langue",
+    "language": "Langue",
     "open_menu": "Ouvrir le menu",
     "close_menu": "Fermer le menu",
     "skip_to_content": "Aller au contenu"
@@ -53,6 +53,17 @@
       "description": "Organise gratuitement tes fiches, tes examens et ton emploi du temps, et partage-les avec ta classe.",
       "free_note": "Gratuit pour toujours. Sans publicité ni abonnement."
     },
+    "sheet": {
+      "title": "Cette feuille te sert\nune dernière fois.",
+      "description": "Prends-la en photo et vérifie ce qu’Olauda a lu. Ensuite, chacun voit ses propres cours, avec chaque changement de salle dont la feuille n’entendra jamais parler.",
+      "image": "Un emploi du temps imprimé de 2de 3, plié et usé, avec un cours de langue entouré au stylo",
+      "subjects": {
+        "biology": "Biologie",
+        "language": "Français",
+        "math": "Maths",
+        "chemistry": "Chimie"
+      }
+    },
     "overview": {
       "title": "Ce que tu peux partager",
       "schedule": {
@@ -68,9 +79,24 @@
         "body": "Tu as manqué un cours ? Ouvre la séance pour retrouver les notes et les photos du tableau de tes camarades. Depuis la date de l’examen, accède directement à tes fiches de révision."
       }
     },
+    "answers": {
+      "title": "Avant que tu demandes",
+      "school": {
+        "question": "Ton établissement doit-il s’inscrire ?",
+        "answer": "Non."
+      },
+      "cost": {
+        "question": "Combien ça coûte ?",
+        "answer": "Rien."
+      },
+      "email": {
+        "question": "Qui dans ta classe voit ton adresse e-mail ?",
+        "answer": "Personne."
+      }
+    },
     "closing": {
-      "title": "Invite tes camarades",
-      "description": "Crée un groupe et envoie le lien d’invitation à tes camarades. Ton établissement n’a pas besoin de s’inscrire. Olauda est gratuit, sans publicité ni abonnement."
+      "title": "Quelqu’un doit commencer.",
+      "description": "Crée un groupe et envoie un seul lien. Il suffit pour toute la classe."
     },
     "features": "Découvrir les fonctions"
   },

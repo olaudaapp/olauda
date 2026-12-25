@@ -53,6 +53,17 @@
       "description": "Organiza tus hojas de trabajo, exámenes y horario gratis y compártelos con tu clase.",
       "free_note": "Gratis para siempre. Sin publicidad ni suscripción."
     },
+    "sheet": {
+      "title": "Esta hoja la necesitas\nuna última vez.",
+      "description": "Tómale una foto y revisa lo que leyó Olauda. Desde entonces, cada quien ve solo sus clases, con cada cambio de salón del que la hoja nunca se entera.",
+      "image": "Un horario impreso de 4.º B, doblado y gastado, con un curso de idioma marcado con un círculo de lapicero",
+      "subjects": {
+        "biology": "Biología",
+        "language": "Comunicación",
+        "math": "Matemática",
+        "chemistry": "Química"
+      }
+    },
     "overview": {
       "title": "Qué puedes compartir",
       "schedule": {
@@ -68,9 +79,24 @@
         "body": "¿Faltaste a clase? Abre la sesión para ver los apuntes y las fotos de la pizarra que compartieron tus compañeros. Desde el examen puedes ir directo al material de estudio."
       }
     },
+    "answers": {
+      "title": "Antes de que preguntes",
+      "school": {
+        "question": "¿Tu colegio tiene que registrarse?",
+        "answer": "No."
+      },
+      "cost": {
+        "question": "¿Cuánto cuesta?",
+        "answer": "Nada."
+      },
+      "email": {
+        "question": "¿Quién de tu clase ve tu correo electrónico?",
+        "answer": "Nadie."
+      }
+    },
     "closing": {
-      "title": "Invita a tus compañeros",
-      "description": "Crea un grupo y envíales el enlace de invitación a tus compañeros. Tu colegio no necesita registrarse. Olauda es gratis, sin anuncios ni suscripciones."
+      "title": "Alguien tiene que empezar.",
+      "description": "Crea un grupo y envía un solo enlace. Con eso basta para toda la clase."
     },
     "features": "Ver funciones"
   },

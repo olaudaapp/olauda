@@ -33,7 +33,7 @@ const localePath = useLocalePath();
     </div>
     <div class="page">
       <h1 class="text-hero">
-        <HomeHeroTitle class="title" :text="t('home.hero.title')" />
+        <HomeFitTitle class="title" :text="t('home.hero.title')" />
       </h1>
       <p class="max-w-[25em] text-lede leading-[1.5] tracking-[-0.015em]">
         {{ t('home.hero.description') }}

@@ -8,6 +8,8 @@ useSeoMetaWithI18n({
 
 <template>
   <HomeHero />
+  <HomeSheet />
   <HomeOverview />
+  <HomeAnswers />
   <HomeClosing />
 </template>
