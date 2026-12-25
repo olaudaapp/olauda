@@ -383,7 +383,7 @@ useEventListener('click', ({ target }: MouseEvent) => {
               />
             </h3>
             <BaseButton
-              class="-ml-3 text-danger!"
+              variant="danger"
               :icon="Trash2"
               @click="deleteLessons(selectedIds)"
             >

@@ -121,9 +121,9 @@ function submit() {
 
     <template v-if="dayOff" #secondary-action>
       <BaseButton
-        surface
         form
-        class="text-danger! md:mr-auto"
+        variant="danger"
+        class="md:mr-auto"
         :disabled="saving"
         @click="emit('delete')"
       >

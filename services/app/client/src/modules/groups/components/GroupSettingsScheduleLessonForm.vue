@@ -356,8 +356,8 @@ defineExpose({
       </BaseButton>
       <BaseButton
         form
-        class="text-danger! md:-ml-3"
-        :surface="isMobile"
+        variant="danger"
+        class="md:mt-2"
         :icon="Trash2"
         @click="lessonId && emit('remove', lessonId)"
       >
