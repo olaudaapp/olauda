@@ -29,7 +29,7 @@ const isMobile = useIsMobileViewport();
 <template>
   <div
     v-bind="attrs"
-    class="relative z-10 flex flex-col gap-2 w-full max-md:sticky max-md:bottom-0 max-md:-mb-6 max-md:pt-6 max-md:pb-2"
+    class="solid-buttons-on-canvas relative z-10 flex flex-col gap-2 w-full max-md:sticky max-md:bottom-0 max-md:-mb-6 max-md:pt-6 max-md:pb-2"
   >
     <!-- Spans the screen however wide the gutters; flipped, so the content
          fades out towards the scroller's edge. The flip turns its bleed

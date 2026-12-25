@@ -45,10 +45,16 @@ const iconSize = computed(
   () => ({ xs: 16, sm: 18, md: 20, lg: 24, xl: 24 })[props.size],
 );
 
+/** Filled at rest, so a floating bar's backing goes behind it (solid-buttons-on-canvas). */
+const isSolid = computed(
+  () =>
+    props.variant !== 'glass' && (props.variant !== 'ghost' || props.surface),
+);
+
 const classes = computed(() => {
   const variantClasses: Record<NonNullable<Props['variant']>, string> = {
     ghost: props.surface
-      ? 'bg-ghost-hover hover-overlay text-on-ghost'
+      ? 'bg-(--button-backing) bg-linear-to-r from-ghost-hover to-ghost-hover hover-overlay text-on-ghost'
       : 'bg-transparent text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press',
     input: [
       'bg-surface text-on-ghost border border-ghost-border',
@@ -120,7 +126,14 @@ defineExpose({
       variant === 'input' || size === 'lg' || size === 'xl'
         ? 'text-base/5'
         : 'text-sm/4',
-      loading ? 'cursor-default' : 'cursor-pointer disabled:opacity-50',
+      loading
+        ? 'cursor-default'
+        : [
+            'cursor-pointer',
+            isSolid
+              ? 'disabled:opacity-(--button-disabled-opacity,50%)'
+              : 'disabled:opacity-50',
+          ],
     ]"
     class="relative inline-flex items-center justify-center gap-2 rounded-full select-none whitespace-nowrap transition-hover touch-target after:min-w-12 after:min-h-12"
     :aria-busy="loading"
@@ -165,5 +178,12 @@ defineExpose({
         :size="`${iconSize}`"
       />
     </span>
+    <!-- Fades a disabled button towards the backing where its own opacity would
+         let the content behind it through. Shows nothing without a backing. -->
+    <span
+      v-if="isSolid && disabled && !loading"
+      class="pointer-events-none absolute inset-0 rounded-[inherit] bg-(--button-backing) opacity-50"
+      aria-hidden="true"
+    ></span>
   </button>
 </template>

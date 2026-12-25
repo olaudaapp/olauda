@@ -972,6 +972,15 @@ html.is-long-pressing {
   }
 }
 
+/* For a bar floating over scrolling content: BaseButton's filled variants get
+   the canvas behind them, so neither a translucent fill nor the disabled state
+   lets that content through. Everywhere else both blend with whatever is
+   behind the button, which needs no color of its own per surface. */
+@utility solid-buttons-on-canvas {
+  --button-backing: var(--color-canvas);
+  --button-disabled-opacity: 100%;
+}
+
 /* The hover tint is translucent, so it is layered over the element's own
    background instead of replacing it: beneath the content, above the fill. */
 @utility hover-overlay {

@@ -60,11 +60,16 @@ const { handlers: menuTrigger } = useMenuTrigger(isMenuOpen, () => {
           <UsersRound :size="40" :stroke-width="1.5" aria-hidden="true" />
         </span>
       </Transition>
+      <!-- Opaque behind the badge, so the avatar never shows through it faded. -->
       <span
-        class="absolute bottom-0 right-0 flex p-2 rounded-full bg-action text-on-action ring-4 ring-canvas transition-hover group-hover:bg-action-hover group-active:bg-action-hover group-disabled:opacity-50"
+        class="absolute bottom-0 right-0 rounded-full bg-canvas ring-4 ring-canvas"
         aria-hidden="true"
       >
-        <Pencil :size="18" />
+        <span
+          class="flex p-2 rounded-full bg-action text-on-action transition-hover group-hover:bg-action-hover group-active:bg-action-hover group-disabled:opacity-50"
+        >
+          <Pencil :size="18" />
+        </span>
       </span>
     </button>
 
