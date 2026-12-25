@@ -193,6 +193,7 @@ useResizeObserver(wholeMessage, measure);
           v-else
           size="sm"
           :icon="toast.action ? undefined : X"
+          :aria-label="toast.action ? undefined : t('common.actions.close')"
           @click="toast.action ? toast.action.run() : emit('dismiss')"
         >
           <!-- A conditional slot, so the X keeps its icon-only padding. -->

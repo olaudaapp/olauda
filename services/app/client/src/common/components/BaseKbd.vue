@@ -19,7 +19,7 @@ withDefaults(
 kbd {
   display: inline-flex;
   align-items: center;
-  font-family: monospace;
+  font-family: var(--font-sans), sans-serif;
   font-size: 0.75rem;
   line-height: 1rem;
   padding: 0 6px;

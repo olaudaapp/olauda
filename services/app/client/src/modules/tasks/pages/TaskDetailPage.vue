@@ -218,6 +218,8 @@ onMounted(() => {
             <BaseButton
               variant="glass"
               :aria-label="t('common.actions.more')"
+              aria-haspopup="menu"
+              :aria-expanded="menuPosition !== null"
               :icon="Ellipsis"
               @pointerdown="menuTrigger.pointerdown"
               @click.stop="menuTrigger.click"
@@ -243,8 +245,9 @@ onMounted(() => {
           <div class="flex items-start gap-3 mb-1">
             <BaseCheckbox
               v-if="user"
-              class="mt-1.5"
+              class="mt-0.5"
               size="lg"
+              :aria-label="t('tasks.fields.completed', { title: item.title })"
               :checked="isChecked(item.id)"
               @change="toggleCheck(item)"
             />
@@ -252,7 +255,7 @@ onMounted(() => {
               {{ item.title }}
             </h2>
           </div>
-          <TaskMeta :item="item" :group-id="groupId" show-category />
+          <TaskMeta :item="item" :group-id="groupId" show-category exact-date />
         </header>
 
         <TaskNote

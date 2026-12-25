@@ -44,7 +44,7 @@ const shown = computed(() => view.value?.notes.slice(0, props.limit) ?? []);
         {{ t('notes.actions.show_all_count', view.notes.length) }}
       </BaseLink>
     </div>
-    <div class="flex flex-col max-md:-mx-4">
+    <div class="-mx-4 flex flex-col md:-mx-3">
       <template v-for="(note, index) in shown" :key="note.id">
         <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
         <NoteRow :note="note" :group-id="groupId" show-day />

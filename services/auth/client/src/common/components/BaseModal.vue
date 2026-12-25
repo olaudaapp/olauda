@@ -2,6 +2,7 @@
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { X } from '@lucide/vue';
 import { computed, useId, useTemplateRef } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
 import { expandFrom, type MorphOrigin } from '@/common/utils/morph';
 
@@ -53,6 +54,8 @@ const props = withDefaults(
   },
 );
 
+const { t } = useI18n();
+
 const dismiss = () => emit('cancel');
 // Only the form's cancel button can be given another action; Escape, the
 // backdrop and the close button always just dismiss.
@@ -75,10 +78,10 @@ const showCornerCloseButton = computed(
 );
 
 const titleRowClasses = computed(() => {
-  if (showHeaderActions.value) return 'flex-nowrap! h-7.5 mb-4';
-  if (!props.closeButton) return 'items-start h-7.5 mx-4 mb-2 mt-1';
+  if (showHeaderActions.value) return 'flex-nowrap! mb-4';
+  if (!props.closeButton) return 'items-start mx-4 mb-2 mt-1';
   // pr-12 reserves the corner close button's width plus gap
-  return 'items-start h-7.5 pr-12 mb-4';
+  return 'items-start pr-12 mb-4';
 });
 
 // Blurs in without fade-scale's scale and blur on the dialog, which its own
@@ -136,7 +139,7 @@ useOverlayLayer(() => props.open, {
           />
 
           <BaseRow class="min-w-0" :class="{ 'mx-auto': headerActions }">
-            <h3 :id="titleId">
+            <h3 :id="titleId" class="min-w-0">
               <slot name="title"></slot>
             </h3>
 
@@ -149,6 +152,7 @@ useOverlayLayer(() => props.open, {
             type="button"
             variant="ghost"
             :icon="X"
+            :aria-label="t('common.actions.close')"
             @click="dismiss"
           />
         </template>
@@ -178,10 +182,24 @@ useOverlayLayer(() => props.open, {
     ref="sheetComponent"
     v-bind="$attrs"
     :open="open"
+    role="dialog"
+    aria-modal="true"
+    :aria-labelledby="titleId"
     :elevated="elevated"
     :origin="origin"
     @cancel="dismiss"
   >
+    <!-- Shows only once the keyboard reaches it. A screen reader on a phone can
+         neither drag the sheet down nor press the backdrop; a form has its
+         cancel button. -->
+    <div v-if="!submit" class="sr-only focus-within:not-sr-only">
+      <BaseButton
+        :icon="X"
+        :aria-label="t('common.actions.close')"
+        @click="dismiss"
+      />
+    </div>
+
     <div class="px-4 pb-4">
       <!-- Sticks below the drag handle. The fade reaches up under the handle
            to the scroller's edges, like the modal's fade covers its padding;

@@ -38,7 +38,9 @@
         "mouse": "Zieh das Bild, um es auszurichten. Scrolle oder benutze den Schieberegler zum Zoomen.",
         "touch": "Zieh das Bild, um es auszurichten. Benutze den Schieberegler zum Zoomen."
       },
-      "image": "Bild zum Zuschneiden"
+      "image": "Bild zum Zuschneiden",
+      "move": "Bild mit den Pfeiltasten verschieben",
+      "zoom": "Zoom"
     },
     "confirm_delete": {
       "title": "Gruppenbild löschen?",
@@ -273,15 +275,10 @@
     "description": "Du kannst nur mit einem Einladungslink wieder beitreten."
   },
   "delete": {
-    "title": "Gruppe löschen",
-    "warning": "„{name}“ endgültig löschen?",
+    "title": "Gruppe löschen?",
+    "description": "{name} wird mit allen Aufgaben, Notizen, Ankündigungen und dem Stundenplan endgültig gelöscht. Alle Mitglieder verlieren sofort den Zugriff auf die Gruppe.",
     "affected": "Betroffen: {members} und {tasks}",
-    "content": "Alle Aufgaben, Prüfungen, Notizen und Ankündigungen der Gruppe werden gelöscht.",
-    "schedule": "Fächer, Kurse und der Stundenplan samt Planänderungen werden entfernt.",
-    "members": "Alle Mitglieder verlieren sofort den Zugriff auf die Gruppe.",
-    "invites": "Bestehende Einladungslinks funktionieren nicht mehr.",
-    "irreversible": "Das kann nicht rückgängig gemacht werden.",
-    "confirm_name": "Gib zur Bestätigung den Gruppennamen {name} ein:"
+    "confirm_name": "Gib zur Bestätigung den Gruppennamen ein:"
   },
   "banned": {
     "title": "Gruppe gesperrt",
@@ -301,7 +298,6 @@
     "later": "Später",
     "go_to_groups": "Zu den Gruppen",
     "delete": "Gruppe löschen",
-    "delete_permanently": "Endgültig löschen",
     "change_picture": "Gruppenbild ändern",
     "upload_picture": "Bild hochladen",
     "take_photo": "Foto aufnehmen",

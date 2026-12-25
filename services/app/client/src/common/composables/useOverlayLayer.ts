@@ -20,7 +20,8 @@ export interface OverlayLayerOptions {
    */
   takesFocus?: boolean;
   /**
-   * Keeps Tab inside the overlay while it is on top, as a modal dialog does.
+   * Keeps Tab inside the overlay while it is on top, as a modal dialog does,
+   * and on the toasts, which show above it.
    * Menus leave it off: Tab moves on past them like past any other control.
    */
   trapFocus?: boolean;
@@ -66,24 +67,35 @@ function wrapTab(event: KeyboardEvent, layer: Layer) {
   const element = layer.element();
   if (!element) return;
   const active = document.activeElement;
+  const beside = document.querySelector<HTMLElement>('[data-beside-dialogs]');
+  const isWithin = element.contains(active) || !!beside?.contains(active);
   // A popover of the overlay, such as a select's options, is teleported out
   // of it and keeps its own tab order.
-  if (!element.contains(active) && !isOnPage(active)) return;
+  if (!isWithin && !isOnPage(active)) return;
 
-  const tabbables = tabbablesIn(element);
-  const first = tabbables[0];
-  const last = tabbables.at(-1);
-  if (!first || !last) {
+  const areas = [element, beside].flatMap((area) => {
+    const tabbables = area ? tabbablesIn(area) : [];
+    return tabbables.length > 0 ? [tabbables] : [];
+  });
+  const tabbables = areas.flat();
+  if (tabbables.length === 0) {
     event.preventDefault();
     element.focus({ preventScroll: true });
     return;
   }
+
+  // The browser moves on by itself within an area; only the way out of one
+  // leads somewhere else.
+  const index = tabbables.indexOf(active as HTMLElement);
   const atEdge = event.shiftKey
-    ? active === first || !tabbables.includes(active as HTMLElement)
-    : active === last || !element.contains(active);
+    ? index === -1 || areas.some((area) => area[0] === active)
+    : !isWithin || areas.some((area) => area.at(-1) === active);
   if (!atEdge) return;
   event.preventDefault();
-  (event.shiftKey ? last : first).focus();
+  const next = event.shiftKey
+    ? tabbables.at(index === -1 ? -1 : index - 1)
+    : tabbables[(index + 1) % tabbables.length];
+  next?.focus();
 }
 
 function onKeydown(event: KeyboardEvent) {

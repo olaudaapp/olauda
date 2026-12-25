@@ -71,7 +71,7 @@ async function remove() {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col gap-8">
+  <div class="flex w-full flex-1 flex-col gap-8">
     <div v-if="loading" class="flex justify-center p-8">
       <BaseSpinner />
     </div>
@@ -93,7 +93,7 @@ async function remove() {
         >
           {{ t('schedule.days_off.added.empty') }}
         </p>
-        <div v-else class="flex flex-col max-md:-mx-6">
+        <div v-else class="flex flex-col -mx-6">
           <BaseList
             v-for="(dayOff, index) in added"
             :key="dayOff.id"
@@ -119,7 +119,7 @@ async function remove() {
           <p class="mt-0 text-sm/relaxed text-on-ghost-muted">
             {{ t('schedule.days_off.holidays.description') }}
           </p>
-          <div class="flex flex-col max-md:-mx-6">
+          <div class="flex flex-col -mx-6">
             <BaseList
               v-for="(holiday, index) in holidays"
               :key="holiday.key"

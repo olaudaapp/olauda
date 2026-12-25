@@ -120,7 +120,7 @@ const editing = computed(() =>
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-200 flex-1 flex-col">
+  <div class="flex w-full flex-1 flex-col">
     <div
       v-if="loadingChanges || loadingLessons"
       class="flex justify-center p-8"
@@ -170,7 +170,7 @@ const editing = computed(() =>
       <BaseModal :open="showFilters" sheet @cancel="showFilters = false">
         <template #title>{{ t('schedule.changes.filters.title') }}</template>
         <template #content>
-          <div class="flex flex-col -mx-4">
+          <div class="-mx-4 flex flex-col [--list-inset:--spacing(4)]">
             <BaseList
               v-model="range"
               select

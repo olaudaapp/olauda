@@ -40,11 +40,11 @@ defineExpose({
     ref="buttonEl"
     type="button"
     :disabled="disabled"
-    class="flex justify-between items-center w-full text-left border-0 py-2 gap-4 cursor-pointer transition-hover user-select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent! press:scale-98 focus-visible:-outline-offset-2"
+    class="flex justify-between items-center w-full text-left border-0 py-2 gap-4 cursor-pointer transition-hover user-select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent! focus-visible:-outline-offset-2"
     :class="[
       danger
-        ? 'text-danger hover:bg-danger-hover active:bg-danger-hover'
-        : 'text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover',
+        ? 'text-danger hover:bg-danger-hover active:bg-danger-hover press:bg-danger-press!'
+        : 'text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press!',
       isMobile ? (icon ? 'pl-4' : 'pl-4.5') : icon ? 'pl-2.5' : 'pl-3',
       isMobile ? 'pr-4' : isSubmenu || isSelect ? 'pr-2.5' : 'pr-3',
       { 'font-semibold': active },
@@ -129,7 +129,7 @@ defineExpose({
 
     <span v-if="isSelect && (isSubmenu || !$slots.value)" aria-hidden="true">
       <Check v-if="active" :size="18" class="text-on-ghost shrink-0" />
-      <span v-else class="w-4 shrink-0 h-4"></span>
+      <span v-else class="block size-4.5 shrink-0"></span>
     </span>
   </button>
 </template>

@@ -458,7 +458,7 @@ function expand(event: MouseEvent) {
   if (event.detail === 0) {
     void nextTick(() =>
       elementOf(tabsRef.value)
-        ?.querySelector<HTMLInputElement>('input:checked')
+        ?.querySelector<HTMLElement>('[aria-current="page"]')
         ?.focus(),
     );
   }
@@ -683,7 +683,7 @@ function measure() {
 
 function measureStandIn(tabsEl: HTMLElement): StandIn | null {
   const frame = barRef.value;
-  const row = tabsEl.querySelector('[role=radiogroup]');
+  const row = tabsEl.querySelector('[data-tabs-row]');
   if (!frame || !row || !geometry) return null;
 
   // Measure `row` relative to `tabsEl` with `tabsEl`'s own horizontal stretch
@@ -766,7 +766,7 @@ function measureFlights(tabsEl: HTMLElement) {
   const frame = barRef.value;
   const landings = landingsNow();
   if (!frame || !landings || !geometry) return [];
-  const icons = Array.from(tabsEl.querySelectorAll('label svg'));
+  const icons = Array.from(tabsEl.querySelectorAll('[data-tab] svg'));
   const selected = tabs.value.findIndex((tab) => tab.id === activeTab.value);
   const sources = collapsesToIcons.value
     ? icons
@@ -1315,7 +1315,7 @@ useTabBarHeight(navRef);
               v-for="tab in tabs"
               :key="tab.id"
               type="button"
-              class="relative h-full w-12 cursor-pointer touch-pan-y rounded-full text-on-ghost touch-target after:min-h-12 after:min-w-12 transition-hover press:scale-95"
+              class="relative h-full w-12 cursor-pointer touch-pan-y rounded-full text-on-ghost touch-target after:min-h-12 after:min-w-12"
               :aria-label="tab.label"
               :aria-current="tab.id === activeTab ? 'page' : undefined"
               @click="selectIcon(tab.id, $event)"
@@ -1349,7 +1349,7 @@ useTabBarHeight(navRef);
           <button
             ref="toggle"
             type="button"
-            class="absolute bottom-0 left-0 size-12 cursor-pointer touch-pan-y rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12 transition-hover press:scale-95"
+            class="absolute bottom-0 left-0 size-12 cursor-pointer touch-pan-y rounded-full text-on-ghost hover-overlay touch-target after:min-h-12 after:min-w-12"
             :class="
               isCollapsed && !collapsesToIcons
                 ? 'pointer-events-auto'

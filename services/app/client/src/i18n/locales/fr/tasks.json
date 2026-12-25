@@ -24,6 +24,7 @@
     "presentation": "Exposé",
     "practical_exam": "Examen pratique"
   },
+  "pinned": "Épinglée",
   "sections": {
     "pinned": "Épinglées",
     "last_week": "Semaine dernière",
@@ -63,7 +64,8 @@
     "in_class": "En classe",
     "length": "Durée",
     "description": "Description",
-    "files": "Fichiers"
+    "files": "Fichiers",
+    "completed": "Terminée : {title}"
   },
   "form": {
     "new": "Nouvelle tâche",
@@ -198,6 +200,8 @@
     "add_remark": "Ajouter une remarque",
     "add_files": "Ajouter des fichiers",
     "scan_documents": "Scanner des documents",
+    "previous_file": "Fichier précédent",
+    "next_file": "Fichier suivant",
     "pin": "Épingler",
     "unpin": "Désépingler",
     "archive": "Archiver",

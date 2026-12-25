@@ -1,4 +1,7 @@
 {
+  "actions": {
+    "skip_to_content": "Zum Inhalt springen"
+  },
   "sidebar": {
     "actions": {
       "collapse": "Seitenleiste einklappen",

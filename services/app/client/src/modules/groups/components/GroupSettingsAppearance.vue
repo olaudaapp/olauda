@@ -146,6 +146,7 @@ async function deleteAvatar() {
               v-model="newGroupName"
               class="absolute inset-0 size-full p-0 bg-transparent border-0 outline-none [font-family:inherit]! placeholder:text-on-ghost-subtle"
               autocomplete="off"
+              :aria-label="t('groups.fields.name.label')"
               :maxlength="GROUP_NAME_MAX_LENGTH"
               :placeholder="t('groups.fields.name.placeholder')"
               :readonly="savingGroupName"

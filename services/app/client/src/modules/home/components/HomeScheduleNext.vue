@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
-import { ChevronRight } from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import { useGroupPageId } from '@/modules/groups/composables/useGroupPageId';
@@ -21,6 +20,7 @@ import ScheduleEmptyState from '@/modules/schedule/components/ScheduleEmptyState
 import ScheduleHolidayBlock from '@/modules/schedule/components/ScheduleHolidayBlock.vue';
 import ScheduleChangeModal from '@/modules/schedule/components/ScheduleChangeModal.vue';
 import ScheduleLessonMenu from '@/modules/schedule/components/ScheduleLessonMenu.vue';
+import HomeSection from './HomeSection.vue';
 
 const props = defineProps<{
   schedule: ReturnType<typeof useSchedule>;
@@ -140,34 +140,17 @@ const isVisible = computed(() => {
 </script>
 
 <template>
-  <div v-if="isVisible" class="flex flex-col">
-    <BasePageHeader
-      class="cursor-pointer"
-      @click="
-        $router.push({
-          name: 'group-schedule',
-          params: { groupId },
-        })
-      "
-    >
-      {{ hasSchedule ? t('home.schedule.next_lesson') : t('schedule.title') }}
-      <span
-        v-if="upcomingLessonPreview?.dayName"
-        class="font-medium text-on-ghost-muted"
-      >
-        {{ upcomingLessonPreview.dayName }}
-      </span>
-      <template v-if="hasSchedule" #action>
-        <div class="size-10 flex items-center justify-center">
-          <ChevronRight :size="20" class="text-on-ghost-muted" />
-        </div>
-      </template>
-    </BasePageHeader>
-
-    <div
-      v-if="upcomingLessonPreview"
-      class="flex flex-col gap-6 w-full max-w-192 mx-auto"
-    >
+  <HomeSection
+    v-if="isVisible"
+    :heading="
+      hasSchedule ? t('home.schedule.next_lesson') : t('schedule.title')
+    "
+    :detail="upcomingLessonPreview?.dayName"
+    :to="
+      hasSchedule ? { name: 'group-schedule', params: { groupId } } : undefined
+    "
+  >
+    <div v-if="upcomingLessonPreview" class="mt-2 flex flex-col gap-6">
       <!-- Outside the schedule's grid, it stands as one cell of its own. -->
       <ScheduleHolidayBlock
         v-if="shownHoliday"
@@ -203,18 +186,11 @@ const isVisible = computed(() => {
       </div>
     </div>
 
-    <BaseLoadError
-      v-else-if="lessonsLoadError"
-      class="w-full max-w-192 mx-auto"
-      @retry="retrySchedule"
-    >
+    <BaseLoadError v-else-if="lessonsLoadError" @retry="retrySchedule">
       {{ t('schedule.errors.load') }}
     </BaseLoadError>
 
-    <ScheduleEmptyState
-      v-else-if="canEditScheduleConfig"
-      class="max-w-192 mx-auto py-4!"
-    />
+    <ScheduleEmptyState v-else-if="canEditScheduleConfig" class="py-4!" />
 
     <ScheduleLessonMenu
       v-bind="lessonMenuProps"
@@ -228,5 +204,5 @@ const isVisible = computed(() => {
       @close="closeChange"
       @saved="closeChange"
     />
-  </div>
+  </HomeSection>
 </template>

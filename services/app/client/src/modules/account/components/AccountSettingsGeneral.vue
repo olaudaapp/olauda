@@ -25,7 +25,7 @@ const localeOptions: UnitOption[] = [
     <section class="flex flex-col gap-2">
       <h3>{{ t('account.settings.language') }}</h3>
 
-      <div class="flex flex-col max-md:-mx-6">
+      <div class="flex flex-col -mx-6">
         <BaseList
           select
           :separator="false"

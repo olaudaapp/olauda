@@ -147,14 +147,18 @@ const {
     </div>
 
     <div class="relative flex flex-col">
-      <TaskSkeleton v-if="showSkeleton" :count="SKELETON_COUNT" />
+      <TaskSkeleton
+        v-if="showSkeleton"
+        :count="SKELETON_COUNT"
+        class="md:-mx-3"
+      />
 
       <template v-else>
         <TransitionGroup
           :css="useListTransitions"
           name="task-list"
           tag="div"
-          class="flex flex-col relative isolate max-md:-mx-4"
+          class="relative isolate -mx-4 flex flex-col md:-mx-3"
           @leave="collapseLeavingRow"
         >
           <!-- The fragment key prefixes both children's keys, so a separator
@@ -162,7 +166,7 @@ const {
           <template v-for="(task, index) in lessonTasks" :key="task.id">
             <div
               v-if="index > 0"
-              class="separator ml-12 md:ml-11 mr-4"
+              class="separator ml-12 mr-4 md:ml-11 md:mr-3"
               :class="{ 'animate-enter': isCardEntering(task.id) }"
             ></div>
             <TaskCard

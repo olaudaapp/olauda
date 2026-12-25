@@ -196,6 +196,8 @@ onMounted(() => {
             <BaseButton
               variant="glass"
               :aria-label="t('common.actions.more')"
+              aria-haspopup="menu"
+              :aria-expanded="menuPosition !== null"
               :icon="Ellipsis"
               @pointerdown="menuTrigger.pointerdown"
               @click.stop="menuTrigger.click"

@@ -111,6 +111,7 @@ function openFile(index: number) {
         >
           <button
             type="button"
+            :aria-label="file.name ?? undefined"
             class="block w-full h-full cursor-pointer bg-transparent"
             @click="openFile(idx)"
           >
@@ -139,7 +140,7 @@ function openFile(index: number) {
             type="button"
             :disabled="filesUploading"
             :aria-label="t('tasks.actions.add_files')"
-            class="relative flex justify-center items-center size-32 rounded-xl cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover touch-target"
+            class="relative flex justify-center items-center size-32 rounded-xl cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press touch-target"
             @click="add('pick')"
           >
             <BaseSpinner v-if="filesUploading && source === 'pick'" size="32" />
@@ -162,7 +163,7 @@ function openFile(index: number) {
             type="button"
             :disabled="filesUploading"
             :aria-label="t('tasks.actions.scan_documents')"
-            class="relative flex justify-center items-center size-32 rounded-xl cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover touch-target"
+            class="relative flex justify-center items-center size-32 rounded-xl cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press touch-target"
             @click="add('scan')"
           >
             <BaseSpinner v-if="filesUploading && source === 'scan'" size="32" />

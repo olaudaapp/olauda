@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, computed, type CSSProperties } from 'vue';
 import { useEventListener } from '@vueuse/core';
+import { autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/vue';
 import {
   claimActiveTooltip,
   coolDownTooltips,
@@ -8,14 +9,14 @@ import {
   tooltipOpenDelay,
 } from '@/common/utils/tooltipGroup';
 
-type Placement = 'top' | 'bottom' | 'left' | 'right';
+type Side = 'top' | 'bottom' | 'left' | 'right';
 
 const props = withDefaults(
   defineProps<{
     content?: string;
     shortcut?: string[];
     disabled?: boolean;
-    placement?: Placement;
+    placement?: Side;
   }>(),
   {
     placement: 'right',
@@ -25,45 +26,31 @@ const props = withDefaults(
 const isVisible = ref(false);
 const openedWarm = ref(false);
 const triggerRef = ref<HTMLElement | null>(null);
-const tooltipStyle = ref<CSSProperties>({});
+const tooltipRef = ref<HTMLElement | null>(null);
+
+const { floatingStyles, isPositioned, placement } = useFloating(
+  triggerRef,
+  tooltipRef,
+  {
+    strategy: 'fixed',
+    placement: () => props.placement,
+    whileElementsMounted: autoUpdate,
+    transform: false,
+    middleware: [offset(8), flip(), shift({ padding: 8 })],
+  },
+);
+const tooltipStyle = computed<CSSProperties>(() => ({
+  ...floatingStyles.value,
+  opacity: isPositioned.value ? undefined : 0,
+}));
 
 let showTimeout: ReturnType<typeof setTimeout> | undefined;
 
 const clearTimers = () => clearTimeout(showTimeout);
 
-const updatePosition = () => {
-  if (!triggerRef.value) return;
-
-  const rect = triggerRef.value.getBoundingClientRect();
-  const offset = 8;
-  const pos: Record<Placement, CSSProperties> = {
-    top: {
-      top: `${rect.top - offset}px`,
-      left: `${rect.left + rect.width / 2}px`,
-      '--translate-base': 'translate(-50%, -100%)',
-    },
-    bottom: {
-      top: `${rect.bottom + offset}px`,
-      left: `${rect.left + rect.width / 2}px`,
-      '--translate-base': 'translateX(-50%)',
-    },
-    left: {
-      top: `${rect.top + rect.height / 2}px`,
-      left: `${rect.left - offset}px`,
-      '--translate-base': 'translate(-100%, -50%)',
-    },
-    right: {
-      top: `${rect.top + rect.height / 2}px`,
-      left: `${rect.right + offset}px`,
-      '--translate-base': 'translateY(-50%)',
-    },
-  };
-
-  tooltipStyle.value = pos[props.placement];
-};
-
+/** Slides the last bit out of its trigger, on whichever side it has room. */
 const transitionClasses = computed(() => {
-  const directions = {
+  const directions: Record<Side, string> = {
     top: 'translate-y-1',
     bottom: '-translate-y-1',
     left: 'translate-x-1',
@@ -77,7 +64,7 @@ const transitionClasses = computed(() => {
     leave: 'transition duration-100 ease-in',
     from: openedWarm.value
       ? 'opacity-0'
-      : `opacity-0 ${directions[props.placement]}`,
+      : `opacity-0 ${directions[placement.value as Side]}`,
     to: 'opacity-100 translate-0',
   };
 });
@@ -91,7 +78,6 @@ const openNow = (warm: boolean) => {
   if (props.disabled || !props.content) return;
   openedWarm.value = warm;
   claimActiveTooltip(forceHide);
-  updatePosition();
   isVisible.value = true;
 };
 
@@ -131,12 +117,9 @@ const handleKeydown = (e: KeyboardEvent) => {
 };
 
 // Only a tooltip on screen listens, so a page full of closed ones costs
-// nothing on every scroll.
-const visibleWindow = () => (isVisible.value ? window : null);
+// nothing on every key.
 const visibleDocument = () => (isVisible.value ? document : null);
 useEventListener(visibleDocument, 'keydown', handleKeydown);
-useEventListener(visibleWindow, 'scroll', updatePosition, { passive: true });
-useEventListener(visibleWindow, 'resize', updatePosition);
 
 onBeforeUnmount(forceHide);
 </script>
@@ -164,21 +147,18 @@ onBeforeUnmount(forceHide);
       >
         <div
           v-if="isVisible"
-          class="fixed z-(--z-tooltip) pointer-events-none"
+          ref="tooltipRef"
+          role="tooltip"
+          class="z-(--z-tooltip) pointer-events-none px-2 py-1.5 bg-action text-on-action text-xs/4 font-medium rounded-md shadow-lg whitespace-nowrap"
           :style="tooltipStyle"
         >
-          <div
-            class="px-2 py-1.5 bg-action text-on-action text-xs/4 font-medium rounded-md shadow-lg whitespace-nowrap"
-            style="transform: var(--translate-base)"
-          >
-            {{ content }}
-            <BaseKbdGroup
-              v-if="shortcut"
-              :keys="shortcut"
-              on="action"
-              class="ml-2"
-            />
-          </div>
+          {{ content }}
+          <BaseKbdGroup
+            v-if="shortcut"
+            :keys="shortcut"
+            on="action"
+            class="ml-2"
+          />
         </div>
       </Transition>
     </Teleport>

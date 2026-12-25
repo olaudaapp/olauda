@@ -27,6 +27,7 @@ withDefaults(
       class="absolute inset-0 -z-1 rounded-full transition-[scale,opacity] motion-reduce:transition-none"
       :class="[
         isToday ? 'bg-accent' : 'bg-action',
+        'forced-colors:bg-[Highlight]',
         isFilled
           ? 'scale-100 opacity-100 duration-400 ease-(--ease-settle)'
           : 'scale-0 opacity-0 duration-200 ease-out',
@@ -38,7 +39,7 @@ withDefaults(
       :class="
         isFilled
           ? [
-              'font-bold duration-200',
+              'font-bold duration-200 forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none',
               isToday ? 'text-on-accent' : 'text-on-action',
             ]
           : [

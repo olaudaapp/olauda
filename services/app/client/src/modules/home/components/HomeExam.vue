@@ -86,8 +86,8 @@ const notes = computed(() =>
     <HomeTaskList :tasks="[exam]" :hide-due-date="isTodayOrTomorrow" />
 
     <div v-if="shelf && notes.length > 0" class="mt-4 flex flex-col">
-      <h3 class="mb-1 md:px-3">{{ t('home.exam.notes.title') }}</h3>
-      <div class="flex flex-col max-md:-mx-4">
+      <h3 class="mb-1">{{ t('home.exam.notes.title') }}</h3>
+      <div class="-mx-4 flex flex-col md:-mx-3">
         <template v-for="(note, index) in notes" :key="note.id">
           <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
           <NoteRow :note="note" :group-id="groupId" show-day />

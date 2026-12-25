@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useId } from 'vue';
 import { useEventListener } from '@vueuse/core';
 
 defineProps<{
@@ -16,6 +17,8 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
   }
 });
 
+const titleId = useId();
+
 function handleBackdropClick() {
   emit('close');
 }
@@ -26,17 +29,15 @@ function handleBackdropClick() {
     class="flex items-center justify-center"
     @click.self="closeOnBackdrop !== false && handleBackdropClick()"
   >
-    <div
-      role="dialog"
-      aria-modal="true"
-      :aria-labelledby="title"
-      class="w-full max-w-105"
-    >
-      <h2 :id="title" class="mb-2!">
+    <!-- A page of its own, not a dialog: calling it one would hide the language
+         and the legal links around it from screen readers. The title changes
+         with each step. -->
+    <section :aria-labelledby="titleId" class="w-full max-w-105">
+      <h2 :id="titleId" aria-level="1" aria-live="polite" class="mb-2!">
         {{ title }}
       </h2>
 
       <slot />
-    </div>
+    </section>
   </div>
 </template>

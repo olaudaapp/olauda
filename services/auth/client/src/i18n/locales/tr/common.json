@@ -2,12 +2,15 @@
   "actions": {
     "back": "Geri",
     "cancel": "İptal",
+    "close": "Kapat",
     "confirm": "Onayla",
     "continue": "Devam et",
     "retry": "Tekrar dene",
     "copy": "Kopyala",
     "download": "İndir",
-    "done": "Bitti"
+    "done": "Bitti",
+    "show_password": "Şifreyi göster",
+    "hide_password": "Şifreyi gizle"
   },
   "states": {
     "loading": "Yükleniyor…",

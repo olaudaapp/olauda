@@ -288,13 +288,14 @@ defineExpose({ sheetEl, scrollEl });
     >
       <!-- No overflow clipping here: Chromium drops the masks of backdrop
            filters (BaseScrollFade) under a rounded overflow clip, leaving a
-           hard edge. The scroller rounds its own clip instead. -->
+           hard edge. The scroller rounds its own clip instead. The surface
+           goes on below the screen, for pulling the sheet up to reveal. -->
       <div
         v-if="open"
         ref="sheetEl"
         tabindex="-1"
         v-bind="$attrs"
-        class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh] outline-none"
+        class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh] outline-none after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-25 after:bg-surface"
         :class="
           elevated
             ? 'z-(--z-over-viewer)'

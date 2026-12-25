@@ -42,9 +42,9 @@ const SKELETON_TASK_COUNT = 3;
 
     <!-- What belongs on the page depends on the day, so it waits for all of it
          instead of rearranging itself while it loads. -->
-    <div v-if="!moment" class="mx-auto w-full max-w-192" aria-busy="true">
-      <BaseSkeleton width="[8rem]" height="24px" class="mb-6" />
-      <TaskSkeleton :count="SKELETON_TASK_COUNT" />
+    <div v-if="!moment" aria-busy="true">
+      <BaseSkeleton width="[8rem]" height="24px" class="mb-3" />
+      <TaskSkeleton :count="SKELETON_TASK_COUNT" class="md:-mx-3" />
     </div>
 
     <template v-else>

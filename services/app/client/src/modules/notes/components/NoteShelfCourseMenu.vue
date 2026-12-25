@@ -40,7 +40,7 @@ function choose(courseId: string | null) {
   <button
     ref="triggerRef"
     type="button"
-    class="relative -mx-2 flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-lg px-2 text-xl text-on-ghost-muted transition-hover hover:bg-ghost-hover hover:text-on-ghost active:bg-ghost-hover touch-target after:min-h-12 press:scale-98"
+    class="relative -mx-2 flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-lg px-2 text-xl text-on-ghost-muted transition-hover hover:bg-ghost-hover hover:text-on-ghost active:bg-ghost-hover press:bg-ghost-press touch-target after:min-h-12"
     :class="{ 'bg-ghost-hover text-on-ghost': isOpen }"
     aria-haspopup="menu"
     :aria-expanded="isOpen"

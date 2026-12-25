@@ -231,6 +231,7 @@ watch(
         <BaseTabs
           :items="editTabs"
           :active-id="tabIdOf(shownDay)"
+          :label="planTitle"
           @change="(id) => (shownDay = dayOfTab(id))"
         />
 
@@ -259,6 +260,7 @@ watch(
         <BaseTabs
           :items="savedTabs"
           :active-id="tabIdOf(savedShownDay)"
+          :label="planTitle"
           @change="(id) => (savedShownDayChoice = dayOfTab(id))"
         />
         <p class="m-0 text-sm text-on-ghost-muted">

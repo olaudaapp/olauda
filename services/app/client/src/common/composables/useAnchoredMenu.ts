@@ -1,19 +1,6 @@
-import {
-  computed,
-  toValue,
-  type CSSProperties,
-  type MaybeRefOrGetter,
-  type Ref,
-} from 'vue';
-import {
-  autoUpdate,
-  flip,
-  offset,
-  shift,
-  useFloating,
-  type Placement,
-} from '@floating-ui/vue';
+import { computed, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
 import type { MenuAnchor } from '@/common/utils/menuAnchor';
+import { useMenuPosition } from './useMenuPosition';
 
 /**
  * Places a `BaseMenu` at a point, such as where a context menu was opened,
@@ -36,26 +23,8 @@ export function useAnchoredMenu(
   });
   const menuEl = computed(() => menu.value?.menuEl ?? null);
 
-  const { floatingStyles, isPositioned } = useFloating(reference, menuEl, {
-    strategy: 'fixed',
+  return useMenuPosition(reference, menuEl, {
     placement: `bottom-${align}`,
-    whileElementsMounted: autoUpdate,
-    transform: false,
-    middleware: [
-      offset(4),
-      flip({
-        fallbackPlacements: [
-          `bottom-${other}`,
-          `top-${align}`,
-          `top-${other}`,
-        ] satisfies Placement[],
-      }),
-      shift({ padding: 8 }),
-    ],
+    fallbackPlacements: [`bottom-${other}`, `top-${align}`, `top-${other}`],
   });
-
-  return computed<CSSProperties>(() => ({
-    ...floatingStyles.value,
-    opacity: isPositioned.value ? undefined : 0,
-  }));
 }

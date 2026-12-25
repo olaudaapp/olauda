@@ -60,6 +60,7 @@ const { handlers: longPressHandlers } = useLongPress(
       >
         <button
           type="button"
+          :aria-label="file.name ?? undefined"
           class="w-full h-full cursor-pointer bg-transparent block touch-target"
           @click.stop="$emit('open-viewer', idx)"
         >

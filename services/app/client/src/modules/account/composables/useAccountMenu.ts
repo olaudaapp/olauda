@@ -1,7 +1,7 @@
-import { ref, computed, nextTick, type Ref, type CSSProperties } from 'vue';
+import { ref, computed, type Ref, type CSSProperties } from 'vue';
 import { useRouter } from 'vue-router';
 import { useEventListener, useElementBounding } from '@vueuse/core';
-import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
+import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 
 export function useAccountMenu(
@@ -9,7 +9,6 @@ export function useAccountMenu(
   refs: {
     root: Ref<HTMLElement | null>;
     popupInner: Ref<HTMLElement | null>;
-    firstMenuBtnRef: Ref<{ focus: () => void } | null>;
     baseMenu: Ref<{ startClose: () => void } | null>;
   },
 ) {
@@ -17,16 +16,7 @@ export function useAccountMenu(
 
   const open = ref(false);
 
-  const triggerEl = computed(() => refs.root.value);
-  const menuEl = computed(() => refs.popupInner.value);
-
-  const { floatingStyles, isPositioned } = useFloating(triggerEl, menuEl, {
-    strategy: 'fixed',
-    placement: 'bottom-start',
-    whileElementsMounted: autoUpdate,
-    transform: false,
-    middleware: [offset(8), flip(), shift({ padding: 8 })],
-  });
+  const menuStyles = useMenuPosition(refs.root, refs.popupInner, { offset: 8 });
 
   const { width: popupW } = useElementBounding(refs.popupInner);
 
@@ -38,11 +28,7 @@ export function useAccountMenu(
 
     const width = Math.min(300, popupW.value || 300);
 
-    return {
-      ...floatingStyles.value,
-      width: `${width}px`,
-      opacity: isPositioned.value ? undefined : 0,
-    };
+    return { ...menuStyles.value, width: `${width}px` };
   });
 
   function cancel() {
@@ -67,27 +53,9 @@ export function useAccountMenu(
     closeAnimated();
   }
 
-  async function toggle(e?: Event) {
-    if (open.value) {
-      closeAnimated();
-    } else {
-      open.value = true;
-      if (
-        e &&
-        (e.type === 'keydown' ||
-          (e as KeyboardEvent).key === 'Enter' ||
-          (e as KeyboardEvent).key === ' ')
-      ) {
-        await nextTick();
-        refs.firstMenuBtnRef.value?.focus();
-      } else if (
-        e?.type === 'click' &&
-        (e as PointerEvent).pointerType === ''
-      ) {
-        await nextTick();
-        refs.firstMenuBtnRef.value?.focus();
-      }
-    }
+  function toggle() {
+    if (open.value) closeAnimated();
+    else open.value = true;
   }
 
   useEventListener(document, 'pointerdown', (e: PointerEvent) => {

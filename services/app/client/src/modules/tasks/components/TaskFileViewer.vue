@@ -203,6 +203,16 @@ function cancel() {
   emit('cancel');
 }
 
+/** The file on show and its place among the others, for screen readers. */
+const currentFileLabel = computed(() => {
+  const name = fileName(props.files[currentIndex.value]);
+  return `${name}, ${currentIndex.value + 1} / ${props.files.length}`;
+});
+
+function fileName(file: StoredFile | undefined): string {
+  return file?.name ?? t('tasks.files.document');
+}
+
 const { loading: isSharing, share } = useNativeFile();
 
 async function shareCurrent(event: MouseEvent) {
@@ -309,11 +319,17 @@ onBeforeUnmount(() => {
       v-if="visible"
       ref="overlayRef"
       class="z-(--z-viewer)! p-4 outline-none"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="currentFileLabel"
       tabindex="0"
       @pointermove="onPointerMove"
       @cancel="cancel"
       @keydown="handleKeydown"
     >
+      <!-- Turning to another file moves nothing a screen reader follows. -->
+      <p class="sr-only" aria-live="polite">{{ currentFileLabel }}</p>
+
       <div
         class="w-full h-full touch-pan-y"
         @click.self="onBackdropClick"
@@ -333,6 +349,7 @@ onBeforeUnmount(() => {
               :key="index"
               class="absolute inset-0"
               :style="slideStyle(index)"
+              :aria-hidden="index === currentIndex ? undefined : 'true'"
             >
               <!-- Covers the whole slide, so the zoom scales around the
                    viewport centre. -->
@@ -366,7 +383,7 @@ onBeforeUnmount(() => {
                   </p>
                   <TaskFileDownload
                     :file="files[index]"
-                    class="bg-transparent text-on-ghost hover-overlay transition-hover press:scale-95"
+                    class="bg-transparent text-on-ghost hover-overlay"
                   >
                     <BaseGlass class="-z-2" />
                   </TaskFileDownload>
@@ -386,7 +403,7 @@ onBeforeUnmount(() => {
                       :src="imageUrl(files[index])"
                       class="absolute inset-0 w-full h-full object-contain"
                       draggable="false"
-                      alt=""
+                      :alt="fileName(files[index])"
                       @load="onFullLoad($event, index)"
                     />
                   </div>
@@ -413,7 +430,7 @@ onBeforeUnmount(() => {
                   :src="imageUrl(files[index])"
                   class="max-w-full max-h-full rounded-xl object-contain"
                   draggable="false"
-                  alt=""
+                  :alt="fileName(files[index])"
                   @click.stop="onContentClick"
                 />
               </div>
@@ -439,7 +456,12 @@ onBeforeUnmount(() => {
             class="absolute top-[max(--spacing(4),env(safe-area-inset-top))] right-[max(--spacing(4),env(safe-area-inset-right))] left-[max(--spacing(4),env(safe-area-inset-left))] flex items-center justify-between gap-2 md:flex-row-reverse md:justify-start pointer-events-none"
           >
             <div class="pointer-events-auto" data-viewer-control>
-              <BaseButton variant="glass" :icon="X" @click.stop="cancel" />
+              <BaseButton
+                variant="glass"
+                :icon="X"
+                :aria-label="t('common.actions.close')"
+                @click.stop="cancel"
+              />
             </div>
 
             <div class="flex gap-2">
@@ -462,6 +484,7 @@ onBeforeUnmount(() => {
                 <BaseButton
                   variant="glass"
                   :icon="Ellipsis"
+                  :aria-label="t('common.actions.more')"
                   @click.stop="openMenu"
                 />
               </div>
@@ -477,6 +500,7 @@ onBeforeUnmount(() => {
             <BaseButton
               variant="glass"
               :icon="ChevronLeft"
+              :aria-label="t('tasks.actions.previous_file')"
               @click.stop="track.prev()"
             />
           </div>
@@ -489,6 +513,7 @@ onBeforeUnmount(() => {
             <BaseButton
               variant="glass"
               :icon="ChevronRight"
+              :aria-label="t('tasks.actions.next_file')"
               @click.stop="track.next()"
             />
           </div>

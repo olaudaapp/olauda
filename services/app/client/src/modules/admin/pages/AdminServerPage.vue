@@ -71,7 +71,12 @@ const charts = computed<MetricChart[]>(() => {
 <template>
   <BasePageHeader>{{ t('admin.server.load') }}</BasePageHeader>
   <div class="flex flex-col gap-3">
-    <BaseTabs :items="rangeItems" :active-id="range" @change="onRangeChange" />
+    <BaseTabs
+      :items="rangeItems"
+      :active-id="range"
+      :label="t('admin.server.range')"
+      @change="onRangeChange"
+    />
 
     <div
       v-if="failed"

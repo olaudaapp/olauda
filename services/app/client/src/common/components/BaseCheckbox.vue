@@ -2,6 +2,11 @@
 import { ref } from 'vue';
 import { Check } from 'lucide-original';
 import { haptic } from '@/common/utils/haptics';
+import { useFieldInvalid } from '@/common/composables/useFormField';
+
+// `class` places the checkbox; everything else, such as an `aria-label` for
+// one without text beside it, belongs to the input people operate.
+defineOptions({ inheritAttrs: false });
 
 withDefaults(
   defineProps<{
@@ -18,14 +23,12 @@ const sizeClasses = {
   md: {
     box: 'size-5 border-2',
     fill: '-inset-0.25',
-    hover: 'size-8',
     check: 'size-3.5',
     checkStroke: 3,
   },
   lg: {
     box: 'size-6 border-3',
     fill: '-inset-0.5',
-    hover: 'size-10',
     check: 'size-4',
     checkStroke: 3,
   },
@@ -35,6 +38,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void;
   (e: 'change', event: Event): void;
 }>();
+
+const isInvalid = useFieldInvalid();
 
 // Track pointer and keyboard presses separately: clicking a label while its
 // hidden input already has focus blurs the input on mousedown, which must not
@@ -90,10 +95,13 @@ function handleLabelClick(event: MouseEvent) {
 <template>
   <label
     class="group inline-flex items-start gap-2 cursor-pointer select-none relative z-0"
-    :class="{
-      'checkbox-checked': modelValue || checked,
-      'checkbox-pressed': pressedBy !== null,
-    }"
+    :class="[
+      $attrs.class,
+      {
+        'checkbox-checked': modelValue || checked,
+        'checkbox-pressed': pressedBy !== null,
+      },
+    ]"
     @pointerdown="onPointerDown"
     @pointerup="releasePointerPress"
     @pointercancel="releasePointerPress"
@@ -101,6 +109,8 @@ function handleLabelClick(event: MouseEvent) {
   >
     <input
       type="checkbox"
+      :aria-invalid="isInvalid"
+      v-bind="{ ...$attrs, class: undefined }"
       class="peer sr-only"
       :checked="modelValue || checked"
       @change="handleChange"
@@ -114,15 +124,11 @@ function handleLabelClick(event: MouseEvent) {
       aria-hidden="true"
     >
       <span
-        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-transparent scale-50 group-hover:bg-ghost-hover group-hover:scale-100 transition duration-150 ease-in-out z-[-1]"
-        :class="sizeClasses[size].hover"
-      ></span>
-      <span
-        class="absolute rounded-full bg-action flex items-center justify-center checkbox-bg-clip"
+        class="absolute rounded-full bg-action forced-colors:bg-[Highlight] flex items-center justify-center checkbox-bg-clip"
         :class="sizeClasses[size].fill"
       >
         <Check
-          class="text-on-action check-animate"
+          class="text-on-action forced-colors:text-[HighlightText] check-animate"
           :class="sizeClasses[size].check"
           :stroke-width="sizeClasses[size].checkStroke"
         />

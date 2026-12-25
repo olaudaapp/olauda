@@ -1,20 +1,12 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
 
-const props = withDefaults(
-  defineProps<{
-    primaryAction?: () => void;
-    secondaryAction?: () => void;
-    icon?: Component;
-    fullPage?: boolean;
-  }>(),
-  {
-    primaryAction: undefined,
-    secondaryAction: undefined,
-    icon: undefined,
-    fullPage: false,
-  },
-);
+const props = defineProps<{
+  primaryAction?: () => void;
+  secondaryAction?: () => void;
+  icon?: Component;
+  fullPage?: boolean;
+}>();
 
 const actionButtonClass = computed(() =>
   props.fullPage ? undefined : 'max-md:flex-1 max-md:min-w-fit',
@@ -22,17 +14,19 @@ const actionButtonClass = computed(() =>
 </script>
 
 <template>
-  <div class="pt-8 pb-16 text-center flex flex-col items-center justify-center">
+  <div
+    class="w-full pt-8 pb-16 text-center flex flex-col items-center justify-center"
+  >
     <component
       :is="icon"
       v-if="icon"
       :size="40"
       class="text-on-ghost-muted mb-4"
     />
-    <h3>
+    <h3 v-if="$slots.default">
       <slot></slot>
     </h3>
-    <p class="mt-1! mb-0! max-w-96">
+    <p v-if="$slots.message" class="mt-1! mb-0! max-w-96">
       <slot name="message"></slot>
     </p>
     <!-- flex-1 buttons share a line until their labels no longer fit; wrap-reverse

@@ -2,12 +2,15 @@
   "actions": {
     "back": "Zurück",
     "cancel": "Abbrechen",
+    "close": "Schließen",
     "confirm": "Bestätigen",
     "continue": "Weiter",
     "retry": "Erneut versuchen",
     "copy": "Kopieren",
     "download": "Herunterladen",
-    "done": "Fertig"
+    "done": "Fertig",
+    "show_password": "Passwort anzeigen",
+    "hide_password": "Passwort ausblenden"
   },
   "states": {
     "loading": "Wird geladen…",

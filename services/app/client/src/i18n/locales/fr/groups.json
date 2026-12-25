@@ -38,7 +38,9 @@
         "mouse": "Fais glisser l’image pour la positionner. Fais défiler ou utilise le curseur pour zoomer.",
         "touch": "Fais glisser l’image pour la positionner. Utilise le curseur pour zoomer."
       },
-      "image": "Image à recadrer"
+      "image": "Image à recadrer",
+      "move": "Déplacer l’image avec les touches fléchées",
+      "zoom": "Zoom"
     },
     "confirm_delete": {
       "title": "Supprimer la photo du groupe ?",
@@ -273,15 +275,10 @@
     "description": "Tu ne peux rejoindre le groupe à nouveau qu’avec un lien d’invitation."
   },
   "delete": {
-    "title": "Supprimer le groupe",
-    "warning": "Supprimer définitivement « {name} » ?",
+    "title": "Supprimer le groupe ?",
+    "description": "{name} est définitivement supprimé, avec ses tâches, ses notes, ses annonces et son emploi du temps. Tous les membres perdent immédiatement l’accès au groupe.",
     "affected": "Concernés : {members} et {tasks}",
-    "content": "Toutes les tâches, notes et annonces ainsi que tous les examens du groupe sont supprimés.",
-    "schedule": "Les matières, les cours et l’emploi du temps, changements d’horaire compris, sont retirés.",
-    "members": "Tous les membres perdent immédiatement l’accès au groupe.",
-    "invites": "Les liens d’invitation existants ne fonctionnent plus.",
-    "irreversible": "Cette action est irréversible.",
-    "confirm_name": "Pour confirmer, entre le nom du groupe {name} :"
+    "confirm_name": "Pour confirmer, entre le nom du groupe :"
   },
   "banned": {
     "title": "Groupe bloqué",
@@ -301,7 +298,6 @@
     "later": "Plus tard",
     "go_to_groups": "Aller aux groupes",
     "delete": "Supprimer le groupe",
-    "delete_permanently": "Supprimer définitivement",
     "change_picture": "Changer la photo du groupe",
     "upload_picture": "Importer une image",
     "take_photo": "Prendre une photo",

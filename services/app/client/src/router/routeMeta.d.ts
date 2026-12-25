@@ -14,6 +14,11 @@ declare module 'vue-router' {
      */
     headerTitle?: string;
     /**
+     * The page shows its title as an `h1` of its own. Every other page gets a
+     * hidden one from AppLayout, so each has exactly one to jump to.
+     */
+    ownHeading?: boolean;
+    /**
      * The page paints its own scroll backdrop under the header, which then
      * stays opaque instead of fading the content scrolling under it. `'phone'`
      * limits this to phone viewports.

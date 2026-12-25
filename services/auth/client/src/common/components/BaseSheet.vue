@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import type { ComponentRootRef } from '@/common/types';
+import { onBeforeUnmount, ref } from 'vue';
+import { useEventListener } from '@vueuse/core';
 import {
   DISMISS_BACKDROP_FADE,
   lockAxis,
@@ -37,7 +39,6 @@ const props = withDefaults(
   }>(),
   {
     open: true,
-    elevated: false,
     layer: 'modal',
     origin: null,
   },
@@ -50,7 +51,7 @@ const emit = defineEmits<{
 
 const sheetEl = ref<HTMLElement | null>(null);
 const scrollEl = ref<HTMLElement | null>(null);
-const backdropComponent = ref<any>(null);
+const backdropComponent = ref<ComponentRootRef | null>(null);
 
 let dragStartX = 0;
 let dragStartY = 0;
@@ -72,17 +73,21 @@ function getBackdropEl(): HTMLElement | null {
   return backdropComponent.value?.$el || null;
 }
 
-watch(backdropComponent, (val) => {
-  if (val) {
-    const el = val.$el;
-    if (el) {
-      el.addEventListener('touchstart', onTouchStart, { passive: true });
-      el.addEventListener('touchmove', onTouchMove, { passive: false });
-      el.addEventListener('touchend', onTouchEnd);
-      el.addEventListener('touchcancel', onTouchEnd);
-    }
-  }
-});
+// Follows the backdrop as it comes and goes, and lets go of it on unmount.
+useEventListener(getBackdropEl, 'touchstart', onTouchStart, { passive: true });
+useEventListener(getBackdropEl, 'touchmove', onTouchMove, { passive: false });
+useEventListener(getBackdropEl, ['touchend', 'touchcancel'], onTouchEnd);
+
+// The sheet settles after a drag; an unmount in the meantime cancels it.
+const settleTimers = new Set<ReturnType<typeof setTimeout>>();
+function afterSettling(ms: number, settle: () => void) {
+  const timer = setTimeout(() => {
+    settleTimers.delete(timer);
+    settle();
+  }, ms);
+  settleTimers.add(timer);
+}
+onBeforeUnmount(() => settleTimers.forEach(clearTimeout));
 
 function onTouchStart(e: TouchEvent) {
   if (!sheetEl.value) return;
@@ -137,9 +142,7 @@ function onTouchMove(e: TouchEvent) {
     return;
   }
 
-  if (deltaY > 0 && e.cancelable) {
-    e.preventDefault();
-  }
+  if (deltaY > 0 && e.cancelable) e.preventDefault();
 
   const wasPastThreshold = currentDragY > DISMISS_THRESHOLD;
   currentDragY = deltaY;
@@ -159,14 +162,17 @@ function onTouchMove(e: TouchEvent) {
   }
 }
 
+function clearSheetDrag() {
+  if (!sheetEl.value) return;
+  sheetEl.value.style.transform = '';
+  sheetEl.value.style.transition = '';
+}
+
 function onTouchEnd() {
   if (!isDragging || !sheetEl.value) return;
   isDragging = false;
 
-  const wasDrag = Math.abs(currentDragY) >= TOUCH_SLOP;
-  if (wasDrag) {
-    dragHandled = true;
-  }
+  if (Math.abs(currentDragY) >= TOUCH_SLOP) dragHandled = true;
 
   const velocity = dragVelocity.velocity(performance.now());
   const shouldDismiss =
@@ -184,20 +190,15 @@ function onTouchEnd() {
       applyBackdropDim(backdropEl, 0, SHEET_BACKDROP, backdropTransition(150));
     }
 
-    setTimeout(() => {
+    afterSettling(150, () => {
       emit('cancel');
-      setTimeout(() => {
+      afterSettling(300, () => {
         isDraggingDismiss.value = false;
-        if (sheetEl.value) {
-          sheetEl.value.style.transform = '';
-          sheetEl.value.style.transition = '';
-        }
-        if (backdropEl) {
-          clearBackdropDim(backdropEl);
-        }
+        clearSheetDrag();
+        if (backdropEl) clearBackdropDim(backdropEl);
         dragHandled = false;
-      }, 300);
-    }, 150);
+      });
+    });
   } else {
     sheetEl.value.style.transition = `transform ${SNAP_BACK_MS}ms ${SETTLE_EASING}`;
     sheetEl.value.style.transform = 'translateY(0)';
@@ -213,16 +214,11 @@ function onTouchEnd() {
       );
     }
 
-    setTimeout(() => {
+    afterSettling(220, () => {
       dragHandled = false;
-      if (sheetEl.value) {
-        sheetEl.value.style.transform = '';
-        sheetEl.value.style.transition = '';
-      }
-      if (backdropEl && snappedBackdrop) {
-        clearBackdropDim(backdropEl);
-      }
-    }, 220);
+      clearSheetDrag();
+      if (backdropEl && snappedBackdrop) clearBackdropDim(backdropEl);
+    });
   }
 }
 
@@ -288,13 +284,14 @@ defineExpose({ sheetEl, scrollEl });
     >
       <!-- No overflow clipping here: Chromium drops the masks of backdrop
            filters (BaseScrollFade) under a rounded overflow clip, leaving a
-           hard edge. The scroller rounds its own clip instead. -->
+           hard edge. The scroller rounds its own clip instead. The surface
+           goes on below the screen, for pulling the sheet up to reveal. -->
       <div
         v-if="open"
         ref="sheetEl"
         tabindex="-1"
         v-bind="$attrs"
-        class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh] outline-none"
+        class="fixed bottom-0 left-0 right-0 flex flex-col bg-surface rounded-t-2xl shadow-menu max-h-[85dvh] outline-none after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-25 after:bg-surface"
         :class="
           elevated
             ? 'z-(--z-over-viewer)'

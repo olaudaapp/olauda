@@ -160,6 +160,7 @@ const lengthValue = computed({
         <BaseTabs
           :items="categoryTabItems"
           :active-id="activeCategory"
+          :label="t('tasks.fields.category')"
           @change="activeCategory = $event as TaskCategory"
         />
       </BaseFormGroup>
@@ -374,6 +375,7 @@ const lengthValue = computed({
             :item="doubleTaskOriginalItem"
             :group-id="groupId"
             show-category
+            exact-date
           />
         </template>
       </TaskPreview>

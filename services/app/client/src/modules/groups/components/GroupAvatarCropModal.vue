@@ -114,6 +114,24 @@ function onPointerUp(e: PointerEvent) {
   }
 }
 
+/** How far an arrow key moves the picture, in px. */
+const KEY_STEP = 8;
+const KEY_DIRECTIONS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+function onKeyDown(e: KeyboardEvent) {
+  const direction = KEY_DIRECTIONS[e.key];
+  if (!direction) return;
+  e.preventDefault();
+  x.value += direction[0] * KEY_STEP;
+  y.value += direction[1] * KEY_STEP;
+  clampPosition();
+}
+
 function onWheel(e: WheelEvent) {
   const delta = -e.deltaY * 0.003;
   zoom.value = clamp(zoom.value + delta, 1, 4);
@@ -182,13 +200,18 @@ function applyCrop() {
 
     <template #content>
       <div class="flex flex-col items-center gap-6 py-2 select-none">
+        <!-- An application, so that a screen reader hands the arrow keys on. -->
         <div
+          role="application"
+          tabindex="0"
+          :aria-label="t('groups.picture.crop.move')"
           class="relative w-80 h-80 rounded-2xl bg-zinc-950/80 border border-white/10 overflow-hidden cursor-move touch-none"
           @pointerdown="onPointerDown"
           @pointermove="onPointerMove"
           @pointerup="onPointerUp"
           @pointercancel="onPointerUp"
           @wheel.prevent="onWheel"
+          @keydown="onKeyDown"
         >
           <img
             :src="imageSrc"
@@ -226,7 +249,8 @@ function applyCrop() {
             min="1.0"
             max="4.0"
             step="0.001"
-            class="flex-1 cursor-pointer h-1.5 bg-white/10 hover:bg-white/15 rounded-lg appearance-none accent-action"
+            :aria-label="t('groups.picture.crop.zoom')"
+            class="flex-1 cursor-pointer h-1.5 bg-ghost-border rounded-full appearance-none accent-action"
           />
           <ZoomIn class="w-4 h-4 text-on-ghost-muted" />
         </div>

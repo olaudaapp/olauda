@@ -74,7 +74,7 @@ function leave() {
 
 // A reset ends every session of the account, so its owner signs in anew.
 async function onPasswordReset() {
-  toast.success(t('auth.success.reset_password'));
+  toast(t('auth.success.reset_password'));
   await exitPage();
 }
 </script>

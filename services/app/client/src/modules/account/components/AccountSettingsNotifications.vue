@@ -12,7 +12,7 @@ const { setGroupNotifications } = useGroupNotifications();
 
 <template>
   <div class="flex flex-col gap-8">
-    <section class="flex flex-col max-md:-mx-6">
+    <section class="flex flex-col -mx-6">
       <BaseList
         toggle
         :checked="settings.scheduleChanges"
@@ -46,11 +46,12 @@ const { setGroupNotifications } = useGroupNotifications();
         {{ t('account.settings.notifications.groups.description') }}
       </p>
 
-      <div class="flex flex-col max-md:-mx-6">
+      <div class="flex flex-col -mx-6">
         <BaseList
           v-for="(group, index) in userGroups"
           :key="group.id"
           toggle
+          :icon-width="8"
           :separator="index !== userGroups.length - 1"
           :checked="group.notifications"
           @update:checked="setGroupNotifications(group.id, $event)"

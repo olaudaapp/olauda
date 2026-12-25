@@ -59,9 +59,12 @@ const {
         <BaseLoadError v-if="taskError" @retry="$emit('retryTasks')">{{
           t('tasks.errors.load')
         }}</BaseLoadError>
-        <div class="relative isolate flex flex-col max-md:-mx-4">
+        <div class="relative isolate -mx-4 flex flex-col md:-mx-3">
           <template v-for="({ task, archived }, index) in tasks" :key="task.id">
-            <div v-if="index" class="separator ml-12 md:ml-11 mr-4"></div>
+            <div
+              v-if="index"
+              class="separator ml-12 mr-4 md:ml-11 md:mr-3"
+            ></div>
             <TaskCard
               :item="task"
               show-category
@@ -89,7 +92,7 @@ const {
         <BaseLoadError v-if="noteError" @retry="$emit('retryNotes')">{{
           t('notes.errors.load')
         }}</BaseLoadError>
-        <div class="flex flex-col max-md:-mx-4">
+        <div class="-mx-4 flex flex-col md:-mx-3">
           <template v-for="(note, index) in notes" :key="note.id">
             <div v-if="index" class="separator mx-4 md:mx-3"></div>
             <NoteRow :note="note" :group-id="groupId" show-subject />

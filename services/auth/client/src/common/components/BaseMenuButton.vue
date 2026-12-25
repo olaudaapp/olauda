@@ -9,24 +9,15 @@ const sheetCtx = inject(MENU_SHEET_KEY, undefined);
 const { width: vw } = useWindowSize();
 const isMobile = computed(() => vw.value < 768 && !!sheetCtx);
 
-withDefaults(
-  defineProps<{
-    active?: boolean;
-    isSelect?: boolean;
-    isSubmenu?: boolean;
-    forceHover?: boolean;
-    danger?: boolean;
-    icon?: Component;
-    disabled?: boolean;
-  }>(),
-  {
-    danger: false,
-    disabled: false,
-    isSelect: false,
-    isSubmenu: false,
-    forceHover: false,
-  },
-);
+defineProps<{
+  active?: boolean;
+  isSelect?: boolean;
+  isSubmenu?: boolean;
+  forceHover?: boolean;
+  danger?: boolean;
+  icon?: Component;
+  disabled?: boolean;
+}>();
 
 const buttonEl = ref<HTMLButtonElement | null>(null);
 
@@ -40,11 +31,11 @@ defineExpose({
     ref="buttonEl"
     type="button"
     :disabled="disabled"
-    class="flex justify-between items-center w-full text-left border-0 py-2 gap-4 cursor-pointer transition-hover user-select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent! press:scale-98"
+    class="flex justify-between items-center w-full text-left border-0 py-2 gap-4 cursor-pointer transition-hover user-select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-transparent! focus-visible:-outline-offset-2"
     :class="[
       danger
-        ? 'text-danger hover:bg-danger-hover active:bg-danger-hover'
-        : 'text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover',
+        ? 'text-danger hover:bg-danger-hover active:bg-danger-hover press:bg-danger-press!'
+        : 'text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press!',
       isMobile ? (icon ? 'pl-4' : 'pl-4.5') : icon ? 'pl-2.5' : 'pl-3',
       isMobile ? 'pr-4' : isSubmenu || isSelect ? 'pr-2.5' : 'pr-3',
       { 'font-semibold': active },
@@ -64,7 +55,10 @@ defineExpose({
   >
     <span
       class="flex items-center"
-      :class="isMobile || $slots.description ? 'gap-3' : 'gap-2'"
+      :class="[
+        isMobile || $slots.description ? 'gap-3' : 'gap-2',
+        { 'shrink-0': $slots.value },
+      ]"
     >
       <slot name="icon" :size="isMobile || $slots.description ? 20 : 18">
         <component
@@ -110,11 +104,16 @@ defineExpose({
         :size="18"
         class="shrink-0 transition-hover text-on-ghost-muted"
       />
+      <!-- In the chevron's place, so values line up with a submenu's -->
+      <span v-else-if="isSelect" aria-hidden="true" class="flex shrink-0">
+        <Check v-if="active" :size="18" class="text-on-ghost" />
+        <span v-else class="size-4.5"></span>
+      </span>
     </span>
 
-    <span v-if="isSelect" aria-hidden="true">
+    <span v-if="isSelect && (isSubmenu || !$slots.value)" aria-hidden="true">
       <Check v-if="active" :size="18" class="text-on-ghost shrink-0" />
-      <span v-else class="w-4 shrink-0 h-4"></span>
+      <span v-else class="block size-4.5 shrink-0"></span>
     </span>
   </button>
 </template>

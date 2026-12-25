@@ -23,7 +23,7 @@ const aiProcessing = useAiProcessing();
       <span class="text-base font-semibold text-on-ghost">{{ email }}</span>
     </section>
 
-    <section class="flex flex-col max-w-160">
+    <section class="flex flex-col">
       <h3 class="mb-2">{{ t('account.data_export.title') }}</h3>
       <p class="text-sm/relaxed text-on-ghost-muted mt-0">
         {{ t('account.data_export.description') }}
@@ -40,12 +40,12 @@ const aiProcessing = useAiProcessing();
       </div>
     </section>
 
-    <section class="flex flex-col max-w-160">
+    <section class="flex flex-col">
       <h3 class="mb-2">{{ t('account.ai_processing.title') }}</h3>
       <p class="text-sm/relaxed text-on-ghost-muted mt-0">
         {{ t('account.ai_processing.description') }}
       </p>
-      <div class="flex flex-col max-md:-mx-6">
+      <div class="flex flex-col -mx-6">
         <BaseList
           toggle
           :separator="false"
@@ -60,8 +60,8 @@ const aiProcessing = useAiProcessing();
       </div>
     </section>
 
-    <section class="flex flex-col max-w-160">
-      <h3 class="text-danger mb-2">
+    <section class="flex flex-col">
+      <h3 class="mb-2">
         {{ t('common.danger_zone') }}
       </h3>
       <p class="text-sm/relaxed mt-0">

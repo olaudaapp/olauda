@@ -377,7 +377,7 @@ async function handleDeleteCourse(courseId: string) {
   <div class="flex flex-1 flex-col">
     <!-- List View -->
     <div v-if="!subTabId" class="flex flex-1 flex-col">
-      <div class="flex max-w-200 flex-col mx-auto mb-4 max-md:-mx-6 md:w-full">
+      <div class="-mx-6 mb-4 flex flex-col">
         <BaseList
           :checked="daltonInput"
           toggle
@@ -413,7 +413,7 @@ async function handleDeleteCourse(courseId: string) {
       </BaseEmptyState>
 
       <template v-else>
-        <div class="flex items-center gap-2 w-full max-w-200 mx-auto mb-4">
+        <div class="flex items-center gap-2 w-full mb-4">
           <BaseSearchInput
             id="group-subject-search"
             v-model="searchQuery"
@@ -450,10 +450,7 @@ async function handleDeleteCourse(courseId: string) {
           }}</template>
         </BaseEmptyState>
 
-        <div
-          v-else
-          class="flex max-w-200 flex-col mx-auto max-md:-mx-6 md:w-full"
-        >
+        <div v-else class="-mx-6 flex flex-col">
           <BaseList
             v-for="(sub, index) in filteredSubjects"
             :key="sub.id"
@@ -709,6 +706,7 @@ async function handleDeleteCourse(courseId: string) {
               variant="action"
               :icon="Plus"
               :icon-classes="PLUS_ICON_CLASSES.md"
+              :aria-label="t('courses.course.new')"
               @click="openCreateCourseModal"
             />
           </BaseTooltip>
@@ -720,7 +718,7 @@ async function handleDeleteCourse(courseId: string) {
         >
           {{ t('courses.subject.no_courses') }}
         </div>
-        <div v-else class="flex flex-col max-w-200 mx-auto">
+        <div v-else class="flex flex-col">
           <template v-for="(course, index) in subject.courses" :key="course.id">
             <div v-if="index > 0" class="separator"></div>
             <div class="flex items-center justify-between py-3 gap-2">
@@ -736,11 +734,13 @@ async function handleDeleteCourse(courseId: string) {
                 <BaseButton
                   variant="ghost"
                   :icon="Pencil"
+                  :aria-label="t('common.actions.edit')"
                   @click="openEditCourseModal(course)"
                 />
                 <BaseButton
                   variant="ghost"
                   :icon="Trash2"
+                  :aria-label="t('common.actions.delete')"
                   @click="handleDeleteCourse(course.id)"
                 />
               </div>
@@ -829,7 +829,7 @@ async function handleDeleteCourse(courseId: string) {
       </BaseModal>
 
       <div v-if="canEditSubjects">
-        <h3 class="text-danger mt-6 mb-2">
+        <h3 class="mt-6 mb-2">
           {{ t('common.danger_zone') }}
         </h3>
         <p class="text-base/relaxed text-on-ghost-muted m-0 mb-5">

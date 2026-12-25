@@ -65,7 +65,7 @@ export function useSetPassword(
       codeSent.value = true;
       startResendCooldown();
       if (isResend) {
-        toast.success(t('account.password.set_up.code_resent'));
+        toast(t('account.password.set_up.code_resent'));
       }
     } catch (err: unknown) {
       if (await onFailure(err)) return;

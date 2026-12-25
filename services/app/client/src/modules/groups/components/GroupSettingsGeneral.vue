@@ -74,7 +74,7 @@ async function confirmDeleteGroup() {
 </script>
 
 <template>
-  <div class="flex w-full max-w-200 flex-col gap-8 mx-auto">
+  <div class="flex w-full flex-col gap-8">
     <div
       v-if="!canEditConfiguration"
       class="text-center text-base text-on-ghost-muted"
@@ -82,7 +82,7 @@ async function confirmDeleteGroup() {
       <p class="m-0">{{ t('groups.settings.no_permission') }}</p>
     </div>
 
-    <div class="flex flex-col max-md:-mx-6">
+    <div class="flex flex-col -mx-6">
       <BaseList
         :to="{
           name: 'group-admin',
@@ -118,7 +118,7 @@ async function confirmDeleteGroup() {
       <p class="text-sm/relaxed text-on-ghost-muted mt-0">
         {{ t('groups.settings.ai_processing.description') }}
       </p>
-      <div class="flex flex-col max-md:-mx-6">
+      <div class="flex flex-col -mx-6">
         <BaseList
           toggle
           :separator="false"
@@ -134,7 +134,7 @@ async function confirmDeleteGroup() {
     </section>
 
     <div v-if="hasOwnerRights">
-      <h3 class="text-danger mb-2">
+      <h3 class="mb-2">
         {{ t('common.danger_zone') }}
       </h3>
       <p class="text-sm/relaxed mt-0">

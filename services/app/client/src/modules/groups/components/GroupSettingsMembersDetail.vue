@@ -72,7 +72,7 @@ function confirmRemove(ban: boolean) {
 </script>
 
 <template>
-  <div class="flex w-full max-w-200 flex-1 flex-col mx-auto">
+  <div class="flex w-full flex-1 flex-col">
     <div v-if="member" class="flex flex-col gap-8">
       <header class="flex items-center gap-4">
         <BaseAvatar :name="member.generatedName" :size="16" />

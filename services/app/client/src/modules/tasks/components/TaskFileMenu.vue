@@ -3,7 +3,7 @@ import { ref, computed } from 'vue';
 import type { MenuRef } from '@/common/types';
 import { Info, Upload, Trash2 } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
-import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
+import { useMenuPosition } from '@/common/composables/useMenuPosition';
 
 const { t } = useI18n();
 
@@ -41,18 +41,7 @@ const virtualElement = computed(() => {
   };
 });
 
-const { floatingStyles, isPositioned } = useFloating(virtualElement, menuRef, {
-  strategy: 'fixed',
-  placement: 'bottom-start',
-  whileElementsMounted: autoUpdate,
-  transform: false,
-  middleware: [offset(4), flip(), shift({ padding: 8 })],
-});
-
-const contextMenuStyles = computed(() => ({
-  ...floatingStyles.value,
-  opacity: isPositioned.value ? undefined : 0,
-}));
+const contextMenuStyles = useMenuPosition(virtualElement, menuRef);
 </script>
 
 <template>

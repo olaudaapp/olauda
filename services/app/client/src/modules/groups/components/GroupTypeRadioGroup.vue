@@ -31,6 +31,7 @@ const typeTabs = computed<NavItem[]>(() =>
     <BaseTabs
       :items="typeTabs"
       :active-id="groupType"
+      :label="t('groups.settings.type.label')"
       @change="groupType = $event as GroupType"
     />
     <!-- The descriptions share one cell, so choosing a type moves nothing. -->

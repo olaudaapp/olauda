@@ -24,7 +24,6 @@ const { acceptInvite } = useInvite();
 const { homeRoute } = useGroups();
 const { isLoggedIn } = useSession();
 
-const ACTIVITY_INDICATOR_SPOKES = 8;
 const AVATAR_SIZE = 48;
 
 // The page chrome enters on mount; the invite details run their own wave once
@@ -146,8 +145,8 @@ function handleLater() {
     @submit.prevent="submitAction"
   >
     <div class="flex flex-col flex-1 justify-center gap-12">
-      <div>
-        <h1 class="text-center animate-enter">
+      <div v-if="!isInvalid">
+        <h1 class="mb-2 text-center animate-enter">
           {{ t('groups.join.title') }}
         </h1>
         <p
@@ -170,18 +169,7 @@ function handleLater() {
             role="status"
             class="loading-reveal flex flex-col items-center gap-3 text-sm font-medium text-on-ghost-muted"
           >
-            <div
-              class="activity-indicator size-8"
-              :style="{ '--spoke-count': ACTIVITY_INDICATOR_SPOKES }"
-              aria-hidden="true"
-            >
-              <span
-                v-for="spoke in ACTIVITY_INDICATOR_SPOKES"
-                :key="spoke"
-                class="activity-indicator-spoke"
-                :style="{ '--spoke-index': spoke - 1 }"
-              />
-            </div>
+            <BaseSpinner size="32px" aria-hidden="true" />
             {{ t('common.states.loading') }}
           </div>
           <BaseAvatar
@@ -218,18 +206,18 @@ function handleLater() {
         </div>
       </div>
 
-      <div v-else-if="isInvalid" class="flex flex-col items-center">
+      <div v-else-if="isInvalid" class="flex flex-col items-center text-center">
         <AlertCircle class="mb-4 text-danger avatar-bloom" :size="64" />
-        <h2
-          class="animate-enter"
+        <h1
+          class="text-center animate-enter"
           :style="{
             '--enter-delay': entranceDelay(DETAIL_TITLE_ENTRANCE_ORDER),
           }"
         >
           {{ t('groups.join.invalid.title') }}
-        </h2>
+        </h1>
         <p
-          class="mt-0 max-w-sm animate-enter"
+          class="mt-2 mb-0 max-w-sm text-balance animate-enter"
           :style="{
             '--enter-delay': entranceDelay(DETAIL_SUBTITLE_ENTRANCE_ORDER),
           }"
@@ -269,45 +257,6 @@ function handleLater() {
 /* Held back so an invite that resolves quickly never flashes a spinner. */
 .loading-reveal {
   animation: fade-in 300ms var(--ease-settle) 400ms backwards;
-}
-
-/* The spokes of UIActivityIndicatorView: each fades on the same cycle,
-   offset by its place in the ring, so the bright spoke sweeps clockwise. */
-.activity-indicator {
-  --spin-duration: 800ms;
-  position: relative;
-}
-
-.activity-indicator-spoke {
-  position: absolute;
-  inset: 0;
-  rotate: calc(var(--spoke-index) / var(--spoke-count) * 1turn);
-  animation: spoke-fade var(--spin-duration) linear infinite;
-  animation-delay: calc(
-    var(--spoke-index) / var(--spoke-count) * var(--spin-duration) -
-      var(--spin-duration)
-  );
-}
-
-.activity-indicator-spoke::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 10%;
-  height: 30%;
-  translate: -50% 0;
-  border-radius: 9999px;
-  background: currentColor;
-}
-
-@keyframes spoke-fade {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.2;
-  }
 }
 
 /* Focus and scale settle on separate curves, as in animate-enter, but the

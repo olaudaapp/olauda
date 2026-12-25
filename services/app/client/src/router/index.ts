@@ -125,7 +125,7 @@ const routes: RouteRecordRaw[] = [
             name: 'group-home',
             component: () => import('@/modules/home/pages/HomePage.vue'),
             props: true,
-            meta: { title: 'home.title' },
+            meta: { title: 'home.title', ownHeading: true },
           },
           // Home was called overview, and dashboard before that; bookmarks and
           // shared links still carry those addresses.
@@ -204,6 +204,7 @@ const routes: RouteRecordRaw[] = [
                 name: 'group-schedule-lesson',
                 component: () =>
                   import('@/modules/schedule/pages/ScheduleLessonPage.vue'),
+                meta: { ownHeading: true },
               },
             ],
           },
@@ -242,6 +243,7 @@ const routes: RouteRecordRaw[] = [
                 component: () =>
                   import('@/modules/notes/pages/NoteShelfPage.vue'),
                 meta: {
+                  ownHeading: true,
                   fullWidth: true,
                   edgeToEdge: true,
                   headerBackdrop: true,
@@ -484,7 +486,7 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'not-found',
         component: () => import('@/shell/pages/AppNotFoundPage.vue'),
-        meta: { title: 'shell.not_found.title', fullWidth: true },
+        meta: { title: 'shell.not_found.title' },
       },
     ],
   },

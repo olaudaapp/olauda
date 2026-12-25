@@ -112,7 +112,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
 </script>
 
 <template>
-  <div v-if="!subTab" class="flex flex-col max-w-200 mx-auto max-md:-mx-6">
+  <div v-if="!subTab" class="flex flex-col -mx-6">
     <BaseList :to="subTabRoute('password')">
       <template #icon>
         <KeyRound :size="20" :stroke-width="1.8" />
@@ -193,21 +193,15 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
     </BaseList>
   </div>
 
-  <section v-else-if="subTab === 'password'" class="max-w-160">
-    <AccountSettingsSecurityPassword />
-  </section>
+  <AccountSettingsSecurityPassword v-else-if="subTab === 'password'" />
 
-  <section v-else-if="subTab === 'passkeys'" class="max-w-160">
-    <AccountSettingsSecurityPasskeys />
-  </section>
+  <AccountSettingsSecurityPasskeys v-else-if="subTab === 'passkeys'" />
 
-  <section v-else-if="subTab === 'two-factor'" class="max-w-160">
-    <AccountSettingsSecurityMfa />
-  </section>
+  <AccountSettingsSecurityMfa v-else-if="subTab === 'two-factor'" />
 
   <section
     v-else-if="subTab === 'connected-accounts'"
-    class="flex flex-col gap-2 max-w-160"
+    class="flex flex-col gap-2"
   >
     <p class="text-sm/relaxed text-on-ghost-muted m-0">
       {{ t('account.connected_accounts.description') }}
@@ -215,11 +209,7 @@ function subTabRoute(id: string): RouteLocationNamedRaw {
     <AccountSettingsSecurityConnections />
   </section>
 
-  <section v-else-if="subTab === 'ai-assistants'" class="max-w-160">
-    <AccountSettingsSecurityAssistants />
-  </section>
+  <AccountSettingsSecurityAssistants v-else-if="subTab === 'ai-assistants'" />
 
-  <section v-else-if="subTab === 'sessions'" class="max-w-160">
-    <AccountSettingsSecuritySessions />
-  </section>
+  <AccountSettingsSecuritySessions v-else-if="subTab === 'sessions'" />
 </template>

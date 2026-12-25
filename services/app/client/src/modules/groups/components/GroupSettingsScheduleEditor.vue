@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { Plus } from '@lucide/vue';
 import type {
   Lesson,
@@ -25,8 +26,12 @@ import {
 import ScheduleGrid from '@/modules/schedule/components/ScheduleGrid.vue';
 import ScheduleLessonGroup from '@/modules/schedule/components/ScheduleLessonGroup.vue';
 
-const { scheduleConfig: displayScheduleConfig, getDisplayName } =
-  useScheduleDisplay();
+const { t } = useI18n();
+const {
+  scheduleConfig: displayScheduleConfig,
+  formatDayName,
+  getDisplayName,
+} = useScheduleDisplay();
 
 const props = defineProps<{
   lessons: Lesson[];
@@ -146,6 +151,14 @@ const emptyRowsOf = (day: number, dayLayout: ScheduleLayout) =>
       )
     : [];
 
+/**
+ * Every empty field names its day. Formatted once per day, as names are slow
+ * to format and the grid updates with every key in the lesson form.
+ */
+const dayNames = computed(
+  () => new Map(props.days.map((day) => [day, formatDayName(day)])),
+);
+
 // Adds another lesson to a slot that is already taken, which in an Abitur
 // group is how a second course of the same hour gets scheduled.
 const onAddToGroup = (group: Lesson[]) => {
@@ -207,6 +220,12 @@ watch(selectedPage, (page) => (shownDay.value = props.days[page]));
           v-for="row in emptyRowsOf(day, dayLayout)"
           :key="`empty-${row.slot}`"
           type="button"
+          :aria-label="
+            t('schedule.actions.add_lesson', {
+              day: dayNames.get(day),
+              slot: row.slot,
+            })
+          "
           class="min-h-13.5 border border-dashed hover:border-action/50 hover:bg-action/5 rounded-md max-xs:rounded-lg transition-all flex items-center justify-center group cursor-pointer"
           :class="
             isActiveField(day, row.slot)

@@ -30,7 +30,7 @@ const daltonTasks = computed(() =>
       v-if="daltonTasks.length > 0"
       :tasks="daltonTasks.slice(0, TASK_COUNT)"
     />
-    <p v-else class="m-0 text-on-ghost-muted md:px-3">
+    <p v-else class="m-0 text-on-ghost-muted">
       {{ t('schedule.lesson.no_dalton_tasks') }}
     </p>
   </HomeSection>

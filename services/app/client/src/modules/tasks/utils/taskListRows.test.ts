@@ -48,6 +48,16 @@ describe('taskListRows', () => {
     ).toEqual(['task:b']);
   });
 
+  it('hides the due date only below a heading that names the day', () => {
+    const rows = taskListRows(
+      [task('a', 'today'), task('b', 'next_week')],
+      (item) => ({ ...bySection(item), isSingleDay: item.dueDate === 'today' }),
+    );
+    expect(
+      rows.flatMap((row) => (row.kind === 'task' ? [row.hidesDueDate] : [])),
+    ).toEqual([true, false]);
+  });
+
   it('keeps the heading key when the first task of a section leaves', () => {
     const before = keysOf([task('a', 'today'), task('b', 'today')]);
     const after = keysOf([task('b', 'today')]);

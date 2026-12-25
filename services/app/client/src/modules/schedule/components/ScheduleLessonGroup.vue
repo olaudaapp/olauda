@@ -131,6 +131,7 @@ const periodLabel = (lesson: Lesson) => {
     <button
       v-if="canAddLesson"
       type="button"
+      :aria-label="t('schedule.actions.add_parallel_lesson')"
       class="flex items-center justify-center gap-1 py-1 border-t border-dashed border-ghost-border text-on-ghost-muted hover:text-action hover:bg-action/5 transition-colors cursor-pointer"
       @click.stop="emit('add-lesson')"
     >

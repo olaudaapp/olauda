@@ -66,7 +66,9 @@ const rightLineClass = computed(() => {
     :to="to"
     :type="isToggleButton ? 'button' : undefined"
     :aria-label="
-      isToggleButton ? t('schedule.actions.toggle_time_display') : undefined
+      isToggleButton
+        ? `${label}, ${t('schedule.actions.toggle_time_display')}`
+        : undefined
     "
     :title="to ? label : undefined"
     class="group/divider flex min-w-0 items-center gap-2 text-xs whitespace-nowrap tabular-nums transition-colors duration-300"

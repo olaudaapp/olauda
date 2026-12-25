@@ -85,7 +85,10 @@ const { handlers: longPressHandlers } = useLongPress(
         </BaseTooltip>
       </AppPageActions>
 
-      <div class="flex flex-col" v-on="longPressHandlers">
+      <div
+        class="flex flex-col md:-mx-4 md:[--list-inset:--spacing(4)]"
+        v-on="longPressHandlers"
+      >
         <div
           v-for="(group, index) in userGroups"
           :key="group.id"

@@ -155,7 +155,7 @@ async function confirmResetCourses() {
       </template>
     </BaseEmptyState>
 
-    <div v-else class="flex w-full max-w-150 flex-col gap-8 mx-auto">
+    <div v-else class="flex w-full flex-col gap-8">
       <div
         class="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-between"
       >
@@ -173,7 +173,7 @@ async function confirmResetCourses() {
         </BaseButton>
       </div>
 
-      <div class="flex flex-col max-md:-mx-6">
+      <div class="flex flex-col -mx-6">
         <BaseList
           select
           :separator="false"
@@ -194,7 +194,7 @@ async function confirmResetCourses() {
       <section class="flex flex-col gap-2">
         <h3>{{ t('courses.subject.courses') }}</h3>
 
-        <div class="flex flex-col max-md:-mx-6">
+        <div class="flex flex-col -mx-6">
           <BaseList
             v-for="({ subject, optional }, index) in courseSubjects"
             :key="subject.id"

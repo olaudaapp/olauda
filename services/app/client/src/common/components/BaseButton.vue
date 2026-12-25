@@ -49,23 +49,25 @@ const classes = computed(() => {
   const variantClasses: Record<NonNullable<Props['variant']>, string> = {
     ghost: props.surface
       ? 'bg-ghost-hover hover-overlay text-on-ghost'
-      : 'bg-transparent text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover',
+      : 'bg-transparent text-on-ghost hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press',
     input: [
       'bg-surface text-on-ghost border border-ghost-border',
       'shadow-input rounded-lg! px-3! py-2! w-full',
-      'hover:bg-surface-highlight active:bg-surface-highlight',
+      'hover:bg-surface-highlight active:bg-surface-highlight press:bg-surface-press',
     ].join(' '),
     action: [
       'bg-action text-on-action',
-      'hover:bg-action-hover active:bg-action-hover',
+      // Forced colors drop the fill, which often marks the chosen option.
+      'forced-colors:bg-[ButtonText] forced-colors:text-[ButtonFace] forced-colors:forced-color-adjust-none',
+      'hover:bg-action-hover active:bg-action-hover press:bg-action-press',
     ].join(' '),
     danger: [
       'bg-danger text-on-danger',
-      'hover:bg-danger-highlight active:bg-danger-highlight',
+      'hover:bg-danger-highlight active:bg-danger-highlight press:bg-danger-shade',
     ].join(' '),
     success: [
       'bg-success text-on-success',
-      'hover:bg-success-hover active:bg-success-hover',
+      'hover:bg-success-shade active:bg-success-shade',
     ].join(' '),
     glass: [
       'bg-transparent hover-overlay',
@@ -105,21 +107,22 @@ defineExpose({
                 lg: 'min-h-12 min-w-12',
                 xl: 'min-h-15 min-w-15',
               }[size],
-              !chip && !loading && icon && $slots.default
+              !chip && icon && $slots.default
                 ? iconPlacement === 'leading'
                   ? 'pl-3 pr-5 py-2'
                   : 'pl-5 pr-3 py-2'
                 : chip
                   ? 'px-2.5 py-2'
-                  : loading || icon
+                  : icon
                     ? 'px-2 py-2'
                     : 'px-5 py-2',
             ],
       variant === 'input' || size === 'lg' || size === 'xl'
         ? 'text-base/5'
         : 'text-sm/4',
+      loading ? 'cursor-default' : 'cursor-pointer disabled:opacity-50',
     ]"
-    class="relative inline-flex items-center justify-center gap-2 rounded-full cursor-pointer select-none whitespace-nowrap transition-hover disabled:opacity-50 touch-target after:min-w-12 after:min-h-12 press:scale-95"
+    class="relative inline-flex items-center justify-center gap-2 rounded-full select-none whitespace-nowrap transition-hover touch-target after:min-w-12 after:min-h-12"
     :aria-busy="loading"
     :aria-disabled="disabled"
     :data-sf-symbol="sfSymbol"
@@ -138,31 +141,29 @@ defineExpose({
         aria-hidden="true"
       ></span>
     </Transition>
-    <BaseSpinner
-      v-if="loading"
-      :on="variant === 'glass' ? 'ghost' : variant"
-      :size="`${iconSize}`"
-    />
-    <template v-else-if="!chip">
+    <!-- Hidden rather than gone while loading, so the button keeps its size. It
+         does not fade then either: it is at work, not out of reach. -->
+    <span class="contents" :class="{ invisible: loading }">
       <component
         :is="icon"
-        v-if="icon && iconPlacement === 'leading'"
+        v-if="icon && (chip || iconPlacement === 'leading')"
         :size="iconSize"
         :class="iconClasses"
       />
       <slot></slot>
+      <X v-if="chip" :size="iconSize" />
       <component
         :is="icon"
-        v-if="icon && iconPlacement === 'trailing'"
+        v-else-if="icon && iconPlacement === 'trailing'"
         :size="iconSize"
         :class="iconClasses"
       />
-    </template>
-
-    <template v-else>
-      <component :is="icon" v-if="icon" :size="iconSize" :class="iconClasses" />
-      <slot></slot>
-      <X :size="iconSize" />
-    </template>
+    </span>
+    <span v-if="loading" class="absolute inset-0 grid place-items-center">
+      <BaseSpinner
+        :on="variant === 'glass' ? 'ghost' : variant"
+        :size="`${iconSize}`"
+      />
+    </span>
   </button>
 </template>

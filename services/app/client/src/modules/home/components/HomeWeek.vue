@@ -48,7 +48,7 @@ const days = computed(() =>
       query: { category: 'all' },
     }"
   >
-    <dl class="m-0 flex flex-col gap-3 md:px-3">
+    <dl class="m-0 flex flex-col gap-3">
       <div
         v-for="{ date, name, tasks } in days"
         :key="date"

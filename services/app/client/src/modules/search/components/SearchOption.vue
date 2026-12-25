@@ -14,7 +14,7 @@ defineProps<{
   <div
     role="option"
     :aria-selected="active"
-    class="relative flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-hover active:bg-ghost-hover press:scale-99"
+    class="relative flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-hover active:bg-ghost-hover press:bg-ghost-press"
     :class="{
       'before:absolute before:top-0 before:left-15 before:right-4 before:border-t before:border-ghost-border':
         separated,

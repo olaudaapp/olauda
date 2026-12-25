@@ -243,6 +243,7 @@
     "add_note": "Ajouter une note",
     "back_to_schedule": "Retour à l’emploi du temps",
     "set_up": "Configurer l’emploi du temps",
+    "add_lesson": "Ajouter une heure de cours le {day}, heure {slot}",
     "add_parallel_lesson": "Ajouter une heure en parallèle",
     "delete_lesson": "Supprimer l’heure de cours",
     "delete_lessons": "Supprimer les heures de cours",

@@ -8,8 +8,8 @@ const activeTrigger = ref<HTMLElement | null>(null);
 import type { MenuRef } from '@/common/types';
 import { computed, onBeforeUnmount, inject, useId } from 'vue';
 import { useEventListener, useWindowSize } from '@vueuse/core';
-import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
 import type { Component } from 'vue';
+import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { MENU_SHEET_KEY } from '@/common/utils/menuSheet';
 import { NATIVE_MENU_KEY } from '@/common/utils/nativeMenu';
 
@@ -94,22 +94,10 @@ onBeforeUnmount(() => {
   }
 });
 
-const { floatingStyles, isPositioned } = useFloating(triggerRef, menuRef, {
-  strategy: 'fixed',
+const submenuStyles = useMenuPosition(triggerRef, menuRef, {
   placement: 'right-start',
-  whileElementsMounted: autoUpdate,
-  transform: false,
-  middleware: [
-    offset({ mainAxis: 0, alignmentAxis: 0 }),
-    flip(),
-    shift({ padding: 8 }),
-  ],
+  offset: 0,
 });
-
-const submenuStyles = computed(() => ({
-  ...floatingStyles.value,
-  opacity: isPositioned.value ? undefined : 0,
-}));
 </script>
 
 <template>
@@ -159,7 +147,6 @@ const submenuStyles = computed(() => ({
         ref="menuComponentRef"
         :open="isOpen"
         :takes-focus="false"
-        desktop-transition="fade-dropdown-side"
         :style="submenuStyles"
         @close="closeSubmenu"
       >

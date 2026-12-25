@@ -77,7 +77,7 @@ defineEmits<{
   background-color: var(--color-ghost-hover);
 }
 .launcher-item:active .launcher-icon {
-  transform: scale(0.95);
-  transition-duration: 80ms;
+  background-color: var(--color-ghost-press);
+  transition-duration: 310ms, 0s;
 }
 </style>

@@ -198,7 +198,7 @@ function goBack() {
     @submit.prevent="submit"
   >
     <div class="w-full max-w-120 mx-auto mb-8">
-      <h1 class="text-center">
+      <h1 class="mb-2 text-center">
         {{ t('courses.setup.title') }}
       </h1>
       <!-- Keyed, so the next step's description enters like the page did. -->

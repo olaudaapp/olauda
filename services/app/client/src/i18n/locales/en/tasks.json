@@ -24,6 +24,7 @@
     "presentation": "Presentation",
     "practical_exam": "Practical Exam"
   },
+  "pinned": "Pinned",
   "sections": {
     "pinned": "Pinned",
     "last_week": "Last Week",
@@ -63,7 +64,8 @@
     "in_class": "In Class",
     "length": "Duration",
     "description": "Description",
-    "files": "Files"
+    "files": "Files",
+    "completed": "Completed: {title}"
   },
   "form": {
     "new": "New Task",
@@ -198,6 +200,8 @@
     "add_remark": "Add Remark",
     "add_files": "Add Files",
     "scan_documents": "Scan Documents",
+    "previous_file": "Previous File",
+    "next_file": "Next File",
     "pin": "Pin",
     "unpin": "Unpin",
     "archive": "Archive",

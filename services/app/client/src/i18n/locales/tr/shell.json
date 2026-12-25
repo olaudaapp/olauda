@@ -1,4 +1,7 @@
 {
+  "actions": {
+    "skip_to_content": "İçeriğe geç"
+  },
   "sidebar": {
     "actions": {
       "collapse": "Kenar çubuğunu daralt",

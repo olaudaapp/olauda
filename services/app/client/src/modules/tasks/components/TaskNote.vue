@@ -51,7 +51,7 @@ watch(
 
 <template>
   <div
-    class="note-section px-3 py-2 bg-surface rounded-xl flex justify-between gap-3"
+    class="note-section px-3 py-2 bg-ghost-hover rounded-xl flex justify-between gap-3"
   >
     <div class="w-full">
       <div class="text-on-ghost text-base font-bold">
@@ -71,6 +71,7 @@ watch(
           ref="textareaRef"
           :value="modelValue"
           rows="1"
+          :aria-label="t('tasks.remark.title')"
           :placeholder="t('tasks.remark.placeholder')"
           maxlength="2000"
           class="w-full pb-1 border-b-2 shadow-none outline-none border-on-ghost-subtle focus:border-focus transition-colors duration-200 resize-none overflow-hidden"
@@ -102,6 +103,7 @@ watch(
           variant="ghost"
           :icon="Pencil"
           size="sm"
+          :aria-label="t('common.actions.edit')"
           @click.stop="$emit('edit-start')"
         />
       </BaseTooltip>
@@ -115,6 +117,7 @@ watch(
           variant="ghost"
           :icon="Trash2"
           size="sm"
+          :aria-label="t('common.actions.delete')"
           @click.stop="$emit('delete')"
         />
       </BaseTooltip>

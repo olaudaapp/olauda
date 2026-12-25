@@ -14,7 +14,9 @@ import AuthPreferenceSwitches from '@/modules/auth/components/AuthPreferenceSwit
         Olauda
       </div>
     </header>
-    <main class="flex flex-1 items-center justify-center py-4 px-6">
+    <main
+      class="flex flex-1 items-center justify-center py-4 px-6 outline-none"
+    >
       <router-view />
     </main>
     <footer class="flex flex-col items-center gap-2 px-6 pt-2 pb-6">

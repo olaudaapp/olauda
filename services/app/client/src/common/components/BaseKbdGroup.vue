@@ -38,11 +38,12 @@ const getDisplayKey = (key: string): string => {
 </script>
 
 <template>
-  <span class="inline-flex items-center gap-1">
+  <span class="inline-flex items-center" :class="isMac ? 'gap-0.5' : 'gap-1'">
+    <!-- macOS sets the keys of a shortcut side by side, without a plus. -->
     <template v-for="(key, index) in keys" :key="index">
       <BaseKbd :on="on">{{ getDisplayKey(key) }}</BaseKbd>
       <span
-        v-if="index < keys.length - 1"
+        v-if="!isMac && index < keys.length - 1"
         class="text-sm select-none font-sans"
         :class="'text-on-' + props.on + '-muted'"
       >

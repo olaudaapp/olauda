@@ -12,7 +12,7 @@ defineProps<{
   <div
     role="option"
     :aria-selected="active"
-    class="flex items-center min-h-12 gap-3 px-3 py-1.5 rounded-xl search-match cursor-pointer transition-[scale] duration-100 press:scale-99"
+    class="flex items-center min-h-12 gap-3 px-3 py-1.5 rounded-xl search-match cursor-pointer press:bg-ghost-press"
     :class="active ? 'bg-ghost-hover' : ''"
   >
     <span class="shrink-0 flex items-center justify-center size-8">

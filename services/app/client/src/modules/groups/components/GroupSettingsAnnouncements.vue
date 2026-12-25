@@ -40,6 +40,7 @@ const canManageAnnouncements = computed(() =>
             variant="action"
             :icon="Plus"
             :icon-classes="PLUS_ICON_CLASSES.md"
+            :aria-label="t('announcements.actions.create')"
             @click="announcementFormModal.openFor(groupId, { local: true })"
           />
         </BaseTooltip>
@@ -63,6 +64,7 @@ const canManageAnnouncements = computed(() =>
             variant="ghost"
             size="sm"
             :icon="Trash2"
+            :aria-label="t('common.actions.delete')"
             @click="deleteAnnouncement(announcement.id)"
           />
         </BaseTooltip>

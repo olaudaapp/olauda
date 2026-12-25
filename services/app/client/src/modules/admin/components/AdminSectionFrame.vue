@@ -86,14 +86,14 @@ const countClass = (section: AdminSection) =>
           <p
             v-if="group.label"
             :id="labelId(group)"
-            class="mt-0 mb-1 text-sm font-medium text-on-ghost-muted max-md:px-2"
+            class="mt-0 mb-1 text-sm font-medium text-on-ghost-muted"
           >
             {{ group.label }}
           </p>
           <div
             role="group"
             :aria-labelledby="labelId(group)"
-            class="flex flex-col -mx-4 md:-mx-3.5"
+            class="-mx-6 flex flex-col"
           >
             <BaseList
               v-for="(section, index) in group.sections"

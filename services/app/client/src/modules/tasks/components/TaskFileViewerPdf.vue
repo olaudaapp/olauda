@@ -59,7 +59,7 @@ const pageAspect = computed(() =>
 
       <TaskFileDownload
         :file="file"
-        class="bg-black/60 text-white backdrop-blur-xs transition-hover hover:bg-black/40 active:bg-black/40 press:scale-95"
+        class="bg-black/60 text-white backdrop-blur-xs transition-hover hover:bg-black/40 active:bg-black/40 press:bg-black/75"
       />
     </div>
   </div>

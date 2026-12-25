@@ -63,7 +63,7 @@ const groupId = useGroupPageId();
     <!-- What concerns all members, above the list of them -->
     <div
       v-if="canInviteMembers || canModerateMembers"
-      class="flex max-w-200 flex-col mx-auto mb-6 max-md:-mx-6 md:w-full"
+      class="-mx-6 mb-6 flex flex-col"
     >
       <BaseList
         v-if="canInviteMembers"
@@ -98,15 +98,11 @@ const groupId = useGroupPageId();
     <div v-if="loading && members.length === 0" class="flex justify-center p-8">
       <BaseSpinner />
     </div>
-    <BaseLoadError
-      v-else-if="membersLoadFailed"
-      class="w-full max-w-200 mx-auto"
-      @retry="loadMembers"
-    >
+    <BaseLoadError v-else-if="membersLoadFailed" @retry="loadMembers">
       {{ t('groups.errors.load_members') }}
     </BaseLoadError>
 
-    <div v-else class="flex w-full max-w-200 flex-1 flex-col mx-auto">
+    <div v-else class="flex w-full flex-1 flex-col">
       <div class="mb-4">
         <BaseSearchInput
           id="group-member-search"
@@ -133,7 +129,7 @@ const groupId = useGroupPageId();
         <template #message>{{ t('common.search.empty.description') }}</template>
       </BaseEmptyState>
 
-      <div class="flex flex-col max-md:-mx-6">
+      <div class="flex flex-col -mx-6">
         <BaseList
           v-for="(member, index) in filteredMembers"
           :key="member.userId"

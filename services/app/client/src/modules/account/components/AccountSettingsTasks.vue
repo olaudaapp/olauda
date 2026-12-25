@@ -52,7 +52,7 @@ const solutionLengthOptions = computed<UnitOption[]>(() =>
     <section class="flex flex-col gap-2">
       <h3>{{ t('account.settings.tasks.archive') }}</h3>
 
-      <div class="flex flex-col max-md:-mx-6">
+      <div class="flex flex-col -mx-6">
         <BaseList
           select
           :separator="false"
@@ -76,7 +76,7 @@ const solutionLengthOptions = computed<UnitOption[]>(() =>
     <section class="flex flex-col gap-2">
       <h3>{{ t('account.settings.tasks.solutions') }}</h3>
 
-      <div class="flex flex-col max-md:-mx-6">
+      <div class="flex flex-col -mx-6">
         <BaseList
           select
           :separator="false"

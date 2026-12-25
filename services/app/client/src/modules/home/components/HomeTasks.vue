@@ -138,7 +138,7 @@ const emptyDescription = computed(() => {
 
     <p
       v-if="finishedDays"
-      class="m-0 flex items-center gap-3 text-on-ghost-muted md:px-3"
+      class="m-0 flex items-center gap-3 text-on-ghost-muted"
     >
       <CheckCircle2 :size="20" class="shrink-0" aria-hidden="true" />
       {{ t('home.tasks.finished') }}

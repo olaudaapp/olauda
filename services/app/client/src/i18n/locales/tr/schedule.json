@@ -243,6 +243,7 @@
     "add_note": "Not ekle",
     "back_to_schedule": "Ders programına dön",
     "set_up": "Ders programını kur",
+    "add_lesson": "{day} gününe {slot}. ders saatini ekle",
     "add_parallel_lesson": "Paralel ders saati ekle",
     "delete_lesson": "Ders saatini sil",
     "delete_lessons": "Ders saatlerini sil",

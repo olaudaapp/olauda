@@ -243,6 +243,7 @@
     "add_note": "Notiz hinzufügen",
     "back_to_schedule": "Zum Stundenplan",
     "set_up": "Stundenplan einrichten",
+    "add_lesson": "{slot}. Stunde am {day} hinzufügen",
     "add_parallel_lesson": "Parallele Stunde hinzufügen",
     "delete_lesson": "Stunde löschen",
     "delete_lessons": "Stunden löschen",

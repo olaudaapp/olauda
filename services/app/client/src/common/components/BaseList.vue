@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, watch, type CSSProperties } from 'vue';
+import { computed, nextTick, useSlots, watch, type CSSProperties } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
 import { ChevronRight, ChevronsUpDown } from '@lucide/vue';
@@ -10,6 +10,11 @@ import { haptic } from '@/common/utils/haptics';
 
 const { t } = useI18n();
 
+/*
+ * A row fills its container edge to edge and insets its content by
+ * `--list-inset`, 24px unless a wrapper sets another. A wrapper that reaches
+ * out by as much lines the content up with the text around the list.
+ */
 const props = withDefaults(
   defineProps<{
     disabled?: boolean;
@@ -25,6 +30,11 @@ const props = withDefaults(
     title?: string;
     /** Only used with `toggle`. */
     checked?: boolean;
+    /**
+     * How wide the icon slot is, in spacing units. By default an icon's 20px,
+     * or 40px beside a description.
+     */
+    iconWidth?: number;
   }>(),
   {
     disabled: false,
@@ -36,8 +46,15 @@ const props = withDefaults(
     options: () => [],
     modelValue: null,
     checked: false,
+    iconWidth: undefined,
   },
 );
+
+const slots = useSlots();
+/** Called while rendering, as slots are not reactive. */
+const iconWidthStyle = () => ({
+  '--icon-width': `calc(var(--spacing) * ${props.iconWidth ?? (slots.desc ? 10 : 5)})`,
+});
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
@@ -100,13 +117,13 @@ function selectOption(value: string) {
     ref="triggerRef"
     v-bind="$attrs"
     :to="readonly ? undefined : to"
-    class="relative group flex items-center w-full py-3 px-6 md:p-3.5 md:pr-6 md:rounded-2xl bg-transparent text-left"
+    :style="iconWidthStyle()"
+    class="relative group flex items-center w-full px-[var(--list-inset,--spacing(6))] py-3 md:py-3.5 md:rounded-2xl bg-transparent text-left"
     :class="[
       readonly
         ? ''
-        : 'cursor-pointer transition-hover hover:bg-ghost-hover active:bg-ghost-hover disabled:opacity-50 press:scale-99',
-      $slots.icon ? '' : 'md:pl-6',
-      $slots.icon && $slots.desc ? 'gap-4' : 'gap-2',
+        : 'cursor-pointer transition-hover hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press disabled:opacity-50',
+      $slots.icon ? 'gap-4' : 'gap-2',
       { 'bg-ghost-hover': select && !readonly && isOpen },
     ]"
     :disabled="readonly || to ? undefined : disabled"
@@ -119,8 +136,8 @@ function selectOption(value: string) {
   >
     <span
       v-if="$slots.icon"
-      class="flex items-center justify-center"
-      :class="$slots.desc ? 'size-10' : 'w-9 h-5'"
+      class="flex shrink-0 items-center justify-center w-(--icon-width)"
+      :class="$slots.desc ? 'h-(--icon-width)' : 'h-5'"
     >
       <slot name="icon"></slot>
     </span>
@@ -175,13 +192,12 @@ function selectOption(value: string) {
   <div
     v-if="separator"
     v-bind="$attrs"
-    class="separator mr-6"
+    :style="iconWidthStyle()"
+    class="separator mr-[var(--list-inset,--spacing(6))]"
     :class="
       $slots.icon
-        ? $slots.desc
-          ? 'ml-20 md:ml-17.5'
-          : 'ml-17 md:ml-14.5'
-        : 'ml-6'
+        ? 'ml-[calc(var(--list-inset,--spacing(6))+var(--icon-width)+--spacing(4))]'
+        : 'ml-[var(--list-inset,--spacing(6))]'
     "
   ></div>
 

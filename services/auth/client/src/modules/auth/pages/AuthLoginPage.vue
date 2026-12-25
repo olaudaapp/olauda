@@ -60,7 +60,7 @@ async function handleSubmit() {
         <h1 class="text-center!">
           {{ t('auth.sign_in.title') }}
         </h1>
-        <p class="text-sm text-on-ghost-muted mt-1!">
+        <p class="text-sm text-on-ghost-muted mt-2!">
           {{ t('auth.sign_in.description') }}
         </p>
       </div>

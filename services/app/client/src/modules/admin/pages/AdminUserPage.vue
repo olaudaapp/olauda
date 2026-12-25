@@ -135,7 +135,7 @@ watchEffect(() => {
         </div>
       </dl>
 
-      <section class="flex flex-col max-md:-mx-6">
+      <section class="flex flex-col -mx-6">
         <BaseList
           :to="{ name: 'admin-log', query: { userId: user.id } }"
           :separator="false"

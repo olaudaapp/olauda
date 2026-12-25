@@ -50,7 +50,7 @@ import { useHeaderNoticeHost } from '@/shell/composables/useHeaderNotice';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
 import { useSplitDetailScroll } from '@/common/composables/useSplitDetailScroll';
 
-defineProps<{
+const props = defineProps<{
   /** Shown in place of the group's name, or of the brand outside a group. */
   title?: string;
   /** Replaces the whole row, account menu included. */
@@ -71,6 +71,23 @@ const { isDetailScrolled } = useSplitDetailScroll();
 const isScrolled = computed(() => scrollY.value > 0 || isDetailScrolled.value);
 const route = useRoute();
 const isPhone = useIsPhoneViewport();
+/**
+ * Beside the sidebar, the row is as wide as the page's own column with its
+ * gutters, so both of its ends meet the content's: the settings, which put
+ * their title over the header, have 800px, or 1000px for the lesson grid,
+ * other pages 768px. The superadmin's pages reach across the screen.
+ */
+const rowWidthClass = computed(() => {
+  if (route.meta.edgeToEdge) return '';
+  if (props.overlay) {
+    return props.overlay.isWide
+      ? 'max-w-325 lg:max-w-258'
+      : 'max-w-325 lg:max-w-208';
+  }
+  return route.meta.fullWidth
+    ? 'max-w-325 lg:max-w-none lg:px-8'
+    : 'max-w-325 lg:max-w-200';
+});
 const pageHasHeaderBackdrop = computed(
   () =>
     route.meta.headerBackdrop === true ||
@@ -220,7 +237,7 @@ defineExpose({ groupButton: groupButtonRef });
     <div
       ref="rowRef"
       class="relative h-full w-full flex items-center gap-2 px-4"
-      :class="{ 'max-w-325': !route.meta.edgeToEdge }"
+      :class="rowWidthClass"
     >
       <div
         v-if="overlay"
@@ -238,11 +255,14 @@ defineExpose({ groupButton: groupButtonRef });
       <div
         v-else-if="activeGroupId && groupName"
         :ref="setGroupMenuEl"
-        class="search-handover relative flex items-center min-w-0 max-w-full"
+        class="search-handover relative flex items-center min-w-0 max-w-full lg:-ml-1"
       >
         <button
           ref="groupButtonRef"
-          class="relative flex items-center gap-3 cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover transition-hover rounded-full p-1 min-w-0 touch-target after:min-w-12 after:min-h-12 press:scale-98"
+          type="button"
+          aria-haspopup="menu"
+          :aria-expanded="groupMenuOpen"
+          class="relative flex items-center gap-3 cursor-pointer hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover rounded-full p-1 min-w-0 touch-target after:min-w-12 after:min-h-12"
           v-on="groupMenuTrigger"
         >
           <BaseAvatar
@@ -266,7 +286,7 @@ defineExpose({ groupButton: groupButtonRef });
         <BaseMenu
           :open="groupMenuOpen"
           :title="groupName"
-          class="top-full mt-1 left-0"
+          class="top-full mt-1 left-0 origin-top-left"
           :class="{ 'min-w-80!': activeGroup?.courseSetup === 'done' }"
           @close="groupMenuOpen = false"
         >
@@ -329,9 +349,12 @@ defineExpose({ groupButton: groupButtonRef });
       <div
         v-else-if="title"
         :ref="setLeadingEl"
-        class="search-handover flex leading-8 gap-3 px-1 min-w-0"
+        class="search-handover flex leading-8 gap-3 px-1 min-w-0 lg:-ml-1"
       >
-        <router-link :to="{ name: 'groups' }">
+        <router-link
+          :to="{ name: 'groups' }"
+          :aria-label="t('groups.list.title')"
+        >
           <AppLogo aria-hidden="true" />
         </router-link>
         <span class="logo-text leading-8 truncate">{{ title }}</span>
@@ -340,7 +363,7 @@ defineExpose({ groupButton: groupButtonRef });
         v-else
         :ref="setLeadingEl"
         :to="{ name: 'groups' }"
-        class="search-handover flex leading-8 gap-3 px-1 min-w-0"
+        class="search-handover flex leading-8 gap-3 px-1 min-w-0 lg:-ml-1"
       >
         <AppLogo aria-hidden="true" />
         <span class="logo-text font-logo truncate">Olauda</span>

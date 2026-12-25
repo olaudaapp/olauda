@@ -7,15 +7,8 @@ import {
   type Ref,
 } from 'vue';
 import { onClickOutside } from '@vueuse/core';
-import {
-  autoUpdate,
-  flip,
-  offset,
-  shift,
-  useFloating,
-  type Placement,
-} from '@floating-ui/vue';
-import { unscaledReference } from '@/common/utils/unscaledReference';
+import type { Placement } from '@floating-ui/vue';
+import { useMenuPosition } from './useMenuPosition';
 
 interface FloatingMenuOptions {
   placement?: MaybeRefOrGetter<Placement>;
@@ -47,34 +40,16 @@ interface FloatingMenu {
 export function useFloatingMenu(
   options: FloatingMenuOptions = {},
 ): FloatingMenu {
-  const { placement = 'bottom-start', offset: gap = 8 } = options;
-
   const isOpen = ref(false);
   const triggerRef = ref<HTMLElement | null>(null);
   const menuComponentRef = ref<MenuElements | null>(null);
   const menuRef = computed(() => menuComponentRef.value?.menuEl ?? null);
   const sheetRef = computed(() => menuComponentRef.value?.sheetEl ?? null);
 
-  const triggerReference = computed(
-    () => triggerRef.value && unscaledReference(triggerRef.value),
-  );
-
-  const { floatingStyles, isPositioned } = useFloating(
-    triggerReference,
-    menuRef,
-    {
-      strategy: 'fixed',
-      placement,
-      whileElementsMounted: autoUpdate,
-      transform: false,
-      middleware: [offset(gap), flip(), shift({ padding: 8 })],
-    },
-  );
-
-  const menuStyles = computed<CSSProperties>(() => ({
-    ...floatingStyles.value,
-    opacity: isPositioned.value ? undefined : 0,
-  }));
+  const menuStyles = useMenuPosition(triggerRef, menuRef, {
+    offset: 8,
+    ...options,
+  });
 
   const close = () => {
     isOpen.value = false;

@@ -132,6 +132,7 @@ function setSource(source: string) {
       <BaseTabs
         :items="sourceTabs"
         :active-id="filters.source"
+        :label="t('admin.log.title')"
         @change="setSource"
       />
     </AdminListToolbar>
@@ -161,7 +162,7 @@ function setSource(source: string) {
             :max="filters.to || undefined"
             :placeholder="t('admin.log.filters.from')"
             :title="t('admin.log.filters.from')"
-            :aria-label="t('admin.log.filters.from')"
+            :name="t('admin.log.filters.from')"
             @update:model-value="(day) => set('from', day ?? ANY)"
           />
         </div>
@@ -173,7 +174,7 @@ function setSource(source: string) {
             :min="filters.from || undefined"
             :placeholder="t('admin.log.filters.to')"
             :title="t('admin.log.filters.to')"
-            :aria-label="t('admin.log.filters.to')"
+            :name="t('admin.log.filters.to')"
             @update:model-value="(day) => set('to', day ?? ANY)"
           />
         </div>

@@ -243,6 +243,7 @@
     "add_note": "Agregar apunte",
     "back_to_schedule": "Volver al horario",
     "set_up": "Configurar horario",
+    "add_lesson": "Agregar clase el {day}, hora {slot}",
     "add_parallel_lesson": "Agregar clase paralela",
     "delete_lesson": "Eliminar clase",
     "delete_lessons": "Eliminar clases",

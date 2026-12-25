@@ -81,7 +81,7 @@ const { handlers: menuTrigger } = useMenuTrigger(isMenuOpen, () => {
       :group-id="groupId"
       :has-picture="!!picture"
       :save="save"
-      class="left-0 mt-2 z-30 min-w-45"
+      class="left-0 mt-2 z-30 min-w-45 origin-top-left"
       @close="isMenuOpen = false"
       @remove="emit('remove')"
     />

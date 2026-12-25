@@ -60,7 +60,7 @@ const fields = computed(() => [
 </script>
 
 <template>
-  <div v-if="list" class="flex flex-col max-md:-mx-6">
+  <div v-if="list" class="flex flex-col -mx-6">
     <BaseList
       v-for="(field, index) in fields"
       :key="field.key"

@@ -1,6 +1,5 @@
-import { schoolDayOf } from './dueDate';
+import { calendarDate, MS_PER_DAY, schoolDate, schoolDayOf } from './dueDate';
 
-const MS_PER_DAY = 86_400_000;
 const DAYS_PER_WEEK = 7;
 const MONDAY = 1;
 const DAY_BEFORE_YESTERDAY_OFFSET = 2;
@@ -30,19 +29,6 @@ export function firstDayOfWeek(locale: string): number {
   const intlLocale = new Intl.Locale(locale) as LocaleWithWeekInfo;
   const weekInfo = intlLocale.getWeekInfo?.() ?? intlLocale.weekInfo;
   return (weekInfo?.firstDay ?? MONDAY) % DAYS_PER_WEEK;
-}
-
-/** A YYYY-MM-DD calendar day as midnight UTC, so every day is 24 hours. */
-function calendarDate(day: string): Date {
-  return new Date(`${day}T00:00:00Z`);
-}
-
-/**
- * The school calendar day of an instant as midnight UTC of that date, so its
- * UTC fields read the day in the group's time zone and days are all 24 hours.
- */
-function schoolDate(instant: Date, timeZone: string): Date {
-  return calendarDate(schoolDayOf(instant, timeZone));
 }
 
 /**

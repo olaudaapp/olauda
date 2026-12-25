@@ -33,7 +33,7 @@ function bannedOnLabel(bannedAt: string): string {
     >
       {{ t('groups.members.banned.empty') }}
     </BaseEmptyState>
-    <div v-else class="flex w-full max-w-200 flex-col mx-auto">
+    <div v-else class="flex w-full flex-col">
       <template v-for="(user, index) in bannedUsers" :key="user.userId">
         <div v-if="index > 0" class="separator md:ml-14 md:mr-3"></div>
         <div class="flex items-center justify-between py-3 gap-2">

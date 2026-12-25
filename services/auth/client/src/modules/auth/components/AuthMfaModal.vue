@@ -76,6 +76,7 @@ async function cancel() {
         type="button"
         variant="action"
         full
+        class="mt-2"
         :icon="passkeyIcon"
         :loading="passkeyVerifying"
         :disabled="busy"

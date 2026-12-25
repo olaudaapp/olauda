@@ -4,6 +4,8 @@ export interface TaskSection {
   key: string;
   /** A section without one runs on from the rows above it, without a heading. */
   label: string | null;
+  /** Its label is the day its tasks are due, which they need not repeat. */
+  isSingleDay?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ export type TaskListRow =
       isFirst: boolean;
     }
   | { kind: 'separator'; key: string; taskId: string }
-  | { kind: 'task'; key: string; task: Task };
+  | { kind: 'task'; key: string; task: Task; hidesDueDate: boolean };
 
 /**
  * The tasks under a heading for each run of tasks in the same section, with a
@@ -60,7 +62,12 @@ export function taskListRows(
         taskId: task.id,
       });
     }
-    rows.push({ kind: 'task', key: `task:${task.id}`, task });
+    rows.push({
+      kind: 'task',
+      key: `task:${task.id}`,
+      task,
+      hidesDueDate: section.isSingleDay ?? false,
+    });
     previousSectionKey = section.key;
   }
   return rows;

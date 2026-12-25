@@ -33,7 +33,7 @@ const newNotes = computed(() =>
     :heading="t('home.new_notes.title')"
     :to="noteLibraryRoute(groupId)"
   >
-    <div class="flex flex-col max-md:-mx-4">
+    <div class="-mx-4 flex flex-col md:-mx-3">
       <template v-for="(note, index) in newNotes" :key="note.id">
         <div v-if="index > 0" class="separator mx-4 md:mx-3"></div>
         <NoteRow :note="note" :group-id="groupId" show-subject />

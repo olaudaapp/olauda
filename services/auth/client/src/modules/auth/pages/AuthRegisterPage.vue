@@ -75,7 +75,7 @@ function navigateToLogin() {
         <h1 class="text-center!">
           {{ t('auth.sign_up.title') }}
         </h1>
-        <p class="text-sm text-on-ghost-muted mt-1!">
+        <p class="text-sm text-on-ghost-muted mt-2!">
           {{ t('auth.sign_up.description') }}
         </p>
       </div>

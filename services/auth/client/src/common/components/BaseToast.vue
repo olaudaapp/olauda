@@ -70,11 +70,8 @@ const { isDragging } = useToastSwipe(stack, {
     if (!toastEl || !card) return null;
 
     const id = Number(toastEl.dataset.toastId);
-    // A progress toast stays until its work is done, and one already on its
-    // way out is no longer listed.
-    const isDismissible = toasts.some(
-      (toast) => toast.id === id && !toast.progress,
-    );
+    // One already on its way out is no longer listed.
+    const isDismissible = toasts.some((toast) => toast.id === id);
     return isDismissible ? { id, el: card } : null;
   },
   onSwipedAway: dismiss,
@@ -149,6 +146,7 @@ useEventListener(
     <div
       class="fixed top-6 right-6 z-(--z-toast) max-w-[min(400px,calc(100vw-40px))] w-full pointer-events-none max-sm:top-[calc(--spacing(4)+env(safe-area-inset-top))] max-sm:right-0 max-sm:left-0 max-sm:max-w-[calc(100vw-32px)] max-sm:mx-auto"
       role="region"
+      data-beside-dialogs
       :aria-label="t('common.notifications')"
       aria-live="polite"
       :style="{ '--toast-duration': `${TOAST_TRANSITION_MS}ms` }"

@@ -154,7 +154,11 @@ watchEffect(() => {
 
 const goBack = () => (step.value === firstStep ? leave() : closeStep());
 
-useHeaderOverlay(() => ({ title: t('schedule.setup.title'), back: goBack }));
+useHeaderOverlay(() => ({
+  title: t('schedule.setup.title'),
+  back: goBack,
+  isWide: step.value === 'lessons',
+}));
 
 function reviewImport(schedule: ImportedScheduleDto) {
   draft.load({

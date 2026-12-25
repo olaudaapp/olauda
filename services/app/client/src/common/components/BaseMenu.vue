@@ -31,11 +31,12 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     open?: boolean;
-    desktopTransition?: string;
     /** Shown as a sticky heading at the top of the mobile sheet. */
     title?: string;
     /** Opens the mobile sheet above a fullscreen overlay; see BaseSheet. */
     elevated?: boolean;
+    /** What screen readers announce: a list of choices, or a panel to work in. */
+    role?: 'menu' | 'dialog';
     /**
      * Moves focus into the menu when it opens, so arrow keys work right away.
      * Off for a submenu, which opens as focus passes its item.
@@ -44,7 +45,7 @@ const props = withDefaults(
   }>(),
   {
     open: true,
-    desktopTransition: 'fade-dropdown',
+    role: 'menu',
     takesFocus: true,
   },
 );
@@ -139,12 +140,27 @@ const activeMenuEl = () =>
 
 useMenuDragRelease(activeMenuEl);
 
+/**
+ * Whether the control in focus was reached with the keyboard. A text field
+ * shows its focus however it came, so it says nothing.
+ */
+const hasKeyboardFocus = () =>
+  !!document.activeElement?.matches(':focus-visible:not(input, textarea)');
+
 useOverlayLayer(isWebOpen, {
   dismiss: startClose,
   element: activeMenuEl,
-  // A select's menu starts on the option chosen.
-  initialFocus: () =>
-    activeMenuEl()?.querySelector<HTMLElement>('[aria-checked="true"]'),
+  // A select's menu starts on the option chosen, any other on its first item
+  // when it was opened with the keyboard. A press leaves every item unmarked.
+  initialFocus: () => {
+    const menu = activeMenuEl();
+    return (
+      menu?.querySelector<HTMLElement>('[aria-checked="true"]') ??
+      (hasKeyboardFocus()
+        ? menu?.querySelector<HTMLElement>('[data-menu-item]:enabled')
+        : null)
+    );
+  },
   takesFocus: props.takesFocus,
 });
 
@@ -339,10 +355,10 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
   <BaseMenuCard
     ref="desktopMenuCardRef"
     :open="isWebOpen && !isMobile"
-    :desktop-transition="desktopTransition"
     v-bind="$attrs"
-    role="menu"
-    aria-orientation="vertical"
+    :role="role"
+    :aria-label="title"
+    :aria-orientation="role === 'menu' ? 'vertical' : undefined"
     tabindex="-1"
     @after-leave="emit('after-leave')"
   >
@@ -362,9 +378,9 @@ defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
     :open="isWebOpen"
     :elevated="elevated"
     layer="menu"
-    role="menu"
+    :role="role"
     :aria-label="title"
-    aria-orientation="vertical"
+    :aria-orientation="role === 'menu' ? 'vertical' : undefined"
     tabindex="-1"
     @cancel="startClose"
     @after-leave="emit('after-leave')"

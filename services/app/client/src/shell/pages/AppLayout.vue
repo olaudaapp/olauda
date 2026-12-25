@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { focusMainContent } from '@/shell/utils/mainContent';
 import { useAppShortcuts } from '@/shell/composables/useAppShortcuts';
 import { usePullToSearch } from '@/shell/composables/usePullToSearch';
 import { clientPlatform, isNativeApp } from '@/api/platform';
@@ -43,6 +44,13 @@ useAppShortcuts();
 const headerTitle = computed(() =>
   route.meta.headerTitle ? t(route.meta.headerTitle) : undefined,
 );
+/** The page's `h1` where it shows none: its title is in the header, or nowhere. */
+const hiddenHeading = computed(() => {
+  const { headerTitle: inHeader, title, ownHeading } = route.meta;
+  if (ownHeading) return undefined;
+  const key = inHeader ?? (typeof title === 'function' ? title() : title);
+  return key ? t(key) : undefined;
+});
 const headerOverlay = provideHeaderOverlay();
 providePageActions();
 provideHeaderNotice();
@@ -66,6 +74,16 @@ const topBarStyle = computed(() => ({
 
 <template>
   <div class="flex min-h-dvh w-full">
+    <!-- Shows only once the keyboard reaches it. Its address stays out of the
+         router, which would take it for a page. -->
+    <a
+      href="#"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-(--z-toast) focus:rounded-full focus:bg-action focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-action"
+      @click.prevent="focusMainContent"
+    >
+      {{ t('shell.actions.skip_to_content') }}
+    </a>
+
     <AppSidebar v-if="user && hasSidebar" />
 
     <div class="flex-1 min-w-0 flex flex-col bg-canvas">
@@ -90,12 +108,13 @@ const topBarStyle = computed(() => ({
            viewport below the header without ever adding scroll. -->
       <main
         ref="main"
-        class="relative flex flex-1 flex-col overflow-x-clip pb-(--tab-bar-height)"
+        class="relative flex flex-1 flex-col overflow-x-clip pb-(--tab-bar-height) outline-none"
       >
+        <h1 v-if="hiddenHeading" class="sr-only">{{ hiddenHeading }}</h1>
         <div
           key="content"
           :class="{
-            'max-w-225 mx-auto p-0 bg-canvas': !$route.meta.fullWidth,
+            'max-w-200 mx-auto p-0 bg-canvas': !$route.meta.fullWidth,
           }"
           class="flex w-full flex-1 flex-col"
         >

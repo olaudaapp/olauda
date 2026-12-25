@@ -16,7 +16,7 @@ const props = withDefaults(
   },
 );
 
-const STROKE_WIDTH = 2;
+const SPOKE_COUNT = 8;
 
 const COLOR_ON = {
   action: 'var(--color-on-action)',
@@ -26,79 +26,72 @@ const COLOR_ON = {
   input: 'var(--color-on-ghost)',
 } as const;
 
-const activeColor = computed(() => props.color || COLOR_ON[props.on]);
-
-const sizeNum = computed(() => parseFloat(props.size || '16'));
-const radius = computed(() => Math.max(1, (sizeNum.value - STROKE_WIDTH) / 2));
-const center = computed(() => sizeNum.value / 2);
+const spinnerStyle = computed(() => ({
+  '--spinner-size': `${parseFloat(props.size)}px`,
+  '--spoke-count': SPOKE_COUNT,
+  color: props.color || COLOR_ON[props.on],
+}));
 </script>
 
 <template>
-  <svg
-    :width="size"
-    :height="size"
-    :viewBox="`0 0 ${sizeNum} ${sizeNum}`"
-    class="premium-spinner"
+  <span
+    class="spinner"
     role="status"
     aria-live="polite"
     :aria-label="t('common.states.loading')"
+    :style="spinnerStyle"
   >
-    <circle
-      :cx="center"
-      :cy="center"
-      :r="radius"
-      :stroke="activeColor"
-      :stroke-width="STROKE_WIDTH"
-      stroke-opacity="0"
-      class="fill-none transition-colors duration-300"
-    />
-    <circle
-      :cx="center"
-      :cy="center"
-      :r="radius"
-      :stroke="activeColor"
-      :stroke-width="STROKE_WIDTH"
-      pathLength="100"
-      class="fill-none spinner-fg transition-colors duration-300"
-      stroke-linecap="round"
-    />
-  </svg>
+    <span
+      v-for="spoke in SPOKE_COUNT"
+      :key="spoke"
+      class="spinner-spoke"
+      :style="{ '--spoke': spoke }"
+    ></span>
+  </span>
 </template>
 
 <style scoped>
-.premium-spinner {
+/* The spokes of UIActivityIndicatorView: each fades on the same cycle, offset
+   by its place in the ring, so the bright spoke sweeps clockwise. index.html
+   draws the same one before the app loads. */
+.spinner {
+  --spin-duration: 800ms;
+  position: relative;
   display: inline-block;
-  animation: spinner-rotate 2.2s linear infinite;
-  transform-origin: center center;
-  will-change: transform;
+  flex-shrink: 0;
+  width: var(--spinner-size);
+  height: var(--spinner-size);
 }
 
-.spinner-fg {
-  animation: spinner-dash 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: stroke-dasharray, stroke-dashoffset;
+.spinner-spoke {
+  --turn: calc(var(--spoke) / var(--spoke-count));
+  position: absolute;
+  inset: 0;
+  rotate: calc(var(--turn) * 1turn);
+  /* Its place in the sweep, for when reduced motion keeps it still. */
+  opacity: calc(0.2 + 0.8 * var(--turn));
+  animation: spinner-spoke-fade var(--spin-duration) linear infinite;
+  animation-delay: calc((var(--turn) - 1) * var(--spin-duration));
 }
 
-@keyframes spinner-rotate {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+.spinner-spoke::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 10%;
+  height: 30%;
+  translate: -50% 0;
+  border-radius: var(--radius-full);
+  background: currentColor;
 }
 
-@keyframes spinner-dash {
-  0% {
-    stroke-dasharray: 1, 100;
-    stroke-dashoffset: 0;
+@keyframes spinner-spoke-fade {
+  from {
+    opacity: 1;
   }
-  50% {
-    stroke-dasharray: 85, 100;
-    stroke-dashoffset: -5;
-  }
-  100% {
-    stroke-dasharray: 1, 100;
-    stroke-dashoffset: -100;
+  to {
+    opacity: 0.2;
   }
 }
 </style>

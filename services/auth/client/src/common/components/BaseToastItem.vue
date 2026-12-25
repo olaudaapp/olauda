@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useResizeObserver } from '@vueuse/core';
-import { Check, CircleX, Info, X } from '@lucide/vue';
-import type { Toast, ToastType } from '@/common/composables/useToast';
+import { CircleX, X } from '@lucide/vue';
+import type { Toast } from '@/common/composables/useToast';
 import type { ToastHeights, ToastPlacement } from '@/common/utils/toastStack';
 
 /**
@@ -23,23 +24,7 @@ const emit = defineEmits<{
   measure: [heights: ToastHeights];
 }>();
 
-const ICONS = {
-  success: Check,
-  error: CircleX,
-  info: Info,
-};
-
-const CARD_COLORS: Record<ToastType, string> = {
-  success: 'text-on-action bg-action',
-  error: 'text-on-danger bg-danger',
-  info: 'text-on-ghost bg-surface border border-ghost-border',
-};
-
-const BUTTON_SURFACES = {
-  success: 'action',
-  error: 'danger',
-  info: 'ghost',
-} as const;
+const { t } = useI18n();
 
 const root = useTemplateRef('root');
 const textBox = useTemplateRef('textBox');
@@ -50,11 +35,7 @@ const firstLineHeight = ref<number>();
 const wholeMessageHeight = ref<number>();
 let measured: ToastHeights | undefined;
 
-const progressPercent = computed(() => {
-  const progress = props.toast.progress;
-  if (!progress?.total) return 0;
-  return (progress.current / progress.total) * 100;
-});
+const isError = computed(() => props.toast.type === 'error');
 
 const isMessageOpen = computed(
   () =>
@@ -89,17 +70,10 @@ function report(heights: ToastHeights) {
 // the card adds around it rather than read off the card.
 function measure() {
   const toast = root.value;
-  if (!toast) return;
-
   const box = textBox.value;
   const line = firstLine.value;
   const message = wholeMessage.value;
-  if (!box || !line || !message) {
-    firstLineHeight.value = undefined;
-    wholeMessageHeight.value = undefined;
-    report({ collapsed: toast.offsetHeight, expanded: toast.offsetHeight });
-    return;
-  }
+  if (!toast || !box || !line || !message) return;
 
   const around = toast.offsetHeight - box.offsetHeight;
   firstLineHeight.value = line.offsetHeight;
@@ -112,7 +86,7 @@ function measure() {
 
 // Before the first paint, so the stack never draws a toast it has no height
 // for. From then on the message only changes height by wrapping differently
-// or by being replaced, which is also when a progress toast settles into one.
+// or by being replaced.
 onMounted(measure);
 useResizeObserver(wholeMessage, measure);
 </script>
@@ -127,85 +101,63 @@ useResizeObserver(wholeMessage, measure);
     }"
     :data-toast-id="toast.id"
     :inert="placement.layer !== 'exposed'"
-    :role="toast.progress ? 'status' : 'alert'"
+    role="alert"
     aria-atomic="true"
   >
     <!-- Swiped by `useToastSwipe`, which writes this element's style itself:
          nothing here may bind it. -->
     <div
       data-toast-card
-      class="relative flex items-start gap-2 p-1 rounded-[20px] text-base/none overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.12)] touch-pan-y"
-      :class="CARD_COLORS[toast.type]"
+      class="relative isolate rounded-[20px] text-on-ghost touch-pan-y"
     >
-      <span
-        class="ml-1.5 my-1.5 shrink-0 flex items-center justify-center size-5"
-      >
-        <BaseSpinner v-if="toast.progress" size="20px" color="currentColor" />
-        <component :is="ICONS[toast.type]" v-else :size="20" />
-      </span>
+      <!-- No refraction: its map would be repainted for every frame of a
+           message opening. -->
+      <BaseGlass clouded rounded="[20px]" :refraction="false" class="-z-10" />
 
-      <div
-        v-if="toast.progress"
-        class="my-1.5 flex-1 min-w-0 flex items-center gap-2.5"
-        role="progressbar"
-        :aria-label="toast.message"
-        :aria-valuemin="0"
-        :aria-valuemax="toast.progress.total"
-        :aria-valuenow="toast.progress.current"
-      >
+      <div class="toast-content flex items-start gap-2 p-1 text-base/none">
         <span
-          class="h-1.5 flex-1 min-w-0 rounded-full bg-current/15 overflow-hidden"
+          v-if="isError"
+          class="ml-1.5 my-1.5 shrink-0 flex items-center justify-center size-5"
         >
-          <!-- Slid in from the left rather than widened, so progress costs
-               no layout. -->
+          <CircleX class="text-danger" :size="20" />
+        </span>
+
+        <!-- The message twice, in the same place: its first line, cut off
+             with an ellipsis, and all of it. They share every glyph up to
+             where the line is cut, so fading from one to the other changes
+             nothing but that end. Blended by adding up, a letter both draw
+             keeps its full weight halfway through. -->
+        <div
+          ref="textBox"
+          class="toast-text relative isolate my-1.5 flex-1 min-w-0 overflow-hidden text-base leading-5"
+          :class="{ 'ml-3': !isError, 'is-open': isMessageOpen }"
+          :style="{ height: textBoxHeight }"
+        >
           <span
-            class="toast-progress-fill block h-full rounded-full bg-current"
-            :style="{ transform: `translateX(${progressPercent - 100}%)` }"
-          ></span>
-        </span>
-        <span class="shrink-0 text-sm leading-5 tabular-nums">
-          {{ toast.progress.current }}/{{ toast.progress.total }}
-        </span>
+            ref="firstLine"
+            class="toast-first-line line-clamp-1 break-words"
+            aria-hidden="true"
+          >
+            {{ toast.message }}
+          </span>
+          <span
+            ref="wholeMessage"
+            class="toast-whole-message absolute inset-x-0 top-0 block break-words mix-blend-plus-lighter"
+          >
+            {{ toast.message }}
+          </span>
+        </div>
+
+        <BaseButton
+          size="sm"
+          :icon="X"
+          :aria-label="t('common.actions.close')"
+          @click="emit('dismiss')"
+        />
       </div>
 
-      <!-- The message twice, in the same place: its first line, cut off with
-           an ellipsis, and all of it. They share every glyph up to where the
-           line is cut, so fading from one to the other changes nothing but
-           that end. Blended by adding up, a letter both draw keeps its full
-           weight halfway through. -->
       <div
-        v-else
-        ref="textBox"
-        class="toast-text relative isolate my-1.5 flex-1 min-w-0 overflow-hidden text-base leading-5"
-        :class="{ 'is-open': isMessageOpen }"
-        :style="{ height: textBoxHeight }"
-      >
-        <span
-          ref="firstLine"
-          class="toast-first-line line-clamp-1 break-words"
-          aria-hidden="true"
-        >
-          {{ toast.message }}
-        </span>
-        <span
-          ref="wholeMessage"
-          class="toast-whole-message absolute inset-x-0 top-0 block break-words mix-blend-plus-lighter"
-        >
-          {{ toast.message }}
-        </span>
-      </div>
-
-      <span v-if="toast.progress" class="w-2.5 shrink-0"></span>
-      <BaseButton
-        v-else
-        size="sm"
-        :icon="X"
-        :on="BUTTON_SURFACES[toast.type]"
-        @click="emit('dismiss')"
-      />
-
-      <div
-        class="toast-shade absolute inset-0 pointer-events-none bg-depth"
+        class="toast-shade absolute inset-0 rounded-[inherit] pointer-events-none bg-depth"
         :style="{ opacity: placement.shade }"
       ></div>
     </div>
@@ -217,12 +169,6 @@ useResizeObserver(wholeMessage, measure);
    least of all by `all`. `--toast-duration` comes from the stack, which also
    times how long a leaving toast stays. */
 .toast {
-  transition:
-    transform var(--toast-duration) var(--ease-settle),
-    opacity var(--toast-duration) var(--ease-settle);
-}
-
-.toast-progress-fill {
   transition: transform var(--toast-duration) var(--ease-settle);
 }
 
@@ -230,9 +176,14 @@ useResizeObserver(wholeMessage, measure);
   transition: height var(--toast-duration) var(--ease-settle);
 }
 
+/* A toast fades by its parts rather than as a whole: opacity below 1 on an
+   ancestor of the glass cuts the glass off from the page behind it, so the
+   blur would only appear once the fade ended. */
+.toast-content,
 .toast-shade,
 .toast-first-line,
-.toast-whole-message {
+.toast-whole-message,
+.toast :deep([data-glass] > *) {
   transition: opacity var(--toast-duration) var(--ease-settle);
 }
 
@@ -248,8 +199,13 @@ useResizeObserver(wholeMessage, measure);
   pointer-events: auto;
 }
 
-.toast.is-hidden {
-  opacity: 0;
+/* The toast in front is glass too: what a covered one says would show
+   through it as a smear under its own message. */
+.toast.is-covered .toast-content,
+.toast.is-hidden .toast-content,
+.toast.is-hidden .toast-shade,
+.toast.is-hidden :deep([data-glass] > *) {
+  opacity: 0 !important;
 }
 
 .toast-whole-message,
@@ -264,13 +220,20 @@ useResizeObserver(wholeMessage, measure);
 /* The states the stack's TransitionGroup puts a toast in: `is-entering` for
    its first frame, `is-leaving` from when it is dismissed until it is gone. */
 .toast.is-entering {
-  opacity: 0;
   transform: translateY(-24px) scale(0.9) !important;
 }
 
 .toast.is-leaving {
-  opacity: 0;
   pointer-events: none;
+}
+
+.toast.is-entering .toast-content,
+.toast.is-entering .toast-shade,
+.toast.is-entering :deep([data-glass] > *),
+.toast.is-leaving .toast-content,
+.toast.is-leaving .toast-shade,
+.toast.is-leaving :deep([data-glass] > *) {
+  opacity: 0 !important;
 }
 
 /* Never on a toast: TransitionGroup tries it on a copy to learn whether

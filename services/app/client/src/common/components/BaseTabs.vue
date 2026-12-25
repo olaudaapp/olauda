@@ -23,6 +23,10 @@ export interface NavItem {
  * share the width equally, as far as their labels allow, with a large icon
  * over a small label; from `sm` on, a smaller icon sits beside its label in
  * a 40px row.
+ *
+ * A segmented control is a group of radio buttons, where the arrow keys choose.
+ * A tab bar's tabs are buttons instead: they open pages, which an arrow key
+ * must not do on its way past.
  */
 export type TabsVariant = 'segmented' | 'tab-bar';
 
@@ -254,6 +258,11 @@ const props = withDefaults(
     activeId: string;
     variant?: TabsVariant;
     /**
+     * What a segmented control chooses, for screen readers. A tab bar is
+     * named by the navigation around it.
+     */
+    label?: string;
+    /**
      * Whether a tab bar draws its own glass. Off where the placement draws a
      * surface that changes shape around it.
      */
@@ -261,6 +270,7 @@ const props = withDefaults(
   }>(),
   {
     variant: 'segmented',
+    label: undefined,
     surface: true,
   },
 );
@@ -357,9 +367,11 @@ function reduceMotion() {
  * tab the pill rests on keeps them; everywhere else the row scrolls natively.
  */
 function touchAction(index: number) {
-  return isScrollable.value && index !== activeIndex.value
-    ? 'touch-manipulation'
-    : 'touch-pan-y touch-pinch-zoom';
+  if (isScrollable.value && index !== activeIndex.value) {
+    return 'touch-manipulation';
+  }
+  // Important, since style.css sets every button's touch action.
+  return 'touch-pan-y! touch-pinch-zoom!';
 }
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
@@ -691,6 +703,26 @@ function commit(index: number) {
 function onChange(index: number) {
   moveTo(index);
   commit(index);
+}
+
+/**
+ * A tab bar's tab chosen from the keyboard or by a screen reader. A press goes
+ * through the pill, which swallows its click.
+ */
+function onTabClick(index: number) {
+  if (index === activeIndex.value) emit('reselect', props.activeId);
+  else onChange(index);
+}
+
+/** What makes a tab bar's tab the button of a page. */
+function pageTabAttrs(item: NavItem, index: number) {
+  return {
+    type: 'button',
+    'aria-current': item.id === props.activeId ? 'page' : undefined,
+    // Pressed with a pointer, a tab never takes focus.
+    onMousedown: (event: MouseEvent) => event.preventDefault(),
+    onClick: () => onTabClick(index),
+  };
 }
 
 // ─── Dragging ────────────────────────────────────────────────────────────────
@@ -1082,11 +1114,11 @@ onBeforeUnmount(() => {
     <BaseGlass v-if="isTabBar && surface" />
     <div
       ref="barRef"
-      class="relative isolate flex max-w-full overflow-x-auto overflow-y-hidden rounded-full border scrollbar-hide select-none [-webkit-touch-callout:none] has-focus-visible:focus-outline"
+      class="relative isolate flex max-w-full overflow-x-auto overflow-y-hidden rounded-full border scrollbar-hide select-none [-webkit-touch-callout:none]"
       :class="[
         isTabBar
           ? 'border-transparent p-1 sm:h-10'
-          : 'border-ghost-border bg-surface shadow-input',
+          : 'border-ghost-border bg-surface shadow-input has-focus-visible:focus-outline',
         'w-full',
         isDragging && 'cursor-grabbing **:cursor-grabbing',
       ]"
@@ -1095,25 +1127,31 @@ onBeforeUnmount(() => {
     >
       <div
         ref="rowRef"
-        role="radiogroup"
+        :role="isTabBar ? undefined : 'radiogroup'"
+        :aria-label="isTabBar ? undefined : label"
+        data-tabs-row
         class="relative grid overflow-x-clip"
         :class="isTabBar ? 'w-full' : 'w-full min-w-max'"
         :style="tabSlack === null ? undefined : { '--tab-slack': px(tabSlack) }"
       >
         <div ref="tabsRef" class="col-start-1 row-start-1 flex">
-          <label
+          <component
+            :is="isTabBar ? 'button' : 'label'"
             v-for="(item, index) in items"
             :key="item.id"
+            v-bind="isTabBar ? pageTabAttrs(item, index) : undefined"
+            data-tab
             class="relative cursor-pointer touch-target after:min-h-12 after:min-w-12"
             :class="[
               tabClass,
               touchAction(index),
               isTabBar
-                ? 'text-on-ghost forced-colors:has-checked:text-[HighlightText] forced-colors:has-checked:forced-color-adjust-none'
+                ? 'rounded-full text-on-ghost focus-visible:-outline-offset-2 forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:forced-color-adjust-none'
                 : 'text-on-ghost-muted transition-hover hover:text-on-ghost',
             ]"
           >
             <input
+              v-if="!isTabBar"
               type="radio"
               class="sr-only"
               :name="groupName"
@@ -1133,7 +1171,7 @@ onBeforeUnmount(() => {
               />
               <span>{{ item.label }}</span>
             </span>
-          </label>
+          </component>
         </div>
 
         <!-- The pill, clipped to its shape: a background behind the tab bar,

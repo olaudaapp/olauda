@@ -31,5 +31,10 @@ const items = computed<NavItem[]>(() =>
 </script>
 
 <template>
-  <BaseTabs :items="items" :active-id="status" @change="onChange" />
+  <BaseTabs
+    :items="items"
+    :active-id="status"
+    :label="t('admin.users.columns.status')"
+    @change="onChange"
+  />
 </template>

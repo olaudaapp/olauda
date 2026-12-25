@@ -190,8 +190,11 @@ onMounted(async () => {
 
     <template v-else-if="state">
       <div class="text-center mb-6">
-        <h1 class="text-center!">{{ title }}</h1>
-        <p class="text-sm text-on-ghost-muted mt-1!">{{ state.email }}</p>
+        <!-- Smaller on phones, where the longest German word would not fit. -->
+        <h1 class="text-center! text-balance max-xs:text-2xl/7!">
+          {{ title }}
+        </h1>
+        <p class="text-sm text-on-ghost-muted mt-2!">{{ state.email }}</p>
       </div>
 
       <AccountConfirm

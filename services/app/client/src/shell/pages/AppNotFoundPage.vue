@@ -66,7 +66,7 @@ const goBack = () => {
 </script>
 
 <template>
-  <div class="w-full p-4 max-w-200 my-0 mx-0 md:my-10 md:mx-auto">
+  <div class="w-full p-4 md:my-10">
     <div class="flex flex-col items-center text-center py-5 max-xs:py-2.5">
       <div
         class="font-display text-[96px] font-bold text-on-ghost leading-none mb-4 tracking-[-0.02em] max-md:text-[72px] max-xs:text-[64px]"
@@ -84,32 +84,28 @@ const goBack = () => {
         {{ t('shell.not_found.description') }}
       </p>
 
-      <div v-if="contextGroupId" class="w-full mb-8">
-        <div
-          class="grid w-full gap-3 grid-cols-[repeat(auto-fit,minmax(280px,1fr))] max-md:grid-cols-1"
+      <nav
+        v-if="contextGroupId"
+        class="mb-8 w-full max-w-120 max-md:-mx-4 max-md:w-auto max-md:self-stretch"
+      >
+        <BaseList
+          v-for="(link, index) in groupLinks"
+          :key="link.key"
+          :to="link.to"
+          :separator="index < groupLinks.length - 1"
         >
-          <router-link
-            v-for="link in groupLinks"
-            :key="link.key"
-            :to="link.to"
-            class="flex items-center gap-2 p-3 bg-surface border border-ghost-border shadow-input rounded-xl no-underline transition-all duration-150 ease cursor-pointer hover:bg-surface-highlight"
-          >
-            <div
-              class="shrink-0 w-10 h-10 flex items-center justify-center text-on-ghost-muted"
-            >
-              <component :is="link.icon" :size="24" />
-            </div>
-            <div class="flex-1 text-left">
-              <div class="text-base/tight font-semibold text-on-ghost">
-                {{ link.title }}
-              </div>
-              <div class="text-sm text-on-ghost-muted">
-                {{ link.description }}
-              </div>
-            </div>
-          </router-link>
-        </div>
-      </div>
+          <template #icon>
+            <component
+              :is="link.icon"
+              :size="24"
+              class="text-on-ghost-muted"
+              aria-hidden="true"
+            />
+          </template>
+          <template #label>{{ link.title }}</template>
+          <template #desc>{{ link.description }}</template>
+        </BaseList>
+      </nav>
 
       <div class="mt-4">
         <BaseButton variant="ghost" :icon="ChevronLeft" @click="goBack">

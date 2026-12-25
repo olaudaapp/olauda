@@ -47,11 +47,11 @@ function toggle(day: number) {
       :aria-checked="isOn(day)"
       :aria-label="formatDayName(day)"
       :disabled="isFixed(day)"
-      class="size-10 rounded-full text-base font-medium cursor-pointer transition-[background-color,color,scale] duration-(--duration-hover) ease-(--ease-hover) press:scale-90 disabled:cursor-default"
+      class="size-10 rounded-full text-base font-medium cursor-pointer transition-hover disabled:cursor-default"
       :class="[
         isOn(day)
-          ? 'bg-action text-on-action'
-          : 'bg-ghost-hover text-on-ghost-muted hover:text-on-ghost',
+          ? 'bg-action text-on-action press:bg-action-press'
+          : 'bg-ghost-hover text-on-ghost-muted hover:text-on-ghost press:bg-ghost-press',
         { 'opacity-50': disabled },
       ]"
       @click="toggle(day)"

@@ -42,7 +42,12 @@ function blockNetwork(network: string) {
 <template>
   <BasePageHeader>{{ t('admin.security.title') }}</BasePageHeader>
   <div class="flex flex-col gap-6">
-    <BaseTabs :items="rangeItems" :active-id="range" @change="onRangeChange" />
+    <BaseTabs
+      :items="rangeItems"
+      :active-id="range"
+      :label="t('admin.server.range')"
+      @change="onRangeChange"
+    />
 
     <div v-if="loading" class="flex justify-center p-4">
       <BaseSpinner on="ghost" size="20px" />

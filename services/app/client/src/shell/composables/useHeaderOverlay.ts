@@ -13,6 +13,8 @@ import { useBackButton } from '@/common/composables/useBackButton';
 export interface HeaderOverlay {
   title: string;
   back: () => void;
+  /** The page is as wide as the lesson grid, wider than the settings around it. */
+  isWide?: boolean;
 }
 
 type HeaderOverlayGetter = () => HeaderOverlay;

@@ -32,7 +32,6 @@ const emit = defineEmits<{
 
 const root = ref<HTMLElement | null>(null);
 const popupInner = ref<HTMLElement | null>(null);
-const firstMenuBtnRef = ref<{ focus: () => void } | null>(null);
 type AccountBaseMenu = MenuRef & { startClose: () => void };
 const baseMenuRef = ref<AccountBaseMenu | null>(null);
 
@@ -46,14 +45,10 @@ const { open, popupStyle, handleLogout, openAccountSettings, toggle, cancel } =
   useAccountMenu(emit, {
     root,
     popupInner,
-    firstMenuBtnRef,
     baseMenu: baseMenuRef,
   });
 
-const { handlers: menuTrigger } = useMenuTrigger(
-  open,
-  (event) => void toggle(event),
-);
+const { handlers: menuTrigger } = useMenuTrigger(open, toggle);
 </script>
 
 <template>
@@ -61,12 +56,14 @@ const { handlers: menuTrigger } = useMenuTrigger(
     <BaseTooltip :content="email" :placement="tooltipPlacement" class="w-full">
       <button
         type="button"
-        class="relative flex items-center p-1 rounded-full w-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover transition-hover cursor-pointer text-left touch-target after:min-w-12 after:min-h-12 press:scale-98"
+        :aria-label="iconOnly ? t('account.menu.label') : undefined"
+        aria-haspopup="menu"
+        :aria-expanded="open"
+        class="relative flex items-center p-1 rounded-full w-full bg-transparent hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover cursor-pointer text-left touch-target after:min-w-12 after:min-h-12"
         v-on="menuTrigger"
       >
         <BaseAvatar
           :name="email"
-          :aria-expanded="open"
           :title="t('account.menu.label')"
           :size="8"
           @keydown.enter="toggle"
@@ -97,7 +94,7 @@ const { handlers: menuTrigger } = useMenuTrigger(
         :ref="bindMenu"
         :open="open"
         :title="email"
-        class="fixed pointer-events-auto origin-top-left min-w-80"
+        class="fixed pointer-events-auto min-w-80"
         :style="popupStyle"
         role="menu"
         :aria-label="t('account.menu.label')"
@@ -114,11 +111,7 @@ const { handlers: menuTrigger } = useMenuTrigger(
 
         <BaseMenuDivider class="hidden md:block" />
 
-        <BaseMenuButton
-          ref="firstMenuBtnRef"
-          :icon="Settings"
-          @click="openAccountSettings"
-        >
+        <BaseMenuButton :icon="Settings" @click="openAccountSettings">
           {{ t('account.settings.title') }}
         </BaseMenuButton>
 

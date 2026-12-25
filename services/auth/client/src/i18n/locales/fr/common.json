@@ -2,12 +2,15 @@
   "actions": {
     "back": "Retour",
     "cancel": "Annuler",
+    "close": "Fermer",
     "confirm": "Confirmer",
     "continue": "Continuer",
     "retry": "Réessayer",
     "copy": "Copier",
     "download": "Télécharger",
-    "done": "Terminé"
+    "done": "Terminé",
+    "show_password": "Afficher le mot de passe",
+    "hide_password": "Masquer le mot de passe"
   },
   "states": {
     "loading": "Chargement…",

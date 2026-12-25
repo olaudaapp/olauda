@@ -91,7 +91,7 @@ export function useConfirmSignUp(
       );
       cooldown.start();
       code.value = '';
-      toast.success(t('auth.success.resend_code'));
+      toast(t('auth.success.resend_code'));
     } catch (e: unknown) {
       error.value = authErrorMessage(e, t('auth.errors.send_code'));
     } finally {

@@ -102,8 +102,8 @@ watch(
 
   <component :is="shownPage.content" v-else-if="shownPage" />
 
-  <div v-else class="flex w-full max-w-200 flex-col mx-auto">
-    <div class="flex flex-col max-md:-mx-6">
+  <div v-else class="flex w-full flex-col">
+    <div class="flex flex-col -mx-6">
       <BaseList
         v-for="(page, index) in pages"
         :key="page.id"

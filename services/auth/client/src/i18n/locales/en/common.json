@@ -2,12 +2,15 @@
   "actions": {
     "back": "Back",
     "cancel": "Cancel",
+    "close": "Close",
     "confirm": "Confirm",
     "continue": "Continue",
     "retry": "Try Again",
     "copy": "Copy",
     "download": "Download",
-    "done": "Done"
+    "done": "Done",
+    "show_password": "Show Password",
+    "hide_password": "Hide Password"
   },
   "states": {
     "loading": "Loading…",

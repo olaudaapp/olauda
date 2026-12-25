@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { ref, nextTick, computed, useAttrs } from 'vue';
-import { onClickOutside, useElementBounding } from '@vueuse/core';
+import type { ComponentRootRef, MenuRef } from '@/common/types';
+import { ref, nextTick, computed, useAttrs, type StyleValue } from 'vue';
+import { onClickOutside, useElementSize } from '@vueuse/core';
 import { ChevronDown } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
-import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
 import { labelTextFor } from '@/common/utils/labelText';
+import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { useMenuTrigger } from '@/common/composables/useMenuTrigger';
+
+// `class` and `style` place the select; everything else, such as its id,
+// belongs to the button people operate.
+defineOptions({ inheritAttrs: false });
 
 const { t } = useI18n();
 
@@ -27,7 +32,7 @@ const props = withDefaults(
     title?: string;
     /**
      * What is chosen, for a select without a visible label: screen readers
-     * read it before the chosen option.
+     * read it before the chosen option. Defaults to the title.
      */
     name?: string;
   }>(),
@@ -42,57 +47,39 @@ const emit = defineEmits<{
 }>();
 
 const isOpen = ref(false);
-const wrapperRef = ref<any>(null);
-const floatingRef = ref<any>(null);
+const wrapperRef = ref<ComponentRootRef | null>(null);
+const floatingRef = ref<MenuRef | null>(null);
 
 const triggerEl = computed(() => wrapperRef.value?.$el || null);
 const menuEl = computed(() => floatingRef.value?.menuEl || null);
+const sheetEl = computed(() => floatingRef.value?.sheetEl || null);
 
-const { floatingStyles, isPositioned } = useFloating(triggerEl, menuEl, {
-  placement: 'bottom-start',
-  whileElementsMounted: autoUpdate,
-  transform: false,
-  middleware: [offset(4), flip(), shift({ padding: 8 })],
-});
+const menuStyles = useMenuPosition(triggerEl, menuEl);
 
-const { width } = useElementBounding(triggerEl);
+const { width } = useElementSize(triggerEl, undefined, { box: 'border-box' });
 
 const selectStyles = computed(() => ({
-  ...floatingStyles.value,
+  ...menuStyles.value,
   width: `${width.value}px`,
-  opacity: isPositioned.value ? undefined : 0,
 }));
 
 const attrs = useAttrs();
 const sheetTitle = ref<string>();
 
-const toggleMenu = async () => {
-  if (!props.disabled) {
-    isOpen.value = !isOpen.value;
+async function toggleMenu() {
+  if (props.disabled) return;
+  isOpen.value = !isOpen.value;
+  if (!isOpen.value) return;
 
-    if (isOpen.value) {
-      sheetTitle.value = props.title ?? labelTextFor(attrs.id);
-      await nextTick();
-
-      if (floatingRef.value) {
-        const innerMenuEl = floatingRef.value.menuEl as HTMLElement;
-
-        const selectedElement = innerMenuEl?.querySelector(
-          '[aria-checked="true"]',
-        );
-
-        if (selectedElement) {
-          requestAnimationFrame(() => {
-            selectedElement.scrollIntoView({
-              block: 'nearest',
-              behavior: 'auto',
-            });
-          });
-        }
-      }
-    }
+  sheetTitle.value = props.title ?? labelTextFor(attrs.id);
+  await nextTick();
+  const selected = menuEl.value?.querySelector('[aria-checked="true"]');
+  if (selected) {
+    requestAnimationFrame(() =>
+      selected.scrollIntoView({ block: 'nearest', behavior: 'auto' }),
+    );
   }
-};
+}
 
 const { handlers: menuTrigger } = useMenuTrigger(
   isOpen,
@@ -103,26 +90,39 @@ const selectedOption = computed(() =>
   props.options.find((o) => o.value === props.modelValue),
 );
 
+const shownLabel = computed(
+  () => selectedOption.value?.label ?? t('common.select.placeholder'),
+);
+
+/** Without an id no label can point here, so the select names itself. */
+const spokenName = computed(
+  () => props.name ?? (attrs.id ? undefined : props.title),
+);
+
 const selectOption = (value: string) => {
   emit('update:modelValue', value);
   isOpen.value = false;
 };
 
+// A press inside the sheet a phone shows, such as on its title, keeps it open.
 onClickOutside(
-  wrapperRef,
+  triggerEl,
   () => {
     isOpen.value = false;
   },
-  { ignore: [menuEl] },
+  { ignore: [menuEl, sheetEl] },
 );
 </script>
 
 <template>
-  <div class="relative">
+  <div
+    class="relative"
+    :class="$attrs.class"
+    :style="$attrs.style as StyleValue"
+  >
     <BaseButton
       ref="wrapperRef"
       :disabled="disabled"
-      class="outline-none"
       :class="[
         form
           ? 'transition-focus ' +
@@ -134,9 +134,13 @@ onClickOutside(
       ]"
       aria-haspopup="true"
       :aria-expanded="isOpen"
-      :aria-label="
-        name && selectedOption ? `${name}: ${selectedOption.label}` : undefined
+      :aria-label="spokenName && `${spokenName}: ${shownLabel}`"
+      :aria-labelledby="
+        !spokenName && $attrs.id
+          ? `${$attrs.id}-label ${$attrs.id}-value`
+          : undefined
       "
+      v-bind="{ ...$attrs, class: undefined, style: undefined }"
       :variant="form ? 'input' : 'ghost'"
       :icon="ChevronDown"
       icon-placement="trailing"
@@ -152,8 +156,12 @@ onClickOutside(
         :option="selectedOption"
         :size="20"
       />
-      <span class="truncate">
-        {{ selectedOption?.label || t('common.select.placeholder') }}
+      <span
+        :id="$attrs.id ? `${$attrs.id}-value` : undefined"
+        class="truncate"
+        :class="{ 'text-on-ghost-subtle': !selectedOption }"
+      >
+        {{ shownLabel }}
         <span v-if="selectedOption?.hint" class="text-on-ghost-muted">{{
           selectedOption.hint
         }}</span>
@@ -182,9 +190,7 @@ onClickOutside(
             <slot name="icon" :option="option" :size="size" />
           </template>
           {{ option.label }}
-          <span v-if="option.hint" class="text-on-ghost-muted">{{
-            option.hint
-          }}</span>
+          <template v-if="option.hint" #value>{{ option.hint }}</template>
         </BaseMenuButton>
       </BaseMenu>
     </Teleport>

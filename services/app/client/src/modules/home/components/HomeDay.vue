@@ -84,11 +84,11 @@ const isRoomChanged = ({ _original, room }: Lesson) =>
     :detail="schoolHours"
     :to="{ name: 'group-schedule', params: { groupId }, query: { date } }"
   >
-    <ol class="m-0 flex list-none flex-col p-0 max-md:-mx-4">
+    <ol class="-mx-4 my-0 flex list-none flex-col p-0 md:-mx-3">
       <li v-for="row in rows" :key="row.firstSlot" class="flex">
         <RouterLink
           :to="scheduleLessonRoute(groupId, date, row.lessons[0]!.id)"
-          class="flex min-w-0 flex-1 items-baseline gap-3 rounded-none px-4 py-2 text-base text-on-ghost transition-[background-color,scale] duration-(--duration-hover) ease-(--ease-hover) md:rounded-xl md:px-3 [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover press:scale-99"
+          class="flex min-w-0 flex-1 items-baseline gap-3 rounded-none px-4 py-2 text-base text-on-ghost transition-hover md:rounded-xl md:px-3 [@media(hover:hover)]:hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press"
         >
           <span
             class="w-8 shrink-0 whitespace-nowrap tabular-nums text-on-ghost-muted"

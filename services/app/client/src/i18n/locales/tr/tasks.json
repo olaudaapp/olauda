@@ -24,6 +24,7 @@
     "presentation": "Sunum",
     "practical_exam": "Uygulamalı sınav"
   },
+  "pinned": "Sabitlendi",
   "sections": {
     "pinned": "Sabitlenenler",
     "last_week": "Geçen hafta",
@@ -63,7 +64,8 @@
     "in_class": "Derste",
     "length": "Süre",
     "description": "Açıklama",
-    "files": "Dosyalar"
+    "files": "Dosyalar",
+    "completed": "Tamamlandı: {title}"
   },
   "form": {
     "new": "Yeni görev",
@@ -198,6 +200,8 @@
     "add_remark": "Ek açıklama ekle",
     "add_files": "Dosya ekle",
     "scan_documents": "Belgeleri tara",
+    "previous_file": "Önceki dosya",
+    "next_file": "Sonraki dosya",
     "pin": "Sabitle",
     "unpin": "Sabitlemeyi kaldır",
     "archive": "Arşivle",

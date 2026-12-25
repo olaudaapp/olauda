@@ -56,7 +56,7 @@ const resendLabel = computed(() =>
       <i18n-t
         keypath="auth.confirm_email.description"
         tag="p"
-        class="text-sm text-on-ghost-muted mt-1!"
+        class="text-sm text-on-ghost-muted mt-2!"
       >
         <template #email>
           <span class="font-medium text-on-ghost wrap-anywhere">

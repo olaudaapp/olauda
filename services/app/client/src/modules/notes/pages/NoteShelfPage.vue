@@ -223,7 +223,7 @@ onActivated(() => {
         <BaseDetailHeader @back="leave" />
 
         <template v-if="view">
-          <header class="mb-4 flex flex-col gap-1 px-1">
+          <header class="mb-4 flex flex-col gap-1 md:px-3">
             <div class="flex flex-wrap items-baseline gap-x-3">
               <h1 class="min-w-0 break-words [overflow-wrap:anywhere]">
                 {{ shelfTitle(view.shelf) }} {{ shelfLevel(view.shelf) }}
@@ -245,7 +245,7 @@ onActivated(() => {
           <!-- Topics gather the notes of one unit, such as what an exam covers. -->
           <div
             v-if="topics.length"
-            class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide md:mx-0 md:flex-wrap md:px-1"
+            class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-hide md:mx-0 md:flex-wrap md:px-3"
             role="group"
             :aria-label="t('notes.topics.label')"
           >
@@ -279,7 +279,7 @@ onActivated(() => {
               :key="month.key"
               class="flex flex-col"
             >
-              <h3 class="px-1 pb-2" :class="{ 'pt-6': monthIndex > 0 }">
+              <h3 class="pb-2 md:px-3" :class="{ 'pt-6': monthIndex > 0 }">
                 {{ monthFormat.format(month.month) }}
               </h3>
               <div class="flex flex-col max-md:-mx-4">

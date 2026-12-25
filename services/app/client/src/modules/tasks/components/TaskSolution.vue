@@ -185,7 +185,7 @@ function onLayerReset(el: Element) {
       class="solution-shell relative bg-ghost-hover"
       :class="
         isIdle
-          ? 'solution-shell--idle max-md:w-full md:w-fit min-h-10 rounded-full hover-overlay'
+          ? 'max-md:w-full md:w-fit min-h-10 rounded-full hover-overlay'
           : 'solution-shell--card w-full rounded-xl'
       "
     >
@@ -198,7 +198,7 @@ function onLayerReset(el: Element) {
         <button
           v-if="isIdle"
           type="button"
-          class="relative flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[inherit] px-5 py-2 text-sm/4 font-medium text-on-ghost whitespace-nowrap select-none touch-target after:min-w-12 after:min-h-12 transition-hover press:scale-99"
+          class="relative flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[inherit] px-5 py-2 text-sm/4 font-medium text-on-ghost whitespace-nowrap select-none touch-target after:min-w-12 after:min-h-12"
           @click="open"
         >
           {{ t('tasks.actions.show_solution') }}
@@ -456,14 +456,6 @@ function onLayerReset(el: Element) {
 </template>
 
 <style scoped>
-.solution-shell--idle {
-  transition: scale 140ms cubic-bezier(0.2, 0, 0, 1);
-
-  &:active {
-    scale: 0.97;
-  }
-}
-
 /* Trigger label dissolves in place while the shell expands past it. */
 .solution-trigger-leave-active {
   position: absolute;
@@ -719,7 +711,6 @@ function onLayerReset(el: Element) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .solution-shell--idle,
   .solution-trigger-leave-active,
   .solution-trigger-enter-active,
   .solution-stage-leave-active,

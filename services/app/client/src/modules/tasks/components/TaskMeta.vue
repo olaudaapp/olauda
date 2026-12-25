@@ -3,7 +3,12 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatSubjectDisplay } from '@/modules/courses/utils/subjectLabels';
 import type { Task } from '@/modules/tasks/types';
-import { formatDueDate } from '@/modules/tasks/utils/dueDate';
+import {
+  formatDueDate,
+  formatDueDay,
+  type DueDateNameLength,
+} from '@/modules/tasks/utils/dueDate';
+import { useMinuteClock } from '@/common/composables/useMinuteClock';
 import { useImpliedCourse } from '@/modules/courses/composables/useImpliedCourse';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 
@@ -17,6 +22,8 @@ const props = withDefaults(
     /** Redundant under a filter that holds a single type. */
     showType?: boolean;
     hideDueDate?: boolean;
+    /** Names the date itself, not how near it is, where one task is read closely. */
+    exactDate?: boolean;
   }>(),
   { showCategory: false, showType: true },
 );
@@ -44,14 +51,19 @@ const leadingParts = computed(() => [
   ...(kindLabel.value ? [kindLabel.value] : []),
 ]);
 const { timeZoneOf } = useGroups();
-const dueDates = computed(() => {
-  const dueDate = new Date(props.item.dueDate);
-  const timeZone = timeZoneOf(props.groupId);
-  return {
-    short: formatDueDate(dueDate, i18n.locale.value, 'short', timeZone),
-    long: formatDueDate(dueDate, i18n.locale.value, 'long', timeZone),
-  };
-});
+const now = useMinuteClock();
+const dueDateNamed = (length: DueDateNameLength) =>
+  (props.exactDate ? formatDueDate : formatDueDay)(
+    new Date(props.item.dueDate),
+    i18n.locale.value,
+    length,
+    timeZoneOf(props.groupId),
+    now.value,
+  );
+// Apart from each other, so a tick of the clock renders nothing anew until
+// one of the names changes.
+const shortDueDate = computed(() => dueDateNamed('short'));
+const longDueDate = computed(() => dueDateNamed('long'));
 </script>
 
 <template>
@@ -62,8 +74,8 @@ const dueDates = computed(() => {
     <!-- The card's own width decides, not the screen's: split view halves it.
          The hidden one is display: none, so screen readers read one date. -->
     <template v-if="!hideDueDate">
-      <span class="shrink-0 @md:hidden">{{ dueDates.short }}</span>
-      <span class="shrink-0 @max-md:hidden">{{ dueDates.long }}</span>
+      <span class="shrink-0 @md:hidden">{{ shortDueDate }}</span>
+      <span class="shrink-0 @max-md:hidden">{{ longDueDate }}</span>
     </template>
   </div>
 </template>

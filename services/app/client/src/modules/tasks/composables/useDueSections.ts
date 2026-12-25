@@ -1,6 +1,6 @@
 import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useNow } from '@vueuse/core';
+import { useMinuteClock } from '@/common/composables/useMinuteClock';
 import { useGroups } from '@/modules/groups/composables/useGroups';
 import type { Task } from '@/modules/tasks/types';
 import {
@@ -15,8 +15,7 @@ import {
 } from '@/modules/tasks/utils/taskListRows';
 
 const PINNED_SECTION_KEY = 'pinned';
-/** Often enough for the sections to move on shortly after midnight. */
-const NOW_INTERVAL_MS = 60_000;
+const SINGLE_DAY_SECTIONS = new Set<string>(['yesterday', 'today', 'tomorrow']);
 
 /**
  * The list's rows: the tasks under a heading for each section they are due
@@ -30,7 +29,7 @@ export function useDueSections(
 ) {
   const { t, locale } = useI18n();
   const { timeZoneOf } = useGroups();
-  const now = useNow({ interval: NOW_INTERVAL_MS });
+  const now = useMinuteClock();
   const weekStart = computed(() => firstDayOfWeek(locale.value));
 
   function sectionOf(task: Task): TaskSection {
@@ -53,6 +52,7 @@ export function useDueSections(
         section.kind === 'month'
           ? formatSectionMonth(section, locale.value, now.value, timeZone)
           : t(`tasks.sections.${section.kind}`),
+      isSingleDay: SINGLE_DAY_SECTIONS.has(section.kind),
     };
   }
 

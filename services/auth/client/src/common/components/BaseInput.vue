@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Eye, EyeOff } from '@lucide/vue';
+import { useI18n } from 'vue-i18n';
+import { useFieldInvalid } from '@/common/composables/useFormField';
 
 const props = withDefaults(
   defineProps<{
@@ -20,7 +22,9 @@ defineOptions({
   inheritAttrs: false,
 });
 
+const { t } = useI18n();
 const model = defineModel<string | number | null>();
+const isInvalid = useFieldInvalid(() => props.id);
 const inputRef = ref<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
 const isPasswordVisible = ref(false);
@@ -39,6 +43,11 @@ const togglePassword = () => {
 const baseClasses =
   'relative w-full px-3 py-2 min-h-10 touch-target after:min-w-12 after:min-h-12 rounded-lg bg-surface text-on-ghost border border-ghost-border text-base/5 outline-none shadow-input transition-focus focus:border-focus focus:shadow-focus-ring placeholder:text-on-ghost-subtle';
 
+// Edge draws a reveal button of its own, beside ours.
+const passwordClasses = computed(() =>
+  props.type === 'password' ? 'pr-10 [&::-ms-reveal]:hidden' : '',
+);
+
 defineExpose({
   focus: () => inputRef.value?.focus(),
   blur: () => inputRef.value?.blur(),
@@ -55,6 +64,7 @@ defineExpose({
     class="resize-vertical block!"
     :class="baseClasses"
     :aria-required="props.required"
+    :aria-invalid="isInvalid"
     v-bind="$attrs"
   ></textarea>
 
@@ -64,16 +74,21 @@ defineExpose({
       ref="inputRef"
       v-model="model"
       :type="inputType"
-      :class="[baseClasses, props.type === 'password' ? 'pr-10' : '']"
+      :class="[baseClasses, passwordClasses]"
       :aria-required="props.required"
+      :aria-invalid="isInvalid"
       v-bind="$attrs"
     />
 
     <button
       v-if="props.type === 'password'"
       type="button"
-      class="absolute right-3 p-0 touch-target after:min-w-12 after:min-h-12 bg-transparent border-none cursor-pointer text-on-ghost-muted flex items-center justify-center hover:text-on-ghost transition-colors outline-none rounded-sm focus-visible:ring-2 focus-visible:ring-focus"
-      :aria-label="isPasswordVisible ? 'Hide password' : 'Show password'"
+      class="absolute right-3 p-0 touch-target after:min-w-12 after:min-h-12 bg-transparent border-none cursor-pointer text-on-ghost-muted flex items-center justify-center hover:text-on-ghost transition-colors rounded-sm"
+      :aria-label="
+        isPasswordVisible
+          ? t('common.actions.hide_password')
+          : t('common.actions.show_password')
+      "
       @click="togglePassword"
     >
       <EyeOff v-if="isPasswordVisible" :size="20" />

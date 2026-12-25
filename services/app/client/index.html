@@ -15,13 +15,13 @@
     <style>
         :root {
             --initial-loading-background: oklch(1 0 0);
-            --initial-loading-spinner: oklch(0 0 0);
+            --initial-loading-spinner: oklch(0.5103 0 0);
             --initial-loading-label: oklch(0 0 0);
         }
 
         :root.dark {
             --initial-loading-background: oklch(0.1684 0 0);
-            --initial-loading-spinner: oklch(1 0 0);
+            --initial-loading-spinner: oklch(0.8452 0 0);
             --initial-loading-label: oklch(1 0 0);
         }
 
@@ -50,22 +50,33 @@
             opacity: 1;
         }
 
+        /* Mirrors BaseSpinner. */
         .initial-loading-spinner {
+            position: relative;
             width: 36px;
             height: 36px;
-            animation: initial-loading-spinner-rotate 2.2s linear infinite;
-            transform-origin: center center;
         }
 
-        .initial-loading-spinner circle {
-            fill: none;
-            stroke: var(--initial-loading-spinner);
-            stroke-width: 4;
-            stroke-linecap: round;
-            stroke-miterlimit: 10;
-            stroke-dasharray: 1, 200;
-            stroke-dashoffset: 0;
-            animation: initial-loading-spinner-element 1.6s ease-in-out infinite;
+        .initial-loading-spinner span {
+            --turn: calc(var(--spoke) / 8);
+            position: absolute;
+            inset: 0;
+            rotate: calc(var(--turn) * 1turn);
+            opacity: calc(0.2 + 0.8 * var(--turn));
+            animation: initial-loading-spoke-fade 800ms linear infinite;
+            animation-delay: calc((var(--turn) - 1) * 800ms);
+        }
+
+        .initial-loading-spinner span::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 10%;
+            height: 30%;
+            translate: -50% 0;
+            border-radius: 9999px;
+            background: var(--initial-loading-spinner);
         }
 
         /* Mirrors .logo-text in AppHeader. */
@@ -83,24 +94,12 @@
             }
         }
 
-        @keyframes initial-loading-spinner-rotate {
-            100% {
-                transform: rotate(360deg);
+        @keyframes initial-loading-spoke-fade {
+            from {
+                opacity: 1;
             }
-        }
-
-        @keyframes initial-loading-spinner-element {
-            0% {
-                stroke-dasharray: 1, 200;
-                stroke-dashoffset: 0;
-            }
-            50% {
-                stroke-dasharray: 89, 200;
-                stroke-dashoffset: -35px;
-            }
-            100% {
-                stroke-dasharray: 89, 200;
-                stroke-dashoffset: -124px;
+            to {
+                opacity: 0.2;
             }
         }
     </style>
@@ -108,9 +107,16 @@
 <body>
 <div id="initial-loading-screen">
     <div class="initial-loading-label">Olauda</div>
-    <svg class="initial-loading-spinner" viewBox="25 25 50 50">
-        <circle cx="50" cy="50" r="20"/>
-    </svg>
+    <div class="initial-loading-spinner">
+        <span style="--spoke: 1"></span>
+        <span style="--spoke: 2"></span>
+        <span style="--spoke: 3"></span>
+        <span style="--spoke: 4"></span>
+        <span style="--spoke: 5"></span>
+        <span style="--spoke: 6"></span>
+        <span style="--spoke: 7"></span>
+        <span style="--spoke: 8"></span>
+    </div>
 </div>
 
 <div id="app"></div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useFieldInvalid } from '@/common/composables/useFormField';
 
 const props = withDefaults(
   defineProps<{
@@ -20,6 +21,7 @@ defineOptions({
 });
 
 const model = defineModel<string | number | null>();
+const isInvalid = useFieldInvalid(() => props.id);
 const inputRef = ref<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
 const baseClasses =
@@ -41,6 +43,7 @@ defineExpose({
     class="resize-vertical block!"
     :class="baseClasses"
     :aria-required="props.required"
+    :aria-invalid="isInvalid"
     v-bind="$attrs"
   ></textarea>
 
@@ -52,6 +55,7 @@ defineExpose({
       :type="props.type"
       :class="baseClasses"
       :aria-required="props.required"
+      :aria-invalid="isInvalid"
       v-bind="$attrs"
     />
   </div>

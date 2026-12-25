@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { provideFormField } from '@/common/composables/useFormField';
 
 const props = withDefaults(
   defineProps<{
@@ -16,6 +17,8 @@ defineSlots<{
 }>();
 
 const errorId = computed(() => `${props.id}-error`);
+
+provideFormField(() => ({ id: props.id, hasError: !!props.error }));
 </script>
 
 <template>

@@ -172,7 +172,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
 
     <div
       ref="card"
-      class="item-card group/task relative bg-canvas border-ghost-border p-1 cursor-default touch-pan-y outline-2 transition-[outline-color,background-color,scale] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:has-[.item-card-link:hover]:bg-ghost-hover has-[.item-card-link:active]:bg-ghost-hover has-[.item-card-link:focus-visible]:focus-outline press:has-[.item-card-link:active]:scale-99"
+      class="item-card group/task relative bg-canvas border-ghost-border p-1 cursor-default touch-pan-y outline-2 transition-[outline-color,background-color] duration-(--duration-hover) ease-(--ease-hover) [@media(hover:hover)]:has-[.item-card-link:hover]:bg-ghost-hover has-[.item-card-link:active]:bg-ghost-hover has-[.item-card-link:focus-visible]:focus-outline press:has-[.item-card-link:active]:bg-ghost-press! press:has-[.item-card-link:active]:duration-0"
       :class="[
         { 'bg-ghost-hover!': selected },
         isDragOver ? 'outline-accent' : 'outline-transparent',
@@ -188,6 +188,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
           <span v-if="canCheck" class="relative z-10 flex">
             <BaseCheckbox
               class="checkbox"
+              :aria-label="t('tasks.fields.completed', { title: item.title })"
               :checked="isChecked"
               @change="$emit('toggle-check')"
             />
@@ -210,7 +211,8 @@ function runSecondarySwipeAction(event: MouseEvent) {
                 v-if="isPinned"
                 :size="18"
                 class="shrink-0 text-on-ghost-muted fill-current"
-                aria-hidden="true"
+                role="img"
+                :aria-label="t('tasks.pinned')"
               />
 
               <!-- Pulled into the title's line box so the row keeps its height.
@@ -223,6 +225,7 @@ function runSecondarySwipeAction(event: MouseEvent) {
                 :class="
                   !isMenuOpen && [
                     '[@media(hover:hover)]:not-group-hover/task:not-focus-visible:w-0',
+                    '[@media(hover:hover)]:not-group-hover/task:not-focus-visible:min-w-0',
                     '[@media(hover:hover)]:not-group-hover/task:not-focus-visible:px-0',
                     '[@media(hover:hover)]:not-group-hover/task:not-focus-visible:-ml-2',
                     '[@media(hover:hover)]:not-group-hover/task:not-focus-visible:mr-0',
@@ -231,6 +234,8 @@ function runSecondarySwipeAction(event: MouseEvent) {
                   ]
                 "
                 :aria-label="t('common.actions.more')"
+                aria-haspopup="menu"
+                :aria-expanded="isMenuOpen"
                 :icon="Ellipsis"
                 @pointerdown="menuTrigger.pointerdown"
                 @click.stop="menuTrigger.click"

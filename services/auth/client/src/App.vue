@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, ref, watch } from 'vue';
+import { setLucideProps } from '@lucide/vue';
+import AppRouteAnnouncer from '@/shell/components/AppRouteAnnouncer.vue';
 import { useProviderSignIn } from '@/modules/auth/composables/useProviderSignIn';
 import { useToast } from '@/common/composables/useToast';
 import {
@@ -21,6 +23,8 @@ const toast = useToast();
 
 const signUpModalMounted = ref(!!signUpProvider.value);
 const toastMounted = ref(toast.toasts.length > 0);
+// One weight for every icon that asks for none of its own.
+setLucideProps({ strokeWidth: 1.8 });
 
 if (!signUpModalMounted.value) {
   const stop = watch(signUpProvider, (provider) => {
@@ -57,6 +61,7 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-col min-h-dvh">
+    <AppRouteAnnouncer />
     <router-view />
 
     <AuthProviderSignUpModal

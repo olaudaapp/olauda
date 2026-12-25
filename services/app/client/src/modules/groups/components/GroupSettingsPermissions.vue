@@ -175,7 +175,7 @@ function savePermission(key: ConfigurablePermissionKey, role: PermissionRole) {
           {{ t(`groups.permissions.categories.${section.category}`) }}
         </h3>
 
-        <div class="flex flex-col max-md:-mx-6">
+        <div class="flex flex-col -mx-6">
           <BaseList
             v-for="({ key, lowestRole }, index) in section.permissions"
             :key="key"

@@ -2,6 +2,7 @@
 import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { START_LOCATION, useRouter } from 'vue-router';
+import { setLucideProps } from '@lucide/vue';
 import { useUserStore } from '@/modules/account/stores/useUserStore';
 import { useSession } from '@/modules/auth/composables/useSession';
 import { useResumeAfterShutdown } from '@/modules/auth/composables/useResumeAfterShutdown';
@@ -15,6 +16,7 @@ import { saveLoginReturn } from '@/modules/auth/utils/loginReturn';
 import AppConnectionStatus from '@/shell/components/AppConnectionStatus.vue';
 import AppLoadingBar from '@/shell/components/AppLoadingBar.vue';
 import AppModalHost from '@/shell/components/AppModalHost.vue';
+import AppRouteAnnouncer from '@/shell/components/AppRouteAnnouncer.vue';
 import { provideGroupCreateContext } from '@/modules/groups/composables/useGroupCreateContext';
 import { useLiveUpdates } from '@/shell/composables/useLiveUpdates';
 import { useNativeShell } from '@/shell/composables/useNativeShell';
@@ -40,6 +42,8 @@ const toast = useToast();
 /** The API no longer serves this version of the native app. */
 const isOutdated = ref(false);
 const toastMounted = ref(toast.toasts.length > 0);
+// One weight for every icon that asks for none of its own.
+setLucideProps({ strokeWidth: 1.8 });
 // Search and the sidebar share the active page’s create-form defaults.
 provideGroupCreateContext();
 useLiveUpdates();
@@ -181,6 +185,7 @@ onUnmounted(() => {
 <template>
   <div class="flex flex-col min-h-dvh">
     <AppLoadingBar />
+    <AppRouteAnnouncer />
 
     <template v-if="!isAuthReady">
       <div

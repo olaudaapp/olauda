@@ -38,7 +38,9 @@
         "mouse": "Arrastra la imagen para colocarla. Desplaza la rueda o usa el control deslizante para hacer zoom.",
         "touch": "Arrastra la imagen para colocarla. Usa el control deslizante para hacer zoom."
       },
-      "image": "Imagen para recortar"
+      "image": "Imagen para recortar",
+      "move": "Mover la imagen con las teclas de flecha",
+      "zoom": "Zoom"
     },
     "confirm_delete": {
       "title": "¿Eliminar imagen del grupo?",
@@ -273,15 +275,10 @@
     "description": "Solo puedes volver a unirte con un enlace de invitación."
   },
   "delete": {
-    "title": "Eliminar grupo",
-    "warning": "¿Eliminar “{name}” de forma permanente?",
+    "title": "¿Eliminar grupo?",
+    "description": "{name} se elimina de forma permanente, junto con sus tareas, sus apuntes, sus anuncios y su horario. Todos los miembros pierden de inmediato el acceso al grupo.",
     "affected": "Afecta a: {members} y {tasks}",
-    "content": "Se eliminan todas las tareas, exámenes, apuntes y anuncios del grupo.",
-    "schedule": "Se quitan las materias, los cursos y el horario, incluidos los cambios de horario.",
-    "members": "Todos los miembros pierden de inmediato el acceso al grupo.",
-    "invites": "Los enlaces de invitación existentes dejan de funcionar.",
-    "irreversible": "Esto no se puede deshacer.",
-    "confirm_name": "Para confirmar, ingresa el nombre del grupo {name}:"
+    "confirm_name": "Para confirmar, ingresa el nombre del grupo:"
   },
   "banned": {
     "title": "Grupo bloqueado",
@@ -301,7 +298,6 @@
     "later": "Más tarde",
     "go_to_groups": "Ir a grupos",
     "delete": "Eliminar grupo",
-    "delete_permanently": "Eliminar permanentemente",
     "change_picture": "Cambiar imagen del grupo",
     "upload_picture": "Subir imagen",
     "take_photo": "Tomar foto",

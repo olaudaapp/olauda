@@ -1,14 +1,7 @@
 <script setup lang="ts">
-import {
-  computed,
-  ref,
-  provide,
-  watch,
-  nextTick,
-  onMounted,
-  onBeforeUnmount,
-} from 'vue';
-import { useEventListener } from '@vueuse/core';
+import { computed, ref, provide, watch, nextTick } from 'vue';
+import { useEventListener, useTimeoutFn } from '@vueuse/core';
+import { useScrollFade } from '@/common/composables/useScrollFade';
 import { useIsMobileViewport } from '@/common/composables/useViewport';
 import { useMenuDragRelease } from '@/common/composables/useMenuDragRelease';
 import { useOverlayLayer } from '@/common/composables/useOverlayLayer';
@@ -23,7 +16,6 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     open?: boolean;
-    desktopTransition?: string;
     /** Shown as a sticky heading at the top of the mobile sheet. */
     title?: string;
     /** Opens the mobile sheet above a fullscreen overlay; see BaseSheet. */
@@ -36,8 +28,6 @@ const props = withDefaults(
   }>(),
   {
     open: true,
-    desktopTransition: 'fade-dropdown',
-    elevated: false,
     takesFocus: true,
   },
 );
@@ -66,12 +56,27 @@ const activeMenuEl = () =>
 
 useMenuDragRelease(activeMenuEl);
 
+/**
+ * Whether the control in focus was reached with the keyboard. A text field
+ * shows its focus however it came, so it says nothing.
+ */
+const hasKeyboardFocus = () =>
+  !!document.activeElement?.matches(':focus-visible:not(input, textarea)');
+
 useOverlayLayer(() => props.open, {
   dismiss: startClose,
   element: activeMenuEl,
-  // A select's menu starts on the option chosen.
-  initialFocus: () =>
-    activeMenuEl()?.querySelector<HTMLElement>('[aria-checked="true"]'),
+  // A select's menu starts on the option chosen, any other on its first item
+  // when it was opened with the keyboard. A press leaves every item unmarked.
+  initialFocus: () => {
+    const menu = activeMenuEl();
+    return (
+      menu?.querySelector<HTMLElement>('[aria-checked="true"]') ??
+      (hasKeyboardFocus()
+        ? menu?.querySelector<HTMLElement>('[role^="menuitem"]:enabled')
+        : null)
+    );
+  },
   takesFocus: props.takesFocus,
 });
 
@@ -116,11 +121,7 @@ useEventListener(
     if (!props.open || isMobile.value) return;
 
     // Ignore scroll events originating from within the menu itself
-    if (desktopMenuEl.value && desktopMenuEl.value.contains(e.target as Node)) {
-      return;
-    }
-
-    startClose();
+    if (!desktopMenuEl.value?.contains(e.target as Node)) startClose();
   },
   { capture: true, passive: true },
 );
@@ -182,187 +183,93 @@ watch(activeViewId, async (newId, oldId) => {
   });
 });
 
+// Back to the root view once the sheet has closed; a reopen in the meantime
+// keeps the view it shows.
+const { start: resetViewAfterClose, stop: keepView } = useTimeoutFn(
+  () => {
+    viewStack.value = [{ id: 'root', label: '' }];
+    menuHeight.value = 'auto';
+  },
+  300,
+  { immediate: false },
+);
+
 watch(
   () => props.open,
   (newOpen) => {
-    if (!isMobile.value) return;
-    if (!newOpen) {
-      setTimeout(() => {
-        viewStack.value = [{ id: 'root', label: '' }];
-        menuHeight.value = 'auto';
-      }, 300);
-    }
+    if (newOpen) keepView();
+    else if (isMobile.value) resetViewAfterClose();
   },
 );
 
-function handleKeydown(e: KeyboardEvent) {
-  if (!props.open) return;
+const FOCUSABLE =
+  'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-  const target = e.target as HTMLElement;
-  const isMenuInteraction =
-    (desktopMenuEl.value && desktopMenuEl.value.contains(target)) ||
-    (sheetEl.value && sheetEl.value.contains(target));
-
-  if (!isMenuInteraction) return;
-
-  const menuContainer = isMobile.value ? sheetEl.value : desktopMenuEl.value;
-  if (!menuContainer) return;
-
-  const focusableSelectors =
-    'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
-  const allFocusableElements = Array.from(
-    menuContainer.querySelectorAll<HTMLElement>(focusableSelectors),
-  );
-
-  const focusableElements = allFocusableElements.filter((el) => {
-    if (el.offsetWidth === 0 || el.offsetHeight === 0) return false;
-
-    if (isMobile.value) {
-      const inRootView = rootViewEl.value?.contains(el);
-      const inSubView = subViewEl.value?.contains(el);
-      if (activeViewId.value === 'root' && inSubView) return false;
-      if (activeViewId.value !== 'root' && inRootView) return false;
-    }
-    return true;
-  });
-
-  if (focusableElements.length === 0) return;
-
-  const currentIndex = focusableElements.indexOf(target);
-
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    const nextIndex =
-      currentIndex === -1 || currentIndex === focusableElements.length - 1
-        ? 0
-        : currentIndex + 1;
-    focusableElements[nextIndex]?.focus();
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    const nextIndex =
-      currentIndex === -1 || currentIndex === 0
-        ? focusableElements.length - 1
-        : currentIndex - 1;
-    focusableElements[nextIndex]?.focus();
-  }
+function isInActiveView(el: HTMLElement) {
+  if (!isMobile.value) return true;
+  const hiddenView =
+    activeViewId.value === 'root' ? subViewEl.value : rootViewEl.value;
+  return !hiddenView?.contains(el);
 }
 
-watch(
-  () => props.open,
-  (newVal) => {
-    if (newVal) {
-      document.addEventListener('keydown', handleKeydown);
-    } else {
-      document.removeEventListener('keydown', handleKeydown);
-    }
-  },
-  { immediate: true },
-);
+// Arrow keys move through the items in a loop.
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const target = e.target as HTMLElement;
+  const isMenuInteraction =
+    !!desktopMenuEl.value?.contains(target) ||
+    !!sheetEl.value?.contains(target);
+  const menuContainer = activeMenuEl();
+  if (!isMenuInteraction || !menuContainer) return;
 
-onBeforeUnmount(() => {
-  document.removeEventListener('keydown', handleKeydown);
-  if (resizeObserver) {
-    resizeObserver.disconnect();
-  }
-});
+  const items = Array.from(
+    menuContainer.querySelectorAll<HTMLElement>(FOCUSABLE),
+  ).filter(
+    (el) => el.offsetWidth > 0 && el.offsetHeight > 0 && isInActiveView(el),
+  );
+  if (items.length === 0) return;
+
+  e.preventDefault();
+  const current = items.indexOf(target);
+  const step = e.key === 'ArrowDown' ? 1 : -1;
+  const next =
+    current === -1
+      ? step > 0
+        ? 0
+        : items.length - 1
+      : (current + step + items.length) % items.length;
+  items[next]?.focus();
+}
+
+useEventListener(
+  () => (props.open ? document : null),
+  'keydown',
+  handleKeydown,
+);
 
 const desktopScrollEl = ref<HTMLElement | null>(null);
 const mobileScrollEl = ref<HTMLElement | null>(null);
 
-const activeScrollEl = computed(() => {
-  return isMobile.value ? mobileScrollEl.value : desktopScrollEl.value;
-});
+const activeScrollEl = computed(() =>
+  isMobile.value ? mobileScrollEl.value : desktopScrollEl.value,
+);
 
-const showTopFade = ref(false);
-const showBottomFade = ref(false);
+const {
+  fadeMask,
+  fadeStart: showTopFade,
+  onScroll: handleScroll,
+} = useScrollFade(activeScrollEl, activeViewId);
 
-function updateFadeState(el: HTMLElement | null) {
-  if (!el) {
-    showTopFade.value = false;
-    showBottomFade.value = false;
-    return;
-  }
-  showTopFade.value = el.scrollTop > 1;
-  showBottomFade.value = el.scrollHeight - el.scrollTop - el.clientHeight > 1;
-}
-
-let scrollTicking = false;
-
-function handleScroll() {
-  if (!scrollTicking) {
-    requestAnimationFrame(() => {
-      updateFadeState(activeScrollEl.value);
-      scrollTicking = false;
-    });
-    scrollTicking = true;
-  }
-}
-
-const fadeMask = computed(() => {
-  const top = showTopFade.value;
-  const bottom = showBottomFade.value;
-
-  if (top && bottom) {
-    return 'linear-gradient(to bottom, transparent 0px, black 32px, black calc(100% - 32px), transparent 100%)';
-  } else if (top) {
-    return 'linear-gradient(to bottom, transparent 0px, black 32px)';
-  } else if (bottom) {
-    return 'linear-gradient(to top, transparent 0px, black 32px)';
-  }
-  return 'none';
-});
-
-let resizeObserver: ResizeObserver | null = null;
-
-function setupObserver() {
-  if (resizeObserver) {
-    resizeObserver.disconnect();
-  }
-
-  const el = activeScrollEl.value;
-  if (!el) {
-    showTopFade.value = false;
-    showBottomFade.value = false;
-    return;
-  }
-
-  updateFadeState(el);
-
-  resizeObserver = new ResizeObserver(() => {
-    updateFadeState(activeScrollEl.value);
-  });
-  resizeObserver.observe(el);
-
-  for (const child of el.children) {
-    resizeObserver.observe(child);
-  }
-}
-
-watch(activeScrollEl, () => {
-  setupObserver();
-});
-
-watch(activeViewId, () => {
-  void nextTick(() => {
-    setupObserver();
-  });
-});
-
-onMounted(() => {
-  setupObserver();
-});
-
-defineExpose({ menuEl: desktopMenuEl, startClose });
+defineExpose({ menuEl: desktopMenuEl, sheetEl, startClose });
 </script>
 
 <template>
   <BaseMenuCard
     ref="desktopMenuCardRef"
     :open="open && !isMobile"
-    :desktop-transition="desktopTransition"
     v-bind="$attrs"
     role="menu"
+    :aria-label="title"
     aria-orientation="vertical"
     tabindex="-1"
     @after-leave="emit('after-leave')"
@@ -428,7 +335,6 @@ defineExpose({ menuEl: desktopMenuEl, startClose });
         >
           <BaseButton
             variant="ghost"
-            on="ghost"
             :icon="ChevronLeft"
             class="ml-1 w-fit"
             @click="popView"

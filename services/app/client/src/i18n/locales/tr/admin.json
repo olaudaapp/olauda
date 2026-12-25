@@ -597,6 +597,7 @@
   "server": {
     "title": "Sunucu",
     "load": "Sunucu yükü",
+    "range": "Zaman aralığı",
     "ranges": {
       "1h": "1 sa.",
       "24h": "24 sa.",

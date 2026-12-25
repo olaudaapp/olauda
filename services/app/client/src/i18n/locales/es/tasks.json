@@ -24,6 +24,7 @@
     "presentation": "Exposición",
     "practical_exam": "Examen práctico"
   },
+  "pinned": "Fijada",
   "sections": {
     "pinned": "Fijadas",
     "last_week": "Semana pasada",
@@ -63,7 +64,8 @@
     "in_class": "En clase",
     "length": "Duración",
     "description": "Descripción",
-    "files": "Archivos"
+    "files": "Archivos",
+    "completed": "Completada: {title}"
   },
   "form": {
     "new": "Nueva tarea",
@@ -198,6 +200,8 @@
     "add_remark": "Agregar observación",
     "add_files": "Agregar archivos",
     "scan_documents": "Escanear documentos",
+    "previous_file": "Archivo anterior",
+    "next_file": "Archivo siguiente",
     "pin": "Fijar",
     "unpin": "Desfijar",
     "archive": "Archivar",

@@ -1,9 +1,8 @@
-import { computed, readonly, ref, type ComputedRef, type Ref } from 'vue';
+import { readonly, ref, type Ref } from 'vue';
 import {
   createSharedComposable,
   useEventListener,
   useMediaQuery,
-  useWindowSize,
 } from '@vueuse/core';
 
 /** Matches the Tailwind `md` breakpoint; the app treats anything narrower as mobile. */
@@ -28,10 +27,11 @@ const SIDEBAR_BREAKPOINT = 1024;
 /** Matches the Tailwind `xs` breakpoint; narrower screens are phones held upright. */
 const PHONE_BREAKPOINT = 512;
 
-export function useIsMobileViewport(): ComputedRef<boolean> {
-  const { width } = useWindowSize();
-  return computed(() => width.value < MOBILE_BREAKPOINT);
-}
+// A media query reports only crossing the breakpoint, not every resize.
+export const useIsMobileViewport = createSharedComposable(
+  (): Readonly<Ref<boolean>> =>
+    useMediaQuery(`(width < ${MOBILE_BREAKPOINT}px)`),
+);
 
 /** Whether the screen is at least {@link SIDEBAR_BREAKPOINT} wide. */
 export function useIsSidebarViewport(): Readonly<Ref<boolean>> {

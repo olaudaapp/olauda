@@ -4,8 +4,10 @@
 /* For Firefox rendering bugs only; feature queries cover everything else. */
 @custom-variant firefox (@supports (-moz-appearance: none));
 
+/* Held down with a mouse. Touch keeps the hover color, which it only shows
+   while pressed. */
 @custom-variant press {
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) {
     &:is(:active, [data-menu-pressed]):not(:disabled, [aria-disabled='true']) {
       @slot;
     }
@@ -26,32 +28,40 @@
   --color-cloud: oklch(0.8975 0 0);
   --color-white-highlight: oklch(0.9491 0 0);
   --color-mist: oklch(1 0 0 / 11%);
+  --color-haze: oklch(1 0 0 / 17%);
   --color-white: oklch(1 0 0);
   --color-cobalt: oklch(0.57 0.235 262.881);
   --color-sapphire: oklch(0.623 0.214 259.815);
   --color-cinnabar: oklch(0.64 0.23 25.33);
   --color-cinnabar-highlight: oklch(0.675 0.21 25.33);
+  --color-cinnabar-shade: oklch(0.585 0.215 25.33);
   --color-coral: oklch(0.65 0.22 24.41);
   --color-coral-highlight: oklch(0.685 0.2 24.41);
+  --color-coral-shade: oklch(0.595 0.205 24.41);
   --color-basil: oklch(0.755 0.225 145);
+  --color-basil-shade: oklch(0.7 0.21 145);
   --color-pistachio: oklch(0.82 0.22 145);
+  --color-pistachio-shade: oklch(0.765 0.205 145);
 
   --color-canvas: var(--color-white);
 
   --color-surface: var(--color-white);
   --color-surface-highlight: oklch(0.9702 0 0);
+  --color-surface-press: oklch(0.9401 0 0);
 
   --color-glass: oklch(1 0 0 / 50%);
   --color-frost: oklch(1 0 0 / 50%);
 
   --color-ghost-border: var(--color-smoke);
   --color-ghost-hover: var(--color-vapor);
+  --color-ghost-press: var(--color-smoke);
   --color-on-ghost: var(--color-black);
   --color-on-ghost-muted: var(--color-steel);
   --color-on-ghost-subtle: var(--color-ghost);
 
   --color-action: var(--color-black);
   --color-action-hover: var(--color-charcoal);
+  --color-action-press: var(--color-graphite);
   --color-on-action: var(--color-white);
   --color-on-action-muted: var(--color-ash);
 
@@ -67,19 +77,21 @@
   --color-danger: var(--color-cinnabar);
   --color-on-danger: var(--color-white);
   --color-danger-highlight: var(--color-cinnabar-highlight);
+  --color-danger-shade: var(--color-cinnabar-shade);
   --color-danger-hover: color-mix(
     in oklab,
     var(--color-danger) 12%,
     transparent
   );
+  --color-danger-press: color-mix(
+    in oklab,
+    var(--color-danger) 20%,
+    transparent
+  );
 
   --color-success: var(--color-basil);
   --color-on-success: var(--color-onyx);
-  --color-success-hover: color-mix(
-    in oklab,
-    var(--color-success) 15%,
-    transparent
-  );
+  --color-success-shade: var(--color-basil-shade);
 
   --color-focus: var(--color-accent);
   --color-depth: oklch(0 0 0 / 25%);
@@ -283,18 +295,21 @@
 
     --color-surface: var(--color-charcoal);
     --color-surface-highlight: var(--color-charcoal-highlight);
+    --color-surface-press: var(--color-graphite);
 
     --color-glass: oklch(0.4 0 0 / 50%);
     --color-frost: oklch(0.35 0 0 / 60%);
 
     --color-ghost-border: var(--color-mist);
     --color-ghost-hover: var(--color-mist);
+    --color-ghost-press: var(--color-haze);
     --color-on-ghost: var(--color-white);
     --color-on-ghost-muted: var(--color-ash);
     --color-on-ghost-subtle: var(--color-ghost);
 
     --color-action: var(--color-white);
     --color-action-hover: var(--color-white-highlight);
+    --color-action-press: var(--color-cloud);
     --color-on-action: var(--color-onyx);
     --color-on-action-muted: var(--color-graphite);
 
@@ -308,19 +323,21 @@
     --color-danger: var(--color-coral);
     --color-on-danger: var(--color-white);
     --color-danger-highlight: var(--color-coral-highlight);
+    --color-danger-shade: var(--color-coral-shade);
     --color-danger-hover: color-mix(
       in oklab,
       var(--color-danger) 15%,
       transparent
     );
+    --color-danger-press: color-mix(
+      in oklab,
+      var(--color-danger) 24%,
+      transparent
+    );
 
     --color-success: var(--color-pistachio);
     --color-on-success: var(--color-onyx);
-    --color-success-hover: color-mix(
-      in oklab,
-      var(--color-success) 15%,
-      transparent
-    );
+    --color-success-shade: var(--color-pistachio-shade);
 
     --color-depth: oklch(0 0 0 / 70%);
 
@@ -531,6 +548,8 @@ button {
     color: var(--color-on-ghost);
     font-family: var(--font-display), sans-serif;
     font-weight: bold;
+    /* 32/36, 24/28, 20/24: the larger the type, the closer its lines. */
+    line-height: calc(1em + --spacing(1));
     text-align: left;
     margin: 0;
   }
@@ -629,6 +648,8 @@ button {
       opacity 80ms ease-out;
   }
 
+  /* A menu grows out of its trigger, where its transform-origin lies
+     (useMenuPosition). */
   .fade-dropdown-enter-active {
     transition:
       transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -647,31 +668,7 @@ button {
   }
   .fade-dropdown-enter-from,
   .fade-dropdown-leave-to {
-    transform: translateY(-10px) scale(0.98);
-    opacity: 0;
-    filter: blur(5px);
-    -webkit-filter: blur(5px);
-  }
-
-  .fade-dropdown-side-enter-active {
-    transition:
-      transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
-      opacity 0.25s linear,
-      filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1),
-      -webkit-filter 250ms cubic-bezier(0.25, 0.5, 0.75, 1);
-    opacity: 1;
-  }
-  .fade-dropdown-side-leave-active {
-    transition:
-      transform 150ms cubic-bezier(0.5, 0, 1, 1),
-      opacity 0.15s linear,
-      filter 150ms cubic-bezier(0.25, 0, 0.3, 1),
-      -webkit-filter 150ms cubic-bezier(0.25, 0, 0.3, 1);
-    opacity: 1;
-  }
-  .fade-dropdown-side-enter-from,
-  .fade-dropdown-side-leave-to {
-    transform: translateX(-10px) scale(0.98);
+    transform: scale(0.94);
     opacity: 0;
     filter: blur(5px);
     -webkit-filter: blur(5px);
@@ -890,6 +887,16 @@ button {
   outline-offset: 2px;
 }
 
+/* Text fields mark focus with their border's color and a ring of shadow. Forced
+   colors keep neither, so there they get the outline of everything else. */
+@media (forced-colors: active) {
+  input:focus,
+  textarea:focus {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
 @utility touch-target {
   &::after {
     content: '';
@@ -952,13 +959,17 @@ html.is-long-pressing {
   }
 }
 
+/* A press shows at once and fades on release, so a quick click still shows. */
 @utility transition-hover {
   transition:
     color var(--duration-hover) var(--ease-hover),
     background-color var(--duration-hover) var(--ease-hover),
     border-color var(--duration-hover) var(--ease-hover),
-    box-shadow var(--duration-hover) var(--ease-hover),
-    scale 150ms var(--ease-settle);
+    box-shadow var(--duration-hover) var(--ease-hover);
+
+  @variant press {
+    transition-duration: 0s;
+  }
 }
 
 /* The hover tint is translucent, so it is layered over the element's own
@@ -974,7 +985,9 @@ html.is-long-pressing {
     border-radius: inherit;
     background-color: var(--color-ghost-hover);
     opacity: 0;
-    transition: opacity var(--duration-hover) var(--ease-hover);
+    transition:
+      opacity var(--duration-hover) var(--ease-hover),
+      background-color var(--duration-hover) var(--ease-hover);
     pointer-events: none;
   }
 
@@ -986,6 +999,14 @@ html.is-long-pressing {
 
   &:active::before {
     opacity: 1;
+  }
+
+  @variant press {
+    &::before {
+      background-color: var(--color-ghost-press);
+      opacity: 1;
+      transition-duration: 0s;
+    }
   }
 }
 

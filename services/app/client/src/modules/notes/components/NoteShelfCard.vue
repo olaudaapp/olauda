@@ -38,7 +38,7 @@ const besideTitle = computed(() =>
 <template>
   <RouterLink
     :to="noteShelfRoute(groupId, view)"
-    class="relative flex flex-col rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost transition-hover duration-(--duration-hover) ease-(--ease-hover) hover-overlay press:scale-98"
+    class="relative flex flex-col rounded-xl bg-ghost-hover px-4 py-3 text-on-ghost hover-overlay"
     :class="{ 'col-span-full': studyExam }"
   >
     <span class="flex items-baseline gap-1.5">

@@ -9,7 +9,7 @@ const { controls, loading, saving, load, setSwitch } = useAccessControls();
 
 <template>
   <BasePageHeader>{{ t('admin.access.platform') }}</BasePageHeader>
-  <div class="-mx-4">
+  <div class="-mx-6">
     <div v-if="loading && !controls" class="flex justify-center p-4">
       <BaseSpinner on="ghost" size="20px" />
     </div>

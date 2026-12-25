@@ -8,7 +8,10 @@ import {
   useTemplateRef,
   watch,
 } from 'vue';
-import { useSplitView } from '@/common/composables/useViewport';
+import {
+  useIsSidebarViewport,
+  useSplitView,
+} from '@/common/composables/useViewport';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useIntersectionObserver } from '@vueuse/core';
@@ -40,6 +43,7 @@ const TaskDetailPage = defineAsyncComponent(
   () => import('./TaskDetailPage.vue'),
 );
 const split = useSplitView();
+const hasSidebar = useIsSidebarViewport();
 const route = useRoute();
 const router = useRouter();
 const showFilterModal = ref(false);
@@ -287,33 +291,44 @@ onDeactivated(settleCardEntrance);
         </BaseTooltip>
       </AppPageActions>
 
-      <TaskQuickFilters
+      <div
         v-if="showFilterControls"
-        v-model:category="selectedCategory"
-        v-model:type="selectedType"
-        v-model:archived="showOldEntries"
-        v-model:all-courses="allCourses"
-        :personalization-enabled="personalizationEnabled"
-        :dalton-enabled="activeGroupDaltonEnabled"
-        class="w-full max-w-192 mx-auto mb-4"
+        class="mx-auto mb-4 flex w-full max-w-192 items-start gap-1"
       >
-        <BaseButton
+        <TaskQuickFilters
+          v-model:category="selectedCategory"
+          v-model:type="selectedType"
+          v-model:archived="showOldEntries"
+          v-model:all-courses="allCourses"
+          :personalization-enabled="personalizationEnabled"
+          :dalton-enabled="activeGroupDaltonEnabled"
+          class="min-w-0 flex-1"
+        />
+        <!-- The column beside a task is too narrow on a tablet for its name. -->
+        <BaseTooltip
           v-if="split"
-          variant="ghost"
-          size="sm"
-          class="ml-auto"
-          :icon="ListFilter"
-          :surface="hasActiveFilters"
-          :aria-label="
-            hasActiveFilters
-              ? t('tasks.filters.title_active')
-              : t('tasks.filters.title')
-          "
-          @click="showFilterModal = true"
+          :content="t('tasks.filters.title')"
+          :disabled="hasSidebar"
+          placement="bottom"
         >
-          {{ t('tasks.filters.title') }}
-        </BaseButton>
-      </TaskQuickFilters>
+          <BaseButton
+            variant="ghost"
+            size="sm"
+            :icon="ListFilter"
+            :surface="hasActiveFilters"
+            :aria-label="
+              hasActiveFilters
+                ? t('tasks.filters.title_active')
+                : t('tasks.filters.title')
+            "
+            @click="showFilterModal = true"
+          >
+            <template v-if="hasSidebar" #default>
+              {{ t('tasks.filters.title') }}
+            </template>
+          </BaseButton>
+        </BaseTooltip>
+      </div>
 
       <TaskDaltonBanner
         :show="showDaltonBanner"
@@ -370,7 +385,7 @@ onDeactivated(settleCardEntrance);
             </h3>
             <div
               v-else-if="row.kind === 'separator'"
-              class="separator ml-12 md:ml-11 mr-4"
+              class="separator ml-12 mr-4 md:ml-11 md:mr-3"
               :class="{ 'animate-enter': isCardEntering(row.taskId) }"
             ></div>
             <TaskCard
@@ -381,6 +396,7 @@ onDeactivated(settleCardEntrance);
               :list-query="split ? listQuery : undefined"
               :show-category="tab === 'all'"
               :show-type="!typeFilter"
+              :hide-due-date="row.hidesDueDate"
               :is-archive-view="showOldEntries"
               :is-checked="isChecked(row.task.id)"
               :is-pinned="isPinned(row.task.id)"
@@ -452,7 +468,7 @@ onDeactivated(settleCardEntrance);
         </template>
 
         <template #content>
-          <div class="flex flex-col -mx-4">
+          <div class="-mx-4 flex flex-col [--list-inset:--spacing(4)]">
             <BaseList
               v-model="selectedCategory"
               select

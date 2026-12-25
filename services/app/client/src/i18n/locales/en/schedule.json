@@ -243,6 +243,7 @@
     "add_note": "Add Note",
     "back_to_schedule": "Back to Schedule",
     "set_up": "Set Up Schedule",
+    "add_lesson": "Add Lesson on {day}, Period {slot}",
     "add_parallel_lesson": "Add Parallel Lesson",
     "delete_lesson": "Delete Lesson",
     "delete_lessons": "Delete Lessons",

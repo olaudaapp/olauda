@@ -896,7 +896,7 @@ const isEmptyScheduleDay = (day: number, week: number) =>
       >
         <CoursePersonalizedViewNotice
           :show="showPersonalizedNotice"
-          class="mb-4"
+          class="mt-3 mb-4"
           @dismiss="personalizedNotice.dismiss"
         />
 

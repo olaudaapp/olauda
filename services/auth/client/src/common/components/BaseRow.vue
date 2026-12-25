@@ -10,7 +10,6 @@ const props = withDefaults(
   }>(),
   {
     justify: 'start',
-    stackOnMobile: false,
   },
 );
 

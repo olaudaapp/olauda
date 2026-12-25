@@ -3,10 +3,9 @@ import type { ButtonRef, MenuRef } from '@/common/types';
 import { ref, computed, nextTick } from 'vue';
 import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
-import { useFloating, offset, flip, shift, autoUpdate } from '@floating-ui/vue';
+import { useMenuPosition } from '@/common/composables/useMenuPosition';
 import { useSwipePager } from '@/common/composables/useSwipePager';
 import { labelTextFor } from '@/common/utils/labelText';
-import { unscaledReference } from '@/common/utils/unscaledReference';
 
 /** Value format matches `<input type="date">`: `YYYY-MM-DD`. */
 const model = defineModel<string | null>();
@@ -15,8 +14,13 @@ defineOptions({ inheritAttrs: false });
 
 const props = defineProps<{
   id: string;
-  /** Mobile sheet title; defaults to the text of the picker's label. */
+  /** Title of the calendar; defaults to the text of the picker's label. */
   title?: string;
+  /**
+   * What is picked, for a picker without a visible label: screen readers read
+   * it before the picked day.
+   */
+  name?: string;
   min?: string;
   max?: string;
   disabled?: boolean;
@@ -51,16 +55,7 @@ const gridRef = ref<HTMLElement | null>(null);
 const triggerEl = computed(() => triggerRef.value?.$el || null);
 const menuEl = computed(() => floatingRef.value?.menuEl || null);
 
-const triggerReference = computed(
-  () => triggerEl.value && unscaledReference(triggerEl.value),
-);
-
-const { floatingStyles, isPositioned } = useFloating(triggerReference, menuEl, {
-  placement: 'bottom-start',
-  whileElementsMounted: autoUpdate,
-  transform: false,
-  middleware: [offset(4), flip(), shift({ padding: 8 })],
-});
+const menuStyles = useMenuPosition(triggerEl, menuEl, { strategy: 'absolute' });
 
 // Week start from locale (Mon for de, Sun for en-US); falls back to Monday.
 const weekStart = computed(() => {
@@ -88,6 +83,16 @@ const monthLabel = computed(() =>
   }).format(cursor.value),
 );
 
+/** What screen readers read for a day, which only shows its number. */
+const dayName = computed(
+  () =>
+    new Intl.DateTimeFormat(locale.value, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }),
+);
+
 const monthGrid = (first: Date) => {
   const leading = (first.getDay() - weekStart.value + 7) % 7;
   const daysInMonth = new Date(
@@ -101,11 +106,14 @@ const monthGrid = (first: Date) => {
     return {
       key: toKey(date),
       day: date.getDate(),
+      name: dayName.value.format(date),
       outside: i < leading,
-      weekend: date.getDay() === 0 || date.getDay() === 6,
     };
   });
-  return { days, weekCount: Math.ceil(days.length / 7) };
+  const weeks = Array.from({ length: Math.ceil(days.length / 7) }, (_, i) =>
+    days.slice(7 * i, 7 * (i + 1)),
+  );
+  return { weeks };
 };
 
 const cursorKey = computed(() => toKey(cursor.value));
@@ -236,6 +244,10 @@ const onGridKeydown = (e: KeyboardEvent) => {
       :class="isOpen ? 'border-focus! shadow-focus-ring!' : ''"
       aria-haspopup="dialog"
       :aria-expanded="isOpen"
+      :aria-label="name && (model ? `${name}: ${displayLabel}` : name)"
+      :aria-labelledby="
+        name ? undefined : `${id}-label ${id}-value ${id}-relative`
+      "
       :icon="CalendarDays"
       icon-placement="trailing"
       icon-classes="ml-auto shrink-0 text-on-ghost-muted"
@@ -243,10 +255,18 @@ const onGridKeydown = (e: KeyboardEvent) => {
       @pointerdown.stop
       @click="toggle"
     >
-      <span class="truncate" :class="{ 'text-on-ghost-subtle': !model }">
+      <span
+        :id="`${id}-value`"
+        class="truncate"
+        :class="{ 'text-on-ghost-subtle': !model }"
+      >
         {{ displayLabel }}
       </span>
-      <span v-if="selectedRelativeLabel" class="shrink-0 text-on-ghost-muted">
+      <span
+        v-if="selectedRelativeLabel"
+        :id="`${id}-relative`"
+        class="shrink-0 text-on-ghost-muted"
+      >
         {{ selectedRelativeLabel }}
       </span>
     </BaseButton>
@@ -255,11 +275,9 @@ const onGridKeydown = (e: KeyboardEvent) => {
       <BaseMenu
         ref="floatingRef"
         :open="isOpen"
+        role="dialog"
         :title="sheetTitle"
-        :style="{
-          ...floatingStyles,
-          opacity: isPositioned ? undefined : 0,
-        }"
+        :style="menuStyles"
         @close="isOpen = false"
       >
         <!-- Stop Escape here so it closes only the picker, not a parent modal -->
@@ -323,55 +341,60 @@ const onGridKeydown = (e: KeyboardEvent) => {
                   v-for="panel in monthPanels"
                   :key="panel.key"
                   class="col-start-1 row-start-1 grid h-[calc(6*--spacing(10))] grid-cols-7 px-1"
-                  :class="panel.weekCount === 6 ? 'grid-rows-6' : 'grid-rows-5'"
+                  :class="
+                    panel.weeks.length === 6 ? 'grid-rows-6' : 'grid-rows-5'
+                  "
                   :style="{ transform: `translateX(${panel.offset * 100}%)` }"
                   :inert="panel.offset !== 0"
                 >
-                  <template v-for="d in panel.days" :key="d.key">
-                    <span v-if="d.outside" aria-hidden="true" />
-                    <!-- Button fills its grid cell so the tap area grows with the
-                         spacing but never overlaps a neighbour -->
-                    <button
-                      v-else
-                      type="button"
-                      role="gridcell"
-                      :data-key="d.key"
-                      :tabindex="d.key === cursorKey ? 0 : -1"
-                      :disabled="isDisabled(d.key)"
-                      :aria-selected="d.key === model"
-                      :aria-current="d.key === todayKey ? 'date' : undefined"
-                      class="group grid size-full place-items-center cursor-pointer outline-none disabled:cursor-not-allowed"
-                      @click="select(d.key)"
-                    >
-                      <span
-                        class="grid size-10 place-items-center rounded-full text-sm tabular-nums transition-hover group-focus-visible:focus-outline"
-                        :class="
-                          d.key === model
-                            ? [
-                                'font-semibold',
-                                d.key === todayKey
-                                  ? 'bg-accent text-on-accent'
-                                  : 'bg-action text-on-action',
-                              ]
-                            : [
-                                'group-enabled:group-hover:bg-ghost-hover',
-                                isDisabled(d.key)
-                                  ? 'text-on-ghost-subtle'
-                                  : d.key === todayKey
-                                    ? 'text-accent font-bold'
-                                    : [
-                                        'group-enabled:group-hover:text-on-ghost',
-                                        d.weekend
-                                          ? 'text-on-ghost-muted'
-                                          : 'text-on-ghost',
-                                      ],
-                              ]
-                        "
+                  <div
+                    v-for="(week, weekIndex) in panel.weeks"
+                    :key="weekIndex"
+                    role="row"
+                    class="contents"
+                  >
+                    <template v-for="d in week" :key="d.key">
+                      <span v-if="d.outside" aria-hidden="true" />
+                      <!-- Button fills its grid cell so the tap area grows with the
+                           spacing but never overlaps a neighbour -->
+                      <button
+                        v-else
+                        type="button"
+                        role="gridcell"
+                        :data-key="d.key"
+                        :tabindex="d.key === cursorKey ? 0 : -1"
+                        :disabled="isDisabled(d.key)"
+                        :aria-label="d.name"
+                        :aria-selected="d.key === model"
+                        :aria-current="d.key === todayKey ? 'date' : undefined"
+                        class="group grid size-full place-items-center cursor-pointer outline-none disabled:cursor-not-allowed"
+                        @click="select(d.key)"
                       >
-                        {{ d.day }}
-                      </span>
-                    </button>
-                  </template>
+                        <span
+                          class="grid size-10 place-items-center rounded-full text-sm tabular-nums transition-hover group-focus-visible:focus-outline"
+                          :class="
+                            d.key === model
+                              ? [
+                                  'font-semibold forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none',
+                                  d.key === todayKey
+                                    ? 'bg-accent text-on-accent'
+                                    : 'bg-action text-on-action',
+                                ]
+                              : [
+                                  'group-enabled:group-hover:bg-ghost-hover',
+                                  isDisabled(d.key)
+                                    ? 'text-on-ghost-subtle'
+                                    : d.key === todayKey
+                                      ? 'text-accent font-bold'
+                                      : 'text-on-ghost',
+                                ]
+                          "
+                        >
+                          {{ d.day }}
+                        </span>
+                      </button>
+                    </template>
+                  </div>
                 </div>
               </div>
             </div>

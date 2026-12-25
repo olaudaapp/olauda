@@ -1,3 +1,4 @@
+import { h, type FunctionalComponent } from 'vue';
 import {
   CalendarOff as LucideCalendarOff,
   createLucideIcon,
@@ -7,13 +8,15 @@ import paths from '@/assets/sfSymbols.json';
 // Unmapped icons, including new imports, keep their Lucide implementation.
 export * from 'lucide-original';
 
+const SYMBOL_STROKE_WIDTH = 2;
+
 // SF Symbols 7 SVG paths from brendanballon/sfsymbols-svg (97cfe993),
 // centered in a 100-unit square. Lucide supplies sizing, stroke weight,
 // currentColor and accessibility attributes just as on the other platforms.
 // Each keeps its symbol's name, so the system's menus can show it too
 // (src/common/utils/nativeMenu.ts).
 function symbol(name: keyof typeof paths) {
-  const icon = createLucideIcon({
+  const drawing = createLucideIcon({
     name,
     size: 100,
     node: [
@@ -27,6 +30,9 @@ function symbol(name: keyof typeof paths) {
       ],
     ],
   });
+  // The app thins out Lucide's icons (App.vue); a symbol keeps its own weight.
+  const icon: FunctionalComponent = (props, { slots }) =>
+    h(drawing, { 'stroke-width': SYMBOL_STROKE_WIDTH, ...props }, slots);
   return Object.assign(icon, { sfSymbol: name });
 }
 

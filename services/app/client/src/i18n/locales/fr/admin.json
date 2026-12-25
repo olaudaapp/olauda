@@ -597,6 +597,7 @@
   "server": {
     "title": "Serveur",
     "load": "Charge du serveur",
+    "range": "Période",
     "ranges": {
       "1h": "1 h",
       "24h": "24 h",

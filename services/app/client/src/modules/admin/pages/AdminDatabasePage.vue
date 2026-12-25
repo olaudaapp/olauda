@@ -103,6 +103,7 @@ const figures = computed(() => {
     <BaseTabs
       :items="databaseItems"
       :active-id="database"
+      :label="t('admin.databases.title')"
       @change="onDatabaseChange"
     />
 

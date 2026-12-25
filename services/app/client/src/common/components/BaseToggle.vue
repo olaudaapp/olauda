@@ -64,7 +64,7 @@ function toggle() {
 const buttonClasses = computed(() => [
   props.decorative ? '' : 'group',
   'relative inline-flex h-6 w-14 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out disabled:cursor-not-allowed disabled:opacity-50 touch-target after:min-h-12 after:min-w-12',
-  model.value ? 'bg-accent' : 'bg-ghost',
+  model.value ? 'bg-accent forced-colors:bg-[Highlight]' : 'bg-ghost',
 ]);
 
 const dotWrapperClasses = computed(() => [
@@ -72,11 +72,13 @@ const dotWrapperClasses = computed(() => [
   model.value ? 'translate-x-5' : 'translate-x-0',
 ]);
 
-const hoverClasses =
-  'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-8 w-11 rounded-full bg-[oklch(0.8_0_0/40%)] opacity-0 scale-70 group-hover:opacity-100 group-hover:scale-100 group-disabled:opacity-0 transition duration-150 ease-in-out';
-
-const dotClasses =
-  'absolute inset-0 bg-white transform rounded-full ring-0 transition-transform scale-100 group-active:scale-80 duration-200 ease-in-out';
+const dotClasses = computed(() => [
+  'absolute inset-0 bg-white transform rounded-full ring-0 transition-transform scale-100 group-active:scale-80 duration-200 ease-in-out',
+  // Forced colors paint the dot like the page behind it.
+  model.value
+    ? 'forced-colors:bg-[HighlightText]'
+    : 'forced-colors:bg-[ButtonText]',
+]);
 </script>
 
 <template>
@@ -102,7 +104,6 @@ const dotClasses =
 
     <span v-else-if="decorative" aria-hidden="true" :class="buttonClasses">
       <span :class="dotWrapperClasses">
-        <span :class="hoverClasses"></span>
         <span :class="dotClasses"></span>
       </span>
     </span>
@@ -118,7 +119,6 @@ const dotClasses =
       @click="toggle"
     >
       <span aria-hidden="true" :class="dotWrapperClasses">
-        <span :class="hoverClasses"></span>
         <span :class="dotClasses"></span>
       </span>
     </button>

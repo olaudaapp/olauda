@@ -38,7 +38,9 @@
         "mouse": "Drag the picture to position it. Scroll or use the slider to zoom.",
         "touch": "Drag the picture to position it. Use the slider to zoom."
       },
-      "image": "Picture to crop"
+      "image": "Picture to crop",
+      "move": "Move Picture with Arrow Keys",
+      "zoom": "Zoom"
     },
     "confirm_delete": {
       "title": "Delete Group Picture?",
@@ -273,15 +275,10 @@
     "description": "You can only rejoin with an invite link."
   },
   "delete": {
-    "title": "Delete Group",
-    "warning": "Permanently Delete “{name}”?",
+    "title": "Delete Group?",
+    "description": "{name} is permanently deleted, together with its tasks, notes, announcements, and schedule. All members lose access to the group right away.",
     "affected": "Affected: {members} and {tasks}",
-    "content": "All of the group’s tasks, exams, notes, and announcements are deleted.",
-    "schedule": "Subjects, courses, and the schedule, including schedule changes, are removed.",
-    "members": "All members lose access to the group right away.",
-    "invites": "Existing invite links stop working.",
-    "irreversible": "This can’t be undone.",
-    "confirm_name": "To confirm, enter the group name {name}:"
+    "confirm_name": "To confirm, enter the group name:"
   },
   "banned": {
     "title": "Group Banned",
@@ -301,7 +298,6 @@
     "later": "Later",
     "go_to_groups": "Go to Groups",
     "delete": "Delete Group",
-    "delete_permanently": "Delete Permanently",
     "change_picture": "Change Group Picture",
     "upload_picture": "Upload Picture",
     "take_photo": "Take Photo",

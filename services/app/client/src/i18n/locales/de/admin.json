@@ -597,6 +597,7 @@
   "server": {
     "title": "Server",
     "load": "Serverauslastung",
+    "range": "Zeitraum",
     "ranges": {
       "1h": "1 Std.",
       "24h": "24 Std.",

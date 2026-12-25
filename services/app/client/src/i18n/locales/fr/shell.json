@@ -1,4 +1,7 @@
 {
+  "actions": {
+    "skip_to_content": "Aller au contenu"
+  },
   "sidebar": {
     "actions": {
       "collapse": "Réduire la barre latérale",

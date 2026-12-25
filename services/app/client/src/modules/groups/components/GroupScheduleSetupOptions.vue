@@ -66,7 +66,7 @@ async function onDrop(event: DragEvent) {
 
 <template>
   <div class="flex flex-col">
-    <div class="flex flex-col gap-1 -mx-6 md:-ml-3.5">
+    <div class="flex flex-col gap-1 -mx-6">
       <BaseList
         :separator="false"
         :aria-busy="importing"

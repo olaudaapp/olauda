@@ -47,7 +47,7 @@ const {
     :css="useListTransitions"
     name="task-list"
     tag="div"
-    class="flex flex-col relative max-md:-mx-4"
+    class="relative -mx-4 flex flex-col md:-mx-3"
     @leave="collapseLeavingRow"
   >
     <!-- The fragment key prefixes both children's keys, so a separator
@@ -55,7 +55,7 @@ const {
     <template v-for="(task, index) in tasks" :key="task.id">
       <div
         v-if="index > 0"
-        class="separator ml-12 md:ml-11 mr-4"
+        class="separator ml-12 mr-4 md:ml-11 md:mr-3"
         :class="{ 'animate-enter': isCardEntering(task.id) }"
       ></div>
       <TaskCard

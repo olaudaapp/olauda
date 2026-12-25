@@ -45,7 +45,7 @@ function period(slot: number, duration: number) {
       :to="original ? route : undefined"
       class="flex flex-1 min-w-0 flex-col gap-1 py-3 text-sm text-on-ghost-muted wrap-anywhere rounded-xl"
       :class="{
-        'hover:bg-ghost-hover active:bg-ghost-hover transition-hover -mx-2 px-2':
+        'hover:bg-ghost-hover active:bg-ghost-hover press:bg-ghost-press transition-hover -mx-2 px-2':
           original,
       }"
     >

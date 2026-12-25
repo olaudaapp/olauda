@@ -8,6 +8,7 @@ import AuthMfaModal from '@/modules/auth/components/AuthMfaModal.vue';
 
 const router = useRouter();
 const { t } = useI18n();
+const toast = useToast();
 const { ready, passkeyAvailable, expire, settle } = useMfaChallenge(
   () => void handleMfaExpired(),
 );
@@ -23,7 +24,7 @@ async function handleMfaCancelled() {
 }
 
 async function handleMfaExpired() {
-  useToast().info(t('auth.errors.session_expired'));
+  toast(t('auth.errors.session_expired'));
   await router.replace({ name: 'login' });
 }
 </script>

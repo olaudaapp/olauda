@@ -38,7 +38,9 @@
         "mouse": "Resmi konumlandırmak için sürükle. Yakınlaştırmak için kaydır veya kaydırıcıyı kullan.",
         "touch": "Resmi konumlandırmak için sürükle. Yakınlaştırmak için kaydırıcıyı kullan."
       },
-      "image": "Kırpılacak resim"
+      "image": "Kırpılacak resim",
+      "move": "Resmi ok tuşlarıyla taşı",
+      "zoom": "Yakınlaştırma"
     },
     "confirm_delete": {
       "title": "Grup resmi silinsin mi?",
@@ -273,15 +275,10 @@
     "description": "Yalnızca bir davet bağlantısıyla yeniden katılabilirsin."
   },
   "delete": {
-    "title": "Grubu sil",
-    "warning": "“{name}” kalıcı olarak silinsin mi?",
+    "title": "Grup silinsin mi?",
+    "description": "{name}; görevleri, notları, duyuruları ve ders programıyla birlikte kalıcı olarak silinecek. Tüm üyeler gruba erişimini hemen kaybeder.",
     "affected": "Etkilenen: {members} ve {tasks}",
-    "content": "Grubun tüm görevleri, sınavları, notları ve duyuruları silinecek.",
-    "schedule": "Dersler, kurslar ve program değişiklikleri dahil ders programı kaldırılır.",
-    "members": "Tüm üyeler gruba erişimini hemen kaybeder.",
-    "invites": "Mevcut davet bağlantıları artık çalışmaz.",
-    "irreversible": "Bu işlem geri alınamaz.",
-    "confirm_name": "Onaylamak için {name} grup adını gir:"
+    "confirm_name": "Onaylamak için grup adını gir:"
   },
   "banned": {
     "title": "Grup yasaklandı",
@@ -301,7 +298,6 @@
     "later": "Daha sonra",
     "go_to_groups": "Gruplara git",
     "delete": "Grubu sil",
-    "delete_permanently": "Kalıcı olarak sil",
     "change_picture": "Grup resmini değiştir",
     "upload_picture": "Resim yükle",
     "take_photo": "Fotoğraf çek",

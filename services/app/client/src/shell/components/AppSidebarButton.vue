@@ -37,9 +37,10 @@ withDefaults(
       v-bind="$attrs"
       :to="to"
       :aria-current="page && active ? 'page' : undefined"
-      class="relative gap-0 items-center flex p-2.5 min-h-10 min-w-10 text-on-ghost-muted hover:text-on-ghost rounded-full bg-transparent transition-hover cursor-pointer w-full touch-target after:min-w-[calc(100%+24px)] press:scale-98"
+      class="relative gap-0 items-center flex p-2.5 min-h-10 min-w-10 text-on-ghost-muted hover:text-on-ghost rounded-full bg-transparent transition-hover cursor-pointer w-full touch-target after:min-w-[calc(100%+24px)] press:bg-ghost-hover"
       :class="{
-        'text-on-ghost! bg-ghost-hover!': active && (icon || expanded),
+        'text-on-ghost! bg-ghost-hover! press:bg-ghost-press!':
+          active && (icon || expanded),
       }"
     >
       <span
